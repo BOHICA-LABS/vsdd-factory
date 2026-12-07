@@ -1,0 +1,14 @@
+[
+  {
+    "id": "co-final-product-96-C2-1",
+    "outcome": "fixed",
+    "what_was_done": "In next/plugins/vsdd-factory/py/vsdd/state/status_report.py::_push_part the pathlib guard `if not entry.is_symlink() and not entry.is_dir():` (outside the walk's try) is replaced, word for word, by co-final-product-49's fix dc5ed108 test of an entry: `try: mode = os.lstat(entry).st_mode` / `except OSError: mode = None  # cannot be told: read as before, the read's own fault rises` / `if mode is not None and not stat.S_ISDIR(mode) and not stat.S_ISLNK(mode): continue  # a stray file among the runs (.DS_Store) is no run`, with `import stat` beside the module's imports and the function docstring's sentence about an entry that cannot be told; _wave_stories and its guard untouched. New test test_a_runs_folder_that_cannot_be_searched_keeps_its_records_loud in next/tests/unit/test_co_final_product_96_round.py (red first on the sealed unit: silence under the suite's 3.14, PermissionError raise under the hosted leg's 3.11; green after the fix, both modes 0o600 and 0o444, mode restored in a finally, skipped for root). Break table next/tests/unit/co_final_product_96_breaks.json: one row more (cofp96-c2-1-lstat-guard-back-to-pathlib), the two standing rows anchored again by their old and new alone; all three held by the breaks tool. The report's grid (49 worlds, 3 channels, 4 launcher Pythons, 588 cells, played myself on scratch clones base 163bb96f / mark 8c20cbce / finl at since with the three changed files copied over it): bound96.py answers 'THE BOUND (K5) HOLDS' — the 24 cells of R26 and R27 equal to the base in every byte, the other 564 equal to the mark in every byte, 0 exit codes differ from the base's; the same bound over the kept answers of the mark (finl = mark) is the promised red first, 32 lines.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/status_report.py (_push_part); test next/tests/unit/test_co_final_product_96_round.py::test_a_runs_folder_that_cannot_be_searched_keeps_its_records_loud; row cofp96-c2-1-lstat-guard-back-to-pathlib in next/tests/unit/co_final_product_96_breaks.json"
+  },
+  {
+    "id": "co-final-product-96-C1-2",
+    "outcome": "fixed",
+    "what_was_done": "Part (2) alone, riding on the C2-1 fix as ruling (K4) directs: the module docstring of next/tests/unit/test_co_final_product_96_round.py now says 'the rule co-final-product-49's fix dc5ed108 gives ``runs_list``, word for word; the close's own walk passes a plain file over too' (before: 'the rule co-final-product-49 gives ``runs_list``, word for word; the close's own walk passes a plain file over too'). Part (1) stands as the round left it (a damaged record stays loud beside the passed-over strays). Docstring only; no assertion moved; the three tests of the round stand untouched and pass.",
+    "where": "next/tests/unit/test_co_final_product_96_round.py (module docstring)"
+  }
+]

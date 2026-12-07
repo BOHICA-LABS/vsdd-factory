@@ -1,0 +1,33 @@
+[
+  {
+    "id": "or875-stray-file-guard-taken-out",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/status_report.py",
+    "old": "    records: list[dict] = []\n    for entry in entries:\n        try:\n            mode = os.lstat(entry).st_mode\n        except OSError:\n            mode = None  # cannot be told: read as before, the read's own fault rises\n        if mode is not None and not stat.S_ISDIR(mode) and not stat.S_ISLNK(mode):\n            continue  # a stray file among the runs (.DS_Store) is no run\n        try:\n            record = runs_store.run_read(root, entry.name)\n",
+    "new": "    records: list[dict] = []\n    for entry in entries:\n        try:\n            record = runs_store.run_read(root, entry.name)\n",
+    "tests": [
+      "tests/unit/test_co_final_product_96_round.py::test_plain_files_among_the_runs_are_no_unreadable_record"
+    ],
+    "why": "the walk of the runs' folder names a plain file among the runs an unreadable record again: a Thumbs.db and a file named like a run id come back as the loud `unreadable` of `vsdd status --json` and the briefing, beside the run directory's damaged record that stays loud either way (ORCH-875)"
+  },
+  {
+    "id": "or875-symlink-to-plain-file-passed-over",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/status_report.py",
+    "old": "        if mode is not None and not stat.S_ISDIR(mode) and not stat.S_ISLNK(mode):\n",
+    "new": "        if mode is not None and not stat.S_ISDIR(mode):\n",
+    "tests": [
+      "tests/unit/test_co_final_product_96_round.py::test_a_symlink_to_a_plain_file_among_the_runs_is_read_through",
+      "tests/unit/test_co_final_product_96_round.py::test_a_symlinked_run_entry_is_read_through"
+    ],
+    "why": "the guard's symlink operand is out: an entry's own lstat never answers S_ISDIR for a link, so every symlinked entry, to a run directory or to a plain file, is passed over in silence, where the guard reads it through and names its path the loud `unreadable` (co-final-product-96-C1-1)"
+  },
+  {
+    "id": "cofp96-c2-1-lstat-guard-back-to-pathlib",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/status_report.py",
+    "old": "        try:\n            mode = os.lstat(entry).st_mode\n        except OSError:\n            mode = None  # cannot be told: read as before, the read's own fault rises\n        if mode is not None and not stat.S_ISDIR(mode) and not stat.S_ISLNK(mode):\n            continue  # a stray file among the runs (.DS_Store) is no run\n",
+    "new": "        if not entry.is_symlink() and not entry.is_dir():\n            continue  # a stray file among the runs (.DS_Store) is no run\n",
+    "tests": [
+      "tests/unit/test_co_final_product_96_round.py::test_a_runs_folder_that_cannot_be_searched_keeps_its_records_loud"
+    ],
+    "why": "the guard back on pathlib, outside the walk's try: an entry of a runs' folder that can be listed and not searched cannot be told (pathlib's answer depends on the Python — under 3.11 and 3.12 `is_symlink` raises PermissionError out of the walk, the status exits 2 with an internal error, under 3.14 and 3.15 it answers False and every entry is passed over in silence, a run directory's true `unreadable` gone) where the lstat of co-final-product-49's fix dc5ed108 keeps every record loud as the base answers (co-final-product-96-C2-1)"
+  }
+]

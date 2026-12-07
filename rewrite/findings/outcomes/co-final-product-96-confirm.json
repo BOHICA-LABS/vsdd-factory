@@ -1,0 +1,8 @@
+[
+  {
+    "id": "co-final-product-69-C2-1",
+    "outcome": "not-fixed",
+    "what_was_done": "The product line is narrowed and the rider's two remarks are made, but the narrowing has no test that fails without it and no break row. In next/plugins/vsdd-factory/py/vsdd/state/status_report.py::_wave_stories the except now reads `except (StoreError, OSError):`. Measured in a scratch clone of the mark 2aad9c19. (1) With `except Exception:` put back, tests/unit/test_co_final_product_15_round.py, tests/unit/test_status_report.py, tests/hooks/test_status_briefing.py, tests/unit/test_fix_route_blocked_fix_story.py and tests/unit/test_status_cmd.py stay green (96 passed), so nothing measures that a fault of the code itself now rises. (2) With `except StoreError:` (the OSError arm dropped), the same 96 tests stay green. None of the 12 rows of next/tests/unit/co_final_product_15_breaks.json undoes the narrowing: the four re-anchored rows carry the narrowed line in both old and new. The rider's rule 'A PRODUCT LINE YOU CHANGE FOR IT HAS A TEST THAT FAILS WITHOUT IT AND A ROW OF BREAKS' is not met for that line. The new docstring of test_an_unreadable_decision_store_keeps_the_open_waves_counts says the guard's kinds are a shape 'the pinned answer carries', and that test does not pin them. Made and held: the O3 test (red under its row), the docstring sentence on _blocked's catch-all, and the four re-anchored rows plus the new one (run_breaks 12/12 held).",
+    "where": "next/tests/unit/test_co_final_product_15_round.py and next/tests/unit/co_final_product_15_breaks.json (the guard in next/plugins/vsdd-factory/py/vsdd/state/status_report.py::_wave_stories)"
+  }
+]

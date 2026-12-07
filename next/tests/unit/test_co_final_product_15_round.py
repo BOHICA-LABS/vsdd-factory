@@ -419,7 +419,13 @@ def test_an_unreadable_decision_store_keeps_the_open_waves_counts(tmp_path):
     round's base d847f584 and on its last mark 903583ed, equal). With the
     guard taken out the whole cycle section fails (``cycle`` is None); with
     the guard answering a rejection the fix story leaves the counts: the
-    two break rows cofp69-c2-1-*."""
+    two break rows cofp69-c2-1-*. Two shapes the pinned answer carries, as
+    the independent reviewer asked it be said: the wave reads ``blocked:
+    0`` with the unreadable store — the open blocked decision goes
+    uncounted by ``_blocked``'s own catch-all, the base's answer — and the
+    guard names the store's own errors (``StoreError``) and the file
+    system's (``OSError``) and no more, so a fault of the code itself
+    rises as every other fault of the status does."""
     from tests.unit.test_fix_route_blocked_fix_story import (
         CYCLE,
         FIX,
@@ -438,4 +444,122 @@ def test_an_unreadable_decision_store_keeps_the_open_waves_counts(tmp_path):
     assert obj["cycle"]["wave"] == {
         "id": WAVE, "stories": 2, "delivered": 1, "blocked": 0,
     }, obj["cycle"]["wave"]
+    assert [row["id"] for row in obj["stories"]] == [MEMBER, FIX], obj["stories"]
+
+
+def test_the_wave_counts_leave_a_position_fault_uncounted(tmp_path):
+    """The independent reviewer's break O3 (co-final-product-69-C2-1's
+    rider): the wave's counts hold a fault of the position's own read
+    without counting the story delivered — the ``except`` of _wave_counts
+    answers ``""``, and a story that is not delivered and not blocked is
+    counted in neither figure. In the leg's state A the fix story's green
+    evidence record does not parse (the story holds a worktree and a
+    delivery base, so the lookup reads its evidence directory), the
+    position raises, and the wave reads ``{'id': 'W-01', 'stories': 2,
+    'delivered': 2, 'blocked': 1}`` — the blocked fix story counted as
+    delivered by the product's own rule. With the except answering
+    ``delivered`` the ``elif`` is skipped and the wave reads
+    ``blocked: 0``: the break row cofp69-c2-1-o3-position-fault-reads-
+    delivered."""
+    import subprocess
+
+    from tests.unit.test_fix_route_blocked_fix_story import (
+        CYCLE,
+        FIX,
+        MEMBER,
+        WAVE,
+        _leg,
+    )
+
+    root = _leg(tmp_path)
+    _wave_run_record(root)
+    # the readings the green lookup needs before it reads the records: the
+    # story's worktree holds a head, the closure's delivery a base
+    tree = root / ".worktrees" / FIX
+    tree.mkdir(parents=True)
+    env = {
+        "GIT_CONFIG_GLOBAL": str(tmp_path / "gitconfig"),
+        "GIT_CONFIG_NOSYSTEM": "1",
+        "HOME": str(tmp_path),
+    }
+    subprocess.run(["git", "init", "-q"], cwd=tree, check=True, env=env)
+    (tree / "f.txt").write_text("x", encoding="utf-8")
+    subprocess.run(["git", "add", "f.txt"], cwd=tree, check=True, env=env)
+    subprocess.run(
+        ["git", "-c", "user.name=t", "-c", "user.email=t@x", "commit", "-qm", "a"],
+        cwd=tree, check=True, env=env,
+    )
+    from vsdd.state.cycles import closure_update
+
+    closure_update(root, CYCLE, "story", FIX,
+                   lambda record: record.setdefault("delivery", {}).update({"base": "0" * 40}))
+    (root / ".factory" / "local" / "evidence" / FIX).mkdir(parents=True, exist_ok=True)
+    (root / ".factory" / "local" / "evidence" / FIX / "green.000000000000.json").write_text(
+        "{not json", encoding="utf-8")
+    obj = status(root)
+    assert obj["cycle"] is not None, obj
+    assert obj["cycle"]["wave"] == {
+        "id": WAVE, "stories": 2, "delivered": 2, "blocked": 1,
+    }, obj["cycle"]["wave"]
+    # the Stories block's own read answers the empty position for the story
+    # whose position faulted (its own guard, unchanged)
+    assert [row["id"] for row in obj["stories"]] == [MEMBER, FIX], obj["stories"]
+    assert obj["stories"][1]["position"] == "", obj["stories"]
+
+
+def test_a_code_fault_in_the_decision_read_fails_the_cycle_section(
+        tmp_path, monkeypatch):
+    """co-final-product-69-C2-1, the narrowing held: the guard around the
+    read of a story's blocking decision names the store's errors
+    (``StoreError``) and the file system's (``OSError``), and a fault of the
+    code itself rises as every other fault of the status does — a
+    ``TypeError`` from that read fails the whole cycle section (``cycle``
+    is None, one ``section_failed`` problem carries the fault's text), where
+    the first cut's wide ``except Exception`` swallowed it and kept the
+    section standing. _wave_stories imports the read at call time, so the
+    patch on the module reaches it."""
+    import vsdd.state.story_unit as story_unit
+
+    from tests.unit.test_fix_route_blocked_fix_story import _leg
+
+    root = _leg(tmp_path)
+    _wave_run_record(root)
+
+    def _broken_read(*args, **kwargs):
+        raise TypeError("a fault of the code itself")
+
+    monkeypatch.setattr(story_unit, "unit_decisions", _broken_read)
+    obj = status(root)
+    assert obj["cycle"] is None, obj["cycle"]
+    named = [p for p in obj["problems"] if p["code"] == "section_failed"]
+    assert any("a fault of the code itself" in p["text"] for p in named), \
+        obj["problems"]
+
+
+def test_an_os_error_of_the_decision_read_keeps_the_open_waves_counts(
+        tmp_path, monkeypatch):
+    """co-final-product-69-C2-1, the narrowing held: the file system's own
+    error is one the guard catches by name — a ``PermissionError`` from the
+    read of a story's blocking decision keeps the open wave's counts and its
+    Stories block, where an except narrowed to ``StoreError`` alone (the
+    break row cofp69-c2-1-os-error-arm-dropped) fails the whole cycle
+    section. On the mark's code the wave read ``{'id': 'W-01',
+    'stories': 2, 'delivered': 2, 'blocked': 1}`` — the stand-in also
+    reaches the position's read, whose own except answers ``''`` — so only
+    the stories' presence is pinned here, not the delivered figure."""
+    import vsdd.state.story_unit as story_unit
+
+    from tests.unit.test_fix_route_blocked_fix_story import FIX, MEMBER, _leg
+
+    root = _leg(tmp_path)
+    _wave_run_record(root)
+
+    def _denied_read(*args, **kwargs):
+        raise PermissionError(13, "Permission denied")
+
+    monkeypatch.setattr(story_unit, "unit_decisions", _denied_read)
+    obj = status(root)
+    assert obj["cycle"] is not None, obj
+    wave = obj["cycle"]["wave"]
+    assert wave is not None and wave["stories"] == 2, wave
     assert [row["id"] for row in obj["stories"]] == [MEMBER, FIX], obj["stories"]

@@ -1,0 +1,32 @@
+[
+  {
+    "id": "co-final-product-96-C1-1",
+    "origin": "co-final-product-96, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/status_report.py::_push_part (tests: next/tests/unit/test_co_final_product_96_round.py)",
+    "problem": "Caused by this round's fix of ORCH-875. No test reaches the `not entry.is_symlink()` operand of the new guard in _push_part. In a scratch clone of the mark 2aad9c19 the guard was written `if not entry.is_dir():`. Then tests/unit/test_co_final_product_96_round.py, tests/unit/test_status_report.py and tests/hooks/test_status_briefing.py stay green (52 passed). The landed test_a_symlinked_run_entry_is_read_through links a run directory, for which is_dir() is already true. The operand decides only a symlink whose target is no directory. That case was played through the real bin/vsdd status --json on the base 163bb96f and on the mark: a link r-20261206-1400-cc to a plain file among the runs is read through and named `unreadable` on both. Under `if not entry.is_dir()` it would be passed over in silence. So nothing measures the rider's 'a symlinked entry is read as today' for that shape.",
+    "proposed_resolution": "In next/tests/unit/test_co_final_product_96_round.py add test_a_symlink_to_a_plain_file_among_the_runs_is_read_through. In the world of _world_with_runs, link runs_dir / 'r-20261206-1400-cc' to a plain file under tmp_path. Expect, through status_report.status or the real status --json, an `unreadable` problem whose text names r-20261206-1400-cc, as on the base. Add a row to next/tests/unit/co_final_product_96_breaks.json: old `        if not entry.is_symlink() and not entry.is_dir():\\n` (it stands once), new `        if not entry.is_dir():\\n`, and that test.",
+    "packages": ["S2c"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-96-C1-2",
+    "origin": "co-final-product-96, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_co_final_product_96_round.py (module docstring; docstring of test_plain_files_among_the_runs_are_no_unreadable_record)",
+    "problem": "Caused by this round's fix of ORCH-875. Two sentences of the round's own test file say what was not measured. (1) The docstring of test_plain_files_among_the_runs_are_no_unreadable_record says 'On the base 163bb96f the same world named three plain files `unreadable`'. The test's world holds two plain files, Thumbs.db and r-20261206-1200-aa. The base names three `unreadable` there: those two and the damaged run directory r-20261206-1300-bb. With the guard taken out the test reads `assert 3 == 1`, and the three texts name exactly those. (2) The module docstring calls the guard 'the one rule the close's own walk and `runs_list` hold'. On this base state/runs.py::runs_list holds no such rule: it reads every entry, and a plain file there is the StoreCorrupt behind the survey_build_corrupt the briefing still prints. The close's walk, state/cycles.py::_runs_walk, reads `if not entry.is_dir()` and has no symlink operand. The guard's wording is co-final-product-49's runs_list, which is not stacked under this base.",
+    "proposed_resolution": "Docstrings only. (1) 'the same world named both plain files `unreadable` beside the damaged record, three in all'. (2) 'the rule co-final-product-49 gives runs_list, word for word; the close's own walk passes a plain file over too'.",
+    "packages": ["S2c"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-96-C1-3",
+    "origin": "co-final-product-96, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/status_survey_build.py::problems",
+    "problem": "Not caused by co-final-product-96; met while playing ORCH-875. The problem survey_build_corrupt carries the section's error text as its `fix`: `\"fix\": str(key.get(\"error\", \"\") or \"run /vsdd-factory:status --fix\")`. So the briefing and plain `vsdd status` print a 'Fix:' that is no remedy. Measured through the real bin/vsdd and the briefing on the base 163bb96f and on co-final-product-96's mark alike, with a Thumbs.db among the runs: 'Problem: the survey's story frame could not be read Fix: <root>/.factory/local/runs/Thumbs.db/run.json: cannot be read: [Errno 20] Not a directory: ...'. rewrite/spec/commands/status.md says each problem comes 'with the command that fixes it'. The Thumbs.db cause goes once co-final-product-49's runs_list guard is stacked. The problem's form stays for every corrupt store the section reads, such as a lock.json that does not parse.",
+    "proposed_resolution": "In status_survey_build.problems put the error into the problem's text, as `the survey's story frame could not be read: <error>`. Give `fix` a remedy: the `unreadable` form's 'restore the record from git or repair it; vsdd status lists the rest', or 'run /vsdd-factory:status --fix' where the repair heals it. Pin it in tests/unit/test_survey_upkeep_status.py::test_a_reader_fault_is_the_sections_corrupt_state: the fix is no error text, and the text names the path. Add a break row that puts the error back into `fix`.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  }
+]

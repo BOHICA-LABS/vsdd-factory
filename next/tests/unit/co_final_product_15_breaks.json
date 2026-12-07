@@ -23,7 +23,7 @@
   {
     "id": "cofp15-wave-units-members-alone",
     "file": "next/plugins/vsdd-factory/py/vsdd/state/status_report.py",
-    "old": "    for story in cycle_units(root, cycle_id, \"wave\", wave):\n        if story in stories:\n            continue\n        # A blocking decision the person settled with a descope (its status\n        # `rejected`, `vsdd decide blocked.<story> descope`) names the story\n        # the next survey's admit_units takes out of the wave (P11); the\n        # closure is marked descoped only then, and `cycle_units` answers\n        # the story until then — the wave's units leave it out already\n        # (co-final-product-69-C1-1).\n        try:\n            blocking = unit_decisions(root, cycle_id, story).get(\"blocking\") or {}\n        except Exception:  # an unreadable store is no rejection (C1-1)\n            blocking = {}\n        if str(blocking.get(\"status\", \"\")) == \"rejected\":\n            continue\n        stories.append(story)\n    return stories\n",
+    "old": "    for story in cycle_units(root, cycle_id, \"wave\", wave):\n        if story in stories:\n            continue\n        # A blocking decision the person settled with a descope (its status\n        # `rejected`, `vsdd decide blocked.<story> descope`) names the story\n        # the next survey's admit_units takes out of the wave (P11); the\n        # closure is marked descoped only then, and `cycle_units` answers\n        # the story until then — the wave's units leave it out already\n        # (co-final-product-69-C1-1).\n        try:\n            blocking = unit_decisions(root, cycle_id, story).get(\"blocking\") or {}\n        except (StoreError, OSError):  # an unreadable store is no rejection (C1-1)\n            blocking = {}\n        if str(blocking.get(\"status\", \"\")) == \"rejected\":\n            continue\n        stories.append(story)\n    return stories\n",
     "new": "    return stories\n",
     "tests": [
       "tests/unit/test_co_final_product_15_round.py::test_the_open_waves_counts_and_stories_name_the_admitted_fix_story"
@@ -63,7 +63,7 @@
   {
     "id": "cofp69-c1-1-rejected-decision-skip-removed",
     "file": "next/plugins/vsdd-factory/py/vsdd/state/status_report.py",
-    "old": "        try:\n            blocking = unit_decisions(root, cycle_id, story).get(\"blocking\") or {}\n        except Exception:  # an unreadable store is no rejection (C1-1)\n            blocking = {}\n        if str(blocking.get(\"status\", \"\")) == \"rejected\":\n            continue\n",
+    "old": "        try:\n            blocking = unit_decisions(root, cycle_id, story).get(\"blocking\") or {}\n        except (StoreError, OSError):  # an unreadable store is no rejection (C1-1)\n            blocking = {}\n        if str(blocking.get(\"status\", \"\")) == \"rejected\":\n            continue\n",
     "new": "",
     "tests": [
       "tests/unit/test_co_final_product_15_round.py::test_a_settled_descope_leaves_the_counts_before_the_survey"
@@ -93,7 +93,7 @@
   {
     "id": "cofp69-c2-1-guard-taken-out",
     "file": "next/plugins/vsdd-factory/py/vsdd/state/status_report.py",
-    "old": "        try:\n            blocking = unit_decisions(root, cycle_id, story).get(\"blocking\") or {}\n        except Exception:  # an unreadable store is no rejection (C1-1)\n            blocking = {}\n",
+    "old": "        try:\n            blocking = unit_decisions(root, cycle_id, story).get(\"blocking\") or {}\n        except (StoreError, OSError):  # an unreadable store is no rejection (C1-1)\n            blocking = {}\n",
     "new": "        blocking = unit_decisions(root, cycle_id, story).get(\"blocking\") or {}\n",
     "tests": [
       "tests/unit/test_co_final_product_15_round.py::test_an_unreadable_decision_store_keeps_the_open_waves_counts"
@@ -103,11 +103,41 @@
   {
     "id": "cofp69-c2-1-unreadable-store-read-as-a-rejection",
     "file": "next/plugins/vsdd-factory/py/vsdd/state/status_report.py",
-    "old": "        except Exception:  # an unreadable store is no rejection (C1-1)\n            blocking = {}\n",
-    "new": "        except Exception:  # an unreadable store is no rejection (C1-1)\n            blocking = {\"status\": \"rejected\"}\n",
+    "old": "        except (StoreError, OSError):  # an unreadable store is no rejection (C1-1)\n            blocking = {}\n",
+    "new": "        except (StoreError, OSError):  # an unreadable store is no rejection (C1-1)\n            blocking = {\"status\": \"rejected\"}\n",
     "tests": [
       "tests/unit/test_co_final_product_15_round.py::test_an_unreadable_decision_store_keeps_the_open_waves_counts"
     ],
     "why": "an unreadable decision store is read as a rejection: the fix story whose decision record does not parse leaves the open wave's counts and the Stories block, where it stays counted and listed (co-final-product-69-C2-1)"
+  },
+  {
+    "id": "cofp69-c2-1-o3-position-fault-reads-delivered",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/status_report.py",
+    "old": "        try:\n            pos = position(root, cycle_id, str(story))\n        except Exception:\n            pos = \"\"\n        if pos == \"delivered\":\n",
+    "new": "        try:\n            pos = position(root, cycle_id, str(story))\n        except Exception:\n            pos = \"delivered\"\n        if pos == \"delivered\":\n",
+    "tests": [
+      "tests/unit/test_co_final_product_15_round.py::test_the_wave_counts_leave_a_position_fault_uncounted"
+    ],
+    "why": "the wave's counts hold a fault of the position's own read without counting the story delivered: with the except answering `delivered` the blocked fix story whose position faulted is counted by the first arm, the `elif` is skipped and the wave reads `blocked: 0`, where the mark reads `blocked: 1` (the independent reviewer's break O3 beside co-final-product-69-C2-1)"
+  },
+  {
+    "id": "cofp69-c2-1-guard-catches-every-exception",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/status_report.py",
+    "old": "        except (StoreError, OSError):  # an unreadable store is no rejection (C1-1)\n",
+    "new": "        except Exception:  # an unreadable store is no rejection (C1-1)\n",
+    "tests": [
+      "tests/unit/test_co_final_product_15_round.py::test_a_code_fault_in_the_decision_read_fails_the_cycle_section"
+    ],
+    "why": "the guard catches every exception again: a fault of the factory's own code on the read of a story's blocking decision (here a TypeError) is swallowed and the cycle section stands, where the narrowed guard lets it rise as the `section_failed` problem of the status (co-final-product-69-C2-1)"
+  },
+  {
+    "id": "cofp69-c2-1-os-error-arm-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/status_report.py",
+    "old": "        except (StoreError, OSError):  # an unreadable store is no rejection (C1-1)\n",
+    "new": "        except StoreError:  # an unreadable store is no rejection (C1-1)\n",
+    "tests": [
+      "tests/unit/test_co_final_product_15_round.py::test_an_os_error_of_the_decision_read_keeps_the_open_waves_counts"
+    ],
+    "why": "the file system's arm of the guard is dropped: a PermissionError on the read of a story's blocking decision fails the whole cycle section, where the guard that names the store's errors and the file system's keeps the open wave's counts and both stories (co-final-product-69-C2-1)"
   }
 ]

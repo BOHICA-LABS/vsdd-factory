@@ -1,0 +1,20 @@
+[
+  {
+    "id": "co-final-product-69-C2-1",
+    "outcome": "fixed",
+    "what_was_done": "Tests only, no product line changed. In next/tests/unit/test_co_final_product_15_round.py, on the leg's state A (root = _leg(tmp_path), then _wave_run_record(root)): added test_a_code_fault_in_the_decision_read_fails_the_cycle_section, whose monkeypatch stand-in on vsdd.state.story_unit.unit_decisions (reached at call time by _wave_stories) raises TypeError('a fault of the code itself'); the test expects status(root)['cycle'] is None and a section_failed problem whose text carries the fault — this fails with the guard back at `except Exception:` (break row cofp69-c2-1-guard-catches-every-exception). Added test_an_os_error_of_the_decision_read_keeps_the_open_waves_counts, the same stand-in raising PermissionError(13, 'Permission denied'); the test expects cycle not None, cycle.wave.stories == 2 and the Stories ids [MEMBER, FIX], the delivered figure not pinned — this fails with the OSError arm dropped (break row cofp69-c2-1-os-error-arm-dropped, new `except StoreError:`). Both rows in next/tests/unit/co_final_product_15_breaks.json carry old `        except (StoreError, OSError):  # an unreadable store is no rejection (C1-1)\\n`, which stands once in the product file. run_breaks over the table: 14/14 held (every row red in a scratch clone), the twelve that stood before among them; the two new tests are green on the tree as it stands; the docstring sentence on _blocked's catch-all and the O3 test of the earlier pass stand untouched.",
+    "where": "next/tests/unit/test_co_final_product_15_round.py::test_a_code_fault_in_the_decision_read_fails_the_cycle_section and ::test_an_os_error_of_the_decision_read_keeps_the_open_waves_counts; next/tests/unit/co_final_product_15_breaks.json rows cofp69-c2-1-guard-catches-every-exception and cofp69-c2-1-os-error-arm-dropped"
+  },
+  {
+    "id": "co-final-product-96-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "Added test_a_symlink_to_a_plain_file_among_the_runs_is_read_through in next/tests/unit/test_co_final_product_96_round.py: in the world of _world_with_runs it links runs_dir / 'r-20261206-1400-cc' to a plain file under tmp_path and expects, through status_report.status, an `unreadable` problem whose text names r-20261206-1400-cc, as on the base. Green on the tree as it stands; red with the operand dropped (break row or875-symlink-to-plain-file-passed-over in next/tests/unit/co_final_product_96_breaks.json, old `        if not entry.is_symlink() and not entry.is_dir():\\n`, which stands once, new `        if not entry.is_dir():\\n`). run_breaks over the table: 2/2 held, the row or875-stray-file-guard-taken-out that stood before among them.",
+    "where": "next/tests/unit/test_co_final_product_96_round.py::test_a_symlink_to_a_plain_file_among_the_runs_is_read_through; next/tests/unit/co_final_product_96_breaks.json row or875-symlink-to-plain-file-passed-over"
+  },
+  {
+    "id": "co-final-product-96-C1-2",
+    "outcome": "fixed",
+    "what_was_done": "Docstrings only, no assertion touched. Part (1): the docstring of test_plain_files_among_the_runs_are_no_unreadable_record now says 'On the base 163bb96f the same world named both plain files ``unreadable`` beside the damaged record, three in all', where the world holds two plain files and the damaged run directory r-20261206-1300-bb. Part (2): the module docstring now says the guard is 'the rule co-final-product-49 gives ``runs_list``, word for word; the close's own walk passes a plain file over too' instead of 'the one rule the close's own walk and ``runs_list`` hold', which named a runs_list rule that is not on this base.",
+    "where": "next/tests/unit/test_co_final_product_96_round.py, the module docstring and the docstring of test_plain_files_among_the_runs_are_no_unreadable_record"
+  }
+]

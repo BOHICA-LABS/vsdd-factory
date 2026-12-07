@@ -19,6 +19,7 @@ from __future__ import annotations
 import importlib
 import json
 import os
+import stat
 import subprocess
 from dataclasses import dataclass
 from pathlib import Path
@@ -424,6 +425,7 @@ def _wave_stories(root: Path, cycle_id: str, wave: str) -> list[str]:
             continue
         stories.append(story)
     from .story_unit import unit_decisions
+    from .store import StoreError
     from .surveys.units import cycle_units
 
     for story in cycle_units(root, cycle_id, "wave", wave):
@@ -437,7 +439,7 @@ def _wave_stories(root: Path, cycle_id: str, wave: str) -> list[str]:
         # (co-final-product-69-C1-1).
         try:
             blocking = unit_decisions(root, cycle_id, story).get("blocking") or {}
-        except Exception:  # an unreadable store is no rejection (C1-1)
+        except (StoreError, OSError):  # an unreadable store is no rejection (C1-1)
             blocking = {}
         if str(blocking.get("status", "")) == "rejected":
             continue
@@ -784,7 +786,12 @@ _QUIET_PUSH_STATES = frozenset({"off", "no_remote", "synced", "team", ""})
 
 def _push_part(obj: dict, root: Path, problems: list[dict]) -> None:
     """The push the checkpoint stored in the newest run record (the
-    briefing's push source); a stored push that is not quiet is a problem."""
+    briefing's push source); a stored push that is not quiet is a problem.
+    An entry of the runs' directory that is neither a directory nor a
+    symlink is passed over, as the close's own walk passes one over; an
+    entry that cannot be told (its own lstat fails) is read as before, so
+    the read's own fault rises; a run directory's own damaged record stays
+    the loud ``unreadable`` (5.1)."""
     from . import runs as runs_store
     from .store import StoreCorrupt
 
@@ -795,6 +802,12 @@ def _push_part(obj: dict, root: Path, problems: list[dict]) -> None:
         return
     records: list[dict] = []
     for entry in entries:
+        try:
+            mode = os.lstat(entry).st_mode
+        except OSError:
+            mode = None  # cannot be told: read as before, the read's own fault rises
+        if mode is not None and not stat.S_ISDIR(mode) and not stat.S_ISLNK(mode):
+            continue  # a stray file among the runs (.DS_Store) is no run
         try:
             record = runs_store.run_read(root, entry.name)
         except StoreCorrupt as exc:
