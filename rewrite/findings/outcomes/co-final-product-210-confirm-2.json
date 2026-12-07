@@ -1,0 +1,14 @@
+[
+ {
+  "id": "ORCH-1105",
+  "outcome": "not-fixed",
+  "what_was_done": "Parts (a) and (b) of the last check are fixed: the 3-then-19 world keeps the account, the position, the failing-gates block and all nineteen lines (test red under a break that pays the count line without room), lines_last is pinned (the count line says 17), and the tail no longer counts the hidden lines (rows held; breaks tool 51/51). Not fixed: this pass made the payment of the earlier measures' lines all-or-none. packets.py::_fit says them only when every one fits in the room left (`if sum(_bytes(d_all[at]) + 1 for at in order) <= left`), and otherwise hides all of them behind the count line, however much room is left. Ruling (e) says 'the also-said lines take what room is left, the count of the rest said', and the page clause says 'an earlier measure's while the packet's budget bears them, the rest counted'. Measured through the real vsdd survey story and checkpoint story on the mark 0c6aa49c, against e93820dd. (1) The world of test_two_earlier_measures_at_the_caps_leave_the_blocks_standing: the packet is 3,427 bytes, no earlier line is said, and the count line says 34, so about 7,500 bytes go unused. e93820dd says 17 lines and counts 17 (10,652 bytes). (2) [half rule + twelve 400-character lines], then [half rule + ten others]: 6,994 bytes, all twelve earlier lines counted. e93820dd says nine and counts 3 (10,818 bytes). That test's docstring ('the earlier measures' lines say what room is left') and the module docstring no longer say what the code does. No test pins where the count line stands: moving it to the block's end (`at == len(d_all) - 1`) leaves the test file at 81 passed.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/packets.py"
+ },
+ {
+  "id": "co-final-product-210-C1-3",
+  "outcome": "not-fixed",
+  "what_was_done": "Parts (2) (the unreachable for-else is gone) and (3) (the module docstring clause) are fixed. Part (1) is not held. test_the_pool_without_a_count_spared_no_line renders its four dicts with plenty of room, where a line marked as an earlier measure's reads the same as a last measure's ('The red gate also said: <line>'), so it cannot see the mark it is meant to pin. With `or isinstance(last_count, bool)` taken out of the guard in packets.py::_no_red_words, tests/unit/test_fix_blocked_step_opens.py still reads 81 passed. With the range clause `or not 0 <= last_count <= len(pool)` taken out, it also reads 81 passed. Only the case with no key at all is held (row c1-3-facts-without-the-count-hide-their-lines, through test_the_pool_without_a_count_yields_last).",
+  "where": "next/tests/unit/test_fix_blocked_step_opens.py"
+ }
+]

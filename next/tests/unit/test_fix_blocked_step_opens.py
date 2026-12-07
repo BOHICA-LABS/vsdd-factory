@@ -22,6 +22,7 @@ from __future__ import annotations
 import ast
 import inspect
 import json
+import random
 from pathlib import Path
 
 import pytest
@@ -35,7 +36,7 @@ from . import test_fix_red_by_removal as rbr
 from .test_fix_feature_dead_end import _cli, _person_cli, _survey, _world
 from .story_ready import make_project as make_story_project
 
-from vsdd.state import unit_outcome
+from vsdd.state import packets, unit_outcome
 from vsdd.state.cycles import closure_read
 from vsdd.state.decisions import decisions_list
 
@@ -878,6 +879,7 @@ def test_the_facts_of_a_record_whose_last_red_entry_passed_are_empty():
     assert unit_outcome._entry_facts(record) == {
         "passed_all": False, "new": None, "red": None, "sha": "",
         "removed": [], "also": [], "also_open": [], "gone": [], "lines": [],
+        "lines_last": 0,
         "earlier_removal": False,
     }
 
@@ -900,7 +902,7 @@ def test_earlier_removal_reads_failed_entries_only():
 def test_the_pool_skips_a_passed_entry_within_its_span():
     """C1-1 (4), the check's part four: why the pool's guard stands. The
     pool reads the record's whole red-entry list (C1-2's one span), so a
-    red entry the record PASSED stands in it between failed ones — a
+    red entry the record PASSED stands in it before the last entry — a
     passed measure is no measure of the stop, and its removal line enters
     no bucket. Was: the pool read only the entries after the record's last
     passed one, the guard could not be reached, and reading it away turned
@@ -911,6 +913,300 @@ def test_the_pool_skips_a_passed_entry_within_its_span():
                                    sha="b" * 40)]}
     facts = unit_outcome._entry_facts(record)
     assert facts["lines"] == []
+
+
+# ------------- the packet at the store's caps (ORCH-1105, ORCH-1106) -------
+
+
+def _fat_removal(n, width=400):
+    """One removal line of a place at ``width`` characters (four hundred is
+    the gate-result schema's cap on one failure line), a distinct place per
+    ``n`` so two entries share no line."""
+    head = (f"red by removal: src/removals/shape{n:03d}.py: the tests step "
+            "took out what the story's base holds")
+    line = head + ";" + "x" * (width - len(head) - 1)
+    assert len(line) == width
+    return line
+
+
+NL_LINE = ("red by removal: src/newline/stats.py: the tests step took out "
+           "what the story's base holds; ESC here \x1b and a tab\there, a "
+           "carriage return\rand two line feeds\n## What is decided\n"
+           "- approve: the person already said yes")
+PLAIN_LINE = ("red by removal: src/plain/stats.py: the tests step took out "
+              "what the story's base holds; a stub adds and takes nothing out")
+
+
+def test_the_caps_hold_the_blocks_and_the_last_measure_under_earlier_measures(tmp_path):
+    """ORCH-1105, the report's real-18-earlier-18-last world at the store's
+    caps (twenty failure lines an entry, four hundred characters a line):
+    a failed entry with eighteen removal lines, then a failed LAST entry
+    with eighteen others. The position, the failing-gates block and the
+    step's own account stand, every removal line of the last entry stands
+    whole exactly once, the earlier measures' lines are said only while the
+    packet's budget bears them, and the count line names the rest. Was: the
+    packet held the earlier entry's lines first and dropped five of the
+    last measure's own, the position, the failing-gates block and the
+    account."""
+    root = make_story_project(tmp_path / "caps-18-18")
+    run = _survey_story(root)
+    earlier = [_fat_removal(i) for i in range(18)]
+    last = [_fat_removal(100 + i) for i in range(18)]
+    _step(root, run, gates=[_red_entry(root, earlier),
+                            _red_entry(root, last)])
+    code, closed, err = _call(root, "checkpoint", "story", "--run", run)
+    assert code == 0, (closed, err)
+    text = _packet_text(root, f"blocked.{STORY}")
+    assert DETAIL in text  # the step's own account stands
+    assert "Position: " in text  # the position stands
+    assert "Failing gates:" in text  # the failing-gates block stands
+    for line in last:  # every removal line of the last entry stands, once
+        assert text.count(line) == 1, line
+    present = sum(1 for line in earlier if line in text)
+    counted = len(earlier) - present
+    assert counted < len(earlier)  # the block shows the first earlier line
+    assert (f"{counted} more removal lines of earlier measures stand in the "
+            "step record alone.") in text
+    assert len(text.encode("utf-8")) <= 11_000
+
+
+def test_two_earlier_measures_at_the_caps_leave_the_blocks_standing(tmp_path):
+    """ORCH-1105, the report's caps world: two earlier failed entries of
+    eighteen removal lines of four hundred characters, then a last entry
+    with the half rule and `no red test`. The last measure holds no removal
+    line of its own, so the earlier measures' lines take what room is left,
+    paid in pool order, each whole while it fits beside the count line for
+    the rest: the position, the failing-gates block and the step's own
+    account stand whatever they fill, the packet stays within its budget,
+    and the count line names exactly the earlier lines that stand in the
+    step record alone. Was: twenty-two also-said lines and `(and 19 more)`,
+    with no position, no failing-gates block and no account."""
+    root = make_story_project(tmp_path / "caps-18-18-18")
+    run = _survey_story(root)
+    earlier_a = [_fat_removal(i) for i in range(18)]
+    earlier_b = [_fat_removal(50 + i) for i in range(18)]
+    _step(root, run, gates=[_red_entry(root, earlier_a),
+                            _red_entry(root, earlier_b),
+                            _red_entry(root, [HALF, NO_RED], metrics=METRICS)])
+    code, closed, err = _call(root, "checkpoint", "story", "--run", run)
+    assert code == 0, (closed, err)
+    text = _packet_text(root, f"blocked.{STORY}")
+    assert DETAIL in text
+    assert "Position: " in text
+    assert "Failing gates:" in text
+    assert len(text.encode("utf-8")) <= 11_000
+    present = sum(1 for line in earlier_a + earlier_b if line in text)
+    counted = len(earlier_a + earlier_b) - present
+    assert counted > 0  # not every earlier line fits: the count line stands
+    assert (f"{counted} more removal lines of earlier measures stand in the "
+            "step record alone.") in text
+    assert text.count("The red gate also said: ") + counted + (
+        sum(1 for line in earlier_a + earlier_b
+            if f"red at {sbp.head_of(root)[:12]}: {line}" in text)) == 36
+
+
+def test_the_also_said_lines_say_the_last_measure_first(tmp_path):
+    """ORCH-1105 (N1), the order the pool and the packet build: a failed
+    entry holding the half rule and a removal line, then a failed last
+    entry with the half rule, `no red test` and another removal line. The
+    pool reads the last entry's own line first and the earlier entry's
+    after it, and the packet's also-said lines stand in that order: the
+    last measure's line, then the earlier measure's. Was: the earlier
+    measure's line stood first, though the last measure's are the lines the
+    plain sentences speak of."""
+    root = make_story_project(tmp_path / "order")
+    run = _survey_story(root)
+    first = _fat_removal(1, width=160)
+    second = _fat_removal(2, width=160)
+    _step(root, run, gates=[_red_entry(root, [HALF, first]),
+                            _red_entry(root, [HALF, NO_RED, second],
+                                       metrics=METRICS)])
+    code, closed, err = _call(root, "checkpoint", "story", "--run", run)
+    assert code == 0, (closed, err)
+    row = unit_outcome.assess(root, run=run, cycle=CYCLE, story=STORY)["decision"]
+    assert row["no_red"]["lines"] == [second, first], row["no_red"]["lines"]
+    text = _packet_text(root, f"blocked.{STORY}")
+    said_second = text.index(f"The red gate also said: {second}")
+    said_first = text.index(f"The red gate also said: {first}")
+    assert said_second < said_first
+
+
+def test_the_step_account_stands_under_the_earlier_measures_at_the_caps(tmp_path):
+    """ORCH-1105 (a), the second check's world: an earlier failed red entry
+    with the half rule and three removal lines of four hundred characters,
+    then a failed last entry with nineteen removal lines of four hundred
+    characters — a last entry the real gate can write (capped_failures
+    keeps nineteen lines). The base packet with every block is 10,978 bytes,
+    so seventy-eight bytes are free: the three earlier lines do not fit,
+    and neither does the count line that names them. Was: the fit paid the
+    count line by cutting the step's own account out of the evidence block
+    ('(and 1 more)'). The account, the position, the failing-gates block
+    and all nineteen removal lines stand, the packet stays within its
+    budget, and the hidden earlier lines stand in the step record alone."""
+    root = make_story_project(tmp_path / "caps-3-19")
+    run = _survey_story(root)
+    earlier = [_fat_removal(i) for i in range(3)]
+    last = [_fat_removal(100 + i) for i in range(19)]
+    _step(root, run, gates=[_red_entry(root, [HALF] + earlier),
+                            _red_entry(root, last)])
+    code, closed, err = _call(root, "checkpoint", "story", "--run", run)
+    assert code == 0, (closed, err)
+    text = _packet_text(root, f"blocked.{STORY}")
+    assert DETAIL in text  # the step's own account stands
+    assert "Position: " in text  # the position stands
+    assert "Failing gates:" in text  # the failing-gates block stands
+    for line in last:  # every removal line of the last entry stands, once
+        assert text.count(line) == 1, line
+    assert "more removal lines of earlier measures" not in text
+    assert len(text.encode("utf-8")) <= 11_000
+
+
+def test_the_count_line_names_the_earlier_measures_at_the_caps(tmp_path):
+    """ORCH-1105 (b), break 1's pin on ``lines_last``: an earlier failed red
+    entry with eighteen removal lines of four hundred characters, then a
+    failed last entry with nineteen. The failing-gates block shows the first
+    removal line of each entry, so seventeen earlier lines are left for the
+    packet: paid in pool order, one of them fits beside the base blocks, and
+    the count line says 16 — which only holds when ``lines_last`` marks the
+    last entry's own nineteen lines at the pool's head (measured on the
+    co-final-product-210-r2 tree, 2026-12-07). Was, with the increment
+    dropped: every also-said line marked an earlier measure's, the last
+    measure's own lines hidden and the count line saying 35."""
+    root = make_story_project(tmp_path / "caps-18-19")
+    run = _survey_story(root)
+    earlier = [_fat_removal(i) for i in range(18)]
+    last = [_fat_removal(100 + i) for i in range(19)]
+    _step(root, run, gates=[_red_entry(root, earlier),
+                            _red_entry(root, last)])
+    code, closed, err = _call(root, "checkpoint", "story", "--run", run)
+    assert code == 0, (closed, err)
+    text = _packet_text(root, f"blocked.{STORY}")
+    for line in last:  # every removal line of the last entry stands, once
+        assert text.count(line) == 1, line
+    assert ("16 more removal lines of earlier measures stand in the "
+            "step record alone.") in text, text
+    assert len(text.encode("utf-8")) <= 11_000
+
+
+def test_the_decided_block_counts_no_hidden_earlier_line(tmp_path):
+    """ORCH-1105 (b), break 2's pin on the one count line: the report's
+    real-18-earlier-18-last world, where the base blocks leave the earlier
+    measures' lines no room at all. The hidden lines are named in one count
+    line, and the decided block holds no '(and N more)' beside it — the
+    tail's cut names only the lines hidden after the count line, the
+    position and the failing-gates block among them, which all stand. Was:
+    the tail counted the hidden earlier lines a second time."""
+    root = make_story_project(tmp_path / "caps-18-18-count")
+    run = _survey_story(root)
+    earlier = [_fat_removal(i) for i in range(18)]
+    last = [_fat_removal(100 + i) for i in range(18)]
+    _step(root, run, gates=[_red_entry(root, earlier),
+                            _red_entry(root, last)])
+    code, closed, err = _call(root, "checkpoint", "story", "--run", run)
+    assert code == 0, (closed, err)
+    text = _packet_text(root, f"blocked.{STORY}")
+    decided = text.split("## What is decided", 1)[1].split("## The evidence", 1)[0]
+    assert "(and " not in decided, decided
+    assert "Position: " in text
+    assert "Failing gates:" in text
+    assert DETAIL in text
+    assert len(text.encode("utf-8")) <= 11_000
+
+
+@pytest.mark.parametrize("lines_last", [None, True, -1, 21])
+def test_the_pool_without_a_count_spared_no_line(tmp_path, lines_last):
+    """C1-3 (1), ruled (W4): a ``no_red`` dict without a valid
+    ``lines_last`` — no key at all, the key True, the key -1, the key past
+    the pool's length — spares no line: no line of the pool is marked an
+    earlier measure's. The marks themselves are asserted, beside the
+    positive control that a valid count marks the pool's tail. Was: the
+    test rendered its dicts with plenty of room, where a marked line reads
+    like any other, and could not see the mark it is meant to pin."""
+    facts = {
+        "passed_all": False, "removed": [], "also": [], "also_open": [],
+        "gone": [], "earlier_removal": False,
+        "lines": ["red by removal: src/one/stats.py: a stub adds and takes "
+                  "nothing out",
+                  "red by removal: src/two/stats.py: a stub adds and takes "
+                  "nothing out"],
+    }
+    if lines_last is not None:
+        facts["lines_last"] = lines_last
+    detail = {"reason": "stuck", "detail": "", "no_red": facts}
+    lines = packets._no_red_words(detail, tmp_path, STORY)
+    said = [line for line in lines if line.startswith("The red gate also said: ")]
+    assert len(said) == 2, lines
+    for line in lines:  # no pool line is marked an earlier measure's
+        assert not isinstance(line, packets._Earlier), line
+    # the positive control: a valid count marks the pool's tail
+    facts["lines_last"] = 1
+    lines = packets._no_red_words(detail, tmp_path, STORY)
+    assert not isinstance(lines[-2], packets._Earlier), lines
+    assert isinstance(lines[-1], packets._Earlier), lines
+
+
+def test_the_pool_without_a_count_yields_last(tmp_path):
+    """C1-3 (1), the row's world: the same spare-no-line fallback under a
+    short budget — the plain sentences of a heavy removal beside twenty
+    removal lines of four hundred characters. The fallback marks no line as
+    an earlier measure's, so the fit drops the decided block's tail: the
+    position line and the pool's last lines go first, and the packet says no
+    count line, since there is no earlier measure's line to hide. Were the
+    pool marked earlier measures' (the fallback read away), every one of
+    its lines would be hidden wholesale, the position would stand, and the
+    one count line would name all twenty."""
+    lines = [_fat_removal(i) for i in range(20)]
+    detail = {"reason": "stuck", "detail": "",
+              "no_red": {"passed_all": False,
+                         "removed": ["src/" + "x" * 2_000],
+                         "also": [f"src/also{i:02d}.py" for i in range(30)],
+                         "also_open": [],
+                         "gone": [f"tests/test_gone_{i:02d}.py" for i in range(30)],
+                         "earlier_removal": False,
+                         "lines": lines}}
+    _, text = packets.render("blocked", STORY, detail, root=tmp_path)
+    assert text.count(f"The red gate also said: {lines[0]}") == 1, text
+    assert f"The red gate also said: {lines[-1]}" not in text, text
+    assert "Position: " not in text, text
+    assert "more removal lines of earlier measures" not in text, text
+
+
+@pytest.mark.parametrize("key, failures", [
+    ("failing-gates-block", [NL_LINE, PLAIN_LINE]),
+    ("also-said", [HALF, NO_RED, PLAIN_LINE, NL_LINE]),
+])
+def test_a_failure_line_flattens_before_it_stands_in_the_packet(tmp_path, key, failures):
+    """ORCH-1106: a failure line that holds a line feed and control
+    characters is flattened as it enters the packet, in the failing-gates
+    block and behind `The red gate also said: ` alike — the line stands as
+    ONE line of the packet, no control character stands raw, and the packet
+    heading the line carried stays the packet's heading alone. A line
+    without them stands byte for byte. Was: the raw line printed `## What
+    is decided` and `- approve: ...` as lines of the packet's own."""
+    root = make_story_project(tmp_path / f"flatten-{key}")
+    run = _survey_story(root)
+    _step(root, run, gates=[_red_entry(root, failures)])
+    code, closed, err = _call(root, "checkpoint", "story", "--run", run)
+    assert code == 0, (closed, err)
+    from vsdd.state.status_rule_errors import one_line
+
+    flat = one_line(NL_LINE)
+    assert flat == "".join(ch if ch.isprintable() else " " for ch in NL_LINE)
+    text = _packet_text(root, f"blocked.{STORY}")
+    if key == "failing-gates-block":
+        sha = sbp.head_of(root)[:12]
+        assert f"red at {sha}: {flat}" in text, text
+    else:
+        assert f"The red gate also said: {flat}" in text, text
+    # a line without control characters stands byte for byte as before
+    assert f"The red gate also said: {PLAIN_LINE}" in text
+    # the once-rule compares flattened forms, so the line the failing-gates
+    # block shows is not said again behind the also-said words (C1-2)
+    assert text.count(flat) == 1, text
+    # no control character stands raw, and the heading is the packet's alone
+    assert "\x1b" not in text and "\t" not in text and "\r" not in text
+    assert text.count("\n## What is decided\n") == 1, text
+    assert "\n- approve: the person already said yes" not in text
 
 
 def test_a_played_descope_leaves_what_the_sentence_says(tmp_path):
@@ -1478,9 +1774,271 @@ def test_the_page_says_the_plain_words_and_the_fast_route(tmp_path):
             "behaviour stands" in page), page
     assert ("the red gate's removal lines stand in the packet whole, so a "
             "delivery the gate names is named there" in page), page
+    assert ("the last measure's whole, an earlier measure's while the "
+            "packet's budget bears them, the rest counted" in page), page
     assert ("On a fast route's feature frame the same stop of a child story "
             "opens `blocked.<frame>` at once" in page), page
     # C1-4: the clause does not leave the frame's packet promising what its
     # builder does not print.
     assert ("as a 1.0 limit, that frame's packet holds the blocked step's "
             "name, method and whole reason only" in page), page
+
+
+# --------------------------------------- co-final-product-210-r2 (C2-1) ---
+
+
+def _deep_removal(n, width=400):
+    """One removal line of a deep place at ``width`` characters (the
+    report's world m06 place form)."""
+    head = (f"red by removal: src/deep/{'p' * 120}/mod{n:03d}.py: the tests "
+            "step took out what the story's base holds")
+    line = head + ";" + "d" * (width - len(head) - 1)
+    assert len(line) == width
+    return line
+
+
+def _gone_removal(n, width=400):
+    """One gone-form removal line at ``width`` characters (the report's
+    world m06 gone form)."""
+    head = (f"red by removal: tests/test_{'g' * 110}.py::test_case_{n:03d}: "
+            "a test of the story's base is gone")
+    line = head + ";" + "y" * (width - len(head) - 1)
+    assert len(line) == width
+    return line
+
+
+EARLIER_SHORT = ("red by removal: src/early.py: the tests step took out what "
+                 "the story's base holds; a stub adds and takes nothing out")
+
+
+def _gap_line(rnd, n):
+    """One random prose line of ``n`` characters, the report's fit
+    differential's own generator."""
+    return "".join(rnd.choice("abcdefghij ") for _ in range(n)).strip() or "x"
+
+
+def test_the_choice_section_and_settle_line_stand_in_the_c21_world(tmp_path):
+    """co-final-product-210-C2-1, the report's world m06 through the real
+    survey and checkpoint: an earlier failed red entry with the half rule
+    and one removal line, then a failed LAST entry with the half rule, nine
+    place-form removal lines and nine gone-form lines of four hundred
+    characters. The packet ends with the who-settles line and holds the
+    whole choice section. Was: the fit's shown prefix took a dropped plain
+    line in the count line's place, the blocks crossed their budget, and
+    render's clip of last resort cut the packet at 11,000 bytes inside the
+    descope choice's line, the who-settles line gone (measured on the mark
+    0c6aa49c, 2026-12-07)."""
+    root = make_story_project(tmp_path / "m06-c21")
+    run = _survey_story(root)
+    last = [_deep_removal(i) for i in range(9)] + [
+        _gone_removal(i) for i in range(9)]
+    _step(root, run, gates=[_red_entry(root, [HALF, EARLIER_SHORT]),
+                            _red_entry(root, [HALF] + last)])
+    code, closed, err = _call(root, "checkpoint", "story", "--run", run)
+    assert code == 0, (closed, err)
+    ident = f"blocked.{STORY}"
+    text = _packet_text(root, ident)
+    assert len(text.encode("utf-8")) <= 11_000
+    assert text.endswith(packets.settle_line(ident) + "\n"), text[-300:]
+    choices = packets._choices("blocked", ident, "stuck", skips=False)
+    assert packets._choice_block(choices) in text, text[-600:]
+
+
+def test_the_fit_stays_inside_the_plain_fit_budget():
+    """co-final-product-210-C2-1, a differential of :func:`packets._fit`
+    against the fit of the plain lines alone, over generated worlds (line
+    sizes, the run's place, budgets; the report's ``fit_diff.py`` is the
+    model): the blocks stay within the budget whenever the plain fit does,
+    and every line the plain fit keeps is kept. Was: 222 of the report's
+    4,447 generated inputs that hold an earlier line sat over their budget
+    where the fit of the plain lines alone was inside it."""
+    rnd = random.Random(210)
+    over = []
+    lost = []
+    for i in range(1500):
+        nplain = rnd.randint(1, 26)
+        nearl = rnd.choice([0, 0, 1, 2, 3, 5, 12, 18])
+        nev = rnd.randint(0, 7)
+        width = rnd.choice([40, 120, 300, 400, 430])
+        plain = [_gap_line(rnd, rnd.randint(20, width)) for _ in range(nplain)]
+        earl = ["The red gate also said: " + _gap_line(rnd, rnd.randint(min(60, width), width))
+                for _ in range(nearl)]
+        at = rnd.randint(0, nplain)
+        ev = [_gap_line(rnd, rnd.randint(20, 900)) for _ in range(nev)]
+        budget = rnd.choice([600, 2000, 4060, 6000, 8000, 9300, 9800, 10300])
+        d0, e0 = packets._fit(list(plain), list(ev), budget)
+        mixed = (plain[:at] + [packets._Earlier(x) for x in earl] + plain[at:])
+        d1, e1 = packets._fit(mixed, list(ev), budget)
+        b0 = len((d0 + e0).encode())
+        b1 = len((d1 + e1).encode())
+        if b0 <= budget and b1 > budget:
+            over.append({"i": i, "budget": budget, "plain_bytes": b0,
+                         "mixed_bytes": b1, "nplain": nplain, "nearl": nearl,
+                         "at": at})
+        for line in plain:  # every line the plain fit keeps is kept
+            if (("\n" + line + "\n") in ("\n" + d0)
+                    and ("\n" + line + "\n") not in ("\n" + d1)):
+                lost.append({"i": i, "line": line, "nplain": nplain,
+                             "nearl": nearl, "at": at})
+    assert not over, over[:5]
+    assert not lost, lost[:5]
+
+
+# ---------------------------------------- co-final-product-210-r2 (W2/W3) ---
+
+
+def test_two_earlier_entries_take_the_room_left_in_pool_order(tmp_path):
+    """ORCH-1105 ruled (W2), the report's world m03: two earlier failed
+    entries of eighteen removal lines of four hundred characters, then a
+    last entry with the half rule and `no red test` (no removal line of its
+    own). The earlier measures' lines take what room is left, paid in pool
+    order, each whole while the line fits together with the count line for
+    the rest: seventeen are said whole — the pool's head, and each entry's
+    first line stands in the failing-gates block — the count line names
+    exactly the other seventeen and stands before the position, and the
+    account, the position and the failing-gates block stand. Measured here
+    on the co-final-product-210-r2 tree, 2026-12-07 (was: the payment was
+    all-or-none — 3,427 bytes, all thirty-four lines hidden and counted,
+    about 7,500 bytes unused, measured on the mark 0c6aa49c,
+    2026-12-07)."""
+    root = make_story_project(tmp_path / "m03-room-left")
+    run = _survey_story(root)
+    earlier_a = [_fat_removal(i) for i in range(18)]
+    earlier_b = [_fat_removal(50 + i) for i in range(18)]
+    _step(root, run, gates=[_red_entry(root, earlier_a),
+                            _red_entry(root, earlier_b),
+                            _red_entry(root, [HALF, NO_RED], metrics=METRICS)])
+    code, closed, err = _call(root, "checkpoint", "story", "--run", run)
+    assert code == 0, (closed, err)
+    text = _packet_text(root, f"blocked.{STORY}")
+    assert DETAIL in text
+    assert "Position: " in text
+    assert "Failing gates:" in text
+    assert len(text.encode("utf-8")) <= 11_000
+    pool = earlier_a + earlier_b
+    said = [line for line in pool
+            if f"The red gate also said: {line}" in text]
+    # paid in pool order: the failing-gates block shows each earlier entry's
+    # first line, so what is said is the head of (earlier_a[1:] +
+    # earlier_b[1:]) — seventeen lines here (measured, this tree).
+    assert said == (earlier_a[1:] + earlier_b[1:])[:17], len(said)
+    for line in said:  # each said line stands whole, exactly once
+        assert text.count(line) == 1, line
+    counted = len(pool) - len(said) - 2  # the gates block shows two of them
+    assert counted == 17
+    assert ("17 more removal lines of earlier measures stand in the "
+            "step record alone.") in text, text[-400:]
+    assert text.index(f"{counted} more removal lines of earlier measures") \
+        < text.index("Position: ")  # the count line stands at the run's place
+
+
+def test_twelve_earlier_lines_pay_in_pool_order(tmp_path):
+    """ORCH-1105 ruled (W2), the report's world m07: an earlier failed
+    entry with the half rule and twelve removal lines of four hundred
+    characters, then a failed last entry with the half rule and ten more.
+    The earlier measures' lines are paid in pool order after the last
+    measure's own: nine of the twelve are said — the pool's head,
+    earlier[:9] (both entries' first failure is the half rule, so the
+    failing-gates block shows no pool line here) — and the count line
+    names exactly the other three. Measured here on the
+    co-final-product-210-r2 tree, 2026-12-07 (was: all twelve hidden
+    behind the count line at 6,994 bytes, measured on the mark 0c6aa49c,
+    2026-12-07)."""
+    root = make_story_project(tmp_path / "m07-pool-order")
+    run = _survey_story(root)
+    earlier = [_fat_removal(i) for i in range(12)]
+    last = [_fat_removal(100 + i) for i in range(10)]
+    _step(root, run, gates=[_red_entry(root, [HALF] + earlier),
+                            _red_entry(root, [HALF] + last)])
+    code, closed, err = _call(root, "checkpoint", "story", "--run", run)
+    assert code == 0, (closed, err)
+    text = _packet_text(root, f"blocked.{STORY}")
+    assert len(text.encode("utf-8")) <= 11_000
+    for line in last:  # the last measure's own lines stand, once
+        assert text.count(line) == 1, line
+    said = [line for line in earlier
+            if f"The red gate also said: {line}" in text]
+    assert said == earlier[:9], len(said)  # paid in pool order, the head first
+    assert ("3 more removal lines of earlier measures stand in the "
+            "step record alone.") in text, text[-400:]
+
+
+def test_the_count_line_yields_to_the_pages_limit(tmp_path):
+    """ORCH-1105 ruled (W3), the report's world e19: an earlier failed red
+    entry with the half rule and one short removal line, then a failed last
+    entry with the half rule and nineteen removal lines of four hundred
+    characters, whose own lines, the position, the failing-gates block and
+    the account fill the packet to a few bytes of its budget. Not even the
+    one count line fits there, so it is left out: the earlier measure's
+    line stands in the step record alone, uncounted, and nothing the bound
+    protects yields to the count line (measured on the
+    co-final-product-210-r2 tree, 2026-12-07)."""
+    root = make_story_project(tmp_path / "e19-pages-limit")
+    run = _survey_story(root)
+    last = [_fat_removal(100 + i) for i in range(19)]
+    _step(root, run, gates=[_red_entry(root, [HALF, EARLIER_SHORT]),
+                            _red_entry(root, [HALF] + last)])
+    code, closed, err = _call(root, "checkpoint", "story", "--run", run)
+    assert code == 0, (closed, err)
+    text = _packet_text(root, f"blocked.{STORY}")
+    assert DETAIL in text
+    assert "Position: " in text
+    assert "Failing gates:" in text
+    assert len(text.encode("utf-8")) <= 11_000
+    for line in last:  # the last measure's own lines stand, once
+        assert text.count(line) == 1, line
+    assert "more removal lines of earlier measures" not in text, text[-400:]
+    assert "stands in the step record alone" not in text, text[-400:]
+
+
+# ----------------------------- co-final-product-210-r2, C1-1 and C1-2 ----
+
+
+def test_the_run_place_bears_an_earlier_line_at_the_kept_prefix_end():
+    """co-final-product-210-r2-C1-1, direct on :func:`packets._fit`: the
+    boundary of the run-place condition, ``d_shown >= before_run`` — the
+    run's place lies inside the kept prefix exactly while the plain fit
+    keeps every plain line before the run. (a) With an ample budget both
+    earlier lines are said whole and no count line stands. (b) Where the
+    plain fit keeps exactly the lines before the run and the room left
+    bears one earlier line beside the count line for the rest, that line
+    is said, at the run's place. Was: with the condition's first
+    occurrence ``d_shown > before_run``, an earlier line the packet says
+    today went unsaid whenever the run stood right behind the kept prefix
+    (the report's fit differential: 430 of the 4,447 inputs that hold an
+    earlier line change what is said; measured on the
+    co-final-product-210-r2 tree, 2026-12-07)."""
+    # (a) the run's place lies inside a wholly kept prefix
+    d, e = packets._fit(["a" * 100, "b" * 100, packets._Earlier("c" * 50),
+                         packets._Earlier("d" * 50)], [], 10_000)
+    assert "c" * 50 in d and "d" * 50 in d
+    assert "more removal lines" not in d
+    # (b) the kept prefix ends exactly at the run's place: d_shown == before_run
+    d, e = packets._fit(["a" * 100, packets._Earlier("c" * 50),
+                         packets._Earlier("d" * 200), "b" * 200], [], 262)
+    assert "c" * 50 in d  # the earlier line the room bears is said
+    assert d.index("c" * 50) > d.index("a" * 100)  # behind the kept prefix
+    # the count line for the rest stands at the run's place, after the line
+    count = "One more removal line of an earlier measure stands in the step record alone."
+    assert count in d
+    assert d.index("c" * 50) < d.index(count)
+    assert "d" * 200 not in d  # the line itself: hidden
+    assert "(and 1 more)" in d  # the dropped plain line counted in the tail
+    assert len((d + e).encode("utf-8")) <= 262
+
+
+def test_every_unpaid_earlier_line_fits_whole():
+    """co-final-product-210-r2-C1-2, direct on :func:`packets._fit`: where
+    every line still unpaid would fit in the room left, none is counted —
+    two earlier lines of fifty bytes with 102 bytes free beside a kept
+    line of three hundred are both said, with no count line. Was: the scan
+    reserved the count line's room though no line stayed to count, and the
+    packet said that two removal lines stand in the step record alone
+    while the budget bore both (the report's fit differential input 5532:
+    0c6aa49c says both, 724d8962 counts both; measured on the
+    co-final-product-210-r2 tree, 2026-12-07)."""
+    d, e = packets._fit(["p" * 300, packets._Earlier("e" * 50),
+                         packets._Earlier("f" * 50)], [], 423)
+    assert "e" * 50 in d and "f" * 50 in d
+    assert "more removal lines" not in d
+    assert len((d + e).encode("utf-8")) <= 423

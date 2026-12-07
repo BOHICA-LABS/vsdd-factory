@@ -139,7 +139,10 @@ honest red — that `retry` and `direct` end at the same stop while that behavio
 new test passed, and what `descope` leaves (the worktree is removed — save where the step left a
 file uncommitted in it: there the removal is not forced, and the worktree and the file stay; the
 tests the step wrote are merged nowhere, and what was committed stays on the story's branch); the
-red gate's removal lines stand in the packet whole, so a delivery the gate names is named there. On
+red gate's removal lines stand in the packet whole, so a delivery the gate names is named there: the
+last measure's whole, an earlier measure's while the packet's budget bears them, the rest counted —
+counted by the one line while the budget bears it too: where not even that line fits, the earlier
+measures' lines stand in the step record alone. On
 a fast route's feature frame the same stop of a child story opens
 `blocked.<frame>` at once; as a 1.0 limit, that frame's packet holds the blocked step's name, method
 and whole reason only — not the step's question and not the plain words of this paragraph, which are

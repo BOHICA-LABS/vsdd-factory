@@ -414,9 +414,11 @@ _REMOVAL_GONE_MID = ": a test of the story's base is gone"
 #: entry's own red count from the gate's metrics (ORCH-885), read with the
 #: same care as ``new``. ``earlier_removal`` is whether any failed ``red``
 #: entry of the record holds a removal line of a place (ORCH-951).
+#: ``lines_last`` is how many of ``lines`` are the last entry's own removal
+#: lines, the list's head (ORCH-1105).
 _NO_RED_KEYS = (
     "passed_all", "new", "red", "sha", "removed", "also", "also_open", "gone", "lines",
-    "earlier_removal",
+    "lines_last", "earlier_removal",
 )
 
 
@@ -500,13 +502,16 @@ def _entry_facts(record):
     all passed, and in ``also_open`` where it holds ``no red test`` beside a
     skipped or unbuilt new test; ``red`` is the entry's red count from the
     gate's own metrics (ORCH-885), and ``lines`` holds the removal lines of
-    every failed red entry of the record but the last, in record order —
-    the same span ``earlier_removal`` reads (C1-2), so a failed entry
-    before a passed one stands in it too: the plain sentences stay the last
-    entry's, while an earlier failed entry's removal line stands in the
-    packet beside its fellows, whole: the packet's failing-gates block
-    shows an entry's first failure line alone under its own cap, and the
-    packet's builder subtracts the lines that block shows (ORCH-951).
+    every failed red entry of the record, the last included — the last
+    entry's own first, and the earlier failed entries' after it in record
+    order, ``lines_last`` counting the last entry's own at the list's head
+    (ORCH-1105) — the same span ``earlier_removal`` reads (C1-2), so a
+    failed entry before a passed one stands in it too: the plain sentences
+    stay the last entry's, while an earlier failed entry's removal line
+    stands in the packet beside its fellows, whole: the packet's
+    failing-gates block shows an entry's first failure line alone under its
+    own cap, and the packet's builder subtracts the lines that block shows
+    (ORCH-951).
     ``earlier_removal`` says whether any failed red entry of the record
     holds a removal line of a place — the gate names the story that wrote
     such a line, so the packet's gate-names-no-delivery sentence is said
@@ -526,6 +531,7 @@ def _entry_facts(record):
     also_open: list[str] = []
     gone: list[str] = []
     pool: list[str] = []
+    lines_last = 0
     # ORCH-951 (1): the gate names a delivering story in a failed entry's
     # removal line of a place (gates/gatelib.py writes it there), so the
     # fact is read off every failed red entry of the record, not the last
@@ -561,22 +567,18 @@ def _entry_facts(record):
         # ORCH-951 (2): every failed red entry before the last one hands its
         # removal lines to the pool too, in record order: the failing-gates
         # block shows an entry's first failure line alone, and the packet's
-        # builder subtracts the lines the block shows. The span is the
+        # builder subtracts the lines that block shows. The span is the
         # record's whole red-entry list — the same span earlier_removal
         # above reads (C1-2) — so a red entry the record passed stands in
         # it, and the guard below skips it: only a failed entry's lines
-        # enter the pool.
-        for entry in red_entries[:-1]:
-            if entry.get("passed") is not False:
-                continue
-            for line in (entry.get("failures") or []):
-                text = str(line)
-                if text.startswith(_REMOVAL_LINE) and text not in pool:
-                    pool.append(text)
+        # enter the pool. They follow the last entry's own lines, which go
+        # in first (ORCH-1105): they are the measure the packet's plain
+        # sentences speak of, and the packet says them whole.
         for at, line in enumerate(lines):
             if not line.startswith(_REMOVAL_LINE):
                 continue
             pool.append(line)
+            lines_last += 1
             body = line[len(_REMOVAL_LINE) + 2:]
             if _REMOVAL_PLACE_MID in body:
                 place = body.split(_REMOVAL_PLACE_MID, 1)[0].strip()
@@ -587,6 +589,13 @@ def _entry_facts(record):
                 identity = body.split(_REMOVAL_GONE_MID, 1)[0].strip()
                 if identity and identity not in gone:
                     gone.append(identity)
+        for entry in red_entries[:-1]:
+            if entry.get("passed") is not False:
+                continue
+            for line in (entry.get("failures") or []):
+                text = str(line)
+                if text.startswith(_REMOVAL_LINE) and text not in pool:
+                    pool.append(text)
     return {
         "passed_all": passed_all,
         "new": new,
@@ -597,6 +606,7 @@ def _entry_facts(record):
         "also_open": also_open,
         "gone": gone,
         "lines": pool,
+        "lines_last": lines_last,
         "earlier_removal": earlier_removal,
     }
 

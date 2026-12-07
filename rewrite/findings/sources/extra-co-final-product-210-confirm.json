@@ -1,0 +1,32 @@
+[
+ {
+  "id": "co-final-product-210-C1-1",
+  "origin": "co-final-product-210, confirmation",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/packets.py::_decided_block",
+  "problem": "Caused by this round's fix. The rewrite of packets.py::_decided_block removed the text that a landed row of another round's table anchors on. The row is c1-3-marker-line-dropped of next/tests/unit/reopen_packet_breaks.json (owned by the round fix-reopen-packet, not on this round's lines). Its `old` is '    part = [\"## What is decided\", *lines[:shown]]\\n    if shown < len(lines):\\n        part.append(f\"(and {len(lines) - shown} more)\")'. It stands 0 times in packets.py now and once at the base becfac6b. tests/lint/test_breaks_rows_stand.py::test_every_row_of_every_table_stands_once is red as a result. It fails in the round's own pytest line (1 failed, 1826 passed, 13 skipped in 1440 s), in tools/check.py static (registry 30/30, then pytest 1 failed, 1672 passed; 'check: static failed') and in tests/unit/test_release_tools_x3.py (2 failed: test_the_readers_pass_in_the_layout, test_the_readers_pass_as_after_x8, the same row). The fixer's account gave the pytest line as '1826 passed' and named neither the failure nor the row. The notes make this a stop: a row of a table not on the round's lines that the wording would leave unable to apply; no landed row may be left that cannot apply. Behaviour is not affected: test_reopen_packet_budget.py and the other five packet test files pass on the mark (258 passed).",
+  "proposed_resolution": "Keep packets.py::_decided_block(lines, shown) byte for byte as at becfac6b, so the three anchored lines stand exactly once. Move the hiding of the earlier measures' lines into ::_fit: build the decided list that _fit passes, with the kept lines and the count line set where the run of earlier lines stood, and keep `shown` as the prefix count over that list for the tail's cut. Re-anchor this round's own row orch-1105-earlier-lines-yield-after-the-evidence on the new _fit text (its old and new alone). Then run tests/lint/test_breaks_rows_stand.py, tools/check.py static and tests/unit/test_release_tools_x3.py: all green. Run the breaks tool over next/tests/unit/reopen_packet_breaks.json and next/tests/unit/fix_blocked_step_opens_breaks.json: every row held, c1-3-marker-line-dropped among them.",
+  "packages": ["S3"],
+  "on_slice_path": true
+ },
+ {
+  "id": "co-final-product-210-C1-2",
+  "origin": "co-final-product-210, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/packets.py::_no_red_words; next/tests/unit/test_fix_blocked_step_opens.py::test_a_failure_line_flattens_before_it_stands_in_the_packet",
+  "problem": "Caused by this round's fix. The once-rule (a line that the failing-gates block shows is not said again) now compares flattened forms on both sides, and no test holds that for a line with a control character. The confirmer's break `rendered = _clip(_scrub(line, root))` compares the raw line with the flattened failing-gates line. It leaves test_a_failure_line_flattens_before_it_stands_in_the_packet (both variants) and test_the_same_entry_stored_twice_tells_its_lines_once green (3 passed). Under that break, a line feed line that the failing-gates block shows is said a second time behind 'The red gate also said: '.",
+  "proposed_resolution": "In test_a_failure_line_flattens_before_it_stands_in_the_packet, assert text.count(flat) == 1 in both variants. Add a break row in next/tests/unit/fix_blocked_step_opens_breaks.json with old '        rendered = _clip(_scrub(flat, root))\\n' and new '        rendered = _clip(_scrub(line, root))\\n', held by the failing-gates-block variant.",
+  "packages": ["S3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-210-C1-3",
+  "origin": "co-final-product-210, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/packets.py (module docstring, ::_fit, ::_no_red_words)",
+  "problem": "Caused by this round's fix: two branches that no test reaches, and a docstring the fix made stale. (1) ::_no_red_words falls back to `last_count = len(pool)` for a facts dict without a valid `lines_last`. The confirmer's break `last_count = 0` leaves the five named tests green (5 passed). No test renders a no_red dict that lacks lines_last or holds a bad value (True, -1, more than len(lines)). (2) In ::_fit, the `else: break` of the for loop in the third branch cannot be reached: the any(...) test above it guarantees that the loop finds a line to drop. (3) The module docstring still says the decided and evidence blocks share the bytes 'whole lines dropped from their tail, each cut \"(and N more)\"'. Now an earlier measure's also-said line is hidden first, from inside the block, and is named by its own count line.",
+  "proposed_resolution": "(1) Add a test in next/tests/unit/test_fix_blocked_step_opens.py that renders packets.render('blocked', ...) with a no_red dict without lines_last, and with lines_last True, -1 and len(lines)+1. Assert that every line is said as a last measure's line and that no count line stands. Add a break row on the fallback line. Alternatively, remove the fallback. (2) Remove the unreachable for-else. (3) Add one clause to the module docstring: an earlier measure's line yields first and is counted in its own line (ORCH-1105).",
+  "packages": ["S3"],
+  "on_slice_path": false
+ }
+]

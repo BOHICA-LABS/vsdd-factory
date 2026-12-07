@@ -7,7 +7,13 @@ The packet stays under 11,000 bytes, inside the record family's 12,000-byte
 packet cap: the head (``# <id>``, the summary) and the whole choice section
 are paid first and are never cut — the decide lines are the packet's point
 (S4R-survey-2-C1-1) — and the decided and evidence blocks share the bytes
-left over, whole lines dropped from their tail, each cut "(and N more)".
+left over, whole lines dropped from their tail, each cut "(and N more)";
+an earlier measure's also-said line yields before any other line: the
+earlier measures' lines are paid from the bytes the fitted blocks leave, in
+pool order, each whole while the budget bears it together with the one
+count line for the rest, and where not even that count line fits it is
+left out — the earlier measures' lines stand in the step record alone
+(ORCH-1105).
 Opening ``finding.<s>`` again replaces the record and the keys waived in it,
 so the packet lists them ("repeat them to keep them"). Paths in a packet are
 written relative to the project root (D33-21): a teammate's clone reads no
@@ -57,7 +63,11 @@ def render(kind: str, story: str, detail: dict, *, root) -> tuple[str, str]:
                                           skips=bool(detail.get("skips"))))
     body_budget = (_PACKET_BUDGET - _bytes(head_block) - _bytes(choice_block)
                    - _bytes(tail_block))
-    decided = [_scrub(line, root) for line in _decided(kind, story, detail, root)]
+    decided = [
+        _Earlier(_scrub(str(line), root)) if isinstance(line, _Earlier)
+        else _scrub(line, root)
+        for line in _decided(kind, story, detail, root)
+    ]
     evidence = [_scrub(line, root) for line in _evidence(kind, story, detail, root)]
     decided_block, evidence_block = _fit(decided, evidence, max(body_budget, 0))
     packet = head_block + decided_block + evidence_block + choice_block + tail_block
@@ -71,19 +81,56 @@ def render(kind: str, story: str, detail: dict, *, root) -> tuple[str, str]:
     return summary, packet
 
 
+class _Earlier(str):
+    """An earlier measure's also-said line on its way into the fit
+    (ORCH-1105): a ``str``, so every scrub and clip reads it as a line, and
+    the fit pays these only from the bytes the other blocks leave — the
+    earlier measures' lines never push the position, the failing-gates
+    block, the evidence or the last measure's lines out of the packet."""
+
+
+def _earlier_count(number: int) -> str:
+    """The one line that names the earlier measures' removal lines the fit
+    hid (ORCH-1105): how many stand in the step record alone."""
+    if number == 1:
+        return ("One more removal line of an earlier measure stands in the "
+                "step record alone.")
+    return (f"{number} more removal lines of earlier measures stand in the "
+            "step record alone.")
+
+
 def _fit(decided: list[str], evidence: list[str], budget: int) -> tuple[str, str]:
     """Both blocks inside ``budget`` bytes (S4R-survey-2-C1-1): whole lines
     are dropped from the tail of the blocks until they fit — the evidence's
     first, the decided block's after — the cut named "(and N more)". At most
-    ``_MORE_LINES_SHOWN`` evidence lines show while they fit. The head and
-    the choice section were paid before this runs, so the decide lines
-    survive whatever the blocks do; the delivery detail and needs_person of
-    a stuck packet were byte-clipped at the source (:func:`_stuck_extra`)."""
-    d_all = [_clip(line) for line in decided]
+    ``_MORE_LINES_SHOWN`` evidence lines show while they fit. An earlier
+    measure's also-said line (:class:`_Earlier`, ORCH-1105) never pushes
+    another block out of the packet: the blocks are first fitted without any
+    earlier measure's line and without the count line, and the earlier
+    lines are then paid only from the bytes that fit leaves, never cutting a
+    line the fit kept — in pool order, each whole while it fits in the room
+    left together with the count line for the rest, the lines that do not
+    fit named in one count line at the run's place, and where not even the
+    count line fits it is left out. What is shown is built from what the
+    fit kept: where the cut reached the plain lines before the run of
+    earlier lines, no earlier line is said, and the count line stands right
+    behind the kept prefix. The head and the choice section were paid
+    before this runs, so the decide lines survive whatever the blocks do;
+    the delivery detail and needs_person of a stuck packet were byte-clipped
+    at the source (:func:`_stuck_extra`)."""
     e_all = [_clip(line) for line in evidence]
-    d_shown = len(d_all)
+    d_all: list[str] = []
+    earlier: set[int] = set()
+    for line in decided:
+        if isinstance(line, _Earlier):
+            earlier.add(len(d_all))
+            line = str(line)
+        d_all.append(_clip(line))
+    order = sorted(earlier)
+    plain = [line for at, line in enumerate(d_all) if at not in earlier]
+    d_shown = len(plain)
     e_shown = min(len(e_all), _MORE_LINES_SHOWN)
-    while _bytes(_decided_block(d_all, d_shown)) + _bytes(
+    while _bytes(_decided_block(plain, d_shown)) + _bytes(
         _evidence_block(e_all, e_shown)
     ) > budget:
         if e_shown > 0:
@@ -92,7 +139,61 @@ def _fit(decided: list[str], evidence: list[str], budget: int) -> tuple[str, str
             d_shown -= 1
         else:
             break  # nothing left to drop; the caller's body clip stands
-    return _decided_block(d_all, d_shown), _evidence_block(e_all, e_shown)
+    # ORCH-1105 as ruled (W1)/(W2): the earlier measures' lines are paid in
+    # pool order, each whole, while the line still fits in the room left
+    # together with the count line for the rest; the rest are named in the
+    # one count line at the run's place. All-or-none does not stand.
+    left = (budget - _bytes(_decided_block(plain, d_shown))
+            - _bytes(_evidence_block(e_all, e_shown)))
+    add: list[int] = []
+    hidden = 0
+    before_run = 0  # plain lines that stand before the run of earlier lines
+    if order:
+        before_run = sum(1 for at in range(order[0]) if at not in earlier)
+        if d_shown >= before_run:
+            # the run's place lies inside the kept prefix
+            for pos, at in enumerate(order):
+                if sum(_bytes(d_all[a]) + 1 for a in order[pos:]) <= left:
+                    add.extend(order[pos:])  # every line still unpaid fits
+                    break
+                rest = len(order) - pos - 1
+                need = _bytes(d_all[at]) + 1
+                if rest:  # the count line for the rest must still fit too
+                    need += _bytes(_earlier_count(rest)) + 1
+                if need > left:
+                    break
+                add.append(at)
+                left -= _bytes(d_all[at]) + 1
+            hidden = len(order) - len(add)
+            if not add and _bytes(_earlier_count(hidden)) + 1 > left:
+                hidden = 0  # not even the count line fits: it is left out
+        else:
+            # (W1): the fit cut into the lines before the run: no earlier
+            # line is said, and the count line stands right behind the kept
+            # prefix, only while the room left bears it.
+            if _bytes(_earlier_count(len(order))) + 1 <= left:
+                hidden = len(order)
+        # where not even the count line fits, it is left out: the earlier
+        # measures' lines stand in the step record alone (ORCH-1105)
+    # (W1): what is shown is built from what the plain fit kept — the kept
+    # plain lines, the paid earlier lines or the count line at the run's
+    # place where that place lies inside the kept prefix, and the plain
+    # lines the fit dropped counted in the tail.
+    shown_lines: list[str] = []
+    if order:
+        if d_shown >= before_run:
+            shown_lines = (plain[:before_run]
+                           + [d_all[at] for at in add]
+                           + ([_earlier_count(hidden)] if hidden else [])
+                           + plain[before_run:])
+        else:
+            shown_lines = (plain[:d_shown]
+                           + ([_earlier_count(hidden)] if hidden else [])
+                           + plain[d_shown:])
+    else:
+        shown_lines = list(plain)
+    shown = len(shown_lines) - (len(plain) - d_shown)
+    return _decided_block(shown_lines, shown), _evidence_block(e_all, e_shown)
 
 
 def _clip(text: str, cap: int = _LINE_CAP) -> str:
@@ -275,10 +376,17 @@ def _no_red_words(detail: dict, root, story: str) -> list[str]:
     on the story's branch. (6) each whole removal line the failing-gates
     block does not show, after ``The red gate also said: `` — the lines of
     every failed red entry of the record (ORCH-951; one span with
-    ``earlier_removal``, C1-2), read with that block's own reader and cap,
-    so every removal line stands
-    in the packet exactly once, and a delivery the gate names is named in
-    the packet with no further change (C1-3)."""
+    ``earlier_removal``, C1-2), the last entry's own first and the earlier
+    failed entries' after it in record order (ORCH-1105), each flattened on
+    one line the way the status sections flatten theirs, and read with that
+    block's own reader and cap, so every removal line of the last measure
+    stands in the packet exactly once, and a delivery the gate names is
+    named in the packet with no further change (C1-3); the earlier
+    measures' lines are paid in pool order, each whole while the budget
+    bears it beside the packet's other blocks together with the one count
+    line for the rest, and the lines that do not fit are named in that
+    count line, itself said only while the budget bears it too; where not
+    even that count line fits, it is left out (ORCH-1105)."""
     facts = detail.get("no_red")
     if not isinstance(facts, dict):
         return []
@@ -351,14 +459,26 @@ def _no_red_words(detail: dict, root, story: str) -> list[str]:
     )
     shown = _failing_gate_lines(root, story)
     said: list[str] = []
-    for line in facts.get("lines") or []:
-        rendered = _clip(_scrub(line, root))
+    pool = [str(line) for line in facts.get("lines") or []]
+    last_count = facts.get("lines_last")
+    if (not isinstance(last_count, int) or isinstance(last_count, bool)
+            or not 0 <= last_count <= len(pool)):
+        last_count = len(pool)  # a facts dict without the count: spare no line
+    from .status_rule_errors import one_line
+    for at, line in enumerate(pool):
+        flat = one_line(line)  # a failure line stands on one line (ORCH-1106)
+        rendered = _clip(_scrub(flat, root))
         if any(block.endswith(rendered) for block in shown):
             continue  # the failing-gates block shows it: the line stands there once
         if rendered in said:
             continue  # ORCH-951: an equal line of an earlier entry stands once too
         said.append(rendered)
-        lines.append(f"The red gate also said: {line}")
+        if at >= last_count:
+            # an earlier measure's line: the fit may hide it for the packet's
+            # other blocks, and the count line names what it hides (ORCH-1105)
+            lines.append(_Earlier(f"The red gate also said: {flat}"))
+        else:
+            lines.append(f"The red gate also said: {flat}")
     return lines
 
 
@@ -403,10 +523,13 @@ def _stuck_extra(root, story: str) -> list[str]:
 
 def _failing_gate_lines(root, story: str) -> list[str]:
     """The newest failing gate entries of the story's step records, newest
-    first, at most five; a re-freeze is named ``red``. Each line is scrubbed
-    of machine paths (a job log under .factory/local/, an absolute worktree
-    path) and clipped, before it enters the tracked packet."""
+    first, at most five; a re-freeze is named ``red``. Each line is
+    flattened on one line (a failure line of a gate entry stands as one
+    line of the packet: ORCH-1106), scrubbed of machine paths (a job log
+    under .factory/local/, an absolute worktree path) and clipped, before
+    it enters the tracked packet."""
     from .steps import steps_list
+    from .status_rule_errors import one_line
 
     lines: list[str] = []
     records = steps_list(root, workflow="story", subject=story)
@@ -417,7 +540,7 @@ def _failing_gate_lines(root, story: str) -> list[str]:
             sha = str(entry.get("sha", "") or "")
             failures = entry.get("failures") or []
             why = str(failures[0]) if failures else str(entry.get("error", "") or "failed")
-            line = _clip(_scrub(f"{entry.get('gate', '?')} at {sha[:12]}: {why}", root))
+            line = _clip(_scrub(one_line(f"{entry.get('gate', '?')} at {sha[:12]}: {why}"), root))
             if line not in lines:
                 lines.append(line)
             if len(lines) >= _MORE_LINES_SHOWN:

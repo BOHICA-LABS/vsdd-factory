@@ -1,0 +1,22 @@
+[
+  {
+    "id": "co-final-product-210-r2-C1-1",
+    "origin": "co-final-product-210-r2, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/packets.py",
+    "problem": "This pass added the condition of (W1) in packets.py::_fit, `if d_shown >= before_run:` (the run's place lies inside the kept prefix), and no test holds its boundary. Break: the first occurrence changed to `if d_shown > before_run:`. tests/unit/test_fix_blocked_step_opens.py then reads 86 passed. Yet the report's fit_diff.py, run on that break, changes what is said in 430 of the 4,447 inputs that hold an earlier line. Every earlier line goes behind the count line where the run stands right behind the kept prefix: the run after the last plain line with nothing dropped, or a fit that kept exactly the lines before the run. Example: input i=42, budget 9,800, 12 earlier lines, all said on 724d8962 and none said with the break. The differential test checks only the budget and the lost plain lines, and no world of the file reaches d_shown == before_run with an earlier line paid. Caused by this pass's fix. Off the path of ordinary use.",
+    "proposed_resolution": "In next/tests/unit/test_fix_blocked_step_opens.py, add a direct packets._fit test for the boundary. (a) Plain lines ['a'*100, 'b'*100] followed by two packets._Earlier lines, with an ample budget: both earlier lines are said and no count line stands. (b) A budget where the plain fit keeps exactly the lines before the run and the room left bears one earlier line beside the count line for the rest: that line is said at the run's place. Or extend test_the_fit_stays_inside_the_plain_fit_budget to assert that the earlier lines are said whenever d_shown >= before_run and the room left bears them. Add a break row in next/tests/unit/fix_blocked_step_opens_breaks.json: old `        if d_shown >= before_run:\\n            # the run's place lies inside the kept prefix\\n`, new with `>`. The new test must turn red on it.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-210-r2-C1-2",
+    "origin": "co-final-product-210-r2, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/packets.py",
+    "problem": "packets.py::_fit's scan keeps room for the count line even where every line still unpaid would fit. It then counts lines that the budget bears. Played on 724d8962: two earlier lines of 50 bytes after ['p'*300], with 102 bytes left free, give '2 more removal lines of earlier measures stand in the step record alone.' in place of both lines. In the report's fit_diff input 5532 (budget 2,000, 141 bytes free, two earlier lines of 130 bytes together), 0c6aa49c says both lines and 724d8962 counts both. That makes the page's 'an earlier measure's while the packet's budget bears them' (rewrite/spec/topics/human-stops.md) and ORCH-1105's 'wherever lines would be left over' untrue at that edge. (W2)'s words 'while the line fits together with the count line for the rest', read literally, keep the room. The gate's own removal lines cannot reach this: each said earlier line is at least 77 bytes, longer than any count line. A record whose failure line is little more than the 'red by removal' prefix can reach it. Caused by this pass's fix. Off the path of ordinary use.",
+    "proposed_resolution": "In packets.py::_fit's scan, before the room for the count line is reckoned, pay every line still unpaid at once where they all fit: `if sum(_bytes(d_all[a]) + 1 for a in order[pos:]) <= left: add.extend(order[pos:]); break`. Add a direct packets._fit test in next/tests/unit/test_fix_blocked_step_opens.py for the 102-byte world above: both lines are said and no count line stands. Add a break row in next/tests/unit/fix_blocked_step_opens_breaks.json that takes that line out.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  }
+]
