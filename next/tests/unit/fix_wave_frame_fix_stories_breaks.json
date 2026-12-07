@@ -47,9 +47,9 @@
   "old": "        if run is None:  # no run record in this clone\n            continue\n",
   "new": "        if run is None:  # no run record in this clone\n            run = {\"workflow\": \"wave\", \"subject\": subject}\n",
   "tests": [
-   "tests/unit/test_fix_wave_frame_fix_stories.py::test_w9_no_run_record_is_not_listed_with_or_without_a_round"
+   "tests/unit/test_fix_wave_frame_fix_stories.py::test_w9_no_run_record_is_listed_once_a_round_of_the_wave_names_the_run"
   ],
-  "why": "A story whose admitting run has no run record here read as this wave's: W9a and W9b list it where the rule leaves it out."
+  "why": "A story whose admitting run has no run record here read as this wave's whether or not a round of the wave's closure names the run: W9a lists it where the rule leaves it out (W9b is listed with and without this break since co-final-product-180: the closure-rounds reading of ORCH-597 part (2))."
  },
  {
   "id": "decision-open-clause-dropped",

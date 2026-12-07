@@ -1,0 +1,52 @@
+[
+ {
+  "id": "closure-rounds-reading-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/wave.py",
+  "old": "        if _ghost_of_this_wave(ctx, subject, closure):",
+  "new": "        if False:",
+  "tests": [
+   "tests/unit/test_co_final_product_180_round.py::test_no_run_record_a_recorded_round_of_the_waves_closure_names_the_run"
+  ],
+  "why": "The closure-rounds reading dropped: with no run record the story is listed by no round of the wave's closure, so W9b answers the empty list where the ruled reading lists the story."
+ },
+ {
+  "id": "closure-rounds-reading-dropped-the-landed-w9b",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/wave.py",
+  "old": "        if _ghost_of_this_wave(ctx, subject, closure):",
+  "new": "        if False:",
+  "tests": [
+   "tests/unit/test_fix_wave_frame_fix_stories.py::test_w9_no_run_record_is_listed_once_a_round_of_the_wave_names_the_run"
+  ],
+  "why": "The closure-rounds reading dropped, read by the landed pin of the world W9 as co-final-product-180 turned it (co-final-product-180-C1-1): its W9b arm asks for the story with its open decision and gets the empty list."
+ },
+ {
+  "id": "standing-record-overridden-by-rounds",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/wave.py",
+  "old": "    if record is not None:  # a record that stands always rules\n        return False\n",
+  "new": "",
+  "tests": [
+   "tests/unit/test_co_final_product_180_round.py::test_a_standing_run_record_rules_over_a_round_that_names_it"
+  ],
+  "why": "A run record that stands no longer rules: a recorded round of the wave's closure names the admitting run's id while the standing record is another workflow's, and the story is listed where the rule leaves it out."
+ },
+ {
+  "id": "round-names-any-run",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/wave.py",
+  "old": "        and str(entry.get(\"run\", \"\") or \"\") == by\n",
+  "new": "        and True\n",
+  "tests": [
+   "tests/unit/test_co_final_product_180_round.py::test_a_round_of_the_closure_that_names_another_run_lists_nothing"
+  ],
+  "why": "Any recorded gate round of the closure names any ghost run: a round that names another run lists the story whose admitting run has no record, where the bound leaves it out until the round names that run."
+ },
+ {
+  "id": "rounds-from-every-wave-closure",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/wave.py",
+  "old": "    wave = closure_read(ctx.root, ctx.cycle, \"wave\", run_subject) or {}\n",
+  "new": "    from ..cycles import closures_list\n    stages_all = {}\n    for _wave in closures_list(ctx.root, ctx.cycle):\n        if (_wave or {}).get(\"workflow\") != \"wave\":\n            continue\n        stages_all.update((_wave or {}).get(\"stages\") or {})\n    wave = {\"stages\": stages_all}\n",
+  "tests": [
+   "tests/unit/test_co_final_product_180_round.py::test_a_round_of_another_waves_closure_lists_nothing"
+  ],
+  "why": "The subject's bound is widened to the cycle: the rounds of every wave closure are read, another wave's recorded round names the admitting run and the story is listed where this subject's closure names nothing."
+ }
+]

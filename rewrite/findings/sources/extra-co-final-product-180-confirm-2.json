@@ -1,0 +1,12 @@
+[
+ {
+  "id": "co-final-product-180-C2-1",
+  "origin": "co-final-product-180, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/wave.py",
+  "problem": "In _ghost_of_this_wave (line 150), the clause that only a recorded ROUND counts (`key.startswith(\"gate-r\")`) has no test, so the bound 'a recorded round of this subject's closure' is guarded only in part. Pass 1 wrote that line; pass 2's fix did not cause the gap. MEASURED in a clone of refs/widen/co-final-product-180/last: my own break beside the row round-names-any-run, `        key.startswith(\"gate-r\") and isinstance(entry, dict)` replaced by `        True and isinstance(entry, dict)`, leaves every test of tests/unit/test_co_final_product_180_round.py green ('4 passed'). NOT HELD. With that break, any stage of the subject's wave closure that names the admitting run lists a story whose run has no record. It is not on the path of ordinary use. In the product only gate-r stages of a wave closure carry `run`: state/checkpoint.py and state/surveys/steps.py write stages without it, and gates/gate_wave.py's round writer does int(key[len(\"gate-r\"):]) on every stage that names the run. So the break differs only on hand-written state.",
+  "proposed_resolution": "In next/tests/unit/test_co_final_product_180_round.py, add test_a_stage_that_is_no_round_names_the_run_lists_nothing, built from the landed builders: _project(tmp_path, 'w23'); _wave_run(root); _admitted(root, FIX, GHOST); _waits(root, FIX); then, through vsdd.state.cycles.closure_update(root, CYCLE, 'wave', 'W-01', ...), a stage that is not a round (for example 'deliver': {'state': 'done', 'sha': head, 'at': ..., 'run': GHOST}), with no gate-r stage naming GHOST. Assert _fix_stories(data) == [] and _unit(data, FIX)['blocked']['open'] is True. In next/tests/unit/co_final_product_180_breaks.json, add the row round-key-not-read: old `        key.startswith(\"gate-r\") and isinstance(entry, dict)\\n`, new `        True and isinstance(entry, dict)\\n`, guarded by that test, measured red before it is kept. Then run run_breaks.py over the whole table: 5 of 5 held.",
+  "packages": ["S3"],
+  "on_slice_path": false
+ }
+]

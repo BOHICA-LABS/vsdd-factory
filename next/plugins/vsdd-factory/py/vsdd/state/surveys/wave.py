@@ -65,8 +65,14 @@ def _own_fix_stories(ctx) -> list[dict]:
     the part). The kind of the story file is not read: the mark of a
     wave's own fix story is who admitted it. A plan member is never listed,
     nor a story a run of another workflow, of another wave or of another
-    member's part admitted, nor one whose admitting run has no run record
-    in this clone. ``decision`` is the story's blocking decision as the
+    member's part admitted, nor — where no recorded round of this wave's
+    closure names the run (:func:`_ghost_of_this_wave`) — one whose admitting
+    run has no run record in this clone: the record stands in
+    ``.factory/local/runs`` alone and is not tracked, the closure's rounds
+    are tracked and travel with a team's state, and a record that stands
+    always rules over the rounds (ORCH-597 part (2), the closure-rounds
+    reading, ruled 2026-12-07). ``decision`` is the story's blocking
+    decision as the
     unit's own ``blocked`` field names it (``unit_decisions``, any of the
     unit's kinds) while it is open, else ``""``. The reading adds no
     refusal: an ``admitted_by`` that is no path segment names no run, and a
@@ -84,6 +90,17 @@ def _own_fix_stories(ctx) -> list[dict]:
     listed: list[dict] = []
     for story in cycle_units(ctx.root, ctx.cycle, "wave", subject, repo=repo):
         closure = closure_read(ctx.root, ctx.cycle, "story", story) or {}
+        if _ghost_of_this_wave(ctx, subject, closure):
+            # ORCH-597 part (2), the closure-rounds reading (ruled
+            # 2026-12-07): no run record stands for the admitting run in
+            # this clone and a recorded round of this wave's closure names
+            # it — the story is listed here, the record's clauses under
+            # answering every admission a record stands for.
+            decide = unit_decisions(ctx.root, ctx.cycle, story)["blocking"]
+            open_now = decide is not None and decide["status"] == "open"
+            listed.append({"id": story,
+                           "decision": decide["id"] if open_now else ""})
+            continue
         by = str(closure.get("admitted_by", "") or "")
         if not by or by == "plan":
             continue
@@ -101,6 +118,39 @@ def _own_fix_stories(ctx) -> list[dict]:
         waits = blocking is not None and blocking["status"] == "open"
         listed.append({"id": story, "decision": blocking["id"] if waits else ""})
     return listed
+
+
+def _ghost_of_this_wave(ctx, run_subject: str, story_closure: dict) -> bool:
+    """ORCH-597 part (2), the closure-rounds reading (ruled 2026-12-07):
+    whether the story closure's ``admitted_by`` names a run whose record
+    stands nowhere in this clone — another clone's run, or the local folder
+    was cleaned — while a recorded round of the wave ``run_subject``'s
+    closure names that id (``stages.gate-r<n>.run``, written by the wave
+    gate's worker before the gate's command admits the fix stories). A run
+    record stands in ``.factory/local/runs`` alone and is not tracked, the
+    closure's rounds travel with a team's state, and a record that stands
+    always rules: where one stands, the answer is ``False`` and the
+    record's own clauses decide."""
+    from ..cycles import closure_read
+    from ..runs import run_path
+    from ..store import StoreRefused, read_record
+
+    by = str(story_closure.get("admitted_by", "") or "")
+    if not by or by == "plan":
+        return False
+    try:
+        record = read_record(run_path(ctx.root, by))
+    except StoreRefused:  # no path segment: it names no run
+        return False
+    if record is not None:  # a record that stands always rules
+        return False
+    wave = closure_read(ctx.root, ctx.cycle, "wave", run_subject) or {}
+    stages = wave.get("stages") or {}
+    return any(
+        key.startswith("gate-r") and isinstance(entry, dict)
+        and str(entry.get("run", "") or "") == by
+        for key, entry in stages.items()
+    )
 
 
 def units(ctx) -> list:

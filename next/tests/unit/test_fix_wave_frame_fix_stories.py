@@ -16,10 +16,15 @@ landed builders:
 - listed: each open unit of the wave's survey whose story closure's
   ``admitted_by`` is a run of THIS wave by its run record (``workflow``
   ``wave``, ``subject`` the survey's subject, at a hub member the part
-  ``W-NN.<repo>``), whatever the kind of its story file;
+  ``W-NN.<repo>``), whatever the kind of its story file; and, where no
+  run record stands for that id in this clone, one whose admitting run a
+  recorded round of this subject's wave closure names (ORCH-597 part (2),
+  the closure-rounds reading, ruled 2026-12-07 and built by
+  co-final-product-180: W9b);
 - never listed: a plan member, a story another workflow's run, another
   wave's run or another member's part admitted, a delivered or descoped
-  story, a story whose admitting run has no run record in this clone;
+  story, a story whose admitting run has no run record in this clone and
+  that no recorded round of the wave's closure names (W9a);
 - ``decision``: the id of the unit's open blocking decision as its own
   ``blocked`` field reads it (``story_unit.unit_decisions``), any of its
   kinds, else ``""``;
@@ -601,13 +606,23 @@ def test_w8_the_kind_is_not_read_a_docs_story_is_listed(tmp_path):
     assert _fix_stories(data) == [{"id": FIX, "decision": f"blocked.{FIX}"}]
 
 
-def test_w9_no_run_record_is_not_listed_with_or_without_a_round(tmp_path):
+def test_w9_no_run_record_is_listed_once_a_round_of_the_wave_names_the_run(
+        tmp_path):
+    # Turned by co-final-product-180 (ORCH-597 part (2), the closure-rounds
+    # reading, ruled 2026-12-07). OLD, for both arms, under the name
+    # test_w9_no_run_record_is_not_listed_with_or_without_a_round:
+    # ``assert _fix_stories(data) == []``. NEW: W9a, no round names the
+    # run, keeps the empty list; W9b, a recorded round of the wave's
+    # closure names the run, lists the story with its open decision.
     (_, bare), (_, with_round) = w9(tmp_path)
-    for ask in (bare, with_round):
-        code, data, err = ask()
-        assert code == 0, (data, err)
-        assert _unit(data, FIX)["blocked"]["open"] is True
-        assert _fix_stories(data) == []
+    code, data, err = bare()
+    assert code == 0, (data, err)
+    assert _unit(data, FIX)["blocked"]["open"] is True
+    assert _fix_stories(data) == []
+    code, data, err = with_round()
+    assert code == 0, (data, err)
+    assert _unit(data, FIX)["blocked"]["open"] is True
+    assert _fix_stories(data) == [{"id": FIX, "decision": f"blocked.{FIX}"}]
 
 
 def test_w10_another_waves_run_is_not_listed(tmp_path):

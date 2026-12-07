@@ -1,0 +1,12 @@
+[
+ {
+  "id": "co-final-product-180-C1-1",
+  "origin": "co-final-product-180, confirmation",
+  "severity": "major",
+  "where": "next/tests/unit/test_fix_wave_frame_fix_stories.py",
+  "problem": "Caused by this round's fix of ORCH-597 part (2): the ruling of 2026-12-07 has W9b list the story, so the landed pin of the reading from before the ruling is red on this tree. The pin is tests/unit/test_fix_wave_frame_fix_stories.py::test_w9_no_run_record_is_not_listed_with_or_without_a_round; its W9b arm asserts `_fix_stories(data) == []`. MEASURED in a clone of refs/widen/co-final-product-180/last, unbroken: 'AssertionError: assert [{'decision':...d': 'S-0.03'}] == [] ... 1 failed, 47 passed' (test_fix_wave_frame_fix_stories.py:610). Because of that red test, the landed table's row no-run-record-listed in next/tests/unit/fix_wave_frame_fix_stories_breaks.json is 'CONTROL FAILED' by run_breaks.py ({\"breaks\": 1, \"held\": 0, \"control_failed\": 1}). The module docstring's 'never listed: ... a story whose admitting run has no run record in this clone' bullet is stale as well. The file is not on this round's lines (rewrite/plans/widen/wave-3/paths.txt names only wave.py, the round's own test file, its table and its outcome record), so neither this round's fixer nor its next one can change it. The pytest line of the round does not run it; the full check of the commit that lands will be red on it.",
+  "proposed_resolution": "The orchestrating session places one hunk of next/tests/unit/test_fix_wave_frame_fix_stories.py, either on this round's lines or on another round's: test_w9 asserts W9a `_fix_stories(data) == []` and W9b `_fix_stories(data) == [{\"id\": FIX, \"decision\": f\"blocked.{FIX}\"}]`, with `_unit(data, FIX)[\"blocked\"][\"open\"] is True` in both. The ruling says the old W9b assertion is wrong, which is the case where rule (3) of the notes allows the flip. The test's name and the docstring's never-listed bullet are reworded to the ruled reading ('no run record and no round of this wave's closure that names the run'). In fix_wave_frame_fix_stories_breaks.json the row no-run-record-listed keeps its id, old, new and tests; only its why changes, to name W9a alone. Its break still turns W9a red, so the row holds again. Check: that file alone and run_breaks.py over that table, whole.",
+  "packages": ["S3"],
+  "on_slice_path": false
+ }
+]
