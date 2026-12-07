@@ -7233,3 +7233,6 @@ co-final-product-136  hunk next/tests/unit/co_final_product_71_breaks.json
 co-final-product-136  hunk next/plugins/vsdd-factory/py/vsdd/state/toolchain.py
 co-final-product-136  hunk next/plugins/vsdd-factory/py/vsdd/config.py
 co-final-product-136  hunk next/plugins/vsdd-factory/py/vsdd/state/status_readiness.py
+
+# co-final-product-135: ONE LANDED TABLE THE ROUND CHANGED OFF THE UNIT LINES (unit.sh scope names it OUTSIDE; python3 -B U/.orch/sweeps/holders_of.py at 10:28 on 2026-12-07: changed in this unit worktree alone, no path line of a unit that stands or is to be cut). Seven of its rows are re-anchored (old and new alone) because the rule file moved under them; the file is also re-indented whole (1,538 lines against 22 with whitespace ignored): the further pass puts the formatting back (its ruling R8). Add with python3 -B U/.orch/add_paths.py 3 <this file>, then rename it paths-added-at-the-report.txt.
+co-final-product-135  hunk next/tests/hooks/rules_bash_breaks.json
