@@ -1,0 +1,12 @@
+[
+  {
+    "id": "widen-proof-brown-r3-C1-1",
+    "origin": "widen-proof-brown-r3, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_proof_brown_checks.py::test_no_record",
+    "problem": "Caused by the fix of widen-proof-brown-r2-C2-1: the reworked cases of test_no_record lost two pins. (1) A deleted assertion. At 3bf9c514 the case run-tier-no-string (run.json {\"tier\": {\"x\": 1}}) asserted, at old lines 686 to 688, BC.main([str(odd)]) == 2 and an empty standard output. Now it stands alone at lines 735 to 742 and asserts only run 0, ok false and 'tier is no string'. The round's rule is that no assertion is deleted or weakened, and the outcome names no replacement. (2) The stand-in's raising str is assumed and never asserted. The confirmer's break, _Unstorable.__str__ returning 'brown-ingest' in place of raising RecursionError, leaves test_no_record passing: 1 passed under 3.11.17, 3.14 and 3.15.0rc3. _named_strings refuses by type, so the case passes either way. What the raising str buys is the order pin, the rule taken before any str. A break that takes str(record['proof']) and str(record['tier']) inside judge's guard before _named_strings fails deep-proof-name under all three interpreters ('not measurable: the str of the deep value cannot be taken'). With a stand-in whose str returns text, that order break would pass unseen, and nothing in the test says the stand-in must stay unstorable. Also, the case named run-tier-deep now puts its value in proof.json's record (through RC.read), not in run.json. Not on the path of ordinary use: the judge is right on every interpreter.",
+    "proposed_resolution": "In test_no_record: (1) put back assert BC.main([str(odd)]) == 2 and printed = capsys.readouterr(); assert printed.out == '' for the run.json tier case run-tier-no-string. (2) In the stand-in loop, before the judge is called, assert with pytest.raises(RecursionError): str(record[key]) and with pytest.raises(RecursionError): repr(record[key]), so that the stand-in provably models the deep value. The confirmer's break (__str__ returns text) must then fail the test. Rename run-tier-deep to proof-tier-deep, since its value now stands in the proof record. Add a break row 'named-after-str' that takes str of the proof record's named values before _named_strings inside judge's guard; it must fail test_no_record under every interpreter.",
+    "packages": ["E4"],
+    "on_slice_path": false
+  }
+]

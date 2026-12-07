@@ -1,0 +1,20 @@
+[
+ {
+  "id": "widen-proof-brown-r6-C1-1",
+  "outcome": "not-fixed",
+  "what_was_done": "No code moved, and the reading the move rests on is still unruled: the fixer's outcome says 'the reading stands', but no ruling of the orchestrating session says so (the launch notes call it 'NOT YET SAID TO STAND'; rewrite/findings holds no ruling on it). The second confirmer played the worlds through both judges, each judge twice, each pair equal. a1: tag v0.4.0 on a commit whose f() returns 2, its parent returns 5, then git replace <tagged> <parent>; effect {tally.m, f(), equals 2}. since reads 'the call f() of tally.m at v0.4.0 returned 5, not 2'; the mark reads MET ('returned 2'). The same move happens in two forms the outcome does not record. a3: file tally/keeper.py defines hold, at the tag and not at the parent; since reads 'the tag v0.4.0 holds no tally/keeper.py', the mark reads MET. a4: under tally, find median, call median([1, 2, 3]), equals 2; since reads 'no file under tally/ at v0.4.0 defines the plain def median', the mark reads MET. The reverse, a2: since reads MET, the mark reads 'returned 5, not 2'. What the outcome records of the two call-form worlds is true. Each of the three --no-replace-objects flags is guarded: taken off alone in a clone of the last mark, each turns tag-replaced red ('holds no tally/m.py'; 'no file under tally/ at v0.4.0 defines the plain def f'; 'cannot be imported').",
+  "where": "next/tests/e2e/proofs/brown_checks.py::_blob_of/_the_definer/_the_answer; rewrite/findings/outcomes/widen-proof-brown-r6-2.json"
+ },
+ {
+  "id": "widen-proof-brown-r6-C1-3",
+  "outcome": "not-fixed",
+  "what_was_done": "The tests are fixed. The row r6-exact-dict-keys-out is not. The five cases stand and each is guarded: with the length test out, list-shorter reads MET and the test turns red; with my own break set(wanted) <= set(got) (the widening the finding describes), dict-extra-key reads MET ('returned {'a': 1, 'b': 2}') and the test turns red. But the row breaks the key set as set(got).issubset(set(wanted)), which is the narrowing direction. Under the row, dict-extra-key reads not met, and the test turns red only at dict-empty, by 'not measurable: KeyError('a')'. The row's why ('a returned {'a': 1, 'b': 2} meets equals {'a': 1}') and the outcome ('the extra-key case then reads met') are untrue of the row as written. No row records the widening break.",
+  "where": "next/tests/unit/proof_brown_breaks.json r6-exact-dict-keys-out; rewrite/findings/outcomes/widen-proof-brown-r6-2.json"
+ },
+ {
+  "id": "widen-proof-brown-r6-C1-6",
+  "outcome": "not-fixed",
+  "what_was_done": "Parts (1) to (5) are fixed. The second confirmer played each part and each new condition's break turns its case red: the recursion arm out gives 'not measurable: RecursionError'; the decode words put back give 'no answer: 'utf-8' codec ...'; the expected-commit-type branch out gives the hex in the sentence. Part (6) is only partly done. (a) The fix asked for every re-anchored row to be named in the outcome, but it names two of the six rows the pass's first half re-anchored (02ce2109 -> f9ac8a24). comparator-in-module-namespace, pbr4-effect-quoting-back, pbr4-effect-value-out and pbr4-reader-missing-answer-pass are named in no outcome file. Neither is streams-waited-again, which this pass re-anchored: the fixer's account names it, the outcome file does not. (b) pbr4-reader-stdout-read's new why is untrue. Its break sets stdout=None, so the child inherits the judge's own standard output (no pipe), and only stdout moves (stderr stays DEVNULL). The why says 'neither stream to the null device again: the child's standard output is a pipe nothing reads'.",
+  "where": "rewrite/findings/outcomes/widen-proof-brown-r6-2.json; next/tests/unit/proof_brown_breaks.json pbr4-reader-stdout-read"
+ }
+]

@@ -1,0 +1,22 @@
+[
+ {
+  "id": "widen-proof-brown-r5-C1-1",
+  "origin": "widen-proof-brown-r5, confirmation",
+  "severity": "major",
+  "where": "next/tests/e2e/proofs/brown_checks.py::_CHILD_SOURCE",
+  "problem": "A check passes that cannot measure. This round's fix did not cause it: it stood on the fourth round's marks. The comparator of message_not_of is evaluated inside the child after the project's own code ran, and in the project's own module namespace: eval(not_of, namespace), where namespace = vars(the module), after eval(call). The project's code can therefore change the comparator. Measured on the mark, each world played twice, the two lines equal, the effect {module tally.spread, call spread([]), raises ValueError, message_not_of max([])}: (1) the module defines a module-level max that raises 'another message', and spread uses builtins.max. The bug is kept: spread([]) raises 'max() iterable argument is empty'. The judge answers ok true, 'raised ValueError as the effect asks'. (2) spread keeps the bug and replaces builtins.max in a finally on its way out: ok true, the same line. The plain kept bug reads not met: 'raised ValueError (max() iterable argument is empty), the message 'max([])' raises'. The suite's reader, which these notes make the judge's model (tests/unit/test_fix_proof_request_effects.py::_CHILD_SOURCE), evaluates the comparator in fresh globals {}, so it does not share (1). The sealed judge f04c13ad has no request_effects check. Off the path of ordinary use: it needs a built project that shadows or replaces the comparator's names.",
+  "proposed_resolution": "In _CHILD_SOURCE, compute the comparator before any project code runs: evaluate message_not_of first, in fresh globals {}, before the import of the project's module, and keep its class and message for the comparison. Add the cases module-max and replaced-max to test_request_effects_reader_answers, each played twice. Each must answer ok false with 'raised ValueError (max() iterable argument is empty), the message 'max([])' raises'. Add a break row that moves the comparator's evaluation back after the call and into the module namespace; both cases must then fail.",
+  "packages": ["E4"],
+  "on_slice_path": false
+ },
+ {
+  "id": "widen-proof-brown-r5-C1-2",
+  "origin": "widen-proof-brown-r5, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/proof_brown_breaks.json (row streams-waited-again); next/tests/unit/test_proof_brown_checks.py::test_request_effects_reader_answers",
+  "problem": "Two test shapes of ruling (K3) do not match the ruling. The guard itself stands: my break that restores stdout/stderr=PIPE with communicate(timeout=CALL_SECONDS) and communicate() fails test_request_effects_reader_answers (the detached-group case: 'the child ran past its bound of 2 seconds') and test_the_child_is_isolated_and_bounded. (a) The row streams-waited-again replaces child.wait(timeout=CALL_SECONDS) by child.communicate(timeout=None). With both streams on the null device, communicate reads no pipe and waits for the child alone. So the row takes the bound out and does not bring back the wait on the streams that its 'why' and the ruling name. It is held by the in-group sleeper case, not by the detached-group case. (b) The ruling's second (K3) case has no case in the unit's tests: a call that sleeps past the bound beside a process of its own session, with the play ending inside the bound and a slack. Played here on the mark (a call that sleeps 60 s beside a detached sleep 15, bound 2 s): 'the child ran past its bound of 2 seconds', both plays in 4.1 s.",
+  "proposed_resolution": "Re-anchor streams-waited-again so that it restores the pipes: one old/new pair spanning the Popen through the wait (stdout=subprocess.PIPE, stderr=subprocess.PIPE, communicate(timeout=CALL_SECONDS), communicate() after the group's end), held by the detached-group case of test_request_effects_reader_answers. Add the timed case to that test: a call that sleeps 60 s beside a detached `sleep 15`, under a bound of 2 s. It must answer 'ran past its bound', with both plays inside 2 x (bound + 5 s), and the test ends the sleeper by its pid.",
+  "packages": ["E4"],
+  "on_slice_path": false
+ }
+]

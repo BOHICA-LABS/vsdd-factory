@@ -1,0 +1,56 @@
+[
+  {
+    "id": "ORCH-595",
+    "outcome": "fixed",
+    "what_was_done": "Ruling (K1) way (A). check_readiness_scheduled for a first cycle on a fast route with no plan closure no longer asks delta.readiness (the product lists a need only while the lack stands): it reads the feature closure's stages by their product key readiness-<need>, state done, and counts the chores as before, and it answers a named failure where the stage is missing or reads another state than done. The chore must be admitted, in a wave, or named by that stage's artifacts. The two fast-route tests were rebuilt to the stored leg rehearse-x-brown-bare-1's shape (feature closure stages keyed readiness-harness/readiness-ci, delta.readiness holding one row need=story kind=fix): test_fast_route_judged_whole turned to that shape (old rows: gate-r1/gate-r2 stage entries and delta.readiness naming harness and ci; new rows: readiness-harness/readiness-ci keys and the analysis row), test_fast_route_readiness_replies re-anchored to staged worlds (old row: no-needs world read 'asks for no readiness harness' — now a stage that reads 'open' and one absent fail by name; new rows: stage done met, stage open, stage absent, two chores, unadmitted and unnamed, named-by-artifacts, standard-no-plan unchanged).",
+    "where": "next/tests/e2e/proofs/brown_checks.py::check_readiness_scheduled/_staged_readiness/_stage_names; next/tests/unit/test_proof_brown_checks.py::test_fast_route_judged_whole, ::test_fast_route_readiness_replies; breaks readiness-from-delta-again, readiness-stage-among-gate-rows"
+  },
+  {
+    "id": "ORCH-783",
+    "outcome": "fixed",
+    "what_was_done": "Parts (1), (1b), (2) and (5) by rulings (K4) and (K5) way (A). Read first (K5): gates/release.py::tag_of builds the tag from the configuration's release.tag_format (vsdd.config.load reads [repo.release] overrides with the section defaults seeded), so a member's tag is the hub's [[repo]] row's release.tag_format where the RAW TOML sets one, else the hub's top-level release.tag_format, else v{version}; the member's own .factory/factory.toml is not read (a member holds nothing of the factory) — the dead read of part (1b) is taken out. _tag_format now reads the hub's raw TOML, prefers the [[repo]] row of the effect's member, and _the_tag takes the member through. New cases in test_request_effects_hold: a [[repo]] row naming release.tag_format api-v{version} with the member tagged api-v0.3.0 whose own factory.toml names v{version} — met; and the [[repo]]-row refusal case (path repos/gone, no directory) answering 'the member api of brown-hub names the repository <path>, and no directory stands there'. Part (5): test_the_page_holds_the_limits_of_an_effect reads the page through design_path('packaging/proof-brownfield.md') from tests.design, never by a climb above the tree's root; the three reds the climb caused on `since` (test_every_found_file_is_level_or_owed, test_the_readers_pass_in_the_layout, test_the_readers_pass_as_after_x8) are green at the end. Row pbr4-effect-tag-head/format rows re-anchored to the member-taking signatures.",
+    "where": "next/tests/e2e/proofs/brown_checks.py::_tag_format/_the_tag; next/tests/unit/test_proof_brown_checks.py::test_request_effects_hold, ::test_the_page_holds_the_limits_of_an_effect; breaks per-repo-format-not-read, is-dir-refusal-out"
+  },
+  {
+    "id": "widen-proof-brown-r4-C2-1",
+    "outcome": "fixed",
+    "what_was_done": "Ruling (K2) by exact type, way (i). default=repr is gone: the child's _CHILD_SOURCE now carries _traveling, which admits only values made of None, bool, int, float, str, list and dict with str keys, each by its exact type, recursively, with a depth bound of 100 and a value that holds itself refused; anything else travels as {kind: unreadable, type: <name>} and _effect_call_met fails the check before any comparison — 'the call <call> of <module> at <tag> returned a <type> the judge cannot read' — naming the type and never the repr. Case: the Label object whose __repr__ returns '0 kg' under equals '0 kg' fails and names Label (played twice). Rows child-default-repr-back (default=repr put back, under which the case passes) and unreadable-compared (an unreadable answer compared again).",
+    "where": "next/tests/e2e/proofs/brown_checks.py::_CHILD_SOURCE/_effect_call_met; next/tests/unit/test_proof_brown_checks.py::test_request_effects_reader_answers (label-object, default-repr-object cases)"
+  },
+  {
+    "id": "widen-proof-brown-r4-C2-2",
+    "outcome": "fixed",
+    "what_was_done": "Ruling (K3) way (a). The child is started with stdout=subprocess.DEVNULL and stderr=subprocess.DEVNULL, start_new_session kept; the judge waits with child.wait(timeout=CALL_SECONDS) — the bound bounds the child, never the pipes — ends the group at the bound and after a normal end; a child that answered and exited is read at once. The limit is said in the judge's module docstring, in _the_answer's docstring, and in the proof's own paragraph of rewrite/spec/packaging/proof-brownfield.md: a process the project starts in a session of its own is not ended by the judge and is not waited for. Case: a module that starts a detached sleeper (sleep 15, start_new_session=True) and answers at once under a bound of 2 s is MET inside the bound and a slack, played twice; the test ends the sleeper by its pid. Rows streams-waited-again (the wait back on the pipes) and group-end-after-normal-end-out (the group end after a normal end taken out).",
+    "where": "next/tests/e2e/proofs/brown_checks.py::_the_answer, module docstring; rewrite/spec/packaging/proof-brownfield.md (one sentence); next/tests/unit/test_proof_brown_checks.py::test_request_effects_reader_answers (detached-group case), ::test_the_child_is_isolated_and_bounded (turned: spy reads child.wait, DEVNULL asserts)"
+  },
+  {
+    "id": "ORCH-838",
+    "outcome": "fixed",
+    "what_was_done": "Part (3) with ruling (K2) as fixed for widen-proof-brown-r4-C2-1: the single exact-type rule in _CHILD_SOURCE closes the summary tuple-key dict (now 'returned a dict the judge cannot read' instead of 'the child exited 1'), the self-holding list ('a list the judge cannot read'), and the object whose __repr__ raises ('an Odd the judge cannot read'; the raised repr's words never travel) — each case played twice, with the break row unreadable-compared covering an unreadable answer compared, and child-default-repr-back the branch row. Part (1) by (K6): a case whose temp folder is reached through a symlink (BC._temp_parent pointed at a link to a real folder) — the child's cwd is resolved, so the scrub reads str(export.resolve()) as well; the case's two plays answer one line with no pbr4- in it, and the break row resolved-token-out takes the resolved token out of the scrub. Parts (2) and (4) were already held; their rows stand.",
+    "where": "next/tests/e2e/proofs/brown_checks.py::_CHILD_SOURCE/_scrub; next/tests/unit/test_proof_brown_checks.py::test_request_effects_reader_answers (tuple-keys, self-holding-list, raising-repr, linked-temp cases); breaks resolved-token-out"
+  },
+  {
+    "id": "ORCH-981",
+    "outcome": "fixed",
+    "what_was_done": "Closed with (K2) by exact type. (1) The failing line never carries a repr: the default-repr Label case answers 'returned a Label the judge cannot read' with no 'object at 0x' in it, so two plays of one tree answer the same words — asserted in the case itself (assert 'object at 0x' not in answer['text']). (2) The tuple (1, 2) under equals [1, 2] is unreadable and named ('returned a tuple the judge cannot read') where it was MET on the fourth round's mark. Each case played twice; rows child-default-repr-back and unreadable-compared hold the branches.",
+    "where": "next/tests/e2e/proofs/brown_checks.py::_CHILD_SOURCE/_effect_call_met; next/tests/unit/test_proof_brown_checks.py::test_request_effects_reader_answers (default-repr-object, tuple-answer cases)"
+  },
+  {
+    "id": "widen-proof-brown-r4-C1-4",
+    "outcome": "fixed",
+    "what_was_done": "Ruling (K6), tests and rows alone. Two cases added to test_record_names_the_trees_script, each with the table's own digest and the words 'not the tree's own': 'dot-part' (/repo/next/tests/e2e/./proofs/scripts/brown-bare.toml), which only the '.' condition refuses, and 'relative' (repo/next/tests/e2e/proofs/scripts/brown-bare.toml), which only the absolute-path condition refuses. Two rows: own-script-dot-allowed takes '.' out of _own_script's parts test; own-script-relative-allowed takes the path.startswith('/') test out — each leaves the case red.",
+    "where": "next/tests/unit/test_proof_brown_checks.py::test_record_names_the_trees_script (dot-part, relative); breaks own-script-dot-allowed, own-script-relative-allowed"
+  },
+  {
+    "id": "widen-proof-brown-r4-C2-3",
+    "outcome": "fixed",
+    "what_was_done": "Ruling (K6), tests and rows alone. A case in test_request_effects_reader_answers: a module whose import ends its own process (os.kill(os.getpid(), signal.SIGKILL)), played twice, answered ok false with a line that begins 'the child ended on signal 9'. A break row, signal-branch-out, replaces `if child.returncode < 0:` by `if False:` — the line then reads 'the child exited -9' and the case fails.",
+    "where": "next/tests/e2e/proofs/brown_checks.py::_the_answer (the signal branch, stood); next/tests/unit/test_proof_brown_checks.py::test_request_effects_reader_answers (signal-death case); breaks signal-branch-out"
+  },
+  {
+    "id": "widen-proof-brown-r4-C2-4",
+    "outcome": "fixed",
+    "what_was_done": "Ruling (K6), tests and rows alone. test_starts_nothing spies subprocess.Popen (spy_popen beside spy_run: subprocess.run goes through Popen, so every start is read), and the effects child's branch (words.startswith(f'{sys.executable} -I -B -c ') -> continue) is kept and earns its keep: the break row child-branch-out takes the branch out and the test then fails on the child's words. The carried rider, by (K6) with (K0) way (A): the read-only call of the probe's collect — the judge collects through _collected, whose primary call is PR.collect(run_dir, copy=False) (the landed probe's read-only way, rider-co-final-product-11 point (2), with a TypeError fallback for a leg's own older probe whose collect knows no copy), and the case test_collect_reads_the_run_read_only holds that a run directory whose attempt has no platform/ folder keeps its file list through a judge call; the row collect-copy-back takes the copy=False out and the case then fails.",
+    "where": "next/tests/unit/test_proof_brown_checks.py::test_starts_nothing (Popen spy), ::test_collect_reads_the_run_read_only (new); next/tests/e2e/proofs/brown_checks.py::_collected; breaks child-branch-out, collect-copy-back"
+  }
+]

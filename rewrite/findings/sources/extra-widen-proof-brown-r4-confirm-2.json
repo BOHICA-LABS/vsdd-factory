@@ -1,0 +1,42 @@
+[
+  {
+    "id": "widen-proof-brown-r4-C2-1",
+    "origin": "widen-proof-brown-r4, confirmation",
+    "severity": "major",
+    "where": "next/tests/e2e/proofs/brown_checks.py",
+    "problem": "Caused by the fix of ORCH-838 part (3). The child now writes its answer with json.dump(answer, travel, default=repr), so a returned value JSON cannot carry travels as the TEXT of its repr, and the judge compares that text as if the call had returned it: the judge is made looser. Measured on brown-bare, played twice: tally/units.py = \"class Label:\\n    def __repr__(self):\\n        return '0 kg'\\n\\n\\ndef label(value, unit):\\n    return Label()\\n\", effect {module tally.units, call label(0, \\\"kg\\\"), equals \\\"0 kg\\\"}: ok true, 'the call label(0, \"kg\") of tally.units at v0.4.0 returned '0 kg''. label returns no text, and Label() == '0 kg' is False in the project's own Python. Before this pass the same tree answered 'the child exited 1'. Any equals or holds of a text can be met so.",
+    "proposed_resolution": "In _CHILD_SOURCE drop default=repr. Write {\"kind\": \"returned\", \"value\": v} only when v is made of None, bool, int, float, str, list and dict with str keys alone (checked recursively, cycles and a depth past a bound refused); otherwise write {\"kind\": \"unreadable\", \"type\": type(v).__name__, \"repr\": repr(v) guarded by try/except and cut at 300 characters}. In _effect_call_met fail an unreadable answer before any comparison: 'the call <call> of <module> at <tag> returned a <type> the judge cannot read: <repr>'. This one rule also closes ORCH-838 part (3) (tuple keys, a list that holds itself, a raising __repr__). Cases in test_request_effects_reader_answers, each played twice: the Label object above under equals '0 kg' (failed, names Label), the mappingproxy case (failed, names mappingproxy), {(1, 2): 2} under holds 2, a list that holds itself, a raising __repr__. Break rows: one that brings default=repr back (the Label case then passes), one that compares an unreadable answer.",
+    "packages": ["E4"],
+    "on_slice_path": false
+  },
+  {
+    "id": "widen-proof-brown-r4-C2-2",
+    "origin": "widen-proof-brown-r4, confirmation",
+    "severity": "major",
+    "where": "next/tests/e2e/proofs/brown_checks.py",
+    "problem": "Caused by the fix of ORCH-838 part (2). _the_answer pipes the child's stdout and stderr and, after the bound, calls child.communicate() with NO timeout, which waits for the pipes to close, not for the child. A process the project starts in a session of its own (os.killpg on the child's group does not reach it) and that keeps the inherited streams holds the judge until it ends: the 120 s bound no longer bounds the judge. Measured: tally/sleepy.py = \"import subprocess\\nsubprocess.Popen(['sleep', '15'], start_new_session=True)\\n\\n\\ndef median(values):\\n    return 2\\n\", effect {module tally.sleepy, call median([]), equals 2} on brown-bare, CALL_SECONDS 2: one play of BC.judge took 15.1 s and answered 'the child ran past its bound of 2 seconds'; a daemon holds it for ever. The reader as it stood before the pass (subprocess.run with capture_output and timeout=2) ended at 2.0 s on the same child (measured). The same pipes mislabel an honest child: one that answers at once beside a process of its own group that keeps the streams is read only when that process ends, or as 'ran past its bound' at 120 s, though its answer file stands.",
+    "proposed_resolution": "Neither stream is read ((J7.3)): in _the_answer start the child with stdout=subprocess.DEVNULL and stderr=subprocess.DEVNULL (start_new_session stays), wait with child.wait(timeout=CALL_SECONDS), and at the bound call _end_the_group(child.pid) then child.wait(); keep _end_the_group after a normal end. Add a case to test_request_effects_reader_answers: the detached sleeper above under a bound of 2 s; the child itself exits at once, so the effect is read and MET, and the play ends within the bound and a slack of a few seconds (time it); add a break row that brings back child.communicate() without a timeout (the timed case then fails).",
+    "packages": ["E4"],
+    "on_slice_path": false
+  },
+  {
+    "id": "widen-proof-brown-r4-C2-3",
+    "origin": "widen-proof-brown-r4, confirmation",
+    "severity": "minor",
+    "where": "next/tests/e2e/proofs/brown_checks.py",
+    "problem": "Caused by the fix of ORCH-838 part (2). _the_answer gained a branch for a child that ends on a signal ('the child ended on signal <n>'), and no test reaches it: replacing `if child.returncode < 0:` by `if False:` (the line then reads 'the child exited -9') leaves test_request_effects_reader_answers and test_the_child_is_isolated_and_bounded green.",
+    "proposed_resolution": "Add a case to test_request_effects_reader_answers: a module whose import ends its own process by a signal (import os, signal; os.kill(os.getpid(), signal.SIGKILL)), played twice: ok false, the line begins 'the child ended on signal 9'. Add a break row that takes the branch out.",
+    "packages": ["E4"],
+    "on_slice_path": false
+  },
+  {
+    "id": "widen-proof-brown-r4-C2-4",
+    "origin": "widen-proof-brown-r4, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_proof_brown_checks.py",
+    "problem": "Caused by the fix of ORCH-838 part (2). The reader now starts its child with subprocess.Popen, and t::starts_nothing spies only subprocess.run and gitrun.git, so the effects child is no longer among the starts that test reads: its branch for the child (`if words.startswith(f\"{sys.executable} -I -B -c \"): continue`) is dead. Taking the branch out leaves test_starts_nothing green. A start the judge makes through Popen directly is checked by no test of 'the children a judge starts are git and the lint' (the module docstring's claim).",
+    "proposed_resolution": "In test_starts_nothing spy subprocess.Popen (subprocess.run goes through it) beside or in place of subprocess.run, so that every start is read, and keep the child's branch; add a break row that takes the branch out (the test must then fail on the child's words).",
+    "packages": ["E4"],
+    "on_slice_path": false
+  }
+]

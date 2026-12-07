@@ -1,0 +1,42 @@
+[
+  {
+    "id": "widen-proof-brown-r4-C1-1",
+    "origin": "widen-proof-brown-r4, confirmation",
+    "severity": "minor",
+    "where": "next/tests/e2e/proofs/brown_checks.py",
+    "problem": "Caused by the fix of ORCH-768. _serves refuses an attempt entry's number with a sentence that says the opposite of what it found: run.json whose attempts are [{\"seconds\": \"1.0\"}] is answered 'not measurable: <dir>/run.json cannot be read: <dir>/run.json: attempt 0 seconds is a finite number'. The same for 'n is an integer' and 'exit_code is an integer'. The other refusals of the function say 'is no list of objects' and 'is no string'. The refusal itself is right; only the message misleads.",
+    "proposed_resolution": "In brown_checks.py::_serves, word the refusal as what is owed and not met: 'attempt <i> <key> is no integer' for n, 'is no integer or null' for exit_code, 'is no finite number' for seconds and cost_usd. In test_serves_refuses_the_entry_shapes, assert those words (they now assert 'a finite number', which the misleading sentence also holds). Break row: the 'no' taken out of the sentence.",
+    "packages": ["E4"],
+    "on_slice_path": false
+  },
+  {
+    "id": "widen-proof-brown-r4-C1-2",
+    "origin": "widen-proof-brown-r4, confirmation",
+    "severity": "minor",
+    "where": "next/tests/e2e/proofs/brown_checks.py",
+    "problem": "Caused by the fix of ORCH-595. check_readiness_scheduled takes its own-records branch for any cycle with no plan closure, the standard route included, and its passing line then says 'read off the fast route (standard)'. Measured on a World: a cycle of route standard with no plan closure, the feature closure's delta.readiness asking harness and ci, and both chores admitted and delivered answers ok true, 'harness and ci each hold one admitted-or-scheduled chore, read off the fast route (standard)'. The sealed judge answered 'not measurable: the cycle c-1 holds no plan closure' there. The ruling's letter is 'where no plan closure stands'. But the line names a fast route that the record does not hold, and the judge is looser than the seal on a standard cycle that never planned.",
+    "proposed_resolution": "In check_readiness_scheduled, take the own-records branch only when the first cycle's route is in FAST. A standard cycle with no plan closure stays 'not measurable: the cycle <id> holds no plan closure', as on the sealed commit. If the orchestrating session keeps the branch for every route, word the line by the route ('read off the cycle's own records (route standard)'). Add a case for a standard cycle with no plan closure to test_fast_route_readiness_replies, and a break row that takes the route condition out.",
+    "packages": ["E4"],
+    "on_slice_path": false
+  },
+  {
+    "id": "widen-proof-brown-r4-C1-3",
+    "origin": "widen-proof-brown-r4, confirmation",
+    "severity": "minor",
+    "where": "next/tests/e2e/proofs/brown_checks.py",
+    "problem": "Not caused by this round: the same happens on f04c13ad. A play of the judge writes the catalogue's cache .factory/local/index.json into the project it judges. So the same run directory judged twice gives two reports that differ in the caps line. On world1 and world2 the first play reads 'within every cap' and the second 'within every cap; files no cap claims: ['local/index.json']'. On world3 the second play adds 'local/index.json' beside 'local/import-report.json'. ok and counted do not move. The launch asks that the whole judge played twice on one World give the same report.",
+    "proposed_resolution": "In brown_checks.py::judge, read the project without writing its cache: give the catalogue readers a read-only path, or remove an index.json the judge's own play created (one that was absent before the play), so that two plays of one directory give one report. Add a case to the test file that plays the judge twice on world1 and compares the two reports whole. Break row: the cache left in place.",
+    "packages": ["E4"],
+    "on_slice_path": false
+  },
+  {
+    "id": "widen-proof-brown-r4-C1-4",
+    "origin": "widen-proof-brown-r4, confirmation",
+    "severity": "minor",
+    "where": "next/tests/e2e/proofs/brown_checks.py",
+    "problem": "Caused by the fix of ORCH-751. _own_script reads the place by the path's last three parts alone. So a path that holds `..` before the place passes `record`. The record script {path '/elsewhere/rescue/../../repo/next/tests/e2e/proofs/scripts/brown-bare.toml', sha256 the table's} answers ok \"the record is a brownfield run's\". So does '/tmp/rescue/proofs/scripts/brown-bare.toml' with the table's digest. The launch's list for the confirmer asks that a path with `..` in it that still ends in the tree's place fails `record`. The fixer's own case puts `..` at the third part from the end, where the place test already fails. No false proof follows, because the digest is the table's.",
+    "proposed_resolution": "In _own_script, refuse a path any of whose parts is '..' or '.' (or that is not absolute), with the line of (J2) naming it. In test_record_names_the_trees_script, add the case with `..` before the place. Break row: the parts test taken out.",
+    "packages": ["E4"],
+    "on_slice_path": false
+  }
+]

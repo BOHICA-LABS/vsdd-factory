@@ -1,0 +1,68 @@
+[
+  {
+    "id": "WR-proof-brown-1",
+    "outcome": "fixed",
+    "what_was_done": "survey_answers now reads str(tool_input.get('workflow','')) == workflow: the clerk's StructuredOutput result rides whole in tool_input (hook-platform-facts) and survey.schema.json makes workflow a required key of that answer, so the top-level lookup missed every real capture. World.survey_attempt now shapes the payload as the clerk writes it (workflow, run_id, ok, error, subject, cycle, scope and config inside tool_input; no top-level workflow). Break survey-workflow-top turns the workflow read back to the payload's top level and fails t::delta and t::passes_1.",
+    "where": "next/tests/e2e/proofs/brown_checks.py survey_answers; next/tests/unit/test_proof_brown_checks.py World.survey_attempt; next/tests/unit/proof_brown_breaks.json survey-workflow-top"
+  },
+  {
+    "id": "WR-proof-brown-2",
+    "outcome": "fixed",
+    "what_was_done": "judge now reads run.json through the new _run_json (absent: OSError; unparsable or no object: ValueError) and answers _degenerate before PR.collect, so main exits 2 with M1 and nothing on stdout for a run-less directory, and run.json '[]' or '{oops' can no longer raise AttributeError or JSONDecodeError out of collect's _run_record. t::usage gained capsys asserts (exit 2, stdout empty, stderr M1, and a bare proof.json run refused by name) and t::no_record covers '{oops' and '[]' run records. t::paths parses the --json stdout and compares it with a fresh judge of the same directory. Break runjson-unread turns the missing-run.json refusal into a default object.",
+    "where": "next/tests/e2e/proofs/brown_checks.py _run_json, judge; next/tests/unit/test_proof_brown_checks.py::test_paths, ::test_usage, ::test_no_record; next/tests/unit/proof_brown_breaks.json runjson-unread"
+  },
+  {
+    "id": "WR-proof-brown-3",
+    "outcome": "fixed",
+    "what_was_done": "New constant ROUTES = (\"standard\",) + FAST; B10 fails only on '' or a word outside ROUTES, so run 3's standard route passes. t::tie_routes now holds ROUTES against the route-data schema's enum less '' as well. t::import_feature_delivered asserts standard passes and the empty word fails. The old break route-any-word was re-pointed to route-empty-passes (B10 refuses only '').",
+    "where": "next/tests/e2e/proofs/brown_checks.py ROUTES, check_import_feature_delivered; next/tests/unit/test_proof_brown_checks.py::test_import_feature_delivered, ::test_tie_routes; next/tests/unit/proof_brown_breaks.json route-empty-passes"
+  },
+  {
+    "id": "WR-proof-brown-4",
+    "outcome": "fixed",
+    "what_was_done": "One reader _delta(root, cycle) raises _CannotMeasure ('stores no change analysis') when PL.stored_delta answers {}; B5, B8, B10, B12 and B13 read the analysis through it. _read_story raises _CannotMeasure instead of answering ''. world1 now stores c-1's delta (contracts_changed the second of two recovered contracts) and a story citing it, so B5 is no longer vacuous. t::second_cycle gained the no-stored-delta row (not measurable) and t::coverage the same. Break delta-absent-empty turns _delta's refusal into {}.",
+    "where": "next/tests/e2e/proofs/brown_checks.py _delta, _read_story, B5/B8/B10/B12/B13; next/tests/unit/test_proof_brown_checks.py world1, ::test_second_cycle, ::test_coverage; next/tests/unit/proof_brown_breaks.json delta-absent-empty"
+  },
+  {
+    "id": "WR-proof-brown-5",
+    "outcome": "fixed",
+    "what_was_done": "B13 finds the cross stories (non-chore stories whose meta repo is in cross_repo) and the one wave of the plan closure that holds them all (new _the_cross_wave); no wave holding them, or several, is not measurable, so a closed chore wave ahead of an open cross wave can no longer pass. t::hub_wave exercises the selection table (the wave behind a chore wave, the wave first, split waves, none, several, no cross stories) and the parts through SH.wave_parts when the hub store stands. The break for the old first-non-empty read is one of the plan's real breaks owed when t::hub_wave unskips; it is listed in the outcome file for the meeting.",
+    "where": "next/tests/e2e/proofs/brown_checks.py _the_cross_wave, check_hub_wave_closes_with_both; next/tests/unit/test_proof_brown_checks.py::test_hub_wave; rewrite/findings/outcomes/widen-proof-brown.json (P3REQ-05 entry)"
+  },
+  {
+    "id": "WR-proof-brown-6",
+    "outcome": "fixed",
+    "what_was_done": "The three loudness breaks were renamed to the shapes they really change (hub-store-pass-b11, -b12, -b13, against t::hub_checks_loud). The bodies of t::hub_ingest and t::hub_wave are written now to plan 7's cases -- a member with no baseline fails, one hub-level run with a member's run under it passes, a second live hub-level run fails; decision_status not the raw status -- and they skip until vsdd.state.hub AND tests/unit/hub_project.py stand. The plan's real breaks join the table when those tests unskip; they are listed as owed at the meeting in the unit's outcome file, whose where is corrected.",
+    "where": "next/tests/unit/test_proof_brown_checks.py::test_hub_ingest, ::test_hub_wave; next/tests/unit/proof_brown_breaks.json (hub-store-pass-*); rewrite/findings/outcomes/widen-proof-brown.json (P3REQ-05 entry)"
+  },
+  {
+    "id": "WR-proof-brown-7",
+    "outcome": "fixed",
+    "what_was_done": "t::unmeasured is a table now, one world per 5.1 row: the record's checks or origin absent; no commit turn, two; several refs moved; the configuration not loading; no baseline record; no cycle of the route; a closure with no stages; a failed round with no findings; the lint command unset; its report unreadable; no survey answer; first_release no boolean; the import report absent, no object, requests no list; git failing; vsdd.state.hub not importable. In stood, _commit_present asks 'git cat-file -e <sha>^{commit}' first and raises _CannotMeasure when git fails, so a git failure is no longer read as the mark's file having changed (break git-fail-is-change). A unit test of check_record (t::record_check) runs B0 over a non-hex commit, a proof outside RUNS and a good record. t::delta_real_bin runs vsdd feature route --delta-file through bin/vsdd with a scratch HOME and runs B8's reader over the stored delta.",
+    "where": "next/tests/e2e/proofs/brown_checks.py stood, _commit_present; next/tests/unit/test_proof_brown_checks.py::test_unmeasured, ::test_record_check, ::test_delta_real_bin; next/tests/unit/proof_brown_breaks.json git-fail-is-change"
+  },
+  {
+    "id": "WR-proof-brown-8",
+    "outcome": "fixed",
+    "what_was_done": "B2 returns _unmeasurable for the identity-gone case (the text names N10, the plan's 'inherited finding gone: not measurable'); a failed stage whose findings are [] raises _CannotMeasure ('findings trimmed') in B2 as B3 does; B4 answers not measurable when the record holds no verify survey answer. t::inherited's assertions were aligned (the identity-gone row reads not measurable, and the docstring no longer contradicts). The breaks last-round-only and lint-not-run are unchanged and still fail t::inherited.",
+    "where": "next/tests/e2e/proofs/brown_checks.py check_inherited_passes, check_verify_delta; next/tests/unit/test_proof_brown_checks.py::test_inherited, ::test_delta"
+  },
+  {
+    "id": "WR-proof-brown-9",
+    "outcome": "fixed",
+    "what_was_done": "B11 asks exactly one spec decision at the standing cycle and reads it through DE.decision_status (a stale approval no longer reads approved). Of the hub-level ingest runs (parent '' and repository '') a run a takeover ended beside its successor is counted out: when every run but the latest is ended, the latest -- the one that stored the baselines, confirmed against leg E4-4's shape in the launch notes (item 3) -- stands for the ingest; two live runs still fail. Both halves are in t::hub_ingest's body (skipping until hub-state).",
+    "where": "next/tests/e2e/proofs/brown_checks.py check_hub_ingested_both; next/tests/unit/test_proof_brown_checks.py::test_hub_ingest"
+  },
+  {
+    "id": "WR-proof-brown-10",
+    "outcome": "fixed",
+    "what_was_done": "B6 no longer calls WT.target_head (whose pr mode fetches): the new _integration_head rev-parses the existing ref -- the integration branch's tip in local mode, refs/remotes/<remote>/<branch> in pr mode through VH-adjacent branch_remote's choice -- writes nothing, and raises _CannotMeasure on a WorktreeError-shaped refusal (branch_remote's not-ok choice) or any git failure. t::starts_nothing asserts no child command holds 'fetch'.",
+    "where": "next/tests/e2e/proofs/brown_checks.py _integration_head, check_fast_story_delivered; next/tests/unit/test_proof_brown_checks.py::test_starts_nothing"
+  },
+  {
+    "id": "WR-proof-brown-11",
+    "outcome": "fixed",
+    "what_was_done": "The F841 names (w.root in t::passes_4, mark in t::coverage) and the dead scaffolding are gone: w.scope, FakeHubRoot, the '_ = ...' pacifier lines, and the unused closure_read/cycle_* imports. _work patches move_stories and wave_scenarios onto the real vsdd.gates.schedule module with monkeypatch (their imports in gate_wave are function-local, so the real module is served) instead of swapping the module in sys.modules; B13's dead except ImportError and the tuple stand-in are gone (vsdd.state.store is imported plainly). ruff is clean on both files. The account's 44-versus-34 discrepancy was the reviewer's count of another state of the file; the file now holds 36 tests of which 3 skip until hub-state.",
+    "where": "next/tests/unit/test_proof_brown_checks.py (whole file, ruff-clean)"
+  }
+]

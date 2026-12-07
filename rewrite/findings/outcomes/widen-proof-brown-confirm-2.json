@@ -1,0 +1,8 @@
+[
+  {
+    "id": "WR-proof-brown-2",
+    "outcome": "not-fixed",
+    "what_was_done": "Class not closed. The named cases are fixed and tested: run.json {\"attempts\": 5} and {\"agent_budget\": \"x\"} give run 0, ok False, main exit 2 with nothing on stdout; '{oops' names the path and 'does not parse'; the break collect-raises is held by t::no_record. The fix lists exceptions (TypeError, ValueError, AttributeError, KeyError, OSError) and does not check the record's shape, so other records that parse but do not serve still raise out of judge, against 3.1 ('never raises'). Probe on the mark 2c83b9f9 (BC.judge on a directory with proof.json brown-ingest, an attempt-1 directory and the run.json shown): {\"agent_budget\": Infinity} and {\"agent_budget\": 1e999} raise OverflowError 'cannot convert float infinity to integer' (int(inf) in PR.collect, tests/e2e/probe.py:427); a run.json nested 100000 deep raises RecursionError out of _run_json, which catches only ValueError; a proof.json nested 100000 deep raises RecursionError out of RC.read, past judge's 'except (OSError, ValueError)'. {\"attempts\": \"abc\"}, [5], {\"agent_budget\": [1]} and NaN are refused properly. Off the ordinary path: no driver writes these records.",
+    "where": "next/tests/e2e/proofs/brown_checks.py judge and _run_json"
+  }
+]

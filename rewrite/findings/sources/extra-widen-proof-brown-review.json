@@ -1,0 +1,112 @@
+[
+  {
+    "id": "WR-proof-brown-1",
+    "origin": "widening proof-brown, review",
+    "severity": "blocker",
+    "where": "next/tests/e2e/proofs/brown_checks.py survey_answers (line 188); next/tests/unit/test_proof_brown_checks.py World.survey_attempt (lines 158-161)",
+    "problem": "B4 (verify_delta) can never pass on a real run 1, so row 1 of the plan's 1.4 fails for run 1. survey_answers keeps a payload only when payload.get('workflow') is the workflow asked, a key at the top level of the hook payload. The capture stores the payload exactly as Claude Code sent it (vsdd/hooks/main.py::_capture). That payload has no top-level 'workflow' key: topics/hook-platform-facts.md says 'PreToolUse on StructuredOutput carries the whole result in tool_input', and survey.schema.json makes 'workflow' a required key of that result. The other stand-ins put it there too (tests/unit/e2e_scripted.py lines 405-422: tool_input holds workflow, run_id, ok and config). The unit's test world writes 'workflow' at the top of the payload and leaves it out of tool_input, so every test passes against a shape the platform never sends. Reproduction (scratch probe on world1): the healthy world gives verify_delta ok True. After moving 'workflow' into tool_input, as the capture holds it, verify_delta reads {ok: False, text: 'the record holds no verify survey answer'}.",
+    "proposed_resolution": "In BC.survey_answers, read the answer's own workflow: tool_input = payload.get('tool_input'); keep it when isinstance(tool_input, dict) and str(tool_input.get('workflow', '')) == workflow. In World.survey_attempt, write the answer the way the clerk writes it (tool_input = {ok, workflow, run_id, config: {tier_override, frame}}, with no top-level 'workflow'), and add the agent_id/agent_type keys of a step payload. Add a break 'survey-workflow-top' (payload.get('workflow') in place of tool_input.get('workflow')) that fails t::delta and t::passes_1.",
+    "packages": ["E4"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-proof-brown-2",
+    "origin": "widening proof-brown, review",
+    "severity": "major",
+    "where": "next/tests/e2e/proofs/brown_checks.py judge (lines 1057-1071), main; next/tests/unit/test_proof_brown_checks.py test_usage, test_paths",
+    "problem": "The run.json half of R1 and of 3.1's table is not built, and 'judge never raises' does not hold. judge checks only proof.json (RC.read) and then calls PR.collect, which substitutes a default when run.json is absent and calls json.loads on it unguarded otherwise. Measured with a valid brown-ingest proof.json: (1) run.json absent: main exits 1 and prints 12 report lines on standard output, where the plan wants exit 2, M1 and nothing on standard output; (2) run.json holding '[]': judge raises AttributeError ('list' object has no attribute 'get'); (3) run.json holding '{oops': judge raises JSONDecodeError, so main dies with a traceback. (4) The tests cannot catch it. t::usage never captures the streams: it asserts only that _M1.format(...) starts with 'brown_checks:', so neither 'M1 on standard error' nor 'nothing on standard output' has a test. No test parses the --json output as 'the report object alone' (row 1). The builder did not report the departure.",
+    "proposed_resolution": "In judge, before PR.collect, read <run_dir>/run.json: an absent file raises OSError, text that is not JSON or not an object raises ValueError. Either goes to _degenerate(reason), so main exits 2 with M1. t::usage and t::no_record use capsys to assert that M1 (path and reason) is on stderr and stdout is empty, for no run.json, run.json '[]', run.json '{oops', no proof.json and proof 'green'. t::paths parses main([D, '--json'])'s stdout with json.loads and compares it with judge(D). Add a break 'runjson-unread' (the run.json read removed) that fails t::usage.",
+    "packages": ["E4"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-proof-brown-3",
+    "origin": "widening proof-brown, review",
+    "severity": "major",
+    "where": "next/tests/e2e/proofs/brown_checks.py check_import_feature_delivered (line 845); next/tests/unit/test_proof_brown_checks.py test_import_feature_delivered (lines 1250-1254); next/tests/unit/proof_brown_breaks.json route-any-word",
+    "problem": "B10 gives a different answer from the plan's rule. Plan 3.2, B10 passes when the stored 'route' is 'one of the four words', and the route enum of route-data.schema.json is ['', 'standard', 'trivial', 'bugfix', 'hotfix']: four words besides the empty one. The code accepts only FAST, three words, and fails 'standard'. t::import_feature_delivered asserts that 'standard' fails, while its own docstring reads 'a route of the four words'. The break 'route-any-word' pins the narrowed rule. The page asserts only 'vsdd import, then one feature' for run 3 and names no route. So a run 3 whose imported feature (an epic in flight) takes the standard route fails row 1 of 1.4 even though it did what the page asks. The departure is not in the builder's account.",
+    "proposed_resolution": "BC: ROUTES = ('standard',) + FAST. B10 passes when route in ROUTES and fails on '' ('no route was stored'). t::tie_routes holds ROUTES against the schema enum less ''. t::import_feature_delivered: 'standard' passes, 'hotfix' passes, '' fails. Re-point the break to 'route-empty-passes' (route in ROUTES -> True), which fails on the '' case.",
+    "packages": ["E4"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-proof-brown-4",
+    "origin": "widening proof-brown, review",
+    "severity": "major",
+    "where": "next/tests/e2e/proofs/brown_checks.py check_second_cycle_no_ci (lines 725-733), check_coverage_untouched (lines 582-599), _read_story (lines 609-614), check_import_feature_delivered, check_hub_one_story_each, check_hub_wave_closes_with_both; next/tests/unit/test_proof_brown_checks.py world1",
+    "problem": "When a stored change analysis or a story file is missing, the checks read it as empty, and two of them then pass where they cannot measure. PL.stored_delta answers {} when the cycle's feature closure holds no delta. (1) B8 (P3REQ-03's assertion) then sees no readiness entry and passes. Measured: in world2, after the 'delta' of c-2's feature closure was removed (stored_delta {}), second_cycle_no_ci still reads ok True, 'the first cycle's ci chore delivered and the second asks for no CI'. (2) B5 then counts every recovered contract as untouched and passes when no story cites one. world1's standard cycle c-1 stores no delta and has no story, so t::passes_1 passes B5 vacuously, on a cycle with no analysis at all. (3) _read_story answers '' for a story file it cannot read, so B5 treats that story as citing nothing ('not judged'): a default returned from a handler, and 5.1 has no row for it. (4) B10, B12 and B13 report the absent analysis as a failure with a misleading text ('the stored route reads ''', 'names 0 cross-repository member(s)') instead of 'not measurable'.",
+    "proposed_resolution": "One reader in BC, _delta(root, cycle) -> dict, that raises _CannotMeasure('the cycle <id> holds no stored change analysis') when PL.stored_delta answers {}. B5, B8, B10, B12 and B13 use it. _read_story raises _CannotMeasure('the story <rel> cannot be read') on OSError. world1 stores c-1's delta (contracts_changed naming the changed contract, through closure_update as t::coverage does) and gives c-1 a story. t::second_cycle and t::coverage each gain the case 'delta absent: not measurable', and t::unmeasured gains an unreadable story. Add a break 'delta-absent-empty' (the _delta guard removed) that fails t::second_cycle.",
+    "packages": ["E4"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-proof-brown-5",
+    "origin": "widening proof-brown, review",
+    "severity": "major",
+    "where": "next/tests/e2e/proofs/brown_checks.py check_hub_wave_closes_with_both (lines 956-985)",
+    "problem": "B13 does not judge 'the wave of those stories' (plan 3.2: the wave in the plan closure that holds B12's cross-repository stories). It takes the first wave of the plan closure whose ids include one starting 'S-', which is every story id, so in practice the first non-empty wave. It then checks delivery of that wave's members, not of the cross stories. Failure case: the readiness chores sit in W-01 with both members' parts closed and the cross stories sit in W-02, still open. B13 then passes on W-01, and B12 cannot catch it. The check passes on the wrong subject.",
+    "proposed_resolution": "Find the cross stories as B12 does: PL.stories_of(root, cycle) whose meta['repo'] is in cross_repo and whose kind is not chore. The wave is the one wave of the plan closure's waves that holds all of them. No wave, or more than one, fails and names the stories. Then check SH.wave_parts(root, cycle, wave) for each member and delivered() for each of those stories. Test it in t::hub_wave (skipping until vsdd.state.hub imports) with a chore wave before the cross wave, and add a break 'wave-first-nonempty'.",
+    "packages": ["E4"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-proof-brown-6",
+    "origin": "widening proof-brown, review",
+    "severity": "major",
+    "where": "next/tests/unit/proof_brown_breaks.json one-member, child-runs-counted, part-open; next/tests/unit/test_proof_brown_checks.py test_hub_ingest, test_hub_wave; rewrite/findings/outcomes/widen-proof-brown.json P3REQ-05 'where'",
+    "problem": "The breaks the plan names for B11 and B13 are written against other code, and the guards they name have no test that could fail, even once hub-state stands. Plan 7: 'one-member' (B11's member count), 'child-runs-counted' (B11's parent filter) and 'part-open' (B13's part state). The entries under those ids instead change the 'vsdd.state.hub is not importable' return of B11, the _CannotMeasure return of B12 and the import return of B13, so they are held by t::hub_checks_loud and say nothing about the guards. The hub tests that would reach the guards assert only ok False, on worlds that never reach them: t::hub_ingest ('the members are the hub project's work') and t::hub_wave ('wave_parts' in text or 'not measurable' in text or 'hub' in text). Measured in a clone of the mark with the plan's three real breaks applied (len(members) < 1; tops = list(runs); part None alone): tests/unit/test_proof_brown_checks.py 30 passed, 4 skipped. P3REQ-05's outcome names t::hub_ingest and t::hub_checks_loud as the tests of B11, and neither can fail on B11's rule.",
+    "proposed_resolution": "Rename the three loudness entries ('hub-import-loud-b11', 'hub-unmeasured-loud-b12', 'hub-import-loud-b13'). Write the bodies of t::hub_ingest and t::hub_wave now, against the promised U/hub_project.py and SH names, still skipping until vsdd.state.hub imports, with plan 7's cases: a member with no baseline fails; two ingest runs with parent '' fail; one hub-level run with a member's run naming it as parent passes; a part open fails; both parts closed and the stories delivered passes. Add the plan's three real breaks to the table at the meeting with hub-state, when those tests unskip, and list them under OWED AT THE MEETING. Correct the outcome's 'where' to name the tests that hold B11's guards.",
+    "packages": ["E4"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-proof-brown-7",
+    "origin": "widening proof-brown, review",
+    "severity": "major",
+    "where": "next/tests/unit/test_proof_brown_checks.py test_unmeasured (lines 1363-1377), test_delta_real; next/tests/e2e/proofs/brown_checks.py _blob, stood (lines 249-253, 293-296), stages",
+    "problem": "Most rows of 5.1 have no test. 'Not measurable, never a pass (t::unmeasured, a row each)' is held by one world, a bare proof.json {proof: 'brown-import'}. No test exists for: (1) two turns of act commit, or none or several refs moved by it; (2) the configuration not loading; (3) BaselineError; (4) the lint command unset, over 120 s, or its report unreadable; (5) the import report with no object, or with requests not a list; (6) git failing; (7) a closure with no stages. In 5.1's row (6) the code is also wrong: _blob answers '' when 'git rev-parse <sha>:<path>' fails for any reason, so stood() reads a git failure (for example a stage sha the repository does not hold) as 'the mark's file had changed', and B2 and B3 report a failure that names the wrong cause where 5.1 says not measurable. B0's 40-hex commit guard is tested only in tests/cross, outside the unit's line. t::delta_real goes through dispatch.main rather than bin/vsdd (plan 4.2) and never runs B7's or B8's reader over the delta the real command stored.",
+    "proposed_resolution": "Make t::unmeasured a table with one made world per 5.1 row. Each asserts that the named check's text starts with 'not measurable:' and gives its row. For the lint rows, monkeypatch LINT_SECONDS to a small value with a lint command that sleeps (waiting on the event, never on a clock). In stood, first check 'git cat-file -e <sha>^{commit}'; when it fails, raise _CannotMeasure('git cannot read the commit <sha>'), and keep '' only for a path absent at a commit that exists. Add a unit test of check_record with a commit that is not 40 hex. In t::delta_real, run the stored delta through BC.check_second_cycle_no_ci's reader, or the _delta reader of WR-proof-brown-4, through bin/vsdd with a scratch HOME. Add a break 'git-fail-is-change' that fails the git row.",
+    "packages": ["E4"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-proof-brown-8",
+    "origin": "widening proof-brown, review",
+    "severity": "minor",
+    "where": "next/tests/e2e/proofs/brown_checks.py check_inherited_passes (lines 452-470), check_verify_delta (line 536); next/tests/unit/test_proof_brown_checks.py test_inherited (lines 737-745)",
+    "problem": "Failures and 'not measurable' are classed differently from the plan. (1) B2: plan 3.2 says 'The inherited finding gone: not measurable (N10)' and plan 7 says 'the report without the baseline's identity: not measurable'. The code returns a plain failure, 'the lint report lost the baseline's identity', and t::inherited's docstring says 'not measurable' while it asserts the failure text. (2) B2 skips a failed stage whose findings are [] (5.1: 'a failed round with no findings' is not measurable), so it passes where it cannot tell whether the round failed on lint. For a wave closure B3's 'findings trimmed' masks this; a failed release-gate round with no findings is read as no lint failure. (3) B4: plan 3.2 says 'None, no boolean: not measurable', but plan 7 lists 'no answer' among the failures, and the code answers a failure for no answer. The plan contradicts itself, and 3.2's table is the interface. Exit codes are the same in every case; only the owner a failure is routed to differs.",
+    "proposed_resolution": "B2: _unmeasurable('inherited_passes', 'the lint report no longer holds the baseline's identity ... (N10)'), and raise _CannotMeasure on a failed stage with no findings, as B3 does. B4: no survey answer is _unmeasurable (3.2). Align the docstrings and assertions of t::inherited and t::delta, and re-point the breaks 'lint-not-run' and 'delta-truthy' to the texts.",
+    "packages": ["E4"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-proof-brown-9",
+    "origin": "widening proof-brown, review",
+    "severity": "minor",
+    "where": "next/tests/e2e/proofs/brown_checks.py check_hub_ingested_both (lines 891-905)",
+    "problem": "B11 differs from its row in two ways. (1) 'one spec decision, approved': the code counts the approved records among all spec decisions of the standing cycle, so a second, open or rejected, spec decision still passes. It also reads the raw 'status' rather than DE.decision_status, so an approval whose digest went stale reads approved, unlike spec_approved. (2) 'Of the runs with parent \"\" exactly one': every hub-level ingest run is counted, including one that a killed session left and a stale-lock takeover followed with a new run (ORCH-197; leg B-R2 measured ingest sessions of 20 to 59 minutes, killed at their caps). A real run 4 whose ingest was resumed once therefore reads two runs and fails B11 even though it is the design's one ingest.",
+    "proposed_resolution": "(1) decisions = DE.decisions_list(root, cycle='_standing', kind='spec'); require len(decisions) == 1 and DE.decision_status(root, qualified) == 'approved'. (2) Count the hub-level ingest runs that were not ended by a takeover (the run record's 'ended_by'), or the run whose steps stored the members' baselines. Have the orchestrating session confirm the rule on leg E4-4's directory, and record the rule in the plan's B11 row. Cover both in t::hub_ingest (skipping until hub-state).",
+    "packages": ["E4"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-proof-brown-10",
+    "origin": "widening proof-brown, review",
+    "severity": "minor",
+    "where": "next/tests/e2e/proofs/brown_checks.py check_fast_story_delivered (lines 624-629); module docstring (lines 11-13)",
+    "problem": "B6 calls WT.target_head(root, config). In delivery mode 'pr' (run 1 has a remote) that runs 'git fetch <remote> +refs/heads/<integration>:refs/remotes/<remote>/<integration>' in the run's project, so judging writes refs into the project. D5 and the module docstring say 'It writes nothing'. When no upstream is resolvable it raises WorktreeError, which B6 does not catch: it reaches PR.run_checks's broad except and reads 'not measurable: WorktreeError(...)' rather than naming the cause.",
+    "proposed_resolution": "Read the integration head without fetching: in 'pr' mode, 'git rev-parse refs/remotes/<remote>/<branch>' as the run left it, with the remote from vsdd.state.remotes.branch_remote; in 'local' mode, as now. Catch WorktreeError and git failure as _CannotMeasure. Assert in t::starts_nothing that no 'git fetch' is started, and correct the docstring to name the one write the plan allows (B2's report file).",
+    "packages": ["E4"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-proof-brown-11",
+    "origin": "widening proof-brown, review",
+    "severity": "minor",
+    "where": "next/tests/unit/test_proof_brown_checks.py (lines 601, 887, 927, 976, 1077, 1206, 1242, 1294, 1322-1327, 848-872); next/tests/e2e/proofs/brown_checks.py (lines 966-968)",
+    "problem": "Dead code and rule breaks in the tests. (1) The default ruff set reports 6 findings in the new test file: F841 at 601 and 927, F401 at 976 and 1077 (three names). (2) Scaffolding with no effect: 'w.scope = None  # the builder's own marker, unused', the class FakeHubRoot marked 'pragma: no cover', and '_ = cycle_read, cycle_write', '_ = request_new', '_ = hub_names, SH, closure_update', '_ = planlib'. (3) test_round_real's _work replaces the whole module vsdd.gates.schedule in sys.modules, which LAUNCH-NOTES E12 forbids ('A test never replaces a whole module in sys.modules'), and the test's monkeypatch argument goes unused. (4) In B13, 'except ImportError: StoreRefused = StoreError = ()' is a branch that cannot run (its own comment says the module is always importable). (5) The builder's summary says '44 tests'; the file holds 34.",
+    "proposed_resolution": "Remove the unused names and the scaffolding. In _work, monkeypatch.setattr the real vsdd.gates.schedule's move_stories and wave_scenarios instead of swapping the module. Import StoreError and StoreRefused plainly in B13. Run 'uv run --no-sync ruff check --no-cache' clean over the unit's files.",
+    "packages": ["E4"],
+    "on_slice_path": false
+  }
+]

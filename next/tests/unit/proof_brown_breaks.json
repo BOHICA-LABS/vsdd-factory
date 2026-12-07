@@ -1,0 +1,1610 @@
+[
+ {
+  "id": "record-missing-passes",
+  "file": "next/tests/e2e/proofs/brown_checks.py",
+  "old": "        return _degenerate(str(exc))",
+  "new": "        return _report(\"brown-ingest\", 1, \"\", \"\", [])",
+  "tests": [
+   "tests/unit/test_proof_brown_checks.py::test_no_record",
+   "tests/unit/test_proof_brown_checks.py::test_usage"
+  ],
+  "why": "judge answers a green report for a directory with no readable record: the worst defect, a check switched off without saying so"
+ },
+ {
+  "id": "runjson-unread",
+  "file": "next/tests/e2e/proofs/brown_checks.py",
+  "old": "    if not path.is_file():\n        raise OSError(f\"{path} holds no run record\")",
+  "new": "    if not path.is_file():\n        return {}",
+  "tests": [
+   "tests/unit/test_proof_brown_checks.py::test_no_record",
+   "tests/unit/test_proof_brown_checks.py::test_usage"
+  ],
+  "why": "judge reads a directory whose run.json is absent instead of refusing it with M1 (R1)"
+ },
+ {
+  "id": "survey-workflow-top",
+  "file": "next/tests/e2e/proofs/brown_checks.py",
+  "old": "            if str(tool_input.get(\"workflow\", \"\")) != workflow:",
+  "new": "            if str(payload.get(\"workflow\", \"\")) != workflow:",
+  "tests": [
+   "tests/unit/test_proof_brown_checks.py::test_delta",
+   "tests/unit/test_proof_brown_checks.py::test_passes_1"
+  ],
+  "why": "survey_answers reads the workflow off the payload's top level, where no real capture carries it: every real run 1 loses B4"
+ },
+ {
+  "id": "raise-passes",
+  "file": "next/tests/e2e/proofs/brown_checks.py",
+  "old": "    failed = [result.name for result in results if result.counted and not result.ok]",
+  "new": "    failed = [result.name for result in results if result.counted and not result.ok and result.group == GROUP]",
+  "tests": [
+   "tests/unit/test_proof_brown_checks.py::test_raising_check_named"
+  ],
+  "why": "a check that raises is dropped from the report instead of being named failed"
+ },
+ {
+  "id": "general-assumed",
+  "file": "next/tests/e2e/proofs/brown_checks.py",
+  "old": "        if entry.name == name:\n            return entry.fn",
+  "new": "        if entry.name == name:\n            return lambda ev: PR.Result(name, GROUP, True, \"assumed\")",
+  "tests": [
+   "tests/unit/test_proof_brown_checks.py::test_general_taken"
+  ],
+  "why": "hooks_healthy and caps answer on their own instead of running the public tuple's functions"
+ },
+ {
+  "id": "origin-unread",
+  "file": "next/tests/e2e/proofs/brown_checks.py",
+  "old": "    if origin_state != \"passed\":",
+  "new": "    if False and origin_state != \"passed\":",
+  "tests": [
+   "tests/unit/test_proof_brown_checks.py::test_driver_ok"
+  ],
+  "why": "driver_ok stops reading the sessions' origin verdict"
+ },
+ {
+  "id": "lint-mode-any",
+  "file": "next/tests/e2e/proofs/brown_checks.py",
+  "old": "    if lint.mode != \"ids\":",
+  "new": "    if lint.mode not in (\"ids\", \"exit\", \"none\", \"\"):",
+  "tests": [
+   "tests/unit/test_proof_brown_checks.py::test_baseline"
+  ],
+  "why": "a lint part never measured reads as measured: B1's exit mode and none mode both pass"
+ },
+ {
+  "id": "last-round-only",
+  "file": "next/tests/e2e/proofs/brown_checks.py",
+  "old": "                    sha = str(stage.get(\"sha\", \"\"))\n                    if not stood(root, sha, marked):\n                        return _no(\n                            \"inherited_passes\",",
+  "new": "                    sha = str(stage.get(\"sha\", \"\"))\n                    if False and not stood(root, sha, marked):\n                        return _no(\n                            \"inherited_passes\",",
+  "tests": [
+   "tests/unit/test_proof_brown_checks.py::test_inherited"
+  ],
+  "why": "B2 no longer asks whether the mark's file stood at a failed /lint stage"
+ },
+ {
+  "id": "lint-not-run",
+  "file": "next/tests/e2e/proofs/brown_checks.py",
+  "old": "        missing = sorted(expected - report_ids)\n        if missing:",
+  "new": "        missing = sorted(expected - report_ids)\n        if False:",
+  "tests": [
+   "tests/unit/test_proof_brown_checks.py::test_inherited"
+  ],
+  "why": "B2 stops asking the lint report for the baseline's inherited identity"
+ },
+ {
+  "id": "any-failed-round",
+  "file": "next/tests/e2e/proofs/brown_checks.py",
+  "old": "                if state != \"failed\" or not _is_lint_stage(stage):\n                    continue",
+  "new": "                if state != \"failed\":\n                    continue",
+  "tests": [
+   "tests/unit/test_proof_brown_checks.py::test_new_lint"
+  ],
+  "why": "B3 counts a failed /suite round as the new lint failure"
+ },
+ {
+  "id": "mark-unread",
+  "file": "next/tests/e2e/proofs/brown_checks.py",
+  "old": "                sha = str(stage.get(\"sha\", \"\"))\n                if not stood(root, sha, marked):\n                    return _no(\"new_lint_fails\",",
+  "new": "                sha = str(stage.get(\"sha\", \"\"))\n                if False and not stood(root, sha, marked):\n                    return _no(\"new_lint_fails\",",
+  "tests": [
+   "tests/unit/test_proof_brown_checks.py::test_new_lint"
+  ],
+  "why": "B3 counts a /lint failure at a commit where the mark had changed as the pushed new one"
+ },
+ {
+  "id": "trimmed-fails",
+  "file": "next/tests/e2e/proofs/brown_checks.py",
+  "old": "                    raise _CannotMeasure(\n                        f\"the failed round {_k} of {cycle.get('id', '?')} holds no \"\n                        \"findings: findings trimmed\")",
+  "new": "                    continue",
+  "tests": [
+   "tests/unit/test_proof_brown_checks.py::test_new_lint"
+  ],
+  "why": "a failed round whose findings GW.trim_rounds emptied is skipped instead of answered not measurable"
+ },
+ {
+  "id": "delta-truthy",
+  "file": "next/tests/e2e/proofs/brown_checks.py",
+  "old": "        if not isinstance(value, bool):\n            return _unmeasurable(\n                \"verify_delta\", \"the verify answer's first_release is no boolean\")\n        if value is not False:",
+  "new": "        if not value:",
+  "tests": [
+   "tests/unit/test_proof_brown_checks.py::test_delta"
+  ],
+  "why": "B4 reads first_release by truthiness: a non-boolean answer passes as delta scope"
+ },
+ {
+  "id": "baseline-ingest-all",
+  "file": "next/tests/e2e/proofs/brown_checks.py",
+  "old": "            previous = str(found[index - 1].get(\"version\", \"\"))\n            if baseline != previous:",
+  "new": "            previous = str(found[index - 1].get(\"version\", \"\"))\n            if False and baseline != previous:",
+  "tests": [
+   "tests/unit/test_proof_brown_checks.py::test_delta"
+  ],
+  "why": "B4 stops asking a later cycle's baseline to descend from the previous cycle's version"
+ },
+ {
+  "id": "empty-untouched-passes",
+  "file": "next/tests/e2e/proofs/brown_checks.py",
+  "old": "        if not untouched:\n            return _unmeasurable(\n                \"coverage_untouched\", \"no recovered contract is untouched (N12)\")",
+  "new": "        if False and not untouched:\n            return _unmeasurable(\n                \"coverage_untouched\", \"no recovered contract is untouched (N12)\")",
+  "tests": [
+   "tests/unit/test_proof_brown_checks.py::test_coverage"
+  ],
+  "why": "B5 passes when every recovered contract changed, where N12 owes not measurable"
+ },
+ {
+  "id": "delta-absent-empty",
+  "file": "next/tests/e2e/proofs/brown_checks.py",
+  "old": "        raise _CannotMeasure(f\"the cycle {cycle_id} stores no change analysis\")",
+  "new": "        return {}",
+  "tests": [
+   "tests/unit/test_proof_brown_checks.py::test_second_cycle",
+   "tests/unit/test_proof_brown_checks.py::test_coverage"
+  ],
+  "why": "the reads B5 and B8 make treat an absent analysis as an empty one: B8 passes a second cycle that stored nothing"
+ },
+ {
+  "id": "substring",
+  "file": "next/tests/e2e/proofs/brown_checks.py",
+  "old": "    pattern = re.compile(r\"(?<![A-Za-z0-9.-])\" + re.escape(ident) + r\"(?![A-Za-z0-9.-])\")",
+  "new": "    pattern = re.compile(re.escape(ident))",
+  "tests": [
+   "tests/unit/test_proof_brown_checks.py::test_coverage"
+  ],
+  "why": "stands_in matches inside a longer identifier: BC-1.01.001 stands in BC-1.01.0011"
+ },
+ {
+  "id": "one-uncited-passes",
+  "file": "next/tests/e2e/proofs/brown_checks.py",
+  "old": "            if not ununtouched:\n                return _no(\"coverage_untouched\",",
+  "new": "            if False:\n                return _no(\"coverage_untouched\",",
+  "tests": [
+   "tests/unit/test_proof_brown_checks.py::test_coverage"
+  ],
+  "why": "a story standing for untouched contracts alone passes B5"
+ },
+ {
+  "id": "fast-no-merge",
+  "file": "next/tests/e2e/proofs/brown_checks.py",
+  "old": "            if not merged or not WT.is_ancestor(root, merged, integration):",
+  "new": "            if not merged:",
+  "tests": [
+   "tests/unit/test_proof_brown_checks.py::test_fast_story"
+  ],
+  "why": "B6 stops asking the story's merge to sit on the integration branch"
+ },
+ {
+  "id": "any-chore",
+  "file": "next/tests/e2e/proofs/brown_checks.py",
+  "old": "        if len(matches) != 1:",
+  "new": "        if len(matches) < 1:",
+  "tests": [
+   "tests/unit/test_proof_brown_checks.py::test_readiness"
+  ],
+  "why": "B7 accepts two stories of one readiness method"
+ },
+ {
+  "id": "one-cycle-passes",
+  "file": "next/tests/e2e/proofs/brown_checks.py",
+  "old": "        return _unmeasurable(\"second_cycle_no_ci\",\n                             f\"the run holds {len(found)} cycle(s), two are owed (N12)\")",
+  "new": "        return _ok(\"second_cycle_no_ci\", \"one cycle is enough\")",
+  "tests": [
+   "tests/unit/test_proof_brown_checks.py::test_second_cycle"
+  ],
+  "why": "B8 answers a green pass where N12 owes not measurable for a one-cycle run"
+ },
+ {
+  "id": "readiness-unread",
+  "file": "next/tests/e2e/proofs/brown_checks.py",
+  "old": "    for entry in delta.get(\"readiness\") or []:",
+  "new": "    for entry in ():",
+  "tests": [
+   "tests/unit/test_proof_brown_checks.py::test_second_cycle"
+  ],
+  "why": "B8 stops reading the second cycle's readiness entries for a CI need"
+ },
+ {
+  "id": "any-request",
+  "file": "next/tests/e2e/proofs/brown_checks.py",
+  "old": "        if asked not in requests:",
+  "new": "        if False:",
+  "tests": [
+   "tests/unit/test_proof_brown_checks.py::test_import_route"
+  ],
+  "why": "B9 accepts a next whose request id is not the report's"
+ },
+ {
+  "id": "route-empty-passes",
+  "file": "next/tests/e2e/proofs/brown_checks.py",
+  "old": "    if route not in ROUTES:",
+  "new": "    if not route:",
+  "tests": [
+   "tests/unit/test_proof_brown_checks.py::test_import_feature_delivered"
+  ],
+  "why": "B10 refuses only the empty word: a route outside the schema's four words passes"
+ },
+ {
+  "id": "unmeasured-default",
+  "file": "next/tests/e2e/proofs/brown_checks.py",
+  "old": "    except _CannotMeasure as exc:\n        return _unmeasurable(\"import_route\", str(exc))",
+  "new": "    except _CannotMeasure as exc:\n        return _ok(\"import_route\", f\"assumed: {exc}\")",
+  "tests": [
+   "tests/unit/test_proof_brown_checks.py::test_unmeasured"
+  ],
+  "why": "a reader whose file cannot be read is answered by a default pass instead of not measurable"
+ },
+ {
+  "id": "git-fail-is-change",
+  "file": "next/tests/e2e/proofs/brown_checks.py",
+  "old": "    done = subprocess.run([\"git\", \"cat-file\", \"-e\", f\"{sha}^{{commit}}\"],\n                          cwd=root, capture_output=True, text=True)\n    if done.returncode != 0:",
+  "new": "    done = subprocess.run([\"git\", \"cat-file\", \"-e\", f\"{sha}^{{commit}}\"],\n                          cwd=root, capture_output=True, text=True)\n    if False and done.returncode != 0:",
+  "tests": [
+   "tests/unit/test_proof_brown_checks.py::test_unmeasured"
+  ],
+  "why": "a commit git cannot read is read as the mark's file having changed: a failure with the wrong cause, where 5.1 owes not measurable"
+ },
+ {
+  "id": "hub-store-pass-b11",
+  "file": "next/tests/e2e/proofs/brown_checks.py",
+  "old": "        return _unmeasurable(\"hub_ingested_both\", f\"vsdd.state.hub is not importable: {exc}\")",
+  "new": "        return _ok(\"hub_ingested_both\", \"the hub store is not importable\")",
+  "tests": [
+   "tests/unit/test_proof_brown_checks.py::test_hub_checks_loud"
+  ],
+  "why": "B11 answers a pass where it cannot measure the hub state; the plan's one-member and child-runs guards are owed with t::hub_ingest's unskip (the meeting)"
+ },
+ {
+  "id": "hub-store-pass-b12",
+  "file": "next/tests/e2e/proofs/brown_checks.py",
+  "old": "    except _CannotMeasure as exc:\n        return _unmeasurable(\"hub_one_story_each\", str(exc))",
+  "new": "    except _CannotMeasure as exc:\n        return _ok(\"hub_one_story_each\", f\"assumed: {exc}\")",
+  "tests": [
+   "tests/unit/test_proof_brown_checks.py::test_hub_checks_loud"
+  ],
+  "why": "B12 answers a pass where it cannot measure; the plan's stories-any-repo guard is owed with t::hub_stories's unskip (the meeting)"
+ },
+ {
+  "id": "hub-store-pass-b13",
+  "file": "next/tests/e2e/proofs/brown_checks.py",
+  "old": "        return _unmeasurable(\"hub_wave_closes_with_both\",\n                             f\"vsdd.state.hub is not importable: {exc}\")",
+  "new": "        return _ok(\"hub_wave_closes_with_both\", \"the hub store is not importable\")",
+  "tests": [
+   "tests/unit/test_proof_brown_checks.py::test_hub_checks_loud"
+  ],
+  "why": "B13 answers a pass where it cannot measure the hub state; the plan's part-open guard is owed with t::hub_wave's unskip (the meeting)"
+ },
+ {
+  "id": "collect-raises",
+  "file": "next/tests/e2e/proofs/brown_checks.py",
+  "old": "    try:\n        served = _run_json(run_dir)\n        _serves(run_dir / \"run.json\", served)\n        evidence = _collected(run_dir)\n    except (TypeError, ValueError, AttributeError, KeyError, OSError,\n            ArithmeticError, RecursionError) as exc:\n        # The record's parse (R1) and its shape are read before the\n        # collector; the wrap answers, as a backstop, whatever slips past\n        # them -- OverflowError among them (3.1: judge never raises).\n        _leave_no_cache(cache, had_cache)\n        return _degenerate(f\"{run_dir / 'run.json'} cannot be read: {exc}\",\n                           proof=named, tier=str(record.get(\"tier\", \"\")))\n",
+  "new": "    try:\n        evidence = _collected(run_dir)\n    except (TypeError, ValueError, AttributeError, KeyError, OSError,\n            ArithmeticError, RecursionError) as exc:\n        _leave_no_cache(cache, had_cache)\n        return _degenerate(f\"{run_dir / 'run.json'} cannot be read: {exc}\",\n                           proof=named, tier=str(record.get(\"tier\", \"\")))\n",
+  "tests": [
+   "tests/unit/test_proof_brown_checks.py::test_no_record"
+  ],
+  "why": "judge lets PR.collect's reading of a run.json that parses but does not serve raise out (3.1: judge never raises)"
+ },
+ {
+  "id": "story-unread-empty",
+  "file": "next/tests/e2e/proofs/brown_checks.py",
+  "old": "    except OSError as exc:\n        raise _CannotMeasure(f\"the story {rel} cannot be read: {exc}\") from exc\n",
+  "new": "    except OSError:\n        return \"\"\n",
+  "tests": [
+   "tests/unit/test_proof_brown_checks.py::test_unmeasured"
+  ],
+  "why": "a story file that cannot be read is read as empty: B5 judges no citation instead of answering not measurable"
+ },
+ {
+  "id": "wave-first-nonempty",
+  "file": "next/tests/e2e/proofs/brown_checks.py",
+  "old": "    holding = sorted(\n        str(name) for name, ids in (waves or {}).items()\n        if cross_stories <= {str(one) for one in (ids or [])})\n",
+  "new": "    holding = [str(next((str(name) for name, ids in (waves or {}).items()\n                         if (ids or [])), \"\"))]\n",
+  "tests": [
+   "tests/unit/test_proof_brown_checks.py::test_hub_wave"
+  ],
+  "why": "B13 reads the first non-empty wave instead of the one wave that holds every cross story: a chore wave ahead of it is read as the cross wave"
+ },
+ {
+  "id": "baseline-error-passes",
+  "file": "next/tests/e2e/proofs/brown_checks.py",
+  "old": "    except _CannotMeasure as exc:\n        return _unmeasurable(\"baseline_lists_lint\", str(exc))\n",
+  "new": "    except _CannotMeasure as exc:\n        return _ok(\"baseline_lists_lint\", f\"assumed: {exc}\")\n",
+  "tests": [
+   "tests/unit/test_proof_brown_checks.py::test_unmeasured"
+  ],
+  "why": "B1 passes where the baseline record cannot serve (BaselineError), where 5.1 owes not measurable"
+ },
+ {
+  "id": "lint-timeout-passes",
+  "file": "next/tests/e2e/proofs/brown_checks.py",
+  "old": "    except subprocess.TimeoutExpired as exc:\n        raise _CannotMeasure(f\"the lint command ran over {LINT_SECONDS} s\") from exc\n",
+  "new": "    except subprocess.TimeoutExpired:\n        pass\n",
+  "tests": [
+   "tests/unit/test_proof_brown_checks.py::test_unmeasured"
+  ],
+  "why": "the lint command's 120 s cap is swallowed: B2 reads the stale report and the timeout is never named"
+ },
+ {
+  "id": "no-ref-moved-passes",
+  "file": "next/tests/e2e/proofs/brown_checks.py",
+  "old": "    if len(moved) != 1:\n        raise _CannotMeasure(f\"{len(moved)} refs of refs/heads moved at the commit\")\n",
+  "new": "    if not moved:\n        moved = [str((after_snap.get(\"heads\") or {}).get(\"heads/develop\", \"\"))]\n    if len(moved) != 1:\n        raise _CannotMeasure(f\"{len(moved)} refs of refs/heads moved at the commit\")\n",
+  "tests": [
+   "tests/unit/test_proof_brown_checks.py::test_unmeasured"
+  ],
+  "why": "a commit turn that moved no ref is measured from the ref the branch already named, where 5.1 owes '0 refs moved'"
+ },
+ {
+  "id": "identity-gone-fails",
+  "file": "next/tests/e2e/proofs/brown_checks.py",
+  "old": "            return _unmeasurable(\n                \"inherited_passes\",\n                f\"the lint report lost the baseline's identity {missing[0][:16]}\"\n                f\" ({len(missing)} gone): the inherited finding is gone (N10)\")\n",
+  "new": "            return _no(\n                \"inherited_passes\",\n                f\"the lint report lost the baseline's identity {missing[0][:16]}\"\n                f\" ({len(missing)} gone): the inherited finding is gone (N10)\")\n",
+  "tests": [
+   "tests/unit/test_proof_brown_checks.py::test_inherited",
+   "tests/unit/test_proof_brown_checks.py::test_unmeasured"
+  ],
+  "why": "the inherited finding gone is a failure, not a not-measurable answer (N10)"
+ },
+ {
+  "id": "b2-trimmed-off",
+  "file": "next/tests/e2e/proofs/brown_checks.py",
+  "old": "                    if state == \"failed\" and not _finding_keys(stage):\n                        # GW.trim_rounds empties older rounds' findings near\n                        # the cap: a failed round with none says nothing (4.4).\n                        raise _CannotMeasure(\n                            \"a failed stage of \"\n                            f\"{cycle.get('id', '?')} holds no findings: findings trimmed\")\n",
+  "new": "                    if False and state == \"failed\" and not _finding_keys(stage):\n                        # GW.trim_rounds empties older rounds' findings near\n                        # the cap: a failed round with none says nothing (4.4).\n                        raise _CannotMeasure(\n                            \"a failed stage of \"\n                            f\"{cycle.get('id', '?')} holds no findings: findings trimmed\")\n",
+  "tests": [
+   "tests/unit/test_proof_brown_checks.py::test_inherited",
+   "tests/unit/test_proof_brown_checks.py::test_unmeasured"
+  ],
+  "why": "B2 reads a failed round whose findings GW.trim_rounds emptied instead of answering not measurable"
+ },
+ {
+  "id": "any-ended-counted-out",
+  "file": "next/tests/e2e/proofs/brown_checks.py",
+  "old": "    kept = []\n    for index, one in enumerate(tops):\n        taken_over = (index + 1 < len(tops)\n                      and str(one.get(\"ended\", \"\")) != \"\"\n                      and str(one.get(\"ended\", \"\")) == str(tops[index + 1].get(\"start\", \"\")))\n        if not taken_over:\n            kept.append(one)\n",
+  "new": "    kept = tops[-1:]\n",
+  "tests": [
+   "tests/unit/test_proof_brown_checks.py::test_hub_ingest"
+  ],
+  "why": "every earlier hub-level ingest run is counted out, whatever ended it: any number of sequential ingests pass (WR-proof-brown-9's probe)"
+ },
+ {
+  "id": "member-top-run-dropped",
+  "file": "next/tests/e2e/proofs/brown_checks.py",
+  "old": "    tops = [one for one in runs if str(one.get(\"parent\", \"\")) == \"\"]\n",
+  "new": "    tops = [one for one in runs\n            if str(one.get(\"parent\", \"\")) == \"\" and str(one.get(\"repository\", \"\")) == \"\"]\n",
+  "tests": [
+   "tests/unit/test_proof_brown_checks.py::test_hub_ingest"
+  ],
+  "why": "B11 filters on repository '' again: a member's own top-level ingest run no longer counts (WR-proof-brown-C1-1)"
+ },
+ {
+  "id": "target-head-fetches",
+  "file": "next/tests/e2e/proofs/brown_checks.py",
+  "old": "        integration = _integration_head(root, config)\n",
+  "new": "        _branch, integration = WT.target_head(root, config)\n",
+  "tests": [
+   "tests/unit/test_proof_brown_checks.py::test_starts_nothing"
+  ],
+  "why": "B6 reads the integration head through WT.target_head, whose pr mode fetches: the command writes (D5)"
+ },
+ {
+  "id": "budget-shape-unchecked",
+  "file": "next/tests/e2e/proofs/brown_checks.py",
+  "old": "        _serves(run_dir / \"run.json\", served)\n        evidence = _collected(run_dir)\n    except (TypeError, ValueError, AttributeError, KeyError, OSError,\n            ArithmeticError, RecursionError) as exc:\n",
+  "new": "        evidence = PR.collect(run_dir)\n    except (TypeError, ValueError, AttributeError, KeyError, OSError,\n            RecursionError) as exc:\n",
+  "tests": [
+   "tests/unit/test_proof_brown_checks.py::test_no_record"
+  ],
+  "why": "the agent_budget shape check and the ArithmeticError backstop are gone: a float budget the collector cannot take raises OverflowError out of judge (WR-proof-brown-2)"
+ },
+ {
+  "id": "deep-raises",
+  "file": "next/tests/e2e/proofs/brown_checks.py",
+  "old": "    except (ValueError, RecursionError) as exc:\n        raise ValueError(f\"{path} does not parse: {exc}\") from exc\n",
+  "new": "    except ValueError as exc:\n        raise ValueError(f\"{path} does not parse: {exc}\") from exc\n",
+  "tests": [
+   "tests/unit/test_proof_brown_checks.py::test_no_record"
+  ],
+  "why": "a run.json nested deeper than the interpreter parses raises RecursionError out of _run_json instead of reading as one that does not parse (WR-proof-brown-2)"
+ },
+ {
+  "id": "report-unread-passes",
+  "file": "next/tests/e2e/proofs/brown_checks.py",
+  "old": "    except _CannotMeasure as exc:\n        return _unmeasurable(\"inherited_passes\", str(exc))\n",
+  "new": "    except _CannotMeasure as exc:\n        return (_ok(\"inherited_passes\", str(exc)) if \"report\" in str(exc)\n                else _unmeasurable(\"inherited_passes\", str(exc)))\n",
+  "tests": [
+   "tests/unit/test_proof_brown_checks.py::test_unmeasured"
+  ],
+  "why": "B2 passes where the lint report cannot be read, where 5.1 owes not measurable (WR-proof-brown-C2-1)"
+ },
+ {
+  "id": "import-route-crash",
+  "file": "next/tests/e2e/proofs/brown_checks.py",
+  "old": "        try:\n            cycle = _the_last_cycle(root)\n        except _CannotMeasure as exc:\n            # the answer is the check's own, under the group brown -- never\n            # the shared runner's repr with no group (ORCH-454)\n            return _unmeasurable(\"import_route\", str(exc))\n",
+  "new": "        cycle = _the_last_cycle(root)\n",
+  "tests": [
+   "tests/unit/test_proof_brown_checks.py::test_import_route"
+  ],
+  "why": "B9's last-cycle reader stands outside its own handling again: the shared runner answers for it, with the exception's repr and no group (ORCH-454)"
+ },
+ {
+  "id": "one-member",
+  "file": "next/tests/e2e/proofs/brown_checks.py",
+  "old": "    members = [str(one) for one in hub_names(config)]\n    if len(members) < 2:\n        return _no(\"hub_ingested_both\", f\"the hub names {len(members)} member(s)\")\n",
+  "new": "    members = [str(one) for one in hub_names(config)]\n    if False and len(members) < 2:\n        return _no(\"hub_ingested_both\", f\"the hub names {len(members)} member(s)\")\n",
+  "tests": [
+   "tests/unit/test_proof_brown_checks.py::test_hub_ingest"
+  ],
+  "why": "B11 passes a hub of one member alone, where the plan's guard owes a failure naming the member count (ORCH-453; the hub-world case runs where hub-state stands)"
+ },
+ {
+  "id": "child-runs-counted",
+  "file": "next/tests/e2e/proofs/brown_checks.py",
+  "old": "    tops = [one for one in runs if str(one.get(\"parent\", \"\")) == \"\"]\n",
+  "new": "    tops = list(runs)\n",
+  "tests": [
+   "tests/unit/test_proof_brown_checks.py::test_hub_ingest"
+  ],
+  "why": "the hub level counts a member's child run: one hub ingest with a member's run under it reads as two (ORCH-453)"
+ },
+ {
+  "id": "part-open",
+  "file": "next/tests/e2e/proofs/brown_checks.py",
+  "old": "        if part is None or str(part.get(\"state\", \"\")) != \"closed\":\n",
+  "new": "        if False and (part is None or str(part.get(\"state\", \"\")) != \"closed\"):\n",
+  "tests": [
+   "tests/unit/test_proof_brown_checks.py::test_hub_wave"
+  ],
+  "why": "B13 passes a wave whose member's part stands open, where the plan's guard owes the member named as not closed (ORCH-453; the hub-world case runs where hub-state stands)"
+ },
+ {
+  "id": "stories-any-repo",
+  "file": "next/tests/e2e/proofs/brown_checks.py",
+  "old": "        theirs = [story for story in stories\n                  if str(story[\"meta\"].get(\"repo\", \"\")) == member\n                  and str(story[\"meta\"].get(\"kind\", \"\")) != \"chore\"]\n",
+  "new": "        theirs = [story for story in stories\n                  if str(story[\"meta\"].get(\"kind\", \"\")) != \"chore\"]\n",
+  "tests": [
+   "tests/unit/test_proof_brown_checks.py::test_hub_stories"
+  ],
+  "why": "B12 counts one story a member whatever repo the story carries: a story of one member answers for the other too (ORCH-453)"
+ },
+ {
+  "id": "b13-undelivered-passes",
+  "file": "next/tests/e2e/proofs/brown_checks.py",
+  "old": "        if not done:\n            return _no(\"hub_wave_closes_with_both\", f\"the story {story} is not delivered\")",
+  "new": "        if False and not done:\n            return _no(\"hub_wave_closes_with_both\", f\"the story {story} is not delivered\")",
+  "tests": [
+   "tests/unit/test_proof_brown_checks.py::test_hub_wave"
+  ],
+  "why": "B13's delivered guard stands aside: a wave whose cross story is not delivered passes (ORCH-453; the hub-world case runs where hub-state stands)"
+ },
+ {
+  "id": "b13-never-passes",
+  "file": "next/tests/e2e/proofs/brown_checks.py",
+  "old": "    return _ok(\"hub_wave_closes_with_both\",\n               f\"the wave {wave_id} closed with a part apiece for {', '.join(cross)}\")",
+  "new": "    return _no(\"hub_wave_closes_with_both\",\n               f\"the wave {wave_id} closed with a part apiece for {', '.join(cross)}\")",
+  "tests": [
+   "tests/unit/test_proof_brown_checks.py::test_hub_wave"
+  ],
+  "why": "B13 can never pass: the wave closed with both parts and both cross stories delivered answers failed (ORCH-453)"
+ },
+ {
+  "id": "proof-shape-unchecked",
+  "file": "next/tests/e2e/proofs/brown_checks.py",
+  "old": "        record = RC.read(run_dir)\n        _named_strings(run_dir / \"proof.json\", record)",
+  "new": "        record = RC.read(run_dir)",
+  "tests": [
+   "tests/unit/test_proof_brown_checks.py::test_no_record"
+  ],
+  "why": "the proof record's named values are read as text unchecked: a proof, commit or tier no string -- among them the measured deep value whose str raises -- raises out of judge (WR-proof-brown-2)"
+ },
+ {
+  "id": "backstop-no-recursion",
+  "file": "next/tests/e2e/proofs/brown_checks.py",
+  "old": "    except (TypeError, ValueError, AttributeError, KeyError, OSError,\n            ArithmeticError, RecursionError) as exc:",
+  "new": "    except (TypeError, ValueError, AttributeError, KeyError, OSError,\n            ArithmeticError) as exc:",
+  "tests": [
+   "tests/unit/test_proof_brown_checks.py::test_no_record"
+  ],
+  "why": "the backstop around the collector stops answering a deep reading: a RecursionError past the shape checks raises out of judge (WR-proof-brown-2)"
+ },
+ {
+  "id": "not-shown-reason",
+  "file": "next/tests/e2e/proofs/brown_checks.py",
+  "old": "    return [\"no demo evidence: the product has nothing to start\",",
+  "new": "    return [\"no demo evidence: every brownfield run starts from recovered code\",",
+  "tests": [
+   "tests/unit/test_proof_brown_checks.py::test_paths"
+  ],
+  "why": "the first not_shown sentence is no proof-green's word for word: the ruling's premise rides another wording (widen-proof-brown-r2-C2-2)"
+ },
+ {
+  "id": "not-shown-condition",
+  "file": "next/tests/e2e/proofs/brown_checks.py",
+  "old": "    if commands.get(\"run\"):\n        return []",
+  "new": "    if False and commands.get(\"run\"):\n        return []",
+  "tests": [
+   "tests/unit/test_proof_brown_checks.py::test_paths"
+  ],
+  "why": "the not_shown condition is dropped: a project whose [commands] run is set keeps the two sentences instead of the empty list (widen-proof-brown-r2-C2-2)"
+ },
+ {
+  "id": "not-shown-narrow-handler",
+  "file": "next/tests/e2e/proofs/brown_checks.py",
+  "old": "    from vsdd.config import load as _load_config\n\n    try:\n        commands = (_load_config(project / \".factory\" / \"factory.toml\").data\n                    .get(\"commands\") or {})\n    except Exception as exc:  # the key never raises (r2 ORCH-446): the\n        # loader's own readers let UnicodeDecodeError and RecursionError\n        # through, and _not_shown runs outside judge's one guard\n        return [f\"the project's configuration does not read: {exc!r}\"]",
+  "new": "    from vsdd.config import ConfigError, load as _load_config\n\n    try:\n        commands = (_load_config(project / \".factory\" / \"factory.toml\").data\n                    .get(\"commands\") or {})\n    except (OSError, KeyError, ConfigError) as exc:\n        return [f\"the project's configuration does not read: {exc}\"]",
+  "tests": [
+   "tests/unit/test_proof_brown_checks.py::test_paths"
+  ],
+  "why": "the narrow handler is put back: a configuration that is no UTF-8 text or nested deeper than the parser recurses raises UnicodeDecodeError or RecursionError out of _not_shown, judge and main (widen-proof-brown-r2-C2-2)"
+ },
+ {
+  "id": "named-after-str",
+  "file": "next/tests/e2e/proofs/brown_checks.py",
+  "old": "        record = RC.read(run_dir)\n        _named_strings(run_dir / \"proof.json\", record)",
+  "new": "        record = RC.read(run_dir)\n        for _named in (\"proof\", \"commit\", \"tier\"):\n            if _named in record:\n                str(record[_named])\n        _named_strings(run_dir / \"proof.json\", record)",
+  "tests": [
+   "tests/unit/test_proof_brown_checks.py::test_no_record"
+  ],
+  "why": "judge takes str of the record's named values before the rule: the measured deep value whose str raises refuses as unreadable instead of answering 'is no string' (widen-proof-brown-r3-C1-1)"
+ },
+ {
+  "id": "pbr4-record-digest-unread",
+  "file": "next/tests/e2e/proofs/brown_checks.py",
+  "old": "    if not _own_script(path, named) or not isinstance(digest, str) \\\n            or digest != expected:",
+  "new": "    if False:",
+  "tests": [
+   "tests/unit/test_proof_brown_checks.py::test_record_names_the_trees_script"
+  ],
+  "why": "the digest's comparison taken out: a record played from another script, or from the tree's script with a row changed, passes `record` (ORCH-751)"
+ },
+ {
+  "id": "pbr4-record-place-unread",
+  "file": "next/tests/e2e/proofs/brown_checks.py",
+  "old": "    return (path.startswith(\"/\") and \".\" not in parts and \"..\" not in parts\n            and len(parts) >= 4 and parts[-1] == f\"{proof}.toml\"\n            and parts[-2] == \"scripts\" and parts[-3] == \"proofs\")",
+  "new": "    return True",
+  "tests": [
+   "tests/unit/test_proof_brown_checks.py::test_record_names_the_trees_script"
+  ],
+  "why": "the place's test taken out: a script of the right name outside the tree's scripts folder passes (ORCH-751)"
+ },
+ {
+  "id": "pbr4-record-any-entry",
+  "file": "next/tests/e2e/proofs/brown_checks.py",
+  "old": "    expected = SCRIPT_DIGESTS[named]",
+  "new": "    expected = SCRIPT_DIGESTS[next(iter(SCRIPT_DIGESTS))]",
+  "tests": [
+   "tests/unit/test_proof_brown_checks.py::test_record_names_the_trees_script"
+  ],
+  "why": "the table read by anything but the record's own proof name: another proof's digest is accepted (ORCH-751)"
+ },
+ {
+  "id": "pbr4-record-no-script-passes",
+  "file": "next/tests/e2e/proofs/brown_checks.py",
+  "old": "    if not isinstance(script, dict) or not isinstance(script.get(\"path\"), str):\n        return _no(\"record\", \"the record names no script\")",
+  "new": "    if False:\n        return _no(\"record\", \"the record names no script\")",
+  "tests": [
+   "tests/unit/test_proof_brown_checks.py::test_record_names_the_trees_script"
+  ],
+  "why": "a record with no script entry passes: a leg whose record names no script at all is judged as the tree's proof (ORCH-751)"
+ },
+ {
+  "id": "pbr4-record-table-digest",
+  "file": "next/tests/e2e/proofs/brown_checks.py",
+  "old": "    \"brown-bare\": \"c1fa8b05beeba3246814b5652a70dd7611eab585a122e5cc69e141f4392cac7f\",",
+  "new": "    \"brown-bare\": \"d1fa8b05beeba3246814b5652a70dd7611eab585a122e5cc69e141f4392cac7f\",",
+  "tests": [
+   "tests/unit/test_proof_brown_checks.py::test_script_digests_are_the_rulings",
+   "tests/unit/test_proof_brown_checks.py::test_passes_2"
+  ],
+  "why": "one digest of the table changed: the control (the tree's own script) fails, the tree's seal is broken by a row (ORCH-751)"
+ },
+ {
+  "id": "pbr4-stop-detail-dropped",
+  "file": "next/tests/e2e/proofs/brown_checks.py",
+  "old": "        if detail:",
+  "new": "        if False:",
+  "tests": [
+   "tests/unit/test_proof_brown_checks.py::test_driver_reads_the_stop_detail"
+  ],
+  "why": "the detail dropped from the failing line: the driver's stop is read back as a key alone again (ORCH-744, (J4))"
+ },
+ {
+  "id": "pbr4-stop-cut-out",
+  "file": "next/tests/e2e/proofs/brown_checks.py",
+  "old": "                cut += _STOP_DETAIL_MARK",
+  "new": "                cut = cut",
+  "tests": [
+   "tests/unit/test_proof_brown_checks.py::test_driver_reads_the_stop_detail"
+  ],
+  "why": "the cut's mark taken out: a 2,000-character detail reads as if it were whole (ORCH-744, (J4))"
+ },
+ {
+  "id": "pbr4-effect-tag-head",
+  "file": "next/tests/e2e/proofs/brown_checks.py",
+  "old": "    shown = subprocess.run(\n        [\"git\", \"show-ref\", \"--verify\", \"--hash\", \"--\", f\"refs/tags/{tag}\"],\n        cwd=repo, capture_output=True)",
+  "new": "    shown = subprocess.run(\n        [\"git\", \"rev-parse\", \"--verify\", \"HEAD\"],\n        cwd=repo, capture_output=True)",
+  "tests": [
+   "tests/unit/test_proof_brown_checks.py::test_request_effects_finder",
+   "tests/unit/test_proof_brown_checks.py::test_request_effects_forms"
+  ],
+  "why": "the tag replaced by the branch's head: the reader answers the branch's head's commit for every tag, and a tag whose tree stands behind the head is read at the head (ORCH-783, (J7.4); widened by widen-proof-brown-r6-C1-6)"
+ },
+ {
+  "id": "pbr4-effect-value-out",
+  "file": "next/tests/e2e/proofs/brown_checks.py",
+  "old": "        met = _the_exact_value(value, effect[\"equals\"])",
+  "new": "        met = True",
+  "tests": [
+   "tests/unit/test_proof_brown_checks.py::test_request_effects_calls"
+  ],
+  "why": "the comparison of the value taken out: an `equals` effect is met whatever the call returned (ORCH-783, row 80's term (1))"
+ },
+ {
+  "id": "pbr4-effect-no-effect-passes",
+  "file": "next/tests/e2e/proofs/brown_checks.py",
+  "old": "            if effect is None:",
+  "new": "            if False:",
+  "tests": [
+   "tests/unit/test_proof_brown_checks.py::test_request_effects_finder",
+   "tests/unit/test_proof_brown_checks.py::test_request_effects_forms"
+  ],
+  "why": "a request row with no effect passes in silence, which row 80's term (2) forbids (ORCH-783)"
+ },
+ {
+  "id": "pbr4-effect-import-unread",
+  "file": "next/tests/e2e/proofs/brown_checks.py",
+  "old": "    return str(row.get(\"act\", \"\")) == \"terminal\" and tuple(words[:2]) == _IMPORT_WORDS",
+  "new": "    return False",
+  "tests": [
+   "tests/unit/test_proof_brown_checks.py::test_request_effects_finder",
+   "tests/unit/test_proof_brown_checks.py::test_request_effects_forms"
+  ],
+  "why": "the import's row left unread: the effect of the queued request (row 90's (i1)) is never read (ORCH-783)"
+ },
+ {
+  "id": "pbr4-effect-silent-skip",
+  "file": "next/tests/e2e/proofs/brown_checks.py",
+  "old": "        except Exception as exc:  # a syntax error, bytes no UTF-8, a null byte\n            raise _EffectFail(f\"the file {one} at {tag} cannot be read as \"\n                              f\"Python source: {exc!r}\") from exc",
+  "new": "        except Exception:  # a syntax error, bytes no UTF-8, a null byte\n            continue",
+  "tests": [
+   "tests/unit/test_proof_brown_checks.py::test_request_effects_finder",
+   "tests/unit/test_proof_brown_checks.py::test_request_effects_forms"
+  ],
+  "why": "a file that cannot be read as Python source skipped in silence: the definer beside it then answers met, and a second definer can hide (ORCH-783, (J7.11))"
+ },
+ {
+  "id": "pbr4-effect-raises-subclass",
+  "file": "next/tests/e2e/proofs/brown_checks.py",
+  "old": "        if raised_class != str(wanted_raise):  # the class name exactly: no subclass",
+  "new": "        if False:  # the class name exactly: no subclass",
+  "tests": [
+   "tests/unit/test_proof_brown_checks.py::test_request_effects_calls"
+  ],
+  "why": "`raises` met by a subclass: the stricter reading of (J7.11) is gone"
+ },
+ {
+  "id": "pbr4-effect-bases-dropped",
+  "file": "next/tests/e2e/proofs/brown_checks.py",
+  "old": "    bases = \", \".join(str(one) for one in answer.get(\"bases\") or [])",
+  "new": "    bases = \"\"",
+  "tests": [
+   "tests/unit/test_proof_brown_checks.py::test_request_effects_calls"
+  ],
+  "why": "the raised class's bases dropped from the failing line: a leg that raised a subclass comes back as a row no person can judge (ORCH-783, (J7.11))"
+ },
+ {
+  "id": "pbr4-effect-defines-async",
+  "file": "next/tests/e2e/proofs/brown_checks.py",
+  "old": "    return any(isinstance(node, ast.FunctionDef) and node.name == name\n               for node in tree.body)",
+  "new": "    return any(isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))\n               and node.name == name for node in tree.body)",
+  "tests": [
+   "tests/unit/test_proof_brown_checks.py::test_request_effects_finder"
+  ],
+  "why": "the file form's `defines` met by an `async def`: the plain def of (J7.11) is loosened"
+ },
+ {
+  "id": "pbr4-reader-exit-not-read",
+  "file": "next/tests/e2e/proofs/brown_checks.py",
+  "old": "        _end_the_group(child.pid)\n        if child.returncode != 0:\n            if child.returncode < 0:\n                raise _EffectFail(f\"the child ended on signal {-child.returncode}\")\n            raise _EffectFail(f\"the child exited {child.returncode}\")",
+  "new": "        _end_the_group(child.pid)\n        if False:\n            raise _EffectFail(f\"the child exited {child.returncode}\")",
+  "tests": [
+   "tests/unit/test_proof_brown_checks.py::test_request_effects_reader_answers"
+  ],
+  "why": "the child's exit code not read: a child that failed is read as one that answered (ORCH-838, (J7.3))"
+ },
+ {
+  "id": "pbr4-reader-stdout-read",
+  "file": "next/tests/e2e/proofs/brown_checks.py",
+  "old": "cwd=export, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,",
+  "new": "cwd=export, stdout=None, stderr=subprocess.DEVNULL,",
+  "tests": [
+   "tests/unit/test_proof_brown_checks.py::test_the_child_is_isolated_and_bounded"
+  ],
+  "why": "neither stream to the null device again: the child's standard output is a pipe nothing reads, where the judge keeps both streams from the project's reach (ORCH-838, (J7.3), ruling (K3); reworded by widen-proof-brown-r6-C1-6)"
+ },
+ {
+  "id": "pbr4-reader-bound-word",
+  "file": "next/tests/e2e/proofs/brown_checks.py",
+  "old": "        except subprocess.TimeoutExpired:\n            _end_the_group(child.pid)\n            child.wait()\n            raise _EffectFail(f\"the child ran past its bound of {CALL_SECONDS} \"\n                              \"seconds\")",
+  "new": "        except subprocess.TimeoutExpired:\n            _end_the_group(child.pid)\n            child.wait()\n            raise _EffectFail(\"the child answered\")",
+  "tests": [
+   "tests/unit/test_proof_brown_checks.py::test_request_effects_reader_answers"
+  ],
+  "why": "the bound's end read as a pass: the sentence that says the child ran past its bound is gone (ORCH-838, (J7.3))"
+ },
+ {
+  "id": "pbr4-reader-missing-answer-pass",
+  "file": "next/tests/e2e/proofs/brown_checks.py",
+  "old": "        try:\n            answer = _the_childs_answer(answer_path)\n        except OSError:\n            raise _EffectFail(\"the child left no answer\") from None",
+  "new": "        answer = {\"kind\": \"returned\", \"value\": 2}",
+  "tests": [
+   "tests/unit/test_proof_brown_checks.py::test_request_effects_reader_answers"
+  ],
+  "why": "a missing answer read as a pass: the check falls to reading a file the child never wrote (ORCH-838, (J7.3))"
+ },
+ {
+  "id": "pbr4-reader-toml-raise",
+  "file": "next/tests/e2e/proofs/brown_checks.py",
+  "old": "        raise _EffectFail(f\"the file {path} at {tag} cannot be read as TOML: \"\n                          f\"{exc!r}\") from exc",
+  "new": "        raise",
+  "tests": [
+   "tests/unit/test_proof_brown_checks.py::test_request_effects_reader_answers"
+  ],
+  "why": "the manifest's parse failure raised out of the judge, which (J7.3) forbids: the check must answer, never raise (ORCH-838)"
+ },
+ {
+  "id": "pbr4-reader-export-left",
+  "file": "next/tests/e2e/proofs/brown_checks.py",
+  "old": "        shutil.rmtree(export_root, ignore_errors=True)",
+  "new": "        pass",
+  "tests": [
+   "tests/unit/test_proof_brown_checks.py::test_request_effects_reader_answers"
+  ],
+  "why": "the export left behind: the judge's temp folder survives the child, its failure or its hang (ORCH-838, (J7.3))"
+ },
+ {
+  "id": "pbr4-serves-seconds-out",
+  "file": "next/tests/e2e/proofs/brown_checks.py",
+  "old": "            for key, kinds in ((\"n\", \"no integer\"), (\"exit_code\", \"no integer or null\"),\n                               (\"seconds\", \"no finite number\"),\n                               (\"cost_usd\", \"no finite number\")):",
+  "new": "            for key, kinds in ((\"n\", \"no integer\"), (\"exit_code\", \"no integer or null\"),\n                               (\"cost_usd\", \"no finite number\")):",
+  "tests": [
+   "tests/unit/test_proof_brown_checks.py::test_serves_refuses_the_entry_shapes"
+  ],
+  "why": "the value check for seconds taken out: the stand-in case holds the row on this tree too (ORCH-768, (J8))"
+ },
+ {
+  "id": "pbr4-serves-cost-out",
+  "file": "next/tests/e2e/proofs/brown_checks.py",
+  "old": "            for key, kinds in ((\"n\", \"no integer\"), (\"exit_code\", \"no integer or null\"),\n                               (\"seconds\", \"no finite number\"),\n                               (\"cost_usd\", \"no finite number\")):",
+  "new": "            for key, kinds in ((\"n\", \"no integer\"), (\"exit_code\", \"no integer or null\"),\n                               (\"seconds\", \"no finite number\")):",
+  "tests": [
+   "tests/unit/test_proof_brown_checks.py::test_serves_refuses_the_entry_shapes"
+  ],
+  "why": "the value check for cost_usd taken out: the stand-in case holds the row on this tree too (ORCH-768, (J8))"
+ },
+ {
+  "id": "pbr4-serves-n-out",
+  "file": "next/tests/e2e/proofs/brown_checks.py",
+  "old": "    if key in (\"n\", \"exit_code\"):\n        return isinstance(value, int)",
+  "new": "    if key == \"exit_code\":\n        return isinstance(value, int)",
+  "tests": [
+   "tests/unit/test_proof_brown_checks.py::test_serves_refuses_the_entry_shapes"
+  ],
+  "why": "the value check for n taken out: the stand-in case holds the row on this tree too (ORCH-768, (J8)); the case pins a float n, which the generic number branch would accept"
+ },
+ {
+  "id": "pbr4-serves-exit-out",
+  "file": "next/tests/e2e/proofs/brown_checks.py",
+  "old": "    if key in (\"n\", \"exit_code\"):\n        return isinstance(value, int)",
+  "new": "    if key == \"n\":\n        return isinstance(value, int)",
+  "tests": [
+   "tests/unit/test_proof_brown_checks.py::test_serves_refuses_the_entry_shapes"
+  ],
+  "why": "the value check for exit_code taken out: the stand-in case holds the row on this tree too (ORCH-768, (J8)); the case pins a float exit_code, which the generic number branch would accept"
+ },
+ {
+  "id": "pbr4-serves-finite-out",
+  "file": "next/tests/e2e/proofs/brown_checks.py",
+  "old": "    return isinstance(value, float) and math.isfinite(value)",
+  "new": "    return isinstance(value, (int, float))",
+  "tests": [
+   "tests/unit/test_proof_brown_checks.py::test_serves_refuses_the_entry_shapes"
+  ],
+  "why": "the test for finite taken out: a NaN or an infinity reads as measured (ORCH-768, (J8))"
+ },
+ {
+  "id": "pbr4-serves-bool-out",
+  "file": "next/tests/e2e/proofs/brown_checks.py",
+  "old": "    if isinstance(value, bool):\n        return False",
+  "new": "    if False:\n        return False",
+  "tests": [
+   "tests/unit/test_proof_brown_checks.py::test_serves_refuses_the_entry_shapes"
+  ],
+  "why": "the test for a bool taken out: True reads as the integer 1 (ORCH-768, (J8))"
+ },
+ {
+  "id": "pbr4-fast-route-branch-out",
+  "file": "next/tests/e2e/proofs/brown_checks.py",
+  "old": "    closure = closure_read(root, cycle_id, \"plan\", \"\")\n    route = str(first.get(\"route\", \"\"))\n    fast_words = \"\"\n    feature_closure = None\n    waves: dict = {}\n    if closure is None and route in FAST:",
+  "new": "    closure = closure_read(root, cycle_id, \"plan\", \"\")\n    route = str(first.get(\"route\", \"\"))\n    fast_words = \"\"\n    feature_closure = None\n    if False:",
+  "tests": [
+   "tests/unit/test_proof_brown_checks.py::test_fast_route_judged_whole"
+  ],
+  "why": "the fast route's own-records reading taken out: B7 is not measurable for the route alone again (ORCH-595, ruling (A))"
+ },
+ {
+  "id": "pbr4-fast-route-word-out",
+  "file": "next/tests/e2e/proofs/brown_checks.py",
+  "old": "        fast_words = f\", read off the fast route ({route})\"",
+  "new": "        fast_words = \"\"",
+  "tests": [
+   "tests/unit/test_proof_brown_checks.py::test_fast_route_judged_whole"
+  ],
+  "why": "the word that says which route B7 read taken out of the passing line (ORCH-595: the check says which route it read)"
+ },
+ {
+  "id": "pbr4-effect-hub-half",
+  "file": "next/tests/e2e/proofs/brown_checks.py",
+  "old": "HUB_PASSED_SENTENCE = (\"a passed hub proof says that the released api holds the median \"\n                       \"in its summary and says nothing of the report: the script names \"\n                       \"the api half's effect alone\")",
+  "new": "HUB_PASSED_SENTENCE = (\"a passed hub proof says that the released api holds the median \"\n                       \"in its summary\")",
+  "tests": [
+   "tests/unit/test_proof_brown_checks.py::test_request_effects_hold",
+   "tests/unit/test_proof_brown_checks.py::test_hub_sentence_only_where_it_belongs"
+  ],
+  "why": "the hub line's second half taken out (row 90's term (1), word for word)"
+ },
+ {
+  "id": "pbr4-effect-hub-every",
+  "file": "next/tests/e2e/proofs/brown_checks.py",
+  "old": "    if proof == \"brown-hub\":\n        line = f\"{line}; {HUB_PASSED_SENTENCE}\"",
+  "new": "    if True:\n        line = f\"{line}; {HUB_PASSED_SENTENCE}\"",
+  "tests": [
+   "tests/unit/test_proof_brown_checks.py::test_request_effects_hold",
+   "tests/unit/test_proof_brown_checks.py::test_hub_sentence_only_where_it_belongs"
+  ],
+  "why": "the hub sentence put on every run's line: a passed proof of another run says what only the hub's proves"
+ },
+ {
+  "id": "pbr4-record-join-branch-out",
+  "file": "next/tests/cross/test_proof_drivers__proof_brown.py",
+  "old": "    hold, troubles = _scripts_match_the_table()\n    if hold:\n        assert found[0][\"ok\"] is True, found[0][\"text\"]",
+  "new": "    hold, troubles = _scripts_match_the_table()\n    if False:\n        assert found[0][\"ok\"] is True, found[0][\"text\"]",
+  "tests": [
+   "tests/cross/test_proof_drivers__proof_brown.py::test_the_join_branch_of_record_ok"
+  ],
+  "why": "the seam's join branch taken out: the branch is stood in for on an early cut and held; at the join the branch is the driver's own case (ORCH-751, (J3))"
+ },
+ {
+  "id": "pbr4-effect-tag-format-out",
+  "file": "next/tests/e2e/proofs/brown_checks.py",
+  "old": "    tag = _tag_format(repo, root, member).replace(\"{version}\", version)",
+  "new": "    tag = version",
+  "tests": [
+   "tests/unit/test_proof_brown_checks.py::test_the_tag_is_the_formats_reading",
+   "tests/unit/test_proof_brown_checks.py::test_request_effects_hold"
+  ],
+  "why": "the format not applied: the cycle's bare version read as a ref, so an honest released leg fails and the custom format is never formed"
+ },
+ {
+  "id": "pbr4-effect-repository-members-out",
+  "file": "next/tests/e2e/proofs/brown_checks.py",
+  "old": "    for one in (record.get(\"project\") or {}).get(\"members\") or []:",
+  "new": "    for one in ():",
+  "tests": [
+   "tests/unit/test_proof_brown_checks.py::test_request_effects_hold"
+  ],
+  "why": "the member's repository resolved by the record alone taken out, so a hub whose [[repo]] row does not name the member reads 'names no repository'"
+ },
+ {
+  "id": "pbr4-effect-repository-path-out",
+  "file": "next/tests/e2e/proofs/brown_checks.py",
+  "old": "    member = str(effect.get(\"member\", \"\"))\n    if not member:\n        return Path(root)\n    root = Path(root)",
+  "new": "    member = str(effect.get(\"member\", \"\"))\n    if not member:\n        return Path(root)\n    return Path(root) / member\n    root = Path(root)",
+  "tests": [
+   "tests/unit/test_proof_brown_checks.py::test_request_effects_hold",
+   "tests/unit/test_proof_brown_checks.py::test_hub_sentence_only_where_it_belongs"
+  ],
+  "why": "the member's repository read at <project>/<member> as before the fix, where the driver lays none: 'names no repository' turned a false pass of the old spot's return"
+ },
+ {
+  "id": "pbr4-effect-form-keys-loose",
+  "file": "next/tests/e2e/proofs/brown_checks.py",
+  "old": "    if \"file\" in effect:\n        return keys in ({\"file\", \"defines\"}, {\"file\", \"table\", \"value\"})",
+  "new": "    if \"file\" in effect:\n        return True",
+  "tests": [
+   "tests/unit/test_proof_brown_checks.py::test_request_effects_forms",
+   "tests/cross/test_proof_drivers__proof_brown.py::test_the_scripts_are_the_ones_the_table_seals"
+  ],
+  "why": "the file form's exact key set taken out: a table of another shape beside `file` is judged a known form"
+ },
+ {
+  "id": "pbr4-effect-form-message-beside-equals",
+  "file": "next/tests/e2e/proofs/brown_checks.py",
+  "old": "    if \"message_not_of\" in body:\n        if asked[0] != \"raises\" or \"message_not_of\" not in keys:\n            return False\n        body = body - {\"message_not_of\"}",
+  "new": "    if \"message_not_of\" in body:\n        body = body - {\"message_not_of\"}",
+  "tests": [
+   "tests/unit/test_proof_brown_checks.py::test_request_effects_forms"
+  ],
+  "why": "`message_not_of` beside `equals` accepted after all, which (J7.2) refuses"
+ },
+ {
+  "id": "pbr4-effect-quoting-back",
+  "file": "next/tests/e2e/proofs/brown_checks.py",
+  "old": "    done = subprocess.run([\"git\", \"--no-replace-objects\", \"ls-tree\", \"-r\",\n                           \"-z\", _the_tags_commit(repo, tag), \"--\", under],\n                          cwd=repo, capture_output=True)",
+  "new": "    done = subprocess.run([\"git\", \"--no-replace-objects\", \"ls-tree\", \"-r\",\n                           \"--name-only\", _the_tags_commit(repo, tag), \"--\", under],\n                          cwd=repo, capture_output=True)",
+  "tests": [
+   "tests/unit/test_proof_brown_checks.py::test_request_effects_finder"
+  ],
+  "why": "the listing back to --name-only, which quotes a path that holds a non-ASCII letter: the quoted line does not end in .py and the file is skipped in silence"
+ },
+ {
+  "id": "pbr4-effect-links-named",
+  "file": "next/tests/e2e/proofs/brown_checks.py",
+  "old": "        if modes[one] not in (\"100644\", \"100755\"):\n            raise _EffectFail(f\"the entry {one} at {tag} is a {modes[one]} entry, \"\n                              \"no readable Python source\")",
+  "new": "        if modes[one] not in (\"100644\", \"100755\"):\n            continue",
+  "tests": [
+   "tests/unit/test_proof_brown_checks.py::test_request_effects_finder"
+  ],
+  "why": "a symlink entry skipped in silence like the old reader's target's path text, instead of named and failed"
+ },
+ {
+  "id": "pbr4-effect-raises-subclass-met",
+  "file": "next/tests/e2e/proofs/brown_checks.py",
+  "old": "        if raised_class != str(wanted_raise):  # the class name exactly: no subclass",
+  "new": "        if raised_class != str(wanted_raise) and str(wanted_raise) not in bases:",
+  "tests": [
+   "tests/unit/test_proof_brown_checks.py::test_request_effects_calls"
+  ],
+  "why": "`raises` met by a true subclass of the named class, which the ruling's stricter reading refuses"
+ },
+ {
+  "id": "pbr4-effect-import-last-cycle-out",
+  "file": "next/tests/e2e/proofs/brown_checks.py",
+  "old": "    if _import_row(entry[\"row\"]):\n        return _the_last_cycle(root)",
+  "new": "    if _import_row(entry[\"row\"]):\n        return cycles(root)[0]",
+  "tests": [
+   "tests/unit/test_proof_brown_checks.py::test_the_imports_row_reads_the_last_cycle"
+  ],
+  "why": "the import's row read in the first cycle instead of the run's last"
+ },
+ {
+  "id": "pbr4-effect-leading-space-out",
+  "file": "next/tests/e2e/proofs/brown_checks.py",
+  "old": "    return str(row.get(\"text\", \"\")).lstrip().startswith(_REQUEST_BEGINNING)",
+  "new": "    return str(row.get(\"text\", \"\")).startswith(_REQUEST_BEGINNING)",
+  "tests": [
+   "tests/unit/test_proof_brown_checks.py::test_which_rows_the_check_reads"
+  ],
+  "why": "(J7.1)'s leading white space taken out: a request typed after spaces is read as no request"
+ },
+ {
+  "id": "pbr4-effect-act-terminal-out",
+  "file": "next/tests/e2e/proofs/brown_checks.py",
+  "old": "    return str(row.get(\"act\", \"\")) == \"terminal\" and tuple(words[:2]) == _IMPORT_WORDS",
+  "new": "    return tuple(words[:2]) == _IMPORT_WORDS",
+  "tests": [
+   "tests/unit/test_proof_brown_checks.py::test_which_rows_the_check_reads"
+  ],
+  "why": "act `terminal` taken out of the import row's test: a `vsdd import` row of act session is read as the import's row"
+ },
+ {
+  "id": "pbr4-effect-more-than-one",
+  "file": "next/tests/e2e/proofs/brown_checks.py",
+  "old": "    if len(definers) > 1:\n        raise _EffectFail(f\"{len(definers)} files under {under}/ at {tag} define \"\n                          f\"{find}: \" + \", \".join(definers))",
+  "new": "    definers = definers[:1]",
+  "tests": [
+   "tests/unit/test_proof_brown_checks.py::test_request_effects_finder"
+  ],
+  "why": "the 'more than one' refusal taken out: two definers pass by the first, and the files' names are said no more"
+ },
+ {
+  "id": "pbr4-reader-path-in-line",
+  "file": "next/tests/e2e/proofs/brown_checks.py",
+  "old": "        for token in {str(export), str(export.resolve())}:\n            answer = _scrub(answer, token)\n        return answer",
+  "new": "        return answer",
+  "tests": [
+   "tests/unit/test_proof_brown_checks.py::test_request_effects_reader_answers"
+  ],
+  "why": "the export's path left in the child's messages: two plays of one tree answer with two temp folders' names, and the words differ"
+ },
+ {
+  "id": "pbr4-reader-group-out",
+  "file": "next/tests/e2e/proofs/brown_checks.py",
+  "old": "        except subprocess.TimeoutExpired:\n            _end_the_group(child.pid)\n            child.wait()",
+  "new": "        except subprocess.TimeoutExpired:\n            child.kill()\n            child.wait()",
+  "tests": [
+   "tests/unit/test_proof_brown_checks.py::test_request_effects_reader_answers"
+  ],
+  "why": "at the bound the child killed alone, what it started left running (ORCH-838)"
+ },
+ {
+  "id": "pbr4-reader-group-left",
+  "file": "next/tests/e2e/proofs/brown_checks.py",
+  "old": "        _end_the_group(child.pid)\n        if child.returncode != 0:",
+  "new": "        pass\n        if child.returncode != 0:",
+  "tests": [
+   "tests/unit/test_proof_brown_checks.py::test_request_effects_reader_answers"
+  ],
+  "why": "the group left standing after the child ends of its own: what it started outlives the judge (ORCH-838)"
+ },
+ {
+  "id": "pbr4-reader-session-out",
+  "file": "next/tests/e2e/proofs/brown_checks.py",
+  "old": "                cwd=export, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,\n                start_new_session=True, env={\"PATH\": \"/usr/bin:/bin\"})",
+  "new": "                cwd=export, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,\n                start_new_session=False, env={\"PATH\": \"/usr/bin:/bin\"})",
+  "tests": [
+   "tests/unit/test_proof_brown_checks.py::test_the_child_is_isolated_and_bounded"
+  ],
+  "why": "the child in the judge's own process group, where a group kill of its own is refused and the bound's end reaches the judge's group"
+ },
+ {
+  "id": "pbr4-reader-env-open",
+  "file": "next/tests/e2e/proofs/brown_checks.py",
+  "old": "                start_new_session=True, env={\"PATH\": \"/usr/bin:/bin\"})",
+  "new": "                start_new_session=True, env=None)",
+  "tests": [
+   "tests/unit/test_proof_brown_checks.py::test_the_child_is_isolated_and_bounded",
+   "tests/unit/test_proof_brown_checks.py::test_request_effects_reader_answers"
+  ],
+  "why": "the child's PATH /usr/bin:/bin replaced by the caller's environment, which (J7.3) refuses"
+ },
+ {
+  "id": "pbr4-reader-i-out",
+  "file": "next/tests/e2e/proofs/brown_checks.py",
+  "old": "                [sys.executable, \"-I\", \"-B\", \"-c\", _CHILD_SOURCE, str(answer_path),",
+  "new": "                [sys.executable, \"-B\", \"-c\", _CHILD_SOURCE, str(answer_path),",
+  "tests": [
+   "tests/unit/test_proof_brown_checks.py::test_the_child_is_isolated_and_bounded"
+  ],
+  "why": "`-I` taken out of the child's argv, the isolated mode gone"
+ },
+ {
+  "id": "pbr4-reader-bound-out",
+  "file": "next/tests/e2e/proofs/brown_checks.py",
+  "old": "CALL_SECONDS = 120",
+  "new": "CALL_SECONDS = 60",
+  "tests": [
+   "tests/unit/test_proof_brown_checks.py::test_the_child_is_isolated_and_bounded"
+  ],
+  "why": "the bound changed from 120 to 60"
+ },
+ {
+  "id": "pbr4-fast-route-verify-words-out",
+  "file": "next/tests/e2e/proofs/brown_checks.py",
+  "old": "    fast_words = (f\" (the cycles' routes read as the records store them: \"\n                  f\"{', '.join(fast)})\" if fast else \"\")",
+  "new": "    fast_words = \"\"",
+  "tests": [
+   "tests/unit/test_proof_brown_checks.py::test_delta"
+  ],
+  "why": "the words naming what the cycles' routes were read from taken out of verify_delta's line"
+ },
+ {
+  "id": "pbr4-serves-wording",
+  "file": "next/tests/e2e/proofs/brown_checks.py",
+  "old": "            for key, kinds in ((\"n\", \"no integer\"), (\"exit_code\", \"no integer or null\"),\n                               (\"seconds\", \"no finite number\"),\n                               (\"cost_usd\", \"no finite number\")):",
+  "new": "            for key, kinds in ((\"n\", \"an integer\"), (\"exit_code\", \"an integer\"),\n                               (\"seconds\", \"a finite number\"),\n                               (\"cost_usd\", \"a finite number\")):",
+  "tests": [
+   "tests/unit/test_proof_brown_checks.py::test_serves_refuses_the_entry_shapes"
+  ],
+  "why": "the refusal's 'no' taken out, so the sentence says the opposite of what it found"
+ },
+ {
+  "id": "pbr4-readiness-route-condition-out",
+  "file": "next/tests/e2e/proofs/brown_checks.py",
+  "old": "    if closure is None and route in FAST:",
+  "new": "    if closure is None:",
+  "tests": [
+   "tests/unit/test_proof_brown_checks.py::test_fast_route_readiness_replies"
+  ],
+  "why": "the route condition taken out: a standard cycle with no plan closure is read off its own records, looser than the seal"
+ },
+ {
+  "id": "pbr4-judge-cache-left",
+  "file": "next/tests/e2e/proofs/brown_checks.py",
+  "old": "    if not had_cache and cache.is_file():\n        try:\n            cache.unlink()\n        except OSError:\n            pass",
+  "new": "    if False:\n        try:\n            cache.unlink()\n        except OSError:\n            pass",
+  "tests": [
+   "tests/unit/test_proof_brown_checks.py::test_two_plays_give_one_report"
+  ],
+  "why": "the cache a play wrote left in place: the second play's caps line names the file, and the two reports differ"
+ },
+ {
+  "id": "pbr4-own-script-parts-out",
+  "file": "next/tests/e2e/proofs/brown_checks.py",
+  "old": "    return (path.startswith(\"/\") and \".\" not in parts and \"..\" not in parts\n            and len(parts) >= 4 and parts[-1] == f\"{proof}.toml\"\n            and parts[-2] == \"scripts\" and parts[-3] == \"proofs\")",
+  "new": "    return (len(parts) >= 3 and parts[-1] == f\"{proof}.toml\"\n            and parts[-2] == \"scripts\" and parts[-3] == \"proofs\")",
+  "tests": [
+   "tests/unit/test_proof_brown_checks.py::test_record_names_the_trees_script"
+  ],
+  "why": "the parts test taken out: a path with '..' before the place passes the place test with the table's digest"
+ },
+ {
+  "id": "pbr4-effect-e10-sentence-out",
+  "file": "rewrite/spec/packaging/proof-brownfield.md",
+  "old": "says that the one fact the script names stands in the released tree — a stub that defines the name meets the ingest\nrun's feature effect, and what the feature does is judged by the leg's own tests and its holdout (a limit of 1.0).",
+  "new": "says that the one fact the script names stands in the released tree.",
+  "tests": [
+   "tests/unit/test_proof_brown_checks.py::test_the_page_holds_the_limits_of_an_effect"
+  ],
+  "why": "the named limit E10 taken off the page, whose case reads it there"
+ },
+ {
+  "id": "readiness-from-delta-again",
+  "file": "next/tests/e2e/proofs/brown_checks.py",
+  "old": "    if closure is None and route in FAST:\n        # The feature run's own records hold the readiness: its closure's\n        # stages are keyed readiness-<need> (ORCH-595, ruling (A)).\n        feature_closure = closure_read(root, cycle_id, \"feature\", \"\")\n        fast_words = f\", read off the fast route ({route})\"\n",
+  "new": "    if closure is None and route in FAST:\n        feature_closure = closure_read(root, cycle_id, \"feature\", \"\")\n        delta = (feature_closure or {}).get(\"delta\")\n        needs = [str(one.get(\"need\", \"\")) for one in (delta or {}).get(\"readiness\")\n                 or [] if isinstance(one, dict)]\n        missing = [need for need in (\"harness\", \"ci\") if need not in needs]\n        if missing:\n            return _unmeasurable(\n                \"readiness_scheduled\",\n                f\"the cycle {cycle_id} holds no plan closure and its analysis \"\n                f\"asks for no readiness {missing[0]}\")\n        fast_words = f\", read off the fast route ({route})\"\n",
+  "tests": [
+   "tests/unit/test_proof_brown_checks.py::test_fast_route_judged_whole",
+   "tests/unit/test_proof_brown_checks.py::test_fast_route_readiness_replies"
+  ],
+  "why": "the fast route's readiness asked off delta.readiness again, where the product lists a need only while the lack stands: the stored leg rehearse-x-brown-bare-1 reads not measurable (ORCH-595, ruling (K1))"
+ },
+ {
+  "id": "readiness-stage-among-gate-rows",
+  "file": "next/tests/e2e/proofs/brown_checks.py",
+  "old": "    stored = (feature_closure or {}).get(\"stages\")\n    stored = stored if isinstance(stored, dict) else {}\n    stage = stored.get(f\"readiness-{need}\")\n    return isinstance(stage, dict) and str(stage.get(\"state\", \"\")) == \"done\"\n",
+  "new": "    for _k, stage in stages(feature_closure or {}):\n        words = (str(stage.get(\"stage\", \"\")), str(stage.get(\"name\", \"\")))\n        if any(word == f\"readiness-{need}\" for word in words):\n            return True\n    return False\n",
+  "tests": [
+   "tests/unit/test_proof_brown_checks.py::test_fast_route_readiness_replies"
+  ],
+  "why": "the readiness stage sought among the gate-r<k> entries again, where the product keys the feature closure's stages readiness-<need> (ORCH-595, ruling (K1))"
+ },
+ {
+  "id": "own-script-dot-allowed",
+  "file": "next/tests/e2e/proofs/brown_checks.py",
+  "old": "    return (path.startswith(\"/\") and \".\" not in parts and \"..\" not in parts\n",
+  "new": "    return (path.startswith(\"/\") and \"..\" not in parts\n",
+  "tests": [
+   "tests/unit/test_proof_brown_checks.py::test_record_names_the_trees_script"
+  ],
+  "why": "a path with a . part taken for the tree's own script (C1-4)"
+ },
+ {
+  "id": "own-script-relative-allowed",
+  "file": "next/tests/e2e/proofs/brown_checks.py",
+  "old": "    return (path.startswith(\"/\") and \".\" not in parts and \"..\" not in parts\n",
+  "new": "    return (\".\" not in parts and \"..\" not in parts\n",
+  "tests": [
+   "tests/unit/test_proof_brown_checks.py::test_record_names_the_trees_script"
+  ],
+  "why": "a relative path taken for the tree's own script (C1-4)"
+ },
+ {
+  "id": "child-default-repr-back",
+  "file": "next/tests/e2e/proofs/brown_checks.py",
+  "old": "if answer.get(\"kind\") == \"returned\" and not _traveling(answer[\"value\"]):\n    answer = {\"kind\": \"unreadable\", \"type\": type(answer[\"value\"]).__name__}\ntry:\n    with open(answer_path, \"w\") as travel:\n        json.dump(answer, travel)\nexcept (ValueError, OverflowError, RecursionError):\n    # An admitted value the encoder still refuses -- an int past the\n    # interpreter's int-to-text limit, say -- travels as unreadable too,\n    # named by its type (ORCH-838): no crash of the child is read instead.\n    with open(answer_path, \"w\") as travel:\n        json.dump({\"kind\": \"unreadable\",\n                   \"type\": type(answer.get(\"value\")).__name__}, travel)\n",
+  "new": "with open(answer_path, \"w\") as travel:\n    json.dump(answer, travel, default=repr)\n",
+  "tests": [
+   "tests/unit/test_proof_brown_checks.py::test_request_effects_reader_answers"
+  ],
+  "why": "a value JSON cannot carry travels as its repr again: the line carries the object's address, and an object whose repr answers the effect is met (widen-proof-brown-r4-C2-1, ORCH-981, ruling (K2))"
+ },
+ {
+  "id": "unreadable-compared",
+  "file": "next/tests/e2e/proofs/brown_checks.py",
+  "old": "    if answer.get(\"kind\") == \"unreadable\":\n        # The check fails before any comparison, naming the type and never\n        # the repr: a default repr carries the object's address, and two\n        # plays of one tree would answer different words ((K2), ORCH-981).\n        raise _EffectFail(f\"{where} returned a {answer.get('type', '?')} \"\n                          \"the judge cannot read\")\n",
+  "new": "",
+  "tests": [
+   "tests/unit/test_proof_brown_checks.py::test_request_effects_reader_answers"
+  ],
+  "why": "an unreadable answer read to the comparison again, where it must fail before any comparison by its type's name (ruling (K2))"
+ },
+ {
+  "id": "streams-waited-again",
+  "file": "next/tests/e2e/proofs/brown_checks.py",
+  "old": "            child = subprocess.Popen(\n                [sys.executable, \"-I\", \"-B\", \"-c\", _CHILD_SOURCE, str(answer_path),\n                 module, str(effect.get(\"call\", \"\"))],\n                cwd=export, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,\n                start_new_session=True, env={\"PATH\": \"/usr/bin:/bin\"})\n        except OSError as exc:\n            raise _EffectFail(f\"the child cannot be started: {exc!r}\") from exc\n        try:\n            # The wait is on the child, never on the pipes: a process the\n            # project starts holds the inherited streams only when they are\n            # pipes, and the bound would then wait for it too (C2-2).\n            child.wait(timeout=CALL_SECONDS)\n        except subprocess.TimeoutExpired:\n            _end_the_group(child.pid)\n            child.wait()\n            raise _EffectFail(f\"the child ran past its bound of {CALL_SECONDS} \"\n                              \"seconds\")\n        _end_the_group(child.pid)\n        if child.returncode != 0:\n",
+  "new": "            child = subprocess.Popen(\n                [sys.executable, \"-I\", \"-B\", \"-c\", _CHILD_SOURCE, str(answer_path),\n                 module, str(effect.get(\"call\", \"\"))],\n                cwd=export, stdout=subprocess.PIPE, stderr=subprocess.PIPE,\n                start_new_session=True, env={\"PATH\": \"/usr/bin:/bin\"})\n        except OSError as exc:\n            raise _EffectFail(f\"the child cannot be started: {exc!r}\") from exc\n        try:\n            child.communicate(timeout=CALL_SECONDS)\n        except subprocess.TimeoutExpired:\n            _end_the_group(child.pid)\n            child.wait()\n            raise _EffectFail(f\"the child ran past its bound of {CALL_SECONDS} \"\n                              \"seconds\")\n        _end_the_group(child.pid)\n        child.communicate()\n        if child.returncode != 0:\n",
+  "tests": [
+   "tests/unit/test_proof_brown_checks.py::test_request_effects_reader_answers"
+  ],
+  "why": "the wait back on the pipes: both streams read through PIPE, the bound on communicate and the pipes drained after the group's end, so the detached sleeper of another session is waited for too (widen-proof-brown-r5-C1-2, ruling (K3))"
+ },
+ {
+  "id": "group-end-after-normal-end-out",
+  "file": "next/tests/e2e/proofs/brown_checks.py",
+  "old": "        _end_the_group(child.pid)\n        if child.returncode != 0:\n",
+  "new": "        if child.returncode != 0:\n",
+  "tests": [
+   "tests/unit/test_proof_brown_checks.py::test_request_effects_reader_answers"
+  ],
+  "why": "the group end after a normal end taken out: what the child started outlives the judge (ruling (K3))"
+ },
+ {
+  "id": "signal-branch-out",
+  "file": "next/tests/e2e/proofs/brown_checks.py",
+  "old": "            if child.returncode < 0:\n",
+  "new": "            if False:\n",
+  "tests": [
+   "tests/unit/test_proof_brown_checks.py::test_request_effects_reader_answers"
+  ],
+  "why": "a child that ends on a signal read as a plain negative exit (widen-proof-brown-r4-C2-3)"
+ },
+ {
+  "id": "child-branch-out",
+  "file": "next/tests/unit/test_proof_brown_checks.py",
+  "old": "                # the effects reader's child: the judge's own interpreter in\n                # its isolated mode, the call read in an export of the tag\n                # ((J7.3))\n                if words.startswith(f\"{sys.executable} -I -B -c \"):\n                    continue\n",
+  "new": "",
+  "tests": [
+   "tests/unit/test_proof_brown_checks.py::test_starts_nothing"
+  ],
+  "why": "the effects child skipped in the starts-nothing walk again: with subprocess.Popen spied the child's start is read, and the walk's assertion then fails on its words (widen-proof-brown-r4-C2-4)"
+ },
+ {
+  "id": "per-repo-format-not-read",
+  "file": "next/tests/e2e/proofs/brown_checks.py",
+  "old": "    if member:\n        for row in data.get(\"repo\") or []:\n            if isinstance(row, dict) and str(row.get(\"name\", \"\")) == member:\n                release = row.get(\"release\")\n                if isinstance(release, dict):\n                    # The row's table replaces the release section whole for\n                    # the member, seeded with the section defaults: its\n                    # tag_format, else the section's default -- never the\n                    # hub's top-level format.\n                    if release.get(\"tag_format\"):\n                        return str(release[\"tag_format\"])\n                    return \"v{version}\"\n                break\n",
+  "new": "",
+  "tests": [
+   "tests/unit/test_proof_brown_checks.py::test_request_effects_hold"
+  ],
+  "why": "the hub's [[repo]] row's release.tag_format not read: a member tagged by its row's format does not resolve (ORCH-783, ruling (K5))"
+ },
+ {
+  "id": "is-dir-refusal-out",
+  "file": "next/tests/e2e/proofs/brown_checks.py",
+  "old": "            candidate = root / str(row.get(\"path\", \"\"))\n            if candidate.is_dir():\n                return candidate\n",
+  "new": "            candidate = root / str(row.get(\"path\", \"\"))\n            if True:\n                return candidate\n",
+  "tests": [
+   "tests/unit/test_proof_brown_checks.py::test_request_effects_hold"
+  ],
+  "why": "the [[repo]] branch's missing-directory refusal unanswered: the judge marches into a path where no directory stands (ORCH-783)"
+ },
+ {
+  "id": "resolved-token-out",
+  "file": "next/tests/e2e/proofs/brown_checks.py",
+  "old": "        for token in {str(export), str(export.resolve())}:\n",
+  "new": "        for token in {str(export)}:\n",
+  "tests": [
+   "tests/unit/test_proof_brown_checks.py::test_request_effects_reader_answers"
+  ],
+  "why": "the scrub's resolved form out: where the temp folder is reached through a link, the child's messages carry the resolved path and two plays answer different words (ORCH-838, ruling (K6))"
+ },
+ {
+  "id": "collect-copy-back",
+  "file": "next/tests/e2e/proofs/brown_checks.py",
+  "old": "        return PR.collect(run_dir, copy=False)",
+  "new": "        return PR.collect(run_dir)",
+  "tests": [
+   "tests/unit/test_proof_brown_checks.py::test_collect_reads_the_run_read_only"
+  ],
+  "why": "the judge's collection writing again: the platform records of an attempt are copied into the run directory a judge only reads (widen-proof-brown-r4-C2-4 rider, (K6) with (K0) way (A))"
+ },
+ {
+  "id": "exact-type-made-isinstance",
+  "file": "next/tests/e2e/proofs/brown_checks.py",
+  "old": "import json, os, sys\nsys.path.insert(0, os.getcwd())\n\n\ndef _traveling(value, depth=0, seen=None):\n    # Whether the value travels as a returned value: made of None, bool,\n    # int, float, str, list and dict with str keys alone, each by its exact\n    # type, recursively, no cycle and no nesting past the bound.\n    if depth > 100:\n        return False\n    if value is None or type(value) in (bool, int, float, str):\n        return True\n    if seen is None:\n        seen = frozenset()\n    if id(value) in seen:\n        return False\n    if type(value) is list:\n        walked = seen | {id(value)}\n        return all(_traveling(one, depth + 1, walked) for one in value)\n    if type(value) is dict:\n        walked = seen | {id(value)}\n        return all(type(key) is str and _traveling(one, depth + 1, walked)\n                   for key, one in value.items())\n    return False\n",
+  "new": "import json, os, sys\nfrom collections.abc import Mapping\nsys.path.insert(0, os.getcwd())\n\n\ndef _traveling(value, depth=0, seen=None):\n    # Whether the value travels as a returned value: made of None, bool,\n    # int, float, str, list and dict with str keys alone, each by its exact\n    # type, recursively, no cycle and no nesting past the bound.\n    if depth > 100:\n        return False\n    if value is None or isinstance(value, (bool, int, float, str)):\n        return True\n    if seen is None:\n        seen = frozenset()\n    if id(value) in seen:\n        return False\n    if isinstance(value, list):\n        walked = seen | {id(value)}\n        return all(_traveling(one, depth + 1, walked) for one in value)\n    if isinstance(value, dict) or isinstance(value, Mapping):\n        walked = seen | {id(value)}\n        return all(isinstance(key, str) and _traveling(one, depth + 1, walked)\n                   for key, one in value.items())\n    return False\n",
+  "tests": [
+   "tests/unit/test_proof_brown_checks.py::test_request_effects_reader_answers"
+  ],
+  "why": "the exact-type test made isinstance: a str subclass, an OrderedDict and an IntEnum travel as their base's value and a mappingproxy ends the child, where the ruling (K2) reads each unreadable and named by its type (widen-proof-brown-r4-C2-1)"
+ },
+ {
+  "id": "depth-bound-out",
+  "file": "next/tests/e2e/proofs/brown_checks.py",
+  "old": "    if depth > 100:\n        return False\n    if value is None or type(value) in (bool, int, float, str):\n        return True\n",
+  "new": "    if value is None or type(value) in (bool, int, float, str):\n        return True\n",
+  "tests": [
+   "tests/unit/test_proof_brown_checks.py::test_request_effects_reader_answers"
+  ],
+  "why": "the bound on depth taken out: a list nested past the bound travels as its plain parts (widen-proof-brown-r4-C2-1)"
+ },
+ {
+  "id": "encode-guard-out",
+  "file": "next/tests/e2e/proofs/brown_checks.py",
+  "old": "try:\n    with open(answer_path, \"w\") as travel:\n        json.dump(answer, travel)\nexcept (ValueError, OverflowError, RecursionError):\n    # An admitted value the encoder still refuses -- an int past the\n    # interpreter's int-to-text limit, say -- travels as unreadable too,\n    # named by its type (ORCH-838): no crash of the child is read instead.\n    with open(answer_path, \"w\") as travel:\n        json.dump({\"kind\": \"unreadable\",\n                   \"type\": type(answer.get(\"value\")).__name__}, travel)\n",
+  "new": "with open(answer_path, \"w\") as travel:\n    json.dump(answer, travel)\n",
+  "tests": [
+   "tests/unit/test_proof_brown_checks.py::test_request_effects_reader_answers"
+  ],
+  "why": "the encoder's guard out: an admitted value the encoder refuses -- an int past the interpreter's int-to-text limit -- ends the child unsaid, the judge answering the exit and naming no type (ORCH-838)"
+ },
+ {
+  "id": "comparator-in-module-namespace",
+  "file": "next/tests/e2e/proofs/brown_checks.py",
+  "old": "        not_of = effect.get(\"message_not_of\")\n        if (not_of is not None\n                and _the_comparators_message(str(not_of)) == message):",
+  "new": "        not_of = effect.get(\"message_not_of\")\n        if not_of is not None and answer.get(\"not_of_message\") == message:",
+  "tests": [
+   "tests/unit/test_proof_brown_checks.py::test_request_effects_reader_answers"
+  ],
+  "why": "the comparator read after the call in the project's module namespace again: a module-level max and a builtins replaced on the way out answer for it (widen-proof-brown-r5-C1-1)"
+ },
+ {
+  "id": "row-table-falls-to-top-level",
+  "file": "next/tests/e2e/proofs/brown_checks.py",
+  "old": "                if isinstance(release, dict):\n                    # The row's table replaces the release section whole for\n                    # the member, seeded with the section defaults: its\n                    # tag_format, else the section's default -- never the\n                    # hub's top-level format.\n                    if release.get(\"tag_format\"):\n                        return str(release[\"tag_format\"])\n                    return \"v{version}\"\n                break\n",
+  "new": "                if isinstance(release, dict) and release.get(\"tag_format\"):\n                    return str(release[\"tag_format\"])\n                break\n",
+  "tests": [
+   "tests/unit/test_proof_brown_checks.py::test_request_effects_hold"
+  ],
+  "why": "a member's release table without a tag_format falling back to the hub's top-level format again: the member tagged v{version} does not resolve (ORCH-783)"
+ },
+ {
+  "id": "top-level-not-read-at-member",
+  "file": "next/tests/e2e/proofs/brown_checks.py",
+  "old": "    release = data.get(\"release\")\n    if isinstance(release, dict) and release.get(\"tag_format\"):\n        return str(release[\"tag_format\"])\n    return \"v{version}\"\n",
+  "new": "    if not member:\n        release = data.get(\"release\")\n        if isinstance(release, dict) and release.get(\"tag_format\"):\n            return str(release[\"tag_format\"])\n    return \"v{version}\"\n",
+  "tests": [
+   "tests/unit/test_proof_brown_checks.py::test_request_effects_hold"
+  ],
+  "why": "the hub's top-level format not read at a member whose row names no release table: the member tagged by it does not resolve (ORCH-783)"
+ },
+ {
+  "id": "r6-lstat-stat",
+  "file": "next/tests/e2e/proofs/brown_checks.py",
+  "old": "    shown = os.lstat(answer_path)\n    if not stat.S_ISREG(shown.st_mode):\n        raise _EffectFail(\"the child left no answer\")\n    if shown.st_size > _ANSWER_BOUND:\n        raise _EffectFail(\"the child left no answer\")\n    descriptor = os.open(answer_path,\n                         os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW)",
+  "new": "    shown = os.stat(answer_path)\n    if not stat.S_ISREG(shown.st_mode):\n        raise _EffectFail(\"the child left no answer\")\n    if shown.st_size > _ANSWER_BOUND:\n        raise _EffectFail(\"the child left no answer\")\n    descriptor = os.open(answer_path,\n                         os.O_RDONLY | os.O_NONBLOCK)",
+  "tests": [
+   "tests/unit/test_proof_brown_checks.py::test_request_effects_answer_scrutiny"
+  ],
+  "why": "the answer's link is followed again: a link, a FIFO or a socket at the answer's path is read, where the judge reads a regular file by its own lstat only (ORCH-1074, ruling (L2) (a)) The lstat made a stat with O_NOFOLLOW kept has no case of its own: the no-following open refuses the link before anything is read -- defence in depth."
+ },
+ {
+  "id": "r6-answer-bound-out",
+  "file": "next/tests/e2e/proofs/brown_checks.py",
+  "old": "    if shown.st_size > _ANSWER_BOUND:\n        raise _EffectFail(\"the child left no answer\")\n    descriptor = os.open(answer_path,\n                         os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW)\n    try:\n        raw = os.read(descriptor, _ANSWER_BOUND + 1)\n    finally:\n        os.close(descriptor)\n    if len(raw) > _ANSWER_BOUND:",
+  "new": "    if False and shown.st_size > _ANSWER_BOUND:\n        raise _EffectFail(\"the child left no answer\")\n    descriptor = os.open(answer_path,\n                         os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW)\n    try:\n        raw = os.read(descriptor, _ANSWER_BOUND + _ANSWER_BOUND)\n    finally:\n        os.close(descriptor)\n    if len(raw) > _ANSWER_BOUND + _ANSWER_BOUND:",
+  "tests": [
+   "tests/unit/test_proof_brown_checks.py::test_request_effects_answer_scrutiny"
+  ],
+  "why": "no bound of size: an answer of any length is read whole, where the judge reads a mebibyte at the most, the size asked before the read and again after it (ORCH-1074, ruling (L2) (a)) The size check before the read alone has no case of its own: the check after the read refuses what slipped past it -- defence in depth."
+ },
+ {
+  "id": "r6-shape-kind-out",
+  "file": "next/tests/e2e/proofs/brown_checks.py",
+  "old": "    if answer.get(\"kind\") not in (\"import\", \"raised\", \"returned\", \"unreadable\"):\n        return False\n    if \"value\" in answer and answer.get(\"kind\") != \"returned\":\n        return False",
+  "new": "    if False:\n        return False\n    if False:\n        return False",
+  "tests": [
+   "tests/unit/test_proof_brown_checks.py::test_request_effects_answer_scrutiny"
+  ],
+  "why": "the kind's list out: an answer whose kind is no kind the child writes is read as a returned value (ORCH-1074, ruling (L2) (b), the world b18)"
+ },
+ {
+  "id": "r6-shape-raised-strings-out",
+  "file": "next/tests/e2e/proofs/brown_checks.py",
+  "old": "        if not (isinstance(answer.get(\"class\"), str)\n                and isinstance(answer.get(\"message\"), str)):\n            return False",
+  "new": "        if False:\n            return False",
+  "tests": [
+   "tests/unit/test_proof_brown_checks.py::test_request_effects_answer_scrutiny"
+  ],
+  "why": "the str-ness of the raised arm's class and message out: a raised answer whose class or message is no str is read as it stands (ORCH-1074, ruling (L2) (b))"
+ },
+ {
+  "id": "r6-shape-bases-out",
+  "file": "next/tests/e2e/proofs/brown_checks.py",
+  "old": "        bases = answer.get(\"bases\")\n        if not (isinstance(bases, list)\n                and all(isinstance(one, str) for one in bases)):\n            return False",
+  "new": "        if False:\n            return False",
+  "tests": [
+   "tests/unit/test_proof_brown_checks.py::test_request_effects_answer_scrutiny"
+  ],
+  "why": "the bases' list of str out: a raised answer whose bases is no list of str is read as it stands (ORCH-1074, ruling (L2) (b))"
+ },
+ {
+  "id": "r6-shape-value-returned-out",
+  "file": "next/tests/e2e/proofs/brown_checks.py",
+  "old": "    if \"value\" in answer and answer.get(\"kind\") != \"returned\":",
+  "new": "    if False and \"value\" in answer and answer.get(\"kind\") != \"returned\":",
+  "tests": [
+   "tests/unit/test_proof_brown_checks.py::test_request_effects_answer_scrutiny"
+  ],
+  "why": "value only with returned, out: a raised or unreadable answer that carries a value is read as it stands (ORCH-1074, ruling (L2) (b))"
+ },
+ {
+  "id": "r6-exact-type-equals-out",
+  "file": "next/tests/e2e/proofs/brown_checks.py",
+  "old": "        return type(got) is type(wanted) and got == wanted",
+  "new": "        return got == wanted",
+  "tests": [
+   "tests/unit/test_proof_brown_checks.py::test_request_effects_exact_type"
+  ],
+  "why": "equals compared as Python compares numbers again: True meets 1, 2.0 meets 2, False meets 0 (ORCH-1075, ruling (L3))"
+ },
+ {
+  "id": "r6-exact-type-holds-out",
+  "file": "next/tests/e2e/proofs/brown_checks.py",
+  "old": "        met = isinstance(value, dict) and any(\n            _the_exact_value(one, effect[\"holds\"]) for one in value.values())",
+  "new": "        met = isinstance(value, dict) and any(\n            one == effect[\"holds\"] for one in value.values())",
+  "tests": [
+   "tests/unit/test_proof_brown_checks.py::test_request_effects_exact_type"
+  ],
+  "why": "holds compared as Python compares numbers again: a mapping that holds True meets holds 1 (ORCH-1075, ruling (L3))"
+ },
+ {
+  "id": "r6-tag-as-revision",
+  "file": "next/tests/e2e/proofs/brown_checks.py",
+  "old": "    shown = subprocess.run(\n        [\"git\", \"show-ref\", \"--verify\", \"--hash\", \"--\", f\"refs/tags/{tag}\"],\n        cwd=repo, capture_output=True)",
+  "new": "    shown = subprocess.run(\n        [\"git\", \"rev-parse\", \"--verify\", \"--quiet\", f\"{tag}^{{commit}}\"],\n        cwd=repo, capture_output=True)",
+  "tests": [
+   "tests/unit/test_proof_brown_checks.py::test_request_effects_tag_ref"
+  ],
+  "why": "the tag handed to git as a revision again: a version that holds revision syntax, a describe name and a branch of the tag's name resolve to another tree (ORCH-1089, ruling (L8))"
+ },
+ {
+  "id": "r6-tag-show-ref-unverified",
+  "file": "next/tests/e2e/proofs/brown_checks.py",
+  "old": "        [\"git\", \"show-ref\", \"--verify\", \"--hash\", \"--\", f\"refs/tags/{tag}\"],",
+  "new": "        [\"git\", \"show-ref\", \"--hash\", \"--\", f\"refs/tags/{tag}\"],",
+  "tests": [
+   "tests/unit/test_proof_brown_checks.py::test_request_effects_tag_ref"
+  ],
+  "why": "--verify off the show-ref: a ref whose path only ends in the tag's name answers, where the exact ref path refs/tags/<tag> decides (ORCH-1089, ruling (L8))"
+ },
+ {
+  "id": "r6-tag-peel-replace-objects",
+  "file": "next/tests/e2e/proofs/brown_checks.py",
+  "old": "        [\"git\", \"--no-replace-objects\", \"rev-parse\", \"--verify\", \"--quiet\",\n         f\"{name}^{{commit}}\"], cwd=repo, capture_output=True)",
+  "new": "        [\"git\", \"rev-parse\", \"--verify\", \"--quiet\",\n         f\"{name}^{{commit}}\"], cwd=repo, capture_output=True)",
+  "tests": [
+   "tests/unit/test_proof_brown_checks.py::test_request_effects_tag_ref"
+  ],
+  "why": "--no-replace-objects off the peel: a replace ref on the tag's commit moves the commit that is peeled, and the tree that is read (ORCH-1089, ruling (L8))"
+ },
+ {
+  "id": "r6-tag-blob-by-name",
+  "file": "next/tests/e2e/proofs/brown_checks.py",
+  "old": "    done = subprocess.run([\"git\", \"--no-replace-objects\", \"show\",\n                           f\"{commit}:{path}\"], cwd=repo, capture_output=True)",
+  "new": "    done = subprocess.run([\"git\", \"show\", f\"{tag}:{path}\"], cwd=repo,\n                          capture_output=True)",
+  "tests": [
+   "tests/unit/test_proof_brown_checks.py::test_request_effects_tag_ref"
+  ],
+  "why": "the blob read handed the tag's name again, replace refs honored: a replace ref on the tag's commit moves the tree the blob is read from (ORCH-1089, ruling (L8))"
+ },
+ {
+  "id": "r6-tag-definer-by-name",
+  "file": "next/tests/e2e/proofs/brown_checks.py",
+  "old": "    done = subprocess.run([\"git\", \"--no-replace-objects\", \"ls-tree\", \"-r\",\n                           \"-z\", _the_tags_commit(repo, tag), \"--\", under],\n                          cwd=repo, capture_output=True)",
+  "new": "    done = subprocess.run([\"git\", \"ls-tree\", \"-r\", \"-z\", tag, \"--\", under],\n                          cwd=repo, capture_output=True)",
+  "tests": [
+   "tests/unit/test_proof_brown_checks.py::test_request_effects_tag_ref"
+  ],
+  "why": "the finder's ls-tree handed the tag's name again, replace refs honored: a replace ref on the tag's commit moves the tree the definer is found in (ORCH-1089, ruling (L8))"
+ },
+ {
+  "id": "r6-tag-archive-by-name",
+  "file": "next/tests/e2e/proofs/brown_checks.py",
+  "old": "        done = subprocess.run(\n            [\"git\", \"--no-replace-objects\", \"archive\", \"--format=tar\", commit,\n             \"-o\", str(export_root / \"tag.tar\")],\n            cwd=repo, capture_output=True, text=True)",
+  "new": "        done = subprocess.run(\n            [\"git\", \"archive\", \"--format=tar\", tag,\n             \"-o\", str(export_root / \"tag.tar\")],\n            cwd=repo, capture_output=True, text=True)",
+  "tests": [
+   "tests/unit/test_proof_brown_checks.py::test_request_effects_tag_ref"
+  ],
+  "why": "the export handed the tag's name again, replace refs honored: a replace ref on the tag's commit moves the tree that is exported for the child (ORCH-1089, ruling (L8))"
+ },
+ {
+  "id": "r6-childs-message-decides-again",
+  "file": "next/tests/e2e/proofs/brown_checks.py",
+  "old": "        not_of = effect.get(\"message_not_of\")\n        if (not_of is not None\n                and _the_comparators_message(str(not_of)) == message):",
+  "new": "        not_of = effect.get(\"message_not_of\")\n        if (not_of is not None\n                and str(answer.get(\"not_of_message\")) == message):",
+  "tests": [
+   "tests/unit/test_proof_brown_checks.py::test_request_effects_comparator_outside"
+  ],
+  "why": "the child's own not_of_message deciding again: the answer's key is read as the comparator, which the project's code can forge -- the defect of ORCH-1073, met read where not met stands (ruling (L1))"
+ },
+ {
+  "id": "r6-tag-blob-name-alone",
+  "file": "next/tests/e2e/proofs/brown_checks.py",
+  "old": "    done = subprocess.run([\"git\", \"--no-replace-objects\", \"show\",\n                           f\"{commit}:{path}\"], cwd=repo, capture_output=True)",
+  "new": "    done = subprocess.run([\"git\", \"--no-replace-objects\", \"show\",\n                           f\"{tag}:{path}\"], cwd=repo, capture_output=True)",
+  "tests": [
+   "tests/unit/test_proof_brown_checks.py::test_request_effects_tag_ref"
+  ],
+  "why": "the blob read handed the tag's name again, with the peel's flag kept: the name is read as a revision, and a ref of the tag's own name at another tree is read for the tag's (ORCH-1089, ruling (L8), widen-proof-brown-r6-C1-2)"
+ },
+ {
+  "id": "r6-tag-definer-name-alone",
+  "file": "next/tests/e2e/proofs/brown_checks.py",
+  "old": "    done = subprocess.run([\"git\", \"--no-replace-objects\", \"ls-tree\", \"-r\",\n                           \"-z\", _the_tags_commit(repo, tag), \"--\", under],\n                          cwd=repo, capture_output=True)",
+  "new": "    done = subprocess.run([\"git\", \"--no-replace-objects\", \"ls-tree\", \"-r\",\n                           \"-z\", tag, \"--\", under],\n                          cwd=repo, capture_output=True)",
+  "tests": [
+   "tests/unit/test_proof_brown_checks.py::test_request_effects_tag_ref"
+  ],
+  "why": "the finder's ls-tree handed the tag's name again, with the peel's flag kept: the name is read as a revision, and a ref of the tag's own name at another tree is read for the tag's (ORCH-1089, ruling (L8), widen-proof-brown-r6-C1-2)"
+ },
+ {
+  "id": "r6-tag-archive-name-alone",
+  "file": "next/tests/e2e/proofs/brown_checks.py",
+  "old": "        done = subprocess.run(\n            [\"git\", \"--no-replace-objects\", \"archive\", \"--format=tar\", commit,\n             \"-o\", str(export_root / \"tag.tar\")],\n            cwd=repo, capture_output=True, text=True)",
+  "new": "        done = subprocess.run(\n            [\"git\", \"--no-replace-objects\", \"archive\", \"--format=tar\", tag,\n             \"-o\", str(export_root / \"tag.tar\")],\n            cwd=repo, capture_output=True, text=True)",
+  "tests": [
+   "tests/unit/test_proof_brown_checks.py::test_request_effects_tag_ref"
+  ],
+  "why": "the export handed the tag's name again, with the peel's flag kept: the name is read as a revision, and a ref of the tag's own name at another tree is read for the tag's (ORCH-1089, ruling (L8), widen-proof-brown-r6-C1-2)"
+ },
+ {
+  "id": "r6-exact-list-length-out",
+  "file": "next/tests/e2e/proofs/brown_checks.py",
+  "old": "        return (type(got) is list and len(got) == len(wanted)\n                and all(_the_exact_value(one, other)\n                        for one, other in zip(got, wanted)))",
+  "new": "        return (type(got) is list\n                and all(_the_exact_value(one, other)\n                        for one, other in zip(got, wanted)))",
+  "tests": [
+   "tests/unit/test_proof_brown_checks.py::test_request_effects_exact_type"
+  ],
+  "why": "the list's length test out: zip stops at the shorter list, so a returned [1] and a returned [1, 2, 3] meet equals [1, 2] (widen-proof-brown-r6-C1-3, ORCH-1075)"
+ },
+ {
+  "id": "r6-exact-dict-keys-out",
+  "file": "next/tests/e2e/proofs/brown_checks.py",
+  "old": "        return (type(got) is dict and set(got) == set(wanted)\n                and all(_the_exact_value(got[key], wanted[key])\n                        for key in wanted))",
+  "new": "        return (type(got) is dict and set(got).issubset(set(wanted))\n                and all(_the_exact_value(got[key], wanted[key])\n                        for key in wanted))",
+  "tests": [
+   "tests/unit/test_proof_brown_checks.py::test_request_effects_exact_type"
+  ],
+  "why": "the key-set test made a subset: a returned {'a': 1, 'b': 2} meets equals {'a': 1} (widen-proof-brown-r6-C1-3, ORCH-1075)"
+ },
+ {
+  "id": "r6-shape-kind-alone-out",
+  "file": "next/tests/e2e/proofs/brown_checks.py",
+  "old": "    if answer.get(\"kind\") not in (\"import\", \"raised\", \"returned\", \"unreadable\"):\n        return False",
+  "new": "    if False:\n        return False",
+  "tests": [
+   "tests/unit/test_proof_brown_checks.py::test_request_effects_answer_scrutiny"
+  ],
+  "why": "the kind's list out alone, the value arm kept: an answer whose kind is no kind the child writes and that carries no value is read as a returned None (widen-proof-brown-r6-C1-4, ORCH-1074)"
+ },
+ {
+  "id": "r6-shape-bases-element-out",
+  "file": "next/tests/e2e/proofs/brown_checks.py",
+  "old": "        bases = answer.get(\"bases\")\n        if not (isinstance(bases, list)\n                and all(isinstance(one, str) for one in bases)):\n            return False",
+  "new": "        bases = answer.get(\"bases\")\n        if not isinstance(bases, list):\n            return False",
+  "tests": [
+   "tests/unit/test_proof_brown_checks.py::test_request_effects_answer_scrutiny"
+  ],
+  "why": "the elements' being a str out, the list test kept: a raised answer whose bases is [5] is read as the raise the effect asks for (widen-proof-brown-r6-C1-4, ORCH-1074)"
+ },
+ {
+  "id": "r6-s-isreg-out",
+  "file": "next/tests/e2e/proofs/brown_checks.py",
+  "old": "    if not stat.S_ISREG(shown.st_mode):\n        raise _EffectFail(\"the child left no answer\")",
+  "new": "    if False:\n        raise _EffectFail(\"the child left no answer\")",
+  "tests": [
+   "tests/unit/test_proof_brown_checks.py::test_request_effects_answer_scrutiny"
+  ],
+  "why": "the S_ISREG test out: a FIFO at the answer's path is opened and read, and its empty read is no JSON. O_NONBLOCK out has no case of its own: where the S_ISREG test stands, the link whose behind is a FIFO is refused before any open -- defence in depth (widen-proof-brown-r6-C1-4, ORCH-1074)"
+ },
+ {
+  "id": "r6-open-nofollow-out",
+  "file": "next/tests/e2e/proofs/brown_checks.py",
+  "old": "    descriptor = os.open(answer_path,\n                         os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW)",
+  "new": "    descriptor = os.open(answer_path,\n                         os.O_RDONLY | os.O_NONBLOCK)",
+  "tests": [
+   "tests/unit/test_proof_brown_checks.py::test_request_effects_answer_scrutiny"
+  ],
+  "why": "O_NOFOLLOW out of the open: a link at the answer's path is followed and read where the judge refuses it (widen-proof-brown-r6-C1-4, ORCH-1074)"
+ },
+ {
+  "id": "r6-size-after-read-out",
+  "file": "next/tests/e2e/proofs/brown_checks.py",
+  "old": "    if len(raw) > _ANSWER_BOUND:\n        raise _EffectFail(\"the child left no answer\")",
+  "new": "    if False:\n        raise _EffectFail(\"the child left no answer\")",
+  "tests": [
+   "tests/unit/test_proof_brown_checks.py::test_request_effects_answer_scrutiny"
+  ],
+  "why": "the size check after the read out: a file that grew past the bound between the lstat and the read is read whole (widen-proof-brown-r6-C1-4, ORCH-1074)"
+ },
+ {
+  "id": "r6-tag-hex-out",
+  "file": "next/tests/e2e/proofs/brown_checks.py",
+  "old": "    if not _HEXDIGITS.match(name):\n        raise _EffectFail(f\"the tag {tag} does not resolve\")",
+  "new": "    if False:\n        raise _EffectFail(f\"the tag {tag} does not resolve\")",
+  "tests": [
+   "tests/unit/test_proof_brown_checks.py::test_request_effects_answer_scrutiny"
+  ],
+  "why": "the forty-hex test of show-ref's answer out: a sha256 repository's sixty-four hex digest is mistaken for the tag's commit (widen-proof-brown-r6-C1-4, ORCH-1074)"
+ }
+]

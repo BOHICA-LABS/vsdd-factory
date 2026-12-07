@@ -39,6 +39,22 @@ started as `tests/e2e/proofs/run.py <name>`: `brown-ingest`, `brown-bare`, `brow
 - the cross-repository change yields one story per repository and the wave closes when both repositories' parts
   close.
 
+The assertions are code: `tests/e2e/proofs/brown_checks.py`. The check `record` also holds the script the record
+names against the tree's own script of that proof and a table of digests in the judge's file, so a leg played from
+another script, or from the tree's script with a row changed, is no proof. The judge reads, for each request a
+script types or queues, the fact its script names in the tree that request's cycle released; a passed effect check
+says that the one fact the script names stands in the released tree — a stub that defines the name meets the ingest
+run's feature effect, and what the feature does is judged by the leg's own tests and its holdout (a limit of 1.0).
+The reader runs the call in a child process of a bounded wait whose streams go to the null device: a process the
+project starts in a session of its own is not ended by the judge and is not waited for. The effect's call runs the
+released tree's own code; a tree whose code writes the answer itself, in the child or from a process it starts, is
+read as it writes.
+Its report carries the key `not_shown`, read from the
+run's project through its configuration: the empty list when the configuration holds a `[commands] run`, one
+sentence when the configuration does not read — whatever the way it fails to read — and otherwise the two sentences
+proof-green's report carries — no demo evidence: the product has nothing to start, and no holdout evaluation at a
+wave's gate or at verify: a product with nothing to start has no evaluated hidden scenario in 1.0.
+
 These are the routes `BLUEPRINT.md#3.4` states for existing code and finished builds — a codebase the factory did
 not build, a project whose first build is finished, a project on the old plugin, a codebase with no tests or CI, and
 several repositories. Inherited debt does not block new work: on a project with a baseline the measured gates

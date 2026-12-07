@@ -1,0 +1,12 @@
+[
+  {
+    "id": "widen-proof-brown-r2-C1-1",
+    "origin": "widen-proof-brown-r2, confirmation",
+    "severity": "minor",
+    "where": "next/tests/e2e/proofs/brown_checks.py::NOT_SHOWN; rewrite/spec/packaging/proof-brownfield.md (the unit's sentence 'The assertions are code')",
+    "problem": "Caused by the fix of ORCH-457. The report's first not_shown sentence gives a reason that is not the ruling's. It reads 'no demo evidence: a demo story is owed only where the project has something to start, and every brownfield run starts from recovered code'. Starting from recovered code does not mean there is nothing to start. The ruling's premise (ORCH-421) is that the sample project has nothing to start: both legs judged here read run = \"\" (and source = [\"**\"]) at project/.factory/factory.toml lines 16 and 39 (rehearse-p-brown-import-1, rehearse-q-brown-ingest-1). So every report of a run, and main's line 'not shown: ...' beside FAIL on both leg copies, tells its reader the wrong reason. The page's new sentence leaves this premise out altogether. The fixer also wrote that proof-green's round-2 wording was on no tree it could read, so 'the same two as proof-green's' (ORCH-457's proposed fix) has not been checked.",
+    "proposed_resolution": "In brown_checks.py::NOT_SHOWN, give the first sentence the ruling's premise: the sample project has nothing to start (its commands.run is empty), so no demo story is owed (ORCH-421). Take the wording of both sentences word for word from proof-green's round-2 not_shown once that lands, where they apply. In rewrite/spec/packaging/proof-brownfield.md, the unit's sentence names the premise the same way. In t::paths, assert that each not_shown sentence is one of NOT_SHOWN's and that the first names the empty run command. Add a break row 'not-shown-reason' (the premise taken out of the first sentence) against t::paths.",
+    "packages": ["E4"],
+    "on_slice_path": false
+  }
+]

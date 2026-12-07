@@ -1,0 +1,14 @@
+[
+  {
+    "id": "ORCH-453",
+    "outcome": "not-fixed",
+    "what_was_done": "Most of it holds, measured on a scratch join made from the recipe (ae2d5228 + origin-proof, proof-drivers, proof-green, each applied clean, then the unit's five files): the line reads 44 passed, 0 failed, 0 skipped; test_hub_ingest and test_hub_wave are green against make_hub as shipped; test_hub_checks_loud runs on every tree (with its stand-in taken out it FAILS on the join, 'the hub names 0 member(s)', it does not skip); all ten hub rows were played by hand on the join and are held (control 4 passed); on the unit's own base the three store-dependent hub tests still skip naming hub-state, and the tool reads one-member and part-open as not held there, which is expected. ONE PART OF (a) IS STILL OPEN: test_hub_wave has no positive world. B13's pass path (both members' parts closed, the cross stories delivered) and plan 7's case 'a story undelivered fails' are reached by no test on any tree. Measured on the join: with B13's delivered guard switched off (`if False and not done:`), test_hub_wave, test_hub_checks_loud and test_unmeasured all pass (3 passed); with B13's final _ok replaced by _no, so that B13 can never pass, the whole of tests/unit/test_proof_brown_checks.py passes (37 passed).",
+    "where": "next/tests/unit/test_proof_brown_checks.py::test_hub_wave"
+  },
+  {
+    "id": "WR-proof-brown-2",
+    "outcome": "not-fixed",
+    "what_was_done": "The named shapes are closed. On the fixed judge, run.json agent_budget Infinity, 1e999, NaN, true or 'x', attempts 5 or null, a run.json nested 100000 deep and a proof.json nested 100000 deep each give run 0, ok False, main exit 2 and empty stdout. The breaks budget-shape-unchecked, deep-raises and collect-raises are held, and so is dropping RecursionError from the except around RC.read. THE CLASS IS STILL OPEN IN TWO PLACES. (1) judge calls str() on proof.json's own values (proof, tier, commit) outside every handler. Measured with next/.venv/bin/python -B (Python 3.14.10): json.loads parses an object nested 52500 to 65000 deep, but str() of that object raises RecursionError ('Stack overflow ... while getting the repr of an object'). proof.json {\"proof\": <object nested 55000 deep>}, {\"proof\": \"brown-ingest\", \"commit\": 'b'*40, \"tier\": <same>} and {\"proof\": \"brown-ingest\", \"commit\": <same>} each make judge raise RecursionError, and main then dies with a traceback. (2) run.json {\"tier\": <object nested 55000 deep>} gets past _serves; PR.collect's str(record.get('tier')) raises, and only the backstop's RecursionError answers it. If RecursionError is taken out of the backstop, test_no_record still passes (1 passed): that guard has no test.",
+    "where": "next/tests/e2e/proofs/brown_checks.py::judge, ::_serves; next/tests/unit/test_proof_brown_checks.py::test_no_record"
+  }
+]

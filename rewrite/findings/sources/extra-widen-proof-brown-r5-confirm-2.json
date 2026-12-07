@@ -1,0 +1,12 @@
+[
+ {
+  "id": "widen-proof-brown-r5-C2-1",
+  "origin": "widen-proof-brown-r5, confirmation",
+  "severity": "major",
+  "where": "next/tests/unit/test_proof_brown_checks.py::test_request_effects_reader_answers (the cases module-max and replaced-max, lines 3547 and 3560)",
+  "problem": "The second pass's fix of widen-proof-brown-r5-C1-1 caused this. Its two new cases pass only on this worker's Python. Both assert the literal text 'raised ValueError (max() iterable argument is empty), the message 'max([])' raises'. That is the message max([]) gives on Python 3.12 and later. Python 3.11 is the floor and a leg of the hosted workflow, and there max([]) says 'max() arg is an empty sequence'. Measured: sh U/.orch/hosted_leg_here.sh <worktree> tests/unit/test_proof_brown_checks.py 3.11 gave '1 failed, 56 passed', with FAILED test_request_effects_reader_answers - AssertionError: 'the call spread([]) of tally.spread at v0.4.0 raised ValueError (max() arg is an empty sequence), the message 'max([])' raises'. The same leg with 3.15 gave '57 passed', and the worker's line (Python 3.14) is green. The judge itself is right on 3.11: it answers not met with the interpreter's own message. Only the test's expected text is fixed to one Python's wording. The hosted job `unit`, part unit-4 (tests/unit/test_[j-r]*.py, python 3.11 and 3.15 in next/.github/workflows/ci.yml), runs this file, so the trunk's hosted run turns red once the unit joins. The 3.11 run stopped at module-max, so the later cases of that test (replaced-max, detached-past-bound) were never reached on 3.11.",
+  "proposed_resolution": "In test_request_effects_reader_answers, before the module-max case, compute the message in the test's own process. The child runs sys.executable, the same interpreter. Write `try: max([])` / `except ValueError as raised: empty_max = str(raised)`. Then assert f\"raised ValueError ({empty_max}), the message 'max([])' raises\" in both cases. Search the unit's test file for any other literal interpreter message. Then rerun the hosted shape for tests/unit/test_proof_brown_checks.py under 3.11 and 3.15 (U/.orch/hosted_leg_here.sh): both must pass. Apply the row comparator-in-module-namespace and the comparator evaluated after the call in fresh globals {}: each must still turn the test red on this worker.",
+  "packages": ["E4"],
+  "on_slice_path": true
+ }
+]

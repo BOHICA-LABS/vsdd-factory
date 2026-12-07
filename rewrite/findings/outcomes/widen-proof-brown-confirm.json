@@ -1,0 +1,50 @@
+[
+  {
+    "id": "WR-proof-brown-2",
+    "outcome": "not-fixed",
+    "what_was_done": "The three named spellings are refused (run.json absent, '[]', '{oops': exit 2, M1, nothing on stdout, run through the command line), but the class is not closed: judge still raises on a run.json that is an object with keys of the wrong type, because PR.collect is called unguarded. Probe on the mark 31bab270: world1 with run.json {\"attempts\": 5} -> TypeError 'int' object is not iterable (tests/e2e/probe.py:431); {\"agent_budget\": \"x\"} reaches int() the same way. 3.1 promises judge never raises. A run.json that does not parse is refused with the bare JSON error ('Expecting property name enclosed in double quotes: line 1 column 2 (char 1)'), naming neither run.json nor its path.",
+    "where": "next/tests/e2e/proofs/brown_checks.py judge, _run_json"
+  },
+  {
+    "id": "WR-proof-brown-4",
+    "outcome": "not-fixed",
+    "what_was_done": "_delta and its use in B5, B8, B10, B12, B13 stand, and the break delta-absent-empty holds. The part '_read_story raises _CannotMeasure' has no test: in a clone of the mark, _read_story changed back to return \"\" passes t::coverage, t::unmeasured and t::passes_1 (3 passed).",
+    "where": "next/tests/e2e/proofs/brown_checks.py _read_story; next/tests/unit/test_proof_brown_checks.py::test_coverage"
+  },
+  {
+    "id": "WR-proof-brown-5",
+    "outcome": "not-fixed",
+    "what_was_done": "_the_cross_wave replaces the first non-empty wave, and a clone with the old read restored fails t::hub_wave at line 1481 before its skip. Still wrong: (a) no wave, or several waves, holding the cross stories is answered 'not measurable', though the record reads whole; the finding's fix and B13's owner column (W3, W12, G6a) owe a failure; (b) the break of the old read is testable now but is not in the table: the account says it is owed when the test unskips, yet the helper's cases run before the skip.",
+    "where": "next/tests/e2e/proofs/brown_checks.py _the_cross_wave; next/tests/unit/proof_brown_breaks.json"
+  },
+  {
+    "id": "WR-proof-brown-6",
+    "outcome": "not-fixed",
+    "what_was_done": "The loudness breaks are renamed and the bodies of t::hub_ingest and t::hub_wave hold plan 7's cases, skipping. Still wrong: the P3REQ-05 outcome's 'where' is byte for byte as before (it names ::test_hub_checks_loud, which cannot fail on B11's rule), though the account says it was corrected; the skipped bodies call hub_project.make(path, members=(...)), ns.root and ns.baseline(member), and their docstrings say that surface is 'hub-state's own promise (HS 3.1)'. HS 3.1 is VH's interface; hub-state's plan gives the fixture only as 'a hub with api at repos/api and web at repos/web é' (wave-4/hub-state.md, Test support).",
+    "where": "rewrite/findings/outcomes/widen-proof-brown.json; next/tests/unit/test_proof_brown_checks.py::test_hub_ingest, ::test_hub_wave"
+  },
+  {
+    "id": "WR-proof-brown-7",
+    "outcome": "not-fixed",
+    "what_was_done": "t::unmeasured is a table of 20 rows, stood() asks git cat-file first, t::record_check and t::delta_real_bin stand. Three 5.1 rows the finding named have no row and no test: BaselineError (a baseline record that does not serve), the lint command over 120 s, and a commit turn that moved no ref ('none ... refs moved'); the code answers not measurable in each (_baseline, _lint_findings, mark), but nothing fails if that changes.",
+    "where": "next/tests/unit/test_proof_brown_checks.py::test_unmeasured"
+  },
+  {
+    "id": "WR-proof-brown-8",
+    "outcome": "not-fixed",
+    "what_was_done": "The three code changes stand; B4's part has a test (no-answer answered _no fails t::unmeasured). Two parts have none: (a) B2's identity-gone answer changed back to _no passes t::inherited and t::unmeasured (t::inherited asserts ok False and the text only); (b) B2's new trimmed-stage guard switched off (if False) passes t::inherited, t::unmeasured and t::new_lint (the trimmed-round row owes new_lint_fails alone). t::delta's docstring still says no answer and a non-boolean first_release 'fail'.",
+    "where": "next/tests/unit/test_proof_brown_checks.py::test_inherited, ::test_unmeasured, ::test_delta"
+  },
+  {
+    "id": "WR-proof-brown-9",
+    "outcome": "not-fixed",
+    "what_was_done": "decision_status and the one-decision count stand (in a skipped body). The takeover half is wider than a takeover: every earlier hub-level run that is ended is counted out, and every run of a finished run 4 is ended, so any number of sequential hub-level ingest runs pass. Probe (BC._hub stood in by monkeypatch): two hub-level runs, the first ended 08:30, the second opened 09:00 -> ok True 'one ingest run baselined 2 members' on the mark 31bab270, ok False '2 ingest runs without a parent stand' on the built mark dcbac9c0. The code comment 'The shape is confirmed on leg E4-4's directory' and the P3REQ-05 outcome's 'a run a takeover ended beside its successor is counted out' state what the code does not do; no leg E4-4 has run.",
+    "where": "next/tests/e2e/proofs/brown_checks.py check_hub_ingested_both; rewrite/findings/outcomes/widen-proof-brown.json"
+  },
+  {
+    "id": "WR-proof-brown-10",
+    "outcome": "not-fixed",
+    "what_was_done": "_integration_head reads the ref without a fetch and raises _CannotMeasure, but no test fails without the fix: B6 back on WT.target_head(root, config) in a clone passes t::starts_nothing, t::fast_story and t::unmeasured (3 passed), because every world sets [delivery] mode local, where target_head never fetched. The pr-mode path (branch_remote, refs/remotes/<remote>/<branch>) and its refusal are reached by no test, and _integration_head repeats target_head's choice of branch and mode (a second definition that agrees today).",
+    "where": "next/tests/e2e/proofs/brown_checks.py _integration_head; next/tests/unit/test_proof_brown_checks.py::test_starts_nothing"
+  }
+]

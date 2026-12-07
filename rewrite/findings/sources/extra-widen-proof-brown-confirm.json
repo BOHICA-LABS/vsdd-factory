@@ -1,0 +1,12 @@
+[
+  {
+    "id": "WR-proof-brown-C1-1",
+    "origin": "widening proof-brown, confirmation",
+    "severity": "major",
+    "where": "next/tests/e2e/proofs/brown_checks.py check_hub_ingested_both",
+    "problem": "Caused by the fix of WR-proof-brown-9. B11 now counts only the ingest runs whose parent AND repository are '', and it dropped the built code's second guard (the one parentless run must be the hub's). A member's own ingest run opened with parent '' and its member's name as repository -- what a survey's run is on hub-gates' and hub-run's trees (launch notes, item 4: repository the site's name, no parent) -- no longer counts, so a run 4 that ingested a member by a run of its own beside the hub-level run passes B11. Plan 3.2 B11: 'of the runs with parent \"\" exactly one, its repository \"\"'. Probe (BC._hub stood in by monkeypatch): one run (parent '', repository '') and one run (parent '', repository 'api') -> ok True 'one ingest run baselined 2 members: api, web' on the mark 31bab270; ok False '2 ingest runs without a parent stand, exactly one is owed' on the built mark dcbac9c0. On the path of ordinary use: 1.4 R2 (what B11 exists to catch).",
+    "proposed_resolution": "In check_hub_ingested_both, through one helper _hub_level_ingest(runs) -> (ok, text): take every ingest run with parent '' (any repository); count out an earlier one only when a takeover ended it -- locks._take_over ends the dead run with the same stamp that _fresh_run opens its successor with, so its 'ended' equals the 'start' of the next parentless run; then exactly one must remain and its repository must be ''. Test the helper now, before the hub skip of t::hub_ingest (as _the_cross_wave is tested in t::hub_wave): a member run with parent '' beside the hub run fails; a member run whose parent is the hub run passes; two hub runs, the first ended at the second's start, pass; the first ended before the second started, fail. Breaks 'member-top-run-dropped' (filter on repository '' again) and 'any-ended-counted-out' (count out every ended earlier run), both against t::hub_ingest. Correct the P3REQ-05 outcome's text and the code comment that claims leg E4-4 confirmed the shape.",
+    "packages": ["E4"],
+    "on_slice_path": false
+  }
+]

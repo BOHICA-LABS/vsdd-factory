@@ -1,0 +1,22 @@
+[
+ {
+  "id": "widen-proof-brown-r6-C2-1",
+  "origin": "widen-proof-brown-r6, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/test_proof_brown_checks.py::test_request_effects_answer_scrutiny; next/tests/unit/proof_brown_breaks.json r6-tag-hex-out, r6-size-after-read-out; rewrite/findings/outcomes/widen-proof-brown-r6-2.json",
+  "problem": "Caused by the fix of widen-proof-brown-r6-C1-4: three texts say more than is built. (a) The sha256 case's comment and r6-tag-hex-out's why say that, with the show-ref forty-hex test out, 'the long digest is mistaken for the tag's commit and the case reads met'. Measured in a clone of the last mark with the row applied: the case reads 'git rev-parse of the tag v0.4.0 refused: ' and turns red by its sentence, because the peel's own forty-hex test refuses the sixty-four-hex commit. Only with both tests out (my own break) does it read MET. The show-ref test is shadowed by the peel's. (b) r6-size-after-read-out's why says the grown file 'is read whole'; the read is cut at _ANSWER_BOUND + 1. (c) The third direct case of _the_childs_answer repeats the second (os.lstat patched again to the same lambda, the same file). Yet the outcome says the grown file is refused 'at the file's own lstat and with the lstat's answer given'. No case reads it at its own lstat.",
+  "proposed_resolution": "In test_request_effects_answer_scrutiny, reword the sha256 comment: with the show-ref test out, the peel's forty-hex test refuses and the sentence becomes 'git rev-parse of the tag ... refused'. Reword r6-tag-hex-out's why the same way and name the peel's test as the condition that shadows it. Correct r6-size-after-read-out's why to 'read up to the bound and one byte more, and parsed'. Remove the duplicate third pytest.raises case, or make it the grown file at its real lstat (refused before the read) and say which check refuses it. Correct the C1-4 outcome text.",
+  "packages": ["E4"],
+  "on_slice_path": false
+ },
+ {
+  "id": "widen-proof-brown-r6-C2-2",
+  "origin": "widen-proof-brown-r6, confirmation",
+  "severity": "minor",
+  "where": "next/tests/e2e/proofs/brown_checks.py::_an_answers_shape/_the_answer/_scrub/_the_exact_value",
+  "problem": "The class is not closed (the same class as widen-proof-brown-r6-C1-6 part 1, on the same reader): a RecursionError from an answer the child never writes still reaches the sentence as 'not measurable'. The fix catches it in the parse only. An answer that parses, {\"kind\": \"returned\", \"value\": <lists nested N deep>}, written by the project's module into the answer's place, recurses later in _scrub, the comparison and repr. Played through both judges, each twice, pairs equal: N=990, 5000 and 50000 read 'not measurable: RecursionError('maximum recursion depth exceeded')' on since and on the mark alike. N=150 reads 'returned [[[...]]], not 2' on both. The child never sends such a value: its _traveling bounds depth at 100, and anything past that travels as unreadable. So this is an answer of another shape, while the docstring of _the_childs_answer says every refusal reads 'the child left no answer'. Not a widening: ok is false on both trees.",
+  "proposed_resolution": "Change of approach: a grammar in place of caught errors. _an_answers_shape asks the value the same shape the child's _traveling admits (None, bool, int, float, str, list, and dict with str keys, by exact type, depth at most 100), walked without recursion (an explicit stack), before _scrub or any comparison reads the answer. A value outside that shape reads 'the child left no answer'. Tests in test_request_effects_answer_scrutiny, each played twice: N=150 and N=5000 read 'the child left no answer (' word for word. One break row takes the depth bound out of the walk and turns them red.",
+  "packages": ["E4"],
+  "on_slice_path": false
+ }
+]

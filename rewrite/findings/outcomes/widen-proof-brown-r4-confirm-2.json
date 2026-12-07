@@ -1,0 +1,20 @@
+[
+  {
+    "id": "ORCH-783",
+    "outcome": "not-fixed",
+    "what_was_done": "Parts (3), (4), (6) and (7) hold, and most of (1), (2) and (5): their rows held in run_breaks; the join branch of the (J3) seam case was played in a scratch clone with the four scripts of b0cd6d8a laid over (passes; one byte added to brown-import.toml fails naming brown-import; _known_form narrowed to {module} fails it on the import row). Still wrong in three parts. (1) At a hub the [[repo]] row's release.tag_format is never read: a hub configuration with project.layout = \"hub\" and [[repo]] api with [repo.release] tag_format = \"api-v{version}\" (vsdd.config.load reads ['api-v{version}']), the member at repos/api tagged api-v0.3.0, answers 'the tag v0.3.0 of the version 0.3.0 of the cycle c-hub of brown-hub does not resolve'. _tag_format reads the member's own .factory/factory.toml first, which topics/multi-repo.md says a member never holds; where one stands without a tag_format, its default v{version} shadows the hub's (measured: 'v{version}' with the member's file, 'rel-{version}' without it); taking the member-first read out turns no test. (2) The [[repo]] branch's refusal 'names the repository <path>, and no directory stands there' has no test: replacing its is_dir() test by True leaves test_request_effects_hold and test_hub_sentence_only_where_it_belongs green (only the members[].path branch's refusal is held). (5) test_the_page_holds_the_limits_of_an_effect reads the page as Path(BC.NEXT).parent / 'rewrite' / 'spec' / 'packaging' / 'proof-brownfield.md': a climb above next/ into rewrite/spec, not through design_path as the proposed fix asked; it is red in the layout after the cutover, where rewrite/ is removed (the landed proof tests/unit/test_release_tools_x3.py plays every test module so at the join).",
+    "where": "next/tests/e2e/proofs/brown_checks.py; next/tests/unit/test_proof_brown_checks.py; next/tests/unit/proof_brown_breaks.json"
+  },
+  {
+    "id": "ORCH-838",
+    "outcome": "not-fixed",
+    "what_was_done": "Parts (2) and (4) hold (their rows held; a break of my own that kills the child alone fails the sleeper case: 'the process <pid> outlived the judge'), the extraction's TarError is caught (its row held), and the mappingproxy case reads 'mappingproxy'. Still wrong: (3) the class 'a returned value JSON cannot carry reads the child exited 1' is not closed: default=repr covers objects json has no encoder for, not values whose encoding fails otherwise. Measured, each played twice on brown-bare: summary returning {(1, 2): 2} under holds 2, a list that holds itself under equals 2, and an object whose __repr__ raises under equals 2 each answer 'the child exited 1 (the effect of the row <row> of brown-bare)'. And default=repr itself makes the judge looser (widen-proof-brown-r4-C2-1). (1) The scrub's resolved form, str(export.resolve()), has no test: taking it out of the token set leaves test_request_effects_reader_answers green, because the tests' temp folder is no symlink; on a temp folder that is one (macOS /var/folders -> /private/var) the resolved form is the one the child's messages carry.",
+    "where": "next/tests/e2e/proofs/brown_checks.py; next/tests/unit/test_proof_brown_checks.py; next/tests/unit/proof_brown_breaks.json"
+  },
+  {
+    "id": "widen-proof-brown-r4-C1-4",
+    "outcome": "not-fixed",
+    "what_was_done": "The '..' condition holds: taking `\"..\" not in parts` out fails test_record_names_the_trees_script on 'dotdot-before'. The two other conditions the fix added have no case: taking `\".\" not in parts` out, and taking `path.startswith(\"/\")` out, each leave test_record_names_the_trees_script green. By hand the conditions refuse as meant: '/a/./proofs/scripts/brown-bare.toml' and 'proofs/scripts/brown-bare.toml' with the table's digest fail `record` with the (J2) line.",
+    "where": "next/tests/unit/test_proof_brown_checks.py; next/tests/unit/proof_brown_breaks.json"
+  }
+]

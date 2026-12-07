@@ -1,0 +1,56 @@
+[
+  {
+    "id": "WR-proof-brown-2",
+    "outcome": "fixed",
+    "what_was_done": "The class is closed: judge now wraps PR.collect(run_dir) in try/except (TypeError, ValueError, AttributeError, KeyError, OSError) and answers _degenerate(f\"<run_dir>/run.json cannot be read: {exc}\", proof=named, tier=...) -- a run.json that parses but does not serve ({\"attempts\": 5}, {\"agent_budget\": \"x\"}) is refused like one that does not parse, run 0, ok False, main exit 2, nothing on stdout. _run_json catches the JSONDecodeError and raises ValueError(f\"{path} does not parse: {exc}\"), so the refusal names run.json and its path. t::no_record gained the two does-not-serve cases (each with an attempt-1 directory, judged through judge and through main with capsys asserts) and asserts 'does not parse' and 'run.json' in the {oops refusal. Break collect-raises (the wrap removed) fails t::no_record.",
+    "where": "next/tests/e2e/proofs/brown_checks.py judge, _run_json; next/tests/unit/test_proof_brown_checks.py::test_no_record; next/tests/unit/proof_brown_breaks.json collect-raises"
+  },
+  {
+    "id": "WR-proof-brown-4",
+    "outcome": "fixed",
+    "what_was_done": "t::unmeasured gained the row story-unreadable: monkeypatch vsdd.gates.planlib.stories_of to list one story whose 'rel' names no file (meta kind 'feature'); coverage_untouched must answer ok False with 'not measurable:' and the words 'cannot be read'. Break story-unread-empty (_read_story returns '' on OSError) makes that row read a vacuous pass instead.",
+    "where": "next/tests/e2e/proofs/brown_checks.py _read_story; next/tests/unit/test_proof_brown_checks.py::test_unmeasured (row story-unreadable); next/tests/unit/proof_brown_breaks.json story-unread-empty"
+  },
+  {
+    "id": "WR-proof-brown-5",
+    "outcome": "fixed",
+    "what_was_done": "(a) _the_cross_wave now raises the new _WaveChoice (a failure of B13, the record reads whole) when no wave holds every cross story or several do; check_hub_wave_closes_with_both catches _WaveChoice first and returns _no. Only 'the cycle holds no cross-repository story' stays not measurable. (b) The break wave-first-nonempty (the helper returns the first wave with ids) is in the table against t::hub_wave. t::hub_wave's helper cases were aligned: the no-wave and several-waves cases expect _WaveChoice, the empty-cross-stories case _CannotMeasure.",
+    "where": "next/tests/e2e/proofs/brown_checks.py _the_cross_wave, _WaveChoice, check_hub_wave_closes_with_both; next/tests/unit/test_proof_brown_checks.py::test_hub_wave; next/tests/unit/proof_brown_breaks.json wave-first-nonempty"
+  },
+  {
+    "id": "WR-proof-brown-6",
+    "outcome": "fixed",
+    "what_was_done": "(1) The P3REQ-05 outcome's 'where' now names check_hub_ingested_both and t::hub_ingest (and the helper _hub_level_ingest), not ::test_hub_checks_loud, and its text says the tests skip until vsdd.state.hub and tests/unit/hub_project.py stand. (2) The docstrings of t::hub_ingest and t::hub_wave say the fixture calls (hub_project.make(path, members=(...)), ns.root, ns.baseline(member)) are guesses, names no plan gave, to be rewritten against the fixture hub-state ships -- no longer 'hub-state's own promise (HS 3.1)'. make/members/baseline are listed under OWED AT THE MEETING.",
+    "where": "rewrite/findings/outcomes/widen-proof-brown.json (P3REQ-05 entry); next/tests/unit/test_proof_brown_checks.py::test_hub_ingest and ::test_hub_wave docstrings"
+  },
+  {
+    "id": "WR-proof-brown-7",
+    "outcome": "fixed",
+    "what_was_done": "Three rows added to t::unmeasured. baseline-error: closure_update corrupts the ingest baseline summary's lint part so BL.read raises BaselineError; baseline_lists_lint and inherited_passes must be not measurable. lint-timeout: monkeypatch subprocess.run as BC sees it so the shell lint command raises subprocess.TimeoutExpired (no sleep, no clock); inherited_passes must be not measurable and the text must name 120 s. no-ref-moved: the commit turn's before snapshot is rewritten to equal its after snapshot; inherited_passes and new_lint_fails must be not measurable with '0 refs'. Breaks baseline-error-passes (B1 answers _ok on _CannotMeasure), lint-timeout-passes (the TimeoutExpired swallowed) and no-ref-moved-passes (mark falls back to the ref the branch already names) each fail t::unmeasured. The loop also asserts each row's needle words.",
+    "where": "next/tests/e2e/proofs/brown_checks.py mark, _baseline, _lint_findings; next/tests/unit/test_proof_brown_checks.py::test_unmeasured; next/tests/unit/proof_brown_breaks.json baseline-error-passes, lint-timeout-passes, no-ref-moved-passes"
+  },
+  {
+    "id": "WR-proof-brown-8",
+    "outcome": "fixed",
+    "what_was_done": "(a) t::inherited's identity-gone row now also asserts answer['text'].startswith('not measurable:'): B2 changed back to a plain _no fails it (break identity-gone-fails). (b) t::unmeasured's trimmed-round row now owes ('new_lint_fails', 'inherited_passes'): B2's trimmed-stage guard switched off fails it (break b2-trimmed-off, at B2's own raise). (c) t::inherited also gained a trimmed-stage case of its own (a failed verify stage with findings []). t::delta's docstring now says 'no answer and a non-boolean first_release read not measurable'.",
+    "where": "next/tests/e2e/proofs/brown_checks.py check_inherited_passes; next/tests/unit/test_proof_brown_checks.py::test_inherited, ::test_unmeasured, ::test_delta; next/tests/unit/proof_brown_breaks.json identity-gone-fails, b2-trimmed-off"
+  },
+  {
+    "id": "WR-proof-brown-9",
+    "outcome": "fixed",
+    "what_was_done": "The takeover half is narrowed to a takeover, in one helper _hub_level_ingest(runs) -> (ok, text) that check_hub_ingested_both calls: an earlier parentless ingest run is counted out only when its 'ended' equals the next parentless run's 'start' (the stamp locks._take_over ends the dead run with); a run that ended earlier stands beside its successor and the count fails. The misleading code comment ('confirmed on leg E4-4's directory') is gone, and the P3REQ-05 outcome text states the exact rule. The helper's cases are judged in t::hub_ingest before its hub skip on plain records: two parentless runs, the first ended at the second's start, pass (both listing orders); the first ended before the second started, fail. Break any-ended-counted-out (kept = tops[-1:]) fails t::hub_ingest.",
+    "where": "next/tests/e2e/proofs/brown_checks.py _hub_level_ingest, check_hub_ingested_both; next/tests/unit/test_proof_brown_checks.py::test_hub_ingest; next/tests/unit/proof_brown_breaks.json any-ended-counted-out"
+  },
+  {
+    "id": "WR-proof-brown-10",
+    "outcome": "fixed",
+    "what_was_done": "Pr mode is now tested: the new helper _pr_mode clones the world's project as a bare remote 'upstream', pushes develop and points [delivery] mode pr. test_starts_nothing runs local and pr worlds and asserts, in both, that no child command holds 'fetch' (break target-head-fetches puts B6 back on WT.target_head, whose pr mode fetches). test_fast_story gained a pr-mode world (the delivered story passes on the tracking ref) and a pr-mode world with no remote (not measurable, branch_remote's 'has no remote' message). The new test_integration_head_matches_target_head fetches and holds _integration_head's commit equal to WT.target_head's in both modes, and that the tracking ref is what both read.",
+    "where": "next/tests/e2e/proofs/brown_checks.py _integration_head, check_fast_story_delivered; next/tests/unit/test_proof_brown_checks.py _pr_mode, ::test_starts_nothing, ::test_fast_story, ::test_integration_head_matches_target_head; next/tests/unit/proof_brown_breaks.json target-head-fetches"
+  },
+  {
+    "id": "WR-proof-brown-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "The count lives in _hub_level_ingest(runs) -> (ok, text): it takes every ingest run with parent '' whatever its repository, counts out an earlier one only when a takeover ended it (WR-9's rule), then asks that exactly one remain and that its repository be '' (the hub's own). A member's own top-level ingest run beside the hub's is therefore two parentless runs, a failure -- the shape of a survey's run on hub-gates' and hub-run's trees is counted, and the second guard of the built code is back. Tested before the hub skip: a member run with parent '' beside the hub run fails ('2 ingest runs'); a member run whose parent is the hub run passes; a lone parentless run with repository 'api' fails naming it. Break member-top-run-dropped (the filter on repository '' again) fails t::hub_ingest. No interface of plan 3.1 changed: _hub_level_ingest is a private helper.",
+    "where": "next/tests/e2e/proofs/brown_checks.py _hub_level_ingest, check_hub_ingested_both; next/tests/unit/test_proof_brown_checks.py::test_hub_ingest; next/tests/unit/proof_brown_breaks.json member-top-run-dropped"
+  }
+]
