@@ -7068,3 +7068,6 @@ co-final-product-191  own  next/tests/unit/test_co_final_product_191_round.py
 co-final-product-191  own  next/tests/unit/co_final_product_191_breaks.json
 co-final-product-191  hunk rewrite/spec/commands/list.md
 co-final-product-191  hunk next/tests/unit/test_fix_descoped_contract_readers.py
+
+# co-final-product-176: the one file its second pass changed outside its lines: the page that owns the fact (six lines of the bullet `measured`: which lost keys the gate relays ask again for). Held by no round at work: co-final-spec-14 (stacked) and team-delivery (stacked) changed it; holders_of.py at 04:11 on 2026-12-07.
+co-final-product-176  hunk rewrite/spec/workflows/verify.md
