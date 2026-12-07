@@ -1,0 +1,42 @@
+[
+ {
+  "id": "co-final-product-99-C1-1",
+  "origin": "co-final-product-99, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/co_final_product_35_breaks.json",
+  "problem": "Caused by the fix of ORCH-931. Row B15's `new` holds the three format characters raw, between the quotes of `ch in \"...\"`: U+202E (right-to-left override), U+202C (pop directional formatting) and U+200B (zero-width space). Measured in the worktree over the 2,668 tracked files of next/ at 163bb96f: this table is the only one that holds any of the three. A raw right-to-left override in a committed file reorders how the rest of its line is shown in a terminal, in git diff and on a review page, which is the effect ORCH-931's cleaning keeps out of the FAIL line. The three characters are also invisible there: the round's own diff shows the row's `new` as `ch in \"\"`. The row applies and is held (run_breaks: held 19 of 19).",
+  "proposed_resolution": "Write the three characters of row B15's `new` as JSON escapes (\\u202e, \\u202c, \\u200b). The loaded row, and so the applied break, stays the same, and the file holds no raw format character. Nothing else of the row moves. Then run run_breaks over the whole table: every row held.",
+  "packages": ["H1"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-99-C1-2",
+  "origin": "co-final-product-99, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/test_co_final_product_35_round.py",
+  "problem": "Class not closed. ORCH-931's class is the breaks of _judge's carried-line handling (clean, pick, mask, bound, mark) that turn no test red; the round pinned the examples it was given. I made three breaks of my own beside rows B17 and B18, by hand in a scratch clone of the mark 228f8fe3, and ran each named test. None turned red. (1) The bound's comparison made `>=` (`if len(cleaned) >= _DETAIL_CARRY:`): test_launch_failed_detail_bounds_the_carried_sentence and test_launch_failed_carries_every_fail_sentence_whole pass, and a whole carried line of exactly 300 characters is shown with the cut mark as if it were cut. (2) The masking moved after the bound (`cleaned = carried`, then the bound and the mark, then `cleaned = redact(cleaned)`): test_selftest_masks_a_token_shaped_line_in_both_answers passes, yet a token-shaped string that straddles the 300th character would be cut before it is masked, and its head (shorter than the pattern's twenty characters, so no match) would ride the FAIL line and the JSON. The rider's own words were 'after the cleaning and before the bound'. (3) The masking moved into the fallback pick alone (`next((redact(line) for line in lines if line), None)`, the call before the bound taken out): the token test passes because its line is a fallback line, yet a token on a prefixed line (`vsdd-factory: ...`) or on a line of the fail form would ride whole. Today's code is right in all three: through the real bin/vsdd hooks selftest the mark masks a token at the bound's edge and one on a prefixed line, and the base carries both whole (my worlds tokenedge and tokenpfx, both trees). Every exit code, every case's rule, code and status, and the last line are equal on both trees.",
+  "proposed_resolution": "Change of approach: one sweep in place of chosen cases. In test_co_final_product_35_round.py, a test builds the expected detail with a reference written in the test, in the order the page and the riders give: clean each line; pick (the last fail-form line, else the first prefixed line, else the first non-empty line); mask; bound at 300; append ' ...' only when something was cut. It compares _judge against that reference over generated lines: lengths 299, 300 and 301 for each pick form, and a token-shaped string built from its parts at every offset from 280 to 300 of a fallback line, plus on a prefixed line and on a fail-form line. For every token case it asserts that no forge prefix rides the detail. Break rows: `>` made `>=`; the masking moved after the bound; the masking moved into the fallback pick. The table is read whole and every row is held.",
+  "packages": ["H1"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-99-C1-3",
+  "origin": "co-final-product-99, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_hooks.py",
+  "problem": "Caused by the fix of ORCH-930. _judge now masks the whole carried line, which has no bound before the mask, and vsdd.events.redact is quadratic on a long run of a secret-name word: SECRET_NAME_RE's `[A-Z0-9_]*(?:KEY|TOKEN|...)[A-Z0-9_]*=` backtracks at every occurrence. Measured in process on the worktree: redact of 'KEY' repeated to 10,000 / 20,000 / 40,000 characters takes 0.37 / 1.56 / 7.07 s; a run of 40,000 'y' takes 0.014 s. Through the real bin/vsdd hooks selftest, with one stderr line of 20,001 characters made of 'KEY' (a world of my own: uv linked alone, two refusing stand-ins first on PATH), the whole selftest of 12 cases takes 1.4 s on the base 163bb96f and 22.8 s on the mark 228f8fe3, with equal answers. CASE_TIMEOUT bounds the child, not _judge, and vsdd doctor runs the same selftest. It needs a crafted stderr line and loses nothing; off the path of ordinary use.",
+  "proposed_resolution": "In cmd_hooks._judge, cut the carried text to a window before the mask: `carried[:_DETAIL_CARRY + 200]`, where the 200-character margin is over the longest token form the masking knows. Then redact, then apply the bound. Append the cut mark when either the window or the bound cut something, so a window cut that the mask shortens below 300 still says so. A token that straddles the bound is still masked whole, and the masking never reads more than 500 characters. Test: a fallback line of 200,000 characters of a repeated secret-name word reaches redact as at most 500 characters (redact wrapped by monkeypatch to record the length it is given), and the token-at-the-edge cases of co-final-product-99-C1-2 stay green. Break row: the window taken out.",
+  "packages": ["H1"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-99-C1-4",
+  "origin": "co-final-product-99, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/test_co_final_product_35_round.py",
+  "problem": "Caused by the fix of ORCH-930 and ORCH-931. The fixture row of the two new tests (test_selftest_masks_a_token_shaped_line_in_both_answers and test_selftest_judges_a_block_line_with_a_non_utf8_byte_in_the_tool_name) writes `\"on\": ((\"UserPromptExpansion\", (),))`. That evaluates to the pair ('UserPromptExpansion', ()), not the tuple of (event, tools) pairs that RuleEntry.on declares (`tuple[tuple[str, tuple[str, ...]], ...]`); measured with python -B. The landed sibling test_selftest_answers_when_the_launchers_line_is_not_utf8 writes `((\"UserPromptExpansion\", ()),)`. It is harmless today because the selftest reads no rule's `on`. Still, the fixture misstates the shape and would break the day RuleEntry or the selftest reads it.",
+  "proposed_resolution": "Write `\"on\": ((\"UserPromptExpansion\", ()),)` in both tests, as the landed sibling does. The round's 21 tests stay green, and rows B18 and B19 stay held.",
+  "packages": ["H1"],
+  "on_slice_path": false
+ }
+]

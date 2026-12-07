@@ -22,7 +22,7 @@ import tempfile
 from pathlib import Path
 
 from .dispatch import Command, Refuse, Reply
-from ..events import events_dir_default
+from ..events import events_dir_default, redact
 
 _SUMMARY = "run every gate's blocking case through the launcher and confirm it blocks"
 
@@ -62,6 +62,92 @@ def _clean_carried(carried: str) -> str:
     sequence must not reach it raw."""
     cleaned = "".join(ch if ch.isprintable() else " " for ch in carried)
     return re.sub(" {2,}", " ", cleaned).strip()
+
+
+_MARK = "<redacted>"
+
+
+def _kept_indices(base: str, masked: str) -> set:
+    """The indices of ``base`` that ``masked`` carries for certain. The mark
+    is the only text the masking inserts, so the piece before the first mark
+    is the line's exact beginning and the piece behind the last mark its
+    exact end. A piece between two marks is carried only where a pass from
+    the left and a pass from the right meet at one index — its only place
+    possible between the pieces already placed — so a piece that stands
+    twice in overlapping runs is not placed on its earlier twin, and a piece
+    one pass cannot find is carried by nobody. Each pass walks the line
+    once, with ``str.find`` and ``str.rfind`` alone: the time grows with the
+    line and not with its square, and no similarity match guesses a place,
+    for an earliest-longest match takes a public piece's twin inside a
+    dropped value for the piece
+    (co-final-product-99-r2-C1-1, co-final-product-99-r2-C2-1)."""
+    if masked == base:
+        return set(range(len(base)))
+    pieces = masked.split(_MARK)
+    if len(pieces) == 1:
+        return set()
+    first, last = pieces[0], pieces[-1]
+    if not base.startswith(first):
+        return set()
+    kept = set(range(len(first)))
+    low, high = len(first), len(base) - len(last)
+    if high < low or not base.endswith(last):
+        high = len(base)
+    else:
+        kept.update(range(high, len(base)))
+    middle = [piece for piece in pieces[1:-1] if piece]
+    left = {}
+    position = low
+    for index, piece in enumerate(middle):
+        at = base.find(piece, position, high)
+        if at < 0:
+            continue
+        left[index] = at
+        position = at + len(piece)
+    right = {}
+    end = high
+    for index in range(len(middle) - 1, -1, -1):
+        at = base.rfind(middle[index], low, end)
+        if at < 0:
+            continue
+        right[index] = at
+        end = at
+    for index, at in left.items():
+        if right.get(index) == at:
+            kept.update(range(at, at + len(middle[index])))
+    return kept
+
+
+def _carry_kept(carried, kept: set) -> str:
+    """The carried ``(index, character)`` pairs joined: a character whose
+    index is kept — or that the pick's shape inserted (index ``None``) —
+    stands, and every run of characters no order keeps becomes one
+    ``<redacted>``, a run that ends the line included
+    (co-final-product-99-r2-C2-2)."""
+    out = []
+    run = False
+    for index, ch in carried:
+        if index is None or index in kept:
+            if run:
+                out.append(_MARK)
+                run = False
+            out.append(ch)
+        else:
+            run = True
+    if run:
+        out.append(_MARK)
+    return "".join(out)
+
+
+def _bound_detail(cleaned: str, cut: bool) -> str:
+    """The bound and its cut mark (ORCH-842): where the marks make the
+    carried text longer than the bound, it is cut at the bound, and every
+    line the window cut says so."""
+    if len(cleaned) > _DETAIL_CARRY:
+        cleaned, cut = cleaned[:_DETAIL_CARRY], True
+    if cut:
+        cleaned += _DETAIL_CUT_MARK
+    return cleaned
 
 
 def _run(inv, args: argparse.Namespace) -> Reply:
@@ -293,30 +379,123 @@ def _judge(case, code: int, stderr: str, environ: dict) -> tuple[str, str]:
         # carried; the picks and the emptiness test run on the cleaned text
         # (co-final-product-67-C1-1).  Standard error is split at the
         # newline alone, so a sentence carrying a carriage return or a form
-        # feed is not cut in two (ORCH-843).
-        lines = [_clean_carried(line) for line in stderr.split("\n")]
+        # feed is not cut in two (ORCH-843).  The carried line is masked
+        # (ORCH-930) — the fallback takes whatever a runner or uv wrote
+        # first, and a credential named there does not ride the FAIL line
+        # or the JSON.  The first mask reads the line as it came, the line
+        # it handed on is cleaned, and the union of the two orders, carried
+        # over the cleaned line, is bounded by what stood in the first
+        # characters of the base itself (ORCH-986,
+        # co-final-product-99-r2-C1-1).
+        raws = stderr.split("\n")
+        lines = [_clean_carried(line) for line in raws]
         carried = None
-        for line in lines:
+        # The pick keeps the line as it came beside the cleaned one (ORCH-986):
+        # the masking below reads the line before the cleaning, and the pick's
+        # own shape is given back to the masked result by ``how`` and
+        # ``came_whole`` — the prefix and the fail tail are taken off once,
+        # where the pick took them off the line as it came
+        # (co-final-product-99-r2-C1-4), else the pick's raw text is the
+        # whole line and its shape is read out of the masked text.
+        came_as, how, came_whole = None, None, False
+        for raw, line in zip(raws, lines):
             form = _LAUNCH_LINE.match(line)
             if form:
                 carried = f"{form.group('msg')} [{form.group('code')}]"
+                raw_form = _LAUNCH_LINE.match(raw)
+                came_whole, how = raw_form is None, "fail-form"
+                came_as = (
+                    f"{raw_form.group('msg')} [{raw_form.group('code')}]"
+                    if raw_form
+                    else raw
+                )
         if carried is None:
-            carried = next(
-                (
-                    line[len(_LAUNCH_PREFIX):]
-                    for line in lines
-                    if line.startswith(_LAUNCH_PREFIX)
-                ),
-                None,
-            )
+            for raw, line in zip(raws, lines):
+                if line.startswith(_LAUNCH_PREFIX):
+                    carried = line[len(_LAUNCH_PREFIX):]
+                    came_whole, how = not raw.startswith(_LAUNCH_PREFIX), "prefixed"
+                    came_as = (
+                        raw[len(_LAUNCH_PREFIX):]
+                        if raw.startswith(_LAUNCH_PREFIX)
+                        else raw
+                    )
+                    break
         if carried is None:
-            carried = next((line for line in lines if line), None)
+            for raw, line in zip(raws, lines):
+                if line:
+                    carried, came_as, how = line, raw, "fallback"
+                    break
         detail = "exit 2 with no block line on stderr"
         if carried:
-            cleaned = _clean_carried(carried)
-            if len(cleaned) > _DETAIL_CARRY:
-                cleaned = cleaned[:_DETAIL_CARRY] + _DETAIL_CUT_MARK
-            return "launch_failed", f"{detail}: {cleaned}"
+            # Two masking orders are carried together over the cleaned line
+            # (ORCH-986, co-final-product-99-r2-C1-1): the line masked as it
+            # came and cleaned, and the cleaned line masked — the cleaning
+            # turns a colour's escape or a zero-width character into a
+            # space, and the space stands between a name's ``=`` and its
+            # value or cuts a value in two, so either pass alone lets a
+            # value ride.  The masks read the whole carried line, not a
+            # window of it: a value the window split rode the detail
+            # (co-final-product-99-C2-1), and the redactor's own cost on a
+            # long run of a secret-name word (co-final-product-99-C1-3)
+            # rides the redactor's round.  Neither order reads the other's
+            # output, so no pass re-masks a mark
+            # (co-final-product-99-r2-C1-4).
+            base = _clean_carried(came_as)
+            order_a = redact(base)
+            order_b = _clean_carried(redact(came_as))
+            # What the base carries of the cleaned line, by place: the
+            # pick's own shape put on the base — the fail form's message
+            # and code, the prefixed line without its prefix — so the
+            # detail ends where its plain twin's ends.  The detail carries
+            # only what stood in the first ``_DETAIL_CARRY`` characters of
+            # that shape (the third pass's ruling on ORCH-1102): nothing
+            # that stood behind the bound the base read moves up because a
+            # masked value shortened the text, and the unit shows nothing
+            # on any line its base did not show, whatever the redactor
+            # knows.  A value that straddles the bound is still masked
+            # whole — the masks read the whole line — and its mark stands.
+            shape = list(enumerate(base))
+            if came_whole and how == "fail-form":
+                form = _LAUNCH_LINE.match(base)
+                if form:
+                    # The inserted characters are separate places, so
+                    # ``len(shape)`` is the length of what the base carries —
+                    # the bound of 300 counts it as the plain twin's shape
+                    # does, for the shortcut above and for the cut below
+                    # (ORCH-1102).
+                    shape = (
+                        [(i, base[i]) for i in range(*form.span("msg"))]
+                        + [(None, " ")]
+                        + [(None, "[")]
+                        + [(i, base[i]) for i in range(*form.span("code"))]
+                        + [(None, "]")]
+                    )
+            elif came_whole and how == "prefixed" and base.startswith(_LAUNCH_PREFIX):
+                shape = shape[len(_LAUNCH_PREFIX):]
+            if order_a == order_b and len(shape) <= _DETAIL_CARRY:
+                # The two orders one masked text, and nothing of the line
+                # behind the bound: that text is the detail's line and
+                # nothing is placed — the first mark's detail, character
+                # for character.
+                cleaned = order_a
+                if came_whole and how == "fail-form":
+                    form = _LAUNCH_LINE.match(cleaned)
+                    if form:
+                        cleaned = f"{form.group('msg')} [{form.group('code')}]"
+                elif came_whole and how == "prefixed" and cleaned.startswith(_LAUNCH_PREFIX):
+                    cleaned = cleaned[len(_LAUNCH_PREFIX):]
+                return "launch_failed", f"{detail}: {_bound_detail(cleaned, False)}"
+            # Where the orders differ (or the line runs past the bound),
+            # each order's carried characters are known for certain or not
+            # carried: a character of the cleaned line stands where both
+            # orders keep it, a run either drops is one mark, and every
+            # piece is placed exactly or not at all — no guess of place.
+            kept = _kept_indices(base, order_a) & _kept_indices(base, order_b)
+            cleaned = _carry_kept(shape[:_DETAIL_CARRY], kept)
+            return (
+                "launch_failed",
+                f"{detail}: {_bound_detail(cleaned, len(shape) > _DETAIL_CARRY)}",
+            )
         return "launch_failed", detail
     if code == 2:
         if match.group("rule") == case.rule and match.group("code") == case.code:

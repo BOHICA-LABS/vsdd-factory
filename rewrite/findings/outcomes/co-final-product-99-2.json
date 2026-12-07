@@ -1,0 +1,26 @@
+[
+ {
+  "id": "co-final-product-99-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "Row B15's `new` no longer holds U+202E, U+202C or U+200B raw: the three characters of `ch in \"...\"` are written as the JSON escapes \\u202e, \\u202c and \\u200b (the form row B13 already uses), so the loaded row and the applied break stay the same and the table holds no raw format character (asserted in the round's surgery: every non-printable byte of the file is a newline). Nothing else of the row moved. Measured before the change: this table was the only tracked file of next/ holding any of the three. The whole table was then run by the breaks tool: held 23, not_held 0, cannot_apply 0, not_run 0 (B15 among them, its named test failing under the break).",
+  "where": "next/tests/unit/co_final_product_35_breaks.json row B15"
+ },
+ {
+  "id": "co-final-product-99-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "The chosen cases were replaced with one sweep: test_judge_matches_a_reference_over_the_pick_mask_bound_pipeline builds the expected detail with a reference written in the test (clean each line; pick the LAST fail form, else the FIRST prefixed line, else the first non-empty line; mask a window of _DETAIL_CARRY + 200; bound at 300; append the cut mark only where something was cut) and compares _judge against it over a 299-, a 300- and a 301-character line of each pick form, a token built from its parts (a forge prefix and eight repetitions of a three-letter group, never written whole in any file, record, row or return) at every offset from 280 to 300 of a fallback, a prefixed and a fail-form line - asserting no forge prefix rides the detail - and a secret-shaped line whose window cut is the only cut. Break rows for the class: B20 (the bound's comparison made >=), B21 (the masking moved after the bound), B22 (the masking moved into the fallback pick alone), each held by the sweep (run_breaks over the whole table: held 23 of 23). B2's old and new were re-anchored on the windowed block alone (its id, why and tests stand): its old bound-drop left an elif without an if under the window and collected nothing.",
+  "where": "next/tests/unit/test_co_final_product_35_round.py::test_judge_matches_a_reference_over_the_pick_mask_bound_pipeline; rows B20, B21, B22 and re-anchored B2 of next/tests/unit/co_final_product_35_breaks.json"
+ },
+ {
+  "id": "co-final-product-99-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "In cmd_hooks._judge the carried text is cut to carried[:_DETAIL_CARRY + 200] before the mask (the 200-character margin over the longest token form, so a token straddling the bound is masked whole), then redact, then the bound; the cut mark is appended when either the window or the bound cut something, so a window cut the mask shortens below 300 still says so. Measured first on the base: redact of a 'KEY' run of 10,000 characters 0.30 s and of 20,000 1.27 s, and _judge of a 20,001-character line 1.52 s - the quadratic the window removes. Test: test_launch_failed_redact_reads_at_most_a_window monkeypatches cmd_hooks.redact with a recorder keeping the length it is handed and answers a 200,000-character fallback line of a repeated secret-name word ('TOKEN' x 40,000) with exactly one call of _DETAIL_CARRY + 200 = 500 characters and the window's cut mark in the detail; it fails fast without the fix (seen == [200000]). Break row B23 (the window removed) names it and the sweep's window cases, held.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_hooks.py::_judge; test next/tests/unit/test_co_final_product_35_round.py::test_launch_failed_redact_reads_at_most_a_window; break row B23 of next/tests/unit/co_final_product_35_breaks.json"
+ },
+ {
+  "id": "co-final-product-99-C1-4",
+  "outcome": "fixed",
+  "what_was_done": "The fixture rows of test_selftest_masks_a_token_shaped_line_in_both_answers and test_selftest_judges_a_block_line_with_a_non_utf8_byte_in_the_tool_name now write \"on\": ((\"UserPromptExpansion\", ()),) - the tuple of (event, tools) pairs RuleEntry.on declares - as the landed sibling test_selftest_answers_when_the_launchers_line_is_not_utf8 does; the pair-valued ((\"UserPromptExpansion\", (),)) is gone from both (measured before: the old form evaluates to the pair ('UserPromptExpansion', ())). No assertion was weakened, skipped or deleted; the 21 tests of the file are green and rows B18 and B19 are held (run_breaks over the whole table: held 23, not_held 0).",
+  "where": "next/tests/unit/test_co_final_product_35_round.py (the two fixture rows)"
+ }
+]

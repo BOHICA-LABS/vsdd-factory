@@ -1,0 +1,22 @@
+[
+ {
+  "id": "co-final-product-99-r3-C1-1",
+  "origin": "co-final-product-99-r3, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_hooks.py (_kept_indices; _judge's long path)",
+  "problem": "Caused by the fix of co-final-product-99-r2-C2-1. A piece between two marks is carried only where base.count finds it once in the whole rest of the line (from the last placed piece to the last piece), not between its neighbours, so where several values carry the same name and the same text stands between them, every such piece is carried by nobody and the stretch from the first value to the last becomes one mark: inside the first 300 characters the detail hides public words that the base, the first mark and the last mark show, against (M6) ('hides what stood behind character 300 ... and no public word more') and (M1)'s reading for a longer line ('what the first mark's masked text held of the first 300 characters'). Measured in process through cmd_hooks._judge, every value made up: forty short assignments of one secret name on a printable line of 319 characters carry '<name>=<redacted> ...' (the first mark shows the forty names); three assignments of one name in the first 50 characters of a printable line of 320 characters carry one mark where the first mark shows ' and <name>=' twice; a 60-character line of three assignments of one name with a zero-width space in the first value carries '<name>=<redacted> done'. None of the report's 10,690 kept lines has this shape (the kept tool's BOUND: holds, and every public word the mark hides there stood behind character 300). Off the path of ordinary use.",
+  "proposed_resolution": "The change of approach proposed under co-final-product-99-r2-C2-1 settles it: in _kept_indices place the middle pieces in two passes, a left pass with base.find from the end of the previous placed piece and a right pass with base.rfind up to the start of the next placed piece, and carry a piece only where both passes put it at the same index (measured on a scratch copy of the mark: the three worlds above carry the first mark's names, and the details equal the mark's on all 10,700 kept lines). Test in next/tests/unit/test_co_final_product_35_round.py, every value built from parts: the three worlds through _judge carry every public name the first mark carries inside the first 300 characters and no part of any value. Break row: the count over [position, high) put back turns it red.",
+  "packages": ["H1"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-99-r3-C1-2",
+  "origin": "co-final-product-99-r3, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/test_co_final_product_35_round.py (test_launch_failed_masks_a_value_that_ends_the_line_to_its_last_word)",
+  "problem": "(M5) of the pass's notes asks each new test through cmd_hooks._judge and through the real selftest's two answers with a stand-in launcher; the test of (M5)(3), for co-final-product-99-r2-C2-2 (a value of the name, flag, header and token forms that ends the line, and the order-differing world), runs through _judge alone. co-final-product-99-r2-C2-2's own problem is gone (the reference takes a union of its own, the doubled line is gone, B37 holds).",
+  "proposed_resolution": "Run the same five worlds through _seeded_selftest_probe and assert that the case detail and every case detail of the --json answer end in '<redacted>' and that no part of any value stands in the FAIL line or the --json answer; every value built from parts. Break row B37 (the trailing run's mark dropped) then names the new test beside the standing one.",
+  "packages": ["H1"],
+  "on_slice_path": false
+ }
+]

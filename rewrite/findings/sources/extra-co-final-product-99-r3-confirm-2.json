@@ -1,0 +1,12 @@
+[
+ {
+  "id": "co-final-product-99-r3-C2-1",
+  "origin": "co-final-product-99-r3, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/test_co_final_product_35_round.py",
+  "problem": "Caused by the fix of co-final-product-99-r2-C2-1 part (4). When test_launch_failed_masks_read_the_whole_carried_line was moved into a bounded child, it lost its standing assertion `status == \"launch_failed\"`. _RECORDER_CHILD prints only the sorted calls, and the test asserts the child's exit code and the calls alone. Neither the ruling nor the reading names this drop, and the record co-final-product-99-r3-2.json does not report it (the notes: no assertion of a standing test is weakened beyond what the ruling names). Off the path of ordinary use.",
+  "proposed_resolution": "In _RECORDER_CHILD, print json.dumps([status, sorted(calls)]) from the _judge call. In the test, assert status == 'launch_failed' beside the two call assertions. Name the restored assertion in the record. Break row: the child's _judge status forced to another value (or the code-2 launch_failed return changed) turns the test red.",
+  "packages": ["H1"],
+  "on_slice_path": false
+ }
+]

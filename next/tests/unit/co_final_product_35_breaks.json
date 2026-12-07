@@ -2,58 +2,59 @@
  {
   "id": "B1",
   "file": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_hooks.py",
-  "old": "        lines = [_clean_carried(line) for line in stderr.split(\"\\n\")]\n        carried = None\n        for line in lines:\n            form = _LAUNCH_LINE.match(line)\n            if form:\n                carried = f\"{form.group('msg')} [{form.group('code')}]\"\n        if carried is None:\n            carried = next(\n                (\n                    line[len(_LAUNCH_PREFIX):]\n                    for line in lines\n                    if line.startswith(_LAUNCH_PREFIX)\n                ),\n                None,\n            )\n        if carried is None:\n            carried = next((line for line in lines if line), None)\n        detail = \"exit 2 with no block line on stderr\"\n        if carried:\n            cleaned = _clean_carried(carried)\n            if len(cleaned) > _DETAIL_CARRY:\n                cleaned = cleaned[:_DETAIL_CARRY] + _DETAIL_CUT_MARK\n            return \"launch_failed\", f\"{detail}: {cleaned}\"\n        return \"launch_failed\", detail\n",
-  "new": "        return \"launch_failed\", \"exit 2 with no block line on stderr\"\n",
+  "old": "            if order_a == order_b and len(shape) <= _DETAIL_CARRY:\n                # The two orders one masked text, and nothing of the line\n                # behind the bound: that text is the detail's line and\n                # nothing is placed — the first mark's detail, character\n                # for character.\n                cleaned = order_a\n                if came_whole and how == \"fail-form\":\n                    form = _LAUNCH_LINE.match(cleaned)\n                    if form:\n                        cleaned = f\"{form.group('msg')} [{form.group('code')}]\"\n                elif came_whole and how == \"prefixed\" and cleaned.startswith(_LAUNCH_PREFIX):\n                    cleaned = cleaned[len(_LAUNCH_PREFIX):]\n                return \"launch_failed\", f\"{detail}: {_bound_detail(cleaned, False)}\"\n            # Where the orders differ (or the line runs past the bound),\n            # each order's carried characters are known for certain or not\n            # carried: a character of the cleaned line stands where both\n            # orders keep it, a run either drops is one mark, and every\n            # piece is placed exactly or not at all — no guess of place.\n            kept = _kept_indices(base, order_a) & _kept_indices(base, order_b)\n            cleaned = _carry_kept(shape[:_DETAIL_CARRY], kept)\n            return (\n                \"launch_failed\",\n                f\"{detail}: {_bound_detail(cleaned, len(shape) > _DETAIL_CARRY)}\",\n            )\n",
+  "new": "            return \"launch_failed\", \"exit 2 with no block line on stderr\"\n",
   "tests": [
-   "tests/unit/test_co_final_product_35_round.py::test_launch_failed_detail_carries_the_launchers_sentence",
-   "tests/unit/test_co_final_product_35_round.py::test_launch_failed_detail_names_the_floor_remedy",
    "tests/unit/test_co_final_product_35_round.py::test_launch_failed_detail_carries_the_launchers_line_past_uv_noise",
+   "tests/unit/test_co_final_product_35_round.py::test_launch_failed_detail_carries_the_launchers_sentence",
    "tests/unit/test_co_final_product_35_round.py::test_launch_failed_detail_carries_the_runner_line_past_a_traceback",
-   "tests/unit/test_co_final_product_35_round.py::test_selftest_launch_failed_detail_carries_the_launchers_remedy"
+   "tests/unit/test_co_final_product_35_round.py::test_launch_failed_detail_names_the_floor_remedy",
+   "tests/unit/test_co_final_product_35_round.py::test_selftest_launch_failed_detail_carries_the_launchers_remedy",
+   "tests/unit/test_co_final_product_35_round.py::test_selftest_py_floor_detail_carries_the_floor_remedy"
   ],
-  "why": "the carry dropped from _judge's launch_failed branch, the base's line restored: the launcher's own sentence with the remedy is thrown away again and the detail is the fixed text for every case (ORCH-160, measured on the base and on the hosted macOS leg of run 46950733850); the round's tests go red here. Old re-anchored on the second pass of the round, when the carry learned to prefer the launcher's prefixed line."
+  "why": "the carry dropped from _judge's launch_failed branch, the base's line restored: the launcher's own sentence with the remedy is thrown away again and the detail is the fixed text for every case (ORCH-160, measured on the base and on the hosted macOS leg of run 46950733850); the round's tests go red here.. Old re-anchored on the second pass of the round, when the carry learned to prefer the launcher's prefixed line, again on r2, when the window left and the picks learned to keep the line as it came beside the cleaned one, on r2-2, when the two masking orders learned to be carried together over the cleaned line, and on r3, when the union learned to be placed by exact spans and bounded on the cleaned line's first 300 characters."
  },
  {
   "id": "B2",
   "file": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_hooks.py",
-  "old": "            if len(cleaned) > _DETAIL_CARRY:\n                cleaned = cleaned[:_DETAIL_CARRY] + _DETAIL_CUT_MARK\n",
-  "new": "",
+  "old": "            kept = _kept_indices(base, order_a) & _kept_indices(base, order_b)\n            cleaned = _carry_kept(shape[:_DETAIL_CARRY], kept)\n            return (\n                \"launch_failed\",\n                f\"{detail}: {_bound_detail(cleaned, len(shape) > _DETAIL_CARRY)}\",\n            )\n",
+  "new": "            kept = _kept_indices(base, order_a) & _kept_indices(base, order_b)\n            cleaned = _carry_kept(shape, kept)\n            return \"launch_failed\", f\"{detail}: {cleaned}\"\n",
   "tests": [
    "tests/unit/test_co_final_product_35_round.py::test_launch_failed_detail_bounds_the_carried_sentence"
   ],
-  "why": "the 200-character bound dropped from the carry: a chatty launcher line floods the FAIL line, and the bound test reads a detail longer than the ride the page's bounded detail allows (ORCH-160)"
+  "why": "the 300-character bound dropped from the carry: a chatty launcher line floods the FAIL line, and the bound test reads a detail longer than the ride the page's bounded detail allows (ORCH-160). Re-anchored on r2, when the window left and the mask read the whole carried line, and on r3, when the bound moved to the first 300 characters of the cleaned line and the cut mark into _bound_detail."
  },
  {
   "id": "B3",
   "file": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_hooks.py",
-  "old": "        carried = None\n        for line in lines:\n            form = _LAUNCH_LINE.match(line)\n            if form:\n                carried = f\"{form.group('msg')} [{form.group('code')}]\"\n        if carried is None:\n            carried = next(\n                (\n                    line[len(_LAUNCH_PREFIX):]\n                    for line in lines\n                    if line.startswith(_LAUNCH_PREFIX)\n                ),\n                None,\n            )\n",
-  "new": "        carried = next((line for line in lines if line), None)\n",
+  "old": "        came_as, how, came_whole = None, None, False\n        for raw, line in zip(raws, lines):\n            form = _LAUNCH_LINE.match(line)\n            if form:\n                carried = f\"{form.group('msg')} [{form.group('code')}]\"\n                raw_form = _LAUNCH_LINE.match(raw)\n                came_whole, how = raw_form is None, \"fail-form\"\n                came_as = (\n                    f\"{raw_form.group('msg')} [{raw_form.group('code')}]\"\n                    if raw_form\n                    else raw\n                )\n        if carried is None:\n            for raw, line in zip(raws, lines):\n                if line.startswith(_LAUNCH_PREFIX):\n                    carried = line[len(_LAUNCH_PREFIX):]\n                    came_whole, how = not raw.startswith(_LAUNCH_PREFIX), \"prefixed\"\n                    came_as = (\n                        raw[len(_LAUNCH_PREFIX):]\n                        if raw.startswith(_LAUNCH_PREFIX)\n                        else raw\n                    )\n                    break\n",
+  "new": "        carried = next((line for line in lines if line), None)\n        came_as = next((raw for raw, line in zip(raws, lines) if line), None)\n        how = \"fallback\"\n        came_whole = False\n",
   "tests": [
    "tests/unit/test_co_final_product_35_round.py::test_launch_failed_detail_carries_the_launchers_line_past_uv_noise",
    "tests/unit/test_co_final_product_35_round.py::test_launch_failed_detail_carries_the_runner_line_past_a_traceback",
    "tests/unit/test_co_final_product_35_round.py::test_selftest_py_floor_detail_carries_the_floor_remedy"
   ],
-  "why": "the first non-empty line back as the only line source, the launcher-prefixed preference out: on the py_floor path uv's own error line, and on a broken install the runner's traceback, are written before the launcher's sentence and the remedy is dropped again — the second-pass miss the confirmation measured on mark e9e0c6e0 through the real launcher (ORCH-160)"
+  "why": "the first non-empty line back as the only line source, the launcher-prefixed preference out: on the py_floor path uv's own error line, and on a broken install the runner's traceback, are written before the launcher's sentence and the remedy is dropped again — the second-pass miss the confirmation measured on mark e9e0c6e0 through the real launcher (ORCH-160). Re-anchored on r2, when the picks learned to keep the line as it came beside the cleaned one, and on r2-2, when they learned to keep came_whole beside them."
  },
  {
   "id": "B4",
   "file": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_hooks.py",
-  "old": "            carried = next((line for line in lines if line), None)\n",
-  "new": "            carried = None\n",
+  "old": "        if carried is None:\n            for raw, line in zip(raws, lines):\n                if line:\n                    carried, came_as, how = line, raw, \"fallback\"\n                    break\n",
+  "new": "        carried = None\n",
   "tests": [
    "tests/unit/test_co_final_product_35_round.py::test_launch_failed_falls_back_to_the_first_non_empty_line"
   ],
-  "why": "the fall back to the first non-empty line taken out: a launcher's stderr with neither the product's prefix nor the launcher's own sentence form leaves the detail the fixed text alone, and the fallback's test reads the first line carried (co-final-product-35-C2-1, a tests-only entry)"
+  "why": "the fall back to the first non-empty line taken out: a launcher's stderr with neither the product's prefix nor the launcher's own sentence form leaves the detail the fixed text alone, and the fallback's test reads the first line carried (co-final-product-35-C2-1, a tests-only entry). Re-anchored on r2, when the fallback pick learned to keep the line as it came beside the cleaned one."
  },
  {
   "id": "B5",
   "file": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_hooks.py",
-  "old": "        carried = None\n        for line in lines:\n            form = _LAUNCH_LINE.match(line)\n            if form:\n                carried = f\"{form.group('msg')} [{form.group('code')}]\"\n",
-  "new": "        carried = None\n        for line in lines:\n            if line.startswith(_LAUNCH_PREFIX):\n                carried = line[len(_LAUNCH_PREFIX):]\n                break\n",
+  "old": "        came_as, how, came_whole = None, None, False\n        for raw, line in zip(raws, lines):\n            form = _LAUNCH_LINE.match(line)\n            if form:\n                carried = f\"{form.group('msg')} [{form.group('code')}]\"\n                raw_form = _LAUNCH_LINE.match(raw)\n                came_whole, how = raw_form is None, \"fail-form\"\n                came_as = (\n                    f\"{raw_form.group('msg')} [{raw_form.group('code')}]\"\n                    if raw_form\n                    else raw\n                )\n",
+  "new": "        came_as, how, came_whole = None, None, False\n        for raw, line in zip(raws, lines):\n            if line.startswith(_LAUNCH_PREFIX):\n                carried = line[len(_LAUNCH_PREFIX):]\n                came_whole = not raw.startswith(_LAUNCH_PREFIX)\n                came_as = (\n                    raw[len(_LAUNCH_PREFIX):]\n                    if raw.startswith(_LAUNCH_PREFIX)\n                    else raw\n                )\n                how = \"prefixed\"\n                break\n",
   "tests": [
    "tests/unit/test_co_final_product_35_round.py::test_launch_failed_prefers_the_last_launcher_sentence_over_a_prefix_only_runner_line"
   ],
-  "why": "the first line with the product's prefix taken in place of the last line of the launcher's own sentence form: hook.py's prefixed floor line (the exit-13 path, defence in depth) written before the fail sentence takes the remedy's place again and the remedy is lost (co-final-product-35-C2-2)"
+  "why": "the first line with the product's prefix taken in place of the last line of the launcher's own sentence form: hook.py's prefixed floor line (the exit-13 path, defence in depth) written before the fail sentence takes the remedy's place again and the remedy is lost (co-final-product-35-C2-2). Re-anchored on r2, when the picks learned to keep the line as it came beside the cleaned one, and on r2-2, when they learned to keep came_whole beside them."
  },
  {
   "id": "B6",
@@ -69,12 +70,12 @@
  {
   "id": "B7",
   "file": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_hooks.py",
-  "old": "                cleaned = cleaned[:_DETAIL_CARRY] + _DETAIL_CUT_MARK\n",
-  "new": "                cleaned = cleaned[:_DETAIL_CARRY]\n",
+  "old": "    if cut:\n        cleaned += _DETAIL_CUT_MARK\n    return cleaned",
+  "new": "    return cleaned",
   "tests": [
    "tests/unit/test_co_final_product_35_round.py::test_launch_failed_detail_bounds_the_carried_sentence"
   ],
-  "why": "the cut mark dropped: a line the bound cuts stops in the middle of a word and nothing says so (ORCH-842)"
+  "why": "the cut mark dropped: a line the bound cuts stops in the middle of a word and nothing says so (ORCH-842). Re-anchored on r3, when the bound and its cut mark moved into _bound_detail."
  },
  {
   "id": "B8",
@@ -99,22 +100,22 @@
  {
   "id": "B10",
   "file": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_hooks.py",
-  "old": "                carried = f\"{form.group('msg')} [{form.group('code')}]\"\n",
-  "new": "                carried = f\"{form.group('msg')} [{form.group('code')}]\"\n                break\n",
+  "old": "                carried = f\"{form.group('msg')} [{form.group('code')}]\"\n                raw_form = _LAUNCH_LINE.match(raw)\n                came_whole, how = raw_form is None, \"fail-form\"\n                came_as = (\n                    f\"{raw_form.group('msg')} [{raw_form.group('code')}]\"\n                    if raw_form\n                    else raw\n                )\n",
+  "new": "                carried = f\"{form.group('msg')} [{form.group('code')}]\"\n                raw_form = _LAUNCH_LINE.match(raw)\n                came_whole, how = raw_form is None, \"fail-form\"\n                came_as = (\n                    f\"{raw_form.group('msg')} [{raw_form.group('code')}]\"\n                    if raw_form\n                    else raw\n                )\n                break\n",
   "tests": [
    "tests/unit/test_co_final_product_35_round.py::test_launch_failed_takes_the_last_fail_form_line_over_a_forged_one"
   ],
-  "why": "a break after the first line of the launcher's own fail form: a line of the same form forged before the launcher's sentence takes its place and the real code is lost (co-final-product-35-C2-2, the order of the picks unpinned)"
+  "why": "a break after the first line of the launcher's own fail form: a line of the same form forged before the launcher's sentence takes its place and the real code is lost (co-final-product-35-C2-2, the order of the picks unpinned). Re-anchored on r2, when the pick learned to keep the line as it came beside the cleaned one, and on r2-2, when it learned to keep came_whole beside them."
  },
  {
   "id": "B11",
   "file": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_hooks.py",
-  "old": "                    for line in lines\n                    if line.startswith(_LAUNCH_PREFIX)\n",
-  "new": "                    for line in reversed(lines)\n                    if line.startswith(_LAUNCH_PREFIX)\n",
+  "old": "        if carried is None:\n            for raw, line in zip(raws, lines):\n                if line.startswith(_LAUNCH_PREFIX):\n",
+  "new": "        if carried is None:\n            for raw, line in zip(reversed(raws), reversed(lines)):\n                if line.startswith(_LAUNCH_PREFIX):\n",
   "tests": [
    "tests/unit/test_co_final_product_35_round.py::test_launch_failed_takes_the_first_prefixed_line_over_a_later_one"
   ],
-  "why": "the prefix fallback walking the lines backwards: the LAST prefixed line is carried where the FIRST is the rule (co-final-product-35-C2-2, the order of the picks unpinned)"
+  "why": "the prefix fallback walking the lines backwards: the LAST prefixed line is carried where the FIRST is the rule (co-final-product-35-C2-2, the order of the picks unpinned). Re-anchored on r2, when the pick learned to keep the line as it came beside the cleaned one."
  },
  {
   "id": "B12",
@@ -139,12 +140,363 @@
  {
   "id": "B14",
   "file": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_hooks.py",
-  "old": "        lines = [_clean_carried(line) for line in stderr.split(\"\\n\")]\n",
-  "new": "        lines = [line.strip() for line in stderr.split(\"\\n\")]\n",
+  "old": "        raws = stderr.split(\"\\n\")\n        lines = [_clean_carried(line) for line in raws]\n",
+  "new": "        lines = [line.strip() for line in stderr.split(\"\\n\")]\n        raws = stderr.split(\"\\n\")\n",
   "tests": [
    "tests/unit/test_co_final_product_35_round.py::test_launch_failed_skips_a_line_that_cleans_to_nothing",
    "tests/unit/test_co_final_product_35_round.py::test_launch_failed_carries_the_readable_line_behind_a_bare_escape"
   ],
-  "why": "the cleaning moved back after the picks: a line made only of characters that are not printable is picked and cleans to nothing, the detail ends in a colon and a space, and a readable line behind it is passed over (co-final-product-67-C1-1)"
+  "why": "the cleaning moved back after the picks: a line made only of characters that are not printable is picked and cleans to nothing, the detail ends in a colon and a space, and a readable line behind it is passed over (co-final-product-67-C1-1). Re-anchored on r2, when the cleaning began from the raw lines the picks pair with."
+ },
+ {
+  "id": "B15",
+  "file": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_hooks.py",
+  "old": "    cleaned = \"\".join(ch if ch.isprintable() else \" \" for ch in carried)\n",
+  "new": "    cleaned = \"\".join(ch if (ch.isprintable() or ch in \"\\u202e\\u202c\\u200b\") else \" \" for ch in carried)\n",
+  "tests": [
+   "tests/unit/test_co_final_product_35_round.py::test_launch_failed_cleans_control_characters_from_the_carried_line"
+  ],
+  "why": "the format characters kept in the cleaning: a right-to-left override, its pop and a zero-width space ride the detail raw into the FAIL line a terminal renders, and the cleaning test's own words-around assertions read them as spaces (ORCH-931)"
+ },
+ {
+  "id": "B16",
+  "file": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_hooks.py",
+  "old": "_DETAIL_CUT_MARK = \" ...\"\n",
+  "new": "_DETAIL_CUT_MARK = \"\"\n",
+  "tests": [
+   "tests/unit/test_co_final_product_35_round.py::test_launch_failed_detail_bounds_the_carried_sentence"
+  ],
+  "why": "the cut mark emptied in its constant: a line the bound cuts stops after one space and nothing says so, for the bounds test pins the mark's text in words and no longer builds its expectation from the constant (ORCH-931)"
+ },
+ {
+  "id": "B17",
+  "file": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_hooks.py",
+  "old": "_DETAIL_CARRY = 300\n",
+  "new": "_DETAIL_CARRY = 301\n",
+  "tests": [
+   "tests/unit/test_co_final_product_35_round.py::test_launch_failed_detail_bounds_the_carried_sentence"
+  ],
+  "why": "the bound raised by one: the close-out measured that a raised bound turned no landed test red, and the bounds test now pins the number 300 in words, so a move of the constant is a red and not a silent drift (ORCH-931)"
+ },
+ {
+  "id": "B18",
+  "file": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_hooks.py",
+  "old": "            base = _clean_carried(came_as)\n            order_a = redact(base)\n            order_b = _clean_carried(redact(came_as))",
+  "new": "            base = _clean_carried(came_as)\n            order_a = base\n            order_b = _clean_carried(came_as)",
+  "tests": [
+   "tests/unit/test_co_final_product_35_round.py::test_selftest_masks_a_token_shaped_line_in_both_answers"
+  ],
+  "why": "the masking of the carried line dropped, the mask of the cleaned line and the mask of the line as it came alike (ORCH-930): a credential a runner or uv named on its way into the fallback rides the FAIL line and the detail of every case of the --json answer whole, and the token test reads the mask in its place. Re-anchored on r2-2, when the two masks became the two orders carried together, and on r3, when the two orders became two exact placements."
+ },
+ {
+  "id": "B19",
+  "file": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_hooks.py",
+  "old": "            case, run.returncode, run.stderr.decode(\"utf-8\", errors=\"replace\"), environ\n",
+  "new": "            case, run.returncode, run.stderr.decode(\"utf-8\", errors=\"strict\"), environ\n",
+  "tests": [
+   "tests/unit/test_co_final_product_35_round.py::test_selftest_judges_a_block_line_with_a_non_utf8_byte_in_the_tool_name"
+  ],
+  "why": "the strict UTF-8 decoding back: a block line whose tool name holds one byte that is no UTF-8 crashes the case instead of being judged blocked, and the blockbytes test's assertion names the crash (the report's world `blockbytes`, the close-out's ruling on ORCH-844)"
+ },
+ {
+  "id": "B20",
+  "file": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_hooks.py",
+  "old": "    if len(cleaned) > _DETAIL_CARRY:\n        cleaned, cut = cleaned[:_DETAIL_CARRY], True",
+  "new": "    if len(cleaned) >= _DETAIL_CARRY:\n        cleaned, cut = cleaned[:_DETAIL_CARRY], True",
+  "tests": [
+   "tests/unit/test_co_final_product_35_round.py::test_judge_matches_a_reference_over_the_pick_mask_bound_pipeline"
+  ],
+  "why": "the bound's comparison widened to at-least: a whole 300-character carried line takes the cut mark as if it were cut, and the sweep's reference appends the mark only where something was cut (co-final-product-99-C1-2; measured on mark 228f8fe3 that the break turned no landed test red). Re-anchored on r3: the bound's comparison now stands in _bound_detail, where the sweep's equality reads the product's own cut."
+ },
+ {
+  "id": "B21",
+  "file": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_hooks.py",
+  "old": "            base = _clean_carried(came_as)\n            order_a = redact(base)\n            order_b = _clean_carried(redact(came_as))",
+  "new": "            came_as = (\n                came_as[:_DETAIL_CARRY] + _DETAIL_CUT_MARK\n                if len(came_as) > _DETAIL_CARRY\n                else came_as\n            )\n            base = _clean_carried(came_as)\n            order_a = redact(base)\n            order_b = _clean_carried(redact(came_as))",
+  "tests": [
+   "tests/unit/test_co_final_product_35_round.py::test_judge_matches_a_reference_over_the_pick_mask_bound_pipeline"
+  ],
+  "why": "the masking moved after the bound: a token-shaped string straddling the 300th character is cut before it is masked and its head, shorter than the token grammar's twenty characters, rides the FAIL line and the JSON (co-final-product-99-C1-2). Anchored against the union of the two orders on r2-2 and on r3 against the exact placements: the bound cuts the carried line before any mask reads it."
+ },
+ {
+  "id": "B22",
+  "file": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_hooks.py",
+  "old": "            base = _clean_carried(came_as)\n            order_a = redact(base)\n            order_b = _clean_carried(redact(came_as))",
+  "new": "            base = _clean_carried(came_as)\n            if how == \"fallback\":\n                order_a = redact(base)\n                order_b = _clean_carried(redact(came_as))\n            else:\n                order_a, order_b = base, base",
+  "tests": [
+   "tests/unit/test_co_final_product_35_round.py::test_judge_matches_a_reference_over_the_pick_mask_bound_pipeline"
+  ],
+  "why": "the masking moved into the fallback pick alone: a token on a prefixed line or on a line of the launcher's fail form rides the detail whole, for the sweep's token worlds hold every pick form (co-final-product-99-C1-2). Anchored against the union of the two orders on r2-2 and on r3 against the exact placements: the break leaves the two orders in the fallback alone."
+ },
+ {
+  "id": "B24",
+  "file": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_hooks.py",
+  "old": "            base = _clean_carried(came_as)\n",
+  "new": "            came_as = came_as[:500]\n            base = _clean_carried(came_as)\n",
+  "tests": [
+   "tests/unit/test_co_final_product_35_round.py::test_launch_failed_masks_a_quoted_value_whose_close_lies_past_the_window",
+   "tests/unit/test_co_final_product_35_round.py::test_launch_failed_masks_a_token_the_earlier_value_puts_under_the_bound",
+   "tests/unit/test_co_final_product_35_round.py::test_judge_matches_a_reference_over_the_pick_mask_bound_pipeline"
+  ],
+  "why": "the window of 500 characters put back before both masks (co-final-product-99-C2-1): a quoted value whose closing quote lies past the 500th character is masked at its first word only and the words behind it ride, and a token the window splits, placed under the bound by an earlier masked value, leaves its forge prefix and a part of its body riding; the sweep's pieces from 440 to 500 name the offsets. Anchored on r2-2 against the line the carried text enters by, so the window narrows what both masking orders read."
+ },
+ {
+  "id": "B25",
+  "file": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_hooks.py",
+  "old": "            order_b = _clean_carried(redact(came_as))\n",
+  "new": "            order_b = base\n",
+  "tests": [
+   "tests/unit/test_co_final_product_35_round.py::test_launch_failed_masks_a_value_a_character_of_the_cleaning_hides",
+   "tests/unit/test_co_final_product_35_round.py::test_launch_failed_masks_a_value_a_character_of_the_cleaning_hides_in_the_selftest"
+  ],
+  "why": "the first mask, of the line as it came, taken out (ORCH-986): the cleaning has already turned a colour's escape or a zero-width character into a space, the space stands between a name's = and its value or cuts the value in two, and a part of the value rides the FAIL line and the --json answer. Anchored on r2-2 against the order the line as it came feeds.. Re-anchored on r2-2 and again on r3: the second order is the exact placement now, so the break leaves it the cleaned line unmasked, whose kept set is the whole line - the first order alone decides, and a value only the raw line's mask reaches rides."
+ },
+ {
+  "id": "B26",
+  "file": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_hooks.py",
+  "old": "            order_a = redact(base)\n",
+  "new": "            order_a = base\n",
+  "tests": [
+   "tests/unit/test_co_final_product_35_round.py::test_launch_failed_masks_a_value_the_first_pass_takes_into_its_own",
+   "tests/unit/test_co_final_product_35_round.py::test_launch_failed_masks_a_value_the_first_pass_takes_in_the_selftest",
+   "tests/unit/test_co_final_product_35_round.py::test_launch_failed_masks_a_value_only_the_cleaned_mask_reaches",
+   "tests/unit/test_co_final_product_35_round.py::test_launch_failed_masks_a_value_only_the_cleaned_mask_reaches_selftest"
+  ],
+  "why": "the mask of the cleaned line taken out alone (co-final-product-99-r2-C1-1, C1-2): the first pass takes a character the cleaning turns to a space into its own value and the value rides, and the value only the cleaned order reaches — the bearer scheme, the curl user flag — is no longer masked; both of the pass's tests read a part riding."
+ },
+ {
+  "id": "B27",
+  "file": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_hooks.py",
+  "old": "                raw_form = _LAUNCH_LINE.match(raw)\n                came_whole, how = raw_form is None, \"fail-form\"\n                came_as = (\n                    f\"{raw_form.group('msg')} [{raw_form.group('code')}]\"\n                    if raw_form\n                    else raw\n                )\n",
+  "new": "                came_as = carried\n                how = \"fail-form\"\n",
+  "tests": [
+   "tests/unit/test_co_final_product_35_round.py::test_launch_failed_masks_the_raw_line_the_pick_could_not_shape"
+  ],
+  "why": "the fail-form pick paired with the cleaned text again (co-final-product-99-r2-C1-3): where the raw line does not match _LAUNCH_LINE — a trailing carriage return, a leading space — the pick's text is the cleaned shape of the line, the masking reads no escape, and a value the cleaning split rides."
+ },
+ {
+  "id": "B28",
+  "file": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_hooks.py",
+  "old": "                    came_whole, how = not raw.startswith(_LAUNCH_PREFIX), \"prefixed\"\n                    came_as = (\n                        raw[len(_LAUNCH_PREFIX):]\n                        if raw.startswith(_LAUNCH_PREFIX)\n                        else raw\n                    )\n",
+  "new": "                    came_as = line[len(_LAUNCH_PREFIX):]\n                    how = \"prefixed\"\n",
+  "tests": [
+   "tests/unit/test_co_final_product_35_round.py::test_launch_failed_masks_the_raw_line_the_pick_could_not_shape"
+  ],
+  "why": "the prefixed pick paired with the cleaned text again (co-final-product-99-r2-C1-3): a line whose product prefix stands behind a leading escape is masked in its cleaned shape, and a value the cleaning split rides."
+ },
+ {
+  "id": "B29",
+  "file": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_hooks.py",
+  "old": "            elif came_whole and how == \"prefixed\" and cleaned.startswith(_LAUNCH_PREFIX):\n",
+  "new": "            elif how == \"prefixed\" and cleaned.startswith(_LAUNCH_PREFIX):\n",
+  "tests": [
+   "tests/unit/test_co_final_product_35_round.py::test_launch_failed_carries_the_shape_the_first_mark_carries"
+  ],
+  "why": "the product's prefix stripped from the masked text a second time (co-final-product-99-r2-C1-4): a doubled prefix loses its inner prefix, where the base and the first mark carry it — the strip is owed only to a pick that took the raw line whole."
+ },
+ {
+  "id": "B30",
+  "file": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_hooks.py",
+  "old": "            base = _clean_carried(came_as)\n            order_a = redact(base)\n            order_b = _clean_carried(redact(came_as))",
+  "new": "            base = _clean_carried(came_as)\n            order_a = redact(base)\n            order_b = redact(_clean_carried(redact(came_as)))",
+  "tests": [
+   "tests/unit/test_co_final_product_35_round.py::test_launch_failed_keeps_the_punctuation_around_a_masked_value"
+  ],
+  "why": "the sequential order of the sealed round back (co-final-product-99-r2-C1-4): the second mask reads the first mask's own <redacted> as a value and eats the characters behind it — a quoted value followed by a closing parenthesis loses the parenthesis — where the two orders carried together never re-read one another's output. Re-anchored on r3, when the second order's output became the exact placement's input."
+ },
+ {
+  "id": "B31",
+  "file": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_hooks.py",
+  "old": "            base = _clean_carried(came_as)\n",
+  "new": "            came_as = came_as[:5000]\n            base = _clean_carried(came_as)\n",
+  "tests": [
+   "tests/unit/test_co_final_product_35_round.py::test_launch_failed_masks_read_the_whole_carried_line"
+  ],
+  "why": "the window back at 5,000 characters (co-final-product-99-r2-C1-5): a carried line of 200,000 characters reaches the masking cut, and the recorder test reads a pass handed 5,000 characters where the whole line as it came and its cleaned text stand."
+ },
+ {
+  "id": "B32",
+  "file": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_hooks.py",
+  "old": "    if masked == base:\n        return set(range(len(base)))\n    pieces = masked.split(_MARK)\n    if len(pieces) == 1:\n        return set()\n    first, last = pieces[0], pieces[-1]\n    if not base.startswith(first):\n        return set()\n    kept = set(range(len(first)))\n    low, high = len(first), len(base) - len(last)\n    if high < low or not base.endswith(last):\n        high = len(base)\n    else:\n        kept.update(range(high, len(base)))\n    middle = [piece for piece in pieces[1:-1] if piece]\n    left = {}\n    position = low\n    for index, piece in enumerate(middle):\n        at = base.find(piece, position, high)\n        if at < 0:\n            continue\n        left[index] = at\n        position = at + len(piece)\n    right = {}\n    end = high\n    for index in range(len(middle) - 1, -1, -1):\n        at = base.rfind(middle[index], low, end)\n        if at < 0:\n            continue\n        right[index] = at\n        end = at\n    for index, at in left.items():\n        if right.get(index) == at:\n            kept.update(range(at, at + len(middle[index])))\n    return kept\n",
+  "new": "    import difflib\n\n    aligned = masked.replace(_MARK, \"\\x00\")\n    kept = set()\n    for start, _, size in difflib.SequenceMatcher(\n        None, base, aligned, autojunk=False\n    ).get_matching_blocks():\n        if size:\n            kept.update(range(start, start + size))\n    return kept\n",
+  "tests": [
+   "tests/unit/test_co_final_product_35_round.py::test_launch_failed_judges_a_hundred_thousand_character_line_in_time",
+   "tests/unit/test_co_final_product_35_round.py::test_launch_failed_masks_read_the_whole_carried_line"
+  ],
+  "why": "the similarity alignment back (co-final-product-99-r2-C2-1, M4): difflib.SequenceMatcher over the whole line costs the square of the line — 487 s measured for one judged case of 100,000 characters, against the bound of the time test — and its earliest-longest rule guesses a piece's place. Re-anchored on the second pass of the third round, when the placement learned the two-pass left and right agreement, and the recorder test learned to judge in a bounded child."
+ },
+ {
+  "id": "B33",
+  "file": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_hooks.py",
+  "old": "    right = {}\n    end = high\n    for index in range(len(middle) - 1, -1, -1):\n        at = base.rfind(middle[index], low, end)\n        if at < 0:\n            continue\n        right[index] = at\n        end = at\n    for index, at in left.items():\n        if right.get(index) == at:\n            kept.update(range(at, at + len(middle[index])))\n",
+  "new": "    for index, at in left.items():\n        kept.update(range(at, at + len(middle[index])))\n",
+  "tests": [
+   "tests/unit/test_co_final_product_35_round.py::test_kept_indices_places_each_piece_by_knowledge_not_similarity"
+  ],
+  "why": "a piece between two marks placed at its first occurrence without asking whether it stands once (co-final-product-99-r2-C2-1, M2): the earliest match may be a piece's twin inside a dropped value, and the value's own characters then ride by place. Re-anchored on the second pass of the third round: the uniqueness now comes from the pass from the right agreeing with the pass from the left, and the break takes the pass from the right out."
+ },
+ {
+  "id": "B34",
+  "file": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_hooks.py",
+  "old": "                came_whole, how = raw_form is None, \"fail-form\"",
+  "new": "                came_whole, how = False, \"fail-form\"",
+  "tests": [
+   "tests/unit/test_co_final_product_35_round.py::test_launch_failed_masks_the_raw_line_the_pick_could_not_shape",
+   "tests/unit/test_co_final_product_35_round.py::test_launch_failed_carries_the_shape_the_first_mark_carries"
+  ],
+  "why": "came_whole forced False in the fail-form pick (co-final-product-99-r2-C1-3, C1-4): the pick's own shape is read a second time out of the masked text, and the fixed tail, already taken off once, stands in the detail again."
+ },
+ {
+  "id": "B35",
+  "file": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_hooks.py",
+  "old": "                    came_whole, how = not raw.startswith(_LAUNCH_PREFIX), \"prefixed\"",
+  "new": "                    came_whole, how = False, \"prefixed\"",
+  "tests": [
+   "tests/unit/test_co_final_product_35_round.py::test_launch_failed_carries_the_shape_the_first_mark_carries"
+  ],
+  "why": "came_whole forced False in the prefixed pick (co-final-product-99-r2-C1-4): the prefix is no longer taken off the base's shape, and a plain prefixed line's detail keeps the product's prefix."
+ },
+ {
+  "id": "B36",
+  "file": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_hooks.py",
+  "old": "                if came_whole and how == \"fail-form\":\n                    form = _LAUNCH_LINE.match(cleaned)",
+  "new": "                if came_whole and how == \"fail-form\" and False:\n                    form = _LAUNCH_LINE.match(cleaned)",
+  "tests": [
+   "tests/unit/test_co_final_product_35_round.py::test_launch_failed_masks_the_raw_line_the_pick_could_not_shape"
+  ],
+  "why": "the re-match under 'came_whole and how == \"fail-form\"' dropped (co-final-product-99-r2-C1-3): the message and its code are no longer taken out of the masked text, and the fail form's detail keeps the fixed tail the pick took off."
+ },
+ {
+  "id": "B37",
+  "file": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_hooks.py",
+  "old": "    if run:\n        out.append(_MARK)\n    return \"\".join(out)",
+  "new": "    return \"\".join(out)",
+  "tests": [
+   "tests/unit/test_co_final_product_35_round.py::test_launch_failed_masks_a_value_that_ends_the_line_to_its_last_word"
+  ],
+  "why": "the trailing run's mark dropped (co-final-product-99-r2-C2-2): a masked run that ends the carried text disappears with no <redacted> in its place."
+ },
+ {
+  "id": "B38",
+  "file": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_hooks.py",
+  "old": "            cleaned = _carry_kept(shape[:_DETAIL_CARRY], kept)",
+  "new": "            cleaned = _carry_kept(shape, kept)",
+  "tests": [
+   "tests/unit/test_co_final_product_35_round.py::test_launch_failed_hides_what_stood_behind_the_base_bound",
+   "tests/unit/test_co_final_product_35_round.py::test_launch_failed_hides_what_stood_behind_the_base_bound_in_the_selftest"
+  ],
+  "why": "the bound put back on the masked text (ORCH-1102, M3): the carry takes the whole line and the cut falls on the carried text, so what stood behind character 300 of the cleaned line rides up under the marks, where the base showed none of it."
+ },
+ {
+  "id": "B39",
+  "file": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_hooks.py",
+  "old": "    right = {}\n    end = high\n    for index in range(len(middle) - 1, -1, -1):\n        at = base.rfind(middle[index], low, end)\n        if at < 0:\n            continue\n        right[index] = at\n        end = at\n    for index, at in left.items():\n        if right.get(index) == at:\n            kept.update(range(at, at + len(middle[index])))\n",
+  "new": "    position = low\n    for piece in middle:\n        if not piece:\n            continue\n        if base.count(piece, position, high) != 1:\n            continue\n        at = base.find(piece, position, high)\n        if at < 0:\n            continue\n        kept.update(range(at, at + len(piece)))\n        position = at + len(piece)\n",
+  "tests": [
+   "tests/unit/test_co_final_product_35_round.py::test_kept_indices_places_each_piece_by_knowledge_not_similarity"
+  ],
+  "why": "the non-overlapping count back as the arbiter of a middle piece's uniqueness (co-final-product-99-r2-C2-1, the second pass): a piece that stands twice in overlapping runs is counted once and placed on its earlier twin, whose characters are the dropped value's own - the overlap world of the helper test carries the value's characters by place again."
+ },
+ {
+  "id": "B40",
+  "file": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_hooks.py",
+  "old": "    right = {}\n    end = high\n    for index in range(len(middle) - 1, -1, -1):\n        at = base.rfind(middle[index], low, end)\n        if at < 0:\n            continue\n        right[index] = at\n        end = at\n    for index, at in left.items():\n        if right.get(index) == at:\n            kept.update(range(at, at + len(middle[index])))\n",
+  "new": "    position = low\n    for piece in pieces[1:-1]:\n        if not piece:\n            continue\n        if base.count(piece, position, high) != 1:\n            continue\n        at = base.find(piece, position, high)\n        if at < 0:\n            continue\n        kept.update(range(at, at + len(piece)))\n        position = at + len(piece)\n",
+  "tests": [
+   "tests/unit/test_co_final_product_35_round.py::test_launch_failed_judges_a_hundred_thousand_assignments_in_time",
+   "tests/unit/test_co_final_product_35_round.py::test_launch_failed_carries_every_public_name_between_two_marks"
+  ],
+  "why": "the count over [position, high) back (co-final-product-99-r2-C2-1, the cost; co-final-product-99-r3-C1-1): every middle piece counts over the whole rest of the line, so the time grows with the marks times the line - a line of 100,000 characters of short assignments is judged past the bound - and where several values carry the same name the recurring piece is refused and the public names hide behind one mark."
+ },
+ {
+  "id": "B41",
+  "file": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_hooks.py",
+  "old": "            if order_a == order_b and len(shape) <= _DETAIL_CARRY:\n",
+  "new": "            if True:\n",
+  "tests": [
+   "tests/unit/test_co_final_product_35_round.py::test_launch_failed_masks_a_value_the_first_pass_takes_into_its_own",
+   "tests/unit/test_co_final_product_35_round.py::test_launch_failed_hides_what_stood_behind_the_base_bound"
+  ],
+  "why": "the (M1) one-text shortcut's condition dropped: every line takes the one-text carry, so a line whose two masking orders differ is carried by the first order alone and a line that runs past the bound is cut on the masked text - the union of the two orders and the bound on what the base carries are lost (co-final-product-99-r2-C2-1, the second pass)."
+ },
+ {
+  "id": "B42",
+  "file": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_hooks.py",
+  "old": "    low, high = len(first), len(base) - len(last)\n    if high < low or not base.endswith(last):\n        high = len(base)\n    else:\n        kept.update(range(high, len(base)))\n",
+  "new": "    low = len(first)\n    at = base.find(last, low)\n    if at >= 0:\n        kept.update(range(at, at + len(last)))\n    high = len(base)\n",
+  "tests": [
+   "tests/unit/test_co_final_product_35_round.py::test_kept_indices_places_each_piece_by_knowledge_not_similarity"
+  ],
+  "why": "the piece behind the last mark found from the left instead of anchored at the line's end (co-final-product-99-r2-C2-1, the second pass): a last piece that also stands earlier inside a dropped value is taken at its twin, and the value's own characters ride by place while the line's true tail is dropped."
+ },
+ {
+  "id": "B43",
+  "file": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_hooks.py",
+  "old": "    first, last = pieces[0], pieces[-1]\n    if not base.startswith(first):\n        return set()\n",
+  "new": "    first, last = pieces[0], pieces[-1]\n",
+  "tests": [
+   "tests/unit/test_co_final_product_35_round.py::test_kept_indices_places_each_piece_by_knowledge_not_similarity"
+  ],
+  "why": "the piece before the first mark no longer checked as the line's beginning (co-final-product-99-r2-C2-1, the second pass): a masked text whose opening piece is no prefix of the line keeps the head it cannot know, where the ruled rule carries the order by nobody."
+ },
+ {
+  "id": "B44",
+  "file": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_hooks.py",
+  "old": "                    shape = (\n                        [(i, base[i]) for i in range(*form.span(\"msg\"))]\n                        + [(None, \" \")]\n                        + [(None, \"[\")]\n                        + [(i, base[i]) for i in range(*form.span(\"code\"))]\n                        + [(None, \"]\")]\n                    )\n",
+  "new": "                    shape = (\n                        [(i, base[i]) for i in range(*form.span(\"msg\"))]\n                        + [(None, \"[\")]\n                        + [(i, base[i]) for i in range(*form.span(\"code\"))]\n                        + [(None, \"]\")]\n                    )\n",
+  "tests": [
+   "tests/unit/test_co_final_product_35_round.py::test_launch_failed_wrapped_fail_form_ends_where_its_plain_twin_ends"
+  ],
+  "why": "the inserted space's own place dropped from the fail-form shape (ORCH-1102, the second pass): the wrapper's detail reads 'msg[code]' where its plain twin reads 'msg [code]'. The break the confirm had named - the bracket joined to the space as one place - is row B48: it answers as the fixed shape only while no masked value shortens the carried text (the six-character value's mark lengthens it and the bound's second cut hides the count); this row holds the nearest slip of the same sentence: every inserted character is a place of its own."
+ },
+ {
+  "id": "B45",
+  "file": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_hooks.py",
+  "old": "            cleaned = _carry_kept(shape[:_DETAIL_CARRY], kept)\n",
+  "new": "            unwrapped = [\n                entry for entry in shape\n                if entry[0] is None or entry[0] < _DETAIL_CARRY\n            ]\n            cleaned = _carry_kept(unwrapped, kept)\n",
+  "tests": [
+   "tests/unit/test_co_final_product_35_round.py::test_launch_failed_wrapped_fail_form_ends_where_its_plain_twin_ends"
+  ],
+  "why": "the 300 characters counted on the whole cleaned line of a wrapped pick (ORCH-1102): the entries are kept by their base index, and a pick that took the raw line whole reads its base from the raw line's own beginning, so the carried text runs past where the plain twin's ends."
+ },
+ {
+  "id": "B46",
+  "file": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_hooks.py",
+  "old": "            if came_whole and how == \"fail-form\":\n                form = _LAUNCH_LINE.match(base)\n",
+  "new": "            if how == \"fail-form\":\n                form = _LAUNCH_LINE.match(base)\n",
+  "tests": [
+   "tests/unit/test_co_final_product_35_round.py::test_launch_failed_carries_the_shape_the_first_mark_carries"
+  ],
+  "why": "'came_whole and' dropped from the long path's fail-form shape (co-final-product-99-r2-C1-4, the second pass): the shape is carved a second time out of a base the pick already carved, and a doubled fail-form sentence loses its inner product prefix."
+ },
+ {
+  "id": "B47",
+  "file": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_hooks.py",
+  "old": "            elif came_whole and how == \"prefixed\" and base.startswith(_LAUNCH_PREFIX):\n",
+  "new": "            elif how == \"prefixed\" and base.startswith(_LAUNCH_PREFIX):\n",
+  "tests": [
+   "tests/unit/test_co_final_product_35_round.py::test_launch_failed_carries_the_shape_the_first_mark_carries"
+  ],
+  "why": "'came_whole and' dropped from the long path's prefix strip (co-final-product-99-r2-C1-4, the second pass): the product prefix is stripped a second time from a base the pick already stripped, and a doubled prefixed line loses its inner prefix."
+ },
+ {
+  "id": "B48",
+  "file": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_hooks.py",
+  "old": "                        + [(None, \" \")]\n                        + [(None, \"[\")]\n",
+  "new": "                        + [(None, \" [\")]\n",
+  "tests": [
+   "tests/unit/test_co_final_product_35_round.py::test_launch_failed_wrapped_fail_form_ends_where_its_plain_twin_ends"
+  ],
+  "why": "the space and the bracket joined as ONE place of the fail-form shape, the shape before the second pass (ORCH-1102): the shape is one place shorter than what the base carries, so behind a wrapper the count of 300 takes one character more than the plain twin's: with a masked value of 24 characters, at carried lengths 301 to 310 the wrapper's detail shows the character that stood at place 300, behind the base's bound, and at 301 it ends with the code's bracket and no cut mark."
+ },
+ {
+  "id": "B49",
+  "file": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_hooks.py",
+  "old": "            if order_a == order_b and len(shape) <= _DETAIL_CARRY:\n",
+  "new": "            if order_a == order_b and len(shape) - 1 <= _DETAIL_CARRY:\n",
+  "tests": [
+   "tests/unit/test_co_final_product_35_round.py::test_launch_failed_wrapped_fail_form_ends_where_its_plain_twin_ends"
+  ],
+  "why": "the one-text shortcut taken one character past the bound (ORCH-1102): a line whose shape is 301 characters is answered by the masked text whole: with a masked value of 24 characters the text is shorter than 300, nothing cuts it, and the detail shows the 301st character of what the base carries with no cut mark, plain and behind a wrapper alike."
  }
 ]

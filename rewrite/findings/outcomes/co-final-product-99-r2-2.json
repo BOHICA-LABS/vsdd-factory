@@ -1,0 +1,44 @@
+[
+ {
+  "id": "ORCH-986",
+  "outcome": "fixed",
+  "what_was_done": "The record of co-final-product-99-r2 is corrected as the finding proposes: the ORCH-986 entry of rewrite/findings/outcomes/co-final-product-99-r2.json now reads fixed-in-part and names the 40 of the 68 worlds that still show a part, by kind and by place, with what the raw and the cleaned line each hold of the pattern (colour-before-the-secret in header-with-scheme, where the redactor's header form takes Basic as its value - ORCH-985's own limit - and in token-akia, token-bearer, token-gho, token-ghp, token-github-pat, token-sk and token-xox, where the character stands between the prefix and the body; and the four inside-* places in the same 8 kinds, a part with the prefix riding; in the 35 token worlds neither the raw nor the cleaned line holds the token pattern). The mask and the cleaning in cmd_hooks.py were not widened; vsdd/events.py was not touched, so the 35 token worlds and the 5 header-with-scheme worlds ride the redactor's round on vsdd/events.py (package B3, beside ORCH-985) under the orchestrating session's ruling. The two masks of the unit's own function are now carried together (co-final-product-99-r2-C1-1 below), which touches none of the 40 worlds.",
+  "where": "rewrite/findings/outcomes/co-final-product-99-r2.json (the ORCH-986 entry, rewritten); next/plugins/vsdd-factory/py/vsdd/cli/cmd_hooks.py::_judge (not widened)"
+ },
+ {
+  "id": "co-final-product-99-r2-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "In _judge the two masking orders are carried together over the cleaned line by the new _carry_both_masks (with _kept_indices): A = redact of the cleaned line, B = the line as it came masked and then cleaned; a character of the cleaned line stands only where both orders keep it, and a run either order drops becomes one <redacted> - each run either drops collapses, no value the first pass took into its own rides. The alignment sentinels the mark before difflib.SequenceMatcher(autojunk=False) compares, so the mark's interior letters cannot gather characters of the line. Tests red first on the round as it stood: a lone zero-width space and a lone BEL behind the API-key header's colon, behind the cookie header's colon, between two spaces behind it and behind a password flag's space form, and a first assignment joined by a zero-width space to a password flag's space form and to the API-key header - through _judge and through the real selftest's text and --json answers with a stand-in launcher; no part of any value rides. Break rows: B26 takes the mask of the cleaned line (A) out alone and turns these tests red; B25 (re-anchored) takes the mask of the line as it came (B) out and turns the ORCH-986 tests red; both held by the breaks tool. No named limit was needed, hooks-selftest.md is untouched.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_hooks.py (_carry_both_masks, _kept_indices, _judge); next/tests/unit/test_co_final_product_35_round.py (test_launch_failed_masks_a_value_the_first_pass_takes_into_its_own, test_launch_failed_masks_a_value_the_first_pass_takes_in_the_selftest); next/tests/unit/co_final_product_35_breaks.json (B26, B25)"
+ },
+ {
+  "id": "co-final-product-99-r2-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "Added the test of a value only the after-cleaning mask reaches, kept through the r2-C1-1 resolution in the union's order A: the bearer scheme, a space, a lone zero-width space, a space and a 24-character body built from parts, and the curl user flag, a space, a lone BEL, a space and a basic-auth pair, through _judge and through the real selftest's two answers with a stand-in launcher; no part rides. The break row that takes the after-cleaning mask out alone is B26; the breaks tool holds it against both new tests.",
+  "where": "next/tests/unit/test_co_final_product_35_round.py (test_launch_failed_masks_a_value_only_the_cleaned_mask_reaches, test_launch_failed_masks_a_value_only_the_cleaned_mask_reaches_selftest); next/tests/unit/co_final_product_35_breaks.json (B26); next/plugins/vsdd-factory/py/vsdd/cli/cmd_hooks.py (order_a of _judge)"
+ },
+ {
+  "id": "co-final-product-99-r2-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "In _judge's fail-form pick, where the raw line does not match _LAUNCH_LINE, the pick now pairs the raw line whole with the masking (came_whole), the two orders mask it as they mask any carried line, and the message and its code are then taken from the masked cleaned text by _LAUNCH_LINE; the prefixed pick likewise pairs the raw line where the raw line lacks the prefix. Tests: ORCH-986's four shapes on a fail-form line (plain, ending in a carriage return, with a leading space) and on a prefixed line (plain, and behind a leading escape), through _judge; through the real selftest's text and --json answers with a stand-in launcher run, since the third pass, the assignment kind's two worlds, on the fail form behind a carriage return and behind a leading space and on the prefixed line behind a zero-width space (corrected on the second pass of the third round to name exactly what runs there): no part rides. Break rows: B27 re-pairs the fail-form pick with the cleaned text, B28 the prefixed pick; both held by the breaks tool (B27's first anchoring was too wide - it swallowed the carried assignment and proved nothing - and was narrowed to the pick's own block before the measurement).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_hooks.py (_judge, came_whole in both picks); next/tests/unit/test_co_final_product_35_round.py (test_launch_failed_masks_the_raw_line_the_pick_could_not_shape); next/tests/unit/co_final_product_35_breaks.json (B27, B28)"
+ },
+ {
+  "id": "co-final-product-99-r2-C1-4",
+  "outcome": "fixed",
+  "what_was_done": "(1) The fail-form pick's masked msg[code] is carried as it is, with no re-match; the prefix is stripped after the mask only where the pick took the raw line whole (the came_whole flag), so a doubled product prefix and a fail-form line whose message itself ends in the fail tail carry what the base and the first mark carry. (2) The union of the two orders (co-final-product-99-r2-C1-1) has no second pass over the first pass's output: neither order reads the other's result, so the first mask's own <redacted> is never read as a value and a quoted value followed by a closing parenthesis keeps the parenthesis. Tests: test_launch_failed_carries_the_shape_the_first_mark_carries (a doubled prefixed line, a doubled fail form and a fail form with the inner tail, red first on the doubled-prefix strip) and test_launch_failed_keeps_the_punctuation_around_a_masked_value (a quoted value followed by ')' for the double-quoted, single-quoted and flag kinds, red first on the sequential order). Break rows: B29 restores the second strip, B30 the sequential second pass over the first pass's output; both held by the breaks tool.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_hooks.py (_judge shaping under came_whole, _carry_both_masks); next/tests/unit/test_co_final_product_35_round.py (test_launch_failed_carries_the_shape_the_first_mark_carries, test_launch_failed_keeps_the_punctuation_around_a_masked_value); next/tests/unit/co_final_product_35_breaks.json (B29, B30)"
+ },
+ {
+  "id": "co-final-product-99-r2-C1-5",
+  "outcome": "fixed",
+  "what_was_done": "Added test_launch_failed_masks_read_the_whole_carried_line: cmd_hooks.redact is replaced by a recorder answering its text unchanged, and for a fallback line of 200,000 characters the test asserts each masking pass is handed the whole carried line - the line as it came (200,000 characters) and its cleaned text (199,999) - whatever order the two passes run in. The break row B31 puts the window back at 5,000 characters and turns it red; held by the breaks tool. With B24 (re-anchored, the window at 500 before the line the masks read) the whole-line rule is guarded at both widths.",
+  "where": "next/tests/unit/test_co_final_product_35_round.py (test_launch_failed_masks_read_the_whole_carried_line); next/tests/unit/co_final_product_35_breaks.json (B31, B24)"
+ },
+ {
+  "id": "co-final-product-99-r2-C1-6",
+  "outcome": "fixed",
+  "what_was_done": "The branch's lead comment in _judge no longer says that every line entered the branch already clean: it now says that the first mask reads the line as it came, the line it handed on is cleaned, and the second mask - the union of the two orders, carried over the cleaned line - is the last pass before the bound. The masking comment inside the branch was rewritten to the same rule at the same occasion.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_hooks.py (_judge lead comment and masking comment)"
+ }
+]
