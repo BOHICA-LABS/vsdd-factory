@@ -28,6 +28,7 @@ from __future__ import annotations
 
 import json
 import os
+import pytest
 import subprocess
 import tempfile
 from pathlib import Path
@@ -1038,6 +1039,53 @@ def test_a_short_target_never_passes_the_command(tmp_path):
     assert [one["title"] for one in rows] == \
         ["the runbook 'docs/runbook.md' is not on the integration head"], \
         rows
+
+
+@pytest.mark.parametrize(
+    "target", ["refs/heads/cfp122-late", "refs/tags/cfp122-late",
+               "refs/remotes/origin/cfp122-late"])
+def test_a_full_name_target_is_judged_by_the_same_steps(target, tmp_path,
+                                                        monkeypatch):
+    """The other side of ruling (Y1): a dangling symbolic ref whose
+    printed target IS a full ref name is judged by the same steps — the
+    guard takes the follow, and the follow's own peeled verify answers
+    the head. The target is a full ref name under every namespace git
+    prints, a branch, a tag and a remote branch alike
+    (co-final-product-223-C1-1: the narrow side of the guard is held
+    beside the loose side r2-c1-1 holds). In every world git
+    builds the first verify has resolved the chain already, so the two
+    answers cannot be told apart; the stand-in for
+    ``vsdd.state.gitrun.git`` stands in for the one difference a git
+    build can show, the chain's end born between the calls: it answers
+    the target's peeled verify with the head and passes every other
+    call to the real git. With the guard out (`if False:`), or narrowed
+    to `refs/heads/` so the tag's and the remote branch's targets miss
+    it, the target is read where git reads it by `_ref_stands` instead,
+    nothing stands there yet, and the stand-in is never asked."""
+    from vsdd.state import gitrun
+    from vsdd.state import hub as SH
+
+    root = project(tmp_path)
+    branch = SH.site(root).branch
+    _git(root, "checkout", "-q", "--detach")
+    _git(root, "symbolic-ref", f"refs/heads/{branch}", target)
+    head = _git(root, "rev-parse", "HEAD").stdout.strip()
+    real = gitrun.git
+    asked = []
+
+    def stand_in(cwd, *args, **kwargs):
+        if args == ("rev-parse", "--verify", "--quiet",
+                    f"{target}^{{commit}}"):
+            asked.append(args)
+            return head
+        return real(cwd, *args, **kwargs)
+
+    monkeypatch.setattr(gitrun, "git", stand_in)
+    outcome = PC.choice(root)
+    assert outcome.metrics["head"] == head, outcome.metrics
+    assert outcome.metrics["counts"] is not None, outcome.metrics
+    assert outcome.metrics["unmeasured"] == [], outcome.metrics
+    assert len(asked) == 1, asked
 
 
 # ----------------- a configured name that can be no branch (ORCH-1061) ---

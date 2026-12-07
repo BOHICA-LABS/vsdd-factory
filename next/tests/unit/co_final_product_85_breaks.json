@@ -189,5 +189,28 @@
    "tests/unit/test_co_final_product_85_round.py::test_a_failing_check_ref_format_is_unmeasured"
   ],
   "why": "ORCH-1061's ruled guard: a fault of `git check-ref-format` alone (a timeout, a signal) is an unmeasured line, never a name that can be no branch; with the re-raise out the failed check reads as exit 1 and the absent branch's zeros are answered where the counts are withheld."
+ },
+ {
+  "id": "r2-c2-1-the-full-name-follow-never-taken",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/plan_checks.py",
+  "old": "        if target.startswith(\"refs/\"):\n            # a full ref name is judged by the same steps: git resolved\n",
+  "new": "        if False:\n            # a full ref name is judged by the same steps: git resolved\n",
+  "tests": [
+   "tests/unit/test_co_final_product_85_round.py::test_a_full_name_target_is_judged_by_the_same_steps[refs/heads/cfp122-late]",
+   "tests/unit/test_co_final_product_85_round.py::test_a_full_name_target_is_judged_by_the_same_steps[refs/tags/cfp122-late]",
+   "tests/unit/test_co_final_product_85_round.py::test_a_full_name_target_is_judged_by_the_same_steps[refs/remotes/origin/cfp122-late]"
+  ],
+  "why": "Ruling (Y1)'s other side (co-final-product-122-r2-C2-1): a printed target that begins with refs/ is judged by the same steps, the follow's own verify; with the guard out the target is read by _ref_stands instead, which answers the absent branch where the follow's verify is asked once."
+ },
+ {
+  "id": "r2-c2-1-the-full-name-guard-narrowed",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/plan_checks.py",
+  "old": "        if target.startswith(\"refs/\"):\n            # a full ref name is judged by the same steps: git resolved\n",
+  "new": "        if target.startswith(\"refs/heads/\"):\n            # a full ref name is judged by the same steps: git resolved\n",
+  "tests": [
+   "tests/unit/test_co_final_product_85_round.py::test_a_full_name_target_is_judged_by_the_same_steps[refs/tags/cfp122-late]",
+   "tests/unit/test_co_final_product_85_round.py::test_a_full_name_target_is_judged_by_the_same_steps[refs/remotes/origin/cfp122-late]"
+  ],
+  "why": "co-final-product-223-C1-1, the narrow side of ruling (Y1)'s guard: a printed end under refs/tags/ or refs/remotes/ is a full ref name and is judged by the same steps, the follow's own verify; with the guard narrowed to refs/heads/ such a target is read by _ref_stands instead, which answers the absent branch where the follow's verify is asked once."
  }
 ]
