@@ -6995,3 +6995,17 @@ co-final-product-154  hunk next/plugins/vsdd-factory/py/vsdd/state/status_checks
 co-final-product-154  hunk next/tests/unit/test_co_final_product_43_round.py
 co-final-product-154  hunk next/tests/unit/co_final_product_43_breaks.json
 co-final-product-154  hunk next/tests/unit/run_leftovers_breaks.json
+
+# The round co-final-spec-17 (2026-12-07; a last round of the close-out, cut from the stack's top): sentences of rewrite/spec that say what 1.0 is: the read walls' named limits, the latency bound said once, and what the riders of this hour give; no product line and no test.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+co-final-spec-17  own  rewrite/findings/outcomes/co-final-spec-17*.json
+co-final-spec-17  hunk rewrite/spec/commands/sync.md
+co-final-spec-17  hunk rewrite/spec/commands/gate-plan.md
+co-final-spec-17  hunk rewrite/spec/tables/work-claim-scopes.toml
+co-final-spec-17  hunk rewrite/spec/topics/team-claims.md
+
+# co-final-product-160: the four files its first pass changed outside its lines (three lines each: a comment and the import of the autouse fixture claude_stand_ins_on_path from tests.unit.proof_drivers_world; co-final-product-160-C1-3 names them); nobody else holds them (U/.orch/sweeps/holders_of.py at 02:44 on 2026-12-07; no other unit's branch or last mark changes one).
+co-final-product-160  hunk next/tests/unit/test_proof_drivers_junit.py
+co-final-product-160  hunk next/tests/unit/test_proof_drivers_projects.py
+co-final-product-160  hunk next/tests/unit/test_proof_drivers_record.py
+co-final-product-160  hunk next/tests/unit/test_proof_drivers_script.py
