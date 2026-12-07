@@ -15438,5 +15438,29 @@
   "where": "the run wf_173c7c2f-68e (round co-final-product-135, two passes, five agents: the second fixer was cut by the machine-wide stop at 04:17:59 on 2026-12-07 and started again) and this report",
   "problem": "PROCESS, no harm found. Of the run's 434 Bash commands: 28 pytest calls of a whole file or more ran outside the queue (the first fixer 15, the first confirmer 6, the second fixer 7); 22 `until` loops; 23 command lines made a temp root inside the line (`TMPDIR=$(mktemp -d /tmp/co-final-product-135.XXXXXXX) …`), so its name was never printed and never removed: 28 folders named for the unit stood under /tmp at the report. None found: a real claude start, a copy of a worktree, a removal by pattern, a clone without --no-hardlinks, a container leg, tmux, a writing git command in the unit's worktree, a form run by a shell outside the landed differential's own fake downloader. The second pass re-indented two tables whole (co-final-product-135-C2-2). The report's own slips: the first form of its further family spelled a fed subshell `< <((`, which a reader may take for arithmetic (those forms are not claimed).",
   "proposed_resolution": "No round. The notes of a further pass say again: every pytest line of a file or more through the queue; a temp root is made once, its name printed, and removed or queued at the end."
+ },
+ {
+  "id": "ORCH-1223",
+  "origin": "the report of co-final-product-201, taken by a fork of the orchestrating session on 2026-12-07",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "process"
+  ],
+  "where": "the run wf_bd9d1f9d-227 (round co-final-product-201, two passes; six agent transcripts: the first fixer and the first confirmer were cut by the machine-wide stop of 04:17:59 on 2026-12-07 and started again; 354 commands in all); /tmp",
+  "problem": "PROCESS, NO LINE OF THE PRODUCT. (1) The second fixer ran the round's whole pytest line once OUTSIDE the queue (09:49 on 2026-12-07: tests/unit/test_team_claims_survey.py tests/lint, its output into its own temp root), and the second confirmer started the whole line outside the queue too (10:12:55, under nohup, into a bare mktemp folder with no key of the unit, /tmp/tmp.fPakhD0Bon, gone at the report), waited for it and then ran it again through the queue; the processors were full at that hour. (2) Twenty-five until loops across the run. (3) Three rm -rf of own temp roots after the removal-queue rule of 07:26 (the round's notes were cut before that rule). (4) Left under /tmp by the agents the stop of 04:17:59 cut: /tmp/co-final-product-201.KnwGsm (223 MiB), /tmp/co-final-product-201.nAJuZf (298 MiB), /tmp/co-final-product-201.EYWdqh and /tmp/co-final-product-201.h2Z4nt (2 MiB each) and the two fixed-name files /tmp/co-final-product-201.breaks-run.out and /tmp/co-final-product-201.pypline.env; no process works in any of them (read by working directory at the report); the four folders are queued for the bounded remover by the report, the two files are left for the orchestrating session. (5) The round's line named tests/unit/test_team_claims_survey.py and tests/lint and none of the other landed files of the seat: the report ran the 29 that name the seat on the lay. NOT FOUND in the 354 commands: a real claude program, a container, tmux, a copy of a worktree, a clone without --no-hardlinks, a removal by pattern, an owner tool given --help, a git config without --file.",
+  "proposed_resolution": "No round. The notes of later rounds carry the sentences on the queue, the removal queue and the memory folder as the machine paragraph holds them since 07:26, 08:23 and 09:35 on 2026-12-07; a round's line names the landed test files of the seat it changes."
+ },
+ {
+  "id": "ORCH-1224",
+  "origin": "the report of co-final-product-201, taken by a fork of the orchestrating session on 2026-12-07",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "CO2"
+  ],
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/claims.py::admit_claim (the join of the take's remedy); next/plugins/vsdd-factory/py/vsdd/gates/feature_route.py (the same form, read, not played); next/plugins/vsdd-factory/py/vsdd/state/sync.py::remedy (the fallback that answers the error itself)",
+  "problem": "NOT THE ROUND'S, THE SAME ON THE BASE AND ON THE MARK (the unit changes neither file): the admission's refusal prints the error twice where a sync fails inside its take with a state the sync's remedy table does not list. Played through the real dispatcher on the served pair (`vsdd survey story --subject S-9.01 --json`, the sync answering the reason 'claim' with sync._result('failed', error=E) and its own remedy, every other reason the real sync): exit 1 on both trees with 'the story could not be admitted: E — E' (U/.check/co-final-product-201-report/out/base/56-first-sync-failed-A-story.json and its twin under mark/). It is the class of co-final-product-201-C2-1 in the seat that entry's models stand in: claims.admit_claim joins the remedy for every state but elsewhere, and state/sync.py::remedy returns the error itself for every state it does not list (failed, refused, blocked). Off the path of ordinary use: the take's own sync has to fail right after the survey's opening sync passed.",
+  "proposed_resolution": "One rule where a take's remedy is joined to its error (the claim row of co-final-product-201-C2-1, claims.admit_claim, gates/feature_route.py): join only a remedy that is not empty and does not already stand in the error; or state/sync.py::remedy answers the empty text where it has no remedy of its own. A rider beside co-final-product-201-C2-1's: one small round takes both once co-final-product-201 is stacked and state/claims.py is free."
  }
 ]
