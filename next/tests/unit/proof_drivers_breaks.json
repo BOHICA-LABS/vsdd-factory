@@ -989,5 +989,125 @@
    "tests/cross/test_proof_drivers__origin_api_error.py::test_the_gate_speaks_every_word_of_the_seam[run]"
   ],
   "why": "widen-proof-drivers-r6-C2-1: the gate skips on the word `run` too, so the real seam test skips on every tree -- ORCH-513's own symptom, with every test green; the gate trio's run case reads the kind it caught and turns red instead of slipping past as a skip."
+ },
+ {
+  "id": "cmd-path-call-naked-reached",
+  "file": "next/tests/unit/test_proof_drivers_cmd.py",
+  "old": "    done = _run(next_tree, [str(script), \"--dir\", str(tmp_path / \"x\"),\n                            \"--claude\", str(old), \"--claude-home\", str(home)], {})",
+  "new": "    done = _run(next_tree, [str(script), \"--dir\", str(tmp_path / \"x\")],\n                {\"PYTEST_CURRENT_TEST\": \"\"})",
+  "tests": [
+   "tests/unit/test_proof_drivers_cmd.py::test_cm_claude_floor_refusal"
+  ],
+  "why": "widen-proof-drivers-r2-C2-2: the flags of the call are gone and the child's PYTEST_CURRENT_TEST is emptied, so main()'s pytest refusal stands down and the run asks the PATH for claude -- the fixture's stand-ins log the call and answer a version under the floor, and the test fails on their log at teardown."
+ },
+ {
+  "id": "cmd-guard-name-test-narrow",
+  "file": "next/tests/unit/test_proof_drivers_cmd.py",
+  "old": "                if (isinstance(inner, ast.Name)\n                        and inner.id == \"CMD\"):\n",
+  "new": "                if (isinstance(inner, ast.BinOp)\n                        and isinstance(inner.left, ast.Name)\n                        and inner.left.id == \"CMD\"):\n",
+  "tests": [
+   "tests/unit/test_proof_drivers_cmd.py::test_the_reading_guard_scores_every_shape_of_the_command"
+  ],
+  "why": "widen-proof-drivers-r2-C2-2: the name test reads only the join's left operand again, so a starred splat, a bare CMD, a right-hand join and a join wrapped in list() slip the scan -- the synthetic source of the named test scores four shapes fewer and turns red."
+ },
+ {
+  "id": "cmd-stand-in-log-unquoted",
+  "file": "next/tests/unit/proof_drivers_world.py",
+  "old": "            f\"printf '%s\\\\n' \\\"$*\\\" >> {shlex.quote(str(log))}\\n\"\n",
+  "new": "            f\"printf '%s\\\\n' \\\"$*\\\" >> {log}\\n\"\n",
+  "tests": [
+   "tests/unit/test_proof_drivers_cmd.py::test_the_stand_in_log_path_is_quoted"
+  ],
+  "why": "co-final-product-160-C1-1: the stand-in's log path stands unquoted in the script again, so a log beside a folder whose name holds a space gathers nothing -- the named test's log stays empty and a stray file of the path's first word appears beside the folder."
+ },
+ {
+  "id": "cmd-slim-names-the-fixture-folder",
+  "file": "next/tests/unit/test_proof_drivers_cmd.py",
+  "old": "    slim = f\"{slim_bin}:/usr/bin:/bin\"\n",
+  "new": "    slim = f\"{os.environ['PATH'].split(os.pathsep)[0]}:{slim_bin}:/usr/bin:/bin\"\n",
+  "tests": [
+   "tests/unit/test_proof_drivers_cmd.py::test_cm_refusals_without_claude_on_the_path"
+  ],
+  "why": "co-final-product-160-C1-2: the front of the child's PATH is the autouse fixture's own stand-in folder, whose claude answers -- the test's own assertion that no claude resolves on the slimmed PATH fails, on every machine."
+ },
+ {
+  "id": "cmd-world-imports-pytest-again",
+  "file": "next/tests/unit/proof_drivers_world.py",
+  "old": "if __name__ != \"__main__\":\n    import pytest\n",
+  "new": "import pytest\nif __name__ != \"__main__\":\n",
+  "tests": [
+   "tests/unit/test_proof_drivers_cmd.py::test_the_world_script_pays_no_pytest_import"
+  ],
+  "why": "co-final-product-160-C1-4: the import stands at module level again, so the wrapper's every turn -- the world file runs once per session turn -- pays the pytest import, and the named test reads its module on the turn's -X importtime stderr."
+ },
+ {
+  "id": "cmd-refusing-path-log-unquoted",
+  "file": "next/tests/unit/test_proof_drivers_cmd.py",
+  "old": "            f\"printf '%s\\\\n' \\\"$*\\\" >> {shlex.quote(str(log))}\\n\"\n",
+  "new": "            f\"printf '%s\\\\n' \\\"$*\\\" >> {log}\\n\"\n",
+  "tests": [
+   "tests/unit/test_proof_drivers_cmd.py::test_the_refusing_path_logs_where_it_says"
+  ],
+  "why": "co-final-product-160-C2-1: the refusing stand-ins of the command file's _refusing_path write their log's path unquoted again, so under a folder whose name holds a character the shell reads nothing is logged -- the named test's root holds every character a shell reads in a word (a blank, a tab, a newline, both quotes, a dollar sign, a backquote, a backslash before a dollar sign, and ; & | < > ( ) * ? [ ] # ~ ! { } ^), and its logs stay empty where each stand-in was asked once -- and the empty logs that three tests of the refusal hold against a dropped refusal measure nothing in a temp folder so named."
+ },
+ {
+  "id": "dr-refusing-path-log-unquoted",
+  "file": "next/tests/unit/test_proof_drivers_driver.py",
+  "old": "            f\"printf '%s\\\\n' \\\"$*\\\" >> {shlex.quote(str(log))}\\n\"\n",
+  "new": "            f\"printf '%s\\\\n' \\\"$*\\\" >> {log}\\n\"\n",
+  "tests": [
+   "tests/unit/test_proof_drivers_driver.py::test_the_refusing_path_logs_where_it_says"
+  ],
+  "why": "co-final-product-160-C2-1, the driver file's half: the refusing stand-ins of the driver file's _refusing_path write their log's path unquoted again, so under a folder whose name holds a character the shell reads nothing is logged: the named test's root holds every character a shell reads in a word (a blank, a tab, a newline, both quotes, a dollar sign, a backquote, a backslash before a dollar sign, and ; & | < > ( ) * ? [ ] # ~ ! { } ^), and its logs stay empty where each stand-in was asked once."
+ },
+ {
+  "id": "cmd-stand-in-log-leaves-its-folder",
+  "file": "next/tests/unit/proof_drivers_world.py",
+  "old": "        log = log_dir / f\"stand-in-path-{name}.log\"\n",
+  "new": "        log = log_dir.parent / f\"stand-in-path-{name}.log\"\n",
+  "tests": [
+   "tests/unit/test_proof_drivers_cmd.py::test_the_stand_in_log_path_is_quoted"
+  ],
+  "why": "co-final-product-160-C2-3: the fixture's writer puts each stand-in's log one folder above the folder it was given, under the same name -- the stand-ins still log and the quoting still holds, and the named test fails because the log it is handed no longer stands in the folder it gave (a log that leaves its folder went unseen while the test took those two names as known files beside the folder)."
+ },
+ {
+  "id": "cmd-refusing-path-log-dollar-alone-escaped",
+  "file": "next/tests/unit/test_proof_drivers_cmd.py",
+  "old": "            f\"printf '%s\\\\n' \\\"$*\\\" >> {shlex.quote(str(log))}\\n\"\n",
+  "new": "            f\"printf '%s\\\\n' \\\"$*\\\" >> \\\"{str(log).replace('$', chr(92) + '$')}\\\"\\n\"\n",
+  "tests": [
+   "tests/unit/test_proof_drivers_cmd.py::test_the_refusing_path_logs_where_it_says"
+  ],
+  "why": "co-final-product-160-C2-1, the second form of its repair: the refusing stand-ins of the command file's _refusing_path write their log's path in double quotes with each dollar sign escaped and nothing more, so under a folder whose name holds a double quote or a backquote the script dies and nothing is logged; the named test's root holds both, and its logs stay empty where each stand-in was asked once. With the root of the repair's first form (a blank, an apostrophe and a dollar sign alone) this break left the named test green, and under a temp folder named with a double quote the empty logs of test_cm_default_claude_refused_under_a_test then measured nothing."
+ },
+ {
+  "id": "dr-refusing-path-log-dollar-alone-escaped",
+  "file": "next/tests/unit/test_proof_drivers_driver.py",
+  "old": "            f\"printf '%s\\\\n' \\\"$*\\\" >> {shlex.quote(str(log))}\\n\"\n",
+  "new": "            f\"printf '%s\\\\n' \\\"$*\\\" >> \\\"{str(log).replace('$', chr(92) + '$')}\\\"\\n\"\n",
+  "tests": [
+   "tests/unit/test_proof_drivers_driver.py::test_the_refusing_path_logs_where_it_says"
+  ],
+  "why": "co-final-product-160-C2-1, the second form of its repair, the driver file's half: the refusing stand-ins of the driver file's _refusing_path write their log's path in double quotes with each dollar sign escaped and nothing more, so under a folder whose name holds a double quote or a backquote the script dies and nothing is logged; the named test's root holds both, and its logs stay empty where each stand-in was asked once (with the root of the repair's first form this break left the named test green)."
+ },
+ {
+  "id": "cmd-refusing-path-log-escaper-knows-six-characters",
+  "file": "next/tests/unit/test_proof_drivers_cmd.py",
+  "old": "            f\"printf '%s\\\\n' \\\"$*\\\" >> {shlex.quote(str(log))}\\n\"\n",
+  "new": "            f\"printf '%s\\\\n' \\\"$*\\\" >> {''.join(chr(39) + c + chr(39) if c == chr(10) else (chr(92) + c if c in (chr(32) + chr(39) + chr(36) + chr(34) + chr(96) + chr(92)) else c) for c in str(log))}\\n\"\n",
+  "tests": [
+   "tests/unit/test_proof_drivers_cmd.py::test_the_refusing_path_logs_where_it_says"
+  ],
+  "why": "co-final-product-160-C2-1, the second form of its repair: the refusing stand-ins of the command file's _refusing_path write their log's path through an escaper that knows six characters (a backslash before a blank, an apostrophe, a dollar sign, a double quote, a backquote and a backslash, and a newline in single quotes) and leaves every other character bare, so under a folder whose name holds a tab, a semicolon, an ampersand, a bar, an angle bracket or a parenthesis nothing is logged; the named test's root holds them all, and its logs stay empty where each stand-in was asked once. A root of the seven characters the independent reviewer named (a blank, an apostrophe, a dollar sign, a double quote, a backquote, a backslash before a dollar sign and a newline) left this break green, and under a temp folder named with a semicolon the empty logs of test_cm_default_claude_refused_under_a_test then measured nothing."
+ },
+ {
+  "id": "dr-refusing-path-log-escaper-knows-six-characters",
+  "file": "next/tests/unit/test_proof_drivers_driver.py",
+  "old": "            f\"printf '%s\\\\n' \\\"$*\\\" >> {shlex.quote(str(log))}\\n\"\n",
+  "new": "            f\"printf '%s\\\\n' \\\"$*\\\" >> {''.join(chr(39) + c + chr(39) if c == chr(10) else (chr(92) + c if c in (chr(32) + chr(39) + chr(36) + chr(34) + chr(96) + chr(92)) else c) for c in str(log))}\\n\"\n",
+  "tests": [
+   "tests/unit/test_proof_drivers_driver.py::test_the_refusing_path_logs_where_it_says"
+  ],
+  "why": "co-final-product-160-C2-1, the second form of its repair, the driver file's half: the refusing stand-ins of the driver file's _refusing_path write their log's path through an escaper that knows six characters (a backslash before a blank, an apostrophe, a dollar sign, a double quote, a backquote and a backslash, and a newline in single quotes) and leaves every other character bare, so under a folder whose name holds a tab, a semicolon, an ampersand, a bar, an angle bracket or a parenthesis nothing is logged; the named test's root holds them all, and its logs stay empty where each stand-in was asked once (a root of the seven characters the independent reviewer named left this break green)."
  }
 ]

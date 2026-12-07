@@ -14,6 +14,9 @@ from pathlib import Path
 from tests.e2e.proofs import projects as PJ
 from tests.e2e.proofs.junit_red import check_fix_red_reads_junit
 
+# widen-proof-drivers-r2-C2-2: the PATH stand-ins around every test here
+from tests.unit.proof_drivers_world import claude_stand_ins_on_path  # noqa: F401
+
 CYCLE = "c-1"
 
 

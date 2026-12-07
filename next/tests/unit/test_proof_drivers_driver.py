@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import json
 import os
+import shlex
 from pathlib import Path
 
 import pytest
@@ -18,6 +19,9 @@ import pytest
 from tests.e2e.proofs import record as RC
 from tests.e2e.proofs.driver import Driver, Stop
 from tests.e2e.proofs.script import load as load_script
+
+# widen-proof-drivers-r2-C2-2: the PATH stand-ins around every test here
+from tests.unit.proof_drivers_world import claude_stand_ins_on_path  # noqa: F401
 
 SCRIPT = """
 proof = "tiny"
@@ -912,7 +916,9 @@ def _refusing_path(tmp_path):
     ``claude`` and ``claude-code`` (widen-proof-drivers-r2-C2-1: a drifted
     default spells the second, and the PATH would answer it): each records
     the calls it is asked for and refuses; a test of the refusal holds the
-    empty logs against a dropped refusal."""
+    empty logs against a dropped refusal. The log's path stands quoted
+    in the script (co-final-product-160-C2-1): a folder whose name holds
+    a blank gathers its own calls."""
     folder = tmp_path / "refusing-path"
     folder.mkdir(exist_ok=True)
     logs = []
@@ -921,7 +927,7 @@ def _refusing_path(tmp_path):
         binary = folder / name
         binary.write_text(
             "#!/bin/sh\n"
-            f"printf '%s\\n' \"$*\" >> {log}\n"
+            f"printf '%s\\n' \"$*\" >> {shlex.quote(str(log))}\n"
             "echo 'stand-in: refusing to start claude'\n"
             "exit 1\n",
             encoding="utf-8",
@@ -936,3 +942,37 @@ def _log_lines(log):
         return []
     return [line for line in log.read_text(encoding="utf-8").splitlines()
             if line.strip()]
+
+
+def test_the_refusing_path_logs_where_it_says(tmp_path):
+    """co-final-product-160-C2-1, the driver file's half: the refusing
+    stand-ins of ``_refusing_path`` write their log's path quoted whole,
+    so a folder whose name holds every character a shell reads in a
+    word (a blank, a tab, a newline, both quotes, a dollar sign, a
+    backquote, a backslash before a dollar sign, and ; & | < > ( ) * ?
+    [ ] # ~ ! { } ^) gathers its own calls, and nothing spills beside
+    the folder. The table's three rows of this test (the path bare;
+    the path in double quotes with each dollar sign escaped; an escaper
+    that knows six characters and leaves the rest bare) each leave
+    these logs empty: under each, a temp folder named with a character
+    that quoting leaves to the shell makes the empty logs the tests of
+    the refusal hold against a dropped refusal no measure."""
+    import subprocess
+
+    odd = "a b'c$d\"e`f\\$g\nh\ti;j&k|l<m>n(o)p*q?r[s]t#u~v!w{x}y^z"
+    root = tmp_path / odd
+    root.mkdir()
+    folder, logs = _refusing_path(root)
+    for name in ("claude", "claude-code"):
+        subprocess.run([str(folder / name), "--version"], capture_output=True,
+                       text=True, timeout=60, cwd=tmp_path)
+    for log in logs:
+        assert log.parent == root, f"the log left its folder: {log}"
+        assert _log_lines(log) == ["--version"], (str(log), _log_lines(log))
+    assert sorted(p.name for p in root.iterdir()) == [
+        "refusing-path", "refusing-path-claude-code.log",
+        "refusing-path-claude.log"], sorted(p.name for p in root.iterdir())
+    known = {odd, "stand-in-path"}
+    strangers = [p.name for p in tmp_path.iterdir() if p.name not in known]
+    assert strangers == [], (
+        f"the stand-ins wrote beside their folder: {strangers}")

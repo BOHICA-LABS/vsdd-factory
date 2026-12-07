@@ -27,6 +27,9 @@ from tests.e2e.fixtures.load import E2E as LOAD_E2E
 from tests.e2e.proofs import projects as PJ
 from tests.e2e.proofs import script as SC
 
+# widen-proof-drivers-r2-C2-2: the PATH stand-ins around every test here
+from tests.unit.proof_drivers_world import claude_stand_ins_on_path  # noqa: F401
+
 RECIPES = PJ.RECIPES
 
 #: a finding line as the sample's tools print it: ``path:line: message``

@@ -1,0 +1,8 @@
+[
+ {
+  "id": "widen-proof-drivers-r2-C2-2",
+  "outcome": "not-fixed",
+  "what_was_done": "Confirmed in part, one part not built as the rider says. What holds, measured by the confirmer in a --no-hardlinks clone of the mark e33c9ee8, through the queue: the three shapes of the finding (`argv = [...]; subprocess.run(CMD + argv)`, `subprocess.run([*CMD, script, '--dir', 'd'])`, `subprocess.run(['uv', 'run', '--no-sync', 'python', '-B', 'tests/e2e/proofs/run.py', 'x'])`) pass the base guard of 51ab7404 (1 passed in 0.73s) and fail the widened guard naming all three lines (1 failed in 0.84s); --setup-plan shows claude_stand_ins_on_path set up for every test of the seven files (43/31/15/22/14/30/8, none skipped); row cmd-path-call-naked-reached held by itself (1 passed, 1 error: 'the test reached a PATH stand-in: --version') and in the whole table (99/99); with the fixture's teardown neutered the same row is not held (1 passed), and with the import dropped from test_proof_drivers_junit.py the guard fails by name. What is still wrong: the rider widens the guard so that 'any Name CMD, Starred CMD or string tests/e2e/proofs/run.py outside the _run helper counts as a call that must spell both flags'; _carries_the_command counts a Name CMD only as the LEFT operand of a BinOp (inner.left.id == 'CMD'). Measured: a helper appended to test_proof_drivers_cmd.py holding `subprocess.run(CMD)`, `subprocess.run(['env', 'A=1'] + CMD + [str(script), '--dir', 'd'])` and `subprocess.run(list(CMD) + [str(script), '--dir', 'd'])` passes the widened guard (1 passed in 0.82s); the second is the 'CMD name in a join' the guard's new docstring says it catches.",
+  "where": "next/tests/unit/test_proof_drivers_cmd.py"
+ }
+]

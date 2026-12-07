@@ -47,6 +47,7 @@ import argparse
 import json
 import os
 import secrets
+import shlex
 import sys
 import time
 from pathlib import Path
@@ -367,6 +368,73 @@ def write_wrapper(directory: Path) -> Path:
     )
     wrapper.chmod(0o755)
     return wrapper
+
+
+def _logged_calls(log: Path) -> list[str]:
+    """The calls a stand-in recorded: none, when nothing reached for it."""
+    if not log.is_file():
+        return []
+    return [line for line in log.read_text(encoding="utf-8").splitlines()
+            if line.strip()]
+
+
+def write_logging_stand_ins(folder: Path, log_dir: Path) -> list[Path]:
+    """The two logging stand-ins the autouse fixture installs: ``claude``
+    and ``claude-code`` written into ``folder``, each recording its
+    arguments in its own log under ``log_dir``, answering a version under
+    the roster's floor and failing. The log's path stands quoted in the
+    script (co-final-product-160-C1-1): a folder whose name holds a space
+    gathers its own calls and spills nothing beside it."""
+    folder.mkdir(parents=True, exist_ok=True)
+    logs: list[Path] = []
+    for name in ("claude", "claude-code"):
+        log = log_dir / f"stand-in-path-{name}.log"
+        binary = folder / name
+        binary.write_text(
+            "#!/bin/sh\n"
+            f"printf '%s\\n' \"$*\" >> {shlex.quote(str(log))}\n"
+            "echo 'claude 1.0.0 (a refusing stand-in)'\n"
+            "exit 1\n",
+            encoding="utf-8",
+        )
+        binary.chmod(0o755)
+        logs.append(log)
+    return logs
+
+
+# co-final-product-160-C1-4: this module is also the tests' --claude
+# program -- write_wrapper execs it once per session turn of every test
+# that plays the command -- and a turn pays no pytest import: the import
+# and the autouse fixture stand behind this gate.
+if __name__ != "__main__":
+    import pytest
+
+    @pytest.fixture(autouse=True)
+    def claude_stand_ins_on_path(tmp_path):
+        """widen-proof-drivers-r2-C2-2: the guarantee measured, not spelled.
+        Every test of the proof-driver files runs with a folder first on
+        ``os.environ['PATH']`` whose ``claude`` and ``claude-code`` stand-ins
+        record every call they are asked for and refuse -- they answer a
+        version under the roster's floor, so a run that reaches one reads the
+        product's own refusal. At teardown the test fails when a stand-in was
+        asked for anything, whatever the spelling of the call that reached for
+        it: a test that names its ``--claude`` never consults the folder, and
+        a test that hands the PATH to its own refusing folder holds it first.
+        The reading guard of ``test_proof_drivers_cmd.py`` stays the second
+        layer. The files pull this fixture in by import, one line each -- a
+        conftest is not theirs to hold."""
+        folder = tmp_path / "stand-in-path"
+        logs = write_logging_stand_ins(folder, tmp_path)
+        keeper = os.environ.get("PATH", "")
+        os.environ["PATH"] = f"{folder}{os.pathsep}{keeper}"
+        try:
+            yield logs
+        finally:
+            os.environ["PATH"] = keeper
+            spoken = [line for log in logs for line in _logged_calls(log)]
+            if spoken:
+                raise AssertionError("the test reached a PATH stand-in: "
+                                     + "; ".join(spoken))
 
 
 if __name__ == "__main__":

@@ -16,6 +16,9 @@ from tests.e2e.proofs import projects as PJ
 from tests.e2e.proofs import script as SC
 from tests.e2e.proofs.projects import RECIPES
 
+# widen-proof-drivers-r2-C2-2: the PATH stand-ins around every test here
+from tests.unit.proof_drivers_world import claude_stand_ins_on_path  # noqa: F401
+
 SCRIPTS = Path(SC.__file__).resolve().parent / "scripts"
 
 VALID = """

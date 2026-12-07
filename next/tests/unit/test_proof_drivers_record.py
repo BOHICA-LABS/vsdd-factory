@@ -13,6 +13,9 @@ from tests.e2e import run as RN
 from tests.e2e.proofs import record as RC
 from tests.e2e.proofs.record import Bookkeeper
 
+# widen-proof-drivers-r2-C2-2: the PATH stand-ins around every test here
+from tests.unit.proof_drivers_world import claude_stand_ins_on_path  # noqa: F401
+
 KEYS = {"schema", "proof", "recipe", "script", "commit", "dirty", "project", "tier",
         "claude_version", "total_usd", "state", "stop", "phase", "turns", "snapshots",
         "origin", "checks", "totals", "kept", "watch_faults"}

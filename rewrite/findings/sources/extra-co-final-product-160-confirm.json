@@ -1,0 +1,42 @@
+[
+ {
+  "id": "co-final-product-160-C1-1",
+  "origin": "co-final-product-160, confirmation",
+  "severity": "major",
+  "where": "next/tests/unit/proof_drivers_world.py",
+  "problem": "Caused by the fix of widen-proof-drivers-r2-C2-2. The stand-ins that claude_stand_ins_on_path writes put the log path into their shell text unquoted: printf '%s\\n' \"$*\" >> {log}. When the test's tmp_path holds a space, the redirect goes to the part of the path before the space and the rest becomes an argument of printf. The test's log stays empty, the fixture passes, and the stand-in appends to a file outside the test's folder. Measured in a clone of the mark e33c9ee8, through the queue, with row cmd-path-call-naked-reached applied: with TMPDIR=/tmp/co-final-product-160.cRjwjV/tmp the test gives 1 passed, 1 error ('the test reached a PATH stand-in: --version'); with TMPDIR='/tmp/co-final-product-160.cRjwjV/sp ace' it gives 1 passed. A stray file /tmp/co-final-product-160.cRjwjV/sp appeared, holding '--version' and 'ace/pytest-of-jmagady/pytest-0/test_cm_claude_floor_refusal0/stand-in-path-claude.log'. So the measured guarantee passes when it cannot measure, under the environment of the reviewer's step 12, and it writes outside its folder. Not on the path of ordinary use.",
+  "proposed_resolution": "In next/tests/unit/proof_drivers_world.py, move the writing of the stand-ins into a helper, for example write_logging_stand_ins(folder, log_dir) -> list[Path], which claude_stand_ins_on_path calls. The helper writes each log path with shlex.quote(str(log)), so the line reads printf '%s\\n' \"$*\" >> <quoted path>. Add a test in next/tests/unit/test_proof_drivers_cmd.py that builds the stand-ins in tmp_path / \"a b'c\" and runs each one by its full path with one argument. It asserts that the stand-in's log in that folder holds the argument, and that nothing else (no tmp_path / 'a') stands in tmp_path beside the folder. Add a row to next/tests/unit/proof_drivers_breaks.json whose new text drops the shlex.quote, naming that test.",
+  "packages": ["E3", "E4"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-160-C1-2",
+  "origin": "co-final-product-160, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/test_proof_drivers_cmd.py",
+  "problem": "Not caused by the fix: the test came with the landed file. The fix's measured guarantee does not reach this test. test_cm_refusals_without_claude_on_the_path gives its child PATH = str(Path(shutil.which('uv')).parent) + ':/usr/bin:/bin'. The fixture's stand-in folder is not on that PATH. On this worker uv's folder holds the person's real claude. Measured without starting anything: shutil.which('claude', path=slim) gives /Users/jmagady/.local/bin/claude (a link to /Users/jmagady/.local/share/claude/versions/2.1.337). So the test's name ('without claude on the path') is false here. The fixture docstring's promise, that a test which reaches a PATH program fails 'whatever the spelling of the call', does not hold for a test that builds its PATH from scratch. Only the queue's cover keeps the program from running. The notes' rule (ORCH-1028) also forbids a PATH that names uv's own folder. Not on the path of ordinary use.",
+  "proposed_resolution": "In test_cm_refusals_without_claude_on_the_path, link uv alone into tmp_path / 'bin' (os.symlink(shutil.which('uv'), tmp_path / 'bin' / 'uv')) and set slim = f\"{tmp_path / 'bin'}:/usr/bin:/bin\". Before the run, assert shutil.which('claude', path=slim) is None and shutil.which('claude-code', path=slim) is None, so the test's name holds on every machine. Add a row to next/tests/unit/proof_drivers_breaks.json whose new text puts the fixture's folder (os.environ['PATH'].split(os.pathsep)[0]) at the front of slim, naming the test. The new assertion then fails on every machine.",
+  "packages": ["E3", "E4"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-160-C1-3",
+  "origin": "co-final-product-160, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/test_proof_drivers_junit.py",
+  "problem": "Caused by the fix of widen-proof-drivers-r2-C2-2. Four files outside the round's lines were changed: next/tests/unit/test_proof_drivers_junit.py, test_proof_drivers_projects.py, test_proof_drivers_record.py and test_proof_drivers_script.py, one import line each. In wave-3/paths.txt they are lines of proof-drivers ('own'), and no co-final-product-160 line names them. The rider asks for them ('used by every next/tests/unit/test_proof_drivers_*.py file'; the notes: 'the files import the world module'). But the notes also say that a file outside the lines which an entry needs is named in the return with the reason, and left. The fixer's account describes the six imports without saying that four of them are outside the lines, while it does name tests/cross/test_proof_drivers__proof_green.py as outside the lines and leaves it. No other round's lines name the four files (grep of wave-*/paths.txt), and the four files run green with the import (80 passed, 1 xfailed, the landed strict xfail at projects:570).",
+  "proposed_resolution": "The next fixer names the four files in its return as outside the lines, with the reason (the rider's demand, which the guard's watched list now holds). The orchestrating session either adds 'co-final-product-160 hunk' lines for them in rewrite/plans/widen/wave-3/paths.txt, or the four imports are reverted, watched in test_the_tests_always_name_a_stand_in is narrowed to the files on the lines, and the four files are named for proof-drivers (E3, E4) as left-for-builder with the same one-line import as the resolution.",
+  "packages": ["E3", "E4"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-160-C1-4",
+  "origin": "co-final-product-160, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/proof_drivers_world.py",
+  "problem": "Caused by the fix of widen-proof-drivers-r2-C2-2. The fix added 'import pytest' at the top of proof_drivers_world.py. That module is also the tests' --claude program: write_wrapper writes exec <python> -B proof_drivers_world.py \"$@\", which runs once for every session turn of every test that plays the command. So every start of the stand-in now imports pytest. Measured with next/.venv/bin/python -B under this worker's load: 0.42 to 0.56 s for -c 'import pytest' against 0.02 s for -c 'pass', three times each. No behaviour changes, but every stand-in turn pays the cost.",
+  "proposed_resolution": "In next/tests/unit/proof_drivers_world.py, import pytest and define claude_stand_ins_on_path only when the module is imported, not when it runs as the stand-in: put both under 'if __name__ != \"__main__\":' at module level, which keeps the one-line import of the seven test files working. Add a test in next/tests/unit/test_proof_drivers_cmd.py that runs [sys.executable, '-B', '-X', 'importtime', <the world file>] with a turn's argv and no PROOF_WORLD, and asserts that no import line of its stderr names pytest. Add a row to next/tests/unit/proof_drivers_breaks.json whose new text moves the import back to the top, naming that test.",
+  "packages": ["E3", "E4"],
+  "on_slice_path": false
+ }
+]

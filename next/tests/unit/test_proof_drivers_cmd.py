@@ -21,6 +21,11 @@ import pytest
 from tests.e2e.proofs import record as RC
 from tests.e2e.proofs import run as run_module
 
+# widen-proof-drivers-r2-C2-2: the PATH stand-ins around every test here
+from tests.unit import proof_drivers_world
+from tests.unit.proof_drivers_world import (claude_stand_ins_on_path,  # noqa: F401
+                                            write_logging_stand_ins)
+
 CMD = ["uv", "run", "--no-sync", "python", "-B", "tests/e2e/proofs/run.py"]
 
 SCRIPT = """proof = "tiny"
@@ -108,7 +113,11 @@ def _refusing_path(tmp_path: Path) -> tuple[Path, tuple[Path, Path]]:
     never reach a real program, also when their own break row drops it).
     Two names, ``claude`` and ``claude-code`` (widen-proof-drivers-r2-C2-1:
     a drifted default spells the second, and the PATH would answer it).
-    Returns the folder and the two logs the stand-ins append to."""
+    Returns the folder and the two logs the stand-ins append to. The
+    log's path stands quoted in the script (co-final-product-160-C2-1):
+    a folder whose name holds a blank gathers its own calls."""
+    import shlex
+
     folder = tmp_path / "refusing-path"
     folder.mkdir(exist_ok=True)
     logs: list[Path] = []
@@ -117,7 +126,7 @@ def _refusing_path(tmp_path: Path) -> tuple[Path, tuple[Path, Path]]:
         binary = folder / name
         binary.write_text(
             "#!/bin/sh\n"
-            f"printf '%s\\n' \"$*\" >> {log}\n"
+            f"printf '%s\\n' \"$*\" >> {shlex.quote(str(log))}\n"
             "echo 'stand-in: refusing to start claude'\n"
             "exit 1\n",
             encoding="utf-8",
@@ -141,6 +150,158 @@ def _run(next_dir: Path, argv: list[str], env: dict) -> subprocess.CompletedProc
     environment.update(env)
     return subprocess.run(CMD + argv, cwd=next_dir, capture_output=True, text=True,
                           env=environment, timeout=600)
+
+
+def _call_problems(source: str, filename: str) -> list[str]:
+    """The calls of the command in one file's source that name no
+    ``--claude``/``--claude-home`` pair: the reading guard's scan, a
+    module-level function of the source text so a synthetic source is
+    scored too (widen-proof-drivers-r2-C2-2). The shapes are read equally:
+    the calls by name (``_run``, ``_parse``, ``run_module.main``), a
+    ``CMD + [...]`` join, a ``sh -c`` resume line, and -- carried by
+    shape, not by the name it is typed through -- any use of the ``CMD``
+    name or of the runner script's own path, outside the ``_run`` helper
+    whose callers are read as ``_run`` calls."""
+    import ast
+
+    tree = ast.parse(source)
+    found: dict[int, str] = {}
+
+    def _note(node: ast.Call, message: str) -> None:
+        """One problem per line the call stands in: a call nested in
+        another (``list(CMD)`` in a join) is judged with its carrier."""
+        found.setdefault(node.lineno, message)
+
+    def _spoken(node: ast.expr) -> set[str]:
+        """The string literals of one argument, its literal list and tuple
+        members and joins included; calls (``str(...)``) are not entered."""
+        found: set[str] = set()
+        for inner in ast.walk(node):
+            if isinstance(inner, ast.Call):
+                continue
+            if isinstance(inner, ast.Constant) and isinstance(inner.value, str):
+                found.add(inner.value)
+        return found
+
+    def _function_of(owners: dict, node: ast.AST):
+        return owners.get(id(node))
+
+    def _cmd_literal(node: ast.expr):
+        """The constants a ``CMD + [...]`` argument spells, or None for any
+        other shape -- ``CMD + argv`` in a helper spells none and is not
+        read here: the helper's callers are checked as ``_run`` calls."""
+        if not (isinstance(node, ast.BinOp) and isinstance(node.left, ast.Name)
+                and node.left.id == "CMD"):
+            return None
+        spoken = _spoken(node.right)
+        return spoken or None
+
+    def _resume_holder(node: ast.Call):
+        """The variable a ``["sh", "-c", NAME]`` call reads, or None."""
+        first = node.args[0] if node.args else None
+        if not (isinstance(first, ast.List) and len(first.elts) == 3):
+            return None
+        sh, dash, given = first.elts
+        if (isinstance(sh, ast.Constant) and sh.value == "sh"
+                and isinstance(dash, ast.Constant) and dash.value == "-c"
+                and isinstance(given, ast.Name)):
+            return given.id
+        return None
+
+    def _resume_lines(function, holder: str) -> list[str]:
+        """The constant parts of every f-string the function's assignments
+        join into ``holder``."""
+        found: list[str] = []
+        for stmt in ast.walk(function):
+            if (isinstance(stmt, ast.Assign)
+                    and isinstance(stmt.value, ast.JoinedStr)
+                    and any(isinstance(target, ast.Name) and target.id == holder
+                            for target in stmt.targets)):
+                found.append("".join(
+                    piece.value for piece in ast.walk(stmt.value)
+                    if isinstance(piece, ast.Constant)
+                    and isinstance(piece.value, str)))
+        return found
+
+    def _of_the_helper(owners: dict, node: ast.AST) -> bool:
+        """True for a call inside a file's ``_run`` helper: the helper
+        builds the command its callers are judged on and spells none of
+        the flags itself (widen-proof-drivers-r2-C2-2)."""
+        owner = _function_of(owners, node)
+        return owner is not None and owner.name == "_run"
+
+    def _carries_the_command(node: ast.Call) -> bool:
+        """widen-proof-drivers-r2-C2-2: the command recognised by shape,
+        not by the name it is typed through -- a ``CMD`` name anywhere
+        among the call's arguments (a join either side, a starred splat,
+        a bare name, a wrapping ``list()``), or the runner script's own
+        path among the constants."""
+        for arg in (*node.args, *(keyword.value for keyword in node.keywords)):
+            for inner in ast.walk(arg):
+                if (isinstance(inner, ast.Name)
+                        and inner.id == "CMD"):
+                    return True
+                if (isinstance(inner, ast.Constant)
+                        and inner.value == "tests/e2e/proofs/run.py"):
+                    return True
+        return False
+
+    owners: dict[int, ast.FunctionDef] = {}
+    for node in ast.walk(tree):
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            for inner in ast.walk(node):
+                owners[id(inner)] = node
+    for node in ast.walk(tree):
+        if not isinstance(node, ast.Call):
+            continue
+        name = node.func.attr if isinstance(node.func, ast.Attribute) \
+            else getattr(node.func, "id", "")
+        words: set[str] = set()
+        for arg in (*node.args, *(k.value for k in node.keywords)):
+            words |= _spoken(arg)
+        command_call = name in ("_run", "_parse") or (
+            isinstance(node.func, ast.Attribute)
+            and isinstance(node.func.value, ast.Name)
+            and node.func.value.id == "run_module"
+            and name == "main")
+        if command_call:
+            if "--claude" not in words or "--claude-home" not in words:
+                owner = _function_of(owners, node)
+                body = ast.dump(owner) if owner is not None else ""
+                refusal_test = "default claude is not played" in body
+                if not refusal_test:
+                    _note(node, f"{name}() names no "
+                                "--claude/--claude-home pair")
+        elif (pair := _cmd_literal(node.args[0] if node.args else None)) is not None:
+            # a subprocess.run(CMD + [...]) call: the flags must stand in
+            # the command the call spells
+            if "--claude" not in pair or "--claude-home" not in pair:
+                _note(node, f"{name}(CMD + ...) names no "
+                            "--claude/--claude-home pair")
+        elif (holder := _resume_holder(node)) is not None:
+            # a sh -c resume line: the line the variable joins spells
+            # both flags, as the command's own resume line rides them
+            owner = _function_of(owners, node)
+            lines = _resume_lines(owner, holder) if owner is not None else []
+            if not any("--claude " in one and "--claude-home " in one
+                       for one in lines):
+                _note(node, f"{name}(sh -c {holder}) spells no resume line "
+                            "with --claude/--claude-home")
+        elif (not _of_the_helper(owners, node)
+              and _carries_the_command(node)):
+            # widen-proof-drivers-r2-C2-2: a call that carries the
+            # command by shape spells both flags however it is built
+            if "--claude" not in words or "--claude-home" not in words:
+                _note(node, f"{name}() carries the command and names no "
+                            "--claude/--claude-home pair")
+        elif name == "Driver" and "claude_bin" not in \
+                {keyword.arg for keyword in node.keywords}:
+            owner = _function_of(owners, node)
+            body = ast.dump(owner) if owner is not None else ""
+            if "Recorder" not in body and "run_attempt" not in body:
+                _note(node, "Driver() names no claude_bin, its test "
+                            "replaces no acts")
+    return [f"{filename}:{lineno} {message}" for lineno, message in found.items()]
 
 
 @pytest.fixture()
@@ -1315,6 +1476,15 @@ def test_the_tests_always_name_a_stand_in():
     unless its test replaces the acts (a ``Recorder(``) or ``run_attempt``).
     The forms of the call are read equally: a ``subprocess.run(CMD + [...])``
     and a resume line played through ``sh -c`` must spell both flags too.
+    The call is then recognised by shape as well (widen-proof-drivers-r2-
+    C2-2): a ``CMD`` name in a join, a starred ``[*CMD, ...]``, the runner
+    script's own path among the constants -- outside the ``_run`` helper,
+    whose callers are read as ``_run`` calls -- spells both flags, whatever
+    the spelling around it. And the class is measured, not only read: every
+    test of these files runs under the autouse fixture of
+    ``proof_drivers_world``, whose stand-ins first on the PATH refuse and
+    log, and whose teardown fails the test they answered; each file pulls
+    the fixture in by import, and this guard holds the pulling in.
     Whatever a future call forgets, a test cannot reach the caller's
     claude unnoticed."""
     import ast
@@ -1323,110 +1493,28 @@ def test_the_tests_always_name_a_stand_in():
     seen = sorted(path for path in root.rglob("test_*.py")
                   if "proof_drivers" in path.name)
     assert seen, "the scan found no test file: the rule reads nothing"
+    # widen-proof-drivers-r2-C2-2: every test of the six unit files and of
+    # the cross file this unit holds runs under the stand-in fixture, and
+    # each file pulls it in by an import of its own (a conftest is not the
+    # files' to hold) -- proof_green keeps the wrapper only and is no file
+    # of this round
+    watched = [path for path in seen if path.parent.name == "unit"
+               or path.name == "test_proof_drivers__origin_api_error.py"]
+    assert watched, "the fixture covers no file: the rule reads nothing"
+    for path in watched:
+        pulled = any(
+            isinstance(node, ast.ImportFrom)
+            and node.module == "tests.unit.proof_drivers_world"
+            and any(alias.name == "claude_stand_ins_on_path"
+                    for alias in node.names)
+            for node in ast.parse(path.read_text(encoding="utf-8")).body)
+        assert pulled, (f"{path.name} imports no claude_stand_ins_on_path: "
+                        "a test of the proof drivers runs unheld by the "
+                        "PATH stand-ins")
     problems: list[str] = []
-
-    def _spoken(node: ast.expr) -> set[str]:
-        """The string literals of one argument, its literal list and tuple
-        members and joins included; calls (``str(...)``) are not entered."""
-        found: set[str] = set()
-        for inner in ast.walk(node):
-            if isinstance(inner, ast.Call):
-                continue
-            if isinstance(inner, ast.Constant) and isinstance(inner.value, str):
-                found.add(inner.value)
-        return found
-
-    def _function_of(owners: dict, node: ast.AST):
-        return owners.get(id(node))
-
-    def _cmd_literal(node: ast.expr):
-        """The constants a ``CMD + [...]`` argument spells, or None for any
-        other shape -- ``CMD + argv`` in a helper spells none and is not
-        read here: the helper's callers are checked as ``_run`` calls."""
-        if not (isinstance(node, ast.BinOp) and isinstance(node.left, ast.Name)
-                and node.left.id == "CMD"):
-            return None
-        spoken = _spoken(node.right)
-        return spoken or None
-
-    def _resume_holder(node: ast.Call):
-        """The variable a ``["sh", "-c", NAME]`` call reads, or None."""
-        first = node.args[0] if node.args else None
-        if not (isinstance(first, ast.List) and len(first.elts) == 3):
-            return None
-        sh, dash, given = first.elts
-        if (isinstance(sh, ast.Constant) and sh.value == "sh"
-                and isinstance(dash, ast.Constant) and dash.value == "-c"
-                and isinstance(given, ast.Name)):
-            return given.id
-        return None
-
-    def _resume_lines(function, holder: str) -> list[str]:
-        """The constant parts of every f-string the function's assignments
-        join into ``holder``."""
-        found: list[str] = []
-        for stmt in ast.walk(function):
-            if (isinstance(stmt, ast.Assign)
-                    and isinstance(stmt.value, ast.JoinedStr)
-                    and any(isinstance(target, ast.Name) and target.id == holder
-                            for target in stmt.targets)):
-                found.append("".join(
-                    piece.value for piece in ast.walk(stmt.value)
-                    if isinstance(piece, ast.Constant)
-                    and isinstance(piece.value, str)))
-        return found
-
     for path in seen:
-        tree = ast.parse(path.read_text(encoding="utf-8"))
-        owners: dict[int, ast.FunctionDef] = {}
-        for node in ast.walk(tree):
-            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
-                for inner in ast.walk(node):
-                    owners[id(inner)] = node
-        for node in ast.walk(tree):
-            if not isinstance(node, ast.Call):
-                continue
-            name = node.func.attr if isinstance(node.func, ast.Attribute) \
-                else getattr(node.func, "id", "")
-            words: set[str] = set()
-            for arg in (*node.args, *(k.value for k in node.keywords)):
-                words |= _spoken(arg)
-            command_call = name in ("_run", "_parse") or (
-                isinstance(node.func, ast.Attribute)
-                and isinstance(node.func.value, ast.Name)
-                and node.func.value.id == "run_module"
-                and name == "main")
-            if command_call:
-                if "--claude" not in words or "--claude-home" not in words:
-                    owner = _function_of(owners, node)
-                    body = ast.dump(owner) if owner is not None else ""
-                    refusal_test = "default claude is not played" in body
-                    if not refusal_test:
-                        problems.append(f"{path.name}:{node.lineno} {name}() "
-                                        "names no --claude/--claude-home pair")
-            elif (pair := _cmd_literal(node.args[0] if node.args else None)) is not None:
-                # a subprocess.run(CMD + [...]) call: the flags must stand in
-                # the command the call spells
-                if "--claude" not in pair or "--claude-home" not in pair:
-                    problems.append(f"{path.name}:{node.lineno} {name}(CMD + ...) "
-                                    "names no --claude/--claude-home pair")
-            elif (holder := _resume_holder(node)) is not None:
-                # a sh -c resume line: the line the variable joins spells
-                # both flags, as the command's own resume line rides them
-                owner = _function_of(owners, node)
-                lines = _resume_lines(owner, holder) if owner is not None else []
-                if not any("--claude " in one and "--claude-home " in one
-                           for one in lines):
-                    problems.append(f"{path.name}:{node.lineno} {name}(sh -c "
-                                    f"{holder}) spells no resume line with "
-                                    "--claude/--claude-home")
-            elif name == "Driver" and "claude_bin" not in \
-                    {keyword.arg for keyword in node.keywords}:
-                owner = _function_of(owners, node)
-                body = ast.dump(owner) if owner is not None else ""
-                if "Recorder" not in body and "run_attempt" not in body:
-                    problems.append(f"{path.name}:{node.lineno} Driver() names no "
-                                    "claude_bin, its test replaces no acts")
+        problems.extend(_call_problems(path.read_text(encoding="utf-8"),
+                                       path.name))
     assert not problems, "calls of the command without the stand-in: " \
                          + "; ".join(problems)
 
@@ -1843,8 +1931,16 @@ caps = "w"
     home.mkdir()
     wrapper = _wrapper(tmp_path)
     run_dir = tmp_path / "run"
-    uv = shutil.which("uv")
-    slim = str(Path(uv).parent) + ":/usr/bin:/bin"
+    slim_bin = tmp_path / "bin"
+    slim_bin.mkdir()
+    # co-final-product-160-C1-2: uv alone is linked into the folder -- a
+    # PATH built here names no folder of uv's own (ORCH-1028), so the
+    # person's real claude stays unreachable, and the test's name holds
+    # by measure, not by the queue's cover
+    os.symlink(shutil.which("uv"), slim_bin / "uv")
+    slim = f"{slim_bin}:/usr/bin:/bin"
+    assert shutil.which("claude", path=slim) is None, slim
+    assert shutil.which("claude-code", path=slim) is None, slim
     env = {"CLAUDE_CONFIG_DIR": str(home), "PYTHONDONTWRITEBYTECODE": "1",
            "PATH": slim}
     done = _run(next_tree, [str(script), "--dir", str(run_dir), "--claude",
@@ -2083,3 +2179,103 @@ def test_cm_total_stop_before_the_second_opening_row(tmp_path, next_tree):
         "the first turn keeps its own snapshot n")
     assert stored["turns"][0]["expect"] == "held", (
         "the first turn keeps its own expect")
+
+
+def test_the_reading_guard_scores_every_shape_of_the_command():
+    """widen-proof-drivers-r2-C2-2: the scan is a function of the source,
+    so a synthetic file scores it -- six flagless calls, six problems,
+    whatever the spelling around the command: a join either side, a
+    starred splat, the runner string, the bare name, and a join wrapped
+    in ``list()``."""
+    source = '''
+CMD = ["uv", "run", "--no-sync", "python", "-B", "tests/e2e/proofs/run.py"]
+
+
+def test_one():
+    argv = ["--dir", "d"]
+    subprocess.run(CMD + argv)
+    subprocess.run([*CMD, "script", "--dir", "d"])
+    subprocess.run(["uv", "run", "--no-sync", "python", "-B",
+                    "tests/e2e/proofs/run.py", "x"])
+    subprocess.run(CMD)
+    subprocess.run(["env", "A=1"] + CMD + ["script", "--dir", "d"])
+    subprocess.run(list(CMD) + ["script", "--dir", "d"])
+'''
+    found = _call_problems(source, "synthetic.py")
+    assert len(found) == 6, found
+    # every shape falls to the carried-by-shape branch: a ``CMD + argv``
+    # whose right side spells no constant is read there too
+    assert sum("carries the command" in one for one in found) == 6, found
+
+
+def test_the_stand_in_log_path_is_quoted(tmp_path):
+    """co-final-product-160-C1-1: the stand-ins write their log's path
+    quoted, so a folder whose name holds a space and an apostrophe
+    gathers its own calls -- and nothing spills beside the folder."""
+    folder = tmp_path / "a b'c"
+    logs = write_logging_stand_ins(folder, folder)
+    for name in ("claude", "claude-code"):
+        subprocess.run([str(folder / name), "--version"], capture_output=True,
+                       text=True, timeout=60)
+    for log in logs:
+        # co-final-product-160-C2-3: the log stands in the folder it was
+        # given, not one folder up under the same name
+        assert log.parent == folder, f"the log left its folder: {log}"
+        assert log.is_file(), f"the stand-in spilled its call: {log}"
+        assert log.read_text(encoding="utf-8").strip() == "--version", \
+            log.read_text(encoding="utf-8")
+    known = {"a b'c", "stand-in-path"}
+    strangers = [p for p in tmp_path.iterdir() if p.name not in known]
+    assert [p.name for p in strangers] == [], (
+        f"the stand-ins wrote beside their folder: {strangers}")
+
+
+def test_the_refusing_path_logs_where_it_says(tmp_path):
+    """co-final-product-160-C2-1: the refusing stand-ins of
+    ``_refusing_path`` write their log's path quoted whole, so a folder
+    whose name holds every character a shell reads in a word (a blank,
+    a tab, a newline, both quotes, a dollar sign, a backquote, a
+    backslash before a dollar sign, and ; & | < > ( ) * ? [ ] # ~ ! { }
+    ^) gathers its own calls, and nothing spills beside the folder. The
+    table's three rows of this test (the path bare; the path in double
+    quotes with each dollar sign escaped; an escaper that knows six
+    characters and leaves the rest bare) each leave these logs empty:
+    under each, a temp folder named with a character that quoting
+    leaves to the shell makes the empty logs a test of the refusal
+    holds against a dropped refusal no measure."""
+    odd = "a b'c$d\"e`f\\$g\nh\ti;j&k|l<m>n(o)p*q?r[s]t#u~v!w{x}y^z"
+    root = tmp_path / odd
+    root.mkdir()
+    folder, logs = _refusing_path(root)
+    for name in ("claude", "claude-code"):
+        subprocess.run([str(folder / name), "--version"], capture_output=True,
+                       text=True, timeout=60, cwd=tmp_path)
+    for log in logs:
+        assert log.parent == root, f"the log left its folder: {log}"
+        assert _log_lines(log) == ["--version"], (str(log), _log_lines(log))
+    assert sorted(p.name for p in root.iterdir()) == [
+        "refusing-path", "refusing-path-claude-code.log",
+        "refusing-path-claude.log"], sorted(p.name for p in root.iterdir())
+    known = {odd, "stand-in-path"}
+    strangers = [p.name for p in tmp_path.iterdir() if p.name not in known]
+    assert strangers == [], (
+        f"the stand-ins wrote beside their folder: {strangers}")
+
+
+def test_the_world_script_pays_no_pytest_import(tmp_path):
+    """co-final-product-160-C1-4: the world file is the tests' ``--claude``
+    program -- write_wrapper execs it once per session turn of every test
+    that plays the command -- so its pytest import and the autouse fixture
+    stand behind the ``__name__`` gate: with ``-X importtime`` no import
+    line of a turn's stderr names pytest."""
+    done = subprocess.run(
+        [sys.executable, "-B", "-X", "importtime",
+         str(Path(proof_drivers_world.__file__).resolve()),
+         "-p", "setup the project", "--output-format", "json"],
+        capture_output=True, text=True, timeout=120,
+        env={"PATH": "/usr/bin:/bin", "PYTHONDONTWRITEBYTECODE": "1"})
+    imports = [line for line in done.stderr.splitlines()
+               if line.startswith("import time:")]
+    assert imports, done.stderr
+    names = [line.rsplit("| ", 1)[-1].strip() for line in imports]
+    assert not any(one == "pytest" for one in names), done.stderr[-2000:]

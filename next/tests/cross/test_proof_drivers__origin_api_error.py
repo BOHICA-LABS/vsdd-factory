@@ -23,6 +23,9 @@ import pytest
 from tests.e2e.proofs import record as RC
 from tests.e2e.proofs import run as run_module
 
+# widen-proof-drivers-r2-C2-2: the PATH stand-ins around every test here
+from tests.unit.proof_drivers_world import claude_stand_ins_on_path  # noqa: F401
+
 CMD = ["uv", "run", "--no-sync", "python", "-B", "tests/e2e/proofs/run.py"]
 
 SCRIPT = """
