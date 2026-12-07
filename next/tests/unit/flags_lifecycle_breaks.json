@@ -465,6 +465,16 @@
   "why": "the id minted outside the lock: the second process's mint is not seen, the two writers take one id, the race test fails (WR-flags-lifecycle-11)"
  },
  {
+  "id": "wl-mint-write-outside-the-lock",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py",
+  "old": "        write_via_tmp(target, text.encode(\"utf-8\"))\n    return ident",
+  "new": "    write_via_tmp(target, text.encode(\"utf-8\"))\n    return ident",
+  "tests": [
+   "tests/unit/test_flags_lifecycle_rm.py::test_mint_write_under_lock"
+  ],
+  "why": "the stage-1 write outside the one locked(root) (widen-flags-approve-r2-confirm-2-lifecycle-1): the exists check under the lock guards nothing once the write follows it in the open, a story another writer minted in between is overwritten, the write test fails"
+ },
+ {
   "id": "wl-rm-drop-flush-lock",
   "file": "next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py",
   "old": "    with locked(root, \"flush.lock\", 3):\n        for repo in _members(root, config, site):\n            opened.extend(_open_removals_member(root, ctx, config, today, repo))",
@@ -634,5 +644,25 @@
    "tests/unit/test_flags_lifecycle_rel.py::test_not_on_row"
   ],
   "why": "the is_dir check gone (widen-flags-lifecycle-r2-C1-1): a project before its first sweep answers git's complaint at the missing worktree instead of the way on, both legs fail"
+ },
+ {
+  "id": "wl-mint-split-lock-span",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py",
+  "old": "                f\"{rel} exists: another writer minted {ident}; mint again\")\n        write_via_tmp(target, text.encode(\"utf-8\"))\n    return ident",
+  "new": "                f\"{rel} exists: another writer minted {ident}; mint again\")\n    with locked(root):\n        write_via_tmp(target, text.encode(\"utf-8\"))\n    return ident",
+  "tests": [
+   "tests/unit/test_flags_lifecycle_rm.py::test_mint_write_under_lock"
+  ],
+  "why": "the one lock span split at the exists refusal (co-final-product-104-C1-1's first part): the second locked(root) around the write alone answers a depth probe held at the write, and a writer may mint in the gap between the two spans and lose its story, so the write-under-lock test fails on the span the id and the write share"
+ },
+ {
+  "id": "wl-rm-split-flush-lock-window",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py",
+  "old": "    with locked(root, \"flush.lock\", 3):\n        for repo in _members(root, config, site):\n            opened.extend(_open_removals_member(root, ctx, config, today, repo))\n    return opened\n\n\ndef _open_removals_member(root, ctx, config, today: str, repo: str) -> list[dict]:\n    \"\"\"The removal questions of one member's due flags (3.5); the caller\n    holds flush.lock (5.2).\"\"\"\n    opened: list[dict] = []\n    for row in due(root, getattr(ctx, \"run_id\", \"\"), repo=repo):",
+  "new": "    if True:\n        for repo in _members(root, config, site):\n            opened.extend(_open_removals_member(root, ctx, config, today, repo))\n    return opened\n\n\ndef _open_removals_member(root, ctx, config, today: str, repo: str) -> list[dict]:\n    \"\"\"The removal questions of one member's due flags (3.5); the caller\n    holds flush.lock (5.2).\"\"\"\n    opened: list[dict] = []\n    from ..state.store import locked\n    with locked(root, \"flush.lock\", 3):\n        due_rows = due(root, getattr(ctx, \"run_id\", \"\"), repo=repo)\n    for row in due_rows:",
+  "tests": [
+   "tests/unit/test_flags_lifecycle_rm.py::test_busy"
+  ],
+  "why": "the outer lock dropped and taken around the due read alone (widen-flags-approve-r2-C1-4's split, co-final-product-104-C1-1's second part): the pick is guarded again but the open is not, a writer takes the lock at the open and answers the question first, the busy test's probe at the open fails"
  }
 ]

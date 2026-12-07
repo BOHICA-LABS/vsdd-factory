@@ -933,15 +933,20 @@ def test_mint_race(tmp_path, monkeypatch):
     assert LC.cleanup(t.root, cycle="c-1", run="run-1", finding=finding)[1]
 
 
-def test_busy(tmp_path):
+def test_busy(tmp_path, monkeypatch):
     """rm::busy — 5.2: the row reads, decides and writes under
     ``flush.lock``: while another process holds the lock, the question is
     not asked, the busy fault is a line of ``ctx.errors``, and no decision
-    opens; the lock free again, it is (WR-flags-lifecycle-5)."""
+    opens; the lock free again, it is; and a writer who wants the lock
+    between the row's pick and its open is refused the whole window, probed
+    at the pick and again at the open itself, so the pick and the open are
+    one answer under one lock (WR-flags-lifecycle-5;
+    widen-flags-approve-r2-C1-4, the rows wl-rm-drop-flush-lock and
+    wl-rm-split-flush-lock-window)."""
     import threading
 
     from vsdd.flags import lifecycle as LC
-    from vsdd.state.store import locked
+    from vsdd.state.store import StoreBusy, locked
 
     t = F.tree(tmp_path, gate="sweep", records={
         "removeme": {"story": "S-9.01", "remove_when": "date:2026-01-01"}})
@@ -975,6 +980,92 @@ def test_busy(tmp_path):
     ctx = _ctx(t.root, "run-1")
     LC.open_removals(ctx)
     assert len(ctx.opened) == 1 and ctx.errors == []
+
+    # the window the row guards (widen-flags-approve-r2-C1-4): a second
+    # writer wants ``flush.lock`` while the row stands between its pick
+    # (the due read) and its open. With the row's lock standing, the
+    # takeover answers busy — the writer cannot slip between the pick and
+    # the open — and the question opens once on the pick. With the lock
+    # dropped the writer steps into the window, opens the question first,
+    # and the row answers nothing: the leg fails under
+    # wl-rm-drop-flush-lock, which is what holds the row.
+    tw = F.tree(tmp_path / "window", gate="sweep", records={
+        "removeme": {"story": "S-9.01", "remove_when": "date:2026-01-01"}})
+    _due(tw, "removeme")
+    _removal_flag_config(tw.root, "human")
+    window_finding = _removal(tw)
+    _store_sweep(tw.root, "run-1", [window_finding])
+
+    real_due = LC.due
+    writer = {}
+    window_done = threading.Event()
+
+    def second_writer():
+        try:
+            with locked(tw.root, "flush.lock", 0):
+                writer["took"] = True
+                _helper().removal_decision(tw.root, "removeme")
+                writer["opened"] = True
+        except StoreBusy:
+            writer["busy"] = True
+        finally:
+            window_done.set()
+
+    def picking_due(root, run, repo=""):
+        rows = real_due(root, run, repo=repo)
+        threading.Thread(target=second_writer).start()
+        window_done.wait(60)
+        return rows
+
+    # the probe at the open (widen-flags-approve-r2-C1-4, the split row):
+    # a second writer who wants ``flush.lock`` when the row OPENS the
+    # question is refused while the row's lock stands, and opens no
+    # question of its own; with the lock taken around the due read alone
+    # it is released before the open, the writer steps in there, opens the
+    # question first and the row's open is a second one. The try waits
+    # 0 s, so the probe costs the row nothing and answers at once.
+    import vsdd.state.surveys.packet as packet
+
+    real_open_unit = packet.open_unit_decision
+    opener = {}
+    open_window_done = threading.Event()
+
+    def second_opener():
+        try:
+            with locked(tw.root, "flush.lock", 0):
+                opener["took"] = True
+                _helper().removal_decision(tw.root, "removeme")
+                opener["opened"] = True
+        except StoreBusy:
+            opener["busy"] = True
+        finally:
+            open_window_done.set()
+
+    def probing_open(*args, **kwargs):
+        threading.Thread(target=second_opener).start()
+        open_window_done.wait(60)
+        return real_open_unit(*args, **kwargs)
+
+    monkeypatch.setattr(LC, "due", picking_due)
+    monkeypatch.setattr(packet, "open_unit_decision", probing_open)
+    window_ctx = _ctx(tw.root, "run-1")
+    try:
+        LC.open_removals(window_ctx)
+    finally:
+        monkeypatch.undo()
+    assert writer.get("busy") and "took" not in writer, writer
+    assert opener.get("busy") and "took" not in opener, opener
+    assert len(window_ctx.opened) == 1 and window_ctx.errors == [], (
+        window_ctx.opened, window_ctx.errors, writer, opener)
+    # exactly one question stands open afterwards: the opener that answered
+    # busy opened none, so the row's own open is the one record
+    from vsdd.state.decisions import decisions_list
+
+    questions = [record for _qualified, record
+                 in decisions_list(tw.root, kind="merge")
+                 if str(record.get("id", "")) == "merge.flag-removeme"
+                 and str(record.get("status", "")) == "open"]
+    assert len(questions) == 1, (questions, writer, opener)
 
 
 def test_cycle_own_empty_until(tmp_path):
@@ -1096,6 +1187,90 @@ def test_mint_second_process(tmp_path, monkeypatch):
                      (t.root / ".factory" / "stories").rglob("*.md"))
     assert len(written) == len(set(written)), written
     assert not list((t.root / ".factory" / "stories").rglob("*.tmp")), written
+
+
+def test_mint_write_under_lock(tmp_path, monkeypatch):
+    """rm — the stage-1 mint's write stands inside the one ``locked(root)``
+    that holds the id, the render, the check and the exists refusal: the
+    ``next_id`` call that mints the story's id and the ``write_via_tmp``
+    call for the story's path are both held, and in the SAME outermost
+    ``flush.lock`` span, so a story another writer minted between the
+    spans cannot be overwritten — the break that dedents the write out of
+    the with and the break that splits the span at the exists refusal (a
+    second ``locked(root)`` opened around the write alone) both fail here
+    (RR P3, 5.2; widen-flags-approve-r2-confirm-2-lifecycle-1; the rows
+    wl-mint-write-outside-the-lock and wl-mint-split-lock-span)."""
+    import contextlib
+    from pathlib import Path
+
+    import vsdd.state.artifacts as artifacts
+    import vsdd.state.store as store
+
+    from vsdd.flags import lifecycle as LC
+
+    t = F.tree(tmp_path, gate="sweep", records={
+        "removeme": {"story": "S-9.01", "remove_when": "date:2026-01-01"}})
+    _due(t, "removeme")
+    _removal_flag_config(t.root, "auto")
+    finding = _removal(t)
+    _store_sweep(t.root, "run-1", [finding])
+
+    real_locked = store.locked
+    real_write = store.write_via_tmp
+    real_next_id = artifacts.next_id
+    depth = {}
+    spans = {}
+    mints = {}
+    writes = []
+
+    @contextlib.contextmanager
+    def counting_locked(project, name="flush.lock", wait=3.0):
+        with real_locked(project, name, wait):
+            held = depth.get(name, 0)
+            if held == 0:  # an outermost span: its ordinal rises once
+                spans[name] = spans.get(name, 0) + 1
+            depth[name] = held + 1
+            try:
+                yield
+            finally:
+                depth[name] -= 1
+
+    def minting(root, kind, default):
+        ident = real_next_id(root, kind, default)
+        mints[str(ident)] = (spans.get("flush.lock", 0),
+                             depth.get("flush.lock", 0))
+        return ident
+
+    def writing(path, data):
+        writes.append((str(path), spans.get("flush.lock", 0),
+                       depth.get("flush.lock", 0)))
+        return real_write(path, data)
+
+    monkeypatch.setattr(store, "locked", counting_locked)
+    monkeypatch.setattr(store, "write_via_tmp", writing)
+    monkeypatch.setattr(artifacts, "next_id", minting)
+    units, lines = LC.cleanup(t.root, cycle="c-1", run="run-1", finding=finding)
+    assert units and lines == []
+    # the story's own write — the first write to the path the story stands
+    # at — shares the id mint's ONE outermost lock span: the break that
+    # dedents the write out of the with leaves the write with no lock held,
+    # and the break that splits the span in two at the exists refusal
+    # answers a depth probe at the write but not the span probe — both
+    # break rows fail here
+    story = _story_path(t.root, "removeme")
+    story_writes = [(span, held) for path, span, held in writes
+                    if Path(path).resolve() == Path(story).resolve()]
+    assert story_writes, writes
+    write_span, write_held = story_writes[0]
+    assert write_held > 0, (writes, "the write was outside the lock")
+    text = Path(story).read_text(encoding="utf-8")
+    ident = next(line.split(":", 1)[1].strip()
+                 for line in text.splitlines() if line.startswith("id: "))
+    assert ident in mints, (sorted(mints), ident)
+    id_span, id_held = mints[ident]
+    assert id_held > 0, (mints, "the id was minted outside the lock")
+    assert id_span == write_span, (
+        (mints, writes), "the write's lock span is not the id's")
 
 
 def test_no_stray_tmp(tmp_path, monkeypatch):
