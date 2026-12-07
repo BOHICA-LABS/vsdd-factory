@@ -11,7 +11,8 @@ sources: [BLUEPRINT.md#4.7, state.md#2.8]
 name, `r-<YYYYMMDD>-<HHMM>-<2 of [0-9a-z]>`), workflow, subject, repository,
 cycle, session, start, agent count, parent run, the stories admitted to it, the request or question it was
 given, whether it holds an amendment, and `ended`, which is empty while the run is live
-([[topic:run-lock]]).
+([[topic:run-lock]]). Readers that order runs order them by `start`; the order of two runs whose
+`start` is equal — one whole-second stamp sees both — is not defined (ORCH-993).
 
 A run the session was cleared out of carries `ended_by: "clear"` with its `ended`, and both refusals that name
 the run say so and point at `vsdd status` for the command that starts the work again (D10, PR7-3). The

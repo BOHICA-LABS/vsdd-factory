@@ -1,0 +1,52 @@
+[
+ {
+  "id": "co-final-product-197-C1-1",
+  "origin": "co-final-product-197, confirmation",
+  "severity": "major",
+  "where": "next/tests/unit/test_co_final_product_197_round.py::test_two_runs_opened_in_one_second_read_in_opening_order",
+  "problem": "Made by the fix. The round's test passes only where each run_open costs more than one tick of the file system's clock, so it measures the machine and not the rule. On this machine (ext4, real fsync, CONFIG_HZ=1000) each open costs 2 ms or more and the test is green. In a clone of the mark 9b1e7ba, with os.fsync patched to a no-op as on a tmpfs store (pytest's tmp_path where /tmp is a tmpfs: the default on Fedora, Arch and Debian 13), the same test was red in 10 of 10 runs. Over 300 pairs played the same way, 86 tied and 43 read out of opening order. A kernel with a coarser tick (HZ=250 gives 4 ms, HZ=100 gives 10 ms) or a faster disk moves toward the same result.",
+  "proposed_resolution": "Make the test force the condition it is about, so that it does not lean on the machine. Under arm (a): patch os.fsync to a no-op (monkeypatch), or set the first record's mtime ahead with os.utime before the second open, so the pairs fall within one tick. Measure the test red on the mark's runs.py (red 10 of 10 with fsync costless) and green only with a tie-break that holds within a tick (see ORCH-993). Under arm (b): replace it with a test of what (b) keeps (both runs of equal start are read; runs of different start read by start). Either way, keep the row of next/tests/unit/co_final_product_197_breaks.json anchored on the new text and measure it red.",
+  "packages": ["G3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-197-C1-2",
+  "origin": "co-final-product-197, confirmation",
+  "severity": "minor",
+  "where": "rewrite/spec/records/run.md",
+  "problem": "Made by the fix. The sentence added to the run record's page says what the tree does not do. (1) 'Every reader that orders runs orders them by `start` first, and two runs whose `start` is equal ... order by the record file's own write time in nanoseconds' is false for state/status_report.py:824 (_recent_push), state/unit_outcome.py:153 and state/surveys/outcome.py:219 and :336: each sorts by (start, id) itself, so the id's random suffix decides their ties. (2) 'the id's random suffix alone decides nothing' is false even for runs_list. Two records written within one tick of the file system's clock (about 1 ms here) share st_mtime_ns, and the ids share their minute stem, so the suffix decides. (3) 'in nanoseconds' names the field's unit, not the clock's resolution.",
+  "proposed_resolution": "Say what the tree does. Under arm (a): 'runs_list orders runs by `start`; two runs of equal `start` by the time of the record file's last write, as fine as the file system's clock gives it, and by the id where those are equal; a reader that sorts again by (start, id) orders such a tie by the id'. Under arm (b): 'the order of two runs whose `start` is equal is not defined'. Run spec_lint after the change.",
+  "packages": ["G3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-197-C1-3",
+  "origin": "co-final-product-197, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/runs.py::runs_list (the `except OSError: wrote_ns = 0` arm)",
+  "problem": "Made by the fix. No test reaches the arm that sets wrote_ns = 0 when the record's stat fails. In a clone of the mark, `wrote_ns = 0` was replaced with `raise`, and 152 tests stayed green: test_co_final_product_197_round.py, test_state_runs.py and 12 unit test files that call runs_list.",
+  "proposed_resolution": "If the write-time code stays: add a test that makes os.stat of one run.json raise OSError after read_record has read it (monkeypatch os.stat for that path only). Both records are still listed, ordered by id, and the test is red with the arm turned into a raise. Add a row of next/tests/unit/co_final_product_197_breaks.json for it. Or remove the arm and let the fault rise, as the read's own does, with a test that it rises.",
+  "packages": ["G3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-197-C1-4",
+  "origin": "co-final-product-197, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/status_report.py::_recent_push (the comment and sort at lines 821-824)",
+  "problem": "Not this unit's file; the comment was made stale by this unit's change. It reads 'the newest push, ordered as runs_list orders them — (start, id)', but runs_list now orders by (start, the record file's write time, id). The function's own sort by (start, id) keeps ORCH-993's coin toss: two runs of equal start that both carry a push give a different 'last state push' from play to play. The fixer named this; it is not on co-final-product-197's lines.",
+  "proposed_resolution": "Have _recent_push take runs_list's tie order instead of its own (start, id) sort, using one ordering helper exported from state/runs.py, or the arm (b) wording if ORCH-993 takes (b), and correct the comment. Test: two runs of equal start, both with a push, whose ids sort against their write order (random_suffix patched). The status names the later write's push, and the test is red with the (start, id) sort put back.",
+  "packages": ["S2b"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-197-C1-5",
+  "origin": "co-final-product-197, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/unit_outcome.py:153; next/plugins/vsdd-factory/py/vsdd/state/surveys/outcome.py:219 and :336",
+  "problem": "Not this unit's files and not caused by it, but missing from the fixer's survey of who sorts runs by `start`. These three stuck counts take runs_list's answer, add the run's own record, and sort again by (start, id). The tie order of two runs of equal start is therefore the id's random suffix there, whatever runs_list does. The count walks from the newest run back to the first run whose window holds a stage stamp, so a tie can move the count by one.",
+  "proposed_resolution": "Sort with the same key runs_list uses, through one helper exported from state/runs.py (for example run_order(records)), in place of each local (start, id) sort. Under arm (b), keep the sorts and let the page say the tie is undefined. Test per reader: two runs of equal start whose ids sort against their write order (random_suffix patched); the count answers as runs_list orders them, and the test is red with the local sort put back.",
+  "packages": ["S3"],
+  "on_slice_path": false
+ }
+]

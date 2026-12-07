@@ -1,0 +1,8 @@
+[
+ {
+  "id": "ORCH-993",
+  "outcome": "not-fixed",
+  "what_was_done": "Fixed in part only. On the mark 9b1e7ba, in a clone, on this machine (Linux 6.8, CONFIG_HZ=1000, ext4 with a real fsync) the finding's own world through surveys/packet.py::_last_pass_findings (run 1 stores review-adversary-l1-p1 with code:a and ends, run 2 opens in the same second and stores the same name with code:b) printed code:b in 6 of 6 turns, where the base printed code:a in 3 of 6. But the tie-break is only as fine as the file system's clock, which is coarser than a nanosecond. Successive run_open records' st_mtime_ns differ by whole multiples of about 1,000,039 ns: over 300 pairs the smallest gap was 2,000,079 ns and no pair tied, only because fsync makes each open cost 2 ms or more. With os.fsync made a no-op, as on a tmpfs store where fsync costs nothing, 86 of 300 pairs tied and 43 of 300 read out of opening order. In the finding's own world code:a came back in 2 of the 11 turns read. So within one tick the id's random suffix decides again, and the docstring's 'two records written inside one nanosecond' misstates the limit. The order is also the last write's and not the opening's: after run_open A, run_open B in one second and run_set(A, agents=1), runs_list reads [B, A], while the round's test is named for and promises 'opening order'. The outcome's survey of the readers that sort runs by `start` misses state/unit_outcome.py:153 and state/surveys/outcome.py:219 and :336: each sorts runs_list's answer again by (start, id), so the new tie-break never reaches those stuck counts (recorded for S3 as co-final-product-197-C1-5).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/runs.py"
+ }
+]

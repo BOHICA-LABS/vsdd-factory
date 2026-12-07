@@ -1,0 +1,12 @@
+[
+ {
+  "id": "co-final-product-197-C2-1",
+  "origin": "co-final-product-197, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/steps.py::steps_list (docstring, line 296)",
+  "problem": "This is not co-final-product-197's file, and the unit's change did not cause it. Arm (b) of ORCH-993's rider asks that the docstrings of both runs_list and steps_list say the order within one second is not defined. runs_list's docstring now says so (state/runs.py:266-271). steps_list's docstring still reads 'One run's records or every run's, by run start then path'. It has no word that the records of two runs whose `start` is equal come in no defined order. steps_list hands records over in runs_list's order. A reader that keeps the last record it meets of a step name (surveys/packet.py::_last_pass_findings) is the reader the finding is about. The fixer named this in its outcome and left the file, because steps.py is not on the unit's lines in wave-3/paths.txt.",
+  "proposed_resolution": "Change only the docstring of state/steps.py::steps_list. After 'by run start then path', add: 'the records of two runs whose `start` is equal (one whole-second stamp sees both) come in no defined order (ORCH-993; rewrite/spec/records/run.md)'. No behaviour changes and no test is needed. tools/check.py static and tests/lint stay green.",
+  "packages": ["S2a"],
+  "on_slice_path": false
+ }
+]

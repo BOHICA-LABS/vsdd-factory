@@ -262,6 +262,13 @@ def runs_list(project, *, live: bool | None = None, workflow=None, subject=None)
     ``lstat``, and an entry whose ``lstat`` fails is read as before, so
     the read's own fault rises; a run directory's own damaged record
     still raises, and a symlinked entry is read through, as before.
+
+    Two runs whose ``start`` is equal — one whole-second stamp sees both
+    (ORCH-993) — have no defined order: the stamp is whole seconds and the
+    id's last two characters are random, so within one second the id's
+    random suffix decides, and a reader that keeps the latest record of a
+    step name answers from it differently from play to play. Runs of
+    different ``start`` order by ``start`` as before.
     """
     records: list[dict] = []
     directory = runs_dir(project)
