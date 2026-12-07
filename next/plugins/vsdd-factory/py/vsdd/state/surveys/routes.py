@@ -213,14 +213,28 @@ def _one_cycle(root, cycle: dict) -> dict | None:
                     if met:
                         return _workflow("verify")
             elif _maintenance_descoped(root, str(cycle.get("id", ""))):
-                # ORCH-648, ruled way (B): a cycle whose every admitted story
-                # is descoped is no row's — the route never closes a cycle by
-                # itself with nothing delivered, and no command closes it
-                # either: the product's own close answers for such a cycle
-                # twice when typed (exit 2 for the released version, then
-                # exit 1 for the missing approved release decision, measured
-                # on the mark 7e6d0961). The stop names the one out a person
-                # has: the next maintain run on schedule opens a new batch.
+                # ORCH-648, ruled way (B), and ORCH-853: a cycle whose every
+                # admitted story is descoped is no row's — the route never
+                # closes a cycle by itself with nothing delivered. The close
+                # takes such a cycle now (the maintenance clause of
+                # cycles.cycle_dropped), so the stop names it where the cycle
+                # rule says the close takes the cycle — the branch asks the
+                # rule, never a second reading of the closures that could
+                # answer otherwise than the close does. Where the rule does
+                # not hold — this helper counts the story closures that
+                # carry a subject and reads no merged sha, the clause reads
+                # every closure and the merged ones — the base's sentence
+                # stands: the next maintain run on schedule opens a new
+                # batch in it.
+                from ..cycles import cycle_dropped
+
+                if cycle_dropped(root, str(cycle.get("id", ""))):
+                    return _human(
+                        "every fix of the cycle was descoped: nothing is delivered "
+                        f"to verify; close the cycle with vsdd cycle close --cycle "
+                        f"{cycle.get('id', '')}, or start the next maintain run "
+                        "(/vsdd-factory:maintain)",
+                    )
                 return _human(
                     "every fix of the cycle was descoped: nothing is delivered "
                     "to verify, and no command closes the cycle; the next "

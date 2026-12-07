@@ -1,0 +1,22 @@
+[
+  {
+    "id": "co-final-product-72-r2-C1-1",
+    "origin": "co-final-product-72-r2, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/commands/cycle-close.md; next/tests/unit/test_co_final_product_15_round.py",
+    "problem": "Caused by the fix of ORCH-1130. A spec sentence and a test docstring now say more than the code bears. (1) rewrite/spec/commands/cycle-close.md, the maintenance-clause paragraph, says: 'one closure that cannot be read ... raises through the close — in the place of the two refusals — ... for any maintenance cycle that holds it'. After (K1) the close typed with a version never asks the clause, so it does not raise. Measured on the mark f5462457 in a maintenance world with one descoped closure and one closure '{ not json': `vsdd cycle close --cycle maint-1 --version 1.0.1 --json` exits 1, state refused, 'no approved release decision for maint-1; the release checkpoint is the authority'. On since it exited 2 with internal error StoreCorrupt. The plain close still raises (exit 2, StoreCorrupt). The report's judge counts this too: (K7)(ii), 36 cells that read the base's bytes again (close_version, close_again_version). So the raise now takes the place of one refusal, the plain close's, not of two. (2) The same page says: 'A version typed at a close these two rows permit is taken as any release close's: it stands in the record, and the request the record names reads `done` — a close with no version alone settles it `dropped`.' For D39's drop the close with no version settles the named request `done`. Measured: a feature cycle whose spec decision was settled drop, closed plain, reads CR-001 done on the base, since and the mark. The 'dropped' half holds only for ORCH-504's clause. (3) The docstring of test_an_unparseable_closure_of_the_maintenance_cycle_raises says the closure 'raises through the close — the base answered its two refusals there', as though both closes raise. No test pins what the versioned close answers in that world.",
+    "proposed_resolution": "S3, in the unit's own files. (1) In cycle-close.md write: 'raises through the close with no version (the plain close and the close with no --cycle) — in the place of the version refusal — and through the flag checks' released reader ...; the close typed with a version does not ask the clause: it answers the base's refusal (exit 1, no approved release decision), or the release row's close where a release decision is approved'. (2) Write: '... the request the record names reads `done`; at ORCH-504's close with no version it reads `dropped`, at D39's `done`'. Spec lint must report 0 problems. (3) Reword the docstring to match. In the same test, assert that `vsdd cycle close --cycle maint-1 --version 1.0.1 --json` exits 1, state refused, with the release checkpoint's sentence and the record open. Break: in cycle_dropped, put back `if _descoped_maintenance(project, cycle):` (the row cofp72-rule-question-counts-version); the new assertion then fails with StoreCorrupt.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-72-r2-C1-2",
+    "origin": "co-final-product-72-r2, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/cmd_cycle.py",
+    "problem": "Not caused by this pass; it has stood since the first round. It is the third instance of co-final-product-72-C1-2's class: the command's own words list the cycles it closes and leave out the fourth case. C1-2 fixed _SUMMARY, next/docs/reference/cli.md and _dropped_row's docstring. The module docstring of cmd_cycle.py (lines 1-13) still lists three cases only: a release decision stored approved, D39's drop and ORCH-504's descoped feature cycle. It does not name ORCH-853's maintenance clause, and it does not say that a typed version leaves that clause out (ORCH-1130).",
+    "proposed_resolution": "S3. Extend the module docstring of state/cmd_cycle.py with one phrase after ORCH-504's case: 'or — since ORCH-853 — a maintenance cycle whose every fix story is descoped and none merged, at a close with no version (a version typed at the close leaves that clause out, ORCH-1130)'. No behaviour moves. tests/lint/test_docs_user_reference.py and tools/gen_reference.py --check are unaffected, since the docstring is not the summary.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  }
+]

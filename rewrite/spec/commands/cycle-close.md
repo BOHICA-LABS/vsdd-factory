@@ -46,7 +46,7 @@ Exits 0 and 1 print one object with `cycle`, `state`, `closed`, `version`, `arch
 | Closed now; a closed cycle finished, or with nothing left | true | 0 | `closed`; `finished` |
 | No `--cycle` and no candidate | false | 1 | `none` |
 | `release@<cycle>` not closable (D6); a live lock entry; `flush_failed` | false | 1 | `refused` |
-| Not a person; a hub; `--cycle` unknown; several candidates and no `--cycle`; an open cycle not dropped (D39, the clause below included) and no `--version` | - | 2 | the dispatcher's `{ok: false, error}` |
+| Not a person; a hub; `--cycle` unknown; several candidates and no `--cycle`; an open cycle not dropped (D39, the clauses below included) and no `--version` | - | 2 | the dispatcher's `{ok: false, error}` |
 
 The close itself follows the write order of [[topic:cycles]]: the opening flush is committed first and
 its `HEAD` — 40 hex digits — is recorded as `archive_commit` (decision D5); then the close fields, the
@@ -70,7 +70,27 @@ whose every story closure is descoped and none of whose stories is merged: the c
 descoped out of it, so it closes with no version too. The close does not itself take the stories out —
 the survey does — so a close typed between the person's `descope` and the next feature survey still
 asks for the version. The computed status is never read here: it would turn
-`stale` with the release's own merge or tag commit.
+`stale` with the release's own merge or tag commit. A version typed at a close these two rows permit is
+taken as any release close's: it stands in the record, and the request the record names reads `done`;
+at ORCH-504's close with no version it reads `dropped`, at D39's `done`.
+
+A clause beside it (ORCH-853) reaches a maintenance cycle: a cycle of kind `maintenance` that holds at
+least one story closure, whose every story closure is descoped and none of whose stories is merged, was
+descoped out of the batch — the person's `vsdd cycle close --cycle <id>` closes it with no version, and
+the request its record names reads `dropped`, not `done` (a request that was not delivered). A
+maintenance cycle with a delivered story, with a story neither delivered nor descoped, or with no story
+closure at all is not dropped by this clause. The clause is a close with no version's alone: a version
+typed at the close is never taken by it — with no approved release decision the close is refused, exit
+1, `no approved release decision for <id>; the release checkpoint is the authority`, the record open
+and the request `active`, and with one the release row closes the cycle as it closes any cycle, the
+version stored and the request `done`. The clause reads every story closure of the cycle, so one
+closure that cannot be read (does not parse, or fails its schema: a closure with no subject is one)
+raises through the close with no version — the plain close and the close with
+no `--cycle`, in the place of the version refusal — and through the
+flag checks' released reader (`story_released`, which asks this rule), for any maintenance cycle that
+holds it. The close typed with a version does not ask the clause and answers the
+base's refusal (exit 1), or the release row's close where a release decision is
+approved.
 
 Two refusals carry a remedy, each run by the refused caller: "give the released version: `vsdd cycle
 close --cycle <id> --version <version>`", and "a run is live (<workflow> <subject>); wait, or when you

@@ -65,6 +65,26 @@ neither merged nor descoped and none is merged, with no version: the close field
 `version`, and the request the record names reads `dropped`, not `done` (a request that was not
 delivered; ORCH-504).
 
+A version the person types at such a close stands in the record and settles its request `done`; a close
+with no version alone settles it `dropped`.
+
+The person's own close reaches a maintenance cycle whose batch was descoped out the same way
+(ORCH-853): a cycle of kind `maintenance` that holds at least one story closure, whose every story
+closure is descoped and none of whose stories is merged, closes with no version through `vsdd cycle
+close` ([[command:cycle-close]]), and the request its record names reads `dropped`, not `done` (a
+request that was not delivered). A cycle with a delivered story, with a story neither delivered nor
+descoped, or with no story closure at all is not dropped by this clause. The clause is a close with no
+version's alone: a version typed at the close is never taken by it (ORCH-1130) — the close is then
+refused with no approved release decision, and with one the release row closes the cycle and the
+request reads `done`. A route never closes a cycle
+by itself: the status's answer names the close, it does not run it ([[table:routes]]).
+
+The merged stories of a dropped cycle stay delivered for a later cycle's dependencies: the plan gate,
+the schedule and the story survey's row `dependencies_delivered` read one predicate
+(`story_done`), and a story whose closure holds `delivery.merged_sha` answers it whichever cycle it
+belonged to and whatever became of that cycle, because its commits stand in the delivery branch; what
+a dropped cycle lacks is a release.
+
 When the cycle closes the route starts `feature` with the oldest queued change request
 ([[artifact:change-request]]).
 

@@ -2,10 +2,12 @@
 report and the maintenance route, through the real commands and the real
 store.
 
-Entries here: ORCH-648 ruled way (B) — a maintenance cycle whose every
-admitted story is descoped is a person's stop whose sentence names the next
-maintain run and no command (the product's own close cannot take such a
-cycle), the plan-less listing says ``descoped``, and the two readers of
+Entries here: ORCH-648 ruled way (B) and, since ORCH-853, the close it
+names — a maintenance cycle whose every admitted story is descoped is a
+person's stop whose sentence names the product's own close in its exact
+form (``vsdd cycle close --cycle <id>``, the maintenance clause of
+``cycles.cycle_dropped``) and the next maintain run by its command, the
+plan-less listing says ``descoped``, and the two readers of
 ``admitted`` say the same thing; co-final-product-15-C1-1 — the open wave's
 counts and Stories block keep an admitted fix story after its delivery;
 its C2-1 — the delivered ones alone: a descoped admission leaves the
@@ -16,6 +18,15 @@ the delivery's state and the pull request of a delivery that awaits a
 merge; fix-route-blocked-fix-story C1-2 — the open wave's counts and
 Stories block read the wave's own survey units beside the plan's members,
 the class of ORCH-597 in the status.
+
+Pass co-final-product-72-r2 (ORCH-1130; C2-1; C1-2, measured on the mark
+9d98c146 through the real bin/vsdd, 2026-12-07): a version typed at the
+close is never taken by the maintenance clause — the close typed with a
+version answers as on the base (refused with no approved release decision;
+the release row's own close with one, the request ``done``), the settle
+asks as the base did (``dropped`` at a close with no version alone, the
+maintenance clause's as ORCH-504's), and a versioned close of the
+descoped-out feature cycle settles ``done`` as on the base.
 
 Red on the base b2e87baa (measured 2026-12-06 by this round's scripts): the
 guard answered ``this project state needs a route row that is not built
@@ -80,24 +91,28 @@ def _descoped_out_maintenance(tmp_path):
 
 
 def test_a_maintenance_cycle_with_every_story_descoped_names_the_close(tmp_path):
-    """ORCH-648, way (B): the cycle whose every admitted story is descoped
-    is no row's — the route never closes it by itself. The stop names what
-    the person can do, the next maintain run on schedule, which opens a new
-    batch — and no command: the product's own close cannot take such a
-    cycle. Measured on the mark 7e6d0961, typed as a person: without a
-    version the close exits 2 asking the released version, with one it
-    exits 1 on the missing approved release decision — a person who follows
-    the stop the first cut wrote was refused twice."""
+    """ORCH-648, way (B), and ORCH-853: the cycle whose every admitted story
+    is descoped is no row's — the route never closes it by itself. The stop
+    names what the person can do: the product's own close, which takes such
+    a cycle since the maintenance clause of ``cycles.cycle_dropped``
+    (ORCH-853), in its exact form with the cycle's id, and the next
+    maintain run by its command. Measured on the base 4d3d7ccb, typed as a
+    person: without a version the close exited 2 asking the released
+    version, with one it exited 1 on the missing approved release decision
+    — the first cut's sentence said so and named no command; the ruling of
+    08:03 on 2026-12-06 made the clause and turned the sentence over."""
     ns, story = _descoped_out_maintenance(tmp_path)
     move = next_step(ns)
     assert move["kind"] == "human", move
     assert move["args"]["reason"] == (
-        "every fix of the cycle was descoped: nothing is delivered to verify, "
-        "and no command closes the cycle; the next maintain run on schedule "
-        "opens a new batch in it"
+        "every fix of the cycle was descoped: nothing is delivered to verify; "
+        "close the cycle with vsdd cycle close --cycle maint-1, or start the "
+        "next maintain run (/vsdd-factory:maintain)"
     ), move
-    # the close cannot take the cycle: the stop names no command
-    assert "vsdd cycle close" not in move["args"]["reason"], move
+    # the close takes the cycle: the stop names it in its exact form, with
+    # the cycle's own id, beside the maintain run's command
+    assert "vsdd cycle close --cycle maint-1" in move["args"]["reason"], move
+    assert "/vsdd-factory:maintain" in move["args"]["reason"], move
     # the briefing's Next line carries the sentence whole: past the 200th
     # character it is cut, and the first cut's sentence lost its tail
     lines = dict(core_brief(status(ns), "sess"))
@@ -115,6 +130,426 @@ def test_a_maintenance_cycle_with_every_story_descoped_names_the_close(tmp_path)
     ns2, story2 = _maintenance_project(tmp_path / "stopped", state="stopped")
     assert _maintenance_admitted(ns2, "maint-1") == [(story2, "")]
     assert _admitted_units_of(ns2, "maint-1") == [story2]
+
+
+def test_the_persons_close_takes_an_all_descoped_maintenance_cycle(tmp_path):
+    """ORCH-853: the person's ``vsdd cycle close --cycle maint-1`` closes the
+    all-descoped maintenance cycle with no version; the request its record
+    names reads ``dropped``, not ``done`` (a request that was not
+    delivered); the agent's call is refused as before; and a feature request
+    typed then opens its cycle — no ``queued``. Red on the base 4d3d7ccb,
+    measured 2026-12-07: the close exited 2 asking the released version and,
+    with one, refused for the missing approved release decision, the
+    request read ``active`` behind the open cycle, and the feature request
+    answered ``queued: CR-002 starts when cycle maint-1 closes``."""
+    import json
+
+    from tests.unit import delivery_governed_fixtures as gf
+    from tests.unit import survey_plan_project as spp
+    from tests.unit import wf_maintain_project as wfmp
+    from tests.unit.story_ready import run_vsdd, write_caller
+    from vsdd.state.cycles import closure_update, cycle_read, closures_list, cycles_open
+    from vsdd.state.locks import lock_release
+    from vsdd.state.requests import request_read
+    from vsdd.state.runs import run_end
+
+    ns = wfmp.make(tmp_path, product_cycle=True)
+    # the baseline: the product cycle closed at 1.0.0, so the feature survey
+    # gets past its baseline precondition once the cycle is closed
+    from vsdd.state.cycles import cycle_close
+
+    cycle_close(ns, "c-1", version="1.0.0")
+    wfmp.maintenance_cycle(ns)
+    run = gf.make_run(ns, workflow="maintain", cycle="maint-1")
+    gf.store_sweep_step(ns, run, "sweep-a", "audit",
+                        [gf.finding("audit:1", owner="devops")], ["audit:1"])
+    code, out, err = run_vsdd(ns, "story", "new-fix", "--maintain", "--run", run,
+                              "--json",
+                              environ={"HOME": str(tmp_path.parent),
+                                       "VSDD_CALLER": write_caller(ns)})
+    assert code == 0, err
+    story = [r.get("subject", "") for r in closures_list(ns, "maint-1")
+             if r.get("workflow") == "story"][0]
+    closure_update(ns, "maint-1", "story", story,
+                   lambda record: record.update({
+                       "state": "closed", "closed": "2026-12-07T06:00:00Z",
+                       "descoped": f"blocked.{story}@maint-1"}))
+    run_end(ns, run)
+    lock_release(ns, force=True)
+
+    # the person's close, plain: it closes with no version
+    code, out, err = run_vsdd(ns, "cycle", "close", "--cycle", "maint-1", "--json",
+                              environ={"HOME": str(tmp_path.parent)})
+    assert code == 0, (out, err)
+    data = json.loads(out)
+    assert data["state"] == "closed", data
+    assert data["version"] == "", data
+    record = cycle_read(ns, "maint-1")
+    assert record.get("closed") and record.get("version", None) == "", record
+    named = str(record.get("request", ""))
+    # the request the record names reads `dropped`, not `done`: it was not
+    # delivered (a2; the ORCH-504 close settles its own request the same way)
+    assert request_read(ns, named)["status"] == "dropped", named
+    # a feature request typed now opens its cycle: no `queued` behind the
+    # closed maintenance cycle
+    code, out, err = run_vsdd(ns, "survey", "feature", "--json", "--request-uri",
+                              spp.encode("another wish"),
+                              environ={"HOME": str(tmp_path.parent),
+                                       "VSDD_CALLER": write_caller(ns)})
+    data = json.loads(out) if out.strip() else {}
+    assert code == 0 and data.get("ok"), (code, data, err)
+    assert "queued" not in str(data.get("error", "")), data
+    assert [(c.get("id"), c.get("kind")) for c in cycles_open(ns)] == [
+        ("feature-1", "feature")], cycles_open(ns)
+
+    # the close typed with a version is never taken by the maintenance
+    # clause (ORCH-1130, the ruling's way (A)): it answers as on the base —
+    # exit 1, state `refused`, the release checkpoint's sentence — the
+    # record stays open with no version, and the request its record names
+    # reads `active` (ruling K2: the descope close settles the request
+    # `dropped` at a close with no version alone). The three assertions the
+    # first pass wrote here for its own answer — exit 0, the version
+    # `1.0.1` stored, the request `dropped` — are turned to this answer.
+    ns_v, _story_v = _descoped_out_maintenance(tmp_path / "versioned")
+    code, out, err = run_vsdd(ns_v, "cycle", "close", "--cycle", "maint-1",
+                              "--version", "1.0.1", "--json",
+                              environ={"HOME": str((tmp_path / "versioned").parent)})
+    assert code == 1, (out, err)
+    data_v = json.loads(out)
+    assert data_v["state"] == "refused", data_v
+    assert data_v["error"] == ("no approved release decision for maint-1; "
+                               "the release checkpoint is the authority"), data_v
+    record_v = cycle_read(ns_v, "maint-1")
+    assert not record_v.get("closed"), record_v
+    assert not record_v.get("version"), record_v
+    named_v = str(record_v.get("request", ""))
+    assert request_read(ns_v, named_v)["status"] == "active", named_v
+
+    # the agent's call is refused as on the base: person only
+    ns2, _story2 = _descoped_out_maintenance(tmp_path / "agent")
+    code, out, err = run_vsdd(ns2, "cycle", "close", "--cycle", "maint-1", "--json",
+                              environ={"HOME": str((tmp_path / "agent").parent),
+                                       "VSDD_CALLER": write_caller(ns2)})
+    assert code == 2, (code, out, err)
+    assert "only a person may run it" in err, err
+
+
+def test_the_close_typed_with_a_version_is_refused_as_on_the_base(tmp_path):
+    """ORCH-1130, cell (1) of the round's report: the person's close of the
+    all-descoped maintenance cycle typed WITH a version is never taken by
+    the maintenance clause — it answers as on the base 4d3d7ccb, byte for
+    byte: exit 1, state `refused`, the release checkpoint's sentence, the
+    record open with no version, the request the record names `active`, and
+    the state branch's HEAD unmoved by the call. Red on the mark 9d98c146
+    (measured 2026-12-07 through the real bin/vsdd): the close exited 0,
+    closed the cycle and stored 1.0.1 with no release decision approved."""
+    import json
+
+    from tests.unit.story_ready import run_vsdd
+    from vsdd.state.cycles import cycle_read
+    from vsdd.state.requests import request_read
+    from vsdd.state.store import StoreRefused, git
+
+    ns, _story = _descoped_out_maintenance(tmp_path)
+    try:
+        before = git(ns / ".factory", "rev-parse", "HEAD").strip()
+    except StoreRefused:
+        before = ""
+    code, out, err = run_vsdd(ns, "cycle", "close", "--cycle", "maint-1",
+                              "--version", "1.0.1", "--json",
+                              environ={"HOME": str(tmp_path.parent)})
+    assert code == 1, (out, err)
+    data = json.loads(out)
+    assert data["state"] == "refused", data
+    assert data["error"] == ("no approved release decision for maint-1; "
+                             "the release checkpoint is the authority"), data
+    record = cycle_read(ns, "maint-1")
+    assert not record.get("closed"), record
+    assert not record.get("version"), record
+    named = str(record.get("request", ""))
+    assert request_read(ns, named)["status"] == "active", named
+    try:
+        after = git(ns / ".factory", "rev-parse", "HEAD").strip()
+    except StoreRefused:
+        after = ""
+    assert after == before, (before, after)
+
+
+def test_the_release_row_closes_the_ruled_cycle_with_its_version(tmp_path):
+    """ORCH-1130, cell (3) of the round's report: the same all-descoped
+    maintenance cycle with an APPROVED release decision, closed by the
+    person with its version, answers as on the base — exit 0, the version
+    stored, and the request the record names reads `done` (ruling K2: at
+    the descope close the request reads `dropped` at a close with no
+    version alone; the release row's close settles it as the base's). Red
+    on the mark 9d98c146 (measured 2026-12-07 through the real bin/vsdd):
+    the request read `dropped` beside the stored version."""
+    import json
+
+    from tests.unit.state_fixtures import open_release
+    from tests.unit.story_ready import run_vsdd
+    from vsdd.state.cycles import cycle_read
+    from vsdd.state.decisions import settle_decision
+    from vsdd.state.requests import request_read
+
+    ns, _story = _descoped_out_maintenance(tmp_path)
+    open_release(ns, "maint-1")
+    settle_decision(ns, "release@maint-1", "approve", [], "", session_id="s")
+    code, out, err = run_vsdd(ns, "cycle", "close", "--cycle", "maint-1",
+                              "--version", "1.0.1", "--json",
+                              environ={"HOME": str(tmp_path.parent)})
+    assert code == 0, (out, err)
+    data = json.loads(out)
+    assert data["state"] == "closed", data
+    assert data["version"] == "1.0.1", data
+    record = cycle_read(ns, "maint-1")
+    assert record.get("version") == "1.0.1", record
+    named = str(record.get("request", ""))
+    assert request_read(ns, named)["status"] == "done", named
+
+
+def test_a_versioned_close_of_a_descoped_feature_cycle_settles_done(tmp_path):
+    """co-final-product-72-C2-1: a descoped-out fast-route feature cycle the
+    person closes WITH a version keeps the base's settlement — exit 0, the
+    version stored, and the request the record names reads `done` (ruling
+    K2: the settle asks as the base did, `dropped` at a close with no
+    version alone, for ORCH-504's clause as for the maintenance clause's).
+    Red on the mark 9d98c146 (measured 2026-12-07 through the real
+    bin/vsdd): the request read `dropped` beside the stored version 2.0.0."""
+    import json
+
+    from tests.unit.story_ready import run_vsdd
+    from tests.unit.test_fix_feature_dead_end import STORY, _block, _world
+    from vsdd.state.cycles import cycle_read
+    from vsdd.state.requests import request_read
+
+    root, cid = _world(tmp_path)
+    _block(root, cid, choice="descope")
+    from vsdd.config import load as load_config
+    from vsdd.state.surveys.units import descope
+
+    answer = descope(root, cid, STORY,
+                     {"id": f"blocked.feature@{cid}", "kind": "blocked"},
+                     config=load_config(root / ".factory" / "factory.toml"))
+    assert answer.get("state") == "descoped", answer
+    code, out, err = run_vsdd(root, "cycle", "close", "--cycle", cid,
+                              "--version", "2.0.0", "--json",
+                              environ={"HOME": str(root.parent)})
+    assert code == 0, (out, err)
+    data = json.loads(out)
+    assert data["state"] == "closed", data
+    assert data["version"] == "2.0.0", data
+    named = str(cycle_read(root, cid).get("request", ""))
+    assert request_read(root, named)["status"] == "done", named
+
+
+def test_the_maintenance_clause_keeps_the_bases_refusals(tmp_path):
+    """ORCH-853's bound: the clause takes an all-descoped maintenance cycle
+    alone. One delivered story beside the descoped one, a story that is
+    neither delivered nor descoped, one stopped story beside one descoped
+    one, and a cycle with no story closure at all each keep the base's two
+    refusals, word for word (measured on the base 4d3d7ccb, every answer
+    equal); a cycle of another kind is not dropped by the clause, and nor is
+    a cycle whose descoped story carries a merged sha. The clause reads
+    every story closure of the cycle and the merged ones, where the route's
+    own helper reads the closures that carry a subject: the stopped story
+    beside the descoped one is the world the `all` of the clause holds that
+    an `any` would let through."""
+    import json
+
+    from tests.unit.story_ready import (
+        make_project as make_story_project,
+        run_vsdd,
+    )
+    from tests.unit.test_co_final_product_7_round import _maintenance_project
+    from vsdd.state.cycles import (
+        closure_update,
+        cycle_close,
+        cycle_dropped,
+        cycle_open,
+    )
+
+    def _refusals(ns):
+        code, out, err = run_vsdd(ns, "cycle", "close", "--cycle", "maint-1",
+                                  "--json", environ={"HOME": str(ns.parent)})
+        assert code == 2, (code, out, err)
+        assert "maint-1 is open; give the released version: vsdd cycle close " \
+               "--cycle <id> --version <version>" in err, err
+        code, out, err = run_vsdd(ns, "cycle", "close", "--cycle", "maint-1",
+                                  "--version", "1.0.1", "--json",
+                                  environ={"HOME": str(ns.parent)})
+        assert code == 1, (code, out, err)
+        data = json.loads(out)
+        assert data["error"] == ("no approved release decision for maint-1; "
+                                 "the release checkpoint is the authority"), data
+        assert data["state"] == "refused", data
+
+    # one delivered story and one descoped one
+    ns, story = _maintenance_project(tmp_path / "delivered", state="delivered")
+    closure_update(ns, "maint-1", "story", "S-0.02",
+                   lambda record: record.update({
+                       "state": "closed", "closed": "2026-12-07T06:30:00Z",
+                       "descoped": "x"}))
+    _refusals(ns)
+    assert cycle_dropped(ns, "maint-1") is False
+
+    # one story neither delivered nor descoped
+    ns, story = _maintenance_project(tmp_path / "stopped", state="stopped")
+    _refusals(ns)
+    assert cycle_dropped(ns, "maint-1") is False
+
+    # one stopped story beside one descoped one: the clause reads every
+    # story closure, so the one that is neither delivered nor descoped
+    # keeps the cycle out of it — the world an `any` would drop
+    ns, story = _maintenance_project(tmp_path / "mixed", state="stopped")
+    closure_update(ns, "maint-1", "story", "S-0.02",
+                   lambda record: record.update({
+                       "state": "closed", "closed": "2026-12-07T06:45:00Z",
+                       "descoped": "x"}))
+    _refusals(ns)
+    assert cycle_dropped(ns, "maint-1") is False
+
+    # no story closure at all: the maintenance run opens the cycle before
+    # any story is admitted, and the base's answer stands
+    ns, _story = _maintenance_project(tmp_path / "none", state="none")
+    code, out, err = run_vsdd(ns, "cycle", "close", "--cycle", "maint-1", "--json",
+                              environ={"HOME": str(ns.parent)})
+    assert code == 2, (code, out, err)
+    assert "give the released version" in err, err
+    assert cycle_dropped(ns, "maint-1") is False
+
+    # a cycle of another kind is not dropped by the clause: the kind test
+    root = make_story_project(tmp_path / "kind")
+    cycle_close(root, "c-1", version="1.0.0")  # the open product cycle leaves
+    record = cycle_open(root, kind="product", title="A product pass",
+                        request="brief")
+    cid = str(record["id"])
+    closure_update(root, cid, "story", "S-7.01",
+                   lambda r: r.update({"state": "closed",
+                                       "closed": "2026-12-07T06:00:00Z",
+                                       "descoped": "x"}))
+    assert cycle_dropped(root, cid) is False
+
+    # nor a maintenance cycle whose descoped story carries a merged sha: the
+    # merged-story guard (a story delivered before its descope)
+    ns, story = _maintenance_project(tmp_path / "merged", state="delivered")
+    closure_update(ns, "maint-1", "story", story,
+                   lambda record: record.update({
+                       "state": "closed", "closed": "2026-12-07T06:40:00Z",
+                       "descoped": f"blocked.{story}@maint-1"}))
+    assert cycle_dropped(ns, "maint-1") is False
+
+
+def test_the_stop_keeps_the_bases_sentence_where_the_close_refuses(tmp_path):
+    """ORCH-853's bound, the route's guard: the descoped branch of
+    ``_one_cycle`` asks the cycle rule (:func:`cycles.cycle_dropped`) and
+    names the close only where the rule holds. The route's own helper
+    (:func:`routes._maintenance_descoped`) reads the story closures that
+    carry a subject and no merged sha, the clause every closure and the
+    merged ones — in the world where they differ, here the one descoped
+    story carrying a merged sha (it was delivered before its descope), the
+    close still refuses and the stop keeps the base's sentence word for
+    word, ``vsdd cycle close`` nowhere in it. With the branch's question out
+    (``if True:``), the stop names a close that refuses."""
+    from tests.unit.test_co_final_product_7_round import _maintenance_project
+    from vsdd.state.cycles import closure_update, cycle_dropped
+
+    ns, story = _maintenance_project(tmp_path, state="delivered")
+    closure_update(ns, "maint-1", "story", story,
+                   lambda record: record.update({
+                       "state": "closed", "closed": "2026-12-07T07:00:00Z",
+                       "descoped": f"blocked.{story}@maint-1"}))
+    assert cycle_dropped(ns, "maint-1") is False
+    move = next_step(ns)
+    assert move["kind"] == "human", move
+    assert move["args"]["reason"] == (
+        "every fix of the cycle was descoped: nothing is delivered to verify, "
+        "and no command closes the cycle; the next maintain run on schedule "
+        "opens a new batch in it"
+    ), move
+    assert "vsdd cycle close" not in move["args"]["reason"], move
+
+
+def test_an_unparseable_closure_of_the_maintenance_cycle_raises(tmp_path):
+    """co-final-product-72-C1-1, and -r2-C1-1: the clause reads every story
+    closure of the maintenance cycle (:func:`closures_list`), so one closure
+    that does not parse raises through the close WITH NO VERSION — the plain
+    close and the close with no ``--cycle``, in the place of the version
+    refusal, where the base answered its two refusals (measured on the base
+    4d3d7ccb through the real commands: exit 2 ``maint-1 is open; give the
+    released version: ...``, then exit 1 ``no approved release decision
+    ...``) — and the flag checks' released reader raises with it for the
+    story whose own closure parses, where the base answered False. The close
+    typed with a version does not ask the clause (ruling K1): it answers the
+    base's refusal — exit 1, state `refused`, the release checkpoint's
+    sentence, the record open — pinned below; under the break row
+    cofp72-rule-question-counts-version that assertion fails with
+    StoreCorrupt. The raise is kept (the ruling: the clause catches
+    nothing); the departure is said in the clause's paragraph of
+    commands/cycle-close.md."""
+    import json
+
+    import pytest
+
+    from tests.unit.test_co_final_product_7_round import _maintenance_project
+    from vsdd.flags.tree_checks import story_released
+    from vsdd.state.cycles import cycle_read
+    from vsdd.state.store import StoreCorrupt
+    from tests.unit.story_ready import run_vsdd
+
+    ns, story = _maintenance_project(tmp_path, state="stopped")
+    corrupt = ns / ".factory" / "cycles" / "maint-1" / "units" / "story.S-0.02.json"
+    corrupt.write_text("{not json", encoding="utf-8")
+
+    code, out, err = run_vsdd(ns, "cycle", "close", "--cycle", "maint-1",
+                              "--json", environ={"HOME": str(ns.parent)})
+    assert code == 2, (code, out, err)
+    assert "internal error: StoreCorrupt" in err, err
+    assert "story.S-0.02.json" in err, err
+    assert "does not parse" in err, err
+
+    with pytest.raises(StoreCorrupt) as excinfo:
+        story_released(ns, story)
+    assert "story.S-0.02.json" in str(excinfo.value), excinfo
+
+    # a close typed with a version never asks the clause (K1): it answers
+    # the base's refusal, and the corrupt closure is never read
+    code, out, err = run_vsdd(ns, "cycle", "close", "--cycle", "maint-1",
+                              "--version", "1.0.1", "--json",
+                              environ={"HOME": str(ns.parent)})
+    assert code == 1, (code, out, err)
+    data = json.loads(out)
+    assert data["state"] == "refused", data
+    assert data["error"] == ("no approved release decision for maint-1; "
+                             "the release checkpoint is the authority"), data
+    record = cycle_read(ns, "maint-1")
+    assert not record.get("closed"), record
+    assert not record.get("version"), record
+
+
+def test_the_close_commands_words_name_the_fourth_case():
+    """co-final-product-72-r2-C1-2: the close command's own words name the
+    fourth case the command closes — ORCH-853's maintenance clause, at a
+    close with no version — beside the release row, D39's drop and ORCH-504's
+    descope, and say that a version typed at the close leaves that clause out
+    (ORCH-1130). The module docstring is the command's prose, not the
+    summary the generated reference copies; no behaviour moves."""
+    from vsdd.state import cmd_cycle
+
+    words = " ".join((cmd_cycle.__doc__ or "").split())
+    assert "ORCH-853" in words, words
+    assert ("a maintenance cycle whose every fix story is descoped and "
+            "none merged") in words, words
+    assert "at a close with no version" in words, words
+    assert "a version typed at the close leaves that clause out" in words, words
+    # the summary keeps its own fourth-case wording (K4), the generated
+    # reference's source
+    assert "every maintenance fix was descoped" in cmd_cycle._SUMMARY
+    # the dropped row's docstring names the clause beside D39 and ORCH-504
+    # and says what a typed version does
+    row_words = " ".join((cmd_cycle._dropped_row.__doc__ or "").split())
+    assert "ORCH-853" in row_words, row_words
+    assert "a version typed at the close leaves it out" in row_words, row_words
 
 
 def test_the_plan_less_listing_reads_descoped_for_a_descoped_story(tmp_path):

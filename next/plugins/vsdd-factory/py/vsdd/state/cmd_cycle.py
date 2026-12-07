@@ -8,9 +8,11 @@ decision D39 — a never-released cycle whose ``brief`` or ``spec`` decision
 was settled ``drop``, or — since ORCH-504 — a feature cycle of a fast route
 (or with no route yet) whose ``blocked.feature`` decision is stored
 ``rejected``, every story of it descoped and none merged: the cycle the
-person descoped out of. A live run lock entry, a refused flush and a release
-decision that is not approved each exit 1 with a remedy; a usage or
-environment error exits 2.
+person descoped out of; or — since ORCH-853 — a maintenance cycle whose
+every fix story is descoped and none merged, at a close with no version (a
+version typed at the close leaves that clause out, ORCH-1130). A live run
+lock entry, a refused flush and a release decision that is not approved
+each exit 1 with a remedy; a usage or environment error exits 2.
 """
 
 from __future__ import annotations
@@ -22,7 +24,7 @@ from .store import StoreRefused
 
 _SUMMARY = (
     "close a cycle that is released, whose brief or spec was dropped, "
-    "or whose feature was descoped (person only)"
+    "or whose feature or every maintenance fix was descoped (person only)"
 )
 
 _VERSION_REMEDY = (
@@ -83,7 +85,7 @@ def _run(inv, args: argparse.Namespace) -> Reply:
     # (WR-survey-plan-18). The rule's one home is cycles.cycle_dropped.
     if not record.get("closed") and not args.version and not cycle_dropped(inv.root, cycle):
         raise Refuse(f"{cycle} is open; {_VERSION_REMEDY}")
-    if not _closable(inv, cycle, record):
+    if not _closable(inv, cycle, record, version=args.version or ""):
         return _refused(
             "refused",
             cycle,
@@ -123,17 +125,18 @@ def _refused(state: str, cycle: str, error: str) -> Reply:
     return Reply(ok=False, data=data)
 
 
-def _closable(inv, cycle: str, record: dict) -> bool:
+def _closable(inv, cycle: str, record: dict, version: str = "") -> bool:
     """D6's table :data:`_CLOSABLE`: either row closes. Finishing a close
     never re-asks the release. The stored status is read, never the computed
     one: the computed status would turn ``stale`` with the release's own
-    merge or tag commit."""
+    merge or tag commit. ``version`` is what the caller's close carries: a
+    version typed at the close is the release row's alone (ORCH-1130)."""
     if record.get("closed"):
         return True
-    return any(row(inv, cycle) for row in _CLOSABLE)
+    return any(row(inv, cycle, version) for row in _CLOSABLE)
 
 
-def _release_row(inv, cycle: str) -> bool:
+def _release_row(inv, cycle: str, version: str = "") -> bool:
     """D6, row 1: the ``release`` decision stored ``approved``. A ``release``
     decision that exists but is open or asks for revision is not closable by
     it — the next row still may close."""
@@ -147,16 +150,20 @@ def _release_row(inv, cycle: str) -> bool:
     return release.get("status", "") == "approved"
 
 
-def _dropped_row(inv, cycle: str) -> bool:
+def _dropped_row(inv, cycle: str, version: str = "") -> bool:
     """D39, row 2: a never-released cycle whose ``brief`` or ``spec``
     decision was settled ``drop`` — and, ORCH-504, a feature cycle of a
     fast route (or with no route yet) whose ``blocked.feature`` decision is
-    stored ``rejected``, every story of it descoped and none merged — the
-    one home of the rule is
-    :func:`cycles.cycle_dropped` (widen-survey-plan-r3-C1-2)."""
+    stored ``rejected``, every story of it descoped and none merged — and,
+    ORCH-853, a maintenance cycle whose every fix story is descoped and
+    none merged: the one home of the rule is
+    :func:`cycles.cycle_dropped` (widen-survey-plan-r3-C1-2). The
+    maintenance clause counts at a close with no version alone (ORCH-1130):
+    a version typed at the close leaves it out, and the row answers as the
+    base's does — the release checkpoint is the authority."""
     from .cycles import cycle_dropped
 
-    return cycle_dropped(inv.root, cycle)
+    return cycle_dropped(inv.root, cycle, typed_version=version)
 
 
 _CLOSABLE = (_release_row, _dropped_row)

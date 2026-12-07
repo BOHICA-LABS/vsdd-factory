@@ -365,7 +365,7 @@ def _activate(project, attached, ident: str) -> None:
         request_set(project, attached["id"], status="active", cycle=ident)
 
 
-def cycle_dropped(project, cycle: str) -> bool:
+def cycle_dropped(project, cycle: str, *, typed_version: str = "") -> bool:
     """D39: the cycle's ``brief`` or ``spec`` decision was settled
     ``drop`` — the cycle was never released, so the close records no
     version (WR-survey-plan-18). The one home of the rule: ``cycle_close``
@@ -376,7 +376,16 @@ def cycle_dropped(project, cycle: str) -> bool:
     ``blocked.feature`` decision is stored ``rejected`` — the person's
     ``descope`` — whose every story closure is descoped and none of whose
     stories is merged — was descoped out of the cycle: it closes with no
-    version too."""
+    version too. A clause beside it (ORCH-853): a cycle of kind
+    ``maintenance`` that holds at least one story closure, whose every
+    story closure is descoped and none of whose stories is merged, closes
+    with no version too. The maintenance clause is the descope clause of a
+    close with no version alone (ORCH-1130): a version typed at the close
+    is never taken by it — with ``typed_version`` given the clause is left
+    out, so the person's close typed with a version answers as on the base
+    (refused with no approved release decision, the release checkpoint's
+    own close with one); D39's drop and ORCH-504's clause keep the answer
+    they always gave a typed version."""
     from .decisions import decision_read
     from .store import StoreRefused
 
@@ -387,6 +396,8 @@ def cycle_dropped(project, cycle: str) -> bool:
             continue
         if settled.get("status", "") != "open" and settled.get("choice", "") == "drop":
             return True
+    if not typed_version and _descoped_maintenance(project, cycle):
+        return True
     if _descoped_feature(project, cycle):
         return True
     return False
@@ -425,6 +436,32 @@ def _descoped_feature(project, cycle: str) -> bool:
         if closure.get("workflow") == "story"
     ]
     return all(closure.get("descoped") for closure in stories) and not any(
+        (closure.get("delivery") or {}).get("merged_sha") for closure in stories
+    )
+
+
+def _descoped_maintenance(project, cycle: str) -> bool:
+    """The maintenance clause of :func:`cycle_dropped` (ORCH-853, the
+    sibling of ORCH-504's, :func:`_descoped_feature`): a cycle of kind
+    ``maintenance`` that holds at least one story closure, whose every
+    story closure is descoped and none of whose stories is merged, was
+    descoped out of the batch — the person's ``vsdd cycle close --cycle
+    <id>`` closes it with no version. Not dropped here: a cycle with a
+    delivered story, with a story that is neither delivered nor descoped,
+    or with no story closure at all — the maintenance run opens the cycle
+    before any story is admitted, so a cycle without one can stand. A
+    story closure that cannot be read is no descoped one:
+    :func:`closures_list` reads every closure of the cycle, so a record
+    that does not parse raises through it and the clause catches
+    nothing."""
+    record = cycle_read(project, cycle)
+    if record is None or str(record.get("kind", "")) != "maintenance":
+        return False
+    stories = [
+        closure for closure in closures_list(project, cycle)
+        if closure.get("workflow") == "story"
+    ]
+    return bool(stories) and all(closure.get("descoped") for closure in stories) and not any(
         (closure.get("delivery") or {}).get("merged_sha") for closure in stories
     )
 
@@ -504,16 +541,22 @@ def _settle_requests(project, cycle: str, record: dict) -> list[str]:
     """D7: the request the cycle record names becomes ``done`` — a queued one
     first made ``active`` with this cycle, the recovery of a kill between the
     opening's two writes (5.2 row 1) — and every other active one of the
-    cycle ``dropped``. At the descope close of ORCH-504 — no version, the
-    cycle the clause of :func:`cycle_dropped` names — the named request
-    becomes ``dropped``: a request that was not delivered does not read
-    done. The ids changed, in order."""
+    cycle ``dropped``. At the descope close — the cycle a clause of
+    :func:`cycle_dropped` names (ORCH-504's, or the maintenance clause beside
+    it, ORCH-853) — the named request becomes ``dropped`` at a close with no
+    version alone: a version typed beside a descope clause's close stands in
+    the record and settles the request as the release row's alone does
+    (``done``, ORCH-1130; a request that was not delivered does not read
+    done at the descope close the clauses serve). The ids changed, in
+    order."""
     from .requests import requests_list, request_set
 
     changed: list[str] = []
     named = record.get("request", "")
     delivered = "done"
-    if not str(record.get("version", "") or "") and _descoped_feature(project, cycle):
+    if not str(record.get("version", "") or "") and (
+        _descoped_feature(project, cycle) or _descoped_maintenance(project, cycle)
+    ):
         delivered = "dropped"
     for item in requests_list(project):
         if item["status"] == "done":

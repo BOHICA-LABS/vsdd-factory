@@ -1,0 +1,8 @@
+[
+  {
+    "id": "co-final-product-72-C2-1",
+    "outcome": "not-fixed",
+    "what_was_done": "The code, the tests and the break rows are fixed and confirmed. _settle_requests asks as the base did: the named request reads dropped only at a close with no version, for both clauses. Measured on the mark f5462457: ORCH-504's world closed with --version 4.0 settles CR-001 done on the base and on the mark, and dropped on since; closed plain it settles dropped on all three. test_a_versioned_close_of_a_descoped_feature_cycle_settles_done fails on since's code and on the rows cofp72-settle-version-guard-feature-out and cofp72-request-drop-condition-out, and on my own break of the guard out of both clauses. One part the notes demand is not done. The notes say: AND CORRECT THE RECORD: the first pass's outcome of co-final-product-72-C1-3 says every other close settles its requests as on the base, which was untrue: your own outcome record says so. rewrite/findings/outcomes/co-final-product-72-r2.json does not name C1-3 at all (grep 'C1-3' finds 0 occurrences), so the ledger still holds the untrue C1-3 claim with no correction beside it. Remaining fix: add one sentence to the C2-1 entry's what_was_done in that record. The sentence: the first pass's outcome of co-final-product-72-C1-3 (sealed, not edited) said every other close settles its requests as on the base; that was untrue, because on 9d98c146 the versioned close of ORCH-504's descoped-out feature cycle settled its request dropped where the base settled done; this pass restores the base's answer.",
+    "where": "rewrite/findings/outcomes/co-final-product-72-r2.json"
+  }
+]

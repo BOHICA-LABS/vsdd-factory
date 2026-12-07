@@ -1,0 +1,32 @@
+[
+  {
+    "id": "co-final-product-72-C1-1",
+    "origin": "co-final-product-72, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/cycles.py::_descoped_maintenance",
+    "problem": "Caused by the fix and not reported: the account says it raises 'as on the base', and the ruling's bound asks for the base's bytes in every world but the all-descoped maintenance cycle. cycle_dropped now reads every closure of every maintenance cycle through closures_list. So when any one closure of a maintenance cycle does not parse, the close and the flag checks' released reader raise where the base answered. Played on base and mark through the real bin/vsdd: (1) the person's `vsdd cycle close --cycle maint-1`: the base exits 2 with `maint-1 is open; give the released version: vsdd cycle close --cycle <id> --version <version>`. The mark exits 2 with `internal error: StoreCorrupt: <path>/story.S-0.77.json: does not parse: ... This is a fault of the factory's own code: report it as it stands and stop; ...`. (2) The same with --version 1.0.1: the base exits 1 with `no approved release decision for maint-1; the release checkpoint is the authority`. The mark exits 2 with the same internal error. (3) flags/tree_checks.py::story_released and ::closure_read_quiet, called for a story whose own closure parses: the base answers False and the record; the mark raises StoreCorrupt. It is never quieter, which is the ruling's floor, and the route already said `the route cannot read the store` there on the base. But one corrupt closure now makes the released check of every story raise, and it does so in every maintenance cycle, not only the all-descoped one.",
+    "proposed_resolution": "Keep the raise, since the ruling says the clause catches nothing, but record it as a departure. The outcome's 'as on the base' is corrected. rewrite/spec/commands/cycle-close.md's clause paragraph adds that the close, and the flag checks' released reader, raise for any maintenance cycle that holds a closure that does not parse. A test in next/tests/unit/test_co_final_product_15_round.py builds a maintenance cycle with a stopped story and one unparseable closure: `vsdd cycle close --cycle maint-1` raises StoreCorrupt naming that path, and story_released of the readable story raises. The test's break: _descoped_maintenance returns False when closures_list raises.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-72-C1-2",
+    "origin": "co-final-product-72, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/cmd_cycle.py::_SUMMARY; next/docs/reference/cli.md:65; rewrite/spec/commands/cycle-close.md:49",
+    "problem": "The close's own texts say too little of the maintenance clause. (1) cmd_cycle.py::_SUMMARY reads `close a cycle that is released, whose brief or spec was dropped, or whose feature was descoped (person only)`, and so does its copy at next/docs/reference/cli.md:65. Both leave out the maintenance cycle whose every fix was descoped. The fixer named this, and both files are outside the round's lines. (2) cmd_cycle.py::_dropped_row's docstring names D39 and ORCH-504 only. (3) The refusal row at cycle-close.md:49 still says `an open cycle not dropped (D39, the clause below included)`, though two clauses now stand below it (ORCH-504's and ORCH-853's).",
+    "proposed_resolution": "_SUMMARY ends `..., or whose feature or maintenance batch was descoped (person only)`, and tools/build.py regenerates cli.md if that copy is generated, else the line is edited to match. _dropped_row's docstring names the maintenance clause (ORCH-853). cycle-close.md:49 reads `(D39, the clauses below included)`. Spec lint reads 0 problems. A test pins the summary's words by the command's name.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-72-C1-3",
+    "origin": "co-final-product-72, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/cmd_cycle.py::_run; next/plugins/vsdd-factory/py/vsdd/state/cycles.py::_settle_requests",
+    "problem": "In the all-descoped maintenance cycle, `vsdd cycle close --cycle maint-1 --version 1.0.1` typed by the person closes the cycle with no release decision. The record stores version 1.0.1, and the named request CR-001 reads `done` (played on the mark). On the base it was refused with exit 1. The page says such a cycle 'closes with no version' and that its request 'reads dropped, not done (a request that was not delivered)'. The cause predates the fix: _closable's _dropped_row accepts any version for a dropped cycle, and _settle_requests settles `dropped` only when no version is given. D39 has the same pattern (test_cycles_cmd pins prod-four closing with --version 4.0), and so does ORCH-504's clause. This fix extends it to the maintenance world. The recorded version then stands as a release that never happened.",
+    "proposed_resolution": "Two ways. Either cmd_cycle.py::_run refuses `--version` for an open cycle whose only closable row is a descope clause (_descoped_feature or _descoped_maintenance) and no approved release, with `a descoped-out cycle closes with no version: vsdd cycle close --cycle <id>` (D39's spec-drop close with a version stays as pinned). Or cycles.py::_settle_requests settles the named request `dropped` whenever a descope clause holds, whatever the version. Test: the all-descoped maintenance world closed with --version 1.0.1 is refused, or its request reads dropped. Break: the refusal or the condition taken out.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  }
+]

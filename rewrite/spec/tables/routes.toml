@@ -111,7 +111,8 @@ next = "maintain"
 
 [[row]]
 condition = """A cycle is open of kind maintenance: a story is admitted and every admitted one is delivered or descoped, and the row `verify`'s own state holds - the release decision is absent, stale or revise, and verify has not converged on the current commit \
-(the table's fixture: a maintenance cycle with delivered fixes gives verify; finding ORCH-303; a cycle whose every admitted story is descoped matches no row and waits for the person - the stop names the next maintain run, finding ORCH-648)"""
+(the table's fixture: a maintenance cycle with delivered fixes gives verify; finding ORCH-303; a cycle whose every admitted story is descoped matches no row and waits for the person - the stop says `every fix of the cycle was descoped: nothing is delivered to verify; close the cycle with vsdd cycle close --cycle <id>, or start the next maintain run (/vsdd-factory:maintain)`, finding ORCH-648) \
+(a fix merged and then descoped is a world the base's sentence still governs: the close refuses and the stop names no close; co-final-product-72)"""
 next = "verify"
 
 [[row]]

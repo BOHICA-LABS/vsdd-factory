@@ -12,7 +12,7 @@
   {
     "id": "cofp15-descoped-and-awaiting-merge-words-out",
     "file": "next/plugins/vsdd-factory/py/vsdd/state/status_report.py",
-    "old": "        # ORCH-648: a descoped closure reads `descoped`, the closure's own\n        # word — the ladder's position (story_unit's) says nothing of it.\n        row: dict = {\"id\": story,\n                     \"position\": \"descoped\" if record.get(\"descoped\") else pos}\n        # ORCH-600 (3): a delivery that awaits a merge carries its state and\n        # the pull request, so the person sees what the story waits on.\n        delivery = record.get(\"delivery\") or {}\n        if str(delivery.get(\"state\", \"\")) == \"awaiting_merge\":\n            row[\"delivery\"] = \"awaiting_merge\"\n            if delivery.get(\"pr\"):\n                row[\"pr\"] = str(delivery.get(\"pr\"))\n",
+    "old": "        # ORCH-648: a descoped closure reads `descoped`, the closure's own\n        # word \u2014 the ladder's position (story_unit's) says nothing of it.\n        row: dict = {\"id\": story,\n                     \"position\": \"descoped\" if record.get(\"descoped\") else pos}\n        # ORCH-600 (3): a delivery that awaits a merge carries its state and\n        # the pull request, so the person sees what the story waits on.\n        delivery = record.get(\"delivery\") or {}\n        if str(delivery.get(\"state\", \"\")) == \"awaiting_merge\":\n            row[\"delivery\"] = \"awaiting_merge\"\n            if delivery.get(\"pr\"):\n                row[\"pr\"] = str(delivery.get(\"pr\"))\n",
     "new": "        row: dict = {\"id\": story, \"position\": pos}\n",
     "tests": [
       "tests/unit/test_co_final_product_15_round.py::test_the_plan_less_listing_reads_descoped_for_a_descoped_story",
@@ -23,7 +23,7 @@
   {
     "id": "cofp15-wave-units-members-alone",
     "file": "next/plugins/vsdd-factory/py/vsdd/state/status_report.py",
-    "old": "    for story in cycle_units(root, cycle_id, \"wave\", wave):\n        if story in stories:\n            continue\n        # A blocking decision the person settled with a descope (its status\n        # `rejected`, `vsdd decide blocked.<story> descope`) names the story\n        # the next survey's admit_units takes out of the wave (P11); the\n        # closure is marked descoped only then, and `cycle_units` answers\n        # the story until then — the wave's units leave it out already\n        # (co-final-product-69-C1-1).\n        try:\n            blocking = unit_decisions(root, cycle_id, story).get(\"blocking\") or {}\n        except (StoreError, OSError):  # an unreadable store is no rejection (C1-1)\n            blocking = {}\n        if str(blocking.get(\"status\", \"\")) == \"rejected\":\n            continue\n        stories.append(story)\n    return stories\n",
+    "old": "    for story in cycle_units(root, cycle_id, \"wave\", wave):\n        if story in stories:\n            continue\n        # A blocking decision the person settled with a descope (its status\n        # `rejected`, `vsdd decide blocked.<story> descope`) names the story\n        # the next survey's admit_units takes out of the wave (P11); the\n        # closure is marked descoped only then, and `cycle_units` answers\n        # the story until then \u2014 the wave's units leave it out already\n        # (co-final-product-69-C1-1).\n        try:\n            blocking = unit_decisions(root, cycle_id, story).get(\"blocking\") or {}\n        except (StoreError, OSError):  # an unreadable store is no rejection (C1-1)\n            blocking = {}\n        if str(blocking.get(\"status\", \"\")) == \"rejected\":\n            continue\n        stories.append(story)\n    return stories\n",
     "new": "    return stories\n",
     "tests": [
       "tests/unit/test_co_final_product_15_round.py::test_the_open_waves_counts_and_stories_name_the_admitted_fix_story"
@@ -139,5 +139,108 @@
       "tests/unit/test_co_final_product_15_round.py::test_an_os_error_of_the_decision_read_keeps_the_open_waves_counts"
     ],
     "why": "the file system's arm of the guard is dropped: a PermissionError on the read of a story's blocking decision fails the whole cycle section, where the guard that names the store's errors and the file system's keeps the open wave's counts and both stories (co-final-product-69-C2-1)"
+  },
+  {
+    "id": "cofp72-maintenance-clause-out",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/cycles.py",
+    "old": "    if not typed_version and _descoped_maintenance(project, cycle):\n        return True\n",
+    "new": "    if False:\n        return True\n",
+    "tests": [
+      "tests/unit/test_co_final_product_15_round.py::test_the_persons_close_takes_an_all_descoped_maintenance_cycle",
+      "tests/unit/test_co_final_product_15_round.py::test_a_maintenance_cycle_with_every_story_descoped_names_the_close"
+    ],
+    "why": "the maintenance clause is out of cycle_dropped: the all-descoped maintenance cycle is no longer dropped - the person's close refuses it twice as on the base (exit 2 for the released version, exit 1 for the missing approved release decision) and the stop loses the close it names (ORCH-853)"
+  },
+  {
+    "id": "cofp72-maintenance-kind-widened",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/cycles.py",
+    "old": "    if record is None or str(record.get(\"kind\", \"\")) != \"maintenance\":\n        return False\n",
+    "new": "    if record is None:\n        return False\n",
+    "tests": [
+      "tests/unit/test_co_final_product_15_round.py::test_the_maintenance_clause_keeps_the_bases_refusals"
+    ],
+    "why": "the kind test is widened to every kind: a cycle of another kind whose every story closure is descoped is dropped too and closes with no version, where the base refused it twice (ORCH-853's bound)"
+  },
+  {
+    "id": "cofp72-maintenance-merged-guard-out",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/cycles.py",
+    "old": "    return bool(stories) and all(closure.get(\"descoped\") for closure in stories) and not any(\n        (closure.get(\"delivery\") or {}).get(\"merged_sha\") for closure in stories\n    )\n",
+    "new": "    return bool(stories) and all(closure.get(\"descoped\") for closure in stories)\n",
+    "tests": [
+      "tests/unit/test_co_final_product_15_round.py::test_the_maintenance_clause_keeps_the_bases_refusals"
+    ],
+    "why": "the merged-story guard is out: a cycle holding a descoped story whose delivery carries a merged sha is dropped and closes with no version although its code is delivered (ORCH-853's bound)"
+  },
+  {
+    "id": "cofp72-request-drop-condition-out",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/cycles.py",
+    "old": "    if not str(record.get(\"version\", \"\") or \"\") and (\n        _descoped_feature(project, cycle) or _descoped_maintenance(project, cycle)\n    ):\n        delivered = \"dropped\"\n",
+    "new": "    if _descoped_feature(project, cycle):\n        delivered = \"dropped\"\n",
+    "tests": [
+      "tests/unit/test_co_final_product_15_round.py::test_the_persons_close_takes_an_all_descoped_maintenance_cycle"
+    ],
+    "why": "the request-settlement condition asks ORCH-504's clause alone again: at the close of the all-descoped maintenance cycle the request its record names reads `done` - a request that was not delivered reads done (ORCH-853's a2); the version guard of the descope settlement is out with the clause (ORCH-1130: a close typed with a version settles `done`)"
+  },
+  {
+    "id": "cofp72-rule-question-counts-version",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/cycles.py",
+    "old": "    if not typed_version and _descoped_maintenance(project, cycle):\n        return True\n",
+    "new": "    if _descoped_maintenance(project, cycle):\n        return True\n",
+    "tests": [
+      "tests/unit/test_co_final_product_15_round.py::test_the_close_typed_with_a_version_is_refused_as_on_the_base",
+      "tests/unit/test_co_final_product_15_round.py::test_the_persons_close_takes_an_all_descoped_maintenance_cycle",
+      "tests/unit/test_co_final_product_15_round.py::test_an_unparseable_closure_of_the_maintenance_cycle_raises"
+    ],
+    "why": "the rule's question counts the maintenance clause where a version was typed again (ORCH-1130, way (A) taken back): the person's close typed with a version closes the ruled cycle and stores the version with no release decision approved, where the base refuses (exit 1, the release checkpoint's sentence, the record open, the request active)"
+  },
+  {
+    "id": "cofp72-settle-version-guard-maintenance-out",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/cycles.py",
+    "old": "    if not str(record.get(\"version\", \"\") or \"\") and (\n        _descoped_feature(project, cycle) or _descoped_maintenance(project, cycle)\n    ):\n        delivered = \"dropped\"\n",
+    "new": "    if (\n        not str(record.get(\"version\", \"\") or \"\") and _descoped_feature(project, cycle)\n    ) or _descoped_maintenance(project, cycle):\n        delivered = \"dropped\"\n",
+    "tests": [
+      "tests/unit/test_co_final_product_15_round.py::test_the_release_row_closes_the_ruled_cycle_with_its_version"
+    ],
+    "why": "the settle's version guard is out for the maintenance clause alone (ORCH-1130's cell (3)): the release row's close of the ruled cycle stores the version and settles the request `dropped`, where the base settles it `done` (ruling K2)"
+  },
+  {
+    "id": "cofp72-settle-version-guard-feature-out",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/cycles.py",
+    "old": "    if not str(record.get(\"version\", \"\") or \"\") and (\n        _descoped_feature(project, cycle) or _descoped_maintenance(project, cycle)\n    ):\n        delivered = \"dropped\"\n",
+    "new": "    if _descoped_feature(project, cycle) or (\n        not str(record.get(\"version\", \"\") or \"\") and _descoped_maintenance(project, cycle)\n    ):\n        delivered = \"dropped\"\n",
+    "tests": [
+      "tests/unit/test_co_final_product_15_round.py::test_a_versioned_close_of_a_descoped_feature_cycle_settles_done"
+    ],
+    "why": "the settle's version guard is out for the feature clause alone (co-final-product-72-C2-1): the person's versioned close of the descoped-out fast-route feature cycle settles its named request `dropped`, where the base settles it `done` (ruling K2)"
+  },
+  {
+    "id": "cofp72-maintenance-all-reads-any",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/cycles.py",
+    "old": "    return bool(stories) and all(closure.get(\"descoped\") for closure in stories) and not any(\n",
+    "new": "    return bool(stories) and any(closure.get(\"descoped\") for closure in stories) and not any(\n",
+    "tests": [
+      "tests/unit/test_co_final_product_15_round.py::test_the_maintenance_clause_keeps_the_bases_refusals"
+    ],
+    "why": "the every-closure quantifier reads `any`: a maintenance cycle with one stopped story beside one descoped one is dropped and closes with no version, where the base refused it twice (ORCH-853's bound)"
+  },
+  {
+    "id": "cofp72-route-stop-without-the-rule",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/routes.py",
+    "old": "                if cycle_dropped(root, str(cycle.get(\"id\", \"\"))):\n",
+    "new": "                if True:\n",
+    "tests": [
+      "tests/unit/test_co_final_product_15_round.py::test_the_stop_keeps_the_bases_sentence_where_the_close_refuses"
+    ],
+    "why": "the descoped branch stops asking the cycle rule: the stop names the close in a world the close refuses (a descoped story that carries a merged sha), where the base's sentence stands (ORCH-853's bound)"
+  },
+  {
+    "id": "cofp72-maintenance-corrupt-swallowed",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/cycles.py",
+    "old": "    record = cycle_read(project, cycle)\n    if record is None or str(record.get(\"kind\", \"\")) != \"maintenance\":\n        return False\n    stories = [\n        closure for closure in closures_list(project, cycle)\n        if closure.get(\"workflow\") == \"story\"\n    ]\n",
+    "new": "    record = cycle_read(project, cycle)\n    if record is None or str(record.get(\"kind\", \"\")) != \"maintenance\":\n        return False\n    try:\n        stories = [\n            closure for closure in closures_list(project, cycle)\n            if closure.get(\"workflow\") == \"story\"\n        ]\n    except StoreCorrupt:\n        return False\n",
+    "tests": [
+      "tests/unit/test_co_final_product_15_round.py::test_an_unparseable_closure_of_the_maintenance_cycle_raises"
+    ],
+    "why": "the clause swallows a closure that does not parse: the close answers the base's refusal where it must raise StoreCorrupt naming the path, and story_released of the readable story answers False where it raises (co-final-product-72-C1-1)"
   }
 ]
