@@ -409,17 +409,19 @@ def test_n22_epic_adr_and_spec_statuses(tmp_path, locks):
     _, payload, _ = list_json(root, "subsystem")
     assert payload["rows"][0]["status"] == "active"  # the approval went stale
 
-    # a corrupt closure while a status is computed: exit 2 naming it — also
-    # from refs, whose target's status is computed, and from coverage, whose
-    # spec approval reads the records (a widening finding: both showed a
-    # stale written status)
+    # a corrupt closure while a status is computed: the two doors — `list`,
+    # whose story statuses read the cycle's unit plan, and `coverage`, whose
+    # spec approval reads the decision records — answer the named refusal at
+    # exit 1 (ORCH-849), while refs, whose target's status is computed, still
+    # exits 2 naming it (a widening finding: both showed a stale written
+    # status)
     (root / ".factory/stories/E-7/S-7.01.md").write_text(SAMPLES["story"][1], encoding="utf-8")
     locks["done"] = set()
     units = root / ".factory/cycles/c1/units"
     units.mkdir(parents=True, exist_ok=True)
     (units / "plan.json").write_text("{ broken", encoding="utf-8")
     code, out, err = vsdd(root, "list", "story")
-    assert code == 2 and "plan.json" in err, err
+    assert code == 1 and "plan.json" in out and "internal error" not in out + err, (out, err)
     code, out, err = vsdd(root, "refs", "S-7.01", "--json")
     assert code == 2 and "plan.json" in err, err
     # coverage reaches the decision store: the specification approval of the
@@ -427,7 +429,7 @@ def test_n22_epic_adr_and_spec_statuses(tmp_path, locks):
     decision = root / ".factory/cycles/c1/decisions/spec.json"
     decision.write_text("{ broken", encoding="utf-8")
     code, out, err = vsdd(root, "coverage", "--json")
-    assert code == 2 and "spec.json" in err, err
+    assert code == 1 and "spec.json" in out and "internal error" not in out + err, (out, err)
 
 
 def test_n22b_listing_a_register_is_linear(tmp_path, monkeypatch):

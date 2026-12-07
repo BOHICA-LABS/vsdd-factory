@@ -1,0 +1,59 @@
+[
+ {
+  "id": "cfp123-coverage-catch-taken-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/cmd_coverage.py",
+  "old": "    try:\n        found = catalogue.coverage(inv.root, include_walled=args.include_walled)\n    except StoreCorrupt as exc:\n        # a record the view's status cannot read: exit 1\n        return unreadable_record(\" \".join(inv.words), exc)",
+  "new": "    found = catalogue.coverage(inv.root, include_walled=args.include_walled)",
+  "tests": [
+   "tests/unit/test_fix_descoped_contract_readers.py::test_coverage_answers_an_unreadable_record_with_the_named_refusal[text]",
+   "tests/unit/test_fix_descoped_contract_readers.py::test_coverage_answers_an_unreadable_record_with_the_named_refusal[json]",
+   "tests/unit/test_catalogue_views.py::test_n22_epic_adr_and_spec_statuses"
+  ],
+  "why": "with the door's catch taken out a store record the view cannot read rises to the dispatcher, which answers exit 2, 'internal error: StoreCorrupt: <path>: does not parse ... a fault of the factory's own code' — the answer ORCH-849 declines — instead of the named refusal at exit 1"
+ },
+ {
+  "id": "cfp123-list-catch-taken-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/cmd_list.py",
+  "old": "    except ArtifactError as exc:\n        raise Refuse(str(exc)) from None  # an unknown kind: exit 2\n    except StoreCorrupt as exc:\n        # a record the statuses cannot read: exit 1\n        return unreadable_record(f\"{' '.join(inv.words)} {args.kind}\", exc)",
+  "new": "    except ArtifactError as exc:\n        raise Refuse(str(exc)) from None  # an unknown kind: exit 2",
+  "tests": [
+   "tests/unit/test_fix_descoped_contract_readers.py::test_list_story_answers_an_unreadable_record_with_the_named_refusal[text]",
+   "tests/unit/test_fix_descoped_contract_readers.py::test_list_story_answers_an_unreadable_record_with_the_named_refusal[json]",
+   "tests/unit/test_catalogue_views.py::test_n22_epic_adr_and_spec_statuses"
+  ],
+  "why": "with the door's catch taken out a store record the computed statuses cannot read rises to the dispatcher, which answers exit 2, 'internal error: StoreCorrupt: <path>: does not parse ... a fault of the factory's own code' — the answer ORCH-849 declines — instead of the named refusal at exit 1"
+ },
+ {
+  "id": "cfp123-coverage-catch-widened",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/cmd_coverage.py",
+  "old": "    except StoreCorrupt as exc:",
+  "new": "    except Exception as exc:",
+  "tests": [
+   "tests/unit/test_fix_descoped_contract_readers.py::test_the_doors_keep_a_fault_that_is_no_store_corrupt_internal[coverage]"
+  ],
+  "why": "with the door's catch widened past the store's kind a fault that is no StoreCorrupt of a record — the dispatcher's internal error, exit 2, by the rider's bound — is answered at the door with the named refusal at exit 1 (co-final-product-123-C1-2)"
+ },
+ {
+  "id": "cfp123-list-catch-widened",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/cmd_list.py",
+  "old": "    except StoreCorrupt as exc:",
+  "new": "    except Exception as exc:",
+  "tests": [
+   "tests/unit/test_fix_descoped_contract_readers.py::test_the_doors_keep_a_fault_that_is_no_store_corrupt_internal[list-story]"
+  ],
+  "why": "with the door's catch widened past the store's kind a fault that is no StoreCorrupt of a record — the dispatcher's internal error, exit 2, by the rider's bound — is answered at the door with the named refusal at exit 1 (co-final-product-123-C1-2)"
+ },
+ {
+  "id": "cfp123-remedy-string-changed",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/cmd_list.py",
+  "old": "    \"repair or remove the record named by hand;\"\n    \" vsdd status lists what the project cannot read\"",
+  "new": "    \"redo the record named by hand or take it out of the store;\"\n    \" the status view names what the project cannot read\"",
+  "tests": [
+   "tests/unit/test_fix_descoped_contract_readers.py::test_coverage_answers_an_unreadable_record_with_the_named_refusal[text]",
+   "tests/unit/test_fix_descoped_contract_readers.py::test_coverage_answers_an_unreadable_record_with_the_named_refusal[json]",
+   "tests/unit/test_fix_descoped_contract_readers.py::test_list_story_answers_an_unreadable_record_with_the_named_refusal[text]",
+   "tests/unit/test_fix_descoped_contract_readers.py::test_list_story_answers_an_unreadable_record_with_the_named_refusal[json]"
+  ],
+  "why": "the remedy is defined once, in the shared refusal builder both doors use (co-final-product-123-C1-3): a change to the one string must move both doors or neither, and any of the four door tests holds it"
+ }
+]

@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 from ..cli.dispatch import Command, Reply
+from .cmd_list import unreadable_record
 
 
 def _configure(parser) -> None:
@@ -16,8 +17,13 @@ def _configure(parser) -> None:
 
 def _run(inv, args) -> Reply:
     from . import catalogue
+    from .store import StoreCorrupt
 
-    found = catalogue.coverage(inv.root, include_walled=args.include_walled)
+    try:
+        found = catalogue.coverage(inv.root, include_walled=args.include_walled)
+    except StoreCorrupt as exc:
+        # a record the view's status cannot read: exit 1
+        return unreadable_record(" ".join(inv.words), exc)
     apart = set(found.get("descoped") or ())
     lines = [
         f"{row['id']}  {row['status']}  {row['path']}"

@@ -4,6 +4,41 @@
 from __future__ import annotations
 
 from ..cli.dispatch import Command, Reply, Refuse
+from .store import StoreCorrupt
+
+#: The remedy of the unreadable-record refusal, measured to hold (ORCH-849):
+#: a person repairs or removes the record by hand and both doors answer
+#: again; ``vsdd status`` runs on such a project and names the record among
+#: its problems, ``vsdd doctor`` runs but names no record — so the remedy
+#: says what the measure bears and no more.
+UNREADABLE_REMEDY = (
+    "repair or remove the record named by hand;"
+    " vsdd status lists what the project cannot read"
+)
+
+
+def unreadable_record(label: str, exc) -> Reply:
+    """The named refusal both doors of the catalogue answer for a store
+    record the computed statuses read and cannot read (ORCH-849): exit 1,
+    the fault's own text with the file it names, and a remedy. It takes the
+    form of the family's exit-1 store-fault answer,
+    ``cmd_claim_release._fault`` (its data keys ``error`` and ``remedy``
+    stand; the other family members raise ``Refuse``, the usage exit 2 the
+    finding declines); with ``--json`` the dispatcher answers the same
+    refusal as data. The view keeps raising toward every other caller — no
+    gate's verdict moves. ``label`` is the door's own words that head the
+    text (``coverage``, or ``list <kind>``)."""
+    answer = {
+        "ok": False,
+        "error": str(exc),
+        "remedy": UNREADABLE_REMEDY,
+    }
+    text = (
+        f"{label}: a record of the project's state cannot be read\n"
+        f"  error: {answer['error']}\n"
+        f"  remedy: {answer['remedy']}"
+    )
+    return Reply(ok=False, data=answer, text=text, code=1)
 
 
 def _configure(parser) -> None:
@@ -33,6 +68,9 @@ def _run(inv, args) -> Reply:
             )
     except ArtifactError as exc:
         raise Refuse(str(exc)) from None  # an unknown kind: exit 2
+    except StoreCorrupt as exc:
+        # a record the statuses cannot read: exit 1
+        return unreadable_record(f"{' '.join(inv.words)} {args.kind}", exc)
     # A file a computed status depended on and could not read is part of what
     # the register cannot measure, with the rows of the kind that are
     # unreadable themselves.

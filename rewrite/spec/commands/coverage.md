@@ -41,4 +41,7 @@ criterion reaches is listed under the view's top key
 contract is uncovered when no criterion of any story that is not dropped reaches it, a descoped story's
 included. A story closure that cannot be read says nothing of a descope: the view reads that story as it
 would without the rule. A file that cannot be read is the negative answer (exit 1, with
-the unreadable list), never a guess.
+the unreadable list), never a guess. A record of the factory's store that the view reads through a status
+(a story closure, the cycle's unit plan, a decision record) and that cannot be read, does not parse or
+fails its schema is answered by the command itself, refused by name: exit 1, with `ok` false, `error`
+(the fault's text, naming the file) and `remedy`; it carries no `unreadable` list.

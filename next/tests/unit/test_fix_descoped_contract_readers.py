@@ -576,6 +576,129 @@ def test_a_story_closure_that_cannot_be_read_rises(tmp_path):
         catalogue.coverage(root)
 
 
+# ------------------------------------------- ORCH-849: the two commands' doors
+# `vsdd coverage` and `vsdd list story` answer a store record they read
+# through the statuses and cannot read with the named refusal — exit 1, the
+# file named, a remedy — instead of the dispatcher's internal error; the
+# view keeps raising toward every other caller (the test above pins that).
+
+def _door(root, *args, as_json):
+    """One run of the dispatcher, in process, plain or ``--json``."""
+    from vsdd.cli import dispatch
+
+    out, err = io.StringIO(), io.StringIO()
+    code = dispatch.main(
+        ["-C", str(root), *args, *(["--json"] if as_json else [])],
+        stdout=out,
+        stderr=err,
+        stdin_tty=True,
+        environ=_env(root),
+    )
+    return code, out.getvalue(), err.getvalue()
+
+
+def _damaged_world(tmp_path, name):
+    """The world of the pinned rise above, at its terminal: a story that
+    lists the contract, delivered, over a story closure that does not
+    parse. Returns the root and the closure's path."""
+    root = _world(tmp_path, name)
+    _story(root, OTHER, lists=(), cites=(), delivered=True)
+    from vsdd.state.cycles import closure_path
+
+    path = closure_path(root, CYCLE, "story", STORY)
+    path.write_text("{ not json", encoding="utf-8")
+    return root, path
+
+
+@pytest.mark.parametrize("as_json", [False, True], ids=["text", "json"])
+def test_coverage_answers_an_unreadable_record_with_the_named_refusal(tmp_path, as_json):
+    root, path = _damaged_world(tmp_path, "dcov")
+    code, out, err = _door(root, "coverage", as_json=as_json)
+    assert code == 1
+    assert "internal error" not in out + err
+    assert str(path) in out  # the file the fault names
+    assert "vsdd status lists what the project cannot read" in out  # the remedy
+    if as_json:
+        answer = json.loads(out)
+        assert answer["ok"] is False and "error" in answer and "remedy" in answer
+    else:
+        assert out.startswith("coverage: a record of the project's state cannot be read")
+
+
+@pytest.mark.parametrize("as_json", [False, True], ids=["text", "json"])
+def test_list_story_answers_an_unreadable_record_with_the_named_refusal(tmp_path, as_json):
+    root, path = _damaged_world(tmp_path, "dlst")
+    code, out, err = _door(root, "list", "story", as_json=as_json)
+    assert code == 1
+    assert "internal error" not in out + err
+    assert str(path) in out  # the file the fault names
+    assert "vsdd status lists what the project cannot read" in out  # the remedy
+    if as_json:
+        answer = json.loads(out)
+        assert answer["ok"] is False and "error" in answer and "remedy" in answer
+    else:
+        assert out.startswith("list story: a record of the project's state cannot be read")
+
+
+@pytest.mark.parametrize("as_json", [False, True], ids=["text", "json"])
+def test_the_doors_answer_a_parsing_closure_as_the_base_did(tmp_path, as_json):
+    """The control: a record that parses answers as the base answers — the
+    refusal takes the damaged record alone."""
+    root = _world(tmp_path, "dcctl")
+    _story(root, OTHER, lists=(), cites=(), delivered=True)
+    code, out, _err = _door(root, "coverage", as_json=as_json)
+    assert code == 0
+    code_list, out_list, _err_list = _door(root, "list", "story", as_json=as_json)
+    assert code_list == 0
+    if as_json:
+        view = json.loads(out)
+        assert [row["id"] for row in view["contracts"]] == [C1]
+        listed = json.loads(out_list)
+        assert {row["id"] for row in listed["rows"]} == {STORY, OTHER}
+    else:
+        assert out == _line("draft") + "\n"
+        assert f"{STORY}  in-progress  " in out_list
+        assert f"{OTHER}  done  " in out_list
+
+
+def test_the_list_door_keeps_the_unknown_kind_a_usage_refusal(tmp_path):
+    """The unknown kind's ``ArtifactError`` keeps exit 2 through the clause
+    before the store catch (ruling 4 of the round: the store catch's bound —
+    a fault that is no ``StoreCorrupt`` of a record stays the dispatcher's
+    internal error — is the next test's, not this one's)."""
+    root = _world(tmp_path, "dknd")
+    _story(root, OTHER, lists=(), cites=(), delivered=True)
+    code, _out, err = _door(root, "list", "nosuchkind", as_json=False)
+    assert code == 2
+    assert "no artifact kind named" in err
+
+
+@pytest.mark.parametrize("argv, view", [
+    (["coverage"], "coverage"),
+    (["list", "story"], "status"),
+], ids=["coverage", "list-story"])
+def test_the_doors_keep_a_fault_that_is_no_store_corrupt_internal(
+    tmp_path, monkeypatch, argv, view
+):
+    """The bound of the two doors' catch (the ORCH-849 rider): a fault that
+    is no ``StoreCorrupt`` of a record is not the doors' to answer. With the
+    view patched to raise a plain ``ValueError`` — the store's own fault
+    would be ``StoreCorrupt`` — each door answers the dispatcher's internal
+    error, exit 2, and not the named refusal."""
+    root = _world(tmp_path, "dbnd")
+    _story(root, OTHER, lists=(), cites=(), delivered=True)
+    from vsdd.state import catalogue
+
+    def not_a_store_fault(*args, **kwargs):
+        raise ValueError("not a store fault")
+
+    monkeypatch.setattr(catalogue, view, not_a_store_fault)
+    code, out, err = _door(root, *argv, as_json=False)
+    assert code == 2, (out, err)
+    assert "internal error: ValueError" in err, err
+    assert "cannot be read" not in out  # not the named refusal
+
+
 def test_include_walled_lists_the_apart_story_with_the_walled_rows(tmp_path):
     root = _world(tmp_path, "wall")
     _story(root, OTHER, lists=(C1,), cites=(C1,), delivered=True)

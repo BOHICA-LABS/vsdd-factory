@@ -39,5 +39,9 @@ also covers the dependency case: a file a computed status of the listed kind rea
 behind a contract's implemented or an epic's done status, an ADR behind another ADR's superseded status —
 is named in `unreadable` with exit 1 though no row of the kind is unreadable; a file no status of the kind
 reads is not, so an undecodable story leaves `list brief`, `list subsystem` and `list adr` at exit 0 with
-`unreadable` empty. An unknown kind, a corrupt record or configuration is a usage error (exit 2). Without
+`unreadable` empty. An unknown kind or a configuration fault is a usage error (exit 2). A record of the
+factory's store that a computed status reads (a story closure, the cycle's unit plan, a decision record)
+and that cannot be read, does not parse or fails its schema is refused by name, as
+[[command:coverage]] answers: exit 1, with `ok` false, `error` (the fault's text, naming the file) and
+`remedy`; it carries no `unreadable` list. Without
 `--json`, `list` prints `id  status  title`.
