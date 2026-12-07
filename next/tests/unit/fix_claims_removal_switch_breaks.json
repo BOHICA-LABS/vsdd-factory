@@ -76,5 +76,17 @@
    "tests/unit/test_fix_claims_removal_switch.py::test_the_four_refusals_answer_as_today_and_in_their_order"
   ],
   "why": "ORCH-713 itself: with T-SWITCH's first refusal dropped, team use is turned on while state.push is false and the state branch is pushed (W4: vsdd status --fix exits 0, 'the sync ended synced'), and with delivery.mode local beside it the mode's sentence answers first."
+ },
+ {
+  "id": "fcrs-removed-key-not-written",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/claims_sync.py",
+  "old": "            plan.set_aside(path, \"claim_held_elsewhere\", holder)\n            for entry in plan.aside:\n                if entry.get(\"path\") == path:\n                    entry[\"removed\"] = True\n            continue\n",
+  "new": "            plan.set_aside(path, \"claim_held_elsewhere\", holder)\n            continue\n",
+  "tests": [
+   "tests/unit/test_fix_claims_removal_switch.py::test_r_the_old_holders_removal_of_a_held_storys_unit_is_set_aside",
+   "tests/unit/test_fix_claims_removal_switch.py::test_a_removal_under_the_cycles_claim_is_set_aside",
+   "tests/unit/test_fix_claims_removal_switch.py::test_a_removal_under_the_specs_claim_is_set_aside"
+  ],
+  "why": "The entry a set-aside removal makes says it is one (fix-claims-removal-switch-C1-1): with the key's write dropped, the entry in the sync's answer, in the clone record and in vsdd status --json sync.aside carries only path, reason, who, theirs_by, kept and at, and the removal tests that assert removed true go red."
  }
 ]

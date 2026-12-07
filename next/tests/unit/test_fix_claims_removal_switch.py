@@ -161,6 +161,10 @@ def _assert_set_aside_and_standing(ns, answer, path: str, holder: str) -> None:
     assert len(entries) == 1, answer.get("aside")
     assert entries[0]["reason"] == "claim_held_elsewhere", entries[0]
     assert entries[0]["theirs_by"] == holder, entries[0]
+    # A removal's entry says it is one (fix-claims-removal-switch-C1-1):
+    # the kept copy of a removal holds no bytes, so the entry carries the
+    # key beside path, reason, who, theirs_by, kept and at.
+    assert entries[0].get("removed") is True, entries[0]
     assert _remote_show(ns.bare, path).returncode == 0, "the remote lost the file"
     assert (ns.origin / ".factory" / path).is_file(), "A's mount did not get the file back"
     assert _head_holds(ns.origin, path), "A's head does not hold the file"
@@ -169,6 +173,7 @@ def _assert_set_aside_and_standing(ns, answer, path: str, holder: str) -> None:
     listed = [entry for entry in record.get("aside") or [] if entry.get("path") == path]
     assert len(listed) == 1, record.get("aside")
     assert listed[0]["reason"] == "claim_held_elsewhere", listed[0]
+    assert listed[0].get("removed") is True, listed[0]
 
 
 # ------------------------------------------- ORCH-776: the removal's rule ----
@@ -201,6 +206,7 @@ def test_r_the_old_holders_removal_of_a_held_storys_unit_is_set_aside(tmp_path):
     listed = [entry for entry in ((status.get("sync") or {}).get("aside") or [])
               if entry.get("path") == unit]
     assert listed and listed[0]["reason"] == "claim_held_elsewhere", status.get("sync")
+    assert listed[0].get("removed") is True, listed[0]
     # a second sync: nothing pushed, nothing set aside again
     again_done = launcher(ns.origin, "sync", "--json", env=env)
     again = json.loads(again_done.stdout)
@@ -211,6 +217,57 @@ def test_r_the_old_holders_removal_of_a_held_storys_unit_is_set_aside(tmp_path):
     record = clone_read(ns.origin) or {}
     assert len([entry for entry in record.get("aside") or []
                 if entry.get("path") == unit]) == 1, record.get("aside")
+
+
+def test_a_modifications_aside_entry_carries_no_removed_key(tmp_path):
+    """A modification set aside ``claim_held_elsewhere`` is not a removal:
+    its entry carries no ``removed`` (fix-claims-removal-switch-C1-1). The
+    play is the modification one of
+    tests/unit/test_team_claims_hold.py::test_a_covered_path_set_aside_and_
+    a_settlement_not, whose entry is read here for the key."""
+    ns = _pair(tmp_path)
+    first = claims.take(ns.origin, [("cycle", CYCLE)], run="r-1",
+                        workflow="wave", subject="W-01")
+    assert first["ok"] is True, first["error"]
+    catch_up(ns.clone)
+    claims._budget_until = 0.0  # B is another process
+    taken = claims.take(ns.clone, [("spec", claims.STANDING)], run="r-2",
+                        workflow="spec")
+    assert taken["ok"] is True, taken["error"]
+    run_sync(ns.origin, "sync")
+    # A modifies a covered file while B holds the claim: set aside, A's
+    # version kept whole in the aside file, the remote's standing.
+    prd = ns.origin / ".factory" / "specs" / "product" / "prd.md"
+    prd.parent.mkdir(parents=True, exist_ok=True)
+    prd.write_text("---\nstatus: draft\ntitle: prd\n---\nA's version\n",
+                   encoding="utf-8")
+    answer = run_sync(ns.origin, "sync")
+    assert answer["ok"] is True, answer["error"]
+    asides = [entry for entry in answer.get("aside", [])
+              if entry.get("path") == "specs/product/prd.md"]
+    assert asides, answer
+    assert asides[0]["reason"] == "claim_held_elsewhere", asides[0]
+    kept = ns.origin / ".factory" / asides[0]["kept"]
+    assert "A's version" in kept.read_text(encoding="utf-8"), asides[0]
+    assert "removed" not in asides[0], asides[0]
+
+
+def test_the_clone_schema_refuses_a_removed_that_is_no_boolean():
+    """The aside item's ``removed`` is an optional boolean in the shipped
+    schema (fix-claims-removal-switch-C1-1): the checker refuses a value
+    that is no boolean, and an entry without the key stands."""
+    from vsdd.schema import load_registry, validate
+    from vsdd.state.store import SCHEMA_DIR
+
+    registry = load_registry(SCHEMA_DIR)
+    item = registry["clone.schema.json"]["properties"]["aside"]["items"]
+    entry = {"path": "cycles/c/units/story.s.json", "kept": "local/aside/x",
+             "reason": "claim_held_elsewhere", "theirs_by": "t",
+             "at": "2026-12-06T00:00:00Z"}
+    assert validate(dict(entry), item, registry) == []
+    assert validate(dict(entry, removed=True), item, registry) == []
+    problems = validate(dict(entry, removed="yes"), item, registry)
+    assert problems, problems
 
 
 def test_a_removal_under_the_cycles_claim_is_set_aside(tmp_path):

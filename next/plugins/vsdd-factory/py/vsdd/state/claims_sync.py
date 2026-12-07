@@ -527,7 +527,10 @@ def _set_asides(root, plan, base: str, ours: str, theirs: str) -> None:
     ``covers_new`` path's removal stays the combine's, and so does a path
     both sides removed: the fetched tree already lacks it, and nothing of
     the remote's is withheld. This clone's own claim never sets its own
-    work aside."""
+    work aside. A set-aside removal's entry carries ``removed: true``
+    (finding fix-claims-removal-switch-C1-1): the clone held no version of
+    the file, so its kept copy holds no bytes, and nothing else in the
+    entry says the set-aside version was a removal."""
     from .claims import clone_id
     from .sync_combine import changed_between
 
@@ -560,6 +563,9 @@ def _set_asides(root, plan, base: str, ours: str, theirs: str) -> None:
             if path in plan.removals:
                 plan.removals.remove(path)
             plan.set_aside(path, "claim_held_elsewhere", holder)
+            for entry in plan.aside:
+                if entry.get("path") == path:
+                    entry["removed"] = True
             continue
         if kind == "new" and status != "A":
             continue

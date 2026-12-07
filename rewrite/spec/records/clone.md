@@ -50,7 +50,9 @@ leaves the clone. Fields in [[schema:clone]].
   sync measures whether the remote took them (T-PUSH in [[table:sync-checks]]); one that minted an id
   is listed with its `request`.
 - **`aside`**: each thing a sync did not take from this clone, with where the clone's version was saved
-  under `.factory/local/aside/` and whose version stands (T-COMBINE, T-HOLD, T-SETTLE). An entry is
+  under `.factory/local/aside/` and whose version stands (T-COMBINE, T-HOLD, T-SETTLE). An entry for a
+  path this clone removed carries `removed: true`: the clone held no version of the file, so the kept
+  copy is empty, and restoring it would write an empty record. An entry is
   listed in `vsdd status` and pruned with the run records, after `state.retain_runs_days`.
 - **`settled`**: each commit that left `sync.unknown`, with the claim or the minted file it carried,
   its `request` and whether the remote had taken it. An entry is listed in `vsdd status` and the

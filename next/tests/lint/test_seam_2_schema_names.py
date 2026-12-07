@@ -67,6 +67,25 @@ class TestSeam2SchemaNames(unittest.TestCase):
             f"(missing from required: {sorted(set(config['properties']) - set(config['required']))})"
         )
 
+    def test_the_clone_schema_copies_agree_in_content(self):
+        """The design copy and the shipped copy of the clone schema are equal
+        in content (sorted-JSON compare): a key the shipped aside item gains
+        stands in the spec copy in the same round, the practice of the earlier
+        key additions (c6d322858, 112cc6687). Red on the base 4b3f6845 with the
+        shipped `removed` present and the spec copy without it
+        (co-final-product-112-C1-1): the record page names the field through
+        [[schema:clone]], whose copy did not list it."""
+        shipped = json.loads((PLUGIN / "schemas" / "clone.schema.json").read_text(encoding="utf-8"))
+        design = json.loads(
+            check_mod.design_path("schemas/clone.schema.json").read_text(encoding="utf-8")
+        )
+        self.assertEqual(
+            json.dumps(design, sort_keys=True),
+            json.dumps(shipped, sort_keys=True),
+            "rewrite/spec/schemas/clone.schema.json and the shipped "
+            "next/plugins/vsdd-factory/schemas/clone.schema.json drifted",
+        )
+
     def _mapping_problems_over(self, schemas_dir: Path) -> list:
         """The build module's mapping problems, with the plugin read from a copy."""
         original = build_mod.PLUGIN

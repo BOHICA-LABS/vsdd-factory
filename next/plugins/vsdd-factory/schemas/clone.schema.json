@@ -75,6 +75,7 @@
             "enum": ["record_changed_on_both", "claim_held_elsewhere", "decision_settled_first"]
           },
           "theirs_by": {"type": "string", "description": "The author of the version that stands, as its commit names them."},
+          "removed": {"type": "boolean", "description": "True when the set-aside version was a removal: this clone held no version of the file, so the kept copy is empty, and restoring it would write an empty record. Written by the claims row (T-HOLD); absent for a modification."},
           "at": {"type": "string"}
         },
         "required": ["path", "kept", "reason", "theirs_by", "at"]

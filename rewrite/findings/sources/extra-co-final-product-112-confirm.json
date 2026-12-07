@@ -1,0 +1,12 @@
+[
+ {
+  "id": "co-final-product-112-C1-1",
+  "origin": "co-final-product-112, confirmation",
+  "severity": "minor",
+  "where": "rewrite/spec/schemas/clone.schema.json",
+  "problem": "Caused by the fix of fix-claims-removal-switch-C1-1: the shipped schema next/plugins/vsdd-factory/schemas/clone.schema.json gained the optional boolean `removed` in its aside item, and rewrite/spec/records/clone.md now says the key, but the design's own schema rewrite/spec/schemas/clone.schema.json (the target of [[schema:clone]], which clone.md cites as 'Fields in [[schema:clone]]') was not changed. At the base 4b3f6845 the two schema files were equal in content. On the mark c22a2c17, a sorted-JSON compare of the two files shows exactly one difference: the `removed` property (type boolean, with its description) is in the shipped aside item and missing from the spec's. So the record page names a field that its linked schema does not list. No check catches this: build.py --check, check.py static and spec_lint all pass, and tests/lint/test_seam_2_schema_names.py holds the two sets of schema names only, not their content. The same practice was kept by earlier rounds that added a key to a shipped schema (c6d322858 status.schema.json, 112cc6687 run-record and closure-record): each changed the rewrite/spec/schemas/ copy too.",
+  "proposed_resolution": "In rewrite/spec/schemas/clone.schema.json, add to properties.aside.items.properties, between theirs_by and at, the same entry the shipped file has: \"removed\": {\"type\": \"boolean\", \"description\": \"True when the set-aside version was a removal: this clone held no version of the file, so the kept copy is empty, and restoring it would write an empty record. Written by the claims row (T-HOLD); absent for a modification.\"}. Leave `required` unchanged. Check: python3 -c over both files, json.dumps(json.load(f), sort_keys=True) equal for the two; python3 -B rewrite/tools/spec_lint.py shows 0 problems. The file is not on co-final-product-112's lines in wave-3/paths.txt, so the orchestrating session adds the hunk line or gives it to the close-out.",
+  "packages": ["M2"],
+  "on_slice_path": false
+ }
+]

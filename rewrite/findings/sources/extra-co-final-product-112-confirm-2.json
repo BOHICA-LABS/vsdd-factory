@@ -1,0 +1,22 @@
+[
+ {
+  "id": "co-final-product-112-C2-1",
+  "origin": "co-final-product-112, confirmation",
+  "severity": "minor",
+  "where": "next/tests/lint/test_seam_2_schema_names.py",
+  "problem": "Caused by the fix of co-final-product-112-C1-1. The fix round (git diff c22a2c17 4ee9c400) changed two files that are not on co-final-product-112's lines in rewrite/plans/widen/wave-3/paths.txt (lines 6088-6096 name the outcomes, test_co_final_product_112_round.py, co_final_product_112_breaks.json, and hunks in claims_sync.py, the shipped clone.schema.json, test_fix_claims_removal_switch.py, fix_claims_removal_switch_breaks.json, work-claim-checks.toml and clone.md). (1) rewrite/spec/schemas/clone.schema.json: the finding anticipated this, and the fixer's account names the owed hunk line (its holders are team-sync, wave-3 line 342, and team-core, wave-2 line 563). (2) next/tests/lint/test_seam_2_schema_names.py: the new test TestSeam2SchemaNames.test_the_clone_schema_copies_agree_in_content was added there. The account names the test but does not say that the file is off the lines or that a hunk line is owed (its holders are lint, wave-2 line 1104; fix-spec-assessments, wave-3 line 2063; fix-staging-paths, wave-3 line 2812; release-tools, wave-5 line 477). The change is additive (one method, 19 lines, no assertion moved) and green: my pytest line gave 1718 passed, 13 skipped, and tests/unit/test_release_tools_x3.py, which reads this file as a design reader, gave 13 passed, 1 skipped, 1 xfailed in a clone of the mark.",
+  "proposed_resolution": "No change to the product or to the test. The orchestrating session adds two lines to rewrite/plans/widen/wave-3/paths.txt under the round's head (line 6086): `co-final-product-112  hunk rewrite/spec/schemas/clone.schema.json` and `co-final-product-112  hunk next/tests/lint/test_seam_2_schema_names.py`, after it has checked that no round in flight holds a hunk on either file. If it refuses the second line, the method test_the_clone_schema_copies_agree_in_content moves unchanged into next/tests/unit/test_fix_claims_removal_switch.py, which is on the lines, still reading the design copy through design_path. tests/unit/test_release_tools_x3.py is then run once whole, because that file becomes a design reader. Check: git diff --name-only 4b3f6845 lists only files on the round's lines.",
+  "packages": ["M2"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-112-C2-2",
+  "origin": "co-final-product-112, confirmation",
+  "severity": "minor",
+  "where": "next/tests/lint/test_seam_2_schema_names.py",
+  "problem": "Caused by the fix of co-final-product-112-C1-1. The docstring of the new test TestSeam2SchemaNames.test_the_clone_schema_copies_agree_in_content (lines 74-76) reads 'Red on the base 4b3f6845 with the shipped `removed` present and the spec copy without it'. That is not true of the base. At 4b3f6845 neither copy has `removed`, and the two files are byte for byte equal: `git show 4b3f6845:rewrite/spec/schemas/clone.schema.json` and `git show 4b3f6845:next/plugins/vsdd-factory/schemas/clone.schema.json` compare equal under cmp, both blob ae41afb43. So the test is green on the base. It is red on the mark c22a2c17, where the shipped copy gained the key and the spec copy did not, and that is the state the finding measured. The recorded measurement names the wrong commit.",
+  "proposed_resolution": "In next/tests/lint/test_seam_2_schema_names.py, in the docstring of test_the_clone_schema_copies_agree_in_content, change 'Red on the base 4b3f6845 with the shipped `removed` present and the spec copy without it' to 'Red on the mark c22a2c17 (2026-12-06), where the shipped `removed` was present and the spec copy lacked it; green on the base 4b3f6845, where both copies lacked it'. Only the docstring changes. Check: the file's tests still pass, and ruff check --no-cache over the file passes.",
+  "packages": ["M2"],
+  "on_slice_path": false
+ }
+]
