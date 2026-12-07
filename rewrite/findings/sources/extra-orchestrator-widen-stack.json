@@ -12838,5 +12838,17 @@
   "where": "next/tests/e2e/proofs/green_checks.py::_check_config_by_code (`git -C <state> rev-list --max-parents=0 HEAD` and `git -C <state> show <commit>:factory.toml`) and ::_check_feature_delta (`git -C <project> rev-parse --verify --quiet refs/tags/<tag>^{commit}`), as the base 25c25784231d50bbf7bbb2ccaf2ee26d542b7778 holds them",
   "problem": "THREE GIT READS OF THE GREENFIELD JUDGE CARRY NO BOUND, where the round's notes speak of 'the bound the judge's other git reads use'. Measured by the report's fork over the unit's green world with subprocess.run recorded (U/.check/fix-green-judge-request-effect-report/plays-on-the-mark/programs-started.json): the judge starts git and no other program, fourteen starts; the three children of feature_effect carry timeout 60 (GIT_BOUND_SECONDS), `git worktree list` carries 60, and the three reads named above carry none: a git that does not answer (a lock held for ever, a filesystem that hangs) holds the judge without end where ORCH-838's ruling asks that a judge's child that runs past its bound FAILS the check with one sentence. The base's own, no making of this round; off the path of ordinary use.",
   "proposed_resolution": "The three reads go through the judge's one bounded child (_git_child or its equal) with GIT_BOUND_SECONDS; past the bound, or a git that does not run, the check answers failed (feature_delta) or not measurable (config_by_code) with a sentence that says which; three tests with subprocess.run made to raise TimeoutExpired for each argv, and one break row a read. No stored answer's words move where git answers."
+ },
+ {
+  "id": "ORCH-1008",
+  "origin": "ORCH-726 (its page sentence for the release gate; the rider of 22:31 on 2026-12-05 by the fork that prepared fix-descoped-contract-readers), filed again under its own number by the orchestrating session at 19:11 on 2026-12-06 at the preparation of co-final-product-129",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "G6"
+  ],
+  "where": "rewrite/spec/commands/gate-release.md (the sentence on the traceability check)",
+  "problem": "ORCH-726's PAGE SENTENCE FOR THE RELEASE GATE, GIVEN A NUMBER OF ITS OWN (the id ORCH-726 is taken by the round co-final-product-129, and a later cut would take this rider whole and give it no entry: the trap of ORCH-493's third part). The page says of the traceability check that the gate fails where 'a traceability link is missing'. Since fix-descoped-contract-readers (stacked on 2026-12-06) the check also NAMES, without failing, each contract that was descoped with its story in the cycle (the check's row holds the key `descoped`, one line a contract) and the release decision's packet lists them under 'Contracts no story of the cycle delivered'. The page holds no word of it.",
+  "proposed_resolution": "One sentence after the page's sentence on the traceability link: a contract whose only reaching criterion was a descoped story's is named by the check and in the release packet and fails nothing; [[command:coverage]] lists it under `descoped`. The page stays under its cap. A spec round; no product line and no test."
  }
 ]
