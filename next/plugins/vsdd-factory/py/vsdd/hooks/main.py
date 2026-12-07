@@ -150,6 +150,7 @@ def _run_guarded(mode, payload_text, env, entries) -> int:
 
     timed_out_rule = None
     crashed = False
+    running = None
     with _alarm(spec.deadline if spec else None) as alarm:
         chosen = _entries(entries)
         selected = (
@@ -166,32 +167,46 @@ def _run_guarded(mode, payload_text, env, entries) -> int:
         # ``blocked`` flag is kept current before each rule runs.
         ctx._cache["selection"] = tuple(selected)
         ctx._cache["blocked"] = False
-        for entry in selected:
-            ctx.git_budget_reset()
-            ctx._cache["blocked"] = any(isinstance(o, Block) for _, o in outcomes)
-            alarm.current = entry.id
-            try:
-                if not _applies(entry, ctx):
-                    continue
-                ctx.project  # the governing project, resolved once here
-                results, rule_crashed = _run_rule(entry, ctx, outcomes)
-                crashed = crashed or rule_crashed
-            except _Deadline:
-                timed_out_rule = entry
-                break
-            except Exception as exc:
-                crashed = True
-                # The deadline may strike while the crash is being logged:
-                # then this call is a timeout, never an escaped alarm (HD4).
+        # One guard over the whole rule loop (HD4): the alarm raises wherever
+        # the interpreter next runs its handler, and behind a rule's return
+        # that step can sit outside the rule's own call — at the loop's
+        # gathering of the results, behind _applies, behind the logging of a
+        # crash. A strike this try catches is the timeout of the rule last
+        # begun (``running``); with nothing selected none is named and the
+        # strike is dropped. One point stays outside it: where the compiler
+        # inlines the any() below (CPython 3.14, 3.15) the backward jump of
+        # its loop has no handler, and a strike delivered there escapes.
+        try:
+            for entry in selected:
+                running = entry
+                ctx.git_budget_reset()
+                ctx._cache["blocked"] = any(isinstance(o, Block) for _, o in outcomes)
+                alarm.current = entry.id
                 try:
+                    if not _applies(entry, ctx):
+                        continue
+                    ctx.project  # the governing project, resolved once here
+                    results, rule_crashed = _run_rule(entry, ctx, outcomes)
+                    if rule_crashed:
+                        crashed = True
+                    if results is not None:
+                        for single in results:
+                            outcomes.append((entry.id, single))
+                except Exception as exc:
+                    # A deadline striking while the crash is logged reaches
+                    # this same guard: the call is a timeout, never an
+                    # escaped alarm (HD4).
+                    crashed = True
                     _rule_crashed(entry, ctx, exc, outcomes)
-                except _Deadline:
-                    timed_out_rule = entry
-                    break
-                continue
-            if results is not None:
-                for single in results:
-                    outcomes.append((entry.id, single))
+                    continue
+            # The deadline is wanted only while a rule may still be running:
+            # it is taken down here, after the last rule has returned, and
+            # never while one runs. A signal pending at the disarm's return
+            # still raises inside this try and reaches the except; after it
+            # none can fire.
+            alarm.disarm()
+        except _Deadline:
+            timed_out_rule = running
         alarm.current = None
 
     timed_out = timed_out_rule is not None
@@ -1071,9 +1086,18 @@ class _Alarm:
             signal.setitimer(signal.ITIMER_REAL, self.seconds)
         return self
 
-    def __exit__(self, *exc_info) -> bool:
+    def disarm(self) -> None:
+        """Stops the timer, so no deadline can fire from here on (HD4). Taken
+        down only once the last rule has returned, never while one runs;
+        ``__exit__`` takes the same way, so a deadline installed for the call
+        cannot outlive the ``with``. A signal already pending at the disarm's
+        return still raises, inside the caller's guard."""
         if self.seconds:
             signal.setitimer(signal.ITIMER_REAL, 0.0)
+
+    def __exit__(self, *exc_info) -> bool:
+        if self.seconds:
+            self.disarm()
             if self._previous is not None:
                 signal.signal(signal.SIGALRM, self._previous)
         return False
