@@ -1,23 +1,11 @@
 [
  {
-  "id": "WR-hand-commits-C1-1",
-  "unit": "hand-commits"
- },
- {
   "id": "WR-hand-commits-C1-4",
   "unit": "team-handoff"
  },
  {
   "id": "WR-hand-commits-C1-5",
   "unit": "team-delivery"
- },
- {
-  "id": "WR-hand-commits-C2-1",
-  "unit": "hand-commits"
- },
- {
-  "id": "WR-hand-commits-C2-2",
-  "unit": "hand-commits"
  },
  {
   "id": "WR-hand-commits-F2-1",
@@ -37,7 +25,7 @@
  },
  {
   "id": "widen-hand-commits-r1-C2-3",
-  "unit": "hand-commits"
+  "unit": "spec-round"
  },
  {
   "id": "widen-hand-commits-r1-C1-1",
@@ -48,24 +36,8 @@
   "unit": "team-delivery-a"
  },
  {
-  "id": "widen-hand-commits-r1-C2-4",
-  "unit": "hand-commits"
- },
- {
-  "id": "widen-hand-commits-r1-C2-5",
-  "unit": "hand-commits"
- },
- {
-  "id": "widen-hand-commits-r1-C2-6",
-  "unit": "hand-commits"
- },
- {
   "id": "widen-hand-commits-r2-C2-1",
-  "unit": "hand-commits"
- },
- {
-  "id": "widen-hand-commits-r2-C2-2",
-  "unit": "hand-commits"
+  "unit": "close-out"
  },
  {
   "id": "widen-hand-commits-r2-C1-2",
@@ -78,22 +50,6 @@
  {
   "id": "widen-hand-commits-r2-C1-4",
   "unit": "team-delivery"
- },
- {
-  "id": "widen-hand-commits-r2-C2-3",
-  "unit": "hand-commits"
- },
- {
-  "id": "widen-hand-commits-r2-C2-4",
-  "unit": "hand-commits"
- },
- {
-  "id": "widen-hand-commits-r2-C2-5",
-  "unit": "hand-commits"
- },
- {
-  "id": "widen-hand-commits-r2-C2-6",
-  "unit": "hand-commits"
  },
  {
   "id": "D33-17",
@@ -110,5 +66,13 @@
  {
   "id": "D33-5",
   "unit": "team-delivery"
+ },
+ {
+  "id": "widen-hand-commits-r3-C1-2",
+  "unit": "close-out"
+ },
+ {
+  "id": "widen-hand-commits-r3-C2-1",
+  "unit": "fix-hub-wave-gate-id"
  }
 ]
