@@ -7746,3 +7746,16 @@ co-final-product-242  own  next/tests/unit/test_co_final_product_242_round.py
 co-final-product-242  own  next/tests/unit/co_final_product_242_breaks.json
 co-final-product-242  hunk next/plugins/vsdd-factory/py/vsdd/state/runs.py
 co-final-product-242  hunk next/tests/unit/test_state_runs.py
+
+# The round fix-selftest-fail-form-shape (2026-12-07; cut from the stack's top; stacked BEFORE co-final-product-120 joins): ORCH-1336, a
+# major: the selftest's judge read the fail form's shape a second time out of a masked text, so that the
+# redactor's ruling (a secret-bearing header's value masked to its line's end, ORCH-985) took the launcher's
+# code out of the launch_failed detail on that unit's lay; cli/cmd_hooks.py::_judge reads the shape before the
+# masks; the landed test of co-final-product-99 gains the header kinds; the landed table's anchors follow the
+# text; a test file and a table of breaks of its own. The redactor (vsdd/events.py) is not on these lines.
+fix-selftest-fail-form-shape  own  rewrite/findings/outcomes/fix-selftest-fail-form-shape*.json
+fix-selftest-fail-form-shape  own  next/tests/unit/fix_selftest_fail_form_shape_breaks.json
+fix-selftest-fail-form-shape  own  next/tests/unit/test_fix_selftest_fail_form_shape.py
+fix-selftest-fail-form-shape  hunk next/plugins/vsdd-factory/py/vsdd/cli/cmd_hooks.py
+fix-selftest-fail-form-shape  hunk next/tests/unit/test_co_final_product_35_round.py
+fix-selftest-fail-form-shape  hunk next/tests/unit/co_final_product_35_breaks.json
