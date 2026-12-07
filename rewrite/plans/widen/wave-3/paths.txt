@@ -7122,3 +7122,7 @@ co-final-product-163  hunk next/tests/lint/fix_finding_outside_scope_breaks.json
 # co-final-product-180: the landed pin of the answer its ruling overturned (ORCH-597 part (2), the closure-rounds reading of 2026-12-07): the test of the world W9 in the landed module of fix-wave-frame-fix-stories and the one row of its table that names that test, turned by the report's tests-only repair of co-final-product-180-C1-1 (written at 08:10 on 2026-12-07 by the fork that took the round's report). Nobody holds either file (python3 -B U/.orch/sweeps/holders_of.py at 07:38 on 2026-12-07: changed in no worktree, no path line of a unit that stands or is to be cut: U/.check/co-final-product-180-report/holders.txt). Add with python3 -B U/.orch/add_paths.py 3 <this file>, then rename it paths-added-at-the-report.txt.
 co-final-product-180  hunk next/tests/unit/test_fix_wave_frame_fix_stories.py
 co-final-product-180  hunk next/tests/unit/fix_wave_frame_fix_stories_breaks.json
+
+co-final-product-187  hunk next/tests/lint/test_agents_architect_files.py
+co-final-product-187  hunk next/tests/lint/test_fix_delta_bug_report.py
+co-final-product-187  hunk next/tests/unit/test_fix_delta_module_map.py
