@@ -7569,3 +7569,11 @@ fix-wave-start-repo  hunk next/tests/workflows/wave_scenario.mjs
 fix-wave-start-repo  hunk next/tests/cross/test_hub_state__wf_wave.py
 fix-wave-start-repo  hunk rewrite/spec/topics/wave-script.md
 fix-wave-start-repo  hunk next/tests/unit/fix_hub_wave_gate_id_breaks.json
+
+# co-final-product-190: TWO LANDED TABLES THE FURTHER PASS CHANGED OFF THE UNIT'S LINES (sh rewrite/tools/unit.sh scope co-final-product-190 names both OUTSIDE; written at 15:29 on 2026-12-07 by the fork that took the report of co-final-product-190-r2). The pass re-anchored FOUR ROWS by their old and new alone (ids, whys and tests stand; every other row of both files is byte for byte the base's): three mirrored rows of fix-spec-severity-reading's table (the note's class got a name in state/convergence.py, sentence A of the ruling) and one row of flags-approve's table (the settle block of state/decisions.py moved). Nobody else holds either file (python3 -B U/.orch/sweeps/holders_of.py at 15:30). Three of the four rows are held by the breaks tool; THE FOURTH (rule-break-blank-2028-dropped-mirror) READS CONTROL FAILED: its one test is red unbroken on the pass's mark (the report's finding ORCH-NNN1). Add with python3 -B U/.orch/add_paths.py 3 <this file>, then rename it paths-added-at-the-r2-report.txt. A THIRD LINE IS OWED ONLY WITH A THIRD PASS THAT REPAIRS ORCH-NNN1: co-final-product-190  hunk next/tests/unit/test_fix_spec_severity_reading.py (nobody holds it): it stands in r3/paths-owed-with-the-third-pass.txt.
+co-final-product-190  hunk next/tests/unit/fix_spec_severity_reading_breaks.json
+co-final-product-190  hunk next/tests/unit/flags_approve_breaks.json
+
+# co-final-product-190-r3: path lines a third pass owes beside the two of r2/paths-owed-at-the-r2-report.txt (written at 15:29 on 2026-12-07 by the report's fork; nobody holds either file: holders_of.py at 15:30). The first for the repair of ORCH-1299 (the landed code-point test reads the note's class from the module's source text). The second ONLY IF the ruling takes (V4) (the reopen packet's head sentence gets one name in the builder's own file).
+co-final-product-190  hunk next/tests/unit/test_fix_spec_severity_reading.py
+co-final-product-190  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/settle.py
