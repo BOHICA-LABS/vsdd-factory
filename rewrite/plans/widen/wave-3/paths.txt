@@ -7189,3 +7189,12 @@ co-final-product-211  hunk rewrite/spec/workflows/discover.md
 # discover.js::end() and in fitSummary (B22, B44, B50, B51): the round anchors a row again where its change
 # moves the text the row stands on (its old and new alone), and adds no row there.
 co-final-product-211  hunk next/tests/unit/wf_spike_discover_breaks.json
+
+# fix-gate-guard-blocks: THREE LANDED TEST FILES THE ROUND'S SECOND PASS CHANGED OFF THE UNIT'S LINES (unit.sh scope names them OUTSIDE; nobody else holds them: python3 -B U/.orch/sweeps/holders_of.py at 08:03 on 2026-12-07: changed in this unit's worktree alone, no path line of a unit that stands or is to be cut). THE FIRST IS OWED WITH EVERY WAY: the ruled block of the joined driver line turns the landed assertion of fix-joined-tool-line (the joined line passes with no block) to the ruled answer. THE SECOND AND THE THIRD ARE OWED ONLY WITH WAY (A) OF THE BLOCK'S WIDTH (README-report.txt point 1): they turn the main session's wrapped `status --fix` rows and one unread form to not_alone. Add with python3 -B U/.orch/add_paths.py 3 <this file> (for way (B): the first line alone, in a file of its own), then rename it paths-added-at-the-report.txt.
+fix-gate-guard-blocks  hunk next/tests/unit/test_fix_joined_tool_line.py
+fix-gate-guard-blocks  hunk next/tests/hooks/test_fix_gate_guard_depth.py
+fix-gate-guard-blocks  hunk next/tests/hooks/test_gate_guard_bash.py
+# THE FOURTH IS OWED ONLY WITH WAY (A) AND ONLY FOR THE FURTHER PASS (its ruling (X12)): the landed test the unit turns red by that width (ORCH-1201); proof-team-3 holds a hunk of the same file (wave 7) and changed it in its worktree: the two meet at the second one's join.
+fix-gate-guard-blocks  hunk next/tests/unit/test_skills_control_commands.py
+# THE FIFTH IS OWED WITH EVERY WAY, FOR THE FURTHER PASS (its ruling (X13)): the landed test of the authoring skills that the ruled block turns red since the first pass (ORCH-1202); nobody holds the file.
+fix-gate-guard-blocks  hunk next/tests/hooks/test_skills_authoring_calls.py
