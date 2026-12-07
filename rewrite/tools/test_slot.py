@@ -29,6 +29,9 @@ THE PERSON'S REAL claude IS COVERED THE SAME WAY (since 2026-12-04, ORCH-417): a
 that day a test of the proofs' driver, called with no stand-in, started a real session on the person's login, which
 wrote under the person's configuration. A stand-in, which is a script of the tree, is not touched.
 
+THE LINE'S TEMP FOLDER STANDS IN MEMORY (since 2026-12-07; memory_folder() says where and when not): what a line
+writes under its temp folder never reaches the disk and is gone at the line's end. TEST_SLOT_RAM=0 turns it off.
+
 Standard library only. It starts no session and reaches no network."""
 import fcntl
 import os
@@ -105,32 +108,98 @@ COVERS = (('no-gh', 'the real gh is not started by a test line (rewrite/tools/te
           ('no-claude', 'the real claude is not started by a test line (rewrite/tools/test_slot.py): a test passes '
                         'a stand-in\n', REAL_CLAUDE))
 
+RAM_BYTES = int(os.environ.get('TEST_SLOT_RAM_BYTES', str(8 << 30)))  # the most one line's folder in memory may hold
+RAM_NEEDS_KB = 64 << 20   # MemAvailable below this at the line's start: the line stays on the disk
+RAM_SHMEM_KB = 64 << 20   # Shmem above this at the line's start: the line stays on the disk
+
+
+def meminfo():
+    figures = {}
+    try:
+        with open('/proc/meminfo') as handle:
+            for line in handle:
+                name, _, rest = line.partition(':')
+                figures[name] = int(rest.split()[0])
+    except (OSError, ValueError, IndexError):
+        return {}
+    return figures
+
+
+def memory_folder():
+    """WHERE THE LINE'S TEMP FOLDER STANDS IN MEMORY (since 2026-12-07), as (folder, made here), or None for the disk.
+    The worker's root file system has a journal of 64 MiB and discards every removed block; some thirty test lines at
+    a time, each making and removing thousands of small files under its temp folder, kept gigabytes unwritten, and
+    whenever a container's file system was unmounted meanwhile every start and end of a sandbox on the worker waited
+    until all of it was written (windows of up to sixteen minutes in which no test line started). A whole suite with its
+    temp root on a file system in memory of its own read the plain suite's counts to the test (17,569 passed, 51
+    skipped, 6 xfailed). So the line's temp folder is a file system in memory of its own, gone with the line:
+      - TMPDIR an own folder under /tmp/ that is spelled through no link, stands on /tmp's device and HOLDS NOTHING,
+        or nothing but what an earlier pytest left there (entries named pytest-of-*) while this process is not itself
+        inside a pytest test (PYTEST_CURRENT_TEST unset: a running pytest's own temp folder is never covered):
+        the file system in memory is mounted over it for the line (the folder on the disk is as it was at the line's
+        end, so the caller's next line stands in memory too);
+      - anything else (TMPDIR unset or /tmp itself: a test's cells may depend on the temp folder's name, and a trial
+        collected four tests more with a folder of the tool's own; a folder that holds anything, the temp folder of
+        a pytest that is running among them; a path through a link as the linked-temp leg sets it; another device;
+        a folder outside /tmp/) is left exactly as it is, on the disk. SO A CALLER THAT WANTS ITS LINE IN MEMORY
+        SETS TMPDIR TO AN EMPTY FOLDER OF ITS OWN UNDER /tmp/; the line's environment is the caller's, unchanged.
+    WHAT THE LINE WRITES UNDER ITS TEMP FOLDER IS GONE AT ITS END (a failed test's tmp_path among it): TEST_SLOT_RAM=0
+    keeps the line on the disk. It also stays on the disk where bwrap is missing, where less than 64 GiB of memory is
+    available or more than 64 GiB stand in memory file systems already. One line holds at most TEST_SLOT_RAM_BYTES
+    (8 GiB); a line that needs more is run with TEST_SLOT_RAM=0."""
+    if not sys.platform.startswith('linux') or os.environ.get('TEST_SLOT_RAM') == '0' or not shutil.which('bwrap'):
+        return None
+    figures = meminfo()
+    if figures.get('MemAvailable', 0) < RAM_NEEDS_KB or figures.get('Shmem', RAM_SHMEM_KB + 1) > RAM_SHMEM_KB:
+        return None
+    given = os.environ.get('TMPDIR', '')
+    try:
+        if not given:
+            return None
+        folder = os.path.normpath(given)
+        if not folder.startswith('/tmp/') or os.path.realpath(folder) != folder or os.path.islink(folder):
+            return None
+        state = os.stat(folder)
+        if not os.path.isdir(folder) or state.st_uid != os.getuid() or state.st_dev != os.stat('/tmp').st_dev:
+            return None
+        entries = os.listdir(folder)
+        if entries and ('PYTEST_CURRENT_TEST' in os.environ or any(not e.startswith('pytest-of-') for e in entries)):
+            return None
+        return folder, False
+    except OSError:
+        return None
+
 
 NO_BUS = 'unix:path=/nonexistent/a-test-line-reaches-no-user-bus'
 
 
-def line_environment():
+def line_environment(memory=None):
     """The caller's environment for the line, with THE USER'S SESSION BUS OUT OF REACH (since 2026-12-07): a tmux that a
     test starts asks the user's systemd manager over that bus for a control group of its own for every pane; each such
     group's end makes the kernel move the files its processes wrote, and while those moves are pending every start of a
     sandbox on the worker waits (measured on 2026-12-07: five windows of up to sixteen minutes in which no test line
     started; the director read a pane group's end at the start of one). With the address naming a socket that is not
-    there the pane stays in the line's own group (measured: tmux 3.4). TEST_SLOT_BUS=1 keeps the caller's address."""
-    if os.environ.get('TEST_SLOT_BUS') == '1':
-        return None
-    return dict(os.environ, DBUS_SESSION_BUS_ADDRESS=NO_BUS)
+    there the pane stays in the line's own group (measured: tmux 3.4). TEST_SLOT_BUS=1 keeps the caller's address.
+    The line's TMPDIR is the caller's own, unchanged."""
+    environment = dict(os.environ)
+    if os.environ.get('TEST_SLOT_BUS') != '1':
+        environment['DBUS_SESSION_BUS_ADDRESS'] = NO_BUS
+    if memory and memory[1]:
+        environment['TMPDIR'] = memory[0]
+    return environment
 
 
-def shielded(command):
-    """The command, behind bwrap with every real gh and every real claude covered, or the command itself where
-    that cannot be done."""
-    if not sys.platform.startswith('linux') or os.environ.get('TEST_SLOT_SHIELD') == '0':
+def shielded(command, memory=None):
+    """The command, behind bwrap with every real gh and every real claude covered and, where memory_folder() named
+    one, the line's temp folder as a file system in memory of its own; or the command itself where neither can be done."""
+    if not sys.platform.startswith('linux'):
         return command
     bwrap = shutil.which('bwrap')
     if not bwrap:
         return command
+    ram = ['--size', str(RAM_BYTES), '--tmpfs', memory[0]] if memory else []
     binds = []
-    for name, text, places in COVERS:
+    for name, text, places in (() if os.environ.get('TEST_SLOT_SHIELD') == '0' else COVERS):
         found = []
         for place in places:
             try:
@@ -149,9 +218,9 @@ def shielded(command):
             os.chmod(cover, 0o444)
         for place in dict.fromkeys(found):
             binds += ['--ro-bind', cover, place]
-    if not binds:
+    if not binds and not ram:
         return command
-    return [bwrap, '--die-with-parent', '--dev-bind', '/', '/'] + binds + ['--'] + command
+    return [bwrap, '--die-with-parent', '--dev-bind', '/', '/'] + binds + ram + ['--'] + command
 
 
 def main(argv):
@@ -194,9 +263,18 @@ def main(argv):
     handle.write(f'{os.getpid()} {time.strftime("%H:%M:%S")} {name or os.getcwd()}\n')
     handle.flush()
     print(f'test_slot: slot {index} taken after {int(time.time() - began)} s', file=sys.stderr, flush=True)
+    memory = memory_folder()
+    if memory:
+        print(f'test_slot: the line\'s temp folder stands in memory at {memory[0]}: what the line writes there is gone '
+              f'at its end (TEST_SLOT_RAM=0 keeps it on the disk)', file=sys.stderr, flush=True)
     try:
-        return subprocess.call(shielded(command), env=line_environment())
+        return subprocess.call(shielded(command, memory), env=line_environment(memory))
     finally:
+        if memory and memory[1]:
+            try:
+                os.rmdir(memory[0])
+            except OSError:
+                pass
         handle.seek(0)
         handle.truncate()
         handle.close()
