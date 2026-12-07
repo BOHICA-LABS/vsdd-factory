@@ -126,6 +126,27 @@ export const psenGate = (n = 1, wave = 'W-04') => gate(n, {
   findings: [psenFinding(wave)],
 })
 
+// A failing plan schedule relay whose finding is a readiness lack, shaped as
+// the schedule loop test's own leg builds it: the P-READY finding, owner
+// story-writer, beside metrics.lacks.
+const READY_METHOD = { scaffold: 'repo-setup', harness: 'toolchain' }
+// The one home of the P-READY lack builders (C1-2): the cap-reported-once world
+// below is built from them, and plan_schedule_loop.test.mjs holds its own
+// builders (METHOD, lack, failing) against them on that world.
+export const readyFinding = (word) => finding({
+  key: `P-READY:no_chore:lack: ${word}`,
+  title: `the project lacks ${word}: add a chore story in E-0 with impl_method: ${READY_METHOD[word]}`,
+  severity: 'high', category: 'traceability', scope: 'spec', owner: 'story-writer',
+  location: { path: `lack: ${word}` }, spec_ref: '', repro: '', expected: '',
+  observed: `the project lacks ${word}: add a chore story in E-0 with impl_method: ${READY_METHOD[word]}`,
+})
+export const readyGate = (n, word) => gate(n, {
+  passed: false,
+  failures: [readyFinding(word).title],
+  findings: [readyFinding(word)],
+  metrics: { lacks: ['scaffold', 'harness'] },
+})
+
 // ---------------------------------------------------------------- the step table of plan 3.4
 
 // One row per step the script may dispatch: name pattern, agent and method. A clerk relay is a
@@ -314,10 +335,12 @@ const defaultStep = (sc) => {
       }
       if (/^write-/.test(identity.name)) events.push(`end:${identity.name}`)
       // ORCH-579: the reporting step answers the word it is asked for - blocked
-      // (kind spec_gap), unless the scenario names that step's own answer.
+      // (kind spec_gap), unless the scenario names that step's own answer. The
+      // default reason names no round count: the world it answers in may have
+      // spent none (C2-2).
       if (/^schedule-report-/.test(identity.name) && !((sc.steps || {})[identity.name])) {
         out.status = 'blocked'
-        out.blocked = { kind: 'spec_gap', reason: 'the plan gate still fails after 2 fix rounds' }
+        out.blocked = { kind: 'spec_gap', reason: 'the plan gate still fails at the cap' }
       }
       return out
     },
@@ -563,6 +586,33 @@ export const SCENARIOS = {
         ...r, status: 'done', summary: 'the stored scenario covers the wave now',
       }),
     },
+  },
+  // The later cap of a done report (C2-1): the report step answers done at the
+  // first cap, the fourth measure passes, the review fixes one finding, and the
+  // fifth measure fails at the second cap. No blocked record stands, and the
+  // real checkpoint closes the run partial with no decision. Dumped for the
+  // replay test in tests/unit/test_fix_plan_owner.py.
+  capReportDoneLaterCap: {
+    close: BLOCKED_CLOSE,
+    schedules: [psenGate(1), psenGate(2), psenGate(3), gate(4), psenGate(5)],
+    findings: { 'review-adversary-l1-p1': [finding({ key: 'code:r1' })] },
+    resolutions: { 'fix-story-writer-l1-p1': [ { key: 'code:r1', resolution: 'fixed', commit: 'c1' } ] },
+    steps: {
+      'schedule-report-product-owner': (r) => ({
+        ...r, status: 'done', summary: 'the stored scenario covers the wave now',
+      }),
+    },
+  },
+  // The cap-reported-once world of the schedule loop test (C2-3): the report
+  // step answers done at the first cap, the fourth measure passes, the review
+  // fixes one finding, and the fifth measure fails at the later cap. Dumped for
+  // the replay test in tests/unit/test_fix_plan_owner.py, which compares the
+  // real checkpoint's close with the stand-in partial close.
+  capReportedOnce: {
+    close: BLOCKED_CLOSE,
+    schedules: [readyGate(1, 'harness'), readyGate(2, 'scaffold'), readyGate(3, 'harness'), gate(4), readyGate(5, 'harness'), gate(6)],
+    findings: { 'review-adversary-l1-p1': [finding()] },
+    steps: { 'schedule-report-story-writer': { status: 'done', summary: 'cured: S-0.03 written' } },
   },
   // j8: the review fixes a story; the plan is measured again on the new sha and items.
   reviewFixed: {

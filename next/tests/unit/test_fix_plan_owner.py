@@ -259,11 +259,35 @@ def test_spec_page_schedule_section_names_the_routing_and_the_cap():
     # decision, its next move the plan run again; and the closing clause holds
     # the never-sentence for the blocked report beside what rides after the
     # reason when the measure of a done report fails.
-    assert "closes it `partial` with no decision, its next move the plan run again" in flat, flat
     assert (
-        "after a `done` whose measure fails, the reason still names the findings and their owners"
-        in flat
-    ), flat
+        "a fail ends the script's run with what that measure named, and as no blocked record"
+        " stands the checkpoint closes it `partial` with no decision, its next move the plan run"
+        " again"
+    ) in flat, flat
+    assert (
+        "after a `done` whose measure fails, or at a later cap, the reason still names"
+        " the findings and their owners"
+    ) in flat, flat
+    # The later cap (co-final-product-165-C2-1): the reporting step is asked at
+    # most once a run, so a second cap lands only after a `done` - no blocked
+    # record stands, and the checkpoint closes the run partial with no decision.
+    # The stale `blocked` reading of the same paragraph is gone, and the
+    # qualifier that pins the blocked report's close sentence stands (it was
+    # pinned by no test when it landed).
+    assert (
+        "a later cap ends the script's run on that measure's own sentence with no step asked,"
+        " and as no blocked record stands the checkpoint closes it `partial` with no decision,"
+        " its next move the plan run again"
+    ) in flat, flat
+    assert "a later cap ends the run `blocked`" not in flat, flat
+    assert "when the report step answered `blocked`, the close's sentence says what stood" in flat, flat
+    # The parenthesis says what is built for each answer of the report step
+    # (ORCH-1184, measured through the real checkpoint: the failed report's
+    # close answers status failed, ok false, with no decision).
+    assert (
+        "(a report step that answers `done` leaves no blocked record: the clauses after this"
+        " one say how such a run closes; one that fails ends the run `failed`)"
+    ) in flat, flat
 
 
 def test_gate_plan_page_sentence_on_p_scen():
@@ -393,7 +417,12 @@ def test_replayed_caps_match_the_stand_in_closes(tmp_path):
     world, whose report step the real store takes in a plan run). Both close
     status blocked with spec-gap.plan open and the person as the next move.
     The done world (capReportDone, the cap-report-done case) closes as on the
-    base: partial, no decision, the plan run itself as the next move."""
+    base: partial, no decision, the plan run itself as the next move. The two
+    later-cap worlds close the same (co-final-product-165-C2-1, -C2-3): the
+    product-owner's done report whose fourth measure passes and whose fifth
+    fails at the second cap (capReportDoneLaterCap), and the schedule loop's
+    cap-reported-once world (capReportedOnce) - no blocked record stands, so
+    the checkpoint closes both partial with no decision."""
     from tests.unit.test_wf_plan_seam import dumped_plan_run
 
     stand_in = _stand_in_shapes()
@@ -407,14 +436,19 @@ def test_replayed_caps_match_the_stand_in_closes(tmp_path):
     # The architect's report through the real checkpoint: the same close.
     assert replayed("capReportArchitectBlocked", tmp_path / "arch") == stand_in["blocked"], stand_in
     assert replayed("capReportDone", tmp_path / "done") == stand_in["partial"], stand_in
+    # The later-cap worlds: the report answered done, so no blocked record
+    # stands and the real checkpoint closes the run partial with no decision.
+    assert replayed("capReportDoneLaterCap", tmp_path / "later") == stand_in["partial"], stand_in
+    assert replayed("capReportedOnce", tmp_path / "once") == stand_in["partial"], stand_in
 
 
 def test_report_method_when_lines_name_the_plan_report_step():
-    """The report step's two methods name it (fix-plan-owner-C2-2): the When
-    lines of arbitrate.md and story.md carry the plan run's schedule-report
-    clause, so an agent that follows its method and not the brief sees the
-    report step as its own and answers as the brief asks (the measured world
-    where a method-following agent answers done is the base's partial close)."""
+    """The report step's three methods name it (fix-plan-owner-C2-2,
+    ORCH-1182): the When lines of arbitrate.md, story.md and
+    holdout-scenarios.md carry the plan run's schedule-report clause, so an
+    agent that follows its method and not the brief sees the report step as
+    its own and answers as the brief asks (the measured world where a
+    method-following agent answers done is the base's partial close)."""
     arbitrate = (PLUGIN / "methods" / "arbitrate.md").read_text(encoding="utf-8")
     when = arbitrate.split("## When", 1)[1].split("##", 1)[0]
     assert "`schedule-report-architect`" in when, when
@@ -429,3 +463,11 @@ def test_report_method_when_lines_name_the_plan_report_step():
     assert "writes no story" in when, when
     assert "A write, refine or split step of a `plan` run" in when, when
     assert "the story task of the `author` skill." in when, when
+    holdout = (PLUGIN / "methods" / "holdout-scenarios.md").read_text(encoding="utf-8")
+    when = holdout.split("## When", 1)[1].split("##", 1)[0]
+    assert "`schedule-report-product-owner`" in when, when
+    assert "writes no scenario" in when, when
+    # The rest of the When line is the shipped one: the clause is added, not
+    # substituted.
+    assert "The `scenarios` step of a `spec` run" in when, when
+    assert "a `plan` run's schedule fix, when the plan gate names a wave with no hidden scenario." in when, when

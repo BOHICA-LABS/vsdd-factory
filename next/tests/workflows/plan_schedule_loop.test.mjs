@@ -30,7 +30,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 
-import { runPlan, gate, finding, survey, WALLED_MARKER } from './plan_scenario.mjs'
+import { runPlan, gate, finding, survey, WALLED_MARKER, SCENARIOS } from './plan_scenario.mjs'
 
 const namesOf = (run) => (run.calls || []).map((c) => /^([^·]*) · ([a-z0-9-]+)/.exec(c.label || '')?.[2] || c.label)
 const callOf = (run, name) => (run.calls || []).find((c) => new RegExp(` · ${name} #`).test(c.label || ''))
@@ -41,6 +41,17 @@ const promptsOf = (run) => (run.calls || []).map((c) => c.prompt || '')
 const BLOCKED_CLOSE = [{ ok: true, error: '', status: 'blocked', progress: true, decisions: [], sync: null, not_pushed: [], uncommitted: [], next: { kind: '' } }]
 const DONE_CLOSE = [{ ok: true, error: '', status: 'done', progress: true, decisions: [], sync: null, not_pushed: [], uncommitted: [], next: { kind: 'done' } }]
 const FAILED_CLOSE = [{ ok: true, error: '', status: 'failed', progress: true, decisions: [], sync: null, not_pushed: [], uncommitted: [], next: { kind: '' } }]
+
+// The real checkpoint's answer for the cap-reported-once world's records
+// (measured through `vsdd checkpoint plan --json`, co-final-product-165-C2-3):
+// the report step answers done, so no blocked record stands at the later cap,
+// and the close reads partial with no decision, the plan run itself the next
+// move.
+const REAL_PARTIAL_CLOSE = [{
+  ok: false, error: 'the review verdict is failed (no_result)', status: 'partial', progress: false,
+  decisions: [], sync: null, not_pushed: [], uncommitted: [],
+  next: { kind: 'workflow', command: 'plan' },
+}]
 
 // ---------------------------------------------------------------------------
 // The plan gate's readiness findings, as gates/gate_plan.py::_p_ready writes
@@ -313,19 +324,29 @@ test('cap-reported-once: the reporting step is asked at most once a run; a later
   // passes; the review's first pass returns a blocking finding and the review
   // fixer's re-measure fails. The cap is reached a second time: the run ends
   // there, on that measure's own M3 sentence and open findings, and the
-  // reporting step is not asked again with the identity it answered once.
+  // reporting step is not asked again with the identity it answered once. The
+  // case plays the SCENARIOS world the replay test dumps (C2-3), with the
+  // measured close: no blocked record stands at the later cap, so the real
+  // checkpoint answers partial with no decision.
+  //
+  // The one home of the world's builders (C1-2): the scenario's schedules,
+  // built from plan_scenario.mjs's readyFinding and readyGate, agree with this
+  // file's own builders (METHOD, lack, failing) on the same world - a change
+  // to either definition stands out here instead of riding silently.
+  assert.deepEqual(SCENARIOS.capReportedOnce.schedules,
+    [...CAP_SCHEDULES(), gate(4), failing(5, 'harness'), gate(6)])
   const run = await runPlan({
-    close: BLOCKED_CLOSE,
-    schedules: [...CAP_SCHEDULES(), gate(4), failing(5, 'harness'), gate(6)],
-    findings: { 'review-adversary-l1-p1': [finding()] },
-    steps: { 'schedule-report-story-writer': { status: 'done', summary: 'cured: S-0.03 written' } },
+    ...SCENARIOS.capReportedOnce,
+    close: REAL_PARTIAL_CLOSE,
   })
   assert.equal(run.error, null, run.error && run.error.stack)
   const names = namesOf(run)
   assert.equal(names.filter((n) => /^schedule-report-/.test(n)).length, 1, 'the reporting step is asked once')
   assert.deepEqual(names.filter((n) => /^schedule-\d+$/.test(n)),
     ['schedule-1', 'schedule-2', 'schedule-3', 'schedule-4', 'schedule-5'], 'no sixth measure')
-  assert.equal(run.result.status, 'blocked')
+  assert.equal(run.result.status, 'partial', 'the measured close: partial with no decision')
+  assert.deepEqual(run.result.decisions, [])
+  assert.deepEqual(run.result.next, { kind: 'workflow', command: 'plan' })
   assert.match(run.result.summary, /The plan gate still fails after 2 fix rounds/, 'the cap\'s own sentence')
   assert.match(run.result.summary, /the project lacks harness/, 'the fifth measure\'s failure line')
   assert.match(run.result.summary, /P-READY:no_chore:lack: harness \(owner story-writer\)/, 'the fifth measure\'s open finding')

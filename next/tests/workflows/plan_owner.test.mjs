@@ -179,14 +179,21 @@ const REAL_PARTIAL_CLOSE = [{
 }]
 
 test('cap-summary: the reporting step answers blocked as asked, and the close is the real checkpoint\'s answer', async () => {
+  // The case plays the SCENARIOS world the replay test dumps (C2-2): a change
+  // to the case's world cannot leave the replay green on a copy that agrees
+  // only by luck. The world's report step answers blocked with the summary the
+  // real checkpoint's decision carries.
   const run = await runPlan({
+    ...SCENARIOS.capReportBlocked,
     close: REAL_BLOCKED_CLOSE,
-    schedules: [psenGate(1), psenGate(2), psenGate(3)],
   })
   assertResultShape('cap-summary', run)
   assert.equal(rStatus(run), 'blocked')
   assert.match(run.result.summary, /The plan gate still fails after 2 fix rounds/)
   assert.match(run.result.summary, /P-SCEN:uncovered:\.factory\/holdout:W-04 \(owner product-owner\)/)
+  // Three measures ran and no fourth: the cap, the reporting step, the close.
+  assert.deepEqual(namesOf(run).filter((n) => /^schedule-\d+$/.test(n)),
+    ['schedule-1', 'schedule-2', 'schedule-3'])
   // The close's answer rides whole: the decision opened and the person is asked.
   assert.deepEqual(run.result.decisions.map((d) => d.id), ['spec-gap.plan'])
   assert.deepEqual(run.result.next, { kind: 'human' })
@@ -195,11 +202,9 @@ test('cap-summary: the reporting step answers blocked as asked, and the close is
 test('cap-report-done: a report step that answers done leaves the base\'s partial close, its reason naming the finding', async () => {
   // The case plays the SCENARIOS world the replay test dumps (C1-2): a change
   // to the case's world cannot leave the replay green on a copy that agrees
-  // only by luck. A fresh schedules array rides with it: the clerk consumes the
-  // list in place.
+  // only by luck.
   const run = await runPlan({
     ...SCENARIOS.capReportDone,
-    schedules: [...SCENARIOS.capReportDone.schedules],
     close: REAL_PARTIAL_CLOSE,
   })
   assertResultShape('cap-report-done', run)
@@ -217,10 +222,43 @@ test('cap-report-done: a report step that answers done leaves the base\'s partia
   assert.deepEqual(run.result.next, { kind: 'workflow', command: 'plan' })
 })
 
-test('cap-report: at the cap with every fix step done, one reporting step asks the first open finding\'s owner for the blocked word', async () => {
+test('cap-later-done: the later cap of a done report ends the run partial on the fifth measure, nothing after it but the close', async () => {
+  // The case plays the SCENARIOS world the replay test dumps (C1-1) and pins
+  // its path: the fourth measure passes, the review runs, and the fifth
+  // measure's failure at the later cap is what the close carries - a replay
+  // holds only status, decision ids and next.kind, so the path itself is held
+  // here. The page's clause 'or at a later cap, ... the checkpoint's error
+  // rides after it' is asserted at a later cap, on this case's summary.
   const run = await runPlan({
+    ...SCENARIOS.capReportDoneLaterCap,
+    close: REAL_PARTIAL_CLOSE,
+  })
+  assertResultShape('cap-later-done', run)
+  const names = namesOf(run)
+  // Five measures: three to the first cap, the fourth bought by the done
+  // report, the fifth the one the later cap ends on.
+  assert.deepEqual(names.filter((n) => /^schedule-\d+$/.test(n)),
+    ['schedule-1', 'schedule-2', 'schedule-3', 'schedule-4', 'schedule-5'])
+  // One reporting step, at the first cap: the later cap asks no report again.
+  assert.deepEqual(names.filter((n) => /^schedule-report-/.test(n)),
+    ['schedule-report-product-owner'])
+  // Nothing after the fifth measure but the close: no review, no fix, no
+  // report step.
+  assert.deepEqual(names.slice(names.indexOf('schedule-5') + 1), ['close'])
+  // The measured close of a run whose later cap left no blocked record.
+  assert.equal(rStatus(run), 'partial')
+  assert.deepEqual(run.result.decisions, [])
+  assert.deepEqual(run.result.next, { kind: 'workflow', command: 'plan' })
+  assert.match(run.result.summary, /The plan gate still fails after 2 fix rounds/)
+  assert.match(run.result.summary, /P-SCEN:uncovered:\.factory\/holdout:W-04 \(owner product-owner\)/)
+  assert.match(run.result.summary, /the review verdict is failed \(no_result\)$/)
+})
+
+test('cap-report: at the cap with every fix step done, one reporting step asks the first open finding\'s owner for the blocked word', async () => {
+  // The case plays the SCENARIOS world the replay test dumps (C2-2).
+  const run = await runPlan({
+    ...SCENARIOS.capReportBlocked,
     close: REAL_BLOCKED_CLOSE,
-    schedules: [psenGate(1), psenGate(2), psenGate(3)],
   })
   assertResultShape('cap-report', run)
   const names = namesOf(run)
@@ -244,11 +282,9 @@ test('cap-report: at the cap with every fix step done, one reporting step asks t
 
 test('architect-stranded: a finding whose owner has no fix step ends the loop at once, without spending a round', async () => {
   // The case plays the SCENARIOS world the replay test dumps (C1-2), the
-  // architect's report blocked by the harness's default; a fresh schedules
-  // array rides with it, because the clerk consumes the list in place.
+  // architect's report blocked by the harness's default.
   const run = await runPlan({
     ...SCENARIOS.capReportArchitectBlocked,
-    schedules: [...SCENARIOS.capReportArchitectBlocked.schedules],
     close: realBlockedClose('F-REQUIRE:unmeasured:x the flag row is unmeasured'),
   })
   assertResultShape('architect-stranded', run)

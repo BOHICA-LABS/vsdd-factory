@@ -147,8 +147,8 @@
   {
     "id": "STAND-IN-DONE-WORLD-REPORT-BLOCKED",
     "file": "next/tests/workflows/plan_scenario.mjs",
-    "old": "        ...r, status: 'done', summary: 'the stored scenario covers the wave now',",
-    "new": "        ...r, status: 'blocked', summary: 'the stored scenario covers the wave now',\n        blocked: { kind: 'spec_gap', reason: 'the plan gate still fails after 2 fix rounds' },",
+    "old": "    schedules: [psenGate(1), psenGate(2), psenGate(3)],\n    steps: {\n      'schedule-report-product-owner': (r) => ({\n        ...r, status: 'done', summary: 'the stored scenario covers the wave now',",
+    "new": "    schedules: [psenGate(1), psenGate(2), psenGate(3)],\n    steps: {\n      'schedule-report-product-owner': (r) => ({\n        ...r, status: 'blocked', summary: 'the stored scenario covers the wave now',\n        blocked: { kind: 'spec_gap', reason: 'the plan gate still fails after 2 fix rounds' },",
     "tests": ["tests/workflows/plan_owner.test.mjs"],
     "runner": "node",
     "why": "capReportDone's report step answers blocked (kind spec_gap) as asked: the cap-report-done case, which plays that SCENARIOS world, no longer buys the fourth measure its close is about, and the case fails."
@@ -156,9 +156,92 @@
   {
     "id": "STAND-IN-DONE-WORLD-REPORT-BLOCKED-REPLAY",
     "file": "next/tests/workflows/plan_scenario.mjs",
-    "old": "        ...r, status: 'done', summary: 'the stored scenario covers the wave now',",
-    "new": "        ...r, status: 'blocked', summary: 'the stored scenario covers the wave now',\n        blocked: { kind: 'spec_gap', reason: 'the plan gate still fails after 2 fix rounds' },",
+    "old": "    schedules: [psenGate(1), psenGate(2), psenGate(3)],\n    steps: {\n      'schedule-report-product-owner': (r) => ({\n        ...r, status: 'done', summary: 'the stored scenario covers the wave now',",
+    "new": "    schedules: [psenGate(1), psenGate(2), psenGate(3)],\n    steps: {\n      'schedule-report-product-owner': (r) => ({\n        ...r, status: 'blocked', summary: 'the stored scenario covers the wave now',\n        blocked: { kind: 'spec_gap', reason: 'the plan gate still fails after 2 fix rounds' },",
     "tests": ["tests/unit/test_fix_plan_owner.py::test_replayed_caps_match_the_stand_in_closes"],
     "why": "The dumped capReportDone world then carries a blocked record (kind spec_gap, the word the report step is asked for), so the real checkpoint closes it blocked with the decision open where the stand-in says partial: the replay test fails."
+  },
+  {
+    "id": "PAGE-LATER-CAP-BLOCKED-PUT-BACK",
+    "file": "rewrite/spec/workflows/plan.md",
+    "old": "a later cap ends the script's run on that measure's\n  own sentence with no step asked, and as no blocked record stands the checkpoint closes it\n  `partial` with no decision, its next move the plan run again.",
+    "new": "a later cap ends the run `blocked` with no step asked.",
+    "tests": ["tests/unit/test_fix_plan_owner.py::test_spec_page_schedule_section_names_the_routing_and_the_cap"],
+    "why": "The stale later-cap clause put back: a later cap comes only after the report step answered done, so no blocked record stands and the real checkpoint closes the run partial - the page test fails on the flattened section that carries the measured close."
+  },
+  {
+    "id": "PAGE-DONE-QUALIFIER-DROPPED",
+    "file": "rewrite/spec/workflows/plan.md",
+    "old": "did not run — when the report step answered `blocked`, the close's sentence",
+    "new": "did not run — the close's sentence",
+    "tests": ["tests/unit/test_fix_plan_owner.py::test_spec_page_schedule_section_names_the_routing_and_the_cap"],
+    "why": "The qualifier that pins the blocked report's close sentence dropped: the page test fails on the flattened section that holds it."
+  },
+  {
+    "id": "PAGE-REPORT-PARENTHESIS-PUT-BACK",
+    "file": "rewrite/spec/workflows/plan.md",
+    "old": "(a report step that answers `done` leaves no blocked record: the clauses\n  after this one say how such a run closes; one that fails ends the run `failed`)",
+    "new": "(a report step that answers anything else leaves the close partial with no decision)",
+    "tests": ["tests/unit/test_fix_plan_owner.py::test_spec_page_schedule_section_names_the_routing_and_the_cap"],
+    "why": "The measured parenthesis put back to the reading that says more than is built for a report step that answers failed: the page test fails on the flattened section."
+  },
+  {
+    "id": "STAND-IN-LATER-CAP-WORLD-REPORT-BLOCKED",
+    "file": "next/tests/workflows/plan_scenario.mjs",
+    "old": "    schedules: [psenGate(1), psenGate(2), psenGate(3), gate(4), psenGate(5)],\n    findings: { 'review-adversary-l1-p1': [finding({ key: 'code:r1' })] },\n    resolutions: { 'fix-story-writer-l1-p1': [ { key: 'code:r1', resolution: 'fixed', commit: 'c1' } ] },\n    steps: {\n      'schedule-report-product-owner': (r) => ({\n        ...r, status: 'done', summary: 'the stored scenario covers the wave now',\n      }),",
+    "new": "    schedules: [psenGate(1), psenGate(2), psenGate(3), gate(4), psenGate(5)],\n    findings: { 'review-adversary-l1-p1': [finding({ key: 'code:r1' })] },\n    resolutions: { 'fix-story-writer-l1-p1': [ { key: 'code:r1', resolution: 'fixed', commit: 'c1' } ] },\n    steps: {\n      'schedule-report-product-owner': (r) => ({\n        ...r, status: 'blocked', summary: 'the stored scenario covers the wave now',\n        blocked: { kind: 'spec_gap', reason: 'the stored scenario covers the wave now' },\n      }),",
+    "tests": ["tests/unit/test_fix_plan_owner.py::test_replayed_caps_match_the_stand_in_closes"],
+    "why": "capReportDoneLaterCap's report step answers blocked (kind spec_gap): the run stops at the report and the real checkpoint closes it blocked with the decision open where the stand-in says partial - the replay test fails."
+  },
+  {
+    "id": "STAND-IN-ONCE-WORLD-REPORT-BLOCKED",
+    "file": "next/tests/workflows/plan_scenario.mjs",
+    "old": "    steps: { 'schedule-report-story-writer': { status: 'done', summary: 'cured: S-0.03 written' } },",
+    "new": "    steps: {\n      'schedule-report-story-writer': { status: 'blocked', summary: 'cured: S-0.03 written',\n        blocked: { kind: 'spec_gap', reason: 'the cap stands' } },\n    },",
+    "tests": ["tests/unit/test_fix_plan_owner.py::test_replayed_caps_match_the_stand_in_closes"],
+    "why": "capReportedOnce's report step answers blocked (kind spec_gap): the run stops at the report with a blocked record, and the real checkpoint closes it blocked where the stand-in says partial - the replay test fails."
+  },
+  {
+    "id": "STAND-IN-CAP-WORLD-REPORT-DONE",
+    "file": "next/tests/workflows/plan_scenario.mjs",
+    "old": "      'schedule-report-product-owner': (r) => ({\n        ...r, status: 'blocked', head: '', gates: [],\n        summary: 'the wave W-04 still has no hidden scenario after 2 fix rounds',\n        blocked: { kind: 'spec_gap', reason: 'P-SCEN:uncovered (owner product-owner): the wave W-04 has no hidden scenario' },\n      }),",
+    "new": "      'schedule-report-product-owner': (r) => ({\n        ...r, status: 'done', summary: 'the wave W-04 still has no hidden scenario after 2 fix rounds',\n      }),",
+    "tests": ["tests/workflows/plan_owner.test.mjs"],
+    "runner": "node",
+    "why": "capReportBlocked's report step answers done with no blocked key: the run buys one more measure, so cap-summary fails on the three-relay assertion and cap-report fails on the relay list that names a fourth measure."
+  },
+  {
+    "id": "STAND-IN-CAP-WORLD-REPORT-DONE-REPLAY",
+    "file": "next/tests/workflows/plan_scenario.mjs",
+    "old": "      'schedule-report-product-owner': (r) => ({\n        ...r, status: 'blocked', head: '', gates: [],\n        summary: 'the wave W-04 still has no hidden scenario after 2 fix rounds',\n        blocked: { kind: 'spec_gap', reason: 'P-SCEN:uncovered (owner product-owner): the wave W-04 has no hidden scenario' },\n      }),",
+    "new": "      'schedule-report-product-owner': (r) => ({\n        ...r, status: 'done', summary: 'the wave W-04 still has no hidden scenario after 2 fix rounds',\n      }),",
+    "tests": ["tests/unit/test_fix_plan_owner.py::test_replayed_caps_match_the_stand_in_closes"],
+    "why": "The dumped capReportBlocked world then holds no blocked record, so the real checkpoint closes it partial with no decision where the stand-in says blocked: the replay test fails."
+  },
+  {
+    "id": "REPORT-METHOD-WHEN-HOLDOUT-DROPPED",
+    "file": "next/plugins/vsdd-factory/methods/holdout-scenarios.md",
+    "old": "the plan gate names a wave with no hidden scenario. In a `plan` run, also the `schedule-report-product-owner` step at the schedule's cap: it reports the open findings as its brief asks, and writes no scenario.",
+    "new": "the plan gate names a wave with no hidden scenario.",
+    "tests": ["tests/unit/test_fix_plan_owner.py::test_report_method_when_lines_name_the_plan_report_step"],
+    "why": "The plan run's report clause dropped from the product-owner's method: an agent that follows its method sees the report step as none of its, and its test fails."
+  },
+  {
+    "id": "STAND-IN-LATER-CAP-FOURTH-MEASURE-FAILS",
+    "file": "next/tests/workflows/plan_scenario.mjs",
+    "old": "    schedules: [psenGate(1), psenGate(2), psenGate(3), gate(4), psenGate(5)],",
+    "new": "    schedules: [psenGate(1), psenGate(2), psenGate(3), psenGate(4), psenGate(5)],",
+    "tests": ["tests/workflows/plan_owner.test.mjs"],
+    "runner": "node",
+    "why": "capReportDoneLaterCap's fourth measure fails (gate(4) -> psenGate(4)): the world then ends on the fourth measure with no review, no fifth measure and no later cap - capReportDone's path, which also closes partial - and the cap-later-done case, which pins the world's relays, its one report step and the close after schedule-5, fails."
+  },
+  {
+    "id": "STAND-IN-ONCE-READY-HARNESS-X",
+    "file": "next/tests/workflows/plan_scenario.mjs",
+    "old": "const READY_METHOD = { scaffold: 'repo-setup', harness: 'toolchain' }",
+    "new": "const READY_METHOD = { scaffold: 'repo-setup', harness: 'toolchain-x' }",
+    "tests": ["tests/workflows/plan_schedule_loop.test.mjs"],
+    "runner": "node",
+    "why": "The one home of the P-READY lack builders drifts (the harness lack renamed toolchain-x): the cap-reported-once world's schedules, built from readyFinding and readyGate, no longer agree with the loop file's own builders on the same world, and the case's deepEqual fails."
   }
 ]

@@ -77,20 +77,23 @@ cycle is open; the specification is approved ([[table:preconditions]]).
   at the cap with every fix step done, one reporting step, asked at most once a run, named
   `schedule-report-<owner>`, goes to the first open finding's owner with no work asked: it answers
   `blocked` (kind `spec_gap`) naming the open findings, and that blocked record is what opens the
-  decision for a person (a report step that answers anything else leaves the close partial with no
-  decision), or `done` when the tree as it stands cures them; after a `done` the plan is measured
+  decision for a person (a report step that answers `done` leaves no blocked record: the clauses
+  after this one say how such a run closes; one that fails ends the run `failed`), or `done` when
+  the tree as it stands cures them; after a `done` the plan is measured
   once more: a pass goes on to the review, a measure that cannot run stops by its own word, a fail
   ends the script's run with what that measure named, and as no blocked record stands the
   checkpoint closes it `partial` with no decision, its next move the plan run again; a step that
   cures the finding and still answers `blocked` stops the run for a person (the known limit: the
-  decision opens from the step's own record); a later cap ends the run `blocked` with no step
-  asked.
+  decision opens from the step's own record); a later cap ends the script's run on that measure's
+  own sentence with no step asked, and as no blocked record stands the checkpoint closes it
+  `partial` with no decision, its next move the plan run again.
   The run's reason then names the open findings by key with their owners, beside the gate's failure
   lines, and tells the fix rounds the run spent — both spent, the reason begins `The plan gate still
   fails after 2 fix rounds`; fewer spent, it names the rounds it spent instead of claiming two that
   did not run — when the report step answered `blocked`, the close's sentence says what stood, never
-  "the review verdict is failed (no_result)"; after a `done` whose measure fails, the reason still
-  names the findings and their owners, and the checkpoint's error rides after it.
+  "the review verdict is failed (no_result)"; after a `done` whose measure fails, or at a later
+  cap, the reason still names the findings and their owners, and the checkpoint's error rides
+  after it.
 - Gate: `gate.passed`. A pass names `sha` and, in `metrics.waves`, the story ids of every wave; a
   pass without a usable sha or waves is unusable and the run ends `failed`, never reviewed.
 
