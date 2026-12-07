@@ -14,6 +14,8 @@ topics/state-commits and nothing else.
 
 from __future__ import annotations
 
+import os
+import stat
 import time
 from collections import namedtuple
 from contextlib import contextmanager
@@ -808,6 +810,33 @@ def _sync_under_lock(root, reason, paths, *, run, cfg, config_object, team_on, d
                     "refused", remote=remote, head=head, remote_head=seen_head,
                     error=f"T-LOCAL: {travel}",
                 ), root=root)
+            # ORCH-936, the push judge: no commit of the span this push
+            # would add may turn a state path into a symbolic link. An
+            # earlier whole flush (`vsdd status --fix`, the compaction
+            # flush, the survey's flushes, a settlement's flush) can have
+            # committed one where this sync's own pre-judge never ran; the
+            # remote would take the link's text — an absolute path of this
+            # machine — as the record's blob, and every clone that took it
+            # would hold a link in a record's place. Judged on the tree
+            # entries of built_on..head, before the push; fails closed.
+            try:
+                span_links = _span_links(root, built_on, head)
+            except GitError as exc:
+                return _finished(_result(
+                    "refused", remote=remote, head=head, remote_head=seen_head,
+                    error=(
+                        "the commits to push could not be judged "
+                        f"({exc}); nothing was pushed"
+                    ),
+                ), root=root)
+            if span_links:
+                return _finished(_result(
+                    "refused", remote=remote, head=head, remote_head=seen_head,
+                    built_on=built_on,
+                    error=_PUSH_REFUSAL.format(
+                        path=span_links[0], built_on=built_on[:12],
+                    ),
+                ), root=root)
             from .sync_push import push_commit
 
             answer = push_commit(
@@ -943,9 +972,149 @@ def _no_live_run_but(root: Path, run: str) -> bool:
     return True
 
 
+#: The refusal a symbolic link standing in a state file's place takes
+#: (ORCH-936): the road of a record that does not parse — the sync is
+#: ``refused``, nothing of the link is committed, and the line names the
+#: file and a remedy a person can act on. It is also the answer's remedy:
+#: for ``refused`` the remedy is the error. Kept inside the status's
+#: remedy column: the clone record cuts an error at 200 characters
+#: (``status_team._ERROR_CHARS``), so the reason and the whole remedy
+#: come FIRST and the path LAST — the cut can then shorten only the path,
+#: which ``vsdd sync`` itself printed whole (finding
+#: co-final-product-118-C2-1; ORCH-1032). The way-out words are conditional
+#: because a link can stand where no record ever stood, and a clone whose
+#: HEAD already holds the link has nothing to restore from ``HEAD``: the
+#: record is restored from git only if a record stood there.
+_LINK_REFUSAL = (
+    "a symbolic link stands in a state file's place; nothing of it is "
+    "committed. Remove it; if a record stood there, restore it from git, "
+    "then vsdd sync: {path}"
+)
+
+#: The push's refusal (ORCH-936, the push judge): the span this push would
+#: add holds a commit that made a state path a symbolic link — an earlier
+#: whole flush may have committed it; the remote would take the link's
+#: text, an absolute path of this machine, as the record's blob. Same
+#: 200-character discipline, the reason and the whole remedy first and the
+#: path last (co-final-product-118-C2-1), so the status's cut can shorten
+#: only the path: the head is named for the undo before it. The record's
+#: good text survives in git — after the ``reset --soft`` HEAD holds it
+#: again, and so does the remote's copy
+#: ``refs/remotes/<remote>/<state branch>:<path>`` — and at
+#: ``<built_on>:<path>``; the page of the sync (command:sync) spells that
+#: restore out.
+_PUSH_REFUSAL = (
+    "a symbolic link in a record's place; push refused. Undo: "
+    "git -C .factory reset --soft {built_on}, remove the link, "
+    "restore the record from git, then vsdd sync: {path}"
+)
+
+
+def _changed_links(root: Path, paths=None) -> list[str]:
+    """The changed state files that are symbolic links (ORCH-936), judged
+    on the entry itself with ``lstat`` — the link is never followed, read
+    or written through. The same lister of changed state files a flush
+    reads (:func:`artifacts.changed_paths`), narrowed the way a partial
+    flush's own paths are narrowed (:func:`commits._in_paths`)."""
+    from .artifacts import changed_paths
+    from .commits import _in_paths
+
+    base = root / ".factory"
+    try:
+        changed = changed_paths(root)
+    except GitError:
+        return []
+    if paths is not None:
+        changed = _in_paths(changed, tuple(paths))
+    links: list[str] = []
+    for full in changed:
+        state_rel = full[len(".factory/"):] if full.startswith(".factory/") else full
+        try:
+            if stat.S_ISLNK(os.lstat(base / state_rel).st_mode):
+                links.append(state_rel)
+        except OSError:
+            continue  # gone between the listing and the judging: no link there
+    return links
+
+
+def _arriving_links(root: Path, base: str, listed: str) -> list[str]:
+    """The state paths the arriving span ``base..listed`` holds as symbolic
+    links (mode ``120000``), judged on the tree entry's mode, never through
+    a read of the content (ORCH-936: an arriving link is not taken, and
+    nothing of it is written into the state directory). Raises GitError —
+    the local step refuses the arrival then, and takes nothing (C1-1: a
+    GitError is never read as a tree clean of links)."""
+    span = f"{base}..{listed}" if base else listed
+    raw = git(root, "diff-tree", "-r", "--no-renames", "-z", span)
+    records = raw.split("\0")
+    links: list[str] = []
+    index = 0
+    while index < len(records) - 1:
+        meta, path = records[index], records[index + 1]
+        index += 2
+        if not meta.startswith(":") or not path:
+            continue
+        modes = meta[1:].split(" ")
+        if len(modes) >= 2 and modes[1] == "120000":
+            links.append(path)
+    return links
+
+
+def _span_links(root: Path, base: str, head: str) -> list[str]:
+    """The state paths a commit of the span ``base..head`` made into a
+    symbolic link — any entry whose new mode is ``120000`` (ORCH-936, the
+    push judge). Judged on the tree entries, never through a read of the
+    content: the link is not followed. ``--format=%H`` keeps the commit
+    headers to one bare sha each, so no message line can masquerade as a
+    raw entry in the ``-z`` stream; a record that does not start with
+    ``:`` is a header, skipped. Fails closed on GitError."""
+    span = f"{base}..{head}" if base else head
+    raw = git(root, "log", "--raw", "--no-renames", "-z", "--format=%H", span)
+    records = raw.split("\0")
+    links: list[str] = []
+    index = 0
+    while index < len(records):
+        meta = records[index].strip()
+        if not meta.startswith(":"):
+            index += 1
+            continue
+        path = records[index + 1].strip() if index + 1 < len(records) else ""
+        index += 2
+        modes = meta[1:].split(" ")
+        if path and len(modes) >= 2 and modes[1] == "120000":
+            links.append(path)
+    return links
+
+
 def _flush(root: Path, reason: str, *, run: str, paths, cfg) -> dict:
     from .commits import flush
 
+    # ORCH-936, the way out: a changed state file that is no regular file is
+    # refused as one that does not parse is — the same refusal, the same
+    # place in the answer, the same exit code and the same line of the
+    # status; nothing of the link is committed, and the refusal names the
+    # file. Judged before the flush stages anything, on the entry itself.
+    # The link's committable neighbours are committed first (the road of a
+    # record that does not parse: neighbours commit, the record does not),
+    # so a record beside the link is not held hostage by it; the link
+    # itself is never staged.
+    links = _changed_links(root, paths)
+    if links:
+        name = links[0]
+        neighbour = _commit_neighbours(root, reason, run=run, paths=paths, links=links)
+        if neighbour is not None:
+            return neighbour
+        return {
+            "ok": False,
+            "state": "partial",
+            "rejected": [{
+                "path": ".factory/" + name,
+                "problems": [
+                    f"symbolic_link: {name} is a symbolic link, not a regular file",
+                ],
+            }],
+            "error": _LINK_REFUSAL.format(path=name),
+        }
     try:
         if paths is None:
             return flush(root, reason, run=run)
@@ -954,6 +1123,67 @@ def _flush(root: Path, reason: str, *, run: str, paths, cfg) -> dict:
         return {"state": "busy", "error": "another flush is running; it does the work"}
     except Exception as exc:  # never raise from the flush step
         return {"state": "failed", "error": f"the flush failed unexpectedly: {exc!r}"}
+
+
+def _commit_neighbours(root: Path, reason: str, *, run: str, paths, links: list[str]):
+    """The changed state files but the links, committed by their own flush
+    (ORCH-936): a record beside a link commits as it would beside a record
+    that does not parse, and only the link stays back. The neighbours'
+    ``busy`` answer is the caller's to map, so it is returned whole; any
+    other answer — faults among the neighbours — is carried by the link
+    refusal that follows, and ``None`` says exactly that. The flush is
+    called straight, with no handler around it: it never raises
+    (PR4C-08 — ``StoreBusy``, ``GitError`` and any surprise come back as
+    results), and the measure of co-final-product-118-C2-2 found the
+    handler it replaced unreachable."""
+    from .commits import flush
+
+    committable = _neighbour_paths(root, paths, links)
+    if not committable:
+        return None
+    answer = flush(root, reason, run=run, paths=committable)
+    if answer.get("state") == "busy":
+        return answer
+    return None
+
+
+def _neighbour_paths(root: Path, paths, links: list[str]) -> list[str]:
+    """The set the flush itself would commit, without the links
+    (ORCH-936), state-relative: the status's changes, deletions and a
+    killed flush's staged work, narrowed by the caller's paths, with the
+    leftovers row's create-only candidates put aside again (ORCH-182) —
+    the same narrowing a whole flush reads them by. Empty when the set
+    cannot be measured: the link refusal then stands alone."""
+    from .artifacts import changed_paths
+    from .commits import _deleted_paths, _in_paths, _staged_paths
+
+    try:
+        changed = changed_paths(root)
+        changed = sorted(
+            set(changed) | set(_deleted_paths(root)) | set(_staged_paths(root))
+        )
+        if paths is None:
+            from .surveys.row_leftovers import candidates as leftovers_candidates
+            from .surveys.row_leftovers import classified as leftovers_classified
+            from .store import StoreError
+
+            try:
+                excluded = set(leftovers_candidates(root))
+            except StoreError:
+                excluded = set(leftovers_classified(root))
+            if excluded:
+                changed = [
+                    rel for rel in changed if rel[len(".factory/"):] not in excluded
+                ]
+        else:
+            changed = _in_paths(changed, tuple(paths))  # paths are state-relative
+        dropped = {".factory/" + name for name in links}
+        return [
+            rel[len(".factory/"):] for rel in changed
+            if rel not in dropped and rel.startswith(".factory/")
+        ]
+    except GitError:
+        return []
 
 
 def _give_record(root: Path, reason: str, fetched_cfg: dict, listed: str, *, label: str = ""):
@@ -1093,6 +1323,41 @@ def _local(root: Path, cfg: dict, record: dict, remote: str, listed: str, head: 
                         f"T-LOCAL: on the state branch of {remote}, {arrived_local}{who}; "
                         "nothing that arrived was taken. Remove the path there with a "
                         "commit, then sync"
+                    ),
+                )
+            # ORCH-936, the way in: an arriving entry whose mode is a link
+            # is not taken — this clone's file stands as it is, whatever it
+            # is, the answer names the path and says why, and nothing of
+            # the arriving link is written into the state directory, not
+            # even to be set aside. Judged on the tree entry's mode, before
+            # any read of the content; a link this clone's head already
+            # holds at that path is refused the same way (finding
+            # co-final-product-118-C1-1: no arriving link is taken, however
+            # the mount's own file stands). Fails closed: when the one git
+            # call that reads the tree fails, the arrival is refused and
+            # nothing of it is taken (C1-1).
+            if listed and base != listed and head != listed:
+                try:
+                    arriving = _arriving_links(root, base, listed)
+                except GitError as exc:
+                    return _result(
+                        "refused", remote=remote, head=head, remote_head=listed,
+                        error=(
+                            "the arriving entries could not be judged "
+                            f"({exc}); nothing of the arrival was taken"
+                        ),
+                    )
+            else:
+                arriving = []
+            if arriving:
+                name = arriving[0]
+                return _result(
+                    "refused", remote=remote, head=head, remote_head=listed,
+                    error=(
+                        f"a symbolic link arrives from {remote}; nothing "
+                        "taken. Put the record back in its place on the "
+                        "state branch with a commit, then vsdd sync "
+                        f"({name})"
                     ),
                 )
             hand_edits: list[dict] = []

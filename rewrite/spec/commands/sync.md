@@ -138,6 +138,33 @@ back.
 | `partial` | Team use off, and the state directory is not mounted on the state branch | Mount it, then run it again |
 | `failed` | The configuration does not load, the sandbox refused a write, or a surprise; `error` names it | Read `error`, act on it |
 
+Neither direction takes a symbolic link standing in a state file's place. The rule sits at the sync
+of a clone that has joined — a clone that joins mounts the remote's state as it stands, a link among
+it — and it holds with team use on: with team use off `vsdd sync` is the plain push of
+[[topic:state-commits]] and takes no part in it. Each side judges the entry itself (`lstat` here,
+the tree's mode there), never the link's content. Out: a changed state file that is a link is
+refused before anything of it is staged, its committable neighbours are committed by a flush of
+their own, as beside a record that does not parse, and nothing is pushed while the link stands; the
+push then refuses a span whose commits would land one — an earlier whole flush (`vsdd status --fix`,
+the compaction flush, the survey's flushes) may have committed a link this sync then holds back.
+In: an arriving entry whose mode is a link (`120000`) is not taken into the state directory, however
+this clone's own file at that path stands, and when the git call that reads the arriving tree fails
+the arrival is refused, taking nothing. While the remote's newest state holds a link, every sync of
+every clone that would take it is refused before anything is taken or pushed: no such clone can take
+or publish anything through `vsdd sync` until the state branch is repaired with git by hand — clone
+the state branch into a scratch folder (`git clone --branch <state branch> <remote> <folder>`), put
+the record back in the link's place from an earlier commit of that branch
+(`git show <commit>:<path>`), commit, `git push origin HEAD:<state branch>`, then run `vsdd sync`
+on every clone. A clone that already holds the link, such as one that joined after it landed, syncs
+as before. Each of the three link refusals keeps its remedy inside the status's line (the record
+cuts an error at 200 characters): the reason and the remedy come first and the path last, so the cut
+can shorten only the path. The two refusals for a failed git call name what failed and take or push
+nothing. Out, remove the link; if a record stood there, restore it from git. In, put
+the record back in its place on the state branch with a commit. For the held-back push,
+`git -C .factory reset --soft` on the head the error names, then remove the link and restore the
+record from git: after the reset `HEAD` holds it again, and so does the remote's copy
+(`git -C .factory show refs/remotes/<remote>/<state branch>:<path>`).
+
 `ok` is true for `synced` and, with team use off, for `off` and `no_remote`. The record's `sync.remote`
 names the remote the outcome belongs to, and `sync.ahead` counts the state commits the remote has not
 accepted yet ([[record:clone]]).

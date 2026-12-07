@@ -1,0 +1,22 @@
+[
+  {
+    "id": "co-final-product-118-r2-C2-1",
+    "origin": "co-final-product-118-r2, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/commands/sync.md (the link paragraph: 'The two refusals for a failed git call name what failed and take or push nothing.')",
+    "problem": "The fix caused this. The new sentence says that neither fail-closed refusal takes or pushes anything. But the push judge runs after the local step, so its refusal can come after the combine has already taken an arrival. Measured on the final tree ea21b1fe in my own world (mjudge), through the real sync on a real pair. A holds a link that `status --fix` committed. B publishes a new brief. A's sync, with `git log --raw` forced to fail, answers refused with 'the commits to push could not be judged (log --raw broke); nothing was pushed'. Yet A's head is now a merge that holds B's brief, and the brief stands in A's state directory; the answer counts pulled 0. Nothing was pushed: the remote's entry stays 100644. The arrival's refusal does take nothing (test_arriving_judge_fails_closed_when_git_fails). Not on the path of ordinary use: it needs a git call to fail.",
+    "proposed_resolution": "In rewrite/spec/commands/sync.md, give each refusal its own scope, for example: 'The two refusals for a failed git call name what failed: the arrival's takes nothing of the arrival, and the push's pushes nothing; work the sync took from the remote before the push was judged stays taken.' python3 -B rewrite/tools/spec_lint.py must report 0 problems, and the page must stay under 16,384 bytes (now 13,073). Optionally, add a world to next/tests/unit/test_co_final_product_118_round.py: B publishes a brief, then A's push judge fails. Assert refused, the remote head unmoved and A's head holding the brief.",
+    "packages": ["M1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-118-r2-C2-2",
+    "origin": "co-final-product-118-r2, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/co_final_product_118_breaks.json (rows orch-936-push-text-fits-the-status and orch-936-push-text-180-again)",
+    "problem": "The fix caused this. (1) The re-pointed row orch-936-push-text-fits-the-status changes two things at once: the order (path first) and the words ('the push is refused' in place of 'push refused'). Only the words hold it. Measured in a clone of the mark ea21b1fe: test_push_refuses_a_link_an_earlier_flush_committed and test_push_refusal_keeps_remedy_at_long_path both read red at `assert \"push refused\" in answer[\"error\"]`, before any assertion on the cut is reached. Yet the row's why says it measures the path-first order. The order is guarded all the same. My own break puts the path first and keeps this pass's words: \"{path}: a symbolic link in a record's place; push refused. Undo: git -C .factory reset --soft {built_on}, remove the link, restore the record from git, then vsdd sync\". It turns test_push_refusal_keeps_remedy_at_long_path red at `\"restore the record from git\" in fix`, because the cut removes it. (2) The why of the new row orch-936-push-text-180-again says the long-path test reads red 'at the cut remedy'. Measured, it reads red only at `\"push refused\" in answer[\"error\"]`. With 180 fixed characters, the whole remedy stands inside the 200-character cut at any path length. The REL test reads red on the length (216 <= 200), as the why says. Not on the path of ordinary use.",
+    "proposed_resolution": "In next/tests/unit/co_final_product_118_breaks.json: give orch-936-push-text-fits-the-status this \"new\", which puts the path first and keeps the words: \"_PUSH_REFUSAL = (\\n    \\\"{path}: a symbolic link in a record's place; push refused. Undo: \\\"\\n    \\\"git -C .factory reset --soft {built_on}, remove the link, \\\"\\n    \\\"restore the record from git, then vsdd sync\\\"\\n)\". Name test_push_refusal_keeps_remedy_at_long_path as its test. Write in its why that at the long path the Fix loses the restore and `vsdd sync` to the cut. Correct the why of orch-936-push-text-180-again: the REL test reads red on the length (216 characters), and the long-path test on the words alone. Then run python3 -B /Users/jmagady/dev2/vsdd-factory/rewrite/tools/run_breaks.py co-final-product-118 <the table by its full path>: both rows must hold, and so must every other row.",
+    "packages": ["M1"],
+    "on_slice_path": false
+  }
+]

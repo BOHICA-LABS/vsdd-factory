@@ -1,0 +1,8 @@
+[
+  {
+    "id": "co-final-product-118-C2-2",
+    "outcome": "not-fixed",
+    "what_was_done": "Two of the three parts hold. The push judge's fail-closed refusal is pinned by test_push_judge_fails_closed_when_git_fails: the row orch-936-push-judge-fail-closed and my own break (_span_links catching GitError and returning []) each turn it red. _neighbour_paths' `except GitError` is pinned by test_neighbours_listing_failure_keeps_the_refusal: the row orch-936-neighbours-fallback and my break (`raise` in place of `return []`) each turn it red. The third part is still open. The `except Exception: return None` around flush(...) in sync.py::_commit_neighbours is reached by no test, and it was not taken out. Ruling (W3) asked for one or the other, 'say which, measured'; the account measured only the listing's handler. Measured: commits.flush catches StoreBusy, GitError and Exception itself and returns a result ('Flush never raises (PR4C-08)'); root_of(root), which sits outside its try, cannot raise for the Path the sync passes. So the handler cannot be reached. Break own-commit-neighbours-except, in a clone of the last mark d092ebde (the handler returns {'ok': True, 'state': 'synced'}): tests/unit/test_co_final_product_118_round.py whole, 16 passed, NOT HELD.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/sync.py::_commit_neighbours"
+  }
+]

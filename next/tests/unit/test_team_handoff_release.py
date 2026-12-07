@@ -5,6 +5,7 @@ row): every state by its cause, each cause first absent; the proofs of
 from __future__ import annotations
 
 import json
+import sys
 
 import pytest
 
@@ -502,17 +503,21 @@ def test_r_refused_when_the_mount_cannot_be_read(team_pair, monkeypatch):  # noq
 
     ns = team_pair
     real_changed = artifacts.changed_paths
-    calls = {"n": 0}
 
-    def failing_second(project):
-        # the release's first sync reads the changed paths too; the fault
-        # is met when the release reads them for its own covered paths
-        calls["n"] += 1
-        if calls["n"] == 2:
+    def failing_when_covered(project):
+        # Told by who asks, not by a count: the release's own read of the
+        # changed paths comes from handoff's `_covered`; the sync's
+        # pre-judge (`sync._changed_links`) and the flush's own listing ask
+        # the same reader besides it, so a second call lands wherever the
+        # sync's asking falls. The fault is raised only in the release's
+        # own read, and the test holds whatever the sync asks (ORCH-1031).
+        caller = sys._getframe(1)
+        if (caller.f_code.co_name == "_covered"
+                and caller.f_code.co_filename.endswith("handoff.py")):
             raise GitError("git status failed", 1, "the stderr")
         return real_changed(project)
 
-    monkeypatch.setattr(artifacts, "changed_paths", failing_second)
+    monkeypatch.setattr(artifacts, "changed_paths", failing_when_covered)
     answer = _release(ns)
     assert answer["ok"] is False and answer["state"] == "failed", answer
     assert "git status failed" in answer["error"], answer["error"]

@@ -1,0 +1,32 @@
+[
+  {
+    "id": "co-final-product-118-r2-C1-1",
+    "origin": "co-final-product-118-r2, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/sync.py::_PUSH_REFUSAL; next/tests/unit/test_co_final_product_118_round.py::test_push_refuses_a_link_an_earlier_flush_committed",
+    "problem": "The fix caused this. The reworded push refusal has 180 characters of fixed text before the path, so the status's 200-character cut keeps only the first 20 characters of any path. That includes the ordinary 36-character decision path. Measured on the final tree: in play worlds o09 and o10, and in my own push world at 36 characters, the clone record's error, the sync_refused Problem and Fix, the briefing's Sync line and the report's Sync line all end 'then vsdd sync: cycles/_standing/dec' (216 characters in all). On the mark 1bbaa843 the same worlds kept the whole path and the whole remedy (198 characters). At that path the status no longer says which record the link stands in. The round's assertion `len(answer['error']) <= 200` in test_push_refuses_a_link_an_earlier_flush_committed was relaxed to the part before the path. The remedy itself stays whole at 36, 57, 70 and 120 characters.",
+    "proposed_resolution": "Shorten the fixed part of _PUSH_REFUSAL, keeping (W2)'s order: reason and whole remedy first, the 12 characters before the path, the path last. For example: 'a symbolic link in a record's place; push refused. Undo: git -C .factory reset --soft {built_on}, remove the link, restore the record from git, then vsdd sync: {path}'. That is 162 fixed characters, so a path of up to 38 characters stands whole. In test_push_refuses_a_link_an_earlier_flush_committed, assert `len(answer['error']) <= 200` again at REL. Re-point the row orch-936-push-text-fits-the-status's 'old' to the new text, and add a row that restores the 180-character wording; the REL test must then read red.",
+    "packages": ["M1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-118-r2-C1-2",
+    "origin": "co-final-product-118-r2, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_co_final_product_118_round.py::test_push_refusal_keeps_remedy_at_long_path; next/tests/unit/co_final_product_118_breaks.json",
+    "problem": "(W2) says the push's Fix holds `reset --soft <the twelve characters>` of the head to reset to. The test checks only the shape: `re.search(r'reset --soft [0-9a-f]{12}', fix)`. No test checks that the 12 characters name built_on. Break own-push-sha-head, in a clone of the last mark (`built_on=head[:12]` in the _PUSH_REFUSAL.format call): tests/unit/test_co_final_product_118_round.py whole, 16 passed, NOT HELD. With that break the Fix tells a person to reset to the head they are already on, which undoes nothing. The code is right today: my play took the 12 characters off the status's Fix line at 36, 57, 70 and 120 characters and played the remedy word for word, and every run ended synced on both clones with the remote's entry 100644.",
+    "proposed_resolution": "In test_push_refusal_keeps_remedy_at_long_path, assert that the 12 characters in problem['fix'] equal answer['built_on'][:12] (the remote's head). Then play the Fix as worded: git -C .factory reset --soft <those 12>, remove the link, write `git -C .factory show HEAD:<path>` into its place, vsdd sync. Assert synced, the other clone synced, and the remote entry 100644 with the record's id. Add a break row with `built_on=head[:12]`; the test must read red.",
+    "packages": ["M1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-118-r2-C1-3",
+    "origin": "co-final-product-118-r2, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/commands/sync.md (the link paragraph); next/plugins/vsdd-factory/py/vsdd/state/sync.py (the comment over _LINK_REFUSAL)",
+    "problem": "The fix caused this. I read the page's new paragraph sentence by sentence against the code and the play's worlds. (1) 'no clone can take or publish anything through `vsdd sync` until the state branch is repaired with git by hand' says more than was measured. A clone that already holds the link at that path is not refused. In world i10, clone C joined after the link landed and its sync answered synced. In n01 and n07, clones that hold a link the base published push and take regular work. Only a clone that would take the link is stuck (worlds i06, and my in-worlds at 36, 57, 70 and 120 characters). (2) 'Every `refused` `error` keeps a remedy inside the status's line ... the reason and the remedy come first and the path last' is not true for the paragraph's two fail-closed refusals: 'the commits to push could not be judged (<git error>); nothing was pushed' and 'the arriving entries could not be judged (<git error>); nothing of the arrival was taken'. Neither names a path or a remedy. (3) The comment over sync.py::_LINK_REFUSAL is a line outside the ruled set, and the account does not report the change. It cites ORCH-1031, the landed handoff test, as the source of the remedy-first order; that order comes from co-final-product-118-C2-1 and ORCH-1032.",
+    "proposed_resolution": "Edit rewrite/spec/commands/sync.md. (1) Say 'no such clone can take or publish anything ...'. Add that a clone that already holds the link, such as one that joined after it landed, syncs as before. (2) Scope the sentence to the three link refusals: 'Each of the three link refusals keeps its remedy inside the status's line ...'. Say that the two refusals for a git call that fails name what failed and take or push nothing. In the comment over _LINK_REFUSAL, cite co-final-product-118-C2-1 and ORCH-1032 in place of ORCH-1031. Then python3 -B rewrite/tools/spec_lint.py must report 0 problems, and the page must stay under 16,384 bytes (now 12,881).",
+    "packages": ["M1"],
+    "on_slice_path": false
+  }
+]

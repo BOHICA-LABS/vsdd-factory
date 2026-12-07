@@ -1,0 +1,12 @@
+[
+    {
+        "id": "co-final-product-118-C1-1",
+        "origin": "co-final-product-118, confirmation",
+        "severity": "minor",
+        "where": "next/plugins/vsdd-factory/py/vsdd/state/sync.py",
+        "problem": "The fix caused this. The in rule ORCH-936 added has two gaps beside it. (1) No test reaches the exclusion in _local, `if _head_mode(root, head, one) != \"120000\"` (\"a link the mount already holds takes nothing\"). The confirmer's own break replaced the filter with `if True`, and all six tests of test_co_final_product_118_round.py still passed. The exclusion also lets an arriving link be taken wherever this clone's head already holds a link at that path, which contradicts the page's sentence 'an arriving entry whose mode is a link (120000) is not taken into the state directory'. (2) _arriving_links returns [] on GitError, so the guard lets the arrival through when it cannot measure it. Not seen in a world: a failing diff-tree would most likely fail the combine too.",
+        "proposed_resolution": "In sync._local, either drop the _head_mode exclusion so that any 120000 entry the span base..listed introduces is refused, or keep it and add a world to test_co_final_product_118_round.py in which this clone's head already holds the link and the remote changes it, pinning the answer the page states, with a break row in co_final_product_118_breaks.json. In _arriving_links, fail closed on GitError: answer refused with the git error and take nothing. A break row returns [] again and must turn a test red that forces diff-tree to fail (for example, a listed head that names no commit).",
+        "packages": ["M1"],
+        "on_slice_path": false
+    }
+]

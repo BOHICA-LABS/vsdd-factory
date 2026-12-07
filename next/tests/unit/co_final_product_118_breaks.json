@@ -1,0 +1,131 @@
+[
+    {
+        "id": "orch-936-out-rule",
+        "file": "next/plugins/vsdd-factory/py/vsdd/state/sync.py",
+        "old": "    links = _changed_links(root, paths)\n    if links:",
+        "new": "    links = []\n    if links:",
+        "tests": [
+            "tests/unit/test_co_final_product_118_round.py::test_out_link_loop_is_refused_and_named",
+            "tests/unit/test_co_final_product_118_round.py::test_out_dangling_link_is_refused"
+        ],
+        "why": "ORCH-936, the way out: without the pre-flush judge the flush stages the changed link (the remote's entry goes to mode 120000, its text the publishing machine's absolute path, or a target read through), the sync answers ok and synced, and a reader of the record on either clone then answers the store's corrupt refusal."
+    },
+    {
+        "id": "orch-936-flush-neighbours",
+        "file": "next/plugins/vsdd-factory/py/vsdd/state/sync.py",
+        "old": "        neighbour = _commit_neighbours(root, reason, run=run, paths=paths, links=links)\n        if neighbour is not None:\n            return neighbour",
+        "new": "        neighbour = None\n        if neighbour is not None:\n            return neighbour",
+        "tests": [
+            "tests/unit/test_co_final_product_118_round.py::test_out_neighbours_are_committed_beside_a_link"
+        ],
+        "why": "ORCH-936, the neighbours' half of the way out: without the neighbours' own flush a record beside the link is held hostage — the sync leaves the whole flush uncommitted, the regular record is missing from the local head, where a record that does not parse takes the flush's road (neighbours commit, the record does not)."
+    },
+    {
+        "id": "orch-936-arriving-fail-closed",
+        "file": "next/plugins/vsdd-factory/py/vsdd/state/sync.py",
+        "old": "                try:\n                    arriving = _arriving_links(root, base, listed)\n                except GitError as exc:\n                    return _result(\n                        \"refused\", remote=remote, head=head, remote_head=listed,\n                        error=(\n                            \"the arriving entries could not be judged \"\n                            f\"({exc}); nothing of the arrival was taken\"\n                        ),\n                    )",
+        "new": "                try:\n                    arriving = _arriving_links(root, base, listed)\n                except GitError:\n                    arriving = []",
+        "tests": [
+            "tests/unit/test_co_final_product_118_round.py::test_arriving_judge_fails_closed_when_git_fails"
+        ],
+        "why": "ORCH-936, C1-1: a GitError inside the arriving judge must not read as an empty reading — restoring the silent empty list waves the arrival through precisely when the clone cannot measure it."
+    },
+    {
+        "id": "orch-936-in-rule",
+        "file": "next/plugins/vsdd-factory/py/vsdd/state/sync.py",
+        "old": "            if arriving:\n                name = arriving[0]",
+        "new": "            if False:\n                name = arriving[0]",
+        "tests": [
+            "tests/unit/test_co_final_product_118_round.py::test_in_link_for_a_held_record_is_not_taken",
+            "tests/unit/test_co_final_product_118_round.py::test_in_link_for_a_record_this_clone_does_not_hold",
+            "tests/unit/test_co_final_product_118_round.py::test_in_link_where_this_clones_head_holds_one"
+        ],
+        "why": "ORCH-936, the way in: without the arriving-entry judge the fast-forward and the combine write the arriving link into the state directory in the record's place — also where this clone's head already holds a link at that path (C1-1: the held-link exclusion is gone) — and every reader of that record answers the store's corrupt refusal while the sync and its status say synced."
+    },
+    {
+        "id": "orch-936-push-judge",
+        "file": "next/plugins/vsdd-factory/py/vsdd/state/sync.py",
+        "old": "            if span_links:\n                return _finished(_result(\n                    \"refused\", remote=remote, head=head, remote_head=seen_head,\n                    built_on=built_on,\n                    error=_PUSH_REFUSAL.format(\n                        path=span_links[0], built_on=built_on[:12],\n                    ),\n                ), root=root)",
+        "new": "            if False:\n                return _finished(_result(\n                    \"refused\", remote=remote, head=head, remote_head=seen_head,\n                    built_on=built_on,\n                    error=_PUSH_REFUSAL.format(\n                        path=span_links[0], built_on=built_on[:12],\n                    ),\n                ), root=root)",
+        "tests": [
+            "tests/unit/test_co_final_product_118_round.py::test_push_refuses_a_link_an_earlier_flush_committed",
+            "tests/unit/test_co_final_product_118_round.py::test_push_refuses_a_dangling_link_an_earlier_flush_committed"
+        ],
+        "why": "ORCH-936, the push judge: an earlier whole flush (`vsdd status --fix`, the compaction flush, the survey's flushes, a settlement's flush) commits a link where this sync's own pre-judge never ran, and without the span judge the push publishes it — the remote's entry goes to mode 120000, its text the publishing machine's absolute path, and the clone that takes it holds a link in a record's place."
+    },
+    {
+        "id": "orch-936-out-text-fits-the-status",
+        "file": "next/plugins/vsdd-factory/py/vsdd/state/sync.py",
+        "old": "_LINK_REFUSAL = (\n    \"a symbolic link stands in a state file's place; nothing of it is \"\n    \"committed. Remove it; if a record stood there, restore it from git, \"\n    \"then vsdd sync: {path}\"\n)",
+        "new": "_LINK_REFUSAL = (\n    \"{path} is a symbolic link, not a regular file; nothing of it is \"\n    \"committed. Remove it, restore the record from git, then vsdd sync\"\n)",
+        "tests": [
+            "tests/unit/test_co_final_product_118_round.py::test_out_refusal_keeps_remedy_at_long_path",
+            "tests/unit/test_co_final_product_118_round.py::test_out_link_loop_is_refused_and_named",
+            "tests/unit/test_co_final_product_118_round.py::test_out_dangling_link_is_refused"
+        ],
+        "why": "ORCH-936 part 3 with co-final-product-118-C2-1 (way a): the path-first wording puts the variable-length path before the remedy, so the status's 200-character cut (status_team._ERROR_CHARS) removes the remedy at an ordinary path length; the remedy-first wording keeps the whole remedy inside the cut and lets the cut shorten only the path. The break restores the path-first wording, and the long-path test reads red."
+    },
+    {
+        "id": "orch-936-in-text-fits-the-status",
+        "file": "next/plugins/vsdd-factory/py/vsdd/state/sync.py",
+        "old": "                    error=(\n                        f\"a symbolic link arrives from {remote}; nothing \"\n                        \"taken. Put the record back in its place on the \"\n                        \"state branch with a commit, then vsdd sync \"\n                        f\"({name})\"\n                    ),",
+        "new": "                    error=(\n                        f\"{name} arrives from {remote} as a symbolic link; \"\n                        \"nothing taken. Restore the record on the state \"\n                        \"branch, then vsdd sync\"\n                    ),",
+        "tests": [
+            "tests/unit/test_co_final_product_118_round.py::test_in_refusal_keeps_remedy_at_long_path",
+            "tests/unit/test_co_final_product_118_round.py::test_in_link_for_a_held_record_is_not_taken"
+        ],
+        "why": "ORCH-936 part 3 with co-final-product-118-C2-1 (way a): the path-first in-wording names the path first and the remedy after it, so the status's 200-character cut removes the remedy when the remote or the path is long; the remedy-first wording survives the cut, the cut shortening only the path. The break restores the path-first wording, and the long-path test reads red."
+    },
+    {
+        "id": "orch-936-push-text-fits-the-status",
+        "file": "next/plugins/vsdd-factory/py/vsdd/state/sync.py",
+        "old": "_PUSH_REFUSAL = (\n    \"a symbolic link in a record's place; push refused. Undo: \"\n    \"git -C .factory reset --soft {built_on}, remove the link, \"\n    \"restore the record from git, then vsdd sync: {path}\"\n)",
+        "new": "_PUSH_REFUSAL = (\n    \"{path} is a symbolic link; the push is refused. Undo it with \"\n    \"git -C .factory reset --soft {built_on}, then remove the link, \"\n    \"restore the record from git, and vsdd sync\"\n)",
+        "tests": [
+            "tests/unit/test_co_final_product_118_round.py::test_push_refusal_keeps_remedy_at_long_path",
+            "tests/unit/test_co_final_product_118_round.py::test_push_refuses_a_link_an_earlier_flush_committed"
+        ],
+        "why": "co-final-product-118-C2-1 (way a), re-pointed by co-final-product-118-r2-C1-1: the remedy-first text this pass shortened to 162 fixed characters keeps the head, the removal, the restore and `vsdd sync` inside the status's 200-character cut at every path of up to 38 characters. The break restores the path-first wording, and both push tests read red."
+    },
+    {
+        "id": "orch-936-push-judge-fail-closed",
+        "file": "next/plugins/vsdd-factory/py/vsdd/state/sync.py",
+        "old": "            try:\n                span_links = _span_links(root, built_on, head)\n            except GitError as exc:",
+        "new": "            try:\n                span_links = _span_links(root, built_on, head)\n            except GitError:\n                span_links = []",
+        "tests": [
+            "tests/unit/test_co_final_product_118_round.py::test_push_judge_fails_closed_when_git_fails"
+        ],
+        "why": "co-final-product-118-C2-2: the push judge must fail closed — a GitError in `git log --raw` refuses the push with 'the commits to push could not be judged' and the remote is unmoved. Restoring the silent empty list waves the span through precisely when the clone cannot judge it, and the link an earlier flush committed is published to the remote."
+    },
+    {
+        "id": "orch-936-neighbours-fallback",
+        "file": "next/plugins/vsdd-factory/py/vsdd/state/sync.py",
+        "old": "        dropped = {\".factory/\" + name for name in links}\n        return [\n            rel[len(\".factory/\"):] for rel in changed\n            if rel not in dropped and rel.startswith(\".factory/\")\n        ]\n    except GitError:\n        return []",
+        "new": "        dropped = {\".factory/\" + name for name in links}\n        return [\n            rel[len(\".factory/\"):] for rel in changed\n            if rel not in dropped and rel.startswith(\".factory/\")\n        ]\n    except GitError:\n        return [links[0]]",
+        "tests": [
+            "tests/unit/test_co_final_product_118_round.py::test_neighbours_listing_failure_keeps_the_refusal"
+        ],
+        "why": "co-final-product-118-C2-2: when the neighbours' listing fails after the pre-judge measured its links, the set is answered empty and the link refusal stands alone — nothing of the link is committed. The break answers the link's own path instead, so the neighbours' flush commits the link, and the test's nothing-committed assertions read red."
+    },
+    {
+        "id": "orch-936-push-text-180-again",
+        "file": "next/plugins/vsdd-factory/py/vsdd/state/sync.py",
+        "old": "_PUSH_REFUSAL = (\n    \"a symbolic link in a record's place; push refused. Undo: \"\n    \"git -C .factory reset --soft {built_on}, remove the link, \"\n    \"restore the record from git, then vsdd sync: {path}\"\n)",
+        "new": "_PUSH_REFUSAL = (\n    \"a symbolic link stands in a record's place; the push is refused. \"\n    \"Undo with git -C .factory reset --soft {built_on}, remove the link, \"\n    \"restore the record from git, then vsdd sync: {path}\"\n)",
+        "tests": [
+            "tests/unit/test_co_final_product_118_round.py::test_push_refuses_a_link_an_earlier_flush_committed",
+            "tests/unit/test_co_final_product_118_round.py::test_push_refusal_keeps_remedy_at_long_path"
+        ],
+        "why": "co-final-product-118-r2-C1-1: the wording this pass replaced put 180 fixed characters before the path, so at the ordinary 36-character decision path the whole text was 216 characters and the status's 200-character cut cut the remedy's tail. The break restores that wording, and both push tests read red — the round test's `len <= 200` at the ordinary path, the long-path test's remedy words inside the cut."
+    },
+    {
+        "id": "orch-936-push-names-built-on",
+        "file": "next/plugins/vsdd-factory/py/vsdd/state/sync.py",
+        "old": "path=span_links[0], built_on=built_on[:12],",
+        "new": "path=span_links[0], built_on=head[:12],",
+        "tests": [
+            "tests/unit/test_co_final_product_118_round.py::test_push_refusal_keeps_remedy_at_long_path"
+        ],
+        "why": "co-final-product-118-r2-C1-2: naming the head the clone sits on tells a person to reset --soft to where they already are, which takes no commit back. The break puts head[:12] into the text in the built-on head's place, and the test's assertion that the twelve characters equal the answer's built_on[:12] reads red."
+    }
+]
