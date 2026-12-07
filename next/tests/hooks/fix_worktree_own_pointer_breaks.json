@@ -112,11 +112,61 @@
  {
   "id": "fwop-own-repo-of-tree-runtime-error",
   "file": "next/plugins/vsdd-factory/py/vsdd/hub.py",
-  "old": "        except (HubError, RuntimeError):",
-  "new": "        except HubError:",
+  "old": "        except (HubError, RuntimeError):\n            continue\n",
+  "new": "        except HubError:\n            continue\n",
   "tests": [
    "tests/hooks/test_fix_worktree_own_pointer.py::test_loop_member_before_the_member_still_classes"
   ],
   "why": "repo_of_tree skips an entry whose member_dir raises RuntimeError beside one that raises HubError (its own docstring: an entry whose path is not usable is skipped; fix-worktree-own-pointer-C2-2): with the catch narrowed back to HubError the RuntimeError runs out of repo_of_tree and path_class and the patched cell cannot answer source at all"
+ },
+ {
+  "id": "fwop-own-repo-of-tree-catch-class-alone",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hub.py",
+  "old": "    _unusable_member(root, config, inside)\n",
+  "new": "",
+  "tests": [
+   "tests/hooks/test_fix_worktree_own_pointer.py::test_patched_sound_member_runtime_error_blocks_the_member"
+  ],
+  "why": "the skip of a looping member is for the loop alone (ORCH-1001): with the second pass taken out a RuntimeError of member_dir for a member whose folder is SOUND is skipped by the walk alone, repo_of_tree answers the hub's own tree for that member's files, and the holdout-evaluator's and scenario-reviewer's Read of the member's source and its cat go through"
+ },
+ {
+  "id": "fwop-own-symlink-loop-errno",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hub.py",
+  "old": "        return exc.errno == errno.ELOOP",
+  "new": "        return True",
+  "tests": [
+   "tests/hooks/test_fix_worktree_own_pointer.py::test_member_runtime_error_without_a_folder_is_no_loop"
+  ],
+  "why": "the skip is for a symbolic link loop alone (ORCH-1001): with the errno test broken to True a RuntimeError of member_dir whose strict realpath answers ENOENT is taken for a loop, the member is skipped by the second pass, and repo_of_tree answers the hub's own tree instead of raising unusable_member"
+ },
+ {
+  "id": "fwop-own-second-pass-loop-skip",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hub.py",
+  "old": "            if _symlink_loop(root, entry):\n                continue\n            candidate",
+  "new": "            candidate",
+  "tests": [
+   "tests/hooks/test_fix_worktree_own_pointer.py::test_second_pass_answers_by_the_rule"
+  ],
+  "why": "the second pass skips a member whose path is a symbolic link loop (ORCH-1001, never wider than (T2); co-final-product-143-C2-1): with the loop's skip taken out of the second pass a tree under a looping member whose member_dir raises RuntimeError answers unusable_member where the base and the tree answer the hub's own tree, a looping member's cell; the test holds it under every Python by the entry through (a link through a loop and back out by '..', whose trees Path.resolve answers without raising) and by the self-link loop too where Path.resolve does not raise for a loop (Python 3.13 and later)"
+ },
+ {
+  "id": "fwop-own-second-pass-realpath",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hub.py",
+  "old": "            candidate = Path(os.path.realpath(\n                Path(root) / str(entry.get(\"path\", \"\") or \"\")))\n",
+  "new": "            candidate = Path(root) / str(entry.get(\"path\", \"\") or \"\")\n",
+  "tests": [
+   "tests/hooks/test_fix_worktree_own_pointer.py::test_second_pass_answers_by_the_rule"
+  ],
+  "why": "the second pass compares the judged tree, resolved, with the member's RESOLVED path (ORCH-1001; co-final-product-143-C2-1): with the candidate left unresolved a sound member reached through a link, whose member_dir raises RuntimeError, is not found to hold its own file, and repo_of_tree answers the hub's own tree for it again, the hole of ORCH-1001"
+ },
+ {
+  "id": "fwop-own-second-pass-containment-equal",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hub.py",
+  "old": "            if inside == candidate or candidate in inside.parents:\n",
+  "new": "            if candidate in inside.parents:\n",
+  "tests": [
+   "tests/hooks/test_fix_worktree_own_pointer.py::test_second_pass_answers_by_the_rule"
+  ],
+  "why": "the judged tree that IS the member's resolved path answers unusable_member too (ORCH-1001; co-final-product-143-C2-1): with the first half of the containment test taken out the folder of a member whose member_dir raises RuntimeError and that is no loop (web, a member reached through a link, an entry with no folder) is answered as the hub's own tree, while the files under it still answer unusable_member"
  }
 ]

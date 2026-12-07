@@ -891,6 +891,190 @@ def test_loop_member_before_the_member_still_classes(tmp_path_factory, monkeypat
     assert answer == "block: read-walls/class_denied", (scope, mode, t1, answer)
 
 
+def test_patched_sound_member_runtime_error_blocks_the_member(tmp_path_factory, monkeypatch):
+    """(ORCH-1001) the skip of a looping member is for the loop alone:
+    ``member_dir`` patched to raise ``RuntimeError`` for the SOUND member
+    ``web`` — whose folder holds the judged file — makes ``path_class``
+    raise ``HubError`` (the code ``unusable_member``), and the hook answers
+    its block for a fault of the classing, ``read-walls/rule_error``, so
+    the holdout-evaluator's and the scenario-reviewer's Read of the
+    member's source and its ``cat`` are refused. The hub's own ``[paths]``
+    source is narrowed to ``["src/**"]`` ahead of the first ``[[repo]]``
+    first (as the C2-2 world does), so that on the break the classing falls
+    to the hub's own view — ``repo_of_tree`` ``''``, ``path_class``
+    ``None`` — and the three reads go through: ``none, none, none`` (the
+    patched-sound-member world of the report of fix-worktree-own-pointer-r2,
+    played on the base 51ab7404 under 3.11, 3.12, 3.14 and 3.15). The
+    control, the loop member's cells, answers as on the base — the landed
+    C2-2 test above. The break row fwop-own-repo-of-tree-catch-class-alone
+    (the second pass out) turns this test red."""
+    from vsdd import hub as hub_module
+    from vsdd.hub import HubError
+    from vsdd.project import path_class
+
+    world = HubWorld(tmp_path_factory.mktemp("fwop-hub-sound-member"), "extended", "G00")
+    config = world.root / ".factory" / "factory.toml"
+    text = config.read_text(encoding="utf-8")
+    cut = text.find("[[repo]]")
+    head, rest = text[:cut], text[cut:]
+    assert head.count('source = ["**"]') == 1, head
+    head = head.replace('source = ["**"]', 'source = ["src/**"]')
+    config.write_text(head + rest, encoding="utf-8")
+    real = hub_module.member_dir
+
+    def member_dir(root, entry):
+        if str(entry.get("name", "")) == "web":
+            raise RuntimeError(f"Symlink loop from {Path(root) / 'repos' / 'web'}")
+        return real(root, entry)
+
+    monkeypatch.setattr(hub_module, "member_dir", member_dir)
+    judged = world.web / "app.py"
+    assert judged.is_file(), judged
+    with pytest.raises(HubError):
+        path_class(judged)
+    judged_answer = "block: read-walls/rule_error"
+    answer = _ask(world.root, world.tmp, "Read", {"file_path": str(judged)},
+                  "vsdd-factory:holdout-evaluator")
+    assert answer == judged_answer, (answer, judged)
+    answer = _ask(world.root, world.tmp, "Bash", {"command": f"cat '{judged}'"},
+                  "vsdd-factory:holdout-evaluator")
+    assert answer == judged_answer, (answer, judged)
+    answer = _ask(world.root, world.tmp, "Read", {"file_path": str(judged)},
+                  "vsdd-factory:scenario-reviewer")
+    assert answer == judged_answer, (answer, judged)
+
+
+def test_member_runtime_error_without_a_folder_is_no_loop(tmp_path_factory, monkeypatch):
+    """(ORCH-1001, the errno test) ``_symlink_loop`` holds for the ELOOP of
+    ``os.path.realpath`` with ``strict=True`` alone: ``member_dir`` patched
+    to raise ``RuntimeError`` for a ``[[repo]]`` whose folder does not exist
+    — a strict realpath there answers ENOENT, no loop — makes
+    ``repo_of_tree`` raise ``HubError`` with the code ``unusable_member``
+    for a tree under that member's path, and ``path_class`` raises with
+    it. The skip is for a loop alone; the break row
+    fwop-own-symlink-loop-errno (the errno test broken to ``True``) takes
+    the raise out and turns this test red."""
+    from vsdd import hub as hub_module
+    from vsdd.config import load as load_config
+    from vsdd.hub import HubError
+    from vsdd.project import path_class
+
+    world = HubWorld(tmp_path_factory.mktemp("fwop-hub-errno"), "extended", "G00")
+    config = world.root / ".factory" / "factory.toml"
+    text = config.read_text(encoding="utf-8")
+    config.write_text(
+        text + '[[repo]]\nname = "missing"\npath = "repos/missing"\nurl = "missing.git"\n',
+        encoding="utf-8")
+    loaded = load_config(config)
+    real = hub_module.member_dir
+
+    def member_dir(root, entry):
+        if str(entry.get("name", "")) == "missing":
+            raise RuntimeError(f"ENOENT from {Path(root) / 'repos' / 'missing'}")
+        return real(root, entry)
+
+    monkeypatch.setattr(hub_module, "member_dir", member_dir)
+    judged = world.root / "repos" / "missing" / "app.py"
+    with pytest.raises(HubError) as raised:
+        hub_module.repo_of_tree(world.root, loaded, judged)
+    assert raised.value.code == "unusable_member", raised.value
+    with pytest.raises(HubError):
+        path_class(judged, root=world.root, config=loaded)
+
+
+# --- the second pass by its rule, one differential (co-final-product-143-C2-1) ---
+
+
+_SECOND_PASS_WORLD: dict = {}
+
+
+def _second_pass_world(tmp_path_factory):
+    """HubWorld G00 with four more ``[[repo]]`` entries behind api and web:
+    ``loop`` (a link to itself), ``linked`` (a link to the hub's real folder
+    ``real/linked``), ``missing`` (no folder) and ``through`` (a link through
+    the loop and back out by ``..`` to the hub's real folder
+    ``real/through``: ``loop/../../real/through``); and the hub's own file
+    ``notes/hub.md``. Built once; no case changes it."""
+    if "world" not in _SECOND_PASS_WORLD:
+        world = HubWorld(tmp_path_factory.mktemp("fwop-hub-second-pass"), "extended", "G00")
+        config = world.root / ".factory" / "factory.toml"
+        text = config.read_text(encoding="utf-8")
+        for name in ("loop", "linked", "missing", "through"):
+            text += f'[[repo]]\nname = "{name}"\npath = "repos/{name}"\nurl = "{name}.git"\n'
+        config.write_text(text, encoding="utf-8")
+        os.symlink("loop", world.root / "repos" / "loop")
+        (world.root / "real" / "linked").mkdir(parents=True)
+        (world.root / "real" / "linked" / "app.py").write_text("VALUE = 1\n", encoding="utf-8")
+        os.symlink("../real/linked", world.root / "repos" / "linked")
+        (world.root / "real" / "through").mkdir(parents=True)
+        (world.root / "real" / "through" / "app.py").write_text("VALUE = 1\n", encoding="utf-8")
+        os.symlink("loop/../../real/through", world.root / "repos" / "through")
+        (world.root / "notes").mkdir()
+        (world.root / "notes" / "hub.md").write_text("the hub's own\n", encoding="utf-8")
+        _SECOND_PASS_WORLD["world"] = world
+    return _SECOND_PASS_WORLD["world"]
+
+
+@pytest.mark.parametrize("kind", ("loop", "web", "linked", "missing", "through"))
+def test_second_pass_answers_by_the_rule(tmp_path_factory, monkeypatch, kind):
+    """(co-final-product-143-C2-1) ``member_dir`` patched to raise
+    ``RuntimeError`` for one entry: a link to itself, the sound member web,
+    a sound member reached through a link, an entry with no folder, or an
+    entry whose path is a link through a loop and back out by ``..``. Five
+    trees are judged for each: the entry's own ``app.py``, the entry's
+    folder itself, api's file, its story worktree's and the hub's own.
+    ``repo_of_tree`` raises ``HubError`` ``unusable_member`` for the
+    entry's file and for its folder where the entry is no loop (web,
+    linked, missing) and gives the walk's answer for the three other trees
+    (``'api'``, ``''`` and ``''``). The entry ``through`` is a loop by the
+    physical test (a strict ``realpath`` raises ``ELOOP``) whose trees
+    ``Path.resolve`` answers without raising: its file and its folder
+    answer ``''``. The trees of the self-link ``loop`` answer ``''`` where
+    ``Path.resolve`` does not raise for it (Python 3.13 and later); where
+    it raises (3.11, 3.12) the tree's own ``resolve`` raises
+    ``RuntimeError`` before the walk, on the base alike. The break rows
+    that turn this test red: fwop-own-second-pass-loop-skip (the case
+    ``through``, and ``loop`` too where ``resolve`` does not raise),
+    fwop-own-second-pass-realpath (``linked``) and
+    fwop-own-second-pass-containment-equal (the folder of web, linked and
+    missing)."""
+    from vsdd import hub as hub_module
+    from vsdd.config import load as load_config
+    from vsdd.hub import HubError
+
+    world = _second_pass_world(tmp_path_factory)
+    loaded = load_config(world.root / ".factory" / "factory.toml")
+    real = hub_module.member_dir
+
+    def member_dir(root, entry):
+        if str(entry.get("name", "")) == kind:
+            raise RuntimeError(f"raised for the entry {kind}")
+        return real(root, entry)
+
+    monkeypatch.setattr(hub_module, "member_dir", member_dir)
+    own = world.web if kind == "web" else world.root / "repos" / kind
+    answers = {}
+    for label, tree in (("own", own / "app.py"), ("dir", own), ("api", world.api / "app.py"),
+                        ("t1", world.t1 / "app.py"), ("hub", world.root / "notes" / "hub.md")):
+        try:
+            answers[label] = hub_module.repo_of_tree(world.root, loaded, tree)
+        except HubError as exc:
+            answers[label] = f"HubError {exc.code}"
+        except RuntimeError:
+            answers[label] = "RuntimeError"
+    expected_own = expected_dir = "HubError unusable_member"
+    if kind == "through":
+        expected_own = expected_dir = ""
+    if kind == "loop":
+        try:
+            (own / "app.py").resolve()
+            expected_own = expected_dir = ""
+        except RuntimeError:
+            expected_own = expected_dir = "RuntimeError"
+    assert answers == {"own": expected_own, "dir": expected_dir, "api": "api", "t1": "",
+                       "hub": ""}, (kind, answers)
+
+
 # --- the case of the name, emulated (the round's (f)) --------------------------
 
 

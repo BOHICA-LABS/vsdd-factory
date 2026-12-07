@@ -16,6 +16,8 @@ plan's section 3 are the callers'.
 
 from __future__ import annotations
 
+import errno
+import os
 import re
 from pathlib import Path
 
@@ -47,6 +49,7 @@ CODES = (
     "member_missing",
     "not_a_repository",
     "story_repo",
+    "unusable_member",
 )
 
 _WAVE_RE = re.compile(r"^W-([0-9][0-9]*)$")
@@ -151,11 +154,55 @@ def _top_name(config) -> str:
     return str(name or "")
 
 
+def _symlink_loop(root, entry) -> bool:
+    """Whether the entry's path stops in a symbolic link loop — the same
+    physical test under every Python: ``os.path.realpath`` with
+    ``strict=True`` raises ``OSError`` with ``errno.ELOOP`` there, where
+    ``Path.resolve`` raised ``RuntimeError`` on Python 3.11 and 3.12 alone
+    (finding ORCH-1001)."""
+    candidate = Path(root) / str(entry.get("path", "") or "")
+    try:
+        os.path.realpath(candidate, strict=True)
+    except OSError as exc:
+        return exc.errno == errno.ELOOP
+    return False
+
+
+def _unusable_member(root, config, inside) -> None:
+    """The second pass of :func:`repo_of_tree`, after a walk that placed no
+    member: of the members whose ``member_dir`` raises ``RuntimeError``
+    there, the one that is no symbolic link loop and whose own path holds
+    the judged tree answers ``unusable_member``, so a member whose folder
+    is sound is never read as the hub's own tree, and a member beside it
+    keeps its own answer (finding ORCH-1001). A ``HubError`` of
+    ``member_dir`` stays a skipped status problem, not a path-class fault
+    (WR-hub-state-7)."""
+    for entry in entries(config):
+        try:
+            member_dir(root, entry)
+        except HubError:
+            continue
+        except RuntimeError:
+            if _symlink_loop(root, entry):
+                continue
+            candidate = Path(os.path.realpath(
+                Path(root) / str(entry.get("path", "") or "")))
+            if inside == candidate or candidate in inside.parents:
+                raise HubError(
+                    "unusable_member",
+                    f"the member path {entry.get('path', '')} cannot be resolved",
+                ) from None
+
+
 def repo_of_tree(root, config, tree) -> str:
     """The member whose directory contains ``tree``; ``""`` when the tree is
     the hub's own, ``unknown_repo`` when it names no entry. An entry whose
     path is not usable is skipped — a status problem, not a path-class
-    fault (WR-hub-state-7)."""
+    fault (WR-hub-state-7); after a walk that placed no member, the second
+    pass (:func:`_unusable_member`) answers ``unusable_member`` for the
+    trees under a member whose ``member_dir`` raises a ``RuntimeError``
+    that is no symbolic link loop, so a member whose folder is sound is
+    never read as the hub's own tree (finding ORCH-1001)."""
     root = Path(root).resolve()
     try:
         inside = Path(tree).resolve()
@@ -168,6 +215,7 @@ def repo_of_tree(root, config, tree) -> str:
             continue
         if directory == inside or directory in inside.parents:
             return str(entry.get("name", ""))
+    _unusable_member(root, config, inside)
     if inside == root or root in inside.parents:
         return ""
     raise HubError("unknown_repo", f"the tree {tree} is no member's directory")
