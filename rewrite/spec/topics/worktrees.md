@@ -23,6 +23,23 @@ Paths, from the blueprint's name table:
 - `.worktrees/spike-<name>/` for a named spike
 - quick spikes use a platform worktree
 
+## How a call's place is read
+
+The hooks judge a tool call by the place its path names: a path under `.worktrees/<id>/` is that
+story's worktree. The place is asked of the path as spelled, of the path re-spelled under the
+root's own spelling, and, where both name nothing, of both sides resolved; the asking is
+`vsdd.project.detect`'s. Where symbolic links enter, one measured rule stands: the holder a
+question names — the slot `.worktrees/<first part>/`, with the member repository appended for
+`_integration/<repo>/` — is taken by its spelling only where its resolved place is the spelled one
+(`realpath(holder) == realpath(root)/.worktrees/<holder parts>`). Where the comparison fails — a
+slot that is itself a symbolic link, or `.worktrees/` a link that leads out of the project — no
+worktree is named by the spelling and the resolved question answers alone: the real worktree for a
+slot that leads to one, none for a slot that leads out of the project. Of two answers the narrower
+stands, in either spelling of the root. The consequence is ruled: a real worktree under a
+`.worktrees/` that is a link out of the project names none by its place under the root, and its
+story rows are refused as project code (`write-scopes/story_only`), not granted by the worktree's
+spelling. The library question `containing_worktree` keeps naming the holder by its spelling.
+
 Branches. `story/<id>`, `spike/<name>`, and `hotfix/<version>` for a critical fix cut from a release tag;
 the integration and release branch names come from `[branches]` in the project configuration.
 

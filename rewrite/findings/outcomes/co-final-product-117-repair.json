@@ -1,0 +1,20 @@
+[
+ {
+  "id": "co-final-product-117-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "TESTS ONLY, NO PRODUCT LINE, by the fork of the orchestrating session that took the round's report (U/.orch/speed-push-20261205/fork_small_test_repair.txt; written at 23:03 on 2026-12-06; an independent confirmation is owed before the seal). THE GAP, MEASURED FIRST on an export of the round's last mark 27bf7171a0b99d71381b9e06ba9127f872f67f29 with the separator dropped from the under-root skip of vsdd/project.py::_under_root_spelling (`abs_path.startswith(under_root)` made `abs_path.startswith(abs_root)`): the round's whole test file read green (U/.check/co-final-product-117-report/gapA-before-the-repair.txt). THE REPAIR: one new test, test_c2_a_link_beside_the_root_named_as_the_root_and_more_answers_alike (two cells: the sibling link and the main-checkout link): a plain git-made project <base>/by-git with the link <base>/by-gitX -> by-git beside it; for each link shape inside S-1.01 detect names the caller's own S-1.01 and `git -C <the place> add -A` and `commit -m x` answer no permit for the implementer and the main session, through by-git and through by-gitX alike. One new row at the table's end, fwbp-r2c2-skip-separator-dropped, names it. THE PRODUCT PART OF THE CONFIRMER'S PROPOSAL (write `under_root = os.path.join(abs_root, \"\")`, which removes the arm reached only for a root of /) IS NOT MADE: a product line is no fork's; it rides the close-out as a rider.",
+  "where": "next/tests/hooks/test_fix_worktree_by_place_link.py::test_c2_a_link_beside_the_root_named_as_the_root_and_more_answers_alike; next/tests/hooks/fix_worktree_by_place_link_breaks.json (the row fwbp-r2c2-skip-separator-dropped)"
+ },
+ {
+  "id": "co-final-product-117-C2-2",
+  "outcome": "fixed",
+  "what_was_done": "TESTS ONLY, NO PRODUCT LINE, by the same fork. THE GAP, MEASURED FIRST on an export of the last mark with the re-spelling joined under the resolved root (`return os.path.join(str(root), *rest)` made `return os.path.join(real_root, *rest)`): the round's whole test file read green (U/.check/co-final-product-117-report/gapB-before-the-repair.txt). THE REPAIR: one new test, test_c2_the_respelling_stands_under_the_roots_own_spelling: the file's own hand-made project under a linked folder (find_project_root answers its root in the linked spelling), a second hand-made worktree S-0.02 and lnk -> ../S-0.02 inside S-0.01; detect names S-0.01 with S-0.01's place for <root>/.worktrees/S-0.01/lnk/src/lib.rs spelled through the link and spelled resolved, and the two answers are equal. One new row at the table's end, fwbp-r2c2-respelled-under-the-resolved-root, names it.",
+  "where": "next/tests/hooks/test_fix_worktree_by_place_link.py::test_c2_the_respelling_stands_under_the_roots_own_spelling; next/tests/hooks/fix_worktree_by_place_link_breaks.json (the row fwbp-r2c2-respelled-under-the-resolved-root)"
+ },
+ {
+  "id": "co-final-product-117-C2-3",
+  "outcome": "fixed",
+  "what_was_done": "WORDS ONLY, by the same fork, the three places the entry names: (1) the docstring of test_c1_the_resolved_question_reaches_a_link_from_the_projects_own_tree names the row that stands, fwbp-r2-resolved-question (it named fwbp-r2c2-resolved-question-alone, which no table holds); (2) in rewrite/findings/outcomes/co-final-product-117-2.json the entry co-final-product-117-C1-3 names the test by its true name (..._own_tree); (3) in rewrite/findings/outcomes/co-final-product-117.json a correction is appended to the entry fix-worktree-by-place-r2-C2-1: the anchor is the shortest ancestor since C1-1, and the helper returns None at once for a path under the root as spelled since C1-2. No assertion, no row and no product line moved.",
+  "where": "next/tests/hooks/test_fix_worktree_by_place_link.py (one docstring line); rewrite/findings/outcomes/co-final-product-117-2.json; rewrite/findings/outcomes/co-final-product-117.json"
+ }
+]

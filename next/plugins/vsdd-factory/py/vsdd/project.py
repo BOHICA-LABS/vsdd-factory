@@ -33,9 +33,22 @@ Resolution rules the designs fix:
   the temporary directory or in a folder of the project, is no worktree.
   Where the path and the root as spelled name no worktree because their
   spellings part — the pointer's own spelling against the caller's, a linked
-  temporary folder between them — :func:`detect` asks the place once more
-  with both sides resolved (ORCH-766): a place is a worktree's by where it
-  is, not by how it is spelled.
+  temporary folder between them — :func:`detect` spells the path anew under
+  the root's own spelling and asks the place of that (the ruling on
+  fix-worktree-by-place-r2-C2-1: a permit never depends on how the root is
+  spelled, and of two answers the narrower stands), anchoring on the
+  SHORTEST ancestor of the path as spelled that resolves to the root, so a
+  link inside one worktree that passes through the root's place a second
+  time does not undo the first pass (co-final-product-117-C1-1), and
+  skipping the walk at once where the path as spelled already lies under
+  the root as spelled (co-final-product-117-C1-2), a holder under
+  ``.worktrees`` naming no worktree by its spelling wherever its resolved
+  place is not its spelled one — a slot that is itself a symbolic link,
+  ``.worktrees`` itself a link among them — in either question, the
+  resolved question answering alone (ORCH-1063,
+  co-final-product-117-r2-C1-1); only where the re-spelling names nothing is
+  the place asked once more with both sides resolved (ORCH-766): a place is
+  a worktree's by where it is, not by how it is spelled.
 """
 
 from __future__ import annotations
@@ -583,6 +596,112 @@ def _real_linked_worktree(home: Path, root: Path) -> bool:
         return False
 
 
+def _under_root_spelling(path: Path | str, root: Path | str) -> str | None:
+    """``path`` spelled anew under ``root``'s own spelling, or ``None``.
+
+    The SHORTEST ancestor of ``path`` AS SPELLED whose resolved form is the
+    resolved ``root`` is taken — the walk comes from the filesystem root
+    down, one ``realpath`` to an ancestor — the rest of the path as spelled
+    below it is kept, and the answer is ``<root>/<rest>``: the same physical
+    place in the spelling the root itself holds. The shortest ancestor, not
+    the longest: a link inside one worktree that passes through the root's
+    place a second time — a link to the main checkout, the path going on
+    into another story's worktree — must not undo the first pass, or the two
+    spellings of one world answer differently (co-final-product-117-C1-1).
+    ``None`` where no ancestor of the path as spelled resolves to the root's
+    place (a worktree parked outside the project's tree), and where the
+    whole path already is the root's place. And ``None`` at once, before any
+    resolving, where the path as spelled already is or lies under the root
+    as spelled: there the question to ask is the place as spelled, and a
+    main-checkout path pays the walk for an answer the caller already holds
+    (co-final-product-117-C1-2). The questions are ``os.path`` ones and a
+    resolving that fails (an ``OSError``, a ``ValueError``: a NUL among the
+    bytes) answers ``None`` and never raises; the caller then asks the
+    resolved question, whose own guard catches the failure again
+    (fix-worktree-by-place-r2-C2-1: a permit never depends on how the
+    project's root is spelled — the place as spelled under the root, not the
+    place resolved past every link of the path, is what both spellings of
+    one world answer alike)."""
+    try:
+        abs_path = os.path.abspath(path)
+        abs_root = os.path.abspath(root)
+        under_root = abs_root if abs_root.endswith(os.sep) else abs_root + os.sep
+        if abs_path == abs_root or abs_path.startswith(under_root):
+            return None
+        real_root = os.path.realpath(root)
+        segments: list[str] = []
+        current = abs_path
+        while True:
+            parent, tail = os.path.split(current)
+            if parent == current:
+                break
+            segments.append(tail)
+            current = parent
+        segments.reverse()  # from the filesystem root down
+        prefix = current  # the filesystem root
+        for index, tail in enumerate(segments):
+            prefix = os.path.join(prefix, tail)
+            if os.path.realpath(prefix) == real_root:
+                rest = segments[index + 1:]
+                if not rest:
+                    return None
+                return os.path.join(str(root), *rest)
+        return None
+    except (OSError, ValueError):
+        return None
+
+
+def _slot_is_link(path: Path | str, root: Path | str) -> bool:
+    """Whether the place :func:`containing_worktree` names from the spelling
+    of ``path`` fails to hold by that spelling (ORCH-1063; the check
+    co-final-product-117-r2-C1-1).
+
+    Asked by :func:`detect` where a question of place has named a worktree
+    by its spelling. One measured rule instead of a link test of one
+    component: the holder that question names — the slot
+    ``<root>/.worktrees/<first part>``, with the member repository appended
+    for ``_integration/<repo>`` — is taken by its spelling only where its
+    resolved place IS the spelled one,
+
+        os.path.realpath(holder)
+        == os.path.join(os.path.realpath(root), ".worktrees", *holder_parts)
+
+    and the answer is ``True`` wherever the comparison fails: a slot that
+    is itself a symbolic link, a ``.worktrees`` that is one, a member
+    folder that is one — in every such case the resolved question answers
+    alone, the real worktree for a slot that leads to one and none for a
+    slot that leads out of the project, and a real worktree under a
+    ``.worktrees`` that is a link out of the project names none by its
+    place under the root either, its story rows refused as project code in
+    either spelling of the root (the spec's worktrees page, "How a call's
+    place is read"). ``False`` where the spelling names no slot at all —
+    the path as spelled does not lie under the root's own ``.worktrees`` —
+    and, never raising, ``True`` where a question fails (an ``OSError``, or
+    a ``ValueError``: a NUL among the bytes ``realpath`` refuses), the
+    spelling then naming none as well. The parts mirror
+    :func:`containing_worktree`'s computation, so the holder judged is the
+    very one that function named."""
+    try:
+        anchor = os.path.join(os.path.abspath(root), ".worktrees")
+        current = os.path.abspath(path)
+        if os.path.isfile(current):
+            current = os.path.dirname(current)
+        parts = os.path.relpath(current, anchor).split(os.sep)
+        if parts[0] in (".", ".."):
+            return False
+        holder_parts = [parts[0]]
+        classified = classify_worktree(parts[0])
+        if (classified is not None and classified.kind == "integration"
+                and len(parts) >= 2 and not parts[1].startswith(".")):
+            holder_parts.append(parts[1])
+        holder = os.path.join(anchor, *holder_parts)
+        spelled = os.path.join(os.path.realpath(root), ".worktrees",
+                               *holder_parts)
+        return os.path.realpath(holder) != spelled
+    except (OSError, ValueError):
+        return True
+
+
 def detect(path: Path | str) -> Project | None:
     """Resolve the governing project for ``path`` in one call.
 
@@ -616,18 +735,40 @@ def detect(path: Path | str) -> Project | None:
     root = find_project_root(path)
     if root is None:
         return None
+    # co-final-product-117-r2 (ORCH-1063, the pass's check C1-1): a holder
+    # under .worktrees whose resolved place is not its spelled one — a slot
+    # that is itself a symbolic link, .worktrees a link among them — names
+    # no worktree by its spelling, in the question as spelled and in the
+    # re-spelled one alike: there the resolved question answers alone (of
+    # two answers the narrower stands).
     worktree = containing_worktree(path, root=root)
+    if worktree is not None and _slot_is_link(path, root):
+        worktree = None
     if worktree is None:
-        # ORCH-766: the same question with both sides resolved — a root named
-        # in the spelling the worktree's own pointer holds (through a linked
-        # temporary folder) against a path spelled resolved, or the other way
-        # round. A resolving that fails (an OSError, a ValueError: a NUL
-        # among the bytes) names none and never raises.
-        try:
-            worktree = containing_worktree(
-                os.path.realpath(path), root=os.path.realpath(root))
-        except (OSError, ValueError):
-            worktree = None
+        # fix-worktree-by-place-r2-C2-1: the path is first spelled anew under
+        # the root's own spelling and the place of THAT is asked, so a link
+        # inside one worktree to another worktree of the project names the
+        # caller's own worktree however the root is spelled — the place as
+        # spelled, never the place resolved past every link of the path.
+        respelled = _under_root_spelling(path, root)
+        if respelled is not None:
+            worktree = containing_worktree(respelled, root=root)
+            if worktree is not None and _slot_is_link(respelled, root):
+                worktree = None
+        if worktree is None:
+            # ORCH-766: the same question with both sides resolved — a root named
+            # in the spelling the worktree's own pointer holds (through a linked
+            # temporary folder) against a path spelled resolved, or the other way
+            # round. A resolving that fails (an OSError, a ValueError: a NUL
+            # among the bytes) names none and never raises. Reached where the
+            # re-spelling named nothing: no ancestor of the path as spelled is
+            # the root's place (a worktree parked outside the project's tree),
+            # or the place as spelled under the root names no worktree either.
+            try:
+                worktree = containing_worktree(
+                    os.path.realpath(path), root=os.path.realpath(root))
+            except (OSError, ValueError):
+                worktree = None
     branch = None
     branch_home = _branch_home(Path(os.path.abspath(path)))
     if branch_home is not None and not _real_linked_worktree(branch_home, root):

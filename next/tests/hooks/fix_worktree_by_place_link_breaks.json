@@ -2,42 +2,46 @@
  {
   "id": "fwbp-r2-resolved-question",
   "file": "next/plugins/vsdd-factory/py/vsdd/project.py",
-  "old": "        try:\n            worktree = containing_worktree(\n                os.path.realpath(path), root=os.path.realpath(root))\n        except (OSError, ValueError):\n            worktree = None\n",
-  "new": "        worktree = None\n",
+  "old": "            try:\n                worktree = containing_worktree(\n                    os.path.realpath(path), root=os.path.realpath(root))\n            except (OSError, ValueError):\n                worktree = None\n",
+  "new": "            worktree = None\n",
   "tests": [
+   "tests/hooks/test_fix_worktree_by_place_link.py::test_c1_the_resolved_question_reaches_a_link_from_the_projects_own_tree",
    "tests/hooks/test_fix_worktree_by_place_link.py::test_b1_the_shipped_cases_block_with_the_tempfolder_a_link",
    "tests/hooks/test_fix_worktree_by_place_link.py::test_b1_selftest_passes_and_the_doctor_reads_ok_under_a_link",
    "tests/hooks/test_fix_worktree_by_place_link.py::test_b2_the_hand_made_worktree_is_named_by_its_place_under_a_link",
    "tests/hooks/test_fix_worktree_by_place_link.py::test_b3_a_real_detached_worktree_is_named_by_its_place_under_a_link"
   ],
-  "why": "the resolved question taken out of detect: with the temp folder reached through a link the shipped tests-first case answers write-scopes/story_only (wrong_block), the selftest and the doctor read red, and no story is named by its place however the call is spelled (ORCH-766)"
+  "why": "the resolved question taken out of detect ALONE, the re-spelling standing: the cells only the resolved question reaches go red — a link from the project's own tree into a worktree (<root>/docs/l -> ../.worktrees/S-1.02) answers no worktree and no permit where the mark names S-1.02 and allow (co-final-product-117-C1-3), plain and under a link; the b-worlds' through-the-link cells stay green, the re-speller answers them now"
  },
  {
   "id": "fwbp-r2-one-side-the-path",
   "file": "next/plugins/vsdd-factory/py/vsdd/project.py",
-  "old": "                os.path.realpath(path), root=os.path.realpath(root))\n",
-  "new": "                os.path.realpath(path), root=root)\n",
+  "old": "                worktree = containing_worktree(\n                    os.path.realpath(path), root=os.path.realpath(root))\n",
+  "new": "                worktree = containing_worktree(\n                    os.path.realpath(path), root=root)\n",
   "tests": [
+   "tests/hooks/test_fix_worktree_by_place_link.py::test_c1_the_resolved_questions_root_half_binds_on_a_linked_spelled_root",
+   "tests/hooks/test_fix_worktree_by_place_link.py::test_c1_the_resolved_question_reaches_a_link_from_the_projects_own_tree",
    "tests/hooks/test_fix_worktree_by_place_link.py::test_b1_the_shipped_cases_block_with_the_tempfolder_a_link",
    "tests/hooks/test_fix_worktree_by_place_link.py::test_b2_the_hand_made_worktree_is_named_by_its_place_under_a_link"
   ],
-  "why": "one side alone resolved, the path's: a root left in the spelling the worktree's own pointer holds still names no place for a path spelled resolved, so the shipped tests-first case and the hand-made worktree read red by the link again"
+  "why": "one side alone resolved, the path's, the re-spelling standing: with the root left in the spelling find_project_root answered, a project whose root is answered in the LINKED spelling (a hand-made pointer steers the walk's redirect) asks the resolved question of the docs/l link with a <real>-spelled path against a <link>-spelled root and names no worktree, where the mark answers S-0.01 (co-final-product-117-C1-3); in the git-made worlds the root comes back resolved and this half is a no-op"
  },
  {
   "id": "fwbp-r2-one-side-the-root",
   "file": "next/plugins/vsdd-factory/py/vsdd/project.py",
-  "old": "                os.path.realpath(path), root=os.path.realpath(root))\n",
-  "new": "                path, root=os.path.realpath(root))\n",
+  "old": "                worktree = containing_worktree(\n                    os.path.realpath(path), root=os.path.realpath(root))\n",
+  "new": "                worktree = containing_worktree(\n                    path, root=os.path.realpath(root))\n",
   "tests": [
+   "tests/hooks/test_fix_worktree_by_place_link.py::test_c1_the_resolved_question_reaches_a_link_from_the_projects_own_tree",
    "tests/hooks/test_fix_worktree_by_place_link.py::test_b3_a_real_detached_worktree_is_named_by_its_place_under_a_link"
   ],
-  "why": "one side alone resolved, the root's: a real worktree whose pointers git wrote resolved names no place from a path spelled through the link, and its detached HEAD names no story either"
+  "why": "one side alone resolved, the root's, the re-spelling standing: with the path left un-resolved the resolved question asks the docs/l place of the path THROUGH the link (docs, not S-1.02) and names no worktree, so the new test's cells answer none where the mark answers S-1.02 and allow (co-final-product-117-C1-3)"
  },
  {
   "id": "fwbp-r2-never-raises",
   "file": "next/plugins/vsdd-factory/py/vsdd/project.py",
-  "old": "        except (OSError, ValueError):\n            worktree = None\n",
-  "new": "        except (OSError, ValueError):\n            raise\n",
+  "old": "            except (OSError, ValueError):\n                worktree = None\n",
+  "new": "            except (OSError, ValueError):\n                raise\n",
   "tests": [
    "tests/hooks/test_fix_worktree_by_place_link.py::test_a_failing_resolution_names_none_and_never_raises"
   ],
@@ -46,8 +50,8 @@
  {
   "id": "fwbp-r2-as-spelled-answer-stands",
   "file": "next/plugins/vsdd-factory/py/vsdd/project.py",
-  "old": "    if worktree is None:\n        # ORCH-766",
-  "new": "    if True:\n        # ORCH-766",
+  "old": "    worktree = containing_worktree(path, root=root)\n    if worktree is not None and _slot_is_link(path, root):\n        worktree = None\n    if worktree is None:\n        # fix-worktree-by-place-r2-C2-1: the path is first spelled anew under\n        # the root's own spelling and the place of THAT is asked, so a link\n        # inside one worktree to another worktree of the project names the\n        # caller's own worktree however the root is spelled — the place as\n        # spelled, never the place resolved past every link of the path.\n        respelled = _under_root_spelling(path, root)\n        if respelled is not None:\n            worktree = containing_worktree(respelled, root=root)\n            if worktree is not None and _slot_is_link(respelled, root):\n                worktree = None\n        if worktree is None:\n",
+  "new": "    worktree = containing_worktree(path, root=root)\n    if True:\n        worktree = None\n        if worktree is None:\n",
   "tests": [
    "tests/hooks/test_fix_worktree_by_place_link.py::test_g4_with_a_plain_folder_the_as_spelled_answer_stands"
   ],
@@ -56,8 +60,8 @@
  {
   "id": "fwbp-r2-anchor-at-the-resolved-root",
   "file": "next/plugins/vsdd-factory/py/vsdd/project.py",
-  "old": "                os.path.realpath(path), root=os.path.realpath(root))\n",
-  "new": "                os.path.realpath(path))\n",
+  "old": "                    os.path.realpath(path), root=os.path.realpath(root))\n",
+  "new": "                    os.path.realpath(path))\n",
   "tests": [
    "tests/hooks/test_fix_worktree_by_place_link.py::test_g5_a_place_outside_the_resolved_root_names_no_worktree"
   ],
@@ -66,11 +70,113 @@
  {
   "id": "fwbp-r2-oserror-names-none-too",
   "file": "next/plugins/vsdd-factory/py/vsdd/project.py",
-  "old": "        except (OSError, ValueError):\n            worktree = None\n",
-  "new": "        except ValueError:\n            worktree = None\n",
+  "old": "            except (OSError, ValueError):\n                worktree = None\n",
+  "new": "            except ValueError:\n                worktree = None\n",
   "tests": [
    "tests/hooks/test_fix_worktree_by_place_link.py::test_a_failing_resolution_names_none_and_never_raises"
   ],
   "why": "the OSError half of the never-raises contract unpinned: with ValueError alone caught, a resolution that fails with an OSError (a link that vanished on the way) raises out of detect where it must name none (the OSError case of the raiser test)"
+ },
+ {
+  "id": "fwbp-r2c2-respelling-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/project.py",
+  "old": "        respelled = _under_root_spelling(path, root)\n        if respelled is not None:\n            worktree = containing_worktree(respelled, root=root)\n            if worktree is not None and _slot_is_link(respelled, root):\n                worktree = None\n",
+  "new": "        respelled = None\n",
+  "tests": [
+   "tests/hooks/test_fix_worktree_by_place_link.py::test_c2_a_link_into_the_other_storys_worktree_answers_by_the_callers_own_place"
+  ],
+  "why": "the re-spelling dropped (the resolved question asked directly): under a linked root a link inside the story worktree to the other story's worktree is answered by the resolved place, S-1.02, and the link's git forms answer allow for the implementer and the main session, where the mark answers the place as spelled, S-1.01, and no permit (fix-worktree-by-place-r2-C2-1, ruled the plain answer in both spellings)"
+ },
+ {
+  "id": "fwbp-r2c2-second-pass-longest-anchor",
+  "file": "next/plugins/vsdd-factory/py/vsdd/project.py",
+  "old": "        segments.reverse()  # from the filesystem root down\n        prefix = current  # the filesystem root\n        for index, tail in enumerate(segments):\n            prefix = os.path.join(prefix, tail)\n            if os.path.realpath(prefix) == real_root:\n                rest = segments[index + 1:]\n                if not rest:\n                    return None\n                return os.path.join(str(root), *rest)\n        return None\n",
+  "new": "        current = abs_path\n        parts = []\n        while True:\n            if os.path.realpath(current) == real_root:\n                if not parts:\n                    return None\n                parts.reverse()\n                return os.path.join(str(root), *parts)\n            parent, tail = os.path.split(current)\n            if parent == current:\n                return None\n            parts.append(tail)\n            current = parent\n",
+  "tests": [
+   "tests/hooks/test_fix_worktree_by_place_link.py::test_c1_a_link_through_the_main_checkout_answers_by_the_callers_own_place",
+   "tests/hooks/test_fix_worktree_by_place_link.py::test_c1_differential_each_link_shape_answers_alike_in_both_spellings"
+  ],
+  "why": "the SHORTEST anchor restored to the mark's upward walk (the LONGEST ancestor of the path as spelled that resolves to the root): where the root's spelling and the path's part — a git-made worktree's pointer answers the root resolved while the path comes through the link — the upward walk's first match is the second pass through the root's place (<wt1>/m, the link to the main checkout), the re-spelling lands in the OTHER story's worktree, and detect names S-1.02 with allow for the linked cells where the mark answers S-1.01 and no permit (co-final-product-117-C1-1)"
+ },
+ {
+  "id": "fwbp-r2c2-under-root-skip-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/project.py",
+  "old": "        abs_path = os.path.abspath(path)\n        abs_root = os.path.abspath(root)\n        under_root = abs_root if abs_root.endswith(os.sep) else abs_root + os.sep\n        if abs_path == abs_root or abs_path.startswith(under_root):\n            return None\n",
+  "new": "        abs_path = os.path.abspath(path)\n        abs_root = os.path.abspath(root)\n",
+  "tests": [
+   "tests/hooks/test_fix_worktree_by_place_link.py::test_c1_a_main_checkout_path_pays_no_walk_in_the_respeller"
+  ],
+  "why": "the under-root skip dropped: a main-checkout path is spelled anew through the whole ancestor walk (one realpath an ancestor, twenty-five calls for a path twenty folders deep) for an answer the caller already holds, where the mark returns None at once and pays the resolved question's two realpath calls (co-final-product-117-C1-2)"
+ },
+ {
+  "id": "fwbp-r2c2-skip-separator-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/project.py",
+  "old": "        if abs_path == abs_root or abs_path.startswith(under_root):\n",
+  "new": "        if abs_path == abs_root or abs_path.startswith(abs_root):\n",
+  "tests": [
+   "tests/hooks/test_fix_worktree_by_place_link.py::test_c2_a_link_beside_the_root_named_as_the_root_and_more_answers_alike"
+  ],
+  "why": "the separator dropped from the under-root skip (co-final-product-117-C2-1): a path spelled through a link BESIDE the root whose name begins with the root's name (<base>/by-gitX -> by-git) is taken for a path under the root as spelled, the re-speller answers none without walking, the resolved question names the OTHER story's worktree, and the link's git forms answer allow for the implementer and the main session where the mark names the caller's own S-1.01 and no permit, equal to the answers through by-git itself"
+ },
+ {
+  "id": "fwbp-r2c2-respelled-under-the-resolved-root",
+  "file": "next/plugins/vsdd-factory/py/vsdd/project.py",
+  "old": "                return os.path.join(str(root), *rest)\n",
+  "new": "                return os.path.join(real_root, *rest)\n",
+  "tests": [
+   "tests/hooks/test_fix_worktree_by_place_link.py::test_c2_the_respelling_stands_under_the_roots_own_spelling"
+  ],
+  "why": "the re-spelling joined under the RESOLVED root instead of the root's own spelling (co-final-product-117-C2-2; the rider's part of fix-worktree-by-place-r2-C2-1): on a hand-made project whose root find_project_root answers in the linked spelling, the path spelled resolved is re-spelled resolved again, names no worktree against the linked-spelled pointers, and the resolved question names the other worktree S-0.02 where the mark names the caller's own S-0.01, equal to the linked spelling's answer"
+ },
+ {
+  "id": "fwbp-r2-slot-islink-guard-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/project.py",
+  "old": "    if worktree is not None and _slot_is_link(path, root):\n        worktree = None\n",
+  "new": "    if False:\n        worktree = None\n",
+  "tests": [
+   "tests/hooks/test_fix_worktree_by_place_link.py::test_r2_a_slot_that_is_a_symbolic_link_names_no_worktree_by_its_spelling"
+  ],
+  "why": "the slot's guard taken out of the question AS SPELLED alone, the re-spelled one keeping it: the forged slot is named a story worktree by its spelling again, the forge's place S-1.05 stands, and the twelve forged cells answer none, and the verifier's source cells and the implementer's test cells class_not_granted, as on the mark 89a58f8c in the plain and the linked spelling alike (co-final-product-117-r2, ORCH-1063)"
+ },
+ {
+  "id": "fwbp-r2-holder-realpath-rule-reverted",
+  "file": "next/plugins/vsdd-factory/py/vsdd/project.py",
+  "old": "        holder = os.path.join(anchor, *holder_parts)\n        spelled = os.path.join(os.path.realpath(root), \".worktrees\",\n                               *holder_parts)\n        return os.path.realpath(holder) != spelled\n",
+  "new": "        return os.path.islink(os.path.join(anchor, parts[0]))\n",
+  "tests": [
+   "tests/hooks/test_fix_worktree_by_place_link.py::test_r2_when_the_worktrees_directory_is_a_link_names_none_by_its_spelling",
+   "tests/hooks/test_fix_worktree_by_place_link.py::test_r2_the_integration_member_a_link_out_names_no_worktree"
+  ],
+  "why": "the measured rule of the holder's spelling reverted to a link test of ONE component, the slot (the check co-final-product-117-r2-C1-1's second case stands open again): a real folder S-1.05 under a .worktrees that is itself a symbolic link is named a story worktree by its spelling, the report's M13 cells answer none where the mark 89a58f8c's fix answers write-scopes/story_only, and a member folder _integration/api that is a link out is named an integration worktree"
+ },
+ {
+  "id": "fwbp-r2-holder-resolution-raised",
+  "file": "next/plugins/vsdd-factory/py/vsdd/project.py",
+  "old": "    except (OSError, ValueError):\n        return True\n",
+  "new": "    except (OSError, ValueError):\n        raise\n",
+  "tests": [
+   "tests/hooks/test_fix_worktree_by_place_link.py::test_r2_a_failing_holder_resolution_names_none_and_never_raises"
+  ],
+  "why": "the never-raises contract of the holder's question unpinned (the check co-final-product-117-r2-C1-2): a resolution that fails inside the helper (an OSError, a ValueError: a NUL among the bytes realpath refuses) raises out of detect where it must name none"
+ },
+ {
+  "id": "fwbp-r2-holder-resolution-trusted",
+  "file": "next/plugins/vsdd-factory/py/vsdd/project.py",
+  "old": "    except (OSError, ValueError):\n        return True\n",
+  "new": "    except (OSError, ValueError):\n        return False\n",
+  "tests": [
+   "tests/hooks/test_fix_worktree_by_place_link.py::test_r2_a_failing_holder_resolution_names_none_and_never_raises"
+  ],
+  "why": "a resolution that fails inside the helper read as a spelling to trust (the check co-final-product-117-r2-C1-2's second reading): the forged slot S-1.05 is named a story worktree by its spelling where the fix answers none"
+ },
+ {
+  "id": "fwbp-r2-no-slot-branch-return-true",
+  "file": "next/plugins/vsdd-factory/py/vsdd/project.py",
+  "old": "        if parts[0] in (\".\", \"..\"):\n            return False\n",
+  "new": "        if parts[0] in (\".\", \"..\"):\n            return True\n",
+  "tests": [
+   "tests/hooks/test_fix_worktree_by_place_link.py::test_r2_the_slot_helper_names_no_slot_outside_the_worktrees"
+  ],
+  "why": "the no-slot branch inverted (the check co-final-product-117-r2-C1-2): a path of the project's own tree, named under no .worktrees slot, is answered as a spelling to distrust, so a caller that asked the helper beside detect's guard would drop a place the question as spelled holds"
  }
 ]
