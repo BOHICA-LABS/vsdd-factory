@@ -1,0 +1,8 @@
+[
+ {
+  "id": "ORCH-1048",
+  "outcome": "fixed",
+  "what_was_done": "Appended the rider's two sentences word for word after 'own fetch.' at the end of the paragraph of the push's three commits in rewrite/spec/topics/state-commits.md: the set-aside of a stored head that names no commit this clone holds (starting from the tracking ref once; still `missing` with the remote branch absent) and the held-commit world (a stored head this clone holds but the mount does not descend from does not stop the push; a limit of 1.0). Both verified against next/plugins/vsdd-factory/py/vsdd/state/commits.py on my tree (set-aside lines 918-946, `missing` lines 974-986, held-commit pass-through lines 930-932 and 1039-1094 with contains() at 34-46). No test added: spec round (ruling 3; ORCH-397). Page readers checked per ruling 4: none (a docstring mention only, tests/unit/test_records_locks_push.py:174). CONFIRMED by the round's confirmer on the mark a6088088764ea2a91f93aef4fd993906fac46b1d (each sentence read against state/commits.py and played through the real push in worlds git made). THE WHOLE SUITE OF THE JOINED TREE 83ecfbad9fc8ef4ac3073c37a9d2a8bb610606b5 (co-final-spec-13-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 17367, 'skipped': 51, 'xfailed': 6} failed 0.",
+  "where": "rewrite/spec/topics/state-commits.md (the paragraph of the push's three commits T, H and L: two sentences appended)"
+ }
+]
