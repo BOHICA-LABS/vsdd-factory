@@ -1,0 +1,15 @@
+[
+ {
+  "id": "co-final-product-198-R1",
+  "severity": "major",
+  "where": "next/tests/hooks/test_origin_report_briefing.py::test_ten_problems_and_the_object (origin-report's test, landed; a hunk of fix-origin-riders, landed)",
+  "problem": "A LANDED TEST IS RED ON THE UNIT AND NO LINE OF THE RUN READ IT (major by its class: a red test of the joined suite loses the join). The test pins the hook's WHOLE answer at a session start inside the briefing's own limits: `assert len(text.splitlines()) <= 12 and len(text) <= 1200`. The limits are the briefing's own (state/status_report.py BRIEF_LINES = 12, BRIEF_CHARS = 1_200); the rule session_briefing joins its standing lines behind the briefing under a ceiling of its own (RULE_CEILING = 2,000). ORCH-670 adds a second standing line, 131 characters with its line feed. MEASURED by the report on git-archive exports: in the test's world (ten failing rules and three origin refusals) the base 930f7645877b9614027985bd49867dcd53a0c38b answers 1,179 characters in 8 lines and the unit's last mark 579ed54c7250662a2c89831bb6c7183bd254ac3e 1,310 in 9; the briefing's own part is 1,043 characters in 7 lines on both. Alone on the base's export: 1 passed; on the mark's: 1 failed, `assert (9 <= 12 and 1310 <= 1200)`. In the worktree through the queue before the repair: 1 failed, 3 passed.",
+  "proposed_resolution": "Ruled by the orchestrating session at 11:44 on 2026-12-07 (way R1; U/.orch/co-final-product-198-join/ruling-way-a-and-r1.txt): a tests-only repair: the test measures the briefing's own part against twelve lines and 1,200 characters and the hook's whole answer against the rule's ceiling; nothing else of the file moves.",
+  "origin": "the report of co-final-product-198 (a fork of the orchestrating session, 2026-12-07)",
+  "packages": [
+   "W2",
+   "H6"
+  ],
+  "on_slice_path": false
+ }
+]

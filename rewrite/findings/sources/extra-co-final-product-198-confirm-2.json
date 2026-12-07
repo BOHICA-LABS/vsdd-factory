@@ -1,0 +1,22 @@
+[
+  {
+    "id": "co-final-product-198-C2-1",
+    "origin": "co-final-product-198, confirmation",
+    "severity": "minor",
+    "where": "next/tests/hooks/test_fix_session_hand.py",
+    "problem": "THE NEW TEST OF THE BOUND IS RED WHEN THE SUITE RUNS AS UID 0 (caused by the fix of co-final-product-198-C1-1). test_the_longest_briefing_world_holds_every_d6_line makes the event log unwritable by os.chmod(day_path, 0o444) and os.chmod(events, 0o555). Root ignores those modes, so ctx.log answers True, 'The event log is not writable.' is not added, and the assertion at line 446 fails. Measured on the unit's last mark 579ed54c in a scratch clone: `unshare -r <venv python> -B -m pytest -q -p no:cacheprovider tests/hooks/test_fix_session_hand.py::test_the_longest_briefing_world_holds_every_d6_line` gives '1 failed ... test_fix_session_hand.py:446: AssertionError' ('The event log is not writable.' not in the text). As uid 1000 it passes. The confirmer's play of the same world as uid 0 joins 1,934 characters with every line but the not-writable one. The repository skips its other chmod tests under root: tests/hooks/test_spike_bounds_store.py:265, tests/hooks/test_gitfs.py:1242, tests/hooks/test_merge_guard.py:173. The hosted hooks leg runs as the runner user, so CI is green; a person or a container that runs the suite as root gets a red that is not a product defect.",
+    "proposed_resolution": "In next/tests/hooks/test_fix_session_hand.py, test_the_longest_briefing_world_holds_every_d6_line: make the log unwritable without file modes. Build ctx = _brief_ctx(project), then monkeypatch.setattr(ctx, 'log', lambda *a, **k: False), and drop the two os.chmod calls and the try/finally. The real not-writable path stays held by tests/hooks/test_status_briefing.py::test_another_session_line_and_unwritable_log. Measured: with the log patched, the world as uid 0 joins 1,965 characters and every line stands. A @pytest.mark.skipif(os.geteuid() == 0, ...) like test_spike_bounds_store.py's would also do, but the test would then not run as root. Test: the test is green as the user and under `unshare -r`. Break: the row fsh-flush-error-bound-dropped of next/tests/hooks/fix_session_hand_breaks.json still turns it red.",
+    "packages": ["H9"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-198-C2-2",
+    "origin": "co-final-product-198, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/co_tests_late_2_breaks.json",
+    "problem": "A FILE OUTSIDE THE ROUND'S LINES IS CHANGED (caused by the fix of co-final-product-198-C1-1; reported in the fixer's outcome). The lines of co-final-product-198 in rewrite/plans/widen/wave-3/paths.txt (6933 to 6939) do not name next/tests/unit/co_tests_late_2_breaks.json. That table is co-tests-late-2's own (wave-3/paths.txt:2493) and has a hunk of origin-refusals (wave-4/paths.txt:807). `git diff --name-only 930f7645` lists it. In row briefing-flush-failed-line only `old` moved: it now holds the bounded block of _runner_lines. Its id, new, tests and why stand. The row applies once and holds (run_breaks.py over the table: breaks 10, held 10, cannot_apply 0). The launch notes allowed two ways for an out-of-lines row: keep the anchored text standing, or name the row and leave it. The fixer named the row and edited it as well. The bound could have kept the anchor standing: _flush_failed returning the bounded error leaves the text of _runner_lines as it is on the base.",
+    "proposed_resolution": "The orchestrating session picks one at landing. (a) Take the re-anchored row with the commit and record the departure: give co-final-product-198 a hunk line for next/tests/unit/co_tests_late_2_breaks.json, or note it in the landing. (b) Move the bound into _flush_failed of next/plugins/vsdd-factory/py/vsdd/rules/session_briefing.py: it returns the error's first _ERROR_SHOWN characters plus _ERROR_CUT, and _runner_lines formats flush_failed as on the base. Restore co_tests_late_2_breaks.json to the base, move the `old` of fsh-flush-error-bound-dropped onto the bound's new place, and run both tables whole: every row held. In both cases test_the_longest_briefing_world_holds_every_d6_line stays the test, and the row fsh-flush-error-bound-dropped stays its break.",
+    "packages": ["H9"],
+    "on_slice_path": false
+  }
+]

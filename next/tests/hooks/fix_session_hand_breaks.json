@@ -80,13 +80,45 @@
   {
     "id": "fsh-standing-line-dropped",
     "file": "next/plugins/vsdd-factory/py/vsdd/rules/session_briefing.py",
-    "old": "    lines: list[str] = [_STANDING]",
-    "new": "    lines: list[str] = []",
+    "old": "    lines: list[str] = [_STANDING, _STANDING_RESULT]",
+    "new": "    lines: list[str] = [_STANDING_RESULT]",
     "tests": [
       "tests/hooks/test_fix_session_hand.py::test_the_standing_line_stands_first_for_a_main_session",
       "tests/hooks/test_fix_session_hand.py::test_the_standing_line_survives_the_ceiling_cut"
     ],
     "why": "the briefing's runner lines begin with the standing line (ORCH-592): dropping it must fail the order test and the ceiling test."
+  },
+  {
+    "id": "fsh-second-standing-line-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/session_briefing.py",
+    "old": "    lines: list[str] = [_STANDING, _STANDING_RESULT]",
+    "new": "    lines: list[str] = [_STANDING]",
+    "tests": [
+      "tests/hooks/test_fix_session_hand.py::test_the_result_standing_line_stands_second_for_a_main_session",
+      "tests/hooks/test_fix_session_hand.py::test_both_standing_lines_survive_the_ceiling_cut"
+    ],
+    "why": "the runner lines carry the second standing line right after the first (ORCH-670): dropping it must fail the second line's order test and the both-lines ceiling test."
+  },
+  {
+    "id": "fsh-second-standing-line-behind-d6",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/session_briefing.py",
+    "old": "    return lines\n",
+    "new": "    lines.append(lines.pop(1))\n    return lines\n",
+    "tests": [
+      "tests/hooks/test_fix_session_hand.py::test_the_result_standing_line_stands_second_for_a_main_session",
+      "tests/hooks/test_fix_session_hand.py::test_both_standing_lines_survive_the_ceiling_cut"
+    ],
+    "why": "the second standing line stands before the four lines of decision D6 (ORCH-670): putting it behind them must fail the second line's order test and the both-lines ceiling test."
+  },
+  {
+    "id": "fsh-flush-error-bound-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/session_briefing.py",
+    "old": "        shown = flush_failed\n        if len(shown) > _ERROR_SHOWN:\n            shown = shown[:_ERROR_SHOWN] + _ERROR_CUT\n",
+    "new": "        shown = flush_failed\n",
+    "tests": [
+      "tests/hooks/test_fix_session_hand.py::test_the_longest_briefing_world_holds_every_d6_line"
+    ],
+    "why": "the failed-flush line's error is bounded to its first 200 characters (co-final-product-198-C1-1): dropping the bound must let a 400-character error push the failed-flush line and the not-writable line under the ceiling's cut from the bottom and turn the longest-world test red."
   },
   {
     "id": "fsh-standing-line-given-to-a-subagent",
@@ -278,5 +310,25 @@
       "tests/lint/test_fix_session_hand_remedies.py::test_tuple_elements_are_walked_without_their_context"
     ],
     "why": "the tuple, list and set walk reads the node's elements alone (co-final-product-23-C2-2): the old child-node walk, which yields the node's context after its elements, must turn the walk test red with one alternative more than the code can emit."
+  },
+  {
+    "id": "fsh-origin-briefing-limits-read-on-the-whole-answer",
+    "file": "next/tests/hooks/test_origin_report_briefing.py",
+    "old": "    brief = text.split(\"\\n\" + rule._STANDING)[0]\n",
+    "new": "    brief = text\n",
+    "tests": [
+      "tests/hooks/test_origin_report_briefing.py::test_ten_problems_and_the_object"
+    ],
+    "why": "the briefing's limits (twelve lines, 1,200 characters) are read on the briefing's own part, which stands before the first standing line (co-final-product-198-R1): read on the hook's whole answer again, which carries the two standing lines behind the briefing (ORCH-592, ORCH-670), the ten-problems test must be red — the repair taken out."
+  },
+  {
+    "id": "fsh-origin-briefing-cap-raised",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/status_report.py",
+    "old": "BRIEF_CHARS = 1_200\n",
+    "new": "BRIEF_CHARS = 5_000\n",
+    "tests": [
+      "tests/hooks/test_origin_report_briefing.py::test_ten_problems_and_the_object"
+    ],
+    "why": "the ten-problems test still holds the briefing's own limit after it reads the briefing's own part (co-final-product-198-R1): the cap raised to 5,000 characters must turn it red."
   }
 ]

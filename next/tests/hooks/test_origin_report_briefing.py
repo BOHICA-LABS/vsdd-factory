@@ -132,7 +132,15 @@ def test_ten_problems_and_the_object(tmp_path):
     for _ in range(3):
         ORP.refuse(root, SESSION, code="unjudged", command="gate red --run r-1")
     text = _briefing(root)
-    assert len(text.splitlines()) <= 12 and len(text) <= 1200
+    # The limits are the briefing's own (twelve lines, 1,200 characters); the
+    # rule joins its standing lines behind it (ORCH-592, ORCH-670) under its
+    # own ceiling, so the briefing is what stands before the first of them.
+    import vsdd.rules.session_briefing as rule
+
+    assert text.count(rule._STANDING) == 1, text
+    brief = text.split("\n" + rule._STANDING)[0]
+    assert len(brief.splitlines()) <= 12 and len(brief) <= 1200, brief
+    assert len(text) <= rule.RULE_CEILING, len(text)
     assert text.splitlines()[0].startswith("vsdd-factory:"), text
     assert "Next:" in text
 

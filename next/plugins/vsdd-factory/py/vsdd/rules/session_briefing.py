@@ -2,10 +2,11 @@
 widen/wave-2/status.md 3.6, D6).
 
 Composes and prints the session briefing at every ``SessionStart``: the
-state design's briefing, computed from the records, then the standing line,
-first of the runner lines, and the runner lines of decision D6 — each only
-when there is something to say. A subagent receives nothing. Fails open: a
-fault is the runner's announcement, never a blocked session start.
+state design's briefing, computed from the records, then the two standing
+lines, first of the runner lines, and the runner lines of decision D6 — the
+four each only when there is something to say. A subagent receives nothing.
+Fails open: a fault is the runner's announcement, never a blocked session
+start.
 """
 
 from __future__ import annotations
@@ -31,19 +32,39 @@ EVENT_COMPACTION_DONE = "compaction.done"
 
 _ANOTHER_SESSION_WINDOW = 30 * 60
 
-#: The standing line (ORCH-592): the plugin tells a main session nothing else
-#: that stands at every start. First of the runner lines, so the rule's
-#: ceiling — cutting from the bottom — never cuts it: the briefing's own part
-#: is capped at 1,200 characters, far under the ceiling this line fits in.
+#: The standing lines (ORCH-592, ORCH-670): the plugin tells a main session
+#: these two and nothing else that stands at every start. First of the runner
+#: lines, so the rule's ceiling — cutting from the bottom — never cuts them:
+#: the briefing's own part is capped at 1,200 characters, far under the
+#: ceiling both lines fit in.
 _STANDING = (
     "This session does no step's work by hand, changes nothing of the plugin "
     "and commits nothing for a story under way: it tells the person."
 )
 
+#: The second standing line (ORCH-670): of a run that ended, the session says
+#: what its result says — no count and no claim of its own about other stories
+#: or the wave, whose truth in a team belongs to the result alone.
+_STANDING_RESULT = (
+    "When a run ends, tell the person what its result says and its next "
+    "command; add no count or claim about other stories or the wave."
+)
+
+#: The bound on the failed-flush line's error (finding
+#: co-final-product-198-C1-1): the ceiling cuts whole lines from the bottom,
+#: and an unbounded error — ``<type>: <message>`` or the flush's own text,
+#: which can carry git's stderr — would push that line and the lines after it
+#: out of the briefing in the longest world (the briefing at its cap and every
+#: D6 line present). With the first 200 characters kept, that world joins to
+#: about 1,960 characters and the ceiling's cut from the bottom takes no line
+#: it did not already take before the second standing line landed.
+_ERROR_SHOWN = 200
+_ERROR_CUT = "… (cut)"
+
 
 def check(ctx, cfg):  # noqa: ARG001 - cfg is the rule's tuning table
-    """One ``SessionStart``: the briefing, the standing line, then D6's four
-    lines, joined and cut at :data:`RULE_CEILING` on a line boundary. ``None``
+    """One ``SessionStart``: the briefing, the two standing lines, then D6's
+    four lines, joined and cut at :data:`RULE_CEILING` on a line boundary. ``None``
     for a subagent. A briefing that raises reaches the runner: its
     ``fail=open`` answer is the core's fallback, never a swallowed fault and
     an empty session start (finding WR-status-5)."""
@@ -84,9 +105,9 @@ def _ceiling(text: str) -> str:
 
 
 def _runner_lines(ctx, source: str) -> list[str]:
-    """The standing line, then D6's four lines, each only when there is
+    """The two standing lines, then D6's four lines, each only when there is
     something to say."""
-    lines: list[str] = [_STANDING]
+    lines: list[str] = [_STANDING, _STANDING_RESULT]
     events_dir = _events_dir(ctx)
     recent: list[dict] = []
     if events_dir is not None:
@@ -107,8 +128,11 @@ def _runner_lines(ctx, source: str) -> list[str]:
         )
     flush_failed = _flush_failed(recent, str(ctx.session_id or ""))
     if flush_failed:
+        shown = flush_failed
+        if len(shown) > _ERROR_SHOWN:
+            shown = shown[:_ERROR_SHOWN] + _ERROR_CUT
         lines.append(
-            f"The state flush before the last compaction failed ({flush_failed}); "
+            f"The state flush before the last compaction failed ({shown}); "
             "tell the person. The next checkpoint flushes."
         )
     logged = ctx.log(EVENT_SESSION_START, "info", source=source)
@@ -175,7 +199,8 @@ def _flush_failed(recent: list[dict], own_session: str) -> str:
     """The error of a ``compaction.flush_failed`` after this session's last
     ``compaction.start`` (D6's third line; the compaction rule logs it).
     Both kinds are read for this session's id only (finding WR-status-5):
-    another session's failed flush is not this session's news."""
+    another session's failed flush is not this session's news. The caller
+    bounds what the line shows to :data:`_ERROR_SHOWN`."""
     last_start = 0.0
     for event in _recent_of(recent, EVENT_COMPACTION_START):
         if str(event.get("session_id", "") or "") != own_session:

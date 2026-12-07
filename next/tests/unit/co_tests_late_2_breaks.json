@@ -66,7 +66,7 @@
  {
   "id": "briefing-flush-failed-line",
   "file": "next/plugins/vsdd-factory/py/vsdd/rules/session_briefing.py",
-  "old": "    flush_failed = _flush_failed(recent, str(ctx.session_id or \"\"))\n    if flush_failed:\n        lines.append(\n            f\"The state flush before the last compaction failed ({flush_failed}); \"\n            \"tell the person. The next checkpoint flushes.\"\n        )",
+  "old": "    flush_failed = _flush_failed(recent, str(ctx.session_id or \"\"))\n    if flush_failed:\n        shown = flush_failed\n        if len(shown) > _ERROR_SHOWN:\n            shown = shown[:_ERROR_SHOWN] + _ERROR_CUT\n        lines.append(\n            f\"The state flush before the last compaction failed ({shown}); \"\n            \"tell the person. The next checkpoint flushes.\"\n        )",
   "new": "    pass  # BREAK: the failed-flush line dropped from the briefing's sources",
   "tests": [
    "tests/hooks/test_co_tests_late_2_status.py::test_the_compaction_rule_logs_a_failed_flush_and_the_briefing_carries_it"

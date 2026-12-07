@@ -9,6 +9,7 @@ is red there: the texts pinned here did not stand when the round was cut."""
 from __future__ import annotations
 
 import json
+import os
 import re
 import time
 from pathlib import Path
@@ -54,6 +55,13 @@ THE_MAIN_WHY = (
 STANDING_LINE = (
     "This session does no step's work by hand, changes nothing of the plugin "
     "and commits nothing for a story under way: it tells the person."
+)
+
+#: The briefing's second standing line (ORCH-670): second of the runner lines,
+#: at every SessionStart of a main session, never the line the ceiling cuts.
+STANDING_RESULT_LINE = (
+    "When a run ends, tell the person what its result says and its next "
+    "command; add no count or claim about other stories or the wave."
 )
 
 #: The drive skill's step 8 (ORCH-592), after step 7 and alone: the shared
@@ -197,7 +205,7 @@ def test_the_drive_skill_holds_its_step_and_keeps_its_failure_section():
 
 def test_the_standing_line_stands_first_for_a_main_session(tmp_path):
     """The standing line, once, first of the runner lines, at most 140
-    characters — measured against a second runner line (the auto-allow scope
+    characters — measured against a later runner line (the auto-allow scope
     of the project's configuration), and the whole text through the real hook
     carries it."""
     import vsdd.rules.session_briefing as rule
@@ -210,7 +218,7 @@ def test_the_standing_line_stands_first_for_a_main_session(tmp_path):
     assert len(STANDING_LINE) <= 140, STANDING_LINE
     runner = rule._runner_lines(ctx, "startup")
     assert runner[0] == STANDING_LINE, runner
-    assert runner[1] == "The auto-allow scope is core.", runner
+    assert runner[2] == "The auto-allow scope is core.", runner
     assert runner.count(STANDING_LINE) == 1, runner
     code, out, err = run_hook(
         payload("SessionStart/startup.json"), "brief", env=base_env(project)
@@ -237,8 +245,10 @@ def test_the_standing_line_survives_the_ceiling_cut(tmp_path, monkeypatch):
     """The ceiling cuts the joined text from the bottom; the standing line,
     first of the runner lines, is never the line it cuts. The fixture makes
     the cut really happen: a failed flush whose session's compaction started
-    first stands as a 3,000-character runner line, and the patched ceiling
-    removes it — its head is gone from the text the rule answers."""
+    first logs a 3,000-character error; the rule bounds it to its first 200
+    characters (co-final-product-198-C1-1), so the runner line is bounded and
+    the patched ceiling — which leaves both standing lines standing — removes
+    it whole: its head is gone from the text the rule answers."""
     import vsdd.rules.session_briefing as rule
 
     project = helpers.make_project(tmp_path)
@@ -261,7 +271,7 @@ def test_the_standing_line_survives_the_ceiling_cut(tmp_path, monkeypatch):
     flushed = "The state flush before the last compaction failed"
     runner = rule._runner_lines(_brief_ctx(project), "startup")
     assert runner[0] == STANDING_LINE, runner
-    assert runner[-1].startswith(flushed) and len(runner[-1]) > 3_000, runner
+    assert runner[-1].startswith(flushed) and "… (cut)" in runner[-1], runner
     code, out, err = run_hook(
         payload("SessionStart/startup.json"), "brief", env=base_env(project)
     )
@@ -271,6 +281,173 @@ def test_the_standing_line_survives_the_ceiling_cut(tmp_path, monkeypatch):
     assert STANDING_LINE in text, text
     assert "e" * 100 not in text, text
     assert flushed not in text, text
+
+
+# --- ORCH-670: the second standing line of the briefing -----------------------
+
+
+def test_the_result_standing_line_stands_second_for_a_main_session(tmp_path):
+    """The second standing line (ORCH-670), once, second of the runner lines,
+    at most 140 characters — measured against a third runner line (the
+    auto-allow scope of the project's configuration), and the whole text
+    through the real hook carries each standing line once."""
+    import vsdd.rules.session_briefing as rule
+
+    project = helpers.make_project(tmp_path)
+    (project / ".factory" / "factory.toml").write_text(
+        'schema = 1\n[hooks.rules.auto-allow]\nscope = "core"\n', encoding="utf-8"
+    )
+    ctx = _brief_ctx(project)
+    assert len(STANDING_RESULT_LINE) <= 140, STANDING_RESULT_LINE
+    runner = rule._runner_lines(ctx, "startup")
+    assert runner[0] == STANDING_LINE, runner
+    assert runner[1] == STANDING_RESULT_LINE, runner
+    assert runner[2] == "The auto-allow scope is core.", runner
+    assert runner.count(STANDING_RESULT_LINE) == 1, runner
+    code, out, err = run_hook(
+        payload("SessionStart/startup.json"), "brief", env=base_env(project)
+    )
+    assert code == 0, err
+    text = json.loads(out)["hookSpecificOutput"]["additionalContext"]
+    assert text.count(STANDING_RESULT_LINE) == 1, text
+    assert text.count(STANDING_LINE) == 1, text
+
+
+def test_a_subagent_gets_neither_standing_line(tmp_path):
+    """Neither standing line reaches a subagent (ORCH-592, ORCH-670): the rule
+    answers None, and the real hook renders neither line."""
+    import vsdd.rules.session_briefing as rule
+
+    project = helpers.make_project(tmp_path)
+    ctx = _brief_ctx(project, {"agent_id": "agent_1"})
+    assert rule.check(ctx, RuleConfig()) is None
+    sub = payload("SessionStart/startup.json") | {"agent_id": "agent_1"}
+    code, out, err = run_hook(sub, "brief", env=base_env(project))
+    assert code == 0, err
+    rendered = json.loads(out) if out.strip() else {}
+    dumped = json.dumps(rendered)
+    assert STANDING_LINE not in dumped, dumped
+    assert STANDING_RESULT_LINE not in dumped, dumped
+
+
+def test_both_standing_lines_survive_the_ceiling_cut(tmp_path, monkeypatch):
+    """The ceiling cuts the joined text from the bottom; neither standing line
+    is ever the line it cuts (ORCH-670). The fixture is the landed ceiling
+    test's: a failed flush whose session's compaction started first logs a
+    3,000-character error; the rule bounds it to its first 200 characters
+    (co-final-product-198-C1-1), so the runner line is bounded and the patched
+    ceiling removes it whole — its head is gone from the text the rule
+    answers, both standing lines remain."""
+    import vsdd.rules.session_briefing as rule
+
+    project = helpers.make_project(tmp_path)
+    events = project / "events"
+    events.mkdir(parents=True, exist_ok=True)
+    now = time.time()
+    day = time.strftime("%Y-%m-%d", time.gmtime(now))
+    start = json.dumps(
+        {"v": 1, "ts": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(now)),
+         "type": "compaction.start", "severity": "info",
+         "session_id": "sess_9f83ab", "trigger": "manual"}
+    )
+    failed = json.dumps(
+        {"v": 1, "ts": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(now + 1)),
+         "type": "compaction.flush_failed", "severity": "error",
+         "session_id": "sess_9f83ab", "error": "e" * 3_000}
+    )
+    (events / f"{day}.jsonl").write_text(start + "\n" + failed + "\n", encoding="utf-8")
+    monkeypatch.setattr(rule, "RULE_CEILING", 800)
+    flushed = "The state flush before the last compaction failed"
+    runner = rule._runner_lines(_brief_ctx(project), "startup")
+    assert runner[0] == STANDING_LINE, runner
+    assert runner[1] == STANDING_RESULT_LINE, runner
+    assert runner[-1].startswith(flushed) and "… (cut)" in runner[-1], runner
+    code, out, err = run_hook(
+        payload("SessionStart/startup.json"), "brief", env=base_env(project)
+    )
+    assert code == 0, err
+    text = json.loads(out)["hookSpecificOutput"]["additionalContext"]
+    assert len(text) <= 800, len(text)
+    assert STANDING_LINE in text, text
+    assert STANDING_RESULT_LINE in text, text
+    assert "e" * 100 not in text, text
+    assert flushed not in text, text
+
+
+# --- co-final-product-198-C1-1: the failed-flush line's error is bounded ------
+
+
+def test_the_longest_briefing_world_holds_every_d6_line(tmp_path, monkeypatch):
+    """The longest world the rule can join (finding co-final-product-198-C1-1):
+    the briefing at its cap — twelve 99-character lines —, the auto-allow
+    scope, another session's start, a failed flush whose error is 400
+    characters (``<type>: <message>`` and the flush's own text can carry git's
+    stderr) and the event log unwritable. The error stands bounded to its
+    first 200 characters, with a word that it was cut: the answer is at most
+    the ceiling's 2,000 characters and the ceiling's cut takes no line — the
+    two standing lines, the head of the failed-flush line and the
+    not-writable line are all in the text the rule answers. Break: drop the
+    bound; the failed-flush line and the not-writable line fall below the cut."""
+    import vsdd.rules.session_briefing as rule
+
+    project = helpers.make_project(tmp_path)
+    (project / ".factory" / "factory.toml").write_text(
+        'schema = 1\n[hooks.rules.auto-allow]\nscope = "extended"\n', encoding="utf-8"
+    )
+    events = project / "events"
+    events.mkdir(parents=True, exist_ok=True)
+    now = time.time()
+    day = time.strftime("%Y-%m-%d", time.gmtime(now))
+
+    def event(kind, session, **fields):
+        row = {
+            "v": 1,
+            "ts": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(now)),
+            "type": kind,
+            "severity": "info",
+            "session_id": session,
+        }
+        row.update(fields)
+        return json.dumps(row)
+
+    day_path = events / f"{day}.jsonl"
+    day_path.write_text(
+        "\n".join(
+            [
+                event("session.start", "z" * 36),
+                event("compaction.start", "sess_9f83ab", trigger="manual"),
+                event(
+                    "compaction.flush_failed",
+                    "sess_9f83ab",
+                    severity="error",
+                    error="e" * 400,
+                ),
+            ]
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+    # The event log unwritable: the day's file takes no write, so ``ctx.log``
+    # answers False — the events just written stay readable for the D6 lines.
+    os.chmod(day_path, 0o444)
+    os.chmod(events, 0o555)
+    try:
+        monkeypatch.setattr(
+            rule, "_briefing_text", lambda ctx, source: "\n".join("x" * 99 for _ in range(12))
+        )
+        answer = rule.check(_brief_ctx(project), RuleConfig())
+    finally:
+        os.chmod(events, 0o755)
+        os.chmod(day_path, 0o644)
+    text = answer.text
+    assert len(text) <= rule.RULE_CEILING, len(text)
+    assert STANDING_LINE in text, text
+    assert STANDING_RESULT_LINE in text, text
+    assert "The event log is not writable." in text, text
+    flushed = "The state flush before the last compaction failed ("
+    assert f"{flushed}{'e' * 200}" in text, text
+    assert "… (cut)" in text, text
+    assert "e" * 201 not in text, text
 
 
 # --- ORCH-617: the installed plugin, the outside file, the saved script -------
