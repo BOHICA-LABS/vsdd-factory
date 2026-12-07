@@ -252,6 +252,63 @@ def test_a_modifications_aside_entry_carries_no_removed_key(tmp_path):
     assert "removed" not in asides[0], asides[0]
 
 
+def test_a_modification_the_walk_meets_first_keeps_no_removed_key(tmp_path):
+    """ORCH-1021: the key ``removed: true`` lands on the removal's aside
+    entry alone. A modification of a covered path that SORTS BEFORE the
+    removed covered path (cycles/... before specs/...) is met first by the
+    walk of ``_set_asides``: its entry carries no ``removed`` — in the
+    sync's answer and in the clone record — while the removal's entry
+    carries ``removed: true``. Red with the path condition of the key's
+    write taken out: the walk marks every aside entry of the plan, so a
+    modification is told as a removal (the play w13 of co-final-product-112's
+    report, measured on the mark 4ee9c400, 2026-12-06)."""
+    from vsdd.state.cycles import closure_update
+
+    ns, _made = _ready(tmp_path)
+    # a spec file published by A, then B takes the spec's standing claim
+    prd = "specs/product/prd.md"
+    target = ns.origin / ".factory" / prd
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text("---\nstatus: draft\ntitle: prd\n---\nA's version\n",
+                      encoding="utf-8")
+    published = run_sync(ns.origin, "sync")
+    assert published["ok"] is True, published["error"]
+    caught = catch_up(ns.clone)
+    assert caught["ok"] is True, caught["error"]
+    claims._budget_until = 0.0  # B is another process
+    taken = claims.take(ns.clone, [("spec", claims.STANDING)], run="r-B",
+                        workflow="spec")
+    assert taken["ok"] is True, taken["error"]
+    # B holds the cycle's claim over the plan too
+    claims._budget_until = 0.0
+    cycle_taken = claims.take(ns.clone, [("cycle", CYCLE)], run="r-B2",
+                              workflow="wave", subject="W-01")
+    assert cycle_taken["ok"] is True, cycle_taken["error"]
+    # A: the modification (cycles/... sorts before specs/...), then the removal
+    plan = f"cycles/{CYCLE}/units/plan.json"
+    closure_update(ns.origin, CYCLE, "plan", "",
+                   lambda record: record.__setitem__("probe", "A's"))
+    _remove_by_hand(ns.origin, prd)
+    answer = run_sync(ns.origin, "sync")
+    assert answer["ok"] is True and answer["state"] == "synced", answer
+    # the walk met the modification first: its entry is listed before the
+    # removal's, and it is no removal
+    order = [entry.get("path") for entry in answer.get("aside") or []]
+    assert plan in order and prd in order, answer.get("aside")
+    assert order.index(plan) < order.index(prd), order
+    entries = {entry.get("path"): entry for entry in answer.get("aside") or []}
+    assert entries[plan]["reason"] == "claim_held_elsewhere", entries[plan]
+    assert "removed" not in entries[plan], entries[plan]
+    assert entries[prd]["reason"] == "claim_held_elsewhere", entries[prd]
+    assert entries[prd]["removed"] is True, entries[prd]
+    # the clone record says the same
+    record = clone_read(ns.origin) or {}
+    listed = {entry.get("path"): entry for entry in record.get("aside") or []}
+    assert plan in listed and prd in listed, record.get("aside")
+    assert "removed" not in listed[plan], listed[plan]
+    assert listed[prd]["removed"] is True, listed[prd]
+
+
 def test_the_clone_schema_refuses_a_removed_that_is_no_boolean():
     """The aside item's ``removed`` is an optional boolean in the shipped
     schema (fix-claims-removal-switch-C1-1): the checker refuses a value

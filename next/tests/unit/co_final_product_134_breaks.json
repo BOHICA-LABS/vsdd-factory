@@ -1,0 +1,12 @@
+[
+ {
+  "id": "cfp119-release-hub-refusal-unnamed",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py",
+  "old": "                    \"\", hubgate.repo_refusal(COMMAND_WORDS, root)), exc.code)) from exc",
+  "new": "                    \"\", hubgate.repo_refusal(\"the gate\", root)), exc.code)) from exc",
+  "tests": [
+   "tests/unit/test_hub_gates.py::test_refused"
+  ],
+  "why": "co-final-product-119-C2-1: the release gate's hub refusal is held by its words — with the command's words out of the repo_needed branch (the anonymous 'the gate'), test_refused's release assertion ('gate release at a hub needs --repo <name> (members: api, web)') fails, as the wave's and the sweep's words are held in the same test; measured by hand on the base cf572ac6, 2026-12-06"
+ }
+]

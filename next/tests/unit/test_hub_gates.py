@@ -338,6 +338,18 @@ def test_refused(tmp_path):
 
     result = gate_sweep.measure(hub, "", run)
     assert result["error"].startswith("gate sweep at a hub needs --repo <name>")
+    # the release gate's own words on the hub with members
+    # (co-final-product-119-C2-1): held by name, as the wave's and the
+    # sweep's are — the measure's answer and the dispatcher's exit
+    from vsdd.gates import gate_release
+
+    result = gate_release.measure(hub, "", run)
+    refusal = "gate release at a hub needs --repo <name> (members: api, web)"
+    assert result["error"] == refusal, result
+    code, out, err = vsdd(hub, "gate", "release", "--run", run, "--json",
+                          key=caller(hub), tmp=_home())
+    assert code == 2, (out, err)
+    assert json.loads(out)["error"] == refusal
     # gate ingest outside the mapping once (the widening's WR-hub-gates-12):
     # --repo of no entry through the dispatcher is exit 2, the M6 text
     from vsdd.state import hub as SH_member

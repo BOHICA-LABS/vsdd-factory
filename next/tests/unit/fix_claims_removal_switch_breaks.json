@@ -88,5 +88,15 @@
    "tests/unit/test_fix_claims_removal_switch.py::test_a_removal_under_the_specs_claim_is_set_aside"
   ],
   "why": "The entry a set-aside removal makes says it is one (fix-claims-removal-switch-C1-1): with the key's write dropped, the entry in the sync's answer, in the clone record and in vsdd status --json sync.aside carries only path, reason, who, theirs_by, kept and at, and the removal tests that assert removed true go red."
+ },
+ {
+  "id": "fcrs-path-condition-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/claims_sync.py",
+  "old": "            for entry in plan.aside:\n                if entry.get(\"path\") == path:\n                    entry[\"removed\"] = True",
+  "new": "            for entry in plan.aside:\n                entry[\"removed\"] = True",
+  "tests": [
+   "tests/unit/test_fix_claims_removal_switch.py::test_a_modification_the_walk_meets_first_keeps_no_removed_key"
+  ],
+  "why": "ORCH-1021: only the entry of the removed path may take `removed` — with the path condition of the key's write out, the walk marks every aside entry of the plan, and the modification the walk met first is told as a removal (the play w13 of co-final-product-112's report, measured on the mark 4ee9c400 and by hand on the base cf572ac6, 2026-12-06)."
  }
 ]

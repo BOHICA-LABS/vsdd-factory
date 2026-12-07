@@ -71,8 +71,9 @@ class TestSeam2SchemaNames(unittest.TestCase):
         """The design copy and the shipped copy of the clone schema are equal
         in content (sorted-JSON compare): a key the shipped aside item gains
         stands in the spec copy in the same round, the practice of the earlier
-        key additions (c6d322858, 112cc6687). Red on the base 4b3f6845 with the
-        shipped `removed` present and the spec copy without it
+        key additions (c6d322858, 112cc6687). Red on the mark c22a2c17
+        (2026-12-06), where the shipped `removed` was present and the spec copy
+        lacked it; green on the base 4b3f6845, where both copies lacked it
         (co-final-product-112-C1-1): the record page names the field through
         [[schema:clone]], whose copy did not list it."""
         shipped = json.loads((PLUGIN / "schemas" / "clone.schema.json").read_text(encoding="utf-8"))

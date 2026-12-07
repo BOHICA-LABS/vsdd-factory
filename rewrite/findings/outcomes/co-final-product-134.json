@@ -1,0 +1,26 @@
+[
+ {
+  "id": "co-final-product-111-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "The row cfp111-941-remedy-test-holds-the-ended-stamp in next/tests/unit/co_final_product_80_breaks.json is re-anchored on next/plugins/vsdd-factory/py/vsdd/state/runs.py: old '            record[\"ended\"] = now or now_stamp()' (stands once, in run_end), new '            record[\"ended\"] = \"\"'; its id and its one test (test_the_lost_members_remedy_runs_the_wave_again) kept, its why rewritten to what is measured (run_end stamps nothing: lock_release still removes the run's entry, the lock assertion passes, the test turns red at the `ended` assertion alone, test_fix_hub_wave_close.py:384) and the claim that the stamp cannot be isolated dropped. The former steps.py break stands as its own row cfp111-941-remedy-test-holds-the-lock with a why naming the lock assertion (line 379). Both breaks measured by hand on the base cf572ac6: the steps.py break fails at line 379 (lock), the runs.py break fails at line 384 alone with the lock assertion passing. Table run whole by the breaks tool: 6 breaks, 6 held, 0 control_failed.",
+  "where": "next/tests/unit/co_final_product_80_breaks.json (rows cfp111-941-remedy-test-holds-the-ended-stamp and cfp111-941-remedy-test-holds-the-lock; test tests/unit/test_fix_hub_wave_close.py::test_the_lost_members_remedy_runs_the_wave_again)"
+ },
+ {
+  "id": "co-final-product-112-C2-2",
+  "outcome": "fixed",
+  "what_was_done": "The docstring of TestSeam2SchemaNames.test_the_clone_schema_copies_agree_in_content now reads 'Red on the mark c22a2c17 (2026-12-06), where the shipped `removed` was present and the spec copy lacked it; green on the base 4b3f6845, where both copies lacked it' in the place of the wrong-commit sentence and nothing else: the file's diff is the docstring's lines alone, no assertion moved. The file's tests pass and ruff check --no-cache over the file passes.",
+  "where": "next/tests/lint/test_seam_2_schema_names.py::TestSeam2SchemaNames::test_the_clone_schema_copies_agree_in_content (docstring only)"
+ },
+ {
+  "id": "co-final-product-119-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "In next/tests/unit/test_hub_gates.py::test_refused, beside the sweep's own words, the release gate's own words on the hub with members: gate_release.measure(hub, \"\", run) asserted equal by name to 'gate release at a hub needs --repo <name> (members: api, web)', and the dispatcher vsdd(hub, \"gate\", \"release\", \"--run\", run, \"--json\", key=caller(hub), tmp=_home()) asserted exit 2 with the same error in its JSON answer. No existing assertion weakened; the break was measured by hand on the base cf572ac6 (hubgate.repo_refusal(\"the gate\", root) at gate_release.py's repo_needed branch): the new assertion fails at line 348 with 'the gate at a hub needs --repo <name> ...'. The break row (cfp119-release-hub-refusal-unnamed) stands in this round's own table next/tests/unit/co_final_product_134_breaks.json, since the landed tests/unit/hub_gates_breaks.json is held by fix-baseline-exit; that table run whole by the breaks tool: 1 break, 1 held, 0 control_failed. Test only; no product line moved.",
+  "where": "next/tests/unit/test_hub_gates.py::test_refused and next/tests/unit/co_final_product_134_breaks.json (row cfp119-release-hub-refusal-unnamed)"
+ },
+ {
+  "id": "ORCH-1021",
+  "outcome": "fixed",
+  "what_was_done": "One test of the rider's world in next/tests/unit/test_fix_claims_removal_switch.py::test_a_modification_the_walk_meets_first_keeps_no_removed_key: a real pair of clones (A's origin, B's clone), A publishes specs/product/prd.md, B takes the spec's standing claim and the cycle's claim, A then modifies cycles/<cycle>/units/plan.json (closure_update, the covered path that SORTS BEFORE) and removes prd.md by a hand commit, one sync of A: the plan's aside entry (listed before the removal's, so the walk met it first) carries no `removed` key in the sync's answer and in the clone record, the prd's entry carries removed true in both. One break row fcrs-path-condition-dropped in next/tests/unit/fix_claims_removal_switch_breaks.json takes the path condition out (for entry in plan.aside: entry[\"removed\"] = True). Green on the base (1 passed), red first under the hand-applied break at the `removed`-not-in-entry assertion, and the table run whole by the breaks tool: 9 breaks, 9 held, 0 control_failed. Tests only; no product line moved.",
+  "where": "next/tests/unit/test_fix_claims_removal_switch.py::test_a_modification_the_walk_meets_first_keeps_no_removed_key and next/tests/unit/fix_claims_removal_switch_breaks.json (row fcrs-path-condition-dropped)"
+ }
+]

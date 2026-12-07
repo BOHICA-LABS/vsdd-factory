@@ -43,12 +43,22 @@
  },
  {
   "id": "cfp111-941-remedy-test-holds-the-ended-stamp",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/runs.py",
+  "old": "            record[\"ended\"] = now or now_stamp()",
+  "new": "            record[\"ended\"] = \"\"",
+  "tests": [
+   "tests/unit/test_fix_hub_wave_close.py::test_the_lost_members_remedy_runs_the_wave_again"
+  ],
+  "why": "the remedy test holds the refusal's `ended` stamp: with run_end stamping nothing (the line stands once, in runs.py::run_end) lock_release still removes the run's entry, so the lock assertion passes and the test turns red at the `ended` assertion alone (test_fix_hub_wave_close.py:384; measured by hand on the base cf572ac6, 2026-12-06, co-final-product-111-C2-1: the stamp is isolated in one file)"
+ },
+ {
+  "id": "cfp111-941-remedy-test-holds-the-lock",
   "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/steps.py",
   "old": "    faults: list[str] = []\n    try:\n        lock_release(ctx.root, run=ctx.run_id)\n    except Exception as exc:\n        faults.append(f\"the lock could not be released: {exc}\")\n    try:\n        run_end(ctx.root, ctx.run_id)\n    except Exception as exc:\n        faults.append(f\"the run could not be ended: {exc}\")\n    return \"; \".join(faults)",
   "new": "    faults: list[str] = []\n    return \"; \".join(faults)",
   "tests": [
    "tests/unit/test_fix_hub_wave_close.py::test_the_lost_members_remedy_runs_the_wave_again"
   ],
-  "why": "the remedy test holds the refusal's own end — the lock released and the run record stamped `ended` — and release_quietly is where both are written; taking the body's release out leaves the lock standing and the run live, and the test answers red (the `ended` stamp alone cannot be isolated: lock_release ends the run itself, so the run's end stands in two places on this path)"
+  "why": "the remedy test holds the lock half of the refusal's own end: with the whole release body of steps.py::release_quietly out, the lock stands over the run and the test turns red at the lock assertion alone (test_fix_hub_wave_close.py:379; measured by hand on the base cf572ac6, 2026-12-06, co-final-product-111-C2-1: the break the former `ended` row carried, which holds the lock and not the stamp)"
  }
 ]
