@@ -373,6 +373,207 @@ def test_store(world, monkeypatch):
     assert _branch_head(world) == base, _branch_head(world)
 
 
+def test_hotfix_beside_the_product_cycle_reads_its_own_record(world):
+    """widen-team-delivery-r2-C2-3: a hotfix cycle open beside the product
+    cycle, the story admitted in both (the world of
+    test_survey_build_frames.py): the table reads the record of the cycle
+    its caller names, so ``bring_in`` answers a state of the table — here
+    `same` — and never the ambiguity refusal (`has closure records in`),
+    whose remedy repairs a record that is not broken and runs the story
+    again twice."""
+    from vsdd.state.cycles import cycle_write
+
+    hotfix = "hotfix-1.2.1"
+    cycle_write(world.root, {
+        "id": hotfix, "kind": "hotfix", "title": "the hotfix", "route": "",
+        "opened": "2026-12-07T00:00:00Z", "baseline": "", "request": "CR-001",
+    })
+
+    def admit_in_hotfix(record: dict) -> None:
+        record.setdefault("delivery", {})["pushed"] = world.head
+
+    closure_update(world.root, hotfix, "story", world.story, admit_in_hotfix)
+    arrival = _bring(world, fetched=world.head, cycle=hotfix)
+    assert arrival.state == "same", arrival.detail
+    assert "has closure records in" not in arrival.detail
+
+    # the record is really the hotfix's: with the hotfix record's pushed id
+    # one this clone does not hold and nothing fetched, the table answers
+    # `unheld` — the product cycle's record and no record at all answer
+    # `nothing` here, so this call pins the read to the named cycle
+    # (co-final-product-172-C1-1)
+    def pushed_unknown_to_this_clone(record: dict) -> None:
+        record["delivery"]["pushed"] = _fake_id("b")
+
+    closure_update(world.root, hotfix, "story", world.story,
+                   pushed_unknown_to_this_clone)
+    arrival = _bring(world, fetched="", cycle=hotfix)
+    assert arrival.state == "unheld", arrival.detail
+
+
+def test_store_refused_remedy_runs_the_story_again_once(world):
+    """widen-team-delivery-r2-C2-3: the store fault's remedy names the
+    repair, and M-BLOCKED's frame carries the `then run the story again`
+    line once — the detail holds the phrase once, not twice."""
+    path = closure_path(world.root, world.cycle, "story", world.story)
+    original = path.read_text(encoding="utf-8")
+    path.write_text("{ not json", encoding="utf-8")
+    try:
+        arrival = _bring(world, fetched=world.head)
+    finally:
+        path.write_text(original, encoding="utf-8")
+    assert arrival.state == "unmeasured", arrival.detail
+    assert "repair it" in arrival.detail, arrival.detail
+    assert arrival.detail.count("then run the story again") == 1, arrival.detail
+
+
+def test_fault_remedies_name_the_rerun_once(world, monkeypatch):
+    """co-final-product-172-C1-2: no remedy of the table's fault row names
+    the rerun — M-BLOCKED's frame carries `then run the story again` once.
+    One loop over the fault classes, each brought about as test_store brings
+    it: a busy store, a corrupt record, a store over its cap, and a fault
+    of no store."""
+    import vsdd.state.cycles as cycles
+    from vsdd.state import worktrees
+
+    base = world.head
+    forward = _teammate_commit(world, [base])
+    _set_pushed(world, base)
+
+    def once(label, arrival):
+        assert arrival.state == "unmeasured", f"{label}: {arrival.detail}"
+        assert arrival.detail.count("run the story again") == 1, \
+            f"{label}: {arrival.detail}"
+
+    def hold_lock(hold_until, release):
+        from vsdd.state.store import locked
+
+        with locked(world.root, "flush.lock", wait=0.0):
+            hold_until.set()
+            release.wait(30.0)
+
+    hold_until = threading.Event()
+    release = threading.Event()
+    holder = threading.Thread(target=hold_lock, args=(hold_until, release))
+    holder.start()
+    try:
+        assert hold_until.wait(5.0), "the lock was never taken"
+        once("busy", _bring(world, fetched=forward))
+    finally:
+        release.set()
+        holder.join(timeout=30.0)
+
+    path = closure_path(world.root, world.cycle, "story", world.story)
+    original = path.read_text(encoding="utf-8")
+    path.write_text("{ not json", encoding="utf-8")
+    try:
+        once("corrupt", _bring(world, fetched=forward))
+    finally:
+        path.write_text(original, encoding="utf-8")
+
+    monkeypatch.setattr(cycles, "CLOSURE_CAP", 40)
+    try:
+        once("refused", _bring(world, fetched=forward))
+    finally:
+        monkeypatch.undo()
+
+    def explode(root, story):
+        raise RuntimeError("a fault of no store")
+
+    monkeypatch.setattr(worktrees, "story_path", explode)
+    once("plain", _bring(world, fetched=forward))
+
+
+def test_bring_in_without_a_cycle_answers_from_the_base(world):
+    """co-final-product-172-C1-3: a caller that carries no cycle (the push
+    wrappers, whose story holds no closure in any open cycle) is answered
+    from the base — `nothing`, 'has no head on either side', as on the
+    base 36b89b3e — and never reads the record of the empty cycle, which
+    the store refuses (`path segment must not be empty`). One open cycle,
+    the story's closure removed, no story worktree and no branch."""
+    import shutil
+
+    closure_path(world.root, world.cycle, "story", world.story).unlink()
+    name = branch._branch_of(world.root, world.story)
+    _git(world, "update-ref", "-d", f"refs/heads/{name}")
+    shutil.rmtree(world.tree)
+    arrival = branch.bring_in(world.root, "", world.story, remote="up",
+                              fetched=_fake_id("a"), target="develop")
+    assert arrival.state == "nothing", arrival.detail
+    assert "has no head on either side" in arrival.detail, arrival.detail
+
+
+def test_orch_1163_named_cycle_holds_none_reads_the_bases_way(world):
+    """co-final-product-172-r2 (ORCH-1163): the table reads the record of the
+    cycle its caller names where it stands, and where that cycle holds none
+    of the story — or no cycle is named at all — the base's find across the
+    open cycles (36b89b3e). The story's one closure record stands in another
+    open cycle: its pushed head unknown to this clone and nothing fetched,
+    the base answers `unheld`; the same with that record unparsable, the
+    base's fault row, the store's remedy and the rerun once; no cycle named,
+    `unheld` likewise, and never the record of the empty segment. A closed
+    cycle named, its own record unparsable, answers the fault row with no
+    read of another cycle behind it (co-final-product-172-r2-C1-1)."""
+    from vsdd.state.cycles import cycle_write
+
+    hotfix = "hotfix-1.2.1"
+    cycle_write(world.root, {
+        "id": hotfix, "kind": "hotfix", "title": "the hotfix", "route": "",
+        "opened": "2026-12-07T00:00:00Z", "baseline": "", "request": "CR-002",
+    })
+
+    def pushed_unknown_to_this_clone(record: dict) -> None:
+        record.setdefault("delivery", {})["pushed"] = _fake_id("b")
+
+    closure_update(world.root, hotfix, "story", world.story,
+                   pushed_unknown_to_this_clone)
+    closure_path(world.root, world.cycle, "story", world.story).unlink()
+
+    arrival = _bring(world, fetched="", cycle=world.cycle)
+    assert arrival.state == "unheld", arrival.detail
+    assert "has closure records in" not in arrival.detail, arrival.detail
+
+    other = closure_path(world.root, hotfix, "story", world.story)
+    original = other.read_text(encoding="utf-8")
+    other.write_text("{ not json", encoding="utf-8")
+    try:
+        arrival = _bring(world, fetched="", cycle=world.cycle)
+    finally:
+        other.write_text(original, encoding="utf-8")
+    assert arrival.state == "unmeasured", arrival.detail
+    assert "repair it" in arrival.detail, arrival.detail
+    assert arrival.detail.count("then run the story again") == 1, arrival.detail
+
+    arrival = branch.bring_in(world.root, "", world.story, remote="up",
+                              fetched="", target="develop")
+    assert arrival.state == "unheld", arrival.detail
+    assert "path segment must not be empty" not in arrival.detail, arrival.detail
+
+    # co-final-product-172-r2-C1-1: a named cycle outside the open list — a
+    # closed one — whose own record does not parse: the raise is the fault
+    # row's, with no read of another cycle behind it. The open product
+    # cycle alone holds a sound record pushed at the head this clone holds,
+    # so a read slipped in behind the raise would answer `nothing` here
+    # instead of `unmeasured` — and only a cycle outside the open list
+    # separates the two forms, for an open named cycle's fault is read
+    # again by the base's find.
+    _set_pushed(world, world.head)
+    closed = "c-0"
+    cycle_write(world.root, {
+        "id": closed, "kind": "feature", "title": "the closed one", "route": "",
+        "opened": "2026-12-07T00:00:00Z", "baseline": "", "request": "CR-003",
+        "closed": "2026-12-07T01:00:00Z",
+    })
+    closure_update(world.root, closed, "story", world.story, lambda record: None)
+    corrupt = closure_path(world.root, closed, "story", world.story)
+    corrupt.write_text("{ not json", encoding="utf-8")
+    closure_path(world.root, hotfix, "story", world.story).unlink()
+    arrival = _bring(world, fetched="", cycle=closed)
+    assert arrival.state == "unmeasured", arrival.detail
+    assert "repair it" in arrival.detail, arrival.detail
+    assert arrival.detail.count("then run the story again") == 1, arrival.detail
+
+
 def _cycles_module():
     import vsdd.state.cycles as cycles
 

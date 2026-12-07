@@ -846,5 +846,75 @@
    "tests/unit/test_fix_story_owner_sentence.py::TestWaveDeferredHandoff::test_the_items_block_and_task_line_stand_byte_for_byte"
   ],
   "why": "team-delivery-J2: the adversary's task line is pinned byte for byte as the unit left it (B5: the hand commits' items are among the keys to account for); with the hand items out of the list the line is not the pinned one"
+ },
+ {
+  "id": "C2-3-cross-cycle-closure",
+  "file": "next/plugins/vsdd-factory/py/vsdd/delivery/branch.py",
+  "old": "    found = closure_read(root, cycle, \"story\", story) if cycle else None\n    if found is None:\n        found = closure_find(root, \"story\", story)\n    closure = found or {}",
+  "new": "    closure = closure_find(root, \"story\", story) or {}",
+  "tests": [
+   "tests/unit/test_team_delivery_branch.py::test_hotfix_beside_the_product_cycle_reads_its_own_record"
+  ],
+  "why": "widen-team-delivery-r2-C2-3: the table reads the record of the cycle its caller names; with the read across the open cycles back, a story admitted in a hotfix cycle beside this one is blocked as unmeasured by the ambiguity refusal, whose remedy repairs a record that is not broken"
+ },
+ {
+  "id": "C2-3-swallowed-find",
+  "file": "next/plugins/vsdd-factory/py/vsdd/delivery/branch.py",
+  "old": "    found = closure_read(root, cycle, \"story\", story) if cycle else None\n    if found is None:\n        found = closure_find(root, \"story\", story)\n    closure = found or {}",
+  "new": "    try: closure = closure_find(root, \"story\", story) or {}\n    except Exception: closure = {}",
+  "tests": [
+   "tests/unit/test_team_delivery_branch.py::test_hotfix_beside_the_product_cycle_reads_its_own_record"
+  ],
+  "why": "co-final-product-172-C1-1: the table reads the record of the cycle its caller names; a read that swallows every fault answers no record, and the second call of the test, whose hotfix record holds a pushed id the clone does not hold, answers `nothing` there instead of `unheld`"
+ },
+ {
+  "id": "C2-3-store-remedy-names-the-rerun-once",
+  "file": "next/plugins/vsdd-factory/py/vsdd/delivery/branch.py",
+  "old": "        return \"the store's line names the record: repair it\"",
+  "new": "        return \"the store's line names the record: repair it, then run the story again\"",
+  "tests": [
+   "tests/unit/test_team_delivery_branch.py::test_store_refused_remedy_runs_the_story_again_once"
+  ],
+  "why": "widen-team-delivery-r2-C2-3: M-BLOCKED's frame carries `then run the story again`; with the store remedy saying it too, the detail reads the line twice"
+ },
+ {
+  "id": "C2-3-storebusy-remedy-names-the-rerun",
+  "file": "next/plugins/vsdd-factory/py/vsdd/delivery/branch.py",
+  "old": "        return \"the store's line names the lock: wait for its holder; when it is free\"",
+  "new": "        return \"the store's line names the lock: run the story again when it is free\"",
+  "tests": [
+   "tests/unit/test_team_delivery_branch.py::test_fault_remedies_name_the_rerun_once"
+  ],
+  "why": "co-final-product-172-C1-2: no remedy of the fault row names the rerun, because M-BLOCKED's frame carries it once; with the busy store's remedy naming it too, the busy case of the loop reads the line twice"
+ },
+ {
+  "id": "C2-3-unguarded-empty-cycle-read",
+  "file": "next/plugins/vsdd-factory/py/vsdd/delivery/branch.py",
+  "old": "    found = closure_read(root, cycle, \"story\", story) if cycle else None\n    if found is None:\n        found = closure_find(root, \"story\", story)\n    closure = found or {}",
+  "new": "    found = closure_read(root, cycle, \"story\", story)\n    if found is None:\n        found = closure_find(root, \"story\", story)\n    closure = found or {}",
+  "tests": [
+   "tests/unit/test_team_delivery_branch.py::test_bring_in_without_a_cycle_answers_from_the_base"
+  ],
+  "why": "co-final-product-172-C1-3: a caller with no cycle reads no record, which the base answers `nothing` with 'has no head on either side'; with the `if cycle` guard gone, the store refuses the empty segment and the fault row answers `unmeasured` instead"
+ },
+ {
+  "id": "ORCH-1163-fallback-read-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/delivery/branch.py",
+  "old": "    found = closure_read(root, cycle, \"story\", story) if cycle else None\n    if found is None:\n        found = closure_find(root, \"story\", story)",
+  "new": "    found = closure_read(root, cycle, \"story\", story) if cycle else None",
+  "tests": [
+   "tests/unit/test_team_delivery_branch.py::test_orch_1163_named_cycle_holds_none_reads_the_bases_way"
+  ],
+  "why": "co-final-product-172-r2 (ORCH-1163): the named cycle's record where it stands, else the base's find across the open cycles; with the fallback out, a story whose one record stands in another open cycle, and a caller with no cycle at all, are answered `nothing` where the base answers `unheld`"
+ },
+ {
+  "id": "co-final-product-172-r2-C1-1-read-behind-a-raise",
+  "file": "next/plugins/vsdd-factory/py/vsdd/delivery/branch.py",
+  "old": "    found = closure_read(root, cycle, \"story\", story) if cycle else None\n    if found is None:\n        found = closure_find(root, \"story\", story)\n    closure = found or {}",
+  "new": "    try:\n        found = closure_read(root, cycle, \"story\", story) if cycle else None\n    except Exception:\n        found = None\n    if found is None:\n        found = closure_find(root, \"story\", story)\n    closure = found or {}",
+  "tests": [
+   "tests/unit/test_team_delivery_branch.py::test_orch_1163_named_cycle_holds_none_reads_the_bases_way"
+  ],
+  "why": "co-final-product-172-r2-C1-1: a read of the named cycle's own record that raises is the fault row's, with no read of another cycle behind it; with the raise swallowed to fall through to the base's find, a closed cycle named whose record does not parse — the open product cycle holding a sound record pushed at the held head — answers `nothing` where the ruled form answers `unmeasured`"
  }
 ]

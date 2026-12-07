@@ -237,18 +237,36 @@ def _fault_remedy(exc: Exception, story: str, remote_name: str, branch: str) -> 
     from ..state.store import StoreBusy, StoreCorrupt, StoreRefused
 
     if isinstance(exc, StoreBusy):
-        return "the store's line names the lock: run the story again when it is free"
+        # no remedy here names the rerun either: M-BLOCKED's frame carries
+        # `then run the story again` once
+        # (widen-team-delivery-r2-C2-3, co-final-product-172-C1-2)
+        return "the store's line names the lock: wait for its holder; when it is free"
     if isinstance(exc, (StoreCorrupt, StoreRefused)):
-        return "the store's line names the record: repair it, then run the story again"
+        # the frame of _blocked's join carries `then run the story again`;
+        # saying it here too read the line twice
+        # (widen-team-delivery-r2-C2-3)
+        return "the store's line names the record: repair it"
     return checks.bringin_remedy(_UNMEASURED, story, remote_name, branch, "")
 
 
 def _bring_in(git_at, root, cycle, story, *, remote_name: str, fetched: str,
               target: str, home=None) -> Arrival:
     from ..state import gitrun, worktrees
-    from ..state.cycles import closure_find
+    from ..state.cycles import closure_find, closure_read
 
-    closure = closure_find(root, "story", story) or {}
+    # the record of the cycle the caller names (3.3: the cycle is a
+    # parameter) where it stands; where that cycle holds none of the story,
+    # or no cycle is named, the base's read across the open cycles and
+    # _standing, whose ambiguity refusal is met only where the named cycle
+    # holds no record and two other cycles do (widen-team-delivery-r2-C2-3;
+    # the fallback, co-final-product-172-r2). A read that raises is the
+    # fault row's, and the fallback raises the base's faults. A caller that
+    # carries no cycle reads the base's read and never the record of the
+    # empty segment, which the store refuses (co-final-product-172-C1-3)
+    found = closure_read(root, cycle, "story", story) if cycle else None
+    if found is None:
+        found = closure_find(root, "story", story)
+    closure = found or {}
     delivery = closure.get("delivery") or {}
     pushed = str(delivery.get("pushed", "") or "")
     branch = _branch_of(root, story, home=home)
