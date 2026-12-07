@@ -6482,3 +6482,13 @@ fix-gate-guard-blocks  hunk next/plugins/vsdd-factory/py/vsdd/rules/gate_guard.p
 fix-gate-guard-blocks  hunk rewrite/spec/rules/gate-guard.md
 fix-gate-guard-blocks  hunk rewrite/spec/topics/caller-identity.md
 fix-gate-guard-blocks  hunk next/tests/hooks/cases/gate-guard.toml
+
+# The round co-final-product-140 (2026-12-06; a last round of the close-out, cut from the stack's top): what the record left to the close-out in product files and their tests: two method texts on the path of a real ingest and of a project with flags on, the copy reader of the launch record, the lint of the test plugins, and the entries their holders have freed.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+co-final-product-140  own  rewrite/findings/outcomes/co-final-product-140*.json
+co-final-product-140  own  next/tests/unit/test_co_final_product_140_round.py
+co-final-product-140  own  next/tests/unit/co_final_product_140_breaks.json
+co-final-product-140  hunk next/plugins/vsdd-factory/py/vsdd/gates/repos.py
+co-final-product-140  hunk next/tests/unit/test_fix_hub_split_race.py
+co-final-product-140  hunk next/tests/unit/fix_hub_split_race_breaks.json
+co-final-product-140  hunk rewrite/spec/commands/repos-split.md
