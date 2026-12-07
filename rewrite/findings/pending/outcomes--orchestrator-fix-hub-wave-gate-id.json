@@ -1,0 +1,50 @@
+[
+ {
+  "id": "ORCH-1231",
+  "outcome": "fixed",
+  "what_was_done": "The shipped wave.js gates with the wave id the survey's frame names: `const GW = safe(config.frame.wave) || W` in the one gate form gateCmd, with and without --settle; a yes answer whose subject carries a part and whose frame's wave is lost, or is no word safe() takes, is asked for once more in the one second ask that also serves fix_stories and, lost twice, the run fails by name ('The clerk's relay lost config.frame.wave.', both keys joined by 'and') and asks no gate; nothing else that carries the subject moved, and the gate, the survey and new-fix are byte for byte the base's. MEASURED BY THE REPORT on one export of the base 9b83c22a and one of the last mark af3d3ff9: the gate line the script dictates for the REAL member survey's answer, played as dictated on the run the survey began: exit 1 with the plan-closure refusal on the base, exit 0 on the mark (passed, the part as the subject, the member's story alone, the worktree _integration/api); the gate's nine answers of the kept plays equal on both trees; every clerk line of a single project and of the survey's two refusals equal (27 of 27 real-answer runs; 82 of 82 single-project runs of the node file under one harness); at a member only the gate's lines move. NOT CLOSED BY THIS ROUND, THOUGH (P7) OF THE RULING NAMES IT: the product-start line the same script dictates at a member is refused by the tool on base and mark alike: ORCH-1292. THE WHOLE SUITE OF THE JOINED TREE 268b03eb9c92327c70c8fb51a0ec228fa9d3b0ba (fix-hub-wave-gate-id-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 18055, 'skipped': 53, 'xfailed': 7} failed 0.",
+  "where": "next/plugins/vsdd-factory/workflows/wave.js (lostFrameKeys, GW, gateCmd); next/tests/workflows/wave.test.mjs (hd::keys, cmd::forms, hd::args); next/tests/workflows/wave_scenario.mjs::memberShape; next/tests/cross/test_hub_state__wf_wave.py::test_wave_gate_at_a_member_gates_with_the_frames_wave; next/tests/unit/fix_hub_wave_gate_id_breaks.json (B1 to B4, 4 of 4 held); the generated digest row of wave in next/plugins/vsdd-factory/py/vsdd/hooks/workflow-scripts.toml"
+ },
+ {
+  "id": "fix-hub-wave-gate-id-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "The second pass: lostFrameKeys judges the frame's wave by the same safe() the gate's --wave passes through, so a member answer whose wave is no identifier ('W 1') is asked for once more and named when lost twice, and the gate is never handed the part in its place; hd::keys gained the case; the row B3 was anchored again on the one-line form and the row B4 puts the typeof form back. Measured by the report through the harness: 26 refused values in a member's shape, each asked twice and named, no gate line. THE WHOLE SUITE OF THE JOINED TREE 268b03eb9c92327c70c8fb51a0ec228fa9d3b0ba (fix-hub-wave-gate-id-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 18055, 'skipped': 53, 'xfailed': 7} failed 0.",
+  "where": "next/plugins/vsdd-factory/workflows/wave.js::lostFrameKeys; next/tests/workflows/wave.test.mjs (hd::keys); next/tests/unit/fix_hub_wave_gate_id_breaks.json (B3, B4)"
+ },
+ {
+  "id": "fix-hub-wave-gate-id-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "The second pass: the seam row asserts the word beside --wave by exact word (a substring also held for the part), reads the dictation whole with its own -C (the member's project directory, held equal to the survey answer's project_dir) and plays it through the plugin's bin/vsdd as dictated; the dead swap of the canned run id is gone. The report played the same line as dictated on both trees (exit 1 on the base, exit 0 on the mark) and the row's break B2 is held. THE WHOLE SUITE OF THE JOINED TREE 268b03eb9c92327c70c8fb51a0ec228fa9d3b0ba (fix-hub-wave-gate-id-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 18055, 'skipped': 53, 'xfailed': 7} failed 0.",
+  "where": "next/tests/cross/test_hub_state__wf_wave.py::_dictated_gate_line and ::test_wave_gate_at_a_member_gates_with_the_frames_wave"
+ },
+ {
+  "id": "fix-hub-wave-gate-id-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "The second pass: the page's Survey sentence says that a yes answer whose subject carries a part owes config.frame.wave, asked for in the same one second ask and named when lost twice (both keys joined by 'and'), and its Gate sentence says that the gate's --wave is the wave id the frame names, the run's subject where the frame names none; each read against the last mark by the report's plays and true of it; spec lint 0 problems. The file was off the round's lines: the path line `fix-hub-wave-gate-id hunk rewrite/spec/topics/wave-script.md` was added by the orchestrating session at the report (paths-owed-at-the-report.txt of the join folder). THE WHOLE SUITE OF THE JOINED TREE 268b03eb9c92327c70c8fb51a0ec228fa9d3b0ba (fix-hub-wave-gate-id-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 18055, 'skipped': 53, 'xfailed': 7} failed 0.",
+  "where": "rewrite/spec/topics/wave-script.md (the Survey line and the Gate line of the head comment)"
+ },
+ {
+  "id": "fix-hub-wave-gate-id-C1-4",
+  "outcome": "fixed",
+  "what_was_done": "The record the entry asked for is made: the path line `fix-hub-wave-gate-id hunk next/tests/unit/wf_wave_breaks.json` was added by the orchestrating session at the report (paths-owed-at-the-report.txt of the join folder). The change itself stands as the first pass made it: the rows ww-subject-wave-option and ww-subject-wave-option-seam of wf-wave's landed table are anchored again on the gate's moved line (`--wave ${GW}` in old and new alike; ids, tests and whys stand): 2 of 2 held by the breaks tool, and the rows lint reads 4 passed on the lay. THE WHOLE SUITE OF THE JOINED TREE 268b03eb9c92327c70c8fb51a0ec228fa9d3b0ba (fix-hub-wave-gate-id-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 18055, 'skipped': 53, 'xfailed': 7} failed 0.",
+  "where": "next/tests/unit/wf_wave_breaks.json (the rows ww-subject-wave-option and ww-subject-wave-option-seam); rewrite/plans/widen/wave-3/paths.txt"
+ },
+ {
+  "id": "ORCH-1292",
+  "outcome": "left-for-builder",
+  "what_was_done": "Found by the report, not made and not closed by the round: at a hub member the line the script dictates for starting the product (`vsdd -C <the member's directory> env start --subject W-NN.<repo> --head <sha> --json`, in the prompts of the UI review and of the evaluators) is refused by the tool with exit 2, 'env start at a hub needs --repo <name>', on base and mark alike. Left for a round of its own (the proposed entry: r2/entry-r2-proposed-by-the-report.txt of the join folder), or for a further pass of this unit if the orchestrating session rules so: this row is then dropped. THE WHOLE SUITE OF THE JOINED TREE 268b03eb9c92327c70c8fb51a0ec228fa9d3b0ba (fix-hub-wave-gate-id-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 18055, 'skipped': 53, 'xfailed': 7} failed 0.",
+  "where": "next/plugins/vsdd-factory/workflows/wave.js::startLine; next/plugins/vsdd-factory/py/vsdd/gates/env.py::_site_of (the tool's rule, not moved)"
+ },
+ {
+  "id": "ORCH-1293",
+  "outcome": "left-for-builder",
+  "what_was_done": "Found by the report: a value of config.frame.wave that safe() takes and that is not the run's wave is handed to the gate as it stands; the real gate refuses every such word (exit 1), so nothing passes on another wave's measurement. Left with its rider for the close-out's last pass on wave.js (or for the round of ORCH-1292). THE WHOLE SUITE OF THE JOINED TREE 268b03eb9c92327c70c8fb51a0ec228fa9d3b0ba (fix-hub-wave-gate-id-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 18055, 'skipped': 53, 'xfailed': 7} failed 0.",
+  "where": "next/plugins/vsdd-factory/workflows/wave.js (lostFrameKeys, GW)"
+ },
+ {
+  "id": "ORCH-1294",
+  "outcome": "left-for-builder",
+  "what_was_done": "Found by the report, the base's own: the wave gate asked on a run that has ended answers exit 2 with an internal error in the store's words for an agent. Left with its rider for the close-out's last pass. THE WHOLE SUITE OF THE JOINED TREE 268b03eb9c92327c70c8fb51a0ec228fa9d3b0ba (fix-hub-wave-gate-id-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 18055, 'skipped': 53, 'xfailed': 7} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py"
+ }
+]

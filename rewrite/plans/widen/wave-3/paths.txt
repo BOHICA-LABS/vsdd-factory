@@ -7551,3 +7551,21 @@ co-final-product-209  hunk next/plugins/vsdd-factory/workflows/ingest.js
 co-final-product-209  hunk next/plugins/vsdd-factory/py/vsdd/gates/gate_ingest.py
 co-final-product-209  hunk rewrite/spec/commands/gate-ingest.md
 co-final-product-209  hunk next/plugins/vsdd-factory/py/vsdd/hooks/workflow-scripts.toml
+
+# The round fix-wave-start-repo (2026-12-07; cut from the stack's top, above fix-hub-wave-gate-id): ORCH-1292 (major, on the path of hub
+# use): at a hub member the wave script's product-start line names its member (`--repo <the frame's repo>`);
+# ORCH-1293 rides: the frame's wave and repo are taken only where they agree with the run's subject. Beside the
+# script, its two node files, the cross seam file and the page, the lines hold the stacked table of
+# fix-hub-wave-gate-id: its rows B3 and B4 are anchored in the lost-key line this round moves. wf-wave's landed table
+# is NOT on the lines: no row of it is anchored in a line the round moves (read by the generator on its base).
+# Holders: fix-hub-wave-gate-id (stacked, under the base); fix-spec-assessments (landed); fix-plan-cover-claim holds a
+# line in wave.js and never joins (out of 1.0, H9).
+fix-wave-start-repo  own  rewrite/findings/outcomes/fix-wave-start-repo*.json
+fix-wave-start-repo  own  next/tests/unit/test_fix_wave_start_repo.py
+fix-wave-start-repo  own  next/tests/unit/fix_wave_start_repo_breaks.json
+fix-wave-start-repo  hunk next/plugins/vsdd-factory/workflows/wave.js
+fix-wave-start-repo  hunk next/tests/workflows/wave.test.mjs
+fix-wave-start-repo  hunk next/tests/workflows/wave_scenario.mjs
+fix-wave-start-repo  hunk next/tests/cross/test_hub_state__wf_wave.py
+fix-wave-start-repo  hunk rewrite/spec/topics/wave-script.md
+fix-wave-start-repo  hunk next/tests/unit/fix_hub_wave_gate_id_breaks.json
