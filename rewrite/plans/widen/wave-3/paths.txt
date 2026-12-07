@@ -7056,3 +7056,7 @@ co-final-product-181  hunk next/tests/workflows/toys/*.js
 
 # co-final-product-167: the page of the discover workflow, changed by the round's second pass outside the unit's lines (one sentence after 'to the result's 600 characters.': what happens when two of the close's words meet; the first confirmer's entry asked for it and the rider foresaw it: 'one sentence in the page of the discover workflow only if a sentence there says otherwise'); nobody holds the page (python3 -B U/.orch/sweeps/holders_of.py at 04:07 on 2026-12-07: changed in this unit's worktree alone, no path line of a unit that stands or is to be cut); add it with add_paths.py 3, then rename this file paths-added-at-the-report.txt.
 co-final-product-167  hunk rewrite/spec/workflows/discover.md
+
+# co-final-product-72, PATH LINES OWED BEFORE THE CUT OF co-final-product-72-r2 ((K1) way (A) and (K4) of the ruling: the close command's module and the generated reference page; written by the fork that made co_final_product_72_r2.py, in the form that generator writes at a plain call; add them with add_paths.py 3, then rename this file paths-added-r2.txt).
+co-final-product-72  hunk next/plugins/vsdd-factory/py/vsdd/state/cmd_cycle.py
+co-final-product-72  hunk next/docs/reference/cli.md
