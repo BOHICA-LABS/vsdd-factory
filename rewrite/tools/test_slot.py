@@ -106,6 +106,21 @@ COVERS = (('no-gh', 'the real gh is not started by a test line (rewrite/tools/te
                         'a stand-in\n', REAL_CLAUDE))
 
 
+NO_BUS = 'unix:path=/nonexistent/a-test-line-reaches-no-user-bus'
+
+
+def line_environment():
+    """The caller's environment for the line, with THE USER'S SESSION BUS OUT OF REACH (since 2026-12-07): a tmux that a
+    test starts asks the user's systemd manager over that bus for a control group of its own for every pane; each such
+    group's end makes the kernel move the files its processes wrote, and while those moves are pending every start of a
+    sandbox on the worker waits (measured on 2026-12-07: five windows of up to sixteen minutes in which no test line
+    started; the director read a pane group's end at the start of one). With the address naming a socket that is not
+    there the pane stays in the line's own group (measured: tmux 3.4). TEST_SLOT_BUS=1 keeps the caller's address."""
+    if os.environ.get('TEST_SLOT_BUS') == '1':
+        return None
+    return dict(os.environ, DBUS_SESSION_BUS_ADDRESS=NO_BUS)
+
+
 def shielded(command):
     """The command, behind bwrap with every real gh and every real claude covered, or the command itself where
     that cannot be done."""
@@ -180,7 +195,7 @@ def main(argv):
     handle.flush()
     print(f'test_slot: slot {index} taken after {int(time.time() - began)} s', file=sys.stderr, flush=True)
     try:
-        return subprocess.call(shielded(command))
+        return subprocess.call(shielded(command), env=line_environment())
     finally:
         handle.seek(0)
         handle.truncate()

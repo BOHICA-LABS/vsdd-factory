@@ -7113,3 +7113,8 @@ co-final-product-175  hunk next/plugins/vsdd-factory/methods/port-translation.md
 
 # fix-hosted-15: WAY A of the confirmer's entry fix-hosted-15-C2-1 (the orchestrating session's to rule): the hunk of the shared file next/tests/conftest.py that the round's second pass made off the unit's lines (126 lines: the suite-wide refusal of creating an entry whose name is no UTF-8: two imports, the install in pytest_configure, the restore in pytest_sessionfinish, _refuse_non_utf8_name and _install_non_utf8_name_refusal). Nobody else holds the file now (python3 -B U/.orch/sweeps/holders_of.py next/tests/conftest.py at 08:03 on 2026-12-07: changed in this unit's worktree alone; no path line of a unit that stands or is to be cut); ten landed units hold hunks of it. Add with python3 -B U/.orch/add_paths.py 3 <this file>, then rename it paths-added-at-the-report.txt.
 fix-hosted-15  hunk next/tests/conftest.py
+
+# co-final-product-163, PATH LINES OWED BEFORE THE CUT OF co-final-product-163-r2 (the ruling r2/ruling-r2.txt, (V5) way (i): ORCH-609 is taken with the pass: the reviewer's method, its lint and the lint's table; nobody holds one of them: python3 -B U/.orch/sweeps/holders_of.py at 08:04 on 2026-12-07; written by the fork that made U/.orch/co_final_product_163_r2.py, in the generator's form; add them with python3 -B U/.orch/add_paths.py 3 <this file>, then rename this file paths-added-r2.txt).
+co-final-product-163  hunk next/plugins/vsdd-factory/methods/review-story-diff.md
+co-final-product-163  hunk next/tests/lint/test_fix_finding_outside_scope.py
+co-final-product-163  hunk next/tests/lint/fix_finding_outside_scope_breaks.json
