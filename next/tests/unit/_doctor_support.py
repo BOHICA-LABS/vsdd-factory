@@ -63,11 +63,33 @@ def uv_python_dir() -> str:
     return tool_path.interpreter_env().get("UV_PYTHON_INSTALL_DIR", "")
 
 
+#: The body of the refusing ``claude`` stand-in ``make_home`` writes into the
+#: home's ``standins`` folder (ORCH-1083): it prints a line on stderr and
+#: exits 1, so the doctor's version read finds no version and never reaches
+#: a claude installed in the system's program folders.
+REFUSING_CLAUDE_BODY = (
+    "#!/bin/sh\n"
+    "printf '%s\\n' 'tests.unit._doctor_support: a doctor test reaches no"
+    " real claude (ORCH-1083)' >&2\n"
+    "exit 1\n"
+)
+
+
 def make_home(tmp_path) -> Path:
-    """A private HOME with a private CLAUDE_CONFIG_DIR beneath it."""
+    """A private HOME with a private CLAUDE_CONFIG_DIR beneath it, and a
+    refusing stand-in named ``claude`` in the home's ``standins`` folder —
+    the folder ``base_environ`` puts first on the ``PATH`` — so a doctor
+    test that stands in no ``claude`` of its own never runs a claude
+    installed in ``/usr/bin`` or ``/bin`` (ORCH-1083). A test that wants
+    ``claude`` absent removes the stand-in or passes ``path=``."""
     home = tmp_path / "home"
     (home / ".claude").mkdir(parents=True, exist_ok=True)
     (home / ".local" / "bin").mkdir(parents=True, exist_ok=True)
+    standins_dir = home / "standins"
+    standins_dir.mkdir(parents=True, exist_ok=True)
+    claude = standins_dir / "claude"
+    claude.write_text(REFUSING_CLAUDE_BODY, encoding="utf-8")
+    claude.chmod(claude.stat().st_mode | stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH)
     return home
 
 

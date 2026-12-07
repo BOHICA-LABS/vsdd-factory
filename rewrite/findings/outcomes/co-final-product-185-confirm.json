@@ -1,0 +1,8 @@
+[
+ {
+  "id": "ORCH-1083",
+  "outcome": "not-fixed",
+  "what_was_done": "The core of the rider is built and holds. make_home writes the refusing claude stand-in into <home>/standins. The sentinel test tests/unit/test_doctor_project.py::test_sentinel_claude_behind_the_standins_never_runs is green at the mark and red with the base helper (the sentinel's marker exists). The table row orch1083-no-stand-in-claude-in-make-home was applied in a scratch clone (its old stands once) and turned that test red, and run_breaks reported {breaks 1, held 1, not_held 0, control_failed 0}. One part the rider owes is not made: 'MEASURE FIRST which landed doctor tests assert a line about a missing claude ... give those the absent form'. The landed test tests/unit/test_co_final_product_110_round.py::test_base_environ_hands_children_a_link_to_uv_alone asserts 'claude is not on PATH' after sup.make_home and stands in no claude of its own. In a scratch clone of refs/widen/co-final-product-185/last it is RED: assert 'claude is not on PATH' in 'no Claude Code version to read: no version anywhere: neither the session nor claude --version'. With the base's _doctor_support.py it is green (2 passed). The landed rows B1 and B2 of next/tests/unit/co_final_product_110_breaks.json name only that test, so their control is red too. The fixer reported this (outcome item 6) and left the file because it is outside the round's lines. No wording inside the lines can keep that summary: any executable claude found first makes vsdd/doctor/proc.py::claude_version answer 'no version anywhere'. So the commit as it stands turns a landed test red.",
+  "where": "next/tests/unit/test_co_final_product_110_round.py"
+ }
+]

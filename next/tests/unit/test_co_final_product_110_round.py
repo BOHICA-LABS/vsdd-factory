@@ -62,6 +62,11 @@ def test_base_environ_hands_children_a_link_to_uv_alone(tmp_path, monkeypatch):
     sup.uv_bin_dir.cache_clear()
     try:
         home = sup.make_home(tmp_path)
+        # the absent form (ORCH-1083): the helper's make_home writes a
+        # refusing stand-in named claude so no landed doctor test reaches a
+        # claude installed in the system's program folders; this test wants
+        # claude ABSENT — no program at all — so it removes the stand-in
+        (home / "standins" / "claude").unlink()
         # no claude of the test's own: gh alone, the shape of
         # test_doctor_project.py's home fixture — a test that stands in no
         # claude, so the PATH base_environ builds decides what the doctor

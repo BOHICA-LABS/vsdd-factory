@@ -1,0 +1,22 @@
+[
+ {
+  "id": "co-final-product-185-C1-1",
+  "origin": "co-final-product-185, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/test_doctor_project.py",
+  "problem": "The round's sentinel test does not measure the PATH order the guard relies on. This is a gap in the fix's test, not a defect in the shipped plugin. test_sentinel_claude_behind_the_standins_never_runs builds its own PATH, [<home>/standins, <sentinel folder>, uv_bin_dir(), /usr/bin, /bin], and passes it as environ PATH. That replaces base_environ's default PATH, so the test proves only that make_home's stand-in shadows a claude that stands later on a PATH the test laid out itself. It does not prove that base_environ's own default PATH puts <home>/standins before /usr/bin:/bin, which is the half of the guard that keeps a system-wide claude unreached. Measured: in a scratch clone of refs/widen/co-final-product-185/last, base_environ's default PATH was changed to \"/usr/bin:/bin\" + os.pathsep + str(Path(home) / \"standins\") + os.pathsep + uv_bin_dir(). tests/unit/test_doctor_project.py run whole stayed green: 19 passed in 182.75s, the sentinel test among them.",
+  "proposed_resolution": "In tests/unit/test_doctor_project.py::test_sentinel_claude_behind_the_standins_never_runs, build the sentinel's PATH from base_environ's own default: default = sup.base_environ(home)[\"PATH\"]; assert default.count(\"/usr/bin:/bin\") == 1; behind = default.replace(\"/usr/bin:/bin\", str(sentinel_dir) + os.pathsep + \"/usr/bin:/bin\"). The sentinel then stands where a system-wide claude would. Pass that PATH, and keep every assertion. Add a row to next/tests/unit/co_final_product_185_breaks.json that moves \"/usr/bin:/bin\" before the standins folder in _doctor_support.py::base_environ, anchored on the line '        \"PATH\": path or str(Path(home) / \"standins\") + os.pathsep' so that row B2 of co_final_product_110_breaks.json keeps its anchor. Measure the row red, and run the table whole with the breaks tool.",
+  "packages": ["CO2"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-185-C1-2",
+  "origin": "co-final-product-185, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/test_hub_state_status.py",
+  "problem": "Two whole-doctor runs still reach any claude in the system's program folders, because their home was not made by make_home. This is ORCH-1083's class, which this round's fix does not reach, and it was there before the round. tests/unit/test_hub_state_status.py calls sup.doctor(hub, \"doctor\", \"--json\", home=tmp_path) at line 125 (the _hub_fix helper) and at line 216 (test_s_doctor). For those calls base_environ's PATH is <tmp_path>/standins : <uv link folder> : /usr/bin : /bin, with no claude stand-in in it. The machine row's 'claude --version' would therefore run a claude installed in /usr/bin or /bin whenever these tests run outside the queue. This was read in the code and not played: ls /usr/bin/claude /bin/claude reports 'No such file or directory' on the worker. The file is not on co-final-product-185's lines. Every other whole-doctor caller of tests/unit/_doctor_support.py's doctor helpers passes a make_home home.",
+  "proposed_resolution": "In tests/unit/test_hub_state_status.py, both sup.doctor calls take a home made by the helper: home=sup.make_home(tmp_path / \"doctor\"), with one home shared by the test. Then the refusing stand-in in <home>/standins shadows a system-wide claude. Add one assertion in test_s_doctor: shutil.which(\"claude\", path=sup.base_environ(home)[\"PATH\"]) == str(home / \"standins\" / \"claude\"). Add a break row that puts home=tmp_path back in test_s_doctor and turns that assertion red.",
+  "packages": ["CO2"],
+  "on_slice_path": false
+ }
+]

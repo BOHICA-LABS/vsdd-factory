@@ -1,0 +1,22 @@
+[
+ {
+  "id": "orch1083-no-stand-in-claude-in-make-home",
+  "file": "next/tests/unit/_doctor_support.py",
+  "old": "    standins_dir = home / \"standins\"\n    standins_dir.mkdir(parents=True, exist_ok=True)\n    claude = standins_dir / \"claude\"\n    claude.write_text(REFUSING_CLAUDE_BODY, encoding=\"utf-8\")\n    claude.chmod(claude.stat().st_mode | stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH)",
+  "new": "",
+  "tests": [
+   "tests/unit/test_doctor_project.py::test_sentinel_claude_behind_the_standins_never_runs"
+  ],
+  "why": "ORCH-1083's helper defence taken out again: with no stand-in named claude in the home's standins folder, the sentinel behind the stand-ins is the first claude on the child PATH, the doctor's version read runs it, its marker is written and the test's 'the sentinel never ran' assertion turns red"
+ },
+ {
+  "id": "orch1083-c1-usr-bin-before-the-standins",
+  "file": "next/tests/unit/_doctor_support.py",
+  "old": "        \"PATH\": path or str(Path(home) / \"standins\") + os.pathsep\n        + uv_bin_dir() + os.pathsep + \"/usr/bin:/bin\",",
+  "new": "        \"PATH\": path or \"/usr/bin:/bin\" + os.pathsep\n        + str(Path(home) / \"standins\") + os.pathsep\n        + uv_bin_dir() + os.pathsep + \"/usr/bin:/bin\",",
+  "tests": [
+   "tests/unit/test_doctor_project.py::test_sentinel_claude_behind_the_standins_never_runs"
+  ],
+  "why": "C1-1: the sentinel test derives its child PATH from base_environ's own default precisely so the order the guard relies on is measured. With /usr/bin:/bin moved before the standins folder, the derived PATH puts the sentinel's claude in front of the home's stand-in, the doctor's version read runs the sentinel, its marker is written and the test's 'the sentinel never ran' assertion turns red. Anchored on the first line of the PATH expression so row B2 of co_final_product_110_breaks.json keeps its anchor (the continuation line stands unchanged in this row's new)."
+ }
+]

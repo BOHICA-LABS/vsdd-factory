@@ -7,6 +7,7 @@ D7's report question.
 from __future__ import annotations
 
 import json
+import os
 import subprocess
 
 import pytest
@@ -52,6 +53,42 @@ def run_doctor(root, home):
     # tty=True: no caller key on a terminal unmeasures hooks.live (D4)
     code, out, err = sup.doctor(root, "doctor", "--json", home=home, tty=True)
     return code, (json.loads(out) if out.strip().startswith("{") else None), err
+
+
+def test_sentinel_claude_behind_the_standins_never_runs(tmp_path, home):
+    """ORCH-1083: the home's refusing stand-in ``claude`` shadows every
+    claude behind the stand-ins on the ``PATH``. A sentinel named ``claude``
+    in a temp folder behind them — the place a claude installed in the
+    system's program folders would be reached from — never runs: its marker
+    stays unwritten, and the doctor's machine row reads no version at all
+    (the stand-in answers no version, the sentinel is never asked)."""
+    sentinel_dir = tmp_path / "system-bin"
+    marker = tmp_path / "sentinel-claude-ran"
+    sentinel_dir.mkdir()
+    standin = sentinel_dir / "claude"
+    standin.write_text(f'#!/bin/sh\nprintf ran >> "{marker}"\nexit 1\n',
+                       encoding="utf-8")
+    standin.chmod(standin.stat().st_mode | 0o755)
+    # the order under test is base_environ's OWN default PATH: the stand-ins
+    # first, /usr/bin:/bin last. The sentinel folder is spliced in directly
+    # behind /usr/bin:/bin — the place a claude installed in the system's
+    # program folders would be reached from — so the test measures the real
+    # order base_environ builds, not a PATH of its own invention (ORCH-1083,
+    # C1-1). Held: exactly one /usr/bin:/bin in the default to splice behind.
+    default = sup.base_environ(home)["PATH"]
+    assert default.count("/usr/bin:/bin") == 1
+    behind = default.replace("/usr/bin:/bin",
+                             str(sentinel_dir) + os.pathsep + "/usr/bin:/bin")
+    # the session source answers nothing: the PATH's stand-in is the question
+    code, out, err = sup.doctor(
+        None, "doctor", "--json", home=home,
+        environ={"PATH": behind, "CLAUDE_CODE_EXECPATH": ""}, tty=True)
+    assert code == 0, err
+    built = json.loads(out)
+    line = sup.find_line(built, "machine.claude")
+    assert line["status"] == "unmeasured", line
+    assert "no Claude Code version to read" in line["summary"], line
+    assert not marker.exists(), "the sentinel claude ran: no stand-in shadows it"
 
 
 def _selftest_all_blocked(plugin_root, environ):
