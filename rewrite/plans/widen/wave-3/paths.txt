@@ -6465,3 +6465,20 @@ co-final-spec-12  hunk rewrite/spec/topics/hotfix-cycle.md
 
 # co-final-product-118, its further pass (the report of 2026-12-06, ORCH-1031): a landed test of team-handoff plants a git fault at 'the second call' of artifacts.changed_paths, which the unit's sync now calls once more; held by nobody (U/.orch/sweeps/holders_of.py at 21:06).
 co-final-product-118  hunk next/tests/unit/test_team_handoff_release.py
+
+# The round fix-gate-guard-blocks (2026-12-06; cut from the stack's top, above fix-gate-guard-depth): two entries of one block
+# on landed code. ORCH-530 part (h) and ORCH-531: a driver line or an approval line joined with another
+# command passed the hooks unmarked and undecided. The gate guard blocks it for the main session, code
+# not_alone, with the line to run alone; the marker and the approval are not widened. A test file and a table
+# of the round's own; two rows of the rule's case table; one bullet of the rule's page and one clause of
+# topics/caller-identity.md. hooks/caller.py and hooks/main.py are read and are not on these lines.
+# With them, by the orchestrating session's ruling of 2026-12-06: ORCH-1029: a call the gate guard refuses is refused
+# directly behind `uv run`, `uvx` and `uv tool run` (the program word behind the runner's own options is judged as the
+# segment's program; never wider); and ORCH-1030: the page's open list written once, true of the round's tree.
+fix-gate-guard-blocks  own  rewrite/findings/outcomes/fix-gate-guard-blocks*.json
+fix-gate-guard-blocks  own  next/tests/hooks/test_fix_gate_guard_blocks.py
+fix-gate-guard-blocks  own  next/tests/hooks/fix_gate_guard_blocks_breaks.json
+fix-gate-guard-blocks  hunk next/plugins/vsdd-factory/py/vsdd/rules/gate_guard.py
+fix-gate-guard-blocks  hunk rewrite/spec/rules/gate-guard.md
+fix-gate-guard-blocks  hunk rewrite/spec/topics/caller-identity.md
+fix-gate-guard-blocks  hunk next/tests/hooks/cases/gate-guard.toml
