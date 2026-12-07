@@ -7365,3 +7365,6 @@ fix-release-retro-day  hunk next/tests/unit/test_wf_release_seam.py
 fix-release-retro-day  hunk next/tests/unit/test_wf_release_rows.py
 fix-release-retro-day  hunk next/tests/unit/wf_release_breaks.json
 fix-release-retro-day  hunk next/tests/unit/co_late_plugin_texts_breaks.json
+
+# co-final-product-101, THE PATH LINE OWED BEFORE THE CUT OF co-final-product-101-r4 (written at 14:15 on 2026-12-07 by the fork that made the generator co_final_product_101_r4.py; the ruling's (K2) asks the form of a page's name of the baseline's writer, and the writer has no function that says it: the pass adds one function and one call there; holders of the file at that minute: none; add it with: python3 -B U/.orch/add_paths.py 3 <this file>, then rename this file paths-added-for-the-pass.txt).
+co-final-product-101  hunk next/plugins/vsdd-factory/py/vsdd/gates/baseline.py
