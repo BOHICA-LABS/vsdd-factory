@@ -28,6 +28,12 @@ const CHANGED_BEFORE = 'Changed in this round before you:'
 const CLAIM_FILES = 'A claim\'s `files` are the paths its fix wrote: read them with the claim\'s place before you answer it.'
 
 const namesOf = (run) => (run.calls || []).map((c) => /^([^·]*) · ([a-z0-9-]+)/.exec(c.label || '')?.[2])
+// The gate clerk's labels, the retry marker kept: the second ask runs through relay() itself,
+// which carries its own one retry on a lost key, so a passing answer without the items is asked
+// up to three times in all (fix-spec-loop-handovers-C2-1, measured on the mark ecfcc602).
+const gateLabels = (run) => (run.calls || [])
+  .filter((c) => c.agentType === 'vsdd-factory:clerk' && /gate spec/.test((c.prompt || '').split('\n').pop()))
+  .map((c) => / · ([a-z0-9-]+(?: \(retry\))?)/.exec(c.label || '')?.[1])
 const indexOfName = (run, name) => namesOf(run).indexOf(name)
 const promptOf = (run, name) => (run.calls || []).find((c) => (c.label || '').includes(` · ${name} `))?.prompt || ''
 // The task proper: the prompt up to the platform's own lines that follow it.
@@ -271,7 +277,7 @@ test('orch-685: the relay after a fix round asks once more for the review items 
   assert.equal(run.result.verdicts[0].outcome, 'converged', 'the loop broke')
 })
 
-test('orch-685: twice without the items, the run names the lost key', async () => {
+test('orch-685: three asks without the items, the run names the lost key', async () => {
   const run = await runSpec({
     limits: { passes: 3 },
     checks: [checkResult(), checkResult({ metrics: {} }), checkResult({ metrics: {} })],
@@ -362,6 +368,52 @@ test('orch-685: the checks relay before the review asks once more for the items,
   assert.equal(firstAsk.length, 2, `the checks relay was not asked twice for its items: ${JSON.stringify(names)}`)
   assert.ok(names.includes('review-product-l1-p1'), `the review never ran: ${run.result.summary}`)
   assert.equal(run.result.verdicts[0].outcome, 'converged', 'the loop broke')
+})
+
+// fix-spec-loop-handovers-C2-1/C2-2: the second ask is relay() itself, so a passing answer
+// without the items is asked up to three times (the relay's own retry answers the third), the
+// lost-key line - never the script's own M1 - ends a run whose clerk never prints the items,
+// and the `g.passed` half of the guards takes a failing answer on its first ask.
+test('orch-685: a relay that always loses the items is asked three times and ends with the lost key, not M1', async () => {
+  const run = await runSpec({
+    limits: { passes: 3 },
+    checks: [checkResult({ metrics: {} })],
+  })
+  assert.deepEqual(gateLabels(run), ['checks', 'checks', 'checks (retry)'],
+    `the gate clerk labels are not the three asks: ${JSON.stringify((run.calls || []).map((c) => c.label))}`)
+  assert.match(run.result.summary, /The clerk's relay lost metrics\.items\./, `the summary is not the lost-key line: ${run.result.summary}`)
+  assert.ok(!run.result.summary.includes('printed no review items'), `the summary is the script's own M1 line: ${run.result.summary}`)
+})
+
+test('orch-685: the checks relay loses the items twice and the third ask carries the review', async () => {
+  const run = await runSpec({
+    limits: { passes: 3 },
+    checks: [checkResult({ metrics: {} }), checkResult({ metrics: {} }), checkResult()],
+    findings: {
+      'review-product-l1-p1': [finding({ key: 'code:specs:c3t', location: { path: '.factory/specs/product/BC-1.md' } })],
+    },
+    claims: { 'review-product-l1-p2': [{ key: 'code:specs:c3t', outcome: 'resolved' }] },
+  })
+  assert.deepEqual(gateLabels(run), ['checks', 'checks', 'checks (retry)', 'checks-l1-p1'],
+    `the gate clerk labels are not the measured asks: ${JSON.stringify((run.calls || []).map((c) => c.label))}`)
+  assert.ok(namesOf(run).includes('review-product-l1-p1'), `the review never ran: ${run.result.summary}`)
+  assert.equal(run.result.verdicts[0].outcome, 'converged', 'the loop broke')
+})
+
+test('orch-685: a failing re-check whose metrics lack the items is taken on its first ask', async () => {
+  const run = await runSpec({
+    limits: { passes: 3 },
+    checks: [
+      checkResult(),
+      checkResult({ passed: false, sha: '', findings: [], failures: ['f9'], metrics: { scope: 'full', part: '', files: 4, warnings: 0, walled: 0 } }),
+    ],
+    findings: {
+      'review-product-l1-p1': [finding({ key: 'code:specs:f9c', location: { path: '.factory/specs/product/BC-1.md' } })],
+    },
+  })
+  assert.deepEqual(gateLabels(run), ['checks', 'checks-l1-p1'],
+    `the failing re-check was asked again: ${JSON.stringify((run.calls || []).map((c) => c.label))}`)
+  assert.match(run.result.summary, /f9/, `the summary lost the failure line: ${run.result.summary}`)
 })
 
 // ---------------------------------------------- fix-spec-loop-handovers-C1-1: the hand-over guards

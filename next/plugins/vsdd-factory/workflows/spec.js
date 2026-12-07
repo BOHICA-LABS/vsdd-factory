@@ -4723,8 +4723,9 @@ const shownPath = (p) => shown({ location: { path: String(p) } })
 // The second ask of the two whole-set check relays whose readers read `metrics.items` (the check
 // before the review and the check after a fix round): it is held to this schema, whose first
 // anyOf branch - the one the prelude's lostKey reads - requires `metrics` and, inside it,
-// `items`, so a passing answer that lost the review items is asked once more and a second miss
-// ends with the lost key's name (ORCH-685). Only a passing answer takes it: a refused or failing
+// `items`, so a passing answer that lost the review items is asked again, with the relay's own
+// one retry, and when that answer too lacks them the run ends with the lost key's name
+// (ORCH-685): up to three asks in all. Only a passing answer takes it: a refused or failing
 // answer is taken on its first ask, with its own error or failure line. The second branch is the
 // generated S_GATE, so every answer the gate legitimately prints stays valid for the caller's
 // schema check; built here in the script's own body - the generated schemas and the prelude are

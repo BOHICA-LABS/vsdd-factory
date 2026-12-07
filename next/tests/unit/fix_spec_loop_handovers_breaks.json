@@ -229,5 +229,27 @@
     ],
     "runner": "node",
     "why": "The empty quoted string is printed again: a relay's error of two quote characters counts as speech, the done summary ends with a quoted nothing, and the summary case fails (ORCH-685 part 2, ORCH-686's note c)."
+  },
+  {
+    "id": "review-passed-guard-alone-dropped",
+    "file": "next/plugins/vsdd-factory/workflows/spec.js",
+    "old": "        if (g.ok && g.passed && !itemsOf(g)) g = await relay(relayName, UNIT, `vsdd gate spec${cyc} --wait 540 --json`, GATE_WITH_ITEMS, 'Review')",
+    "new": "        if (g.ok && !itemsOf(g)) g = await relay(relayName, UNIT, `vsdd gate spec${cyc} --wait 540 --json`, GATE_WITH_ITEMS, 'Review')",
+    "tests": [
+      "tests/workflows/fix_spec_loop_handovers.test.mjs"
+    ],
+    "runner": "node",
+    "why": "The passed half of the guard is dropped at the relay after a fix round: a failing re-check whose metrics lack the items is asked again for its items, the run ends with the lost-key line instead of the failure's own line, and the failing-re-check case fails (ORCH-685, fix-spec-loop-handovers-C2-2)."
+  },
+  {
+    "id": "checks-second-ask-on-gate-schema",
+    "file": "next/plugins/vsdd-factory/workflows/spec.js",
+    "old": "      if (g.ok && g.passed && !itemsOf(g)) g = await relay(relayName, UNIT, `vsdd gate spec${cyc} --wait 540 --json`, GATE_WITH_ITEMS, 'Checks')",
+    "new": "      if (g.ok && g.passed && !itemsOf(g)) g = await relay(relayName, UNIT, `vsdd gate spec${cyc} --wait 540 --json`, S_GATE, 'Checks')",
+    "tests": [
+      "tests/workflows/fix_spec_loop_handovers.test.mjs"
+    ],
+    "runner": "node",
+    "why": "The second ask at the 'checks' relay is held to the gate's own schema alone: a passing answer without the items passes it, the run ends with M1 instead of the lost-key line, and the three-asks case fails (ORCH-685, fix-spec-loop-handovers-C2-1 and C2-2)."
   }
 ]

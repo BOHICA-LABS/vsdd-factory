@@ -185,10 +185,10 @@ service-clone creation move to `plan` and to ordinary stories.
   told, as paths only, what the round's earlier fix steps wrote. A claim the reviewers hear
   carries `files`, the paths its fix wrote; a held claim carries none. The two whole-set check
   relays (the check before the review and the check after a fix round) relay on the gate's own
-  schema; a check that passes without `metrics.items` in its answer is asked once more under the
-  same step name, held to the items schema, and a second loss ends the run with the lost key's
-  name; an answer the gate refused or failed is taken on its first ask, with its own error or
-  failure line.
+  schema; a check that passes without `metrics.items` in its answer is asked again under the
+  same step name, held to the items schema, with the relay's own one retry; when that answer
+  too lacks them the run ends with the lost key's name; an answer the gate refused or failed is
+  taken on its first ask, with its own error or failure line.
   The scenario loop's fixer is the product-owner (`fix-scenarios-l1-p<k>`, method
   `holdout-scenarios`), its reviewer the scenario-reviewer (`review-scenarios-l1-p<k>`), and its
   items and commit come from the passing `vsdd gate spec --only scenarios` of the scenarios step -
