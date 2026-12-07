@@ -6350,3 +6350,20 @@ fix-wave-read-permits  hunk next/plugins/vsdd-factory/py/vsdd/rules/write_scopes
 # co-final-product-112, at its report (19:44 on 2026-12-06): the two files its second pass changed off its lines (co-final-product-112-C2-1); every other holder of either file is landed (team-core, team-sync; lint, fix-spec-assessments, fix-staging-paths, release-tools) and no unit at work or waiting changes either (U/.orch/sweeps/holders_of.py at 19:27).
 co-final-product-112  hunk rewrite/spec/schemas/clone.schema.json
 co-final-product-112  hunk next/tests/lint/test_seam_2_schema_names.py
+
+# The round co-final-product-127 (2026-12-06; a last round of the close-out, cut from the stack's top): what the record left to the close-out in product files and their tests: two method texts on the path of a real ingest and of a project with flags on, the copy reader of the launch record, the lint of the test plugins, and the entries their holders have freed.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+co-final-product-127  own  rewrite/findings/outcomes/co-final-product-127*.json
+co-final-product-127  own  next/tests/unit/test_co_final_product_127_round.py
+co-final-product-127  own  next/tests/unit/co_final_product_127_breaks.json
+co-final-product-127  hunk next/plugins/vsdd-factory/py/vsdd/state/toolchain.py
+co-final-product-127  hunk next/tests/unit/test_co_final_product_71_round.py
+co-final-product-127  hunk next/tests/unit/co_final_product_71_breaks.json
+co-final-product-127  hunk next/tests/unit/test_fix_toolchain_source_catch_all.py
+co-final-product-127  hunk next/tests/unit/fix_toolchain_source_catch_all_breaks.json
+
+# co-final-product-107, at its report (20:27 on 2026-12-06): the platform facts page gained the paragraph on the session's grep; scope names it OUTSIDE; nobody else holds it (the report's holders_of.py).
+co-final-product-107  hunk rewrite/spec/topics/hook-platform-facts.md
+
+# co-final-product-76, the repair of its join's red (co-final-product-76-J1, 20:28 on 2026-12-06): the landed test of co-final-product-49 plants its I/O error on Path.read_text, which the unit's reader no longer calls; co-final-product-49's own file, landed, held by nobody (U/.orch/sweeps/holders_of.py).
+co-final-product-76  hunk next/tests/unit/test_co_final_product_49_round.py
