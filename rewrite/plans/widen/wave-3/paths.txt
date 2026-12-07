@@ -6979,3 +6979,19 @@ co-final-product-210  hunk rewrite/spec/topics/human-stops.md
 # co-final-product-158: the two files its second pass changed outside its lines (the judge's test file: the five pins of test_merge_forms_tie; the judge's file: one comment, no line of code) and the report's tests-only repair in the first of them; both are held by fix-green-judge-request-effect too (three-way merge played: no stop).
 co-final-product-158  hunk next/tests/unit/test_proof_green_checks.py
 co-final-product-158  hunk next/tests/e2e/proofs/green_checks.py
+
+# co-final-product-150, PATH LINES OWED BEFORE THE CUT OF co-final-product-150-r2 ((Y4) of the ruling: the status's schema, the plugin's generated copy of it and the status's page; written by the fork that made the generator; add them with add_paths.py 3, then rename this file paths-added-r2.txt).
+co-final-product-150  hunk rewrite/spec/schemas/status.schema.json
+co-final-product-150  hunk next/plugins/vsdd-factory/schemas/status.schema.json
+co-final-product-150  hunk rewrite/spec/topics/status-report.md
+
+# The round co-final-product-154 (2026-12-07; a last round of the close-out, cut from the stack's top): what the record left to the close-out in product files and their tests: two method texts on the path of a real ingest and of a project with flags on, the copy reader of the launch record, the lint of the test plugins, and the entries their holders have freed.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+co-final-product-154  own  rewrite/findings/outcomes/co-final-product-154*.json
+co-final-product-154  own  next/tests/unit/test_co_final_product_154_round.py
+co-final-product-154  own  next/tests/unit/co_final_product_154_breaks.json
+co-final-product-154  hunk next/plugins/vsdd-factory/py/vsdd/state/commits.py
+co-final-product-154  hunk next/plugins/vsdd-factory/py/vsdd/state/status_checks.py
+co-final-product-154  hunk next/tests/unit/test_co_final_product_43_round.py
+co-final-product-154  hunk next/tests/unit/co_final_product_43_breaks.json
+co-final-product-154  hunk next/tests/unit/run_leftovers_breaks.json
