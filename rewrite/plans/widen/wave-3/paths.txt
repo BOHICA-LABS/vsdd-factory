@@ -7368,3 +7368,12 @@ fix-release-retro-day  hunk next/tests/unit/co_late_plugin_texts_breaks.json
 
 # co-final-product-101, THE PATH LINE OWED BEFORE THE CUT OF co-final-product-101-r4 (written at 14:15 on 2026-12-07 by the fork that made the generator co_final_product_101_r4.py; the ruling's (K2) asks the form of a page's name of the baseline's writer, and the writer has no function that says it: the pass adds one function and one call there; holders of the file at that minute: none; add it with: python3 -B U/.orch/add_paths.py 3 <this file>, then rename this file paths-added-for-the-pass.txt).
 co-final-product-101  hunk next/plugins/vsdd-factory/py/vsdd/gates/baseline.py
+
+# The round co-final-product-155 (2026-12-07; a last round of the close-out, cut from the stack's top): what the record left to the close-out in product files and their tests: two method texts on the path of a real ingest and of a project with flags on, the copy reader of the launch record, the lint of the test plugins, and the entries their holders have freed.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+co-final-product-155  own  rewrite/findings/outcomes/co-final-product-155*.json
+co-final-product-155  own  next/tests/unit/test_co_final_product_155_round.py
+co-final-product-155  own  next/tests/unit/co_final_product_155_breaks.json
+co-final-product-155  hunk next/plugins/vsdd-factory/py/vsdd/state/spikes.py
+co-final-product-155  hunk next/tests/unit/test_team_mint_spike.py
+co-final-product-155  hunk next/tests/unit/team_mint_breaks.json
