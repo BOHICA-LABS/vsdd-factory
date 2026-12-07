@@ -651,3 +651,9 @@ team-delivery  hunk  next/tests/unit/hub_deliver_breaks.json
 # team-delivery, the repair of its join's red (team-delivery-J1 and team-delivery-J2; found at 22:27 on 2026-12-06, repaired by a fork at 22:36): two landed tests pin what the unit's plan changes (the gh double's rows; the adversary's task line of the wave script); both files are held by nobody (U/.orch/sweeps/holders_of.py at 22:33).
 team-delivery  hunk next/tests/unit/test_delivery_pr_double.py
 team-delivery  hunk next/tests/unit/test_fix_story_owner_sentence.py
+
+# hand-commits, its sync round widen-hand-commits-r3 (2026-12-07): one landed table of another unit whose row the join leaves
+# standing twice (flags_story_breaks.json::vdg-not-checkable-covers: its `old` stands 2 times in state/verdicts.py on the joined
+# tree: the unit's verdicts.py holds the same text in a second place); nobody holds the file (U/.orch/sweeps/holders_of.py at 00:18).
+hand-commits  hunk next/tests/unit/flags_story_breaks.json
+
