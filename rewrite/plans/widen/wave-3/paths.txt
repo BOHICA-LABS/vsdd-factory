@@ -7110,3 +7110,6 @@ co-final-product-208  hunk rewrite/spec/commands/env-stop.md
 co-final-product-175  hunk next/plugins/vsdd-factory/methods/ui-implementation.md
 co-final-product-175  hunk next/plugins/vsdd-factory/methods/data-migration.md
 co-final-product-175  hunk next/plugins/vsdd-factory/methods/port-translation.md
+
+# fix-hosted-15: WAY A of the confirmer's entry fix-hosted-15-C2-1 (the orchestrating session's to rule): the hunk of the shared file next/tests/conftest.py that the round's second pass made off the unit's lines (126 lines: the suite-wide refusal of creating an entry whose name is no UTF-8: two imports, the install in pytest_configure, the restore in pytest_sessionfinish, _refuse_non_utf8_name and _install_non_utf8_name_refusal). Nobody else holds the file now (python3 -B U/.orch/sweeps/holders_of.py next/tests/conftest.py at 08:03 on 2026-12-07: changed in this unit's worktree alone; no path line of a unit that stands or is to be cut); ten landed units hold hunks of it. Add with python3 -B U/.orch/add_paths.py 3 <this file>, then rename it paths-added-at-the-report.txt.
+fix-hosted-15  hunk next/tests/conftest.py
