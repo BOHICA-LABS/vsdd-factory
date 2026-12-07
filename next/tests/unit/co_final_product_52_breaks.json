@@ -1,0 +1,248 @@
+[
+ {
+  "id": "wb52-create-row-never-consults",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/spikes.py",
+  "old": "                return _success(\"opened\", target, target[\"id\"], None)\n            if outcome == \"cached_or_create\" or outcome == \"create\":",
+  "new": "                return _success(\"opened\", target, target[\"id\"], None)\n            if outcome == \"cached_or_create\":",
+  "tests": [
+   "tests/unit/test_co_final_product_52_round.py::test_reask_answers_from_the_requested_named_spike"
+  ],
+  "why": "the quick open's create row consults no cache, so the step's re-ask after the named spike closed opens a second entry again and the repair test's cached answer is a fresh opened"
+ },
+ {
+  "id": "wb52-named-leg-cut",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/spikes.py",
+  "old": "        for name, opened in _requested_spike_names(project, asker):",
+  "new": "        for name in []:",
+  "tests": [
+   "tests/unit/test_co_final_product_52_round.py::test_reask_answers_from_the_requested_named_spike",
+   "tests/unit/test_co_final_product_52_round.py::test_walled_named_spike_answers_a_reader_only"
+  ],
+  "why": "the named-spike leg cut out of the cache: the decision's requested spike is named by nothing, so the re-ask opens anew and both the repair test and the walled reader leg fail"
+ },
+ {
+  "id": "wb52-verdict-guard",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/spikes.py",
+  "old": "            if entry is None or entry[\"verdict\"] not in ANSWERED_VERDICTS:\n                continue",
+  "new": "            if entry is None:\n                continue",
+  "tests": [
+   "tests/unit/test_co_final_product_52_round.py::test_no_other_spike_answers"
+  ],
+  "why": "the named entry's verdict is no longer demanded, so the open spike the newest decision requested raises not_recorded inside the named leg, whose one catch answers nothing for the whole walk, and the older decision's closed spike never answers — the re-ask opens where the repair answers cached"
+ },
+ {
+  "id": "wb52-walls-guard",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/spikes.py",
+  "old": "            if entry_walled(entry) and not every_reads:\n                continue\n            if covers(entry[\"read_deny\"], asker_deny):",
+  "new": "            if entry_walled(entry) and not every_reads:\n                continue\n            if True:",
+  "tests": [
+   "tests/unit/test_co_final_product_52_round.py::test_walled_named_spike_answers_a_reader_only"
+  ],
+  "why": "the covers rule of the named leg dropped: a code-reviewer's re-ask, whose row denies classes the named entry's read_deny does not hold, is answered from the named spike where the walls test opens a fresh experiment"
+ },
+ {
+  "id": "wb52-newest-of-the-name",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/spikes.py",
+  "old": "            # finding would refuse; here it travels as every cached answer's.\n            matches = [e for e in _entries(project) if e[\"name\"] == name]\n            entry = matches[-1] if matches else None",
+  "new": "            # finding would refuse; here it travels as every cached answer's.\n            matches = [e for e in _entries(project) if e[\"name\"] == name]\n            entry = matches[0] if matches else None",
+  "tests": [
+   "tests/unit/test_co_final_product_52_round.py::test_newest_settled_name_and_newest_entry_answer"
+  ],
+  "why": "the oldest entry of the name answers instead of the newest, so the two-round test's re-ask is answered from the first closed entry where the newest must answer"
+ },
+ {
+  "id": "wb52-newest-settled-sort",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/spikes.py",
+  "old": "    found.sort(key=lambda row: (row[0], row[1], row[2]), reverse=True)",
+  "new": "    found.sort(key=lambda row: (row[0], row[1], row[2]), reverse=False)",
+  "tests": [
+   "tests/unit/test_co_final_product_52_round.py::test_newest_settled_name_and_newest_entry_answer"
+  ],
+  "why": "the settled decisions of the unit's id are walked oldest first, so the earliest round's spike answers the re-ask where the newest-settled name must"
+ },
+ {
+  "id": "wb52-question-match",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/spikes.py",
+  "old": "            limited = _limited_question(project, asker, opened)\n            if not normalise(limited) or question_hash(limited) != hash_of:\n                continue",
+  "new": "            if False:\n                continue",
+  "tests": [
+   "tests/unit/test_co_final_product_52_round.py::test_only_the_units_reask_is_answered",
+   "tests/unit/test_co_final_product_52_round.py::test_no_other_spike_answers"
+  ],
+  "why": "the question match dropped from the named leg: every later ask of the unit is answered from the requested spike, the wider route the round's check measured — another step's question, a later run's question and another unit's step are all handed the finding"
+ },
+ {
+  "id": "wb52-full-listing",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/spikes.py",
+  "old": "    for cycle in _decision_cycles(project):\n        try:\n            record = decision_read(project, f\"{decision_id}@{cycle}\")\n        except StoreRefused:\n            continue\n        if record.get(\"choice\") != \"open-spike\":\n            continue",
+  "new": "    from .decisions import decisions_list\n    for _qualified, record in decisions_list(project, kind=\"blocked\"):\n        cycle = _qualified.split(\"@\")[1]\n        if record.get(\"id\") != decision_id or record.get(\"choice\") != \"open-spike\":\n            continue",
+  "tests": [
+   "tests/unit/test_co_final_product_52_round.py::test_a_corrupt_sibling_decision_stops_nothing"
+  ],
+  "why": "the full listing of every unit's blocked decisions restored: the leg then reads the sibling record that does not parse, its one catch answers nothing for it, and the unit's own re-ask opens where the repair answers cached"
+ },
+ {
+  "id": "wb52-render-create-clause",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/spikes.py",
+  "old": "                raise SpikeRefused(\"exists\", needless)\n            if outcome == \"cached_or_create\" or outcome == \"create\":",
+  "new": "                raise SpikeRefused(\"exists\", needless)\n            if outcome == \"cached_or_create\":",
+  "tests": [
+   "tests/unit/test_co_final_product_52_round.py::test_team_mint_answers_the_requested_spike_too"
+  ],
+  "why": "the mint's render consults the cache on a create row no more: a clone whose ledger is behind mints a second entry beside the named spike the fetch carries, where the locked block answers cached"
+ },
+ {
+  "id": "wb52-finals-filter-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/spikes.py",
+  "old": "    final = [\n        record\n        for record in records\n        if any(record is held for held in finals.values())\n    ]",
+  "new": "    final = list(records)",
+  "tests": [
+   "tests/unit/test_co_final_product_52_round.py::test_three_attempts_and_the_decision_from_the_third"
+  ],
+  "why": "the finals filter taken out: the first needs_spike record in the limited run's path order — attempt 1's question, which the unit's record did not carry when the limit met — stands for attempt 3's, so the re-ask of attempt 3's question opens where the repair answers cached"
+ },
+ {
+  "id": "wb52-ended-test-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/spikes.py",
+  "old": "        ended = str(record.get(\"ended\", \"\") or \"\")\n        if ended == \"\" or ended < opened:\n            continue",
+  "new": "        ended = str(record.get(\"ended\", \"\") or \"\")\n        if False:\n            continue",
+  "tests": [
+   "tests/unit/test_co_final_product_52_round.py::test_the_ask_inside_the_limited_run_is_as_the_base",
+   "tests/unit/test_co_final_product_52_round.py::test_a_limited_run_never_ended_is_as_the_base"
+  ],
+  "why": "the ended test taken out: the asker's own live run becomes a candidate the leg reads as it stands, so the asks inside the limited run — a later attempt and a step sorting before stored there, and a limited run that never ended — are answered from the named spike where the base opens"
+ },
+ {
+  "id": "wb52-start-test-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/spikes.py",
+  "old": "        if not (start and start < opened):\n            continue",
+  "new": "        if not start:\n            continue",
+  "tests": [
+   "tests/unit/test_co_final_product_52_round.py::test_a_later_run_of_the_unit_does_not_move_the_pick"
+  ],
+  "why": "the start test taken out: a later run of the unit that ended stands in for the run that met the limit, so the limited question opens where the repair answers cached and the later record's own question is answered where the base opens"
+ },
+ {
+  "id": "wb52-workflow-filter-back",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/spikes.py",
+  "old": "    for record in runs_list(project):",
+  "new": "    for record in runs_list(project, workflow=workflow):",
+  "tests": [
+   "tests/unit/test_co_final_product_52_round.py::test_a_wave_run_holding_the_records_answers",
+   "tests/unit/test_co_final_product_52_round.py::test_a_maintain_run_holding_the_records_answers",
+   "tests/unit/test_co_final_product_52_round.py::test_a_waves_limit_reasked_from_a_story_run"
+  ],
+  "why": "the run record's workflow filter back: the wave's and the maintain's own runs are measured again where the run the leg reads is the newest run in the window that holds the asker unit's records, so the wave and maintain worlds open where the repair answers cached"
+ },
+ {
+  "id": "wb52-catch-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/spikes.py",
+  "old": "    except Exception:\n        # The leg's one catch (no list of kinds): a record it reads that does\n        # not parse answers nothing — the ask goes on as on the base.\n        return None",
+  "new": "    except Exception:\n        raise",
+  "tests": [
+   "tests/unit/test_co_final_product_52_round.py::test_damaged_records_stop_nothing"
+  ],
+  "why": "the leg's one catch taken out: a record the leg reads that does not parse — the unit's own decision record, another run's record, the limited run's own record, a sibling step record of the unit — raises out of the ask again and the ask exits 2 where the repair opens as on the base"
+ },
+ {
+  "id": "wb52-ended-before-opened-back",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/spikes.py",
+  "old": "        ended = str(record.get(\"ended\", \"\") or \"\")\n        if ended == \"\" or ended < opened:\n            continue",
+  "new": "        ended = str(record.get(\"ended\", \"\") or \"\")\n        if ended == \"\":\n            continue",
+  "tests": [
+   "tests/unit/test_co_final_product_52_round.py::test_an_ended_before_the_decision_run_never_stands_in",
+   "tests/unit/test_co_final_product_52_round.py::test_a_clone_runs_own_old_record_stands_down"
+  ],
+  "why": "the window's second half dropped: a run of the unit that ended before the decision's opened stamp stands in for the run that met the limit again, so the question its record carried is answered from the named spike where the base opens"
+ },
+ {
+  "id": "wb52-no-final-move-on",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/spikes.py",
+  "old": "    if len(holding) != 1:\n        return \"\"\n    records = holding[0]\n    finals: dict[str, dict] = {}\n    for record in records:\n        name = str((record.get(\"step\") or {}).get(\"name\", \"\") or \"\")\n        attempt = (record.get(\"step\") or {}).get(\"attempt\", 0)\n        held = finals.get(name)\n        if held is None or attempt >= (held.get(\"step\") or {}).get(\"attempt\", 0):\n            finals[name] = record\n    final = [\n        record\n        for record in records\n        if any(record is held for held in finals.values())\n    ]\n    for record in final:\n        if str(record.get(\"status\", \"\")) == \"needs_spike\":\n            request = record.get(\"spike_request\") or {}\n            return str(request.get(\"question\", \"\") or \"\")\n    return \"\"",
+  "new": "    if False:\n        return \"\"\n    for records in holding:\n        finals: dict[str, dict] = {}\n        for record in records:\n            name = str((record.get(\"step\") or {}).get(\"name\", \"\") or \"\")\n            attempt = (record.get(\"step\") or {}).get(\"attempt\", 0)\n            held = finals.get(name)\n            if held is None or attempt >= (held.get(\"step\") or {}).get(\"attempt\", 0):\n                finals[name] = record\n        final = [\n            record\n            for record in records\n            if any(record is held for held in finals.values())\n        ]\n        for record in final:\n            if str(record.get(\"status\", \"\")) == \"needs_spike\":\n                request = record.get(\"spike_request\") or {}\n                return str(request.get(\"question\", \"\") or \"\")\n        continue",
+  "tests": [
+   "tests/unit/test_co_final_product_52_round.py::test_no_final_needs_spike_answers_nothing"
+  ],
+  "why": "the walk moves on to an older run when the run it reads holds no final needs_spike record, and the older run's question is served where the leg answers nothing and the base opens; the count guard is set aside with it, for the narrowing answers nothing where two runs of the window hold the unit's records and the break must let the walk reach the older run to show the serving"
+ },
+ {
+  "id": "wb52-finals-order-reversed",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/spikes.py",
+  "old": "    for record in final:",
+  "new": "    for record in reversed(final):",
+  "tests": [
+   "tests/unit/test_co_final_product_52_round.py::test_the_leg_picks_the_record_the_row_opens_from"
+  ],
+  "why": "the finals walked last by path first: in a run whose finals hold two needs_spike records the leg answers the later name's question where unit_outcome.blocked_row opens the decision from the first by path"
+ },
+ {
+  "id": "wb52-no-records-stops",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/spikes.py",
+  "old": "        found = steps_list(project, run_id, workflow=workflow, subject=subject)\n        if found:\n            holding.append(found)",
+  "new": "        found = steps_list(project, run_id, workflow=workflow, subject=subject)\n        if not found:\n            return \"\"\n        holding.append(found)",
+  "tests": [
+   "tests/unit/test_co_final_product_52_round.py::test_another_storys_run_between_limit_and_decision"
+  ],
+  "why": "a run of the walk without the asker unit's records stops the walk: the leg answers nothing there where it passes the run over and reads the newest one that holds the unit's records, so the limited question opens where the repair answers cached"
+ },
+ {
+  "id": "wb52-step-name-required",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/spikes.py",
+  "old": "            limited = _limited_question(project, asker, opened)\n            if not normalise(limited) or question_hash(limited) != hash_of:\n                continue",
+  "new": "            limited = _limited_question(project, asker, opened)\n            if (not normalise(limited) or question_hash(limited) != hash_of\n                    or asker.split(\"/\")[2] != \"implement.1\"):\n                continue",
+  "tests": [
+   "tests/unit/test_co_final_product_52_round.py::test_only_the_units_reask_is_answered"
+  ],
+  "why": "the named leg demands the asker's step name again, though the cache is by unit and by the question's hash: another step of the unit asking the limited question opens where the repair answers cached"
+ },
+ {
+  "id": "wb52-empty-pick-guard-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/spikes.py",
+  "old": "            limited = _limited_question(project, asker, opened)\n            if not normalise(limited) or question_hash(limited) != hash_of:\n                continue",
+  "new": "            if question_hash(_limited_question(project, asker, opened)) != hash_of:\n                continue",
+  "tests": [
+   "tests/unit/test_co_final_product_52_round.py::test_a_blank_question_where_the_pick_is_empty_opens"
+  ],
+  "why": "the guard on the empty pick taken out: a question of blanks alone hashes as the empty string the leg answers where no run qualifies, and the three worlds of an empty pick — the limited run never ended, no run of the unit before its decision, no final needs_spike in the run read — are handed the named spike's finding where the base opens"
+ },
+ {
+  "id": "wb52-ended-boundary",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/spikes.py",
+  "old": "        if ended == \"\" or ended < opened:\n            continue",
+  "new": "        if ended == \"\" or ended <= opened:\n            continue",
+  "tests": [
+   "tests/unit/test_co_final_product_52_round.py::test_a_run_ending_in_the_decisions_own_second_answers"
+  ],
+  "why": "the window's boundary narrowed by one second: the run that met the limit usually ends in the decision's own second, and shutting such a run out answers the re-ask as on the base where the ordinary case answers cached"
+ },
+ {
+  "id": "wb52-window-count-beyond-one",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/spikes.py",
+  "old": "    if len(holding) != 1:\n        return \"\"",
+  "new": "    if len(holding) == 0:\n        return \"\"",
+  "tests": [
+   "tests/unit/test_co_final_product_52_round.py::test_two_window_runs_live_across_the_opening_answer_as_the_base"
+  ],
+  "why": "the count guard set aside: the walk reads the newest of several window runs again, so the one-clone world of two runs live across the decision's opening is answered from the named spike where the narrowing answers nothing and the base opens"
+ },
+ {
+  "id": "wb52-row-lowest-attempt",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/unit_outcome.py",
+  "old": "def _row_blocked_record(run_records):\n    \"\"\"Row 2: the first final record that is ``blocked`` with a kind an agent\n    set, or ``needs_spike``, as ``(kind, reason, summary, detail)``;\n    ``None`` when none is.\"\"\"\n    finals: dict[str, dict] = {}\n    for record in run_records:\n        name = str((record.get(\"step\") or {}).get(\"name\", \"\") or \"\")\n        attempt = (record.get(\"step\") or {}).get(\"attempt\", 0)\n        held = finals.get(name)\n        if held is None or attempt >= (held[\"step\"].get(\"attempt\", 0)):",
+  "new": "def _row_blocked_record(run_records):\n    \"\"\"Row 2: the first final record that is ``blocked`` with a kind an agent\n    set, or ``needs_spike``, as ``(kind, reason, summary, detail)``;\n    ``None`` when none is.\"\"\"\n    finals: dict[str, dict] = {}\n    for record in run_records:\n        name = str((record.get(\"step\") or {}).get(\"name\", \"\") or \"\")\n        attempt = (record.get(\"step\") or {}).get(\"attempt\", 0)\n        held = finals.get(name)\n        if held is None or attempt <= (held[\"step\"].get(\"attempt\", 0)):",
+  "tests": [
+   "tests/unit/test_co_final_product_52_round.py::test_the_leg_picks_the_record_the_row_opens_from"
+  ],
+  "why": "the row opened from the LOWEST attempt of each step name: in the three-attempts world the row is opened from attempt 1's record while the leg still answers attempt 3's question, and the tie's test fails in that world"
+ },
+ {
+  "id": "wb52-no-final-serves-superseded",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/spikes.py",
+  "old": "            return str(request.get(\"question\", \"\") or \"\")\n    return \"\"\n\n\ndef _cached_finding(",
+  "new": "            return str(request.get(\"question\", \"\") or \"\")\n    for record in records:\n        if str(record.get(\"status\", \"\")) == \"needs_spike\":\n            return str((record.get(\"spike_request\") or {}).get(\"question\", \"\") or \"\")\n    return \"\"\n\n\ndef _cached_finding(",
+  "tests": [
+   "tests/unit/test_co_final_product_52_round.py::test_one_run_with_no_final_needs_spike_answers_nothing"
+  ],
+  "why": "the fall-through serves a needs_spike record that is not final: in the one run of the window that holds the unit's records the attempt that asked is superseded by a done record, and its question is handed the named spike's finding where the leg finds no limited question and the base opens"
+ }
+]

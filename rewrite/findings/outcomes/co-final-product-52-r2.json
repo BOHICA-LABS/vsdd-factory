@@ -1,0 +1,38 @@
+[
+ {
+  "id": "WB-story-rest-2",
+  "outcome": "fixed",
+  "what_was_done": "_limited_question rewritten to the ruling's one rule for the run the leg reads (P1): every run record read through runs_list(project) whatever its workflow, the candidates whose `start` precedes the decision's `opened` stamp walked newest first, the first that has ended (`ended` not empty, so never the asker's own live run) and that holds a step record of the asker's unit taken via steps_list(workflow, subject), and in it the first final needs_spike record kept exactly as state/unit_outcome.py::_row_blocked_record takes it (the finals list, the highest attempt of each step name, the first by path); no older run is taken when a candidate holds the unit's records; the docstring states the rule. state/unit_outcome.py untouched. Tests rearranged and added in next/tests/unit/test_co_final_product_52_round.py: the seven standing tests now re-ask from a later run with the limited run ended (their old arrangement asked inside the run that met the limit and expected cached there - the assertions (P1) turned over); new worlds: test_a_wave_run_holding_the_records_answers, test_a_maintain_run_holding_the_records_answers, test_a_waves_limit_reasked_from_a_story_run, test_another_storys_run_between_limit_and_decision. The new wave, maintain and two-story-runs worlds are red on the mark (measured: the base-vs-since bound play answers DOES NOT HOLD with the 15 recorded movers, byte-identical with bound-on-the-mark-77ba9c0d.txt) and green on the final tree.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/spikes.py::_limited_question; next/tests/unit/test_co_final_product_52_round.py (18 tests)"
+ },
+ {
+  "id": "ORCH-896",
+  "outcome": "fixed",
+  "what_was_done": "The asker's own run is no longer read: (P1) requires the limited run to have ended, and a live run never qualifies, so a needs_spike record stored in the asker's own run after the decision - a later attempt of the same step, a step whose name sorts before, the limited question itself - moves no answer. The run walk reads each candidate's records as they stood when the run ended (store_step refuses a record for an ended run). Tests: test_the_ask_inside_the_limited_run_is_as_the_base (the limited run's own ask, a later attempt stored there, a step sorting before stored there - each answered `opened` as on the base), test_at_the_per_run_limit_the_refusal_stands (the spike_limit refusal stands at the per_run limit inside the limited run), test_a_limited_run_never_ended_is_as_the_base; break row wb52-ended-test-out turns them red. The bound's b0, b1, b2, b3 and b17 worlds answer as the base, and the world the finding played (w42) is red on the mark.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/spikes.py::_limited_question; next/tests/unit/test_co_final_product_52_round.py"
+ },
+ {
+  "id": "co-final-product-52-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "The finals filter of _limited_question is now reached by a test: test_three_attempts_and_the_decision_from_the_third stores needs_spike at attempts 1, 2 and 3 of one step in the limited run (per_step 2, ordinary use), the decision is opened from attempt 3, and the re-ask of attempt 3's question in a later run is answered `cached`, while a later ask of attempt 1's question opens. Break row wb52-finals-filter-out replaces the finals list with `final = list(records)`; under it the first needs_spike record in path order - attempt 1's question - stands for attempt 3's and the test turns red (measured: held, 1 failed in 1.03 s).",
+  "where": "next/tests/unit/test_co_final_product_52_round.py::test_three_attempts_and_the_decision_from_the_third; next/tests/unit/co_final_product_52_breaks.json (wb52-finals-filter-out)"
+ },
+ {
+  "id": "co-final-product-52-C2-2",
+  "outcome": "fixed",
+  "what_was_done": "One rule for the named leg (P3, superseding the entry's skip-a-StoreError sketch): one catch around the leg's whole lookup in _cached_finding (`except Exception: return None`, no list of exception kinds), so the leg never raises on a record it reads and never answers on what it cannot read; run records are read through runs_list and step records only under the unit's own <workflow>/<subject> through steps_list, so a record outside the asker's own unit stops nothing; what the base itself reads (the ledger, the asker's own step record) still fails as on the base. A corrupt run record of another unit no longer exits 2: the ask opens as on the base. Test test_damaged_records_stop_nothing (another run's record, the limited run's own record, a sibling step record of the unit, beside fresh asks and re-asks); break rows wb52-catch-out and wb52-full-listing hold it; the bound's d1, d2, d3, d3b, d4, d4b, d6 and d7 worlds answer as the base.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/spikes.py::_cached_finding (the named leg's one catch), ::_limited_question; next/tests/unit/test_co_final_product_52_round.py"
+ },
+ {
+  "id": "ORCH-897",
+  "outcome": "fixed",
+  "what_was_done": "The same one catch (P3) covers the readers that exited 2 on the mark: the unit's own decision record (decision_read's StoreCorrupt, which the beside `except StoreRefused` of _requested_spike_names does not take - that except keeps only the skip of a cycle whose decision is absent), the unit's own step records in the limited run through steps_list, and the limited run's own run record. Whatever does not read makes the leg answer nothing and the ask go on exactly as on the base - opened where the base opens, refused where the base refuses; no older run is taken in place of an unreadable one. Test test_damaged_records_stop_nothing: for each reader one damaged record beside a fresh ask and beside the re-ask, each answering as its twin on the base; break row wb52-catch-out restores the raise and turns the test red (measured: held, 1 failed in 0.95 s).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/spikes.py::_cached_finding, ::_requested_spike_names, ::_limited_question; next/tests/unit/test_co_final_product_52_round.py::test_damaged_records_stop_nothing"
+ },
+ {
+  "id": "co-final-product-52-C2-3",
+  "outcome": "fixed",
+  "what_was_done": "Row wb52-full-listing rewritten faithful per (P5): its `new` imports decisions_list, loops over decisions_list(project, kind=\"blocked\"), takes the cycle from the qualified id, and keeps the filter `record.get(\"id\") != decision_id or record.get(\"choice\") != \"open-spike\"` - no NameError. Its test test_a_corrupt_sibling_decision_stops_nothing gained a re-ask half (the unit's own decision settled, its spike closed, the corrupt sibling record standing beside): under the row the listing reads the record that does not parse, the leg's one catch (P3) answers nothing, and the re-ask opens where the repair answers cached, so the row is held (measured: held, 1 failed in 1.08 s). Said plainly: the older expectation that the test fail ON the 'does not parse' error itself cannot stand beside the (P3) catch, which the ruling holds over the entry; the failure the row now produces is the flipped answer the corrupt record causes. All nine round-1 rows were kept (their spans re-anchored on the re-indented leg) and no row that held on `since` was lost; five rows are new (finals filter, ended test, start test, workflow filter back, catch out), each held by a named test - 14 rows, 14 held.",
+  "where": "next/tests/unit/co_final_product_52_breaks.json (wb52-full-listing and the five new rows); next/tests/unit/test_co_final_product_52_round.py::test_a_corrupt_sibling_decision_stops_nothing"
+ }
+]

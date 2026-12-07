@@ -1037,13 +1037,162 @@ def _top_ancestor(project, run_id: str) -> str:
     return current
 
 
+def _unit_decision_id(asker: str) -> str:
+    """The id of the ``blocked`` decision the asker's own unit carries
+    (decision D7): the step key's second segment, the run's subject.
+    ``""`` when the asker is no step key or carries no subject: a run or
+    dispatch asker owns no unit decision, and with no subject
+    ``decision_open`` writes the id ``blocked``, a name no asker's unit
+    decision can be read under."""
+    parts = str(asker).split("/")
+    if len(parts) < 3 or not parts[1]:
+        return ""
+    return f"blocked.{parts[1]}"
+
+
+def _decision_cycles(project) -> list[str]:
+    """The cycles that hold decision records, by their directories: the
+    cycle's own record is no part of the read — the decision's file speaks
+    for its cycle, and the team mint's fetch may carry the one and not the
+    other. ``_standing`` among them when it holds decisions."""
+    from .cycles import cycles_dir
+
+    directory = cycles_dir(project)
+    if not directory.is_dir():
+        return []
+    return sorted(entry.name for entry in directory.iterdir() if entry.is_dir())
+
+
+def _requested_spike_names(project, asker: str) -> list[tuple[str, str]]:
+    """The settled ``open-spike`` decisions of the asker's own unit, as
+    ``(name, opened)`` pairs, newest settled first (close-out finding
+    WB-story-rest-2). The narrow link the records bear: the decision's own
+    ``values.name``. Only the asker's own unit's record is read — the file
+    ``decisions/<decision id>.json`` of every cycle, through the readers'
+    door — so a sibling decision of another unit that does not parse stops
+    nothing and a fresh ask opens as on the base, and a settlement this
+    clone has not published yet reads open with empty values and requests
+    nothing. ``[]`` when the asker owns no unit."""
+    decision_id = _unit_decision_id(asker)
+    if not decision_id:
+        return []
+    from .decisions import decision_read
+    from .store import StoreRefused
+
+    found: list[tuple[str, str, str, str]] = []
+    for cycle in _decision_cycles(project):
+        try:
+            record = decision_read(project, f"{decision_id}@{cycle}")
+        except StoreRefused:
+            continue
+        if record.get("choice") != "open-spike":
+            continue
+        name = str((record.get("values") or {}).get("name", "") or "")
+        if name:
+            found.append((
+                str(record.get("settled", "") or ""),
+                str(record.get("opened", "") or ""),
+                cycle,
+                name,
+            ))
+    # Newest settled first; a same-second tie breaks by the record's own
+    # opened stamp, then by the cycle, so the order stands however fast the
+    # two settlements of one unit were written.
+    found.sort(key=lambda row: (row[0], row[1], row[2]), reverse=True)
+    return [(name, opened) for _settled, opened, _cycle, name in found]
+
+
+def _limited_question(project, asker: str, opened: str) -> str:
+    """The question of the ``needs_spike`` step record that met the spike
+    limit and opened the decision settled when ``opened`` was stamped
+    (the ruling's one rule for the run the leg reads): among the runs whose
+    record reads a ``start`` before ``opened`` and an ``ended`` that is
+    neither empty nor before ``opened``, whatever their workflow, newest
+    first, the first that holds a step record of the asker's unit, read
+    with :func:`steps.steps_list` under ``<workflow>/<subject>`` of the
+    asker's step key; in it the first final record of that kind, the one
+    ``unit_outcome._row_blocked_record`` opened the decision from (the
+    highest attempt of each step name, then the first by path). The window
+    is the run that met the limit's own: the decision is opened inside that
+    run, and the run is ended at or after its stamp, so a run that ended
+    earlier — as one that never ended — is not the run that met the limit,
+    and no older run stands in for it. It answers ``""`` too when more than
+    one run of the window holds a record of the asker's unit — two live
+    across the decision's opening are answered as on the base. ``""`` when
+    no run of the unit qualifies: a unit whose limited run never ended is
+    answered as on the base — the decision is not this asker's to answer
+    yet, and no spike of it answers."""
+    parts = str(asker).split("/")
+    workflow, subject = parts[0], parts[1]
+    from .runs import runs_list
+    from .steps import steps_list
+
+    begun: list[tuple[str, str]] = []
+    for record in runs_list(project):
+        start = str(record.get("start", "") or "")
+        if not (start and start < opened):
+            continue
+        ended = str(record.get("ended", "") or "")
+        if ended == "" or ended < opened:
+            continue
+        begun.append((start, str(record.get("id", "") or "")))
+    if not begun:
+        return ""
+    holding = []
+    for _start, run_id in sorted(begun, reverse=True):
+        found = steps_list(project, run_id, workflow=workflow, subject=subject)
+        if found:
+            holding.append(found)
+    if len(holding) != 1:
+        return ""
+    records = holding[0]
+    finals: dict[str, dict] = {}
+    for record in records:
+        name = str((record.get("step") or {}).get("name", "") or "")
+        attempt = (record.get("step") or {}).get("attempt", 0)
+        held = finals.get(name)
+        if held is None or attempt >= (held.get("step") or {}).get("attempt", 0):
+            finals[name] = record
+    final = [
+        record
+        for record in records
+        if any(record is held for held in finals.values())
+    ]
+    for record in final:
+        if str(record.get("status", "")) == "needs_spike":
+            request = record.get("spike_request") or {}
+            return str(request.get("question", "") or "")
+    return ""
+
+
 def _cached_finding(
     project, question: str, asker: str, asker_deny: list[str], every_reads: bool = False
 ) -> dict | None:
     """Decision D6: the newest entry of the same hash and unit whose verdict
     is one worth returning and whose walls cover this asker's. A walled
     entry's finding is returned only when every type of the asker may read
-    ``holdout`` (decision D5 of widen/wave-3/spike-walled)."""
+    ``holdout`` (decision D5 of widen/wave-3/spike-walled).
+
+    The page's promise holds for the re-ask (close-out finding
+    WB-story-rest-2, the ruling's narrowest form): when the base finds
+    nothing, the finding of the named spike that the asker's own unit's
+    settled ``open-spike`` decision requested answers the step's re-ask —
+    the question the unit's ``needs_spike`` record carried when the limit
+    met, asked again in a later run, the run that met the limit ended —
+    under the same walls as every cached answer, newest of the name —
+    and where the leg finds no limited question it answers nothing,
+    whatever the asker asks. Every other ask of the unit, a named spike of
+    another unit, one the decision did not request, and an unclosed spike
+    answer nothing.
+
+    The named leg never raises and never answers on what it cannot read
+    (the ruling for the leg's readers): one catch around the leg's whole
+    lookup, no list of exception kinds — a record of it that does not parse
+    (the unit's own decision record, a run record, the unit's step record
+    in the limited run) makes the leg answer nothing, and the ask goes on
+    exactly as on the base; no run that cannot be read is passed over in
+    favour of an older one. What the base itself reads (the ledger, the
+    asker's own step record) fails as on the base."""
     hash_of = question_hash(question)
     unit = unit_of(asker)
     for entry in reversed(_entries(project)):
@@ -1057,6 +1206,33 @@ def _cached_finding(
             finding = finding_of(entry)
             finding["cached"] = True
             return {"finding": finding, "ledger_id": entry["id"]}
+    try:
+        for name, opened in _requested_spike_names(project, asker):
+            # The unsealed read, as the base loop's: through the public reader a
+            # walled entry comes back sealed, its question blanked, and its
+            # finding would refuse; here it travels as every cached answer's.
+            matches = [e for e in _entries(project) if e["name"] == name]
+            entry = matches[-1] if matches else None
+            if entry is None or entry["verdict"] not in ANSWERED_VERDICTS:
+                continue
+            # Only the re-ask (the ruling's bound): the named spike answers
+            # this asker when it asks a question that hashes as the question
+            # the unit's ``needs_spike`` record carried when the limit met;
+            # the step's name is no part of the test. Every other ask of the
+            # unit runs as on the base.
+            limited = _limited_question(project, asker, opened)
+            if not normalise(limited) or question_hash(limited) != hash_of:
+                continue
+            if entry_walled(entry) and not every_reads:
+                continue
+            if covers(entry["read_deny"], asker_deny):
+                finding = finding_of(entry)
+                finding["cached"] = True
+                return {"finding": finding, "ledger_id": entry["id"]}
+    except Exception:
+        # The leg's one catch (no list of kinds): a record it reads that does
+        # not parse answers nothing — the ask goes on as on the base.
+        return None
     return None
 
 
@@ -1326,7 +1502,15 @@ def spike_open(
             # (5.2; finding widen-registers-spikes-r3-C1-1).
             if outcome == "reopen":
                 return _success("opened", target, target["id"], None)
-            if outcome == "cached_or_create":
+            if outcome == "cached_or_create" or outcome == "create":
+                # The close-out's named-spike clause (WB-story-rest-2): on a
+                # "create" outcome the base consults nothing — no recorded
+                # entry of the same hash and unit stands — so this is the
+                # one place the re-ask of a step whose unit's settled
+                # ``open-spike`` decision requested a named spike is
+                # answered from that spike's finding, instead of a second
+                # entry. _cached_finding's base loop answers the worlds the
+                # base answered and only the named leg is new.
                 cached = _cached_finding(
                     project, question, asker, asker_deny, every_reads=every_reads
                 )
@@ -1440,7 +1624,12 @@ def _open_minted(project, root: Path, config, fields: dict) -> dict:
                             f"{target['path']} is this agent's open entry "
                             "already")
                 raise SpikeRefused("exists", needless)
-            if outcome == "cached_or_create":
+            if outcome == "cached_or_create" or outcome == "create":
+                # The create row consults too (WB-story-rest-2's
+                # close-out check): a quick ask of a step whose unit's
+                # settled ``open-spike`` decision requested a named spike is
+                # answered from the fetched ledger, exactly as the locked
+                # block answered it on the local one — not minted beside it.
                 cached = _cached_finding(
                     project, fields["question"], fields["asker"],
                     fields["asker_deny"], every_reads=fields["any_reads"])
@@ -1470,7 +1659,7 @@ def _open_minted(project, root: Path, config, fields: dict) -> dict:
                 return target["id"], target["path"]
             if outcome == "attach" and target is not None:
                 return target["id"], target["path"]
-            if outcome == "cached_or_create":
+            if outcome == "cached_or_create" or outcome == "create":
                 cached = _cached_finding(
                     project, fields["question"], fields["asker"],
                     fields["asker_deny"], every_reads=fields["any_reads"])

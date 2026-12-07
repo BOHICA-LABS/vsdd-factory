@@ -1,0 +1,8 @@
+[
+ {
+  "id": "co-final-product-52-r2-C1-2",
+  "outcome": "not-fixed",
+  "what_was_done": "Part (1) is fixed: test_no_final_needs_spike_answers_nothing turns red under wb52-no-final-move-on and under the confirmer's own break (the `return \"\"` after the finals -> `pass`). Part (2) is not: test_the_leg_picks_the_record_the_row_opens_from does not hold the leg's pick to the record unit_outcome.blocked_row opens the decision from. Its _tie helper works out the 'picked' record with its own copy of the finals rule and checks it against the row only by summary and step name. Every record sup.needs_spike_step stores has the summary 'needs an experiment', and the three attempts all have the step name 'implement'. Measured in a scratch clone of 95d6f89c: with _row_blocked_record keeping the LOWEST attempt (`attempt >= (held[\"step\"].get(\"attempt\", 0))` -> `attempt <= (...)`), the row is opened from attempt 1 ('First question?') while the leg still answers attempt 3's question, and the round's file stays green (22 passed, the tie test among them). Reversing the row's path order is caught (1 failed, the tie test). The outcome's sentence that 'the row's kind, reason, summary and step name are asserted onto the same picked record' claims more than the check measures: the summary check identifies nothing.",
+  "where": "next/tests/unit/test_co_final_product_52_round.py::_tie, ::test_the_leg_picks_the_record_the_row_opens_from"
+ }
+]

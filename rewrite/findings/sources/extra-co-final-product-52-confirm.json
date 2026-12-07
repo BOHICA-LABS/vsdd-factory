@@ -1,0 +1,42 @@
+[
+ {
+  "id": "co-final-product-52-C1-1",
+  "origin": "co-final-product-52, confirmation",
+  "severity": "major",
+  "where": "next/tests/unit/test_co_final_product_52_round.py",
+  "problem": "Caused by the fix. Two guards of the new named leg in state/spikes.py::_cached_finding have no test that fails when they are broken. I made each break in a clone of the mark. (1) The verdict test, `if entry is None or entry[\"verdict\"] not in ANSWERED_VERDICTS:` changed to `if entry is None:`: all three round tests stay green. World 1 of test_no_other_spike_answers settles its decision for S-9.03, another unit, and opens no spike named 'unfinished', so it tests no unclosed spike. Under this break, a re-ask while the requested named spike is still open answers state 'refused' with 'not_recorded: spike SP-001 has no finding yet'; with the fix it opens SP-002. (2) The walls test, the named leg's `covers(entry[\"read_deny\"], asker_deny)` changed to `True`: all three stay green. The read_deny of a named entry (the spike-runner row joined with main) does not hold the classes that code-reviewer, holdout-evaluator and scenario-reviewer deny. Under this break a code-reviewer step's re-ask is cached SP-001; with the fix it opens SP-002. (3) The newest-of-the-name pick (matches[-1]) and the newest-settled sort (reverse=True) are reached by no test: changing the sort to oldest first leaves all three green.",
+  "proposed_resolution": "In next/tests/unit/test_co_final_product_52_round.py add these worlds, each red on its break. (1) The step's own unit's decision requests a named spike that is opened with --name and not closed: the re-ask answers state 'opened'. Make World 1's comment and arrangement say what it tests. (2) A code-reviewer step of the unit re-asks after the requested named spike is closed: state 'opened'. (3) Two entries of the name, the newest closed, and two settled decisions of the id in two cycles: the newest answers. Add one row per guard to next/tests/unit/co_final_product_52_breaks.json: the verdict test dropped; covers replaced by True; matches[-1] to matches[0] (that line stands twice in spikes.py, so the row's old needs the line before it); the sort's reverse dropped.",
+  "packages": ["close-out"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-52-C1-2",
+  "origin": "co-final-product-52, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/spikes.py",
+  "problem": "Caused by the fix. _requested_spike_names reads every blocked decision record of every cycle through decisions_list, and that reader raises on a record that does not parse. So a corrupt decision of another unit now stops a fresh step ask that the base answered. Measured in a clone: with .factory/cycles/c-1/decisions/blocked.S-7.01.json written as '{not json', a fresh ask of story/S-9.01/implement.1 exits 2 with 'spike: .../blocked.S-7.01.json: does not parse ...'. The base opens SP-001. Also, _unit_decision_id maps a step key with no subject to 'blocked.<workflow>'. decision_open never writes that id (with no subject it writes 'blocked'), so the branch matches nothing and its docstring misleads.",
+  "proposed_resolution": "In state/spikes.py::_requested_spike_names read only the asker's own unit's record: for each cycle, the file decisions/<decision_id>.json through the readers' view, keeping the unpublished view. Another unit's record is then never read. In _unit_decision_id return '' for an empty subject, and say so in the docstring. Test: a corrupt blocked.S-7.01.json next to a fresh ask of S-9.01 opens as on the base. Break row: the full listing restored.",
+  "packages": ["close-out"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-52-C1-3",
+  "origin": "co-final-product-52, confirmation",
+  "severity": "minor",
+  "where": "rewrite/spec/artifacts/spike-ledger-entry.md",
+  "problem": "Made stale by the fix. These spec sentences say the cache returns only the newest entry of the same hash and the same unit: rewrite/spec/artifacts/spike-ledger-entry.md lines 44-48 ('Returning an earlier finding ... The newest entry of the same hash and unit ...'), rewrite/spec/commands/spike-open.md lines 35-37 ('It returns an earlier finding for the same question in the same unit') and rewrite/spec/topics/spikes.md lines 27-29. The code now also answers a step from the finding of the named spike its unit's settled open-spike decision requested, whatever the question or the asker's unit. The round's ruling forbade any change to a page, so the fixer rightly left them.",
+  "proposed_resolution": "Once WB-story-rest-2's route is narrowed, the owner of rewrite/spec/artifacts/spike-ledger-entry.md adds one sentence to 'Returning an earlier finding': the re-ask of the step whose unit's blocked decision was settled open-spike is answered from that named spike's closed finding, under the same covers and walls tests. commands/spike-open.md 'Earlier findings' and topics/spikes.md step 2 point to it. The orchestrating session rules whether a page may change in that round.",
+  "packages": ["close-out"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-52-C1-4",
+  "origin": "co-final-product-52, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/spikes.py",
+  "problem": "Beside the fix (read, not run). spike_open's locked block now consults the cache on the 'create' row too (line 1386). The team mint's render (line 1508) and its finder (line 1538) still consult only on 'cached_or_create'. So with team use on, take a named spike closed on another clone and brought in by the mint's fetch: the render decides 'create' and mints a second entry instead of returning the named finding. _open_minted's docstring says the render 'decides again on the fetched ledger exactly as the locked block decided on the local one', which is no longer true for 'create'.",
+  "proposed_resolution": "In state/spikes.py::_open_minted, consult _cached_finding on the 'create' row in render (raise exists with the cached ledger id) and in found (return the standing entry), as the locked block now does. _found_open then answers cached. Test with the suite's two-clone team fixture: the named spike closed on clone A, the step's re-ask on clone B is cached. Break row: the render's create clause dropped.",
+  "packages": ["close-out"],
+  "on_slice_path": false
+ }
+]

@@ -34,7 +34,11 @@ from its opening and never moved, and its entry is written at the second place o
 
 Earlier findings. "It returns an earlier finding for the same question in the same unit (matched by a hash
 of the normalised question) only when the earlier runner worked under walls at least as strict as this
-asker's" — the covers rule of [[artifact:spike-ledger-entry]], never with `--name`. An open (unrecorded)
+asker's" — the covers rule of [[artifact:spike-ledger-entry]], never with `--name`. The re-ask of a step
+whose own unit's `blocked` decision was settled `open-spike name=<name>` — asked in a later run, the run
+that met the limit ended — is answered from that named
+spike's closed finding besides, under the same covers and walls tests ([[artifact:spike-ledger-entry]],
+Returning an earlier finding). An open (unrecorded)
 entry of the same agent, question and unit is returned as the same entry. Limits: "Enforces `per_run`,
 `per_day` and `max_open`" ([[config:spikes]]) — `per_run` over the entries of the run's top ancestor
 (the `parent` chain, at most four steps) whose asker is a step key; a question file has no run and is

@@ -46,7 +46,12 @@ whitespace runs collapsed to one space, stripped. The newest entry of the same h
 is `confirmed`, `refuted` or `answered` is returned — and only when the entry's `read_deny` covers the
 asking rows: every class the asker's rows deny is in the entry's `read_deny`, which is the runner's row
 joined with the asker's; an asker's `read_allow` is not carried, which is the stricter result. A walled
-entry's finding is returned only when every type of the asker may read `holdout`. `recorded`
+entry's finding is returned only when every type of the asker may read `holdout`. One step's re-ask is
+answered beside this: when the step's own unit's `blocked` decision was settled with `open-spike
+name=<name>`, the step that asks again in a later run, the run that met the limit ended, with the
+question its unit's record carried is answered from that named spike's closed finding, the newest
+entry of the name, under the same covers and walls tests.
+`recorded`
 stays empty until `record` sets it on a quick spike and `close` on a named one.
 
 `worktree`. A quick spike records the worktree of the caller marker's working directory: a linked worktree's

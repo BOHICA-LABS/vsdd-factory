@@ -1,0 +1,8 @@
+[
+ {
+  "id": "WB-story-rest-2",
+  "outcome": "not-fixed",
+  "what_was_done": "The re-ask is answered now (measured in a clone of the mark through the real spike commands: base f2ccd35e opens SP-002, the mark answers cached SP-001; all three round tests are red on the base). But the route is wider than the ruling. The ruling says the cache answers a step's re-ask and every other ask is answered as on the base, and the bound lists the world 'another question'. The named leg instead answers every later ask of the unit that the base would run fresh. Measured with the decision blocked.S-9.01 settled open-spike name=fold and fold closed, on the base and then on the mark: another step (story/S-9.01/verify.1, 'Does the index survive a restart?') opened SP-003 on the base and is cached SP-001 on the mark; the same step in a later run with another question ('Is the migration reversible?') opened SP-004 and is cached SP-001; a step of another workflow with the same subject (feature/S-9.01/implement.1, another unit by unit_of) opened SP-005 and is cached SP-001. Each of these is handed fold's finding, whose question is 'Does the fold hold?'. This lasts as long as the decision record stays settled. World 3 of test_no_other_spike_answers asserts exactly this wider answer (audit.1, 'Question three?', cached from 'ours').",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/spikes.py (_cached_finding's named leg, _requested_spike_names, _unit_decision_id); next/tests/unit/test_co_final_product_52_round.py (test_no_other_spike_answers, world 3)"
+ }
+]

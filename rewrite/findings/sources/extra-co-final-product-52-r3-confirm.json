@@ -1,0 +1,12 @@
+[
+ {
+  "id": "co-final-product-52-r3-C1-1",
+  "origin": "co-final-product-52-r3, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/spikes.py::_limited_question (lines 1146-1166 on the mark 4a64c913); next/tests/unit/co_final_product_52_breaks.json row wb52-no-final-move-on",
+  "problem": "Dead code, caused by this round's fix for co-final-product-52-r2-C2-2. After `if len(holding) != 1: return \"\"` the walk goes on with `for records in holding:`, a loop over a list just held to exactly one element whose body always returns (the question of the first final needs_spike record, else `return \"\"`). So the `return \"\"` after the loop (line 1166) is reached by no input, and the `return \"\"` at the end of the loop's body is the same statement as a `continue` there. Measured in a scratch clone of the mark: that `return \"\"` made `continue` alone, tests/unit/test_co_final_product_52_round.py gives 25 passed (no test turns, as none can). The row wb52-no-final-move-on that held part (1) of co-final-product-52-r2-C1-2 now has to set the count guard aside as well (`if False:`) to turn its test red. The fixer's outcome file reports that re-anchoring; the account handed to the confirmer lists only three re-anchored rows. Behaviour is right on every world measured (the grid of 111 asks, the bound of 39 worlds, the confirmer's 45 asks), so nothing a step sees is wrong.",
+  "proposed_resolution": "In next/plugins/vsdd-factory/py/vsdd/state/spikes.py::_limited_question, read the one holding run as `records = holding[0]` after the count guard, dedent the finals block (its rule unchanged: highest attempt of each step name, then the first final needs_spike by path), and drop the trailing `return \"\"`. In next/tests/unit/co_final_product_52_breaks.json, anchor wb52-no-final-move-on again on the new text: either its `new` sets the count guard aside and puts back a walk over every holding run that moves on (`continue`) past a run with no final needs_spike, naming tests/unit/test_co_final_product_52_round.py::test_no_final_needs_spike_answers_nothing as now, or retire the row with a why saying the count guard (row wb52-window-count-beyond-one) now holds part (1). Test: the round file stays 25 passed; tests/lint/test_breaks_rows_stand.py passes; the unit's table of breaks holds every row under rewrite/tools/run_breaks.py.",
+  "packages": ["close-out"],
+  "on_slice_path": false
+ }
+]

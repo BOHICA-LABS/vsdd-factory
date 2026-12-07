@@ -1,0 +1,32 @@
+[
+  {
+    "id": "co-final-product-52-C2-1",
+    "origin": "co-final-product-52, confirmation",
+    "severity": "major",
+    "where": "next/tests/unit/test_co_final_product_52_round.py",
+    "problem": "Caused by the fix. No test reaches the finals filter of state/spikes.py::_limited_question, the line `if not any(record is held for held in finals.values()): continue` that keeps the highest attempt of each step name. I removed it in a clone of the mark 77ba9c0d and all 7 round tests stayed green. Every world of the round stores one needs_spike record per run, which is not the shape of ordinary use. spikes.per_step defaults to 2 (config.py, per_step=(2, INT0)), so a step that meets the limit stores needs_spike at attempts 1, 2 and 3, and unit_outcome._row_blocked_record opens the decision from attempt 3, the final one. Without the filter the question of attempt 1 would be taken. Measured in the clone: a run holding implement.1 'First question?', implement.2 'Second question?' and implement.3 'Does the fold hold?', then the decision settled open-spike name=fold and fold closed. The re-ask of 'Does the fold hold?' in the next run is 'cached' on the mark and 'opened' (SP-002) with the filter removed.",
+    "proposed_resolution": "In next/tests/unit/test_co_final_product_52_round.py, add the three-attempt world: implement.1 and implement.2 with other questions and implement.3 with the question that met the limit, where the re-ask of attempt 3's question in the next run is 'cached'. Add a row to next/tests/unit/co_final_product_52_breaks.json whose new drops the finals filter; that test must turn red. Build the world on the run lookup that WB-story-rest-2's fix gives.",
+    "packages": ["close-out"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-52-C2-2",
+    "origin": "co-final-product-52, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/spikes.py",
+    "problem": "Caused by the fix, and the class of co-final-product-52-C1-2 is not closed. The named leg reads records outside the asker's own unit through a door that raises on a record that does not parse. C1-2's fix narrowed the decision read to the unit's own file, but the new _limited_question reads every run record through runs.runs_list, whose read_record raises StoreCorrupt. Measured in a clone of the mark 77ba9c0d. Setup: a unit whose settled open-spike decision requested a closed named spike, and a corrupt .factory/local/runs/R-zz-broken/run.json from another run. Then a step of the unit asks another question ('Another question entirely?'). It exits 2 with 'spike: .../R-zz-broken/run.json: does not parse'. The base f2ccd35e opens SP-002.",
+    "proposed_resolution": "Change of approach, one rule for the named leg: it never raises on a record outside the asker's own unit. In _limited_question, read run records one at a time through runs.run_read and skip a StoreError, as runs.run_children does. Read step records only under the unit's own <workflow>/<subject> directory, as steps_list(project, run_id, workflow=, subject=) already does. Add a differential test to next/tests/unit/test_co_final_product_52_round.py: for each reader the named leg calls (decision records, run records, step records of another unit), put one corrupt record of another unit beside a fresh ask of S-9.01, and the ask must open as on the base. Add a break row that restores the raising runs_list read.",
+    "packages": ["close-out"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-52-C2-3",
+    "origin": "co-final-product-52, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/co_final_product_52_breaks.json",
+    "problem": "Row wb52-full-listing turns its test red for another reason than its 'why'. Its new, `for _qualified, record in decisions_list(project, kind=\"blocked\"):`, restores neither the import, which the fix replaced with `from .decisions import decision_read`, nor the filter on the record's id. Under it, test_a_corrupt_sibling_decision_stops_nothing fails with \"internal error: NameError: name 'decisions_list' is not defined\", not on the corrupt blocked.S-7.01.json. A faithful break does turn that test red: import decisions_list, and keep only record id == decision_id and choice == 'open-spike'. So the test holds the fix, but the row does not measure it.",
+    "proposed_resolution": "Rewrite the row in next/tests/unit/co_final_product_52_breaks.json. Its old takes the lines from `    from .decisions import decision_read` through the `if record.get(\"choice\") != \"open-spike\":` check. Its new imports decisions_list, loops over decisions_list(project, kind=\"blocked\"), takes the cycle from the qualified id and keeps `record.get(\"id\") != decision_id or record.get(\"choice\") != \"open-spike\"`. Check that test_a_corrupt_sibling_decision_stops_nothing then fails with the 'does not parse' error.",
+    "packages": ["close-out"],
+    "on_slice_path": false
+  }
+]

@@ -29,7 +29,11 @@ The protocol, the same from every entrance.
    [[rule:spike-bounds]] decides when it is returned, and the spike ends with it when it is. If a
    limit is reached it refuses. Otherwise it writes a ledger entry
    ([[artifact:spike-ledger-entry]]): question, the asker's agent type, the effective read-deny set,
-   the runner's agent id and working directory, the run, the starting commit, the time box.
+   the runner's agent id and working directory, the run, the starting commit, the time box. A step whose
+   own unit's `blocked` decision was settled `open-spike name=<name>` is answered, when it asks again in
+   a later run, the run that met the limit ended, from that named spike's closed finding — the same
+   covers and walls tests
+   ([[artifact:spike-ledger-entry]], Returning an earlier finding).
 3. Experiment. The runner works only inside its own worktree. Pipeline gates such as
    tests-before-code do not apply there. It cannot push, merge, dispatch agents or write anywhere
    else.
