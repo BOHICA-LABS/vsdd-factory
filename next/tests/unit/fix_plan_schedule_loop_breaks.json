@@ -379,5 +379,26 @@
    "tests/unit/test_fix_plan_schedule_loop.py::test_the_fallback_names_one_listing_story_with_no_count"
   ],
   "why": "The unconditional `, and {total - 1} more` put back in _bounded_cover_title's fallback: with one listing story whose one-id title passes the bound the title says `, and 0 more` and planlib.finding cuts inside the form, so the fallback test fails on the count and the form it reads."
+ },
+ {
+  "id": "COVER-TITLE-FALLBACK-COUNT-DROPPED",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_plan.py",
+  "old": "    more = f\", and {total - 1} more\" if total > 1 else \"\"\n",
+  "new": "    more = \"\"\n",
+  "tests": [
+   "tests/unit/test_fix_plan_schedule_loop.py::test_the_fallback_counts_the_more_than_one_listing_story"
+  ],
+  "why": "The count dropped from _bounded_cover_title's fallback whatever the total: with two and three long-id listing stories the title names S-1234567.01 with no `, and <k> more`, so the fallback count test fails on the count it reads in title and observed."
+ },
+ {
+  "id": "READY-RELAY-ASKED-TWICE",
+  "file": "next/plugins/vsdd-factory/workflows/plan.js",
+  "old": "    if (r && !(lost = lostKey(schema, r, ''))) return r\n",
+  "new": "    if (r && !(lost = lostKey(schema, r, '')) && !(name === 'readiness' && n === 1)) return r\n",
+  "runner": "node",
+  "tests": [
+   "tests/workflows/plan_schedule_loop.test.mjs"
+  ],
+  "why": "The readiness relay made to take its first answer whatever the root's required list says: the relay asks twice and the whole answer behind the leg's is read, so relay-lost-metrics' once-alone count reads 2 and the case fails on the second asking it never counted."
  }
 ]

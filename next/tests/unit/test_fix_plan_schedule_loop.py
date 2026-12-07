@@ -755,3 +755,34 @@ def test_the_fallback_names_one_listing_story_with_no_count(tmp_path):
     finding = next(one for one in findings
                    if one["key"].startswith("P-COVER:uncovered"))
     assert ", and 0 more" not in finding["observed"], finding["observed"]
+
+
+@pytest.mark.parametrize("count", [2, 3])
+def test_the_fallback_counts_the_more_than_one_listing_story(tmp_path, count):
+    """co-final-product-129-C2-1: with two and three listing stories whose ids
+    are so long that no k-id title fits the 160 characters planlib.finding cuts
+    at, the fallback's other arm keeps the count of the stories it does not
+    name: `, and <count - 1> more list it` stands in title and observed, no
+    `, and 0 more` stands in either, the form `### AC-<N> (<id>)` stands whole
+    and the cut title stays within 160. (Measured on the base 252cd7fd: the
+    whole title is 172 characters, so planlib's cut leaves the form whole.)"""
+    root = _long_project(tmp_path)
+    for number in range(1, count + 1):
+        sid = f"S-1234567.{number:02d}"
+        gp.write_story(root, sid,
+                       _story_leg_md(sid,
+                                     LEG_FORMS[0].replace(gp.CONTRACT, LONG_CONTRACT),
+                                     contract=LONG_CONTRACT))
+    passed, findings, _failures, _metrics = gate_plan.evaluate(root, "c-1")
+    assert passed is False
+    title = _cover_title(findings)
+    counted = f", and {count - 1} more list it"
+    assert counted in title, title
+    assert LONG_STORY in title, title
+    assert ", and 0 more" not in title, title
+    assert "`### AC-<N> (BC-1234567.01.001)`" in title, title
+    assert len(title) <= 160, title
+    finding = next(one for one in findings
+                   if one["key"].startswith("P-COVER:uncovered"))
+    assert counted in finding["observed"], finding["observed"]
+    assert ", and 0 more" not in finding["observed"], finding["observed"]

@@ -364,7 +364,11 @@ const playReadiness = async (answers) => {
       return { ok: false, error: 'the clerk was asked for an unknown command', gate: '', subject: '', passed: false, sha: '', evidence: '', failures: [] }
     },
   })
-  return run
+  // r2-C1-3: the clerk's own count of the gate-plan askings rides beside the
+  // run: the relay labels its second asking ` · readiness (retry)`, so a
+  // label filter alone never counts it (co-final-product-183, the rider's
+  // fix for relay-lost-metrics).
+  return { ...run, readinessAsked: asked }
 }
 
 test('relay-lost-metrics: the leg\'s answer is asked once, and once alone: the outline and the write step name both chores', async () => {
@@ -379,8 +383,7 @@ test('relay-lost-metrics: the leg\'s answer is asked once, and once alone: the o
   }
   const run = await playReadiness([legAnswer(), whole])
   assert.equal(run.error, null, run.error && run.error.stack)
-  const asked = (run.calls || []).filter((c) => / · readiness$/.test(c.label || '')).length
-  assert.equal(asked, 1, 'the readiness relay is asked exactly once on the leg\'s answer')
+  assert.equal(run.readinessAsked, 1, 'the readiness relay is asked exactly once on the leg\'s answer')
   const outline = callOf(run, 'outline').prompt
   const write = callOf(run, 'write-1').prompt
   for (const prompt of [outline, write]) {
