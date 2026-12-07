@@ -407,13 +407,13 @@
     "why": "the respelling's own absence no longer answered False: at a base under an unsearchable parent (`d/D/T`, `D` at mode 0600) the `samefile` read meets PermissionError where the ruled answer is False — a fault met reading the respelling's own entry answers False, as absence does — and the walk's cell unsearchable-parent-D-0600 raises (fix-tmp-permits-r4-C2-1 (2); the walk of test_tmp_folds_meets_its_oracle_over_a_walk_of_worlds holds the class)"
   },
   {
-    "id": "ftp-tmp-folds-device-equality-dropped",
+    "id": "ftp-tmp-folds-identity-read-to-kind",
     "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
     "old": "        same = os.path.samefile(component, respelt)\n",
     "new": "        same = os.path.isdir(respelt)\n",
     "tests": [
       "tests/hooks/test_fix_tmp_permits.py::test_tmp_folds_meets_its_oracle_over_a_walk_of_worlds[link-to-another-device]"
     ],
-    "why": "the identity read narrowed to the respelling's kind: at a link whose target is a real directory on another `st_dev`, the device equality inside `samefile` is what answers False, and reading only the kind answers True — the predicate answers True where the respelling is not the part, and the folded match runs at a spelling nothing folds at (co-final-product-28-C1-1; the walk's cell link-to-another-device of test_tmp_folds_meets_its_oracle_over_a_walk_of_worlds)"
+    "why": "the identity read narrowed to the respelling's kind: at a link whose target is a real directory on another st_dev, samefile answers False and reading only the kind answers True; the device equality alone cannot be separated from the inode inequality by any world a test can build (the inode-only break turns no test), and it rests on os.path.samefile comparing st_dev and st_ino (co-final-product-28-C1-1; the walk's cell link-to-another-device of test_tmp_folds_meets_its_oracle_over_a_walk_of_worlds)"
   }
 ]

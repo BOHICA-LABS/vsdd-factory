@@ -199,7 +199,7 @@ ALLOWED_CALLS = (
     "vsdd survey --json --dry-run",
     "vsdd -C /repo/sub survey",
     # ORCH-701: a path-spelled program is permitted when its real path is the
-    # plugin's own bin/vsdd, the form the methods print; every other path
+    # plugin's own bin/vsdd; every other path
     # stands in UNPERMITTED_PATH_CALLS below (co-final-product-20-C1-2).
     str(helpers.PLUGIN / "bin" / "vsdd") + " survey",
     "vsdd survey --name='two words'",

@@ -39,7 +39,7 @@
     "tests": [
       "tests/hooks/test_orch_701_plain_tool_call.py::test_the_permit_law_admits_only_the_plugins_tool"
     ],
-    "why": "Compared as typed, a path whose real path is the plugin's own bin/vsdd but whose spelling is not literal — a symlink to it, a .. spelling — is refused, so the form <plugin>/bin/vsdd that the methods print survives only spelled one way (co-final-product-20-C1-1)."
+    "why": "Compared as typed, a path whose real path is the plugin's own bin/vsdd but whose spelling is not literal — a symlink to it, a .. spelling — is refused, so the plugin's own bin/vsdd is permitted only spelled one way (co-final-product-20-C1-1)."
   },
   {
     "id": "ORCH701-B5-permit-widened-back-to-the-basename-law",

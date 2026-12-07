@@ -74,7 +74,7 @@ def is_tool_program(program: str) -> bool:
 def _is_plugin_tool(program: str, where: str) -> bool:
     """The ORCH-701 permit law, ``is_vsdd_call``'s alone: the bare word
     ``vsdd``, or a path whose ``os.path.realpath`` is the plugin's own
-    ``bin/vsdd`` — the form ``<plugin>/bin/vsdd`` the methods print. A
+    ``bin/vsdd``. A
     relative program is resolved against ``where``, the directory the segment
     runs in, never against the hook process's own directory; a relative
     program with no directory (``where`` empty) earns no permit. Any other

@@ -1064,7 +1064,7 @@ def test_tmp_folds_meets_its_oracle_over_a_walk_of_worlds(cell, world):  # noqa:
     has none. Held by name that the walk is not empty and
     that both answers are walked. Held by the break rows
     `ftp-tmp-folds-last-part-picked`, `ftp-tmp-folds-lexists-dropped` and,
-    at the second device, `ftp-tmp-folds-device-equality-dropped`.
+    at the second device, `ftp-tmp-folds-identity-read-to-kind`.
     Measured on the round's tree, 2026-12-06, on the Linux worker:
     twenty-one cells — five `True`, thirteen `False`, three that raise;
     the second device built at `/dev/shm`, whose `st_dev` differs from
@@ -1112,7 +1112,7 @@ def test_tmp_folds_meets_its_oracle_over_a_walk_of_worlds(cell, world):  # noqa:
         # directory that is still not the same file as the part. The cell
         # holds the identity read at a real second device: `samefile`
         # answers False there, and narrowing the read to the respelling's
-        # kind (`isdir`, the row `ftp-tmp-folds-device-equality-dropped`)
+        # kind (`isdir`, the row `ftp-tmp-folds-identity-read-to-kind`)
         # turns this cell. The device equality alone cannot be separated
         # from the inode inequality by any world a test can build: at the
         # second device the inodes differ too, the inode-only break turns
