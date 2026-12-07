@@ -1,0 +1,82 @@
+[
+  {
+    "id": "fw15-name-back-on-the-disk",
+    "file": "next/tests/hooks/test_fix_git_write_rows.py",
+    "old": "    _git([\"git\", \"add\", \".\"], worktree)\n    # a name that is no UTF-8, held by the index in bytes and never on the\n    # disk: a file system may refuse to create such a name (macOS answers\n    # with Errno 92, Illegal byte sequence), so it enters git through the\n    # index alone — hash-object, then update-index --index-info with the\n    # one line on standard input, no argument of a process carrying the\n    # name — and the folder src/bad never stands on the disk\n    blobbed = subprocess.run(\n        [\"git\", \"hash-object\", \"-w\", \"--stdin\"],\n        cwd=str(worktree),\n        input=b\"fn b() {}\\n\",\n        check=True,\n        capture_output=True,\n    ).stdout\n    index_line = b\"100644 \" + blobbed.strip() + b\"\\tsrc/bad/x\\xff.rs\\x00\"\n    carried = subprocess.run(\n        [\"git\", \"update-index\", \"-z\", \"--index-info\"],\n        cwd=str(worktree),\n        input=index_line,\n        capture_output=True,\n        check=False,\n    )\n    if carried.returncode != 0 and sys.platform != \"darwin\":\n        # off macOS a refusal is a broken fixture on this machine, not the\n        # runner's fact: it raises with git's stderr, and no test skips for\n        # it (the round's C1-2)\n        raise RuntimeError(\n            \"git update-index --index-info refused the fixture's name\"\n            \" (the way out is macOS's alone): \"\n            + carried.stderr.decode(\"utf-8\", \"replace\")\n        )\n    # the way out, on macOS alone: a git that refuses the name leaves that\n    # one entry out of the index and the fixture goes on as `git add .`\n    # left it; the tests that read src/bad ask the index\n    # (_bad_entry_is_staged, `git ls-files -z -- src/bad`) and skip there\n",
+    "new": "    # a name that is no UTF-8, committed like git holds it, in bytes\n    bad = src / \"bad\"\n    bad.mkdir()\n    (bad / os.fsdecode(b\"x\\xff.rs\")).write_text(\"fn b() {}\\n\", encoding=\"utf-8\")\n    _git([\"git\", \"add\", \".\"], worktree)\n",
+    "tests": [
+      "tests/lint/test_fix_hosted_15_names_and_tools.py::test_no_test_under_next_tests_puts_a_non_utf8_name_on_the_disk"
+    ],
+    "why": "the fixture writes the name that is no UTF-8 onto the disk again (the base's three lines; the old rmtree stays out — the walk reads the write): the lint's walk over next/tests then names the hooks file and its line and the walk's test is red"
+  },
+  {
+    "id": "fw15-bound-names-unread",
+    "file": "next/tests/lint/test_fix_hosted_15_names_and_tools.py",
+    "old": "    if isinstance(node, ast.Name):\n        return node.id in bound\n",
+    "new": "",
+    "tests": [
+      "tests/lint/test_fix_hosted_15_names_and_tools.py::test_a_bound_name_is_found"
+    ],
+    "why": "the lint's reading of a name bound to such a value in the same function is taken out: the bound-name sample is then no finding and its test is red"
+  },
+  {
+    "id": "fw15-lone-surrogates-unread",
+    "file": "next/tests/lint/test_fix_hosted_15_names_and_tools.py",
+    "old": "    if isinstance(node, ast.Constant) and isinstance(node.value, str):\n        return _lone_surrogates(node.value)\n",
+    "new": "",
+    "tests": [
+      "tests/lint/test_fix_hosted_15_names_and_tools.py::test_a_lone_surrogate_literal_is_found"
+    ],
+    "why": "the lint's reading of a str literal that holds a lone surrogate is taken out: the surrogate sample is then no finding and its test is red"
+  },
+  {
+    "id": "fw15-os-verbs-behind-method-branch",
+    "file": "next/tests/lint/test_fix_hosted_15_names_and_tools.py",
+    "old": "        # the module-level ``os.<verb>`` form first: ``os.mkdir(x)`` and\n        # its kin are not methods of the receiver ``os``, whose own name\n        # reads no argument of the call\n        if (\n            isinstance(func.value, ast.Name)\n            and func.value.id == \"os\"\n            and func.attr in _OS_CREATORS\n            and call.args\n        ):\n            if func.attr in _OS_ONE_PLACE:\n                return func.attr, [call.args[0]]\n            if len(call.args) > 1:\n                return func.attr, [call.args[1]]\n            return None\n        if func.attr in _CREATORS:\n            positions = [func.value]\n            if func.attr in _TWO_PLACE and call.args:\n                positions.append(call.args[0])\n            return func.attr, positions\n",
+    "new": "        if func.attr in _CREATORS:\n            positions = [func.value]\n            if func.attr in _TWO_PLACE and call.args:\n                positions.append(call.args[0])\n            return func.attr, positions\n        # the module-level ``os.<verb>`` form, behind the method form: the\n        # os calls are then read as methods of the receiver ``os``\n        if (\n            isinstance(func.value, ast.Name)\n            and func.value.id == \"os\"\n            and func.attr in _OS_CREATORS\n            and call.args\n        ):\n            if func.attr in _OS_ONE_PLACE:\n                return func.attr, [call.args[0]]\n            if len(call.args) > 1:\n                return func.attr, [call.args[1]]\n            return None\n",
+    "tests": [
+      "tests/lint/test_fix_hosted_15_names_and_tools.py::test_the_os_module_calls_are_found"
+    ],
+    "why": "the os.<verb> branch stands behind the method branch again, so os.mkdir, os.open, os.rename and os.replace are read as methods of the receiver `os` and the os sample is no finding: its test is red"
+  },
+  {
+    "id": "fw15-bound-empty-set",
+    "file": "next/tests/lint/test_fix_hosted_15_names_and_tools.py",
+    "old": "            if isinstance(target, ast.Name) and _value_is_non_utf8_name(value, bound):\n",
+    "new": "            if isinstance(target, ast.Name) and _value_is_non_utf8_name(value, set()):\n",
+    "tests": [
+      "tests/lint/test_fix_hosted_15_names_and_tools.py::test_a_two_step_binding_is_found"
+    ],
+    "why": "the lint reads every assignment with an empty bound set again, so a name bound to a / join of an earlier bound name is itself unbound: the two-step sample is no finding and its test is red"
+  },
+  {
+    "id": "fw15-utf8-check-always-true",
+    "file": "next/tests/lint/test_fix_hosted_15_names_and_tools.py",
+    "old": "    try:\n        data.decode(\"utf-8\")\n    except UnicodeDecodeError:\n        return True\n    return False\n",
+    "new": "    return True\n",
+    "tests": [
+      "tests/lint/test_fix_hosted_15_names_and_tools.py::test_a_name_that_decodes_as_utf8_is_no_finding"
+    ],
+    "why": "the lint's UTF-8 check is out, so bytes that decode as UTF-8 are a finding too: the negative sample of an accented name becomes a finding and its test is red"
+  },
+  {
+    "id": "fw15-way-out-on-any-platform",
+    "file": "next/tests/hooks/test_fix_git_write_rows.py",
+    "old": "    if carried.returncode != 0 and sys.platform != \"darwin\":\n",
+    "new": "    if False and carried.returncode != 0 and sys.platform != \"darwin\":\n",
+    "tests": [
+      "tests/hooks/test_fix_git_write_rows.py::test_a_refused_index_call_off_macos_raises"
+    ],
+    "why": "the way out of a refused index call is taken on every platform again, so an off-macOS refusal no longer raises and the off-macOS test is red"
+  },
+  {
+    "id": "fw15-rename-refusal-out",
+    "file": "next/tests/conftest.py",
+    "old": "    def rename_wrapped(src, dst, *args, **kwargs):\n        _refuse_non_utf8_name(dst)\n        return real_os_rename(src, dst, *args, **kwargs)\n",
+    "new": "    def rename_wrapped(src, dst, *args, **kwargs):\n        return real_os_rename(src, dst, *args, **kwargs)\n",
+    "tests": [
+      "tests/lint/test_fix_hosted_15_names_and_tools.py::test_writing_a_non_utf8_name_meets_the_suite_refusal"
+    ],
+    "why": "the suite-wide refusal no longer watches os.rename, so a rename onto a name that is no UTF-8 reaches the real call: aimed under a folder that is never made, the real call answers ENOENT (errno 2) and creates nothing, and the refusal test is red (2 is not 92)"
+  }
+]

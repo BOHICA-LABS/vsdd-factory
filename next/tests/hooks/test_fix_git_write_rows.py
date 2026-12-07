@@ -16,7 +16,10 @@ import json
 import os
 import shutil
 import subprocess
+import sys
 from pathlib import Path
+
+import pytest
 
 from tests.hooks import runner_helpers as helpers
 from tests.hooks.test_auto_allow_rows import (
@@ -299,6 +302,11 @@ def test_the_reading_answers_none_when_a_name_is_not_utf8(tmp_path, monkeypatch)
     fix-git-write-rows-r4-C1-4)."""
     _install_standin(monkeypatch, tmp_path / "standin-plugin")
     root, worktree = _git_story_project(tmp_path)
+    if not _bad_entry_is_staged(worktree):
+        pytest.skip(
+            "the file system refuses src/bad/x<0xff>.rs (macOS: Errno 92,"
+            " Illegal byte sequence): the fixture left the entry out"
+        )
     decision = _decision(
         root, f"git -C '{worktree}' restore -S -W src/bad", '["merge-guard"]'
     )
@@ -327,6 +335,65 @@ def test_the_reading_answers_none_when_a_name_is_not_utf8(tmp_path, monkeypatch)
         str(root),
     )
     assert auto_allow._one_index_entries(["src/bad"], str(worktree), folder_ctx) is False
+
+
+def _refusing_index_standin(tmp_path, monkeypatch):
+    """Put a stand-in ``git`` first on the path that fails the fixture's
+    one ``update-index --index-info`` call as a refusing git would — exit
+    1, git's complaint on its stderr — every other call passed through."""
+    real_git = shutil.which("git")
+    refusing = tmp_path / "refusing-git"
+    refusing.mkdir()
+    standin = refusing / "git"
+    standin.write_text(
+        "#!/bin/sh\n"
+        "for arg in \"$@\"; do\n"
+        "    case \"$arg\" in\n"
+        "    --index-info) printf '%s\\n' \"git: the name is no UTF-8:"
+        " refused\" >&2; exit 1 ;;\n"
+        "    esac\n"
+        "done\n"
+        f"exec {real_git} \"$@\"\n",
+        encoding="utf-8",
+    )
+    standin.chmod(0o755)
+    monkeypatch.setenv("PATH", str(refusing) + os.pathsep + os.environ["PATH"])
+
+
+def test_the_way_out_when_the_index_refuses_the_name(tmp_path, monkeypatch):
+    """The way out, built so that one hosted run decides: a git that
+    refuses the fixture's one index call — a stand-in on the path that
+    fails the ``update-index --index-info`` as a refusing git would, every
+    other call passed through, with the platform held at ``darwin`` as the
+    runner's is — leaves that one entry out: the fixture answers its two
+    paths as ever, the entry is absent from the index while the worktree's
+    other staged entries stand, and the skip's condition of the tests that
+    read src/bad reads False — asserted here, never played."""
+    _refusing_index_standin(tmp_path, monkeypatch)
+    monkeypatch.setattr(sys, "platform", "darwin")
+    root, worktree = _git_story_project(tmp_path)
+    assert (worktree / "src" / "lib.rs").exists()
+    assert (root / ".factory" / "factory.toml").exists()
+    listed = subprocess.run(
+        ["git", "ls-files", "-z"],
+        cwd=str(worktree),
+        check=True,
+        capture_output=True,
+    ).stdout
+    assert b"src/bad" not in listed, listed
+    assert b"src/gone/g.rs\x00" in listed, listed
+    assert b"src/sub\x00" in listed, listed
+    assert not _bad_entry_is_staged(worktree)
+
+
+def test_a_refused_index_call_off_macos_raises(tmp_path, monkeypatch):
+    """Off macOS the way out is not taken: a fixture whose one index call
+    is refused on this machine raises with git's stderr, so a broken
+    fixture is a failure and never a skip (the round's C1-2)."""
+    _refusing_index_standin(tmp_path, monkeypatch)
+    monkeypatch.setattr(sys, "platform", "linux")
+    with pytest.raises(RuntimeError, match="no UTF-8"):
+        _git_story_project(tmp_path)
 
 
 def test_an_operand_through_a_linked_folder_and_out_answers_none(
@@ -1092,14 +1159,20 @@ def _git_story_project(tmp_path):
     dangling symbolic link ``link-dang`` and of a symbolic link to the
     tracked folder ``src/dir`` (``link-dir``, whose ``d.rs`` is unlinked
     after the commit, fix-git-write-rows-r3-C1-2), and the committed
-    ``src/bad/x\\xff.rs`` — a name that is no UTF-8 — whose folder is then
-    removed (fix-git-write-rows-r2-C2-2), and the committed folder ``top``
+    ``src/bad/x\\xff.rs`` — a name that is no UTF-8, carried into the index
+    in bytes after ``git add .`` so that it never stands on the disk, a
+    file system refusing to create it (fix-git-write-rows-r2-C2-2), and
+    the committed folder ``top``
     with a staged change of ``a.rs`` and an unstaged one of ``b.rs`` beside
     the committed file ``src/top``, the paths the spellings through
     ``link-dir`` and out with ``..`` read by their text and by their realpath
     (fix-git-write-rows-r3-C2-1). The submodule pointer enters the index
     after ``git add .`` and is committed in ``HEAD`` with mode 160000
-    (fix-git-write-rows-r3-C2-3)."""
+    (fix-git-write-rows-r3-C2-3). The name that is no UTF-8 enters the
+    index in bytes, through ``hash-object`` and ``update-index
+    --index-info`` on standard input, and never stands on the disk: a
+    file system may refuse to create it, and an index call refused off
+    macOS is this machine's broken fixture and raises."""
     root = tmp_path / "git-project"
     (root / ".factory").mkdir(parents=True)
     (root / ".factory" / "factory.toml").write_text(
@@ -1141,11 +1214,41 @@ def _git_story_project(tmp_path):
     # from the disk (fix-git-write-rows-r4-C1-4)
     (src / "dé.rs").write_text("fn d() {}\n", encoding="utf-8")
     (src / 'q"t.rs').write_text("fn q() {}\n", encoding="utf-8")
-    # a name that is no UTF-8, committed like git holds it, in bytes
-    bad = src / "bad"
-    bad.mkdir()
-    (bad / os.fsdecode(b"x\xff.rs")).write_text("fn b() {}\n", encoding="utf-8")
     _git(["git", "add", "."], worktree)
+    # a name that is no UTF-8, held by the index in bytes and never on the
+    # disk: a file system may refuse to create such a name (macOS answers
+    # with Errno 92, Illegal byte sequence), so it enters git through the
+    # index alone — hash-object, then update-index --index-info with the
+    # one line on standard input, no argument of a process carrying the
+    # name — and the folder src/bad never stands on the disk
+    blobbed = subprocess.run(
+        ["git", "hash-object", "-w", "--stdin"],
+        cwd=str(worktree),
+        input=b"fn b() {}\n",
+        check=True,
+        capture_output=True,
+    ).stdout
+    index_line = b"100644 " + blobbed.strip() + b"\tsrc/bad/x\xff.rs\x00"
+    carried = subprocess.run(
+        ["git", "update-index", "-z", "--index-info"],
+        cwd=str(worktree),
+        input=index_line,
+        capture_output=True,
+        check=False,
+    )
+    if carried.returncode != 0 and sys.platform != "darwin":
+        # off macOS a refusal is a broken fixture on this machine, not the
+        # runner's fact: it raises with git's stderr, and no test skips for
+        # it (the round's C1-2)
+        raise RuntimeError(
+            "git update-index --index-info refused the fixture's name"
+            " (the way out is macOS's alone): "
+            + carried.stderr.decode("utf-8", "replace")
+        )
+    # the way out, on macOS alone: a git that refuses the name leaves that
+    # one entry out of the index and the fixture goes on as `git add .`
+    # left it; the tests that read src/bad ask the index
+    # (_bad_entry_is_staged, `git ls-files -z -- src/bad`) and skip there
     # a submodule pointer committed as a gitlink, its folder never on the
     # disk: the pointer enters after `git add .`, which drops the entry of a
     # path nothing stands behind (fix-git-write-rows-r3-C2-3)
@@ -1182,7 +1285,6 @@ def _git_story_project(tmp_path):
     (src / "dir" / "d.rs").unlink()
     (src / "dé.rs").unlink()
     (src / 'q"t.rs').unlink()
-    shutil.rmtree(bad)
     # the untracked links the -C folder spellings climb through: the link is
     # followed by git's chdir before the `..` after it climbs out of its
     # target (fix-git-write-rows-r4-C1-1)
@@ -1193,6 +1295,19 @@ def _git_story_project(tmp_path):
 
 def _git(args, cwd):
     subprocess.run(args, cwd=str(cwd), check=True, capture_output=True)
+
+
+def _bad_entry_is_staged(worktree):
+    """Whether the fixture's one entry of ``src/bad`` — the name that is no
+    UTF-8 — stands in the worktree's index: a git that refused the name
+    left it out, and the tests that read src/bad skip on this answer."""
+    listed = subprocess.run(
+        ["git", "ls-files", "-z", "--", "src/bad"],
+        cwd=str(worktree),
+        check=True,
+        capture_output=True,
+    ).stdout
+    return bool(listed)
 
 
 def _decision(root, command: str, judging: str, caller: str = CALLER,

@@ -1,0 +1,22 @@
+[
+  {
+    "id": "fix-hosted-15-C1-1",
+    "origin": "fix-hosted-15, confirmation",
+    "severity": "minor",
+    "where": "next/tests/lint/test_fix_hosted_15_names_and_tools.py",
+    "problem": "Open list for H6: the spellings of a name that is no UTF-8 put on the disk that the round's lint does not read, beyond the forms its pattern states (those are ORCH-1066's remainder). Each measured by findings_in_source on a sample of one function, all giving []: name = bytes([0xff]).decode(\"utf-8\", \"surrogateescape\") then (src / (\"x\" + name + \".rs\")).write_text(\"x\") (also put into the fixture in a clone of the mark: the walk test 1 passed); (src / b\"x\\xff.rs\".decode(\"utf-8\", \"surrogateescape\")).write_text(\"x\"); (src / (\"x\" + os.fsdecode(b\"\\xff\") + \".rs\")).write_text(\"x\") (string concatenation; an f-string likewise); open(os.path.join(src, os.fsdecode(b\"x\\xff.rs\")), \"w\"); Path(os.fsdecode(b\"/tmp/x\\xff.rs\")).write_text(\"x\"); a module-level BAD = os.fsdecode(b\"x\\xff.rs\") used as (src / BAD).write_text(\"x\") in a function; open(b\"/tmp/x\\xff.rs\", \"wb\") (a bytes path). Files under next/tests that are not test_*.py (conftest.py, runner_helpers.py and the other helper modules) are not walked, and an entry a child process makes (touch, a git checkout or restore of a committed such name onto the disk) is outside any reading of the syntax tree.",
+    "proposed_resolution": "Change of approach rather than more spellings: a suite-wide refusal in the test process, registered from next/tests/conftest.py, that wraps io.open/builtins.open (write modes), os.open with O_CREAT, os.mkdir, os.makedirs, os.rename, os.replace, os.symlink and os.link as the kept U/.check/hosted-run-47746986580/eilseq_emul.py does, and raises OSError(92, 'Illegal byte sequence') where the created entry's last name does not decode as UTF-8; then every Linux leg meets the macOS fact for every in-process spelling, and the AST lint stays as the fast reading of the literal forms. Its test: a test that writes os.fsdecode(b'x\\xff') under tmp_path expects the OSError; its break: the wrap of os.rename taken out, a sample that renames onto such a name no longer raises.",
+    "packages": ["H6"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-hosted-15-C1-2",
+    "origin": "fix-hosted-15, confirmation",
+    "severity": "minor",
+    "where": "next/tests/hooks/test_fix_git_write_rows.py (_git_story_project); next/tests/lint/test_fix_hosted_15_names_and_tools.py (_fsdecode_of_bad_bytes)",
+    "problem": "Three branches of this round's code that no test holds, each a break in a scratch clone of the mark: (1) the way out's re-staging in _git_story_project (`git reset -q` and `git add .` after a refused --index-info) replaced by `pass`: the whole hooks file reads 30 passed with the way-out test among them — a refused --index-info leaves the index as `git add .` left it, so the two lines change nothing a test can see; (2) the lint's UTF-8 reading in _fsdecode_of_bad_bytes (the try/decode that lets bytes which decode as UTF-8 pass) replaced by `return True`: the lint file reads 5 passed — no sample pins that os.fsdecode(b\"d\\xc3\\xa9.rs\") is no finding; (3) the way out is taken for any non-zero exit of the index call on any platform: with the call given the name on its argv as well (\"--index-info\", \"--\", os.fsdecode(b\"src/bad/x\\xff.rs\")) the call fails on Linux and the hooks file with the lint file read 33 passed, 1 skipped — a fault of the fixture on this machine becomes a skip of the one test that reads src/bad, not a red, though the ruling says no test skips here.",
+    "proposed_resolution": "(1) Drop the two re-staging lines of the way out, or hold them with a stand-in git that changes the index before it fails and a test that the index equals the staging of `git add .`. (2) Add to the lint file a negative sample, (folder / os.fsdecode(b\"d\\xc3\\xa9.rs\")).write_text(...) is no finding, and a break row in next/tests/lint/fix_hosted_15_breaks.json that replaces the decode reading by `return True` (that sample red). (3) In _git_story_project take the way out only where sys.platform == \"darwin\" and raise with git's stderr elsewhere; test_the_way_out_when_the_index_refuses_the_name monkeypatches sys.platform to \"darwin\", and a second test asserts that on another platform a refused call raises; a break row that drops the platform condition makes that second test red.",
+    "packages": ["H6"],
+    "on_slice_path": false
+  }
+]

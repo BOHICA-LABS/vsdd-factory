@@ -60,7 +60,9 @@ this one, meeting the origin refusal while asserting a refusal of its own,
 then fails by itself instead of passing unseen.
 """
 
+import builtins
 import getpass
+import io
 import json
 import os
 import shutil
@@ -199,6 +201,10 @@ def pytest_configure(config) -> None:
     }
     os.environ["GIT_CONFIG_GLOBAL"] = str(conf_file)
     os.environ["GIT_CONFIG_NOSYSTEM"] = "1"
+    # fix-hosted-15 (ORCH-1066): the suite-wide refusal of an entry whose
+    # name is no UTF-8 stands from here to the session's finish (see the
+    # section comment at the refusal's own).
+    _SESSION["name_refusal_restore"] = _install_non_utf8_name_refusal()
     try:
         _SESSION["before"] = _snapshot(_SESSION["roots"])
         _SESSION["before_error"] = None
@@ -210,6 +216,11 @@ def pytest_configure(config) -> None:
 def pytest_sessionfinish(session, exitstatus) -> None:
     if _SESSION.get("real_root") is None:
         return
+    # fix-hosted-15 (ORCH-1066): the entry-creating calls are put back, the
+    # way the session's other arrangements of the environment are.
+    restore_refusal = _SESSION.pop("name_refusal_restore", None)
+    if restore_refusal is not None:
+        restore_refusal()
     try:
         after = _snapshot(_SESSION.get("roots") or ())
         error = None
@@ -557,3 +568,118 @@ def origin_refused_asserted(request, tmp_path):
             "is the refusal the test was written for.",
             pytrace=False,
         )
+
+
+# ---------------------------------------------------------------------------
+# The suite-wide refusal of a name that is no UTF-8 (fix-hosted-15,
+# ORCH-1066).
+#
+# macOS refuses to CREATE an entry whose last name does not decode as
+# UTF-8: APFS answers ``OSError 92, Illegal byte sequence`` -- Linux does
+# not, so a test that builds such a name on the disk passes here and never
+# reaches its first assertion on the runner, which is how 22 tests of the
+# hosted run 47746986580 went red. The AST lint of the round
+# (next/tests/lint/test_fix_hosted_15_names_and_tools.py) reads the literal
+# spellings only; the refusals below stand over every in-process spelling
+# of the suite, the way the kept play instrument
+# .check/hosted-run-47746986580/eilseq_emul.py works for one file: the
+# calls that create an entry are wrapped for the pytest process alone --
+# ``io.open`` and ``builtins.open`` in the write modes, ``os.open`` with
+# ``O_CREAT``, ``os.mkdir``, ``os.makedirs``, ``os.rename``,
+# ``os.replace``, ``os.symlink`` and ``os.link`` -- and a call whose
+# created entry's last name does not decode as UTF-8 raises
+# ``OSError(92, "Illegal byte sequence")`` before the entry can stand. A
+# name handed to a reader, to git's standard input or to a function under
+# test creates nothing and is not refused; the fixture of
+# tests/hooks/test_fix_git_write_rows.py carries its one non-UTF-8 name
+# into the index in bytes and is never touched by this. Nothing is wrapped
+# in a child process and nothing is written.
+
+
+def _refuse_non_utf8_name(path) -> None:
+    """Raise the macOS error when the last name of ``path`` -- the entry a
+    creating call would make -- does not decode as UTF-8: a ``str`` that
+    holds a lone surrogate does not, and neither do bytes that are no
+    UTF-8. A path whose parts are not names (an integer file descriptor,
+    ``None``) is passed."""
+    try:
+        raw = os.fsencode(path)
+    except TypeError:
+        return
+    last = raw.rstrip(b"/").rsplit(b"/", 1)[-1]
+    try:
+        last.decode("utf-8")
+    except UnicodeDecodeError:
+        raise OSError(92, "Illegal byte sequence", os.fsdecode(raw)) from None
+
+
+def _install_non_utf8_name_refusal():
+    """Wrap the entry-creating calls of the test process (see the section
+    comment), and return the callable that puts the real ones back."""
+    real_open = builtins.open  # the same callable io.open names in CPython
+    real = (os.open, os.mkdir, os.makedirs, os.rename, os.replace,
+            os.symlink, os.link)
+    (
+        real_os_open,
+        real_os_mkdir,
+        real_os_makedirs,
+        real_os_rename,
+        real_os_replace,
+        real_os_symlink,
+        real_os_link,
+    ) = real
+
+    def open_wrapped(file, mode="r", *args, **kwargs):
+        if not isinstance(file, int) and any(letter in mode for letter in "wax+"):
+            _refuse_non_utf8_name(file)
+        return real_open(file, mode, *args, **kwargs)
+
+    def os_open_wrapped(path, flags, *args, **kwargs):
+        if flags & os.O_CREAT:
+            _refuse_non_utf8_name(path)
+        return real_os_open(path, flags, *args, **kwargs)
+
+    def mkdir_wrapped(path, *args, **kwargs):
+        _refuse_non_utf8_name(path)
+        return real_os_mkdir(path, *args, **kwargs)
+
+    def makedirs_wrapped(path, *args, **kwargs):
+        _refuse_non_utf8_name(path)
+        return real_os_makedirs(path, *args, **kwargs)
+
+    def rename_wrapped(src, dst, *args, **kwargs):
+        _refuse_non_utf8_name(dst)
+        return real_os_rename(src, dst, *args, **kwargs)
+
+    def replace_wrapped(src, dst, *args, **kwargs):
+        _refuse_non_utf8_name(dst)
+        return real_os_replace(src, dst, *args, **kwargs)
+
+    def symlink_wrapped(target, link_path, *args, **kwargs):
+        _refuse_non_utf8_name(link_path)
+        return real_os_symlink(target, link_path, *args, **kwargs)
+
+    def link_wrapped(src, link_path, *args, **kwargs):
+        _refuse_non_utf8_name(link_path)
+        return real_os_link(src, link_path, *args, **kwargs)
+
+    io.open = builtins.open = open_wrapped
+    os.open, os.mkdir, os.makedirs = (
+        os_open_wrapped,
+        mkdir_wrapped,
+        makedirs_wrapped,
+    )
+    os.rename, os.replace, os.symlink, os.link = (
+        rename_wrapped,
+        replace_wrapped,
+        symlink_wrapped,
+        link_wrapped,
+    )
+
+    def restore():
+        io.open = builtins.open = real_open
+        os.open, os.mkdir, os.makedirs = real[0], real[1], real[2]
+        os.rename, os.replace = real[3], real[4]
+        os.symlink, os.link = real[5], real[6]
+
+    return restore
