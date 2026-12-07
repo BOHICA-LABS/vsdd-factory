@@ -10,5 +10,13 @@
  {
   "id": "fix-gate-guard-depth-r3-C2-1",
   "unit": "close-out"
+ },
+ {
+  "id": "ORCH-1029",
+  "unit": "fix-gate-guard-blocks"
+ },
+ {
+  "id": "ORCH-1030",
+  "unit": "spec-round"
  }
 ]
