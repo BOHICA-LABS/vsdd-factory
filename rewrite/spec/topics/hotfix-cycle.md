@@ -30,6 +30,8 @@ as the code behaves, so a bug report about recorded behaviour changes a contract
 changes a contract takes the standard route with its amendment ([[command:feature-route]],
 [[topic:amendments]]). A critical bug in recorded behaviour therefore takes no `hotfix` route:
 `vsdd feature route` derives `standard`, the run holding the amendment that keeps the recovered
-contract true. Beside an open cycle, on a project with a release, the survey still opens the hotfix
-cycle on the request's `--severity critical` before any route is derived, and the route written into
-that cycle is `standard` (ORCH-958).
+contract true. Beside an open cycle of another kind, on a single project with a released version
+and no hotfix cycle open, the survey still opens the hotfix cycle for a new or queued request on its
+`--severity critical` before any route is derived, and the route written into that cycle is
+`standard`; at a hub no hotfix cycle is built and the critical request is queued
+([[command:release]]) (ORCH-958).
