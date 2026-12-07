@@ -3,8 +3,10 @@ promise P4)."""
 
 from __future__ import annotations
 
+import os
 import subprocess
 import sys
+from pathlib import Path
 
 __all__: list[str] = []
 
@@ -86,20 +88,202 @@ def _frame_members(ctx) -> list[dict] | None:
             for entry in vh.entries(config)]
 
 
-def _is_reference(ctx) -> bool:
-    """The mode is reference only for a subject that is no member
-    (WR-hub-state-4): at a hub the run's member is ``ctx.site``'s name, and
-    a subject naming an entry is that member's project run."""
-    subject = str(ctx.subject or "")
+def reference_run(root, subject, *, unread: bool = True) -> bool:
+    """Whether an ingest run of ``subject`` at ``root`` is a reference run
+    (widen-survey-build-r6-C1-1, the rule's one home): the frame ``ingest``
+    with a subject that is no member of a hub (WR-hub-state-4) — a subject
+    naming a hub's entry is that member's project run, and a run without a
+    subject is a project run. Read by ``_is_reference`` and, with the root
+    and the subject the step was given, by the gated stage's skip in
+    ``row_stages`` and by the frame's done step (``done.stages``). Those two
+    ask it with ``unread=False`` (co-final-product-63-r2-C1-1): a run whose
+    configuration does not read is no known reference to their skip and
+    measures its gate as on the base, while the mode's own reader keeps the
+    fallback — ``unread`` is the answer when ``config_of`` reads nothing."""
+    subject = str(subject or "")
     if not subject:
         return False
     from ... import hub as vh
     from .steps import config_of
 
-    config = config_of(ctx.root)
-    if config is not None and vh.is_hub(config):
+    config = config_of(root)
+    if config is None:
+        return unread
+    if vh.is_hub(config):
         return vh.member_entry(config, subject) is None
     return True
+
+
+def _samefile(first, second) -> bool:
+    """The comparison's one read, under a name of this module's own so a
+    test can plant a second spelling of one folder for the span of a
+    direct call and no wider."""
+    return os.path.samefile(first, second)
+
+
+#: The helper's folder read, under a name of this module's own with the
+#: comparison's reader, so a test can plant a read that fails for one
+#: folder for the span of a direct call and no wider.
+_stat = os.stat
+
+
+def _same_or_under(real: Path, folder: Path):
+    """Condition (4)'s comparison, asked by identity and not by a spelling
+    (ORCH-1135, the world of a disk that folds case): is ``folder`` the
+    real path, or does the real path lie under it — ``os.path.samefile``
+    on the folder and on the real path and each of its parents, the
+    containment ``state/registers.py`` asks where the file system folds
+    case. Answers ``True`` or ``False``, and ``None`` where a read leaves
+    the answer unknowable: a folder that is not there —
+    ``FileNotFoundError`` or ``NotADirectoryError`` of the folder's own
+    read — is no parent and answers ``False``; every other error of a
+    read, of the folder, of the real path or of one of its parents, is
+    ``None`` and the caller asks the gate."""
+    try:
+        _stat(folder)
+    except (FileNotFoundError, NotADirectoryError):
+        return False
+    except OSError:
+        return None
+    for candidate in (real, *real.parents):
+        try:
+            if _samefile(folder, candidate):
+                return True
+        except OSError:
+            # The folder's own read stands above: a failed read here is a
+            # read of the real path or of one of its parents — the answer
+            # is unknowable and the gate is asked.
+            return None
+    return False
+
+
+def _reference_skip(root, subject, run_id) -> bool:
+    """Whether the ingest frame's gated stage is skipped at the done step
+    and at the row (ORCH-967, the third round's way (A)): the skip of
+    ``reference_run`` is a known reference's alone, and never wider. True
+    only when all four hold.
+
+    (1) The subject is no member of the hub's file read now —
+    ``reference_run`` with ``unread=False``, as the two callers asked it
+    before (co-final-product-63-r2-C1-1). (2) A git work tree stands
+    under ``.reference/<subject>`` — the survey's own ``reference_present``
+    row's test, kept here by its arithmetic and not by a call into
+    ``state/preconditions.py``. (3) The run's own record does not name the
+    subject as its ``repository`` — a run opened by ``--repo <member>`` is
+    that member's project run whatever the hub's file says later. A step
+    given no run id cannot know this and takes no skip; a record that is
+    not there, and one that cannot be read, is no known reference either.
+    (4) The real path of ``.reference/<subject>``, every link followed, is
+    no member's folder and lies under none (W7: a link under
+    ``.reference/`` to a member's own folder is that member's project run
+    at the checkpoint), and — at a hub — is neither the hub's own root nor
+    a folder under it outside the hub's own ``.reference`` folder nor that
+    folder itself (Y7d: the base's checkpoint asks the gate for the folder
+    itself, measured by the real path; the ruling's (iii): those answer as
+    the base, whose checkpoint asked the gate; the link to the project
+    itself at a single project stays the reference-mode run the second
+    round ruled it, V8). Every comparison of the condition is asked by
+    identity — ``os.path.samefile`` on the folder and on the real path and
+    each of its parents, ``_same_or_under`` — and never by a spelling
+    (ORCH-1135: on a disk that folds case ``resolve`` keeps the spelling it
+    is given, so one folder reads as two); an error of a read other than
+    the asked folder's own absence leaves the answer unknowable and the
+    gate is asked, and a folder that is not there is no parent. That
+    folder is the hub's real root with the one name ``.reference`` behind
+    it, read by its place and never by the real path a link named
+    ``.reference`` leads to (ORCH-1046: a ``.reference`` that is itself a
+    link into the hub's own tree exempts nothing) — so a real path under
+    it and under no member is a known reference whether the entry is the
+    clone or a link or a chain of links to it (the ruling's reading of
+    (iii): a link under ``.reference/`` to a real clone that stands under
+    the hub's own ``.reference/``, in no member's and no project's tree,
+    is a known reference).
+
+    Where the function cannot know — a member's folder that cannot be
+    resolved, a reference path that cannot be read, a configuration that
+    stops reading between the two reads — it answers ``False`` and the
+    gate is asked. ``reference_run`` and the frame's mode do not move by
+    one byte."""
+    if not reference_run(root, subject, unread=False):
+        return False
+    run_id = str(run_id or "")
+    if not run_id:
+        return False
+    subject = str(subject or "")
+    tree = Path(root) / ".reference" / subject
+    if not tree.is_dir() or not (tree / ".git").exists():
+        return False
+    from ..runs import run_read
+    from ..store import StoreError
+
+    try:
+        record = run_read(root, run_id)
+    except StoreError:
+        return False
+    if record is None:
+        return False
+    if str(record.get("repository", "") or "") == subject:
+        return False
+    try:
+        real = tree.resolve()
+        home = Path(root).resolve()
+        reference = home / ".reference"
+    except (RuntimeError, OSError):
+        return False
+    from ... import hub as vh
+    from .steps import config_of
+
+    config = config_of(root)
+    if config is None:
+        return False
+    if not vh.is_hub(config):
+        return True
+    within_home = _same_or_under(real, home)
+    if within_home is None:
+        return False
+    if within_home:
+        # The ruling's (iii): a real path that is the hub's own root, or
+        # lies under it under no member and outside the hub's own
+        # .reference folder, is the base's world — the gate is asked. The
+        # comparisons are asked by identity, never by a spelling
+        # (ORCH-1135), and an error of a read answers unknowable — the
+        # gate is asked. The folder is read by its place, home /
+        # ".reference", never by the real path a link named .reference
+        # leads to (ORCH-1046: a .reference that is itself a link into
+        # the hub's own tree exempts nothing): identity is asked of the
+        # entry named .reference only where that entry is a real folder.
+        # At a single project the link to the project itself stays the
+        # reference-mode run the second round ruled it (V8). Lying under
+        # the folder is not lying on it: the folder itself is the base's
+        # world too (Y7d, the base's answer measured by the real path).
+        under_reference = False
+        if not reference.is_symlink() and reference.is_dir():
+            under_reference = _same_or_under(real, reference)
+            if under_reference:
+                try:
+                    under_reference = not _samefile(real, reference)
+                except OSError:
+                    under_reference = False
+        if not under_reference:
+            return False
+    for entry in vh.entries(config):
+        try:
+            member = vh.member_dir(root, entry)
+        except vh.HubError:
+            return False
+        within_member = _same_or_under(real, member)
+        if within_member is None:
+            return False
+        if within_member:
+            return False
+    return True
+
+
+def _is_reference(ctx) -> bool:
+    """The mode is reference only for a subject that is no member
+    (WR-hub-state-4): at a hub the run's member is ``ctx.site``'s name, and
+    a subject naming an entry is that member's project run."""
+    return reference_run(ctx.root, ctx.subject)
 
 
 def _hub_inventory(ctx) -> list[dict]:

@@ -20,13 +20,16 @@ def stages(root, frame, cycle: str, subject: str, *, run: str, wait: int = 0,
            retry: str = "") -> dict:
     """``{state, done, gates, error}``: ``state`` ``ok``, ``pending`` or
     ``failed``; ``done`` the stage names; ``gates`` each measured gate's
-    answer, by name. While the closure read at the function's head stands
-    closed, a run its own checkpoint closed — its id in the closure's
-    ``closed_runs``, or its start strictly before the closure's
-    ``closed_since``, and not the current ``run`` — lends no record; a
-    closure with neither key (every other frame's, and every record written
-    before they existed) behaves as before. Raises only what the stores
-    raise."""
+    answer, by name — save that a reference ingest's run (the skip
+    ``_reference_skip``, a known reference's alone; widen-survey-build-r6-C1-1,
+    ORCH-967) answers the done stages it gathered with state ``ok``, no gate
+    measured and no error. While the closure read at the function's head
+    stands closed, a run its own checkpoint closed —
+    its id in the closure's ``closed_runs``, or its start strictly before
+    the closure's ``closed_since``, and not the current ``run`` — lends no
+    record; a closure with neither key (every other frame's, and every
+    record written before they existed) behaves as before. Raises only what
+    the stores raise."""
     root = root_of(root)
     from ..cycles import closure_read
 
@@ -68,6 +71,22 @@ def stages(root, frame, cycle: str, subject: str, *, run: str, wait: int = 0,
 
     gates: dict[str, dict] = {}
     state, error = "ok", ""
+    if frame.workflow == "ingest":
+        from .ingest import _reference_skip
+
+        if _reference_skip(root, subject, run):
+            # widen-survey-build-r6-C1-1, ruled 2026-12-06: a reference
+            # run's survey and checkpoint measure no gate (the ingest gate
+            # measures the calling project, and the coverage stage is a
+            # project stage), so the reference survey opens on a project
+            # whose specification is approved and the reference checkpoint
+            # closes; the row's own skip stays. The skip is a known
+            # reference's alone (ORCH-967): the run record and the
+            # reference's real path are ``_reference_skip``'s, and a run
+            # whose configuration does not read is no known reference
+            # (co-final-product-63-r2-C1-1) — the gate is measured as on
+            # the base, whose answer carries the gate's own line.
+            return {"state": state, "done": sorted(done), "gates": gates, "error": error}
     for stage, gate in frame.gates:
         # Every gated stage is measured now, with or without a step record
         # (promise 7 of wave-3 ORDER.md 6.1, WR-wf-ingest-C2-3): the stage

@@ -1,0 +1,22 @@
+[
+ {
+  "id": "co-final-product-63-r2-C1-1",
+  "origin": "co-final-product-63-r2, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/ingest.py::reference_run (asked by done.py::stages and row_stages.py::_gated_stages)",
+  "problem": "CAUSED BY THIS ROUND'S FIX. reference_run answers True for any subject when the configuration does not read (config_of answers None), the fallback _is_reference already had for the mode; the gate's skip now hangs on that fallback too. A hub member's PROJECT run opened while the configuration read, whose .factory/factory.toml stops reading before its checkpoint, skips its gate at the done step and at the row. Measured in a scratch clone (make_hub, commands keys set, `survey ingest --repo web --wait 0 --json`, then factory.toml made invalid, then `checkpoint ingest --run <id> --wait 0 --json`): base (09d01ebe row and done step) exit 1, ok false, error 'the configuration is invalid: <ROOT>/.factory/factory.toml: invalid TOML ...; the flags items could not be read: ...; factory.toml does not load ...'; mark 1950fbb3 exit 1, ok false, the same error WITHOUT its first part, the gate's own answer. Status partial on both. A configuration that does not read AT THE SURVEY is refused alike on both trees (no run opens), and a subject that names a member and a folder under .reference/ of the same name is the member's project run on both trees. No answer passes that the base refused: the loss is the gate's line in the error of a project run, outside ordinary use.",
+  "proposed_resolution": "In ingest.py::reference_run keep the mode's answer for _is_reference and give the skip a known reference only: e.g. a keyword `reference_run(root, subject, *, unread=True)` whose `unread` is the answer when config_of(root) is None; done.py::stages and row_stages.py::_gated_stages call it with unread=False, so a run whose configuration does not read measures its gate as on the base, and _is_reference keeps reference_run(ctx.root, ctx.subject). TEST in next/tests/unit/test_co_final_product_63_round.py through the real commands: a hub member's run by --repo web, factory.toml made invalid after the survey, `checkpoint ingest --run <id> --wait 0 --json` answers exit 1, ok false and an error that begins 'the configuration is invalid'. BREAK row in co_final_product_63_breaks.json: the two skip callers lose `unread=False`; that test fails.",
+  "packages": ["S3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-63-r2-O1",
+  "origin": "co-final-product-63-r2, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/preconditions.py::_row_reference_present",
+  "problem": "NOT CAUSED BY THIS ROUND; a file outside its lines (survey-build, co-final-product-15 and co-final-product-54 hold hunks of it in wave-3/paths.txt). The survey's precondition row keeps its own copy of the rule this round gave one home in ingest.py::reference_run: `config is not None and is_hub(config) and member_entry(config, str(subject))` reads a subject naming a hub's member as that member's project run, with its own configuration load. It agrees with reference_run today (both read a configuration that does not load as no hub), a second definition of one predicate (one home, K8).",
+  "proposed_resolution": "In the package that owns preconditions.py: _row_reference_present asks `from .surveys.ingest import reference_run` (`if not reference_run(root, subject): return True, ''`) in place of its inline hub lookup; its answers do not move. TEST: test_hub_state_frames.py's member run by --subject keeps its precondition (no '.reference/<member> is not there'). BREAK: the row's call answers True for every subject; that test fails.",
+  "packages": ["S3"],
+  "on_slice_path": false
+ }
+]

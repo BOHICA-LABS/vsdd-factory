@@ -1,0 +1,8 @@
+[
+ {
+  "id": "co-final-product-63-r3-report-pages",
+  "outcome": "not-fixed",
+  "what_was_done": "The clause both sentences gained says more than holds: 'while an entry under .reference/ that leads into the project's own tree or to a member's folder asks the gate' is true at a hub only. At a single project _reference_skip answers True at ingest.py line 188 (`if not vh.is_hub(config): return True`, V8's branch, not this round's by (X9)) before any real-path question, so such an entry measures no gate. Measured by the confirmer through the real dispatcher on single projects (tests.unit.survey_plan_project.make), one survey and one checkpoint --wait 0 a world, fresh and with both stages stored: `.reference/tw -> ../tools/wt` with a work tree at tools/wt (subject tw), `.reference/self -> ..` (subject self, V8's own world) and `.reference -> .` with a work tree at tools (subject tools): the base 09d01ebe answers exit 1 with 'the ingest gate has not answered'; since 39b795a8 and the mark 0554a50c answer exit 0, ok true (status partial fresh, done stored), the skip answering at line 188. The code is as ruled; the two pages are not. The rest of the entry holds: the hub clauses match every cell of the edge play (bound 38 + 6, 0 lines), 'stays one while it is open' keeps its one exception (e17) in the same sentence, the bytes are 13,895 and 13,428, spec lint 0.",
+  "where": "rewrite/spec/commands/checkpoint.md; rewrite/spec/workflows/ingest.md"
+ }
+]

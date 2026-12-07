@@ -1,0 +1,42 @@
+[
+ {
+  "id": "co-final-product-63-r3-C1-1",
+  "origin": "co-final-product-63-r3, confirmation",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/ingest.py::_reference_skip (condition (2)); next/tests/unit/test_co_final_product_63_round.py; next/tests/unit/co_final_product_63_breaks.json",
+  "problem": "The `.git` half of the skip's condition (2) ('a git work tree stands under .reference/<subject>') has no test that fails when it is broken. The fix brought it in untested, so a part of ORCH-967's ruled fix is unguarded. Break in a scratch worktree of the mark 6b47fe6c: `if not tree.is_dir() or not (tree / \".git\").exists():` -> `if not tree.is_dir():`. All 23 tests of test_co_final_product_63_round.py pass under it. The row cfp63-r3-skip-folder takes out both halves together, and its test (test_removed_member_run_by_subject_answers_its_gate) has no .reference/api at all, so only is_dir() is exercised. Played through the real bin/vsdd on a hub made by _hub_with_command_keys: `survey ingest --subject api`, then api's [[repo]] entry taken out, then a plain folder .reference/api holding x.py and no .git, then `checkpoint ingest --run <id> --wait 0 --json`. The base's three files answer exit 1, ok false, 'the ingest gate has not answered: ...'. The mark answers the same. Under the break the answer is exit 0, ok true, error '' (the gate is skipped for a member's project run, the ORCH-967 class). Same flip for a reference run whose clone is replaced after the survey by a plain folder with no .git, both stages stored: exit 1 with the pending line on the base and the mark, exit 0 and ok true under the break.",
+  "proposed_resolution": "Add one real-command test to test_co_final_product_63_round.py, test_removed_member_run_with_a_plain_reference_folder_answers_its_gate. Steps: _hub_with_command_keys; _open_member_run(..., '--subject', 'api'); _drop_entry(hub, 'api'); mkdir .reference/api with one file and no .git; checkpoint --wait 0. Assert exit != 0, ok False and _GATE_PENDING in the error. It must be green on the base's three files and on the mark. Add the break row cfp63-r3-skip-git-half to co_final_product_63_breaks.json: old `    if not tree.is_dir() or not (tree / \".git\").exists():`, new `    if not tree.is_dir():`, the new test named. No product line changes.",
+  "packages": ["S3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-63-r3-C1-2",
+  "origin": "co-final-product-63-r3, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/ingest.py::_reference_skip",
+  "problem": "Branches of the new function that no test reaches, one of which answers against ruling (i). (1) The member loop with its HubError answer: replaced by `return True`, all 23 round tests pass. At a hub every member's folder lies under the root, so the (iii) check above it already answers False. A member under .reference/ (factory.toml with [[repo]] path '.reference/inref' and a link .reference/alias -> inref) and a member that cannot be resolved (a link loop; a link that escapes) both make the survey answer 'factory.toml does not load', on the base and on the mark. So no command reaches the loop. (2) `if record is None: return False`: changed to `record = {}`, all 23 pass. A checkpoint whose run record was removed answers exit 2 'no run ...' before the stages, on the base and on the mark. (3) `except StoreError: return False`: changed to `record = {}`, all 23 pass. A record of garbage or of mode 000 answers exit 2 'no run ...: cannot be read / does not parse' before the stages, on both trees. (4) `if config is None or not vh.is_hub(config): return True` answers True when the second config_of reads nothing. Ruling (i) says 'where the new function cannot know, it answers False'. It can happen only if the file stops reading between the two reads, and no test reaches it.",
+  "proposed_resolution": "In ingest.py::_reference_skip split the line into `if config is None: return False` and `if not vh.is_hub(config): return True` (part 4). In test_co_final_product_63_round.py add direct tests of vsdd.state.surveys.ingest._reference_skip on a single project with a work tree at .reference/libfoo and a reference run opened. (2): the run record removed -> False. (3): the run record made garbage -> False. (4): monkeypatch steps.config_of to answer the config on its first call and None on its second -> False. (1): monkeypatch vsdd.hub.member_dir to raise HubError on a hub with a real clone -> False. Or take the loop out, with one docstring line saying the (iii) check covers it. Add one break row per part to co_final_product_63_breaks.json, naming its direct test.",
+  "packages": ["S3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-63-r3-C1-3",
+  "origin": "co-final-product-63-r3, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_stages.py::_gated_stages (docstring, lines 32-36)",
+  "problem": "Two sentences of the docstring are no longer true after the fix, against (W5) 'the words say what holds and no more'. (a) 'The row asks no gate for a reference ingest'. A link under .reference/ to a member's folder opens a run whose frame mode is 'reference' (the survey answers config.frame.mode 'reference'), and its row asks the gate (test_reference_link_to_a_member_folder_answers_its_gate). (b) 'the skip asks the frame's own mode at this head — surveys/ingest.py's _reference_skip'. The skip no longer asks the frame's mode (reference_run / _is_reference). It asks the narrower known-reference question, as the sentence after it says.",
+  "proposed_resolution": "Reword lines 32-36 of row_stages.py::_gated_stages: 'The row asks no gate for a known reference: ... and the skip asks surveys/ingest.py's _reference_skip (of the project root, the subject and the run's id), not the frame's mode, at this row's survey and checkpoint step alike'. No code changes. ruff and the round's tests are unaffected.",
+  "packages": ["S3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-63-r3-C1-4",
+  "origin": "co-final-product-63-r3, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/ingest.py::_reference_skip (condition (4), the (iii) branch); next/tests/unit/test_co_final_product_63_round.py::test_reference_link_beside_the_members_closes_without_the_gate",
+  "problem": "A reading of ruling (iii) that the fixer's outcome does not report as a departure. The ruling's words: 'a link under .reference/ whose real path is the hub's own root, or lies under it and under no member, MUST ANSWER AS THE BASE IN EVERY ANSWER, as every world this ruling does not name as moving'. The code exempts every real path under .reference/ ('outside .reference' in the docstring). So a link .reference/extlink -> plain, where .reference/plain is a real git work tree, is a link whose real path lies under the hub's root and under no member, and it skips the gate where the base asked it. Played through the real bin/vsdd on _hub_with_command_keys with `survey ingest --subject extlink` then `checkpoint ingest --run <id> --wait 0 --json`. Fresh hub, nothing stored: base exit 1 'the ingest gate has not answered', mark exit 0, ok true. Fresh hub, both stages stored: base exit 1, mark exit 0, ok true, status done. Approved hub, both ways: base exit 1 'the specification is approved: ...', mark exit 0, ok true. The fixer's own test pins the mark's answer as 'the control of (W7)'. The grid's class A counts the single-project twin, cell gp-p06-link-to-a-reference, as moving. So the fixer's reading is probably what was meant, but no ruling says so for a hub.",
+  "proposed_resolution": "The orchestrating session rules which reading stands. Recommended: keep the mark's answer, since a link whose real path is a git work tree under .reference/ and in no member is a known reference, as the single-project cell p06 already moves. Write that reading into the ruling's record and keep the docstring's 'outside .reference'. No code changes. Otherwise, in _reference_skip apply (iii) to a link (tree.is_symlink()) whose real path lies anywhere under the hub's root. Then test_reference_link_beside_the_members_closes_without_the_gate must be turned to expect the gate's pending line, with a break row that removes the symlink test.",
+  "packages": ["S3"],
+  "on_slice_path": false
+ }
+]

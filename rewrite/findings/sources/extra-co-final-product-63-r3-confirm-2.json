@@ -1,0 +1,12 @@
+[
+ {
+  "id": "co-final-product-63-r3-C2-1",
+  "origin": "co-final-product-63-r3, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/ingest.py; next/tests/unit/test_co_final_product_63_round.py; next/tests/unit/co_final_product_63_breaks.json",
+  "problem": "Caused by this pass's fix of co-final-product-63-r3-C1-2 part 4. Once the second read's `if config is None: return False` was split out, the `unread=False` of condition (1) (`if not reference_run(root, subject, unread=False):`, ingest.py line 146) stopped being guarded by any test. Break it alone in a scratch clone of the mark (`reference_run(root, subject, unread=False)` -> `reference_run(root, subject)`): all 29 tests of the round's file still pass. The fixer saw the same thing for its own row: it re-anchored cfp63-r2-skip-unread-fallback so that it breaks this argument and the new None arm together. Under that row the stops-reading test fails as well as the row's named test, so the None arm is what fails it. The arm decides the answer only when the configuration does not read at the first read and reads at the second. In that world the broken tree answers True (skip, no gate) where ruling (i) asks for False. It is the same class as co-final-product-63-r3-C1-2, arms of _reference_skip that no test reaches, so that class is not closed. Off the path of ordinary use.",
+  "proposed_resolution": "Add the mirror of test_reference_skip_answers_false_when_the_configuration_stops_reading to the round's file: _open_single_reference; assert _reference_skip(...) is True; monkeypatch vsdd.state.surveys.steps.config_of to answer None on its first call and the real configuration after that; assert _reference_skip(...) is False. The confirmer played exactly this test: green on the mark, red when the argument alone is dropped. Add break row cfp63-r3-skip-unread-first-read (old `    if not reference_run(root, subject, unread=False):\\n        return False\\n    run_id`, new the same without `, unread=False`) naming that test. Either put cfp63-r2-skip-unread-fallback back to one break, or say in its `why` that it breaks both guards. For the class: one break row and one test for each `return` arm of _reference_skip, and one test in the round's own file that reads the function with ast and checks that the line before every `return` stands in the `old` text of a row of co_final_product_63_breaks.json.",
+  "packages": ["S3"],
+  "on_slice_path": false
+ }
+]

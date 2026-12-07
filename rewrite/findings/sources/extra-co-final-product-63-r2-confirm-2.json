@@ -1,0 +1,22 @@
+[
+ {
+  "id": "co-final-product-63-r2-C2-1",
+  "origin": "co-final-product-63-r2, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/done.py::stages (its call reference_run(root, subject, unread=False)); next/tests/unit/test_co_final_product_63_round.py; next/tests/unit/co_final_product_63_breaks.json",
+  "problem": "CAUSED BY THIS PASS'S FIX, NOT ON THE PATH OF ORDINARY USE. The done step's half of the fix of co-final-product-63-r2-C1-1 has no test that fails when it is broken by itself. Measured in a scratch clone of the last mark d099c4f5: done.py's call losing `unread=False` (the row's call left as it is) leaves tests/unit/test_co_final_product_63_round.py at 11 passed, and the unit's table has no row for it. The fixer measured the same break NOT HELD and covered the done step with the row cfp63-r2-skip-unread-fallback, which breaks both callers at once and fails only because of the row's half. Through the real commands this break changes no answer: in 11 worlds (a hub member's run by --repo and by --subject, --wait 0 and the default wait, an approved hub with stages stored and with none, and reference runs at a single project and at a hub, each with factory.toml made invalid after the survey), the broken tree answers as the base and as d099c4f5 in every field. At the checkpoint the row measures the same gate again and appends the same error. At the survey the opening flush (commits.flush) refuses a configuration that does not load before the done step runs. Only done.stages's own answer moves, and no test reads it: {state: failed, gates: {ingest: ...}, error: 'the configuration is invalid ...'} becomes {state: ok, gates: {}, error: '', done: []}.",
+  "proposed_resolution": "In next/tests/unit/test_co_final_product_63_round.py, add a test that reads the done step's own answer. Build the hub with _hub_with_command_keys, open `survey ingest --repo web --json` through the real bin/vsdd, and make factory.toml invalid. Then `vsdd.state.surveys.done.stages(hub, ingest.FRAME, <the survey's cycle>, 'web', run=<run id>, wait=0)` must answer state 'failed', 'ingest' among its gates, and an error that begins 'the configuration is invalid'. MEASURED as a play in a scratch clone of d099c4f5: it passes on the mark, and with done.py's call losing `unread=False` it fails with {'done': [], 'error': '', 'gates': {}, 'state': 'ok'}. BREAK row in next/tests/unit/co_final_product_63_breaks.json: in done.py, `        if reference_run(root, subject, unread=False):` becomes `        if reference_run(root, subject):`, and that test fails.",
+  "packages": ["S3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-63-r2-C2-O1",
+  "origin": "co-final-product-63-r2, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/preconditions.py::_row_reference_present",
+  "problem": "NOT CAUSED BY THIS UNIT; the file is outside its lines, and the answer is the same on the base 09d01ebe, on 1950fbb3 and on d099c4f5. At a hub whose .factory/factory.toml does not load, `vsdd survey ingest --subject web --wait 0 --json` (web is a member) answers exit 1, ok false, 'reference_present: .reference/web is not there'. The same survey by `--repo web` answers 'factory.toml does not load; the files refused: .factory/factory.toml'. The row reads a configuration that does not load as no hub, so it treats the member's name as a reference and names a missing folder instead of the configuration. The message misleads: if the person makes .reference/web, the next survey stops at the configuration anyway. This is the same function as co-final-product-63-r2-O1, the one-home finding.",
+  "proposed_resolution": "In the package that owns preconditions.py, together with co-final-product-63-r2-O1: _row_reference_present asks `from .surveys.ingest import reference_run` and returns (True, '') when `not reference_run(root, subject, unread=False)`, in place of its own hub lookup. A configuration that does not load then lets the row pass, and the opening flush answers with the configuration's own line, as it does for --repo. TEST: a hub with factory.toml made invalid; `survey ingest --subject web --wait 0 --json` answers exit 1 with an error that names factory.toml and not '.reference/web'. BREAK: the row's call loses `unread=False`, and that test fails.",
+  "packages": ["S3"],
+  "on_slice_path": false
+ }
+]

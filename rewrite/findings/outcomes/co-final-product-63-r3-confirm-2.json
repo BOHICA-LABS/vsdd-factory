@@ -1,0 +1,20 @@
+[
+ {
+  "id": "co-final-product-63-r3-C1-2",
+  "outcome": "not-fixed",
+  "what_was_done": "Confirmed: parts 2, 3 and 4, and the HubError arm of part 1. Each new direct test fails under its own break row: run_breaks 15/15 held, and the confirmer applied each row by hand in a scratch clone of the mark, where the named test was the only failure. Still open from part 1, 'the member loop': its comparison `if real == member or member in real.parents: return False` (ingest.py lines 193-194) is reached by no test. With it replaced by `pass` in a scratch clone of the mark, all 30 tests pass (the round's 29 plus one probe). (iii) answers first for every member folder under the hub root, and hub.member_dir keeps every member inside the root. The class is also not closed in a new way: this pass's own split left the `unread=False` of condition (1) with no test (co-final-product-63-r3-C2-1). Remedy: a direct test that reaches the comparison (at a hub with a real clone at .reference/libfoo, monkeypatch vsdd.hub.member_dir to return the clone's real path; _reference_skip answers False, True before) and a break row cfp63-r3-skip-member-compare (old `        if real == member or member in real.parents:\\n            return False\\n    return True`, new `        pass\\n    return True`) naming it. Or take the comparison out and add one docstring line saying that (iii) and member_dir's inside-the-root rule cover every member folder.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/ingest.py"
+ },
+ {
+  "id": "co-final-product-63-r3-C1-3",
+  "outcome": "not-fixed",
+  "what_was_done": "Confirmed: lines 32-37 of the _gated_stages docstring now say 'a known reference' and '_reference_skip ... not the frame's mode'. Still open: the same docstring says at line 45 that the done step 'asks the same function and measures no gate for a reference run either'. That is untrue for a reference-mode run whose .reference/<subject> is a link to a member's folder. The done step measures the gate there: test_reference_link_to_a_member_folder_answers_its_gate, and the confirmer's chain-link play (.reference/l2 -> l1 -> ../repos/api), which answers exit 1 with the pending gate line on the base and on the mark. Remedy: 'measures no gate for a known reference either'. No code changes.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_stages.py"
+ },
+ {
+  "id": "co-final-product-63-r3-C1-4",
+  "outcome": "not-fixed",
+  "what_was_done": "Measured, not refused: the unit's side is as the finding recommended. The code is unchanged and the new test test_reference_link_to_a_work_tree_outside_reference_answers_its_gate pins the leg outside .reference: it fails when `home in real.parents` is dropped from (iii). The other reading was measured too: adding `tree.is_symlink() or` to the (iii) block fails only test_reference_link_beside_the_members_closes_without_the_gate, as the fixer said. What stays open is the ruling. The finding said that the orchestrating session rules this reading, and no ruling is recorded. For the world .reference/extlink -> plain (a real work tree under .reference/) at a hub, the base answers exit 1 (fresh: the pending gate line; approved: 'the specification is approved'; fresh with both stages stored: the pending gate line). The mark answers exit 0, ok true in all three. That differs from the literal words of ruling (iii) ('a link under .reference/ whose real path ... lies under it and under no member MUST ANSWER AS THE BASE'). The docstring's 'outside .reference' clause was already there at the round's first pass and was not changed in this one.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/ingest.py"
+ }
+]

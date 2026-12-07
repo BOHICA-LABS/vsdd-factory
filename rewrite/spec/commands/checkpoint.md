@@ -25,7 +25,13 @@ frame whose run admits stories — `story`, `wave`, `maintain`, `feature` on a f
 the frames with a perimeter — the `review_verdict` and `stages` rows read it by
 `unit_outcome.verdict_closes` in `spec`, `plan`, `ingest` and `feature` (`row_stages.JUDGED`;
 a reference ingest, which runs no review and closes with no decision, is not judged),
-never by a step's name; the story's assessment and the wave's and verify's close rules judge the
+never by a step's name; a reference ingest's survey and checkpoint measure no gate — at a hub, a
+reference whose clone stands under the hub's own `.reference/`, or outside the hub and its
+members reached from there, and in no member's folder, while an entry under `.reference/` that
+leads into the hub's own tree or to a member's folder asks the gate; at a single project, every
+git work tree reached from `.reference/<subject>` (V8) — for the
+ingest gate measures the calling project and the coverage stage is a project stage; the story's
+assessment and the wave's and verify's close rules judge the
 verdict in their own steps (3.8, WR-survey-build-29). The story's waiting
 delivery opens `merge.<story>` with the delivery's patch id as its digest and its dependencies and
 pull request (RS P3 a); a rejected one descopes the story, `close_pull` first (D2). `verify` closes

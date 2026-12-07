@@ -161,7 +161,17 @@ in this order: first `port-analysis` (codebase-analyzer, method `port-analysis`)
 against the approved brief or the `guidance` argument, on the port analysis the run wrote) writes
 `analysis/<ref>/disposition.md`. The run stays open while either stage is owed, and a run resumed
 between them runs only the one that is owed. The assessments stage of `spec` and the delta step of
-a `feature` with intent `port` read both.
+a `feature` with intent `port` read both. The run asks no gate — its survey and checkpoint measure
+none for a reference whose clone, at a hub, stands under the hub's own `.reference/`, or outside
+the hub and its members reached from there, and in no member's folder, while an entry under
+`.reference/` that leads into the hub's own tree or to a member's folder asks the gate; at a
+single project, every git work tree reached from `.reference/<subject>` (V8) — for the ingest gate
+measures the calling project and the `coverage` stage is a project row —
+so it starts on a project whose specification is approved, while at a hub a `source` that names a
+member is that member's project run — and stays one while it is open, save the one world the rule
+leaves on purpose: a run opened by `--subject <member>` whose entry leaves the hub's file while a
+work tree stands under `.reference/<member>` reads as a reference still — and asks its gate as
+any project run's.
 
 ## What the baseline is for
 

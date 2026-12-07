@@ -1,0 +1,20 @@
+[
+ {
+  "id": "co-final-product-63-r3-report-pages",
+  "outcome": "fixed",
+  "what_was_done": "Both sentences scoped to a hub with the single project's branch named, in the clause the check prescribed. rewrite/spec/commands/checkpoint.md now reads 'a reference ingest's survey and checkpoint measure no gate — at a hub, a reference whose clone stands under the hub's own `.reference/`, or outside the hub and its members reached from there, and in no member's folder, while an entry under `.reference/` that leads into the hub's own tree or to a member's folder asks the gate; at a single project, every git work tree reached from `.reference/<subject>` (V8) — for the ingest gate measures ...' (the single project's `if not vh.is_hub(config): return True` branch answers before any real-path question, so the hub-only wording now holds of every cell of the edge play). rewrite/spec/workflows/ingest.md carries the same clause: 'The run asks no gate — its survey and checkpoint measure none for a reference whose clone, at a hub, stands under the hub's own `.reference/`, ... asks the gate; at a single project, every git work tree reached from `.reference/<subject>` (V8) — for the ingest gate measures ...'. The clause 'and stays one while it is open' stands with its one ruled exception said in the same sentence (e17, kept as the third round wrote it). wc -c before 13,895 and 13,428, after 13,994 and 13,528 (cap 16,384); spec lint 0 problems; no other sentence of either page moved; no code and no test.",
+  "where": "rewrite/spec/commands/checkpoint.md; rewrite/spec/workflows/ingest.md"
+ },
+ {
+  "id": "co-final-product-63-r4-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "Added test_reference_at_a_hub_reached_through_a_link_closes_without_the_gate to next/tests/unit/test_co_final_product_63_round.py: hub = _hub_with_command_keys(tmp_path, 'hub-by-link'); a real clone as a work tree at .reference/plain; link = tmp_path/'hub-by-link-link' with link.symlink_to(hub); through hub_vsdd(link, ...) the survey `survey ingest --subject plain --wait 60 --json` answers exit 0, ok true, mode reference; port-analysis and disposition stored on the hub; through hub_vsdd(link, ...) the `checkpoint ingest --run <id> --wait 0 --json` answers exit 0, ok true, status done with the gate's pending line asserted absent; and directly ingest._reference_skip(link, 'plain', run_id) is True. Added break row cfp63-r4-skip-reference-real-root to next/tests/unit/co_final_product_63_breaks.json (file ingest.py; old `        reference = home / \".reference\"\\n`; new `        reference = Path(root) / \".reference\"\\n`) naming that test; the breaks tool holds it (the survey answers exit 1 with 'is not in the subpath' and the direct skip answers False under the break). Whole table run: {breaks: 19, held: 19, not_held: 0, control_failed: 0, cannot_apply: 0, not_run: 0}; no product line moved.",
+  "where": "next/tests/unit/test_co_final_product_63_round.py::test_reference_at_a_hub_reached_through_a_link_closes_without_the_gate; row cfp63-r4-skip-reference-real-root in next/tests/unit/co_final_product_63_breaks.json"
+ },
+ {
+  "id": "co-final-product-63-r4-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "The docstring's last clause of test_reference_skip_return_arms_are_anchored_in_break_rows now says what the test checks and no more: '... the line before each ``return`` of the function stands in the ``old`` text of a row of the round's table of breaks; that each row stands once is tests/lint/test_breaks_rows_stand.py's to check, and that it holds under its tests is the breaks tool's.' The overclaim ('so no arm of the skip can be broken without a row of its own, and each row holds once under the tests it names') is gone. No code; no row; no other line moved.",
+  "where": "next/tests/unit/test_co_final_product_63_round.py::test_reference_skip_return_arms_are_anchored_in_break_rows"
+ }
+]

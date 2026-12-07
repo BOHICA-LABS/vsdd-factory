@@ -1,0 +1,12 @@
+[
+ {
+  "id": "co-final-product-63-C1-1",
+  "origin": "co-final-product-63, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_stages.py",
+  "problem": "Introduced by the fix: the docstring the fix added to _gated_stages (row_stages.py lines 32-40) makes a claim that is untrue of the tree. It says that '_runs_no_review decides at this head, at the survey and at the checkpoint alike, that no gate is asked for such a run', and its parenthesis presents the refused reference survey on an approved specification as the problem cured. At the survey, the ingest gate is still asked for a reference run: done.py::stages measures it through steps.py::survey_done before this row runs. The refusal stands, measured on the mark 30258b2e: `vsdd survey ingest --subject libfoo --wait 60 --json` on a project whose specification is approved answers exit 1 with 'the specification is approved: ...'. At the checkpoint, done.py::stages also still measures the gate, and only the row's answer is skipped. A reader of the row is told the survey refusal is gone, and it is not.",
+  "proposed_resolution": "If the done.py hunk of widen-survey-build-r6-C1-1 lands (a reference ingest asks no gate in done.py::stages), the sentence becomes true and stays as written; check it against the tree once that lands. If done.py is not given to this round, reword the docstring of row_stages.py::_gated_stages to say what the row does: 'the row asks no gate for a reference ingest; the frame's done step (done.py::stages) still measures it, and its refusal of an approved specification still ends the survey (open: widen-survey-build-r6-C1-1)'. Docstring only, no test or break needed.",
+  "packages": ["S3"],
+  "on_slice_path": false
+ }
+]

@@ -29,6 +29,26 @@ def _gated_stages(ctx, *, survey: bool) -> None:
     measured by its registered gate now, whatever the step records and
     closure entries name — the plan's ``schedule`` is done by the plan
     gate's passing, not by a step that happened to be named ``schedule``.
+    The row asks no gate for a known reference: the frame ``ingest``'s
+    one gated stage is the script's ``coverage`` row, a project row
+    (workflows/ingest.js: ``modes: ['project']``), the reference close
+    rule reads no gate, and the skip asks ``surveys/ingest.py``'s
+    ``_reference_skip`` (of the project root, the subject and the run's
+    id), not the frame's mode, at this row's survey and checkpoint step
+    alike (widen-survey-build-r6-C1-1: without the skip, a
+    closed reference unit's ``--wait 0`` checkpoint answered the gate's
+    pending line over ``status: done``). The skip is a known reference's
+    alone (ORCH-967): the run record and the reference's real path are the
+    function's own questions, so a member's project run keeps its gate.
+    The frame's done step itself (``done.stages``,
+    which ``survey_done`` and ``checkpoint_stages`` run before the rows)
+    asks the same function and measures no gate for a known reference
+    either, so the reference survey opens on a project whose
+    specification is approved; a hub member's project run, by ``--repo``
+    or by ``--subject``, asks its gate at the row and at the done step
+    exactly as any project run's — the callers ask the one home
+    (co-final-product-63-r2-C1-1), so a run whose configuration does not
+    read measures its gate too, as the base's answer does.
     A gate the done step measured already stands (its answer is reused, not
     taken again). The done stages are updated in place: ``survey_done``
     aliased ``ctx.output['_done']`` to this very list, and a list the row
@@ -42,6 +62,11 @@ def _gated_stages(ctx, *, survey: bool) -> None:
     ``ctx.errors``."""
     if not ctx.frame.gates:
         return
+    if ctx.frame.workflow == "ingest":
+        from .ingest import _reference_skip
+
+        if _reference_skip(ctx.root, ctx.subject, ctx.run_id):
+            return
     from ...gates.jobs import clamp_wait
     from . import Stop
     from .done import _measure

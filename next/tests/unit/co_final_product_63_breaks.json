@@ -1,0 +1,288 @@
+[
+ {
+  "id": "cfp63-reference-gate-skip",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_stages.py",
+  "old": "    if not ctx.frame.gates:\n        return\n    if ctx.frame.workflow == \"ingest\":\n        from .ingest import _reference_skip\n\n        if _reference_skip(ctx.root, ctx.subject, ctx.run_id):\n            return",
+  "new": "    if not ctx.frame.gates:\n        return",
+  "tests": [
+   "tests/unit/test_co_final_product_63_round.py::test_reference_close_answers_wait_zero_without_the_gate"
+  ],
+  "why": "The skip removed, the row measures the ingest gate for a reference ingest again: a closed reference unit's checkpoint typed --wait 0 answers the gate's pending line at exit 1 over status done (widen-survey-build-r6-C1-1)."
+ },
+ {
+  "id": "cfp63-done-step-return",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/done.py",
+  "old": "            return {\"state\": state, \"done\": sorted(done), \"gates\": gates, \"error\": error}",
+  "new": "            pass",
+  "tests": [
+   "tests/unit/test_co_final_product_63_round.py::test_reference_checkpoint_closes_on_an_approved_specification"
+  ],
+  "why": "The done step's return taken out, the gate loop measures before the rows again: on a project whose specification is approved the reference survey is refused with the gate's line and the approved-world checkpoint test fails (widen-survey-build-r6-C1-1)."
+ },
+ {
+  "id": "cfp63-reference-run-every-subject",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/ingest.py",
+  "old": "    config = config_of(root)\n    if config is None:\n        return unread\n    if vh.is_hub(config):\n        return vh.member_entry(config, subject) is None\n    return True",
+  "new": "    return True",
+  "tests": [
+   "tests/unit/test_co_final_product_63_round.py::test_hub_member_run_answers_its_gate_at_the_checkpoint"
+  ],
+  "why": "The function of the frame's own mode widened to every subject, a hub member's project run skips its gate too: its checkpoint answers exit 0 and ok true where the base refuses with the gate's pending line (ORCH-902)."
+ },
+ {
+  "id": "cfp63-r2-skip-unread-at-the-row",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_stages.py",
+  "old": "        from .ingest import _reference_skip\n\n        if _reference_skip(ctx.root, ctx.subject, ctx.run_id):",
+  "new": "        from .ingest import reference_run\n\n        if reference_run(ctx.root, ctx.subject):",
+  "tests": [
+   "tests/unit/test_co_final_product_63_round.py::test_hub_member_run_with_a_config_gone_invalid_answers_its_gate"
+  ],
+  "why": "The row's skip does not insist on a known reference any more, a configuration that does not read is a reference to it again: a hub member's project run whose factory.toml stops reading after the survey loses the gate's own line at its checkpoint (co-final-product-63-r2-C1-1)."
+ },
+ {
+  "id": "cfp63-r2-skip-unread-fallback",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/ingest.py",
+  "old": "    if not reference_run(root, subject, unread=False):\n        return False\n    run_id = str(run_id or \"\")\n    if not run_id:\n        return False\n    subject = str(subject or \"\")\n    tree = Path(root) / \".reference\" / subject\n    if not tree.is_dir() or not (tree / \".git\").exists():\n        return False\n    from ..runs import run_read\n    from ..store import StoreError\n\n    try:\n        record = run_read(root, run_id)\n    except StoreError:\n        return False\n    if record is None:\n        return False\n    if str(record.get(\"repository\", \"\") or \"\") == subject:\n        return False\n    try:\n        real = tree.resolve()\n        home = Path(root).resolve()\n        reference = home / \".reference\"\n    except (RuntimeError, OSError):\n        return False\n    from ... import hub as vh\n    from .steps import config_of\n\n    config = config_of(root)\n    if config is None:\n        return False",
+  "new": "    if not reference_run(root, subject):\n        return False\n    run_id = str(run_id or \"\")\n    if not run_id:\n        return False\n    subject = str(subject or \"\")\n    tree = Path(root) / \".reference\" / subject\n    if not tree.is_dir() or not (tree / \".git\").exists():\n        return False\n    from ..runs import run_read\n    from ..store import StoreError\n\n    try:\n        record = run_read(root, run_id)\n    except StoreError:\n        return False\n    if record is None:\n        return False\n    if str(record.get(\"repository\", \"\") or \"\") == subject:\n        return False\n    try:\n        real = tree.resolve()\n        home = Path(root).resolve()\n        reference = home / \".reference\"\n    except (RuntimeError, OSError):\n        return False\n    from ... import hub as vh\n    from .steps import config_of\n\n    config = config_of(root)\n    if config is None:\n        return True",
+  "tests": [
+   "tests/unit/test_co_final_product_63_round.py::test_done_stages_directly_keeps_the_gate_with_a_reference_folder"
+  ],
+  "why": "Re-anchored by the fourth round's one line (the r2 form, the fallback of reference_run alone, answers no test any more: the function's own read judges the unreadable file): this row breaks BOTH guards at once, and says so - the first guard is condition (1)'s own unread=False, dropped in the new text so the fallback answers a reference on a configuration that does not read, and the second is the function's own None arm, made to return True where the function cannot know; under it both test_reference_skip_answers_false_when_the_configuration_stops_reading and the named test of the None arm fail (co-final-product-63-r2-C1-1, confirm C2-1, ruling (X3))."
+ },
+ {
+  "id": "cfp63-r3-skip-folder",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/ingest.py",
+  "old": "    if not tree.is_dir() or not (tree / \".git\").exists():\n        return False\n    from ..runs import run_read",
+  "new": "    from ..runs import run_read",
+  "tests": [
+   "tests/unit/test_co_final_product_63_round.py::test_removed_member_run_by_subject_answers_its_gate",
+   "tests/unit/test_co_final_product_63_round.py::test_removed_member_run_with_a_plain_reference_folder_answers_its_gate"
+  ],
+  "why": "The work-tree condition taken out of the skip, a member's project run opened by --subject whose [[repo]] entry leaves the hub's file reads as a reference to the skip: its checkpoint answers exit 0 where the gate's pending line is owed (ORCH-967, the base's answer). On the pass's tree the world of the first test — a real path that does not stand on the disk — answers cannot know and the gate (an error of a read of the real path), so the row is held by the plain folder's world, where the real path stands and the .git half is what refuses it."
+ },
+ {
+  "id": "cfp63-r3-skip-record",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/ingest.py",
+  "old": "    if str(record.get(\"repository\", \"\") or \"\") == subject:\n        return False\n    try:",
+  "new": "    try:",
+  "tests": [
+   "tests/unit/test_co_final_product_63_round.py::test_removed_member_run_with_a_reference_folder_answers_its_gate"
+  ],
+  "why": "The run-record condition taken out, a run opened by --repo api whose entry leaves the hub's file while a work tree stands under .reference/api skips its gate: its checkpoint answers exit 0 where the gate's entry line is owed (ORCH-967, way (A)'s condition (3))."
+ },
+ {
+  "id": "cfp63-r3-skip-known-reference-location",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/ingest.py",
+  "old": "    within_home = _same_or_under(real, home)\n    if within_home is None:\n        return False\n    if within_home:\n        # The ruling's (iii): a real path that is the hub's own root, or\n        # lies under it under no member and outside the hub's own\n        # .reference folder, is the base's world — the gate is asked. The\n        # comparisons are asked by identity, never by a spelling\n        # (ORCH-1135), and an error of a read answers unknowable — the\n        # gate is asked. The folder is read by its place, home /\n        # \".reference\", never by the real path a link named .reference\n        # leads to (ORCH-1046: a .reference that is itself a link into\n        # the hub's own tree exempts nothing): identity is asked of the\n        # entry named .reference only where that entry is a real folder.\n        # At a single project the link to the project itself stays the\n        # reference-mode run the second round ruled it (V8). Lying under\n        # the folder is not lying on it: the folder itself is the base's\n        # world too (Y7d, the base's answer measured by the real path).\n        under_reference = False\n        if not reference.is_symlink() and reference.is_dir():\n            under_reference = _same_or_under(real, reference)\n            if under_reference:\n                try:\n                    under_reference = not _samefile(real, reference)\n                except OSError:\n                    under_reference = False\n        if not under_reference:\n            return False\n    for entry in vh.entries(config):\n        try:\n            member = vh.member_dir(root, entry)\n        except vh.HubError:\n            return False\n        within_member = _same_or_under(real, member)\n        if within_member is None:\n            return False\n        if within_member:\n            return False\n    return True",
+  "new": "    return True",
+  "tests": [
+   "tests/unit/test_co_final_product_63_round.py::test_reference_link_to_a_member_folder_answers_its_gate",
+   "tests/unit/test_co_final_product_63_round.py::test_reference_link_under_a_member_folder_answers_its_gate",
+   "tests/unit/test_co_final_product_63_round.py::test_reference_link_to_the_projects_own_root_answers_its_gate"
+  ],
+  "why": "The real-path condition taken out whole, a link under .reference/ to a member's own folder — and to the project's own root — skips its gate: its checkpoint answers exit 0 where the base refused with the gate's line (ORCH-967, (W7) and the ruling's (iii)). On the pass's tree the condition's comparisons are asked by identity, so the break is the one contiguous text of the pass's condition (4), the places asked by _same_or_under, taken out whole (ORCH-1135)."
+ },
+ {
+  "id": "cfp63-r3-skip-real-path",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/ingest.py",
+  "old": "    try:\n        real = tree.resolve()\n        home = Path(root).resolve()\n        reference = home / \".reference\"\n    except (RuntimeError, OSError):\n        return False",
+  "new": "    real, home, reference = tree, Path(root), Path(root) / \".reference\"",
+  "tests": [
+   "tests/unit/test_co_final_product_63_round.py::test_reference_link_to_a_member_folder_answers_its_gate",
+   "tests/unit/test_co_final_product_63_round.py::test_reference_link_under_a_member_folder_answers_its_gate"
+  ],
+  "why": "The comparison made with the link's own path in place of the real path that is the folder or lies under it, a link to a member's folder and a link under one answer no member any more: their checkpoints skip the gate where the base refused (ORCH-967, (W7)'s real path)."
+ },
+ {
+  "id": "cfp63-r3-done-call",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/done.py",
+  "old": "        from .ingest import _reference_skip\n\n        if _reference_skip(root, subject, run):",
+  "new": "        from .ingest import reference_run\n\n        if reference_run(root, subject):",
+  "tests": [
+   "tests/unit/test_co_final_product_63_round.py::test_done_stages_directly_keeps_the_gate_on_an_invalid_configuration"
+  ],
+  "why": "The done step's call alone answers by reference_run again, the fallback of the mode's own reader, so a configuration that does not read is a reference to it: the direct test of done.stages reads state ok with no gate where failed with the ingest gate and the configuration's own line is owed (co-final-product-63-r2-C2-1)."
+ },
+ {
+  "id": "cfp63-r3-skip-git-half",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/ingest.py",
+  "old": "    if not tree.is_dir() or not (tree / \".git\").exists():",
+  "new": "    if not tree.is_dir():",
+  "tests": [
+   "tests/unit/test_co_final_product_63_round.py::test_removed_member_run_with_a_plain_reference_folder_answers_its_gate"
+  ],
+  "why": "The .git half of the work-tree condition taken out, a plain folder under .reference/<subject> is a work tree to the skip: a member's project run opened by --subject whose entry leaves the hub's file while .reference/api is a plain folder (one file, no .git) skips its gate, and its checkpoint answers exit 0 where the gate's pending line is owed (confirm C1-1)."
+ },
+ {
+  "id": "cfp63-r3-skip-config-none",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/ingest.py",
+  "old": "    config = config_of(root)\n    if config is None:\n        return False\n    if not vh.is_hub(config):\n        return True",
+  "new": "    config = config_of(root)\n    if config is None or not vh.is_hub(config):\n        return True",
+  "tests": [
+   "tests/unit/test_co_final_product_63_round.py::test_reference_skip_answers_false_when_the_configuration_stops_reading"
+  ],
+  "why": "The two reads merged again, a configuration that stops reading between the reference_run read and the function's own read is answered True: the skip is taken where the function cannot know and the gate is asked (confirm C1-2, part 4)."
+ },
+ {
+  "id": "cfp63-r3-skip-record-missing",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/ingest.py",
+  "old": "    if record is None:\n        return False",
+  "new": "    if record is None:\n        record = {}",
+  "tests": [
+   "tests/unit/test_co_final_product_63_round.py::test_reference_skip_answers_false_when_the_run_record_is_gone"
+  ],
+  "why": "The missing-record arm carries on with an empty record, a run whose record is not there reads as a known reference that names no repository: the direct test of _reference_skip reads True where False is owed (confirm C1-2, part 2)."
+ },
+ {
+  "id": "cfp63-r3-skip-record-corrupt",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/ingest.py",
+  "old": "    except StoreError:\n        return False",
+  "new": "    except StoreError:\n        record = {}",
+  "tests": [
+   "tests/unit/test_co_final_product_63_round.py::test_reference_skip_answers_false_when_the_run_record_does_not_parse"
+  ],
+  "why": "The corrupt-record arm carries on with an empty record, a run record that cannot be read reads as a known reference that names no repository: the direct test of _reference_skip reads True where False is owed (confirm C1-2, part 3)."
+ },
+ {
+  "id": "cfp63-r3-skip-member-huberror",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/ingest.py",
+  "old": "        except vh.HubError:\n            return False",
+  "new": "        except vh.HubError:\n            return True",
+  "tests": [
+   "tests/unit/test_co_final_product_63_round.py::test_reference_skip_answers_false_when_a_members_folder_cannot_be_resolved"
+  ],
+  "why": "The unresolvable-member arm answers True, a hub whose member folders cannot be resolved takes the skip without knowing the reference's place: the direct test of _reference_skip reads True where False is owed (confirm C1-2, part 1)."
+ },
+ {
+  "id": "cfp63-r4-skip-reference-by-its-place",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/ingest.py",
+  "old": "        reference = home / \".reference\"",
+  "new": "        reference = (Path(root) / \".reference\").resolve()",
+  "tests": [
+   "tests/unit/test_co_final_product_63_round.py::test_reference_itself_a_link_to_the_hub_root_answers_its_gate",
+   "tests/unit/test_co_final_product_63_round.py::test_reference_itself_a_link_to_a_hub_folder_answers_its_gate"
+  ],
+  "why": "The resolve put back, the (iii) exemption compares with the real path a link named .reference leads to again: a .reference that is itself a link into the hub's own tree - to the hub's root with a work tree at <hub>/tools, or to a hub folder holding one - exempts its worlds, and the checkpoint answers exit 0, ok true where the base refuses with the gate's pending line (ORCH-1046, ruling (X1)); the rows that stood are re-anchored where their text moved."
+ },
+ {
+  "id": "cfp63-r3-skip-unread-first-read",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/ingest.py",
+  "old": "    if not reference_run(root, subject, unread=False):\n        return False\n    run_id",
+  "new": "    if not reference_run(root, subject):\n        return False\n    run_id",
+  "tests": [
+   "tests/unit/test_co_final_product_63_round.py::test_reference_skip_answers_false_when_the_configuration_reads_only_the_second_time"
+  ],
+  "why": "Condition (1)'s strict first read loosened to the fallback, a configuration that reads nothing at reference_run's read and reads at the function's own takes the skip: the direct test of _reference_skip answers True where False is owed (confirm C2-1, ruling (X3))."
+ },
+ {
+  "id": "cfp63-r3-skip-member-compare",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/ingest.py",
+  "old": "        within_member = _same_or_under(real, member)\n        if within_member is None:\n            return False\n        if within_member:\n            return False\n    return True",
+  "new": "        if real == member or member in real.parents:\n            return False\n    return True",
+  "tests": [
+   "tests/unit/test_co_final_product_63_round.py::test_reference_skip_member_loop_alone_by_identity_at_a_member_behind_a_link"
+  ],
+  "why": "The member loop's question asked by the paths' spelling again, a reference whose real path is a member's folder spelled through a link beside the hub takes the skip: the direct test of _reference_skip answers True where False is owed (confirm C1-2's open half, ruling (X4)). On the pass's tree the loop's question is asked by identity, so the break is the loop's three lines read by spelling (ORCH-1135); the test named turns red under it, its real path lying strictly under the hub's own .reference folder, where the (iii) block passes it on and the loop alone decides - the loop-by-identity sibling test answers at the (iii) block and stays green under this break, as the check's part (a) measured."
+ },
+ {
+  "id": "cfp63-r4-skip-reference-real-root",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/ingest.py",
+  "old": "        reference = home / \".reference\"\n",
+  "new": "        reference = (Path(root) / \".reference\").resolve()\n",
+  "tests": [
+   "tests/unit/test_co_final_product_63_round.py::test_reference_at_a_hub_reached_through_a_link_closes_without_the_gate",
+   "tests/unit/test_co_final_product_63_round.py::test_reference_itself_a_link_to_the_hub_root_answers_its_gate"
+  ],
+  "why": "The folder anchored at the root as the caller spelled it again, the (iii) exemption compares a real path under a hub reached through a link with the un-resolved <root>/.reference and fails it: the hub reached through a link with a real clone under .reference/plain takes the gate where its own place answers the skip - the survey answers exit 1 ('is not in the subpath', the base's answer, the gate-side defect r4-O1), the direct _reference_skip answers False where True is owed (the confirm's r4-C1-1, the real-root half of ruling (X1)). Said first, by the check's minor C1-1: on the pass's tree the row's own fault - the anchor left un-resolved, reference = Path(root) / \".reference\" - decides nothing (measured: the round file answers green under it, os.path.samefile reading both spellings of one folder as the one folder); the row's new now carries the same break as cfp63-r4-skip-reference-by-its-place, the resolve put back, and is held by that row's ORCH-1046 test alone - the orchestrating session rules whether the row is kept or retired."
+ },
+ {
+  "id": "cfp63-r4-skip-home-real-root",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/ingest.py",
+  "old": "    within_home = _same_or_under(real, home)\n    if within_home is None:\n        return False\n    if within_home:\n",
+  "new": "    within_home = real == Path(root) or Path(root) in real.parents\n    if within_home is None:\n        return False\n    if within_home:\n",
+  "tests": [
+   "tests/unit/test_co_final_product_63_round.py::test_reference_link_into_the_hub_at_a_hub_reached_through_a_link_answers_its_gate"
+  ],
+  "why": "The hub's root read as the caller spelled it, the (iii) comparison at a hub reached through a link finds the real path of a reference that leads into the hub's own tree under no home and passes it: .reference/tooly -> ../deploy and .reference -> . with a work tree at <hub>/tools take the skip with the root spelled through the link, the direct _reference_skip answers True where False is owed and the checkpoint through the link closes with exit 0 where the base asked the gate (the second confirm's r4-C2-1, the home half of ruling (X1)). On the pass's tree the comparison is asked by identity (os.path.samefile reads a link to the hub and the hub's real root as one folder), so the break is the pass's first place asked by spelling against the root as the caller gave it, both halves (ORCH-1135)."
+ },
+ {
+  "id": "cfp63-r4-skip-home-root-spelled",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/ingest.py",
+  "old": "    within_home = _same_or_under(real, home)\n    if within_home is None:\n        return False\n    if within_home:\n",
+  "new": "    within_home = real == Path(root)\n    if within_home is None:\n        return False\n    if within_home:\n",
+  "tests": [
+   "tests/unit/test_co_final_product_63_round.py::test_reference_link_into_the_hub_at_a_hub_reached_through_a_link_answers_its_gate"
+  ],
+  "why": "The (iii) comparison's equality asked against the root as the caller spelled it (the second confirm's r4-C2-1, the reviewer's break, in the pass's form): at a hub reached through a link the identity under-half would read the link and the root as one folder, so the break asks the equality alone and a reference whose real path is the hub's own root answers True where False is owed (ORCH-1135, Y7a)."
+ },
+ {
+  "id": "cfp63-r5-skip-under-reference-by-identity",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/ingest.py",
+  "old": "        under_reference = False\n        if not reference.is_symlink() and reference.is_dir():\n            under_reference = _same_or_under(real, reference)\n            if under_reference:\n                try:\n                    under_reference = not _samefile(real, reference)\n                except OSError:\n                    under_reference = False\n        if not under_reference:\n            return False\n",
+  "new": "        if real != reference and reference not in real.parents:\n            return False\n",
+  "tests": [
+   "tests/unit/test_co_final_product_63_round.py::test_reference_skip_place_two_by_identity_at_a_reference_spelled_as_a_sibling"
+  ],
+  "why": "The second place of condition (4) put back to its comparison by spelling (ORCH-1135, Y4): its two spelling halves cannot both hold, the under-reference exemption dies and a known reference that lies under the hub's own .reference folder by identity, spelled through the sibling, asks the gate where the pass closes without it."
+ },
+ {
+  "id": "cfp63-r5-skip-y7d-folder-itself",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/ingest.py",
+  "old": "        under_reference = False\n        if not reference.is_symlink() and reference.is_dir():\n            under_reference = _same_or_under(real, reference)\n            if under_reference:\n                try:\n                    under_reference = not _samefile(real, reference)\n                except OSError:\n                    under_reference = False\n        if not under_reference:\n            return False\n",
+  "new": "        under_reference = False\n        if not reference.is_symlink() and reference.is_dir():\n            under_reference = _same_or_under(real, reference)\n        if not under_reference:\n            return False\n",
+  "tests": [
+   "tests/unit/test_co_final_product_63_round.py::test_reference_skip_when_the_references_real_path_is_the_hubs_own_reference_folder"
+  ],
+  "why": "The (Y7d) clause dropped: the strict-under narrowing taken out, a reference whose real path is the hub's own .reference folder lies under it and takes the skip, where the base's checkpoint asks the gate there (measured by the real command on the base; the fifth pass's answer pinned by the test)."
+ },
+ {
+  "id": "cfp63-r5-skip-cannot-know-asks-gate",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/ingest.py",
+  "old": "    within_home = _same_or_under(real, home)\n    if within_home is None:\n        return False\n    if within_home:\n",
+  "new": "    within_home = _same_or_under(real, home)\n    if within_home is None:\n        within_home = False\n    if within_home:\n",
+  "tests": [
+   "tests/unit/test_co_final_product_63_round.py::test_reference_skip_answers_false_when_a_read_errors_other_than_absence"
+  ],
+  "why": "The helper's cannot know read as a plain no (ORCH-1135, the welcome row): an error of a read at the first place falls through to the member loop and a reference into the hub's own tree skips its gate where the function's rule asks the gate on what it cannot know."
+ },
+ {
+  "id": "cfp63-r5-skip-member-unknown-continues",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/ingest.py",
+  "old": "        within_member = _same_or_under(real, member)\n        if within_member is None:\n            return False\n",
+  "new": "        within_member = _same_or_under(real, member)\n        if within_member is None:\n            continue\n",
+  "tests": [
+   "tests/unit/test_co_final_product_63_round.py::test_reference_skip_answers_false_when_a_read_errors_other_than_absence"
+  ],
+  "why": "The loop's unknowable read as a plain no and the loop gone on (ORCH-1135, the check's part (c)): an error of the comparison at one member's folder leaves the loop unknowable and the gate is asked, where the break carries the answer to the next member and the known reference closes without the gate. The error test's member-loop block reaches the loop: its planted member's folder lies strictly under the hub's own .reference folder, other than the reference's own real path."
+ },
+ {
+  "id": "cfp63-r5-skip-stat-error-asks-gate",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/ingest.py",
+  "old": "    try:\n        _stat(folder)\n    except (FileNotFoundError, NotADirectoryError):\n        return False\n    except OSError:\n        return None\n",
+  "new": "    try:\n        _stat(folder)\n    except (FileNotFoundError, NotADirectoryError):\n        return False\n    except OSError:\n        return False\n",
+  "tests": [
+   "tests/unit/test_co_final_product_63_round.py::test_reference_skip_answers_false_when_a_members_folder_stat_cannot_be_read"
+  ],
+  "why": "The folder's own read, beyond its answerable absence, read as a plain no (ORCH-1135, the check's part (d)): one member's folder whose stat raises - a read that fails, not a folder that is not there - is cannot know and the gate is asked, where the break answers no and the loop carries on to the next member, the known reference closing without the gate."
+ },
+ {
+  "id": "cfp63-r5-skip-strict-pair-error-asks-gate",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/ingest.py",
+  "old": "            under_reference = _same_or_under(real, reference)\n            if under_reference:\n                try:\n                    under_reference = not _samefile(real, reference)\n                except OSError:\n                    under_reference = False\n",
+  "new": "            under_reference = _same_or_under(real, reference)\n            if under_reference:\n                try:\n                    under_reference = not _samefile(real, reference)\n                except OSError:\n                    under_reference = True\n",
+  "tests": [
+   "tests/unit/test_co_final_product_63_round.py::test_reference_skip_answers_false_when_the_strict_samefile_read_errors"
+  ],
+  "why": "The (Y7d) clause's error read as yes (ORCH-1135, the check's part (e)): the strict pair's comparison asked of the reference whose real path is the hub's own .reference folder, an error of that read leaving the answer unknowable and the gate asked, where the break lays the folder under itself and the skip is taken."
+ },
+ {
+  "id": "cfp63-r5-skip-stat-error-yes",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/ingest.py",
+  "old": "    except OSError:\n        return None\n    for candidate in (real, *real.parents):\n",
+  "new": "    except OSError:\n        return True\n    for candidate in (real, *real.parents):\n",
+  "tests": [
+   "tests/unit/test_co_final_product_63_round.py::test_reference_skip_answers_false_when_a_compared_folders_stat_cannot_be_read"
+  ],
+  "why": "The folder's own read, where it fails for a reason other than absence, read as yes (co-final-product-63-r5-C2-1): at the first and at the second place of condition (4) a yes takes the skip where cannot know asks the gate - the break makes the hub's own root, or its own .reference folder, whose stat fails count as the folder the reference lies under, and the known reference closes without the gate."
+ }
+]
