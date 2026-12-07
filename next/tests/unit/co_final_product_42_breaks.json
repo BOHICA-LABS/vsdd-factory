@@ -14,7 +14,7 @@
   {
     "id": "cfp42-grep-d-recurse-reading-out",
     "file": "next/plugins/vsdd-factory/py/vsdd/hooks/reads.py",
-    "old": "            if expect_value:\n                expect_value = False\n                if arg == \"recurse\":\n                    return True",
+    "old": "            if expect_value:\n                expect_value = False\n                if _greps_recursion_value(arg):\n                    return True",
     "new": "            if expect_value:\n                expect_value = False\n                if False:  # the -d recurse reading out\n                    return True",
     "tests": [
       "tests/hooks/test_walls_read_rule.py::test_grep_recursion_in_every_spelling"
@@ -24,8 +24,8 @@
   {
     "id": "cfp42-grep-value-word-continue-restored",
     "file": "next/plugins/vsdd-factory/py/vsdd/hooks/reads.py",
-    "old": "                if arg == \"recurse\":\n                    return True\n                # any other word falls through to the readings below, where",
-    "new": "                if arg == \"recurse\":\n                    return True\n                continue\n                # any other word falls through to the readings below, where",
+    "old": "                if _greps_recursion_value(arg):\n                    return True\n                # any other word falls through to the readings below, where",
+    "new": "                if _greps_recursion_value(arg):\n                    return True\n                continue\n                # any other word falls through to the readings below, where",
     "tests": [
       "tests/hooks/test_walls_read_rule.py::test_grep_recursion_in_every_spelling",
       "tests/unit/test_co_final_product_42_round.py::test_the_base_grep_recursion_reading_holds_in_every_spelling"
@@ -82,5 +82,75 @@
       "tests/unit/test_co_final_product_30_round.py::test_the_world_walks_what_the_wall_walks"
     ],
     "why": "the four-level row of test_the_world_walks_what_the_wall_walks written back as the first pass's spelling, which closes its quotes in the wrong order: the parse reads it leniently as four levels, so the superset and the strictness assertions hold, and dash answers a syntax error and reaches no redirect: the reveal of the row itself fails (finding co-final-product-42-C1-2, its second part; before the repair of the report's taker the reveal ran the module's constant and not the row, and this break passed)"
+  },
+  {
+    "id": "cfp107-grep-value-prefix-rule-out",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/reads.py",
+    "old": "    return value.startswith(\"rec\") and \"recurse\".startswith(value)",
+    "new": "    return value == \"recurse\"  # the prefix rule out",
+    "tests": [
+      "tests/hooks/test_walls_read_rule.py::test_grep_recursion_prefix_values_and_rgrep"
+    ],
+    "why": "the prefix rule of _greps_recursion_value taken out, only the whole word `recurse` read: `grep -d rec attacker .factory`, `-d recu`, `--directories=rec` and `--dir=recu` exit 0 for the four callers, where GNU grep 3.11 recurses on every unambiguous prefix of the value (finding ORCH-945)"
+  },
+  {
+    "id": "cfp107-rgrep-program-out",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/reads.py",
+    "old": "_RECURSIVE_PROGRAMS = (\"find\", \"du\", \"tree\", \"rg\", \"rgrep\")",
+    "new": "_RECURSIVE_PROGRAMS = (\"find\", \"du\", \"tree\", \"rg\")",
+    "tests": [
+      "tests/hooks/test_walls_read_rule.py::test_grep_recursion_prefix_values_and_rgrep"
+    ],
+    "why": "rgrep taken out of the programs that recurse by their name: `rgrep attacker .factory` exits 0 for the four callers, where the wrapper runs grep -r and walks every file below its root (finding ORCH-945)"
+  },
+  {
+    "id": "cfp107-value-word-swallowed-again",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/reads.py",
+    "old": "            if expect_value:\n                expect_value = False\n                if _greps_recursion_value(arg):\n                    return True\n                # any other word falls through to the readings below, where",
+    "new": "            if expect_value:\n                expect_value = False\n                if not arg.startswith(\"--\"):\n                    continue\n                # any other word falls through to the readings below, where",
+    "tests": [
+      "tests/unit/test_co_final_product_42_round.py::test_the_base_grep_recursion_reading_holds_in_every_spelling"
+    ],
+    "why": "the value branch of _is_recursive swallowing every word again that is no long flag, a short -r or -R standing where -d's value would be unheard: the generated ordered lists that begin -d, -r diverge from the base reading, where the old order-preserving combinations never could (finding co-final-product-42-C2-2)"
+  },
+  {
+    "id": "cfp107-fallback-recursive-below-top",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/reads.py",
+    "old": "            string = shell_command_string(segment.args)\n            if not string:\n                continue\n            inner = parse(string, segment.where)\n            if inner.opaque:\n                continue\n            if depth == 0:\n                _enter_segments(inner.segments, depth + 1, world)\n            else:\n                world.extend((nested, depth + 1) for nested in inner.segments)",
+    "new": "            string = shell_command_string(segment.args)\n            if not string:\n                continue\n            inner = parse(string, segment.where)\n            _enter_segments(inner.segments, depth + 1, world)",
+    "tests": [
+      "tests/unit/test_co_final_product_30_round.py::test_the_four_level_nests_read_as_deep_as_the_direct_read"
+    ],
+    "why": "the fallback of _enter_segments made recursive below the top, its opaque stop taken out: the world walks the strings it dropped, the stream question reads deeper than the direct read, and at five levels the stream twin names the target its direct twin does not, where the other half of as deep and no deeper holds it names none (finding co-final-product-42-C2-2, the report's point 5)"
+  },
+  {
+    "id": "cfp107-world-entered-twice",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/reads.py",
+    "old": "        if segment.inner:\n            _enter_segments(segment.inner, depth + 1, world)\n        elif (\n            segment.program\n            and os.path.basename(segment.program) in HEREDOC_SHELL_READERS\n        ):",
+    "new": "        if segment.inner:\n            _enter_segments(segment.inner, depth + 1, world)\n        if (\n            segment.program\n            and os.path.basename(segment.program) in HEREDOC_SHELL_READERS\n        ):",
+    "tests": [
+      "tests/unit/test_co_final_product_30_round.py::test_the_world_walks_what_the_wall_walks"
+    ],
+    "why": "the fallback entered for the segments the parse gave an interior to as well, the world holding the string's segments twice over beside the tree's own: no command's world stays the walk's equal, and the four-level row holds more than the one segment the test pins (finding co-final-product-42-C2-2, the report's point 5)"
+  },
+  {
+    "id": "cfp107-grep-value-second-half-out",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/reads.py",
+    "old": "    return value.startswith(\"rec\") and \"recurse\".startswith(value)",
+    "new": "    return value.startswith(\"rec\")  # the prefix-of-recurse check out",
+    "tests": [
+      "tests/hooks/test_walls_read_rule.py::test_grep_recursion_prefix_values_and_rgrep"
+    ],
+    "why": "the prefix-of-recurse half of _greps_recursion_value out: a rec-headed value that spells no prefix of recurse — rece, recx, recursee — reads as recursion, the wall grows wider than GNU grep's own reading, which refuses each of the words, and the rec-headed controls of test_grep_recursion_prefix_values_and_rgrep block where they must pass (finding co-final-product-107-C1-1)"
+  },
+  {
+    "id": "cfp107-ugrep-dereference-recurse-unread",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/reads.py",
+    "old": "    if value == \"dereference-recurse\":\n        return True\n",
+    "new": "",
+    "tests": [
+      "tests/hooks/test_walls_read_rule.py::test_grep_recursion_prefix_values_and_rgrep"
+    ],
+    "why": "ugrep's value of -d and of --directories unread: dereference-recurse is the value the grep of the session's Bash tool really runs recurses on, and both spellings answer exit 0 for the four callers where the rows block (finding co-final-product-107-C1-2)"
   }
 ]

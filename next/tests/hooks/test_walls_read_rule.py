@@ -3222,6 +3222,88 @@ def test_grep_recursion_in_every_spelling(tmp_path):
         allowed(project, evaluator(command))
 
 
+def test_grep_recursion_prefix_values_and_rgrep(tmp_path):
+    """The spellings of grep's recursion the close-out's last rounds read
+    late: the value of ``-d`` and of ``--directories`` recurses in every
+    unambiguous prefix of ``recurse`` — ``rec``, ``recu``, ``recur``,
+    ``recurs``, which GNU grep 3.11 takes for the value — the wrapper
+    ``rgrep`` (the Debian and Ubuntu ``grep -r``) recurses by its name
+    (finding ORCH-945), and ugrep's whole-word value
+    ``dereference-recurse`` — the grep the session's Bash tool really runs
+    — recurses with it (finding co-final-product-107-C1-2). Each spelling
+    rooted in the state directory is refused ``ancestor_search`` for the
+    implementer, the main session, the holdout-evaluator and the
+    scenario-reviewer, through the real hook at the row and with the full
+    registry, while every control answers as the base and passes, played at
+    the row and with the full registry for the four callers all the same: a
+    value ambiguous against ``read`` (``r``, ``re``), ``RECURSE``, the
+    whole-word values ``read`` and ``skip``, and the ``rec``-headed words
+    that spell no prefix of ``recurse`` (``rece``, ``recx``, ``recursee``),
+    which GNU grep refuses — the last three hold the prefix-of-recurse half
+    of ``_greps_recursion_value`` (finding co-final-product-107-C1-1).
+    Break: the prefix rule of ``_greps_recursion_value`` taken out, its
+    prefix-of-recurse half out, ``rgrep`` out of ``_RECURSIVE_PROGRAMS`` or
+    ugrep's word unread, and the rows exit 0 or block."""
+    project = make(tmp_path)
+    (project / ".factory" / "holdout").mkdir(parents=True, exist_ok=True)
+    (project / ".factory" / "holdout" / "HS-001.md").write_text(
+        SCENARIO + "\n", encoding="utf-8"
+    )
+
+    def implementer(command):
+        return tool_payload("Bash", {"command": command})
+
+    def main(command):
+        return tool_payload("Bash", {"command": command}, agent=None)
+
+    def evaluator(command):
+        return tool_payload("Bash", {"command": command}, agent=HOLDOUT_EVALUATOR)
+
+    def reviewer(command):
+        return tool_payload("Bash", {"command": command}, agent=SCENARIO_REVIEWER)
+
+    spellings = (
+        "grep -d rec attacker .factory",
+        "grep -d recu attacker .factory",
+        "grep --directories=rec attacker .factory",
+        "grep --dir=recu attacker .factory",
+        "rgrep attacker .factory",
+        # ugrep's whole-word value, the grep the session's Bash tool really
+        # runs (finding co-final-product-107-C1-2)
+        "grep -d dereference-recurse attacker .factory",
+        "grep --directories=dereference-recurse attacker .factory",
+    )
+    for build in (implementer, main, evaluator, reviewer):
+        for command in spellings:
+            err = blocks(project, build(command), "ancestor_search")
+            assert "the search root is the state directory" in err, (command, err)
+            # and with the full registry, not this unit's row alone
+            err = blocks(project, build(command), "ancestor_search", entries=None)
+            assert "the search root is the state directory" in err, (command, err)
+
+    # a value ambiguous against `read` is refused by grep itself, and every
+    # other whole-word value reads as the base reads it (finding ORCH-945);
+    # a rec-headed word that spells no prefix of recurse — rece, recx,
+    # recursee — GNU grep refuses, and the wall reads it as the base too,
+    # the second half of _greps_recursion_value held (finding
+    # co-final-product-107-C1-1). Every control plays for all four callers,
+    # at the row and with the full registry.
+    for command in (
+        "grep -d r attacker .factory",
+        "grep -d re attacker .factory",
+        "grep -d RECURSE attacker .factory",
+        "grep --directories=read attacker .factory",
+        "grep -d read attacker .factory",
+        "grep -d skip attacker .factory",
+        "grep -d rece attacker .factory",
+        "grep -d recursee attacker .factory",
+        "grep --directories=recx attacker .factory",
+    ):
+        for build in (implementer, main, evaluator, reviewer):
+            allowed(project, build(command))
+            allowed(project, build(command), entries=None)
+
+
 def test_unplaced_working_directory_is_judged(tmp_path):
     """ORCH-45 (a): a Bash call whose working directory holds no factory
     project is judged against the caller's row, every path taken as absolute

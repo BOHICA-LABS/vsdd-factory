@@ -79,9 +79,15 @@ def test_the_world_walks_what_the_wall_walks(tmp_path):
     cutoff :data:`vsdd.hooks.shell.INNER_DEPTH` the world adds the one level
     the direct read's R5 re-parses, which the walk's ``segment.inner`` does
     not hold — the four-level spelling below is that level, and its direct
-    twin's read is judged there (break: the ``depth == 0`` guard of the
+    twin's read is judged there. Measured on 2026-12-06 at 00b9acd3 (finding
+    co-final-product-42-C2-2, the report's point 5): the world EQUALS the
+    walk for every landed command but the four-level row, and holds exactly
+    one segment more for that row — so the test pins the equality for every
+    command but that row and ``len(world - wall) == 1`` for it, and a world
+    that grew beyond that (the stream question reading deeper than the
+    direct read) fails. Break: the ``depth == 0`` guard of the
     fallback put back, which drops the added level and leaves the
-    four-level spelling empty)."""
+    four-level spelling empty."""
     # the fourth-level command, built from the module's FOUR_LEVEL constant
     # (the report's c04-four-levels spelling, finding co-final-product-42-C1-2:
     # a spelling closed in the wrong order is a syntax error under dash and
@@ -105,6 +111,15 @@ def test_the_world_walks_what_the_wall_walks(tmp_path):
         wall = {id(segment) for segment in walk(parsed.segments)}
         world = {id(segment) for segment, _depth in reads._call_world(parsed.segments)}
         assert world >= wall, command
+        if command == four_level:
+            # the fourth level is the superset's strictness, measured
+            # (finding co-final-product-42-C2-2, the report's point 5): the
+            # world holds exactly one segment of the level the parse cut
+            # off, and nothing more
+            assert len(world - wall) == 1, command
+        else:
+            # every landed spelling: the world is the walk's equal
+            assert world == wall, command
     # the fourth level is the superset's strictness: the world holds the
     # segments of the level the parse cut off, which the walk does not yield
     parsed = parse(four_level, "/proj")
@@ -195,6 +210,12 @@ def test_the_four_level_nests_read_as_deep_as_the_direct_read():
             stream_named = reads.stream_redirect_targets(parse(stream, "/proj").segments)
             if direct_names:
                 assert stream_named == (TARGET,), (shape, levels)
+            else:
+                # the other half of "as deep and no deeper" (finding
+                # co-final-product-42-C2-2, the report's point 5): where the
+                # direct twin names no target — five levels and deeper — the
+                # stream twin names none
+                assert stream_named == (), (shape, levels, stream_named)
             if levels == 4 and shape in ("sh -c", "bash -c"):
                 # the level the parse cut off: read direct, so read by the
                 # stream question (a here-document tower stops a level

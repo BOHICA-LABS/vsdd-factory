@@ -83,3 +83,19 @@ path, as `getcwd` answers it there, for the case, Data-volume and Unicode spelli
 rg's override root is its working directory as `getcwd` answers it, so the rule reads the
 strip against the on-disk spelling and contains by identity where the resolved text says
 outside.
+
+The `grep` a session's `Bash` tool runs need not be the system grep: in a Claude Code
+session the word `grep` is a shell function the session's shell snapshot defines, and the
+function runs the Claude Code binary as its embedded ugrep (measured 2026-12-06 in the
+session: `grep --version` answers `ugrep 7.8.4`, Claude Code 2.1.335; the machine's own
+`/usr/bin/grep` is GNU grep 3.11 and answers the same session's `grep` for nothing). The
+read walls' reader reads `-d` / `--directories` for the two programs' readings and not for
+GNU grep's alone ([[rule:read-walls]]): ugrep takes the whole word `dereference-recurse`
+for the recursive value, which GNU grep 3.11 refuses as an invalid argument, so the reader
+reads that word whole as recursion and no abbreviation of it, for ugrep abbreviates it not
+at all; ugrep on its side refuses the unambiguous prefixes of `recurse` (`rec`, `recu`,
+`recur`, `recurs`) that GNU grep takes, so the reader's prefix rule for ugrep refuses only
+commands that fail anyway (finding co-final-product-107-C1-2). Measured but not followed,
+left to the owner's ruling: ugrep's manual says its `--depth=N` and `-1` to `-9` options
+turn on `-r`, and `-NUM` is GNU's context option, so reading it as recursion would refuse
+an ordinary `grep -2 x file`.

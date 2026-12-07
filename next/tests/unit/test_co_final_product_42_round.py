@@ -123,19 +123,15 @@ def _base_grep_is_recursive(args) -> bool:
     return False
 
 
-def test_the_base_grep_recursion_reading_holds_in_every_spelling():
-    """A differential over generated grep argument lists (finding
-    co-final-product-42-C1-1): over every order-preserving combination of
-    :data:`GREP_TOKENS` (8192 lists, the empty one among them), wherever the
-    base reading — the tree 49734b15's — read the call recursive,
-    ``_is_recursive`` reads it recursive: the wall only narrows, and a -r,
-    -R or --recursive standing where -d's value would be is read all the
-    same. Break: the ``continue`` of the value branch restored, which
-    swallows the word after -d, after a cluster ending in d and after a
-    --directories abbreviation (224 lists diverge without the fix)."""
+def test_the_four_value_position_spellings():
+    """The four spellings of finding co-final-product-42-C1-1, read
+    recursive before anything else: a -r standing where -d's value would be
+    — after a cluster ending in d, after -e and -d apart, after a
+    --directories abbreviation — is a flag of the call all the same. Break:
+    the ``continue`` of the value branch restored, which swallows the word
+    after -d."""
     import vsdd.hooks.reads as hook_reads
 
-    # the four spellings of the finding, read recursive before anything else
     for command in (
         "grep -ed -r .factory",
         "grep -e -d -r .factory",
@@ -145,9 +141,25 @@ def test_the_base_grep_recursion_reading_holds_in_every_spelling():
         segments = parse(command, "/proj").segments
         assert hook_reads._is_recursive(segments[0]), command
 
+
+def test_the_base_grep_recursion_reading_holds_in_every_spelling():
+    """A differential over generated grep argument lists (finding
+    co-final-product-42-C1-1): over every ordered list of up to four tokens
+    of :data:`GREP_TOKENS` (30,940 lists — finding co-final-product-42-C2-2:
+    combinations keep the tokens' order, and -r and -R stand first in
+    :data:`GREP_TOKENS`, so no generated combination ever puts a short -r or
+    -R behind a value-taking word), wherever the base reading — the tree
+    49734b15's — read the call recursive, ``_is_recursive`` reads it
+    recursive: the wall only narrows, and a -r, -R or --recursive standing
+    where -d's value would be is read all the same. Break: the ``continue``
+    of the value branch restored, which swallows the word after -d, after a
+    cluster ending in d and after a --directories abbreviation (the lists
+    that begin ``-d, -r`` diverge without the fix)."""
+    import vsdd.hooks.reads as hook_reads
+
     divergent = []
-    for size in range(len(GREP_TOKENS) + 1):
-        for combo in itertools.combinations(GREP_TOKENS, size):
+    for size in range(1, 5):
+        for combo in itertools.product(GREP_TOKENS, repeat=size):
             segment = Segment(
                 text="",
                 joiner="",

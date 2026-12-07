@@ -65,7 +65,7 @@ _CODE_INTERPRETERS = frozenset({"python", "python3", "pypy3", "node", "perl", "r
 
 #: The programs whose recursive walk names every file below its root (D13),
 #: with the flags that turn the ordinary readers into recursive ones.
-_RECURSIVE_PROGRAMS = ("find", "du", "tree", "rg")
+_RECURSIVE_PROGRAMS = ("find", "du", "tree", "rg", "rgrep")
 _RECURSIVE_LONG_FLAGS = ("--recursive", "--dereference-recursive")
 
 class AddressUnreadable(ValueError):
@@ -453,6 +453,20 @@ def _unambiguous_long(head: str, long_flag: str) -> bool:
     )
 
 
+def _greps_recursion_value(value: str) -> bool:
+    """Whether the value of grep's ``-d`` / ``--directories`` names recursion
+    (finding ORCH-945): ``recurse`` or an unambiguous prefix of it — ``rec``,
+    ``recu``, ``recur``, ``recurs`` — which GNU grep takes for the value;
+    ``r`` and ``re`` are ambiguous against ``read``, ``RECURSE`` is no
+    spelling of it, and every other word answers as the base reads it. The
+    whole word ``dereference-recurse`` recurses too — ugrep's value, the
+    grep the session's Bash tool really runs, which abbreviates it not at
+    all (finding co-final-product-107-C1-2)."""
+    if value == "dereference-recurse":
+        return True
+    return value.startswith("rec") and "recurse".startswith(value)
+
+
 def _is_recursive(seg: Segment) -> bool:
     program = os.path.basename(seg.program) if seg.program else ""
     if program in _RECURSIVE_PROGRAMS:
@@ -462,13 +476,16 @@ def _is_recursive(seg: Segment) -> bool:
         # (finding fix-walls-rule-C1-3): `-d recurse` and a cluster ending
         # in d with the value in the next word, `--directories=recurse`,
         # `--directories recurse`, and the unambiguous abbreviations of
-        # --directories and the recursive long flags. `recurse` is the only
-        # value of -d that recurses.
+        # --directories and the recursive long flags. The value recurses
+        # when it is `recurse` or an unambiguous prefix of it — `rec`
+        # through `recurs`, which GNU grep takes for the value; `r` and
+        # `re` are ambiguous with `read` and answer as read (finding
+        # ORCH-945).
         expect_value = False  # the value of -d / --directories is next
         for arg in seg.args:
             if expect_value:
                 expect_value = False
-                if arg == "recurse":
+                if _greps_recursion_value(arg):
                     return True
                 # any other word falls through to the readings below, where
                 # the base answered (finding co-final-product-42-C1-1): a
@@ -481,7 +498,7 @@ def _is_recursive(seg: Segment) -> bool:
                 head, eq, value = arg.partition("=")
                 if _unambiguous_long(head, "--directories"):
                     if eq:
-                        if value == "recurse":
+                        if _greps_recursion_value(value):
                             return True
                     else:
                         expect_value = True
