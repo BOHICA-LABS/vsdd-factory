@@ -7765,3 +7765,12 @@ co-final-product-136  hunk next/plugins/vsdd-factory/py/vsdd/project.py
 co-final-product-136  hunk rewrite/spec/artifacts/toolchain.md
 co-final-product-136  hunk rewrite/spec/commands/status.md
 co-final-product-136  hunk rewrite/spec/config/paths.md
+
+# The round co-final-product-244 (2026-12-07; a last round of the close-out, cut from the stack's top): what the record left to the close-out in product files and their tests: two method texts on the path of a real ingest and of a project with flags on, the copy reader of the launch record, the lint of the test plugins, and the entries their holders have freed.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+co-final-product-244  own  rewrite/findings/outcomes/co-final-product-244*.json
+co-final-product-244  own  next/tests/unit/test_co_final_product_244_round.py
+co-final-product-244  own  next/tests/unit/co_final_product_244_breaks.json
+co-final-product-244  hunk next/tests/e2e/proofs/green_checks.py
+co-final-product-244  hunk next/tests/unit/test_fix_green_judge_request_effect.py
+co-final-product-244  hunk next/tests/unit/fix_green_judge_request_effect_breaks.json
