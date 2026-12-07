@@ -523,7 +523,13 @@ def _is_recursive(seg: Segment) -> bool:
         # path does not say which program it names (finding
         # co-final-product-137-C1-2). egrep and fgrep are the system's GNU
         # programs by name, where -NUM is context and a depth is no option:
-        # they keep the reading of the base.
+        # they keep the reading of the base. The two long options
+        # `--max-depth=<value>` and `--min-depth=<value>` are read as -r is
+        # read at the same place, whatever the value — a value the program
+        # refuses reads no file — while their blank form the program refuses
+        # ("missing argument") and it names no recursion (measured by the
+        # orchestrating session in its own Bash tool on 2026-12-07; finding
+        # ORCH-1079).
         depth_read = program == "grep"  # every program whose name is grep
         expect_depth = False  # the value of --depth is next
         expect_value = False  # the value of -d / --directories is next
@@ -546,12 +552,25 @@ def _is_recursive(seg: Segment) -> bool:
                 return True
             if arg.startswith("--"):
                 head, eq, value = arg.partition("=")
-                if depth_read and head == "--depth":
+                if depth_read and head in ("--depth", "--max-depth", "--min-depth"):
                     if not eq:
-                        expect_depth = True
-                    elif value != "0":
-                        return True
-                    continue
+                        # the blank form: only --depth takes the value as the
+                        # next word; --max-depth and --min-depth without a
+                        # value behind = are refused by the program ("missing
+                        # argument") and name no recursion (finding ORCH-1079)
+                        if head == "--depth":
+                            expect_depth = True
+                        continue
+                    if head == "--depth" and value == "0":
+                        # --depth=0 reads the folder's own files alone: no
+                        # recursion (finding ORCH-1023)
+                        continue
+                    # --depth=<value> (any value but 0) and --max-depth=
+                    # <value> / --min-depth=<value>, WHATEVER the value — a
+                    # value the program refuses reads no file, the careful
+                    # way — answer what -r answers at the same place
+                    # (finding ORCH-1079, measured 2026-12-07)
+                    return True
                 if _unambiguous_long(head, "--directories"):
                     if eq:
                         if _greps_recursion_value(value):

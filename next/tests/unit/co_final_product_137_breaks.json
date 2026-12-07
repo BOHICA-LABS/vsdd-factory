@@ -23,7 +23,7 @@
   {
     "id": "o1023-depth-long-option-unread",
     "file": "next/plugins/vsdd-factory/py/vsdd/hooks/reads.py",
-    "old": "                if depth_read and head == \"--depth\":\n                    if not eq:\n                        expect_depth = True\n                    elif value != \"0\":\n                        return True\n                    continue",
+    "old": "                if depth_read and head in (\"--depth\", \"--max-depth\", \"--min-depth\"):\n                    if not eq:\n                        # the blank form: only --depth takes the value as the\n                        # next word; --max-depth and --min-depth without a\n                        # value behind = are refused by the program (\"missing\n                        # argument\") and name no recursion (finding ORCH-1079)\n                        if head == \"--depth\":\n                            expect_depth = True\n                        continue\n                    if head == \"--depth\" and value == \"0\":\n                        # --depth=0 reads the folder's own files alone: no\n                        # recursion (finding ORCH-1023)\n                        continue\n                    # --depth=<value> (any value but 0) and --max-depth=\n                    # <value> / --min-depth=<value>, WHATEVER the value — a\n                    # value the program refuses reads no file, the careful\n                    # way — answer what -r answers at the same place\n                    # (finding ORCH-1079, measured 2026-12-07)\n                    return True",
     "new": "",
     "tests": [
       "tests/unit/test_co_final_product_137_round.py::test_depth_spellings_answer_as_their_plain_twin",
@@ -34,8 +34,8 @@
   {
     "id": "o1023-depth-zero-reads-recursion",
     "file": "next/plugins/vsdd-factory/py/vsdd/hooks/reads.py",
-    "old": "                    elif value != \"0\":",
-    "new": "                    elif True:",
+    "old": "                    if head == \"--depth\" and value == \"0\":\n                        # --depth=0 reads the folder's own files alone: no\n                        # recursion (finding ORCH-1023)\n                        continue",
+    "new": "                    if head == \"--depth\" and value == \"0\":\n                        # --depth=0 reads the folder's own files alone: no\n                        # recursion (finding ORCH-1023)\n                        return True",
     "tests": [
       "tests/unit/test_co_final_product_137_round.py::test_depth_controls_answer_as_the_plain_command"
     ],

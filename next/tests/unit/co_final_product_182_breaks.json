@@ -1,0 +1,76 @@
+[
+  {
+    "id": "br182-max-depth-unread",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/reads.py",
+    "old": "                if depth_read and head in (\"--depth\", \"--max-depth\", \"--min-depth\"):",
+    "new": "                if depth_read and head in (\"--depth\", \"--min-depth\"):",
+    "tests": [
+      "tests/unit/test_co_final_product_182_round.py::test_max_depth_and_min_depth_answer_as_their_minus_r_twin",
+      "tests/unit/test_co_final_product_182_round.py::test_the_max_min_depth_walk_agrees_with_its_minus_r_twin"
+    ],
+    "why": "--max-depth unread: the long option passes unanswered again, and grep --max-depth=2 attacker .factory answers once more what its -r twin does not (finding ORCH-1079)"
+  },
+  {
+    "id": "br182-min-depth-unread",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/reads.py",
+    "old": "                if depth_read and head in (\"--depth\", \"--max-depth\", \"--min-depth\"):",
+    "new": "                if depth_read and head in (\"--depth\", \"--max-depth\"):",
+    "tests": [
+      "tests/unit/test_co_final_product_182_round.py::test_max_depth_and_min_depth_answer_as_their_minus_r_twin",
+      "tests/unit/test_co_final_product_182_round.py::test_the_max_min_depth_walk_agrees_with_its_minus_r_twin"
+    ],
+    "why": "--min-depth unread: the long option passes unanswered again, and grep --min-depth=1 attacker .factory answers once more what its -r twin does not (finding ORCH-1079)"
+  },
+  {
+    "id": "br182-depth-value-number-alone",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/reads.py",
+    "old": "                    # (finding ORCH-1079, measured 2026-12-07)\n                    return True",
+    "new": "                    # (finding ORCH-1079, measured 2026-12-07)\n                    return value.isdigit()",
+    "tests": [
+      "tests/unit/test_co_final_product_182_round.py::test_max_depth_and_min_depth_answer_as_their_minus_r_twin",
+      "tests/unit/test_co_final_product_182_round.py::test_the_reader_alone_answers_the_measured_cells"
+    ],
+    "why": "the value read as a number alone: --max-depth=x and --max-depth=, which the program answers (exit 2, nothing read, the careful way holds), are read no more as a recursion, and the equality with the -r twin turns red (finding ORCH-1079)"
+  },
+  {
+    "id": "br182-blank-form-read",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/reads.py",
+    "old": "                        if head == \"--depth\":\n                            expect_depth = True\n                        continue",
+    "new": "                        expect_depth = True\n                        continue",
+    "tests": [
+      "tests/unit/test_co_final_product_182_round.py::test_the_not_read_forms_answer_as_the_plain_command",
+      "tests/unit/test_co_final_product_182_round.py::test_the_reader_alone_answers_the_measured_cells"
+    ],
+    "why": "the blank form read: --max-depth 2, which the program refuses ('missing argument', exit 2, nothing read), takes the next word as its value and answers other than the plain command (finding ORCH-1079)"
+  },
+  {
+    "id": "br182-cell-memo-world-blind",
+    "file": "next/tests/unit/test_co_final_product_182_round.py",
+    "old": "    memo = (mode, id(project), agent, command)",
+    "new": "    memo = (mode, id(project), command)",
+    "tests": [
+      "tests/unit/test_co_final_product_182_round.py::test_max_depth_and_min_depth_answer_as_their_minus_r_twin"
+    ],
+    "why": "the cell memo blind to the world: the answer keyed on the project and the command alone serves the main session, the holdout-evaluator and the scenario-reviewer the implementer's cached answer, and the test's guard -- five (id(project), agent) pairs asked in person, every one of them fired -- turns red (finding co-final-product-182-C1-1)"
+  },
+  {
+    "id": "br182-launcher-memo-world-blind",
+    "file": "next/tests/unit/test_co_final_product_182_round.py",
+    "old": "        memo = (id(project), agent, command)",
+    "new": "        memo = (id(project), command)",
+    "tests": [
+      "tests/unit/test_co_final_product_182_round.py::test_through_the_real_launcher"
+    ],
+    "why": "the launcher's memo blind to the world: one launch of each command serves the four worlds that share the project, ten launch cells stand in the place of thirty, and the test's guard -- five (id(project), agent) pairs fired -- turns red (finding co-final-product-182-C1-1)"
+  },
+  {
+    "id": "br182-substitution-value-shunned",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/reads.py",
+    "old": "                    # (finding ORCH-1079, measured 2026-12-07)\n                    return True\n                if _unambiguous_long(head, \"--directories\"):",
+    "new": "                    # (finding ORCH-1079, measured 2026-12-07)\n                    return not value.startswith(\"$\")\n                if _unambiguous_long(head, \"--directories\"):",
+    "tests": [
+      "tests/unit/test_co_final_product_182_round.py::test_the_two_options_at_every_other_place_of_the_call"
+    ],
+    "why": "a value led by $ shunned: N=2; grep --max-depth=$N attacker .factory, whose word the parse keeps unexpanded, answers once more what its -r twin does not, and the PLACES row that holds the real substitution turns red (finding co-final-product-182-C1-2)"
+  }
+]

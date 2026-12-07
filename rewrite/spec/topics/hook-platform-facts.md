@@ -103,12 +103,19 @@ commands that fail anyway (finding co-final-product-107-C1-2). The depth of the 
 own grep recurses too, and the reader reads it as it reads `-r` at the same place
 (finding ORCH-1023): measured by the orchestrating session in its own `Bash` tool on
 2026-12-06 (Claude Code 2.1.335, ugrep 7.8.4), the session's `grep` searches a folder
-recursively with `-1` to `-9` — a digit anywhere in a short option or cluster (`-n2`,
-`-2n`, `-i3`, `-22`) — and with `--depth` (the whole word; ugrep takes no abbreviation,
-`--dep=2` is refused) with its value behind `=` or as the next word, and the reader takes
-every such form for the same call with `-r` in the depth's place. A digit that is the
-joined value of an option that takes one (`-A`, `-B`, `-C`, `-D`, `-d`, `-e`, `-f`, `-m`,
-and ugrep's `-J`, measured) is no depth, and neither is `-0` nor `--depth=0`. The
+recursively with a depth — `-2`, `-3` and `-22` were run, alone and inside a short
+cluster (`-n2`, `-2n`, `-i3`); `-1` reads the files that stand directly in the folder;
+the reader takes every digit 1 to 9 so — and with `--depth` (the whole word; ugrep
+takes no abbreviation, `--dep=2` is refused) with its value behind `=` or as the next
+word, and the reader takes every such form for the same call with `-r` in the depth's
+place. A digit that is the joined value of an option that takes one (`-C`, `-A` and
+ugrep's `-J` were run; `-B`, `-D`, `-d`, `-e`, `-f` and `-m` take a value in both
+programs' manuals) is no depth, and neither is `-0` nor `--depth=0`. Measured by the
+orchestrating session in its own `Bash` tool on 2026-12-07 (Claude Code 2.1.335, ugrep
+7.8.4), `--max-depth=<value>` and `--min-depth=<value>` are read as a depth too,
+whatever the value — a value the program refuses reads no file; the blank form
+(`--max-depth 2`, the value as the next word) is refused by the program and is not read
+(finding ORCH-1079). The
 session's `find` is bfs 4.1.1, and the reader already reads a root wherever bfs takes one
 on its command line: after the expression, as the value of `-f` and after an `-H` that
 follows a predicate (measured in the same hour); bfs also takes roots through
