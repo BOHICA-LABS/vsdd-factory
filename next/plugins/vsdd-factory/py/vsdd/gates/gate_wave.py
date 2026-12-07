@@ -1999,13 +1999,15 @@ register_gate("wave", measure)
 # ---------------------------------------------------------------------------
 # The public names of the private implementations (the gatelib.py pattern:
 # ``coded_command = _coded_command``): the rotation, the refusal shell, the
-# rounds trim and the kept repro, under their public spellings
-# (WR-gate-release-F1-1, WR-gate-release-F2-1). The release gate imports
-# these; a private name of this module stands in no other module's import.
+# rounds trim, the kept repro and the cycle's baseline reader, under their
+# public spellings (WR-gate-release-F1-1, WR-gate-release-F2-1; ORCH-596).
+# The release gate imports these; a private name of this module stands in no
+# other module's import.
 
 rotation = _rotation
 Refused = _Refused
 trim_rounds = _trim_rounds
 kept_repro = _kept_repro
+prime_baseline = _prime_baseline
 
-__all__ += ["rotation", "Refused", "trim_rounds", "kept_repro"]
+__all__ += ["rotation", "Refused", "trim_rounds", "kept_repro", "prime_baseline"]

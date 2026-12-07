@@ -1,0 +1,32 @@
+[
+  {
+    "id": "fix-release-gate-baseline-r2-C2-1",
+    "origin": "fix-release-gate-baseline-r2, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/commands/gate-release.md",
+    "problem": "Caused by the C1-1 fix. The scoped exit-line clause is still wider than the code in two places. The verdict matches in every world below; only the failure line differs. (1) The parenthetical's third world, 'or the part is in mode ids and its run ended by a signal', says the row keeps the command's own exit line, as without the baseline. The code restores that line only when the wave judge has passed the row: the signal rule in gate_release.py::_restore_exit_line comes after `if not applied or outcome.failures: return outcome`. Measured through the real worker (gate_release.work, --only baseline) in a clone of the mark 507c1edb. O7n (lint part in mode ids listing OLD1; the SARIF names OLD1 and NEW1; the lane ended by SIGTERM): FAIL ['lint fails on what the baseline does not list: 1 new, False failed']. The same world without the baseline: FAIL ['commands.lint failed (exit -15)']. O7sn (tests part in mode ids listing the old failure; a new failing case too; SIGTERM): FAIL ['the suite fails on what the baseline does not list: 1 new']. (2) The page says 'a lint part in mode exit is judged by the wave gate's judge alone'. The unit's own h3 and h4 contradict that: a mode-exit lint whose lane ended at -1 gets the release gate's own 'lint did not run' in place of the judge's answer, and in h4 that line replaces the judge's 'lint fails on what the baseline does not list: 0 new, True failed'. The next clause, the not-run rule, then reads against 'alone'.",
+    "proposed_resolution": "In rewrite/spec/commands/gate-release.md, write the clause in the order the code applies its rules. For example: 'Where the wave gate's judge passes the row and nothing in a command's report accounts for its non-zero exit (the suite's report names no failed case, the lint part is in mode ids and its report names no finding, or the part is in mode ids and its run ended by a signal), the row keeps the command's own exit line, as without the baseline; a lint part in mode exit that ran is judged by the wave gate's judge alone; ...'. Keep the page under 16,384 bytes, outside the flags paragraph and outside hand-commits' hunk. Update the literal in next/tests/unit/test_fix_release_gate_baseline.py::test_page_sentence, and the old text of the break rows page-clauses-weakened and page-parenthetical-dropped in fix_release_gate_baseline_breaks.json. Add a worker case test_o7n_signal_ids_new_finding_keeps_judge_line that pins O7n's line, so the code and the page say the same thing.",
+    "packages": ["G7"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-release-gate-baseline-r2-C2-2",
+    "origin": "fix-release-gate-baseline-r2, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py; next/tests/unit/test_fix_release_gate_baseline.py",
+    "problem": "Caused by the C1-2 fix. No test guards the signal rule's mode condition `part.mode == \"ids\"`. In a clone of 507c1edb that line was widened to `if part is not None and part.mode != \"none\" and run.code < 0:`, and all 41 cases of tests/unit/test_fix_release_gate_baseline.py still passed (86.7 s). That mutant is the second lint rule that S2 rules out. A lint part in mode exit, 1 at the baseline, whose lane ends by SIGTERM would fail with 'commands.lint failed (exit -15)'. The wave judge (bl.judge_findings(part, exit_code=-15, now=None)) passes that world. On the mark the world (O7x) answers PASS [], the same as the judge. The pin test_lint_row_answers_as_the_wave_judge exists to catch a second lint rule, but its four worlds all exit with a positive status and none ends by a signal.",
+    "proposed_resolution": "In next/tests/unit/test_fix_release_gate_baseline.py::test_lint_row_answers_as_the_wave_judge, add a fifth world (id 'signal', code -15) with its own job key. Its lint tail is `exec <python> <the _term_script path>`: let the tail be a sentinel that the test replaces with the TERM helper's path in tmp_path. The pin compares the worker's passed with `not bl.judge_findings(part, exit_code=-15, now=None).failed`. It stays true on a tree that holds fix-baseline-exit's second round, where both sides fail. Add a break row signal-rule-reaches-mode-exit to fix_release_gate_baseline_breaks.json. Old text: `    if part is not None and part.mode == \"ids\" and run.code < 0:`. New text: `    if part is not None and part.mode != \"none\" and run.code < 0:`. Test: the new 'signal' world.",
+    "packages": ["G7"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-release-gate-baseline-r2-C2-3",
+    "origin": "fix-release-gate-baseline-r2, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_fix_release_gate_baseline.py",
+    "problem": "Not caused by this pass. The count has been stale since round 1's fix passes, and C1-3's fix left it beside the corrected sentence. The module docstring still says 'Counted today: 16 worker cases here'. Two sentences later it says '38 worker cases here', and 16 + 13 + 2 = 31, not 38. The seal 584e20cbc holds 26 functions and 23 worker cases: round 1's fix passes added XS1, XS1b, XS1c, XL1, XL2, the store-fault case and the member case. On the mark 507c1edb, collection reads 41 cases. Three of them are not worker cases (test_wave_rows_are_the_wave_gate_own, test_prime_baseline_public_name, test_page_sentence), which leaves 38.",
+    "proposed_resolution": "In the module docstring of next/tests/unit/test_fix_release_gate_baseline.py, replace 'Counted today: 16 worker cases here.' with the round's arithmetic: 'The round's table counted 16 worker cases; its fix passes added seven (XS1, XS1b, XS1c, XL1, XL2, the store-fault case, the member case): 23 at the seal 584e20cbc.' Then 23 + 13 + 2 = 38 reads true in the docstring. No test change.",
+    "packages": ["G7"],
+    "on_slice_path": false
+  }
+]

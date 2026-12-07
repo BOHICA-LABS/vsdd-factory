@@ -983,6 +983,7 @@ def _measured(ctx) -> dict:
     measured: list = []
     baseline_failed = False
     if "baseline" in to_measure:
+        _prime_cycle_baseline(ctx, scope)
         answer = _phase(ctx, scope, table, "baseline", None)
         _collect(answer, findings, failures, flaky, rows)
         check_of.update(answer.check_of)
@@ -1077,6 +1078,163 @@ def _outcome_words(record: dict, selected: tuple) -> dict:
     return words
 
 
+#: The wave rows the cycle's baseline reaches, and the record's part each is
+#: judged by (ORCH-596): a part in mode ``none`` — no take has measured it —
+#: leaves the row judged as the row judges without a baseline.
+_BASELINE_PARTS = {"suite": "tests", "lint": "lint"}
+
+
+def _prime_cycle_baseline(ctx, scope) -> None:
+    """The cycle's baseline for the two wave rows, by the wave gate's own
+    reader and no second one (ORCH-596): the name from the cycle, the
+    reference at the cycle's base, ``own`` the union of the cycle's
+    delivered stories' red tests. A part no take has measured is judged as
+    the row judges today; a baseline the registry serves nothing of
+    (``no_record``) leaves the rows judged as today, its sentence kept for
+    the rows' metrics; a record that is served and cannot be applied is the
+    wave gate's judge's to answer, loud."""
+    from ..state.store import StoreError
+    from . import baseline as bl
+    from . import gate_wave
+
+    scope.baseline_as_today = frozenset()
+    scope.baseline_refused = ""
+    scope.baseline_parts = {}
+    record = None
+    try:
+        record = (bl.load(scope.root, scope.cycle, repo=scope.repo) if scope.repo
+                  else bl.load(scope.root, scope.cycle))
+    except bl.BaselineError as exc:
+        if exc.code == "no_record":
+            scope.baseline_name = ""  # nothing is served: judged as today
+            scope.baseline_refused = str(exc)
+            return
+    except (StoreError, OSError):
+        # a record that cannot be read at all (a closure that does not
+        # parse, a file that is gone) is not 'no baseline': the wave gate's
+        # reader keeps the fault and answers it loud (R4), the suite with
+        # 'the baseline could not be applied'
+        record = None
+    gate_wave.prime_baseline(ctx, scope)
+    if record is not None:
+        scope.baseline_parts = {
+            row: record.parts[part] for row, part in _BASELINE_PARTS.items()}
+        scope.baseline_as_today = frozenset(
+            row for row, part in _BASELINE_PARTS.items()
+            if record.parts[part].mode == "none")
+
+
+def _as_today(check):
+    """The wave gate's own judge, wrapped: for a row whose part no take has
+    measured the judge sees the baseline out of view (a scope of its own
+    whose ``baseline_name`` is empty); where the registry served nothing the
+    row's metrics say why; and where the judge answered ``applied`` while
+    the command's nonzero exit is accounted for by nothing in its report,
+    the base's own exit line is restored (ORCH-596's second measure). The
+    judge judges in every branch."""
+    import copy
+    import dataclasses
+
+    def judged(scope, ran):
+        if check.name in getattr(scope, "baseline_as_today", ()):
+            view = copy.copy(scope)
+            view.baseline_name = ""
+            return check.judge(view, ran)
+        outcome = check.judge(scope, ran)
+        outcome = _restore_exit_line(check, scope, ran, outcome)
+        refused = getattr(scope, "baseline_refused", "")
+        if refused:
+            outcome = dataclasses.replace(outcome, metrics={
+                **dict(outcome.metrics), "baseline": "not applied",
+                "baseline_error": refused})
+        return outcome
+
+    return dataclasses.replace(check, judge=judged)
+
+
+def _restore_exit_line(check, scope, ran, outcome):
+    """The base's own line, restored where the wave judge's applied answer
+    accounts for the command's ending by nothing in its report (ORCH-596:
+    projects measured that failed on the base and passed the mark). First
+    the lint whose run is absent or ended at code -1: it has measured
+    nothing, so the row's failures are exactly the base's own line,
+    ``lint did not run``, in every mode of the part — this rule stands
+    before the early return on the judge's failures, for it must also
+    replace a sentence that speaks of a comparison (h4), and nowhere else
+    does it move a failing answer. The suite's did-not-run needs no line:
+    the wave gate's suite judge answers ``suite did not run`` before it
+    reads the baseline. Then a death by signal (a negative code other than
+    the did-not-run sentinel, O7, O7k, O7s): for a part in mode ids no
+    report can name the status, so the base's own exit line returns for
+    either row, while the statuses a report can carry stay R2's (W12, W13)
+    and a part in mode exit keeps its branch below. Then the exit line:
+    the suite whose report names no
+    failed case keeps the base's own exit line unless the tests part failed
+    at the baseline AT THE RECORD'S OWN STATUS (R3's excuse, ``run.code ==
+    part.exit``: P4 passes, E6, another status, fails); the lint in mode
+    ids while the SARIF names no finding at all. What the report does
+    name — an inherited finding, an inherited failing case — accounts for
+    the exit, and L1 and S1 pass as the entry ruled. A lint part in mode
+    exit is the wave gate's judge's alone (gates/baseline.py::
+    judge_findings): no second rule here."""
+    import dataclasses
+
+    metrics = getattr(outcome, "metrics", {}) or {}
+    applied = metrics.get("baseline") == "applied"
+    run = ran.get(check.name)
+    if check.name == "lint" and applied and (run is None or run.code == -1):
+        return dataclasses.replace(outcome, failures=["lint did not run"])
+    if not applied or outcome.failures:
+        return outcome
+    if run is None or run.code in (0, -1):
+        return outcome
+    # A death by signal (O7, O7k, O7s; the confirmation's ruling (b)): a
+    # negative code is no status a report can name, so the report accounts
+    # for the command's ending by nothing and the base's own line returns.
+    # R2's indifference to the exit in mode ids holds for the statuses a
+    # report can carry (W12, W13); a part in mode exit keeps its branch
+    # below (the lint's judge is gates/baseline.py's, the suite's excuse is
+    # R3's, at the record's own status).
+    part = getattr(scope, "baseline_parts", {}).get(check.name)
+    if part is not None and part.mode == "ids" and run.code < 0:
+        noun = "test" if check.name == "suite" else "lint"
+        return dataclasses.replace(outcome, failures=[
+            f"commands.{noun} failed (exit {run.code})"])
+    if check.name == "suite":
+        if int(metrics.get("failed", -1)) != 0:
+            return outcome
+        part = getattr(scope, "baseline_parts", {}).get("suite")
+        if (part is not None and part.mode == "exit" and (part.exit or 0) != 0
+                and run.code == part.exit):
+            return outcome  # R3's excuse, at the record's own status (P4, S4)
+        return dataclasses.replace(outcome, failures=[
+            f"commands.test failed (exit {run.code})"])
+    if check.name == "lint":
+        part = getattr(scope, "baseline_parts", {}).get("lint")
+        if part is None or part.mode != "ids" or _sarif_now(scope):
+            return outcome
+        return dataclasses.replace(outcome, failures=[
+            f"commands.lint failed (exit {run.code})"])
+    return outcome
+
+
+def _sarif_now(scope) -> list:
+    """The identities of the SARIF ``commands.lint_report`` names, read in
+    the measured tree by the registry's own public readers; ``None`` without
+    a configured or readable report — there the judge has answered in the
+    report's place ('lint fails on what the baseline does not list')."""
+    from . import baseline as bl
+
+    relative = bl.sarif_relative(scope.config, "lint_report")
+    if not relative:
+        return None
+    try:
+        findings = bl.read_sarif(Path(scope.tree) / relative, scope.tree)
+    except bl.ReportError:
+        return None
+    return [one.identity for one in findings]
+
+
 def _phase(ctx, scope, table, check: str | None, leave=None):
     """One ``run_checks`` over the phase's rows (D3): the baseline check's
     rows first, alone, then the rest — no benchmark runs beside another
@@ -1085,6 +1243,8 @@ def _phase(ctx, scope, table, check: str | None, leave=None):
         wanted = [one for one in table if _ROW_CHECKS[one.name] == check]
     else:
         wanted = [one for one in table if _ROW_CHECKS[one.name] in (leave or [])]
+    wanted = [_as_today(one) if one.name in _BASELINE_PARTS else one
+              for one in wanted]
     return treejob.run_checks(ctx, scope, wanted)
 
 

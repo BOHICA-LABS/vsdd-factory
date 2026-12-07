@@ -1,0 +1,14 @@
+[
+ {
+  "id": "ORCH-1212",
+  "outcome": "fixed",
+  "what_was_done": "THE JOIN'S TESTS-ONLY REPAIR, made after the unit was synced above fix-baseline-exit: the two pinned notes of test_l6_exit_one_at_base_passes (NOTE_NO_REPORT) and test_p4_exit_one_at_base_no_failed_case_passes are the words the judge writes there ('<part> failed at the baseline and has no report: it cannot fail this gate while it exits 1 as it did at the baseline'); each stays an equality on the whole note. Red first on the lay over co-final-product-177 (2 failed at the note's assertion alone, 39 passed); with the repair 41 passed. Measured by the fork that made the unit ready for its join (U/.check/fix-release-gate-baseline-join-report/); confirmed by an independent reviewer before the seal.",
+  "where": "next/tests/unit/test_fix_release_gate_baseline.py (NOTE_NO_REPORT; ::test_p4_exit_one_at_base_no_failed_case_passes)"
+ },
+ {
+  "id": "ORCH-1213",
+  "outcome": "fixed",
+  "what_was_done": "THE JOIN'S TESTS-ONLY REPAIR, way A2: the row a-second-lint-rule is cut anew: its old stands; its new is a second rule the wave gate's judge does not hold (a lint part in mode exit failed AT THE RECORD'S OWN STATUS with the command's exit line); its test is test_lint_row_answers_as_the_wave_judge[one]; its why and the test's docstring say so. Above fix-baseline-exit the former break (a rule on another status alone) changed no answer in any world, because the judge fails those worlds itself and the gate returns the judge's failing answer before the broken line: the row was not held (16 of 17). With the row cut anew the breaks tool reads 17 of 17 on the lay.",
+  "where": "next/tests/unit/fix_release_gate_baseline_breaks.json (the row a-second-lint-rule); next/tests/unit/test_fix_release_gate_baseline.py::test_lint_row_answers_as_the_wave_judge (its docstring)"
+ }
+]

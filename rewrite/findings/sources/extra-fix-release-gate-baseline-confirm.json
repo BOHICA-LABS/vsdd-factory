@@ -1,0 +1,52 @@
+[
+  {
+    "id": "fix-release-gate-baseline-C1-1",
+    "origin": "fix-release-gate-baseline, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py",
+    "problem": "Caused by the fix. _prime_cycle_baseline calls bl.load and catches only BaselineError. When the standing record's closure file does not parse (closure_read raises StoreCorrupt), the exception leaves _measured and work, which catches only _Refused. Measured: ingest.json under .factory/cycles/_standing/units/ was overwritten with '{ not json' and the cycle names ingest. On the base the worker answers passed False with ['check traceability crashed: StoreCorrupt: ...: does not parse ...'] and the finding 'traceability failed on the integration head'. On the mark gate_release.work raises StoreCorrupt, and the job layer then answers 'the job crashed: StoreCorrupt: ...'. No evidence record is written and no finding is returned. This contradicts ruling R4 (a record that cannot be applied is the wave gate's judge's to answer, loud) and the function's own docstring. The release worker's answer on this path differs from the base's.",
+    "proposed_resolution": "In _prime_cycle_baseline, also catch the store's errors (vsdd.state.store.StoreError, which covers StoreCorrupt and StoreRefused) and OSError, as the non-no_record branch already treats a BaselineError: fall through to gate_wave.prime_baseline. Its broad except keeps the error as reference_error, so the suite judge fails loud with 'the baseline could not be applied: ...', and the lint judge's crash is caught by treejob.run_checks. Add a test in next/tests/unit/test_fix_release_gate_baseline.py that runs this project through the worker: the worker does not raise, answers passed False, and has a failure line starting 'the baseline could not be applied: '. Add a break row that drops the new except, so the worker raises.",
+    "packages": ["G7"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-release-gate-baseline-C1-2",
+    "origin": "fix-release-gate-baseline, confirmation",
+    "severity": "major",
+    "where": "next/tests/unit/test_fix_release_gate_baseline.py",
+    "problem": "No test reaches the member branch of _prime_cycle_baseline (bl.load(..., repo=scope.repo) when scope.repo is set) in a way that fails on its break. Measured in a clone of the mark: with that read replaced by bl.load(scope.root, scope.cycle), so repo is dropped, the fixer's 19 cases and tests/cross/test_gate_release__hub_gates.py stay green (22 passed). With repo dropped, a member reads the hub-level record, gets no_record, and is judged as if no baseline existed, so L1 at a member would fail again and no test would see it. The notes asked for one member case if the hub helpers reach it by import (tests.unit.hub_project does), or for the return to say it is not covered. The return does neither.",
+    "proposed_resolution": "Add one member case to next/tests/unit/test_fix_release_gate_baseline.py, using tests.unit.hub_project (make_hub, caller, admitted_story, vsdd) the way test_release_member_reads_the_member_baseline does, and edit nothing there. Write the member's ingest record with BL.create(..., repo=\"api\"), with a lint part in mode ids that lists the member's one inherited finding. Name ingest in the cycle and run `vsdd gate release --repo api --only baseline`: the lint row passes. Break row: drop repo from the read in _prime_cycle_baseline, so the case fails.",
+    "packages": ["G7"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-release-gate-baseline-C1-3",
+    "origin": "fix-release-gate-baseline, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/commands/gate-release.md",
+    "problem": "The new sentence says 'a served record that cannot be applied fails the row' of both the suite and the lint row. Measured in process on the mark with a lint part whose digest is corrupted and a lint command that exits 0: the suite row fails with 'the baseline could not be applied: the ingest lint digest does not match its items'. The lint row passes, with metrics baseline 'not applied' and baseline_error, because gate_wave._lint_judge drops the baseline line when the state is 'error'. The gate as a whole fails, but the sentence is not true of the lint row.",
+    "proposed_resolution": "Reword the end of the sentence to '... and a served record that cannot be applied fails the suite row loud and leaves the lint row judged as without the baseline, `metrics.baseline_error` naming it'. Change test_page_sentence and its break row to read the new words. The orchestrating session may instead keep its own wording and record that the gate, not each row, fails.",
+    "packages": ["G7"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-release-gate-baseline-C1-4",
+    "origin": "fix-release-gate-baseline, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py",
+    "problem": "Ruling R5's second half says only a served record that cannot be applied may pass on the base and fail on the mark. The fixer's account says the same: that, 'and nothing else'. Measured (XL2): the lint part is in mode ids, commands.lint_report names build/lint.sarif, and the lint command exits 0 and writes no report. Base: passes. Mark: fails with 'lint fails on what the baseline does not list: 0 new, True failed', because judge_findings finds no readable report now. The direction is strict and right, since a check may not pass when it cannot measure, but it is a departure the account does not report.",
+    "proposed_resolution": "No product change. Name it in the round's outcome as a departure from R5's second half, and hold it with a worker case in next/tests/unit/test_fix_release_gate_baseline.py: XL2's project fails with exactly that line on the mark.",
+    "packages": ["G7"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-release-gate-baseline-C1-5",
+    "origin": "fix-release-gate-baseline, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py",
+    "problem": "The served repeat, named and left as the rulings direct (the stamp is not this entry's). _stamp hashes only the rows' due answers, and _stands_of serves a check recorded as passed with today's stamp. Since this round, the suite and lint rows' verdict depends on the baseline record, so a pass recorded under one record is served after the record changes at the same head. Measured on the mark: S4's project passes because its tests part is in mode exit with exit 1. The part is then raised to ids with an empty list, and the worker runs again at the same head: passed True, []. The same record judged fresh on a new project fails with ['the suite fails on what the baseline does not list: 1 new']. The scan and mutation rows had this before the round. The fixer's account does not name it.",
+    "proposed_resolution": "In gate_release._stamp, for the baseline check, add one line built from the cycle's served record: its name, and each part's mode, exit and digest from the summary, through baseline.load as the release gate reads it. A changed record then stales the served pass. Test in next/tests/unit/test_gate_release_serve.py: the SERVED case above answers the fresh verdict on its second call. Break: the added line dropped, so the stale pass is served.",
+    "packages": ["G6b"],
+    "on_slice_path": false
+  }
+]

@@ -1,0 +1,32 @@
+[
+  {
+    "id": "fix-release-gate-baseline-C2-1",
+    "origin": "fix-release-gate-baseline, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py",
+    "problem": "Caused by the fix. No test reaches the branch of _restore_exit_line that holds R3's excuse (`if part is not None and part.mode == \"exit\" and (part.exit or 0) != 0: return outcome`). The project it lets pass is named nowhere in the round's account. Measured in a clone of the mark with those two lines deleted (break B5): tests/unit/test_fix_release_gate_baseline.py stays green, 51 passed together with the confirmer's probe. S4 does not reach the branch, because S4 has a failing case and returns at the `failed != 0` check first. The project P4: the tests part is in mode exit with exit 1 at the baseline (set with _exit_part), every JUnit case passes, and commands.test exits 1 (_force_suite_exit(ns, 1), the shape of a coverage floor). Through the worker, the base fails ['commands.test failed (exit 1)'] and the mark passes []. With B5 the mark fails ['commands.test failed (exit 1)']. P4 passing is right by R3 ('a part that FAILED at the baseline is excused') and is of S4's kind. But it is a gate letting pass what fails on the base, and only an untested branch holds it. The behaviour is right today, so this is not on the path of ordinary use.",
+    "proposed_resolution": "Add a worker case to next/tests/unit/test_fix_release_gate_baseline.py, test_p4_exit_one_at_base_no_failed_case_passes. Build it as _suite_project(tmp_path, 'p4', old_at_base=False), then _force_suite_exit(ns, 1), baseline_with(..., parts={'tests': {'mode': 'exit'}}), _exit_part(ns, 'tests', 1) and set_cycle_baseline. Assert passed True and failures [], and _row_metrics' suite baseline_note \"tests failed at the baseline and has no report: it cannot fail this gate\". Add a break row 'r3-excuse-dropped' to next/tests/unit/fix_release_gate_baseline_breaks.json that deletes the two lines, so the case fails. In the round's outcome, name P4 beside S4 as what the gate now lets pass under R3.",
+    "packages": ["G7"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-release-gate-baseline-C2-2",
+    "origin": "fix-release-gate-baseline, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/commands/gate-release.md",
+    "problem": "Caused by the fix. The page's sentence on the two rows (lines 23 to 28) says they are judged against the cycle's baseline by the wave gate's own reader, and it lists the exceptions. It does not say the release gate's own rule since this pass: where nothing in a command's report accounts for its nonzero exit, the row keeps the command's own exit line. The wave gate the sentence points to does not do this (gate_wave._suite_judge, lines 1703 to 1708, and _lint_judge, lines 1635 to 1638, return only the baseline failures once applied). [[record:baseline]]'s Judgement calls itself the one statement for the green, wave and release gates, and it does not say it either. A reader of the two pages concludes that XS1, XS1b, XS1c and XL1 pass the release gate. Measured on the mark, through the worker and through `vsdd gate release --only baseline --run <id> --json`, they fail with ['commands.test failed (exit 1)'] and ['commands.lint failed (exit 1)'], exit 1.",
+    "proposed_resolution": "Add one clause to that sentence of rewrite/spec/commands/gate-release.md, outside the flags paragraph and with the page under 16,384 bytes (7,789 today): '...; and where nothing in a command's report accounts for its nonzero exit (the suite's report names no failed case and its part did not fail at the baseline, or the lint part is in mode ids and its report names no finding), the row keeps the command's own exit line, as without the baseline'. If ORCH-596's remaining part lands, add 'a command that did not run fails the row' as well. Make test_page_sentence read the clause through design_path, and add a break row that weakens it.",
+    "packages": ["G7"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-release-gate-baseline-C2-3",
+    "origin": "fix-release-gate-baseline, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py",
+    "problem": "Not caused by this unit, and not on its lines. It came to light beside the fix. Once the baseline is applied, the wave gate's judges drop the command's own line. _suite_judge's 'applied' branch (lines 1703 to 1708) returns only the baseline failures, without exit_failures. _lint_judge's 'applied' branch (lines 1635 to 1638) returns only the baseline failures, without _command_judge's line, 'lint did not run' included. Read from the code, not measured at the wave gate: XS1, XS1b, XS1c and XL1 pass the wave gate. Since this round the release gate fails them, through gate_release._restore_exit_line. On a brownfield cycle whose commands.test carries a coverage floor (pytest --cov-fail-under=N under the floor, every case passing), or whose pytest exits 5, the wave gate passes and the release gate fails at one commit, and verify cuts a fix story. That is the shape of ORCH-596's original symptom, now through the exit line, and the base's release gate failed it too. The release gate also reads the SARIF a second time, through gate_release._sarif_now, beside gate_wave._lint_identities, which is a second definition that agrees today.",
+    "proposed_resolution": "The orchestrating session rules which judgement is the design's. (a) If the exit line stands, build the rule once, in the wave gate's judges or in gates/baseline.py: a command's nonzero exit, or 'did not run', fails the row unless the record's judgement accounts for it. Remove gate_release._restore_exit_line and _sarif_now in favour of it, add the sentence to [[record:baseline]]'s Judgement, and add tests through the wave gate's worker on XS1 and XL1. (b) Otherwise, the record page names the release gate's exception and the wave gate is left as it is.",
+    "packages": ["G6a"],
+    "on_slice_path": false
+  }
+]

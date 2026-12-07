@@ -1,0 +1,32 @@
+[
+  {
+    "id": "ORCH-596",
+    "outcome": "fixed",
+    "what_was_done": "The wave judge's applied answer no longer excuses a command's nonzero exit that nothing in its report accounts for. In gate_release.py's _as_today wrapper (no private name of gate_wave; the wrapper keeps the row's part mode beside baseline_as_today from _prime_cycle_baseline), a new _restore_exit_line runs after the judge: when the metrics say applied and the failures are empty and the command's exit is not 0 or -1, the base's own line is restored. Suite: only when the report names no failed case (metrics failed == 0) and the tests part is not in mode exit with a nonzero exit at the baseline (R3's excuse, read off the record's Part kept on the scope). Lint: only when the lint part is in mode ids and the SARIF lists nothing now, read with the registry's public names baseline.sarif_relative and baseline.read_sarif (a missing or unreadable report is the judge's own answered sentence, XL2, never the exit line). The class is closed: XS1 (ids lists the base's old failure, the head has fixed it, all cases pass, exit 1), XS1b (empty ids list), XS1c (mode exit, exit 0 at the baseline, all cases pass, exit 1 - R3's 'a part that PASSED at the baseline and fails now FAILS the row' holds through --only baseline) and XL1 (mode ids, exit 1, empty SARIF) each now fail on the mark with exactly the base's one line (worker cases test_xs1_record_lists_a_failure_the_head_has_fixed, test_xs1b_empty_ids_same_line, test_xs1c_exit_zero_at_base_all_cases_pass, test_xl1_empty_sarif_with_nonzero_exit), and L1, L6, S1, S4 still pass. Break rows: exit-line-not-restored drops the restoration and the four cases pass again.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py (_restore_exit_line in _as_today); tests next/tests/unit/test_fix_release_gate_baseline.py::test_xs1_record_lists_a_failure_the_head_has_fixed, ::test_xs1b_empty_ids_same_line, ::test_xs1c_exit_zero_at_base_all_cases_pass, ::test_xl1_empty_sarif_with_nonzero_exit"
+  },
+  {
+    "id": "fix-release-gate-baseline-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "In _prime_cycle_baseline the registry read now also catches vsdd.state.store.StoreError (StoreCorrupt, StoreRefused) and OSError and falls through to gate_wave.prime_baseline exactly as the branch for other BaselineError codes does: the wave reader keeps the fault as reference_error, the suite judge fails with 'the baseline could not be applied: ...' (R4, loud, never a pass and never 'no baseline'), and run_checks catches the lint judge's crash. Worker case test_storecorrupt_in_the_standing_record_answers_loud: '{ not json' in .factory/cycles/_standing/units/ingest.json with the cycle naming ingest - the worker does not raise, answers passed False, and its failures carry the 'the baseline could not be applied: ' line. Break row store-fault-read-as-nothing empties the except, and the case fails with the worker's StoreCorrupt crash.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py (_prime_cycle_baseline); test next/tests/unit/test_fix_release_gate_baseline.py::test_storecorrupt_in_the_standing_record_answers_loud"
+  },
+  {
+    "id": "fix-release-gate-baseline-C1-2",
+    "outcome": "fixed",
+    "what_was_done": "One member case reaches the member branch of _prime_cycle_baseline's registry read and fails on its break: test_member_served_record_drives_the_lint_row builds the hub with tests.unit.hub_project (make_hub, caller, admitted_story, vsdd), writes the member's ingest record with BL.create(..., repo=\"api\") and a lint part in mode ids listing the member's one inherited finding (paged the take's own way, BL._write_pages with repo=\"api\"), names ingest in the cycle, releases the story run's hold on the member scope, and runs the real command line vsdd gate release --run <id> --repo api --only baseline --json: exit 0, passed True, no lint failure. Break row member-repo-dropped replaces the read with bl.load(scope.root, scope.cycle) (repo dropped), the hub-level record answers no_record, the member's baseline is never applied and the case fails with the lint row's 'lint fails on what the baseline does not list: 1 new, False failed'.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py (the read under test); test next/tests/unit/test_fix_release_gate_baseline.py::test_member_served_record_drives_the_lint_row"
+  },
+  {
+    "id": "fix-release-gate-baseline-C1-3",
+    "outcome": "fixed",
+    "what_was_done": "The page's sentence reworded to what the gate does: 'a served record that cannot be applied fails the suite row loud and leaves the lint row judged as without the baseline, metrics.baseline_error naming it'. test_page_sentence reads the new words through design_path, and its break row (page-sentence-weakened, 'fails no row') is held by the breaks tool.",
+    "where": "rewrite/spec/commands/gate-release.md (line 28); test next/tests/unit/test_fix_release_gate_baseline.py::test_page_sentence; break row page-sentence-weakened in next/tests/unit/fix_release_gate_baseline_breaks.json"
+  },
+  {
+    "id": "fix-release-gate-baseline-C1-4",
+    "outcome": "fixed",
+    "what_was_done": "No product change, as the proposed_fix orders: XL2 is held with a worker case as the departure from R5's second half that it is - the lint part in mode ids, commands.lint_report over build/lint.sarif, the lint command exiting 0 and writing no report: the base passes, the mark fails strictly with exactly 'lint fails on what the baseline does not list: 0 new, True failed' (there is no readable report to compare the record's items against). Named here as the one further case that fails on the mark after passing on the base: a departure R5's second half does not name, held and reported, not widened.",
+    "where": "test next/tests/unit/test_fix_release_gate_baseline.py::test_xl2_report_gone_exit_zero_fails_on_the_mark; no product change"
+  }
+]

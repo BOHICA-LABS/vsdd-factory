@@ -21,7 +21,18 @@ baseline`") "runs every round, first, alone". It blocks when: "The suite, lint o
 traceability link is missing; a module's mutation score is under its criticality threshold; a scan reports
 critical or high; documentation links or references are stale. On a project with a baseline record these
 are compared against it: only what is new blocks, and the thresholds apply to modules the cycle touched"
-([[record:baseline]]).
+([[record:baseline]]). The suite and lint rows are judged against the cycle's baseline by the wave gate's own
+reader ([[command:gate-wave]]): the reference is the report at the cycle's base, a cycle's own tests are its
+delivered stories' red tests, a part no take has measured is judged without the baseline, a baseline the
+registry serves nothing of leaves the rows judged as before with `metrics.baseline_error`, and a served record
+that cannot be applied fails the suite row loud and leaves the lint row judged as without the baseline,
+`metrics.baseline_error` naming it. Where nothing in a command's report accounts for its non-zero exit
+(the suite's report names no failed case, the lint part is in mode ids and its report names no finding,
+or the part is in mode ids and its run ended by a signal), the row keeps the command's own exit line, as
+without the baseline; a lint part in mode exit is judged by the wave gate's judge alone; a lint that did
+not run fails the row with its own line, `lint did not run`; a part that failed at the baseline and has
+no report excuses the suite's exit only while the command exits with the status the record holds; and a
+lint part in mode ids whose report cannot be read does not pass.
 
 The measured job "runs every measured check that is due as one job: `formal` (for every verification
 property in scope whose module changed), `perf` (when budgets are configured), `ui` (UI products). The
