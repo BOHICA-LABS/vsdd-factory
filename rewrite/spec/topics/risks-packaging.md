@@ -15,7 +15,7 @@ named in the risk itself, and the thing that carries the mitigation is linked.
 2. **The floor is one version.** Everything was verified on 2.1.331 only, and workflows are a young platform feature.
    An upstream change can break the plugin with no change here. The weekly conformance tier against the newest
    Claude Code is the early warning; it costs about a dollar a week.
-3. **`vsdd` on `PATH` inside workflow agents is proven only while the session's shell snapshot is made in time** (N1; item 99 of [[topic:platform-proven-7]]). The whole tool design assumes a bare
+3. **`vsdd` on `PATH` inside workflow agents is proven only while the session's shell snapshot is made in time** (N1; item 99 of [[topic:platform-proven-10]]). The whole tool design assumes a bare
    command name. The fallback works but puts a long cache path into every agent file.
 4. **End-to-end tests are model-driven.** As a release gate they can fail for no reason, and they cost money. The
    override exists and is visible; the temptation will be to use it by habit.

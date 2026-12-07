@@ -112,7 +112,7 @@ and then every entry the caller brought (ORCH-108, after E2RUN-12 and platform i
 platform takes a shell snapshot as the session's first Bash call starts; when the snapshot fails —
 a slow shell start-up, a loaded machine, a ten-second limit — the Bash tool falls back to a login
 shell whose `PATH` holds no entry of the session's own, for the whole session
-([[topic:platform-proven-7]], item 99). An entry the session itself is started with survives that
+([[topic:platform-proven-10]], item 99). An entry the session itself is started with survives that
 fallback, so the tool is found whichever shell runs.
 
 Because a login shell's start files can put a machine's own folders — Homebrew's `bin` on macOS —

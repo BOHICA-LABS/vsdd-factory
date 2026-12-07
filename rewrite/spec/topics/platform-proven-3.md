@@ -69,7 +69,7 @@ sections 2 (A1) and 3.
 - Loaded: the plugin's hooks fired (prompt expansion, then `PreToolUse` and `PostToolUse` in the main
   session and in the step); its workflow ran to `completed`; its `bin/` tool ran by bare name in a step's
   Bash call (`BIN-MARKER-R5`; on no other `PATH`). Not when the shell snapshot fails: item 99 of
-  [[topic:platform-proven-7]].
+  [[topic:platform-proven-10]].
 - Kept out: the session's skill listing held the probe plugin's commands and built-ins only, none of the
   ten plugins the person's `~/.claude/settings.json` enables; no `mcp__` tool appeared; every payload says
   `permission_mode: default`, where the person's settings set `defaultMode: auto`.

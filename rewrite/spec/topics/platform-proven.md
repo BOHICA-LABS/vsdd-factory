@@ -46,7 +46,7 @@ workflow; it dispatched the spike agent. [[topic:spikes]] is written to that.
 
 Proven, round 2, in the main session, a dispatched agent and a workflow step, headless. A person typing
 `! vsdd` is untested; the shim covers the person. It holds only while the session's shell snapshot is made in
-time (item 99 of [[topic:platform-proven-7]]).
+time (item 99 of [[topic:platform-proven-10]]).
 
 ## Item 6 — long Bash calls and detached jobs
 

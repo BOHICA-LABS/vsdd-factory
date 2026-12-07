@@ -13,7 +13,7 @@ before the packages that depend on it. Every settled item, its result, mode and 
 [[topic:platform-proven]] (items 1-35), [[topic:platform-proven-2]] (36-49),
 [[topic:platform-proven-3]] (50-55), [[topic:platform-proven-4]] (56-66),
 [[topic:platform-proven-5]] (67-72), [[topic:platform-proven-6]] (73-83),
-[[topic:platform-proven-7]] (84-99), [[topic:platform-proven-8]] (100-108) and [[topic:platform-proven-9]] (109); the table below is
+[[topic:platform-proven-7]] (84-99), [[topic:platform-proven-8]] (100-108), [[topic:platform-proven-9]] (109) and [[topic:platform-proven-10]] (the section of item 99); the table below is
 the index.
 Slice-deciding items: 6, 10, 27-31, 34, plus 32, 35, 13's missing-launcher case, and the standing
 CLAUDE.md observation (round 3).

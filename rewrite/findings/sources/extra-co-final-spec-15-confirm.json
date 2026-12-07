@@ -1,0 +1,22 @@
+[
+  {
+    "id": "co-final-spec-15-C1-1",
+    "origin": "co-final-spec-15, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/packaging/packaging-assumptions.md",
+    "problem": "Not caused by the fix: it has stood since 7f7a861b3 (2026-12-04), which replaced 'blueprint section 10' with this link. The fix did edit the same sentence, and it removed the last thing the link still pointed at. Line 14 reads 'A second round of probes ran on 2026-11-23, and [[topic:platform-proven-7]] records its results: N1 is proven in the main session, a dispatched agent and a workflow step, headless'. platform-proven-7 holds round 9 (2026-11-26, items 84 to 99; platform-proven-7.md:7-9). Round 2's results are on [[topic:platform-proven]]. That page's line 9 says 'Rounds 1 and 2 ran 2026-11-23', and its item 5 (lines 45-49) says 'Proven, round 2, in the main session, a dispatched agent and a workflow step, headless': the sentence's own words. Before the fix, 'item 99 there' leaned on this link, and item 99's index row does stand on page 7. Now that the item has its own link ('item 99 of [[topic:platform-proven-10]]'), the -7 link names a page that holds neither round 2's results nor N1's proof. Measured: git log -L14,15 of the file; sed -n 9,10p and 45,49p of topics/platform-proven.md.",
+    "proposed_resolution": "In the close-out's next spec pass, with a hunk of rewrite/spec/packaging/packaging-assumptions.md: on line 14, change '[[topic:platform-proven-7]] records its results' to '[[topic:platform-proven]] records its results (item 5)'. The page stands at 4,188 bytes, so it fits. Check: python3 -B rewrite/tools/spec_lint.py reads 0 problems. The line names no page of round 9 for round 2. No product line and no test (spec round, ORCH-397).",
+    "packages": ["H6"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-spec-15-C1-2",
+    "origin": "co-final-spec-15, confirmation",
+    "severity": "minor",
+    "where": "rewrite/findings/outcomes/co-final-spec-15.json",
+    "problem": "The fixer's outcome record misstates its own bound. Its what_was_done ends 'largest changed page 16,291 of 16,384 bytes'. But rewrite/spec/topics/platform-proven-3.md is one of the changed pages, and it stands at 16,383 bytes (wc -c). The same record says '16,382 -> 16,383 bytes' earlier. 16,291 is platform.md. The bound itself holds, since no page is over 16,384 (spec_lint 0 problems). Only the figure in the record is wrong.",
+    "proposed_resolution": "When the outcome of co-final-spec-6-C1-1 is next written for this unit, the bound reads 'largest changed page 16,383 of 16,384 bytes (topics/platform-proven-3.md)'. Nothing else changes. No test (a record).",
+    "packages": ["H6"],
+    "on_slice_path": false
+  }
+]

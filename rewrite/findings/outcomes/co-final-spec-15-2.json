@@ -1,0 +1,14 @@
+[
+  {
+    "id": "co-final-spec-15-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "Spec round (words alone, ORCH-397: no product line, no test). Line 14 of rewrite/spec/packaging/packaging-assumptions.md now reads 'A second round of probes ran on 2026-11-23, and [[topic:platform-proven]] records its results (item 5): N1 is proven in the main session, a dispatched agent and a workflow step, headless, ...' - the link was moved from [[topic:platform-proven-7]] to [[topic:platform-proven]] and '(item 5)' added, exactly as the finding proposes. Both facts the sentence now leans on were read on this tree before the edit: topics/platform-proven.md line 9 says 'Rounds 1 and 2 ran 2026-11-23', and its item 5 (lines 45-49) says 'Proven, round 2, in the main session, a dispatched agent and a workflow step, headless'. topics/platform-proven-7.md (lines 7-9) holds round 9 (2026-11-26, items 84 to 99), so it is no longer named as holding round 2's results; the sentence's item-99 pointer (item 99 of [[topic:platform-proven-10]], line 15) is untouched and still carries its own link. Page: 4,188 -> 4,195 bytes (cap 16,384); line 14 is 128 of 400 characters. Checked: python3 -B rewrite/tools/spec_lint.py reads 0 problems; grep of next/tests and next/tools for 'packaging-assumptions' and for the link id finds no test that reads the page, so there is no test line to run for it.",
+    "where": "rewrite/spec/packaging/packaging-assumptions.md:14 (checked by python3 -B rewrite/tools/spec_lint.py, 0 problems)"
+  },
+  {
+    "id": "co-final-spec-15-C1-2",
+    "outcome": "fixed",
+    "what_was_done": "Record correction only (no test, a record). The unit's outcome record for co-final-spec-6-C1-1 (rewrite/findings/outcomes/co-final-spec-15.json) had its closing bound 'largest changed page 16,291 of 16,384 bytes' changed to 'largest changed page 16,383 of 16,384 bytes (topics/platform-proven-3.md)', the figure and page named by the finding. Measured before the edit with wc -c on the changed pages: topics/platform-proven-3.md 16,383 (the largest changed page; the same record already says '16,382 -> 16,383' earlier in the entry), platform.md 16,291 - confirming 16,291 was platform.md's size, not the bound's. Nothing else in the record was changed. spec_lint reads 0 problems, so no page is over the cap and the bound itself holds.",
+    "where": "rewrite/findings/outcomes/co-final-spec-15.json (measured by wc -c; python3 -B rewrite/tools/spec_lint.py, 0 problems)"
+  }
+]
