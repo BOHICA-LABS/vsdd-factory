@@ -13,8 +13,8 @@
  {
   "id": "B2",
   "file": "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py",
-  "old": "    if isinstance(raw, str) and raw.strip():\n        return [piece.strip() for piece in raw.split(\",\") if piece.strip()]",
-  "new": "    if isinstance(raw, str):\n        return [str(one) for one in raw]",
+  "old": "        for piece in (one.strip() for one in raw.split(\",\")):",
+  "new": "        for piece in raw:",
   "tests": [
    "tests/unit/test_co_final_product_36_round.py::test_contracts_listed_reads_the_three_shapes",
    "tests/unit/test_co_final_product_36_round.py::test_criteria_unreads_sentence_survives_the_shared_reading",
@@ -25,14 +25,104 @@
  {
   "id": "B3",
   "file": "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py",
-  "old": "        return [piece.strip() for piece in raw.split(\",\") if piece.strip()]",
-  "new": "        return [raw.strip()]",
+  "old": "        for piece in (one.strip() for one in raw.split(\",\")):",
+  "new": "        for piece in (one.strip() for one in raw.split(\";\")):",
   "tests": [
    "tests/unit/test_co_final_product_36_round.py::test_a_comma_string_contracts_never_denies_the_named_id",
-   "tests/unit/test_co_final_product_36_round.py::test_a_comma_string_contracts_still_refuses_the_unnamed_criterion",
    "tests/unit/test_co_final_product_36_round.py::test_contracts_listed_splits_a_bare_comma_string",
    "tests/unit/test_co_final_product_36_round.py::test_criteria_unreads_sentence_holds_the_comma_strings_first_id"
   ],
   "why": "the comma split of the shared helper removed, so a two-contract bare string is read as one long id again: the write judge answers criterion_contract 'AC-1 names none of the story's contracts (BC-1.01.001, BC-1.01.002)' for a criterion that does name BC-1.01.001 (co-final-product-36-C1-1); the round's comma tests catch it"
+ },
+ {
+  "id": "B4",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py",
+  "old": "    if isinstance(raw, str) and raw.strip():",
+  "new": "    if isinstance(raw, str) and not raw.strip():",
+  "tests": [
+   "tests/unit/test_co_final_product_36_round.py::test_a_comma_string_contracts_still_refuses_the_unnamed_criterion"
+  ],
+  "why": "a string `contracts` read as empty drops the refusal of a criterion that names none of the listed ids: the bound test's criterion_contract sentence vanishes (co-final-product-36-C2-2)"
+ },
+ {
+  "id": "B5",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py",
+  "old": "            parts = _CONTRACT_STRING_SEPARATOR_RE.split(piece)\n            if len(parts) > 1 and all(_CONTRACT_TOKEN_RE.fullmatch(part) for part in parts):\n                out.extend(parts)\n            else:\n                out.append(piece)",
+  "new": "            out.append(piece)",
+  "tests": [
+   "tests/unit/test_co_final_product_36_round.py::test_a_string_separator_names_its_ids_as_the_heading_cuts",
+   "tests/unit/test_co_final_product_36_round.py::test_contracts_listed_cuts_a_string_with_the_headings_own_pattern"
+  ],
+  "why": "the further cut between whole ids removed and the comma split left alone, so a string written with a separator that is no comma — a blank, a semicolon, a tab — is one long id again and a criterion that names one of its ids is denied (co-final-product-36-C2-1); the differential over ', ', ',', ' ', '; ', ' , ' and a tab fails on the ' ', '; ' and tab cases"
+ },
+ {
+  "id": "B7",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py",
+  "old": "            if len(parts) > 1 and all(_CONTRACT_TOKEN_RE.fullmatch(part) for part in parts):",
+  "new": "            if len(parts) > 1:",
+  "tests": [
+   "tests/unit/test_co_final_product_36_round.py::test_the_strings_the_limit_moved_answer_as_the_base"
+  ],
+  "why": "the whole-token condition of the further cut taken out, so every part of a comma piece is cut whatever it is and 'BC-1.01.001 (old)' is read as ['BC-1.01.001', 'old']: an id is read out of a longer run of characters and the write judge falls silent under `### AC-1 (BC-1.01.001)`, where the base names the string as written (co-final-product-70-r2, ORCH-969); the base-answers differential catches it"
+ },
+ {
+  "id": "B8",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py",
+  "old": "        out: list[str] = []\n        for piece in (one.strip() for one in raw.split(\",\")):",
+  "new": "        return _CONTRACT_TOKEN_RE.findall(raw)\n        for piece in (one.strip() for one in raw.split(\",\")):",
+  "tests": [
+   "tests/unit/test_co_final_product_36_round.py::test_the_strings_the_limit_moved_answer_as_the_base"
+  ],
+  "why": "the last mark's reading put back, the token pattern applied to the whole string, so '(BC-1.01.001)' answers ['BC-1.01.001'] and '123' answers [] where the base answers the piece whole (co-final-product-70-r2, ORCH-969); the base-answers differential catches it"
+ },
+ {
+  "id": "B9",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py",
+  "old": "_CONTRACT_STRING_SEPARATOR_RE = re.compile(r\"[\\s;]+\")",
+  "new": "_CONTRACT_STRING_SEPARATOR_RE = re.compile(r\"[\\s;/]+\")",
+  "tests": [
+   "tests/unit/test_co_final_product_36_round.py::test_the_narrow_cut_keeps_its_other_answers"
+  ],
+  "why": "the separator cut widened by a slash, so 'BC-1.01.001/BC-1.01.002' is cut at the slash into two whole-token parts where the ruled narrow reading reads the piece whole — the sentence then names two ids where the base names the string as written (ruling (N1): NOT WIDENED, a slash between whole ids answers as on the base; ORCH-969, pass r2-2); the narrow-cut test answers the piece whole and fails"
+ },
+ {
+  "id": "B10",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py",
+  "old": "_CONTRACT_STRING_SEPARATOR_RE = re.compile(r\"[\\s;]+\")",
+  "new": "_CONTRACT_STRING_SEPARATOR_RE = re.compile(r\"[\\s;|]+\")",
+  "tests": [
+   "tests/unit/test_co_final_product_36_round.py::test_the_narrow_cut_keeps_its_other_answers"
+  ],
+  "why": "the separator cut widened by a pipe, so 'BC-1.01.001|BC-1.01.002' and 'BC-1.01.001 | BC-1.01.002' are cut into two whole-token parts where the ruled narrow reading reads the piece whole (ruling (N1): NOT WIDENED; ORCH-969, pass r2-2); the narrow-cut test answers the piece whole and fails"
+ },
+ {
+  "id": "B11",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py",
+  "old": "            if len(parts) > 1 and all(_CONTRACT_TOKEN_RE.fullmatch(part) for part in parts):",
+  "new": "            if len(parts) > 1 and all(_CONTRACT_TOKEN_RE.match(part) for part in parts):",
+  "tests": [
+   "tests/unit/test_co_final_product_36_round.py::test_the_narrow_cut_keeps_its_other_answers"
+  ],
+  "why": "the whole-token condition loosened to a prefix match, so a part that begins as a token and goes on — 'old!' in 'BC-1.01.001 old!' — is taken as a token and the piece is cut: the helper answers ['BC-1.01.001', 'old'] where the ruled reading answers the piece whole and the sentence names the string as written (ORCH-969, pass r2-2); the narrow-cut test fails"
+ },
+ {
+  "id": "B12",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py",
+  "old": "            else:\n                out.append(piece)\n        return out",
+  "new": "            else:\n                out.append(piece)\n        return list(dict.fromkeys(out))",
+  "tests": [
+   "tests/unit/test_co_final_product_36_round.py::test_the_narrow_cut_keeps_its_other_answers"
+  ],
+  "why": "the once-only reading put back over the result, so 'BC-1.01.001, BC-1.01.001' answers ['BC-1.01.001'] where the ruled reading answers the repetition as the base does — a comma string that names an id twice answers as on the base (ruling (N1): no once-only reading stands; ORCH-969, pass r2-2); the narrow-cut test fails"
+ },
+ {
+  "id": "B13",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py",
+  "old": "                out.extend(parts)",
+  "new": "                out.extend(dict.fromkeys(parts))",
+  "tests": [
+   "tests/unit/test_co_final_product_36_round.py::test_the_narrow_cut_keeps_its_other_answers"
+  ],
+  "why": "the once-only reading put back inside the piece, so 'BC-1.01.001 BC-1.01.001' answers ['BC-1.01.001'] where the ruled reading answers the repetition as the base does (ORCH-969, pass r2-2); the narrow-cut test fails"
  }
 ]

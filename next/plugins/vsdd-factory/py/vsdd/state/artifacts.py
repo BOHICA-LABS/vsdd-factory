@@ -50,6 +50,16 @@ _EXT_RE = re.compile(r"\.([A-Za-z0-9]+)$")
 _PAREN_ALT_RE = re.compile(r"^(.*)\.\(([^()]*)\)$")
 _WORD_PLACEHOLDER_RE = re.compile(r"<[^<>]*>")
 _AC_HEADING_RE = re.compile(r"^(AC-\d+)\s*(?:\(([^()]*)\))?$")
+# The token of an `### AC-<N> (...)` heading's parenthesis: `_check_criteria`
+# cuts the parenthesis with it (co-final-product-36-C2-1). `contracts_listed`
+# reads it only to judge that each blank- or semicolon-parted part of a comma
+# piece is a whole token, never to cut the string itself
+# (co-final-product-70-r2).
+_CONTRACT_TOKEN_RE = re.compile(r"[A-Za-z]+[-0-9.A-Za-z]*")
+# The one separator cut between whole ids of a `contracts` string's comma
+# piece (co-final-product-70-r2, ORCH-969): blanks and semicolons, nothing
+# else — a slash or a pipe between two ids separates no more.
+_CONTRACT_STRING_SEPARATOR_RE = re.compile(r"[\s;]+")
 
 
 class RegistryError(Exception):
@@ -1065,7 +1075,7 @@ def _check_criteria(rel: str, frontmatter: dict, body: str) -> list[Problem]:
     if contracts:
         listed = [str(item) for item in contracts]
         for name, paren in acs:
-            tokens = re.findall(r"[A-Za-z]+[-0-9.A-Za-z]*", paren)
+            tokens = _CONTRACT_TOKEN_RE.findall(paren)
             if not any(token in listed for token in tokens):
                 problems.append(
                     Problem(
@@ -1560,18 +1570,32 @@ def is_contract_id(piece: str) -> bool:
 
 def contracts_listed(frontmatter: dict) -> list[str]:
     """A story's ``contracts`` value, as the readers read it: the list itself
-    when the frontmatter holds one, the non-empty pieces of a bare comma
-    string — each stripped, as :func:`criteria` cuts a heading's parenthesis —
-    and empty otherwise. The one home of the reading, shared by the write
-    judge (:func:`_check_criteria`) and :func:`criteria_unread`, so a
-    ``contracts`` given as one string is never a list of its characters
-    (r2-C1-4; fix-plan-schedule-loop-r2-C2-1) and never one long id when it
-    holds two (co-final-product-36-C1-1)."""
+    when the frontmatter holds one, and for a non-empty string the base's
+    comma cut — each piece stripped, the empty ones dropped, as
+    :func:`criteria` cuts a heading's parenthesis — where a piece made of
+    whole ids parted by blanks or semicolons is cut further and names each of
+    them, and any other piece is read whole. The one home of the reading,
+    shared by the write judge (:func:`_check_criteria`) and
+    :func:`criteria_unread`, so a ``contracts`` given as one string is never
+    a list of its characters (r2-C1-4; fix-plan-schedule-loop-r2-C2-1) and
+    never one long id when it holds two (co-final-product-36-C1-1,
+    co-final-product-36-C2-1); the further cut is the narrow one of
+    co-final-product-70-r2 (ORCH-969), so no id is read out of a longer run
+    of characters and a string with no token keeps the base's answer."""
     raw = frontmatter.get("contracts")
     if isinstance(raw, list):
         return [str(one) for one in raw]
     if isinstance(raw, str) and raw.strip():
-        return [piece.strip() for piece in raw.split(",") if piece.strip()]
+        out: list[str] = []
+        for piece in (one.strip() for one in raw.split(",")):
+            if not piece:
+                continue
+            parts = _CONTRACT_STRING_SEPARATOR_RE.split(piece)
+            if len(parts) > 1 and all(_CONTRACT_TOKEN_RE.fullmatch(part) for part in parts):
+                out.extend(parts)
+            else:
+                out.append(piece)
+        return out
     return []
 
 

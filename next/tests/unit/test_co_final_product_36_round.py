@@ -14,6 +14,21 @@ co-final-product-36-C1-1 extends the reading: a non-empty string is split at
 its commas, each piece stripped and the empty ones dropped, as ``criteria``
 cuts a heading's parenthesis — a single id stays one id, and a bare comma
 string of two ids is never read as one long id.
+
+co-final-product-36-C2-1 closes the class: the string is cut by the one
+token pattern that cuts an ``### AC-<N> (...)`` heading's parenthesis
+(``_CONTRACT_TOKEN_RE``), so a separator that is no comma — a blank, a
+semicolon — names its ids as a comma does, and no separator can make a
+listed id differ from a heading token. The list branch is untouched: every
+answer for a list stays byte for byte the base's.
+
+co-final-product-70-C1-1 pinned the cut's limit and co-final-product-70-r2
+(ORCH-969) narrows it back, as ruled: the string is cut at its commas as the
+base cut it, and a piece is cut further only where it is made of whole ids
+parted by blanks or semicolons; any other piece is read whole, so no id is
+read out of a longer run of characters and a string with no token keeps the
+base's answer. The once-only reading is gone: a string that names an id
+twice answers as on the base, repetitions and all.
 """
 
 from __future__ import annotations
@@ -235,3 +250,146 @@ def test_criteria_unreads_sentence_holds_the_comma_strings_first_id():
         "the story lists BC-1.01.001, BC-1.01.002 and holds no criterion heading: a criterion "
         "is written `### AC-<N> (BC-1.01.001)` on a line of its own, its outcome on the lines below"
     ))], out
+
+
+SEPARATORS = (", ", ",", " ", "; ", " , ", "\t")
+
+
+def test_a_string_separator_names_its_ids_as_the_heading_cuts():
+    """co-final-product-36-C2-1: a blank or a semicolon between two whole ids
+    names them as a comma does — the further cut of the narrowed reading
+    (co-final-product-70-r2) falls only between whole tokens parted by blanks
+    or semicolons. With a criterion naming a listed id, every separator
+    answers only the truthful frontmatter_invalid and no criterion_contract
+    refusal; with a criterion that names none of the listed ids, every
+    separator still refuses, the ids listed with a comma and a space.
+    (Measured on the base e581e49f, 2026-12-06: the ' ' and '; ' forms
+    answered 'names none of the story's contracts (BC-2.03.007 BC-2.03.008)'
+    and the semicolon form likewise. The tab is of co-final-product-70-r2:
+    ORCH-969.)"""
+    for sep in SEPARATORS:
+        line = f"contracts: BC-2.03.007{sep}BC-2.03.008"
+        named = artifacts.check_text(
+            STORY_REL, _judge_story_text(line), config=loads("schema = 1\n"))
+        invalid = [p.message for p in named if p.code == "frontmatter_invalid"]
+        assert invalid, (sep, named)
+        assert any("contracts is a list: write contracts: [A, B] on one line, [] for none"
+                   in one for one in invalid), (sep, invalid)
+        refusals = [p.message for p in named if p.code == "criterion_contract"]
+        assert refusals == [], (sep, refusals)
+
+        unnamed = artifacts.check_text(
+            STORY_REL, _judge_story_text(line).replace(
+                "### AC-1 (BC-2.03.007)", "### AC-1 (BC-9.99.999)"),
+            config=loads("schema = 1\n"))
+        sentences = [(p.code, p.message) for p in unnamed if p.code == "criterion_contract"]
+        assert sentences == [(
+            "criterion_contract",
+            "AC-1 names none of the story's contracts (BC-2.03.007, BC-2.03.008)",
+        )], (sep, sentences)
+
+
+def test_contracts_listed_cuts_a_string_with_the_headings_own_pattern():
+    """co-final-product-36-C2-1, at the helper: a piece made of whole tokens
+    parted by blanks or semicolons is cut further, so a blank or a semicolon
+    between two ids names each of them; a single id stays one id, and the
+    list branch is untouched."""
+    read = artifacts.contracts_listed
+    assert read({"contracts": "BC-1.01.001 BC-1.01.002"}) == ["BC-1.01.001", "BC-1.01.002"]
+    assert read({"contracts": "BC-1.01.001; BC-1.01.002"}) == ["BC-1.01.001", "BC-1.01.002"]
+    assert read({"contracts": "BC-1.01.001 , BC-1.01.002"}) == ["BC-1.01.001", "BC-1.01.002"]
+    assert read({"contracts": "  BC-1.01.001  "}) == ["BC-1.01.001"]
+    assert read({"contracts": ["BC-1.01.001 BC-1.01.002"]}) == ["BC-1.01.001 BC-1.01.002"]
+
+
+LIMIT_MOVED_STRINGS = (
+    ("1BC-1.01.001", ["1BC-1.01.001"]),
+    ("(BC-1.01.001)", ["(BC-1.01.001)"]),
+    ("[BC-1.01.001]", ["[BC-1.01.001]"]),
+    ("'BC-1.01.001'", ["'BC-1.01.001'"]),
+    ("BC-1.01.001 (old)", ["BC-1.01.001 (old)"]),
+    ("see@BC-1.01.001", ["see@BC-1.01.001"]),
+    ("x:BC-1.01.001", ["x:BC-1.01.001"]),
+    ("éBC-1.01.001", ["éBC-1.01.001"]),
+    ("BC_1.01.001, BC_1.01.002", ["BC_1.01.001", "BC_1.01.002"]),
+    ("BÇ-1.01.001", ["BÇ-1.01.001"]),
+    ("123", ["123"]),
+    ("-", ["-"]),
+)
+
+
+def test_the_strings_the_limit_moved_answer_as_the_base():
+    """co-final-product-70-r2 (ORCH-969), the differential that pins the
+    base's answers for the classes the once-only reading of the token cut
+    had moved: an id read out of a longer run of characters, and a string
+    with no token. For each string, ``contracts_listed`` answers the base's
+    pieces — the comma cut, any other piece whole — and the write judge,
+    under `### AC-1 (BC-1.01.001)`, gives the criterion_contract sentence
+    that names the string as written beside the truthful
+    ``frontmatter_invalid``. (The base's answers measured on e581e49f and on
+    the mark 2dc722a1, 2026-12-06.)"""
+    read = artifacts.contracts_listed
+    for value, pieces in LIMIT_MOVED_STRINGS:
+        assert read({"contracts": value}) == pieces, value
+        found = artifacts.check_text(
+            STORY_REL,
+            _judge_story_text(f'contracts: "{value}"').replace(
+                "### AC-1 (BC-2.03.007)", "### AC-1 (BC-1.01.001)"),
+            config=loads("schema = 1\n"),
+        )
+        invalid = [p.message for p in found if p.code == "frontmatter_invalid"]
+        assert any("contracts is a list" in one for one in invalid), (value, invalid)
+        sentences = [(p.code, p.message) for p in found if p.code == "criterion_contract"]
+        assert sentences == [(
+            "criterion_contract",
+            f"AC-1 names none of the story's contracts ({', '.join(pieces)})",
+        )], (value, sentences)
+
+
+NARROW_KEPT_WHOLE = (
+    "BC-1.01.001/BC-1.01.002",
+    "BC-1.01.001|BC-1.01.002",
+    "BC-1.01.001 | BC-1.01.002",
+    "BC-1.01.001 old!",
+)
+
+
+def test_the_narrow_cut_keeps_its_other_answers():
+    """The narrow cut's answers beside the limit's own (ORCH-969, pass
+    r2-2): a piece whose separator the further cut does not own — a slash, a
+    pipe, a pipe between blanks — is read whole, and so is a piece whose part
+    carries a character that keeps it from being a whole token (`old!`); the
+    write judge, under `### AC-1 (BC-1.01.001)`, then gives the
+    criterion_contract sentence that names the string as written beside the
+    truthful frontmatter_invalid. And no once-only reading stands: a string
+    that names an id twice, at a comma or at a blank, answers it twice, the
+    sentence under `### AC-1 (BC-9.99.999)` ending in the repetition."""
+    read = artifacts.contracts_listed
+    for value in NARROW_KEPT_WHOLE:
+        assert read({"contracts": value}) == [value], value
+        found = artifacts.check_text(
+            STORY_REL,
+            _judge_story_text(f'contracts: "{value}"').replace(
+                "### AC-1 (BC-2.03.007)", "### AC-1 (BC-1.01.001)"),
+            config=loads("schema = 1\n"),
+        )
+        invalid = [p.message for p in found if p.code == "frontmatter_invalid"]
+        assert any("contracts is a list" in one for one in invalid), (value, invalid)
+        sentences = [(p.code, p.message) for p in found if p.code == "criterion_contract"]
+        assert sentences == [(
+            "criterion_contract",
+            f"AC-1 names none of the story's contracts ({value})",
+        )], (value, sentences)
+    for value in ("BC-1.01.001, BC-1.01.001", "BC-1.01.001 BC-1.01.001"):
+        assert read({"contracts": value}) == ["BC-1.01.001", "BC-1.01.001"], value
+        found = artifacts.check_text(
+            STORY_REL,
+            _judge_story_text(f'contracts: "{value}"').replace(
+                "### AC-1 (BC-2.03.007)", "### AC-1 (BC-9.99.999)"),
+            config=loads("schema = 1\n"),
+        )
+        sentences = [(p.code, p.message) for p in found if p.code == "criterion_contract"]
+        assert sentences == [(
+            "criterion_contract",
+            "AC-1 names none of the story's contracts (BC-1.01.001, BC-1.01.001)",
+        )], (value, sentences)

@@ -68,6 +68,11 @@ Nothing stores the reverse. "Which stories implement this contract" is a query (
 This removes the old propagation policies, the five-place contract retirement checklist and the agents that
 enforced them.
 
+A story's `contracts` is a flow list, `contracts: [BC-1.01.001, BC-1.01.002]`; a one-string `contracts` is
+refused. For the criterion check the string is read at its commas, and a piece made of two or more whole
+tokens of a heading's pattern (a letter A to Z or a to z, then letters, digits, `.` and `-`) parted by white
+space or semicolons names each of them; any other piece is read whole.
+
 ## Size caps
 
 Caps are in bytes and are enforced before the write (hook rule `artifacts`, reason code `size_cap`). A write
