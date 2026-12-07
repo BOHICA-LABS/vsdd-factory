@@ -7243,3 +7243,21 @@ co-final-product-201  hunk next/tests/unit/team_claims_breaks.json
 
 # co-final-product-154: ONE LANDED TEST FILE THE ROUND'S SECOND PASS CHANGED OFF THE UNIT'S LINES (unit.sh scope names it OUTSIDE; nobody else holds it: python3 -B U/.orch/sweeps/holders_of.py at 11:01 on 2026-12-07: changed in this unit's worktree alone, no path line of a unit that stands or is to be cut). It is the cure of co-final-product-154-C1-1: the landed pin of the flush's sentence by equality (test_the_flush_refuses_a_changed_story_of_an_unknown_method, line 162) is turned to the ruled sentence with the refused file's reason behind it (a prefix that holds more of the sentence than the old equality held; no other line of the file moves). Add with python3 -B U/.orch/add_paths.py 3 <this file>, then rename it paths-added-at-the-report.txt.
 co-final-product-154  hunk next/tests/unit/test_co_final_product_8_round.py
+
+# The round fix-hub-wave-gate-id (2026-12-07; cut from the stack's top): ORCH-1231, a blocker on the path of hub use: at a hub
+# member the wave workflow's script handed the wave gate the run's subject W-NN.<repo>, which the gate refuses;
+# the script gates with the wave id the survey's frame names and names a lost key; the script's tests can the
+# member survey in the real shape; one cross test plays the script's gate line through the real tool at a
+# member; a table of breaks of its own. The gate itself is not on these lines and is not touched.
+fix-hub-wave-gate-id  own  rewrite/findings/outcomes/fix-hub-wave-gate-id*.json
+fix-hub-wave-gate-id  own  next/tests/unit/fix_hub_wave_gate_id_breaks.json
+fix-hub-wave-gate-id  hunk next/plugins/vsdd-factory/workflows/wave.js
+fix-hub-wave-gate-id  hunk next/tests/workflows/wave.test.mjs
+fix-hub-wave-gate-id  hunk next/tests/workflows/wave_scenario.mjs
+fix-hub-wave-gate-id  hunk next/tests/cross/test_hub_state__wf_wave.py
+
+# co-final-product-198: ONE LANDED TABLE THE ROUND'S SECOND PASS CHANGED OFF THE UNIT'S LINES (unit.sh scope names it OUTSIDE; python3 -B U/.orch/sweeps/holders_of.py at 10:52 on 2026-12-07: changed in this unit's worktree alone, no path line of a unit that stands or is to be cut; it is co-tests-late-2's own table, landed, with a hunk of origin-refusals, landed). WHAT CHANGED IN IT: the `old` of ONE row, briefing-flush-failed-line, re-anchored on the bounded block of session_briefing.py::_runner_lines (its id, new, tests and why stand; the row applies once and is held: the table whole 10 of 10 by the round's confirmer, read again by the report). OWED ONLY IF THE ORCHESTRATING SESSION TAKES THE SECOND PASS'S BOUND ON THE FAILED-FLUSH LINE'S ERROR (way A of README-report.txt point 1); under a pass that moves the bound into _flush_failed the table goes back to the base and no line is owed. Add with python3 -B U/.orch/add_paths.py 3 <this file>, then rename it paths-added-at-the-report.txt.
+co-final-product-198  hunk next/tests/unit/co_tests_late_2_breaks.json
+
+# co-final-product-198: THE LANDED TEST THE TESTS-ONLY REPAIR (way R1 of the report, ruled by the orchestrating session at 11:44 on 2026-12-07) TURNS: origin-report's test of the hook's whole answer; nobody else holds the file.
+co-final-product-198  hunk next/tests/hooks/test_origin_report_briefing.py
