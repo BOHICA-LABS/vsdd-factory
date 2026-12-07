@@ -50,8 +50,10 @@ const again = () => ` Run /vsdd-factory:wave ${out.subject || 'the wave'} again.
 // Arguments: a wave id or repo that fails safe() ends the run failed before any step: "The
 // <wave id> is not usable: give it as the plan names it."
 // Survey: asked once more when the answer names no workflow, unless the tool was missing; a yes
-// answer whose config.frame.fix_stories is no array is asked for once more; lost twice, the run
-// ends failed: "The clerk's relay lost config.frame.fix_stories."; the
+// answer whose config.frame.fix_stories is no array is asked for once more; and a yes answer
+// whose subject carries a part (W-NN.<repo>) and whose config.frame.wave is empty — or names no
+// word safe() speaks — is asked for in the same one second ask; a key lost twice ends the run
+// failed: "The clerk's relay lost <key>." (both keys, joined by "and", when both are); the
 // answer is classified before anything is adopted; the relay's schema holds `config.tier_override`
 // to null or {model, effort}, and the script adopts it; applyLimits(s.limits) as everywhere.
 // Stories: the units to start are those not `delivered` whose blocked.open is not true, in survey
@@ -67,7 +69,9 @@ const again = () => ` Run /vsdd-factory:wave ${out.subject || 'the wave'} again.
 // end('blocked', 'Wave <W> measured nothing: the fix story <id> waits on <decision>.'), blocked
 // stands over the checkpoint's partial there, and every such decision joins decisions beside the
 // checkpoint's own, the lot capped at eight.
-// Gate: `integration-r1` with --settle, then converge({ perimeter: 'wave', subject: W, cap:
+// Gate: the gate's --wave is the wave id config.frame.wave names (through safe()), the run's
+// subject where the frame names none; every other line carries the subject. `integration-r1`
+// with --settle, then converge({ perimeter: 'wave', subject: W, cap:
 // RUN.limits.rounds, used: s.rounds_used, waived: s.waived, holder: true,
 // direct: <a revise note stands>, review, fix, arbitrate }).
 // review(k, claims): from pass 2 the gate is asked again (never --settle); pending not empty:

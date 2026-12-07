@@ -1,0 +1,42 @@
+[
+  {
+    "id": "fix-hub-wave-gate-id-C1-1",
+    "origin": "fix-hub-wave-gate-id, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/workflows/wave.js",
+    "problem": "Caused by the fix. The ruling's (P2) says a lost key is named and never guessed, but the lost-key test and the gate's wave use two different rules. lostFrameKeys counts the frame's wave as present when `typeof frame.wave === 'string' && frame.wave`, while GW is `safe(frame.wave) || W`. So a member answer (a subject with a dot) whose frame.wave is a non-empty string that safe() refuses ('W 1', 'W-01 ' with a trailing space, '-x') is not asked for again and is not named. GW then falls back to W, the part W-1.api, and the gate is handed the part, the very line ORCH-1231 closed; the gate refuses it with the plan-closure words. Measured on the mark 726b656e through the landed harness (SCENARIOS.plain, args 'W-1 repo=api', surveyOverride subject 'W-1.api', frame {wave: 'W 1', repo: 'api', fix_stories: []}): one survey line, then the gate line `vsdd -C /proj gate wave --wave W-1.api --run r1 --settle --wait 540 --json`. For comparison, wave '' and wave null are asked twice and end 'The clerk's relay lost config.frame.wave.' with no gate line, as ruled. A missing frame is refused by the relay's schema (config.frame is required). The real survey prints an identifier, so this needs a garbled relay to happen.",
+    "proposed_resolution": "In wave.js lostFrameKeys, judge the wave by the same rule GW uses: `if (String(ans.subject || '').includes('.') && !safe(frame.wave)) lost.push('config.frame.wave')`. Add an unsafe wave (for example 'W 1') to hd::keys in next/tests/workflows/wave.test.mjs: asked twice, the summary 'The clerk's relay lost config.frame.wave.', no gate line. Add a break row to next/tests/unit/fix_hub_wave_gate_id_breaks.json that puts the typeof form back: hd::keys must go red.",
+    "packages": ["W12"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-hub-wave-gate-id-C1-2",
+    "origin": "fix-hub-wave-gate-id, confirmation",
+    "severity": "minor",
+    "where": "next/tests/cross/test_hub_state__wf_wave.py",
+    "problem": "The fix's new seam row, test_wave_gate_at_a_member_gates_with_the_frames_wave, has a line check that cannot tell the defect apart. (1) `assert \"--wave W-01\" in \" \".join(gate_words)` is a substring test, so it also holds for the defect's line `--wave W-01.api`. Measured: with the break B2 (the gate's --wave back to ${W}) in a clone of the mark, the test fails only at line 215 (the played exit), never at line 211. (2) The row drops the `vsdd -C <dir>` the script dictates (the answer's project_dir, the member's <hub>/repos/api) and plays the words through launcher(), which uses `-C <hub root>`. In a play world of the mark, the dictated line with -C set to the member's folder also exits 0 with subject W-01.api, the member's integration worktree and S-1.01 alone. So nothing is hidden today, but the row does not play the line as the script dictates it. (3) The swap of 'r1' for the answer's run_id is dead code, because the overlay carries the real run_id.",
+    "proposed_resolution": "In test_wave_gate_at_a_member_gates_with_the_frames_wave, assert the word after --wave exactly: `assert gate_words[gate_words.index('--wave') + 1] == frame['wave']`. Play the dictated line with its own -C: call the plugin's bin/vsdd with the dictated words after `vsdd`, or assert that the dictated -C equals accepted['project_dir'] before playing. Drop the dead 'r1' swap. Break: the B1/B2 change (--wave ${W}) must make the exact-word assertion fail before the play runs.",
+    "packages": ["W12"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-hub-wave-gate-id-C1-3",
+    "origin": "fix-hub-wave-gate-id, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/topics/wave-script.md",
+    "problem": "A spec sentence the fix made stale. The fixer named it and left it, as the round's notes (P5) and (6) direct. The page reads wave.js's hand-written part. Its Survey line (lines 52 to 54) says only that a yes answer whose config.frame.fix_stories is no array is asked for once more and ends 'The clerk's relay lost config.frame.fix_stories.'. Its Gate line (line 70) does not say which wave the gate is handed. The code now also asks a member answer (a subject with a dot) for config.frame.wave in the same single second ask, names each key still lost ('... lost config.frame.fix_stories and config.frame.wave.'), and hands the gate `--wave` = config.frame.wave, or the run's subject where the frame names none.",
+    "proposed_resolution": "The orchestrating session grants the path line. Then, in rewrite/spec/topics/wave-script.md, extend the Survey line: '...and a yes answer whose subject carries a part (a hub member's W-NN.<repo>) and whose config.frame.wave is empty is asked for in the same one second ask; a key lost twice ends the run failed: \"The clerk's relay lost <key>.\" (both keys, joined by \"and\", when both are)'. Add to the Gate line: 'the gate's --wave is the wave id config.frame.wave names (through safe()), the run's subject where the frame names none: at a member the subject is the part, which the gate refuses; every other line carries the subject'. Then run python3 -B rewrite/tools/spec_lint.py.",
+    "packages": ["W3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-hub-wave-gate-id-C1-4",
+    "origin": "fix-hub-wave-gate-id, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/wf_wave_breaks.json",
+    "problem": "A file changed outside the round's lines (REVIEW-CHECKLIST reviewer step 2). wave-3/paths.txt gives fix-hub-wave-gate-id no line for next/tests/unit/wf_wave_breaks.json; the file is wf-wave's (wave 4 `own`), with a co-final-product-7 hunk in wave 3. The change itself is needed and reported. Rows ww-subject-wave-option and ww-subject-wave-option-seam anchored on the old gate form `--wave ${W}`. tests/lint/test_breaks_rows_stand.py (ORCH-554) needs every row to stand in its file, so they were moved onto `--wave ${GW}` with the same meaning. Measured: run_breaks.py --only on the two rows reports both held (2 of 2), and tests/lint passes in the round's pytest line.",
+    "proposed_resolution": "No code change, and do not revert the two rows: tests/lint would go red. The orchestrating session records `fix-hub-wave-gate-id  hunk next/tests/unit/wf_wave_breaks.json` in rewrite/plans/widen/wave-3/paths.txt, or accepts the hunk at the landing, so the change has its line.",
+    "packages": ["W3"],
+    "on_slice_path": false
+  }
+]

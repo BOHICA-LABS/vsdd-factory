@@ -1,0 +1,26 @@
+[
+  {
+    "id": "fix-hub-wave-gate-id-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "lostFrameKeys now judges the frame's wave by the same rule the gate's --wave follows: `if (String(ans.subject || '').includes('.') && !safe(frame.wave)) lost.push('config.frame.wave')`, so a member answer whose frame.wave is a non-empty string safe() refuses ('W 1', 'W-01 ', '-x') is asked for once more, is named when lost twice ('The clerk's relay lost config.frame.wave.'), and the part is never handed to the gate in its place; the comment above the function states the same (the previous typeof-and-truthy form is gone). hd::keys in wave.test.mjs gains the unsafe-wave case: a member answer with frame.wave 'W 1' is asked twice, fails with 'The clerk's relay lost config.frame.wave.', and no gate line is dictated. The round's table gains row B4, which puts the typeof form back and turns hd::keys red; B3 was re-anchored on the new one-line form (its old anchor was the replaced multi-line if, which my fix removed) with its sense unchanged, the lost-key branch out. Both rows were measured red by hand on the tree (B4 red at the unsafe-wave case's summary assert, line 349; B3 red at the original lost-wave case's, line 322) and wave.js was restored afterwards.",
+    "where": "next/plugins/vsdd-factory/workflows/wave.js (lostFrameKeys); next/tests/workflows/wave.test.mjs (hd::keys unsafe-wave case); next/tests/unit/fix_hub_wave_gate_id_breaks.json (B4 added, B3 re-anchored)"
+  },
+  {
+    "id": "fix-hub-wave-gate-id-C1-2",
+    "outcome": "fixed",
+    "what_was_done": "(1) The line check is now by exact word, `gate_words[gate_words.index('--wave') + 1] == frame['wave']`, replacing the substring test '--wave W-01' in ' '.join(gate_words); measured under break B2 (the gate's --wave back to W, applied by hand and the tree restored): the test fails at the exact-word assertion, 'W-01.api' == 'W-01', before the play runs. (2) _dictated_gate_line returns the dictation whole after the leading 'vsdd' — the dictated '-C <member project dir>' stands first — the test asserts that dictated -C resolves to the survey answer's project_dir, and the play runs the plugin's bin/vsdd with those words, the dictated -C included, instead of launcher()'s injected -C <hub root>. (3) The dead 'r1' swap is dropped: the overlay carries the answer's real run id, so the canned 'r1' never appeared. The test passes on the fixed tree (exit 0, ok true, subject W-01.api, the member's integration worktree, S-1.01 alone).",
+    "where": "next/tests/cross/test_hub_state__wf_wave.py (_dictated_gate_line and test_wave_gate_at_a_member_gates_with_the_frames_wave)"
+  },
+  {
+    "id": "fix-hub-wave-gate-id-C1-3",
+    "outcome": "fixed",
+    "what_was_done": "The Survey line of rewrite/spec/topics/wave-script.md is extended: a yes answer whose subject carries a part (W-NN.<repo>) and whose config.frame.wave is empty — or names no word safe() speaks — is asked for in the same one second ask, and a key lost twice ends the run failed with 'The clerk's relay lost <key>.' (both keys, joined by 'and', when both are). The Gate line now says the gate's --wave is the wave id config.frame.wave names (through safe()), the run's subject where the frame names none, and that every other line carries the subject. The 'no word safe() speaks' wording covers the C1-1 rule, not merely an empty value. spec_lint: 0 problems. Note: the file is off the unit's hunk lines in wave-3/paths.txt; the edit is made under this round's grant that the spec file owning a changed fact says it — the orchestrating session may owe the line 'fix-hub-wave-gate-id  hunk rewrite/spec/topics/wave-script.md' at the landing, and can take the sentence or lay it over as it decides.",
+    "where": "rewrite/spec/topics/wave-script.md (Survey lines and Gate line of the hand-written-body reading)"
+  },
+  {
+    "id": "fix-hub-wave-gate-id-C1-4",
+    "outcome": "not-fixed",
+    "what_was_done": "Nothing changed, per the finding's own prescription. next/tests/unit/wf_wave_breaks.json is off this unit's lines: the lines of fix-hub-wave-gate-id in wave-3/paths.txt (read in the main checkout) grant hunks only in next/plugins/vsdd-factory/workflows/wave.js, next/tests/workflows/wave.test.mjs, next/tests/workflows/wave_scenario.mjs and next/tests/cross/test_hub_state__wf_wave.py, plus the round's own outcome files and breaks table. The rows the finding names (ww-subject-wave-option, ww-subject-wave-option-seam) stand correct, anchored on the moved `--wave ${GW}` gate form, and reverting them would turn tests/lint red (ORCH-554). OWNER: the orchestrating session — it records `fix-hub-wave-gate-id  hunk next/tests/unit/wf_wave_breaks.json` in wave-3/paths.txt, or accepts the hunk at the landing (the file is wf-wave's own landed table, changed by the previous pass of this round).",
+    "where": "no file changed by this pass; owner: the orchestrating session, for next/tests/unit/wf_wave_breaks.json"
+  }
+]

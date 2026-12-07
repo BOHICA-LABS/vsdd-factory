@@ -14,6 +14,7 @@ clerk step ran and no other. Standard library only.
 """
 
 import json
+import os
 import shutil
 import subprocess
 from pathlib import Path
@@ -137,3 +138,95 @@ def test_survey_wave_at_a_hub_requires_and_accepts_repo(tmp_path) -> None:
     assert member_dir and Path(member_dir).is_dir(), accepted.get("project_dir")
     assert Path(member_dir).resolve() != Path(root).resolve(), accepted.get("project_dir")
     assert "api" in Path(member_dir).name, accepted.get("project_dir")
+
+
+def _dictated_gate_line(answer: dict, tmp: Path) -> list[str]:
+    """The gate command the script dictates for a real member survey's ``answer``, read off the
+    harness (the dump form with the answer laid over the scenario) and returned as argv words
+    after the leading ``vsdd``: the dictated ``-C <dir>`` stands first and the run id is the
+    answer's own, the harness's canned ``r1`` never appearing in the dictation."""
+    overlay = tmp / "gate-line-overlay.json"
+    overlay.write_text(json.dumps({"survey": answer}), encoding="utf-8")
+    proc = subprocess.run(
+        [_node(), str(SCENARIO), "dump", "plain", str(overlay)],
+        cwd=NEXT, capture_output=True, text=True, timeout=300, stdin=subprocess.DEVNULL,
+    )
+    assert proc.returncode == 0, proc.stderr
+    dumped = json.loads(proc.stdout)
+    lines = [
+        (c["prompt"].split("\n").pop() or "").strip()
+        for c in dumped["calls"] if c["agent_type"] == "vsdd-factory:clerk"
+    ]
+    gate_lines = [line for line in lines if line.startswith("vsdd") and "gate wave" in line]
+    assert gate_lines, lines
+    return gate_lines[0].split()[1:]
+
+
+def test_wave_gate_at_a_member_gates_with_the_frames_wave(tmp_path) -> None:
+    """The gate line the script dictates for the real member survey's answer carries the frame's
+    wave id and no ``--repo``, and played through the real tool on the run the survey began it
+    passes: exit 0, ``ok``, the part as the subject, the member's integration worktree, the
+    member's story alone (ORCH-1231)."""
+    if not HUB_PROJECT.exists():
+        pytest.skip(MISSING)
+    from tests.unit import hub_project
+    from tests.unit._fresh_repo import launcher
+    from tests.unit.survey_plan_project import caller_key
+    from vsdd.state import locks
+    from vsdd.state.cycles import closure_update
+
+    root = hub_project.make(tmp_path)
+    env = {"VSDD_CALLER": caller_key(root), "HOME": str(Path(root).parent)}
+
+    # The world of the sighting (the bodies of test_hub_gates._admitted_pair and ._deliver,
+    # as the report's build_world.py builds it): both members' stories admitted, the plan
+    # closure placing both into W-01, S-1.01 of api delivered at its member's own head, and the
+    # builder's live story run of S-1.01 ended, so the member's scope is free.
+    hub_project.admitted_story(root, tmp_path, story="S-1.01", repo="api")
+    hub_project.admitted_story(root, tmp_path, story="S-2.01", repo="web")
+    closure_update(root, "c-1", "plan", "",
+                   lambda r: r.setdefault("waves", {}).update({"W-01": ["S-1.01", "S-2.01"]}))
+    for entry in [e for e in locks.lock_entries(root)
+                  if e.get("workflow") == "story" and e.get("subject") == "S-1.01"]:
+        locks.lock_release(root, run=entry["run"], reason="the story's run ended at its delivery")
+    head = subprocess.run(
+        ["git", "-C", str(root / "repos" / "api"), "rev-parse", "HEAD"],
+        capture_output=True, text=True, check=True,
+    ).stdout.strip()
+    closure_update(root, "c-1", "story", "S-1.01",
+                   lambda r: r.setdefault("delivery", {}).update(merged_sha=head))
+
+    # The real survey at the member, the answer whose shape dictates the gate line.
+    accepted_proc = launcher(root, "survey", "wave", "--repo", "api", "--json", env=env)
+    assert accepted_proc.returncode == 0, (accepted_proc.stdout, accepted_proc.stderr)
+    accepted = json.loads(accepted_proc.stdout)
+    assert accepted.get("ok") is True
+    frame = (accepted.get("config") or {}).get("frame") or {}
+    assert frame.get("wave") == "W-01" and frame.get("repo") == "api", accepted.get("config")
+    assert accepted.get("subject") == "W-01.api", accepted.get("subject")
+
+    gate_words = _dictated_gate_line(accepted, tmp_path)
+    assert "gate" in gate_words and "wave" in gate_words, gate_words
+    assert "--repo" not in gate_words, gate_words
+    # The wave word itself, by exact word (C1-2: a substring test also holds for the part
+    # W-01.api, which the gate refuses): what stands beside --wave is the frame's wave id.
+    assert gate_words[gate_words.index("--wave") + 1] == frame["wave"], gate_words
+    # The dictation carries its own -C, the member's project directory the survey answered.
+    assert gate_words[0] == "-C", gate_words
+    assert Path(gate_words[1]).resolve() == Path(accepted["project_dir"]).resolve(), gate_words
+
+    # A caller marker is read once (state/callers.py): the gate's play carries its own. The line
+    # is played as the script dictates it, its own -C included: the plugin's bin/vsdd with the
+    # words after `vsdd`.
+    played = subprocess.run(
+        [str(NEXT / "plugins" / "vsdd-factory" / "bin" / "vsdd"), *gate_words],
+        capture_output=True, text=True,
+        env={"PATH": os.environ.get("PATH", ""), "HOME": str(Path(root).parent),
+             "VSDD_CALLER": caller_key(root)},
+    )
+    assert played.returncode == 0, (played.stdout, played.stderr)
+    data = json.loads(played.stdout) if played.stdout.strip() else {}
+    assert data.get("ok") is True and data.get("passed") is True, data
+    assert data.get("subject") == "W-01.api", data
+    assert [u.get("id") for u in data.get("stories") or []] == ["S-1.01"], data
+    assert (data.get("worktree") or "").endswith("_integration/api"), data

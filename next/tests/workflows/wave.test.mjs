@@ -294,14 +294,69 @@ test('pt::resume: the survey answer alone says where a re-entered run starts', a
 // ------------------------------------------------------------------ hd::args, ::bad_arg, ::refused, ::close
 
 test('hd::args: the text and the object form give one survey command', async () => {
-  const asText = await runWave({ args: 'W-2 repo=api', survey: { subject: 'W-2' } })
-  const asObject = await runWave({ args: { wave: 'W-2', repo: 'api' }, survey: { subject: 'W-2' } })
+  // With a repo argument the canned survey answers the real member shape (ORCH-1231): the part
+  // as the subject, the frame's wave and repo.
+  const asText = await runWave({ args: 'W-2 repo=api' })
+  const asObject = await runWave({ args: { wave: 'W-2', repo: 'api' } })
   assert.equal(asText.error, null, String(asText.error))
   assert.equal(asObject.error, null, String(asObject.error))
   const text = clerkLines(asText).find((l) => /survey wave/.test(l))
   const object = clerkLines(asObject).find((l) => /survey wave/.test(l))
   assert.equal(text, 'vsdd survey wave --subject W-2 --repo api --wait 540 --json')
   assert.equal(object, text)
+})
+
+test('hd::keys: a member answer that lost the frame\'s wave is asked once more, then named', async () => {
+  // The gate measures the wave id the survey's frame names (ORCH-1231): a yes answer whose
+  // subject carries a part owes config.frame.wave. A relay that dropped the key is asked for
+  // once more — one second ask serves a lost fix_stories beside it — and lost twice the run
+  // fails by name and no gate is asked.
+  const lostWave = (s) => ({
+    ...s, subject: 'W-1.api',
+    config: { ...(s.config || {}), frame: { fix_stories: s.config.frame.fix_stories } },
+  })
+  const once = await runWave({ surveyOverride: lostWave, close: CLOSED('failed') })
+  relaysPassTheirSchemas(once)
+  assert.equal(once.error, null, String(once.error))
+  assert.equal(once.result.status, 'failed')
+  assert.equal(once.result.summary, 'The clerk\'s relay lost config.frame.wave.')
+  assert.equal(clerkLines(once).filter((l) => /survey wave/.test(l)).length, 2)
+  assert.equal(clerkLines(once).filter((l) => /gate wave/.test(l)).length, 0)
+
+  // Both frame keys lost: still one second ask, and the failure names both.
+  const both = await runWave({
+    surveyOverride: (s) => ({ ...s, subject: 'W-1.api', config: { ...(s.config || {}), frame: {} } }),
+    close: CLOSED('failed'),
+  })
+  relaysPassTheirSchemas(both)
+  assert.equal(both.result.status, 'failed')
+  assert.equal(both.result.summary, 'The clerk\'s relay lost config.frame.fix_stories and config.frame.wave.')
+  assert.equal(clerkLines(both).filter((l) => /survey wave/.test(l)).length, 2)
+  assert.equal(clerkLines(both).filter((l) => /gate wave/.test(l)).length, 0)
+
+  // A frame wave that is no identifier is lost like an absent one (C1-1): the gate's --wave goes
+  // through the same safe() as every word the script speaks, so a member answer whose wave is
+  // 'W 1' is asked for once more, named when it is lost twice, and the gate is never handed the
+  // part in its place.
+  const unsafeWave = (s) => ({
+    ...s, subject: 'W-1.api',
+    config: { ...(s.config || {}), frame: { fix_stories: s.config.frame.fix_stories, wave: 'W 1' } },
+  })
+  const unsafe = await runWave({ surveyOverride: unsafeWave, close: CLOSED('failed') })
+  relaysPassTheirSchemas(unsafe)
+  assert.equal(unsafe.error, null, String(unsafe.error))
+  assert.equal(unsafe.result.status, 'failed')
+  assert.equal(unsafe.result.summary, 'The clerk\'s relay lost config.frame.wave.')
+  assert.equal(clerkLines(unsafe).filter((l) => /survey wave/.test(l)).length, 2)
+  assert.equal(clerkLines(unsafe).filter((l) => /gate wave/.test(l)).length, 0)
+
+  // A single project's answer owes no frame wave: the subject stands where the frame names none.
+  const single = await runWave({
+    surveyOverride: (s) => ({ ...s, subject: 'W-1', config: { ...(s.config || {}), frame: { fix_stories: [] } } }),
+  })
+  relaysPassTheirSchemas(single)
+  assert.equal(single.result.status, 'done')
+  assert.equal(clerkLines(single).filter((l) => /gate wave --wave W-1 /.test(l)).length, 1)
 })
 
 test('hd::bad_arg: a wave id or repo that is no identifier fails before any step', async () => {
@@ -1348,7 +1403,7 @@ test('cmd::forms: every clerk command is a row of 3.4', async () => {
   assert.ok(lines.includes('vsdd survey wave --subject W-1 --repo api --wait 540 --json'))
   assert.ok(lines.includes('vsdd -C /proj gate wave --wave W-1 --run r1 --settle --wait 540 --json'))
   assert.ok(lines.includes('vsdd -C /proj gate wave --wave W-1 --run r1 --wait 540 --json'))
-  assert.ok(lines.includes('vsdd -C /proj story new-fix --wave W-1 --round 1 --run r1 --json'))
+  assert.ok(lines.includes('vsdd -C /proj story new-fix --wave W-1.api --round 1 --run r1 --json'))
   assert.ok(lines.includes('vsdd -C /proj checkpoint wave --run r1 --json'))
   // The same gate lines without a repo argument: the two runs dictate one gate command.
   assert.deepEqual(

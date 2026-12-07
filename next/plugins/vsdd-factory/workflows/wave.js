@@ -4749,13 +4749,24 @@ try {
     // A refusal that still holds a run id is not expected (D4): close the run as failed.
     return end('failed', s.error || unmet.map((p) => `${p.name}: ${p.detail}`).join('; '))
   }
-  // A yes answer must carry the frame's fix_stories (ORCH-597): a relay that dropped the key is
-  // asked for once more, and when it is lost twice the run fails and names it. A refusal prints
-  // config.frame {} and ends on its own error, so the key is asked of a yes answer only.
-  if (!Array.isArray(((s.config || {}).frame || {}).fix_stories)) {
+  // A yes answer must carry the frame's fix_stories (ORCH-597), and — when its subject carries
+  // a part, a hub member's — the frame's wave (ORCH-1231): the gate measures the wave the frame
+  // names. A relay that dropped a key — or named the wave with a word safe() refuses, no
+  // identifier the gate line could carry — is asked for once more, one second ask for both keys,
+  // and when one is lost twice the run fails and names it (both, if both are). A refusal prints
+  // config.frame {} and ends on its own error, so the keys are asked of a yes answer only.
+  const lostFrameKeys = (ans) => {
+    const frame = (ans.config || {}).frame || {}
+    const lost = []
+    if (!Array.isArray(frame.fix_stories)) lost.push('config.frame.fix_stories')
+    if (String(ans.subject || '').includes('.') && !safe(frame.wave)) lost.push('config.frame.wave')
+    return lost
+  }
+  if (lostFrameKeys(s).length) {
     s = await askSurvey()
-    if (s.ok && !Array.isArray(((s.config || {}).frame || {}).fix_stories)) {
-      return end('failed', 'The clerk\'s relay lost config.frame.fix_stories.')
+    if (s.ok) {
+      const lost = lostFrameKeys(s)
+      if (lost.length) return end('failed', `The clerk's relay lost ${lost.join(' and ')}.`)
     }
     if (!s.ok) return end('failed', s.error || unmet.map((p) => `${p.name}: ${p.detail}`).join('; '))
   }
@@ -4766,6 +4777,12 @@ try {
   const W = safe(s.subject) || a.wave || ''
   out.subject = W
   if (!W) return end('failed', 'The survey named no wave.')
+  // The gate measures the wave id the survey's frame names (ORCH-1231): at a hub member the
+  // subject is the part W-NN.<repo>, and the wave gate refuses a part before it measures, so
+  // the gate's --wave is the frame's plain wave id, W where the frame names none (a single
+  // project's subject). No other line moves: the relay labels, story new-fix, env start, the
+  // close and the summaries carry the run's subject.
+  const GW = safe(((s.config || {}).frame || {}).wave) || W
   surveyNext = s.next || { kind: '' }
   // A person's direction on the frame's finding decision rides into every review (D6); a revise
   // that is no object carries no note (5.1).
@@ -4848,9 +4865,10 @@ try {
   })
 
   phase('Gate')
-  // 1.3 row 1: --repo goes to the survey alone; the gate takes no --repo (3.4's row).
+  // 1.3 row 1: --repo goes to the survey alone; the gate takes no --repo (3.4's row). The wave
+  // the gate measures is the frame's (GW, ORCH-1231), not the run's subject.
   const gateCmd = (settle) =>
-    `vsdd gate wave --wave ${W} --run ${RUN.id}${settle ? ' --settle' : ''} --wait 540 --json`
+    `vsdd gate wave --wave ${GW} --run ${RUN.id}${settle ? ' --settle' : ''} --wait 540 --json`
   let g = await relay('integration-r1', W, gateCmd(true), S_WAVE_GATE, 'Gate')
   if (!g.ok) return end('failed', g.error || 'The wave gate could not run.')
   if ((g.pending || []).length) {

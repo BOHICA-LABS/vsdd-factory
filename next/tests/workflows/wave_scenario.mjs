@@ -49,20 +49,37 @@ const DELIVERY = (extra = {}) => ({
 
 export const CLOSED = (status) => [{ ok: true, error: '', status, progress: true, decisions: [], next: { kind: 'done' }, sync: null, not_pushed: [], uncommitted: [] }]
 
+// The survey's answer at the run the arguments name, shaped as the real survey prints it
+// (ORCH-1231): a run whose arguments name a repo is a hub member's, and the answer's subject is
+// the part `<wave>.<repo>` with the frame's wave the plain id and the repo the member; a run
+// with no repo is a single project's, the subject the wave id and repo ''. A case that says
+// otherwise overrides the answer through its survey or config keys.
+const memberShape = (sc) => {
+  const args = sc.args || { wave: 'W-1' }
+  const words = typeof args === 'string' ? args.split(/\s+/).filter(Boolean) : []
+  const wave = String((typeof args === 'string' ? words.find((w) => !w.includes('=')) : args.wave) || 'W-1')
+  const pair = typeof args === 'string' ? words.find((w) => w.startsWith('repo=')) : ''
+  const repo = String(pair ? pair.slice('repo='.length) : (typeof args === 'string' ? '' : args.repo || ''))
+  return { subject: repo ? `${wave}.${repo}` : wave, frame: { wave, repo, fix_stories: [] } }
+}
+
 // The survey's answer: every required key of the prelude's S_SURVEY, the wave's units folded in.
-const surveyAnswer = (sc) => ({
-  ok: true, error: '', run_id: 'r1', workflow: 'wave', subject: 'W-1',
-  cycle: 'C-1', scope: 'full', project_dir: '/proj', plugin_root: '/plugin', head: 'b000',
-  // The wave frame always carries fix_stories (ORCH-597): the survey hands
-  // the empty list where there is none, and the script asks once more when
-  // a yes answer lost the key.
-  preconditions: [], done: [], units: [], config: surveyConfig({ frame: { fix_stories: [] }, ...(sc.config || {}) }),
-  limits: { ...(sc.limits || {}) }, leftovers: [], spikes_used: 0, rounds_used: 0, decisions: [], waived: [],
-  next: { kind: 'workflow', command: 'vsdd-factory:verify', args: {} },
-  elsewhere: [], hand_commits: [],
-  ...(sc.survey || {}),
-  units: (sc.units || []).map((u) => storyUnit(u)),
-})
+const surveyAnswer = (sc) => {
+  const at = memberShape(sc)
+  return {
+    ok: true, error: '', run_id: 'r1', workflow: 'wave', subject: at.subject,
+    cycle: 'C-1', scope: 'full', project_dir: '/proj', plugin_root: '/plugin', head: 'b000',
+    // The wave frame always carries fix_stories (ORCH-597), and the wave id and repo of the run
+    // (ORCH-1231): the survey hands the empty list where there is none, and the script asks once
+    // more when a yes answer lost a key the script gates with.
+    preconditions: [], done: [], units: [], config: surveyConfig({ frame: { ...at.frame }, ...(sc.config || {}) }),
+    limits: { ...(sc.limits || {}) }, leftovers: [], spikes_used: 0, rounds_used: 0, decisions: [], waived: [],
+    next: { kind: 'workflow', command: 'vsdd-factory:verify', args: {} },
+    elsewhere: [], hand_commits: [],
+    ...(sc.survey || {}),
+    units: (sc.units || []).map((u) => storyUnit(u)),
+  }
+}
 
 // A reviewer finding, valid against the prelude's finding shape (S_WAVE_GATE.findings items).
 export const waveFinding = (key, extra = {}) => ({
@@ -206,7 +223,7 @@ export async function runWave(scenario = {}) {
     scores: scenario.scores ? scenario.scores.map((entry) => structuredClone(entry)) : undefined,
   }
   counter = 0
-  const state = { subject: sc.survey?.subject || 'W-1', gateSha: 'gw0', heads: new Map(), evalCalls: 0 }
+  const state = { subject: sc.survey?.subject || memberShape(sc).subject, gateSha: 'gw0', heads: new Map(), evalCalls: 0 }
   const clerk = makeClerk(sc, state)
   const stepStub = makeStepStub(sc, state)
   const run = await runWorkflowFile(WAVE_FILE, {

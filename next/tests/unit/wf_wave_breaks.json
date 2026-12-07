@@ -166,8 +166,8 @@
  {
   "id": "ww-subject-wave-option",
   "file": "next/plugins/vsdd-factory/workflows/wave.js",
-  "old": "    `vsdd gate wave --wave ${W} --run ${RUN.id}${settle ? ' --settle' : ''} --wait 540 --json`",
-  "new": "    `vsdd gate wave --subject ${W} --run ${RUN.id}${settle ? ' --settle' : ''} --wait 540 --json`",
+  "old": "    `vsdd gate wave --wave ${GW} --run ${RUN.id}${settle ? ' --settle' : ''} --wait 540 --json`",
+  "new": "    `vsdd gate wave --subject ${GW} --run ${RUN.id}${settle ? ' --settle' : ''} --wait 540 --json`",
   "tests": [
    "tests/workflows/wave.test.mjs"
   ],
@@ -177,8 +177,8 @@
  {
   "id": "ww-subject-wave-option-seam",
   "file": "next/plugins/vsdd-factory/workflows/wave.js",
-  "old": "    `vsdd gate wave --wave ${W} --run ${RUN.id}${settle ? ' --settle' : ''} --wait 540 --json`",
-  "new": "    `vsdd gate wave --subject ${W} --run ${RUN.id}${settle ? ' --settle' : ''} --wait 540 --json`",
+  "old": "    `vsdd gate wave --wave ${GW} --run ${RUN.id}${settle ? ' --settle' : ''} --wait 540 --json`",
+  "new": "    `vsdd gate wave --subject ${GW} --run ${RUN.id}${settle ? ' --settle' : ''} --wait 540 --json`",
   "tests": [
    "tests/unit/test_wf_wave_seam.py"
   ],

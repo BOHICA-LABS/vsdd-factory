@@ -1,0 +1,8 @@
+[
+  {
+    "id": "fix-hub-wave-gate-id-C1-4",
+    "outcome": "not-fixed",
+    "what_was_done": "Correctly left by the fixer as the finding prescribes, and it stays open because the owed record is not made: the main checkout's rewrite/plans/widen/wave-3/paths.txt (lines 7252 to 7257, read 2026-12-07 14:10) still gives fix-hub-wave-gate-id no line for next/tests/unit/wf_wave_breaks.json (its only line there is co-final-product-7's hunk, line 4368). The same is true of a second file the round changed off its lines: rewrite/spec/topics/wave-script.md (the C1-3 sentences of the Survey and Gate lines; its only line there is co-final-spec-14's hunk, line 6803). The two re-anchored rows hold on the mark af3d3ff9 (measured in a scratch clone: ww-subject-wave-option red in hd::keys and cmd::forms; ww-subject-wave-option-seam red in test_wf_wave_seam.py::test_seam_commands with 'the following arguments are required: --wave'), each anchor stands once in wave.js, and tests/lint passed in the pytest line (1732 passed, 13 skipped). Owed by the orchestrating session: record `fix-hub-wave-gate-id  hunk next/tests/unit/wf_wave_breaks.json` and `fix-hub-wave-gate-id  hunk rewrite/spec/topics/wave-script.md` in wave-3/paths.txt, or accept both hunks at the landing. Do not revert either.",
+    "where": "next/tests/unit/wf_wave_breaks.json"
+  }
+]
