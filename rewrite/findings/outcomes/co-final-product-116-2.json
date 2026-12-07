@@ -1,0 +1,8 @@
+[
+ {
+  "id": "co-final-product-116-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "Only the `why` of row cfp116-helper-head-git-form was changed, as the finding asks. It now says that with `refs/heads/` taken out again git refuses the helper's world (`git symbolic-ref HEAD` exits non-zero with `fatal: not a git repository`, because git accepts a symbolic HEAD only under refs/), that the product's branch reader (gitfs.py::head_name, the ruling on widen-rules-order-r5-C1-1) reads the same HEAD as unreadable, and that the world is therefore measured branchless, as before ORCH-705. Measured first, in a scratch world built by the very helper on this tree (git 2.43.0): the helper's default answers refs/heads/story/S-1.02; under the break symbolic-ref exits 128 with `fatal: not a git repository: <root>/.git/worktrees/S-1.02` and head_name answers None — git does not answer the bare name. The row's id, old, new and tests are unchanged, and no other file was touched. Check: run_breaks over the table reports the row held (control passed unbroken, 1 failed under the break; {\"breaks\": 1, \"held\": 1, \"not_held\": 0, \"control_failed\": 0, \"cannot_apply\": 0, \"not_run\": 0}).",
+  "where": "next/tests/unit/co_final_product_116_breaks.json, row cfp116-helper-head-git-form (field `why` only); check: rewrite/tools/run_breaks.py over the table — row held"
+ }
+]

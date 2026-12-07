@@ -1,0 +1,12 @@
+[
+ {
+  "id": "co-final-product-116-C1-1",
+  "origin": "co-final-product-116, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/co_final_product_116_breaks.json (row cfp116-helper-head-git-form, field `why`)",
+  "problem": "Caused by the fix of ORCH-705. The break row's `why` gets wrong what git does under the break. It says that with `refs/heads/` taken out again \"git's own symbolic-ref answers the bare name and the product's branch reader ... answers nothing\". What was measured at the mark bd35c9a4, in a scratch clone with the row applied: git does not answer the bare name. It refuses the world: `git -C <root>/.worktrees/S-1.02 symbolic-ref HEAD` exits non-zero with `fatal: not a git repository: <root>/.git/worktrees/S-1.02`, because git takes a symbolic HEAD only under `refs/`. So test_helper_worktree_is_one_git_itself_opens fails on its first assertion (the git call, line 50) and never reaches its head_name assertion. The row still holds (run_breaks: held, 1 failed). The head_name assertion is guarded separately: with gitfs.py::head_name made to answer None, the same test fails on `assert None == ('branch', 'story/S-1.02')`. Only the explanation is wrong.",
+  "proposed_resolution": "In next/tests/unit/co_final_product_116_breaks.json, row cfp116-helper-head-git-form, change only the `why`. It should say that without `refs/heads/` git refuses the helper's world (`fatal: not a git repository`, since git accepts a symbolic HEAD only under refs/), that the product's head_name reads the same HEAD as unreadable, and so the world is measured branchless, as before ORCH-705. Leave the row's id, old, new and tests as they are. Check: run_breaks over the table still reports the row held.",
+  "packages": ["CO2"],
+  "on_slice_path": false
+ }
+]

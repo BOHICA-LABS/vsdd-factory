@@ -1,0 +1,12 @@
+[
+ {
+  "id": "cfp116-helper-head-git-form",
+  "file": "next/tests/hooks/runner_helpers.py",
+  "old": "    head = f\"ref: refs/heads/{branch}\\n\" if branch else \"0\" * 40 + \"\\n\"\n",
+  "new": "    head = f\"ref: {branch}\\n\" if branch else \"0\" * 40 + \"\\n\"\n",
+  "tests": [
+   "tests/unit/test_co_final_product_116_round.py::test_helper_worktree_is_one_git_itself_opens"
+  ],
+  "why": "the helper's HEAD names the branch as git itself writes it, under refs/heads/ (ORCH-705): taken out again, git refuses the helper's world, `git symbolic-ref HEAD` exits non-zero with `fatal: not a git repository` (git accepts a symbolic HEAD only under refs/) and the product's branch reader (gitfs.py::head_name, the ruling on widen-rules-order-r5-C1-1) reads the same HEAD as unreadable, so the world is measured branchless, as before the fix"
+ }
+]

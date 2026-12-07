@@ -49,14 +49,23 @@ def make_project(tmp: Path, *, story: str | None = None, branch: str | None = No
 
 
 def _linked_worktree(root: Path, name: str, branch: str) -> None:
-    """A minimal linked worktree: ``HEAD`` through a ``gitdir`` pointer file."""
+    """A minimal linked worktree: ``HEAD`` through a ``gitdir`` pointer file.
+
+    The worktree is one git itself would make: ``HEAD`` carries the branch
+    under ``refs/heads/``, the form git writes and the only one the product's
+    branch reader answers (ORCH-705), and the git directory carries git's
+    ``commondir`` pointer to the shared store — without it git refuses the
+    world at all, and every by-branch reading the helper's worlds feed ran
+    against a worktree without a branch.
+    """
     worktree = root / ".worktrees" / name
     worktree.mkdir(parents=True, exist_ok=True)
     git_dir = root / ".git" / "worktrees" / name
     git_dir.mkdir(parents=True, exist_ok=True)
     (worktree / ".git").write_text(f"gitdir: {git_dir}\n", encoding="utf-8")
     (git_dir / "gitdir").write_text(f"{worktree / '.git'}\n", encoding="utf-8")
-    head = f"ref: {branch}\n" if branch else "0" * 40 + "\n"
+    (git_dir / "commondir").write_text("../..\n", encoding="utf-8")
+    head = f"ref: refs/heads/{branch}\n" if branch else "0" * 40 + "\n"
     (git_dir / "HEAD").write_text(head, encoding="utf-8")
 
 
