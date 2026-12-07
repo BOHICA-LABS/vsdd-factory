@@ -2,7 +2,7 @@
  {
   "id": "orch1112-claim-row-drops-join",
   "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_team_claims.py",
-  "old": "        message = str(answer.get(\"error\", \"the claims were not taken\"))\n        remedy = str(answer.get(\"remedy\", \"\"))\n        raise Stop(f\"{message}{' — ' + remedy if remedy else ''}\")",
+  "old": "        message = str(answer.get(\"error\", \"the claims were not taken\"))\n        remedy = str(answer.get(\"remedy\", \"\"))\n        raise Stop(f\"{message}{' — ' + remedy if remedy and remedy not in message else ''}\")",
   "new": "        raise Stop(str(answer.get(\"error\", \"the claims were not taken\")))",
   "tests": [
    "tests/unit/test_team_claims_survey.py::test_sv_spent_take_budget_refusal_carries_the_remedy"
@@ -12,11 +12,21 @@
  {
   "id": "orch1112-held-refusal-raises-the-error-alone",
   "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_team_claims.py",
-  "old": "        if str(answer.get(\"state\", \"\")) == \"elsewhere\":\n            raise Stop(str(answer.get(\"error\", \"the claims were not taken\")))\n",
-  "new": "",
+  "old": "        raise Stop(f\"{message}{' — ' + remedy if remedy and remedy not in message else ''}\")",
+  "new": "        if str(answer.get(\"state\", \"\")) == \"elsewhere\":\n            raise Stop(f\"{message}{' — ' + remedy if remedy else ''}\")\n        raise Stop(f\"{message}{' — ' + remedy if remedy and remedy not in message else ''}\")",
   "tests": [
    "tests/unit/test_team_claims_survey.py::test_sv_held_refusal_raises_the_take_error_alone"
   ],
   "why": "The held refusal joins the remedy after all (the check of ORCH-1112's fix, co-final-product-201-C1-1): with the elsewhere branch dropped, the take's M-HELD error is answered with ' — vsdd claim take cycle --cycle c-1' appended, so data['error'] no longer ends in the person's way and the take command is named twice."
+ },
+ {
+  "id": "co201c2-join-drops-containment",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_team_claims.py",
+  "old": "        raise Stop(f\"{message}{' — ' + remedy if remedy and remedy not in message else ''}\")",
+  "new": "        raise Stop(f\"{message}{' — ' + remedy if remedy else ''}\")",
+  "tests": [
+   "tests/unit/test_team_claims_survey.py::test_sv_a_take_sync_unlisted_by_the_remedy_table_names_the_error_once"
+  ],
+  "why": "The claim row joins a remedy the error already carries (co-final-product-201-C2-1): with the containment clause out, a take whose sync answers with a state the remedy table does not list appends the error's own fallback to it and answers 'E — E', so the test's count of one fails."
  }
 ]

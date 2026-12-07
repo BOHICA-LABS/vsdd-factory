@@ -722,6 +722,83 @@ def test_sv_spent_take_budget_refusal_carries_the_remedy(tmp_path, monkeypatch):
     assert data["error"].endswith(claims.SPENT_BUDGET_REMEDY), data["error"]
 
 
+def test_sv_a_take_sync_unlisted_by_the_remedy_table_names_the_error_once(
+        tmp_path, monkeypatch):
+    # co-final-product-201-C2-1: the take's own sync answers with a state
+    # the sync's remedy table does not list, so state/sync.py::remedy
+    # falls back to the error itself; the claim row joins a remedy only
+    # when it does not already stand in the error, so the survey says the
+    # error once and not as 'E — E'. Through the real dispatcher on the
+    # served pair, with the take's first sync answering (the opening sync
+    # and every other mode go to the real sync).
+    import subprocess
+
+    ns = _served(tmp_path)
+    plan_waves(ns.origin, {"W-01": [PROJECT_STORY]})
+    plan_waves(ns.clone, {"W-01": [PROJECT_STORY]})
+    for root in (ns.origin, ns.clone):
+        subprocess.run(["git", "-C", str(root / ".factory"), "add", "-A"],
+                       check=True, capture_output=True)
+        subprocess.run(
+            ["git", "-C", str(root / ".factory"), "commit", "-qm", "wave"],
+            check=False, capture_output=True)
+    from vsdd.state import sync as sync_module
+
+    real_sync = sync_module.sync
+    error = "the play's claim sync answered failed"
+
+    def falling_back(root, mode, **kw):
+        if mode == "claim":
+            out = sync_module._result("failed", error=error)
+            out["remedy"] = sync_module.remedy(out)
+            return out
+        return real_sync(root, mode, **kw)
+
+    monkeypatch.setattr(sync_module, "sync", falling_back)
+    code, data, err = _survey(ns, "survey", "wave", "--subject", "W-01",
+                              "--json")
+    text = err + json_text(data)
+    assert code == 1, (code, text)
+    assert data["error"] == error, data["error"]
+    assert data["error"].count(error) == 1, data["error"]
+
+
+def test_sv_a_listed_take_sync_keeps_its_next_step(tmp_path, monkeypatch):
+    # co-final-product-201-C2-1, the kept half: a state the remedy table
+    # lists joins the sync's own next step, once — the true next step the
+    # plain error alone drops. Unreachable answers 'E — vsdd sync'.
+    import subprocess
+
+    ns = _served(tmp_path)
+    plan_waves(ns.origin, {"W-01": [PROJECT_STORY]})
+    plan_waves(ns.clone, {"W-01": [PROJECT_STORY]})
+    for root in (ns.origin, ns.clone):
+        subprocess.run(["git", "-C", str(root / ".factory"), "add", "-A"],
+                       check=True, capture_output=True)
+        subprocess.run(
+            ["git", "-C", str(root / ".factory"), "commit", "-qm", "wave"],
+            check=False, capture_output=True)
+    from vsdd.state import sync as sync_module
+
+    real_sync = sync_module.sync
+    error = "the play's claim sync answered unreachable"
+
+    def unreachable(root, mode, **kw):
+        if mode == "claim":
+            out = sync_module._result("unreachable", error=error)
+            out["remedy"] = sync_module.remedy(out)
+            return out
+        return real_sync(root, mode, **kw)
+
+    monkeypatch.setattr(sync_module, "sync", unreachable)
+    code, data, err = _survey(ns, "survey", "wave", "--subject", "W-01",
+                              "--json")
+    text = err + json_text(data)
+    assert code == 1, (code, text)
+    assert data["error"] == error + " — vsdd sync", data["error"]
+    assert data["error"].count("vsdd sync") == 1, data["error"]
+
+
 def test_sv_not_held_an_unreadable_claim_ends_the_survey(tmp_path):
     # row 8 (sv:not_held): the story's claim file does not read — held by
     # somebody else, the survey refuses with exit 1 (5.4 (1)).
