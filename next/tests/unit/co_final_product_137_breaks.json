@@ -1,0 +1,74 @@
+[
+  {
+    "id": "o1023-depth-digit-rule-out",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/reads.py",
+    "old": "                if depth_read and _greps_depth_cluster(arg):\n                    return True",
+    "new": "",
+    "tests": [
+      "tests/unit/test_co_final_product_137_round.py::test_depth_spellings_answer_as_their_plain_twin",
+      "tests/unit/test_co_final_product_137_round.py::test_the_depth_walk_agrees_with_its_minus_r_twin"
+    ],
+    "why": "the digit rule out: a short option or cluster that holds a depth digit is read no more, and a depth spelling of the session's own grep answers again what its plain twin does not"
+  },
+  {
+    "id": "o1023-depth-value-letters-emptied",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/reads.py",
+    "old": "_GREP_SHORT_VALUE = \"ABCDdefmJ\"",
+    "new": "_GREP_SHORT_VALUE = \"\"",
+    "tests": [
+      "tests/unit/test_co_final_product_137_round.py::test_depth_controls_answer_as_the_plain_command"
+    ],
+    "why": "the value letters emptied: a digit that is the joined value of -A, -B, -C, -D, -d, -e, -f, -m or -J is read as a depth, and a control turns red"
+  },
+  {
+    "id": "o1023-depth-long-option-unread",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/reads.py",
+    "old": "                if depth_read and head == \"--depth\":\n                    if not eq:\n                        expect_depth = True\n                    elif value != \"0\":\n                        return True\n                    continue",
+    "new": "",
+    "tests": [
+      "tests/unit/test_co_final_product_137_round.py::test_depth_spellings_answer_as_their_plain_twin",
+      "tests/unit/test_co_final_product_137_round.py::test_the_depth_walk_agrees_with_its_minus_r_twin"
+    ],
+    "why": "--depth unread: the long depth option of the session's own grep passes unanswered, and a depth form answers again what its plain twin does not"
+  },
+  {
+    "id": "o1023-depth-zero-reads-recursion",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/reads.py",
+    "old": "                    elif value != \"0\":",
+    "new": "                    elif True:",
+    "tests": [
+      "tests/unit/test_co_final_product_137_round.py::test_depth_controls_answer_as_the_plain_command"
+    ],
+    "why": "depth 0 read as a recursion: --depth=0, which does not recurse, answers as -r does, and the control turns red"
+  },
+  {
+    "id": "o1023-depth-name-widened-to-egrep",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/reads.py",
+    "old": "        depth_read = program == \"grep\"  # every program whose name is grep",
+    "new": "        depth_read = True",
+    "tests": [
+      "tests/unit/test_co_final_product_137_round.py::test_egrep_and_fgrep_keep_the_base_reading"
+    ],
+    "why": "the name test widened to egrep: the depth is read for the system's GNU programs too, where -NUM is context, and egrep -2 turns red"
+  },
+  {
+    "id": "c1-1-depth-value-letter-D-or-d-out",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/reads.py",
+    "old": "_GREP_SHORT_VALUE = \"ABCDdefmJ\"",
+    "new": "_GREP_SHORT_VALUE = \"ABCefmJ\"",
+    "tests": [
+      "tests/unit/test_co_final_product_137_round.py::test_depth_controls_answer_as_the_plain_command"
+    ],
+    "why": "the value letters D and d out: -d2 and -D2, a digit that is the joined value of an option that takes one, are read as a depth, and a control answers other than the plain command"
+  },
+  {
+    "id": "c1-2-depth-name-narrowed-to-the-bare-word",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/reads.py",
+    "old": "        depth_read = program == \"grep\"  # every program whose name is grep",
+    "new": "        depth_read = seg.program == \"grep\"",
+    "tests": [
+      "tests/unit/test_co_final_product_137_round.py::test_a_grep_by_any_name_reads_the_depth"
+    ],
+    "why": "the name test narrowed to the bare word's spelling: a path to grep (/usr/bin/grep) is read no more by the depth, and its -2 answers other than its -r twin"
+  }
+]

@@ -88,14 +88,33 @@ The `grep` a session's `Bash` tool runs need not be the system grep: in a Claude
 session the word `grep` is a shell function the session's shell snapshot defines, and the
 function runs the Claude Code binary as its embedded ugrep (measured 2026-12-06 in the
 session: `grep --version` answers `ugrep 7.8.4`, Claude Code 2.1.335; the machine's own
-`/usr/bin/grep` is GNU grep 3.11 and answers the same session's `grep` for nothing). The
-read walls' reader reads `-d` / `--directories` for the two programs' readings and not for
-GNU grep's alone ([[rule:read-walls]]): ugrep takes the whole word `dereference-recurse`
-for the recursive value, which GNU grep 3.11 refuses as an invalid argument, so the reader
+`/usr/bin/grep` is GNU grep 3.11, and the function hands it the call whenever an argument
+begins with `-z` or `-Z`, is a cluster of short options that holds one, is `--null` or
+`--null-data`, begins with `---` or `-@`, or is an option that holds `-filter`, `-pager`,
+`-view`, `-format-open`, `-config` or `-save-config`: one session's `grep` is either
+program, call by call, and `egrep`, `fgrep` and `rgrep` are the system's own). The read
+walls' reader reads `-d` / `--directories` for the two programs' readings and not for GNU
+grep's alone ([[rule:read-walls]]): ugrep takes the whole word `dereference-recurse` for
+the recursive value, which GNU grep 3.11 refuses as an invalid argument, so the reader
 reads that word whole as recursion and no abbreviation of it, for ugrep abbreviates it not
 at all; ugrep on its side refuses the unambiguous prefixes of `recurse` (`rec`, `recu`,
 `recur`, `recurs`) that GNU grep takes, so the reader's prefix rule for ugrep refuses only
-commands that fail anyway (finding co-final-product-107-C1-2). Measured but not followed,
-left to the owner's ruling: ugrep's manual says its `--depth=N` and `-1` to `-9` options
-turn on `-r`, and `-NUM` is GNU's context option, so reading it as recursion would refuse
-an ordinary `grep -2 x file`.
+commands that fail anyway (finding co-final-product-107-C1-2). The depth of the session's
+own grep recurses too, and the reader reads it as it reads `-r` at the same place
+(finding ORCH-1023): measured by the orchestrating session in its own `Bash` tool on
+2026-12-06 (Claude Code 2.1.335, ugrep 7.8.4), the session's `grep` searches a folder
+recursively with `-1` to `-9` — a digit anywhere in a short option or cluster (`-n2`,
+`-2n`, `-i3`, `-22`) — and with `--depth` (the whole word; ugrep takes no abbreviation,
+`--dep=2` is refused) with its value behind `=` or as the next word, and the reader takes
+every such form for the same call with `-r` in the depth's place. A digit that is the
+joined value of an option that takes one (`-A`, `-B`, `-C`, `-D`, `-d`, `-e`, `-f`, `-m`,
+and ugrep's `-J`, measured) is no depth, and neither is `-0` nor `--depth=0`. The
+session's `find` is bfs 4.1.1, and the reader already reads a root wherever bfs takes one
+on its command line: after the expression, as the value of `-f` and after an `-H` that
+follows a predicate (measured in the same hour); bfs also takes roots through
+`-files0-from`. Not read by the reader: `grep --from`
+and `find -files0-from` name their targets through a file, and like a command given to
+`xargs` the reader does not read that file's lines (finding ORCH-1023). Not measured, and
+named here so that no reader of the page mistakes it: a digit joined behind ugrep's other
+value letters (`-K`, `-O`, `-g`, `-t`, `-M`, `-N`), which the reader reads as a depth; and
+a root written `-f<path>` as one word.

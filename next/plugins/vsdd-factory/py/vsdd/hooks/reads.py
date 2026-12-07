@@ -467,6 +467,31 @@ def _greps_recursion_value(value: str) -> bool:
     return value.startswith("rec") and "recurse".startswith(value)
 
 
+#: The short options of grep that take a value which may stand joined in
+#: the cluster: GNU's eight, which ugrep takes too, and ugrep's -J, measured
+#: (`grep -J2 x <folder>` does not recurse): a digit behind one is that
+#: value and no depth (finding ORCH-1023).
+_GREP_SHORT_VALUE = "ABCDdefmJ"
+
+
+def _greps_depth_cluster(arg: str) -> bool:
+    """Whether a short option or cluster holds the depth of the session's own
+    grep — ugrep 7.8.4, which the session's bare word `grep` runs (measured
+    by the orchestrating session on 2026-12-06): ``-1`` to ``-9`` turn its
+    recursion on, so a digit 1 to 9 anywhere in the cluster that is not the
+    joined value of an option that takes one reads as a recursion. ``-0`` is
+    no depth, and a digit behind any other letter is read as a depth too,
+    the reader's conservative reading (ugrep's ``-K``, ``-O``, ``-g``,
+    ``-t``, ``-M`` and ``-N`` take values by its manual; none was measured
+    with a digit joined — finding ORCH-1023)."""
+    for letter in arg[1:]:
+        if letter in _GREP_SHORT_VALUE:
+            return False
+        if letter in "123456789":
+            return True
+    return False
+
+
 def _is_recursive(seg: Segment) -> bool:
     program = os.path.basename(seg.program) if seg.program else ""
     if program in _RECURSIVE_PROGRAMS:
@@ -480,9 +505,34 @@ def _is_recursive(seg: Segment) -> bool:
         # when it is `recurse` or an unambiguous prefix of it — `rec`
         # through `recurs`, which GNU grep takes for the value; `r` and
         # `re` are ambiguous with `read` and answer as read (finding
-        # ORCH-945).
+        # ORCH-945). ugrep's whole word `dereference-recurse` recurses too
+        # (finding co-final-product-107-C1-2; :func:`_greps_recursion_value`).
+        # The session's own grep — the bare word `grep`, which runs the
+        # Claude Code binary as ugrep 7.8.4 — recurses by its depth besides:
+        # `--depth` (the whole word; ugrep takes no abbreviation) with a
+        # value behind `=` or as the next word, and a digit 1 to 9 in a
+        # short option or cluster that is not the joined value of an option
+        # that takes one, is read as the same call with -r in the depth's
+        # place is read (measured by the orchestrating session in its own
+        # Bash tool on 2026-12-06; finding ORCH-1023). A digit behind any
+        # other letter is read as a depth too — the reader's conservative
+        # reading, as the base reads the letter r in every word. The depth
+        # is read for every program whose name is grep: the bare word, and
+        # also a path to grep or `command grep`, which may be GNU grep,
+        # where -NUM is context — the conservative reading again, for a
+        # path does not say which program it names (finding
+        # co-final-product-137-C1-2). egrep and fgrep are the system's GNU
+        # programs by name, where -NUM is context and a depth is no option:
+        # they keep the reading of the base.
+        depth_read = program == "grep"  # every program whose name is grep
+        expect_depth = False  # the value of --depth is next
         expect_value = False  # the value of -d / --directories is next
         for arg in seg.args:
+            if expect_depth:
+                expect_depth = False
+                if arg != "0":
+                    return True
+                continue
             if expect_value:
                 expect_value = False
                 if _greps_recursion_value(arg):
@@ -496,6 +546,12 @@ def _is_recursive(seg: Segment) -> bool:
                 return True
             if arg.startswith("--"):
                 head, eq, value = arg.partition("=")
+                if depth_read and head == "--depth":
+                    if not eq:
+                        expect_depth = True
+                    elif value != "0":
+                        return True
+                    continue
                 if _unambiguous_long(head, "--directories"):
                     if eq:
                         if _greps_recursion_value(value):
@@ -510,6 +566,8 @@ def _is_recursive(seg: Segment) -> bool:
                 continue
             if arg.startswith("-") and len(arg) > 1:
                 if any(c in "rR" for c in arg[1:]):
+                    return True
+                if depth_read and _greps_depth_cluster(arg):
                     return True
                 if arg[-1] == "d":
                     expect_value = True

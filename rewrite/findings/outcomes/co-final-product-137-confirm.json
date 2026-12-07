@@ -1,0 +1,8 @@
+[
+  {
+    "id": "ORCH-1023",
+    "outcome": "not-fixed",
+    "what_was_done": "The code part is confirmed: on the last mark 96d0e8b9, reads.py::_is_recursive is AST-equal (comments and docstrings aside) to the preparation's stand-in S2, and through the hook in the five caller worlds at the read-walls row and with the whole registry `grep -2|-1|-9|-n2|-2n|-i3|-22 attacker .factory`, `grep --depth=2|--depth=1,3|--depth 2 attacker .factory` went from exit 0 on cf572ac6 to 10 read-walls/ancestor_search, equal to `grep -r attacker .factory`; 69 forms played, no cell from refused to passed, every turned cell equal to its -r twin; the controls, egrep/fgrep -2, `N=2; grep -$N`, xargs, find's roots and the targets-from-a-file forms answer as on the base; the five break rows are red. NOT RIGHT, the page part (R4): the new sentence of the last paragraph of rewrite/spec/topics/hook-platform-facts.md 'The session's `find` is bfs 4.1.1, and the reader already reads a root wherever bfs takes one: after the expression, as the value of `-f`, after an `-H` that follows a predicate, and through `-files0-from` (measured in the same hour).' says the reader reads a root through -files0-from. The next sentence says the opposite, and so does the hook: `find -files0-from roots0.txt -name '*.md'` (roots0.txt holds `.factory` NUL-ended) answers 0 for the implementer, the main session and the walled main session, where `find .factory -name '*.md'` answers 10 read-walls/ancestor_search, on the base and on the mark.",
+    "where": "rewrite/spec/topics/hook-platform-facts.md"
+  }
+]

@@ -1,0 +1,22 @@
+[
+  {
+    "id": "co-final-product-137-C1-1",
+    "origin": "co-final-product-137, confirmation",
+    "severity": "major",
+    "where": "next/tests/unit/test_co_final_product_137_round.py",
+    "problem": "Caused by the fix: no test fails when the letters D or d leave reads.py::_GREP_SHORT_VALUE (\"ABCDdefmJ\"), so a part of the guard has no test (the class: no test that fails for a guard). Measured in a scratch clone of the last mark 96d0e8b9: `_GREP_SHORT_VALUE = \"ABCdefmJ\"` leaves the round's file green (7 passed), `= \"ABCDefmJ\"` too (7 passed), and with both dropped tests/unit/test_co_final_product_137_round.py, tests/hooks/test_walls_read_rule.py, tests/unit/test_co_final_product_42_round.py and tests/unit/test_co_final_product_30_round.py all pass (55 passed, 8 skipped). The ruling's bound (3) names -d2 and -D2 among the controls that answer as the plain command. DEPTH_CONTROLS leaves both out (it holds -C2 -A2 -B2 -m1, -C 2, -A 2, -m 1, -nC2, -e2 -e, -f2 -e, -J2, -0, --depth=0, --dep=2), and WALK_TOKENS hold no -d or -D with a digit joined. With either letter gone, `grep -d2 attacker .factory` or `grep -D2 attacker .factory` is read as a recursion. Both programs refuse those calls (-d and -D take an action word), so no working command turns: this is off the path of ordinary use.",
+    "proposed_resolution": "In next/tests/unit/test_co_final_product_137_round.py add \"-d2\" and \"-D2\" to DEPTH_CONTROLS. Update the docstring and the count of test_depth_controls_answer_as_the_plain_command (16 controls x 3 targets x 5 worlds x 2 modes = 480, said as measured), and add `grep -d2 attacker .factory` and `grep -D2 attacker .factory` to the plain list of test_the_measured_forms_still_parse. Add one row to next/tests/unit/co_final_product_137_breaks.json: old `_GREP_SHORT_VALUE = \"ABCDdefmJ\"`, new `_GREP_SHORT_VALUE = \"ABCefmJ\"`, tests the controls test, measured red in a scratch clone before it is kept. No product line moves.",
+    "packages": ["H3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-137-C1-2",
+    "origin": "co-final-product-137, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/reads.py",
+    "problem": "Caused by the fix: the comments of _is_recursive's grep branch say the depth is read for the bare word alone (`depth_read = program == \"grep\"  # the session's own grep is the bare word alone`, and 'The session's own grep — the bare word `grep`'). But `program` is os.path.basename(seg.program), so a grep named by its path or run through `command` is read with the depth too. That grep is GNU grep 3.11 on this machine, where -2 is context, and `command` bypasses the session's function. Played through the hook in five caller worlds, row and whole registry, base cf572ac6 against the mark 96d0e8b9: `/usr/bin/grep -2 attacker .factory` and `command grep -2 attacker .factory` went from 0 to 10 read-walls/ancestor_search for all five (equal to their -r twins; GNU answers 'Is a directory' there, so nothing that works is refused). `/usr/bin/grep -2 attacker src/lib.rs` keeps 10 for the holdout-evaluator and the scenario-reviewer, with the tag changed from class_denied to ancestor_search (the twin's tag). This is inside the ruling's bound, because every cell equals its -r twin. But the words mislead a reader of the code, and no test pins the reading either way.",
+    "proposed_resolution": "Make the two comments of reads.py::_is_recursive's grep branch true. The depth is read for every program whose name is grep: the bare word, which is the session's ugrep, and also a path to grep or `command grep`, which may be GNU grep, where -NUM is context. This is the reader's conservative reading, because a path does not say which program it names. Pin `/usr/bin/grep -2 attacker .factory` and `command grep -2 attacker .factory` equal to their -r twins in next/tests/unit/test_co_final_product_137_round.py, with one break row (old `depth_read = program == \"grep\"` narrowed to `seg.program == \"grep\"`). If the owner rules for the narrow reading instead, test the bare word and pin the base's answer for /usr/bin/grep, each with a break row.",
+    "packages": ["H3"],
+    "on_slice_path": false
+  }
+]

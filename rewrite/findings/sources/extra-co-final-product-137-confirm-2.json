@@ -1,0 +1,12 @@
+[
+  {
+    "id": "co-final-product-137-C2-1",
+    "origin": "co-final-product-137, confirmation",
+    "severity": "minor",
+    "where": "rewrite/findings/outcomes/co-final-product-137-2.json",
+    "problem": "Caused by the fix round's record, not by a product line: the outcome of ORCH-1023 says 'The page is 11,040 of 16,384 bytes (was 11,034)', and the fixer's account says 'Page 11,040 of 16,384 bytes'. Measured on the tree (equal to the mark c27a7bb5): `wc -c rewrite/spec/topics/hook-platform-facts.md` answers 11074 (11052 characters by `wc -m`); `git show 96d0e8b9:rewrite/spec/topics/hook-platform-facts.md | wc -c` answers 11034. So the 'was' is right and the 'is' is 34 bytes short. The page stays under the 16,384-byte cap either way and spec_lint answers 0 problem(s), so nothing fails; only the record says a number that no command gives.",
+    "proposed_resolution": "In rewrite/findings/outcomes/co-final-product-137-2.json, in the what_was_done of ORCH-1023, replace 'The page is 11,040 of 16,384 bytes (was 11,034)' with 'The page is 11,074 of 16,384 bytes (was 11,034)', as measured by `wc -c`. No product, test or spec line moves; rerun the JSON parse check of the outcome file.",
+    "packages": ["H3"],
+    "on_slice_path": false
+  }
+]
