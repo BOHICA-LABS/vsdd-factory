@@ -1,0 +1,14 @@
+[
+  {
+    "id": "ORCH-1071",
+    "outcome": "not-fixed",
+    "what_was_done": "Confirmed on the mark 3028960c in a scratch clone: the four worlds of the ruling now wait (plan current with the waited line, catch-all stands, holdout-evaluator and scenario-reviewer refused, exit 10), the differential's four new cases and the plays are red on the base toolchain.py. STILL WRONG: (1) a start whose path passes THROUGH a symbolic link is followed, which the ruling forbids (a link is never followed): source = [\"links/l/sub/**\"] with links/l a link to the project's folder across/ holding sub/f.py, and the literal source = [\"links/l/f.py\"] with across/f.py: _classes_a_file True, the oracle False, plan pending with no waited line, apply applied, [paths].source becomes the typed class, both callers read lib/core.py with exit 0 (the base f897b410 the same: an unmade part, not a regression). (2) Three conditions of the fix are held by no test: run by the breaks tool over test_co_final_product_71_round.py, test_fix_toolchain_source_catch_all.py, test_cycles_toolchain.py and test_fix_route_toolchain.py, each NOT HELD: `if start.is_symlink():` made `if False:`; _pruned_start's `os.path.exists(os.path.join(folder, \".git\"))` made `os.path.isdir(`; the ancestor walk cut to the first folder (`folder = folder.parent` made `break`). Each opens the wall when played through toolchain_plan, toolchain_apply and the real hook: source = [\"links/f.py\"] (a link to a file) and [\"links/l/**\"] (a link to a folder holding a file); [\"holder/linked/**\"] and [\"holder/linked/l.txt\", \"l.txt\"] (a linked worktree, .git a FILE); [\"nest/deep/**\"] (two levels inside a nested worktree): applied, exit 0 and 0, oracle False.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/toolchain.py"
+  },
+  {
+    "id": "ORCH-997",
+    "outcome": "not-fixed",
+    "what_was_done": "The reader works on both paths of checks(), but the early return has no test: with neither the ci row nor the scaffold row open (a project whose [paths].ci holds a glob and that is no empty repository) checks() returns at `if not ci_open and not scaffold_open: return out`; the break `return out` made `return []` (the base's text) stays green over the whole round file (breaks tool: NOT HELD). Played through the real bin/vsdd status in a clone (ci = [\".github/**\"], toolchain source = [\"tally/**\"], approved): the tree prints the waited sentence, the break prints nothing. test_status_names_the_waiting_line plants ci empty and so reaches only the fall-through return.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/status_readiness.py"
+  }
+]

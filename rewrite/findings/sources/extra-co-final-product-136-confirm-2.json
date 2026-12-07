@@ -1,0 +1,12 @@
+[
+  {
+    "id": "co-final-product-136-C2-1",
+    "origin": "co-final-product-136, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_co_final_product_71_round.py",
+    "problem": "Caused by the fix round (130f669c); off the path of ordinary use. Three texts the round wrote say something the code does not. (1) next/tests/unit/test_co_final_product_71_round.py:1340, in the differential's world: the comment reads 'the nested work tree two levels deep, and the root's own l.txt', but no root l.txt is written, and none may be: with one, the case linked-worktree-literals (source = [\"holder/linked/l.txt\", \"l.txt\"], expected False) would class a file and answer True. (2) next/plugins/vsdd-factory/py/vsdd/config.py:1019: path_class_fault's docstring has a line holding only 'A', left where the new sentence was put in front of 'value is at fault'. (3) next/tests/unit/co_final_product_71_breaks.json, row cfp996-dot-slash-emptiness-after-the-reading (re-anchored this round): its break now inserts `return \"\"` under `if not value.strip():`, which takes out the empty-value refusal itself; it no longer asks the emptiness of the value as typed, and its why still describes that order. The order is now held by the row cfp136-kinds-of-the-reading. Measured in a clone of the mark: that row's break turns test_the_loader_refuses_a_dot_slash_empty_after_the_reading red too, but the row's tests list does not name that test.",
+    "proposed_resolution": "Drop 'and the root's own l.txt' from the comment at test_co_final_product_71_round.py:1340. Join the stray 'A' at config.py:1019 into the sentence below it. In co_final_product_71_breaks.json, add tests/unit/test_co_final_product_71_round.py::test_the_loader_refuses_a_dot_slash_empty_after_the_reading to the tests of cfp136-kinds-of-the-reading. Then either restore cfp996's break to its meaning (the emptiness asked of the value as typed) or rewrite its why to say that it removes the empty-value refusal. Run the breaks tool over the table whole: every row held.",
+    "packages": ["S1"],
+    "on_slice_path": false
+  }
+]

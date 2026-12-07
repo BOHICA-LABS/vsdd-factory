@@ -91,7 +91,9 @@ a path class a readiness
 chore's method writes in while it holds no glob: the CI chore's `ci`
 class where a remote stands and CI is not arranged, and the scaffold's `manifests` class where the
 specification is approved and the minimum's scoping holds — before
-the approval the minimum names `[paths].manifests`. A class the configuration or the plan
+the approval the minimum names `[paths].manifests`. While the toolchain file's plan holds the
+`[paths].source` line back, a row (`readiness_source_waits`) says so in the plan's own words, where
+the project's `[paths].ci` holds a glob as where it is empty (ORCH-997). A class the configuration or the plan
 supplies counts as held — a check of the command, not the object. The row starts no network call and
 writes nothing: the file reads come first; where neither can stand it asks nothing more; where one
 can, the plan's facts over the integration branch's locally tracked files, never fetched.

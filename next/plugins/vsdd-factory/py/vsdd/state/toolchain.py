@@ -1390,6 +1390,57 @@ def _lines_kept(old_text: str, new_text: str, pending: list[dict], candidate: st
         position = found + 1
 
 
+def _pruned_start(root, start) -> bool:
+    """ORCH-1071: whether the walk's start stands inside git's folder, the
+    state directory or a nested worktree of the project — the question the
+    listing's prune asks its entries, asked of the start's own path: any
+    part of it named ``.git`` or ``.factory``, or a folder on the way from
+    the root that holds a ``.git`` entry of any kind (a linked worktree's
+    is a file). Such a start classes nothing: the project's own judgment
+    (``path_class``) reads the paths of a nested tree against that tree,
+    where no glob of the project's root claims them."""
+    import os
+
+    try:
+        relative = start.relative_to(root)
+    except ValueError:
+        return True
+    if any(part in (".git", ".factory") for part in relative.parts):
+        return True
+    folder = start if start.is_dir() else start.parent
+    while folder != root:
+        if os.path.exists(os.path.join(folder, ".git")):
+            return True
+        if folder == folder.parent:
+            break
+        folder = folder.parent
+    return False
+
+
+def _linked_start(root, start) -> bool:
+    """ORCH-1071, the round's confirmation: whether the start's path passes
+    THROUGH a symbolic link on the way from the project's root — a link
+    among the folders between the root and the start. The ruling of
+    01:41 on 2026-12-07 forbids the hold-back to follow a link, whatever
+    it names, and a start reached through one walks the linked tree's own
+    files, which no glob of the project's root judges for a caller's read:
+    it is passed over, as an entry of a listing is. The start's own link is
+    the walk's skip of linked starts; here every folder on the way is
+    asked."""
+    import os
+
+    try:
+        relative = start.relative_to(root)
+    except ValueError:
+        return True
+    here = root
+    for part in relative.parts[:-1]:
+        here = here / part
+        if os.path.islink(here):
+            return True
+    return False
+
+
 def _classes_a_file(project, globs, data, planned) -> bool:
     """ORCH-915 (iii), the ruling's ask: whether the planned ``[paths]`` as
     a whole, with the precedence of ``[_product]``, classes a file of the
@@ -1405,11 +1456,34 @@ def _classes_a_file(project, globs, data, planned) -> bool:
     nested worktrees, and ends at the first file of the class. A literal
     stem that names an existing file (a glob with no wildcard part) is
     judged directly (co-final-product-71-C1-1), and a folder that cannot
-    be read is skipped: the class waits, nothing is refused."""
+    be read is skipped: the class waits, nothing is refused.
+
+    ORCH-998, the cost: the precedence is asked once — the globs of the
+    classes above ``source`` in ``[_product].precedence``, read from the
+    precedence's one home (:func:`vsdd.project.compiled_class_globs`,
+    which :func:`vsdd.project.path_class` reads too) against the synthetic
+    configuration and compiled —
+    and each file the source globs match is judged against those alone:
+    ``source`` is the precedence's last class, so a file no class above
+    claims and a source glob matches is of the class, the answer
+    ``path_class`` gives a file at a time (the walk prunes every folder
+    that is a worktree of its own, so a file it judges stands under the
+    project's root, where the two readings are the same). At a hub the
+    per-file judgment stands: there path_class reads the member's view of
+    the configuration it is handed, which the one compilation cannot see.
+
+    ORCH-1071, the ruling of 01:41 on 2026-12-07: a start that stands
+    inside git's folder, inside the state directory or inside a folder
+    that is a worktree of its own classes nothing, as an entry of a
+    listing already does; and a symbolic link is passed over, whatever it
+    names — never asked and never followed — so a class whose only
+    entries are links classes no file and its line waits. A start whose
+    path passes through a link is passed over with them (the round's
+    confirmation: :func:`_linked_start` asks every folder on the way)."""
     import os
 
     from ..globs import glob_regex
-    from ..project import path_class
+    from ..project import compiled_class_globs, path_class
 
     root = root_of(project)
     root_str = str(root)
@@ -1417,6 +1491,13 @@ def _classes_a_file(project, globs, data, planned) -> bool:
     synthetic["paths"] = dict(planned)
     synthetic["paths"]["source"] = list(globs)
     regexes = [glob_regex(str(one)) for one in globs]
+    above: list = [
+        rows for _name, rows in compiled_class_globs("source", synthetic)
+    ]
+    hub = str(
+        ((data.get("project") or {}).get("layout", "") or "")
+        if isinstance(data, dict) else ""
+    ) == "hub"
     starts = set()
     for one in globs:
         parts = []
@@ -1429,6 +1510,21 @@ def _classes_a_file(project, globs, data, planned) -> bool:
     if root in starts:
         starts = {root}
     for start in sorted(starts):
+        if start.is_symlink():
+            # ORCH-1071: a symbolic link is passed over, whatever it names
+            # — never asked, never followed (a literal stem that is a link
+            # too).
+            continue
+        if _linked_start(root, start):
+            # ORCH-1071, the round's confirmation: a start whose path
+            # passes through a symbolic link is followed nowhere — a link
+            # is never followed, whatever it names.
+            continue
+        if _pruned_start(root, start):
+            # ORCH-1071: a start inside git's folder, the state directory
+            # or a nested worktree classes nothing, as an entry of a
+            # listing already does.
+            continue
         if not start.is_dir():
             # co-final-product-71-C1-1 (1): a glob with no wildcard part is
             # its own literal stem — when that names an existing file, the
@@ -1455,6 +1551,10 @@ def _classes_a_file(project, globs, data, planned) -> bool:
                 # refused, and no path of the machine rides into the error.
                 continue
             for entry in listed:
+                if entry.is_symlink():
+                    # ORCH-1071: a symbolic link is passed over, whatever
+                    # it names — never asked and never followed.
+                    continue
                 if entry.is_dir(follow_symlinks=False):
                     if entry.name in (".git", ".factory") or os.path.exists(
                         os.path.join(entry.path, ".git")
@@ -1467,8 +1567,22 @@ def _classes_a_file(project, globs, data, planned) -> bool:
                     regex.fullmatch(relative) for regex in regexes
                 ):
                     continue
-                if path_class(
-                    entry.path, root=root, config=synthetic
-                ) == "source":
+                if hub:
+                    # ORCH-998, the hub's corner: the member's view of the
+                    # configuration governs there, and the view is read
+                    # per file.
+                    of_the_class = path_class(
+                        entry.path, root=root, config=synthetic
+                    ) == "source"
+                else:
+                    # ORCH-998: the precedence asked once — a file the
+                    # source globs match is of the class where no class
+                    # above claims it.
+                    of_the_class = not any(
+                        regex.fullmatch(relative)
+                        for row in above
+                        for regex in row
+                    )
+                if of_the_class:
                     return True
     return False

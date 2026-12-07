@@ -1012,7 +1012,11 @@ def read_dot_slash_away(value: str) -> str:
 
 def path_class_fault(value: object) -> str:
     """ORCH-915 (i), the one widened predicate: the KIND of the ``[paths]``
-    value that is no glob relative to the project's root, or ``""``. A
+    value that is no glob relative to the project's root, or ``""``. The
+    value is read once through :func:`read_dot_slash_away` at its head, and
+    every kind is asked of that reading: a spelling whose plain form is at
+    fault is the same fault spelled with a leading ``./`` (the round's C1).
+    A
     value is at fault where it is absolute (as
     :func:`is_absolute_path` reads it: a slash, a backslash, a drive
     letter, or a tilde at its start), or is empty or blank, is led by a
@@ -1027,7 +1031,12 @@ def path_class_fault(value: object) -> str:
     loader's ``[paths]`` seat (``_settle_path_classes``, ORCH-847)."""
     if not isinstance(value, str):
         return ""  # the shape is another check's
+    value = read_dot_slash_away(value)
     if not value.strip():
+        # ORCH-996: the emptiness is asked AFTER the leading ``./`` is read
+        # away — ``./`` and ``././`` alone are the empty value, the value a
+        # typed one is refused for (the loader would otherwise read the
+        # ``./`` away and load the class as ``''``).
         return "an empty value"
     if value[0] in " \t":
         return "a value led by a blank"
@@ -1043,7 +1052,7 @@ def path_class_fault(value: object) -> str:
         return "a tilde"
     if "://" in value:
         return "a scheme"
-    if ".." in read_dot_slash_away(value).replace("\\", "/").split("/"):
+    if ".." in value.replace("\\", "/").split("/"):
         return "a path that climbs out of the project"
     return ""
 
@@ -1056,6 +1065,16 @@ def paths_sentence(where: str, kind: str) -> str:
     folder, D33-21). The loader's sentence carries its remedy itself: the
     team sync's ``failed`` answer has no remedy field."""
     return (f"{where} holds {kind}: a path class holds globs "
+            "relative to the project's root; the file is refused whole (D9)")
+
+
+def paths_sentences(faults: list) -> str:
+    """ORCH-999, ruled 2026-12-06 the first way: the loader's sentence for
+    EVERY ``[paths]`` key at fault, each with its kind, in the tables' own
+    order, never a value. One key at fault reads as
+    :func:`paths_sentence` reads — today's sentence word for word."""
+    head = "; ".join(f"{where} holds {kind}" for where, kind in faults)
+    return (f"{head}: a path class holds globs "
             "relative to the project's root; the file is refused whole (D9)")
 
 
@@ -1091,21 +1110,27 @@ def _settle_path_classes(data: dict) -> None:
     ``[paths]`` value that is no glob relative to the project's root refuses
     the file whole — the top level and a ``[[repo]]`` entry's override
     alike, every class, a list member each — with the sentence
-    :func:`paths_sentence` builds; and a leading ``./``, however often, is
+    :func:`paths_sentences` builds; and a leading ``./``, however often, is
     read away, so every reader of the loaded ``[paths]`` sees the plain
-    form. One condition, called once, after the sections fold (the member's
-    name, which the sentence owes, is read here)."""
-    _settle_one_paths_table(data.get("paths"), "")
+    form. ORCH-999, ruled 2026-12-06 the first way: one sentence names
+    EVERY ``[paths]`` key at fault, each with its kind, in the tables' own
+    order, never a value — with one key at fault today's sentence word for
+    word — so a person mends two faults in one edit of the file."""
+    faults: list = []
+    _settle_one_paths_table(data.get("paths"), "", faults)
     repo = data.get("repo")
     for entry in (repo if isinstance(repo, list) else []):
         if isinstance(entry, dict):
             _settle_one_paths_table(
-                entry.get("paths"), str(entry.get("name", "")))
+                entry.get("paths"), str(entry.get("name", "")), faults)
+    if faults:
+        raise ConfigError(paths_sentences(faults))
 
 
-def _settle_one_paths_table(section: object, entry: str) -> None:
+def _settle_one_paths_table(section: object, entry: str, faults: list) -> None:
     """One ``[paths]`` table — the top level's (``entry`` ``""``) or a
-    member's — refused whole and read to the plain form."""
+    member's — its faults gathered in the table's own order (one kind to a
+    key: the first faulty member's) and read to the plain form."""
     if not isinstance(section, dict):
         return
     for key, value in section.items():
@@ -1115,7 +1140,8 @@ def _settle_one_paths_table(section: object, entry: str) -> None:
         for one in value:
             kind = path_class_fault(one)
             if kind:
-                raise ConfigError(paths_sentence(where, kind))
+                faults.append((where, kind))
+                break
         section[key] = [
             read_dot_slash_away(one) if isinstance(one, str) else one
             for one in value

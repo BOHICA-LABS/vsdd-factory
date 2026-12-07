@@ -825,6 +825,31 @@ def _holding_worktree_root(path: Path) -> Path | None:
         current = parent
 
 
+def compiled_class_globs(stop: str | None, data: dict) -> list[tuple[str, list]]:
+    """The compiled globs of every class that precedes ``stop`` in
+    ``[_product].precedence``, each class's globs read from ``data`` by the
+    class's ``from_config`` (policy classes.toml) and compiled by
+    :func:`vsdd.globs.glob_regex`, as ``(class, regexes)`` pairs in the
+    precedence's own order — ``stop`` ``None`` walks the whole precedence.
+    The precedence's one home (C1-5): :func:`path_class` asks it a
+    precedence at a time, and the toolchain file's hold-back
+    (:mod:`vsdd.state.toolchain`) asks it once of the planned table, so
+    the two readings of the classes above a class cannot drift apart."""
+    from .globs import glob_regex
+    from .policy import load as load_policy
+
+    classes = load_policy("classes")
+    rows: list[tuple[str, list]] = []
+    for name in classes["_product"]["precedence"]:
+        if stop is not None and name == stop:
+            break
+        from_config = classes.get(name, {}).get("from_config", "")
+        section, _, key = from_config.partition(".")
+        globs = (data.get(section) or {}).get(key, []) if isinstance(data, dict) else []
+        rows.append((name, [glob_regex(str(one)) for one in globs]))
+    return rows
+
+
 def path_class(path, *, root=None, config=None) -> str | None:
     """The product class of an absolute path, by ``[_product].precedence``
     (state-core.md 3.4).
@@ -838,8 +863,6 @@ def path_class(path, *, root=None, config=None) -> str | None:
     """
     from .config import ConfigError  # re-exported name, kept close to its use
     from .config import load as load_config
-    from .globs import glob_regex
-    from .policy import load as load_policy
 
     del ConfigError  # only named for the contract; loads() raises it
     path = Path(os.path.abspath(path))
@@ -899,12 +922,9 @@ def path_class(path, *, root=None, config=None) -> str | None:
     if not posix or posix == ".":
         return None
 
-    classes = load_policy("classes")
-    for name in classes["_product"]["precedence"]:
-        from_config = classes.get(name, {}).get("from_config", "")
-        section, _, key = from_config.partition(".")
-        globs = (data.get(section) or {}).get(key, []) if isinstance(data, dict) else []
-        for glob in globs:
-            if glob_regex(str(glob)).fullmatch(posix):
+    classes = compiled_class_globs(None, data)
+    for name, regexes in classes:
+        for regex in regexes:
+            if regex.fullmatch(posix):
                 return name
     return None

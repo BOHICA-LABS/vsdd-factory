@@ -193,6 +193,159 @@ def test_the_loader_reads_the_dot_slash_away_in_a_member_entry_too(tmp_path):
     assert member["paths"]["harness"] == ["h/**"], member
 
 
+def test_the_loader_refuses_a_dot_slash_empty_after_the_reading(tmp_path):
+    """ORCH-996: the emptiness of ORCH-915 (i) is asked of a ``[paths]``
+    value AFTER the leading ``./`` is read away — ``./`` and ``././`` are
+    the empty value and are refused 'an empty value' at both seats (the
+    top level, a member's entry) and by the toolchain file's check. OLD:
+    the predicate asked the emptiness of the value as typed, ``./`` passed
+    the load, and the loaded class held ``''`` — the empty value a typed
+    one is refused for (measured on the mark f897b410: the base loads
+    ``['./']`` where a typed ``''`` is refused in the same cells)."""
+    from vsdd.config import ConfigError, load
+    from vsdd.state.toolchain import file_refusal
+
+    for value in ("./", "././"):
+        path = tmp_path / "factory.toml"
+        path.write_text(
+            f"schema = 1\n[paths]\nsource = ['{value}']\n", encoding="utf-8"
+        )
+        with pytest.raises(ConfigError) as refuse:
+            load(path)
+        assert str(refuse.value) == _sentence("an empty value"), (
+            value, refuse)
+
+        member = tmp_path / "member.toml"
+        member.write_text(
+            "schema = 1\nproject = { layout = 'hub' }\n"
+            "[[repo]]\nname = 'api'\npath = 'api'\nurl = 'u'\n"
+            f"[repo.paths]\nsource = ['{value}']\n", encoding="utf-8")
+        with pytest.raises(ConfigError) as refuse:
+            load(member)
+        assert str(refuse.value) == _sentence(
+            "an empty value", "[[repo]] api: [paths].source"), (value, refuse)
+
+        body = COMMANDS_ONLY + f"\n[paths]\nsource = ['{value}']\n"
+        assert file_refusal(body) == _sentence("an empty value"), (
+            value, body)
+
+
+def test_the_loader_names_every_paths_key_at_fault(tmp_path):
+    """ORCH-999, ruled 2026-12-06 the first way: with two or three
+    ``[paths]`` keys at fault the loader's sentence names EVERY key, each
+    with its kind, in the table's own order, never a value — the person
+    mends them all in one edit. With one key at fault the sentence is
+    today's word for word (the landed pins stand)."""
+    from vsdd.config import ConfigError, load
+
+    path = tmp_path / "factory.toml"
+    path.write_text(
+        "schema = 1\n[paths]\nsource = ['~/tally/**']\n"
+        "tests = ['/tests/**']\ndocs = ['']\n", encoding="utf-8")
+    with pytest.raises(ConfigError) as refuse:
+        load(path)
+    message = str(refuse.value)
+    # the tables' own order, as the loader folds them: the defaults' [paths]
+    # keys keep their places (tests, docs), a key the file adds lands after
+    assert message == (
+        "[paths].tests holds an absolute path; "
+        "[paths].docs holds an empty value; "
+        "[paths].source holds a path that begins with a tilde: a path class "
+        "holds globs relative to the project's root; the file is refused "
+        "whole (D9)"
+    ), message
+    for word in ("~/tally/**", "/tests/**", "''"):
+        assert word not in message, message
+
+
+def test_the_loader_names_a_key_at_fault_once(tmp_path):
+    """C1-2: one kind to a key. With two faulty members in one ``[paths]``
+    value the key is named ONCE, with the first faulty member's kind, in
+    the tables' own order — ``[paths].tests`` beside it — never the value.
+    OLD: no test reached the rule, and with the rule out a key with two
+    faulty members was named twice, its second kind beside the first."""
+    from vsdd.config import ConfigError, load
+
+    path = tmp_path / "factory.toml"
+    path.write_text(
+        "schema = 1\n[paths]\nsource = ['~/a/**', '/b/**']\n"
+        "tests = ['/t/**']\n", encoding="utf-8")
+    with pytest.raises(ConfigError) as refuse:
+        load(path)
+    message = str(refuse.value)
+    assert message.count("[paths].source") == 1, message
+    assert message.count("[paths].tests") == 1, message
+    assert "a path that begins with a tilde" in message, message
+    assert "an absolute path" in message, message
+    assert "'~/a/**'" not in message and "'/b/**'" not in message, message
+
+    # the same file, the faults split over the two keys: the kinds keep
+    # their keys (the first member's kind is source's own)
+    path.write_text(
+        "schema = 1\n[paths]\nsource = ['/b/**', '~/a/**']\n"
+        "tests = ['/t/**']\n", encoding="utf-8")
+    with pytest.raises(ConfigError) as refuse:
+        load(path)
+    message = str(refuse.value)
+    assert "[paths].source holds an absolute path" in message, message
+    assert message.count("[paths].source") == 1, message
+
+
+@pytest.mark.parametrize(
+    "value,kind",
+    (
+        (".//etc/**", "an absolute path"),
+        ("./ x/**", "a value led by a blank"),
+        ("./C:x", "a drive letter"),
+        ("./\\srv\\x", "an absolute path"),
+    ),
+)
+def test_the_loader_asks_the_kinds_of_the_reading(value, kind):
+    """C1-3: every kind of a ``[paths]`` value is asked of the value after
+    the leading ``./`` is read away, not of the value as typed — a spelling
+    whose plain form is at fault is the same fault spelled with a leading
+    ``./``, at the loader and at the toolchain file's check (the one
+    predicate). OLD: the predicate asked every kind but the emptiness of
+    the value as typed, and ``.//etc/**``, ``./ x/**``, ``./C:x`` and
+    ``./\\srv\\x`` loaded where their plain forms are refused (measured on
+    the round's mark)."""
+    from vsdd.config import path_class_fault
+    from vsdd.config import read_dot_slash_away
+
+    reading = read_dot_slash_away(value)
+    assert path_class_fault(value) == kind, (value, path_class_fault(value))
+    # the plain form answers the same kind: the spelling is no escape
+    assert path_class_fault(reading) == kind, (reading, kind)
+
+
+@pytest.mark.parametrize(
+    "value,kind",
+    (
+        (".//etc/**", "an absolute path"),
+        ("./ x/**", "a value led by a blank"),
+        ("./C:x", "a drive letter"),
+        ("./\\srv\\x", "an absolute path"),
+    ),
+)
+def test_the_loader_refuses_the_readings_of_the_spellings(tmp_path, value,
+                                                          kind):
+    """C1-3 at the loader's seat: a ``[paths]`` value spelled with a
+    leading ``./`` whose plain form is at fault refuses the file whole, the
+    sentence naming the key and the plain form's kind, never the value."""
+    from vsdd.config import ConfigError, load
+    from vsdd.state.toolchain import file_refusal
+
+    path = tmp_path / "factory.toml"
+    path.write_text(
+        f"schema = 1\n[paths]\nsource = ['{value}']\n", encoding="utf-8")
+    with pytest.raises(ConfigError) as refuse:
+        load(path)
+    assert str(refuse.value) == _sentence(kind), (value, refuse)
+
+    body = COMMANDS_ONLY + f"\n[paths]\nsource = ['{value}']\n"
+    assert file_refusal(body) == _sentence(kind), (value, body)
+
+
 # ----------------------------------------------------- the one predicate ---
 
 
@@ -321,6 +474,36 @@ def test_the_hold_back_asks_the_precedence(tmp_path):
     assert (answer.get("paths") or {}).get("tests") == ["tests/**"], answer
 
 
+def test_the_hold_back_asks_the_precedence_once(tmp_path):
+    """ORCH-998, the cost: the hold-back's question is answered with the
+    precedence asked ONCE of the compiled globs, not a file at a time.
+    Where the source globs match 5,000 files and ``tests = ["**/*.py"]``
+    claims each, the plan reads the waited line inside a bound a plan a
+    file at a time cannot meet: measured 30 ms with the rewrite and 4,621
+    ms on the base f897b410 before it (medians of five, 2026-12-07), the
+    bound set at 1 s."""
+    import time
+
+    from tests.unit._repo import set_keys
+    from vsdd.state.toolchain import toolchain_plan
+
+    root = sup.make(tmp_path / "once")
+    set_keys(root, "paths", source=["**"], tests=["**/*.py"])
+    grown = root / "grown"
+    grown.mkdir()
+    for index in range(5000):
+        (grown / f"f{index:05d}.py").write_text("X = 1\n", encoding="utf-8")
+    _write_toolchain(root, '[paths]\nsource = ["grown/**"]\n')
+    spp.approve_spec(root, standing=True)
+
+    began = time.perf_counter()
+    plan = toolchain_plan(root)
+    took = time.perf_counter() - began
+    assert plan["state"] == "current", plan
+    assert plan.get("waited") == [PLACEHOLDER_NOTE], plan
+    assert took < 1.0, took
+
+
 def test_the_dot_catch_all_is_replaced_in_place(tmp_path):
     """ORCH-915 (ii), the ruling's added play: the application's write in
     place over a catch-all that a person spelled ``./**`` — after it the
@@ -370,8 +553,16 @@ def test_status_doctor_and_config_set_with_an_absolute_value(tmp_path):
     set_keys(root, "paths", source=[absolute])
 
     env = git_env()
-    env["HOME"] = str(tmp_path / "home")
-    Path(env["HOME"]).mkdir(exist_ok=True)
+    # ORCH-1000: the doctor's own read of the world runs on the PATH the
+    # doctor tests run under (the round co-final-product-110's helper: a
+    # refusing claude stand-in first, then a folder with uv alone, then the
+    # system's programs) — the test's own ambient PATH never reaches a
+    # program, and the person's real claude is not one of them.
+    from tests.unit import _doctor_support
+
+    doctor_home = _doctor_support.make_home(tmp_path / "doctor-home")
+    env["HOME"] = str(doctor_home)
+    env["PATH"] = _doctor_support.base_environ(doctor_home)["PATH"]
 
     def run(*args):
         # config set is person-only (decision 2): a terminal's standard
@@ -432,6 +623,103 @@ def test_status_doctor_and_config_set_with_an_absolute_value(tmp_path):
     first = (err.strip().split("\n") or [""])[0]
     assert code != 0, (code, first)
     assert "read-walls/config_invalid" in first, first
+
+
+def test_config_set_names_both_faults_under_a_terminal(tmp_path):
+    """ORCH-999 through the real command: with two ``[paths]`` values at
+    fault the loader's refusal the command answers names BOTH keys, so the
+    person mends both in one edit of ``.factory/factory.toml`` (its
+    Problem line names the file; the hook refuses the main session's write
+    of it). The command's law is the loader's and no line of the command
+    moves: with one value at fault the same command repairs it, the
+    control at the end."""
+    from tests.unit._repo import set_keys
+
+    root = make_project(tmp_path / "twofaults")
+    set_keys(root, "paths", source=["~/tally/**"], tests=["/tests/**"])
+
+    env = git_env()
+    env["HOME"] = str(tmp_path / "home")
+    Path(env["HOME"]).mkdir(exist_ok=True)
+
+    def run(*args):
+        # config set is person-only (decision 2): a terminal's standard
+        # input is part of that, so the call's standard input is a pty's
+        # slave end, the house way (test_config_set_cmd.py::_run_bin)
+        argv = [str(LAUNCHER), "-C", str(root), *args]
+        import os
+        import pty
+
+        master, slave = pty.openpty()
+        try:
+            return subprocess.run(
+                argv, capture_output=True, text=True, env=env, stdin=slave)
+        finally:
+            os.close(master)
+            os.close(slave)
+
+    factory = root / ".factory" / "factory.toml"
+    # the value's own fault is one the loader finds: the result the command
+    # judges holds two faults, and the refusal names both, so the person
+    # mends both in one edit of the file
+    setter = run("config", "set", "paths.source", '["~/again/**"]')
+    assert setter.returncode == 2, (setter.stdout, setter.stderr)
+    text = setter.stdout + setter.stderr
+    assert "[paths].source holds a path that begins with a tilde" in text, text
+    assert "[paths].tests holds an absolute path" in text, text
+    carried = tomllib.loads(factory.read_text(encoding="utf-8"))
+    assert carried["paths"]["source"] == ["~/tally/**"], carried
+    assert carried["paths"]["tests"] == ["/tests/**"], carried
+
+    # a repair whose own key is sound but whose file holds a fault the
+    # file did hold before is refused naming what still stands at fault
+    setter = run("config", "set", "paths.source", '["tally/**"]')
+    assert setter.returncode == 2, (setter.stdout, setter.stderr)
+    assert "[paths].tests holds an absolute path" in (
+        setter.stdout + setter.stderr), setter.stdout
+
+    # the control: with one key at fault the command repairs it
+    set_keys(root, "paths", tests=["tests/**"])
+    setter = run("config", "set", "paths.source", '["docs/**"]')
+    assert setter.returncode == 0, (setter.stdout, setter.stderr)
+    carried = tomllib.loads(factory.read_text(encoding="utf-8"))
+    assert carried["paths"]["source"] == ["docs/**"], carried
+
+
+@pytest.mark.parametrize(
+    "name,ci",
+    (
+        ("ci-empty", []),
+        # the round's confirmation: with the ci class held (a glob) and no
+        # scaffold lack, the readiness part returns at its early return —
+        # the waited sentence still says itself
+        ("ci-held", [".github/**"]),
+    ),
+)
+def test_status_names_the_waiting_line(tmp_path, name, ci):
+    """ORCH-997: the plan's waited sentence is read by one command a
+    person meets after the approval — ``vsdd status``. While the source
+    line waits (the class classes no file yet) the status's readiness part
+    says so, in the plan's own words, on both paths of the readiness part
+    (the early return where neither standing lack can stand, and the
+    fall-through). OLD: no caller in the product read the plan's
+    ``waited`` key, and a status on a project whose line waits printed no
+    line of it."""
+    from tests.unit._repo import set_keys
+
+    root = sup.make(tmp_path / "waited" / name)
+    set_keys(root, "paths", source=["**"], ci=list(ci))
+    _write_toolchain(root, '[paths]\nsource = ["tally/**"]\n')
+    spp.approve_spec(root, standing=True)
+
+    env = git_env()
+    env["HOME"] = str(tmp_path / "home")
+    Path(env["HOME"]).mkdir(exist_ok=True)
+    done = subprocess.run(
+        [str(LAUNCHER), "-C", str(root), "status"],
+        capture_output=True, text=True, env=env)
+    assert done.returncode == 0, (done.stdout, done.stderr)
+    assert PLACEHOLDER_NOTE in done.stdout, done.stdout
 
 
 def test_the_named_limit_stands_said(tmp_path):
@@ -683,6 +971,153 @@ def test_an_unreadable_folder_does_not_stop_the_walk(tmp_path):
         locked.chmod(stat.S_IRWXU)
 
 
+@pytest.mark.parametrize(
+    "name,body,plants",
+    (
+        ("gits-folder", '[paths]\nsource = [".git/**"]\n', ()),
+        ("links", '[paths]\nsource = ["links/**"]\n', ("links",)),
+        ("nested-literal", '[paths]\nsource = ["nest/n.txt", "n.txt"]\n',
+         ("nest",)),
+        ("nested-wildcard", '[paths]\nsource = ["nest/*.txt", "n.txt"]\n',
+         ("nest",)),
+        # the round's confirmation: a start that is a link, a start whose
+        # path passes through a link, a linked work tree's own files, and
+        # a start two levels inside a nested work tree
+        ("linked-file", '[paths]\nsource = ["links/f.py"]\n',
+         ("links", "across-files", "linked-file")),
+        ("linked-folder", '[paths]\nsource = ["links/l/**"]\n',
+         ("links", "across-files")),
+        ("linked-through", '[paths]\nsource = ["links/l/sub/**"]\n',
+         ("links", "across-files")),
+        ("linked-literal", '[paths]\nsource = ["links/l/f.py"]\n',
+         ("links", "across-files")),
+        ("linked-worktree", '[paths]\nsource = ["holder/linked/**"]\n',
+         ("holder",)),
+        ("linked-worktree-literal",
+         '[paths]\nsource = ["holder/linked/l.txt", "l.txt"]\n',
+         ("holder",)),
+        ("nested-deep", '[paths]\nsource = ["nest/deep/**"]\n',
+         ("nest", "deep")),
+    ),
+)
+def test_a_pruned_start_and_a_link_class_nothing(tmp_path, name, body, plants):
+    """ORCH-1071, the ruling of 2026-12-07, in the worlds the finding and
+    its confirmation played, through the plan, the application and the real
+    hook: a start inside git's folder, the state directory or a nested
+    worktree classes nothing, a symbolic link is passed over, whatever it
+    names, and a start whose path passes through a link is passed over
+    with them — the line waits, the catch-all stands and both callers
+    denied source are refused. OLD: the walk counted git's own files, a
+    folder of links and a nested worktree's file as files of the class,
+    the line was applied over the catch-all, and both callers read the
+    project's source."""
+    from tests.unit._repo import set_keys
+    from vsdd.state.toolchain import toolchain_apply, toolchain_plan
+
+    root = sup.make(tmp_path / name)
+    set_keys(root, "paths", source=["**"])
+    (root / "lib").mkdir()
+    (root / "lib" / "core.py").write_text("X = 1\n", encoding="utf-8")
+    if "links" in plants:
+        (root / "across").mkdir()
+        (root / "links").mkdir()
+        (root / "links" / "l").symlink_to(root / "across",
+                                          target_is_directory=True)
+    if "across-files" in plants:
+        (root / "across" / "f.py").write_text("X = 1\n", encoding="utf-8")
+        (root / "across" / "sub").mkdir()
+        (root / "across" / "sub" / "f.py").write_text("X = 1\n",
+                                                      encoding="utf-8")
+    if "linked-file" in plants:
+        (root / "links" / "f.py").symlink_to(root / "across" / "f.py")
+    if "holder" in plants:
+        (root / "holder" / "linked").mkdir(parents=True)
+        (root / "holder" / "linked" / ".git").write_text(
+            "gitdir: elsewhere\n", encoding="utf-8")
+        (root / "holder" / "linked" / "l.txt").write_text(
+            "X = 1\n", encoding="utf-8")
+    if "nest" in plants:
+        (root / "nest" / ".git").mkdir(parents=True)
+        (root / "nest" / "n.txt").write_text("X = 1\n", encoding="utf-8")
+    if "deep" in plants:
+        (root / "nest" / "deep").mkdir(parents=True)
+        (root / "nest" / "deep" / "n.txt").write_text("X = 1\n",
+                                                      encoding="utf-8")
+    _write_toolchain(root, body)
+    spp.approve_spec(root, standing=True)
+
+    plan = toolchain_plan(root)
+    assert plan["state"] == "current", (name, plan)
+    assert plan.get("waited") == [PLACEHOLDER_NOTE], (name, plan)
+    applied = toolchain_apply(root)
+    assert applied["state"] == "current", (name, applied)
+    assert _source(root) == ["**"], (name, _source(root))
+    for agent in (EVALUATOR, SCENARIO):
+        refused = _fire(root, agent, f"cat {root}/lib/core.py")
+        assert refused["exit"] != 0, (name, agent, refused)
+        assert "read-walls/class_denied" in refused["first_line"], (
+            name, agent, refused)
+
+
+@pytest.mark.parametrize(
+    "name,member_body,tool_body",
+    (
+        # the walk's pre-filter at the hub: the member's view classes the
+        # file, the planned globs of the top level do not match it as
+        # written
+        ("hub-walk-prefilter",
+         '[repo.paths]\nsource = ["api/**"]\n',
+         '[paths]\nsource = ["api/*"]\n'),
+        # the literal stem's pre-filter at the hub, the same corner
+        ("hub-literal-prefilter",
+         '[repo.paths]\nsource = ["api/**"]\n',
+         '[paths]\nsource = ["api/deep/x.py/*", "memo/**"]\n'),
+        # the member's view of the configuration governs the member's tree
+        # (ORCH-998's hub corner): the member's tests class claims what the
+        # planned source glob matches
+        ("hub-members-view",
+         '[repo.paths]\ntests = ["api/**"]\n',
+         '[paths]\nsource = ["api/**"]\n'),
+    ),
+)
+def test_the_prefilters_hold_at_a_hub(tmp_path, name, member_body, tool_body):
+    """ORCH-1071, the three breaks not played at a hub when the finding was
+    written, played here first (the ruling of 2026-12-07): at a hub the
+    walk's pre-filter and the literal stem's pre-filter keep a member's
+    file from being asked where the planned globs of the top level do not
+    match it as written (the member's view of the configuration classes
+    differently), and the member's view governs the member's tree where the
+    precedence is asked per file. The line waits in every world. Measured
+    on the rewritten walk on 2026-12-07: with the walk's pre-filter out the
+    hub world is applied `api/*`; with the literal's out, `api/deep/x.py/*`;
+    with the member's view unseen, `api/**` — each over the catch-all."""
+    from tests.unit._repo import make_project, set_keys
+
+    root = make_project(tmp_path / name)
+    set_keys(root, "project", layout="hub")
+    factory = root / ".factory" / "factory.toml"
+    factory.write_text(
+        factory.read_text(encoding="utf-8")
+        + '[[repo]]\nname = "api"\npath = "api"\nurl = "u"\n'
+        + member_body,
+        encoding="utf-8",
+    )
+    (root / "api" / "deep").mkdir(parents=True)
+    (root / "api" / "deep" / "x.py").write_text("X = 1\n", encoding="utf-8")
+    set_keys(root, "paths", source=["**"])
+    _write_toolchain(root, tool_body)
+    spp.approve_spec(root, standing=True)
+
+    from vsdd.state.toolchain import toolchain_apply, toolchain_plan
+
+    plan = toolchain_plan(root)
+    assert plan["state"] == "current", (name, plan)
+    assert plan.get("waited") == [PLACEHOLDER_NOTE], (name, plan)
+    applied = toolchain_apply(root)
+    assert applied["state"] == "current", (name, applied)
+    assert _source(root) == ["**"], (name, _source(root))
+
+
 class _OrderedListing(list):
     """A directory listing that answers both to ``with os.scandir(...)``
     (the walk's form) and to plain iteration (whatever else reads folders
@@ -706,7 +1141,8 @@ def _loaded_factory(root):
 
 def _walkable_files(root):
     """Every readable file under ``root``, pruned as the walk prunes:
-    git's folder, the state directory and nested worktrees."""
+    git's folder, the state directory and nested worktrees. A symbolic
+    link is passed over, as the walk passes one over (ORCH-1071)."""
     import os
 
     stack = [Path(root)]
@@ -718,6 +1154,8 @@ def _walkable_files(root):
         except OSError:
             continue
         for entry in entries:
+            if entry.is_symlink():
+                continue
             if entry.is_dir(follow_symlinks=False):
                 if entry.name in (".git", ".factory") or os.path.exists(
                     os.path.join(entry.path, ".git")
@@ -779,6 +1217,42 @@ _WALK_CASES = (
      "none", False),
     ("nested-tree-literal-prefilter", ("nest/n.txt/*", "n.txt"), "loaded",
      "none", False),
+    # the third form's four cases, written by the rider of
+    # co-final-product-127-C1-1 (the reviewer's words): a start inside the
+    # state directory, a folder whose name alone a glob matches, a linked
+    # work tree (.git a FILE) pruned by the listing, and one nested below a
+    # plain folder — each expected False
+    ("state-directory-walk", (".factory/*", "factory.toml"), "loaded",
+     "none", False),
+    ("folder-only-match", ("tally/*",), "loaded", "none", False),
+    ("linked-tree-pruned", ("**/l.txt",), "loaded", "none", False),
+    ("nested-below-a-folder", ("holder/**", "l.txt"), "loaded", "none",
+     False),
+    # ORCH-1071, the ruling of 2026-12-07: a start inside git's folder, the
+    # state directory or a nested worktree classes nothing, and a symbolic
+    # link is passed over — the two worlds the finding played (the wall
+    # stood open through the real hook) and the two of the reviewer's base
+    # finding beside it
+    ("gits-own-folder-start", (".git/**",), "loaded", "none", False),
+    ("a-link-to-a-folder", ("links/**",), "loaded", "none", False),
+    ("nested-literal-file", ("nest/n.txt", "n.txt"), "loaded", "none",
+     False),
+    ("nested-wildcard-file", ("nest/*.txt", "n.txt"), "loaded", "none",
+     False),
+    # the round's confirmation of ORCH-1071: a start that is a link, a
+    # start through a link, a linked work tree's own files walked or named
+    # by a literal, and a start two levels inside a nested work tree —
+    # each classes nothing
+    ("a-linked-file-start", ("links/f.py",), "loaded", "none", False),
+    ("a-linked-folder-start", ("links/l/**",), "loaded", "none", False),
+    ("a-linked-walk-through", ("links/l/sub/**",), "loaded", "none", False),
+    ("a-linked-literal-through", ("links/l/f.py",), "loaded", "none",
+     False),
+    ("linked-worktree-walk", ("holder/linked/**",), "loaded", "none",
+     False),
+    ("linked-worktree-literals", ("holder/linked/l.txt", "l.txt"), "loaded",
+     "none", False),
+    ("nested-deep-start", ("nest/deep/**",), "loaded", "none", False),
     ("wildcard-loaded-none", ("tally/**",), "loaded", "none", True),
     ("wildcard-planned-none", ("tally/**",), "planned", "none", True),
     # the wildcard shape whose files the claiming class claims: the seat
@@ -844,6 +1318,29 @@ def test_the_walk_answers_as_the_classes_of_the_project_do(
     # a folder with a .git entry of its own: the walk prunes it
     (root / "nest" / ".git").mkdir(parents=True)
     (root / "nest" / "n.txt").write_text("X = 1\n", encoding="utf-8")
+    # a LINKED work tree below a plain folder: its .git is a FILE, the way
+    # `git worktree add` makes one (the rider's world lines, word for word)
+    (root / "holder" / "linked").mkdir(parents=True)
+    (root / "holder" / "linked" / ".git").write_text("gitdir: elsewhere\n",
+                                                     encoding="utf-8")
+    (root / "holder" / "linked" / "l.txt").write_text("X = 1\n",
+                                                      encoding="utf-8")
+    # ORCH-1071's world (b): a folder whose entry is a symbolic link to
+    # another folder of the project, the link's target holding files of its
+    # own, and a link to a file (the round's confirmation: a start whose
+    # path passes through a link is passed over with the links)
+    (root / "across").mkdir()
+    (root / "across" / "f.py").write_text("X = 1\n", encoding="utf-8")
+    (root / "across" / "sub").mkdir()
+    (root / "across" / "sub" / "f.py").write_text("X = 1\n", encoding="utf-8")
+    (root / "links").mkdir()
+    (root / "links" / "l").symlink_to(root / "across",
+                                      target_is_directory=True)
+    (root / "links" / "f.py").symlink_to(root / "across" / "f.py")
+    # the nested work tree two levels deep, and the root's own l.txt
+    (root / "nest" / "deep").mkdir(parents=True)
+    (root / "nest" / "deep" / "n.txt").write_text("X = 1\n",
+                                                  encoding="utf-8")
     locked_dir = None
     if locked == "beside":
         locked_dir = root / "tally" / "locked"

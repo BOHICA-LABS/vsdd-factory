@@ -1,0 +1,52 @@
+[
+  {
+    "id": "co-final-product-136-C1-1",
+    "origin": "co-final-product-136, confirmation",
+    "severity": "major",
+    "where": "next/tests/unit/fix_property_method_commands_breaks.json (with next/plugins/vsdd-factory/py/vsdd/state/status_readiness.py::checks)",
+    "problem": "Caused by the fix of ORCH-997. The round changed a table outside its lines (no line of co-final-product-136 in wave-3/paths.txt names next/tests/unit/fix_property_method_commands_breaks.json): it rewrote the whole file (every row's tests list re-wrapped, every em dash escaped as \\u2014, the final newline dropped), and of the three rows it named, B21's `new` was replaced by B15's break (`planned, planned_test = set(), \"\"`), so B21 no longer moves the file reads below the ask (r2-C2-2, its why), and B15's `new` was not brought level, so with the new three-name unpacking both breaks leave `waited` undefined and the readiness section raises NameError. The breaks tool counts both held (30 of 30) only by that crash. Measured in a scratch clone of the mark 3028960c: B15 as tabled fails test_the_toolchains_supply_holds_the_rows_silent at its first assertion (line 761: the ci row is absent because the section raised); leveled (`planned, planned_test, waited = set(), \"\", []`) it fails at line 763, on its own property. B21 as tabled fails test_the_status_command_starts_no_fetch_and_writes_no_ref at line 1036 (no row: the crash); leveled on its `old` alone (lacks asked before `planned, planned_test, waited = _planned(root)`) it fails at line 1027, on the fetch its why names. The outcome's sentence 'brought level ... their ids, whys and tests standing' is not so for B15 and B21.",
+    "proposed_resolution": "Restore next/tests/unit/fix_property_method_commands_breaks.json byte for byte from f897b410 and keep its anchored texts standing in state/status_readiness.py: move checks()'s body unchanged (its `planned, planned_test = _planned(root)` line and its `if not ci_open and not scaffold_open:\\n            return []` included) into a helper, keep `def checks(root, obj, inv) -> list[dict]:` as the section's verb that returns the waited problem (read by its own helper over planned_lines) followed by the helper's rows. Run the breaks tool over that table whole: every row held, B15 red at line 763 and B21 at line 1027 of test_fix_property_method_commands.py. If the orchestrating session rules instead that the foreign table takes a hunk, level B15's new to `planned, planned_test, waited = set(), \"\", []` and B21's new to its own break with the three-name unpacking, as a hunk with no reformatting, and name both rows.",
+    "packages": ["S1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-136-C1-2",
+    "origin": "co-final-product-136, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/config.py::_settle_one_paths_table",
+    "problem": "Beside the fix of ORCH-999: the rule 'one kind to a key: the first faulty member's' (the `break` after `faults.append((where, kind))`) is reached by no test. The break `break` made `pass` stays green over test_co_final_product_71_round.py, test_config.py and test_fix_toolchain_source_catch_all.py (breaks tool: NOT HELD); with it out a key with two faulty members (source = [\"~/a/**\", \"/b/**\"]) is named twice in the one sentence. Every test of the round plants one member to a key.",
+    "proposed_resolution": "In next/tests/unit/test_co_final_product_71_round.py add a loader case with source = [\"~/a/**\", \"/b/**\"] beside tests = [\"/t/**\"]: the sentence names [paths].source once, with the first member's kind, then [paths].tests; and a row in next/tests/unit/co_final_product_71_breaks.json (`break` made `pass`), measured red.",
+    "packages": ["S1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-136-C1-3",
+    "origin": "co-final-product-136, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/config.py::path_class_fault",
+    "problem": "Not caused by the fix; ORCH-996's class is closed only for the emptiness, as the round's bound required. The other kinds are still asked of the value as typed and the leading ./ is read away after: measured through vsdd.config.load on the mark 3028960c, `.//etc/**` loads as `/etc/**` (an absolute path), `./ x/**` as ` x/**` (led by a blank), `./C:x` as `C:x` (a drive letter) and `./\\\\srv\\\\x` as a backslash-rooted path; each of those is refused when typed directly. The toolchain file's check reads the same predicate.",
+    "proposed_resolution": "A ruling first (the round's bound refused nothing but `./` alone): path_class_fault reads the value once with read_dot_slash_away at its head and asks every kind of that reading, so the loader's two seats and the toolchain file's check refuse what the read-away value would be refused for; a parametrized loader test of the four spellings with their kinds and one break row.",
+    "packages": ["S1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-136-C1-4",
+    "origin": "co-final-product-136, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/config/paths.md, rewrite/spec/commands/status.md, rewrite/spec/artifacts/toolchain.md",
+    "problem": "Caused by the round's fixes; the notes held every page out of the round. The pages no longer say what the code does: config/paths.md says the load's refusal is 'the sentence naming the key' (ORCH-999: it now names every key at fault, each with its kind) and does not say that `./` alone is the empty value (ORCH-996); commands/status.md lists the readiness section's readiness_class_empty and not the new readiness_source_waits row (ORCH-997); artifacts/toolchain.md's hold-back sentence does not say that a symbolic link is passed over and that a start inside git's folder, the state directory or a nested worktree classes nothing (ORCH-1071).",
+    "proposed_resolution": "On the orchestrating session's word, one sentence each: paths.md, the sentence names every [paths] key at fault with its kind, in the table's order, and `./` alone is refused as the empty value; status.md, the readiness section carries readiness_source_waits while the toolchain file's plan holds the source line back, in the plan's own words; toolchain.md, the hold-back passes a symbolic link over and a start inside .git, .factory or a nested worktree classes nothing. Then python3 -B rewrite/tools/spec_lint.py: 0 problems.",
+    "packages": ["S1", "S2c", "C2"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-136-C1-5",
+    "origin": "co-final-product-136, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/toolchain.py::_classes_a_file (with vsdd/project.py::path_class)",
+    "problem": "Caused by the fix of ORCH-998: the precedence resolution now has a second home. The fast path re-implements path_class's loop (the policy's precedence, each class's from_config split into section and key, the globs read from the configuration) inside _classes_a_file, and its equivalence with path_class rests on facts that hold today (source is the precedence's last class; every judged file's nearest .git is the project root; the root is no hub). It agrees today: the differential and the time test hold it. A change to how path_class reads a class's globs would not reach the hold-back.",
+    "proposed_resolution": "One home in vsdd/project.py: a function that returns the compiled globs of the classes before a named class in [_product].precedence for a configuration (path_class and _classes_a_file both call it); the differential test_the_walk_answers_as_the_classes_of_the_project_do and test_the_hold_back_asks_the_precedence_once stay green, and a break of the shared function turns both path_class's tests and the differential red.",
+    "packages": ["S1"],
+    "on_slice_path": false
+  }
+]

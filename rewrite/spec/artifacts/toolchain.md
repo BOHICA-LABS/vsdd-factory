@@ -33,7 +33,10 @@ would replace the catch-all init wrote is held back while the planned `[paths]` 
 precedence of [[table:path-classes]], classes no file of the project `source`: nothing is refused, the
 catch-all stands, the plan's `waited` line says that `[paths].source` waits and why, a plan that only
 waits reads current, and the first survey after a file of the class exists applies the line
-(ORCH-915 (iii)).
+(ORCH-915 (iii)). The walk behind that question passes every symbolic link over, whatever it names,
+never following one, and a start whose path passes through a link, like a start inside `.git`, inside
+`.factory` or inside a nested worktree, classes nothing (ORCH-1071, the ruling of 2026-12-07): the
+line waits until a regular file of the class exists under the project's root.
 For an empty repository —
 no baseline stands, no standing ingest or import is in progress (its standing closure, written at its
 first survey, stands unclosed), no open cycle's record stores a baseline, and `factory.toml` holds no

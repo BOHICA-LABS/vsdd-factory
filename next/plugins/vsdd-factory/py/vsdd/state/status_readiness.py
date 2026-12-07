@@ -71,18 +71,55 @@ def checks(root, obj, inv) -> list[dict]:
     file's plan supplies one. The text names the class and says why a chore
     of that method will be refused there; the fix is the person's own line
     (a problem's remedy never edits ``factory.toml`` by an agent's hand).
-    The file reads come first: where neither row can stand the verb returns
-    ``[]`` and asks nothing more, and a ``vsdd status`` call starts no
-    network call and writes no ref, in every state (r2-C2-2)."""
+    The file reads come first: where neither row can stand the readiness
+    part returns ``[]`` and asks nothing more, and a ``vsdd status`` call
+    starts no network call and writes no ref, in every state (r2-C2-2).
+    The verb itself returns the plan's waited problem first, read by its
+    own helper (:func:`_waited`, ORCH-997), followed by the helper's rows
+    (:func:`_readiness`)."""
     del obj, inv  # the configuration is read afresh; the object carries no fact of this
-    from ..config import ConfigError, load as load_config
-    from ..gates.planlib import REFUSALS
     from .store import root_of
 
     root = root_of(root)
+    out: list[dict] = _waited(root)
+    out.extend(_readiness(root))
+    return out
+
+
+def _waited(root) -> list[dict]:
+    """ORCH-997: the plan's waited sentence, read by one command a person
+    meets after the approval — the status's readiness part. While the
+    source line waits (the class classes no file of the project yet) the
+    status says so, in the plan's own words, until a file of the class
+    exists and the next survey applies the line. Empty where the plan
+    holds no line back."""
+    from .toolchain import planned_lines
+
+    plan = planned_lines(root)
+    waited = list(plan.get("waited") or [])
+    out: list[dict] = []
+    if waited:
+        out.append({
+            "code": "readiness_source_waits",
+            "text": "the toolchain file's plan holds a line back: "
+                    + " ".join(waited),
+            "fix": "a file the planned class names makes the next "
+                   "survey apply the line",
+        })
+    return out
+
+
+def _readiness(root) -> list[dict]:
+    """The standing readiness lacks — the verb's own body: the CI row and
+    the scaffold row, their openness read before any ask beyond the file
+    reads the rows stand on."""
+    from ..config import ConfigError, load as load_config
+    from ..gates.planlib import REFUSALS
+
     try:
         config = load_config(root / ".factory" / "factory.toml")
         planned, planned_test = _planned(root)
+        out: list[dict] = []
         ci_open = _empty(config, "ci") and "ci" not in planned
         scaffold_open = (
             _empty(config, "manifests")
@@ -94,7 +131,6 @@ def checks(root, obj, inv) -> list[dict]:
             return []
         from ..gates import planlib
 
-        out: list[dict] = []
         if (ci_open and planlib._has_remote(root)
                 and not planlib._ci_required(root, config)):
             out.append({
