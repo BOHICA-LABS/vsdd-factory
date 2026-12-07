@@ -54,23 +54,41 @@ written under `flush.lock` the way the toolchain write is measured: the new text
 data plus these entries, passes the loader and keeps the old text as its prefix. A kill between the
 first commit and the append leaves a repository and no entry, which the next run adopts, commits if
 it holds no commit, and appends. A repository already at the path is adopted, never re-initialised;
-a directory that holds files and no `.git` directory is refused, untouched. A member folder whose
-real path lies outside the hub — a link to a repository kept elsewhere — is refused, untouched,
-before anything is made: move the repository under `repos/<name>`, or name another member. A member
-whose git directory's real path lies outside the hub — a `.git` that links to a git directory kept
-elsewhere — is refused, untouched, before anything is made, the split's first commit never written
-outside the hub: move the repository under `repos/<name>`, or name another member. A member whose
-git directory stands in the hub but whose repository's common directory lies outside it — a worktree's
-admin folder moved in by hand, its `commondir` naming a repository kept elsewhere — is refused the
-same way, for the first commit's objects and its branch ref are written into the common directory. A member
-whose `.git` is the hub's own repository, or a link to it or to a worktree of it, is refused,
-untouched, so the split never
-reads the hub's repository for a member and, the hub's head unborn, never writes its first commit
-into it (ORCH-802). A `.git` directory at
+a directory that holds files and no `.git` directory is refused, untouched; a member whose `.git` is
+a file — a worktree, a submodule, or a repository whose git directory is kept elsewhere — is refused
+too, untouched: a member holds a `.git` directory of its own (ORCH-949).
+
+A member holds a repository of its own, inside the hub. Before anything is made the split asks git
+where a first commit would be written — the member's object directory, its branch refs, its logs,
+its index and its commit message file, links followed, and the object directory's own entries — and
+refuses the member, untouched, where one of these places lies outside the hub (move the repository
+under `repos/<name>`, or name another member), in the hub's own repository (remove the link or the
+folder, give the member a repository of its own, or name another member; ORCH-802), or in another
+repository of the hub (give the member a repository of its own, or name another member; ORCH-1026,
+ORCH-1027): the split's first commit is written only into a git directory that lies inside the hub
+and is the member's own, and a member whose common directory is another repository's — the admin
+folder of a worktree moved in by hand — is refused by the same measure. A place that lies in the hub
+in no git directory at all, a plain folder, is refused with its own sentence (give the member a
+repository of its own, or name another member), and a place in a bare repository names that
+repository by its own folder (co-final-product-140-C1-3). The guard looks at
+those places and no further: a hard link, a mount, and a link that stands deeper inside the object
+directory, the refs or the logs than the places named are read as git reads them. A member folder
+whose real path lies outside the hub — a link to a repository kept elsewhere — is refused, untouched,
+before anything is made (ORCH-804), and so is a member whose git directory's real path, or whose
+common directory, lies outside it (ORCH-948). A member whose `.git` is the hub's own repository, or
+a link to it or to a worktree of it, is refused, untouched, so the split never reads the hub's
+repository for a member and, the hub's head unborn, never writes its first commit into it (ORCH-802).
+A member folder that is a link to a folder elsewhere inside the hub is adopted as it stands, the
+entry's `path` and the first exclude line naming the folder the link answers, and the split writes
+one more exclude line, the link's own path anchored at the hub's root, without a slash at its end
+(`/repos`, `/repos/app`), so the hub's `git status` names no path under `repos/` and still names the
+person's untracked paths outside it (ORCH-950). A `.git` directory at
 the path that git does not read as a repository (another `repos split` is making the member, or an
 interrupted `git init` left it) is refused, untouched, and the refusal names both remedies; every
 git call the command makes for a member is held to the member's own folder and never answered by,
-or written into, the hub's repository (ORCH-767).
+or written into, the hub's repository (ORCH-767). A path of the member's that cannot be read is its
+own refusal, the path named: give it read permission or repair the link, then run the same command
+again (exit 1, before anything is made).
 
 Appended entries carry `name`, `path` and `url`, with `url` the member's path: a member made by
 `repos split` has no remote and the tool makes none (a question open with the user); another clone
@@ -80,11 +98,13 @@ cannot fetch it until a person gives the member a remote and writes its `url` in
 
 `{ok, error, repos}` ([[schema:repos-split-result]]), exit 0; a refusal answers `ok` false, exit 1,
 `repos` as they stand: a name outside `[[config:repo]]`'s name grammar, an occupied path, a member
-folder that links outside the hub, a member git directory that links outside the hub, a member
-whose git directory's common directory lies outside the hub, a member
-whose git directory is the hub's own, a `.git`
+whose `.git` is a file, a member folder that links outside the hub, a member git directory that links
+outside the hub, a member whose git directory's common directory lies outside the hub, a member
+whose git directory is the hub's own, a member whose first commit's places lie outside the hub, in
+the hub's own repository or in another repository of the hub, a member whose first commit's place
+lies in the hub outside any git directory, a `.git`
 directory that is no repository, a member git could not read, the hub's own repository git cannot
-read or state, a git refusal, a missing git
+read or state, a member path that cannot be read, a git refusal, a missing git
 identity, the text not measured, the flush lock busy. Every name and path is
 validated before anything is made: a refusal of one member leaves the others unmade. Every refusal
 names its remedy; the remedy that is a command is run as typed by the tests

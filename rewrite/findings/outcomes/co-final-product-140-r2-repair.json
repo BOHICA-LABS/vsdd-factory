@@ -1,0 +1,8 @@
+[
+  {
+    "id": "co-final-product-140-r2-C2-2",
+    "outcome": "fixed",
+    "what_was_done": "A tests-only repair by the fork of the orchestrating session that took the pass's report (no product line moved; repos.py is byte for byte the pass's last mark 2722960e). Parts (1) and (3) of the entry are each held by a test through the command and a break row measured red before it was kept: test_a_member_folder_that_cannot_be_listed_is_refused (a member folder at mode 0300 holding a person's file and no .git: exit 1, the could-not-be-read sentence naming the folder, no exclude line, the configuration and the hub's .git equal, nothing made in the folder; under the row r2c22-listing-fails-open the split is MADE, exit 0, and the test is red) and test_a_member_path_that_is_a_file_is_left_to_gits_own_refusal (a member path that is a regular file: exit 1, git's own refusal, no internal error, the file untouched; under the row r2c22-listing-nad-refused the could-not-be-read sentence answers and the test is red). Part (2), the first stat's other-error clause, is NOT made: every world the report and the confirmer could build is answered by the .git stat behind it, so only a stand-in tells the two apart; it stays with the entry's rider for the close-out. The change-of-approach test the confirmer proposes (every read crossed with four errors by a stand-in) is not made: it is larger than a repair of this form.",
+    "where": "next/tests/unit/test_co_final_product_140_round.py (two tests appended); next/tests/unit/co_final_product_140_breaks.json (rows r2c22-listing-fails-open and r2c22-listing-nad-refused appended; no row changed)"
+  }
+]

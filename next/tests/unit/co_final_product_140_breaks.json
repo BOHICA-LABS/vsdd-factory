@@ -1,0 +1,216 @@
+[
+  {
+    "id": "c1-1-link-line-anchor-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/repos.py",
+    "old": "        if way.is_symlink():\n            anchored = \"/\" + way.relative_to(root).as_posix()\n            return anchored.encode(\"utf-8\")",
+    "new": "        if way.is_symlink():\n            return way.relative_to(root).as_posix().encode(\"utf-8\")  # the break: the anchor dropped",
+    "tests": [
+      "tests/unit/test_co_final_product_140_round.py::test_a_member_link_inside_the_hub_is_adopted_and_covered"
+    ],
+    "why": "co-final-product-140-C1-1, the anchor dropped from the link's own exclude line: the bare line `repos` matches at any depth, so the hub's git status loses the person's untracked src/repos/person.txt while the link itself stays covered — the test's link_line assertion (b'/repos', b'/repos/app') and the person.txt status check both fail"
+  },
+  {
+    "id": "c1-2-places-real-oserror-unreadable-gone",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/repos.py",
+    "old": "    def real(path: Path) -> Path:\n        try:\n            resolved = path.resolve()\n        except (OSError, RuntimeError) as exc:\n            # RuntimeError: the link loop's own raise on 3.11 and 3.12\n            raise _unreadable(path) from exc\n        try:\n            os.stat(path)\n        except (FileNotFoundError, NotADirectoryError):\n            pass  # a place the first commit makes is not there yet\n        except OSError as exc:\n            # ELOOP alone ends the measure: a link that names itself,\n            # which the non-strict resolve raises nothing for on 3.13\n            # and later; every other error of the stat is judged as\n            # today, as on the base (co-final-product-140-r2-C2-1, the\n            # ruling's letter)\n            if exc.errno == errno.ELOOP:\n                raise _unreadable(path) from exc\n        return resolved",
+    "new": "    def real(path: Path) -> Path:\n        return path.resolve()  # the break: the could-not-be-read answer dropped",
+    "tests": [
+      "tests/unit/test_co_final_product_140_round.py::test_the_places_resolve_failure_is_refused",
+      "tests/unit/test_co_final_product_140_round.py::test_a_link_loop_at_a_place_of_the_first_commit_is_refused"
+    ],
+    "why": "co-final-product-140-C1-2 (1), the could-not-be-read answer of the places guard's own real() taken out (the catch narrowed back to OSError and the stat whose ELOOP answers a link that names itself dropped with it): a place whose real path cannot be read ends the command as internal error OSError — and a link that names itself is carried as a place, the member made where the base adopted it — where the could-not-be-read refusal is owed (exit 1, the path named, the same command again) — the guard passes nothing made either way, fail closed"
+  },
+  {
+    "id": "c1-2-places-count-check-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/repos.py",
+    "old": "    places = [line.strip() for line in answers if line.strip()]\n    if len(places) != _PLACES_COUNT:",
+    "new": "    places = [line.strip() for line in answers if line.strip()]\n    if False:  # the break: the count of the places is out of the question",
+    "tests": [
+      "tests/unit/test_co_final_product_140_round.py::test_a_truncated_places_answer_is_refused"
+    ],
+    "why": "co-final-product-140-C1-2 (2), the count check of the --git-path answers taken out: a git that answers fewer than the six places the measure counts is carried as if it had answered, and the guard judges an incomplete question — the truncated answer's world is adopted, exit 0, where the member read's refusal is owed"
+  },
+  {
+    "id": "c1-2-object-dir-scandir-fail-open",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/repos.py",
+    "old": "    except OSError as exc:\n        raise _unreadable(member_common / \"objects\") from exc",
+    "new": "    except OSError:\n        links = []  # the break: the object directory's entries skipped",
+    "tests": [
+      "tests/unit/test_co_final_product_140_round.py::test_an_unreadable_object_directory_is_refused"
+    ],
+    "why": "co-final-product-140-C1-2 (3), the object directory's scandir answered links = []: a listing that cannot be read (objects at mode 0300, no race needed) is taken for 'no entries', the fan-out link is never judged a place, and the split adopts the member — exit 0 where the could-not-be-read refusal is owed"
+  },
+  {
+    "id": "c1-2-places-read-return",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/repos.py",
+    "old": "    try:\n        answers = gitrun.git(directory, *_PLACES_ARGUMENTS,\n                             env=_member_ceiling(root)).splitlines()\n    except gitrun.GitError as exc:\n        if \"not a git repository\" in str(exc.stderr or \"\"):\n            raise _not_a_repository(root, directory) from exc\n        raise _Refused(\n            f\"repos split: git could not read the member {name}: {exc} — \"\n            \"run the same command again\"\n        ) from exc",
+    "new": "    try:\n        answers = gitrun.git(directory, *_PLACES_ARGUMENTS,\n                             env=_member_ceiling(root)).splitlines()\n    except gitrun.GitError:\n        return  # the break: the places read's refusal dropped",
+    "tests": [
+      "tests/unit/test_co_final_product_140_round.py::test_a_failed_places_read_is_refused"
+    ],
+    "why": "co-final-product-140-C1-2 (4), the --git-path read's GitError answered return: the guard passes where it cannot measure, the split goes on to adopt the member and answers exit 0, where the member read's refusal (exit 1) is owed — fail closed"
+  },
+  {
+    "id": "c1-2-guard-hub-read-return",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/repos.py",
+    "old": "    try:\n        hub_answer = gitrun.git(root, \"rev-parse\", \"--git-common-dir\").strip()\n    # the places guard's own hub read; its could-not-be-read refusal is\n    # the landed guard's, word for word\n    except gitrun.GitError as exc:\n        raise _Refused(\n            \"repos split: the hub's own repository could not be read: \"\n            f\"{exc} — run the same command again\"\n        ) from exc",
+    "new": "    try:\n        hub_answer = gitrun.git(root, \"rev-parse\", \"--git-common-dir\").strip()\n    except gitrun.GitError:\n        return  # the break: the hub read's refusal dropped",
+    "tests": [
+      "tests/unit/test_co_final_product_140_round.py::test_the_guards_second_hub_read_is_refused"
+    ],
+    "why": "co-final-product-140-C1-2 (5), the guard's own hub read (the second --git-common-dir at the hub) answered return: the guard passes where it cannot measure and the split adopts the member, exit 0, where 'the hub's own repository could not be read' (exit 1) is owed — the landed row c11-hub-giterror-uncaught holds the first hub read, this one the guard's own"
+  },
+  {
+    "id": "c1-3-plain-place-sentence-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/repos.py",
+    "old": "    if other is None:\n        return _Refused(\n            \"repos split: the first commit's place\"\n            f\" {place} lies in the hub outside the member's git\"\n            \" directory: give the member a repository of its own, or\"\n            \" name another member\"\n        )",
+    "new": "    if other is None:\n        other = place  # the break: a place in no repository named itself\n        return _Refused(\n            \"repos split: the first commit's place\"\n            f\" {place} lies in the repository {other} — a member holds a\"\n            \" repository of its own: give the member a repository of its\"\n            \" own, or name another member\"\n        )",
+    "tests": [
+      "tests/unit/test_co_final_product_140_round.py::test_a_place_in_no_repository_has_its_own_sentence"
+    ],
+    "why": "co-final-product-140-C1-3, the plain folder's own sentence folded back into the shares sentence: a place in no git directory at all — a plain folder of the hub — is called 'the repository' named by itself, untrue of it, where the sentence of its own says the place lies in the hub outside the member's git directory"
+  },
+  {
+    "id": "c1-4-arm-back-first",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/repos.py",
+    "old": "    for place in in_the_hubs_own:\n        raise _Refused(\n            \"repos split: the first commit's place\"\n            f\" {place} lies in the hub's own repository: a member holds\"",
+    "new": "    if arm is not None:\n        raise _shares_refusal(arm)  # the break: the arm judged first\n    for place in in_the_hubs_own:\n        raise _Refused(\n            \"repos split: the first commit's place\"\n            f\" {place} lies in the hub's own repository: a member holds\"",
+    "tests": [
+      "tests/unit/test_co_final_product_140_round.py::test_the_moved_admin_with_an_outside_place_refuses_outside_first",
+      "tests/unit/test_co_final_product_140_round.py::test_the_moved_admin_with_a_hubs_own_place_refuses_hubs_own_first"
+    ],
+    "why": "co-final-product-140-C1-4, the first arm of ORCH-1027 put back ahead of the places: a member that is several things at once — the moved admin folder whose index links outside, or whose other repository's logs link into the hub's own .git — answers the another-repository sentence again, and the outside place and the hub's own repository are never named"
+  },
+  {
+    "id": "r2-folder-loop-unreadable-narrowed",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/repos.py",
+    "old": "    try:\n        real = path.resolve()\n        hub_real = Path(root).resolve()\n    except (OSError, RuntimeError) as exc:\n        raise _unreadable(path) from exc\n    try:\n        os.stat(path)\n    except (FileNotFoundError, NotADirectoryError):\n        pass  # a folder the first commit makes is not there yet\n    except OSError as exc:\n        # ELOOP alone ends the measure (a link that loops); every other\n        # error of the stat is judged as today\n        # (co-final-product-140-r2-C2-1)\n        if exc.errno == errno.ELOOP:\n            raise _unreadable(path) from exc",
+    "new": "    try:\n        real = path.resolve()\n        hub_real = Path(root).resolve()\n    except OSError as exc:\n        raise _unreadable(path) from exc",
+    "tests": [
+      "tests/unit/test_co_final_product_140_round.py::test_the_folder_helper_refuses_a_link_that_names_itself"
+    ],
+    "why": "co-final-product-140-r2 (ORCH-1168, Z1), the one rule of _within_the_hub narrowed back to OSError and the stat's ELOOP ask dropped: a member folder that is a link that names itself raises nothing at the resolve on Python 3.13 and later, is carried inside the hub, and the split reaches the making — the round's mark answered git's own cannot-mkdir refusal — where the could-not-be-read refusal is owed (exit 1, the path named, nothing made); under 3.11 and 3.12 the loop's RuntimeError ends the command as internal error The row is measured on the helper asked directly since r2-C1-2: the validation's own read of the member folder answers the through-command world first, so the helper is asked as the guard asks it, in the form of the git directory helper's own test"
+  },
+  {
+    "id": "r2-gitdir-loop-unreadable-narrowed",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/repos.py",
+    "old": "    try:\n        real = (path / \".git\").resolve()\n        hub_real = Path(root).resolve()\n    except (OSError, RuntimeError) as exc:\n        raise _unreadable(path / \".git\") from exc\n    try:\n        os.stat(path / \".git\")\n    except (FileNotFoundError, NotADirectoryError):\n        pass  # a git directory the first commit makes is not there yet\n    except OSError as exc:\n        # ELOOP alone ends the measure (a link that loops); every other\n        # error of the stat is judged as today\n        # (co-final-product-140-r2-C2-1)\n        if exc.errno == errno.ELOOP:\n            raise _unreadable(path / \".git\") from exc",
+    "new": "    try:\n        real = (path / \".git\").resolve()\n        hub_real = Path(root).resolve()\n    except OSError as exc:\n        raise _unreadable(path / \".git\") from exc",
+    "tests": [
+      "tests/unit/test_co_final_product_140_round.py::test_the_git_directory_helper_refuses_a_link_that_names_itself"
+    ],
+    "why": "co-final-product-140-r2 (ORCH-1168, Z1), the one rule of _git_directory_within_the_hub narrowed back to OSError and the stat's ELOOP ask dropped: a member's .git that is a link that names itself raises nothing at the resolve on Python 3.13 and later and the helper answers inside (True), where the could-not-be-read refusal is owed; the command itself is answered before the helper, at the holds-files read of the validation, so the helper is asked directly"
+  },
+  {
+    "id": "r2-member-read-and-stats-fail-open",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/repos.py",
+    "old": "    # the places guard's own read, beside the hub's-own check's; the\n    # could-not-answer answers are the landed guard's, word for word\n\n    except gitrun.GitError as exc:\n        if \"not a git repository\" in str(exc.stderr or \"\"):\n            raise _not_a_repository(root, directory) from exc\n        raise _Refused(\n            f\"repos split: git could not read the member {name}: {exc} — \"\n            \"run the same command again\"\n        ) from exc\n    member_common = real(\n        Path(member_answer) if os.path.isabs(member_answer)\n        else directory / member_answer)\n    try:\n        member_side = os.stat(member_common)\n        own_side = os.stat(directory / \".git\")\n    except OSError as exc:\n        # the member's .git moved under the read: the same refusal the\n        # identity check before this guard answers\n        raise _not_a_repository(root, directory) from exc",
+    "new": "    member_answer = gitrun.git(\n        directory, \"rev-parse\", \"--git-common-dir\",\n        env=_member_ceiling(root)).strip()  # the break: the read fail-open\n    member_common = real(\n        Path(member_answer) if os.path.isabs(member_answer)\n        else directory / member_answer)\n    member_side = os.stat(member_common)\n    own_side = os.stat(directory / \".git\")",
+    "tests": [
+      "tests/unit/test_co_final_product_140_round.py::test_the_guards_own_member_read_is_refused",
+      "tests/unit/test_co_final_product_140_round.py::test_the_guards_own_stat_of_the_members_common_dir_is_refused"
+    ],
+    "why": "co-final-product-77-r2-C1-2 (2), the round guard's member-side protections (its common-directory read's fail-closed answers and its stat's OSError clause) made fail-open. The row stood on the landed clause of _is_the_hubs_repository; round co-final-product-140's places guard answers the double-race world first — the member's .git renamed away, the guard's read answers the hub's git directory and its stat meets the member's .git gone — so the anchor moved to that guard's contiguous clauses: with them fail-open the command ends at exit 2, internal error (GitError or FileNotFoundError), where the not-a-repository refusal is owed; the landed test test_the_double_race_is_refused_at_the_members_stat stands unedited."
+  },
+  {
+    "id": "r2-guard-member-read-return",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/repos.py",
+    "old": "    # the member's common directory, asked as the hub's-own check asks it\n    try:\n        member_answer = gitrun.git(\n            directory, \"rev-parse\", \"--git-common-dir\",\n            env=_member_ceiling(root)).strip()\n    # the places guard's own read, beside the hub's-own check's; the\n    # could-not-answer answers are the landed guard's, word for word\n\n    except gitrun.GitError as exc:\n        if \"not a git repository\" in str(exc.stderr or \"\"):\n            raise _not_a_repository(root, directory) from exc\n        raise _Refused(\n            f\"repos split: git could not read the member {name}: {exc} — \"\n            \"run the same command again\"\n        ) from exc",
+    "new": "    # the member's common directory, asked as the hub's-own check asks it\n    try:\n        member_answer = gitrun.git(\n            directory, \"rev-parse\", \"--git-common-dir\",\n            env=_member_ceiling(root)).strip()\n    # the places guard's own read, beside the hub's-own check's; the\n    # could-not-answer answers are the landed guard's, word for word\n\n    except gitrun.GitError:\n        return  # the break: the member read's refusal dropped",
+    "tests": [
+      "tests/unit/test_co_final_product_140_round.py::test_the_guards_own_member_read_is_refused"
+    ],
+    "why": "co-final-product-140-C1-2 (b), the places guard's own member read (the second --git-common-dir asked in the member's folder) answered return: the guard passes where it cannot measure, the split adopts the member and answers exit 0, where the member read's refusal (exit 1) is owed — the landed row c11-member-common-dir-giterror-uncaught holds the first member read, this one the guard's own"
+  },
+  {
+    "id": "r2-guard-member-stats-return",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/repos.py",
+    "old": "    try:\n        member_side = os.stat(member_common)\n        own_side = os.stat(directory / \".git\")\n    except OSError as exc:\n        # the member's .git moved under the read: the same refusal the\n        # identity check before this guard answers\n        raise _not_a_repository(root, directory) from exc",
+    "new": "    try:\n        member_side = os.stat(member_common)\n        own_side = os.stat(directory / \".git\")\n    except OSError:\n        return  # the break: the guard passes where it cannot measure",
+    "tests": [
+      "tests/unit/test_co_final_product_140_round.py::test_the_guards_own_stat_of_the_members_common_dir_is_refused"
+    ],
+    "why": "co-final-product-140-C1-2 (c), the places guard's own paired stat of the member's common directory answered return: the guard passes where it cannot measure, the split adopts the member and answers exit 0, where the not-a-repository refusal (exit 1) is owed — the landed row c1r2-member-stat-oserror-false holds the hub's-own check's stat, this one the guard's"
+  },
+  {
+    "id": "r2c11-logs-file-nad-refused",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/repos.py",
+    "old": "        try:\n            os.stat(path)\n        except (FileNotFoundError, NotADirectoryError):\n            pass  # a place the first commit makes is not there yet",
+    "new": "        try:\n            os.stat(path)\n        except FileNotFoundError:\n            pass  # a place the first commit makes is not there yet\n        except NotADirectoryError:\n            raise _unreadable(path)  # the break: a place not there refused",
+    "tests": [
+      "tests/unit/test_co_final_product_140_round.py::test_a_logs_regular_file_is_judged_as_today"
+    ],
+    "why": "co-final-product-140-r2-C1-1 (1), NotADirectoryError dropped from real()'s no-error pass and refused: a born member whose .git/logs is a regular file — the place logs/refs/heads answers ENOTDIR — is refused with the could-not-be-read sentence, exit 1, where the ruling says a place that is not there yet is no error and is judged as today, adopted as on the base (the world measured adopted on the first round's mark 7d08bf18)"
+  },
+  {
+    "id": "r2c12-validate-free-catch-gone",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/repos.py",
+    "old": "    try:\n        member_dot_git = os.stat(path / \".git\")\n    except (FileNotFoundError, NotADirectoryError):\n        member_dot_git = None  # no .git there (yet)\n    except OSError as exc:\n        # a member folder whose .git cannot be reached — the folder\n        # without search permission among them — is the\n        # could-not-be-read refusal under every interpreter\n        # (co-final-product-140-r2-C1-2)\n        raise _unreadable(path) from exc",
+    "new": "    try:\n        member_dot_git = os.stat(path / \".git\")\n    except (FileNotFoundError, NotADirectoryError):\n        member_dot_git = None  # no .git there (yet)\n    # the break: the catch taken away, the PermissionError left standing",
+    "tests": [
+      "tests/unit/test_co_final_product_140_round.py::test_a_member_folder_without_search_permission_is_refused"
+    ],
+    "why": "co-final-product-140-r2-C1-2, the validation's catch taken away: a member folder without search permission ends the command as internal error PermissionError (exit 2) under every interpreter — the dependence on the interpreter's Path.is_file gone with the reads it served — where the could-not-be-read refusal naming the folder (exit 1, nothing made) is owed"
+  },
+  {
+    "id": "r2c21-logs-perm-widened",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/repos.py",
+    "old": "        except OSError as exc:\n            # ELOOP alone ends the measure: a link that names itself,\n            # which the non-strict resolve raises nothing for on 3.13\n            # and later; every other error of the stat is judged as\n            # today, as on the base (co-final-product-140-r2-C2-1, the\n            # ruling's letter)\n            if exc.errno == errno.ELOOP:\n                raise _unreadable(path) from exc",
+    "new": "        except OSError as exc:\n            raise _unreadable(path) from exc  # the break: every error refuses",
+    "tests": [
+      "tests/unit/test_co_final_product_140_round.py::test_a_logs_folder_without_search_permission_is_judged_as_today",
+      "tests/unit/test_co_final_product_140_round.py::test_a_logs_regular_file_is_judged_as_today"
+    ],
+    "why": "co-final-product-140-r2-C2-1, the stat's catch widened back to every error: a born member whose .git/logs lacks search permission (its logs/refs/heads answers EACCES) and a born member whose .git/logs is a regular file (ENOTDIR) are refused with the could-not-be-read sentence, exit 1, where the ruling says ELOOP alone answers and every other error of the stat is judged as today, adopted as on the base"
+  },
+  {
+    "id": "r2c11-folder-nad-refused",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/repos.py",
+    "old": "    try:\n        os.stat(path)\n    except (FileNotFoundError, NotADirectoryError):\n        pass  # a folder the first commit makes is not there yet",
+    "new": "    try:\n        os.stat(path)\n    except FileNotFoundError:\n        pass  # a folder the first commit makes is not there yet\n    except NotADirectoryError:\n        raise _unreadable(path)  # the break: a folder under a file refused",
+    "tests": [
+      "tests/unit/test_co_final_product_140_round.py::test_the_folders_helper_judges_a_path_under_a_file_as_today"
+    ],
+    "why": "co-final-product-140-r2-C1-1 (2), NotADirectoryError dropped from _within_the_hub's no-error pass and refused: a member path under a regular file — the stat answers ENOTDIR — raises the could-not-be-read refusal where the helper answers True, inside, judged as today"
+  },
+  {
+    "id": "r2c11-gitdir-nad-refused",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/repos.py",
+    "old": "    try:\n        os.stat(path / \".git\")\n    except (FileNotFoundError, NotADirectoryError):\n        pass  # a git directory the first commit makes is not there yet",
+    "new": "    try:\n        os.stat(path / \".git\")\n    except FileNotFoundError:\n        pass  # a git directory the first commit makes is not there yet\n    except NotADirectoryError:\n        raise _unreadable(path / \".git\")  # the break: NAD refused again",
+    "tests": [
+      "tests/unit/test_co_final_product_140_round.py::test_the_git_directory_helper_judges_a_link_under_a_file_as_today"
+    ],
+    "why": "co-final-product-140-r2-C1-1 (3), NotADirectoryError dropped from _git_directory_within_the_hub's no-error pass and refused: a .git that links under a regular file — the stat answers ENOTDIR — raises the could-not-be-read refusal where the helper answers True, inside, judged as today"
+  },
+  {
+    "id": "r2c11-gitdir-fn-refused",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/repos.py",
+    "old": "    try:\n        os.stat(path / \".git\")\n    except (FileNotFoundError, NotADirectoryError):\n        pass  # a git directory the first commit makes is not there yet",
+    "new": "    try:\n        os.stat(path / \".git\")\n    except NotADirectoryError:\n        pass  # a git directory the first commit makes is not there yet\n    except FileNotFoundError:\n        raise _unreadable(path / \".git\")  # the break: a dangling link refused",
+    "tests": [
+      "tests/unit/test_co_final_product_140_round.py::test_the_git_directory_helper_judges_a_dangling_link_as_today"
+    ],
+    "why": "co-final-product-140-r2-C1-1 (4), FileNotFoundError dropped from _git_directory_within_the_hub's no-error pass and refused: a .git that is a link to a folder that is not there — the stat answers ENOENT — raises the could-not-be-read refusal where the helper answers True, inside, judged as today"
+  },
+  {
+    "id": "r2c22-listing-fails-open",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/repos.py",
+    "old": "        except OSError as exc:\n            raise _unreadable(path) from exc\n        if holds:",
+    "new": "        except OSError:\n            holds = False  # the break: a folder that cannot be listed passes\n        if holds:",
+    "tests": [
+      "tests/unit/test_co_final_product_140_round.py::test_a_member_folder_that_cannot_be_listed_is_refused"
+    ],
+    "why": "co-final-product-140-r2-C2-2 (1), the validation's listing made to fail open: a member folder without read permission (mode 0300) that holds a person's file and no .git answers EACCES at the listing; with the refusal gone the folder is taken for free and the split is made, git init run in the person's folder and its exclude line written, where the guard answers the could-not-be-read refusal with the folder named and makes nothing"
+  },
+  {
+    "id": "r2c22-listing-nad-refused",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/repos.py",
+    "old": "        except (FileNotFoundError, NotADirectoryError):\n            holds = False  # not there, or gone between the reads",
+    "new": "        except FileNotFoundError:\n            holds = False  # not there, or gone between the reads",
+    "tests": [
+      "tests/unit/test_co_final_product_140_round.py::test_a_member_path_that_is_a_file_is_left_to_gits_own_refusal"
+    ],
+    "why": "co-final-product-140-r2-C2-2 (3), NotADirectoryError dropped from the listing's not-there pass: a member path that is a regular file answers ENOTDIR at the listing and is then refused with the could-not-be-read sentence and its remedy of a permission or a link, which is untrue of a file; the guard judges it as not there, as today, and the making meets git's own refusal"
+  }
+]

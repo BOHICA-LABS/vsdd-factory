@@ -903,7 +903,16 @@ def test_the_member_linked_to_the_hubs_git_is_refused(tmp_path):
     assert data["ok"] is False, data
     assert _sentence(member) in data["error"], data
     assert "is the hub's own repository" in data["error"], data
-    assert "name another member" in data["error"], data
+    # turned from the fragment 'name another member' to the whole amended
+    # sentence, which gains 'or the folder' (co-final-product-77-r2-C2-1's
+    # world r06: a .git directory moved in by hand is no link): the old
+    # assertion was `assert "name another member" in data["error"]`
+    assert data["error"] == (
+        f"repos split: {member / '.git'} is the hub's own repository: "
+        "a member holds a repository of its own — remove the link or the "
+        "folder, give the member a repository of its own, or name another "
+        "member"
+    ), data
     assert "app" not in [row["name"] for row in data["repos"]], data
     assert b"repos/app/" not in _exclude_lines(hub), "an exclude line was written"
     assert config.read_bytes() == config_before, "the configuration moved"
@@ -1425,10 +1434,10 @@ def test_the_repos_link_leaves_the_hub_and_the_member_is_absent(tmp_path):
     made, nothing written in the folder outside, no exclude line,
     ``factory.toml`` byte-equal. With the guard dropped the validation
     passes — the member has no folder yet — the making inits the member
-    through the link, and the answer's relative path ends the command at
-    exit 2, ``internal error: ValueError ... is not in the subpath of``,
-    with the member's repository written outside the hub
-    (co-final-product-77-r2-C1-1)."""
+    through the link and writes a repository outside the hub, and the
+    common directory's guard refuses, exit 1 with its own sentence, so
+    this test's whole-sentence equality fails (co-final-product-77-r2-C1-1;
+    the words measured by co-final-product-77-r2-C2-1)."""
     hub = make_with_split(tmp_path / "hub", third=True)
     outside = tmp_path / "elsewhere-repos"
     outside.mkdir()
@@ -1664,3 +1673,128 @@ def test_a_git_directory_of_its_own_inside_the_hub_unborn_is_adopted(tmp_path):
     assert "app" in [row["name"] for row in data["repos"]], data
     assert _git(member, "rev-parse", "HEAD"), "no first commit was made"
     assert b"repos/app/" in _exclude_lines(hub), "no exclude line was written"
+
+
+# ---- a link that cannot be read: the path guards' third answer -------------
+# (co-final-product-77-r2-C2-2): _within_the_hub and
+# _git_directory_within_the_hub answer inside, outside, and — an OSError of
+# the resolve — the could-not-be-read refusal, exit 1, before anything is
+# made; the caller's answer never the outside-the-hub sentence, which would
+# be untrue of a link inside the hub, and never the internal error.
+
+
+def _store_and_member(hub: Path, which: str) -> tuple[Path, Path]:
+    """The world of the third answer: the member's own repository a real
+    git directory of its own inside the hub, and — ``which == "folder"`` —
+    the member folder itself, else the member's ``.git``, a link to it.
+    Both links are readable in reality; the stand-in below makes the
+    resolve fail once."""
+    store = hub / "stores" / "plain"
+    subprocess.run(["git", "init", "-q", "-b", _branch(hub), str(store)],
+                   check=True, capture_output=True)
+    subprocess.run(["git", "commit", "-q", "--allow-empty", "-m", "seed"],
+                   cwd=str(store), check=True, capture_output=True)
+    member = hub / "repos" / "app"
+    if which == "folder":
+        os.symlink(store, member)
+    else:
+        member.mkdir(parents=True)
+        os.symlink(store / ".git", member / ".git")
+    return member, store
+
+
+def test_an_unreadable_link_is_refused(tmp_path, monkeypatch):
+    """A path of the member that cannot be read at the resolve — the
+    stand-in raises ``OSError`` for that one path, once — is answered by
+    the could-not-be-read refusal: exit 1, the path named, the same
+    command again, the member's own repository, the hub's ``.git`` and
+    ``factory.toml`` equal before and after, no member made; and the
+    remedy carried out — the command asked again, the stand-in spent —
+    ends in a split made. With the catch out of a helper the command ends
+    at exit 2, ``internal error: OSError``."""
+    for which in ("folder", "git-directory"):
+        hub = make_with_split(tmp_path / f"hub-{which}", third=True)
+        member, store = _store_and_member(hub, which)
+        target = member if which == "folder" else member / ".git"
+        config = hub / ".factory" / "factory.toml"
+        config_before = config.read_bytes()
+        store_before = _tree_listing(store)
+        hub_before = _tree_listing(hub / ".git")
+        real = Path.resolve
+        spent = {"n": 0}
+
+        def broken(self, strict=False, _real=real, _target=target,
+                   _spent=spent):
+            if Path(self) == _target and _spent["n"] == 0:
+                _spent["n"] += 1
+                raise OSError("the link cannot be read: boomed")
+            return _real(self, strict=strict)
+
+        monkeypatch.setattr(Path, "resolve", broken)
+        code, out, err = vsdd(hub, "repos", "split", "--json", key=SESSION,
+                              tmp=tmp_path)
+        assert spent["n"] == 1, "the stand-in never met its path"
+        assert code == 1, (out, err)
+        assert "internal error" not in out + err, (out, err)
+        data = json.loads(out)
+        assert data["ok"] is False, data
+        assert data["error"] == (
+            f"repos split: the path {target} could not be read: give it "
+            "read permission or repair the link, then run the same command "
+            "again"
+        ), data
+        assert "app" not in [row["name"] for row in data["repos"]], data
+        assert config.read_bytes() == config_before, "the configuration moved"
+        assert _tree_listing(store) == store_before, "the store moved"
+        assert _tree_listing(hub / ".git") == hub_before, "the hub's .git moved"
+        assert b"repos/app/" not in _exclude_lines(hub)
+        # the remedy: the same command again, the stand-in spent once
+        code, out, err = vsdd(hub, "repos", "split", "--json", key=SESSION,
+                              tmp=tmp_path)
+        assert code == 0, (out, err)
+        data = json.loads(out)
+        assert data["ok"] is True and data["error"] == "", data
+        assert "app" in [row["name"] for row in data["repos"]], data
+
+
+def test_the_unreadable_git_link_through_os_readlink(tmp_path, monkeypatch):
+    """The mechanism the ruling names, measured where it lives: under
+    Python 3.11 and 3.12 ``Path.resolve`` in its non-strict form
+    re-raises the ``OSError`` of ``os.readlink`` (posixpath's readlink
+    stands outside the try), so a ``.git`` link that cannot be read at
+    that moment is refused by the typed sentence, exit 1, nothing made;
+    under Python 3.13 and later the resolve swallows the failed read and
+    this world is adopted. This test measures the floor interpreters
+    3.11 and 3.12, which the hosted shape runs it under."""
+    if sys.version_info >= (3, 13):
+        pytest.skip("the non-strict resolve swallows the failed readlink "
+                    "from 3.13 on: the floor interpreters 3.11 and 3.12 "
+                    "are the hosted shape's to measure")
+    hub = make_with_split(tmp_path / "hub", third=True)
+    member, store = _store_and_member(hub, "git-directory")
+    store_before = _tree_listing(store)
+    real = os.readlink
+    spent = {"n": 0}
+
+    def broken_readlink(path, *args, **kwargs):
+        if Path(path) == member / ".git" and spent["n"] == 0:
+            spent["n"] += 1
+            raise OSError("the link cannot be read: boomed")
+        return real(path, *args, **kwargs)
+
+    monkeypatch.setattr(os, "readlink", broken_readlink)
+    code, out, err = vsdd(hub, "repos", "split", "--json", key=SESSION,
+                          tmp=tmp_path)
+    assert spent["n"] == 1, "the stand-in never met the member's .git"
+    assert code == 1, (out, err)
+    assert "internal error" not in out + err, (out, err)
+    data = json.loads(out)
+    assert data["ok"] is False, data
+    assert data["error"] == (
+        f"repos split: the path {member / '.git'} could not be read: give "
+        "it read permission or repair the link, then run the same command "
+        "again"
+    ), data
+    assert "app" not in [row["name"] for row in data["repos"]], data
+    assert b"repos/app/" not in _exclude_lines(hub)
+    assert _tree_listing(store) == store_before, "the store moved"

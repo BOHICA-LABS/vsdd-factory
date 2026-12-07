@@ -156,8 +156,8 @@
   {
     "id": "fhsr-hubs-own-repository",
     "file": "next/plugins/vsdd-factory/py/vsdd/gates/repos.py",
-    "old": "    if _is_the_hubs_repository(root, directory, name):\n        # ORCH-802, before anything is made: the member's .git is the\n        # hub's own repository (a link a person made by hand) — adopting\n        # it reads the hub's head for the member and, the head unborn,\n        # writes the split's first commit into the hub's repository.\n        raise _Refused(\n            f\"repos split: {directory / '.git'} is the hub's own \"\n            \"repository: a member holds a repository of its own — remove \"\n            \"the link, give the member a repository of its own, or name \"\n            \"another member\"\n        )",
-    "new": "    if False:\n        # ORCH-802, before anything is made: the member's .git is the\n        # hub's own repository (a link a person made by hand) — adopting\n        # it reads the hub's head for the member and, the head unborn,\n        # writes the split's first commit into the hub's repository.\n        raise _Refused(\n            f\"repos split: {directory / '.git'} is the hub's own \"\n            \"repository: a member holds a repository of its own — remove \"\n            \"the link, give the member a repository of its own, or name \"\n            \"another member\"\n        )",
+    "old": "    if _is_the_hubs_repository(root, directory, name):\n        # ORCH-802, before anything is made: the member's .git is the\n        # hub's own repository (a link a person made by hand) — adopting\n        # it reads the hub's head for the member and, the head unborn,\n        # writes the split's first commit into the hub's repository. The\n        # folder is named besides the link: the report's world r06 laid a\n        # .git directory moved in by hand, no link, and the remedy carried\n        # out is the folder's removal (co-final-product-77-r2-C2-1, K6).\n        raise _Refused(\n            f\"repos split: {directory / '.git'} is the hub's own \"\n            \"repository: a member holds a repository of its own — remove \"\n            \"the link or the folder, give the member a repository of its \"\n            \"own, or name another member\"\n        )",
+    "new": "    if False:\n        # ORCH-802, before anything is made: the member's .git is the\n        # hub's own repository (a link a person made by hand) — adopting\n        # it reads the hub's head for the member and, the head unborn,\n        # writes the split's first commit into the hub's repository. The\n        # folder is named besides the link: the report's world r06 laid a\n        # .git directory moved in by hand, no link, and the remedy carried\n        # out is the folder's removal (co-final-product-77-r2-C2-1, K6).\n        raise _Refused(\n            f\"repos split: {directory / '.git'} is the hub's own \"\n            \"repository: a member holds a repository of its own — remove \"\n            \"the link or the folder, give the member a repository of its \"\n            \"own, or name another member\"\n        )",
     "tests": [
       "tests/unit/test_fix_hub_split_race.py::test_the_member_linked_to_the_hubs_git_is_refused",
       "tests/unit/test_fix_hub_split_race.py::test_the_member_linked_to_the_hubs_git_is_refused_head_unborn"
@@ -173,7 +173,7 @@
       "tests/unit/test_fix_hub_split_race.py::test_a_member_folder_linked_outside_the_hub_is_refused",
       "tests/unit/test_fix_hub_split_race.py::test_the_repos_link_leaves_the_hub_and_the_member_is_absent"
     ],
-    "why": "ORCH-804, the refusal of a member folder that links outside the hub dropped: the validation passes the linked folder, the making adopts the outer repository, and its relative path answers the internal error ValueError 'is not in the subpath of' — the first test holds the linked-folder world, the second the world where repos itself is a link and the member is absent (w20), whose command would answer exit 2 (co-final-product-77-r2-C1-1)"
+    "why": "ORCH-804, the refusal of a member folder that links outside the hub dropped: in the linked-folder world the git directory's check behind it (ORCH-948, way (A)) refuses at once, before anything is made, with its own sentence (the git directory <member>/.git lies outside the hub), so the first test's equality fails; where repos itself is a link leaving the hub and the member is absent (w20), git init runs through the link and writes a repository outside the hub before the common directory's guard refuses, exit 1, with its own sentence, so the second test's equality fails. (co-final-product-77-r2-C1-1; the words measured and restored by co-final-product-77-r2-C2-1; the first clause turned again at co-final-product-140's first confirmation of co-final-product-77-r2-C2-1)"
   },
   {
     "id": "c11-members-locate-oserror-uncaught",
@@ -252,7 +252,8 @@
     "old": "    try:\n        member_side = os.stat(member_common)\n    except OSError as exc:\n        # the member's .git moved under the read: the same refusal the\n        # identity check before it answers\n        raise _not_a_repository(root, directory) from exc",
     "new": "    try:\n        member_side = os.stat(member_common)\n    except OSError:\n        return False  # the break: the guard passes where it cannot measure",
     "tests": [
-      "tests/unit/test_fix_hub_split_race.py::test_the_double_race_is_refused_at_the_members_stat"
+      "tests/unit/test_fix_hub_split_race.py::test_the_double_race_is_refused_at_the_members_stat",
+      "tests/unit/test_co_final_product_140_round.py::test_a_first_stat_of_the_members_common_dir_is_refused"
     ],
     "why": "co-final-product-77-r2-C1-2 (2), the member side's OSError answered False: in the double race (the member's .git renamed away at the hub's read, a link to the hub's .git laid in its place before the head read) the guard passes, the hub's head is read for the member through the laid link, and the refusal comes only later from ORCH-802's sentence at the making's own guard — a clause that stood on since, indistinguishable from the head read's own refusal without the second act"
   },
@@ -265,5 +266,99 @@
       "tests/unit/test_fix_hub_split_race.py::test_a_common_directory_outside_the_hub_is_refused"
     ],
     "why": "co-final-product-77-r2-C1-3, the common-directory guard removed: a member whose git directory stands in the hub but whose common directory lies outside it (a moved worktree admin folder, commondir absolute elsewhere) passes both the folder and the git-directory guards, and with no commit yet the split's first commit writes its objects and branch ref outside the hub — exit 0 where the refusal is owed"
+  },
+  {
+    "id": "c2r2-folder-unreadable-uncaught",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/repos.py",
+    "old": "    try:\n        real = path.resolve()\n        hub_real = Path(root).resolve()\n    except (OSError, RuntimeError) as exc:\n        raise _unreadable(path) from exc\n    try:\n        os.stat(path)\n    except (FileNotFoundError, NotADirectoryError):\n        pass  # a folder the first commit makes is not there yet\n    except OSError as exc:\n        # ELOOP alone ends the measure (a link that loops); every other\n        # error of the stat is judged as today\n        # (co-final-product-140-r2-C2-1)\n        if exc.errno == errno.ELOOP:\n            raise _unreadable(path) from exc",
+    "new": "    real = path.resolve()\n    hub_real = Path(root).resolve()",
+    "tests": [
+      "tests/unit/test_fix_hub_split_race.py::test_an_unreadable_link_is_refused"
+    ],
+    "why": "co-final-product-77-r2-C2-2 (K1), the OSError catch taken out of _within_the_hub — with the pass's one rule the catch takes RuntimeError beside OSError and the stat whose ELOOP answers a link that names itself on Python 3.13 and later stands in it: a member folder whose real path cannot be read at the resolve — or a link that names itself — ends the command as internal error OSError or RuntimeError, or is carried inside the hub, where the could-not-be-read refusal is owed (exit 1, the path named, the same command again) — the guard's third answer, fail closed"
+  },
+  {
+    "id": "c2r2-gitdir-unreadable-uncaught",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/repos.py",
+    "old": "    try:\n        real = (path / \".git\").resolve()\n        hub_real = Path(root).resolve()\n    except (OSError, RuntimeError) as exc:\n        raise _unreadable(path / \".git\") from exc\n    try:\n        os.stat(path / \".git\")\n    except (FileNotFoundError, NotADirectoryError):\n        pass  # a git directory the first commit makes is not there yet\n    except OSError as exc:\n        # ELOOP alone ends the measure (a link that loops); every other\n        # error of the stat is judged as today\n        # (co-final-product-140-r2-C2-1)\n        if exc.errno == errno.ELOOP:\n            raise _unreadable(path / \".git\") from exc",
+    "new": "    real = (path / \".git\").resolve()\n    hub_real = Path(root).resolve()",
+    "tests": [
+      "tests/unit/test_fix_hub_split_race.py::test_an_unreadable_link_is_refused",
+      "tests/unit/test_fix_hub_split_race.py::test_the_unreadable_git_link_through_os_readlink"
+    ],
+    "why": "co-final-product-77-r2-C2-2 (K1), the OSError catch taken out of _git_directory_within_the_hub — with the pass's one rule the catch takes RuntimeError beside OSError and the stat whose ELOOP answers a link that names itself on Python 3.13 and later stands in it: a member's .git that cannot be read at the resolve (under Python 3.11 and 3.12 the non-strict resolve re-raises the readlink's OSError) — or a .git that names itself — ends the command as internal error, or the helper answers inside, where the could-not-be-read refusal is owed — the helper had answered inside or outside alone; test_the_unreadable_git_link_through_os_readlink measures the floor interpreters the mechanism lives on"
+  },
+  {
+    "id": "orch1026-places-question-gone",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/repos.py",
+    "old": "    _first_commit_places_guard(root, directory, name)",
+    "new": "    pass  # the break: the places of the first commit are out of the question",
+    "tests": [
+      "tests/unit/test_co_final_product_140_round.py::test_linked_places_are_refused",
+      "tests/unit/test_co_final_product_140_round.py::test_a_single_link_leading_outside_is_a_place"
+    ],
+    "why": "ORCH-1026 (K2), the places guard taken out of the question: the split asks no more where a first commit would be written, and through links inside a member's git directory its first commit is written outside the hub and into the hub's own repository again — the o12, o14 and p02 worlds answer exit 0 with entries written at the other end of the links"
+  },
+  {
+    "id": "orch1026-places-hubs-own-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/repos.py",
+    "old": "    for place in in_the_hubs_own:\n        raise _Refused(",
+    "new": "    for place in []:\n        raise _Refused(",
+    "tests": [
+      "tests/unit/test_co_final_product_140_round.py::test_the_linked_places_sentences"
+    ],
+    "why": "ORCH-1026 (K2), the hub's-own comparison of the places dropped: a place of the first commit that lies in the hub's own repository is no longer refused there and falls through to the shares sentence of another repository of the hub — the o14 world is answered by the wrong refusal, and the hub's own repository is no longer named"
+  },
+  {
+    "id": "orch1026-places-outside-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/repos.py",
+    "old": "    for place in outside:\n        raise _Refused(\n            \"repos split: the first commit's place\"\n            f\" {place} lies outside the hub: move the repository under\"",
+    "new": "    for place in []:\n        raise _Refused(\n            \"repos split: the first commit's place\"\n            f\" {place} lies outside the hub: move the repository under\"",
+    "tests": [
+      "tests/unit/test_co_final_product_140_round.py::test_the_linked_places_sentences",
+      "tests/unit/test_co_final_product_140_round.py::test_a_single_link_leading_outside_is_a_place"
+    ],
+    "why": "ORCH-1026 (K2), the outside comparison dropped: a place of the first commit that lies outside the hub falls through to the shares sentence of another repository of the hub — untrue of it, and the place outside the hub is never named"
+  },
+  {
+    "id": "orch1027-common-not-own-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/repos.py",
+    "old": "    arm = None if os.path.samestat(member_side, own_side) else member_common",
+    "new": "    arm = None  # the break: the common-directory comparison dropped",
+    "tests": [
+      "tests/unit/test_co_final_product_140_round.py::test_a_member_sharing_another_repository_is_refused"
+    ],
+    "why": "ORCH-1027 (K3 way (a)), the common-directory comparison dropped: the admin folder of a worktree of another repository inside the hub, moved in by hand, is adopted again — its places all lie under its common directory, so no place arm catches it — and the head orphan writes the split's first commit into that other repository"
+  },
+  {
+    "id": "orch950-link-line-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/repos.py",
+    "old": "    owed = [_line_bytes(root, member)]\n    link = _link_line_bytes(root, member)\n    if link is not None:\n        owed.append(link)",
+    "new": "    owed = [_line_bytes(root, member)]",
+    "tests": [
+      "tests/unit/test_co_final_product_140_round.py::test_a_member_link_inside_the_hub_is_adopted_and_covered",
+      "tests/unit/test_co_final_product_140_round.py::test_the_repos_link_remedy_covers_the_target_too"
+    ],
+    "why": "ORCH-950 (K4 way (b)), the link's own exclude line dropped: the member folder linked inside the hub is adopted as today and the entry names the folder the link answers, but the link itself is covered by no line — a pattern that ends in a slash matches folders alone — and the hub's git status names the link again"
+  },
+  {
+    "id": "orch949-git-file-sentence-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/repos.py",
+    "old": "    if member_dot_git is not None and stat.S_ISREG(member_dot_git.st_mode):\n        # ORCH-949, before anything is made: the member's .git is a FILE —\n        # a worktree's, a submodule's, or a repository whose git directory\n        # is kept elsewhere. Still a refusal, still nothing written; the\n        # old sentence below would call it no repository at all and tell\n        # the person to move their files, which is untrue of it.\n        raise _Refused(\n            f\"repos split: the member's .git {(path / '.git')} is a file\"\n            \" (a worktree, a submodule, or a repository whose git\"\n            \" directory is kept elsewhere): a member holds a .git\"\n            \" directory of its own — give the member a repository with a\"\n            \" .git directory of its own, or name another member\"\n        )",
+    "new": "",
+    "tests": [
+      "tests/unit/test_co_final_product_140_round.py::test_a_git_file_is_refused_with_its_own_sentence"
+    ],
+    "why": "ORCH-949 (K5), the .git-file sentence dropped: a member that IS a repository whose .git is a file (a worktree, a submodule's shape, a git directory kept elsewhere) is answered by the old sentence again — 'holds files and is no git repository: move them' — untrue of it, with a remedy that does not fit"
+  },
+  {
+    "id": "k6-hubs-own-sentence-words",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/repos.py",
+    "old": "            \"repository: a member holds a repository of its own — remove \"\n            \"the link or the folder, give the member a repository of its \"\n            \"own, or name another member\"",
+    "new": "            \"repository: a member holds a repository of its own — remove \"\n            \"the link, give the member a repository of its own, or name \"\n            \"another member\"",
+    "tests": [
+      "tests/unit/test_fix_hub_split_race.py::test_the_member_linked_to_the_hubs_git_is_refused"
+    ],
+    "why": "co-final-product-77-r2-C2-1 (K6), the sentence's words turned back: the hub's-own refusal loses 'or the folder', and the member whose .git is a directory moved in by hand (the report's world r06, no link standing) is told a remedy that does not fit — the landed assertion holds the sentence whole"
   }
 ]

@@ -1,0 +1,8 @@
+[
+  {
+    "id": "co-final-product-140-C1-3",
+    "outcome": "not-fixed",
+    "what_was_done": "One part left, words only. The page gained the clause and the failure case (spec lint 0 problems, 8455 -> 8878 bytes), but the clause departs from the ruling (Z3) in its parenthesis: (Z3) gives the clause as 'a place that lies in the hub in no git directory is refused with a sentence of its own (give the member a repository of its own, or name another member)', and the page reads 'is refused with its own sentence (the place lies in the hub outside the member's git directory)'. The page gives the sentence's statement where the ruling gives its remedy. The code's sentence (::_shares_refusal) names that remedy, so the page names no remedy for this refusal while it names one for every other refusal of the paragraph. Nothing else is open: the bare-repository words and the failure case match ::_the_other_repository and ::_shares_refusal.",
+    "where": "rewrite/spec/commands/repos-split.md"
+  }
+]

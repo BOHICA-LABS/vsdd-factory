@@ -1,0 +1,8 @@
+[
+  {
+    "id": "co-final-product-77-r2-C2-1",
+    "outcome": "not-fixed",
+    "what_was_done": "Fixed in part. Fixed: the docstring of test_the_repos_link_leaves_the_hub_and_the_member_is_absent and the why's clause on w20 are now true; the hub's-own sentence gained 'or the folder' (K6), and its one landed fragment assertion was made stronger, not weaker. Still wrong: the first clause of the why of row fhsr-members-outside-the-hub (next/tests/unit/fix_hub_split_race_breaks.json) reads '(the row breaks the git directory's check behind it too): the linked-folder world passes both checks and is refused later by another sentence'. I measured it in a scratch clone of the mark 0e49bd16, with the row's old replaced by its new. The row turns ORCH-804's check alone into `if False:` and leaves the git directory's check standing. test_a_member_folder_linked_outside_the_hub_is_refused is then refused at once, before anything is made, by ORCH-948's check (way (A)), exit 1, with 'repos split: the git directory <hub>/repos/app/.git lies outside the hub: ...'. It does not pass both checks. The words are the rider's 'true words', copied as (K6) ruled, and that first clause of the rider is untrue of this row. No assertion moves. Proposed words for the first clause: 'ORCH-804, the refusal of a member folder that links outside the hub dropped: in the linked-folder world the git directory's check behind it (ORCH-948, way (A)) refuses at once, before anything is made, with its own sentence (the git directory <member>/.git lies outside the hub), so the first test's equality fails;'. Keep the w20 clause as written. This needs the orchestrating session's word over the rider's.",
+    "where": "next/tests/unit/fix_hub_split_race_breaks.json"
+  }
+]
