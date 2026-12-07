@@ -1,0 +1,92 @@
+[
+ {
+  "id": "ORCH-538",
+  "outcome": "fixed",
+  "what_was_done": "PART (2) OF THE FINDING, THE METHODS' WORDS (the round fix-method-riders; the gate's own refusal of a red by removal is fix-red-by-removal's, stacked): both test methods say 'A stub adds what is missing and never takes out or changes what the story's base holds (a symbol, an export, a test).' and, under Do not, 'When every new test passes on the base, the behaviour is delivered: return `blocked`, kind `conflict`, naming the story that delivered it, and change no source and no existing test to make a test fail.' Read by the report-taking fork against the red gate on the stack's top 35cd0690 (gates/gatelib.py::_red: 'a stub adds and takes nothing out; a story whose new tests all pass on its base is delivered already: return blocked, kind conflict, naming the story that delivered the behaviour'; gate-red.md: 'at least one test must be red, so exemptions alone never pass the gate'): the same stop in the same words, no second rule. Breaks 13 of 13 held on the sealed tree. THE WHOLE SUITE OF THE JOINED TREE 74a150322ae2780348fdcff766187e27e4f7f98d (fix-method-riders-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 16699, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/plugins/vsdd-factory/methods/failing-tests.md (step 3 and the section Do not), next/plugins/vsdd-factory/methods/regression-test.md (step 3 and the section Do not); next/tests/lint/test_fix_method_riders.py"
+ },
+ {
+  "id": "ORCH-532",
+  "outcome": "fixed",
+  "what_was_done": "PART (2) OF THE FINDING: the facade method's step 1 reads the story for the external service it names and the recording's path; 'A story that names no external service, or gives no recording, is not a facade: return `blocked`, kind `spec_gap`; the story's kind is wrong (a story of the product's own behaviour is feature, fix or port), and nothing was built.'; Do not gains 'Build behaviour from the contracts alone.'; the Inputs clause's old 'none given: blocked, kind environment' now says spec_gap, as step 1 says. WHAT THE KIND ROUTES TO, read on the stack's top (state/unit_outcome.py::_BLOCK_KINDS, topics/human-stops.md): kind spec_gap opens `spec-gap.<story>` at the first run (choices amend, not-a-gap, descope) where kind environment opened `blocked.<story>` with the reason environment (retry, direct, descope, and skip only on a step marked optional): the ruling's own word, and the person is no longer offered a retry of a step that cannot succeed. Not played: what `amend` does where the fault is the story's kind and not a specification file. THE WHOLE SUITE OF THE JOINED TREE 74a150322ae2780348fdcff766187e27e4f7f98d (fix-method-riders-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 16699, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/plugins/vsdd-factory/methods/service-clone.md (the Inputs clause, step 1, the section Do not)"
+ },
+ {
+  "id": "ORCH-528",
+  "outcome": "fixed",
+  "what_was_done": "PART (1)'S SENTENCE, the ruling's words: 'A test that needs a tool the configured test command does not bring is not written with a skip: return `blocked`, kind `environment`, naming the tool, at the tests step.' Kind environment opens `blocked.<story>` with the reason environment at the first run (state/unit_outcome.py); the red gate fails a skipped new test (gate-red.md), so the method and the gate agree: no skip. THE WHOLE SUITE OF THE JOINED TREE 74a150322ae2780348fdcff766187e27e4f7f98d (fix-method-riders-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 16699, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/plugins/vsdd-factory/methods/failing-tests.md and regression-test.md (a stop paragraph under the last step)"
+ },
+ {
+  "id": "ORCH-637",
+  "outcome": "fixed",
+  "what_was_done": "PART (2) OF THE FINDING ALONE, the method's words on what a red may assert (part (1) is the round fix-blocked-step-opens, launched at 21:44 on 2026-12-05; part (3) stays a rider): 'A red test asserts what a criterion of the story and the contract it cites state, on the public names that `supplements/interfaces.md` under the product directory and the architecture's decision records give; a name, a path or a behaviour beyond them is not written to get a red. When every test of the criteria passes on the base, the behaviour is delivered: return `blocked`, kind `conflict`, naming the stories that delivered it.' (the places named by the second pass, the first confirmer's C1-3). No contradiction with the red gate, with row 75's answer (a) (the choices stay retry, direct and descope; the red gate whole) or with the fifth round of the story-kind words. Two things the report-taking fork wrote down for numbers: the delivered stop now stands twice in this method in two wordings (minor), and the stop does not say that the closing red gate is run first, while fix-blocked-step-opens opens its decision at once only behind a failed red entry (U/.orch/fix-method-riders-join/waits-for-number-two-findings-of-the-report.json). THE WHOLE SUITE OF THE JOINED TREE 74a150322ae2780348fdcff766187e27e4f7f98d (fix-method-riders-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 16699, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/plugins/vsdd-factory/methods/failing-tests.md (the section Do not, the second bullet)"
+ },
+ {
+  "id": "ORCH-668",
+  "outcome": "fixed",
+  "what_was_done": "The five test methods name the test and the file apart: 'each TEST (the function or case, not the file) is named with `ac<N>` ... and each FILE is named as the existing test files under `paths.tests` are named, the way the runner collects' (e2e and ui: 'the tests glob'). Checked on the stack's top: gates/junit.py::criteria_of reads the JUnit testcase's NAME (its one caller gatelib.py passes case.name) and gate-red.md says 'A test covers criterion AC-<N> when its name contains ac<N> followed by a non-digit': the method now says what the gate reads. ui-tests.md's clause was reordered by the second pass (C1-1). THE WHOLE SUITE OF THE JOINED TREE 74a150322ae2780348fdcff766187e27e4f7f98d (fix-method-riders-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 16699, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/plugins/vsdd-factory/methods/failing-tests.md, regression-test.md, equivalence-tests.md, e2e-tests.md, ui-tests.md (the naming step of each)"
+ },
+ {
+  "id": "fix-method-riders-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "The second pass reordered step 3 in place: the coverage list hangs on 'one component test or more' again and the naming clause follows it; confirmed by the second confirmer. THE WHOLE SUITE OF THE JOINED TREE 74a150322ae2780348fdcff766187e27e4f7f98d (fix-method-riders-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 16699, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/plugins/vsdd-factory/methods/ui-tests.md step 3"
+ },
+ {
+  "id": "fix-method-riders-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "The bullet names the two places in the plugin's own words (`supplements/interfaces.md` under the product directory; the architecture's decision records); confirmed by the second confirmer. THE WHOLE SUITE OF THE JOINED TREE 74a150322ae2780348fdcff766187e27e4f7f98d (fix-method-riders-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 16699, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/plugins/vsdd-factory/methods/failing-tests.md, the ORCH-637 bullet"
+ },
+ {
+  "id": "fix-method-riders-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "The first round's leftover is closed by the second round (fix-method-riders-r2, both passes) and its report: the method must hold `ac<N>` on the one numbered naming step line alone and once (the holders check and the count), and the report's repair put the sealed lint's scan for an `ac<N>` naming hung on a FILE back beside them (see fix-method-riders-r2-C1-2); three rows of the round and two of the repair hold it. THE WHOLE SUITE OF THE JOINED TREE 74a150322ae2780348fdcff766187e27e4f7f98d (fix-method-riders-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 16699, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/tests/lint/test_fix_method_riders.py::TestOrch668TheTestAndTheFileAreNamedApart"
+ },
+ {
+  "id": "fix-method-riders-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "The floor of eleven rows gave way to the set EXPECTED_IDS of every row id the table holds (25 as the report leaves it); the row fmr2-c21-a-row-of-the-table-renamed renames one id inside the table's text and turns the case red; its first form did not measure the set (fix-method-riders-r2-C1-1), repaired in the round's second pass and confirmed. THE WHOLE SUITE OF THE JOINED TREE 74a150322ae2780348fdcff766187e27e4f7f98d (fix-method-riders-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 16699, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/tests/lint/test_fix_method_riders.py::TestTheBreaksTable::test_each_old_stands_exactly_once"
+ },
+ {
+  "id": "fix-method-riders-T1",
+  "outcome": "fixed",
+  "what_was_done": "THE UNIT'S OWN TEST WAS RED ON THE TREE IT JOINS (the staging lint tests/lint/test_staging_paths.py, stacked since the unit's base, named its line 230 `above-root`: it read a break row's file as NEXT.parent / row['file']). Repaired by the report-taking fork as a tests-only repair under the owner's rule for the push (one file: the row's file is read as NEXT / row['file'].removeprefix('next/') after an assertion that it begins with next/), marked as fix-method-riders-3 on the sealed tree and CONFIRMED INDEPENDENTLY BEFORE THE SEAL (the orchestrating session's confirmer; if this row is read before that confirmation, it is not yet true). On the lay with the repair the staging lint and the unit's file pass. THE WHOLE SUITE OF THE JOINED TREE 74a150322ae2780348fdcff766187e27e4f7f98d (fix-method-riders-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 16699, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/tests/lint/test_fix_method_riders.py lines 230 and 231"
+ },
+ {
+  "id": "ORCH-748",
+  "outcome": "fixed",
+  "what_was_done": "The delivered bullet of both methods is the ruling's cut, word for word, one line each: a story whose new tests all pass on its base is delivered already: change no source and no existing test; commit, run the closing command (`gate red`) once to its answer (a state `pending` is the same run); its `no red test` is the record: do not act on that failure and do not run the command a second time; return `blocked`, kind `conflict`, naming the story that delivered the behaviour; `gates` holds that output. r2_cut_check.py: THE CUT STANDS on the last mark a48240d6; nothing else of either method changed. Five rows of the round hold it. WHAT A LATER ROUND WILL ASK OF THE SAME BULLET: the rider of ORCH-740 (the gate's line will say 'saying which behaviour stands on the base; do not search the history for its story') asks the clause 'naming the story that delivered the behaviour' to give way to that; it is one clause of the bullet's last sentence, and the lint holds the bullet whole (DELIVERED_ON_BASE), so that round changes the constant and the row with it. THE WHOLE SUITE OF THE JOINED TREE 74a150322ae2780348fdcff766187e27e4f7f98d (fix-method-riders-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 16699, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/plugins/vsdd-factory/methods/failing-tests.md and regression-test.md (the section Do not, the delivered bullet); next/tests/lint/test_fix_method_riders.py"
+ },
+ {
+  "id": "ORCH-749",
+  "outcome": "fixed",
+  "what_was_done": "The red-asserts bullet loses its last sentence and ends at 'a name, a path or a behaviour beyond them is not written to get a red.'; the delivered stop stands once in the method, in the gate's own words. The lint's one assertion on the removed sentence went BY NAME (the finding is that the sentence goes); the bullet's end and the single stop are asserted; one row added, one re-anchored. THE WHOLE SUITE OF THE JOINED TREE 74a150322ae2780348fdcff766187e27e4f7f98d (fix-method-riders-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 16699, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/plugins/vsdd-factory/methods/failing-tests.md (the section Do not, the red-asserts bullet)"
+ },
+ {
+  "id": "fix-method-riders-r2-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "The row's new keeps the old id as its prefix (the anchor's own copy spelt with an escape), so the count of olds no longer catches the rename and only the set EXPECTED_IDS does: the row measures the set. Fixed in the round's second pass, confirmed by its second confirmation. THE WHOLE SUITE OF THE JOINED TREE 74a150322ae2780348fdcff766187e27e4f7f98d (fix-method-riders-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 16699, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/tests/lint/fix_method_riders_breaks.json, the row fmr2-c21-a-row-of-the-table-renamed"
+ },
+ {
+  "id": "fix-method-riders-r2-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "THE WEAKENING AGAINST THE SEALED LINT IS TAKEN BACK BY THE REPORT'S FORK (a small tests-only repair by the owner's word of 2026-12-05, marked fix-method-riders-r2-3 and confirmed independently before the seal): the sealed constant AC_ON_A_FILE and its scan over every line stand again beside the count; the new case test_a_file_that_shares_the_tests_ac_is_refused holds the second confirmation's four spellings; two rows added (the spelling put into the method; the repair taken out of the lint). Measured on the last mark before the repair: the four spellings pass the round's lint and fail the sealed one; after it each fails. What is left of the entry's class is fix-method-riders-r2-T1. THE WHOLE SUITE OF THE JOINED TREE 74a150322ae2780348fdcff766187e27e4f7f98d (fix-method-riders-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 16699, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/tests/lint/test_fix_method_riders.py; next/tests/lint/fix_method_riders_breaks.json"
+ },
+ {
+  "id": "fix-method-riders-r2-T1",
+  "outcome": "left-for-builder",
+  "what_was_done": "LEFT, minor, tests only, not on the path of ordinary use, no weakening: two spellings of the misreading (the FILE hung on the naming by 'as is'; a lower-case file before the TEST clause) pass this lint as they passed the sealed one; the exact naming clause of the five methods is not held. Its rider carries the second confirmation's part (b). THE WHOLE SUITE OF THE JOINED TREE 74a150322ae2780348fdcff766187e27e4f7f98d (fix-method-riders-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 16699, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/tests/lint/test_fix_method_riders.py"
+ }
+]

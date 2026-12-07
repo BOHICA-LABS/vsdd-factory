@@ -6326,3 +6326,27 @@ co-final-product-59  hunk next/plugins/vsdd-factory/methods/ux-spec.md
 co-final-product-59  hunk next/plugins/vsdd-factory/methods/verification-assessment.md
 co-final-product-59  hunk next/plugins/vsdd-factory/methods/verification-properties.md
 co-final-product-59  hunk rewrite/spec/topics/templates.md
+
+# The round fix-wave-read-permits (2026-12-05; cut from the top of its minute, above fix-worktree-by-place): two entries, a permit:
+# parts (A1) and (A2) of row 65 of the owner's list, answered by the director on the owner's behalf; the
+# ruling amended after four reviewers attacked it. ORCH-731: read calls joined by `;`, the plugin's own tool
+# as `config --json` into head, `2>/dev/null` on a look call. ORCH-732: the look call (bare ls or cat, no
+# option, bare absolute operands inside one story worktree found by its place). For a builder's row at the
+# scope extended, read calls alone, no cd in the text. The rule's grammar and forms, its page (no larger),
+# the topic page's new section, the grammar test's second reader; a new test file, its case table, its
+# breaks. ORCH-733: the Grep and Glob tools in the plugin's four folders (row 67 (1), row 69): two words of
+# the registry row and one new function of the rule. Its rides: ORCH-656, fix-tmp-permits-C1-4.
+fix-wave-read-permits  own  rewrite/findings/outcomes/fix-wave-read-permits*.json
+fix-wave-read-permits  own  next/tests/hooks/test_fix_wave_read_permits.py
+fix-wave-read-permits  own  next/tests/hooks/fix_wave_read_permits_cases.json
+fix-wave-read-permits  own  next/tests/hooks/fix_wave_read_permits_breaks.json
+fix-wave-read-permits  hunk next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py
+fix-wave-read-permits  hunk next/plugins/vsdd-factory/py/vsdd/hooks/registry.py
+fix-wave-read-permits  hunk rewrite/spec/rules/auto-allow.md
+fix-wave-read-permits  hunk rewrite/spec/topics/tool-call-approval.md
+fix-wave-read-permits  hunk next/tests/hooks/test_auto_allow_grammar.py
+fix-wave-read-permits  hunk next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py
+
+# co-final-product-112, at its report (19:44 on 2026-12-06): the two files its second pass changed off its lines (co-final-product-112-C2-1); every other holder of either file is landed (team-core, team-sync; lint, fix-spec-assessments, fix-staging-paths, release-tools) and no unit at work or waiting changes either (U/.orch/sweeps/holders_of.py at 19:27).
+co-final-product-112  hunk rewrite/spec/schemas/clone.schema.json
+co-final-product-112  hunk next/tests/lint/test_seam_2_schema_names.py
