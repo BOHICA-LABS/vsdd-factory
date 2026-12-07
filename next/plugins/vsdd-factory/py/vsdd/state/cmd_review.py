@@ -99,8 +99,11 @@ def _render_findings(unit: str, verdict: dict, notice: str) -> str:
     ``Advisory:`` or ``Deferred:`` sub-heading for every list of the verdict
     that is not empty, with one line per finding under it — and ``- none.``
     when no list is (commands/review-show.md). A hidden walled finding
-    prints as ``- walled:<hex> [<severity>] details are inside the holdout
-    wall``."""
+    prints as ``- walled:<hex> [<severity>] `` with the packet's one wall
+    line, ``surveys.packet.WALL_LINE`` (topics/walled-findings.md), so the
+    two print the same words (fix-spec-close-packet-C2-4)."""
+    from .surveys.packet import WALL_LINE
+
     lines = [f"Findings of {unit}:"]
     sections = (
         ("Blocking:", verdict.get("blocking") or []),
@@ -117,7 +120,7 @@ def _render_findings(unit: str, verdict: dict, notice: str) -> str:
             key = str(finding.get("key", ""))
             severity = str(finding.get("severity", ""))
             if finding.get("walled") or key.startswith("walled:"):
-                lines.append(f"- {key} [{severity}] details are inside the holdout wall")
+                lines.append(f"- {key} [{severity}] {WALL_LINE}")
             else:
                 lines.append(f"- {key} [{severity}] {finding.get('title', '')}")
     if not printed:

@@ -252,9 +252,11 @@ def _stuck_lines(root, run: str) -> list[str]:
     ``StoreError``, an ``OSError`` or a ``ValueError``) every key of the
     line is its walled key — the wall fails closed, any other fault
     rising. One limit of the walk: a step record of the run's workflow, of
-    any subject, that does not parse or fails its schema takes the
-    left-open lines out of the packet — the walk raises for the whole
-    list — as one of the run's own subject's records does on the base.
+    any subject, that does not parse or fails its schema takes BOTH
+    left-open lines out of the packet — the own loop's and the scenario
+    review's — because both walks read the workflow's whole list (the walk
+    raises for the whole list); before this unit's third round a record
+    took out only the line of the loop whose subject holds it.
     Read from the run's own record, the verdict store and the step
     records; what the store does not hold prints no line."""
     from ..store import StoreError, root_of
@@ -369,9 +371,11 @@ def _last_pass_findings(project, workflow: str, subject: str
     line and never counted for the highest pass; the highest pass, and of
     each name the latest attempt, are the run's own subject's. A step
     record of the workflow, of any subject, that does not parse or fails
-    its schema raises for the whole list, and the caller takes the
-    left-open lines out of the packet (as on the base for the run's own
-    subject's)."""
+    its schema raises for the whole list, and the caller takes both
+    left-open lines — the own loop's and the scenario review's — out of
+    the packet, because both walks read the whole list; before this
+    unit's third round a record took out only the line of the loop whose
+    subject holds it."""
     from .. import verdicts
     from ..steps import steps_list
 
@@ -542,10 +546,12 @@ def _scrubbed_summary(summary: str, root) -> str:
 
 #: The words a walled finding's line carries in place of its title
 #: (topics/walled-findings.md: the walled key and the severity only, with
-#: this line). The packet's one constant of the line; ``vsdd review show``
-#: (state/cmd_review.py::_render_findings, another unit's file) still
-#: spells it as a literal of its own, and a test ties the two until it
-#: reads this name (fix-spec-close-packet-C1-4).
+#: this line). The one constant of the line for the packet and for
+#: ``vsdd review show`` (state/cmd_review.py::_render_findings reads this
+#: name when it prints a walled finding, so the two move together;
+#: fix-spec-close-packet-C2-4). A copy stands as
+#: state/surveys/verify.py::_WALL_LINE, tied by
+#: tests/unit/test_fix_release_decision_ref.py.
 WALL_LINE = "details are inside the holdout wall"
 
 #: The review loops each judged frame's close reads, in the order they run

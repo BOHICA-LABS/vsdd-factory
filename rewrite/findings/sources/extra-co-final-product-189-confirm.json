@@ -1,0 +1,22 @@
+[
+  {
+    "id": "co-final-product-189-C1-1",
+    "origin": "co-final-product-189, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_fix_spec_close_packet.py (::test_the_wall_line_is_the_one_review_show_prints, docstring); next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py (the comment above WALL_LINE)",
+    "problem": "Caused by the fix of fix-spec-close-packet-C2-4. Two texts about where the wall line lives no longer match the code. (1) The tie test was kept unchanged, and its docstring still says ``vsdd review show`` 'still spells the line as a literal of its own (state/cmd_review.py, another unit's file), so the two are tied here until it reads the constant'. Since this round, cmd_review.py::_render_findings imports surveys.packet.WALL_LINE and prints f'- {key} [{severity}] {WALL_LINE}', so that sentence is false. (2) The new comment above WALL_LINE in packet.py says 'The packet's one constant of the line, and its one home'. The same words also stand as state/surveys/verify.py::_WALL_LINE (line 357, tied to packet.WALL_LINE by tests/unit/test_fix_release_decision_ref.py lines 1306-1317) and as a literal in state/surveys/outcome.py line 410 ('(details are inside the holdout wall)'). So 'its one home' claims more than the code bears. No printed line is wrong: `vsdd review show` prints byte for byte as on the base 252cd7fd. The confirmer played five calls through both trees' bin/vsdd on one world, and every one was identical.",
+    "proposed_resolution": "Words only; no code, no test, no row. (1) In test_fix_spec_close_packet.py::test_the_wall_line_is_the_one_review_show_prints, replace the docstring's second clause with: since fix-spec-close-packet-C2-4, cmd_review.py::_render_findings reads packet.WALL_LINE, and this test holds that review show's walled line is that constant's (the read's own guard is ::test_review_show_prints_the_packets_wall_line, break FSCP-27). (2) In packet.py, change the comment above WALL_LINE to 'The one constant of the line for the packet and for ``vsdd review show`` (state/cmd_review.py::_render_findings reads this name)', dropping 'and its one home'. Optionally name state/surveys/verify.py::_WALL_LINE as a copy tied by test_fix_release_decision_ref.py. Before the change, check that no *_breaks.json row anchors on these comment lines. On 252cd7fd plus this round's mark, FSCP-24 anchors only on the WALL_LINE assignment line.",
+    "packages": ["G3", "S3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-189-C1-2",
+    "origin": "co-final-product-189, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_fix_stuck_packet_wall.py (::test_a_corrupt_record_of_any_subject_takes_the_left_open_lines_out, docstring, lines 644-649)",
+    "problem": "Not caused by this round; this file is not on co-final-product-189's lines (the round's notes say it is read and run, not changed). This test's docstring compares with the base in the same wrong way that fix-stuck-packet-wall-r3-C1-2 corrected in packet.py::_stuck_lines and ::_last_pass_findings. It says such a record takes the left-open lines out 'as one of the run's own subject's records does on the base'. Before the unit's third round, a record of the run's own subject took out only the own loop's line, and the scenario review's line stood. The confirmer measured this in a scratch clone of mark 85a835f by narrowing _last_pass_findings' walk back to steps_list(project, workflow=workflow, subject=subject). In the case [own-no-json] of ::test_a_corrupt_record_beside_an_intact_scenario_pass_takes_both_lines_out, the packet then read '- the scenario review's last pass left open: walled:3dbb51338a3a'. On the mark, both lines go.",
+    "proposed_resolution": "Words of one test docstring; no assertion moves. In test_fix_stuck_packet_wall.py::test_a_corrupt_record_of_any_subject_takes_the_left_open_lines_out, replace 'as one of the run's own subject's records does on the base' with 'both walks read the workflow's whole list; before the unit's third round such a record took out only the line of the loop whose subject holds it', as packet.py's two docstrings now say. Make it in the next round that holds this file's lines. The rows r3-c1-2-corrupt-record-catch-dropped and r3-c1-2-scenario-part-catch-narrowed anchor on packet.py, not on this docstring, so they stand.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  }
+]

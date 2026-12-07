@@ -349,6 +349,31 @@ def test_a_held_spec_writes_no_verdict_into_its_open_closure(tmp_path, monkeypat
     assert verdicts.summary(root, "", workflow="spec") is not None
 
 
+def test_a_frame_of_no_review_loop_writes_no_verdict(tmp_path):
+    """fix-spec-close-packet-C2-2: the guard stands. A stand-in context
+    whose frame is the hub's multi — a row of no loop in REVIEW_LOOPS (the
+    multi frame has no checkpoint_closure of its own) with ``closed=True``
+    — writes no verdict into its closure and no error into its errors.
+    Under the break ``FSCP-26`` (the guard dropped) the hook reads
+    ``loops[0]`` of none and this test fails."""
+    from types import SimpleNamespace
+
+    from vsdd.state.cycles import closure_read, closure_update
+    from vsdd.state.surveys import multi
+    from vsdd.state.surveys.packet import review_loops, store_review_verdict
+
+    root = spp.make(tmp_path)
+    closure_update(root, spp.CYCLE, "multi", "", lambda record: None)
+    ctx = SimpleNamespace(root=root, subject="", cycle=spp.CYCLE, errors=[],
+                          closed=True, frame=multi.FRAME)
+    assert review_loops(ctx) == []
+    store_review_verdict(ctx)
+    assert ctx.errors == [], ctx.errors
+    closure = closure_read(root, spp.CYCLE, "multi", "") or {}
+    assert closure.get("state") == "open", closure
+    assert "verdict" not in closure, closure
+
+
 #: Two findings of the scenario loop, located in the holdout wall and raised
 #: by the scenario-reviewer (walled twice over: topics/walled-findings.md).
 HIDDEN_ONE = "scenarios:hs-001-two-readings"
@@ -525,15 +550,33 @@ def test_a_loop_neither_converged_nor_capped_is_named_in_the_summary(tmp_path, m
 
 def test_the_wall_line_is_the_one_review_show_prints():
     """fix-spec-close-packet-C1-4 (2): the packet's wall line is one
-    constant, packet.WALL_LINE; ``vsdd review show`` still spells the line
-    as a literal of its own (state/cmd_review.py, another unit's file), so
-    the two are tied here until it reads the constant."""
+    constant, packet.WALL_LINE; since fix-spec-close-packet-C2-4,
+    cmd_review.py::_render_findings reads packet.WALL_LINE, and this test
+    holds that review show's walled line is that constant's (the read's
+    own guard is ::test_review_show_prints_the_packets_wall_line, break
+    FSCP-27)."""
     from vsdd.state.cmd_review import _render_findings
     from vsdd.state.surveys.packet import WALL_LINE
 
     text = _render_findings("spec", {"blocking": [
         {"key": "walled:0123456789ab", "severity": "high", "walled": True}]}, "")
     assert f"- walled:0123456789ab [high] {WALL_LINE}" in text.splitlines(), text
+
+
+def test_review_show_prints_the_packets_wall_line(monkeypatch):
+    """fix-spec-close-packet-C2-4: ``vsdd review show`` reads the packet's
+    one constant for the wall line, no literal of its own — the constant
+    moved here moves review show's walled line with it. Under the break
+    ``FSCP-27`` (the literal back) the moved constant reaches no printed
+    line and this test fails."""
+    from vsdd.state import cmd_review
+    from vsdd.state.surveys import packet
+
+    monkeypatch.setattr(packet, "WALL_LINE", "the wall line of this test")
+    text = cmd_review._render_findings("spec", {"blocking": [
+        {"key": "walled:0123456789ab", "severity": "high", "walled": True}]}, "")
+    assert "- walled:0123456789ab [high] the wall line of this test" \
+        in text.splitlines(), text
 
 
 def test_forty_open_findings_fit_the_packet(tmp_path, monkeypatch):

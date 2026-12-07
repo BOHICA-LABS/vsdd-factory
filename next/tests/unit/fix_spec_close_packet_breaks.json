@@ -253,10 +253,9 @@
     "old": "WALL_LINE = \"details are inside the holdout wall\"\n",
     "new": "WALL_LINE = \"details are walled\"\n",
     "tests": [
-      "tests/unit/test_fix_spec_close_packet.py::test_the_wall_line_is_the_one_review_show_prints",
       "tests/unit/test_fix_spec_close_packet.py::test_a_walled_finding_is_its_walled_key_and_severity"
     ],
-    "why": "C1-4 (2): the wall line drifted from the one vsdd review show prints and topics/walled-findings.md names"
+    "why": "C1-4 (2): the wall line drifted from the one vsdd review show prints and topics/walled-findings.md names (brought level for fix-spec-close-packet-C2-4: since cmd_review reads the constant, the tie test moves with this break by design and its own break is FSCP-27)"
   },
   {
     "id": "FSCP-25",
@@ -267,5 +266,25 @@
       "tests/unit/test_hub_run_repos.py::test_remedies"
     ],
     "why": "the report's repair: the hub's landed remedy test hands the close a stand-in context; without the frame every real context carries, close_review cannot read the frame's loops (the second pass took the frameless fallback out, C1-4 (1a), and no line of the round ran this file)"
+  },
+  {
+    "id": "FSCP-26",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py",
+    "old": "    loops = review_loops(ctx)\n    if not loops:\n        return\n",
+    "new": "    loops = review_loops(ctx)\n",
+    "tests": [
+      "tests/unit/test_fix_spec_close_packet.py::test_a_frame_of_no_review_loop_writes_no_verdict"
+    ],
+    "why": "C2-2: the guard for a frame of no review loop dropped: a stand-in context whose frame is the hub's multi (no row of REVIEW_LOOPS, closed) must write no verdict into its closure"
+  },
+  {
+    "id": "FSCP-27",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/cmd_review.py",
+    "old": "                lines.append(f\"- {key} [{severity}] {WALL_LINE}\")\n",
+    "new": "                lines.append(f\"- {key} [{severity}] details are inside the holdout wall\")\n",
+    "tests": [
+      "tests/unit/test_fix_spec_close_packet.py::test_review_show_prints_the_packets_wall_line"
+    ],
+    "why": "C2-4: the literal back beside the packet's constant: review show's walled line must read the constant, so the two move together"
   }
 ]
