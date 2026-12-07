@@ -647,3 +647,7 @@ team-delivery  hunk next/tests/lint/test_proof_team_page.py
 # team-delivery, the tests-only repair at its sync round's report (ORCH-1018, ORCH-1019; 2026-12-06): two landed test files nobody else holds (U/.orch/sweeps/holders_of.py).
 team-delivery  hunk  next/tests/unit/test_story_rest_seams.py
 team-delivery  hunk  next/tests/unit/hub_deliver_breaks.json
+
+# team-delivery, the repair of its join's red (team-delivery-J1 and team-delivery-J2; found at 22:27 on 2026-12-06, repaired by a fork at 22:36): two landed tests pin what the unit's plan changes (the gh double's rows; the adversary's task line of the wave script); both files are held by nobody (U/.orch/sweeps/holders_of.py at 22:33).
+team-delivery  hunk next/tests/unit/test_delivery_pr_double.py
+team-delivery  hunk next/tests/unit/test_fix_story_owner_sentence.py
