@@ -6462,3 +6462,6 @@ co-final-product-137  hunk next/tests/unit/co_final_product_42_breaks.json
 # Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
 co-final-spec-12  own  rewrite/findings/outcomes/co-final-spec-12*.json
 co-final-spec-12  hunk rewrite/spec/topics/hotfix-cycle.md
+
+# co-final-product-118, its further pass (the report of 2026-12-06, ORCH-1031): a landed test of team-handoff plants a git fault at 'the second call' of artifacts.changed_paths, which the unit's sync now calls once more; held by nobody (U/.orch/sweeps/holders_of.py at 21:06).
+co-final-product-118  hunk next/tests/unit/test_team_handoff_release.py
