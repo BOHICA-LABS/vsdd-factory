@@ -6,11 +6,11 @@ from __future__ import annotations
 from ..cli.dispatch import Command, Reply, Refuse
 from .store import StoreCorrupt
 
-#: The remedy of the unreadable-record refusal, measured to hold (ORCH-849):
-#: a person repairs or removes the record by hand and both doors answer
-#: again; ``vsdd status`` runs on such a project and names the record among
-#: its problems, ``vsdd doctor`` runs but names no record — so the remedy
-#: says what the measure bears and no more.
+#: The remedy of the unreadable-record refusal, measured to hold
+#: (ORCH-849, ORCH-1051): a person repairs or removes the record by hand
+#: and the three doors answer again; ``vsdd status`` runs on such a project
+#: and names the record among its problems, ``vsdd doctor`` runs but names
+#: no record — so the remedy says what the measure bears and no more.
 UNREADABLE_REMEDY = (
     "repair or remove the record named by hand;"
     " vsdd status lists what the project cannot read"
@@ -18,16 +18,17 @@ UNREADABLE_REMEDY = (
 
 
 def unreadable_record(label: str, exc) -> Reply:
-    """The named refusal both doors of the catalogue answer for a store
-    record the computed statuses read and cannot read (ORCH-849): exit 1,
-    the fault's own text with the file it names, and a remedy. It takes the
-    form of the family's exit-1 store-fault answer,
-    ``cmd_claim_release._fault`` (its data keys ``error`` and ``remedy``
-    stand; the other family members raise ``Refuse``, the usage exit 2 the
-    finding declines); with ``--json`` the dispatcher answers the same
-    refusal as data. The view keeps raising toward every other caller — no
-    gate's verdict moves. ``label`` is the door's own words that head the
-    text (``coverage``, or ``list <kind>``)."""
+    """The named refusal the three doors of the catalogue answer for a
+    store record the computed statuses read and cannot read
+    (ORCH-849, ORCH-1051): exit 1, the fault's own text with the file it
+    names, and a remedy. It takes the form of the family's exit-1
+    store-fault answer, ``cmd_claim_release._fault`` (its data keys
+    ``error`` and ``remedy`` stand; the other family members raise
+    ``Refuse``, the usage exit 2 the finding declines); with ``--json`` the
+    dispatcher answers the same refusal as data. The view keeps raising
+    toward every other caller — no gate's verdict moves. ``label`` is the
+    door's own words that head the text (``coverage``, ``list <kind>`` or
+    ``refs``)."""
     answer = {
         "ok": False,
         "error": str(exc),

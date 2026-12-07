@@ -54,7 +54,7 @@
    "tests/unit/test_fix_descoped_contract_readers.py::test_list_story_answers_an_unreadable_record_with_the_named_refusal[text]",
    "tests/unit/test_fix_descoped_contract_readers.py::test_list_story_answers_an_unreadable_record_with_the_named_refusal[json]"
   ],
-  "why": "the remedy is defined once, in the shared refusal builder both doors use (co-final-product-123-C1-3): a change to the one string must move both doors or neither, and any of the four door tests holds it"
+  "why": "the remedy is defined once, in the shared refusal builder the three doors use (co-final-product-123-C1-3): a change to the one string must move the three doors or none of them, and any of the four door tests holds it"
  },
  {
   "id": "cfp174-refs-catch-taken-out",
