@@ -1,0 +1,12 @@
+[
+ {
+  "id": "co-final-product-168-C2-1",
+  "origin": "co-final-product-168, confirmation",
+  "severity": "minor",
+  "where": "next/tests/workflows/flag_scenario.mjs",
+  "problem": "Caused by the fix (round 0285c7ff). The canned story units of moved, enablePending and withdraw were given `dirty: true` to satisfy the differential tie. That is the survey's value at the tests' end state, after the gates. The canned survey stands for the relay at the start of the story run: it is the first call, and the canned position is 'ready'. At that state the real `vsdd survey story` prints dirty false in all three worlds (measured on mark 0285c7ff with FD.make_story_world(change='withdraw'|'enable', world='red') and make_moved_world, surveyed before any gate). So each canned unit now carries a relay answer the real tool prints otherwise at that state, and no test fails. The canned runs changed with it: `node tests/workflows/flag_scenario.mjs dump <moved|enablePending|withdraw>` now gives the 'tests #1' prompt the sentence 'Earlier work on this step may be on disk, some of it uncommitted. Check before redoing it.' (story.js, `o.dirty`). At mark 20617038 flag_scenario.mjs had no dirty cell, and that prompt did not carry the sentence.",
+  "proposed_resolution": "This is settled by WR-flags-duties-b-4 part 1's change of approach. In test_flags_duties_real.py, take the real `vsdd survey story --subject S-9.01 --wait 120` at the relay's own state: right after FD.make_story_world / make_moved_world, before the first gate, in the same world or in a twin built by the same builder. Hand that answer to _tie_story_unit. Remove 'position' and 'open_findings' from WORLD_BOUND_UNIT_KEYS, and update the comment. In flag_scenario.mjs, drop `dirty: true` from the three canned story units, which gives back the measured false. Keep the measured `blocked` shape, add `open_findings: []`, and correct the comment over FLAG_SCENARIOS that says the dirty cell was measured 'after the gates'. Rows in next/tests/unit/flags_duties_breaks.json, added by loading, appending and dumping (plain dump): withdraw's canned unit given `dirty: true`, and withdraw's canned unit given `open_findings: ['a finding the survey never prints']`, each held by tests/unit/test_flags_duties_real.py::test_rl_withdraw. Bring the four rows anchored on the withdraw unit level (their old and new only).",
+  "packages": ["F4"],
+  "on_slice_path": false
+ }
+]

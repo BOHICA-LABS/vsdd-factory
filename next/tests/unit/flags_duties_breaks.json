@@ -726,8 +726,8 @@
  {
   "id": "fd-b-close-canned",
   "file": "next/tests/workflows/flag_scenario.mjs",
-  "old": "        decisions: [{ id: 'merge.flag-checkout-v2', kind: 'merge', summary: 'remove flag checkout_v2: is it on for everyone?' }],",
-  "new": "        decisions: [{ id: 'merge.flag-checkout-v2@C-1', kind: 'merge', summary: 'a summary the checkpoint never prints' }],",
+  "old": "        decisions: [{ id: 'merge.flag-checkout_v2', kind: 'merge', summary: 'remove flag checkout_v2: is it on for everyone?' }],",
+  "new": "        decisions: [{ id: 'merge.flag-checkout_v2@C-1', kind: 'merge', summary: 'a summary the checkpoint never prints' }],",
   "tests": [
    "tests/unit/test_flags_duties_real.py::test_rl_removal_human"
   ],
@@ -751,7 +751,8 @@
   "old": "row[\"fixes\"] = [fkey]  # an array of the key: the story-unit schema's cell",
   "new": "row[\"fixes\"] = fkey  # fd-b: the string again",
   "tests": [
-   "tests/unit/test_flags_duties_real.py::test_rl_removal_auto_replay_schema"
+   "tests/unit/test_flags_duties_real.py::test_rl_removal_auto_replay_schema",
+   "tests/unit/test_flags_duties_real.py::test_rl_removal_human"
   ],
   "runner": "pytest",
   "why": "widen-flags-duties-b-r2-C1-2: the cleanup row's array is what the story-unit schema reads; the string back, the real new-fix answer replayed as the overlay trips the schema ('result of · new-fix.units[0].fixes: expected an array') and the twin fails."
@@ -803,8 +804,8 @@
  {
   "id": "fd-b-withdraw-unit-canned",
   "file": "next/tests/workflows/flag_scenario.mjs",
-  "old": "      unit: storyUnit({ kind: 'fix', tests_method: 'regression-test', impl_method: 'fix-findings',\n                        review_items: ['flag-removed:checkout_v2'] }),",
-  "new": "      unit: storyUnit({ kind: 'fix', tests_method: 'regression-test', impl_method: 'fix-findings',\n                        review_items: ['flag-removed:checkout_v2', 'an item the survey never prints'] }),",
+  "old": "      unit: storyUnit({ kind: 'fix', tests_method: 'regression-test', impl_method: 'fix-findings',\n                        blocked: { decision: '', kind: '', open: false },\n                        dirty: true,\n                        review_items: ['flag-removed:checkout_v2'] }),",
+  "new": "      unit: storyUnit({ kind: 'fix', tests_method: 'regression-test', impl_method: 'fix-findings',\n                        blocked: { decision: '', kind: '', open: false },\n                        dirty: true,\n                        review_items: ['flag-removed:checkout_v2',\n                                     'an item the survey never prints'] }),",
   "tests": [
    "tests/unit/test_flags_duties_real.py::test_rl_withdraw"
   ],
@@ -814,8 +815,8 @@
  {
   "id": "fd-b-oweds-story-unit-out",
   "file": "next/tests/workflows/flag_scenario.mjs",
-  "old": "    owed: { unit: 'survey-build' },\n    scenario: {\n      unit: storyUnit({ kind: 'fix', tests_method: 'regression-test', impl_method: 'fix-findings',",
-  "new": "    scenario: {\n      unit: storyUnit({ kind: 'fix', tests_method: 'regression-test', impl_method: 'fix-findings',",
+  "old": "    toolJson: toolJsonOf(['unit']),\n    scenario: {\n      unit: storyUnit({ kind: 'fix', tests_method: 'regression-test', impl_method: 'fix-findings',",
+  "new": "    toolJson: toolJsonOf([]),\n    scenario: {\n      unit: storyUnit({ kind: 'fix', tests_method: 'regression-test', impl_method: 'fix-findings',",
   "tests": [
    "tests/workflows/flag.test.mjs"
   ],
@@ -825,7 +826,7 @@
  {
   "id": "fd-b-oweds-feature-units-out",
   "file": "next/tests/workflows/flag_scenario.mjs",
-  "old": "    owed: { units: 'survey-build' },",
+  "old": "    owed: { units: 'a feature world whose survey answers a unit (a unit still to come, or the close-out)' },",
   "new": "",
   "tests": [
    "tests/workflows/flag.test.mjs"
@@ -836,8 +837,8 @@
  {
   "id": "fd-b-enp-close-word",
   "file": "next/tests/workflows/flag_scenario.mjs",
-  "old": "      close: CLOSED('blocked'),",
-  "new": "      close: CLOSED('partial'),",
+  "old": "        ok: true, error: '', status: 'partial', progress: true, decisions: [],",
+  "new": "        ok: true, error: '', status: 'blocked', progress: true, decisions: [],",
   "tests": [
    "tests/workflows/flag.test.mjs"
   ],
@@ -858,7 +859,7 @@
  {
   "id": "fd-b-removalhuman-decision-id",
   "file": "next/tests/workflows/flag_scenario.mjs",
-  "old": "        decisions: [{ id: 'merge.flag-checkout-v2', kind: 'merge', summary: 'remove flag checkout_v2: is it on for everyone?' }],",
+  "old": "        decisions: [{ id: 'merge.flag-checkout_v2', kind: 'merge', summary: 'remove flag checkout_v2: is it on for everyone?' }],",
   "new": "        decisions: [{ id: 'merge.flag-an-id-the-checkpoint-never-prints@nowhere', kind: 'merge', summary: 'remove flag checkout_v2: is it on for everyone?' }],",
   "tests": [
    "tests/unit/test_flags_duties_real.py::test_rl_removal_human"
@@ -1081,5 +1082,72 @@
    "tests/unit/test_flags_duties_leg.py::test_wb_flags_duties_1_a_boolean_default_is_writable_and_parseable"
   ],
   "why": "WB-flags-duties-1, cut by ORCH-360: F-RECORD parses the text of the two words as a boolean. Tied again (the boolean branch back to a parsed boolean alone), the overlay's record, which carries the text the write judge takes, draws F-RECORD's default_type finding and the knot's test no longer finds the text parseable."
+ },
+ {
+  "id": "fd-b-withdraw-unit-criticality",
+  "file": "next/tests/workflows/flag_scenario.mjs",
+  "old": "      unit: storyUnit({ kind: 'fix', tests_method: 'regression-test', impl_method: 'fix-findings',\n                        blocked: { decision: '', kind: '', open: false },\n                        dirty: true,\n                        review_items: ['flag-removed:checkout_v2'] }),",
+  "new": "      unit: storyUnit({ kind: 'fix', tests_method: 'regression-test', impl_method: 'fix-findings',\n                        blocked: { decision: '', kind: '', open: false },\n                        dirty: true,\n                        criticality: 'low',\n                        review_items: ['flag-removed:checkout_v2'] }),",
+  "tests": [
+   "tests/unit/test_flags_duties_real.py::test_rl_withdraw"
+  ],
+  "runner": "pytest",
+  "why": "WR-flags-duties-b-4: rl::withdraw holds the canned survey unit equal to the real `vsdd survey story` answer on kind, criticality, review_items, tests_method, impl_method and fixes; a criticality the tool does not write is caught by the tie."
+ },
+ {
+  "id": "fd-b-enablePending-close-decision",
+  "file": "next/tests/workflows/flag_scenario.mjs",
+  "old": "        ok: true, error: '', status: 'partial', progress: true, decisions: [],",
+  "new": "        ok: true, error: '', status: 'partial', progress: true,\n        decisions: [{ id: 'no-decision-the-tool-opens', kind: 'spec' }],",
+  "tests": [
+   "tests/unit/test_flags_duties_real.py::test_rl_enable_pending"
+  ],
+  "runner": "pytest",
+  "why": "WR-flags-duties-b-4: enablePending's close is the relay of the dictated `checkpoint story`, tied word for word with the real answer; a decision the tool never opens at this state is caught by the tie."
+ },
+ {
+  "id": "fd-b-required-readinesslacks-undeclared",
+  "file": "next/tests/workflows/flag_scenario.mjs",
+  "old": "    scenario: {\n      schedules: [",
+  "new": "    scenario: {\n      readinessLacks: ['a lack the gate never prints'],\n      schedules: [",
+  "tests": [
+   "tests/workflows/flag.test.mjs"
+  ],
+  "runner": "node",
+  "why": "WR-flags-duties-b-4: the relays are derived from each run itself — the key deleted, the reduced run laid beside the full run's; the undeclared readinessLacks answers the gate plan relay's lack list, and fs::names fails naming the undeclared relay."
+ },
+ {
+  "id": "fd-b-removalhuman-id-hyphen",
+  "file": "next/tests/workflows/flag_scenario.mjs",
+  "old": "        decisions: [{ id: 'merge.flag-checkout_v2', kind: 'merge', summary: 'remove flag checkout_v2: is it on for everyone?' }],",
+  "new": "        decisions: [{ id: 'merge.flag-checkout-v2', kind: 'merge', summary: 'remove flag checkout_v2: is it on for everyone?' }],",
+  "tests": [
+   "tests/unit/test_flags_duties_real.py::test_rl_removal_human"
+  ],
+  "runner": "pytest",
+  "why": "WR-flags-duties-b-4, part 5: the canned close's decision id is the real checkpoint's id, lifecycle's unit_of stem keeping the key's underscore ('merge.flag-checkout_v2'); the hyphen form the canned rounds carried and the tool never prints is caught by the whole-decision tie in rl::removal_human."
+ },
+ {
+  "id": "fd-b-withdraw-unit-guidance",
+  "file": "next/tests/workflows/flag_scenario.mjs",
+  "old": "      unit: storyUnit({ kind: 'fix', tests_method: 'regression-test', impl_method: 'fix-findings',\n                        blocked: { decision: '', kind: '', open: false },\n                        dirty: true,\n                        review_items: ['flag-removed:checkout_v2'] }),",
+  "new": "      unit: storyUnit({ kind: 'fix', tests_method: 'regression-test', impl_method: 'fix-findings',\n                        blocked: { decision: '', kind: '', open: false },\n                        dirty: true,\n                        guidance: 'a guidance line the survey never prints',\n                        review_items: ['flag-removed:checkout_v2'] }),",
+  "tests": [
+   "tests/unit/test_flags_duties_real.py::test_rl_withdraw"
+  ],
+  "runner": "pytest",
+  "why": "WR-flags-duties-b-4, part 2: rl::withdraw holds the canned survey unit against the real `vsdd survey story` answer on every key either side carries but the world-bound ones (_tie_story_unit, no chosen list); a guidance line the tool does not print is caught by the tie."
+ },
+ {
+  "id": "fd-b-removalauto-reviewitem-hyphen",
+  "file": "next/tests/workflows/flag_scenario.mjs",
+  "old": "        review_items: ['flag-removed:checkout_v2'],\n        fixes: [REMOVAL_FINDING_KEY],",
+  "new": "        review_items: ['flag-removed:checkout-v2'],\n        fixes: [REMOVAL_FINDING_KEY],",
+  "tests": [
+   "tests/unit/test_flags_duties_real.py::test_rl_removal_auto",
+   "tests/unit/test_flags_duties_real.py::test_rl_removal_auto_checkout_v2_verbatim"
+  ],
+  "runner": "pytest",
+  "why": "co-final-product-168-C1-2: the canned removalAuto unit's review item is the real one verbatim — the hyphen spelling the tool never prints fails the removeme tie of rl::removal_auto today, and the checkout_v2 verbatim twin once lifecycle quotes the key (co-final-product-168-C1-3) and the twin runs as a plain test."
  }
 ]

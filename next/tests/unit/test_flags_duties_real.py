@@ -14,8 +14,8 @@ declaration (WR-flags-duties-b-4).
 `rl::approval` runs since `flags-approve` landed: the checkpoint's close
 of its run is the canned answer (a declared tie now), and the next
 survey's fill turns the flags on.
-On the tree this file stands on the expected-failure twins are all
-resolved and run as plain tests: the F-ON half of `rl::moved` against a
+On the tree this file stands every expected-failure twin but one is
+resolved and runs as a plain test: the F-ON half of `rl::moved` against a
 cycle baseline record (WR-flags-duties-b-2 / F2-2, repaired by the landed
 flags-story), the withdrawal's passing red record and its last-read green
 (WR-flags-duties-b-1 and WB-flags-duties-b-2, repaired by the landed
@@ -23,7 +23,9 @@ flags-story, the withdrawal exempted in F-USED), the cleanup story's green
 pass (WR-flags-duties-b-F1-1, repaired by the landed scoping of s1), the
 real new-fix answer's schema trip (WR-flags-duties-b-C1-2, repaired by
 flags-lifecycle's array) and the checkpoint without a cycle
-(WR-flags-duties-b-8, whose premise was the test world's empty cycle).
+(WR-flags-duties-b-8, whose premise was the test world's empty cycle). The
+outstanding one is ``test_rl_removal_auto_checkout_v2_verbatim``, which
+waits on lifecycle's bare cleanup key (co-final-product-168-C1-3).
 """
 
 from __future__ import annotations
@@ -36,33 +38,44 @@ import re
 import subprocess
 import tempfile
 
+import pytest
 
 from . import flags_duties_project as FD
 from . import flags_story_project as WORLD
 
 SCENARIO_MJS = FD.PROJECT_ROOT / "tests" / "workflows" / "flag_scenario.mjs"
 
-#: The (scenario, key) pairs the `rl` half replays the real answer into:
-#: the canned answers that are the real tool's own JSON. One test holds the
-#: table equal to the scenario module's own `toolJson` declaration, and
-#: every replay of the measured half goes through ``_dump``, which checks
-#: its pairs against that declaration (WR-flags-duties-b-4).
+#: The (scenario, key) pairs the `rl` half holds against the real answer:
+#: the canned answers that are the real tool's own JSON, fed back as the
+#: overlay of ``dump <name> <file>`` or held equal to the real answer key
+#: for key (the survey units). One test holds the table equal to the
+#: scenario module's own `toolJson` declaration, and every replay of the
+#: measured half goes through ``_dump``, which checks its pairs against
+#: that declaration (WR-flags-duties-b-4).
 TIES = {
     ("required", "schedules"),
     ("approval", "close"),
     ("enable", "routes"),
+    ("enablePending", "unit"),
+    ("enablePending", "close"),
     ("removalHuman", "fixes"),
     ("removalHuman", "close"),
     ("removalAuto", "fixes"),
+    ("moved", "unit"),
+    ("withdraw", "unit"),
 }
 
 
-def _spell_removal(text: str) -> str:
-    """``text`` as the tool prints it for the scenario's flag: the removeme
-    world's key and decision stem respelled for ``checkout_v2``, the canned
-    worlds' flag (WR-flags-duties-b-4)."""
-    return (text.replace("flag-removeme", "flag-checkout-v2")
-                .replace("removeme", "checkout_v2"))
+def _spell_key(text: str) -> str:
+    """``text`` with the measured world's flag key spelled as the canned
+    scenarios' key. The removalAuto unit is measured on the ``removeme``
+    world: the ``checkout_v2`` world itself refuses — the drafted cleanup
+    story's frontmatter takes the key as a bare value and the story
+    record's subset refuses a bare value with an underscore (measured
+    2026-12-07; reported). The spelling touches the key only: no decision
+    stem enters a cleanup unit, so no ``flag-checkout-v2`` stem lie of the
+    deleted ``_spell_removal`` is kept."""
+    return text.replace("removeme", "checkout_v2")
 
 
 def _declared() -> dict:
@@ -85,11 +98,13 @@ def _declared() -> dict:
 
 def test_tool_json_declares_the_ties():
     """WR-flags-duties-b-4: the module's ``toolJson`` and this file's
-    ``TIES`` say the same thing — every pair the `rl` half replays is
-    declared, and every declared pair is replayed — and every canned relay
-    key a scenario holds is declared there or in ``owed``, which names the
-    unit that owns the shape (the survey answers and the story checkpoint's
-    end word: `survey-build`)."""
+    ``TIES`` say the same thing — every pair the `rl` half holds against
+    the real answer is declared, and every declared pair is held — and
+    every canned relay key a scenario holds is declared there or in
+    ``owed``, which names the unit that owns the shape (the feature
+    survey's units: a unit still to come, or the close-out — in this route
+    world the dictated survey of the queued change request answers the
+    queue's word, measured 2026-12-07)."""
     declared = _declared()
     pairs = {(name, key) for name, row in declared.items()
              for key in (row.get("toolJson") or ())}
@@ -98,10 +113,8 @@ def test_tool_json_declares_the_ties():
                                           for name, row in declared.items())
             if keys}
     assert owed == {
-        "moved": {"unit": "survey-build"},
-        "enable": {"units": "survey-build"},
-        "enablePending": {"close": "survey-build", "unit": "survey-build"},
-        "withdraw": {"unit": "survey-build"},
+        "enable": {"units": "a feature world whose survey answers a unit "
+                            "(a unit still to come, or the close-out)"},
     }, owed
 
 
@@ -164,6 +177,63 @@ def _step(dumped, name):
              if str(c["label"]).rsplit("·", 1)[-1].strip().startswith(name)]
     assert found, f"the dumped run has no {name} step: {[c['label'] for c in dumped['calls']]}"
     return found[-1]
+
+
+def _survey_story(root):
+    """The real ``vsdd survey story`` in a story world, as the dumped
+    scenario's clerk relay dictates it."""
+    code, survey_answer, err = FD.vsdd_json(root, "survey", "story",
+                                            "--subject", FD.STORY,
+                                            "--wait", "120")
+    assert code == 0 and survey_answer.get("ok") is True, (code, survey_answer, err)
+    return survey_answer
+
+
+#: The keys of a survey unit that are the world's own, named and measured
+#: in these worlds on 2026-12-07 (the withdraw, moved and enablePending
+#: runs, surveyed at the tests' end state): the story's identifiers and the
+#: worlds' paths — the story's id and its contract rows (``bcs``,
+#: ``bc_paths``), the worlds' worktree, tree, branch, base, head,
+#: story_path and demo_dir, and the story's evidence diff (``diff_patch``,
+#: the path of the last gate's diff record in the world) — which no canned
+#: scenario can carry (the scenarios' own story is S-1.01 behind BC-1.01.001,
+#: the worlds' is S-9.01 behind BC-1.00.001), and the real answer's
+#: open-findings cell, which the scenario's canned unit leaves off, and the
+#: story's evidence log (``test_output``, the path of the last gate's log in
+#: the world). The story's stage (``position``: 'green' after a passing
+#: green in moved and enablePending, 'red' at the withdrawal's refused
+#: green, measured 2026-12-07) cannot ride in a canned unit — the story
+#: script routes on it ('ready' is the canned world's dispatching state) —
+#: so it is excluded like the paths. The world's dirtiness at the survey is
+#: no exclusion: the canned units carry the measured ``dirty: true``. Every
+#: other key either side carries is compared by ``_tie_story_unit``: a key
+#: the canned unit holds that the real tool prints otherwise then fails,
+#: with no chosen list of keys.
+WORLD_BOUND_UNIT_KEYS = frozenset({
+    "id", "worktree", "tree", "branch", "base", "head", "story_path",
+    "bcs", "bc_paths", "demo_dir", "open_findings", "diff_patch",
+    "test_output", "position",
+})
+
+
+def _tie_story_unit(dumped, survey_answer):
+    """The canned survey unit held against the real one (WR-flags-duties-b-4,
+    the landed survey's tie): not a chosen list — every key either side
+    carries is compared, but the world-bound keys of
+    ``WORLD_BOUND_UNIT_KEYS`` (the worlds' paths and identifiers, measured
+    in these worlds), so a canned value the real tool prints otherwise
+    fails, whichever key it rides on."""
+    canned_units = _step(dumped, "survey")["result"].get("units") or []
+    assert canned_units, dumped
+    real_units = survey_answer.get("units") or []
+    assert len(real_units) == 1, survey_answer
+    canned, real = canned_units[0], real_units[0]
+    compared = ({key for key in real if key not in WORLD_BOUND_UNIT_KEYS}
+                | {key for key in canned if key not in WORLD_BOUND_UNIT_KEYS})
+    assert compared, (canned, real)
+    for key in sorted(compared):
+        assert canned.get(key) == real.get(key), (key, canned.get(key),
+                                                  real.get(key))
 
 
 def _on_plan_project(tmp_path):
@@ -320,7 +390,7 @@ def test_rl_enable_pending(tmp_path):
     # the canned survey unit's review items are the ones the real green
     # answer measured.
     dumped = _dump("enablePending")
-    assert dumped["result"]["status"] == "blocked", dumped
+    assert dumped["result"]["status"] == "partial", dumped
     implement = _step(dumped, "implement")["result"]
     pending_named = re.search(r"the pending test (\S+) is in the report",
                               " | ".join(lines))
@@ -328,21 +398,32 @@ def test_rl_enable_pending(tmp_path):
     pending_name = pending_named.group(1).rsplit("::", 1)[-1]
     assert pending_name in str(implement.get("summary", "")), (pending_name, implement)
     assert pending_name in str(dumped["result"].get("summary", "")), (pending_name, dumped)
-    canned_units = _step(dumped, "survey")["result"].get("units") or []
-    assert canned_units, dumped
-    assert (canned_units[0].get("review_items") or []) == real_items, (dumped, real_items)
-    # and the close is the checkpoint's own relay, but its word is owed to
-    # `survey-build` (WR-flags-duties-b-4): at this state — the gates'
-    # answers the scenario's blocked implementer stands for — the real
-    # checkpoint answers `partial` with the wave's next (measured on this
-    # tree, 2026-12-05), and no state of this world opens the blocked
-    # decision whose `blocked` word the canned run ends with. No replay of
-    # the close is tied; that it answers and opens no decision is what the
-    # canned decisions' emptiness stands for.
+    # the survey's unit answer is tied (WR-flags-duties-b-4): the canned
+    # unit is the real survey's unit, measured in this world — its review
+    # items the ones the real green answer measured.
+    _tie_story_unit(dumped, _survey_story(root))
+    canned_unit = _step(dumped, "survey")["result"]["units"][0]
+    assert canned_unit.get("review_items") == real_items, (canned_unit,
+                                                           real_items)
+    # and the close is the checkpoint's own relay, tied now that its owner
+    # has landed (WR-flags-duties-b-4): at this state — the gates' answers
+    # the scenario's blocked implementer stands for — the real checkpoint
+    # answers `partial` with the wave's next and no decision (measured on
+    # this tree, 2026-12-07), and the canned close is that answer word for
+    # word; the replayed real close ends the run as fs::enablePending
+    # asserts, the word the run returns (D1).
     code, close_answer, err = FD.vsdd_json(root, "checkpoint", "story",
                                            "--run", run)
     assert code == 0 and close_answer.get("status"), (code, close_answer, err)
-    assert close_answer.get("decisions") == [], close_answer
+    canned_close = _step(dumped, "close")["result"]
+    assert canned_close.get("status") == close_answer.get("status") == "partial", \
+        (canned_close, close_answer)
+    assert canned_close.get("decisions") == close_answer.get("decisions") == [], \
+        (canned_close, close_answer)
+    assert canned_close.get("next") == close_answer.get("next"), (canned_close,
+                                                                 close_answer)
+    replay = _dump("enablePending", {"close": [close_answer]})
+    assert replay["result"]["status"] == "partial", replay
 
 
 def test_rl_enable(tmp_path):
@@ -407,6 +488,39 @@ def test_rl_enable(tmp_path):
     replay = _dump("enable", {"routes": [route_answer]})
     assert replay["result"]["status"] == "done", replay
     assert "feature route --run" in _step(dumped, "route")["prompt"], dumped
+    # The survey's units answer stays owed: the dumped prompt of the survey
+    # step dictates its command, and in this route world the dictated
+    # survey of the queued change request answers the queue's word
+    # (measured 2026-12-07: exit 1, ok false, `queued: CR-001 starts when
+    # cycle c-1 closes`), so no unit is measured here — a feature world
+    # whose survey can answer a unit is a unit still to come, or the
+    # close-out (WR-flags-duties-b-4).
+    from vsdd.cli.dispatch import decode_text
+
+    dictated = re.search(r"^vsdd survey feature (.+)$",
+                         _step(dumped, "survey")["prompt"], re.MULTILINE)
+    assert dictated, _step(dumped, "survey")["prompt"]
+    args, tokens = [], dictated.group(1).split()
+    i = 0
+    while i < len(tokens):
+        one = tokens[i]
+        if one == "--request-uri" and i + 1 < len(tokens):
+            args += [one, decode_text(tokens[i + 1])]
+            i += 2
+            continue
+        if one == "--wait" and i + 1 < len(tokens):
+            args += [one, "120"]
+            i += 2
+            continue
+        if one != "--json":
+            args.append(one)
+        i += 1
+    code, survey_answer, err = FD.vsdd_json(route_root, "survey", "feature",
+                                            *args)
+    assert code == 1, (code, survey_answer, err)
+    assert survey_answer.get("ok") is False, survey_answer
+    assert "queued: CR-001 starts when cycle c-1 closes" in str(
+        survey_answer.get("error", "")), (survey_answer, err)
 
 
 BASE_BILL = '''"""The old behaviour, as the base report holds it."""
@@ -549,10 +663,11 @@ def test_rl_moved(tmp_path):
     assert dumped["result"]["status"] == "done", dumped
     assert "The implementer reports these frozen tests as wrong:" in _step(
         dumped, "test-defects")["prompt"], dumped
-    # and the canned survey unit's review items are the ones the real green
-    # answer measured (WR-flags-duties-b-4).
-    units = _step(dumped, "survey")["result"].get("units") or []
-    assert units and (units[0].get("review_items") or []) == real_items, (dumped, real_items)
+    # and the canned survey unit is the real survey's unit, measured in
+    # this world (WR-flags-duties-b-4): its review items are the ones the
+    # real green answer measured.
+    assert real_items == ["flag-off:checkout_v2"], (real_items, res)
+    _tie_story_unit(dumped, _survey_story(root))
     replay = _dump("moved", {"steps": {"implement": {
         "status": "blocked",
         "summary": "the frozen test test_bill asserts the old total",
@@ -656,12 +771,12 @@ def test_rl_withdraw(tmp_path):
     real_items = _cell(green).get("review_items")
     assert real_items == ["flag-removed:checkout_v2"], (code, green, err)
     # D3's tie: the canned withdraw story is done only when its
-    # flag-removed item is checked, as the real gates' words ask — the
-    # survey step's unit carries the list the real answer measured.
+    # flag-removed item is checked, as the real gates' words ask — and the
+    # survey step's unit is the real survey's unit, measured in this world
+    # (WR-flags-duties-b-4).
     dumped = _dump("withdraw")
     assert dumped["result"]["status"] == "done", dumped
-    units = _step(dumped, "survey")["result"].get("units") or []
-    assert units and (units[0].get("review_items") or []) == real_items, dumped
+    _tie_story_unit(dumped, _survey_story(root))
 
 
 def test_rl_withdraw_red_passes(tmp_path):
@@ -741,7 +856,6 @@ def test_rl_removal_human(tmp_path):
           "person: vsdd decide merge.flag-removeme approve, then "
           "/vsdd-factory:maintain")
     assert res.get("error") == m4, (res, err)
-    refusal = res
     assert not (res.get("units") or []), res
     # the checkpoint opens the removal decision
     code, checkpoint_answer, err = FD.vsdd_json(t.root, "checkpoint",
@@ -781,10 +895,10 @@ def test_rl_removal_human(tmp_path):
     units = res.get("units") or []
     assert len(units) == 1, res
     assert units[0]["kind"] == "fix", res
-    # the finding key, whatever shape the writer keeps it in: the string of
-    # flags-lifecycle's cleanup today, the array the story-unit schema wants
-    # once F3 sets it (WR-flags-duties-b-C1-2)
-    assert str(finding["key"]) in str(units[0]["fixes"]), res
+    # the landed cleanup writes the unit's fixes as the array the
+    # story-unit schema wants (lifecycle.py's cleanup, row
+    # fd-b-cleanup-fixes-array)
+    assert units[0]["fixes"] == [finding["key"]], res
     assert units[0]["review_items"] == ["flag-removed:removeme"], res
     # the cleanup story's green refuses the read left and the entry
     story = units[0]["id"]
@@ -819,41 +933,47 @@ def test_rl_removal_human(tmp_path):
     assert _lines(res) == ["no red record",
                            "the cycle has a baseline, and the comparison is "
                            "not built: every failure counts"], res
-    # D3's tie: the canned half's prompt dictates this command and carries
-    # M4's shape; the real refusal fed back ends the run as fs says.
+    # D3's tie, measured in the world whose flag is the scenario's own
+    # (WR-flags-duties-b-4): the scenario's checkout_v2, no respelling. The
+    # canned new-fix error is the real refusal's error word for word, and
+    # the canned close is the real checkpoint's answer, the decision
+    # compared whole (its id keeps the key's underscore — lifecycle's
+    # unit_of).
+    t2, _finding2, run2 = FD.make_removal_world(tmp_path / "cv2",
+                                                removal="human",
+                                                key="checkout_v2")
+    code, refusal2, err = FD.vsdd_json(t2.root, "story", "new-fix",
+                                       "--maintain", "--run", run2)
+    assert code == 1 and refusal2.get("ok") is False, (code, refusal2, err)
+    code, close2, err = FD.vsdd_json(t2.root, "checkpoint", "maintain",
+                                     "--run", run2)
+    assert code == 0 and close2.get("status") == "needs_human", (code, close2, err)
     dumped = _dump("removalHuman")
+    assert dumped["result"]["status"] == "needs_human", dumped
     canned = _step(dumped, "new-fix")
     assert "story new-fix --maintain --run" in canned["prompt"], canned
-    # the canned new-fix answer is the real refusal with the key respelled
-    # for the scenario's flag: ok and the whole M4 line (WR-flags-duties-b-4)
-    assert canned["result"].get("ok") == refusal.get("ok"), (canned, refusal)
-    assert str(canned["result"].get("error", "")) == _spell_removal(m4), canned
-    # and the canned close is the checkpoint's own answer: its status and
-    # the decision's id form, kind and summary, each the real answer's,
-    # respelled for the scenario's flag (WR-flags-duties-b-4)
+    assert str(canned["result"].get("error", "")) == refusal2.get("error"), \
+        (canned, refusal2)
+    assert canned["result"].get("ok") == refusal2.get("ok"), (canned, refusal2)
     canned_close = _step(dumped, "close")["result"]
-    assert canned_close.get("status") == checkpoint_answer.get("status"), canned_close
     canned_decision = [d for d in (canned_close.get("decisions") or [])
                        if str(d.get("id", "")).startswith("merge.flag-")]
-    real_decision = [d for d in (checkpoint_answer.get("decisions") or [])
+    real_decision = [d for d in (close2.get("decisions") or [])
                      if str(d.get("id", "")).startswith("merge.flag-")]
-    assert canned_decision and real_decision, (canned_close, checkpoint_answer)
-    assert canned_decision[0]["kind"] == real_decision[0]["kind"], canned_close
-    assert canned_decision[0]["id"] == _spell_removal(real_decision[0]["id"]), canned_close
-    assert canned_decision[0]["summary"] == _spell_removal(
-        real_decision[0]["summary"]), canned_close
-    replay = _dump("removalHuman", {"fixes": [refusal],
-                                    "close": [checkpoint_answer]})
+    assert canned_decision and real_decision, (canned_close, close2)
+    assert canned_decision[0] == real_decision[0], (canned_close, close2)
+    assert canned_close.get("status") == close2.get("status"), (canned_close,
+                                                                close2)
+    # the real answers fed back end the run as fs says: the refusal is the
+    # summary, the close's decision rides in the result.
+    replay = _dump("removalHuman", {"fixes": [refusal2], "close": [close2]})
     assert replay["result"]["status"] == dumped["result"]["status"], replay
-    assert replay["result"]["summary"] == m4, replay
-    # the close tie (WR-flags-duties-b-4): the real checkpoint answer rides
-    # as the canned close, and the replayed run ends with its status and
-    # the merge.flag decision it opened.
+    assert replay["result"]["summary"] == refusal2["error"], replay
     decided = [d for d in (replay["result"].get("decisions") or [])
                if str(d.get("id", "")).startswith("merge.flag-")]
     assert decided and decided[0]["kind"] == "merge", replay["result"]
-    assert decided[0]["summary"] == checkpoint_answer["decisions"][0][
-        "summary"], replay["result"]
+    assert decided[0]["summary"] == close2["decisions"][0]["summary"], \
+        replay["result"]
 
 
 def test_rl_removal_auto(tmp_path):
@@ -866,19 +986,22 @@ def test_rl_removal_auto(tmp_path):
     units = res.get("units") or []
     assert len(units) == 1, res
     assert units[0]["kind"] == "fix", res
-    # the finding key, whatever shape the writer keeps it in (the string of
-    # flags-lifecycle's cleanup today, the array the schema wants once F3
-    # sets it: WR-flags-duties-b-C1-2)
-    assert str(finding["key"]) in str(units[0]["fixes"]), res
+    # the landed cleanup writes the unit's fixes as the array the
+    # story-unit schema wants (lifecycle.py's cleanup, row
+    # fd-b-cleanup-fixes-array)
+    assert units[0]["fixes"] == [finding["key"]], res
     assert units[0]["review_items"] == ["flag-removed:removeme"], res
+    # The world whose flag is the scenario's own waits on the bare-key
+    # refusal of lifecycle's cleanup (co-final-product-168-C1-3); its unit
+    # tie is the expected-failure twin
+    # test_rl_removal_auto_checkout_v2_verbatim. Until the key is quoted,
+    # the tie below measures the removeme world and spells the flag key
+    # only — no decision stem enters a cleanup unit.
     # D3's tie: the canned half stands for the answer the real tool prints.
-    # The canned unit is the real cleanup unit with the key and stems
-    # respelled for the scenario's flag: its kind, review items, fixes
-    # array and criticality, compared key for key (WR-flags-duties-b-4).
-    # Fed back verbatim, the answer is what the maintain run delivered; what
-    # the schema makes of the unit's `fixes` string is the twin's to pin
-    # (WR-flags-duties-b-C1-2: flags-lifecycle's cleanup writes the string,
-    # lifecycle.py's cleanup()); this leg pins the unit's own keys only.
+    # The canned unit is the real cleanup unit with the flag's key spelled
+    # for the scenario's: its kind, review items, fixes array and
+    # criticality, compared key for key (WR-flags-duties-b-4). Fed back
+    # verbatim, the answer is what the maintain run delivered.
     dumped = _dump("removalAuto")
     assert dumped["result"]["status"] == "done", dumped
     canned = _step(dumped, "new-fix")["result"]
@@ -887,13 +1010,44 @@ def test_rl_removal_auto(tmp_path):
     assert canned_unit.get("kind") == units[0].get("kind"), (canned_unit, units)
     assert canned_unit.get("criticality") == units[0].get("criticality"), (canned_unit, units)
     assert canned_unit.get("review_items") == [
-        _spell_removal(one) for one in (units[0].get("review_items") or [])
+        _spell_key(one) for one in (units[0].get("review_items") or [])
     ], (canned_unit, units)
     assert canned_unit.get("fixes") == [
-        _spell_removal(str(one)) for one in (units[0].get("fixes") or [])
+        _spell_key(str(one)) for one in (units[0].get("fixes") or [])
     ], (canned_unit, units)
     replay = _dump("removalAuto", {"fixes": [res]})
     assert replay["error"] is None, replay
+
+
+@pytest.mark.xfail(strict=True,
+                   reason="co-final-product-168-C1-3: lifecycle._cleanup_text"
+                          " writes the cleanup story's key bare, so the"
+                          " checkout_v2 auto world refuses; when the key is"
+                          " quoted this twin passes and is made a plain test"
+                          " (and _spell_key is deleted with it)")
+def test_rl_removal_auto_checkout_v2_verbatim(tmp_path):
+    """The removalAuto unit tie in the world whose flag is the scenario's
+    own, verbatim: ``new-fix --maintain`` answers ``ok`` true with one unit
+    whose kind, criticality, review items and fixes array equal the canned
+    removalAuto unit, no spelling of the key (WR-flags-duties-b-4 part 5's
+    remainder; co-final-product-168-C1-2). Expected-failure until
+    lifecycle._cleanup_text quotes the key (co-final-product-168-C1-3),
+    which the checkout_v2 auto world waits for (measured 2026-12-07)."""
+    t, _finding, run = FD.make_removal_world(tmp_path, removal="auto",
+                                             key="checkout_v2")
+    code, res, err = FD.vsdd_json(t.root, "story", "new-fix", "--maintain",
+                                  "--run", run)
+    assert code == 0 and res.get("ok") is True, (code, res, err)
+    units = res.get("units") or []
+    assert len(units) == 1, res
+    dumped = _dump("removalAuto")
+    canned_unit = (_step(dumped, "new-fix")["result"].get("units") or [{}])[0]
+    assert units[0]["kind"] == canned_unit.get("kind"), (units, canned_unit)
+    assert units[0]["criticality"] == canned_unit.get("criticality"), \
+        (units, canned_unit)
+    assert units[0]["review_items"] == canned_unit.get("review_items"), \
+        (units, canned_unit)
+    assert units[0]["fixes"] == canned_unit.get("fixes"), (units, canned_unit)
 
 
 def test_rl_removal_auto_replay_schema(tmp_path):
