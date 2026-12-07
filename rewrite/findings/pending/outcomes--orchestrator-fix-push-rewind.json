@@ -1,0 +1,188 @@
+[
+ {
+  "id": "ORCH-101",
+  "outcome": "fixed",
+  "what_was_done": "FIXED IN ITS THREE SEQUENCES AND NOT CLOSED: the push judges by the head the tool noted and answers rewritten at every push (the remote rewound; rewound and fetched by hand; rewound by a forced push from this clone), nothing pushed, and after either way out the push goes on. MEASURED BY THE REPORT'S TAKER ON THE LAST MARK 9277b07f (U/.check/fix-push-rewind-report/): nine sequences base against mark, no commit gone but by a person's own command. CLOSED BY THE UNIT'S FURTHER PASS fix-push-rewind-r2: a removed commit is still put back unasked at a first push in three worlds (fix-push-rewind-C1-1, -C1-2 and the report's first finding). THE SECOND ROUND'S REPORT (taken by a fork, 17:18 on 2026-12-06; U/.check/fix-push-rewind-r2-report/): on the last mark b34dbc88 the kept sequences A to F and H answer as the first seal, G, I and the busy lock answer rewritten with the remote where the rewind left it; 66 worlds of the taker's own, each played twice and equal; the same through `vsdd survey story` and `vsdd checkpoint story` (the checkpoint after a rewind exits 1, the run record's push rewritten, the remote unmoved); no forced push, no + refspec, no reset, no update-ref and no new push, fetch, remote or configuration write among the added lines; no commit that stood on either side under no ref but by a person's own reset. WHAT STAYS, SAID HERE AND ON NO PAGE: a rewind that lands after a witness write that did not happen and before any other push of the clone (ruled, (W2)); a witness changed by hand to a commit the mount does not hold (the report's finding ORCH-987). (The condition this row carried, 'the further pass's last confirmation held it and its report's fork measured the bound (W9)', is met: the second round's last confirmation held it and the report's fork played the bound.) THE WHOLE SUITE OF THE JOINED TREE f1223efcb152080022088fd8f66601813da8f253 (fix-push-rewind-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 17221, 'skipped': 51, 'xfailed': 6} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/commits.py"
+ },
+ {
+  "id": "ORCH-95",
+  "outcome": "fixed",
+  "what_was_done": "The push's refusal ends 'If both will run the factory, first turn team use on, on the clone that has the project' and names no configuration line; confirmed by both confirmers; its break row held. THE WHOLE SUITE OF THE JOINED TREE f1223efcb152080022088fd8f66601813da8f253 (fix-push-rewind-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 17221, 'skipped': 51, 'xfailed': 6} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/commits.py"
+ },
+ {
+  "id": "WB-team-core-2",
+  "outcome": "fixed",
+  "what_was_done": "A push refused for its branch's remote answers with the refusal's own message, the command that corrects that case, spelled for the mount; every status played with its command run as written, the next push synced; the two landed assertions that pinned the old sentence follow it (old and new named in the report). THE WHOLE SUITE OF THE JOINED TREE f1223efcb152080022088fd8f66601813da8f253 (fix-push-rewind-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 17221, 'skipped': 51, 'xfailed': 6} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/commits.py"
+ },
+ {
+  "id": "co-spec-delivery-team-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "FIXED FOR ITS MEASURED WORLD (team use off, a path under local/ that the index holds: the flush commits it with the records beside it and the next flush is clean) AND NOT CLOSED: the fix leaves a person's deletion of such a path out of the commit (fix-push-rewind-C2-1). CLOSED BY THE UNIT'S FURTHER PASS fix-push-rewind-r2. THE SECOND ROUND (W4): the deletion of a path under local/ that the last commit holds is committed as on the base in its three forms (the file gone beside a record; the deletion alone; git rm); a path the person untracked and left standing stays out of the commit; a path the index holds is committed where the base's flush failed whole. Played by the report's taker on base, first seal and last mark. (The condition this row carried, 'the further pass's last confirmation held it and its report's fork measured the bound (W9)', is met: the second round's last confirmation held it and the report's fork played the bound.) THE WHOLE SUITE OF THE JOINED TREE f1223efcb152080022088fd8f66601813da8f253 (fix-push-rewind-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 17221, 'skipped': 51, 'xfailed': 6} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/commits.py"
+ },
+ {
+  "id": "fix-push-rewind-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "Parts (1) to (4) fixed by the second pass (the push makes no clone record; the team readings stand as on the base: measured again by the report's taker); part (5) open: a busy lock leaves the witness behind and the next push puts a rewound commit back (replayed: synced, pushed True, the remote at C2). CLOSED BY THE UNIT'S FURTHER PASS fix-push-rewind-r2, ruling (W2). THE SECOND ROUND (W2): the solo witness takes no lock and is written whatever flush.lock holds (played with another process holding the lock: the witness names the pushed head and the rewind after it is rewritten); with a clone record and a busy lock the answer stays synced and the next push levels the record (played). (The condition this row carried, 'the further pass's last confirmation held it and its report's fork measured the bound (W9)', is met: the second round's last confirmation held it and the report's fork played the bound.) THE WHOLE SUITE OF THE JOINED TREE f1223efcb152080022088fd8f66601813da8f253 (fix-push-rewind-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 17221, 'skipped': 51, 'xfailed': 6} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/commits.py"
+ },
+ {
+  "id": "fix-push-rewind-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "The `missing` part fixed; the same-class part open: a second clone mounted by the real init that never pushed puts a rewound remote's commit back at its first push where the base answered rewritten (replayed by the report's taker). CLOSED BY THE UNIT'S FURTHER PASS fix-push-rewind-r2, ruling (W3). THE SECOND ROUND (W3): a clone with no witness that has fetched the branch before judges by the head its tracking ref names, read once before the loop (the first confirmer's r2-C1-1 moved the read out of the loop), and keeps it: the second clone mounted by the real init answers rewritten at every push and the remote stays; a clone with neither judges no rewrite, as on the base. (The condition this row carried, 'the further pass's last confirmation held it and its report's fork measured the bound (W9)', is met: the second round's last confirmation held it and the report's fork played the bound.) THE WHOLE SUITE OF THE JOINED TREE f1223efcb152080022088fd8f66601813da8f253 (fix-push-rewind-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 17221, 'skipped': 51, 'xfailed': 6} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/commits.py"
+ },
+ {
+  "id": "fix-push-rewind-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "No code change owed: the hunk of the landed cross test stands and is needed; the path line is the orchestrating session's to add (paths-owed-at-the-report.txt). The path line stands in wave 3 (scope is silent on the last mark). (The condition this row carried, 'the further pass's last confirmation held it and its report's fork measured the bound (W9)', is met: the second round's last confirmation held it and the report's fork played the bound.) THE WHOLE SUITE OF THE JOINED TREE f1223efcb152080022088fd8f66601813da8f253 (fix-push-rewind-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 17221, 'skipped': 51, 'xfailed': 6} failed 0.",
+  "where": "next/tests/cross/test_init_detect__records_locks.py"
+ },
+ {
+  "id": "fix-push-rewind-C1-4",
+  "outcome": "fixed",
+  "what_was_done": "commits._tracking_head is gone with its last caller in the tests; the break row holds its reading inline; confirmed by the second confirmer (its lost third reader is fix-push-rewind-C2-4). THE WHOLE SUITE OF THE JOINED TREE f1223efcb152080022088fd8f66601813da8f253 (fix-push-rewind-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 17221, 'skipped': 51, 'xfailed': 6} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/commits.py"
+ },
+ {
+  "id": "fix-push-rewind-C1-5",
+  "outcome": "left-for-builder",
+  "what_was_done": "Not caused by the unit and not its file (reached no fixer): state/sync.py's push_on refusal names the line that turns team use on. Left to the close-out's product pass. THE WHOLE SUITE OF THE JOINED TREE f1223efcb152080022088fd8f66601813da8f253 (fix-push-rewind-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 17221, 'skipped': 51, 'xfailed': 6} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/sync.py"
+ },
+ {
+  "id": "fix-push-rewind-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "Caused by the round, replayed by the report's taker: the deletion of a path under local/ that the last commit holds is staged and never committed (the base committed it). CLOSED BY THE UNIT'S FURTHER PASS fix-push-rewind-r2, ruling (W4). THE SECOND ROUND (W4): fixed and confirmed; played again by the report's taker. (The condition this row carried, 'the further pass's last confirmation held it and its report's fork measured the bound (W9)', is met: the second round's last confirmation held it and the report's fork played the bound.) THE WHOLE SUITE OF THE JOINED TREE f1223efcb152080022088fd8f66601813da8f253 (fix-push-rewind-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 17221, 'skipped': 51, 'xfailed': 6} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/commits.py"
+ },
+ {
+  "id": "fix-push-rewind-C2-2",
+  "outcome": "fixed",
+  "what_was_done": "Two witness writes have no test that fails without them (the first made by hand by the report's taker: 62 passed). CLOSED BY THE UNIT'S FURTHER PASS fix-push-rewind-r2, ruling (W6). THE SECOND ROUND (W6): the two writes are pinned by tests and rows; the first confirmer's three more unpinned branches (r2-C1-2) by three tests and three rows; the table whole 27 of 27 held by the report's taker. (The condition this row carried, 'the further pass's last confirmation held it and its report's fork measured the bound (W9)', is met: the second round's last confirmation held it and the report's fork played the bound.) THE WHOLE SUITE OF THE JOINED TREE f1223efcb152080022088fd8f66601813da8f253 (fix-push-rewind-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 17221, 'skipped': 51, 'xfailed': 6} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/commits.py"
+ },
+ {
+  "id": "fix-push-rewind-C2-3",
+  "outcome": "fixed",
+  "what_was_done": "The solo witness is written by truncate and write; a file that does not read fails every push with a doubled head, no file and no remedy (replayed in seven forms); a read guard has no test (made by hand: 62 passed). CLOSED BY THE UNIT'S FURTHER PASS fix-push-rewind-r2, rulings (W5) and (W6). THE SECOND ROUND (W5): the witness is written through the store's atomic writer; a witness that does not read answers failed, nothing pushed, with one sentence that names .factory/local/push.json and the remedy; played by the report's taker in sixteen forms: a FIFO alone makes the push wait (the report's finding ORCH-988). (The condition this row carried, 'the further pass's last confirmation held it and its report's fork measured the bound (W9)', is met: the second round's last confirmation held it and the report's fork played the bound.) THE WHOLE SUITE OF THE JOINED TREE f1223efcb152080022088fd8f66601813da8f253 (fix-push-rewind-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 17221, 'skipped': 51, 'xfailed': 6} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/commits.py"
+ },
+ {
+  "id": "fix-push-rewind-C2-4",
+  "outcome": "fixed",
+  "what_was_done": "_tracked_before reads a git fault as never tracked, against its docstring; the landed test lost its third reader. CLOSED BY THE UNIT'S FURTHER PASS fix-push-rewind-r2, ruling (W7). THE SECOND ROUND (W7): git's quiet exit 1 is the one not-there answer of the tracking read; any other fault rises (the test of the start read's fault holds the answer and not yet the handler's keys: r2-C2-2). (The condition this row carried, 'the further pass's last confirmation held it and its report's fork measured the bound (W9)', is met: the second round's last confirmation held it and the report's fork played the bound.) THE WHOLE SUITE OF THE JOINED TREE f1223efcb152080022088fd8f66601813da8f253 (fix-push-rewind-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 17221, 'skipped': 51, 'xfailed': 6} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/commits.py"
+ },
+ {
+  "id": "ORCH-904",
+  "outcome": "fixed",
+  "what_was_done": "THE REPORT'S FIRST FINDING (major, off the path of ordinary use): a witness that an accepted push did not write is never brought level by a push with nothing to push, and a remote then rewound to the stale head is put back. CLOSED BY THE UNIT'S FURTHER PASS fix-push-rewind-r2, ruling (W2). THE SECOND ROUND (W2): every push that ends synced, pushed or not, leaves the witness at the head the remote then holds; a levelling write that fails answers partial with pushed false (the first confirmer's r2-C1-2). Played: the kill between the push and the write, a push with nothing new, then the rewind: rewritten. (The condition this row carried, 'the further pass's last confirmation held it and its report's fork measured the bound (W9)', is met: the second round's last confirmation held it and the report's fork played the bound.) THE WHOLE SUITE OF THE JOINED TREE f1223efcb152080022088fd8f66601813da8f253 (fix-push-rewind-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 17221, 'skipped': 51, 'xfailed': 6} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/commits.py"
+ },
+ {
+  "id": "ORCH-905",
+  "outcome": "fixed",
+  "what_was_done": "THE REPORT'S SECOND FINDING (minor): a witness that is not UTF-8 falls to the unexpected handler; the unit's docstring and its fixer's own finding say the orchestrating session ruled the second home, which it had not. CLOSED BY THE UNIT'S FURTHER PASS fix-push-rewind-r2, rulings (W5) and (W8). THE SECOND ROUND (W5, W8): the decode error answers the one sentence; the docstring names the ruling of this pass alone; the page holds the one sentence (W8) gives (the first confirmer's r2-C1-3 took the levelling clause and the process words off it). (The condition this row carried, 'the further pass's last confirmation held it and its report's fork measured the bound (W9)', is met: the second round's last confirmation held it and the report's fork played the bound.) THE WHOLE SUITE OF THE JOINED TREE f1223efcb152080022088fd8f66601813da8f253 (fix-push-rewind-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 17221, 'skipped': 51, 'xfailed': 6} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/commits.py"
+ },
+ {
+  "id": "fix-push-rewind-r2-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "The first confirmer's major (caused by the first pass's (W3)): the starting witness was read at each attempt, so a rewind that landed during the push put the removed commits back at the second attempt. Second pass: the read is made once, before the loop; the test wraps the lease push so that the rewind lands while the push is in the air: rewritten, the remote at the rewound head, one lease call; confirmed; the row held by the report's taker. THE WHOLE SUITE OF THE JOINED TREE f1223efcb152080022088fd8f66601813da8f253 (fix-push-rewind-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 17221, 'skipped': 51, 'xfailed': 6} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/commits.py (_push); next/tests/unit/test_fix_push_rewind.py::test_the_start_witness_survives_the_pushs_own_fetch; the row start-read-inside-the-loop"
+ },
+ {
+  "id": "fix-push-rewind-r2-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "Three branches of the witness's write and read had no test that fails without them (the levelling write's fault; the keep-write's fault in the rewritten sentence; a git fault of the start read): three tests and three rows; the docstring says how each caller carries the fault. Confirmed; the rows held. THE WHOLE SUITE OF THE JOINED TREE f1223efcb152080022088fd8f66601813da8f253 (fix-push-rewind-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 17221, 'skipped': 51, 'xfailed': 6} failed 0.",
+  "where": "next/tests/unit/test_fix_push_rewind.py (three tests); next/tests/unit/fix_push_rewind_breaks.json (three rows); commits.py (_note_pushed docstring)"
+ },
+ {
+  "id": "fix-push-rewind-r2-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "The page's sentence is the one (W8) gives, without the levelling clause and the process words; the docstring names the busy record's exception. 8,841 bytes; the spec lint 0 problems. THE WHOLE SUITE OF THE JOINED TREE f1223efcb152080022088fd8f66601813da8f253 (fix-push-rewind-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 17221, 'skipped': 51, 'xfailed': 6} failed 0.",
+  "where": "rewrite/spec/topics/state-commits.md; commits.py (push docstring)"
+ },
+ {
+  "id": "fix-push-rewind-r2-C1-4",
+  "outcome": "fixed",
+  "what_was_done": "A row held the key `new` twice: one copy deleted; the row deleted-branch-reading-dropped, which had lost its grip, repointed (its dead read is r2-C2-1). 27 rows, every one held. THE WHOLE SUITE OF THE JOINED TREE f1223efcb152080022088fd8f66601813da8f253 (fix-push-rewind-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 17221, 'skipped': 51, 'xfailed': 6} failed 0.",
+  "where": "next/tests/unit/fix_push_rewind_breaks.json"
+ },
+ {
+  "id": "fix-push-rewind-r2-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "BY THE THIRD ROUND (fix-push-rewind-r3, confirmed by both of its confirmers and played by the report on real pairs of clones): The ruling (X3) as written: the `missing` condition reads `if seen:`; ::_tracked_before LEAVES with its last caller (chosen over keeping it: no test of this round needs the appear-and-vanish race, and no world of the play builds it — a plain delete of the dead read). The comment above the condition and the row now say what is true: the tracking ref is read once, before the loop, as the starting witness of a clone whose stored witness is empty, and from there it both starts the judgment and marks that this clone saw the branch. The row deleted-branch-reading-dropped is anchored again on the true line, its old now `                if seen:` and its new `                if judged:` (id, why and tests stand). The landed test of the worktree-configuration fault keeps its reader of the tracking read, returned to the base's own line: next/tests/unit/test_records_locks_push.py line 826 `commits._tracked_before(gitrun.git, root, \"origin\", BRANCH)` became `commits._tracking_head(gitrun.git, root, \"origin\", BRANCH)` (the base's own text at f0009f0e line 818); its assertion is untouched and the fault still rises. Table rerun whole through run_breaks.py: every row held. THE WHOLE SUITE OF THE JOINED TREE f1223efcb152080022088fd8f66601813da8f253 (fix-push-rewind-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 17221, 'skipped': 51, 'xfailed': 6} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/commits.py (the `missing` condition, its comment, ::_tracked_before gone); next/tests/unit/test_records_locks_push.py (the one reader line); next/tests/unit/fix_push_rewind_breaks.json (row deleted-branch-reading-dropped re-anchored)"
+ },
+ {
+  "id": "fix-push-rewind-r2-C2-2",
+  "outcome": "fixed",
+  "what_was_done": "BY THE THIRD ROUND (fix-push-rewind-r3, confirmed by both of its confirmers and played by the report on real pairs of clones): The ruling (X4) as written, tests alone, no product line owed: test_a_git_fault_of_the_start_read_fails_the_push now also holds the answer's branch (`== BRANCH`), remote (`== \"origin\"`), head (equal to the mount's head read before the push) and the cause's words (`\"worktree configuration does not load\" in result[\"error\"]`, `\"unexpectedly\" not in result[\"error\"]`); every assertion that stood is kept. One break row, start-read-answered-outside-the-handler: the start read wrapped in its own `except GitError` that returns `_push_result(state=\"failed\", error=repr(exc))` with no key — under it the new assertions read red. THE WHOLE SUITE OF THE JOINED TREE f1223efcb152080022088fd8f66601813da8f253 (fix-push-rewind-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 17221, 'skipped': 51, 'xfailed': 6} failed 0.",
+  "where": "next/tests/unit/test_fix_push_rewind.py::test_a_git_fault_of_the_start_read_fails_the_push; next/tests/unit/fix_push_rewind_breaks.json (row start-read-answered-outside-the-handler)"
+ },
+ {
+  "id": "fix-push-rewind-r2-C2-3",
+  "outcome": "fixed",
+  "what_was_done": "BY THE THIRD ROUND (fix-push-rewind-r3, confirmed by both of its confirmers and played by the report on real pairs of clones): The ruling (X5) as written, the one paragraph of rewrite/spec/topics/state-commits.md: `T, the head this clone last saw at the remote (the tracking ref)` became `T, the head this clone last judged at the remote`, and the paragraph's last sentence gained `a clone with neither starts, once, from the head its tracking ref names before the push's own fetch`. No other sentence of the page. Spec lint reads 0 problems; the page's bytes: 8841 before, 8926 after (16,384 is the ceiling). THE WHOLE SUITE OF THE JOINED TREE f1223efcb152080022088fd8f66601813da8f253 (fix-push-rewind-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 17221, 'skipped': 51, 'xfailed': 6} failed 0.",
+  "where": "rewrite/spec/topics/state-commits.md (the paragraph of T)"
+ },
+ {
+  "id": "ORCH-987",
+  "outcome": "fixed",
+  "what_was_done": "BY THE THIRD ROUND (fix-push-rewind-r3, confirmed by both of its confirmers and played by the report on real pairs of clones): The ruling (X1) as written, its first way: in state/commits.py::_push, after the witness is read and before the starting-witness read, the stored head (the record's or the solo file's) is judged held only where `git cat-file -e <head>^{commit}` succeeds; exit 1 or 128 empties `judged`, so the push judges as a clone with no witness — by the starting witness of (W3), once — and the keep-write heals the store; any other exit rises to the push's one handler. Nothing else of the verdict moved: the mount-contains clause stands, and a held head the mount does not descend from still pushes (pinned by test_a_held_head_the_mount_does_not_descend_from_pushes). Tests in next/tests/unit/test_fix_push_rewind.py, red first on de29e028: test_a_witness_head_the_clone_does_not_hold_judges_rewritten (solo, rewound: `rewritten` at two pushes, the store healed), test_a_record_head_the_clone_does_not_hold_judges_rewritten (record with team use off), test_an_unknown_witness_head_with_the_remote_untouched_levels_it (passes on `since`: pins what holds), test_a_held_head_the_mount_does_not_descend_from_pushes (the world that stays), test_a_cat_file_fault_of_another_exit_code_rises_to_the_handler; break row held-witness-read-dropped takes the read out. THE WHOLE SUITE OF THE JOINED TREE f1223efcb152080022088fd8f66601813da8f253 (fix-push-rewind-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 17221, 'skipped': 51, 'xfailed': 6} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/commits.py::_push (the (X1) read); next/tests/unit/test_fix_push_rewind.py (five new tests); next/tests/unit/fix_push_rewind_breaks.json (row held-witness-read-dropped)"
+ },
+ {
+  "id": "ORCH-988",
+  "outcome": "fixed",
+  "what_was_done": "BY THE THIRD ROUND (fix-push-rewind-r3, confirmed by both of its confirmers and played by the report on real pairs of clones): The ruling (X2) as written: in state/commits.py::_solo_witness the path is stat'ed first — absent answers the normal empty witness, a link to a regular file is read through, and anything else that stands there (a FIFO, a socket, a device, a folder) answers (W5)'s one sentence at once with the detail 'the path holds no regular file'; another OS error of the stat answers the same sentence with the error as its detail. `import stat` stands at the module's head; no other line of _solo_witness and none of _witness_fault's sentence. Test in next/tests/unit/test_fix_push_rewind.py::test_a_fifo_witness_fails_the_push_at_once: a FIFO under the test's own tmp_path, no writer ever opened, the push bound by the test's own alarm (a push that waits fails the test), the sentence with the path and the remedy, then the folder world, then the remedy taken — red on de29e028, where the push waits past the bound; break row witness-regular-file-test-dropped takes the stat's test out. THE WHOLE SUITE OF THE JOINED TREE f1223efcb152080022088fd8f66601813da8f253 (fix-push-rewind-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 17221, 'skipped': 51, 'xfailed': 6} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/commits.py::_solo_witness (the stat of (X2); import stat); next/tests/unit/test_fix_push_rewind.py::test_a_fifo_witness_fails_the_push_at_once; next/tests/unit/fix_push_rewind_breaks.json (row witness-regular-file-test-dropped)"
+ },
+ {
+  "id": "fix-push-rewind-r3-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "In state/commits.py::_push the stored head is kept before the X1 read (`stored = judged` immediately above `if judged:`) and the `missing` condition reads `if seen or stored:` — in that condition, and there alone, a witness set aside by the X1 read still marks that this clone saw the branch; the `rewritten` judgment stays as X1 rules it (the set-aside witness judges nothing), and the comment above the condition says so. The three measured worlds — the solo witness naming an unknown id, a team-off clone record naming one, and the witness naming the held tree of the mount's head, each with the remote's branch deleted on the bare remote and the tracking ref pruned by `git fetch -q --prune origin` in the project — answer `missing` at two pushes, pushed false, the branch still absent, the sentence with the command to put it back. Tests in next/tests/unit/test_fix_push_rewind.py, red first on the tree as received ('synced' == 'missing'): test_a_deleted_branch_stays_missing_when_the_witness_head_is_unknown, test_a_deleted_branch_stays_missing_when_a_record_head_is_unknown, test_a_deleted_branch_stays_missing_when_the_witness_names_a_tree. Break row stored-mark-dropped turns `if seen or stored:` into `if seen:` and is red under the breaks tool. This narrows X1 by one case, for the orchestrating session to rule. The row deleted-branch-reading-dropped was re-anchored on the true line (`if seen or stored:`). THE ORCHESTRATING SESSION'S WORD IS ASKED (README-r3-report.txt point 7): this repair narrows ruling (X1) by one case: a stored head that was set aside still marks that this clone saw the branch, so with the remote's branch absent and no tracking ref the push answers `missing` (as the unit answered before the round, and as (X7) asks of every world where the sealed unit refused) where (X1)'s letter and the base push and recreate the branch; a clone that never pushed and holds a copied witness is among those worlds (the report's E23: `missing` twice; the named command, or removing the witness, ends in a push made). THE WHOLE SUITE OF THE JOINED TREE f1223efcb152080022088fd8f66601813da8f253 (fix-push-rewind-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 17221, 'skipped': 51, 'xfailed': 6} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/commits.py::_push (stored = judged; if seen or stored:, with its comment); next/tests/unit/test_fix_push_rewind.py (three new tests); next/tests/unit/fix_push_rewind_breaks.json (row stored-mark-dropped; row deleted-branch-reading-dropped re-anchored)"
+ },
+ {
+  "id": "fix-push-rewind-r3-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "Tests alone in next/tests/unit/test_fix_push_rewind.py, through the real flush and push: (1) test_a_witness_naming_the_mounts_tree_judges_rewritten and test_a_witness_naming_the_mounts_blob_judges_rewritten — a witness naming the tree, and a blob, of the mount's head, the remote rewound: `rewritten` at two pushes, nothing pushed, the store healed (a held tree or blob is no witness through the ^{commit} peel); (2) test_a_witness_link_to_a_good_file_is_read_through — a link to a good witness file in another folder is read through (synced untouched; rewound, `rewritten` at two pushes) — and test_a_dangling_witness_link_is_judged_as_absent (judged as absent, the witness then written); (3) test_a_witness_link_loop_fails_the_push — a link loop answers `failed`, nothing pushed, the one sentence with the remedy, under the test's own bound. Three break rows in next/tests/unit/fix_push_rewind_breaks.json, each red under the breaks tool: witness-peel-dropped (the peel's `^{commit}` taken off the cat-file id — the tree/blob worlds then push, `synced` pushed true), witness-stat-made-lstat (lstat in place of stat — the link-through and dangling tests read red), witness-stat-oserror-answered-empty (the stat's OSError answered \"\" — the link loop is then judged as no witness). THE WHOLE SUITE OF THE JOINED TREE f1223efcb152080022088fd8f66601813da8f253 (fix-push-rewind-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 17221, 'skipped': 51, 'xfailed': 6} failed 0.",
+  "where": "next/tests/unit/test_fix_push_rewind.py (five new tests); next/tests/unit/fix_push_rewind_breaks.json (rows witness-peel-dropped, witness-stat-made-lstat, witness-stat-oserror-answered-empty)"
+ },
+ {
+  "id": "fix-push-rewind-r3-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "The row held-witness-read-dropped was re-anchored: its `old` is now the seven lines alone, from `        if judged:` to `                judged = \"\"`, each with its own trailing newline and no newline before the first; `new` stays empty. Applied, it leaves `start = \"\" if judged else _tracking_head(...)` standing and assigned, so the row measures the read and no longer a NameError: the breaks tool holds it with the two named tests failing by `synced` ('synced' == 'rewritten') and no NameError anywhere. THE WHOLE SUITE OF THE JOINED TREE f1223efcb152080022088fd8f66601813da8f253 (fix-push-rewind-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 17221, 'skipped': 51, 'xfailed': 6} failed 0.",
+  "where": "next/tests/unit/fix_push_rewind_breaks.json (row held-witness-read-dropped, the old re-anchored)"
+ },
+ {
+  "id": "fix-push-rewind-r3-C1-4",
+  "outcome": "fixed",
+  "what_was_done": "(1) The comment above the X1 read in state/commits.py::_push no longer misstates the exit codes: it now says that measured with git 2.43.0, with the ^{commit} peel, both an object this store lacks and one that is no commit answer 128 (exit 1 comes only from the bare form), that exit 128 and exit 1 read as \"not held\", and that any other fault rises to the one handler. (2) push()'s docstring gains the sentence: a stored head that names no commit this clone holds is no witness, and the push judges as a clone with none. Whether the page's paragraph of T (rewrite/spec/topics/state-commits.md) gains the same clause is left to the orchestrating session's ruling (owner S2b) — no line of the page was changed for this finding; the page stands at its (X5) state, 8926 bytes, spec lint 0 problems. THE WHOLE SUITE OF THE JOINED TREE f1223efcb152080022088fd8f66601813da8f253 (fix-push-rewind-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 17221, 'skipped': 51, 'xfailed': 6} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/commits.py::_push (the comment's exit-code sentences) and push() (the docstring sentence)"
+ },
+ {
+  "id": "fix-push-rewind-r3-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "The last confirmer's one entry; it reached no fixer. WORDS OF TWO PLACES OF state/commits.py, no code: push()'s docstring says that a stored head naming no commit this clone holds makes the push judge 'as a clone with none', and the comment over the `missing` condition says the tracking ref is read for 'a clone whose stored witness is empty'; the code also lets a set-aside head mark that this clone saw the branch (`if seen or stored:`) and reads the tracking ref where the head was set aside. The report adds a third place: the `missing` answer's own sentence ('though this clone saw one there') is untrue of a clone that never pushed and holds a copied witness (the report's world E23; its named command works). Its rider stands in for-leftovers-r3/ and rides the round that next holds state/commits.py (the flush's own judge of a symbolic link, ruling (W6) of co-final-product-118's further pass). THE WHOLE SUITE OF THE JOINED TREE f1223efcb152080022088fd8f66601813da8f253 (fix-push-rewind-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 17221, 'skipped': 51, 'xfailed': 6} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/commits.py::push (the docstring), ::_push (the comment over the `missing` condition and the `missing` answer's sentence)"
+ },
+ {
+  "id": "ORCH-1048",
+  "outcome": "left-for-builder",
+  "what_was_done": "The report's first finding (minor, words): the page rewrite/spec/topics/state-commits.md says neither the set-aside witness of ruling (X1) nor the held-commit world, which that ruling says is named on the page. Its rider (for-leftovers/) is placed at the stacking for the next spec round; the held-commit world's entry for the list of named limits is in at-the-stacking.txt point 4. THE WHOLE SUITE OF THE JOINED TREE f1223efcb152080022088fd8f66601813da8f253 (fix-push-rewind-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 17221, 'skipped': 51, 'xfailed': 6} failed 0.",
+  "where": "rewrite/spec/topics/state-commits.md (the paragraph of the push's three commits)"
+ },
+ {
+  "id": "ORCH-1049",
+  "outcome": "left-for-builder",
+  "what_was_done": "The report's second finding (minor, process): the round's second confirmer ran three pytest lines outside the queue (the first with no stand-ins), wrote two files into the session's scratchpad and cloned with --local. Nothing was harmed. The orchestrating session's own files (the confirmer's task text): no round and no rider. THE WHOLE SUITE OF THE JOINED TREE f1223efcb152080022088fd8f66601813da8f253 (fix-push-rewind-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 17221, 'skipped': 51, 'xfailed': 6} failed 0.",
+  "where": "the run wf_3d319366-55c, agent a93c227c0c5380545 (U/.check/fix-push-rewind-r3-report/transcript-bash-commands.json)"
+ }
+]
