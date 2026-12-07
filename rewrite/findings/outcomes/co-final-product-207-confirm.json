@@ -1,0 +1,8 @@
+[
+ {
+  "id": "ORCH-1034",
+  "outcome": "not-fixed",
+  "what_was_done": "Fixed for the example, not the class. The finding's own worlds hold on the mark d8003c34 (kept play of the co-final-product-118 report, copied under the confirmer's temp root, old phase on 4b3f6845, new phase on 82a5a5f7 and on the mark): n02, n03 and n06 with the absolute link answer failed with the AttributeError on the base and synced on the fix, as the relative-link worlds answer on both; n04 and n08 are alike. Still open, measured: (1) with the clone's root spelled through a symlinked folder (as `vsdd -C <alias>/clone-b ...` hands it: cli/dispatch.py::_start_dir and project.find_project_root resolve no symlink, and cmd_decide/cmd_claim pass inv.root to sync), n02-abs and n03-abs answer `failed -- the combine failed unexpectedly: AttributeError(\"'Project' object has no attribute 'config'\")` on the fix exactly as on the base, and every later sync through that spelling repeats it: the held-link branch hands hooks.paths._classify the unanchored entry `Path(root_of(root)) / '.factory' / rel`, which is not under realpath(project.root)/.factory, so _classify falls to _product_classes and project.config. (2) A held link at an ANCESTOR folder of the arriving path (`.factory/cycles/x/decisions` a link to a folder outside the state directory): class_write_mode(root, 'cycles/x/decisions/spec.json') raises the same AttributeError on the fix as on the base, because os.lstat asks the leaf only and classes_of still classes through the resolved form.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/sync_combine.py::_classifier"
+ }
+]

@@ -1,0 +1,66 @@
+[
+ {
+  "id": "orch-1034-place-classing-disabled",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/sync_combine.py",
+  "old": "        if rel not in memo and holds_a_link(entry, rel):",
+  "new": "        if False and rel not in memo and holds_a_link(entry, rel):",
+  "tests": [
+   "tests/unit/test_co_final_product_207_round.py::test_the_combine_ends_in_no_internal_error_over_a_held_link",
+   "tests/unit/test_co_final_product_207_round.py::test_an_arrival_over_a_published_link_is_taken_synced"
+  ],
+  "why": "With the place-classing branch disabled the combine classes a held link through its resolved form again and the base's AttributeError returns (ORCH-1034)."
+ },
+ {
+  "id": "orch-1034-resolved-form-asks-config",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/sync_combine.py",
+  "old": "            found = _classify(entry, project, None, \"\")",
+  "new": "            found = classes_of(entry, project)",
+  "tests": [
+   "tests/unit/test_co_final_product_207_round.py::test_the_combine_ends_in_no_internal_error_over_a_held_link",
+   "tests/unit/test_co_final_product_207_round.py::test_class_write_mode_classes_a_held_link_by_its_place"
+  ],
+  "why": "Asking the whole classes_of over a held link resolves the link and reaches _product_classes' project.config, the base's crash, on the plain project the combine builds (ORCH-1034)."
+ },
+ {
+  "id": "orch-1034-lstat-not-asked",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/sync_combine.py",
+  "old": "        for part in (part for part in rel.split(\"/\") if part):",
+  "new": "        for part in [part for part in rel.split(\"/\") if part][-1:]:",
+  "tests": [
+   "tests/unit/test_co_final_product_207_round.py::test_class_write_mode_classes_a_held_link_by_its_place"
+  ],
+  "why": "Judging the entry by its file mode instead of its link mode leaves the held link unrecognised and the resolved form asked again: the base's crash returns (ORCH-1034)."
+ },
+ {
+  "id": "orch-1034-place-from-the-unanchored-base",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/sync_combine.py",
+  "old": "    base = Path(os.path.realpath(root_of(root)))",
+  "new": "    base = Path(root_of(root))",
+  "tests": [
+   "tests/unit/test_co_final_product_207_round.py::test_b_syncs_through_an_alias_spelling_answer_as_the_real_ones",
+   "tests/unit/test_co_final_product_207_round.py::test_class_write_mode_classes_a_held_link_by_its_place"
+  ],
+  "why": "The place spelled from the unanchored root of a call made through a symlinked folder is not under the resolved root's .factory, so the classifier falls to the product classes and the base's crash returns through that spelling (ORCH-1034, co-final-product-207-C1-1)."
+ },
+ {
+  "id": "c1-2-place-classing-only-for-dangling-links",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/sync_combine.py",
+  "old": "            found = _classify(entry, project, None, \"\")",
+  "new": "            found = _classify(entry, project, None, \"\") if not entry.exists() else classes_of(entry, project)",
+  "tests": [
+   "tests/unit/test_co_final_product_207_round.py::test_an_arrival_over_a_published_link_is_taken_synced",
+   "tests/unit/test_co_final_product_207_round.py::test_the_combine_ends_in_no_internal_error_over_a_held_link"
+  ],
+  "why": "Place-classing only for dangling links resolves every link whose target stands, and the world's targets stand written: the base's crash returns exactly where the finding's own case lives (co-final-product-207-C1-2)."
+ },
+ {
+  "id": "c1-3-base-union-restored-for-inside-links",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/sync_combine.py",
+  "old": "            found = _classify(entry, project, None, \"\")",
+  "new": "            found = _classify(entry, project, None, \"\")\n            if os.path.realpath(entry).is_relative_to(base / \".factory\"):\n                found = tuple(dict.fromkeys(found + classes_of(entry, project)))",
+  "tests": [
+   "tests/unit/test_co_final_product_207_round.py::test_class_write_mode_classes_a_held_link_by_its_place"
+  ],
+  "why": "Restoring the base's union for inside links lets a link's target choose the class of what arrives for an unclassed place, and the ruled answer 'tools' turns 'code' again (co-final-product-207-C1-3)."
+ }
+]

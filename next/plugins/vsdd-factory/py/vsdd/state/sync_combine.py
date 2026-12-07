@@ -9,8 +9,10 @@ commit (:func:`build`, a temporary index and ``commit-tree``, the mount
 untouched; fact 5). Records are never merged, only chosen; text a person
 or agent wrote is merged one file at a time with ``git merge-file``, whose
 exit is its count of conflicts (fact 6). Classes are read through
-``hooks.paths.classes_of`` and the shipped classes table — one classifier,
-no second reading of ``classes.toml`` (finding WR-team-sync-1).
+``hooks.paths`` and the shipped classes table — one classifier, no second
+reading of ``classes.toml`` (finding WR-team-sync-1); a held link is
+classed by the place it stands at, never through its resolved form
+(finding ORCH-1034).
 """
 
 from __future__ import annotations
@@ -72,18 +74,55 @@ class CombineFault(Exception):
 # --------------------------------------------------------- classification ---
 
 def _classifier(root):
-    """The one classifier of a path, from ``hooks.paths.classes_of`` (the
-    home ``registers`` and ``catalogue`` read); answers a function from a
-    state-relative path to its class names, memoised."""
-    from ..hooks.paths import classes_of
+    """The one classifier of a path, from ``hooks.paths`` (the home
+    ``registers`` and ``catalogue`` read); answers a function from a
+    state-relative path to its class names, memoised. A state path is
+    classed by the place it stands at (finding ORCH-1034): the entry is
+    anchored under the resolved root, the mount is asked with ``lstat``
+    for every component of the path below ``.factory``, and where the
+    mount holds a link -- at the leaf or at an ancestor folder -- the
+    place's own literal classes are answered. The link's resolved form is
+    never asked, whose target must not choose the class of what arrives
+    for a place of the state tree, and a root spelled through a symlinked
+    folder classes the same places as its resolved spelling."""
+    import os
+    import stat
+
+    from ..hooks.paths import _classify, classes_of
+    from ..hooks.policy import tables
     from ..project import Project
 
-    base = Path(root_of(root))
+    base = Path(os.path.realpath(root_of(root)))
     project = Project(root=base, state_dir=base / ".factory", worktree=None)
     memo: dict[str, tuple[str, ...]] = {}
 
+    def holds_a_link(entry: Path, rel: str) -> bool:
+        """Whether the mount holds a link at the entry or at any ancestor of
+        it below ``.factory``: every component is asked with ``lstat``
+        (ORCH-1034 -- a link at an ancestor folder stands between the root
+        and the leaf, and the leaf's own mode does not name it)."""
+        walked = base / ".factory"
+        for part in (part for part in rel.split("/") if part):
+            walked = walked / part
+            try:
+                if stat.S_ISLNK(os.lstat(walked).st_mode):
+                    return True
+            except OSError:
+                return False  # no mount entry there: nothing is held
+        return False
+
     def classify(rel: str) -> tuple[str, ...]:
         rel = rel[len(".factory/"):] if rel.startswith(".factory/") else rel
+        entry = base / ".factory" / rel
+        if rel not in memo and holds_a_link(entry, rel):
+            # ORCH-1034: the place's own classes, the one literal form
+            # anchored under the resolved root; the resolved form is never
+            # asked, and the link's target never chooses the class of what
+            # arrives for a place of the state tree.
+            tables()
+            found = _classify(entry, project, None, "")
+            memo[rel] = tuple(name for name in found if isinstance(name, str))
+            return memo[rel]
         if rel not in memo:
             # An unreadable class table is no "no class": the error reaches
             # the local step, whose step answers failed with nothing moved
