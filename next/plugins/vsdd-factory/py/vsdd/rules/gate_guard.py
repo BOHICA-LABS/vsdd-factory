@@ -752,6 +752,24 @@ def _bash(ctx) -> list[Block] | None:
     for segment in command.segments:
         _judge_segment(ctx, row, segment, blocks, descend=True)
         _judge_writes(ctx, segment, blocks)
+    # The call-side judgments reach every segment the reader's walk gives
+    # (ORCH-512): a subshell's interior, a group's, a ``$(...)`` or backtick
+    # span, a ``<(...)`` and the deeper command strings, at every depth the
+    # reader read, with the same grant check and the same person-only check
+    # as a top-level segment. What the reader did not read passes (D39
+    # question 9). Where the reader's two readings disagree it threads one
+    # carrier whose interior is its own reading, quoting kept
+    # (fix-shell-interior-quoting), and the walk takes that reading whole: a
+    # mention inside quotes is one word of its segment and no segment of its
+    # own, and a shell's quoted command string inside a subshell reaches the
+    # rule as that shell's ``-c`` string. Without the carrier the command's
+    # one reading is walked whole. Blocks are kept by code, so a judgment the
+    # walk repeats is not a second block.
+    second = shell.second_reading(command)
+    walked = second if second is not None else command.segments
+    for segment in shell.walk(walked):
+        _judge_segment(ctx, row, segment, blocks, descend=False, walk_uv=True)
+        _judge_writes(ctx, segment, blocks)
     return _ordered(blocks)
 
 
@@ -764,9 +782,12 @@ def _tool_only_flag(row: policy.PolicyRow) -> bool:
     return value
 
 
-def _judge_segment(ctx, row, segment, blocks, descend: bool) -> None:
+def _judge_segment(ctx, row, segment, blocks, descend: bool, walk_uv: bool = False) -> None:
     """The call-side judgments of one segment: the subcommand decision, the
-    ``VSDD_*`` assignments, the plugin's Python, and ``claude``."""
+    ``VSDD_*`` assignments, the plugin's Python, and ``claude``. ``walk_uv``
+    makes the D8 reading of the shell a ``uv run`` or ``uvx`` segment runs
+    for a walked segment too, which the reader gives no inner for (ORCH-512
+    (2))."""
     if is_tool_program(segment.program):
         call = tool_call(segment)
         if call is not None:
@@ -807,17 +828,28 @@ def _judge_segment(ctx, row, segment, blocks, descend: bool) -> None:
                 _FIX_LINES["claude_cli"],
             ),
         )
+    program = os.path.basename(segment.program) if segment.program else ""
+    string = None
+    walked = False
     if descend:
-        program = os.path.basename(segment.program) if segment.program else ""
         if program in shell.HEREDOC_SHELL_READERS:
             string = shell.shell_command_string(list(segment.args))
         else:
             # D8's one level also for the shell that uv run or uvx runs
             string = _uv_shell_string(program, list(segment.args))
-        if string:
-            inner = shell.parse(string, segment.where)
-            for nested in inner.segments:
-                _judge_segment(ctx, row, nested, blocks, descend=False)
+            walked = string is not None
+    elif walk_uv:
+        # A walked shell segment is not re-read — the reader's walk has spent
+        # its depth there (D39 question 9), so a fourth -c level stays
+        # unread — but a walked uv segment's shell string the reader gives
+        # nothing of, and its parse is walked with the rest.
+        string = _uv_shell_string(program, list(segment.args))
+        walked = string is not None
+    if string:
+        inner = shell.parse(string, segment.where)
+        found = shell.walk(inner.segments) if walked else inner.segments
+        for child in found:
+            _judge_segment(ctx, row, child, blocks, descend=False)
 
 
 def _uv_shell_string(program: str, args: list[str]) -> str | None:

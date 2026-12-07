@@ -1,0 +1,12 @@
+[
+  {
+    "id": "fix-gate-guard-depth-r3-C2-1",
+    "origin": "fix-gate-guard-depth-r3, confirmation",
+    "severity": "minor",
+    "where": "next/tests/hooks/test_fix_gate_guard_depth.py (the docstring of test_interiors_the_own_reading_leaves_unread_pass, lines 514-519); rewrite/spec/rules/gate-guard.md (line 147)",
+    "problem": "CAUSED BY THIS PASS'S FIX; NOT ON THE PATH OF ORDINARY USE. (1) The new test's docstring says the form passes 'while the twin without the ANSI-C word is refused'. That is false. The twin (echo x; grep -rnE 'claude|vsdd' .) gets no gate-guard tag on the mark 5e778039, measured in process with the whole registry for four callers in two projects. It holds no call, so it must pass. It was refused gate-guard/not_granted only on since 9c1a32d5, under the old gate. The sentence reads as if a quoted mention without $'...' were refused today. (2) The open-list edit left the word 'tool,' alone on line 147 of the page. This is a reflow artifact of the fixer's own edit, and only cosmetic.",
+    "proposed_resolution": "(1) Rewrite the docstring: the form, and its twin without the ANSI-C word, hold no call and pass (exit 0, no gate-guard tag); since 9c1a32d5's gate refused both not_granted, and the pass must survive H2's _read_word hunk. The call forms of fix-gate-guard-depth-r3-C1-1 are the ones whose twins without $'...' are refused, and their refusal cells join once that hunk lands. No assertion changes. (2) Rewrap lines 146-148 of rewrite/spec/rules/gate-guard.md so that 'tool, `claude` or the plugin's package' stands on one line; no word changes. Text only, so no test and no break.",
+    "packages": ["H6"],
+    "on_slice_path": false
+  }
+]

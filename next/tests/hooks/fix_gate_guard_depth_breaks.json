@@ -1,0 +1,86 @@
+[
+  {
+    "id": "walk-limited-to-top-level",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/gate_guard.py",
+    "old": "    second = shell.second_reading(command)\n    walked = second if second is not None else command.segments\n    for segment in shell.walk(walked):\n        _judge_segment(ctx, row, segment, blocks, descend=False, walk_uv=True)\n        _judge_writes(ctx, segment, blocks)",
+    "new": "    second = shell.second_reading(command)\n    walked = second if second is not None else command.segments\n    for segment in command.segments:\n        _judge_segment(ctx, row, segment, blocks, descend=False, walk_uv=True)\n        _judge_writes(ctx, segment, blocks)",
+    "tests": [
+      "tests/hooks/test_fix_gate_guard_depth.py::test_not_granted_reaches_the_subshell",
+      "tests/hooks/test_fix_gate_guard_depth.py::test_person_only_reaches_the_subshell",
+      "tests/hooks/test_fix_gate_guard_depth.py::test_person_only_reaches_the_deeper_walk",
+      "tests/hooks/test_fix_gate_guard_depth.py::test_settings_write_inside_a_subshell_is_unmeasured",
+      "tests/hooks/test_fix_gate_guard_depth.py::test_person_only_reaches_the_uv_runner_at_depth",
+      "tests/hooks/test_gate_guard_bash.py::test_b7_inner_command_string_is_read"
+    ],
+    "why": "limiting the rule to the top-level segments again is the base's gap: every nested refusal disappears and the subshell forms pass unjudged"
+  },
+  {
+    "id": "nested-person-only-masked",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/gate_guard.py",
+    "old": "    second = shell.second_reading(command)\n    walked = second if second is not None else command.segments\n    for segment in shell.walk(walked):\n        _judge_segment(ctx, row, segment, blocks, descend=False, walk_uv=True)\n        _judge_writes(ctx, segment, blocks)",
+    "new": "    second = shell.second_reading(command)\n    walked = second if second is not None else command.segments\n    for segment in shell.walk(walked):\n        before = dict(blocks)\n        _judge_segment(ctx, row, segment, blocks, descend=False, walk_uv=True)\n        if \"person_only\" not in before and \"person_only\" in blocks:\n            del blocks[\"person_only\"]\n        _judge_writes(ctx, segment, blocks)",
+    "tests": [
+      "tests/hooks/test_fix_gate_guard_depth.py::test_person_only_reaches_the_subshell",
+      "tests/hooks/test_fix_gate_guard_depth.py::test_person_only_reaches_the_substitutions",
+      "tests/hooks/test_fix_gate_guard_depth.py::test_person_only_reaches_the_uv_runner_at_depth",
+      "tests/hooks/test_gate_guard_bash.py::test_b7_inner_command_string_is_read"
+    ],
+    "why": "skipping the person-only check for a nested segment lets (vsdd decide brief approve) and its kin through where the reader reads them"
+  },
+  {
+    "id": "nested-not-granted-masked",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/gate_guard.py",
+    "old": "    second = shell.second_reading(command)\n    walked = second if second is not None else command.segments\n    for segment in shell.walk(walked):\n        _judge_segment(ctx, row, segment, blocks, descend=False, walk_uv=True)\n        _judge_writes(ctx, segment, blocks)",
+    "new": "    second = shell.second_reading(command)\n    walked = second if second is not None else command.segments\n    for segment in shell.walk(walked):\n        before = dict(blocks)\n        _judge_segment(ctx, row, segment, blocks, descend=False, walk_uv=True)\n        if \"not_granted\" not in before and \"not_granted\" in blocks:\n            del blocks[\"not_granted\"]\n        _judge_writes(ctx, segment, blocks)",
+    "tests": [
+      "tests/hooks/test_fix_gate_guard_depth.py::test_not_granted_reaches_the_subshell",
+      "tests/hooks/test_fix_gate_guard_depth.py::test_one_of_two_nested_calls_refuses"
+    ],
+    "why": "dropping the grant check for a nested segment lets (vsdd status --fix) run where the caller's row grants neither it nor anything of the kind"
+  },
+  {
+    "id": "nested-claude-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/gate_guard.py",
+    "old": "    words = _claude_words(segment)\n    if words:",
+    "new": "    words = _claude_words(segment)\n    if words and descend:",
+    "tests": [
+      "tests/hooks/test_fix_gate_guard_depth.py::test_nested_bypass_and_assignment_get_the_plain_codes"
+    ],
+    "why": "dropping the nested claude judgment lets (claude plugin disable vsdd-factory) switch the gates off from inside parentheses"
+  },
+  {
+    "id": "walked-under-subshell-skipped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/gate_guard.py",
+    "old": "    for segment in shell.walk(walked):\n        _judge_segment(ctx, row, segment, blocks, descend=False, walk_uv=True)\n        _judge_writes(ctx, segment, blocks)",
+    "new": "    for segment in shell.walk(walked):\n        if segment not in tuple(command.segments):\n            continue\n        _judge_segment(ctx, row, segment, blocks, descend=False, walk_uv=True)\n        _judge_writes(ctx, segment, blocks)",
+    "tests": [
+      "tests/hooks/test_fix_gate_guard_depth.py::test_not_granted_reaches_the_subshell",
+      "tests/hooks/test_fix_gate_guard_depth.py::test_person_only_reaches_the_deeper_walk",
+      "tests/hooks/test_fix_gate_guard_depth.py::test_person_only_reaches_the_substitutions",
+      "tests/hooks/test_fix_gate_guard_depth.py::test_a_call_beside_a_quoted_mention_stays_judged",
+      "tests/hooks/test_fix_gate_guard_depth.py::test_person_only_reaches_the_uv_runner_at_depth",
+      "tests/hooks/test_gate_guard_bash.py::test_b7_inner_command_string_is_read"
+    ],
+    "why": "a skip of walked segments (any segment under a subshell skipped) hides the nested calls again: the refusal cases must catch it, and no heuristic of the old gate may come back in its place"
+  },
+  {
+    "id": "uv-walk-not-descended",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/gate_guard.py",
+    "old": "        string = _uv_shell_string(program, list(segment.args))\n        walked = string is not None\n    if string:",
+    "new": "        string = None\n        walked = False\n    if string:",
+    "tests": [
+      "tests/hooks/test_fix_gate_guard_depth.py::test_person_only_reaches_the_uv_runner_at_depth"
+    ],
+    "why": "keeping the D8 reading of the uv-run shell at the top level only lets (uv run bash -c 'vsdd decide D-1 yes') and its bash-c twin through where the plain form is refused (ORCH-512 (2))"
+  },
+  {
+    "id": "uv-parse-not-walked",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/gate_guard.py",
+    "old": "        found = shell.walk(inner.segments) if walked else inner.segments",
+    "new": "        found = inner.segments",
+    "tests": [
+      "tests/hooks/test_fix_gate_guard_depth.py::test_person_only_reaches_the_uv_runner_at_depth"
+    ],
+    "why": "reading the uv-run shell's parse without walking it misses the call inside a subshell of that string: (uv run bash -c '(vsdd decide D-1 yes)') passes (ORCH-512 (2))"
+  }
+]

@@ -485,15 +485,32 @@ def test_b6_unread_forms_pass(project):
 
 
 def test_b7_inner_command_string_is_read(project):
-    """D8: a shell's command string is parsed once more and judged; a second
-    level is not."""
+    """D8 with ORCH-512: every command-string level the shell reader's walk
+    reads is judged with the same checks as a top-level segment — the reader
+    reads a call behind three ``-c`` strings (INNER_DEPTH, measured
+    2026-12-05 at 230052cf) and a call behind the fourth is not read and
+    passes (D39 question 9)."""
     code, err = run(project, 'bash -c "cd x && vsdd decide D-1 yes"', "")
     assert code == 10, err
     assert tags_of(err) == ["gate-guard/person_only"], err
     code, err = run(project, 'sh -c "vsdd status"', "")
     assert code == 0, err
-    # the second level: the inner command string is not read
+    # the second level: the reader's walk reads it, and the call is refused
     code, err = run(project, 'bash -c "bash -c \'vsdd decide D-1 yes\'"', "")
+    assert code == 10, err
+    assert tags_of(err) == ["gate-guard/person_only"], err
+    # the third level: still inside the reader's depth
+    third = "vsdd decide D-1 yes"
+    for _ in range(3):
+        third = f"bash -c {shlex.quote(third)}"
+    code, err = run(project, third, "")
+    assert code == 10, err
+    assert tags_of(err) == ["gate-guard/person_only"], err
+    # the fourth level: behind the reader's depth the call is not read
+    fourth = "vsdd decide D-1 yes"
+    for _ in range(4):
+        fourth = f"bash -c {shlex.quote(fourth)}"
+    code, err = run(project, fourth, "")
     assert code == 0, err
     assert tags_of(err) == []
 

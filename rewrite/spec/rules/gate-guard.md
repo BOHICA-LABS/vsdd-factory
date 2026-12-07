@@ -107,10 +107,16 @@ check is not applied to a plugin inside the project. A `claude` segment is read 
 `disable`, `uninstall` or `remove`; `config` directly followed by `set`, `add`, `remove`, `rm`,
 `get`, `list` or `ls` — so `claude -n x plugin disable vsdd-factory`, `claude --debug hooks plugin
 uninstall vsdd-factory` and `claude plugins remove vsdd-factory` are read, an opaque segment the
-same way; bare `claude config`, `claude plugin list` and `claude mcp list x` pass. One level of
-command string: a shell's `-c` string is parsed once more and judged — the shell that `uv run` or
-`uvx` runs included, its options consumed first (`uv run bash -c 'vsdd decide D-1 yes'`) — and a
-second level is not. A shell
+same way; bare `claude config`, `claude plugin list` and `claude mcp list x` pass. Every segment the
+reader reads inside a command — a subshell's or a group's interior, a substitution's span, a shell's
+command string, the shell that `uv run` or `uvx` runs included with its options consumed first
+(`uv run bash -c 'vsdd decide D-1 yes'`), its parse walked — is judged as
+a top-level segment is, with the same grant check and the same person-only check, at every depth the
+reader reads. Where the reader's two readings disagree it threads one carrier whose interior is its
+own reading, quoting kept (fix-shell-interior-quoting), and the walk takes that reading whole: a
+mention inside quotes is one word of its segment and no segment of its own, a shell's quoted
+command string inside a subshell reaches the rule as that shell's `-c` string, and an interior
+that reading leaves unread passes (an ANSI-C word `$'...'` in it does). A shell
 write is read from the write targets the hook core returns; for `rm` and `mv` a target that contains
 a protected place counts too. The settings places held this way are any directory named `.claude` —
 removing or renaming it leaves the settings unmeasured — and, when the target contains one, the
@@ -125,16 +131,20 @@ forms — the project lookup supplies it in the target's own literal form — so
 runner's directory alone holds.
 
 Limit: on Bash this rule stops the plain forms listed here. A command that hides the call (a
-substitution, `eval`, a script file, a pseudo-terminal) is not read. On the run-operand reading an
+substitution whose interior the reader does not parse, `eval`, a script file, a pseudo-terminal) is
+not read. On the run-operand reading an
 option value the grammar does not name reads as the operand, so a file under `py/vsdd/` behind such an
 option passes, while the three entry leaves are caught wherever they stand — as does a script behind the
 flags a script-running `-m` module takes before it (`python3 -m pdb -c continue <script>`). Do not rely
 on it against an agent that sets out to get round it: a person-only command also refuses a caller
 without a terminal, and `vsdd survey` refuses to start a run when the hooks are off. The open list
-stands: the program `"$(which vsdd)"`, a here-document or piped body, `eval`, `xargs` and `script`
-forms, a second level of `-c`, `__import__("vsdd")` in a `-c`, `npx claude`, a wrapper's short option
-with its value attached before the tool (`env -uNAME`, `nice -n5`, `stdbuf -oL`), and a truncated flag
-that cannot be read (`status --fi$X`) all pass — closing the class, a segment that names the tool,
+stands: the program `"$(which vsdd)"`, a quoted mention, a group or function body inside a subshell,
+an opaque word beside a call inside a subshell, a subshell whose interior an ANSI-C word `$'...'`
+leaves unread to the reader's own reading, a call after a here-document inside a subshell, a piped
+body read by a shell, `script` forms, `__import__("vsdd")` in a `-c`, `npx claude`, a truncated flag
+that cannot be read (`status --fi$X`), `eval`, `xargs`, a here-document read by a program that is no
+shell, and a level beyond the reader's depth all pass — closing the class, a segment that names the
+tool,
 `claude` or the plugin's package and cannot be read, reverses D39 question 9, which the user kept.
 
 ## Settings files

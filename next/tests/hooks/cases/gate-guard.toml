@@ -19,6 +19,19 @@ expect = { outcome = "allow", rule = "gate-guard" }
 launcher = true
 
 [[case]]
+name = "main's person-only decide inside a subshell is refused through the launcher"
+payload = "PreToolUse/bash-main.json"
+set = { "tool_input.command" = "(vsdd decide D-1 yes)" }
+expect = { outcome = "block", rule = "gate-guard", code = "person_only" }
+launcher = true
+
+[[case]]
+name = "a scenario-reviewer's subshell status --fix is not granted"
+payload = "PreToolUse/bash-main.json"
+set = { "agent_type" = "vsdd-factory:scenario-reviewer", "tool_input.command" = "(vsdd status --fix)" }
+expect = { outcome = "block", rule = "gate-guard", code = "not_granted" }
+
+[[case]]
 name = "a clerk's piped call is tool_only"
 payload = "PreToolUse/bash-main.json"
 set = { "agent_type" = "vsdd-factory:clerk", "tool_input.command" = "vsdd status | head" }
