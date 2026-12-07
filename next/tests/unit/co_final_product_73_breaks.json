@@ -78,11 +78,11 @@
   "id": "cfp73-t-head-read-from-its-patch",
   "file": "next/plugins/vsdd-factory/py/vsdd/flags/scanner.py",
   "old": "            answer[path] = _blob_as_added(\n                git_bytes(tree, \"cat-file\", \"blob\", f\"{head}:{path}\")\n            )\n            continue",
-  "new": "            args = [str(base), str(head), \"--no-color\", \"--no-ext-diff\", \"-M\", \"--text\",\n                    \"--no-textconv\", \"-U0\", \"--inter-hunk-context=0\", \"--\", path]\n            with _literal_pathspecs():\n                answer[path] = _added_of_patch(git_bytes(tree, \"diff\", *args))\n            continue",
+  "new": "            answer[path] = frozenset()\n            continue",
   "tests": [
    "tests/unit/test_co_final_product_73_round.py::test_added_lines_counts_a_changed_kinds_whole_head_blob"
   ],
-  "why": "the regular head of a change of kind read from its patch instead of its blob: the T entry's patch holds two diffs and the patch reader counts the second diff's '+++ b/<path>' header as line 0, so a two-line file answers 0, 1, 2 -- finding ORCH-938, way (A) of ruling (Z1)"
+  "why": "the regular head of a change of kind answered with no line: the T entry's regular arm yields the empty set and never reads the head blob, so every line the change brings is missed -- finding ORCH-938, way (A) of ruling (Z1); re-cut by the ruling of 2026-12-07 on co-final-product-151-C1-1 after co-final-product-151 (ORCH-882) removed the _literal_pathspecs the former new named"
  },
  {
   "id": "cfp73-t-gitlink-head-given-lines",
