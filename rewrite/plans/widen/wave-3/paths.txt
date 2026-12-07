@@ -7060,3 +7060,11 @@ co-final-product-167  hunk rewrite/spec/workflows/discover.md
 # co-final-product-72, PATH LINES OWED BEFORE THE CUT OF co-final-product-72-r2 ((K1) way (A) and (K4) of the ruling: the close command's module and the generated reference page; written by the fork that made co_final_product_72_r2.py, in the form that generator writes at a plain call; add them with add_paths.py 3, then rename this file paths-added-r2.txt).
 co-final-product-72  hunk next/plugins/vsdd-factory/py/vsdd/state/cmd_cycle.py
 co-final-product-72  hunk next/docs/reference/cli.md
+
+# The round co-final-product-191 (2026-12-07; a last round of the close-out, cut from the stack's top): what the record left to the close-out in product files and their tests: two method texts on the path of a real ingest and of a project with flags on, the copy reader of the launch record, the lint of the test plugins, and the entries their holders have freed.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+co-final-product-191  own  rewrite/findings/outcomes/co-final-product-191*.json
+co-final-product-191  own  next/tests/unit/test_co_final_product_191_round.py
+co-final-product-191  own  next/tests/unit/co_final_product_191_breaks.json
+co-final-product-191  hunk rewrite/spec/commands/list.md
+co-final-product-191  hunk next/tests/unit/test_fix_descoped_contract_readers.py
