@@ -135,10 +135,12 @@ def test_git_transients_leave_the_listing(tmp_path, case):
     assert _project_files(root) == before, _name
 
 
-# the hosted shape of check/8's red (fix-hosted-14-T1): git itself takes the
-# transient away between the prepare step and the mutate step. The seed commit
-# here starts no run of git's own (``maintenance.auto=false``), so the removal
-# below, a stand-in for the end of git's detached run, is the only one.
+# the hosted shape of check/8's red (fix-hosted-14-T1): git itself may take the
+# transient away before the mutate step. The seed commit here starts no run of
+# git's own (``maintenance.auto=false``), so the test is the only remover: the
+# first mutate runs on the path that stands — the case's own removal is the
+# stand-in for the end of git's detached run — and leaves the second mutate the
+# already-gone path the hosted runner sees.
 GIT_TOOK_IT_CASES = [
     ("removed-maintenance-lock", ".git/objects/maintenance.lock"),
     ("removed-gc-pid", ".git/gc.pid"),
@@ -157,9 +159,16 @@ def test_a_transient_git_took_away_itself_leaves_the_listing(tmp_path, name, rel
     path = root / rel
     assert path.exists(), name
     before = _project_files(root)
-    path.rmdir() if path.is_dir() else path.unlink()
+    # each removal case's mutate step removes a path that stands: with
+    # `missing_ok=True` (and `_rmdir`'s caught FileNotFoundError) a later
+    # mismatch between a case's prepare path and its mutate path would
+    # otherwise pass silently (ORCH-1058).
     mutate(root)
     assert not path.exists(), name
+    # the path now already gone, the second mutate meets it as on the hosted
+    # runner, where git itself took the transient away before the step, and
+    # raises nothing and moves no listing.
+    mutate(root)
     assert _project_files(root) == before, name
 
 
