@@ -1,0 +1,8 @@
+[
+ {
+  "id": "fix-session-link-attribution-r5-C1-2",
+  "outcome": "not-fixed",
+  "what_was_done": "Mostly done: the docstring of ::_quoted_word_end now begins with what the function yields, and the sentence that contradicted it ('so the cuts are asked there alone') is gone. One part of the proposed resolution was not made, although the account says it was. The proposed resolution says to keep the references to the rulings, and the account says the references to fix-session-link-attribution-r2-C2-1, ORCH-976 and ORCH-1115 are kept. Only ORCH-976 and ORCH-1115 are still in the docstring. The reference to fix-session-link-attribution-r2-C2-1 is gone: it stood in this docstring at since 093bf020 (bash_git.py line 752) and is now only in the comment above _WORD_END_OPERATOR and in other functions (git show of both commits, grep r2-C2-1). Also, the docstring says the cut is made 'at the first character behind that word's white space', but it does not say that this character must be a quote mark, which is what the code requires (`line[stop] in \"'\\\"\" and closes(stop)`). To do: write 'at the quote mark that is the first character behind that word's white space', and put '(the ruling of fix-session-link-attribution-r2-C2-1)' back after the list of conditions. No behaviour changes, and no row of the table of breaks quotes the docstring. Minor, off the path of ordinary use.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py (::_quoted_word_end, its docstring)"
+ }
+]

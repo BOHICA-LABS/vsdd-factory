@@ -1,0 +1,777 @@
+[
+ {
+  "id": "ORCH-696-text-key-case-kept",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "_SESSION_KEY_LINE = re.compile(r\"[ \\t]*(?i:claude-session)[ \\t]*:\", re.ASCII)",
+  "new": "_SESSION_KEY_LINE = re.compile(r\"[ \\t]*claude-session[ \\t]*:\", re.ASCII)",
+  "tests": [
+   "tests/hooks/test_fix_session_link_attribution.py::test_the_ruled_forms_in_other_spellings_are_refused[text-key-with-an-empty-value]",
+   "tests/hooks/test_fix_session_link_attribution.py::test_the_ruled_forms_in_other_spellings_are_refused[text-key-in-capitals-without-a-link]"
+  ],
+  "why": "a key line read without its case folded misses Claude-Session and CLAUDE-SESSION whose value is no link, and the key line passes where the ruling refuses the key in any case"
+ },
+ {
+  "id": "ORCH-696-trailer-key-case-kept",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "    if token == \"claude-session\":\n        return True",
+  "new": "    if token == \"claude-session\" and value.lstrip().startswith(\"claude-session\"):\n        return True",
+  "tests": [
+   "tests/hooks/test_fix_session_link_attribution.py::test_a_session_line_is_refused_with_its_own_code[t17-trailer-key-alone-no-link-main]",
+   "tests/hooks/test_fix_session_link_attribution.py::test_a_session_line_is_refused_with_its_own_code[c05-session-key-no-link-vsdd-factory:implementer]"
+  ],
+  "why": "a --trailer key compared as typed, not case folded, lets Claude-Session: none pass where the ruling refuses the key in any case"
+ },
+ {
+  "id": "ORCH-696-text-key-needs-a-link",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "        if _SESSION_KEY_LINE.match(line):\n            return line.strip()",
+  "new": "        if _SESSION_KEY_LINE.match(line) and _SESSION_LINK.search(line):\n            return line.strip()",
+  "tests": [
+   "tests/hooks/test_fix_session_link_attribution.py::test_the_ruled_forms_in_other_spellings_are_refused[text-key-with-an-empty-value]",
+   "tests/hooks/test_fix_session_link_attribution.py::test_the_ruled_forms_in_other_spellings_are_refused[text-key-in-capitals-without-a-link]"
+  ],
+  "why": "a key line that must carry a link lets the key line with no link pass in a text, where the ruling refuses the key whatever the value"
+ },
+ {
+  "id": "ORCH-696-trailer-key-needs-a-link",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "    if token == \"claude-session\":\n        return True",
+  "new": "    if token == \"claude-session\" and _SESSION_LINK.match(tail):\n        return True",
+  "tests": [
+   "tests/hooks/test_fix_session_link_attribution.py::test_a_session_line_is_refused_with_its_own_code[t17-trailer-key-alone-no-link-main]",
+   "tests/hooks/test_fix_session_link_attribution.py::test_a_session_line_is_refused_with_its_own_code[c05-session-key-no-link-vsdd-factory:implementer]"
+  ],
+  "why": "a --trailer key that must carry a link lets --trailer \"Claude-Session: none\" pass, where the ruling refuses the key whatever the value"
+ },
+ {
+  "id": "ORCH-696-trailer-key-without-separator",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "    if value.strip().lower() == \"claude-session\":  # no separator at all\n        return True\n",
+  "new": "",
+  "tests": [
+   "tests/hooks/test_fix_session_link_attribution.py::test_the_ruled_forms_in_other_spellings_are_refused[trailer-the-key-with-no-separator]"
+  ],
+  "why": "without the whole-value key test --trailer \"Claude-Session\" passes, where git takes the whole value as the key and writes the line Claude-Session: into the message"
+ },
+ {
+  "id": "ORCH-696-text-value-under-another-key",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "        token_line = _TOKEN_LINE.match(line)\n        if token_line and _session_link_alone(token_line.group(1)):\n            return line.strip()\n",
+  "new": "        token_line = _TOKEN_LINE.match(line)\n        if False:\n            return line.strip()\n",
+  "tests": [
+   "tests/hooks/test_fix_session_link_attribution.py::test_a_session_line_is_refused_with_its_own_code[t04-text-another-key-the-link-its-value-main]",
+   "tests/hooks/test_fix_session_link_attribution.py::test_a_session_line_is_refused_with_its_own_code[t04-text-another-key-the-link-its-value-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_session_link_attribution.py::test_the_ruled_forms_in_other_spellings_are_refused[upper-case-host]"
+  ],
+  "why": "without the token line's reading a text line Session: <link> passes, where the ruling refuses a trailer line whose value is a session link"
+ },
+ {
+  "id": "ORCH-696-trailer-value-under-another-key",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "    if _session_link_alone(tail):\n        return True\n",
+  "new": "",
+  "tests": [
+   "tests/hooks/test_fix_session_link_attribution.py::test_a_session_line_is_refused_with_its_own_code[c04-session-link-under-another-key-main]",
+   "tests/hooks/test_fix_session_link_attribution.py::test_a_session_line_is_refused_with_its_own_code[c04-session-link-under-another-key-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_session_link_attribution.py::test_the_ruled_forms_in_other_spellings_are_refused[trailer-another-key-equals]"
+  ],
+  "why": "without the value's reading --trailer \"Session: <link>\" passes, where the ruling refuses a trailer whose value is a session link"
+ },
+ {
+  "id": "ORCH-696-text-link-alone",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "        if _session_link_alone(line):\n            return line.strip()\n",
+  "new": "        if False:\n            return line.strip()\n",
+  "tests": [
+   "tests/hooks/test_fix_session_link_attribution.py::test_a_session_line_is_refused_with_its_own_code[t12-text-the-link-alone-on-a-line-main]",
+   "tests/hooks/test_fix_session_link_attribution.py::test_a_session_line_is_refused_with_its_own_code[c06-session-link-bare-in-text-vsdd-factory:implementer]"
+  ],
+  "why": "without the link-alone reading a text line that is the link alone passes, which git reads as the trailer https: //claude.ai/..."
+ },
+ {
+  "id": "ORCH-696-trailer-link-alone",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "    if _session_link_alone(lines[0]):\n        return True\n",
+  "new": "    if False:\n        return True\n",
+  "tests": [
+   "tests/hooks/test_fix_session_link_attribution.py::test_a_session_line_is_refused_with_its_own_code[t10-trailer-keyless-the-link-alone-main]",
+   "tests/hooks/test_fix_session_link_attribution.py::test_a_session_line_is_refused_with_its_own_code[t10-trailer-keyless-the-link-alone-vsdd-factory:implementer]"
+  ],
+  "why": "without the whole-value reading --trailer \"<link>\" passes, which git writes as the trailer https: //claude.ai/..."
+ },
+ {
+  "id": "ORCH-696-heredoc-lines-unread",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "                lines.append((texts[-1], \"command\"))\n",
+  "new": "",
+  "tests": [
+   "tests/hooks/test_fix_session_link_attribution.py::test_a_session_line_is_refused_with_its_own_code[t01-heredoc-the-platforms-form-main]",
+   "tests/hooks/test_fix_session_link_attribution.py::test_a_session_line_is_refused_with_its_own_code[t01-heredoc-the-platforms-form-vsdd-factory:implementer]"
+  ],
+  "why": "without the command text's lines the platform's own here-document form passes: the value rode a read substitution and its lines are held in the command text alone"
+ },
+ {
+  "id": "ORCH-696-lines-after-the-collapse",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "    for line in _escape_lines(text) if kind != \"plain\" else text.split(\"\\n\"):",
+  "new": "    for line in _normalized(text).split(\"\\n\"):",
+  "tests": [
+   "tests/hooks/test_fix_session_link_attribution.py::test_a_session_line_is_refused_with_its_own_code[t01-heredoc-the-platforms-form-main]",
+   "tests/hooks/test_fix_session_link_attribution.py::test_a_session_line_is_refused_with_its_own_code[c03-session-link-in-the-text-main]"
+  ],
+  "why": "a text whose white space is collapsed before it is split holds one line, and the key line of a second paragraph no longer begins a line"
+ },
+ {
+  "id": "ORCH-696-m-values-unread",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "            elif option in _MESSAGE_OPTIONS:\n                kind = \"escapes\" if value.startswith(\"$\") else \"plain\"\n                lines.append((value, kind))\n",
+  "new": "",
+  "tests": [
+   "tests/hooks/test_fix_session_link_attribution.py::test_a_session_line_is_refused_with_its_own_code[t02-second-m-is-the-key-line-main]",
+   "tests/hooks/test_fix_session_link_attribution.py::test_a_session_line_is_refused_with_its_own_code[t13-amend-text-vsdd-factory:implementer]"
+  ],
+  "why": "without the -m values the key line in a -m text passes"
+ },
+ {
+  "id": "ORCH-696-file-unread",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "                texts.append(text)\n                lines.append((text, \"command\" if value == \"-\" else \"plain\"))\n",
+  "new": "                texts.append(text)\n",
+  "tests": [
+   "tests/hooks/test_fix_session_link_attribution.py::test_a_message_file_with_a_session_line_is_refused",
+   "tests/hooks/test_fix_session_link_attribution.py::test_the_ruled_forms_in_other_spellings_are_refused[file-from-the-standard-input]"
+  ],
+  "why": "without the -F text a message file the rule reads today passes with the key line in it"
+ },
+ {
+  "id": "ORCH-696-trailers-unread",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "    for value in trailers:\n        if _session_trailer(value):",
+  "new": "    for value in ():\n        if _session_trailer(value):",
+  "tests": [
+   "tests/hooks/test_fix_session_link_attribution.py::test_a_session_line_is_refused_with_its_own_code[s14-session-link-main]",
+   "tests/hooks/test_fix_session_link_attribution.py::test_a_session_line_is_refused_with_its_own_code[c02-session-link-equals-lower-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_session_link_attribution.py::test_a_session_line_is_refused_with_its_own_code[t07-merge-trailer-main]",
+   "tests/hooks/test_fix_session_link_attribution.py::test_a_session_line_is_refused_with_its_own_code[t08-tag-trailer-main]"
+  ],
+  "why": "without the --trailer reading the trailer form passes in a commit, a merge and a tag"
+ },
+ {
+  "id": "ORCH-696-no-commit",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "_SESSION_VERBS = (\"commit\", \"merge\", \"tag\")",
+  "new": "_SESSION_VERBS = (\"merge\", \"tag\")",
+  "tests": [
+   "tests/hooks/test_fix_session_link_attribution.py::test_a_session_line_is_refused_with_its_own_code[t02-second-m-is-the-key-line-main]",
+   "tests/hooks/test_fix_session_link_attribution.py::test_a_session_line_is_refused_with_its_own_code[s14-session-link-vsdd-factory:implementer]"
+  ],
+  "why": "a session reading that leaves the commit out lets a commit's key line pass in its text and as --trailer"
+ },
+ {
+  "id": "ORCH-696-no-merge",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "_SESSION_VERBS = (\"commit\", \"merge\", \"tag\")",
+  "new": "_SESSION_VERBS = (\"commit\", \"tag\")",
+  "tests": [
+   "tests/hooks/test_fix_session_link_attribution.py::test_a_session_line_is_refused_with_its_own_code[t05-merge-text-main]",
+   "tests/hooks/test_fix_session_link_attribution.py::test_a_session_line_is_refused_with_its_own_code[t07-merge-trailer-main]"
+  ],
+  "why": "a session reading that leaves the merge out lets a merge's key line pass in its text and as --trailer"
+ },
+ {
+  "id": "ORCH-696-no-tag",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "_SESSION_VERBS = (\"commit\", \"merge\", \"tag\")",
+  "new": "_SESSION_VERBS = (\"commit\", \"merge\")",
+  "tests": [
+   "tests/hooks/test_fix_session_link_attribution.py::test_a_session_line_is_refused_with_its_own_code[t06-tag-text-main]",
+   "tests/hooks/test_fix_session_link_attribution.py::test_a_session_line_is_refused_with_its_own_code[t08-tag-trailer-main]"
+  ],
+  "why": "a session reading that leaves the tag out lets a tag's key line pass in its text and as --trailer"
+ },
+ {
+  "id": "ORCH-696-notes-read",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "_SESSION_VERBS = (\"commit\", \"merge\", \"tag\")",
+  "new": "_SESSION_VERBS = (\"commit\", \"merge\", \"tag\", \"notes\")",
+  "tests": [
+   "tests/hooks/test_fix_session_link_attribution.py::test_the_rows_beside_the_ruling_read_as_on_the_base[p04-notes-text-main]"
+  ],
+  "why": "a session reading widened to git notes refuses a note's text, which the ruling leaves as it was"
+ },
+ {
+  "id": "ORCH-696-pull-request-read",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "        found.extend(_scan_texts(texts, unread, attribution))\n    return found",
+  "new": "        found.extend(_scan_texts(texts, unread, attribution))\n        found.extend(_scan_sessions(texts, [], attribution))\n    return found",
+  "tests": [
+   "tests/hooks/test_fix_session_link_attribution.py::test_the_rows_beside_the_ruling_read_as_on_the_base[p05-pull-request-body-main]"
+  ],
+  "why": "a session reading widened to the host tool's pull request text refuses a pull request body, which the ruling leaves as it was"
+ },
+ {
+  "id": "ORCH-696-advise-turned-into-a-block",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "    if attribution == \"advise\":\n        return Advise(\"ai_attribution_session\", reason)",
+  "new": "    if False:\n        return Advise(\"ai_attribution_session\", reason)",
+  "tests": [
+   "tests/hooks/test_fix_session_link_attribution.py::test_at_advise_the_session_line_is_an_advice"
+  ],
+  "why": "a session verdict that blocks at advise refuses the call where the project set the attribution check to advise"
+ },
+ {
+  "id": "ORCH-696-the-attribution-remedy",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "    return Block(\"ai_attribution_session\", reason, _FIX_SESSION)",
+  "new": "    return Block(\"ai_attribution_session\", reason, _FIX_ATTRIBUTION)",
+  "tests": [
+   "tests/hooks/test_fix_session_link_attribution.py::test_the_reason_names_the_line_and_the_remedy_is_its_own",
+   "tests/hooks/test_fix_session_link_attribution.py::test_the_trailers_reason_names_the_value_and_the_remedy_is_its_own"
+  ],
+  "why": "a session block that gives the attribution lines' remedy tells the session to remove lines the message does not carry"
+ },
+ {
+  "id": "ORCH-696-host-test",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "    r\"(?i:https?)://(?:[^/?#@\\s]*@)?(?i:claude\\.ai)(?::[0-9]*)?\"",
+  "new": "    r\"(?i:https?)://(?:[^/?#@\\s]*@)?(?i:claude\\.ai)[^/]*\"",
+  "tests": [
+   "tests/hooks/test_fix_session_link_attribution.py::test_the_rows_beside_the_ruling_read_as_on_the_base[p09-another-host-that-begins-alike-main]",
+   "tests/hooks/test_fix_session_link_attribution.py::test_the_rows_beside_the_ruling_read_as_on_the_base[p09-another-host-that-begins-alike-vsdd-factory:implementer]"
+  ],
+  "why": "a host test that lets characters follow claude.ai reads claude.ai.example.com as claude.ai and refuses a link of another host"
+ },
+ {
+  "id": "ORCH-696-path-test",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "    r\"/code/session_[A-Za-z0-9_]\",",
+  "new": "    r\"/\",",
+  "tests": [
+   "tests/hooks/test_fix_session_link_attribution.py::test_the_rows_beside_the_ruling_read_as_on_the_base[p02-a-share-link-as-a-trailer-main]",
+   "tests/hooks/test_fix_session_link_attribution.py::test_the_rows_beside_the_ruling_read_as_on_the_base[p03-a-chat-link-as-a-trailer-main]",
+   "tests/hooks/test_fix_session_link_attribution.py::test_the_rows_beside_the_ruling_read_as_on_the_base[p15-claude-code-docs-link-line-main]"
+  ],
+  "why": "a path test that takes any path reads a share link, a chat link and the product's page as session links and refuses them"
+ },
+ {
+  "id": "ORCH-696-scheme-https-alone",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "    r\"(?i:https?)://(?:[^/?#@\\s]*@)?(?i:claude\\.ai)(?::[0-9]*)?\"",
+  "new": "    r\"(?i:https)://(?:[^/?#@\\s]*@)?(?i:claude\\.ai)(?::[0-9]*)?\"",
+  "tests": [
+   "tests/hooks/test_fix_session_link_attribution.py::test_the_ruled_forms_in_other_spellings_are_refused[http-scheme-under-another-key]"
+  ],
+  "why": "a scheme test of https alone lets a session link of the http scheme pass under another key"
+ },
+ {
+  "id": "C1-1-key-line-leading-blanks-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "_SESSION_KEY_LINE = re.compile(r\"[ \\t]*(?i:claude-session)[ \\t]*:\", re.ASCII)",
+  "new": "_SESSION_KEY_LINE = re.compile(r\"(?i:claude-session)[ \\t]*:\", re.ASCII)",
+  "tests": [
+   "tests/hooks/test_fix_session_link_attribution.py::test_the_ruled_forms_in_other_spellings_are_refused[leading-blanks-key-without-a-link]"
+  ],
+  "why": "a key line read only where the key begins the line lets '  Claude-Session: none' pass, where the ruling reads a line after its leading blanks and refuses the key whatever the value (fix-session-link-attribution-C1-1)"
+ },
+ {
+  "id": "C1-1-token-line-blanks-before-the-colon-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "_TOKEN_LINE = re.compile(r\"[ \\t]*[A-Za-z0-9-]+[ \\t]*:(.*)\", re.ASCII)",
+  "new": "_TOKEN_LINE = re.compile(r\"[ \\t]*[A-Za-z0-9-]+:(.*)\", re.ASCII)",
+  "tests": [
+   "tests/hooks/test_fix_session_link_attribution.py::test_the_ruled_forms_in_other_spellings_are_refused[blanks-before-the-colon-under-another-key]"
+  ],
+  "why": "a token line read without the blanks before its colon lets 'Refs : <link>' pass, where the ruling refuses <token><blanks>:<value> whose value begins with a session link (fix-session-link-attribution-C1-1)"
+ },
+ {
+  "id": "C1-1-link-alone-widened-to-a-line-that-begins-with-it",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "    return len(words) == 1 and _SESSION_LINK.match(words[0]) is not None",
+  "new": "    return len(words) >= 1 and _SESSION_LINK.match(words[0]) is not None",
+  "tests": [
+   "tests/hooks/test_fix_session_link_attribution.py::test_the_forms_outside_the_ruling_pass[the-link-begins-a-sentence]",
+   "tests/hooks/test_fix_session_link_attribution.py::test_the_forms_outside_the_ruling_pass[trailer-the-link-begins-a-sentence]"
+  ],
+  "why": "a link-alone reading that takes any line beginning with the link refuses a sentence that begins with it, in a text and as --trailer, where the ruling lets the link in a sentence pass (fix-session-link-attribution-C1-1)"
+ },
+ {
+  "id": "ORCH-759-escape-lines-not-read",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "    for line in _escape_lines(text) if kind != \"plain\" else text.split(\"\\n\"):",
+  "new": "    for line in text.split(\"\\n\"):",
+  "tests": [
+   "tests/hooks/test_fix_session_link_attribution.py::test_the_line_the_shell_makes_at_run_time_is_refused[w01-ansi-c-word-after-two-escapes-main]",
+   "tests/hooks/test_fix_session_link_attribution.py::test_the_line_the_shell_makes_at_run_time_is_refused[w03-printf-piped-to-F-dash-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_session_link_attribution.py::test_the_line_the_shell_makes_at_run_time_is_refused[w22-carriage-return-escapes-main]",
+   "tests/hooks/test_fix_session_link_attribution.py::test_the_line_the_shell_makes_at_run_time_is_refused[v07-the-link-alone-after-escapes-vsdd-factory:implementer]"
+  ],
+  "why": "without the escape of a line's end read in a text the shell makes the lines of at run time, the session line after two escapes of an ANSI-C word and in a printf format piped to -F - passes, where the co-author twin is refused (ORCH-759)"
+ },
+ {
+  "id": "ORCH-759-escape-read-everywhere",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "    for line in _escape_lines(text) if kind != \"plain\" else text.split(\"\\n\"):",
+  "new": "    for line in _escape_lines(text):",
+  "tests": [
+   "tests/hooks/test_fix_session_link_attribution.py::test_where_no_line_end_is_made_the_line_passes[w09-typed-in-a-plain-quoted-value-main]",
+   "tests/hooks/test_fix_session_link_attribution.py::test_where_no_line_end_is_made_the_line_passes[w09-typed-in-a-plain-quoted-value-vsdd-factory:implementer]"
+  ],
+  "why": "the escape of a line's end read in every text, also in a plain quoted -m value where the shell makes no line end and git stores one line, refuses w09's spelling, wider than the ruling (ORCH-759)"
+ },
+ {
+  "id": "ORCH-760-trailer-lines-unread",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "    return any(_session_line(line) for line in lines[1:])\n",
+  "new": "    return False\n",
+  "tests": [
+   "tests/hooks/test_fix_session_link_attribution.py::test_a_multi_line_trailer_values_further_lines_are_read[b13-a-two-line-value-the-key-second-main]",
+   "tests/hooks/test_fix_session_link_attribution.py::test_a_multi_line_trailer_values_further_lines_are_read[b16-a-two-line-value-the-link-alone-second-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_session_link_attribution.py::test_a_multi_line_trailer_values_further_lines_are_read[w17-the-key-line-second-main]"
+  ],
+  "why": "without the further lines of a multi-line --trailer value read, the value whose second line git writes as the session trailer passes, where git reads it as one (ORCH-760)"
+ },
+ {
+  "id": "ORCH-760-trailer-first-line-read-as-a-text-line",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "    token, tail = _split_trailer(lines[0])\n",
+  "new": "    token, tail = \"\", lines[0]\n",
+  "tests": [
+   "tests/hooks/test_fix_session_link_attribution.py::test_a_multi_line_trailer_values_further_lines_are_read[a-key-equals-the-link-first-line-main]",
+   "tests/hooks/test_fix_session_link_attribution.py::test_a_multi_line_trailer_values_further_lines_are_read[a-key-equals-the-link-first-line-vsdd-factory:implementer]"
+  ],
+  "why": "a --trailer value's first line read as a line of a text instead of as git splits it lets Key=<link> pass, where the ruling reads the first line as git splits the value (ORCH-760)"
+ },
+ {
+  "id": "C2-1-key-line-blanks-before-the-colon-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "_SESSION_KEY_LINE = re.compile(r\"[ \\t]*(?i:claude-session)[ \\t]*:\", re.ASCII)",
+  "new": "_SESSION_KEY_LINE = re.compile(r\"[ \\t]*(?i:claude-session):\", re.ASCII)",
+  "tests": [
+   "tests/hooks/test_fix_session_link_attribution.py::test_the_grid_over_the_line_grammar[k-leading-none-colon-blank-key-mixed-value-none-main]",
+   "tests/hooks/test_fix_session_link_attribution.py::test_the_grid_over_the_line_grammar[k-leading-none-colon-tab-key-mixed-value-none-main]",
+   "tests/hooks/test_fix_session_link_attribution.py::test_the_grid_over_the_line_grammar[k-leading-blank-colon-blank-key-mixed-value-none-main]",
+   "tests/hooks/test_fix_session_link_attribution.py::test_the_grid_over_the_line_grammar[k-leading-blank-colon-tab-key-upper-value-none-main]",
+   "tests/hooks/test_fix_session_link_attribution.py::test_the_grid_over_the_line_grammar[k-leading-tab-colon-blank-key-upper-value-none-main]",
+   "tests/hooks/test_fix_session_link_attribution.py::test_the_grid_over_the_line_grammar[k-leading-tab-colon-tab-key-mixed-value-none-main]"
+  ],
+  "why": "the blanks before the key line's colon dropped, the grid's key-line cases with blanks or a tab before the colon and no link in the value pass, where the ruling refuses the key whatever the value (fix-session-link-attribution-C2-1)"
+ },
+ {
+  "id": "C2-1-token-line-leading-blanks-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "_TOKEN_LINE = re.compile(r\"[ \\t]*[A-Za-z0-9-]+[ \\t]*:(.*)\", re.ASCII)",
+  "new": "_TOKEN_LINE = re.compile(r\"[A-Za-z0-9-]+[ \\t]*:(.*)\", re.ASCII)",
+  "tests": [
+   "tests/hooks/test_fix_session_link_attribution.py::test_the_grid_over_the_line_grammar[v-leading-blank-colon-none-link-main]",
+   "tests/hooks/test_fix_session_link_attribution.py::test_the_grid_over_the_line_grammar[v-leading-tab-colon-blank-link-main]",
+   "tests/hooks/test_fix_session_link_attribution.py::test_the_grid_over_the_line_grammar[v-leading-blank-colon-tab-link-main]",
+   "tests/hooks/test_fix_session_link_attribution.py::test_the_grid_over_the_line_grammar[v-leading-tab-colon-none-link-main]"
+  ],
+  "why": "the token line's leading blanks dropped, the grid's indented Refs cases whose value is the link alone pass, where the ruling reads a line after its leading blanks (fix-session-link-attribution-C2-1)"
+ },
+ {
+  "id": "ORCH-696-r2-text-value-begins-with-the-link",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "        if token_line and _session_link_alone(token_line.group(1)):\n            return line.strip()\n",
+  "new": "        if token_line and _SESSION_LINK.match(token_line.group(1).strip()):\n            return line.strip()\n",
+  "tests": [
+   "tests/hooks/test_fix_session_link_attribution.py::test_the_grid_over_the_line_grammar[m-plain-place3-real-see-a01-main]",
+   "tests/hooks/test_fix_session_link_attribution.py::test_the_grid_over_the_line_grammar[m-ansi-c-place2-escape-see-a01-main]",
+   "tests/hooks/test_fix_session_link_attribution.py::test_the_grid_over_the_line_grammar[m-var-place2-escape-see-a01-main]",
+   "tests/hooks/test_fix_session_link_attribution.py::test_the_grid_over_the_line_grammar[f-file-place1-see-a01-main]",
+   "tests/hooks/test_fix_session_link_attribution.py::test_the_grid_over_the_line_grammar[f-dash-printf-place2-escape-see-a01-main]"
+  ],
+  "why": "the value under another key read as beginning with the link again, the grid's See cases whose value holds the link first among words are refused, where ruling 1 reads the value that is the link alone (ORCH-696: the narrowing of the round fix-session-link-attribution-r2)"
+ },
+ {
+  "id": "ORCH-696-r2-trailer-tail-begins-with-the-link",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "    if _session_link_alone(tail):\n",
+  "new": "    if _SESSION_LINK.match(tail.strip()):\n",
+  "tests": [
+   "tests/hooks/test_fix_session_link_attribution.py::test_the_grid_over_the_line_grammar[trailer-place1-see-a01-main]",
+   "tests/hooks/test_fix_session_link_attribution.py::test_the_grid_over_the_line_grammar[trailer-ansi-c-place1-see-a01-main]"
+  ],
+  "why": "the --trailer tail read as beginning with the link again, the grid's See cases as the keyless first line are refused, where ruling 1 reads the tail that is the link alone (ORCH-696: the narrowing of the round fix-session-link-attribution-r2)"
+ },
+ {
+  "id": "ORCH-759-file-text-read-with-escapes",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "                lines.append((text, \"command\" if value == \"-\" else \"plain\"))\n",
+  "new": "                lines.append((text, \"escapes\"))\n",
+  "tests": [
+   "tests/hooks/test_fix_session_link_attribution.py::test_the_grid_over_the_line_grammar[f-file-place2-escape-k-link-main]",
+   "tests/hooks/test_fix_session_link_attribution.py::test_the_grid_over_the_line_grammar[f-file-place3-escape-v-link-main]",
+   "tests/hooks/test_fix_session_link_attribution.py::test_the_grid_over_the_line_grammar[f-file-place2-escape-b-link-main]"
+  ],
+  "why": "a -F file's text read at the escape of a line's end, the grid's file cases whose typed backslash and n hold the form line mid-line are refused, where the file's text is split at its newlines alone (ORCH-759)"
+ },
+ {
+  "id": "ORCH-759-leading-dollar-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "                kind = \"escapes\" if value.startswith(\"$\") else \"plain\"\n",
+  "new": "                kind = \"plain\"\n",
+  "tests": [
+   "tests/hooks/test_fix_session_link_attribution.py::test_the_grid_over_the_line_grammar[m-ansi-c-place2-escape-k-link-main]",
+   "tests/hooks/test_fix_session_link_attribution.py::test_the_grid_over_the_line_grammar[m-ansi-c-place3-escape-b-link-main]",
+   "tests/hooks/test_fix_session_link_attribution.py::test_the_grid_over_the_line_grammar[m-var-place2-escape-v-link-main]",
+   "tests/hooks/test_fix_session_link_attribution.py::test_the_grid_over_the_line_grammar[m-var-place3-escape-k-none-main]"
+  ],
+  "why": "the leading-$ test dropped, the grid's ANSI-C and variable-value cases whose escape ends a line are refused no more, where the value the shell reader hands with a leading $ is split at the escape beside its newlines (ORCH-759)"
+ },
+ {
+  "id": "ORCH-759-command-text-of-F-dash-unread",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "                lines.append((text, \"command\" if value == \"-\" else \"plain\"))\n",
+  "new": "                lines.append((text, \"plain\"))\n",
+  "tests": [
+   "tests/hooks/test_fix_session_link_attribution.py::test_the_grid_over_the_line_grammar[f-dash-printf-place2-escape-k-link-main]",
+   "tests/hooks/test_fix_session_link_attribution.py::test_the_grid_over_the_line_grammar[f-dash-printf-place3-escape-k-none-main]",
+   "tests/hooks/test_fix_session_link_attribution.py::test_the_grid_over_the_line_grammar[f-dash-heredoc-place2-escape-v-link-main]",
+   "tests/hooks/test_fix_session_link_attribution.py::test_the_grid_over_the_line_grammar[f-dash-heredoc-place3-escape-b-link-main]"
+  ],
+  "why": "the command text of a -F file that is - read without the escape, the grid's piped-printf and here-document cases whose escape ends a line are refused no more, where the command text is the text the rule reads (ORCH-759)"
+ },
+ {
+  "id": "ORCH-759-command-text-of-a-substitution-unread",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "                lines.append((texts[-1], \"command\"))\n",
+  "new": "                lines.append((texts[-1], \"plain\"))\n",
+  "tests": [
+   "tests/hooks/test_fix_session_link_attribution.py::test_the_grid_over_the_line_grammar[subst-m-place2-escape-k-link-main]",
+   "tests/hooks/test_fix_session_link_attribution.py::test_the_grid_over_the_line_grammar[subst-m-place3-escape-v-link-main]"
+  ],
+  "why": "the command text of a value that rode a read substitution read without the escape, the grid's here-document substitution cases whose escape ends a line are refused no more (ORCH-759)"
+ },
+ {
+  "id": "ORCH-759-doubled-backslash-ends-a-line",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "        if ch == \"\\\\\" and at + 1 < len(text) and text[at + 1] == \"\\\\\":\n            decoded.append(\"\\\\\")\n            at += 2\n            continue\n",
+  "new": "",
+  "tests": [
+   "tests/hooks/test_fix_session_link_attribution.py::test_the_grid_over_the_line_grammar[m-ansi-c-place2-doubled-k-link-main]",
+   "tests/hooks/test_fix_session_link_attribution.py::test_the_grid_over_the_line_grammar[m-ansi-c-place3-doubled-b-link-main]",
+   "tests/hooks/test_fix_session_link_attribution.py::test_the_grid_over_the_line_grammar[f-dash-heredoc-place3-doubled-k-none-main]",
+   "tests/hooks/test_fix_session_link_attribution.py::test_the_grid_over_the_line_grammar[f-dash-printf-place2-doubled-k-none-main]",
+   "tests/hooks/test_fix_session_link_attribution.py::test_the_grid_over_the_line_grammar[f-dash-heredoc-place2-doubled-k-link-main]",
+   "tests/hooks/test_fix_session_link_attribution.py::test_the_grid_over_the_line_grammar[subst-m-place3-doubled-v-link-main]",
+   "tests/hooks/test_fix_session_link_attribution.py::test_the_grid_over_the_line_grammar[trailer-ansi-c-place2-doubled-k-link-main]"
+  ],
+  "why": "the doubled-backslash branch removed, a doubled backslash and an n end a line as a newline does, and the grid's cases whose form line rides behind a doubled backslash are refused, where the page reads no line end after a doubled backslash (ORCH-759)"
+ },
+ {
+  "id": "ORCH-760-only-the-second-line-read",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "    return any(_session_line(line) for line in lines[1:])\n",
+  "new": "    return any(_session_line(line) for line in lines[1:2])\n",
+  "tests": [
+   "tests/hooks/test_fix_session_link_attribution.py::test_the_grid_over_the_line_grammar[trailer-place3-real-k-link-main]",
+   "tests/hooks/test_fix_session_link_attribution.py::test_the_grid_over_the_line_grammar[trailer-ansi-c-place3-escape-v-link-main]",
+   "tests/hooks/test_fix_session_link_attribution.py::test_the_grid_over_the_line_grammar[trailer-place3-real-b-link-main]"
+  ],
+  "why": "only a --trailer value's second line read, the grid's third-line cases pass, where every further line of the value is a line of a text (ORCH-760)"
+ },
+ {
+  "id": "ORCH-760-first-line-link-alone-unread",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "    if _session_link_alone(lines[0]):\n",
+  "new": "    if _session_link_alone(value):\n",
+  "tests": [
+   "tests/hooks/test_fix_session_link_attribution.py::test_a_trailer_values_first_line_that_is_the_link_alone_is_refused[first-line-the-link-alone-main]",
+   "tests/hooks/test_fix_session_link_attribution.py::test_a_trailer_values_first_line_that_is_the_link_alone_is_refused[first-line-the-link-alone-vsdd-factory:implementer]"
+  ],
+  "why": "the link-alone clause asked of the whole value and not of the first line, a --trailer value whose first line is the link alone passes, where git splits the scheme and writes the trailer https: //claude.ai/... (ORCH-760)"
+ },
+ {
+  "id": "r2-C2-1-quoted-word-end-uncut",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "            for reading in _quoted_word_end(line):\n",
+  "new": "            for reading in ():\n",
+  "tests": [
+   "tests/hooks/test_fix_session_link_attribution.py::test_the_grid_over_the_line_grammar[f-dash-printf-place2-real-v-link-main]",
+   "tests/hooks/test_fix_session_link_attribution.py::test_the_command_text_line_ends_where_its_quoted_word_ends[1-printf-piped-to-f-dash-main]"
+  ],
+  "why": "the quoted word's end not read, a piped printf's Refs line carries the command's tail and passes, and the printf spelling of the command text passes, where a line of the two link forms ends where its quoted word ends (fix-session-link-attribution-r2-C2-1)"
+ },
+ {
+  "id": "r2-C2-1-redirection-operators-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "_WORD_END_OPERATOR = re.compile(r\"[ \\t]*(?:[|&;)]|[0-9]*[<>])\", re.ASCII)",
+  "new": "_WORD_END_OPERATOR = re.compile(r\"[ \\t]*(?:[|&;)])\", re.ASCII)",
+  "tests": [
+   "tests/hooks/test_fix_session_link_attribution.py::test_the_command_text_line_ends_where_its_quoted_word_ends[c2-1-printf-piped-stderr-shunted-main]"
+  ],
+  "why": "the redirection operators dropped from the word-end set, a piped printf's Refs line whose closing quote a stderr shunt follows carries the command's tail and passes, where a line of the two link forms ends where its quoted word ends and a redirection adds no text to what printf hands git (fix-session-link-attribution-r2-C2-1)"
+ },
+ {
+  "id": "r3-C1-1-cut-at-any-quote-mark",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "        return (after + 1 >= blanks_end\n",
+  "new": "        return (True\n",
+  "tests": [
+   "tests/hooks/test_fix_session_link_attribution.py::test_the_operator_passes_bound_the_cut[heredoc-line-a-word-follows-main]",
+   "tests/hooks/test_fix_session_link_attribution.py::test_the_operator_passes_bound_the_cut[echo-format-a-word-follows-main]"
+  ],
+  "why": "the cut made at any quote mark and not only where the line's end or blanks and an operator follow it, the link line of a quoted here-document and of an echo format that a further word follows is refused, where a further word after the closing quote ends no line (fix-session-link-attribution-r3-C1-1)"
+ },
+ {
+  "id": "r3-C1-1-semicolon-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "_WORD_END_OPERATOR = re.compile(r\"[ \\t]*(?:[|&;)]|[0-9]*[<>])\", re.ASCII)",
+  "new": "_WORD_END_OPERATOR = re.compile(r\"[ \\t]*(?:[|&)]|[0-9]*[<>])\", re.ASCII)",
+  "tests": [
+   "tests/hooks/test_fix_session_link_attribution.py::test_the_operators_that_close_the_quoted_word_refuse[semicolon-then-next-command-main]"
+  ],
+  "why": "the semicolon dropped from the word-end set, the here-string's link line that a next command follows passes, where a line of the two link forms ends where its quoted word ends (fix-session-link-attribution-r3-C1-1)"
+ },
+ {
+  "id": "r3-C1-1-closing-parenthesis-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "_WORD_END_OPERATOR = re.compile(r\"[ \\t]*(?:[|&;)]|[0-9]*[<>])\", re.ASCII)",
+  "new": "_WORD_END_OPERATOR = re.compile(r\"[ \\t]*(?:[|&;]|[0-9]*[<>])\", re.ASCII)",
+  "tests": [
+   "tests/hooks/test_fix_session_link_attribution.py::test_the_operators_that_close_the_quoted_word_refuse[subshell-close-then-and-main]"
+  ],
+  "why": "the closing parenthesis dropped from the word-end set, the subshell's link line that the parenthesis and a conjunction follow passes, where a line of the two link forms ends where its quoted word ends (fix-session-link-attribution-r3-C1-1)"
+ },
+ {
+  "id": "r3-C1-1-line-end-condition-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "        return (after + 1 >= blanks_end\n                or _WORD_END_OPERATOR.match(line, after + 1)\n",
+  "new": "        return (_WORD_END_OPERATOR.match(line, after + 1)\n",
+  "tests": [
+   "tests/hooks/test_fix_session_link_attribution.py::test_the_operators_that_close_the_quoted_word_refuse[blanks-then-the-line-end-main]"
+  ],
+  "why": "the line-end condition dropped, the here-string's link line whose quoted word ends before blanks and the line's end passes, where blanks before the line's end end the word (fix-session-link-attribution-r3-C1-1)"
+ },
+ {
+  "id": "r3-C1-1-search-for-match",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "                or _WORD_END_OPERATOR.match(line, after + 1)\n",
+  "new": "                or _WORD_END_OPERATOR.search(line, after + 1)\n",
+  "tests": [
+   "tests/hooks/test_fix_session_link_attribution.py::test_the_operator_passes_bound_the_cut[echo-format-a-word-follows-main]"
+  ],
+  "why": "the operator asked anywhere in the rest instead of at its start, the echo format's link line that a further word then a pipe follow is cut and refused, where only an operator at the rest's start ends the word (fix-session-link-attribution-r3-C1-1)"
+ },
+ {
+  "id": "r4-as-typed-reading-taken-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "        token_line = _TOKEN_LINE.match(line)\n        if token_line and _session_link_alone(token_line.group(1)):\n            return line.strip()\n        if _session_link_alone(line):\n            return line.strip()\n",
+  "new": "        token_line = None\n",
+  "tests": [
+   "tests/hooks/test_fix_session_link_attribution.py::test_the_links_own_word_is_never_split[h01-main]"
+  ],
+  "why": "the as-typed reading taken out, only the cut line judged as on the third round's mark, the link of h01 whose user part holds a quote mark that an operator follows is cut inside its own word and passes, where the line as typed is a session line (ORCH-976)"
+ },
+ {
+  "id": "r4-continuation-condition-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "                or continuation(line, after + 1)\n",
+  "new": "",
+  "tests": [
+   "tests/hooks/test_fix_session_link_attribution.py::test_the_command_text_line_ends_where_its_quoted_word_ends[r4-c06-continuation-to-f-dash-main]"
+  ],
+  "why": "the line-continuation condition dropped, a piped printf's Refs line whose closing quote a backslash at the line's end follows carries the next line's pipe as a further word and passes, where the shell joins the lines (ORCH-977)"
+ },
+ {
+  "id": "r4-comment-condition-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "                or continuation(line, after + 1)\n                or comment(line, after + 1))\n",
+  "new": "                or continuation(line, after + 1))\n",
+  "tests": [
+   "tests/hooks/test_fix_session_link_attribution.py::test_the_command_text_line_ends_where_its_quoted_word_ends[r4-c05-comment-to-f-dash-main]"
+  ],
+  "why": "the comment condition dropped, a here-string's Refs line whose closing quote a comment follows carries the comment as a further word and passes, where a comment begins where a word would (ORCH-977)"
+ },
+ {
+  "id": "r4-pipe-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "_WORD_END_OPERATOR = re.compile(r\"[ \\t]*(?:[|&;)]|[0-9]*[<>])\", re.ASCII)",
+  "new": "_WORD_END_OPERATOR = re.compile(r\"[ \\t]*(?:[&;)]|[0-9]*[<>])\", re.ASCII)",
+  "tests": [
+   "tests/hooks/test_fix_session_link_attribution.py::test_the_operators_that_close_the_quoted_word_refuse[or-or-echo-failed-main]"
+  ],
+  "why": "the pipe dropped from the word-end set, the here-string's link line that a fallback command follows passes, where a line of the two link forms ends where its quoted word ends (fix-session-link-attribution-r3-C2-1: an element row of its own)"
+ },
+ {
+  "id": "r4-ampersand-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "_WORD_END_OPERATOR = re.compile(r\"[ \\t]*(?:[|&;)]|[0-9]*[<>])\", re.ASCII)",
+  "new": "_WORD_END_OPERATOR = re.compile(r\"[ \\t]*(?:[|;)]|[0-9]*[<>])\", re.ASCII)",
+  "tests": [
+   "tests/hooks/test_fix_session_link_attribution.py::test_the_command_text_line_ends_where_its_quoted_word_ends[c2-1-here-string-then-wait-main]"
+  ],
+  "why": "the ampersand dropped from the word-end set, the here-string's link line that a waiting command follows passes, where a line of the two link forms ends where its quoted word ends (fix-session-link-attribution-r3-C2-1: an element row of its own)"
+ },
+ {
+  "id": "r4-greater-than-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "_WORD_END_OPERATOR = re.compile(r\"[ \\t]*(?:[|&;)]|[0-9]*[<>])\", re.ASCII)",
+  "new": "_WORD_END_OPERATOR = re.compile(r\"[ \\t]*(?:[|&;)]|[0-9]*[<])\", re.ASCII)",
+  "tests": [
+   "tests/hooks/test_fix_session_link_attribution.py::test_the_command_text_line_ends_where_its_quoted_word_ends[c2-1-here-string-to-a-file-main]"
+  ],
+  "why": "the greater-than dropped from the word-end set, the here-string's link line that a redirect to a file follows passes, where a redirection adds no text to what the here-string hands git (fix-session-link-attribution-r3-C2-1: an element row of its own)"
+ },
+ {
+  "id": "r4-less-than-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "_WORD_END_OPERATOR = re.compile(r\"[ \\t]*(?:[|&;)]|[0-9]*[<>])\", re.ASCII)",
+  "new": "_WORD_END_OPERATOR = re.compile(r\"[ \\t]*(?:[|&;)]|[0-9]*[>])\", re.ASCII)",
+  "tests": [
+   "tests/hooks/test_fix_session_link_attribution.py::test_the_command_text_line_ends_where_its_quoted_word_ends[r4-read-redirect-to-f-dash-main]"
+  ],
+  "why": "the less-than dropped from the word-end set, a piped printf's Refs line that a read from a file follows passes, where a redirection adds no text to what printf hands git (fix-session-link-attribution-r3-C2-1: an element row of its own)"
+ },
+ {
+  "id": "r4-descriptor-digits-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "_WORD_END_OPERATOR = re.compile(r\"[ \\t]*(?:[|&;)]|[0-9]*[<>])\", re.ASCII)",
+  "new": "_WORD_END_OPERATOR = re.compile(r\"[ \\t]*(?:[|&;)]|[<>])\", re.ASCII)",
+  "tests": [
+   "tests/hooks/test_fix_session_link_attribution.py::test_the_command_text_line_ends_where_its_quoted_word_ends[c2-1-printf-piped-stderr-shunted-main]"
+  ],
+  "why": "the descriptor digits dropped from the word-end set, a piped printf's Refs line whose closing quote a stderr shunt follows passes, where a redirection with its descriptor number ends the word (fix-session-link-attribution-r3-C2-1: an element row of its own)"
+ },
+ {
+  "id": "r4-blanks-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "_WORD_END_OPERATOR = re.compile(r\"[ \\t]*(?:[|&;)]|[0-9]*[<>])\", re.ASCII)",
+  "new": "_WORD_END_OPERATOR = re.compile(r\"(?:[|&;)]|[0-9]*[<>])\", re.ASCII)",
+  "tests": [
+   "tests/hooks/test_fix_session_link_attribution.py::test_the_command_text_line_ends_where_its_quoted_word_ends[c2-1-printf-piped-stderr-joined-main]"
+  ],
+  "why": "the blanks before the operator dropped from the word-end set, a piped printf's Refs line whose closing quote a stderr join follows at a blank's distance passes, where blanks and the operator end the word (fix-session-link-attribution-r3-C2-1: an element row of its own)"
+ },
+ {
+  "id": "r4-first-cut-only",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "    for at in range(begins.end(), stop):\n",
+  "new": "    for at in range(begins.end(), min(stop, begins.end() + 1)):\n",
+  "tests": [
+   "tests/hooks/test_fix_session_link_attribution.py::test_the_line_is_read_as_typed_and_as_cut_at_every_word_end[q1-printf-double-quoted-format-main]"
+  ],
+  "why": "only the first cut kept, a line whose user part's quote mark qualifies first is cut inside the link's own word and passes where its word's own closing quote ends it and a later cut reads the link whole (ORCH-976, the second case)"
+ },
+ {
+  "id": "r4-tab-in-the-operator-blanks-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "_WORD_END_OPERATOR = re.compile(r\"[ \\t]*(?:[|&;)]|[0-9]*[<>])\", re.ASCII)",
+  "new": "_WORD_END_OPERATOR = re.compile(r\"[ ]*(?:[|&;)]|[0-9]*[<>])\", re.ASCII)",
+  "tests": [
+   "tests/hooks/test_fix_session_link_attribution.py::test_each_blank_spelling_of_each_word_end_refuses[pipe-tab-refs-main]"
+  ],
+  "why": "the tab dropped from the blanks before the operator, a link line whose closing quote a tab and the operator follow passes, where the tab is one of the blanks the condition admits (r4-C1-2)"
+ },
+ {
+  "id": "r4-tab-in-the-continuation-blanks-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "    continuation = re.compile(r\"[ \\t]*\\\\\").fullmatch\n",
+  "new": "    continuation = re.compile(r\"[ ]*\\\\\").fullmatch\n",
+  "tests": [
+   "tests/hooks/test_fix_session_link_attribution.py::test_each_blank_spelling_of_each_word_end_refuses[continuation-tab-refs-main]"
+  ],
+  "why": "the tab dropped from the blanks before the backslash that ends the line, a link line whose closing quote a tab and the continuation follow passes, where the tab is one of the blanks the condition admits (r4-C1-2)"
+ },
+ {
+  "id": "r4-tab-in-the-comment-blanks-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "    comment = re.compile(r\"[ \\t]+#\").match\n",
+  "new": "    comment = re.compile(r\"[ ]+#\").match\n",
+  "tests": [
+   "tests/hooks/test_fix_session_link_attribution.py::test_each_blank_spelling_of_each_word_end_refuses[comment-tab-refs-main]"
+  ],
+  "why": "the tab dropped from the blanks before the comment, a link line whose closing quote a tab and a comment follow passes, where the tab is one of the blanks the condition admits (r4-C1-2)"
+ },
+ {
+  "id": "ORCH-1115-the-list-of-cuts-back",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "        if kind == \"command\":\n            for reading in _quoted_word_end(line):\n",
+  "new": "        if kind == \"command\":\n            for reading in list(_quoted_word_end(line)):\n",
+  "tests": [
+   "tests/hooks/test_fix_session_link_attribution.py::test_the_reading_of_a_long_line_is_linear[one-line-quotes-then-a-closing-quote-and-a-pipe]"
+  ],
+  "why": "the list of cuts put back, every cut of a line built before one is read, so the reading's work grows with the square of a line's quote marks and the cost bound of the timing test does not hold (ORCH-1115)"
+ },
+ {
+  "id": "ORCH-1115-the-copy-of-the-rest-back",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "    for at in range(begins.end(), stop):\n        if line[at] in \"'\\\"\" and closes(at):\n            yield line[:at]\n    while stop < len(line) and line[stop].isspace():\n        stop += 1\n    if stop < len(line) and line[stop] in \"'\\\"\" and closes(stop):\n        yield line[:stop]\n",
+  "new": "    for at in range(begins.end(), stop):\n        if line[at] in \"'\\\"\":\n            rest = line[at + 1:]\n            if (rest.strip(\" \\t\") == \"\"\n                    or _WORD_END_OPERATOR.match(rest)\n                    or re.fullmatch(r\"[ \\t]*\\\\\", rest)\n                    or re.match(r\"[ \\t]+#\", rest)):\n                yield line[:at]\n    while stop < len(line) and line[stop].isspace():\n        stop += 1\n    if stop < len(line) and line[stop] in \"'\\\"\":\n        rest = line[stop + 1:]\n        if (rest.strip(\" \\t\") == \"\"\n                or _WORD_END_OPERATOR.match(rest)\n                or re.fullmatch(r\"[ \\t]*\\\\\", rest)\n                or re.match(r\"[ \\t]+#\", rest)):\n            yield line[:stop]\n",
+  "tests": [
+   "tests/hooks/test_fix_session_link_attribution.py::test_the_reading_of_a_long_line_is_linear[one-link-word-whose-quotes-no-condition-closes-then-a-word]"
+  ],
+  "why": "the copy of the rest of the line put back, the four conditions of the cut asked on rest at every quote mark of the head word, so the reading's work grows with the square of the head word's quote marks and the cost bound of the timing test does not hold (ORCH-1115)"
+ },
+ {
+  "id": "r5-tab-in-the-line-end-blanks-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "    blanks_end = len(line.rstrip(\" \\t\"))\n",
+  "new": "    blanks_end = len(line.rstrip(\" \"))\n",
+  "tests": [
+   "tests/hooks/test_fix_session_link_attribution.py::test_each_blank_spelling_of_each_word_end_refuses[line-end-tab-refs-main]"
+  ],
+  "why": "the tab dropped from the line end's blanks, so the link line whose quoted word ends before a tab and the line's end passes, where a blank or a tab before the line's end ends the word (the class of r3-C1-1 and r4-C1-2, closed by the fifth pass)"
+ },
+ {
+  "id": "r5-continuation-needs-a-blank",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "    continuation = re.compile(r\"[ \\t]*\\\\\").fullmatch\n",
+  "new": "    continuation = re.compile(r\"[ \\t]+\\\\\").fullmatch\n",
+  "tests": [
+   "tests/hooks/test_fix_session_link_attribution.py::test_each_blank_spelling_of_each_word_end_refuses[continuation-none-refs-main]"
+  ],
+  "why": "the continuation made to need a blank, so the link line whose quoted word ends before a backslash that ends the line passes, where none or more blanks and the backslash end the word (the class of r3-C1-1 and r4-C1-2, closed by the fifth pass)"
+ },
+ {
+  "id": "r5-white-space-behind-the-word-the-blank-alone",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "    while stop < len(line) and line[stop].isspace():\n        stop += 1\n",
+  "new": "    while stop < len(line) and line[stop] == \" \":\n        stop += 1\n",
+  "tests": [
+   "tests/hooks/test_fix_session_link_attribution.py::test_the_reading_answers_as_the_oracle_answers"
+  ],
+  "why": "the white space the head word's own scan reads behind the word made the blank alone, so a tab or a finer white space there stops the scan before the quote mark behind the word and the cut is never asked, which the differential against the oracle turns (the finding fix-session-link-attribution-r5-C1-1, break (1))"
+ },
+ {
+  "id": "r5-leading-white-space-the-blank-and-the-tab",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "    while start < len(line) and line[start].isspace():\n        start += 1\n",
+  "new": "    while start < len(line) and line[start] in \" \\t\":\n        start += 1\n",
+  "tests": [
+   "tests/hooks/test_fix_session_link_attribution.py::test_the_reading_answers_as_the_oracle_answers"
+  ],
+  "why": "the line's leading white space made the blank and the tab alone, so a finer white space before the head word hides the head and no cut is asked, which the differential against the oracle turns (the finding fix-session-link-attribution-r5-C1-1, break (3))"
+ },
+ {
+  "id": "r5-white-space-behind-the-token-colon-the-blank-alone",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "        start = token.start(1)\n        while start < len(line) and line[start].isspace():\n            start += 1\n",
+  "new": "        start = token.start(1)\n        while start < len(line) and line[start] == \" \":\n            start += 1\n",
+  "tests": [
+   "tests/hooks/test_fix_session_link_attribution.py::test_the_reading_answers_as_the_oracle_answers"
+  ],
+  "why": "the white space behind the token's colon made the blank alone, so a tab or a finer white space there hides the head word and no cut is asked, which the differential against the oracle turns (the finding fix-session-link-attribution-r5-C1-1, break (5))"
+ },
+ {
+  "id": "r5-the-first-candidate-is-one-behind-the-links-end",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "    for at in range(begins.end(), stop):\n",
+  "new": "    for at in range(begins.end() + 1, stop):\n",
+  "tests": [
+   "tests/hooks/test_fix_session_link_attribution.py::test_the_reading_answers_as_the_oracle_answers"
+  ],
+  "why": "the candidates begin one character behind the link's end, so a quote mark at the link's own end is no cut and the reading loses it, which the differential against the oracle turns (the finding fix-session-link-attribution-r5-C1-1, break (6))"
+ },
+ {
+  "id": "r5-second-branch-the-single-quote-alone",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "    if stop < len(line) and line[stop] in \"'\\\"\" and closes(stop):\n",
+  "new": "    if stop < len(line) and line[stop] == \"'\" and closes(stop):\n",
+  "tests": [
+   "tests/hooks/test_fix_session_link_attribution.py::test_the_reading_answers_as_the_oracle_answers"
+  ],
+  "why": "the quote set of the cut behind the word's white space made the single quote alone, so a double-quoted word there ends nothing and the reading loses the cut, which the differential against the oracle turns (the finding fix-session-link-attribution-r5-C1-1, break (7))"
+ }
+]

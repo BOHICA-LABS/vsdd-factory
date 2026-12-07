@@ -1,0 +1,8 @@
+[
+ {
+  "id": "ORCH-760",
+  "outcome": "not-fixed",
+  "what_was_done": "Part (1), the multi-line --trailer value, is fixed for every further line (b13, b16, w17, w27, v01, v02 refused, v03, v04, w18 pass; a three-line value e08a/e08b is refused on the mark) and part (2), the angle brackets, passes as ruled (a22, b04, v05, v06). One instance of part (1)'s class still passes: a value of more than one line whose FIRST line is the session link alone. `git commit --allow-empty -m x --trailer \"https://claude.ai/code/session_011abc<newline>foo\"`: git interpret-trailers 2.43.0 (throwaway repository, HOME pointed there, no commit made) writes the two lines `https: //claude.ai/code/session_011abc` and `foo`; the rule answers exit 0 with no code for the story session, the root session and the implementer, on the base 813753db, on since f77ee9c6 and on the mark 451cf8ee alike, while the co-author twin `--trailer \"Claude <noreply@anthropic.com><newline>foo\"` is refused bash-git/ai_attribution_email and ai_attribution_trailer. Ruling 4 says the first line is read as git splits a --trailer value with today's clauses; ::_session_trailer asks today's link-alone clause of the whole value (`_session_link_alone(value)`, two words here) and never of the first line, and `_split_trailer(lines[0])` gives the tail `//claude.ai/...`, which is no link.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py::_session_trailer"
+ }
+]

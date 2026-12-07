@@ -1,0 +1,26 @@
+[
+ {
+  "id": "ORCH-696",
+  "outcome": "fixed",
+  "what_was_done": "Ruling 1, the narrowing: ::_session_line's (v) now asks ::_session_link_alone of the value (one word, that word a session link) where it asked _SESSION_LINK.match of the stripped value, and ::_session_trailer asks the same of the tail after the separator, so a value under another key that only begins with the link passes and every one-word spelling stays refused. Docstrings say 'the value is one word and that word is a session link'. New tests test_a_value_that_only_begins_with_the_link_passes (a01, f01, b01, a46, a51, both callers, red before the change) and test_a_value_that_is_one_word_holding_the_link_is_refused (Refs: <link>, Refs : <link>, Link:<link>, See: <link>.).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py::_session_line/_session_trailer; next/tests/hooks/test_fix_session_link_attribution.py"
+ },
+ {
+  "id": "ORCH-759",
+  "outcome": "fixed",
+  "what_was_done": "Ruling 3, parity, no new reader: each text the session reading reads now rides with whether the shell makes its lines at run time (a value handed with a leading $, the command text where a value rode a read substitution, the command text of -F -); there _escape_lines ends a line at the escape \\n as at a newline (a doubled backslash answers for one backslash), nowhere else. The three forms then read on each line as before, narrowed by ruling 1. No line of shell.py, of the eleven patterns, of _scan_texts, _scan_trailers or _trailer_hit moved. Riders left as passes and named: the line beginning the $ word (w02), after a quote mark of the command text (w05, w07, w13, w15), an octal escape (w30). A double-quoted value that begins with a variable (w28) is handed with a leading $ too and is refused as the ANSI-C word is: the reader hands both the same way and the rule cannot tell them apart without a change of the reader. New tests: test_the_line_the_shell_makes_at_run_time_is_refused (13 rows, both callers), test_where_no_line_end_is_made_the_line_passes (9 pins incl. w09, w19, w20, v08, v09, v10, v12, v15), test_a_notes_text_is_read_for_the_eleven_patterns_alone (w26). Red before the change.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py::_message_blocks/_scan_sessions/_session_line/_escape_lines; next/tests/hooks/test_fix_session_link_attribution.py"
+ },
+ {
+  "id": "ORCH-760",
+  "outcome": "fixed",
+  "what_was_done": "Ruling 4: ::_session_trailer splits the value into its lines as a read text is (and, by ORCH-759's clause, at the escape where the value is handed with a leading $); the whole value with no separator at all stays the key; the FIRST line is read as git splits a --trailer value (::_split_trailer, with ruling 1's narrowing), EVERY FURTHER line as a line of a text (::_session_line's three forms). So x\\nClaude-Session: y (b13/v01), Refs: x\\n<link> (b16/v02), Refs: a\\nClaude-Session: <link> (w17) and the ANSI-C value (w27) are refused; a person's second line, the link in a sentence second, the escape typed in a plain quoted value (w18) pass; the link in angle brackets under another key passes ruled, no code for it (pinned v05, v06). New tests test_a_multi_line_trailer_values_further_lines_are_read and test_the_trailer_lines_that_pass, red before the change.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py::_session_trailer; next/tests/hooks/test_fix_session_link_attribution.py"
+ },
+ {
+  "id": "fix-session-link-attribution-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "Test only, no product change: test_the_grid_over_the_line_grammar, 63 parametrized cases: 36 k, 18 v, 3 b, 6 after an escape or as a second line (k: 3 leads x 3 before-the-colon x 2 keys x none/link, all refused; v: 3 x 3 under Refs, the link alone refused and 'see <link>' passing; b: link, blanks around it, the sentence that begins with it; each of the three forms again after an escape in an ANSI-C word and as the second line of a --trailer value), ids naming clause and spelling. Two break rows appended: C2-1-key-line-blanks-before-the-colon-dropped (six grid cases named) and C2-1-token-line-leading-blanks-dropped (four). Break rows for the round's other clauses appended too: ORCH-759-escape-lines-not-read, ORCH-759-escape-read-everywhere, ORCH-760-trailer-lines-unread, ORCH-760-trailer-first-line-read-as-a-text-line. The unit's table 33/33 held, the holder's 7/7; the grid's refused cases shown red on the base 813753db (53 failed, 10 passed) and green on the mark.",
+  "where": "next/tests/hooks/test_fix_session_link_attribution.py; next/tests/hooks/fix_session_link_attribution_breaks.json"
+ }
+]

@@ -36,6 +36,7 @@ _FIX_ATTRIBUTION = (
     "from the message and commit again."
 )
 _FIX_FORCE = "Use git push --force-with-lease."
+_FIX_SESSION = "Remove the session link line from the message and commit again."
 
 #: The old gate's eleven patterns (``block-ai-attribution``, TV-001 to
 #: TV-011): the Co-Authored-By names, and the phrases matched anywhere. A
@@ -78,6 +79,47 @@ _TRAILER_JUDGED_VERBS = ("commit", "merge", "tag")
 #: is judged by its value (ORCH-542), and so is a value with no token at all
 #: before its separator (the finding fix-commit-trailer-spellings-C1-1).
 _TRAILER_KEYS = ("co-authored-by", "generated-with", "generated-by")
+
+#: The verbs whose read texts and ``--trailer`` values the session reading
+#: reads (the finding ORCH-696): a commit, a merge and a tag. A note's text
+#: and the host tool's pull request text go through the same text scanner
+#: and do not gain it; a rebase's trailer is refused whole above it.
+_SESSION_VERBS = ("commit", "merge", "tag")
+
+#: A session link, read from where it begins: an http or https URL whose
+#: host is exactly ``claude.ai`` (a user part and a port may stand around
+#: it, as in any URL; a host's and a scheme's case are no part of their
+#: name) and whose path begins ``/code/session_`` and goes on with a letter,
+#: a digit or an underscore (the finding ORCH-696).
+_SESSION_LINK = re.compile(
+    r"(?i:https?)://(?:[^/?#@\s]*@)?(?i:claude\.ai)(?::[0-9]*)?"
+    r"/code/session_[A-Za-z0-9_]",
+    re.ASCII,
+)
+
+#: A line ``Claude-Session<blanks>:<value>``, the key case folded, after
+#: the line's leading blanks: a session line whatever the value.
+_SESSION_KEY_LINE = re.compile(r"[ \t]*(?i:claude-session)[ \t]*:", re.ASCII)
+
+#: A line ``<token><blanks>:<value>``, the token of letters, digits and
+#: hyphens, after the line's leading blanks (git's trailer line).
+_TOKEN_LINE = re.compile(r"[ \t]*[A-Za-z0-9-]+[ \t]*:(.*)", re.ASCII)
+
+#: A shell control operator or a redirection operator that may close a
+#: quoted word of the command text, read after the blanks that follow the
+#: closing quote (the ruling of fix-session-link-attribution-r2-C2-1),
+#: written as only the alternatives that act on their own: the single
+#: characters ``|``, ``&``, ``;`` and the closing parenthesis, and
+#: ``[0-9]*[<>]``, a redirection operator with its optional descriptor
+#: number. Each single character answers for every longer operator the page
+#: lists — ``&&``, ``||``, ``;;``, ``|&``, ``>>``, ``>|``, ``>&``, ``<<<``,
+#: ``<<-``, ``<<``, ``<>``, ``<&``, ``&>`` and ``&>>`` — for the match only
+#: says whether the word ends at the quote, never where. A redirection adds
+#: no text to what printf, echo or the here-string hands git.
+#: hooks/shell.py::_REDIRECT_OPS is the shell reader's own table, which this
+#: one agrees with until the rider — the shell reader handing the format or
+#: here-string word with its quoting kind — retires the cut.
+_WORD_END_OPERATOR = re.compile(r"[ \t]*(?:[|&;)]|[0-9]*[<>])", re.ASCII)
 
 _MAX_FILE_BYTES = 65536
 
@@ -341,7 +383,22 @@ def _message_blocks(ctx, seg, call, attribution: str):
     ``-m`` the next word and loses a ``--trailer`` that follows it.
 
     A commit's, merge's or tag's ``--trailer`` value is read as git reads it,
-    by token and value beside the whole-text reading (the finding ORCH-542)."""
+    by token and value beside the whole-text reading (the finding ORCH-542).
+
+    A commit's, merge's or tag's read texts — not a trailer's value — are
+    read line by line for a session line, and its ``--trailer`` values as git
+    splits them for a session trailer (the finding ORCH-696): the texts the
+    readers above hold, no other; a note's text is read for the eleven
+    patterns alone. Each text rides with whether the shell makes its lines
+    at run time — a value the shell reader hands with a leading ``$`` (an
+    ANSI-C word, a double-quoted value that begins with a variable: the
+    reader hands both the same way), the command text where a value rode a
+    read substitution and the command text of a ``-F`` file that is ``-`` —
+    for there the escape of a line's end ends a line as a newline does (the
+    finding ORCH-759). The command text rides with a mark of its own beside
+    the mark a value handed with a leading ``$`` rides with, for there a line
+    of the two link forms ends where its quoted word ends (the ruling of
+    fix-session-link-attribution-r2-C2-1)."""
     if attribution == "off":
         return []
     rebase_trailer = call.verb == "rebase"
@@ -350,6 +407,9 @@ def _message_blocks(ctx, seg, call, attribution: str):
     texts: list[str] = []
     unread: list[str] = []
     trailers: list[str] = []
+    lines: list[tuple[str, str]] = []  # the texts the session reading reads,
+    # with the kind of the text (ORCH-759, and the ruling of
+    # fix-session-link-attribution-r2-C2-1)
     pairs = call.values if rebase_trailer else call.free_text
     for option, value in pairs:
         if rebase_trailer and option not in _TRAILER_OPTIONS:
@@ -361,6 +421,7 @@ def _message_blocks(ctx, seg, call, attribution: str):
                 # are searched as typed
                 command = ctx.command
                 texts.append((command.text if command is not None else "") or "")
+                lines.append((texts[-1], "command"))
                 continue
             if _one_variable(value):
                 if "the -m value is a variable" not in unread:
@@ -369,6 +430,9 @@ def _message_blocks(ctx, seg, call, attribution: str):
             texts.append(value)
             if option in _TRAILER_OPTIONS and call.verb in _TRAILER_JUDGED_VERBS:
                 trailers.append(value)
+            elif option in _MESSAGE_OPTIONS:
+                kind = "escapes" if value.startswith("$") else "plain"
+                lines.append((value, kind))
         elif option in _FILE_OPTIONS:
             text, why = _file_text(ctx, seg, value, call)
             if why:
@@ -376,8 +440,12 @@ def _message_blocks(ctx, seg, call, attribution: str):
                     unread.append(why)
             elif text is not None:
                 texts.append(text)
-    return _scan_texts(texts, unread, attribution) + _scan_trailers(
+                lines.append((text, "command" if value == "-" else "plain"))
+    found = _scan_texts(texts, unread, attribution) + _scan_trailers(
         trailers, attribution)
+    if call.verb in _SESSION_VERBS:
+        found.extend(_scan_sessions(lines, trailers, attribution))
+    return found
 
 
 def _one_variable(value: str) -> bool:
@@ -596,6 +664,204 @@ def _names_the_ai(value: str) -> bool:
                 return True
             at = lowered.find(name, at + 1)
     return False
+
+
+# --- the session link (ORCH-696) ---------------------------------------------------
+
+
+def _scan_sessions(texts, trailers, attribution: str):
+    """The ``ai_attribution_session`` verdicts of a commit's, merge's or
+    tag's read texts and ``--trailer`` values, at the strength the
+    attribution check answers at, with a remedy of their own (the finding
+    ORCH-696): the platform adds a line ``Claude-Session: <link>`` to a
+    commit message by default, and the project's attribution rule holds it
+    as it holds an AI co-author line. Each text rides with the kind of the
+    text, and the session reading of the text follows it (the findings
+    ORCH-759 and fix-session-link-attribution-r2-C2-1)."""
+    found = []
+    for text, kind in texts:
+        line = _session_line(text, kind)
+        if line is not None:
+            found.append(_session_verdict(
+                f"the message carries a session link line ({line}).",
+                attribution))
+    for value in trailers:
+        if _session_trailer(value):
+            found.append(_session_verdict(
+                "the --trailer value writes a session link line into the "
+                f"message ({value.strip()}).",
+                attribution))
+    return found
+
+
+def _session_verdict(reason: str, attribution: str):
+    if attribution == "advise":
+        return Advise("ai_attribution_session", reason)
+    return Block("ai_attribution_session", reason, _FIX_SESSION)
+
+
+def _session_line(text: str, kind: str = "plain"):
+    """The first session line of a read text, as typed (its surrounding
+    blanks dropped), or ``None``. The text is split into lines at its
+    newlines — and, where the shell makes the text's lines at run time, at
+    the escape of a line's end beside them (:func:`_escape_lines`) — before
+    any white space is collapsed; a line, after its leading blanks, is a
+    session line when (k) it reads ``<key><blanks>:<value>`` and the key,
+    case folded, is ``claude-session``, whatever the value; or (v) it reads
+    ``<token><blanks>:<value>``, the token of letters, digits and hyphens,
+    and the value is one word and that word is a session link; or (b) it is
+    a session link alone, which git reads as the trailer
+    ``https: //claude.ai/...`` (the findings ORCH-696, ORCH-759). In the
+    command text (``kind == "command"``) a line of the two latter forms is
+    read as typed and as cut at each quote mark that ends its quoted word
+    (:func:`_quoted_word_end`), a session line when any reading reads so:
+    the line as typed is asked first, and the cut only adds — asked after
+    the key line, which the cut leaves as it is (the ruling of the fourth
+    round, ORCH-976), the first quote mark whose cut the conditions close
+    answering, so the reading is linear in the line's length (the ruling of
+    the fifth pass, ORCH-1115). The link in a sentence is no session
+    line."""
+    for line in _escape_lines(text) if kind != "plain" else text.split("\n"):
+        if _SESSION_KEY_LINE.match(line):
+            return line.strip()
+        token_line = _TOKEN_LINE.match(line)
+        if token_line and _session_link_alone(token_line.group(1)):
+            return line.strip()
+        if _session_link_alone(line):
+            return line.strip()
+        if kind == "command":
+            for reading in _quoted_word_end(line):
+                token_line = _TOKEN_LINE.match(reading)
+                if token_line and _session_link_alone(token_line.group(1)):
+                    return reading.strip()
+                if _session_link_alone(reading):
+                    return reading.strip()
+    return None
+
+
+def _quoted_word_end(line: str):
+    """The cuts of the command text's line that can read as a link form,
+    left to right: at each quote mark inside the line's head word at or
+    behind the link's end, and at the first character behind that word's
+    white space, that the line's end follows, or that none or more blanks
+    and a control operator of the shell (``|``, ``||``, ``&&``, ``|&``,
+    ``;``, ``;;``, ``&``, a closing parenthesis) or a redirection operator
+    with its optional descriptor number (``2>``, ``2>>``, ``>&``, ``<<-``
+    and their like) follow, or that a backslash that ends the line, after
+    blanks or none, follows (the shell joins the next line, which begins
+    with the operator or ends the substitution), or that at least one
+    blank and a ``#`` follow (a comment where a word would begin) — a
+    printf or echo format ends its word there and carries the rest of the
+    command after it, and a redirection adds no text to what printf, echo
+    or the here-string hands git. A quote that a further word follows ends
+    nothing: echo joins the word and printf may print it through a
+    conversion. The line's head is blanks, an optional token with its
+    colon, blanks, then a word that begins as a session link — the line's
+    own word, or the word behind the token's colon, and never both; where
+    the head is not that, no cut is asked at all, and the first of the
+    cuts whose reading reads so answers (the fourth round reads the line
+    as typed and as cut at every quote mark, ORCH-976; the fifth pass
+    makes the reading linear in the line's length, ORCH-1115). The
+    conditions are asked at the quote's place on the line itself, never on
+    a copy of the rest."""
+    # the line's head is found first, so that a line whose head is not a
+    # link form's head pays for none of what follows (the fifth pass's
+    # second round, fix-session-link-attribution-r5-C1-3)
+    token = _TOKEN_LINE.match(line)
+    start = 0
+    while start < len(line) and line[start].isspace():
+        start += 1
+    stop = start
+    while stop < len(line) and not line[stop].isspace():
+        stop += 1
+    begins = _SESSION_LINK.match(line, start, stop)
+    if begins is None and token is not None:
+        start = token.start(1)
+        while start < len(line) and line[start].isspace():
+            start += 1
+        stop = start
+        while stop < len(line) and not line[stop].isspace():
+            stop += 1
+        begins = _SESSION_LINK.match(line, start, stop)
+    if begins is None:
+        return
+    blanks_end = len(line.rstrip(" \t"))
+    continuation = re.compile(r"[ \t]*\\").fullmatch
+    comment = re.compile(r"[ \t]+#").match
+
+    def closes(after: int) -> bool:
+        """Whether the quote mark at ``after`` ends its quoted word: the
+        line's end behind it, or none or more blanks and an operator of the
+        shell, a backslash that ends the line, or a comment."""
+        return (after + 1 >= blanks_end
+                or _WORD_END_OPERATOR.match(line, after + 1)
+                or continuation(line, after + 1)
+                or comment(line, after + 1))
+
+    for at in range(begins.end(), stop):
+        if line[at] in "'\"" and closes(at):
+            yield line[:at]
+    while stop < len(line) and line[stop].isspace():
+        stop += 1
+    if stop < len(line) and line[stop] in "'\"" and closes(stop):
+        yield line[:stop]
+
+
+def _escape_lines(text: str) -> list[str]:
+    """The lines of a text whose lines the shell makes at run time: the
+    escape of a line's end (a backslash and an n) ends a line as a newline
+    does, and a doubled backslash answers for one backslash and ends no
+    line; the text's own newlines end a line as ever (the finding
+    ORCH-759)."""
+    decoded = []
+    at = 0
+    while at < len(text):
+        ch = text[at]
+        if ch == "\\" and at + 1 < len(text) and text[at + 1] == "n":
+            decoded.append("\n")
+            at += 2
+            continue
+        if ch == "\\" and at + 1 < len(text) and text[at + 1] == "\\":
+            decoded.append("\\")
+            at += 2
+            continue
+        decoded.append(ch)
+        at += 1
+    return "".join(decoded).split("\n")
+
+
+def _session_trailer(value: str) -> bool:
+    """Whether a ``--trailer`` value is a session trailer. The value is
+    split into its lines as a read text is — at its newlines and, where the
+    shell reader handed it with a leading ``$``, at the escape of a line's
+    end beside them (:func:`_escape_lines`) — for git writes every line of a
+    multi-line value (the finding ORCH-760). The whole value with no
+    separator at all is the key; the first line is read as git splits a
+    ``--trailer`` value (:func:`_split_trailer`): the key ``claude-session``,
+    whatever the value; any other key whose value is one word and that word
+    is a session link; a first line that, whole and unsplit, is a session
+    link, whose scheme the splitter reads as a key and git writes as the
+    trailer ``https: //claude.ai/...``; and every further line is read as a
+    line of a text (:func:`_session_line`) (the findings ORCH-696, ORCH-759,
+    ORCH-760)."""
+    lines = _escape_lines(value) if value.startswith("$") else value.split("\n")
+    if value.strip().lower() == "claude-session":  # no separator at all
+        return True
+    token, tail = _split_trailer(lines[0])
+    if token == "claude-session":
+        return True
+    if _session_link_alone(tail):
+        return True
+    if _session_link_alone(lines[0]):
+        return True
+    return any(_session_line(line) for line in lines[1:])
+
+
+def _session_link_alone(text: str) -> bool:
+    """Whether ``text``, its surrounding blanks dropped, is one word and
+    that word is a session link."""
+    words = text.split()
+    return len(words) == 1 and _SESSION_LINK.match(words[0]) is not None
 
 
 # --- the spike refs ----------------------------------------------------------------

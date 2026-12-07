@@ -336,9 +336,6 @@ UNRESOLVED_PASS_ROWS = [
     pytest.param('git commit --allow-empty -m x --trailer '
                  '"Link: https://claude.ai/share/abc"', id="link-claude-ai"),
     pytest.param('git commit --allow-empty -m x --trailer '
-                 '"Claude-Session: https://claude.ai/code/session_x"',
-                 id="session-link"),
-    pytest.param('git commit --allow-empty -m x --trailer '
                  '"Reviewed-by: Jean Claude <jc@example.com>"',
                  id="reviewed-jean-claude"),
     pytest.param('git -c trailer.co.key=Co-authored-by commit --allow-empty '
@@ -361,10 +358,7 @@ def test_a_reference_or_person_value_under_an_unresolved_token_passes(
     ``Co-authored-by:`` line for the alias, and no name is searched inside a
     URL, a host or a prose (the finding ORCH-641). The ``display-word`` row
     is the first round's [display-word] case, brought level: it passes here
-    as ``Co-authored-by: the Claude model <x@example.com>`` passes. The
-    ``session-link`` row is the second confirmer's line: the same link as
-    ``-m`` text passes on every tree, and no standing ruling names a session
-    link AI attribution."""
+    as ``Co-authored-by: the Claude model <x@example.com>`` passes."""
     code, verdict = _judge(tmp_path, command, agent=caller)
     assert code == 0, verdict
 
