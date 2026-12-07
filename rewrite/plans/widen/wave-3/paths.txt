@@ -7105,3 +7105,8 @@ co-final-product-208  own  next/tests/unit/co_final_product_208_breaks.json
 co-final-product-208  hunk next/plugins/vsdd-factory/py/vsdd/gates/jobs.py
 co-final-product-208  hunk next/plugins/vsdd-factory/py/vsdd/export/engine.py
 co-final-product-208  hunk rewrite/spec/commands/env-stop.md
+
+# co-final-product-175, PATH LINES OWED BEFORE THE CUT OF co-final-product-175-r2 (the ruling: the three other implement methods take the same words in this pass; nobody holds them; written by hand in the form co_final_product_175_r2.py writes at a plain call; add them with add_paths.py 3, then rename this file paths-added-r2.txt).
+co-final-product-175  hunk next/plugins/vsdd-factory/methods/ui-implementation.md
+co-final-product-175  hunk next/plugins/vsdd-factory/methods/data-migration.md
+co-final-product-175  hunk next/plugins/vsdd-factory/methods/port-translation.md
