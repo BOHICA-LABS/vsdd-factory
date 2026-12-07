@@ -269,6 +269,10 @@ def run_survey(inv, args) -> tuple[dict, int]:
                 if fault:  # the release fault reaches the error, not silence
                     ctx.output["error"] += f"; the release left a fault: {fault}"
                 ctx.output["run_id"] = ""
+                # ORCH-734: the route answer was taken before the run began
+                # and can name a lock this very answer has just released;
+                # it is read again once the release is done.
+                ctx.output["next"] = builtin.route_next(ctx.root)
             return ctx.output, stop.code or 1
         return ctx.output, 0
     except Refuse:
@@ -379,6 +383,9 @@ def _fault(ctx: Ctx, error: str) -> None:
             if cleared:
                 error = f"{error}; the reserve could not be cleared: {cleared}"
         ctx.output["run_id"] = ""
+        # ORCH-734: as the checked stop's own path does, the route answer
+        # is read again after the release, never kept from before the run.
+        ctx.output["next"] = builtin.route_next(ctx.root)
     ctx.output["ok"] = False
     ctx.output["error"] = error
 

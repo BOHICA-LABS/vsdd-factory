@@ -799,3 +799,79 @@ def test_an_ended_run_answers_what_its_close_said(tmp_path):
     assert code == 0 and settled["status"] == "partial", settled
     assert settled["decisions"] == [], settled
     assert settled["ended"] == ended, settled
+
+
+def test_run_findings_answer_the_final_record_once(tmp_path, monkeypatch):
+    """co-final-product-80-C1-2: each step counts once — the data of its
+    final record, the highest attempt with the retry suffix cut — so an
+    architecture attempt and its retry answer the item (and the run's
+    issues) once, two different steps' distinct items both stand, and the
+    ingest close's spec packet holds the line once."""
+    from vsdd.state.surveys.steps import run_findings
+
+    root, run_id, _key = _spec_run(tmp_path, "findings")
+    spp.step_record(root, run_id, "architecture", workflow="spec", subject="",
+                    data={"recommended": ["topology: single"],
+                          "feasibility": {"issues": ["the queue blocks"]}},
+                    attempt=1)
+    spp.step_record(root, run_id, "architecture", workflow="spec", subject="",
+                    data={"recommended": ["topology: single"],
+                          "feasibility": {"issues": ["the queue blocks"]}},
+                    attempt=2)
+    spp.step_record(root, run_id, "review", workflow="spec", subject="",
+                    data={"recommended": ["raise the budget"],
+                          "feasibility": {"issues": ["distinct trouble"]}})
+    spp.step_record(root, run_id, "checks", workflow="spec", subject="",
+                    data={"recommended": ["first: cut"]})
+    spp.step_record(root, run_id, "checks-retry1", workflow="spec", subject="",
+                    data={"recommended": ["second: kept"]})
+    issues, recommended = run_findings(root, run_id)
+    assert issues == ["the queue blocks", "distinct trouble"], issues
+    assert recommended == ["topology: single", "second: kept",
+                           "raise the budget"], recommended
+
+    # Through the spec frame's close the packet holds the line once.
+    def spec_gate(root, subject, run, wait=0, retry=""):
+        return {"ok": True, "passed": True, "state": "ok", "error": ""}
+
+    monkeypatch.setitem(gate_evidence._REGISTERED, "spec", spec_gate)
+    root2 = spp.make(tmp_path / "findings-packet")
+    toolchain = root2 / ".factory" / "specs" / "architecture" / "toolchain.toml"
+    toolchain.parent.mkdir(parents=True, exist_ok=True)
+    toolchain.write_text("[commands]\ntest = 'true'\n", encoding="utf-8")
+    key2 = spp.caller_key(root2)
+    code, out, _err = spp.vsdd(root2, "survey", "spec", "--json",
+                               key=key2, tmp=tmp_path)
+    run2 = json.loads(out)["run_id"]
+    for attempt in (1, 2):
+        spp.step_record(root2, run2, "architecture", workflow="spec",
+                        subject="",
+                        data={"recommended": ["topology: single"]},
+                        attempt=attempt)
+    for stage in ("review", "checks"):
+        spp.step_record(root2, run2, stage, workflow="spec", subject="")
+    code, out, _err = spp.vsdd(root2, "checkpoint", "spec", "--run", run2,
+                               "--json", key=spp.caller_key(root2),
+                               tmp=tmp_path)
+    assert code == 0, json.loads(out)
+    packet = (root2 / ".factory" / "cycles" / CYCLE / "decisions" /
+              "spec.md").read_text(encoding="utf-8")
+    assert packet.count("- topology: single") == 1, packet
+
+
+def test_run_findings_order_is_the_steps_paths(tmp_path):
+    """co-final-product-169-C1-3: the packet's order is the steps' path
+    order, the order the base answered through ``steps_list`` — not the
+    records' file times: two steps written in the reverse of their path
+    order (review's record 50 ms before architecture's) answer
+    architecture first."""
+    from vsdd.state.surveys.steps import run_findings
+
+    root, run_id, _key = _spec_run(tmp_path, "order")
+    spp.step_record(root, run_id, "review", workflow="spec", subject="",
+                    data={"recommended": ["from review"]})
+    time.sleep(0.05)  # the file time must not order the answer
+    spp.step_record(root, run_id, "architecture", workflow="spec", subject="",
+                    data={"recommended": ["from architecture"]})
+    _issues, recommended = run_findings(root, run_id)
+    assert recommended == ["from architecture", "from review"], recommended

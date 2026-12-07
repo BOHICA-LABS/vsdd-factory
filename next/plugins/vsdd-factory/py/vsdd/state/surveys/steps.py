@@ -602,14 +602,17 @@ def checkpoint_closure(ctx) -> None:
 
 
 def checkpoint_notify(ctx) -> None:
-    """The notification (D12) for each decision this checkpoint opened.
-    A row's own ``_cycle`` — set where the row was built — wins: the
-    assess close opens the brief in the product cycle while the ctx
-    carries the standing one (WR-survey-plan-C1-3)."""
+    """The notification (D12) for each decision this checkpoint opened,
+    one per decision id (fix-review-data-C1-F1: the review verdict's row
+    and the assess close both append the one blocked decision to
+    ``ctx.opened``; the worker starts once per entry, so the walk dedups
+    the way the answer does). A row's own ``_cycle`` — set where the row
+    was built — wins: the assess close opens the brief in the product
+    cycle while the ctx carries the standing one (WR-survey-plan-C1-3)."""
     from .notify import notify
 
     session = str((getattr(ctx, "run", {}) or {}).get("session", "") or "")
-    for record in ctx.opened:
+    for record in _opened_once(ctx.opened):
         enriched = dict(record)
         enriched.setdefault("_cycle", ctx.cycle)
         enriched["_session"] = session
@@ -709,9 +712,21 @@ def checkpoint_answer(ctx) -> None:
     ctx.output["decisions"] = [
         {"id": str(record.get("id", "")), "kind": str(record.get("kind", "")),
          "summary": _row_fields(ctx.root, record, ctx.cycle)[1]}
-        for record in ctx.opened
+        for record in _opened_once(ctx.opened)
     ]
     ctx.output["next"] = route_next(ctx.root)
+
+
+def _opened_once(opened: list) -> list:
+    """The opened decisions, one row per id, the first occurrence kept
+    (fix-review-data-C1-F1): a decision the review verdict's row and the
+    assess close both open stands as one record in the store
+    (:func:`packet.open_unit_decision` replaces by id), and the answer's
+    list holds it once too."""
+    once: dict = {}
+    for record in opened:
+        once.setdefault(str(record.get("id", "")), record)
+    return list(once.values())
 
 
 def release_quietly(ctx) -> str:
@@ -964,12 +979,29 @@ def accepted(root) -> set[str]:
 def run_findings(root, run_id: str) -> tuple[list[str], list[str]]:
     """The run's feasibility issues and recommendations, from the step
     records' ``data`` (the packet's ``issues`` and ``recommended`` rows,
-    plan 3.4). A corrupt record reads rises (5.1); nothing is swallowed."""
-    from ..steps import steps_list
+    plan 3.4). Each step counts once — the data of its final record, the
+    highest attempt with the retry suffix cut (co-final-product-80-C1-2) —
+    and the steps stand in the records' path order, the walk
+    ``steps_list`` makes, so a run with no retry answers as before (the
+    order the packet shows does not follow the records' file times,
+    co-final-product-169-C1-3); two different steps' items both stand. A
+    corrupt record read rises (5.1); nothing is swallowed."""
+    from ..steps import cut_retry, final_records, steps_list
 
+    finals: dict = {}
+    for name, record in final_records(root, run_id):
+        finals[cut_retry(name)] = record
     issues: list[str] = []
     recommended: list[str] = []
     for record in steps_list(root, run_id):
+        step = record.get("step") or {}
+        final = finals.get(cut_retry(str(step.get("name", ""))))
+        if final is None:
+            continue
+        taken = final.get("step") or {}
+        if (str(taken.get("name", "")), taken.get("attempt")) != (
+                str(step.get("name", "")), step.get("attempt")):
+            continue  # an attempt its retry superseded
         data = record.get("data") or {}
         if not isinstance(data, dict):
             continue
