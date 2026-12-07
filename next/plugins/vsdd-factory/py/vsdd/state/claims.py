@@ -621,11 +621,16 @@ def guard(path) -> None:
                 relative, scope_id, holder_text(holder)))
 
 
-def _guard_targets(relative: str) -> list[tuple]:
-    """The guard's reading of :func:`covering`, with the ``story.<id>``
+def bound_covering(relative: str) -> list[tuple]:
+    """The bound reading of :func:`covering`, with the ``story.<id>``
     scope bound to the story the path names: the claim file of a story
-    scope is one per story, so the guard reads the story the covering
-    match carries, not the template (D4)."""
+    scope is one per story, so a reader reads the story the covering
+    match carries, not the template (D4). The binding's one home
+    (finding fix-claims-sync-holder-C1-1): the write-path guard reads it
+    under the ``_guard_targets`` alias below, and the sync's
+    ``covering_candidates`` reads it directly, so a change to the guard's
+    binding cannot leave the sync behind (ORCH-571 changed what the guard
+    does with a story scope's covers_new once already)."""
     out: list[tuple] = []
     for scope_id, cycle, kind in covering(relative):
         if scope_id == "story.<id>":
@@ -635,6 +640,12 @@ def _guard_targets(relative: str) -> list[tuple]:
             scope_id = f"story.{story}"
         out.append((scope_id, cycle, kind))
     return out
+
+
+#: The guard's private name for :func:`bound_covering`, the guard's
+#: name since D4: :func:`bound_covering` itself is the public reader of
+#: the bound reading.
+_guard_targets = bound_covering
 
 
 def _matched_story(relative: str, kind: str) -> str:

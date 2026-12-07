@@ -2,7 +2,7 @@
  {
   "id": "fchs-back-to-the-template",
   "file": "next/plugins/vsdd-factory/py/vsdd/state/claims_sync.py",
-  "old": "    from .claims import covering, matched_story\n\n    out: list[tuple] = []\n    for scope_id, cycle, kind in covering(path):\n        if scope_id == \"story.<id>\":\n            story = matched_story(path, kind)\n            if not story:\n                continue\n            scope_id = f\"story.{story}\"\n        out.append((scope_id, cycle, kind))\n    return out",
+  "old": "    from .claims import bound_covering\n\n    return list(bound_covering(path))",
   "new": "    from .claims import covering\n\n    return list(covering(path))",
   "tests": [
    "tests/unit/test_fix_claims_sync_holder.py::test_a_held_storys_unit_is_set_aside",
@@ -33,8 +33,8 @@
  },
  {
   "id": "fchs-one-fixed-story",
-  "file": "next/plugins/vsdd-factory/py/vsdd/state/claims_sync.py",
-  "old": "            story = matched_story(path, kind)",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/claims.py",
+  "old": "            story = _matched_story(relative, kind)",
   "new": "            story = \"S-1.01\"",
   "tests": [
    "tests/unit/test_fix_claims_sync_holder.py::test_another_storys_unit_is_published"
@@ -43,12 +43,24 @@
  },
  {
   "id": "fchs-guard-binding-spelling",
-  "file": "next/plugins/vsdd-factory/py/vsdd/state/claims_sync.py",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/claims.py",
   "old": "            scope_id = f\"story.{story}\"",
   "new": "            scope_id = f\"story:{story}\"",
   "tests": [
-   "tests/unit/test_fix_claims_sync_holder.py::test_the_syncs_covering_reads_as_the_guards_does"
+   "tests/unit/test_fix_claims_sync_holder.py::test_a_held_storys_unit_is_set_aside",
+   "tests/unit/test_fix_claims_sync_holder.py::test_a_held_storys_standing_unit_is_set_aside_when_only_a_changed_it",
+   "tests/unit/test_fix_claims_sync_holder.py::test_a_decision_a_added_for_a_held_story_is_set_aside"
   ],
-  "why": "fix-claims-sync-holder-C1-1: until claims.py is next open and a public bound reading can own the binding, covering_candidates is kept equal to the guard's claims._guard_targets; the differential test holds the two spellings together and fails when one of the two drifts (measured by hand on the base: 21 of the 42 parametrized paths fail)."
+  "why": "fix-claims-sync-holder-C1-1: the differential test held the two spellings together while they were two copies (measured by hand on the base: 21 of the 42 parametrized paths fail). The bound reading's one home now stands in claims.py: with its binding misspelled the sync reads a scope id that is no claim's name (bad_scope), so no holder is found and the three set-aside cases publish again."
+ },
+ {
+  "id": "fchs-drop-branch-keeps-template",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/claims.py",
+  "old": "            story = _matched_story(relative, kind)\n            if not story:\n                continue\n            scope_id = f\"story.{story}\"",
+  "new": "            story = _matched_story(relative, kind)\n            if not story:\n                pass\n            else:\n                scope_id = f\"story.{story}\"",
+  "tests": [
+   "tests/unit/test_fix_claims_sync_holder.py::test_a_story_scope_glob_without_an_id_group_drops_the_triple"
+  ],
+  "why": "fix-claims-sync-holder-C1-1, the drop branch: a story-scope triple whose path names no story is dropped, kept by no glob of the shipped scope table (every story glob carries <id>); with the branch keeping the template triple instead, both readers answer story.<id> for a story glob renamed in the typed view and the drop-branch test fails."
  }
 ]

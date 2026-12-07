@@ -324,10 +324,10 @@ def test_a_path_that_names_no_story_publishes_under_a_story_claim(tmp_path):
 #: ba27e078, measured 2026-12-05); nine forms beside them cover the shapes
 #: the table does not: a story id with a hyphen and a letter suffix, an
 #: evaluation whose suffix itself holds a hyphen, a decision named for no
-#: story. Until claims.py is next open and a public bound reading can own
-#: the binding, ``claims_sync.covering_candidates`` is deliberately kept
-#: equal to ``claims._guard_targets`` (finding fix-claims-sync-holder-C1-1);
-#: nothing else holds the two spellings together.
+#: story. The binding's one home is claims.bound_covering (finding
+#: fix-claims-sync-holder-C1-1): the guard's ``claims._guard_targets`` is
+#: its alias and the sync's ``covering_candidates`` reads it, so the two
+#: spellings cannot drift apart.
 _FORMS = (
     "cycles/{cycle}/units/story.S-1.01a.json",
     "cycles/{cycle}/red/S-1.01a.json",
@@ -386,18 +386,55 @@ def _table_paths() -> list:
 def test_the_syncs_covering_reads_as_the_guards_does(path):
     """fix-claims-sync-holder-C1-1, differential: the sync's
     ``covering_candidates`` answers exactly what the write-path guard's
-    ``claims._guard_targets`` answers — the same loop over
-    ``claims.covering``, the same ``story.<id>`` test, the same
-    ``claims.matched_story`` call, the same drop when the path names no
-    story, the same ``f"story.{story}"`` rebinding. Change the binding's
-    spelling in either one and the paths a story scope covers fail here.
-    Measured by the confirmer of the round on 42 paths (these 42, base
-    ba27e078): the two readings agree on every one. The drop branch is
-    reached by no path of the shipped scope table (every story glob
-    carries ``<id>``); the guard's twin stands in the same state, so the
-    equality holds on paths that name no story as well."""
+    ``claims._guard_targets`` answers. Since fix-claims-sync-holder-C1-1
+    both are ``claims.bound_covering`` — the bound reading's one home,
+    with ``_guard_targets`` the guard's alias — so this test holds the
+    sync to the guard's bound reading: a second copy that comes back and
+    drifts from it fails here. A misspelled binding inside
+    ``bound_covering`` itself is caught by the three set-aside cases
+    (row fchs-guard-binding-spelling of
+    fix_claims_sync_holder_breaks.json). Measured by the confirmer of
+    the round on 42 paths (these 42, base ba27e078): the two readings
+    agree on every one. The drop branch is reached by no path of the
+    shipped scope table (every story glob carries ``<id>``); both
+    readers answer from the one function, so the equality holds on
+    paths that name no story as well."""
     from vsdd.state.claims_sync import covering_candidates
 
     mine = covering_candidates(path)
     guards = claims._guard_targets(path)
     assert mine == guards, f"{path}: the sync reads {mine}, the guard {guards}"
+
+
+def test_a_story_scope_glob_without_an_id_group_drops_the_triple(monkeypatch):
+    """fix-claims-sync-holder-C1-1, the drop branch: a story-scope glob
+    whose shapes carry no ``<id>`` group names a story nowhere, so the
+    bound reading drops the triple instead of keeping the template's
+    ``story.<id>`` claim — read from both homes, the guard's
+    ``claims._guard_targets`` and the sync's ``covering_candidates``.
+    No glob of the shipped scope table reaches the branch (every story
+    glob carries ``<id>``; measured on the 42 landed paths and the
+    report's 38 further paths: none reaches it), so the test patches the
+    typed view's story matchers with the same shapes, ``<id>`` renamed.
+    Under the break that keeps the template triple (row
+    fchs-drop-branch-keeps-template) both readers answer ``story.<id>``
+    and the test fails."""
+    from vsdd.state.claims import _Matcher, _compile
+    from vsdd.state.claims_sync import covering_candidates
+
+    path = f"cycles/{CYCLE}/units/story.S-1.01.json"
+    assert ("story.<id>", CYCLE, "paths") in claims.covering(path)
+
+    scope = claims._TEMPLATES["story.<id>"]
+    for kind in ("paths", "new"):
+        globs = scope.covers_paths if kind == "paths" else scope.covers_new
+        unnamed = tuple(
+            _compile(glob.replace("<sid>", "<no_id>").replace("<id>", "<no_id>"))
+            for glob in globs)
+        shipped = claims._MATCHERS[("story.<id>", kind)]
+        monkeypatch.setitem(claims._MATCHERS, ("story.<id>", kind),
+                            _Matcher(unnamed, shipped.not_patterns))
+
+    assert claims._matched_story(path, "paths") == ""
+    assert claims._guard_targets(path) == []
+    assert covering_candidates(path) == []
