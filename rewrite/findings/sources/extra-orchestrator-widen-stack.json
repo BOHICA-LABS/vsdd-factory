@@ -15462,5 +15462,77 @@
   "where": "next/plugins/vsdd-factory/py/vsdd/state/claims.py::admit_claim (the join of the take's remedy); next/plugins/vsdd-factory/py/vsdd/gates/feature_route.py (the same form, read, not played); next/plugins/vsdd-factory/py/vsdd/state/sync.py::remedy (the fallback that answers the error itself)",
   "problem": "NOT THE ROUND'S, THE SAME ON THE BASE AND ON THE MARK (the unit changes neither file): the admission's refusal prints the error twice where a sync fails inside its take with a state the sync's remedy table does not list. Played through the real dispatcher on the served pair (`vsdd survey story --subject S-9.01 --json`, the sync answering the reason 'claim' with sync._result('failed', error=E) and its own remedy, every other reason the real sync): exit 1 on both trees with 'the story could not be admitted: E — E' (U/.check/co-final-product-201-report/out/base/56-first-sync-failed-A-story.json and its twin under mark/). It is the class of co-final-product-201-C2-1 in the seat that entry's models stand in: claims.admit_claim joins the remedy for every state but elsewhere, and state/sync.py::remedy returns the error itself for every state it does not list (failed, refused, blocked). Off the path of ordinary use: the take's own sync has to fail right after the survey's opening sync passed.",
   "proposed_resolution": "One rule where a take's remedy is joined to its error (the claim row of co-final-product-201-C2-1, claims.admit_claim, gates/feature_route.py): join only a remedy that is not empty and does not already stand in the error; or state/sync.py::remedy answers the empty text where it has no remedy of its own. A rider beside co-final-product-201-C2-1's: one small round takes both once co-final-product-201 is stacked and state/claims.py is free."
+ },
+ {
+  "id": "ORCH-1225",
+  "origin": "the report of co-final-product-108-r2 (task wdzwca9ot, run wf_aa7761bc-c30), taken by a fork of the orchestrating session on 2026-12-07 from 10:38; U/.orch/co-final-product-108-join/README-r2-report.txt; the measure: U/.check/co-final-product-108-r2-report/out/every-cell-refused-on-the-base-and-allowed-on-the-final-tree.txt",
+  "severity": "major",
+  "on_slice_path": false,
+  "packages": [
+   "H3"
+  ],
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py (::_parse: the grouping loop's `elif value == \"\\n\" and joiner in (\"&&\", \"||\", \"|\", \"&\"): continue` of the further pass, (Z1), meeting D10's clause for a cd that is a pipeline's last element: `hop = \"\"`)",
+  "problem": "MADE BY THE FURTHER PASS ((Z1)): A WRITE BEHIND A cd THAT ENDS A PIPELINE CONTINUED ACROSS A LINE FEED PASSES FOR EVERY CALLER WHERE THE BASE REFUSED IT. With the pipe kept across the line feed the cd is read as the pipeline's last element; D10 then leaves the place unknown, and the write reader gives a segment with no place no target (the one-line twin answers so on the base and on every tree: ORCH-879's class). The base read the line feed as the pipeline's end, took the cd's hop as a plain cd's and refused. MEASURED through the real hook with the whole registry, base cf572ac6 against the last mark ee3e066a, five callers: 57 cells of 12 forms move from refused to exit 0, none of them in the eight kept plays, the two grids, the plain grid or the 7,985 recorded commands. BY sh AND bash (a pipeline's last element runs in a subshell, so the list stays at the project's root) THE PROJECT'S STATE FILE IS WRITTEN in 20 of them: `true |\\ncd /tmp; echo x > .factory/factory.toml`, the same with `&&` behind the cd, with a pipeline of three, and inside sh -c. BY zsh (a pipeline's last element runs in the current shell, so the cd moves) the state file or a source file is written in 37: `true |\\ncd .factory; echo x > factory.toml`, with a comment before the line feed, with `&&`, with rm, with an absolute operand, `true |\\ncd ..; echo x > plain/.factory/factory.toml`, inside sh -c, and `true |\\ncd src; echo x > lib.rs` for the implementer and the adversary. The reads behind such a cd are judged at their candidate placements and answer as on the base or stricter (`true |\\ncd /tmp; cat src/lib.rs` is refused for the two walled readers where the base allowed it). A reader under every wall is not joined weaker than its base.",
+  "proposed_resolution": "The orchestrating session's word between two ways (U/.orch/co-final-product-108-join/r3/entry-r3-proposed-by-the-report.txt). Way (A), a short third pass inside hooks/shell.py: where the pipe that makes a cd, pushd or popd a pipeline's last element stood before a line feed, D10's last-element clause is not applied and the move's hop is taken as the base took it, so every one of the 57 cells answers as on the base; its price, measured by the pass: the reads behind such a cd that the pending pipe had closed go back to the base's answer. Way (B): the cells are taken into the ruling as the line-feed spelling of the one-line twin's hole, with a named limit until the round of ORCH-879 gives a write with no place its candidate placements."
+ },
+ {
+  "id": "ORCH-1226",
+  "origin": "the report of co-final-product-108-r2 (task wdzwca9ot, run wf_aa7761bc-c30), taken by a fork of the orchestrating session on 2026-12-07 from 10:38; U/.orch/co-final-product-108-join/README-r2-report.txt; the measure: U/.check/co-final-product-108-r2-report/out/every-cell-refused-on-the-base-and-allowed-on-the-final-tree.txt",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "H3"
+  ],
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py (::_parse, the clause beside D10 for a backgrounded cd: `hop = None`, (Z3) of the further pass); U/.orch/co-final-product-108-join/r2/ruling-r2.txt (its sentence 'No other cell moves from refused to allowed against the base')",
+  "problem": "THE RULING'S SENTENCE THAT ONLY THE HOLDOUT READ BEHIND A BACKGROUNDED cd MOVES FROM REFUSED TO EXIT 0 IS UNTRUE IN 58 CELLS OF 14 FORMS: a relative target behind a backgrounded cd whose operand is the walled folder. The base took the hop of a cd that never moves the list and refused; the final tree answers as the plain twin, as (Z3) itself rules for every form behind a backgrounded cd. MEASURED, base against the last mark: `cd .factory & echo x > factory.toml` (all five callers), the same across one and two line feeds, without the blank, with rm, with tee, with cp (the main session and the implementer), with `true &&` between, with an absolute operand, inside sh -c and inside a subshell; `cd src & echo x > lib.rs` and `... > new.rs` (the implementer and the adversary); `cd .factory/holdout & echo x > HS-001.md` (the two readers of the holdout). In sh, bash and zsh a backgrounded cd runs in a subshell of its own: each of these writes a file at the project's root, which no wall holds (the plain twins `echo x > factory.toml`, `rm factory.toml`, `echo x > lib.rs` answer exit 0 on every tree). No wall is weaker than a real shell's reading; what is untrue is the ruling's count, and with it the bound's letter.",
+  "proposed_resolution": "The orchestrating session's word: these cells are taken into (Z3) by name (a form behind a backgrounded cd is its plain twin, whatever the base answered for the hop it took), and the unit's owner entry says it; or they are forbidden, which needs the walls to judge a target at both places (the union way that (Z2) struck for this unit: lines of rules/read_walls.py, hooks/reads.py and hooks/writes.py, which other units hold)."
+ },
+ {
+  "id": "ORCH-1227",
+  "origin": "the report of co-final-product-108-r2 (task wdzwca9ot, run wf_aa7761bc-c30), taken by a fork of the orchestrating session on 2026-12-07 from 10:38; U/.orch/co-final-product-108-join/README-r2-report.txt; the measure: U/.check/co-final-product-108-r2-report/out/every-cell-refused-on-the-base-and-allowed-on-the-final-tree.txt",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "H3"
+  ],
+  "where": "next/tests/unit/test_co_final_product_108_round.py (::test_a_relative_write_behind_a_literal_cd_in_a_bare_group, the one strict xfail row that names ORCH-879 for (Z2)'s price); next/plugins/vsdd-factory/py/vsdd/hooks/shell.py (::_build_segment, group_after_move)",
+  "problem": "THE PRICE OF (Z2) WAY (b) IS WIDER THAN THE ONE FORM ITS ROW HOLDS. The ruling names seven cells of one form of the kept plays (a relative state write in a bare group behind a cd). Against the sealed tree d118154b the final tree gives back, beside those seven, 35 more cells of 7 forms that the round had closed and the base allows: a state write in the first command of a plain group behind a cd that fails (`cd nowhere; { echo x > .factory/factory.toml; }`, with `||`), that does not run (`false && cd /tmp; { echo x > .factory/factory.toml; }`), that leads up (`cd ..; { echo x > plain/.factory/factory.toml; }`), that leads into the state folder by a relative or an absolute operand, with `;` and with `&&` (`cd .factory && { echo x > factory.toml; }`). Each is the base's own answer, so the unit is not weaker than its base in them; in each a real shell writes the project's state file. They are ORCH-879's and ORCH-1096's class and are held by no row and no test.",
+  "proposed_resolution": "A rider for the round on the walls' reader for a segment with no place (ORCH-879 with ORCH-1096): the seven forms as strict xfail rows of that round's tests, or closed by it; no line of this unit moves."
+ },
+ {
+  "id": "ORCH-1228",
+  "origin": "the report of co-final-product-108-r2 (task wdzwca9ot, run wf_aa7761bc-c30), taken by a fork of the orchestrating session on 2026-12-07 from 10:38; U/.orch/co-final-product-108-join/README-r2-report.txt; the measure: U/.check/co-final-product-108-r2-report/out/every-cell-refused-on-the-base-and-allowed-on-the-final-tree.txt",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "process"
+  ],
+  "where": "the run wf_aa7761bc-c30 (round co-final-product-108-r2: two passes, five agents, the first fixer cut by the machine-wide stop at 04:17:59 and run again after the resume; 334 Bash commands) and this report's own commands",
+  "problem": "PROCESS, NO HARM FOUND. The run: two pytest lines of a file or more outside the queue (the first confirmer's whole line at 07:45, stopped by its own account after eighteen seconds, and the second confirmer's four files at 10:13, both with their output in the session's shared scratchpad); two scripts of the second fixer that played breaks by hand with pytest in its own clone; 27 `until` loops; six `rm -rf` of the agents' own temp roots, three of them after the rule of 07:26 (sizes not said); the hosted-leg script asked four times and refused by the hold, no docker started. NOT FOUND: a real claude, uv's own folder on a built PATH, a clone without --no-hardlinks, a copied worktree, a removal by pattern, tmux, --help given to an owner tool, a push, a writing git command in the unit's worktree. This report: my refusing stand-ins were asked twice for `claude --version` at 10:47 by tests of the lay's lines that run the doctor on the ambient PATH (ORCH-1000's class), refused; one wait of mine passed the Bash tool's three minutes and was moved to the background by the harness.",
+  "proposed_resolution": "No round and no row: the notes of the next pass carry the queue rule and the removal queue as the machine paragraph now says them."
+ },
+ {
+  "id": "ORCH-1229",
+  "origin": "the report of co-final-product-210, taken by a fork of the orchestrating session on 2026-12-07 (task waafje16q, run wf_bd731586-909)",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "S3"
+  ],
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/packets.py::_fit and ::_no_red_words; the blocked-step packet (the decision blocked.<story>)",
+  "problem": "ONE FAILED RED ENTRY AT THE STORE'S CAPS CROWDS THE POSITION, THE FAILING-GATES BLOCK AND THE STEP'S ACCOUNT OUT OF THE PACKET (the base's own, equal on the base becfac6b and on the round's last mark 0c6aa49c; not the round's: its rulings make only EARLIER measures' lines yield). Played through the real survey and checkpoint (the report's worlds s11 and s06): a single failed entry of the half rule, nine place-form removal lines and nine gone-form lines of 400 characters gives a packet of 10,739 bytes that says seventeen of its eighteen removal lines and holds no 'Position: ' line, no 'Failing gates:' block and no account of the step (the evidence reads '(and 1 more)'); a single entry of twenty such lines keeps the position and the block and loses the account. The last measure's own also-said lines are plain lines of the decided block, and the fit drops the evidence first and then the block's tail, where the position and the failing-gates block stand. Off the path of ordinary use: it takes an entry at the gate's own caps (twenty failure lines of four hundred characters).",
+  "proposed_resolution": "A ruling first: what yields when ONE measure's own removal lines do not fit beside the position, the failing-gates block and the account (the lines by their tail with their own count, as the earlier measures' now do, or the account). Then one small round on packets.py::_fit after co-final-product-210 is stacked; its bound: the choice section and the who-settles line byte for byte, no packet over 11,000 bytes, every world of the report's play that fits today unchanged."
+ },
+ {
+  "id": "ORCH-1230",
+  "origin": "the report of co-final-product-210, taken by a fork of the orchestrating session on 2026-12-07 (task waafje16q, run wf_bd731586-909)",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "process"
+  ],
+  "where": "the run wf_bd731586-909 (round co-final-product-210, two passes, four agents and one that was started again after the machine-wide stop of 04:17:59; 310 Bash commands)",
+  "problem": "WHAT THE RUN'S AGENTS DID BESIDE THEIR RULES (process; no harm found): the second fixer ran nine whole-file pytest calls outside the queue in the unit's worktree (15:19 to 15:44 UTC) and used a temp folder of a fixed name, /tmp/cfp210-round2, in place of a mktemp root; twenty-one until loops across the run; five rm -rf of the agents' own temp roots after the rule of 07:26 (the run's notes did not carry it); the second confirmer made a scratch folder in the session's scratchpad (cfp210c2.oY6EkG). THE FIRST PASS TURNED A LANDED ROW OF ANOTHER UNIT'S TABLE RED (reopen_packet_breaks.json::c1-3-marker-line-dropped) and its line had not named that table's lint before the change; the second pass put the anchored lines back byte for byte. Not found in 310 commands: a real claude program, a container leg, tmux, a copy of a worktree, a removal by pattern, a clone without --no-hardlinks, a git configuration write.",
+  "proposed_resolution": "No round. The further pass's line names the landed files whose tables anchor on the two modules and the rows lint (the proposed (W6)); its notes carry the machine paragraph as it stands now (the queue's memory folder, the removal queue)."
  }
 ]
