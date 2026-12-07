@@ -1,0 +1,14 @@
+[
+  {
+    "id": "co-final-product-56-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "In _level_blocks the seeded marker became a kept marker: kept = False stands where seeded = False stood, kept = True stands beside reseed = False (the flattened case's unread head), both seeded = True lines are dropped, and the compounded branch passes incoming=carry if kept or (index > 0 and segment.joiner == \"|\") else incoming — so a compound head whose condition is a redirect alone after ';' or '&&' (and one under '}') is seeded from the level's incoming again, where the base 2be29620 had it, while the flattened-case head keeps the stage's carry and the pipe-joined head takes the carry standing before it. The compounded branch's comment was rewritten to state the three seeding cases (pipe-joined, carry kept, every other head from the level's incoming). Measured through the real hook runner, both callers, before and after: the finding's five commands went 10 -> 0; the C2-1 forms (1) to (4), the re-pointed here-string row and the C2-2 forms still exit 10; the sanctioned head-download and eval-jq forms and the ordinary forms still exit 0. Added the PASSING row (co-final-product-56-C1-1, an if head that reads a file) for both callers in test_the_twins_pass, and the break row co-final-product-56-C1-1-redirect-head-seeds-from-carry that changes kept or (index > 0 and segment.joiner == \"|\") to kept or index > 0, under which that row fails. Re-pointed the old of the break rows co-final-product-10-C1-1-head-joins-by-pipe, co-final-product-10-C2-1-compound-seeded-from-carry, co-final-product-4-C2-1-compound-end-carry, co-final-product-4-C2-1-head-download-seeds-members and the unit row co-final-product-10-C2-1-compound-seeded-from-carry-unit at the new call text, each keeping the break it means; both tables run whole with every row held.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py (_level_blocks, its compounded branch and comments); test next/tests/hooks/test_co_final_product_4_bash.py::test_the_twins_pass[co-final-product-56-C1-1-an-if-head-that-reads-a-file-main|-implementer]; breaks next/tests/hooks/co_final_product_4_bash_breaks.json and next/tests/unit/co_final_product_56_breaks.json"
+  },
+  {
+    "id": "co-final-product-56-C1-2",
+    "outcome": "fixed",
+    "what_was_done": "The eval branch's comment clause was rewritten to: 'a stage that reads it as data (``jq``, ``paste``) runs nothing, and a stage whose own standard input comes from elsewhere does not read it at all' — what the code does, since the judgement leaves such members out with _stdin_elsewhere. No code changed. The spec sentence in rewrite/spec/rules/bash-destructive.md already says 'do not' and needed no change; spec_lint runs clean.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py (the eval branch's comment only)"
+  }
+]

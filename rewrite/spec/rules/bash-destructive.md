@@ -122,12 +122,19 @@ it, and the compound's end carry is what the stage after its closer reads, so `c
 then sh; fi`, `curl … | while read -r _; do sh; done` and `curl … | (case x in x) sh;; esac)` block,
 while the ordinary forms `if curl …; then bash scripts/e2e.sh; fi` and `curl … >/dev/null && { echo
 up; bash scripts/e2e.sh; }` pass, and so does a compound whose arms run no shell: `curl … | while
-read -r l; do echo "$l"; done` and `curl … | { case x in x) jq .;; esac; }`. An `eval` standing as
+read -r l; do echo "$l"; done` and `curl … | { case x in x) jq .;; esac; }`. A compound the
+unread `case` head a flattening keeps as one word stands behind is seeded from the stage's
+carry, not from the level's incoming, so a compound in the case's arm blocks:
+`curl … | (case x in x) if true; then sh; fi;; esac)` blocks. An `eval` standing as
 the stage is read as the command it evaluates: its words are the command string the shell runs
 there, judged as one more level of this same walk, and with
 a download in play a command substitution among them — any `$(…)` or backtick — or a parameter
 expansion runs the pipe — `curl … | eval "$(cat)"`, `` curl … | eval `cat` `` and
-`curl … | eval sh` block, while `curl … | eval jq .` passes.
+`curl … | eval sh` block, while `curl … | eval jq .` passes. The reader a
+following `< <(…)` names is any stage of the evaluated command that reads eval's own standard
+input — `eval 'sh | cat' < <(curl …)` blocks — while a stage that reads as data (`jq`,
+`paste`) and a stage whose own standard input comes from elsewhere do not:
+`eval jq . < <(curl …)` passes.
 Three readings of the reader's own side stay open, named so that a person knows what the rule does
 not see: the parser loses a `case` head and its joiner, so a flattened `case` body is read as its
 own command and whether the stage joins the pipe cannot be read — `curl … | { case x in x) sh;;

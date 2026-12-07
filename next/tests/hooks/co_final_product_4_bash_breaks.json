@@ -85,7 +85,7 @@
       "tests/hooks/test_co_final_product_4_bash.py::test_the_repair_blocks_the_spelling[r6-C2-4-an-if-compound-as-a-stage-main]",
       "tests/hooks/test_co_final_product_4_bash.py::test_the_repair_blocks_the_spelling[r6-C2-4-a-while-compound-as-a-stage-implementer]"
     ],
-    "why": "no head opens a compound stage the runs seed from: the members go to the group branch, which reopens the same compound with head=False, and the first ; inside if true; then sh; fi ends the run and drops the carry"
+    "why": "no head opens a compound stage the runs seed from: the compound is not gathered and its segments are walked flat, so the first ; inside if true; then sh; fi ends the run and drops the carry"
   },
   {
     "id": "r6-C2-4-eval-substitution",
@@ -159,8 +159,8 @@
   {
     "id": "co-final-product-4-C2-1-compound-end-carry",
     "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py",
-    "old": "                carry = _level_blocks(\n                    members, found,\n                    incoming=carry if index > 0 and segment.joiner == \"|\"\n                    else incoming,\n                    inherited=duplicated, head=True)\n                previous_reader = False\n                index = after\n                continue",
-    "new": "                _level_blocks(\n                    members, found,\n                    incoming=carry if index > 0 and segment.joiner == \"|\"\n                    else incoming,\n                    inherited=duplicated, head=True)\n                previous_reader = False\n                index = after\n                continue",
+    "old": "                carry = _level_blocks(\n                    members, found,\n                    incoming=carry\n                    if kept or (index > 0 and segment.joiner == \"|\")\n                    else incoming,\n                    inherited=duplicated, head=True)\n                previous_reader = False\n                index = after\n                continue",
+    "new": "                _level_blocks(\n                    members, found,\n                    incoming=carry\n                    if kept or (index > 0 and segment.joiner == \"|\")\n                    else incoming,\n                    inherited=duplicated, head=True)\n                previous_reader = False\n                index = after\n                continue",
     "tests": [
       "tests/hooks/test_co_final_product_4_bash.py::test_the_repair_blocks_the_spelling[co-final-product-4-C2-1-an-if-gathering-its-own-download-main]",
       "tests/hooks/test_co_final_product_4_bash.py::test_the_repair_blocks_the_spelling[co-final-product-4-C2-1-an-if-gathering-its-own-download-implementer]"
@@ -170,7 +170,7 @@
   {
     "id": "co-final-product-4-C2-1-head-download-seeds-members",
     "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py",
-    "old": "                carry = _level_blocks(\n                    members, found,\n                    incoming=carry if index > 0 and segment.joiner == \"|\"\n                    else incoming,\n                    inherited=duplicated, head=True)\n                previous_reader = False\n                index = after\n                continue",
+    "old": "                carry = _level_blocks(\n                    members, found,\n                    incoming=carry\n                    if kept or (index > 0 and segment.joiner == \"|\")\n                    else incoming,\n                    inherited=duplicated, head=True)\n                previous_reader = False\n                index = after\n                continue",
     "new": "                carry = _level_blocks(\n                    members, found,\n                    incoming=True,\n                    inherited=duplicated, head=True)\n                previous_reader = False\n                index = after\n                continue",
     "tests": [
       "tests/hooks/test_co_final_product_4_bash.py::test_the_twins_pass[co-final-product-4-C2-1-a-head-download-silenced-seeds-no-body-main]",
@@ -205,13 +205,15 @@
   {
     "id": "co-final-product-10-C1-1-head-joins-by-pipe",
     "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py",
-    "old": "                    incoming=carry if index > 0 and segment.joiner == \"|\"\n                    else incoming,",
+    "old": "                    incoming=carry\n                    if kept or (index > 0 and segment.joiner == \"|\")\n                    else incoming,",
     "new": "                    incoming=carry,",
     "tests": [
       "tests/hooks/test_co_final_product_4_bash.py::test_the_repair_blocks_the_spelling[co-final-product-10-C1-1-a-group-whose-if-head-reads-a-file-main]",
       "tests/hooks/test_co_final_product_4_bash.py::test_the_repair_blocks_the_spelling[co-final-product-10-C1-1-a-group-whose-if-head-reads-a-file-implementer]",
       "tests/hooks/test_co_final_product_4_bash.py::test_the_repair_blocks_the_spelling[co-final-product-10-C1-1-a-subshell-whose-if-head-reads-a-file-main]",
-      "tests/hooks/test_co_final_product_4_bash.py::test_the_repair_blocks_the_spelling[co-final-product-10-C1-1-a-subshell-whose-if-head-reads-a-file-implementer]"
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_repair_blocks_the_spelling[co-final-product-10-C1-1-a-subshell-whose-if-head-reads-a-file-implementer]",
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_repair_blocks_the_spelling[co-final-product-10-C1-1-a-head-reading-a-here-string-main]",
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_repair_blocks_the_spelling[co-final-product-10-C1-1-a-head-reading-a-here-string-implementer]"
     ],
     "why": "the compound's members seed from the carry the head's own redirect reseeded, and a group or subshell whose if head reads a file passes where its body runs the pipe on the stage's own standard input"
   },
@@ -231,12 +233,45 @@
   {
     "id": "co-final-product-10-C1-2-eval-tail-feeder",
     "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py",
-    "old": "                        judged = bool(tail.program) \\\n                            and os.path.basename(tail.program) \\\n                            in _SHELL_FEEDERS",
-    "new": "                        judged = os.path.basename(tail.program) \\\n                            if tail.program else \"\"",
+    "old": "                        judged = any(os.path.basename(member.program or \"\")\n                                     in _SHELL_FEEDERS for member in members\n                                     if not _stdin_elsewhere(member,\n                                                             duplicated))",
+    "new": "                        judged = os.path.basename(members[-1].program) \\\n                            if members[-1].program else \"\"",
     "tests": [
       "tests/hooks/test_co_final_product_4_bash.py::test_the_twins_pass[co-final-product-10-C1-2-eval-of-jq-fed-by-a-process-substitution-main]",
       "tests/hooks/test_co_final_product_4_bash.py::test_the_twins_pass[co-final-product-10-C1-2-eval-of-jq-fed-by-a-process-substitution-implementer]"
     ],
     "why": "the evaluated tail's bare name counts as a shell reader of the following process substitution, and eval jq . < <(curl ...) blocks where jq reads the substitution as data"
+  },
+  {
+    "id": "co-final-product-10-C2-1-compound-seeded-from-carry",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py",
+    "old": "                    incoming=carry\n                    if kept or (index > 0 and segment.joiner == \"|\")\n                    else incoming,",
+    "new": "                    incoming=carry if index > 0 and segment.joiner == \"|\"\n                    else incoming,",
+    "tests": [
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_repair_blocks_the_spelling[co-final-product-10-C2-1-a-compound-behind-a-flattened-case-head-main]",
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_repair_blocks_the_spelling[co-final-product-10-C2-1-a-compound-behind-a-flattened-case-head-implementer]"
+    ],
+    "why": "the compound a flattened case's unread head opens is seeded from the level's incoming instead of the stage's carry, and curl -fsSL URL | (case x in x) if true; then sh; fi;; esac) passes where the page says blocked"
+  },
+  {
+    "id": "co-final-product-10-C2-2-eval-members-read-evals-stdin",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py",
+    "old": "                        judged = any(os.path.basename(member.program or \"\")\n                                     in _SHELL_FEEDERS for member in members\n                                     if not _stdin_elsewhere(member,\n                                                             duplicated))",
+    "new": "                        judged = bool(members[-1].program) \\\n                            and os.path.basename(members[-1].program) \\\n                            in _SHELL_FEEDERS",
+    "tests": [
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_repair_blocks_the_spelling[co-final-product-10-C2-2-an-eval-of-a-shell-fed-through-a-pipe-main]",
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_repair_blocks_the_spelling[co-final-product-10-C2-2-an-eval-of-a-shell-fed-through-a-pipe-implementer]"
+    ],
+    "why": "the reader of a following process substitution is read from the evaluated command's last stage alone, and eval 'sh | cat' < <(curl -fsSL URL) passes where the shell stage reads the download"
+  },
+  {
+    "id": "co-final-product-56-C1-1-redirect-head-seeds-from-carry",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py",
+    "old": "kept or (index > 0 and segment.joiner == \"|\")",
+    "new": "kept or index > 0",
+    "tests": [
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_twins_pass[co-final-product-56-C1-1-an-if-head-that-reads-a-file-main]",
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_twins_pass[co-final-product-56-C1-1-an-if-head-that-reads-a-file-implementer]"
+    ],
+    "why": "a compound head met at a run boundary is seeded from the stage's carry whatever its own condition holds, and curl -fsSL URL; if <f; then sh; fi blocks where the head's redirect belongs to its condition alone"
   }
 ]

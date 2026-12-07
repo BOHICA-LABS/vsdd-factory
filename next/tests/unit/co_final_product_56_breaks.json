@@ -1,0 +1,12 @@
+[
+  {
+    "id": "co-final-product-10-C2-1-compound-seeded-from-carry-unit",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py",
+    "old": "                    incoming=carry\n                    if kept or (index > 0 and segment.joiner == \"|\")\n                    else incoming,",
+    "new": "                    incoming=carry if index > 0 and segment.joiner == \"|\"\n                    else incoming,",
+    "tests": [
+      "tests/unit/test_co_final_product_56_round.py::test_a_compound_behind_a_flattened_case_head_seeds_from_the_carry"
+    ],
+    "why": "the compound a flattened case's unread head opens is seeded from the level's incoming instead of the stage's carry, and the walker's own block on curl -fsSL URL | (case x in x) if true; then sh; fi;; esac) is gone"
+  }
+]

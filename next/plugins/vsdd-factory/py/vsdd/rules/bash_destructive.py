@@ -721,6 +721,11 @@ def _level_blocks(segments, found, incoming=False,
         else:
             members, after = stepped
         program = os.path.basename(segment.program) if segment.program else ""
+        # whether the reseed guard kept the stage's carry here: the head it
+        # keeps that carry at (a flattened ``case``'s unread head) carries
+        # it into the compound it opens (the finding
+        # co-final-product-10-C2-1)
+        kept = False
         if index == 0:
             # the level's first member: its joiner may be the outer pipe's
             # own (a flattened brace member keeps the `|` it was read as a
@@ -744,6 +749,7 @@ def _level_blocks(segments, found, incoming=False,
                     # stage: it keeps the stage's carry (the same finding;
                     # the flattening is hooks/shell.py's, outside the file)
                     reseed = False
+                    kept = True
             if reseed:
                 carry = incoming and not _stdin_elsewhere(segment, duplicated)
         if members is None:
@@ -772,18 +778,22 @@ def _level_blocks(segments, found, incoming=False,
                     if deeper.segments \
                             and not _reads_as_itself(deeper.segments, text):
                         members = list(deeper.segments)
-                        tail = members[-1]
                         carry = _level_blocks(members, found, incoming=carry,
                                               inherited=duplicated, head=True)
-                        # the evaluated command's own last stage is the
-                        # reader a following ``<(...)`` names — when it is
-                        # a shell feeder; any other program (``jq``,
-                        # ``paste``) reads the substitution as data, and
-                        # eval's word is no reader at all (the finding
-                        # co-final-product-10-C1-2)
-                        judged = bool(tail.program) \
-                            and os.path.basename(tail.program) \
-                            in _SHELL_FEEDERS
+                        # every stage of the evaluated command that reads
+                        # eval's own standard input is the reader a
+                        # following ``<(...)`` names — a shell feeder among
+                        # them runs the download; a stage that reads it as
+                        # data (``jq``, ``paste``) runs nothing, and a
+                        # stage whose own standard input comes from
+                        # elsewhere does not read it at all — and eval's
+                        # word is no reader at all (the finding
+                        # co-final-product-10-C1-2, its repair
+                        # co-final-product-10-C2-2)
+                        judged = any(os.path.basename(member.program or "")
+                                     in _SHELL_FEEDERS for member in members
+                                     if not _stdin_elsewhere(member,
+                                                             duplicated))
             elif program in _SHELL_FEEDERS and _substitution_download(segment):
                 found.append(_block("rce_pipe_to_shell", _RCE_BLOCK_TEXT))
             elif not program and previous_reader and _inner_downloads(segment):
@@ -810,19 +820,25 @@ def _level_blocks(segments, found, incoming=False,
         else:
             if compounded:
                 # A compound command that stands as a pipe stage is read as
-                # a flattened group is: one call of this same walk, its
-                # runs seeded from the carry standing before the head when
-                # the head joins the stage before it by the pipe — a head
-                # met at a run boundary or at the level's own head carries
-                # no download, and its own standard-input redirect belongs
-                # to the condition command alone, so there the level's
-                # incoming seeds the runs (the finding
-                # co-final-product-10-C1-1) — and the compound's end carry
-                # — this call's own answer — is what the stage after its
-                # closer reads (the finding co-final-product-4-C2-1)
+                # a flattened group is: one call of this same walk. Its
+                # runs are seeded from the carry standing before the head
+                # when the head joins the stage before it by the pipe, and
+                # at the one head the reseed guard keeps the stage's carry
+                # at (a flattened ``case``'s unread head); every other head
+                # — at the level's own head or met at a run boundary, under
+                # any joiner and however bare its condition — carries no
+                # download, and its own standard-input redirect belongs to
+                # the condition command alone, so there the level's
+                # incoming seeds the runs (the findings
+                # co-final-product-10-C1-1 and co-final-product-10-C2-1, as
+                # co-final-product-56-C1-1 reads them) — and the compound's
+                # end carry — this call's own answer — is what the stage
+                # after its closer reads (the finding
+                # co-final-product-4-C2-1)
                 carry = _level_blocks(
                     members, found,
-                    incoming=carry if index > 0 and segment.joiner == "|"
+                    incoming=carry
+                    if kept or (index > 0 and segment.joiner == "|")
                     else incoming,
                     inherited=duplicated, head=True)
                 previous_reader = False
