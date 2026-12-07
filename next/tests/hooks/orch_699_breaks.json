@@ -70,8 +70,8 @@
  {
   "id": "r2-root-own-components-counted",
   "file": "next/plugins/vsdd-factory/py/vsdd/hooks/paths.py",
-  "old": "        if under_root:\n            rindexes = [index for index in exact_rindexes if index >= len(root.parts)]\n        if folds and not rindexes:\n",
-  "new": "        if False:\n            rindexes = [index for index in exact_rindexes if index >= len(root.parts)]\n        if folds and not rindexes:\n",
+  "old": "        if under_root:\n            rindexes = [index for index in exact_rindexes if index >= cut]\n",
+  "new": "        if False:\n            rindexes = [index for index in exact_rindexes if index >= cut]\n",
   "tests": [
    "tests/hooks/test_orch_699_stray_state_link.py::test_project_under_a_factory_folder_reads_its_own_source_through_a_link",
    "tests/hooks/test_orch_699_stray_state_link.py::test_a_home_checkout_under_a_factory_folder_reads_its_own_source",
@@ -82,8 +82,8 @@
  {
   "id": "r2-resolved-case-variants-unfilled",
   "file": "next/plugins/vsdd-factory/py/vsdd/hooks/paths.py",
-  "old": "        if folds and not rindexes:\n",
-  "new": "        if False:\n",
+  "old": "    if folds and not rindexes:\n",
+  "new": "    if False:\n",
   "tests": [
    "tests/hooks/test_orch_699_stray_state_link.py::test_fold_forced_resolved_case_variants"
   ],
@@ -102,8 +102,8 @@
  {
   "id": "r2-containment-needs-disk-spelling",
   "file": "next/plugins/vsdd-factory/py/vsdd/hooks/paths.py",
-  "old": "            under_root = _under(_disk_spelling(resolved, root, roots_listing), root)\n",
-  "new": "            under_root = _under(resolved, root)\n",
+  "old": "        if folds:\n            for parent in (resolved, *resolved.parents):\n                try:\n                    if os.path.exists(parent) and os.path.samefile(parent, root):\n                        under_root = True\n                        cut = len(parent.parts)\n                        break\n                except OSError:\n                    continue\n",
+  "new": "        if folds:\n            under_root = _under(resolved, root)\n",
   "tests": [
    "tests/hooks/test_orch_699_stray_state_link.py::test_fold_forced_containment_needs_the_disk_spelling"
   ],
@@ -112,8 +112,8 @@
  {
   "id": "r2-fill-not-gated-on-exact-search",
   "file": "next/plugins/vsdd-factory/py/vsdd/hooks/paths.py",
-  "old": "        if folds and not rindexes:\n",
-  "new": "        if folds and not exact_rindexes:\n",
+  "old": "    if folds and not rindexes:\n",
+  "new": "    if folds and not exact_rindexes:\n",
   "tests": [
    "tests/hooks/test_orch_699_stray_state_link.py::test_fold_forced_root_containment_decided_on_disk_spellings"
   ],
@@ -129,5 +129,36 @@
    "tests/hooks/test_orch_699_stray_state_link.py::test_a_home_checkout_under_a_factory_folder_reads_its_own_source"
   ],
   "why": "a break of the test's own helper (finding co-final-product-19-r2-C2-3): the Bash form's command is again the quoted path '<link>/cat src/x.py', one word that names no file, so the cat of the project's own source with the cwd spelled through the link is not the cell asked; the command run where it is asked then reads nothing and both world tests fail at the reveal"
+ },
+ {
+  "id": "r2-c2-1-cut-at-the-raw-roots-depth",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/paths.py",
+  "old": "                        cut = len(parent.parts)\n",
+  "new": "                        cut = len(root.parts)\n",
+  "tests": [
+   "tests/hooks/test_orch_699_stray_state_link.py::test_fold_forced_shorter_alias_spelling_keeps_the_refusal",
+   "tests/hooks/test_orch_699_stray_state_link.py::test_fold_forced_longer_alias_spelling_reads_its_own_source"
+  ],
+  "why": "The cut that drops the resolved root's own components is taken at the raw root's depth again instead of at the anchor the identity walk found: through a shorter spelling of the root (a firmlink's) the resolved form's own .factory segment is dropped and the ORCH-699 refusal is lost, while through a longer one spelled through a folder named .factory a component of the root's own path is counted and the project's own source is refused, a refusal the base does not give (finding co-final-product-19-r2-C2-1; both tests fail under this row)."
+ },
+ {
+  "id": "r2-c2-2-gate-and-disk-containment",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/paths.py",
+  "old": "    if indexes or exact_rindexes or folded_rindexes:\n        if folds:\n            for parent in (resolved, *resolved.parents):\n                try:\n                    if os.path.exists(parent) and os.path.samefile(parent, root):\n                        under_root = True\n                        cut = len(parent.parts)\n                        break\n                except OSError:\n                    continue\n",
+  "new": "    if rindexes or folds:\n        if folds:\n            roots_listing: dict = {}\n            under_root = _under(_disk_spelling(resolved, root, roots_listing), root)\n",
+  "tests": [
+   "tests/hooks/test_orch_699_stray_state_link.py::test_fold_forced_ordinary_path_lists_no_directory"
+  ],
+  "why": "The gate is opened again and the containment spelled the resolved form on disk: on a folding file system every call lists the directories below the root — five on an ordinary project — where the candidates decided lexically answer None before any disk round (finding co-final-product-19-r2-C2-2)."
+ },
+ {
+  "id": "r2-c2-2-gate-opened-alone",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/paths.py",
+  "old": "    if indexes or exact_rindexes or folded_rindexes:\n",
+  "new": "    if rindexes or folds:\n",
+  "tests": [
+   "tests/hooks/test_orch_699_stray_state_link.py::test_fold_forced_ordinary_path_lists_no_directory"
+  ],
+  "why": "The gate is opened again alone, the containment still decided by the identity walk: on a folding file system every call then walks the resolved path's ancestors — six os.path.exists and six os.path.samefile calls on an ordinary project — where the candidates decided lexically answer None before any disk round (finding co-final-product-19-r2-C2-2)."
  }
 ]

@@ -700,3 +700,161 @@ def test_fold_forced_containment_needs_the_disk_spelling(tmp_path, monkeypatch):
     os.symlink(str(phantom), holder / "proj")
     call = holder / "proj" / "src" / "x.py"
     assert stray_state_path(str(call), detect(str(worktree))) is None
+
+
+def test_fold_forced_shorter_alias_spelling_keeps_the_refusal(tmp_path, monkeypatch):
+    """(T2)(a) on a second spelling of the root's own path of a shallower
+    depth (finding co-final-product-19-r2-C2-1, case 1): ``<W>/s/p`` is the
+    root ``<W>/s/a/b/c/factory-project`` by ``os.path.exists`` and
+    ``os.path.samefile``, ``os.path.realpath`` resolves the link
+    ``<W>/s/q`` -> ``<W>/s/p/.worktrees/S-9.01/.factory`` to its spelling
+    through the alias, and a stray read spelled through the link keeps the
+    ORCH-699 refusal: the function answers ``<root>/.factory/stray.md`` and
+    the main session's Read is blocked ``read-walls/stray_state_path`` with
+    that path, as the spelling through the plain root answers (break: the
+    cut put back at ``len(root.parts)``)."""
+    from vsdd.hooks import paths as paths_module
+    from vsdd.hooks.paths import stray_state_path
+    from vsdd.project import detect
+
+    monkeypatch.setattr(paths_module, "_folds", lambda root: True)
+    project, worktree = make(tmp_path / "s" / "a" / "b" / "c")
+    alias = tmp_path / "s" / "p"
+    link = tmp_path / "s" / "q"
+    os.symlink(str(alias / ".worktrees" / "S-9.01" / ".factory"), link)
+    real_exists, real_samefile, real_realpath = (
+        os.path.exists,
+        os.path.samefile,
+        os.path.realpath,
+    )
+
+    def mapped(p, base, spelling):
+        p = str(p)
+        if p == str(base) or p.startswith(str(base) + os.sep):
+            return str(spelling) + p[len(str(base)) :]
+        return p
+
+    def fake_exists(p):
+        return real_exists(mapped(p, alias, project))
+
+    def fake_samefile(a, b):
+        try:
+            return real_samefile(mapped(a, alias, project), mapped(b, alias, project))
+        except OSError:
+            return False
+
+    def fake_realpath(p, *args, **kwargs):
+        p = str(p)
+        target = str(alias / ".worktrees" / "S-9.01" / ".factory")
+        if p == str(link) or p.startswith(str(link) + os.sep):
+            p = target + p[len(str(link)) :]
+        return real_realpath(p, *args, **kwargs)
+
+    monkeypatch.setattr(os.path, "exists", fake_exists)
+    monkeypatch.setattr(os.path, "samefile", fake_samefile)
+    monkeypatch.setattr(os.path, "realpath", fake_realpath)
+    call = link / CONTROL_STRAY
+    expected = Path(os.path.realpath(project)) / ".factory" / CONTROL_STRAY
+    assert stray_state_path(str(call), detect(str(worktree))) == expected
+    err = blocks(
+        project,
+        tool_payload("Read", {"file_path": str(call)}),
+        worktree,
+        "stray_state_path",
+    )
+    assert str(expected) in err, err
+
+
+def test_fold_forced_longer_alias_spelling_reads_its_own_source(
+    tmp_path, monkeypatch
+):
+    """(T2) on a second spelling of the root's own path of a deeper depth,
+    through a folder named ``.factory`` (finding co-final-product-19-r2-C2-1,
+    case 2): ``<W>/l/x/y/.factory/proj`` is the root
+    ``<W>/l/factory-project`` by ``os.path.exists`` and
+    ``os.path.samefile``, and the link ``<W>/l/work/proj`` points at that
+    spelling. The cut is taken at the alias's own depth, so no component of
+    the alias's own path is a segment of the resolved form and the project
+    reads its own source as the base reads it: the function answers
+    ``None`` and the main session's Read answers 0, where the raw root's
+    depth answers ``<root>/.factory/proj/src/x.py``, a refusal the base
+    does not give (break: the cut put back at ``len(root.parts)``)."""
+    from vsdd.hooks import paths as paths_module
+    from vsdd.hooks.paths import stray_state_path
+    from vsdd.project import detect
+
+    monkeypatch.setattr(paths_module, "_folds", lambda root: True)
+    project, worktree = make(tmp_path / "l")
+    alias = tmp_path / "l" / "x" / "y" / ".factory" / "proj"
+    alias.mkdir(parents=True)
+    (alias / "src").mkdir()
+    (alias / "src" / "x.py").write_text("x = 1\n", encoding="utf-8")
+    holder = tmp_path / "l" / "work"
+    holder.mkdir(parents=True, exist_ok=True)
+    link = holder / "proj"
+    os.symlink(str(alias), link)
+    real_exists, real_samefile = os.path.exists, os.path.samefile
+
+    def spelled(p):
+        p = str(p)
+        return (
+            str(project) + p[len(str(alias)) :]
+            if p == str(alias) or p.startswith(str(alias) + os.sep)
+            else p
+        )
+
+    monkeypatch.setattr(os.path, "exists", lambda p: real_exists(spelled(p)))
+    monkeypatch.setattr(
+        os.path, "samefile", lambda a, b: real_samefile(spelled(a), spelled(b))
+    )
+    call = link / "src" / "x.py"
+    assert stray_state_path(str(call), detect(str(worktree))) is None
+    allowed(project, tool_payload("Read", {"file_path": str(call)}), worktree)
+
+
+def test_fold_forced_ordinary_path_lists_no_directory(tmp_path, monkeypatch):
+    """The cost of the gate that respelled the resolved form on disk for
+    every call (finding co-final-product-19-r2-C2-2): with the fold test
+    forced, a call whose path holds no ``.factory``-like component answers
+    ``None`` before any disk round — ``os.listdir`` is not called at all,
+    where the gate made it five calls on an ordinary project, and the
+    identity walk the containment makes is not taken either: neither
+    ``os.path.exists`` nor ``os.path.samefile`` is called, where the gate
+    opened again alone sent the ordinary path down the ancestors six
+    ``exists`` and six ``samefile`` calls deep (breaks: the gate opened
+    again and the containment spelled on disk; the gate opened again
+    alone)."""
+    from vsdd.hooks import paths as paths_module
+    from vsdd.hooks.paths import stray_state_path
+    from vsdd.project import detect
+
+    monkeypatch.setattr(paths_module, "_folds", lambda root: True)
+    project, worktree = make(tmp_path)
+    deep = project / "src" / "a" / "b" / "c"
+    deep.mkdir(parents=True, exist_ok=True)
+    (deep / "x.py").write_text("x = 1\n", encoding="utf-8")
+    detected = detect(str(worktree))
+    calls = []
+    real_listdir = os.listdir
+    identity = {"exists": 0, "samefile": 0}
+    real_exists, real_samefile = os.path.exists, os.path.samefile
+
+    def counting(*args, **kwargs):
+        calls.append(os.fspath(args[0]) if args else ".")
+        return real_listdir(*args, **kwargs)
+
+    def counting_exists(p):
+        identity["exists"] += 1
+        return real_exists(p)
+
+    def counting_samefile(a, b):
+        identity["samefile"] += 1
+        return real_samefile(a, b)
+
+    monkeypatch.setattr(os, "listdir", counting)
+    monkeypatch.setattr(os.path, "exists", counting_exists)
+    monkeypatch.setattr(os.path, "samefile", counting_samefile)
+    assert stray_state_path(str(deep / "x.py"), detected) is None
+    assert calls == [], calls
+    assert identity["exists"] == 0, identity
+    assert identity["samefile"] == 0, identity

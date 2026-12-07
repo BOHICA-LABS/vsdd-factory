@@ -198,12 +198,16 @@ def stray_state_path(path, project) -> Path | None:
     no ``.factory`` part — answers as before. Of the resolved form, a
     ``.factory`` component of the resolved root's own path counts only when
     the resolved path lies outside the root; when it lies under the root —
-    the containment decided on the on-disk spellings, as the state
-    containment below is — only a component below the root is a segment of
-    the path, so a project kept under a folder named ``.factory`` and
-    reached through a link reads its own source as the base reads it
-    (finding co-final-product-19-C2-1). The typed form is judged exactly as
-    the base judges it.
+    the containment decided by identity, at the first ancestor of the
+    resolved path that exists and is ``os.path.samefile`` the root, as the
+    on-disk spellings decide it — only a component at or below that anchor
+    is a segment of the path, so a project kept under a folder named
+    ``.factory`` and reached through a link reads its own source as the
+    base reads it (finding co-final-product-19-C2-1), and a second spelling
+    of the root's own path of another depth cuts at its own depth, so a
+    stray read spelled through it is refused as the plain spelling refuses
+    (finding co-final-product-19-r2-C2-1). The typed form is judged exactly
+    as the base judges it.
 
     Containment is decided on the on-disk spellings and by identity: where
     the filesystem folds, both the typed and the resolved form are re-rooted
@@ -238,28 +242,53 @@ def stray_state_path(path, project) -> Path | None:
     # any component, when it lies outside the root: a component of the
     # resolved root's own path is no segment of a path inside the project,
     # and the typed form is judged exactly as the base judges it (finding
-    # co-final-product-19-C2-1, rulings T2 and T4). The containment is
-    # decided on the on-disk spellings, as the state containment below is,
-    # and before the fill: a root-own candidate the filter drops must not
-    # stop the resolved form's case variants below the root from being
-    # filled (finding co-final-product-19-r2-C1-1).
+    # co-final-product-19-C2-1, rulings T2 and T4). The candidates are found
+    # lexically, before any disk access — the exact indexes and, where the
+    # filesystem folds, the case variants of the resolved parts — and the
+    # containment is decided only when a candidate exists, so a call whose
+    # path holds no `.factory`-like component answers before any disk round
+    # (finding co-final-product-19-r2-C2-2). Where the filesystem folds, the
+    # containment is decided by identity, at the anchor: the first ancestor
+    # of the resolved path that exists and is ``os.path.samefile`` the root,
+    # the walk ``_disk_spelling`` takes, and the cut that drops the root's
+    # own components is taken at the anchor's depth, not at the raw root's —
+    # a second spelling of the root's own path of another depth (a firmlink,
+    # a bind or null mount on a folding volume) cuts at its own depth, so
+    # the refusal stands through a shorter spelling and a longer one spells
+    # no root-own segment (finding co-final-product-19-r2-C2-1). And the
+    # filter runs before the fill: a root-own candidate the filter drops
+    # must not stop the resolved form's case variants below the root from
+    # being filled (finding co-final-product-19-r2-C1-1).
     exact_rindexes = list(rindexes)
-    if rindexes or folds:
+    folded_rindexes = (
+        [
+            index
+            for index, part in enumerate(rparts)
+            if _folded(part) == _folded(".factory")
+        ]
+        if folds
+        else []
+    )
+    under_root = False
+    cut = len(root.parts)
+    if indexes or exact_rindexes or folded_rindexes:
         if folds:
-            roots_listing: dict = {}
-            under_root = _under(_disk_spelling(resolved, root, roots_listing), root)
+            for parent in (resolved, *resolved.parents):
+                try:
+                    if os.path.exists(parent) and os.path.samefile(parent, root):
+                        under_root = True
+                        cut = len(parent.parts)
+                        break
+                except OSError:
+                    continue
         else:
             under_root = _under(resolved, root)
         if under_root:
-            rindexes = [index for index in exact_rindexes if index >= len(root.parts)]
-        if folds and not rindexes:
-            rindexes = [
-                index
-                for index, part in enumerate(rparts)
-                if _folded(part) == _folded(".factory")
-            ]
-            if under_root:
-                rindexes = [index for index in rindexes if index >= len(root.parts)]
+            rindexes = [index for index in exact_rindexes if index >= cut]
+    if folds and not rindexes:
+        rindexes = folded_rindexes
+        if under_root:
+            rindexes = [index for index in rindexes if index >= cut]
     if not indexes and not rindexes:
         return None
     state = Path(os.path.realpath(getattr(project, "state_dir", root / ".factory")))
