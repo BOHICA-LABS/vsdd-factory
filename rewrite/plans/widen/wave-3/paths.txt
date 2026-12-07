@@ -7534,3 +7534,20 @@ fix-hub-wave-gate-id  hunk next/tests/unit/wf_wave_breaks.json
 
 # co-final-product-202, THE PATH LINE OWED BEFORE THE CUT OF co-final-product-202-r2 (written at 15:04 on 2026-12-07 by the fork that made the generator co_final_product_202_r2.py; the ruling's (K1): the flush's page says it in one sentence; THE PAGE IS rewrite/spec/topics/state-commits.md, its section "What flush does", point 3; holders of the page at that minute by U/.orch/sweeps/holders_of.py: NONE (no worktree changes it; no path line of a unit that stands or is to be cut names it; co-final-product-154 holds state/commits.py, the code, not the page); add it with python3 -B U/.orch/add_paths.py 3 <this file>, then rename this file paths-added-for-the-pass.txt)
 co-final-product-202  hunk rewrite/spec/topics/state-commits.md
+
+# The round co-final-product-209 (2026-12-07; cut from the stack's top, after co-final-product-63): ORCH-903, way (A): at a hub a
+# member's own ingest (repo=<member>) closes by the project rule: the four places that read `the run has a
+# subject` ask the frame's mode (state/surveys/ingest.py, row_stages.py); the ingest's page and the
+# checkpoint's; a test file and a table of its own. The files were co-final-product-63's, stacked under the
+# base (U/.orch/sweeps/holders_of.py at the round's making).
+co-final-product-209  own  rewrite/findings/outcomes/co-final-product-209*.json
+co-final-product-209  own  next/tests/unit/test_co_final_product_209_round.py
+co-final-product-209  own  next/tests/unit/co_final_product_209_breaks.json
+co-final-product-209  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/ingest.py
+co-final-product-209  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/row_stages.py
+co-final-product-209  hunk rewrite/spec/workflows/ingest.md
+co-final-product-209  hunk rewrite/spec/commands/checkpoint.md
+co-final-product-209  hunk next/plugins/vsdd-factory/workflows/ingest.js
+co-final-product-209  hunk next/plugins/vsdd-factory/py/vsdd/gates/gate_ingest.py
+co-final-product-209  hunk rewrite/spec/commands/gate-ingest.md
+co-final-product-209  hunk next/plugins/vsdd-factory/py/vsdd/hooks/workflow-scripts.toml
