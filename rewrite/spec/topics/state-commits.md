@@ -87,7 +87,10 @@ new head is `synced` whatever git said, an unchanged head is `refused` with git'
 goes round once more. The head the push judges by is `sync.remote_head` of the clone record where a record
 exists; a clone with no record keeps it at `.factory/local/push.json`, which never leaves the clone and is
 no clone record; a clone with neither starts, once, from the head its tracking ref names before the push's
-own fetch.
+own fetch. A stored head that names no commit this clone holds is set aside: the push then starts from the
+tracking ref as a clone with neither does, and with the remote's branch absent it still answers `missing`.
+A stored head this clone holds but the mount does not descend from is the mark of a rebuilt history and
+does not stop the push: a limit of 1.0.
 
 The push carries `-c core.hooksPath=/dev/null`, so the product's own hooks never run in the state tree, and
 `--force-with-lease=refs/heads/<branch>:<the listed head>`, so the remote takes it only while its head is
