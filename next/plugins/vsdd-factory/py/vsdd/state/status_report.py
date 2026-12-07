@@ -88,6 +88,7 @@ SECTIONS: tuple[Section, ...] = (
     # ORCH-585: the last row names the path class a readiness chore's
     # method writes in while the class holds no glob.
     Section("readiness", "vsdd.state.status_readiness"),
+    Section("spike-labels", "vsdd.state.status_spike_labels"),
     # <<< sections
 )
 

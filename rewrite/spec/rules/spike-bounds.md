@@ -91,7 +91,8 @@ question's first 48 characters>` ([[topic:prelude-run-spike]] states the form on
 the key and `run` set to the label's run id. A question label records no admission. A label that
 begins `spike ` and is neither the step form nor the named form `spike open|close <name>` is not
 passed over in silence: `spike.label_unread` is logged, so a drift between the label's writer
-and its reader is loud on the event log; the opening is not refused on it, because a legitimate
+and its reader is loud on the event log and named by a problem row of `vsdd status`; the
+opening is not refused on it, because a legitimate
 runner opens with the step and the run its own prompt gives.
 `spike open --step <key>` naming another step than a recorded admission is refused
 `asker_mismatch`, and an opening whose `--run` differs from an admission's run is refused too,

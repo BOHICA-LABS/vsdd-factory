@@ -41,7 +41,8 @@ EVENT_SPIKE_STOP_UNRECORDED = "spike.stop_unrecorded"
 #: form ``spike <n> <run>: <key>`` nor the named form ``spike open|close
 #: <name>`` (tables/event-types.toml). Emitted once, at the first guarded
 #: call that reads it, so a drift between the label's writer and its reader
-#: is loud on the event log instead of passing in silence.
+#: is loud on the event log and named by a problem row of ``vsdd status``
+#: (state/status_spike_labels) instead of passing in silence.
 EVENT_SPIKE_LABEL_UNREAD = "spike.label_unread"
 
 #: The step form of the shipped label (``rewrite/spec/topics/prelude-run-spike.md``):
@@ -577,7 +578,8 @@ _UNREAD_STEP = re.compile(r"^spike \d+ \S+: .+$", re.DOTALL)
 
 def _note_unread(ctx, label: str) -> None:
     """A spike label of a form the rule does not know is not passed over in
-    silence: the event is the drift, loud on the event log. The opening is
+    silence: the event is the drift, loud on the event log and named by a
+    problem row of ``vsdd status``. The opening is
     not refused on it — the journal is a courtesy, and a legitimate runner
     opens with the step and the run its own prompt gives. The question label
     and the named form are known; only an unknown ``spike ``-prefixed form

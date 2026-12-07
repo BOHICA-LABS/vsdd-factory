@@ -59,7 +59,7 @@ The object holds only what the briefing prints and what the hook rules test.
 | `running` | The live run the first non-stale lock entry holds: run, workflow, subject, started, session; `null` with none | One |
 | `locks` | Every entry of the run lock, each with `stale` and `stale_at` computed | |
 | `stories` | The open wave's stories with their positions from the story ladder | 30 listed, then a count |
-| `problems` | What is wrong, each with the command that fixes it: an unreadable record, a section that raised (`section_failed`), a stored state push that is not quiet (`off`, `no_remote`, `synced`, `team`), and the checks' findings | Each carries `code`, `text`, `fix`; a problem may carry `detail` (a subprocess fault's full text) and `rule` (the rule-errors row's rule id) |
+| `problems` | What is wrong, each with the command that fixes it: an unreadable record, a section that raised (`section_failed`), a stored state push that is not quiet (`off`, `no_remote`, `synced`, `team`), and the checks' findings | Each carries `code`, `text`, `fix`; a problem may carry `detail` and `rule`; the spike_label_unread row also carries `labels` and `more` |
 | `decisions_more`, `stories_more`, `problems_more` | The entries `_fit` dropped when the object passed its byte bound: stories first, then problems, then decisions | |
 | `next` | The object `{kind, command, args}` from the route table. `kind` is `workflow`, `human` or `done`. For the second of two open cycles `args` carries `cycle`. An open story-less merge of the standing cycle is `human` naming it, its ids in `args.decisions` (ORCH-43). The briefing renders it as text | The rendered text is at most 200 characters |
 | `notes` | Free text a person asked to keep, through `vsdd note` ([[command:note]]) | 5 entries of 200 characters; the oldest is dropped |
@@ -75,7 +75,9 @@ fitted the last time.
 
 ## The problems the sections read
 
-Two problems come from the section rows' file reads, each with its `code`, `text` and `fix`.
+Three problems come from the section rows' file reads, each with its `code`, `text` and `fix`; a problem may
+carry `detail` (a subprocess fault's full text) and `rule` (the rule-errors row's rule id), and the
+`spike_label_unread` row carries `labels` (at most 5 printed labels) and `more` (the count behind them).
 
 - `spec_stale`: the latest `spec` decision is stored `approved` and reads `stale` — the specification
   changed after the approval. The decision read is the one the next survey opens: with one cycle open,
@@ -97,6 +99,19 @@ Two problems come from the section rows' file reads, each with its `code`, `text
   ([[topic:event-log]], the one grammar) are skipped; only counted events' text, collapsed over the
   composed problem, reaches the briefing; the events feed a
   notice, no grant.
+- `spike_label_unread`: a `spike.label_unread` event in the two newest daily event files carries a
+  label of a form the spike-bounds rule cannot read. The text is "the spike-bounds rule cannot read
+  <n> spike labels: " (<n> of 1 reads "1 spike label"), naming as many of the first five printed
+  labels as fit, each in double quotes with an inner double quote printed as a single one, labels
+  that print alike named once and counted once, a label of blanks alone said "(a label of blanks
+  alone)", each cut at 120 characters with its length said, then "; and <k> more";
+  `Problem: <text> Fix: <fix>` together is at most 400 characters as the briefing prints it, and the
+  first label is always named, cut to no fewer than 24 characters with its length said; only an
+  events path of about 125 characters or more beside a long first label passes 400, by that excess.
+  The fix is "update the vsdd-factory plugin; until its label reader knows this form a spike runner
+  is not held to the step and run it was sent for (events: <the directory>)". The row carries
+  `labels` (the printed labels, at most 5, without the marks) and `more` (the count of the printed
+  forms behind them). The briefing's one line for the row is its `Problem:` line.
 
 ## Who writes what the report is computed from
 

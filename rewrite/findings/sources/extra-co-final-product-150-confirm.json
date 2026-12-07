@@ -1,0 +1,22 @@
+[
+ {
+  "id": "co-final-product-150-C1-1",
+  "origin": "co-final-product-150, confirmation",
+  "severity": "minor",
+  "where": "rewrite/spec/topics/status-report.md; rewrite/spec/schemas/status.schema.json",
+  "problem": "The fix added a status problem that neither the status page nor the shipped schema names. The new row status_spike_labels.problems answers a problem with code spike_label_unread and two extra keys, labels and more; vsdd status --json prints them (measured through bin/vsdd: {\"code\": \"spike_label_unread\", \"labels\": [...], \"more\": 0, \"text\": ..., \"fix\": ...}). rewrite/spec/topics/status-report.md line 62 says a problem carries code, text and fix, and may carry only detail and rule. Its list of the section rows' problems (spec_stale, rule_errors, ...) has no spike_label_unread. The problems.items.properties of rewrite/spec/schemas/status.schema.json name code, text, fix, detail and rule only. The rule of WR-survey-story-C1-3 is that the topic and the shipped schema name every key the object carries. The fixer did not name these two files, which lie outside its lines, in its return.",
+  "proposed_resolution": "In rewrite/spec/topics/status-report.md: add a `spike_label_unread` bullet beside `rule_errors`. It gives the text 'the spike-bounds rule cannot read <n> spike label(s): ...', the bounds (at most 5 labels named, then 'and <k> more'; a label over 120 characters is cut and its length said), the Fix, the keys `labels` (the printed labels) and `more` (the count of the rest), and the briefing's one line. Extend the problem-keys sentence of line 62 to match. In rewrite/spec/schemas/status.schema.json: add `labels` and `more` with descriptions to problems.items.properties, then run tools/build.py to regenerate the plugin's copy. Add a test in next/tests/unit/test_co_final_product_150_round.py: every key of the spike_label_unread problem that vsdd status --json prints is a property of the shipped status schema (read through design_path or the plugin's schema copy). Break: the `labels` property removed from the schema. The two spec files are outside co-final-product-150's lines in wave-3/paths.txt. The orchestrating session either grants them to this unit's next pass or hands the entry to S2c, which owns the status page and schema.",
+  "packages": ["S2c"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-150-C1-2",
+  "origin": "co-final-product-150, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/test_co_final_product_150_round.py",
+  "problem": "No test ties the event the rule writes to the field the new row reads. This is the class ORCH-54 itself came from: each side pins its own form by hand. The row reads event['label'] of spike.label_unread events. Every test of the round seeds those events by hand with a 'label' key. The rule writes them with ctx.log(EVENT_SPIKE_LABEL_UNREAD, 'warn', label=label[:200]). Measured in a clone of the mark: the rule's line changed to ctx.log(EVENT_SPIKE_LABEL_UNREAD, 'warn', detail=label[:200]). tests/unit/test_co_final_product_150_round.py and tests/hooks/test_spike_label_acceptance.py then give '22 passed', while vsdd status would name no drifted label again. The row would go dark with every test green.",
+  "proposed_resolution": "Add one test to next/tests/unit/test_co_final_product_150_round.py. It drives the real rule through the hook entry, as tests/hooks/test_spike_label_acceptance.py does, with a step journal whose label is a `spike `-prefixed form the rule cannot read (for example 'spike 1: story/S-1.01/implement.1'). It then runs the real `vsdd status --json` in the same project and holds that the spike_label_unread row's labels name that label. Add a break row to next/tests/unit/co_final_product_150_breaks.json with old '    ctx.log(EVENT_SPIKE_LABEL_UNREAD, \"warn\", label=label[:200])' and new '    ctx.log(EVENT_SPIKE_LABEL_UNREAD, \"warn\", detail=label[:200])' in next/plugins/vsdd-factory/py/vsdd/rules/spike_bounds.py.",
+  "packages": ["H8"],
+  "on_slice_path": false
+ }
+]

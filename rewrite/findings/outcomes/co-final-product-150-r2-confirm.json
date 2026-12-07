@@ -1,0 +1,8 @@
+[
+ {
+  "id": "ORCH-1110",
+  "outcome": "not-fixed",
+  "what_was_done": "The ruling (Y3) is built in the product and measured: in-process on 200,000 distinct labels (best of three) the section's own work beyond its read of the file fell from 1.689 s on the sealed tree 0b450432 to 0.402 s on the mark 2498c18c (problems() 2.573 s -> 1.204 s; the rest, 0.80 s, is the section's second read of the newest file, the core's per-section read that (Y7) leaves). BUT NO TEST FAILS ON ITS BREAK: the confirmer's break `form = _one_line(label)` in status_spike_labels.py::_printed (every label flattened again, the round's cost back) turns no test of the round file red (29 passed through the queue in a clone of the mark), because test_two_hundred_thousand_labels_answer_under_a_time_bound bounds the briefing at the five-label time + 10 s and the break costs about 1.3 s. And the report's own play (run150.sh on exports of f1223efc and 2498c18c, eight plays side by side beside eight pytest lines) read 'THE BRIEFING FELL BACK WHERE THE BASE'S STOOD IN: h19-many-labels-200k' (mark startup 8.54 s, the 8 s deadline, base 6.17 s; seven base lines gone, the fall-back line added); played alone three times the h19 world answered on both trees (base 5.6-6.7 s, mark 6.7-7.7 s) and cost150.py '1 200000' answered 3 of 3 on both (base 5.86/6.04/5.97 s, mark 6.70/6.93/6.76 s; the sealed unit of the report 8.0-8.4 s).",
+  "where": "next/tests/unit/test_co_final_product_150_round.py::test_two_hundred_thousand_labels_answer_under_a_time_bound; next/plugins/vsdd-factory/py/vsdd/state/status_spike_labels.py::_printed, ::_forms"
+ }
+]

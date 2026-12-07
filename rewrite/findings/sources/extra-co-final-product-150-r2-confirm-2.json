@@ -1,0 +1,22 @@
+[
+ {
+  "id": "co-final-product-150-r2-C2-1",
+  "origin": "co-final-product-150-r2, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/test_co_final_product_150_round.py::_reference_forced",
+  "problem": "MADE BY THE FIX (the reference of the spec's sentence that the fix for co-final-product-150-r2-C1-1 added). The test's reference gives a different answer from the product and from the spec for a blanks-only first label when the events path leaves it no room. _reference_text uses status_spike_labels.BLANKS_FORM for an empty form, but when that piece does not fit it calls _reference_forced(\"\", spare), which returns _marked(\"\") = '\"\"'. The product's _forced returns BLANKS_FORM. Measured in a clone of the mark 230ac1eeb, in process, with a fix whose events path is 252 characters: the reference gives text ending 'cannot read 1 spike label: \"\"' (forced True), and status_spike_labels._text gives '... 1 spike label: (a label of blanks alone)'. Not equal. With a 62-character path they are equal. Through the real launcher with VSDD_EVENTS_DIR of 250 characters and the label '   ', the product prints '(a label of blanks alone)' and the line is 483 characters. No test reaches this today: the blanks test asserts the literal text at the default path. But a later test that holds a blanks label against the reference at a long path would read red for the reference's sake. Off the path of ordinary use.",
+  "proposed_resolution": "In next/tests/unit/test_co_final_product_150_round.py::_reference_forced, return status_spike_labels.BLANKS_FORM for an empty form before the cut, as _reference_text already does for the unforced piece. Add one test, for example test_a_blanks_label_beside_a_deep_events_directory: pad an events directory to 250 characters from its own _short_root, as test_the_whole_label_beats_the_floor_when_nothing_fits does, and seed the label '   '. Assert that row['text'] == _reference_text([''], row['fix'])[0] == 'the spike-bounds rule cannot read 1 spike label: ' + BLANKS_FORM, with forced True. Breaks: (a) the reference's new blanks branch removed; (b) the product's _piece returning _marked('') for an empty form. Each turns the new test red.",
+  "packages": ["S2c"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-150-r2-C2-2",
+  "origin": "co-final-product-150-r2, confirmation",
+  "severity": "minor",
+  "where": "rewrite/spec/topics/status-report.md (the spike_label_unread bullet under 'The problems the sections read')",
+  "problem": "MADE BY THE FIX (the rewording for co-final-product-150-r2-C1-3, which follows that finding's own proposed words; after the C1-2 change in _forced it is narrower than the code). The bullet says 'only an events path of about 125 characters or more beside a long first label passes 400, by that excess'. The code passes 400 beside a short first label too, once the path is long enough: the fixed words, the path and the first label as named (its whole when that is shorter than its 24-character cut) pass 400. Measured through the real launcher (bin/vsdd status --json, and the plain status's Problem line equal to it) on a clone of the mark 230ac1eeb:\n- VSDD_EVENTS_DIR of 250 characters, the one label 'spike 1 drift' (13 characters): 473 characters.\n- The same path with 'spike a forty character label of drift..' (40 characters) and 'spike z later': 513 characters, the first label whole.\n- The blanks label '   ' at the same path: 483 characters.\nBy the code's arithmetic (fix lead of 143 characters), the line passes 400 at an events path above about 122 characters beside five long labels, about 135 beside one long label, and about 177 beside one 13-character label. A limit the build ships with is said wrongly in the spec file that owns the fact.",
+  "proposed_resolution": "Reword the clause in rewrite/spec/topics/status-report.md. Suggested: 'only where the fixed words, the events path and the first label as named (the shorter of the label whole and its 24-character cut) pass 400 does the line pass it, by that excess: an events path of about 125 characters or more beside a long first label, about 180 beside a short one'. Read it back against status_spike_labels.py::_text and ::_forced. Every line must stay within 400 characters and the page within 16,384 bytes (10,496 now). Check: python3 -B rewrite/tools/spec_lint.py reads 0 problems.",
+  "packages": ["S2c"],
+  "on_slice_path": false
+ }
+]

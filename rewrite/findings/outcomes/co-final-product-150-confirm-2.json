@@ -1,0 +1,8 @@
+[
+ {
+  "id": "co-final-product-150-C1-1",
+  "outcome": "not-fixed",
+  "what_was_done": "Still open, measured on the mark ae422ec1 (2026-12-07). The fixer left it, rightly: neither file is on co-final-product-150's lines in wave-3/paths.txt (co-final-product-7 holds hunks of both). rewrite/spec/schemas/status.schema.json still lists only code, detail, fix, rule and text under problems.items.properties, and it sets no additionalProperties. The shipped vsdd status --json row prints the keys code, fix, labels, more and text (measured through the real bin/vsdd). The `problems` row of rewrite/spec/topics/status-report.md (line 62) still says a problem carries code, text and fix, and may carry only detail and rule. The page names no spike_label_unread problem. Left for S2c with this resolution. (1) Add `labels` (an array of strings: the printed labels, at most 5, each flattened and cut at 120 characters with its length said) and `more` (an integer >= 0: the count of the labels not named) to problems.items.properties, each with a description. Then run next/tools/build.py, which regenerates next/plugins/vsdd-factory/schemas/status.schema.json. (2) In status-report.md, add a spike_label_unread bullet: its text, the bounds, the Fix, the keys labels and more, and the briefing's one line. Extend line 62's sentence to name both keys. (3) Add a test: drive status --json with a seeded spike.label_unread event, and hold that every key of the spike_label_unread problem is a property of the shipped status schema. Its break: the labels property removed.",
+  "where": "rewrite/spec/schemas/status.schema.json; rewrite/spec/topics/status-report.md"
+ }
+]

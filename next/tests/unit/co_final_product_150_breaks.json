@@ -1,0 +1,123 @@
+[
+ {
+  "id": "cfp150-spike-labels-section-row-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/status_report.py",
+  "old": "    Section(\"spike-labels\", \"vsdd.state.status_spike_labels\"),",
+  "new": "",
+  "tests": ["tests/unit/test_co_final_product_150_round.py::test_the_row_names_the_unread_labels"],
+  "why": "With the section's row out of SECTIONS the report runs no spike-labels row: the real vsdd status names no unread label and the row's test must notice."
+ },
+ {
+  "id": "cfp150-spike-label-printing-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/status_spike_labels.py",
+  "old": "    said = _forms(labels)",
+  "new": "    said = list(labels)",
+  "tests": [
+   "tests/unit/test_co_final_product_150_round.py::test_hostile_labels_are_flattened_cut_and_bounded"
+  ],
+  "why": "With the printed form out, a control character and an over-long label reach the row's line as the event carried them: the hostile-labels test must notice. Anchored again on the pass's own printed-form call (_forms), which now does the work the line the row first broke did."
+ },
+ {
+  "id": "cfp150-two-files-bound-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/status_report.py",
+  "old": "        key=lambda path: path.name,\n        reverse=True,\n    )[:2]",
+  "new": "        key=lambda path: path.name,\n        reverse=True,\n    )[:3]",
+  "tests": [
+   "tests/unit/test_co_final_product_150_round.py::test_events_older_than_the_two_newest_name_no_row"
+  ],
+  "why": "With the two-newest-files bound widened, the events of older files reach the row: the only-older-files test must notice."
+ },
+ {
+  "id": "cfp150-spike-label-flattening-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/status_spike_labels.py",
+  "old": "    form = label if label.isprintable() else _one_line(label)",
+  "new": "    form = label if label.isprintable() else label",
+  "tests": [
+   "tests/unit/test_co_final_product_150_round.py::test_hostile_labels_are_flattened_cut_and_bounded"
+  ],
+  "why": "With the flattening in _printed out, the raw label reaches the ``labels`` field and the briefing's line, and a control character forges a line of the status: the hostile-labels test must notice. Anchored again on the pass's own isprintable branch, which now does the work the line the row first broke did."
+ },
+ {
+  "id": "cfp150-unreadable-caught-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/status_spike_labels.py",
+  "old": "    try:\n        events = status_report.recent_events(directory)\n    except Exception:\n        return []  # an unreadable event file is the core's ``unreadable`` (5.1)",
+  "new": "    events = status_report.recent_events(directory)",
+  "tests": [
+   "tests/unit/test_co_final_product_150_round.py::test_an_unreadable_event_file_never_raises_out_of_the_status"
+  ],
+  "why": "With the reader's guard out, the unreadable event file raises out of the row into a section_failed problem the model never gives: the unreadable-file test must notice."
+ },
+ {
+  "id": "cfp150-rule-logs-label-field",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/spike_bounds.py",
+  "old": "    ctx.log(EVENT_SPIKE_LABEL_UNREAD, \"warn\", label=label[:200])",
+  "new": "    ctx.log(EVENT_SPIKE_LABEL_UNREAD, \"warn\", detail=label[:200])",
+  "tests": [
+   "tests/unit/test_co_final_product_150_round.py::test_the_row_reads_the_label_the_rule_wrote"
+  ],
+  "why": "With the rule's field renamed, the row reads a key the rule no longer writes and goes dark while every hand-seeded test stays green: the writer-reader tie test must notice."
+ },
+ {
+  "id": "cfp150-event-constant-drifted",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/status_spike_labels.py",
+  "old": "EVENT_SPIKE_LABEL_UNREAD = \"spike.label_unread\"",
+  "new": "EVENT_SPIKE_LABEL_UNREAD = \"spike.label_unread_x\"",
+  "tests": [
+   "tests/unit/test_co_final_product_150_round.py::test_the_row_reads_the_label_the_rule_wrote",
+   "tests/unit/test_co_final_product_150_round.py::test_the_sections_constant_is_the_rule_s_own"
+  ],
+  "why": "The ruling (Y0): with the section's own constant drifted, the row goes dark while the rule still writes spike.label_unread — the writer-reader tie test and the constant's tie test must notice, and no module of vsdd.rules is imported back."
+ },
+ {
+  "id": "cfp150-brief-verb-back",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/status_spike_labels.py",
+  "old": "__all__: list[str] = []  # the facade lists only state-api names",
+  "new": "def brief(obj, session_id):\n    return [(\"full\", \"Spike labels the spike-bounds rule cannot read\")]\n\n\n__all__: list[str] = []  # the facade lists only state-api names",
+  "tests": [
+   "tests/unit/test_co_final_product_150_round.py::test_the_row_names_the_unread_labels"
+  ],
+  "why": "The ruling (Y1)(a): the section's brief verb is gone — the row's one place in the briefing is its Problem line — and a brief verb put back stands a second line in every session's briefing: the row's briefing test must notice."
+ },
+ {
+  "id": "cfp150-line-bound-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/status_spike_labels.py",
+  "old": "    room = LINE_CHARS - len(_PROBLEM) - len(head) - len(_FIXSEP) - len(fix)",
+  "new": "    room = 10 ** 6  # the bound is out (break row)",
+  "tests": [
+   "tests/unit/test_co_final_product_150_round.py::test_the_row_costs_the_briefing_no_line_of_the_base",
+   "tests/unit/test_co_final_product_150_round.py::test_at_most_five_labels_named_with_the_count_of_the_rest"
+  ],
+  "why": "The ruling (Y1)(b): with the 400-character bound out, a long label's Problem line passes the bound and crowds the briefing's cut again — the worlds test's bound assertion and the five-labels test must notice."
+ },
+ {
+  "id": "cfp150-label-marks-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/status_spike_labels.py",
+  "old": "    return '\"' + shown.replace('\"', \"'\") + '\"'",
+  "new": "    return shown",
+  "tests": [
+   "tests/unit/test_co_final_product_150_round.py::test_the_row_names_the_unread_labels",
+   "tests/unit/test_co_final_product_150_round.py::test_labels_that_hold_the_rows_own_words_are_marked"
+  ],
+  "why": "The ruling (Y2): with the marks out, a label's words read as the status's own in the row's text — the marks tests must notice."
+ },
+ {
+  "id": "cfp150-schema-labels-out",
+  "file": "next/plugins/vsdd-factory/schemas/status.schema.json",
+  "old": "          \"labels\": {},",
+  "new": "",
+  "tests": [
+   "tests/unit/test_co_final_product_150_round.py::test_the_schema_names_the_row_s_keys"
+  ],
+  "why": "The ruling (Y4): with the labels property out of the shipped schema's problems.items.properties, a key the row's --json prints is no property of the schema — the schema-keys test must notice."
+ },
+ {
+  "id": "cfp150-roots-spelled-through-the-link",
+  "file": "next/tests/unit/test_co_final_product_150_round.py",
+  "old": "    root = Path(tempfile.gettempdir()).resolve() / \"c150-proj\" / (tag[:8] + \"-\" + uuid.uuid4().hex[:6])",
+  "new": "    root = Path(tempfile.gettempdir()) / \"c150-proj\" / (tag[:8] + \"-\" + uuid.uuid4().hex[:6])",
+  "tests": [
+   "tests/unit/test_co_final_product_150_round.py::test_the_persons_route_holds_where_the_temp_folder_is_reached_through_a_link"
+  ],
+  "why": "The report of the further pass: with the file's roots spelled as tempfile gives them, a temp folder reached through a link (every macOS machine) makes the reference's Fix name the link while bin/vsdd prints the events directory resolved — the linked-folder test must notice."
+ }
+]

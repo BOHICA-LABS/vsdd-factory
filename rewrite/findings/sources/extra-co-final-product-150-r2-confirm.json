@@ -1,0 +1,52 @@
+[
+ {
+  "id": "co-final-product-150-r2-C1-1",
+  "origin": "co-final-product-150-r2, confirmation",
+  "severity": "major",
+  "where": "next/tests/unit/test_co_final_product_150_round.py (_short_root, _mounted, _world and every test of the pass that counts the labels the text names); next/tests/unit/co_final_product_150_breaks.json (three rows unjudged by it)",
+  "problem": "MADE BY THE FIX. THE ROUND FILE TURNS ON THE LENGTH OF ITS TEMP FOLDER'S PATH, against the ruling (i) 'No test of the pass turns on the length of its temp folder's path'. _short_root puts every project under tempfile.gettempdir()/c150-proj/<tag>-<hex6>, and the row's Fix names the events directory inside the 400-character bound, so how many labels the text names moves with TMPDIR. Measured in a clone of the mark 2498c18c through the queue, the round file alone: TMPDIR of 34 and 39 characters: 29 passed; 11 characters (/tmp/IFhhVv): test_the_bound_passes_only_by_a_long_events_directory fails 'assert 400 > 400' (computed: the deep line passes 400 only from a TMPDIR of 12 characters, so at /tmp, the default of the hosted ubuntu legs and of a container, it reads 400 and fails); 44 characters: test_the_row_names_the_unread_labels fails (assert SECOND_LABEL in row['text'] on 'the spike-bounds rule cannot read 2 spike labels: \"spike 1 r-20261206-ab1: story/S-1.01/implement.1\"; and 1 more'); 55: + test_instruction_labels_are_marked_too (the 99-character label cut to fit); 66: + test_two_hundred_thousand_labels_answer_under_a_time_bound ('401 <= 400': the floor case the notes allow). The file is green only for a TMPDIR of 12 to about 40 characters: ci.yml's unit-1 part (tests/unit/test_[!e-z]*.py) runs it on ubuntu-latest (TMPDIR unset: /tmp, red by the deep test) and on macos-latest (/var/folders/<2>/<28>/T, about 48 characters: red by test_the_row_names_the_unread_labels). The table of breaks run with TMPDIR=/tmp/co-final-product-150.yUmVOM/tmp-breaks (43 characters) read CONTROL FAILED on cfp150-spike-labels-section-row-out, cfp150-brief-verb-back and cfp150-label-marks-out (all three held with a TMPDIR of 34). Two first-round assertions were loosened to absorb it: test_hostile_labels_are_flattened_cut_and_bounded's text check is a disjunction whose third arm ('; and 1 more' in text) holds when the label is not named at all, and test_at_most_five_labels_named_with_the_count_of_the_rest reads the number named from the text. On the path of ordinary use: by its effect on the join, as ORCH-1111 was: the hosted unit-1 legs on both systems read the file red.",
+  "proposed_resolution": "In next/tests/unit/test_co_final_product_150_round.py only (no product line): every expectation that depends on the room is computed from the row's own Fix, by a small reference of the spec's sentence in the test (room = 400 - len('Problem: ') - len(head) - len(' Fix: ') - len(row['fix']); the labels named are the first ones whose marked pieces fit, the first always, cut to no fewer than 24), and the tests that mean 'both labels named' or 'the label whole' use labels short enough to fit for any TMPDIR up to 120 characters, with an assertion on len(str(events directory)) that fails loudly past that; the deep-directory test makes its deep path long enough by itself (e.g. 'e' * 200, not 100) so it passes 400 at TMPDIR=/tmp; the disjunction of test_hostile_labels is replaced by the exact form the reference gives. Measure: the round file green under TMPDIR of 11 characters (a mktemp -d /tmp/XXXXXX root, the nearest of one's own to the bare /tmp of the hosted ubuntu legs), 34, 48, 66 and 120 characters, and the table of breaks with TMPDIR of 43 and 66 characters: 11 of 11 held, no CONTROL FAILED. Break: the length guard removed and a label lengthened in test_the_row_names_the_unread_labels: red at 66.",
+  "packages": ["S2c"],
+  "on_slice_path": true
+ },
+ {
+  "id": "co-final-product-150-r2-C1-2",
+  "origin": "co-final-product-150-r2, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/status_spike_labels.py::_forced",
+  "problem": "MADE BY THE FIX. Where the first label does not fit, _forced cuts it to the floor of 24 with its length said even when that piece is LONGER than the label whole: for a first label of 25 to about 53 characters the floor piece ('\"' + 24 characters + '\" (the label is N characters)', about 55) is longer than the whole piece (N + 2). Measured through the real launcher on the mark (world of the confirmer, VSDD_EVENTS_DIR of 250 characters, labels 'spike a forty character label of drift..' and 'spike z later'): the Problem line is 526 characters with '\"spike a forty character \" (the label is 40 characters); and 1 more', where the label whole would give 513 - the line passes the bound by more than the notes allow ('only where the fixed words, the path and that one label cut to 24 pass 400 does the line pass the bound, by that excess alone'), and the label is cut for nothing. It reaches a 400-character line from an events path of about 150 characters with such a label beside another. Off the path of ordinary use (a long events directory).",
+  "proposed_resolution": "In status_spike_labels.py::_forced, when no cut piece fits, return the shorter of the floor piece and (for a form of at most LABEL_CHARS characters) the whole piece: candidates = [_piece(form, floor)] + ([_piece(form, len(form))] if len(form) <= LABEL_CHARS else []); return min(candidates, key=len). Test in the round file: VSDD_EVENTS_DIR of 250 characters (computed in the test from its root, so it does not turn on TMPDIR) with a 40-character first label: the label stands whole in its marks with no length said and the line is fixed + path + 42; break: the min taken out (the floor piece always) -> red.",
+  "packages": ["S2c"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-150-r2-C1-3",
+  "origin": "co-final-product-150-r2, confirmation",
+  "severity": "minor",
+  "where": "rewrite/spec/topics/status-report.md (the spike_label_unread bullet under 'The problems the sections read')",
+  "problem": "MADE BY THE FIX. The page's new bullet says '`Problem: <text> Fix: <fix>` together is at most 400 characters as the briefing prints it, and one label is always named', as an absolute bound; the code passes 400 with a long events directory, as the ruling (i) allows (measured through the real launcher on the mark: 407 characters at an events path of 130, 527 at 250). The bullet also does not say that the text names as many of the first five printed labels as fit, that the first is cut to no fewer than 24 characters with its length said, that a double quote inside a label prints as a single one, that a label of blanks alone is said '(a label of blanks alone)', or the singular '1 spike label'. A limit the build ships with is written into the spec file that owns the fact.",
+  "proposed_resolution": "Reword the bullet in rewrite/spec/topics/status-report.md (every line within the lint's 400 characters; the file stands at 10,141 bytes of 16,384): the text names as many of the first five printed labels as fit in 400 characters for `Problem: <text> Fix: <fix>` as the briefing prints it, the first always, cut to no fewer than 24 characters with its length said; only an events directory of about 125 characters and more beside a long first label makes the line pass 400, by that excess; a double quote inside a label prints as a single one; a label of blanks alone is said '(a label of blanks alone)'. Check: python3 -B rewrite/tools/spec_lint.py answers 0 problems; read back against status_spike_labels.py::_text, ::_forced, ::_piece.",
+  "packages": ["S2c"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-150-r2-C1-4",
+  "origin": "co-final-product-150-r2, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/test_co_final_product_150_round.py:15; next/plugins/vsdd-factory/py/vsdd/state/status_spike_labels.py::_piece, ::_said",
+  "problem": "MADE BY THE FIX. (1) `uv run --no-sync ruff check --no-cache` (default rules) over the unit's two Python files: 'F401 `os` imported but unused' at tests/unit/test_co_final_product_150_round.py:15 (the same file at 0b450432: All checks passed): a finding added in an edited file of a wave-3 unit. (2) The row's phrase '(a label of blanks alone)' is written twice, in _piece and in _said: a second definition that agrees today.",
+  "proposed_resolution": "(1) Drop `import os` from the test file; ruff default rules and --select F821,F822 clean over both files. (2) One module constant in status_spike_labels.py (e.g. BLANKS = '(a label of blanks alone)') read by _piece and _said; test_blanks_only_and_control_only_labels_are_one_form reads it by name; break: one of the two uses spelled otherwise -> that test red.",
+  "packages": ["S2c"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-150-r2-X1",
+  "origin": "co-final-product-150-r2, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/status_report.py::_render (the order of the briefing's cut; not this unit's line: ORCH-942, round co-final-product-144, the ruling (Y7))",
+  "problem": "NOT MADE BY THIS UNIT; A MEASUREMENT FOR ORCH-942. The confirmer's world (a) of the notes, played in process through status_report.render on the mark (an open cycle with wave W-02, a running wave, three waiting decisions, five stories, a note and one rule_errors problem: the base briefing 12 lines and 1,018 characters at a start, 1,056 after a compaction): with the spike_label_unread row of 1, 5 or 20 labels (its Problem line 400 characters) the briefing loses 'Full report: /vsdd-factory:status' and, at a start, 'Rules failing repeatedly: read-walls'; a control problem of the same text and fix lengths in its place loses exactly the same lines. The row costs no line the control does not cost; the lines go by the cut's order, which drops the pointer before the last Problem line.",
+  "proposed_resolution": "Nothing in this unit. Round co-final-product-144 settles ORCH-942 (the ruling (S1): the pointer line kept by the cut); its confirmer plays this world again with a 400-character problem line and reads the pointer standing.",
+  "packages": ["S2c"],
+  "on_slice_path": false
+ }
+]

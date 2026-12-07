@@ -1,0 +1,32 @@
+[
+ {
+  "id": "ORCH-1110",
+  "outcome": "fixed",
+  "what_was_done": "Added the deterministic count guard the finding asked for, in next/tests/unit/test_co_final_product_150_round.py::test_only_what_is_printed_is_flattened: vsdd.state.status_rule_errors.one_line is monkeypatched with a counter and status_spike_labels.problems is called directly (recent_events monkeypatched, no file read) — for 200,000 distinct printable labels the flattener is called at most twice (the text's and the fix's), for 3 labels that are not printable whole exactly 5 times (three labels, the text, the fix). Break demonstrated in a scratch clone of the worktree: `form = _one_line(label)` in _printed turned the test red (1 failed); restored after. The timing test test_two_hundred_thousand_labels_answer_under_a_time_bound kept as it was; no line of status_report.py changed. No product line: the Y3 product part stood.",
+  "where": "next/tests/unit/test_co_final_product_150_round.py::test_only_what_is_printed_is_flattened (new); break demo in a scratch clone of the worktree"
+ },
+ {
+  "id": "co-final-product-150-r2-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "Changed only the test file, no product line. (1) Added a small reference of the spec's sentence, independent of the product's composer (_reference_text/_reference_forced/_head_for/_fix_for, room = 400 - len('Problem: ') - len(head) - len(' Fix: ') - len(row['fix'])): every room-dependent expectation is now computed from the row's own Fix. (2) test_the_row_names_the_unread_labels seeds its events into a short directory of its own (_short_root('ev150')), keeps both labels ('spike 1 drift', 'spike 2 drift') and asserts the loud precondition on len(str(events directory)) that fails with the computed limit past about 128 characters of TMPDIR. (3) test_the_bound_passes_only_by_a_long_events_directory's deep directory is 'e'*200 (passes 400 at the bare /tmp; its loud precondition asserts the paths' difference past 150). (4) The disjunction in test_hostile_labels_are_flattened_cut_and_bounded is replaced by the reference's exact form (text == _reference_text([flat, x*200], row['fix'])); the same exact form replaces the read-from-text looseness in test_at_most_five_labels_named_with_the_count_of_the_rest, test_labels_that_hold_the_rows_own_words_are_marked and test_instruction_labels_are_marked_too (whole-versus-floor becoming the ruled conditional len(line) <= 400 or forced), and the bound/cost tests (c-worlds, leaves-room, one-label-past-the-bound, the 200,000 timing test, the persons-route c01 test) compare the problem line with the reference and hold len <= 400 unless the reference says the first label was forced. Measured (the round file alone, in the scratch clone, through the queue, 31 passed each): TMPDIR lengths 4 (/tmp), 15, 38, 52, 70 and 124 characters — brackets the asked 11, 34, 48, 66 and 120 at both ends, 120 itself covered by the harder 124. Breaks table (run_breaks.py, worktree's table): held 11 of 11, control_failed 0, at TMPDIR lengths 47 and 70 (asked 43 and 66, bracketed).",
+  "where": "next/tests/unit/test_co_final_product_150_round.py (helpers _reference_text/_reference_forced/_fix_for/_head_for/_seed_labels/_seed_into/_text_status(events_dir=)/_json_status_over and the rewritten room-dependent tests); next/tests/unit/co_final_product_150_breaks.json unchanged, its 11 rows all held at both lengths"
+ },
+ {
+  "id": "co-final-product-150-r2-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "In status_spike_labels._forced, when no cut piece fits, the code now returns min over [_piece(form, floor)] and, for a form of at most LABEL_CHARS characters, [_piece(form, len(form))] by length — a label whose whole is the shorter is no longer cut for nothing. New test test_the_whole_label_beats_the_floor_when_nothing_fits: an events directory padded to 250 characters (computed in the test from its own root, so it does not turn on TMPDIR) beside a 40-character first label — the label stands whole in its marks with no length said, the row's text equals the reference's, and forced is true. Break demonstrated in the scratch clone: the min replaced by the floor always turned the test red (1 failed); restored after. ruff (default and F821,F822) clean over the module.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/status_spike_labels.py::_forced; next/tests/unit/test_co_final_product_150_round.py::test_the_whole_label_beats_the_floor_when_nothing_fits (new)"
+ },
+ {
+  "id": "co-final-product-150-r2-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "Reworded the spike_label_unread bullet of rewrite/spec/topics/status-report.md. It now says: <n> of 1 reads '1 spike label'; the text names as many of the first five printed labels as fit; each label stands in double quotes with an inner double quote printed as a single one; a label of blanks alone is said '(a label of blanks alone)'; the first label is always named, cut to no fewer than 24 characters with its length said; and only an events path of about 125 characters or more beside a long first label passes 400, by that excess. Kept every former fact (the drifted-label drift, alike-once, the 120 cut with its length said, the '; and <k> more', the 400 bound as the briefing prints it, the Fix's words, the keys labels and more, the briefing's one line). spec_lint reads 0 problems; the page is 10,496 bytes (before: 10,141) and its longest line 374 characters; the schema file was not touched this round.",
+  "where": "rewrite/spec/topics/status-report.md (the spike_label_unread bullet)"
+ },
+ {
+  "id": "co-final-product-150-r2-C1-4",
+  "outcome": "fixed",
+  "what_was_done": "Dropped the unused `import os` from the test file (the ruff F401 gone: ruff check --no-cache over both changed files reads clean with the default rules and with --select F821,F822). Made one module constant in status_spike_labels.py, BLANKS_FORM = '(a label of blanks alone)', read by _piece and _said in place of the two spellings. The blanks test (test_blanks_only_and_control_only_labels_are_one_form) now reads the constant by name and holds both the row's text and the labels field against it. Break demonstrated in the scratch clone: spelling _piece's use otherwise (a second blank in the phrase) turned that test red (1 failed); restored after.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/status_spike_labels.py (BLANKS_FORM, _piece, _said); next/tests/unit/test_co_final_product_150_round.py::test_blanks_only_and_control_only_labels_are_one_form"
+ }
+]

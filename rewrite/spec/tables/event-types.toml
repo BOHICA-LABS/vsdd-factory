@@ -33,7 +33,7 @@
 "spike.start" = "a spike runner was first seen (extra: agent_id, worktree)"
 "spike.timeout" = "a spike runner's time box ended (extra: agent_id, worktree)"
 "spike.stop_unrecorded" = "a spike runner stopped without a finding (extra: agent_id, worktree)"
-"spike.label_unread" = "a spike step's label the spike-bounds rule cannot read: it begins `spike ` and is neither the step form nor the named form, so the drift is loud on the event log instead of passing in silence (extra: label)"
+"spike.label_unread" = "a spike step's label the spike-bounds rule cannot read: it begins `spike ` and is neither the step form nor the named form, so the drift is loud on the event log and named by `vsdd status` instead of passing in silence (extra: label)"
 "env.started" = "an environment of a run was started (extra: id, command, detail)"
 "env.stopped" = "an environment of a run was stopped (extra: id, command, detail)"
 "job.started" = "a job of a run started (extra: id, command, detail)"
