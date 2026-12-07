@@ -27,7 +27,11 @@ reads the scanner's one home of the ``ls-tree`` parse
 conditions of the change-of-kind arm on the scanner directly: a ``100644``
 and a ``100755`` head read from their blob and never from the entry's
 patch, no line past the blob's last line, no added lines for a head that
-is a gitlink, every mode answered by ``entries_at``."""
+is a gitlink, every mode answered by ``entries_at``. A last test
+(ORCH-1012, tests only) stands the ``F-USED`` clause down where a link
+becomes a file whose one read of the story's flag goes through the
+interface with its default named, answering as the same file added new
+answers, and a range that adds no read answers the F-USED line."""
 
 from __future__ import annotations
 
@@ -341,6 +345,15 @@ TYPE_FILE = (
     "b = OVERRIDES[checkout_v2]\n"
 )
 
+#: The file a link becomes when its one read goes through the interface
+#: with its default named — no bypass, one added read of the story's flag
+#: (ORCH-1012).
+INTERFACE_FILE = (
+    "from flagwire import enabled\n"
+    "\n"
+    'state = enabled("checkout_v2", False)\n'
+)
+
 
 def _commit_all(tree, message: str) -> None:
     _git(tree, "add", "-A")
@@ -389,6 +402,43 @@ def test_the_control_the_same_file_added_new(proj):
     assert [one for one in lines if INTERFACE_LINE in one] == [
         "F-INTERFACE: src/t.py:4 " + INTERFACE_LINE
     ], lines
+
+
+def test_a_link_become_a_file_reading_the_interface_stands_f_used_down(proj):
+    """ORCH-1012: a link ``src/t.py`` replaced by a regular file whose one
+    read of the story's flag goes through the interface with its default
+    named (git's status ``T``, the change of kind the scanner reads): the
+    static check holds no line that starts with ``F-USED`` — the read is an
+    added line, as the same file added new answers — and a range that adds
+    no read answers ``F-USED: no added line reads checkout_v2``. On the
+    base's reading of the change of kind the first range answers the
+    F-USED line where the added-new range does not, so the two static
+    answers differ (measured, 2026-12-06)."""
+    tree = world.worktree_of(proj)
+    (tree / "keep.txt").write_text("k\n", encoding="utf-8")
+    (tree / "src").mkdir(exist_ok=True)
+    os.symlink("../keep.txt", tree / "src" / "t.py")
+    _commit_all(tree, "a link under the source glob")
+    (tree / "src" / "t.py").unlink()
+    (tree / "src" / "t.py").write_text(INTERFACE_FILE, encoding="utf-8")
+    _commit_all(tree, "the link becomes a regular file reading the interface")
+    base, head = _git(tree, "rev-parse", "HEAD~1"), _git(tree, "rev-parse", "HEAD")
+    assert _git(tree, "diff", "--name-status", base, head) == "T\tsrc/t.py"
+    changed = _static(proj, tree, base, head)
+    assert [one for one in changed if one.startswith("F-USED")] == [], changed
+    _git(tree, "rm", "-q", "src/t.py")
+    _commit_all(tree, "the file departs")
+    (tree / "src" / "t.py").write_text(INTERFACE_FILE, encoding="utf-8")
+    _commit_all(tree, "the same file added new")
+    base_new, head_new = _git(tree, "rev-parse", "HEAD~1"), _git(tree, "rev-parse", "HEAD")
+    added_new = _static(proj, tree, base_new, head_new)
+    assert [one for one in added_new if one.startswith("F-USED")] == [], added_new
+    assert changed == added_new, (changed, added_new)
+    (tree / "keep.txt").write_text("k2\n", encoding="utf-8")
+    _commit_all(tree, "a range that adds no read")
+    base_plain, head_plain = _git(tree, "rev-parse", "HEAD~1"), _git(tree, "rev-parse", "HEAD")
+    plain = _static(proj, tree, base_plain, head_plain)
+    assert "F-USED: no added line reads checkout_v2" in plain, plain
 
 
 def test_a_file_that_becomes_a_link_marks_nothing(proj):

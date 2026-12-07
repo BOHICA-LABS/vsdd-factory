@@ -1,0 +1,12 @@
+[
+ {
+  "id": "co-final-product-130-C1-1",
+  "origin": "co-final-product-130, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py (the comment above _CONTRACT_TOKEN_RE, line 55); next/tests/unit/test_co_final_product_36_round.py (docstrings of test_a_string_separator_names_its_ids_as_the_heading_cuts, line 262, and test_contracts_listed_cuts_a_string_with_the_headings_own_pattern, line 295)",
+  "problem": "Not caused by this round's fix: wording left by co-final-product-70-r2, whose rider called these places fixed. Three sentences about a `contracts` string's separator still say 'blanks' where the code splits on `[\\s;]+`, any Unicode white space. This round's own wording of the same fact, next to them, says 'white space', and ORCH-1011 now pins exactly that difference: B15, `[ \\t;]+`, a blank and a tab alone, is a held break. The three: (1) artifacts.py line 55, 'reads it only to judge that each blank- or semicolon-parted part of a comma piece is a whole token', three lines above the new comment on _CONTRACT_STRING_SEPARATOR_RE, which says 'white space and semicolons'; (2) the test file, line 262, '... falls only between whole tokens parted by blanks or semicolons'; (3) the test file, line 295, 'a piece made of whole tokens parted by blanks or semicolons is cut further'. Measured in process on the worktree: contracts_listed({'contracts': 'BC-1.01.001\\u00a0BC-1.01.002'}) == ['BC-1.01.001', 'BC-1.01.002'], and the same for U+2003 and U+001F. Off the path of ordinary use: nothing is admitted and no answer moves.",
+  "proposed_resolution": "Words only, no code. (1) In the comment above _CONTRACT_TOKEN_RE, change 'each blank- or semicolon-parted part' to 'each part parted by white space or semicolons'. (2) and (3) In the two test docstrings, change 'parted by blanks or semicolons' to 'parted by white space or semicolons'. The phrase 'a blank or a semicolon between two (whole) ids' may stay, because it describes those tests' own cases, as the rider of co-final-product-70-r2-C1-1 allows. Check: the docstring-stripped syntax tree of artifacts.py is unchanged; no row of next/tests/**/*_breaks.json anchors on these lines (measured: none does); tests/unit/test_co_final_product_36_round.py still gives 14 passed; spec_lint finds 0 problems. No test is owed, since no product line moves.",
+  "packages": ["S1"],
+  "on_slice_path": false
+ }
+]

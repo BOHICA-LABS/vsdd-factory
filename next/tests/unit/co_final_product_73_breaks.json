@@ -59,7 +59,8 @@
   "old": "    raw = git_bytes(tree, \"diff\", \"--name-status\", \"-z\", \"-M\", \"--diff-filter=AMRT\",\n                    str(base), str(head))",
   "new": "    raw = git_bytes(tree, \"diff\", \"--name-status\", \"-z\", \"-M\", \"--diff-filter=AMR\",\n                    str(base), str(head))",
   "tests": [
-   "tests/unit/test_co_final_product_73_round.py::test_a_link_that_becomes_a_file_has_its_mark_again"
+   "tests/unit/test_co_final_product_73_round.py::test_a_link_that_becomes_a_file_has_its_mark_again",
+   "tests/unit/test_co_final_product_73_round.py::test_a_link_become_a_file_reading_the_interface_stands_f_used_down"
   ],
   "why": "the change of kind left out of the name-status pass again: a path that is a link at the range's base and a regular file at its head has no added lines, the mark inside it is not seen (ORCH-937) and its unmarked bypass is not reported (ORCH-938)"
  },

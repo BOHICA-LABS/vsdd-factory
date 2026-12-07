@@ -52,13 +52,14 @@ _WORD_PLACEHOLDER_RE = re.compile(r"<[^<>]*>")
 _AC_HEADING_RE = re.compile(r"^(AC-\d+)\s*(?:\(([^()]*)\))?$")
 # The token of an `### AC-<N> (...)` heading's parenthesis: `_check_criteria`
 # cuts the parenthesis with it (co-final-product-36-C2-1). `contracts_listed`
-# reads it only to judge that each blank- or semicolon-parted part of a comma
-# piece is a whole token, never to cut the string itself
+# reads it only to judge that each part parted by white space or semicolons
+# of a comma piece is a whole token, never to cut the string itself
 # (co-final-product-70-r2).
 _CONTRACT_TOKEN_RE = re.compile(r"[A-Za-z]+[-0-9.A-Za-z]*")
-# The one separator cut between whole ids of a `contracts` string's comma
-# piece (co-final-product-70-r2, ORCH-969): blanks and semicolons, nothing
-# else — a slash or a pipe between two ids separates no more.
+# The one separator cut between the whole tokens of a `contracts` string's
+# comma piece (co-final-product-70-r2, ORCH-969): white space and
+# semicolons, nothing else — a slash or a pipe between two ids separates no
+# more.
 _CONTRACT_STRING_SEPARATOR_RE = re.compile(r"[\s;]+")
 
 
@@ -1573,7 +1574,8 @@ def contracts_listed(frontmatter: dict) -> list[str]:
     when the frontmatter holds one, and for a non-empty string the base's
     comma cut — each piece stripped, the empty ones dropped, as
     :func:`criteria` cuts a heading's parenthesis — where a piece made of
-    whole ids parted by blanks or semicolons is cut further and names each of
+    two or more whole tokens of the heading's pattern (_CONTRACT_TOKEN_RE)
+    parted by white space or semicolons is cut further and names each of
     them, and any other piece is read whole. The one home of the reading,
     shared by the write judge (:func:`_check_criteria`) and
     :func:`criteria_unread`, so a ``contracts`` given as one string is never
