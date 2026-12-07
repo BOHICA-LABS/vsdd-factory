@@ -1,0 +1,8 @@
+[
+  {
+    "id": "ORCH-968",
+    "outcome": "not-fixed",
+    "what_was_done": "Class not closed: the fix covers the one spelling the finding gave and no other spelling of the same wrong reading. The new test fires its append on the handle's own tell and fileno, so it catches the count read off os.fstat(handle.fileno()).st_size (JLT-14 held: 14/14 rows of the table held; by hand on a clone of the mark 7ccab4cd: 'assert 22 == 1'). The same reading spelled as a path stat calls neither tell nor fileno at the count line, so the append lands only at the next tell (the `seen` line) and every test stays green. Measured on a clone of the mark: with `dropped = carried + (os.stat(path).st_size - len(tail))`, 29 passed over tests/unit/test_fix_job_log_tail.py, test_jobs_rest_log.py and test_co_late_tools_plugin.py; with os.stat(path).st_size and with os.path.getsize(path), 15 passed over test_fix_job_log_tail.py. A probe test whose handle appends the line right after the tail read (the cut's third read) returns failed with 'assert 22 == 1' on all three spellings (os.stat(path).st_size, os.fstat(handle.fileno()).st_size, os.path.getsize(path)) and passed on the landed line.",
+    "where": "next/tests/unit/test_fix_job_log_tail.py::test_the_count_takes_no_fresh_stat_when_a_writer_adds_at_the_count_tell (and _AppendingHandle); next/tests/unit/fix_job_log_tail_breaks.json::JLT-14"
+  }
+]

@@ -602,5 +602,16 @@
    "tests/unit/test_co_final_product_38_round.py::test_wave_answer_names_a_runnable_member_whose_part_is_open"
   ],
   "why": "co-final-product-38-C2-1: the part check's second case, a part closure that exists and is not closed (every wave run's first checkpoint writes W-NN.<repo> open), keeps the runnable member named; narrowed to the absent closure, the member whose run has checkpointed once is passed over and the answer falls to the member that owes its part."
+ },
+ {
+  "id": "hs-part-waits-fault-swallowed",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/hub.py",
+  "old": "    return bool(waiting_decision(root, FRAMES[\"wave\"].decision, cycle, subject))",
+  "new": "    try:\n        return bool(waiting_decision(root, FRAMES[\"wave\"].decision, cycle, subject))\n    except Exception:\n        return False\n",
+  "tests": [
+   "tests/unit/test_co_final_product_38_round.py::test_a_store_corrupt_of_the_search_answers_the_walk_s_wave_alone",
+   "tests/unit/test_co_final_product_38_round.py::test_an_os_error_of_the_search_answers_the_walk_s_wave_alone"
+  ],
+  "why": "ORCH-932, the second round's ruling (T2): a fault of the survey's own search inside _part_waits rises to _answer_wave_repo's own handler (except HubError, ConfigError, StoreError, OSError) and the walk's wave answer stands with no member named; the helper swallowing every fault and answering False names the member although the search could not be read."
  }
 ]

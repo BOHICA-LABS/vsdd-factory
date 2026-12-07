@@ -132,5 +132,35 @@
       "tests/unit/test_fix_job_log_tail.py::test_the_count_names_bytes_before_the_kept_tail_when_a_writer_adds"
     ],
     "why": "co-final-product-95-C1-1: the count is read off the end the tail read met, not off the stat - counted from `size`, a writer's bytes that land between the seek and the tail read are kept twice over, the header reads negative ('# log cut: -1 bytes dropped' measured on the base), and the early return's corner overruns its 26 bytes"
+  },
+  {
+    "id": "JLT-14",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/jobs.py",
+    "old": "            dropped = carried + (handle.tell() - len(tail))",
+    "new": "            dropped = carried + (os.fstat(handle.fileno()).st_size - len(tail))",
+    "tests": [
+      "tests/unit/test_fix_job_log_tail.py::test_the_count_takes_no_fresh_stat_when_a_writer_adds_in_the_count_window"
+    ],
+    "why": "ORCH-968: the count is read off the end the tail read met, not off a fresh stat at the count line - a writer's bytes that land after the tail read ended and before the stat are counted dropped and then kept besides (the late read copies them back), the header names 22 where 1 is right (measured by hand on the stack's top 4b3f6845, co-final-product-113, 2026-12-06)"
+  },
+  {
+    "id": "JLT-15",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/jobs.py",
+    "old": "            dropped = carried + (handle.tell() - len(tail))",
+    "new": "            dropped = carried + (os.stat(path).st_size - len(tail))",
+    "tests": [
+      "tests/unit/test_fix_job_log_tail.py::test_the_count_takes_no_fresh_stat_when_a_writer_adds_in_the_count_window"
+    ],
+    "why": "ORCH-968, the same wrong reading spelled as a path stat: a fresh stat of the file at the count line counts a writer's bytes that land after the tail read ended and before the stat dropped, and the late read keeps them besides - the header names 22 where 1 is right (measured on the stack's top 4b3f6845, co-final-product-113-2, 2026-12-06; an append hung on the count line's own calls misses this spelling, the test's append hangs off the tail read's return)"
+  },
+  {
+    "id": "JLT-16",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/jobs.py",
+    "old": "            dropped = carried + (handle.tell() - len(tail))",
+    "new": "            dropped = carried + (os.path.getsize(path) - len(tail))",
+    "tests": [
+      "tests/unit/test_fix_job_log_tail.py::test_the_count_takes_no_fresh_stat_when_a_writer_adds_in_the_count_window"
+    ],
+    "why": "ORCH-968, the same wrong reading spelled as a path stat through os.path: a fresh size of the file at the count line counts a writer's bytes that land after the tail read ended and before the size was taken dropped, and the late read keeps them besides - the header names 22 where 1 is right (measured on the stack's top 4b3f6845, co-final-product-113-2, 2026-12-06; an append hung on the count line's own calls misses this spelling, the test's append hangs off the tail read's return)"
   }
 ]

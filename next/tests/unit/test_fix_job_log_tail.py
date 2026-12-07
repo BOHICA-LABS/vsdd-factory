@@ -39,14 +39,25 @@ class _AppendingHandle:
     before one of the reads that follow the write -- without load, without a
     clock. With ``reads_fire`` the read hook also fires before the first
     write, so an append can land between the tail's read and the cut's next
-    read (the cut's fourth read, the one that fills ``late``)."""
+    read (the cut's fourth read, the one that fills ``late``). With
+    ``on_after_read`` the hook hangs AFTER a read instead of before it: it
+    fires once, when the read numbered ``after_read`` (the cut's third, the
+    tail read) has returned, so an append lands in the count window itself,
+    before whatever the count line goes on to call -- the landed line's
+    ``tell`` or any spelling of a fresh stat (ORCH-968)."""
 
-    def __init__(self, inner, log_path, on_write=None, on_read=None, reads_fire=False):
+    def __init__(
+        self, inner, log_path, on_write=None, on_read=None, reads_fire=False,
+        on_after_read=None, after_read=3,
+    ):
         self.inner = inner
         self.log_path = log_path
         self.on_write = on_write
         self.on_read = on_read
         self.reads_fire = reads_fire
+        self.on_after_read = on_after_read
+        self.after_read = after_read
+        self.reads = 0
         self.wrote = False
 
     def write(self, data):
@@ -59,7 +70,12 @@ class _AppendingHandle:
     def read(self, *a):
         if (self.wrote or self.reads_fire) and self.on_read is not None:
             self.on_read(self.log_path)
-        return self.inner.read(*a)
+        data = self.inner.read(*a)
+        if self.on_after_read is not None:
+            self.reads += 1
+            if self.reads == self.after_read:
+                self.on_after_read(self.log_path)
+        return data
 
     def __getattr__(self, name):
         return getattr(self.inner, name)
@@ -80,14 +96,19 @@ def _append(path: Path, data: bytes) -> None:
         os.close(fd)
 
 
-def _wrapped_cut(monkeypatch, log_path: Path, on_write=None, on_read=None, reads_fire=False):
+def _wrapped_cut(
+    monkeypatch, log_path: Path, on_write=None, on_read=None, reads_fire=False,
+    on_after_read=None, after_read=3,
+):
     real_open = open
 
     def fake_open(path, mode="r", *args, **kwargs):
         handle = real_open(path, mode, *args, **kwargs)
         if Path(path) == log_path and mode == "r+b":
             return _AppendingHandle(
-                handle, log_path, on_write=on_write, on_read=on_read, reads_fire=reads_fire
+                handle, log_path,
+                on_write=on_write, on_read=on_read, reads_fire=reads_fire,
+                on_after_read=on_after_read, after_read=after_read,
             )
         return handle
 
@@ -264,6 +285,59 @@ def test_the_count_names_bytes_before_the_kept_tail_when_a_writer_adds(
     assert early in data  # the writer's early bytes are kept, not dropped
     assert data.endswith(b"!"), data[-40:]  # the added line is torn ...
     assert added not in data  # ... its last byte left, not overwritten whole
+
+
+def test_the_count_takes_no_fresh_stat_when_a_writer_adds_in_the_count_window(
+    tmp_path, monkeypatch
+):
+    """ORCH-968: a writer that adds a line in the cut's count window -- after
+    the tail read ended, before the count line -- does not grow the count.
+    The count is read off the end the tail read met (``handle.tell()``), so
+    the header names 1 here, the bytes before the kept tail, and the line
+    added in the window stands whole behind the kept bytes. The append is
+    fired by the tail read's own return -- inside ``read``, as soon as the
+    cut's third read has come back -- and not by any call the count line
+    makes, so the test closes the whole class of the wrong reading and not
+    one spelling of it: the landed line's ``tell``, a fresh ``os.fstat``
+    over the handle's fd, a path stat ``os.stat(path).st_size`` and
+    ``os.path.getsize(path)`` alike. Read off a fresh stat at the count line
+    the count grows by the added line's length -- bytes the late read then
+    keeps, not drops (measured on the stack's top 4b3f6845: 28 passed over
+    the three landed files under ``os.fstat(handle.fileno()).st_size``;
+    under ``os.stat(path).st_size`` and under ``os.path.getsize(path)`` the
+    earlier count-event spelling, hanging on the handle's tell and fileno,
+    left this test green -- the class was not closed; the after-read hook is
+    red on all three spellings, 'assert 22 == 1';
+    co-final-product-113-2, 2026-12-06)."""
+    log_path = tmp_path / "count_window.log"
+    body = b"\n" + b"x" * LOG_CAP  # one byte over the cap, window at a line start
+    assert len(body) == LOG_CAP + 1
+    log_path.write_bytes(body)
+    early = b"E" * 2  # lands before the tail read: in the tail, not in the stat
+    added = b"a" * 20 + b"\n"  # 21 bytes, land in the count window
+    state = {"read": 0}
+
+    def on_read(path):
+        state["read"] += 1
+        if state["read"] == 3:  # before the cut's third read: the tail read
+            _append(path, early)
+
+    def on_tail_read_returned(path):
+        _append(path, added)  # after the tail read ended, before the count line
+
+    _wrapped_cut(
+        monkeypatch,
+        log_path,
+        on_read=on_read,
+        reads_fire=True,
+        on_after_read=on_tail_read_returned,
+    )
+    dropped = cut_log(log_path, cap=LOG_CAP)
+    assert dropped == 1, dropped
+    data = log_path.read_bytes()
+    assert data.split(b"\n")[0] == b"# log cut: 1 bytes dropped", data[:64]
+    assert early in data  # the writer's early bytes are kept, not dropped
+    assert data.endswith(added)  # the line added at the count stands whole
 
 
 def _expected_cut(body: bytes, cap: int, over: int) -> tuple[int, bytes]:

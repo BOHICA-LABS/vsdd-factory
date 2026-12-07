@@ -492,3 +492,77 @@ def test_a_single_projects_route_answers_stay_the_base_s(tmp_path):
     root_bare = make(tmp_path / "w4", story="S-1.01", cycle="c-1")
     answer = route.next_step(root_bare)
     assert answer == {"kind": "workflow", "command": "wave", "args": {}}
+
+
+def _part_search_fault_world(tmp_path, monkeypatch, fault, session):
+    """The ruling's world (b) with the survey's own search made to raise for
+    the first member's part subject alone: both members hold a story that
+    could run, a blocked decision stands open on api's part (W-01.api), and
+    ``waiting_decision`` raises ``fault`` when it is asked of that part's
+    subject — every other asking (the walk's own question of the wave among
+    them) is answered by the real search. Returns the hub; the caller reads
+    ``route.next_step``'s answer."""
+    from tests.e2e.fixtures.load import make_ready
+    from tests.unit.hub_project import make_hub
+    from vsdd.state.decisions import decision_open
+    from vsdd.state.surveys import steps as survey_steps
+
+    hub = make_hub(tmp_path)
+    _configure(hub, tmp_path)
+    make_ready(hub, cycle="c-1", title="Hub cycle",
+               waves={"W-01": ["S-1.01", "S-1.02"]},
+               session=session, flush=False)
+
+    _story(hub, "S-1.01", "api")
+    _story(hub, "S-1.02", "web")
+    decision_open(hub, cycle="c-1", kind="blocked", subject="W-01.api",
+                  reason="environment", packet="# the packet\n")
+
+    real_search = survey_steps.waiting_decision
+
+    def raising(root, decision_kind, cycle, subject, *args, **kwargs):
+        if subject == "W-01.api":
+            raise fault("the decisions cannot be read")
+        return real_search(root, decision_kind, cycle, subject, *args, **kwargs)
+
+    monkeypatch.setattr(survey_steps, "waiting_decision", raising)
+    return hub
+
+
+def test_a_store_corrupt_of_the_search_answers_the_walk_s_wave_alone(
+    tmp_path, monkeypatch
+):
+    """ORCH-932, the second round's ruling (T2): the survey's own search
+    faulting inside ``state/hub.py::_part_waits`` with the class the wide
+    handler names (``StoreCorrupt``) is answered by
+    ``_answer_wave_repo``'s own handler — ``route.next_step`` answers the
+    walk's ``wave`` answer with no member named and raises nothing. The
+    base answers the same way when its own read in that function faults;
+    measured on the stack's top 4b3f6845 with the helper made to swallow
+    every fault and answer False, co-final-product-113, 2026-12-06: no
+    test turned (66 passed)."""
+    from vsdd.state import route
+    from vsdd.state.store import StoreCorrupt
+
+    hub = _part_search_fault_world(
+        tmp_path, monkeypatch, StoreCorrupt, "hub-route-654-r2-fault-sc")
+    answer = route.next_step(hub)
+    assert answer == {"kind": "workflow", "command": "wave", "args": {}}, answer
+
+
+def test_an_os_error_of_the_search_answers_the_walk_s_wave_alone(
+    tmp_path, monkeypatch
+):
+    """ORCH-932, the second round's ruling (T2): the survey's own search
+    faulting inside ``state/hub.py::_part_waits`` with ``OSError`` — the
+    other class the wide handler names that a reader of the store raises —
+    is answered by ``_answer_wave_repo``'s own handler: the walk's ``wave``
+    answer stands with no member named, and no new exception leaves the
+    route (measured with the helper made to answer False,
+    co-final-product-113, 2026-12-06)."""
+    from vsdd.state import route
+
+    hub = _part_search_fault_world(
+        tmp_path, monkeypatch, OSError, "hub-route-654-r2-fault-os")
+    answer = route.next_step(hub)
+    assert answer == {"kind": "workflow", "command": "wave", "args": {}}, answer
