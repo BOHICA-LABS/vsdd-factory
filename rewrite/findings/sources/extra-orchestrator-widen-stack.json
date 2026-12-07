@@ -14939,5 +14939,54 @@
   "where": "rewrite/spec/topics/waves.md, the paragraph that begins 'What a wave's closure record holds is', its sentence on `config.frame.fix_stories` ('one `{id, decision}` for each open story a run of this wave admitted')",
   "problem": "THE PAGE DOES NOT SAY HOW THE SURVEY TELLS 'A RUN OF THIS WAVE' WHERE THE RUN'S RECORD IS NOT IN THIS CLONE. No sentence is false. Since co-final-product-180 (ORCH-597 part (2), the closure-rounds reading, ruled 2026-12-07) the survey lists such a story by the admitting run's record where one stands in this clone and, where none stands for that id (another clone of a team; a cleaned local folder), by a recorded gate round of this subject's wave closure that names the run; a record that stands always rules. The second way is the one a team's other clone depends on: measured by the report through the real launcher and the shipped wave script, on the base's answer of that world the script measures the gate once more and ends partial ('Run /vsdd-factory:wave W-01 again'), on the unit's it measures nothing and ends blocked with the story's decision (U/.check/co-final-product-180-report/play-w9b-through-the-wave-script.txt). The page is the only place a person reads what the list holds; rewrite/spec/commands/survey.md and rewrite/spec/workflows/wave.md name the key and not its rule.",
   "proposed_resolution": "Words only, one clause in rewrite/spec/topics/waves.md behind 'a run of this wave admitted': '(told by that run's record where it stands in this clone, else by a recorded gate round of the wave's closure that names the run: the closure travels with a team's state, a run record does not)'. The spec lint. The page is changed in the worktree of co-final-product-152 (at work on 2026-12-07): the clause follows that unit's stacking; its rider: U/.orch/co-final-product-180-join/for-leftovers/ (the rider whose name holds this number)."
+ },
+ {
+  "id": "ORCH-1182",
+  "origin": "the report of co-final-product-165, taken by a fork of the orchestrating session on 2026-12-07",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "W6",
+   "A4"
+  ],
+  "where": "next/plugins/vsdd-factory/methods/holdout-scenarios.md, the When line; next/plugins/vsdd-factory/workflows/plan.js (REPORT_METHOD = { 'product-owner': 'holdout-scenarios', 'story-writer': 'story', architect: 'arbitrate' }); next/tests/unit/test_fix_plan_owner.py::test_report_method_when_lines_name_the_plan_report_step",
+  "problem": "WORDS OF ONE METHOD; the class the entry fix-plan-owner-C2-2 named, left open in the third of three methods. The plan script gives its report step at the schedule's cap the method of the first open finding's owner: holdout-scenarios for the product-owner (the owner of P-SCEN:uncovered, the commonest cap), story for the story-writer, arbitrate for the architect. The round co-final-product-165 gave arbitrate.md and story.md one clause each that names the report step ('In a `plan` run, also the `schedule-report-<owner>` step at the schedule's cap: it reports the open findings as its brief asks, and ...'); holdout-scenarios.md's When line still names 'a `plan` run's schedule fix, when the plan gate names a wave with no hidden scenario' alone, and the round's test reads the two others. An agent that follows its method and not its brief does not see the report step as its own; where it answers done, the measure after it fails and the run closes partial with no decision (measured by the report through the real checkpoint for the done answer: U/.check/co-final-product-165-report/replay/capReportDone.json). Read from the files; no agent was played. The file is on no line of the unit (path line of co-final-product-59, stacked).",
+  "proposed_resolution": "One clause in the When line of next/plugins/vsdd-factory/methods/holdout-scenarios.md, in the two others' form: 'In a `plan` run, also the `schedule-report-product-owner` step at the schedule's cap: it reports the open findings as its brief asks, and writes no scenario.'; test_report_method_when_lines_name_the_plan_report_step reads the third method; one break row. U/.orch/co-final-product-165-join/r3/entry-r3-proposed-by-the-report.txt point (P5); the rider in for-leftovers/."
+ },
+ {
+  "id": "ORCH-1183",
+  "origin": "the report of co-final-product-165, taken by a fork of the orchestrating session on 2026-12-07",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "process"
+  ],
+  "where": "the run wf_1f4f9b27-852 (round co-final-product-165, its first agent's first command at 01:01 on 2026-12-07, cut by the machine-wide stop at 04:17:59 in its fourth agent, started again by its run id at about 06:20 and ended at about 07:24): the 287 Bash commands of its five agents (65, 61, 35, 61 and 65), read from the transcripts by U/.check/co-final-product-165-report/tools/scan165.py (transcripts-scan.txt, transcripts-tight.txt)",
+  "problem": "PROCESS, NO LINE OF THE PRODUCT. (1) THE SECOND CONFIRMER'S FIRST RUN (agent a59fc07c989dfee88, 03:45 to 04:18, the one the stop cut): ran its WHOLE pytest line (tests/unit/test_fix_plan_owner.py tests/lint) OUTSIDE the queue, in the unit's worktree (03:45:28), and four probe files of its own outside the queue in a clone; wrote that line's output to a fixed name in the orchestrating session's scratchpad (pytest.out: gone now); made three bare `mktemp -d` roots and cloned with `git clone --local --no-checkout` and no --no-hardlinks; LEFT ITS ROOT STANDING: /tmp/tmp.4lwf6BvPbm (1.6G, a clone named co-final-product-165 inside; its name does not hold the unit's key, so the report left it standing and names it). The second confirmer's second run (after the resume) did none of this. (2) THE FIRST FIXER wrote two fixed-name files under /tmp outside its temp root (/tmp/co-final-product-165.pytestline.log, /tmp/co-final-product-165.breaks.log: both gone now). (3) Ten `until` loops across the five agents (2, 1, 4, 2, 1). (4) NO AGENT RAN A HOSTED-SHAPE LEG of the changed pytest file (no docker and no hosted_leg_here.sh in any command): the report ran the file under Python 3.11 and 3.15 with uv. NOT FOUND: a real claude program or an output that prints its version (0), a PATH that names uv's own folder (0), a copied worktree (0), a removal fed from a pattern (0), a kill of -1 or of a group (0), a writing git command in the unit's worktree (the checkouts found are in scratch clones).",
+  "proposed_resolution": "No round. The notes of later rounds keep saying it: a confirmer's pytest line of a file or more goes through the queue like a fixer's; an agent's working files go under its own temp root made with mktemp -d /tmp/<the unit's key>.XXXXXX, never to a fixed name under /tmp or in the session's scratchpad; a clone is made with --no-hardlinks. The leftover /tmp/tmp.4lwf6BvPbm is the orchestrating session's to queue for the bounded remover."
+ },
+ {
+  "id": "ORCH-1184",
+  "origin": "the report of co-final-product-165, taken by a fork of the orchestrating session on 2026-12-07",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "W6"
+  ],
+  "where": "rewrite/spec/workflows/plan.md, the schedule paragraph, the parenthesis the round co-final-product-165 wrote: '(a report step that answers anything else leaves the close partial with no decision)'; next/plugins/vsdd-factory/workflows/plan.js, chase (`if (report.status === 'failed') return { stop: 'failed', why: report.summary }`)",
+  "problem": "WORDS OF ONE PAGE; caused by the round. The parenthesis says that a report step answering anything but blocked leaves the close partial with no decision. For the answer done it holds (measured through the real checkpoint: partial, no decision, next the plan run). For a report step that answers failed the script ends the run failed and closes with --outcome failed, the summary the step's own (played on the stand-ins by the report: U/.check/co-final-product-165-report/later-cap-play.txt). The real checkpoint's answer to that close was not played by the report.",
+  "proposed_resolution": "Measure the real checkpoint's answer to a close with --outcome failed after a failed report step, then write the parenthesis as built (the report's proposal: '(a report step that answers `done` leaves no blocked record: the clauses after this one say how such a run closes; one that fails ends the run `failed`)'); one assertion of the page test and one break row. U/.orch/co-final-product-165-join/r3/entry-r3-proposed-by-the-report.txt point (P2); the rider in for-leftovers/."
+ },
+ {
+  "id": "ORCH-1185",
+  "origin": "the report of co-final-product-177, taken by a fork of the orchestrating session on 2026-12-07",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "process"
+  ],
+  "where": "the run wf_b6617169-25c (round co-final-product-177, two passes, four agents and one that was started again after the machine-wide stop of 04:17:59; its first agent's first command at 01:06 and its last at 07:46 on 2026-12-07): the Bash commands of its agents (312 tool calls read from the run folder's five agent transcripts)",
+  "problem": "PROCESS, NO LINE OF THE PRODUCT. Fifteen commands of the run wait in an `until` loop (the first fixer two, the first confirmer one, the second fixer three, the second confirmer nine after it was started again: a loop on a process id or on an output file's last lines, sleep 10 a turn), where the machine paragraph asks for one sleep and a look. Searched for and NOT found in the 312 commands: a removal by pattern, a copy of the worktree, a PATH that names uv's own folder, the word claude as a command, a pytest line of a file or more outside the queue, a clone without --no-hardlinks, a file written into the session's scratchpad, a container leg, a kill. The first fixer made one of its two temp roots by a number and not by mktemp (/tmp/co-final-product-177.1796629197) and removed both by their exact paths.",
+  "proposed_resolution": "No round. The notes of later rounds keep the sentence on waiting (one sleep and a look, or one bounded wait a call) as they do."
  }
 ]
