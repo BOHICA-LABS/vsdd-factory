@@ -1,0 +1,55 @@
+[
+ {
+  "id": "cfp105-the-moment-put-back-to-the-stuck-rule",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/outcome.py",
+  "old": "        stopped = _child_own_stop(root, cycle, run)\n        gap = next(((story, theirs) for story, theirs in stopped\n                    if theirs.get(\"kind\") == \"spec-gap\"), None)\n        if gap is not None:",
+  "new": "        stopped = _child_own_stop(root, cycle, run)\n        gap = next(((story, theirs) for story, theirs in stopped\n                    if theirs.get(\"kind\") == \"spec-gap\"), None)\n        if False and gap is not None:",
+  "tests": [
+   "tests/unit/test_co_final_product_105_round.py::test_the_gap_opens_the_frames_decision_at_the_first_run",
+   "tests/unit/test_co_final_product_105_round.py::test_the_first_runs_packet_names_the_child_the_contract_and_the_way_out",
+   "tests/unit/test_co_final_product_105_round.py::test_two_stopped_children_are_named_and_the_gap_opens_at_the_first_run"
+  ],
+  "why": "the frame's blocked.feature opens again only by the stuck rule, so the first run answers partial and the packet the person is shown is the blind stuck one (the leg's four runs)"
+ },
+ {
+  "id": "cfp105-the-naming-lines-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/outcome.py",
+  "old": "            if stopped:\n                detail[\"review\"] = _child_stop_lines(root, stopped, unit)",
+  "new": "            if stopped:\n                pass",
+  "tests": [
+   "tests/unit/test_co_final_product_105_round.py::test_a_child_at_its_cap_gets_the_naming_lines_and_no_way_out"
+  ],
+  "why": "the stuck rule's packet names neither the child, its verdict's reason nor a finding, and the cap case's assertions find none of the naming lines in it"
+ },
+ {
+  "id": "cfp105-the-way-out-sentence-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/outcome.py",
+  "old": "    if gapped:\n        lines.append(\n            f\"On a fast route 1.0 writes no amendment. Descope this change \"",
+  "new": "    if False and gapped:\n        lines.append(\n            f\"On a fast route 1.0 writes no amendment. Descope this change \"",
+  "tests": [
+   "tests/unit/test_co_final_product_105_round.py::test_the_first_runs_packet_names_the_child_the_contract_and_the_way_out",
+   "tests/unit/test_co_final_product_105_round.py::test_the_way_is_played_whole_descope_then_filed_again"
+  ],
+  "why": "the packet no longer says that descope and filing the change again is the way out or that retry and direct end at the same stop, so the person reads the choice lines as ways on (ORCH-620's false reading)"
+ },
+ {
+  "id": "cfp105-the-childs-rule-asked-of-the-frames-own-subject",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/outcome.py",
+  "old": "        assessed = story_assess(root, run=run, cycle=cycle, story=story)",
+  "new": "        assessed = story_assess(root, run=run, cycle=cycle, story=\"\")",
+  "tests": [
+   "tests/unit/test_co_final_product_105_round.py::test_the_gap_opens_the_frames_decision_at_the_first_run"
+  ],
+  "why": "the story rule is asked under the frame's own subject, where no child's records stand, so no child is ever named and the frame answers the blind stuck rule at run 2 as on the base"
+ },
+ {
+  "id": "cfp105-the-walker-returns-the-first-stopped-child-only",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/outcome.py",
+  "old": "    return stopped",
+  "new": "    return stopped[:1]",
+  "tests": [
+   "tests/unit/test_co_final_product_105_round.py::test_two_stopped_children_are_named_and_the_gap_opens_at_the_first_run"
+  ],
+  "why": "the walker answers the first stopped child alone, so a parallel batch's second child is never named and the first-run moment is lost when the first child answers another kind (C1-1)"
+ }
+]

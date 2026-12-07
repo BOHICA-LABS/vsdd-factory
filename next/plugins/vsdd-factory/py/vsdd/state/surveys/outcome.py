@@ -24,7 +24,11 @@ def assess(root, frame, cycle: str, unit: str, *, run: str, now: str,
     counted, as the story's rule spares it (ORCH-600), on the feature frame
     of a fast route and on the verify frame alone; a child's own stage
     entry bounds the count on those frames, as the frame's entry bounds it
-    (ORCH-665). ``unit`` only names the decision; the records, closure and
+    (ORCH-665). On the feature frame a child whose own rule would open a
+    decision is the frame's stop: a specification gap opens the frame's
+    ``blocked`` decision at the first run and the naming lines ride the
+    detail's ``review`` list (ORCH-611, ORCH-620), any other kind at the
+    stuck rule. ``unit`` only names the decision; the records, closure and
     runs are read under ``subject`` —
     the run subject, which is ``""`` for a subjectless run (D7;
     WR-survey-plan-C1-2). Without a ``subject``, a locking frame reads
@@ -55,6 +59,34 @@ def assess(root, frame, cycle: str, unit: str, *, run: str, now: str,
                         "reason": "stuck",
                         "summary": summary,
                         "detail": detail,
+                    },
+                },
+                "stuck": 0,
+            }
+        # ORCH-611 and ORCH-620: beside the red gate, a child story whose
+        # own rule answers a specification gap of its own is the frame's
+        # stop at the first run too (a second run of the same child finds
+        # the same gap); the frame's decision names every stopped child —
+        # a fast run's batch runs in parallel, so two children of one run
+        # can both stop (C1-1) — and says the ruled way out: 1.0 keeps
+        # amendments out of a fast-route cycle. A child whose rule answers
+        # another kind keeps the stuck rule's moment and gains the naming
+        # lines there, in the stuck branch below.
+        stopped = _child_own_stop(root, cycle, run)
+        gap = next(((story, theirs) for story, theirs in stopped
+                    if theirs.get("kind") == "spec-gap"), None)
+        if gap is not None:
+            story, theirs = gap
+            return {
+                "decision": {
+                    "kind": "blocked",
+                    "unit": unit,
+                    "detail": {
+                        "id": f"blocked.{unit}",
+                        "reason": "stuck",
+                        "summary": f"story {story}: {theirs.get('summary', '')}",
+                        "detail": f"story {story}: {theirs.get('detail', '')}",
+                        "review": _child_stop_lines(root, stopped, unit),
                     },
                 },
                 "stuck": 0,
@@ -91,16 +123,25 @@ def assess(root, frame, cycle: str, unit: str, *, run: str, now: str,
     if count and frame.workflow in CHILD_STORY_FRAMES:
         count = min(count, _child_streak(root, frame, cycle, run, now, subject))
     if count >= _stuck_limit(root):
+        detail = {
+            "id": f"blocked.{unit}",
+            "reason": "stuck",
+            "summary": f"{count} runs without a stage entry and without a decision",
+            "detail": f"the {unit} unit is at {count} runs without progress",
+        }
+        if frame.workflow == "feature":
+            # ORCH-611 and ORCH-620: the frame's own stuck words gain the
+            # naming lines, one block per stopped child (C1-1); the way out
+            # rides only a child's specification gap. The verify frame keeps
+            # its own packet (not this entry).
+            stopped = _child_own_stop(root, cycle, run)
+            if stopped:
+                detail["review"] = _child_stop_lines(root, stopped, unit)
         return {
             "decision": {
                 "kind": "blocked",
                 "unit": unit,
-                "detail": {
-                    "id": f"blocked.{unit}",
-                    "reason": "stuck",
-                    "summary": f"{count} runs without a stage entry and without a decision",
-                    "detail": f"the {unit} unit is at {count} runs without progress",
-                },
+                "detail": detail,
             },
             "stuck": count,
         }
@@ -306,3 +347,84 @@ def _child_streak(root, frame, cycle: str, run: str, now: str,
             break
         count += 1
     return count
+
+
+def _child_own_stop(root, cycle: str, run: str) -> list[tuple[str, dict]]:
+    """ORCH-611: every child of the run whose own story rule would open a
+    decision of its own — ``[(story, decision row)]`` in the run record's
+    order, the row exactly :func:`vsdd.state.unit_outcome.assess` answers,
+    asked read only the way ``row_units._stops_itself`` asks it (the child's
+    ``blocked``, ``finding`` and ``spec-gap`` decisions stay the frame's one
+    decision) — empty when no child holds a stop. A fast run's batch runs in
+    parallel and its results are read together, so two children of one run
+    can both stop (C1-1): the walk answers every one of them. It reads the
+    run record's ``stories`` as :func:`_child_red_gate_stop` and
+    :func:`_child_waits` read them, so a run of a frame that lists no
+    children (a standard route's) is answered with an empty list."""
+    from ..runs import run_read
+    from ..unit_outcome import assess as story_assess
+
+    record = run_read(root, run) or {}
+    stopped: list[tuple[str, dict]] = []
+    for story in [str(item) for item in record.get("stories", [])]:
+        assessed = story_assess(root, run=run, cycle=cycle, story=story)
+        decision = (assessed or {}).get("decision")
+        if decision is not None:
+            stopped.append((story, decision))
+    return stopped
+
+
+def _child_stop_lines(root, stopped, frame_unit: str) -> list[str]:
+    """ORCH-611 and ORCH-620: the naming lines the frame's blocked detail
+    carries for a child's own stop, in its ``review`` list — one block per
+    stopped child of :data:`stopped`, the child's id, the decision its own
+    rule answers with the reason the row carries, the blocking findings of
+    its last review in their public form (a walled finding by its walled
+    key alone, topics/walled-findings.md), the command that reads a finding
+    whole — ended, when any child's rule answers a specification gap, with
+    the ruled way out once: 1.0 keeps amendments out of a fast-route cycle,
+    so the change is descoped and filed again with the request corrected,
+    and ``retry`` and ``direct`` are named as the dead ends they are there."""
+    from ..packets import _cut_word
+    from ..store import StoreRefused
+    from ..verdicts import public_verdict
+
+    lines: list[str] = []
+    gapped = False
+    for story, theirs in stopped:
+        reason = str(theirs.get("detail", "") or "")
+        lines.append(f"the child story {story}: its own rule answers "
+                     f"{theirs.get('id', '')}"
+                     + (f" ({_cut_word(reason, 220)})" if reason else ""))
+        try:
+            verdict = public_verdict(root, story)
+        except StoreRefused:
+            verdict = {}
+        for finding in verdict.get("blocking") or []:
+            if not isinstance(finding, dict):
+                continue
+            key = str(finding.get("key", "") or "")
+            severity = str(finding.get("severity", "") or "")
+            if finding.get("walled") or key.startswith("walled:"):
+                lines.append(f"its last review left blocking: {key} [{severity}] "
+                             "(details are inside the holdout wall)")
+                continue
+            ref = str(finding.get("spec_ref", "") or "")
+            title = str(finding.get("title", "") or "")
+            line = f"its last review left blocking: {key} [{severity}]"
+            if ref:
+                line += f" on {ref}"
+            if title:
+                line += f": {_cut_word(title, 220)}"
+            lines.append(line)
+        lines.append(f"a finding is read whole with vsdd review show {story}")
+        if str(theirs.get("kind", "")) == "spec-gap":
+            gapped = True
+    if gapped:
+        lines.append(
+            f"On a fast route 1.0 writes no amendment. Descope this change "
+            f"(vsdd decide blocked.{frame_unit} descope), then file it again "
+            "with the request corrected, so that the analysis names the "
+            "contract that changes; retry and direct end at this stop while "
+            "the gap stands.")
+    return lines

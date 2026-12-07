@@ -26,3 +26,10 @@ takes every `spec-gap` decision settled `amend` as its request, and marks the ru
 amendment ([[workflow:feature]]). An amendment run unlocks the whole specification set for the
 planner roles, and the next `spec` decision approves the amended set. The approved specification set
 is locked again from that approval ([[topic:human-stops]]).
+
+In 1.0 this is a wave's shape only: a fast-route cycle writes no amendment. A specification gap met
+there — the feature frame's own or a child story's — is answered by `descope` and the change filed
+again with the request corrected, so that the analysis names the contract that changes. The decision
+that names a child's gap carries the reason `stuck` — 1.0's blocked reasons have no child's own — so
+its packet prints the frame's own loop lines at a run the frame's loop never ran, beside the child's
+naming lines: a limit of 1.0.
