@@ -233,8 +233,8 @@
   {
     "id": "B22-drop-close-append-discover",
     "file": "next/plugins/vsdd-factory/workflows/discover.js",
-    "old": "  if (!c.ok && c.error) {\n    // A close that answers with a refusal keeps saying why, after the summary.\n    out.summary = fitSummary(out.summary, String(c.error))",
-    "new": "  if (false) {\n    // A close that answers with a refusal keeps saying why, after the summary.\n    out.summary = fitSummary(out.summary, String(c.error))",
+    "old": "  if (!c.ok && c.error) {\n    // A close that answers with a refusal keeps saying why, after the summary: the owed note\n    // composed before it gives way, ended at a whole word, and the reason rides whole.\n    const at = oweNote()\n    out.summary = fitSummary(out.summary, String(c.error), at)\n",
+    "new": "  if (false) {\n    // A close that answers with a refusal keeps saying why, after the summary: the owed note\n    // composed before it gives way, ended at a whole word, and the reason rides whole.\n    const at = oweNote()\n    out.summary = fitSummary(out.summary, String(c.error), at)",
     "tests": [
       "tests/workflows/discover.test.mjs"
     ],
@@ -459,8 +459,8 @@
   {
     "id": "B43-close-asked-after-answer-spike",
     "file": "next/plugins/vsdd-factory/workflows/spike.js",
-    "old": "  // missing tool, a refusal, the checkpoint's word \u2014 ends the exchange at once.\n  if (closeSilent(c)) c = await relay('close-2', SUBJECT, cmd, S_CLOSE, 'Close')",
-    "new": "  // missing tool, a refusal, the checkpoint's word \u2014 ends the exchange at once.\n  if (!c.ok && !c.status) c = await relay('close-2', SUBJECT, cmd, S_CLOSE, 'Close')",
+    "old": "  // missing tool, a refusal, the checkpoint's word — ends the exchange at once.\n  if (closeSilent(c)) c = await relay('close-2', SUBJECT, cmd, S_CLOSE, 'Close')",
+    "new": "  // missing tool, a refusal, the checkpoint's word — ends the exchange at once.\n  if (!c.ok && !c.status) c = await relay('close-2', SUBJECT, cmd, S_CLOSE, 'Close')",
     "tests": [
       "tests/workflows/spike.test.mjs"
     ],
@@ -535,8 +535,8 @@
   {
     "id": "B50-composer-plain-append",
     "file": "next/plugins/vsdd-factory/workflows/discover.js",
-    "old": "  return sum.slice(0, room).trimEnd() + ' ' + w",
-    "new": "  return sum + ' ' + w",
+    "old": "  let head = sum.slice(0, room)\n",
+    "new": "  let head = sum\n",
     "tests": [
       "tests/workflows/discover.test.mjs"
     ],

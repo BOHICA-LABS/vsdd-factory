@@ -1,0 +1,134 @@
+[
+ {
+  "id": "co211-owenote-notonpath-compose-removed",
+  "file": "next/plugins/vsdd-factory/workflows/discover.js",
+  "old": "  if (notOnPath(c)) {\n    out.status = 'failed'\n    const at = oweNote()\n    out.summary = fitSummary(out.summary, NOT_ON_PATH_SUMMARY, at)\n",
+  "new": "  if (notOnPath(c)) {\n    out.status = 'failed'\n    out.summary = fitSummary(out.summary, NOT_ON_PATH_SUMMARY)\n",
+  "tests": [
+   "tests/workflows/discover.test.mjs"
+  ],
+  "runner": "node",
+  "why": "The not-on-path branch composes an owed note before the remedy (the ruling on ORCH-1144, way (b), and co-final-product-167-C2-2): removing the compose loses the note, and di::close_fit_ruling's remedy cell reads no 'Left out: a candidate without a usable title.'."
+ },
+ {
+  "id": "co211-owenote-silent-compose-removed",
+  "file": "next/plugins/vsdd-factory/workflows/discover.js",
+  "old": "  if (closeSilent(c)) {\n    // Silence twice: the checkpoint never spoke for this run, whose lock may still be held.\n    out.status = 'failed'\n    const at = oweNote()\n",
+  "new": "  if (closeSilent(c)) {\n    // Silence twice: the checkpoint never spoke for this run, whose lock may still be held.\n    out.status = 'failed'\n    const at = -1\n",
+  "tests": [
+   "tests/workflows/discover.test.mjs"
+  ],
+  "runner": "node",
+  "why": "The checkpoint-silent-twice branch composes an owed note before the lock sentence (co-final-product-167-C2-2): removing the compose loses the note, and di::close_fit_ruling's lock cell reads no 'Left out: a candidate without a usable title.'."
+ },
+ {
+  "id": "co211-owenote-refusal-after-reason",
+  "file": "next/plugins/vsdd-factory/workflows/discover.js",
+  "old": "    const at = oweNote()\n    out.summary = fitSummary(out.summary, String(c.error), at)\n",
+  "new": "    out.summary = fitSummary(out.summary, String(c.error))\n",
+  "tests": [
+   "tests/workflows/discover.test.mjs"
+  ],
+  "runner": "node",
+  "why": "The close's word is the last and whole: the owed note composes before the refusal's reason, which cuts it with the summary (the ruling on ORCH-1144). Dropping the note's place at the refusal's recomposition composes the reason over the note afresh, and di::close_fit_standing_note and di::close_fit_marker_cut read the mid-word and bare-marker cuts."
+ },
+ {
+  "id": "co211-note-whole-word-cut-taken-out",
+  "file": "next/plugins/vsdd-factory/workflows/discover.js",
+  "old": "  const end = note[budget] === ' ' ? budget : note.lastIndexOf(' ', budget - 1)\n  const kept = end > 0 ? note.slice(0, end).trimEnd() : ''\n  return kept.slice(NOTE_MARK.length).trim() ? kept : ''\n",
+  "new": "  return note.slice(0, budget)\n",
+  "tests": [
+   "tests/workflows/discover.test.mjs"
+  ],
+  "runner": "node",
+  "why": "The one home of the note's whole-word cut (the ruling on ORCH-1144, 2026-12-07): a note that leaves no room ends at the last whole word within the 600 characters. Taking the cut out leaves the note's own first 600 characters, ended inside a word, and di::close_fit_note_alone reads the mid-word end."
+ },
+ {
+  "id": "co211-standing-note-place-taken-out",
+  "file": "next/plugins/vsdd-factory/workflows/discover.js",
+  "old": "    if (hadNote) return noteAt\n",
+  "new": "    if (hadNote) return -1\n",
+  "tests": [
+   "tests/workflows/discover.test.mjs"
+  ],
+  "runner": "node",
+  "why": "oweNote returns the standing note's place, so the close's word cuts a note that stands in the summary at a whole word (the ruling on ORCH-1144; the confirm of co-final-product-211). Putting -1 back cuts it inside a word, and di::close_fit_standing_note reads 'Left out: C2 s run r1 is not live' again."
+ },
+ {
+  "id": "co211-hadnote-guard-dropped",
+  "file": "next/plugins/vsdd-factory/workflows/discover.js",
+  "old": "    if (hadNote) return noteAt\n    if (!leftOut.length) return -1\n",
+  "new": "    if (!leftOut.length) return -1\n",
+  "tests": [
+   "tests/workflows/discover.test.mjs"
+  ],
+  "runner": "node",
+  "why": "The hadNote short-circuit is what keeps a standing note from being composed a second time before the close's word (co-final-product-211-C1-3 adds the refusal-path guard's own row): dropping it doubles the note, and di::close_fit_owed_once reads two 'Left out: ' in every close's answer."
+ },
+ {
+  "id": "co211-fitsummary-noteat-branch-taken-out",
+  "file": "next/plugins/vsdd-factory/workflows/discover.js",
+  "old": "  if (noteAt >= 0 && noteAt < room && room < sum.length) {\n",
+  "new": "  if (false && noteAt >= 0 && noteAt < room && room < sum.length) {\n",
+  "tests": [
+   "tests/workflows/discover.test.mjs"
+  ],
+  "runner": "node",
+  "why": "fitSummary's noteAt branch is the site where a close's word cuts a note it lands in at a whole word, owed or standing (co-final-product-211-C1-2 (1)): taking it out cuts the note mid-word, and di::close_fit_marker_cut and di::close_fit_standing_note read the cut."
+ },
+ {
+  "id": "co211-refusal-noteat-dropped",
+  "file": "next/plugins/vsdd-factory/workflows/discover.js",
+  "old": "    out.summary = fitSummary(out.summary, String(c.error), at)\n",
+  "new": "    out.summary = fitSummary(out.summary, String(c.error))\n",
+  "tests": [
+   "tests/workflows/discover.test.mjs"
+  ],
+  "runner": "node",
+  "why": "The refusal's recomposition is handed the note's place (co-final-product-211-C1-2 (3)); dropping it, the reason's room is cut without the whole-word rule, and di::close_fit_marker_cut reads the cut."
+ },
+ {
+  "id": "co211-cutenotealone-empty-check-taken-out",
+  "file": "next/plugins/vsdd-factory/workflows/discover.js",
+  "old": "  return kept.slice(NOTE_MARK.length).trim() ? kept : ''\n",
+  "new": "  return kept\n",
+  "tests": [
+   "tests/workflows/discover.test.mjs"
+  ],
+  "runner": "node",
+  "why": "The emptiness check is what composes no part of the note when only the marker survives the cut (co-final-product-211-C1-2 (4), its '' answer now reached by the measured cells): taking it out leaves a bare 'Left out:' in front of the close's word, and di::close_fit_marker_cut reads it."
+ },
+ {
+  "id": "co211-overlong-reason-over-600-note-back",
+  "file": "next/plugins/vsdd-factory/workflows/discover.js",
+  "old": "    const at = oweNote()\n    out.summary = fitSummary(out.summary, String(c.error), at)\n",
+  "new": "    const at = oweNote()\n    out.summary = fitSummary(out.summary, String(c.error), at)\n    if (String(c.error).length > 600 && leftOut.length && !hadNote) {\n      out.summary = fitLeftOut(out.summary, 'Left out: ' + [...new Set(leftOut)].join('; ') + '.')\n    }\n",
+  "tests": [
+   "tests/workflows/discover.test.mjs"
+  ],
+  "runner": "node",
+  "why": "A refusal's reason that alone passes the 600 characters is its own first 600 characters, and a note still owed is not composed (co-final-product-211-C2, the ruling's way (ii) of 2026-12-07): putting the branch back for a word over 600 composes the note behind the reason's head, and di::close_fit_overlong_reason and di::close_fit_edge_words read no note at 601 and 700."
+ },
+ {
+  "id": "co211-overlong-reason-599-edge-back",
+  "file": "next/plugins/vsdd-factory/workflows/discover.js",
+  "old": "    const at = oweNote()\n    out.summary = fitSummary(out.summary, String(c.error), at)\n",
+  "new": "    const at = oweNote()\n    out.summary = fitSummary(out.summary, String(c.error), at)\n    if (String(c.error).length >= 599 && leftOut.length && !hadNote) {\n      out.summary = fitLeftOut(out.summary, 'Left out: ' + [...new Set(leftOut)].join('; ') + '.')\n    }\n",
+  "tests": [
+   "tests/workflows/discover.test.mjs"
+  ],
+  "runner": "node",
+  "why": "A close's word of 599 or 600 characters leaves no room for a summary and stands alone and whole (co-final-product-211-C2-1, (R1) of 2026-12-07): putting the `>= 599` branch back cuts a reason of 599 or 600 characters behind the owed note or leaves the reason unsaid, and di::close_fit_edge_words reads it at 599 and 600."
+ },
+ {
+  "id": "co211-fitsummary-leading-space-back",
+  "file": "next/plugins/vsdd-factory/workflows/discover.js",
+  "old": "  const kept = head.trimEnd()\n  return kept ? kept + ' ' + w : w\n",
+  "new": "  return head.trimEnd() + ' ' + w\n",
+  "tests": [
+   "tests/workflows/discover.test.mjs"
+  ],
+  "runner": "node",
+  "why": "A close's word that leaves room for less than the note's marker plus one whole word is composed alone: with an empty head (the note at the summary's start, cutNoteAlone returning '') the plain return began the summary with a space and not with the reason (co-final-product-211-r2-C1-1, the confirm's 12 grid cells), and putting it back is read red by di::close_fit_leading_space at 590 and 598 characters."
+ }
+]

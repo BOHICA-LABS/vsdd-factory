@@ -93,10 +93,14 @@ seven values rounded to two decimals before it is compared or sent, and a value 
 number or outside 1 to 10 leaves the idea unregistered and named. A brief is written for each
 registered row with status `proposed` and a score above 6 — an undecided duplicate too — when
 `brief-<ID>` is not in done. The close's word — a refusal's reason, the missing tool's remedy, the
-sentence that the checkpoint did not answer, the run's `Left out` note — is kept whole at the
-summary's end, and the summary is what is cut, to the result's 600 characters. When two words
-meet, the later one is whole and the earlier keeps what room is left: a Left out note that
-already stands in the summary is part of the summary a close's word cuts, and a note still owed
-when the close answers is composed after the close's reason. The step names are
+sentence that the checkpoint did not answer — is kept whole at the summary's end, and the summary
+is what is cut, to the result's 600 characters; the run's `Left out` note is whole where it fits
+and no close's word follows it, and is otherwise the word that gives way, ended at a whole word.
+A refusal's reason that alone passes the 600 characters is its own first 600 characters, and a note still owed is not composed.
+When two words meet, the later one is whole and the earlier keeps what room is left: a Left out
+note that already stands in the summary is part of the summary a close's word cuts, and a note
+still owed when the close answers is composed before the close's word, which cuts it with the
+summary. Before the missing tool's remedy or the sentence that the checkpoint did not answer, a
+note still owed is composed into the summary those words cut. The step names are
 survey, collect, `research-<lane>`, synthesize,
 `score-<agent>`, register, `brief-<ID>`, the assess research and synthesize, and the close.

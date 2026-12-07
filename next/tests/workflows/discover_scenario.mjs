@@ -279,6 +279,20 @@ export async function runDiscover(scenario = {}) {
 
 export const DEFAULT_CANDIDATE = { title: 'Idea one', summary: 's' }
 
+// Twelve ids the script's own safe shape refuses (a climb, and far past any usable length):
+// the register answers one row a candidate, every id unusable, so the run's 'Left out' note
+// holds twelve items and runs past 600 characters (the ruling on ORCH-1144, 2026-12-07). The
+// note's whole text is what the long-note tests measure the cut against.
+export const longUnusableIds = Array.from({ length: 12 }, (_, i) =>
+  '../far-too-long-an-idea-row-to-ever-be-usable-number-' + i + '-padded-with-words-of-household-furniture')
+export const longNoteText = 'Left out: ' +
+  longUnusableIds.map((id) => 'an idea whose id is not usable: ' + id).join('; ') + '.'
+const longUnusableRegister = {
+  ok: true, code: '',
+  ideas: longUnusableIds.map((id, i) => ({ title: 'Idea ' + i, id, status: 'proposed', outcome: 'registered', path: '' })),
+  registered: 12, duplicates: 0, cooldown: 0, problems: [], error: '',
+}
+
 export const SCENARIOS = {
   scan: {},
   assessIdea: { args: { mode: 'assess', subject: 'ID-007' }, candidates: undefined, frame: { sources: [], ideas_dir: '.factory/ideas' } },
@@ -366,6 +380,20 @@ export const SCENARIOS = {
   // inside end(), and the script's catch closes again with its own sentence as the summary.
   closeThrowsAfterNote: {
     candidates: [{ title: ' ', summary: 'blank' }, { title: 'Sound one', summary: 's' }],
+    close: [{ throws: 'the platform dropped the close' }, { ok: true, error: '', status: 'failed' }],
+  },
+  // A 'Left out' note itself longer than the result's 600 characters (the ruling on ORCH-1144
+  // of 2026-12-07): twelve candidates whose ids the script's safe shape refuses, so the run's
+  // note of unusable ids runs past 600 characters. longNoteAtScan composes it at the scan's
+  // summary; longNoteOwedAtClose drops the close's own call after it, the script's catch
+  // closes again with its own sentence as the summary, and the note is owed at end().
+  longNoteAtScan: {
+    candidates: longUnusableIds.map((_, i) => ({ title: 'Idea ' + i, summary: 's' })),
+    register: longUnusableRegister,
+  },
+  longNoteOwedAtClose: {
+    candidates: longUnusableIds.map((_, i) => ({ title: 'Idea ' + i, summary: 's' })),
+    register: longUnusableRegister,
     close: [{ throws: 'the platform dropped the close' }, { ok: true, error: '', status: 'failed' }],
   },
   // The survey refused and opened nothing (R2): one clerk call, its next passed on.

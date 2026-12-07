@@ -5,7 +5,7 @@ import fs from 'node:fs'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 
-import { runDiscover, SCENARIOS, DISCOVER_FILE, contract, DEFAULT_CANDIDATE } from './discover_scenario.mjs'
+import { runDiscover, SCENARIOS, DISCOVER_FILE, contract, DEFAULT_CANDIDATE, longUnusableIds, longNoteText } from './discover_scenario.mjs'
 
 const run = (scenario) => runDiscover({ ...SCENARIOS.scan, ...scenario })
 
@@ -641,6 +641,209 @@ test('di::close_fit_leftout: the note is taken before the close composes, the re
   assert.equal(dropped.result.status, 'failed')
   assert.ok(dropped.result.summary.startsWith('The script stopped on an error: the platform dropped the close'), dropped.result.summary)
   assertFitted(dropped.result.summary, 'Left out: a candidate without a usable title.', '', 'the catch after the note')
+})
+
+test('di::close_fit_ruling: the close\'s word is the last and whole, the owed note composed before it (ORCH-1144)', async () => {
+  // The ruling on ORCH-1144 (way (b), 2026-12-07): in end() an owed note composes BEFORE the
+  // close's word in every branch, so the refusal's reason rides whole at the summary's end and
+  // the note is part of the summary it cut. Measured on the base: with the reason composed
+  // before the note, a 560-character failing summary cut the reason's end in both cells and
+  // the note stood whole behind it.
+  for (const n of [149, 485]) {
+    const reason = 'REF' + n + ':' + 'x'.repeat(n - 5) + '.'
+    const r = await runDiscover({
+      ...SCENARIOS.noteNeverComposed,
+      steps: { 'score-architect': (x) => ({ ...x, status: 'failed', summary: 's'.repeat(560) }) },
+      close: [{ ok: false, error: reason, status: '' }],
+    })
+    assert.equal(r.result.status, 'failed')
+    assertFitted(r.result.summary, reason, '', `the reason whole @${n}`)
+  }
+  // The two branches that return before the close's word composes (co-final-product-167-C2-2):
+  // the missing tool's remedy and the sentence that the checkpoint did not answer stay whole
+  // at the end, and the owed note is composed before them, into the summary they cut.
+  const remedy = await runDiscover({ ...SCENARIOS.noteNeverComposed, close: [{ ok: false, error: 'vsdd_not_on_path', status: '' }] })
+  assert.equal(remedy.result.status, 'failed')
+  assertFitted(remedy.result.summary, REMEDY_DISCOVER, '', 'the remedy whole, the note before it')
+  assert.ok(remedy.result.summary.includes('Left out: a candidate without a usable title.'), remedy.result.summary)
+  const lock = await runDiscover({ ...SCENARIOS.noteNeverComposed, close: [{}, {}] })
+  assert.equal(lock.result.status, 'failed')
+  assertFitted(lock.result.summary, LOCK_SENTENCE, '', 'the lock sentence whole, the note before it')
+  assert.ok(lock.result.summary.includes('Left out: a candidate without a usable title.'), lock.result.summary)
+})
+
+test('di::close_fit_note_alone: a note longer than the 600 characters ends at a whole word (the ruling on ORCH-1144)', async () => {
+  // Where the note leaves no room it stands alone, as before, and what changes is its end
+  // alone: the last whole word within the 600 characters, never a part of a word. Measured on
+  // the base: both cells ended '…ever-be-usa', inside the word 'usable'. Where not even the
+  // marker and one whole word fit, no part of the note is composed.
+  for (const [at, scenario] of [['at the scan', SCENARIOS.longNoteAtScan], ['owed at the close', SCENARIOS.longNoteOwedAtClose]]) {
+    const r = await runDiscover(scenario)
+    const summary = r.result.summary
+    assert.ok(summary.length <= 600, `${at}: ${summary.length} characters`)
+    assert.ok(summary.startsWith('Left out: '), `${at}: ${summary}`)
+    assert.ok(longNoteText.startsWith(summary), `${at}: the summary is not a cut of the note: ${summary}`)
+    const tail = summary.length < longNoteText.length ? longNoteText[summary.length] : ' '
+    assert.equal(tail, ' ', `${at}: the note's end is not a whole word: ...${JSON.stringify(summary.slice(-24))}`)
+  }
+})
+
+test('di::close_fit_standing_note: the close\'s word cuts a standing note at a whole word (ORCH-1144)', async () => {
+  // The confirm of co-final-product-211: oweNote() returned -1 whenever a note stood in the
+  // summary, so the noteAt located for a standing note was never read, and the close's word cut
+  // it inside a word ('Left out: C2 s run r1 is not live'). The ruled whole-word cut holds for
+  // a standing note too, and the close's word still rides whole at the summary's end.
+  const r = await runDiscover({
+    ...SCENARIOS.closeFitLeftOut,
+    close: [{ ok: false, error: REFUSED_20, status: '' }],
+  })
+  assert.equal(r.result.status, 'failed')
+  assertFitted(r.result.summary, 'Left out: C2 run r1 is not live', '', 'the standing note cut at a whole word')
+  // A wider cut drops the note's remainder a whole word at a time.
+  const wide = await runDiscover({ ...SCENARIOS.closeFitLeftOut, close: [{ ok: false, error: 'no run r1', status: '' }] })
+  assert.ok(wide.result.summary.endsWith('Left out: C2 scored no run r1'), wide.result.summary)
+  // Where only 'Left' of the standing note would survive, no part of it stands before the reason.
+  const gone = 'refused: the run is gone'
+  const narrow = await runDiscover({ ...SCENARIOS.closeFitLeftOut, close: [{ ok: false, error: gone, status: '' }] })
+  assert.ok(narrow.result.summary.endsWith(gone), narrow.result.summary)
+  assert.ok(!/(Left|Left out:)$/.test(narrow.result.summary.slice(0, -gone.length).trimEnd()), narrow.result.summary)
+})
+
+test('di::close_fit_marker_cut: a cut on a space inside the marker composes no part of the note (co-final-product-211-C1-1)', async () => {
+  // The confirm's cells: with the cut examined only where it split a word, refusals of 34 and
+  // 35 characters left 'Left out: a' and 'Left out:' in front of the reason, and refusals of 39
+  // and 40 left 'Left' — reading as if the reason were what was left out. The cut examines
+  // every case: nothing of the note is composed when not even its marker and one whole word
+  // remain (the ruling's 09:27 sentence on ORCH-1144).
+  const steps560 = { 'score-architect': (x) => ({ ...x, status: 'failed', summary: 's'.repeat(560) }) }
+  for (const n of [33, 34, 35, 36, 38, 39, 40, 41, 44, 45]) {
+    const reason = 'R' + n + ':' + 'z'.repeat(n - 5) + '.'
+    const r = await runDiscover({
+      ...SCENARIOS.noteNeverComposed,
+      steps: steps560,
+      close: [{ ok: false, error: reason, status: '' }],
+    })
+    assert.equal(r.result.status, 'failed')
+    assert.ok(r.result.summary.length <= 600, `n=${n}: ${r.result.summary.length} characters`)
+    assert.ok(r.result.summary.endsWith(reason), `n=${n}: ...${JSON.stringify(r.result.summary.slice(-48))}`)
+    const before = r.result.summary.slice(0, -reason.length)
+    assert.ok(!/(Left|Left out:)$/.test(before.trimEnd()), `n=${n}: the reason is prefixed by a bare marker: ...${JSON.stringify(before.slice(-24))}`)
+    if (n === 33) assert.ok(before.endsWith('Left out: a '), `n=33: the cut lands on the marker's own space: ...${JSON.stringify(before.slice(-24))}`)
+  }
+})
+
+test('di::close_fit_owed_once: the note is composed once, whatever the close answers (co-final-product-211-C1-2)', async () => {
+  // The hadNote guard in oweNote() is what keeps a standing note from being composed a second
+  // time before the close's word; the guard's drop doubled it on every close's answer.
+  for (const [name, close] of [
+    ['the refusal', [{ ok: false, error: 'refused: the run is gone', status: '' }]],
+    ['the missing tool', [{ ok: false, error: 'vsdd_not_on_path', status: '' }]],
+    ['the silent checkpoint', [{}, {}]],
+  ]) {
+    const r = await runDiscover({ ...SCENARIOS.scorePartial, close })
+    const count = r.result.summary.split('Left out: ').length - 1
+    assert.equal(count, 1, `${name}: the note stands twice: ${r.result.summary}`)
+  }
+})
+
+test('di::close_fit_overlong_reason: a refusal past 600 characters is its own first 600 characters, the note not composed (co-final-product-211-C2, ORCH-1270)', async () => {
+  // One rule for every word (the ruling on co-final-product-211-C2, way (ii), 2026-12-07): a
+  // close's word that alone passes the 600 characters is its own first 600 characters, and a
+  // note still owed is not composed. Turned from the C1-4 answer, which kept the base's
+  // d66fa1ca order here (the reason's first 554 characters, then the note whole behind them).
+  const steps560 = { 'score-architect': (x) => ({ ...x, status: 'failed', summary: 's'.repeat(560) }) }
+  const reason = 'R700:' + 'q'.repeat(690) + ' END.'
+  const r = await runDiscover({
+    ...SCENARIOS.noteNeverComposed,
+    steps: steps560,
+    close: [{ ok: false, error: reason, status: '' }],
+  })
+  assert.equal(r.result.status, 'failed')
+  assert.ok(r.result.summary.startsWith('R700:' + 'q'), r.result.summary)
+  assert.equal(r.result.summary, reason.slice(0, 600), r.result.summary)
+  assert.ok(!r.result.summary.includes('Left out: '), r.result.summary)
+})
+
+test('di::close_fit_edge_words: one rule for every word at 598, 599, 600, 601 and 700 characters (co-final-product-211-C2-1, ORCH-1270)', async () => {
+  // The ruled edge (the ruling on co-final-product-211-C2, (K1) and (K3), 2026-12-07): a word
+  // of 599 or 600 characters leaves no room for a summary and stands alone and whole; a word
+  // over 600 is its own first 600 characters, and a note still owed is not composed. Red first
+  // on c192fac6 at 599 and 600 (the reason cut behind the note or not said), at 601 and 700
+  // with a note owed (the note composed); the 598 cell and the no-note 700 cell answer the
+  // same before and after the pass.
+  const steps560 = { 'score-architect': (x) => ({ ...x, status: 'failed', summary: 's'.repeat(560) }) }
+  const reason = (n) => 'R' + n + ':' + 'q'.repeat(n - 10) + ' END.'
+  // 599 and 600 with a note owed: the reason stands whole and alone, the note not composed.
+  for (const n of [599, 600]) {
+    const word = reason(n)
+    const r = await runDiscover({
+      ...SCENARIOS.noteNeverComposed,
+      steps: steps560,
+      close: [{ ok: false, error: word, status: '' }],
+    })
+    assert.equal(r.result.status, 'failed')
+    assert.equal(r.result.summary, word, `n=${n}: ${r.result.summary}`)
+    assert.ok(!r.result.summary.includes('Left out: '), `n=${n}: ${r.result.summary}`)
+  }
+  // A long note of twelve unusable ids owed, the close's own call dropped and the catch closing
+  // again in 599 characters: the reason stands whole, the note is not composed behind it.
+  const word599 = reason(599)
+  const long = await runDiscover({
+    ...SCENARIOS.longNoteOwedAtClose,
+    close: [{ throws: 'the platform dropped the close' }, { ok: false, error: word599, status: '' }],
+  })
+  assert.equal(long.result.status, 'failed')
+  assert.equal(long.result.summary, word599, long.result.summary)
+  // 598 with a note owed: the reason still rides whole and last behind the cut summary.
+  const word598 = reason(598)
+  const kept = await runDiscover({
+    ...SCENARIOS.noteNeverComposed,
+    steps: steps560,
+    close: [{ ok: false, error: word598, status: '' }],
+  })
+  assert.equal(kept.result.status, 'failed')
+  assertFitted(kept.result.summary, word598, '', 'pinned at 598')
+  // 601 and 700 with a note owed: the reason's first 600 characters alone, no note.
+  for (const n of [601, 700]) {
+    const word = reason(n)
+    const r = await runDiscover({
+      ...SCENARIOS.noteNeverComposed,
+      steps: steps560,
+      close: [{ ok: false, error: word, status: '' }],
+    })
+    assert.equal(r.result.status, 'failed')
+    assert.equal(r.result.summary, word.slice(0, 600), `n=${n}: ${r.result.summary}`)
+    assert.ok(!r.result.summary.includes('Left out: '), `n=${n}: ${r.result.summary}`)
+  }
+  // 700 with no note owed: the reason's first 600 characters, as on the base, byte for byte.
+  const bare = await runDiscover({
+    ...SCENARIOS.noteNeverComposed,
+    candidates: [{ title: 'Whole one', summary: 's' }],
+    steps: {},
+    close: [{ ok: false, error: reason(700), status: '' }],
+  })
+  assert.equal(bare.result.status, 'failed')
+  assert.equal(bare.result.summary, reason(700).slice(0, 600), bare.result.summary)
+})
+
+test('di::close_fit_leading_space: an empty head composes the reason alone, no leading space (co-final-product-211-r2-C1-1)', async () => {
+  // A close's word can leave room for less than the note's marker plus one whole word. When
+  // the run's note stands at the start of the summary (noteAt 0), cutNoteAlone returns '' and
+  // the head is '': fitSummary then composed the word behind its 'head.trimEnd() + " " + w',
+  // and the summary began with a space (the round's noteAt branch; the confirm's 12 grid
+  // cells, the closes r590, r597 and r598 in ids6 and ids12). An empty head composes the word
+  // alone: the summary is the reason and begins with it.
+  const reason = (n) => 'R' + n + ':' + 'q'.repeat(n - 10) + ' END.'
+  for (const n of [590, 598]) {
+    const word = reason(n)
+    const r = await runDiscover({
+      ...SCENARIOS.longNoteOwedAtClose,
+      close: [{ throws: 'the platform dropped the close' }, { ok: false, error: word, status: '' }],
+    })
+    assert.equal(r.result.status, 'failed')
+    assert.equal(r.result.summary, word, `n=${n}: ${r.result.summary}`)
+    assert.ok(!r.result.summary.startsWith(' '), `n=${n}: the summary begins with a space: ${r.result.summary}`)
+  }
 })
 
 test('di::score_range: a value out of 1 to 10 is left out by the script\'s own range (C2-2)', async () => {

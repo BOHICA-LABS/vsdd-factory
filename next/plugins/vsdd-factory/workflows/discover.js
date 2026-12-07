@@ -4671,13 +4671,53 @@ const result = () => ({
 // not answer, the run's 'Left out' note — the word rides whole after the summary and the
 // summary is what is cut, so no word is ever cut in its middle and result()'s own cut never
 // bites a composed summary.
-const fitSummary = (summary, word) => {
+//
+// The run's 'Left out' note is the word that gives way (the ruling on ORCH-1144, way (b),
+// 2026-12-07): the close's word — the remedy, the lock sentence, a refusal's reason — is the
+// summary's last word and rides whole, and where the 600 characters hold neither it is the
+// note that gives way, ended at the last whole word within them, never a part of a word. What
+// stands before the note is cut as fitSummary always cut it. cutNoteAlone is the one home of
+// that whole-word cut: fitLeftOut hands it every note that leaves no room, and fitSummary
+// applies it to the note a caller locates in the summary at noteAt when the close's word cuts
+// into it. Where not even the note's marker and one whole word fit, no part of the note is
+// composed. A close's word is never cut here: a word of 599 or 600 characters stands alone
+// and whole, a word over 600 is its own first 600 characters, and a note still owed is not
+// composed.
+const NOTE_MARK = 'Left out: '
+// The cut examines every case, not the split of a word alone (co-final-product-211-C1-1): a
+// cut that lands on a space — on one inside the marker too — ends the kept text at that space,
+// and whatever survives is composed only when the marker is followed by a whole word, so no
+// bare 'Left' or 'Left out:' is ever left in front of the close's word.
+const cutNoteAlone = (note, budget) => {
+  if (note.length <= budget) return note
+  const end = note[budget] === ' ' ? budget : note.lastIndexOf(' ', budget - 1)
+  const kept = end > 0 ? note.slice(0, end).trimEnd() : ''
+  return kept.slice(NOTE_MARK.length).trim() ? kept : ''
+}
+// The note's compose (the two step sites and end()'s owed note): the note that fits behind
+// the summary leaves the summary what is cut, as fitSummary always cut it; a note that leaves
+// no room stands alone, ended at a whole word.
+const fitLeftOut = (summary, note) => {
+  const sum = String(summary || '').trim()
+  if (!sum || 600 - note.length - 1 < 1) return cutNoteAlone(note, 600)
+  return fitSummary(summary, note)
+}
+const fitSummary = (summary, word, noteAt = -1) => {
   const w = String(word || '')
   if (!w) return String(summary || '').slice(0, 600)
   const sum = String(summary || '').trim()
   const room = 600 - w.length - 1
   if (!sum || room < 1) return w.slice(0, 600)
-  return sum.slice(0, room).trimEnd() + ' ' + w
+  let head = sum.slice(0, room)
+  if (noteAt >= 0 && noteAt < room && room < sum.length) {
+    // The cut lands in the run's note standing here, owed or composed earlier: the note gives
+    // way at a whole word — and is not composed at all when not even its marker and one word
+    // remain. cutNoteAlone is the one home of that cut (the ruling on ORCH-1144; the whole-word
+    // cut of a standing note was the confirm of co-final-product-211's finding on it).
+    head = sum.slice(0, noteAt) + cutNoteAlone(sum.slice(noteAt), room - noteAt)
+  }
+  const kept = head.trimEnd()
+  return kept ? kept + ' ' + w : w
 }
 
 // ------------------------------------------------------------- arguments (D6, M4, M5)
@@ -4903,7 +4943,7 @@ try {
       // 5.1: no idea scored on every dimension is a blocked run, not a done one.
       out.summary = 'No idea scored on every dimension.'
       if (leftOut.length) {
-        out.summary = fitSummary(out.summary, 'Left out: ' + [...new Set(leftOut)].join('; ') + '.')
+        out.summary = fitLeftOut(out.summary, 'Left out: ' + [...new Set(leftOut)].join('; ') + '.')
         noteSummary = out.summary
       }
       return await end('blocked', out.summary)
@@ -4956,7 +4996,7 @@ try {
     out.summary = countsLine + ' registered, ' + (SCORED_OF(IDEAS, 'duplicate')) + ' duplicate, ' + (SCORED_OF(IDEAS, 'cooldown')) +
       ' in cool-down; ' + briefCount + ' brief(s).' + collectedNote
     if (leftOut.length) {
-      out.summary = fitSummary(out.summary, 'Left out: ' + [...new Set(leftOut)].join('; ') + '.')
+      out.summary = fitLeftOut(out.summary, 'Left out: ' + [...new Set(leftOut)].join('; ') + '.')
       noteSummary = out.summary
     }
     out.progress = true
@@ -5026,29 +5066,50 @@ async function end(word, why) {
   // recognised from what was composed (co-final-product-167-C1-1), not from the summary's text:
   // a step's own summary that holds the words 'Left out' is not the run's note.
   const hadNote = noteSummary !== '' && String(out.summary) === noteSummary.slice(0, 600)
+  // Where the run's note stands in the summary, so a close's word that cuts into it ends it at
+  // a whole word (the ruling on ORCH-1144). Recognised from what was composed (hadNote),
+  // located by the marker in the summary it was composed into.
+  let noteAt = hadNote ? String(out.summary).trim().lastIndexOf(NOTE_MARK) : -1
+  // An owed note composes BEFORE the close's word in every branch (the ruling on ORCH-1144,
+  // way (b), 2026-12-07): the close's word — the missing tool's remedy, the sentence that the
+  // checkpoint did not answer, a refusal's reason — is the summary's last word and rides
+  // whole, and the note is part of the summary it cut. A close that answers with no word of
+  // its own composes the owed note last, as before (the landing co-final-product-167-C1-1
+  // measured from this line: an assertion that pinned the note after the reason is turned,
+  // not deleted — it is the page's old sentence that said this order).
+  const oweNote = () => {
+    if (hadNote) return noteAt
+    if (!leftOut.length) return -1
+    out.summary = fitLeftOut(out.summary, 'Left out: ' + [...new Set(leftOut)].join('; ') + '.')
+    noteAt = out.summary.trim().lastIndexOf(NOTE_MARK)
+    return noteAt
+  }
   if (notOnPath(c)) {
     out.status = 'failed'
-    out.summary = fitSummary(out.summary, NOT_ON_PATH_SUMMARY)
+    const at = oweNote()
+    out.summary = fitSummary(out.summary, NOT_ON_PATH_SUMMARY, at)
     out.next = surveyNext
     return result()
   }
   if (closeSilent(c)) {
     // Silence twice: the checkpoint never spoke for this run, whose lock may still be held.
     out.status = 'failed'
-    out.summary = fitSummary(out.summary, 'The checkpoint did not answer for run ' + RUN.id + '; the run lock may still be held.')
+    const at = oweNote()
+    out.summary = fitSummary(out.summary, 'The checkpoint did not answer for run ' + RUN.id + '; the run lock may still be held.', at)
     out.next = surveyNext
     return result()
   }
   out.status = c.status || (c.ok ? word : 'failed')
   out.progress = c.progress
   if (!c.ok && c.error) {
-    // A close that answers with a refusal keeps saying why, after the summary.
-    out.summary = fitSummary(out.summary, String(c.error))
+    // A close that answers with a refusal keeps saying why, after the summary: the owed note
+    // composed before it gives way, ended at a whole word, and the reason rides whole.
+    const at = oweNote()
+    out.summary = fitSummary(out.summary, String(c.error), at)
+  } else if (leftOut.length && !hadNote) {
+    out.summary = fitLeftOut(out.summary, 'Left out: ' + [...new Set(leftOut)].join('; ') + '.')
   }
   out.decisions = c.decisions || []
   out.next = c.next || surveyNext || { kind: '' }
-  if (leftOut.length && !hadNote) {
-    out.summary = fitSummary(out.summary, 'Left out: ' + [...new Set(leftOut)].join('; ') + '.')
-  }
   return result()
 }
