@@ -6268,3 +6268,61 @@ fix-holdout-git-wall  hunk next/tests/hooks/test_spike_walled_worktree.py
 
 # co-final-product-71, the repair of its join's red (co-final-product-71-J1, 18:52 on 2026-12-06): the team proof's scenario 22 turned with ORCH-847; proof-team-1's own file, landed, held by nobody else (U/.orch/sweeps/holders_of.py).
 co-final-product-71  hunk next/tests/team/test_proof_team_base.py
+
+# The round co-final-product-59 (2026-12-06; a last round of the close-out, cut from the stack's top): what the record left to the close-out in product files and their tests: two method texts on the path of a real ingest and of a project with flags on, the copy reader of the launch record, the lint of the test plugins, and the entries their holders have freed.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+co-final-product-59  own  rewrite/findings/outcomes/co-final-product-59*.json
+co-final-product-59  own  next/tests/unit/test_co_final_product_59_round.py
+co-final-product-59  own  next/tests/unit/co_final_product_59_breaks.json
+co-final-product-59  hunk next/plugins/vsdd-factory/methods/market-intel.md
+co-final-product-59  hunk next/plugins/vsdd-factory/methods/discovery.md
+co-final-product-59  hunk next/plugins/vsdd-factory/methods/risk-sweep.md
+co-final-product-59  hunk next/tests/unit/test_co_final_product_26_round.py
+co-final-product-59  hunk next/tests/unit/co_final_product_26_breaks.json
+co-final-product-59  hunk next/plugins/vsdd-factory/templates/adr.md
+co-final-product-59  hunk next/plugins/vsdd-factory/templates/analysis.md
+co-final-product-59  hunk next/plugins/vsdd-factory/templates/architecture-overview.md
+co-final-product-59  hunk next/plugins/vsdd-factory/templates/assessment.md
+co-final-product-59  hunk next/plugins/vsdd-factory/templates/brief.md
+co-final-product-59  hunk next/plugins/vsdd-factory/templates/contract.md
+co-final-product-59  hunk next/plugins/vsdd-factory/templates/deferred-item.md
+co-final-product-59  hunk next/plugins/vsdd-factory/templates/domain-spec.md
+co-final-product-59  hunk next/plugins/vsdd-factory/templates/epic.md
+co-final-product-59  hunk next/plugins/vsdd-factory/templates/flag.md
+co-final-product-59  hunk next/plugins/vsdd-factory/templates/flow.md
+co-final-product-59  hunk next/plugins/vsdd-factory/templates/holdout-scenario.md
+co-final-product-59  hunk next/plugins/vsdd-factory/templates/prd.md
+co-final-product-59  hunk next/plugins/vsdd-factory/templates/project-conventions.md
+co-final-product-59  hunk next/plugins/vsdd-factory/templates/review-rules.md
+co-final-product-59  hunk next/plugins/vsdd-factory/templates/review.md
+co-final-product-59  hunk next/plugins/vsdd-factory/templates/screen.md
+co-final-product-59  hunk next/plugins/vsdd-factory/templates/story.md
+co-final-product-59  hunk next/plugins/vsdd-factory/templates/subsystem.md
+co-final-product-59  hunk next/plugins/vsdd-factory/templates/supplement.md
+co-final-product-59  hunk next/plugins/vsdd-factory/templates/ux-overview.md
+co-final-product-59  hunk next/plugins/vsdd-factory/templates/verification-property.md
+co-final-product-59  hunk next/plugins/vsdd-factory/methods/brief.md
+co-final-product-59  hunk next/plugins/vsdd-factory/methods/clone-assessment.md
+co-final-product-59  hunk next/plugins/vsdd-factory/methods/conventions.md
+co-final-product-59  hunk next/plugins/vsdd-factory/methods/data-model.md
+co-final-product-59  hunk next/plugins/vsdd-factory/methods/decision-record.md
+co-final-product-59  hunk next/plugins/vsdd-factory/methods/decompose.md
+co-final-product-59  hunk next/plugins/vsdd-factory/methods/design-variants.md
+co-final-product-59  hunk next/plugins/vsdd-factory/methods/disposition.md
+co-final-product-59  hunk next/plugins/vsdd-factory/methods/domain-spec.md
+co-final-product-59  hunk next/plugins/vsdd-factory/methods/holdout-scenarios.md
+co-final-product-59  hunk next/plugins/vsdd-factory/methods/ingest-broad.md
+co-final-product-59  hunk next/plugins/vsdd-factory/methods/ingest-deepen.md
+co-final-product-59  hunk next/plugins/vsdd-factory/methods/ingest-synthesis.md
+co-final-product-59  hunk next/plugins/vsdd-factory/methods/intake.md
+co-final-product-59  hunk next/plugins/vsdd-factory/methods/multi-repo-synthesis.md
+co-final-product-59  hunk next/plugins/vsdd-factory/methods/port-analysis.md
+co-final-product-59  hunk next/plugins/vsdd-factory/methods/port-assessment.md
+co-final-product-59  hunk next/plugins/vsdd-factory/methods/recover-contracts.md
+co-final-product-59  hunk next/plugins/vsdd-factory/methods/requirements.md
+co-final-product-59  hunk next/plugins/vsdd-factory/methods/spec-delta.md
+co-final-product-59  hunk next/plugins/vsdd-factory/methods/story.md
+co-final-product-59  hunk next/plugins/vsdd-factory/methods/ux-spec.md
+co-final-product-59  hunk next/plugins/vsdd-factory/methods/verification-assessment.md
+co-final-product-59  hunk next/plugins/vsdd-factory/methods/verification-properties.md
+co-final-product-59  hunk rewrite/spec/topics/templates.md
