@@ -246,7 +246,9 @@ class Rel:
     @property
     def day(self) -> str:
         """The change log's day: the date of ``release@C``'s ``settled``
-        (D11), else today's."""
+        (D11) — its UTC day, the ruling of ORCH-752 (every stored stamp of
+        the product is UTC, so one release reads the same day on two
+        machines) — else today's."""
         record = self._memo("decision", lambda: _decision_read(self.root,
                                                                f"release@{self.cycle}"))
         settled = str(record.get("settled", "") or "")
@@ -1590,9 +1592,11 @@ def part_published(rel: Rel) -> Step:
     '''The close (5.3): the release object's ``version`` and ``tag`` — the
     member's ``done`` at a hub, the top level in a single project — then the
     tool's own branch is removed from the checkout, when the target holds
-    the release. The removal is measured on every call of the part (5.2: a
-    kill between the keys' write and the removal leaves ``W``, and the next
-    run removes it), so the keys do not skip it.'''
+    the release. The ``done`` key rides with the two in both layouts, one
+    form of the write: a single project's ``release`` table holds ``done``
+    too (ORCH-786, ratified). The removal is measured on every call of the
+    part (5.2: a kill between the keys' write and the removal leaves ``W``,
+    and the next run removes it), so the keys do not skip it.'''
     if rel.repo:
         done = dict(rel.release.get("done") or {})
         written = bool(done.get("version") and done.get("tag"))

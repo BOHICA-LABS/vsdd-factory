@@ -1,0 +1,63 @@
+[
+  {
+    "id": "cfp179-day-reads-local",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/release.py",
+    "old": "        settled = str(record.get(\"settled\", \"\") or \"\")\n        return settled[:10] if settled else _today()",
+    "new": "        settled = str(record.get(\"settled\", \"\") or \"\")\n        if not settled:\n            return _today()\n        from datetime import datetime\n\n        parsed = datetime.fromisoformat(settled.replace(\"Z\", \"+00:00\"))\n        return parsed.astimezone().strftime(\"%Y-%m-%d\")",
+    "tests": [
+      "tests/unit/test_co_final_product_179_round.py::test_change_logs_day_is_the_utc_day_of_the_approval"
+    ],
+    "why": "ORCH-752: the change log's day converted to the machine's local zone instead of staying the UTC day of the approval; the UTC-evening test, run at UTC-6, then reads the heading dated 2026-12-05 and fails."
+  },
+  {
+    "id": "cfp179-done-member-only",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/release.py",
+    "old": "            obj = _obj_of(record, rel.repo)\n            obj.update({\"version\": _version, \"tag\": _tag,\n                        \"done\": {\"version\": _version, \"tag\": _tag}})",
+    "new": "            obj = _obj_of(record, rel.repo)\n            if rel.repo:\n                obj.update({\"version\": _version, \"tag\": _tag,\n                            \"done\": {\"version\": _version, \"tag\": _tag}})\n            else:\n                obj.update({\"version\": _version, \"tag\": _tag})",
+    "tests": [
+      "tests/unit/test_co_final_product_179_round.py::test_a_single_projects_release_closure_holds_done"
+    ],
+    "why": "ORCH-786: the ratified one form of the last part's write taken apart, ``done`` kept to a member's object at a hub; a single project's closure then holds no ``release.done`` and the pin fails."
+  },
+  {
+    "id": "cfp179-page-retro-hand-off-limit",
+    "file": "rewrite/spec/commands/release.md",
+    "old": "the machine keeps. The retrospective's method names its report with that same day once the release\nworkflow's task hands the writer the release's day; until the task carries the day, the writer names\nthe report with its own date. That hand-off is a named limit of this page, owned by W7\n(co-final-product-179-C1-2). In a single project",
+    "new": "the machine keeps, and the release's retrospective is named with that same day. In a single project",
+    "tests": [
+      "tests/unit/test_co_final_product_179_round.py::test_the_release_page_says_the_day_is_utc_and_single_project_holds_done"
+    ],
+    "why": "ORCH-752 (the check's re-read): the page's hand-off qualification taken out again — the day named for the retrospective only as the task hands it, the writer's own date until then, the limit owned by W7 (co-final-product-179-C1-2); the page then claims the retrospective is named with the release's day outright, and the page test reads red."
+  },
+  {
+    "id": "cfp179-tz-env-restores-zone",
+    "file": "next/tests/unit/test_co_final_product_179_round.py",
+    "old": "        if saved is None:\n            os.environ.pop(\"TZ\", None)\n        else:\n            os.environ[\"TZ\"] = saved\n        time.tzset()",
+    "new": "        if saved is None:\n            os.environ.pop(\"TZ\", None)\n        else:\n            os.environ[\"TZ\"] = saved",
+    "tests": [
+      "tests/unit/test_co_final_product_179_round.py::test_tz_env_restores_the_zone_it_found"
+    ],
+    "why": "co-final-product-179-C1-1: the restore line taken out of the contextmanager — the environment's TZ is put back but the C library is never told, so the zone after the body is the evening's zone and the restoration test reads red."
+  },
+  {
+    "id": "cfp179-evening-fixture-leaks-again",
+    "file": "next/tests/unit/test_co_final_product_179_round.py",
+    "old": "    with tz_env(\"Etc/GMT+6\"):\n        yield",
+    "new": "    os.environ[\"TZ\"] = \"Etc/GMT+6\"\n    time.tzset()\n    yield\n    time.tzset()",
+    "tests": [
+      "tests/unit/test_co_final_product_179_round.py::test_the_evening_fixture_restores_the_zone_it_found"
+    ],
+    "why": "co-final-product-179-C2-1: the first pass's body back in the fixture utc_evening — TZ set, the C library told, the yield, and the C library told again while TZ is still set, nothing put back — so the zone after the fixture's end is the evening's; the tz_env test and every other test of the file stay green under it, and the test that drives the fixture's own body fails."
+  },
+  {
+    "id": "cfp179-fixture-name-leaks-again",
+    "file": "next/tests/unit/test_co_final_product_179_round.py",
+    "old": "utc_evening = pytest.fixture(name=\"utc_evening\")(_evening)\n",
+    "new": "@pytest.fixture()\ndef utc_evening(monkeypatch):\n    monkeypatch.setenv(\"TZ\", \"Etc/GMT+6\")\n    time.tzset()\n    yield\n    time.tzset()\n",
+    "tests": [
+      "tests/unit/test_co_final_product_179_round.py::test_the_evening_fixture_restores_the_zone_it_found",
+      "tests/unit/test_co_final_product_179_round.py::test_the_fixture_pytest_gives_as_utc_evening_restores_the_zone"
+    ],
+    "why": "co-final-product-179-C2-1, the reviewer's point: the first pass's leaking fixture put back AT THE NAME utc_evening while the generator _evening stays sound — the test that drives the generator alone stayed green under it and every later test of the process read local time at UTC-6; the driving test now fails because the name is no longer registered from the generator it drives, and the test that asks pytest for the fixture by its name ends in an error at its teardown because the zone after the fixture's end is not the one it found."
+  }
+]
