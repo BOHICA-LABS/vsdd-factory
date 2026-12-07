@@ -1,0 +1,22 @@
+[
+ {
+  "id": "co-final-product-75-C1-1",
+  "origin": "co-final-product-75, confirmation",
+  "severity": "minor",
+  "where": "next/tests/lint/fix_story_kind_words_breaks.json",
+  "problem": "The round changed a file outside its lines. git diff --name-only 5ab7e497 lists next/tests/lint/fix_story_kind_words_breaks.json, where the `old` of row B-old-step3 was re-anchored. Its id, why, tests and new did not change. The file belongs to fix-story-kind-words (rewrite/plans/widen/wave-3/paths.txt line 3816, `own`). The lines of co-final-product-75 (5665 to 5671) give no `hunk` for it. The fixer's account reports the change. It was forced: the row's `old` is the whole step-3 line of methods/story.md, so any clause the rider places in step 3 moves it. Left as it was, tests/lint's test_every_row_of_every_table_stands_once is red and a landed row cannot apply. Measured: the breaks tool over the table gives {\"breaks\": 51, \"held\": 51, \"not_held\": 0, \"cannot_apply\": 0}, and all 48 rows on story.md in next/tests/**/*_breaks.json stand once.",
+  "proposed_resolution": "No product change, and no fixer reverts the row. The orchestrating session adds the line `co-final-product-75  hunk next/tests/lint/fix_story_kind_words_breaks.json` to rewrite/plans/widen/wave-3/paths.txt (fix-story-kind-words-4 has the same hunk at line 4381), or accepts the re-anchor at the join. Either way it re-runs run_breaks.py over the table on the joined tree (51 held).",
+  "packages": ["A2b"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-75-C1-2",
+  "origin": "co-final-product-75, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/methods/story.md",
+  "problem": "The new clause is in step 3, which begins `3. Check:` and checks a draft that already exists: step 1 puts the `story` skeleton at its `path` and step 2 writes the criteria there. The clause says `the story is not written`, but it does not say what becomes of the file steps 1 and 2 already wrote for that story. An agent that follows the steps in order stops `blocked`, kind `spec_gap`, with a draft file (status draft, not admitted, since gate plan never ran) left at the story's path. Step 5 makes a later attempt continue such a file. What that leftover does on the `amend` path was not measured. The text read, line 14: `a criterion that reverses a clause of a contract the story names, on a run that holds no amendment, is a specification gap: the story is not written, and the step stops `blocked`, kind `spec_gap`, naming the contract and the clause, before any test is written;`.",
+  "proposed_resolution": "In methods/story.md, step 3's clause (the round's own words), say which of two readings holds. (a) The reversal is judged on each criterion as it is drafted, before the story's file is put at its path, so `artifacts` names no file for that story. (b) A file this step already put there is left as it is and named in `summary`. Bring next/tests/unit/test_co_final_product_75_round.py's REVERSAL_CLAUSE level with the new text. Re-anchor the round's row in co_final_product_75_breaks.json and row B-old-step3 of next/tests/lint/fix_story_kind_words_breaks.json, which pins the whole line. The break is the added words taken out, and it fails test_the_reversal_clause_stands_once_in_step_3.",
+  "packages": ["A2b"],
+  "on_slice_path": false
+ }
+]

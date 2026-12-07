@@ -1,0 +1,8 @@
+[
+ {
+  "id": "co-final-product-75-C1-1",
+  "outcome": "not-fixed",
+  "what_was_done": "Still open, as the finding foresaw: no product change was due, and none was made. The file is still outside co-final-product-75's lines. rewrite/plans/widen/wave-3/paths.txt in the main checkout, read on 2026-12-06, names it only at line 3816 (fix-story-kind-words, own) and line 4381 (fix-story-kind-words-4, hunk). The unit's lines 5665-5671 give no hunk for it. This round's C1-2 fix re-anchored row B-old-step3's `old` a second time, to the step-3 line as the round leaves it. Its id, why, tests and new did not change (git diff b59be24b b6b6b52f: one line changed). Measured by the confirmer: rewrite/tools/run_breaks.py over the table gives {\"breaks\": 51, \"held\": 51, \"not_held\": 0, \"control_failed\": 0, \"cannot_apply\": 0, \"not_run\": 0}. tests/lint/test_breaks_rows_stand.py::test_every_row_of_every_table_stands_once is green in the round's pytest line (1653 passed, 13 skipped). All 48 rows of next/tests/**/*_breaks.json on methods/story.md stand once. The remaining work is the orchestrating session's: add `co-final-product-75  hunk next/tests/lint/fix_story_kind_words_breaks.json` to wave-3/paths.txt, or accept the re-anchor at the join, then re-run run_breaks.py over the table on the joined tree.",
+  "where": "next/tests/lint/fix_story_kind_words_breaks.json"
+ }
+]

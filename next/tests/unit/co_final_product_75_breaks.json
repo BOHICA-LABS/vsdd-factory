@@ -1,0 +1,32 @@
+[
+ {
+  "id": "ORCH-612-reversal-clause-taken-out",
+  "file": "next/plugins/vsdd-factory/methods/story.md",
+  "old": "a criterion that reverses a clause of a contract the story names, on a run that holds no amendment, is a specification gap: the step stops `blocked`, kind `spec_gap`, naming the contract and the clause, before any test is written; before it stops, the draft file steps 1 and 2 already put at the story's `path` is brought to where `vsdd -C <project dir> validate <path>` shows it no problem but a `dangling_reference` (its required keys filled as far as steps 1 and 2 know them), is then left as it is and named in `summary`, a later attempt continuing it; ",
+  "new": "",
+  "tests": [
+   "tests/unit/test_co_final_product_75_round.py::test_the_reversal_clause_stands_once_in_step_3"
+  ],
+  "why": "the story-writer's method no longer stops a criterion that reverses a clause of a contract the story names on a run that holds no amendment, and the fate of the draft file steps 1 and 2 wrote is unsaid again: the story-draft step writes such a story again, and the leg's contradiction (S-1.03's AC-1 against the Invariants of BC-1.01.003) is found only by the review, after the draft, the tests, the build and two reviews"
+ },
+ {
+  "id": "cfp75-draft-brought-to-validate-taken-out",
+  "file": "next/plugins/vsdd-factory/methods/story.md",
+  "old": "is brought to where `vsdd -C <project dir> validate <path>` shows it no problem but a `dangling_reference` (its required keys filled as far as steps 1 and 2 know them), is then left as it is",
+  "new": "is left as it is",
+  "tests": [
+   "tests/unit/test_co_final_product_75_round.py::test_the_reversal_clause_stands_once_in_step_3"
+  ],
+  "why": "the words no longer say what the story-writer does with a draft that does not yet validate: it is left where steps 1 and 2 put it, and a draft left with a required key unfilled is refused by the next survey under every choice of the person, so the frame stands until the file is repaired by hand"
+ },
+ {
+  "id": "cfp75-before-it-stops-taken-out",
+  "file": "next/plugins/vsdd-factory/methods/story.md",
+  "old": "before any test is written; before it stops, the draft file",
+  "new": "before any test is written; the draft file",
+  "tests": [
+   "tests/unit/test_co_final_product_75_round.py::test_the_reversal_clause_stands_once_in_step_3"
+  ],
+  "why": "the order is out of the words again: the stop is written first and the bringing of the draft hangs after it, passive and with no doer, so a story-writer that reads the words as they lie may return at the stop and leave the draft where steps 1 and 2 put it, and a draft left with a required key unfilled is refused by the next survey under every choice of the person"
+ }
+]
