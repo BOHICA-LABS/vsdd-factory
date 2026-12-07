@@ -8,7 +8,7 @@ The codebase path; the scope; the analysis files of the scope. `<project dir>` i
 
 ## Steps
 1. Read the analysis files of the scope, and the code behind any claim you are about to carry over.
-2. Write `<project dir>/.factory/analysis/<scope>/synthesis.md`, `pass: synthesis`, from the skeleton `templates/analysis.md` in the plugin directory (the parent of this file's `methods` folder): `title`, `pass`, and the body — behaviour across modules, the dependency picture, the conventions, and each contradiction settled against the code. The shell is for read-only commands.
+2. Write `<project dir>/.factory/analysis/<scope>/synthesis.md`, `pass: synthesis`, from the skeleton `templates/analysis.md` in the plugin directory (the parent of this file's `methods` folder): `title`, `pass`, and the body — behaviour across modules, the dependency picture, the conventions, and each contradiction settled against the code. The shell is for read-only commands. Every line the skeleton carries as an HTML comment is a place to fill, and the synthesis replaces each and keeps none.
 3. Rank the low-confidence areas, the places the analyses disagree or stay silent, worst first.
 4. Settle every contradiction against the code, not against the majority of the analyses.
 5. Cap: at most 24,000 bytes a file and 40 files a scope — split before the cap, merge before the count.

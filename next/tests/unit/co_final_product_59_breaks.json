@@ -1,0 +1,32 @@
+[
+  {
+    "id": "cfp59-templates-page-comment-clause-out",
+    "file": "rewrite/spec/topics/templates.md",
+    "old": "whole-line HTML comment the writer replaces",
+    "new": "",
+    "tests": [
+      "tests/unit/test_co_final_product_59_round.py::test_the_templates_page_says_the_line_is_a_comment_the_writer_replaces"
+    ],
+    "why": "the one clause that says the skeleton's instruction line is written as a whole-line HTML comment the writer replaces is taken off the design's templates page, and the round's page test fails (ORCH-820 part (4))"
+  },
+  {
+    "id": "cfp59-story-record-marker-clause-out",
+    "file": "next/plugins/vsdd-factory/methods/story.md",
+    "old": " Every line the skeleton carries as an HTML comment is a place to fill, and the record replaces each and keeps none.",
+    "new": "",
+    "tests": [
+      "tests/unit/test_co_final_product_59_round.py::test_the_story_method_tells_both_of_its_writers"
+    ],
+    "why": "the clause is taken out of the Feature-flags section: the story method's flag-record writer no longer says that every line the skeleton carries as an HTML comment is replaced and none is kept, and the round's story-method test fails (co-final-product-59-C1-2, co-final-product-59-C1-1)"
+  },
+  {
+    "id": "cfp59-templates-page-story-exception-out",
+    "file": "rewrite/spec/topics/templates.md",
+    "old": ", but the story skeleton's, which the plan gate reads as\nits placeholder",
+    "new": "",
+    "tests": [
+      "tests/unit/test_co_final_product_59_round.py::test_the_templates_page_says_the_line_is_a_comment_the_writer_replaces"
+    ],
+    "why": "the one exception the page names is taken off: the story skeleton's line stays the plain sentence the plan gate reads as its placeholder, and the round's page test fails without the words (co-final-product-59-C1-1)"
+  }
+]

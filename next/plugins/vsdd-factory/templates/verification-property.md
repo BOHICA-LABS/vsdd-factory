@@ -8,4 +8,4 @@ module:
 harness: 
 replaced_by: 
 ---
-One line saying what the file holds.
+<!-- One line saying what the file holds. -->

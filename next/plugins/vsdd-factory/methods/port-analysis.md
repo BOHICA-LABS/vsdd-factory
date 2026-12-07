@@ -10,7 +10,7 @@ The reference repository's path and name (the scope); the capability or targets 
 1. For each behaviour of the reference code in scope: state it language-neutrally, so a story can carry it to another language, and cite the code that shows it in `ingest-deepen`'s citation form.
 2. Name the reference tests that are each behaviour's oracle: the test a ported implementation must pass to prove the same behaviour.
 3. Record the idioms of the source language that do not translate, and the file formats that must stay byte for byte on the other side.
-4. Write `<project dir>/.factory/analysis/<scope>/port.md`, `pass: port`, from the skeleton `templates/analysis.md` in the plugin directory (the parent of this file's `methods` folder): `title`, `pass`. The shell is for read-only commands.
+4. Write `<project dir>/.factory/analysis/<scope>/port.md`, `pass: port`, from the skeleton `templates/analysis.md` in the plugin directory (the parent of this file's `methods` folder): `title`, `pass`. The shell is for read-only commands. Every line the skeleton carries as an HTML comment is a place to fill, and the analysis replaces each and keeps none.
 5. Cap: at most 24,000 bytes a file and 40 files a scope — split before the cap, merge before the count.
 
 ## Do not

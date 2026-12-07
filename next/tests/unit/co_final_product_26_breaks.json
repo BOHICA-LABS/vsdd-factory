@@ -28,5 +28,498 @@
       "tests/unit/test_co_final_product_26_round.py::test_writer_methods_say_every_marker_line_is_replaced_and_none_is_kept"
     ],
     "why": "the clause is taken out: research's step 4 no longer says that every marker line the skeleton carries is replaced and none is kept, and the writer-methods test fails with 'AssertionError: research' (ORCH-753)"
+  },
+  {
+    "id": "cfp26-adr-instruction-back",
+    "file": "next/plugins/vsdd-factory/templates/adr.md",
+    "old": "<!-- One line saying what the decision proposes. -->",
+    "new": "One line saying what the decision proposes.",
+    "tests": [
+      "tests/unit/test_co_final_product_26_round.py::test_every_skeleton_ships_no_plain_instruction"
+    ],
+    "why": "the skeleton's place to fill is an instruction written as a plain sentence again: a writer reading the skeleton keeps the sentence in the file it writes, and the widened skeleton lint fails (ORCH-820)"
+  },
+  {
+    "id": "cfp26-analysis-instruction-back",
+    "file": "next/plugins/vsdd-factory/templates/analysis.md",
+    "old": "<!-- One line saying what the analysis found. -->",
+    "new": "One line saying what the analysis found.",
+    "tests": [
+      "tests/unit/test_co_final_product_26_round.py::test_every_skeleton_ships_no_plain_instruction"
+    ],
+    "why": "the skeleton's place to fill is an instruction written as a plain sentence again: a writer reading the skeleton keeps the sentence in the file it writes, and the widened skeleton lint fails (ORCH-820)"
+  },
+  {
+    "id": "cfp26-architecture-overview-instruction-back",
+    "file": "next/plugins/vsdd-factory/templates/architecture-overview.md",
+    "old": "<!-- One line saying what the file holds. -->",
+    "new": "One line saying what the file holds.",
+    "tests": [
+      "tests/unit/test_co_final_product_26_round.py::test_every_skeleton_ships_no_plain_instruction"
+    ],
+    "why": "the skeleton's place to fill is an instruction written as a plain sentence again: a writer reading the skeleton keeps the sentence in the file it writes, and the widened skeleton lint fails (ORCH-820)"
+  },
+  {
+    "id": "cfp26-assessment-instruction-back",
+    "file": "next/plugins/vsdd-factory/templates/assessment.md",
+    "old": "<!-- One line saying what the file holds. -->",
+    "new": "One line saying what the file holds.",
+    "tests": [
+      "tests/unit/test_co_final_product_26_round.py::test_every_skeleton_ships_no_plain_instruction"
+    ],
+    "why": "the skeleton's place to fill is an instruction written as a plain sentence again: a writer reading the skeleton keeps the sentence in the file it writes, and the widened skeleton lint fails (ORCH-820)"
+  },
+  {
+    "id": "cfp26-contract-instruction-back",
+    "file": "next/plugins/vsdd-factory/templates/contract.md",
+    "old": "<!-- One line saying what belongs under Behavior. -->",
+    "new": "One line saying what belongs under Behavior.",
+    "tests": [
+      "tests/unit/test_co_final_product_26_round.py::test_every_skeleton_ships_no_plain_instruction"
+    ],
+    "why": "the skeleton's place to fill is an instruction written as a plain sentence again: a writer reading the skeleton keeps the sentence in the file it writes, and the widened skeleton lint fails (ORCH-820)"
+  },
+  {
+    "id": "cfp26-deferred-item-instruction-back",
+    "file": "next/plugins/vsdd-factory/templates/deferred-item.md",
+    "old": "<!-- One line saying what is deferred, and to when. -->",
+    "new": "One line saying what is deferred, and to when.",
+    "tests": [
+      "tests/unit/test_co_final_product_26_round.py::test_every_skeleton_ships_no_plain_instruction"
+    ],
+    "why": "the skeleton's place to fill is an instruction written as a plain sentence again: a writer reading the skeleton keeps the sentence in the file it writes, and the widened skeleton lint fails (ORCH-820)"
+  },
+  {
+    "id": "cfp26-domain-spec-instruction-back",
+    "file": "next/plugins/vsdd-factory/templates/domain-spec.md",
+    "old": "<!-- One line saying what the section holds; items are ## <ID>: <title> headings, the forms the registry mints: CAP-001 in capabilities.md, ENT-001 in entities.md, DI-001 in invariants.md, EVT-001 in events.md, DEC-001 in edge-cases.md, ASM-001 in assumptions.md, R-001 in risks.md, FM-001 in failure-modes.md; glossary.md holds terms, not items. -->",
+    "new": "One line saying what the section holds; items are ## <ID>: <title> headings, the forms the registry mints: CAP-001 in capabilities.md, ENT-001 in entities.md, DI-001 in invariants.md, EVT-001 in events.md, DEC-001 in edge-cases.md, ASM-001 in assumptions.md, R-001 in risks.md, FM-001 in failure-modes.md; glossary.md holds terms, not items.",
+    "tests": [
+      "tests/unit/test_co_final_product_26_round.py::test_every_skeleton_ships_no_plain_instruction"
+    ],
+    "why": "the skeleton's place to fill is an instruction written as a plain sentence again: a writer reading the skeleton keeps the sentence in the file it writes, and the widened skeleton lint fails (ORCH-820)"
+  },
+  {
+    "id": "cfp26-epic-instruction-back",
+    "file": "next/plugins/vsdd-factory/templates/epic.md",
+    "old": "<!-- One line saying what the file holds. -->",
+    "new": "One line saying what the file holds.",
+    "tests": [
+      "tests/unit/test_co_final_product_26_round.py::test_every_skeleton_ships_no_plain_instruction"
+    ],
+    "why": "the skeleton's place to fill is an instruction written as a plain sentence again: a writer reading the skeleton keeps the sentence in the file it writes, and the widened skeleton lint fails (ORCH-820)"
+  },
+  {
+    "id": "cfp26-flag-instruction-back",
+    "file": "next/plugins/vsdd-factory/templates/flag.md",
+    "old": "<!-- What the flag controls, the value each state serves, and when it comes off. -->",
+    "new": "What the flag controls, the value each state serves, and when it comes off.",
+    "tests": [
+      "tests/unit/test_co_final_product_26_round.py::test_every_skeleton_ships_no_plain_instruction"
+    ],
+    "why": "the skeleton's place to fill is an instruction written as a plain sentence again: a writer reading the skeleton keeps the sentence in the file it writes, and the widened skeleton lint fails (ORCH-820)"
+  },
+  {
+    "id": "cfp26-flow-instruction-back",
+    "file": "next/plugins/vsdd-factory/templates/flow.md",
+    "old": "<!-- One line saying what the flow walks through. -->",
+    "new": "One line saying what the flow walks through.",
+    "tests": [
+      "tests/unit/test_co_final_product_26_round.py::test_every_skeleton_ships_no_plain_instruction"
+    ],
+    "why": "the skeleton's place to fill is an instruction written as a plain sentence again: a writer reading the skeleton keeps the sentence in the file it writes, and the widened skeleton lint fails (ORCH-820)"
+  },
+  {
+    "id": "cfp26-holdout-scenario-instruction-back",
+    "file": "next/plugins/vsdd-factory/templates/holdout-scenario.md",
+    "old": "<!-- One line saying what the scenario proves. -->",
+    "new": "One line saying what the scenario proves.",
+    "tests": [
+      "tests/unit/test_co_final_product_26_round.py::test_every_skeleton_ships_no_plain_instruction"
+    ],
+    "why": "the skeleton's place to fill is an instruction written as a plain sentence again: a writer reading the skeleton keeps the sentence in the file it writes, and the widened skeleton lint fails (ORCH-820)"
+  },
+  {
+    "id": "cfp26-prd-instruction-back",
+    "file": "next/plugins/vsdd-factory/templates/prd.md",
+    "old": "<!-- One line saying what the file holds. -->",
+    "new": "One line saying what the file holds.",
+    "tests": [
+      "tests/unit/test_co_final_product_26_round.py::test_every_skeleton_ships_no_plain_instruction"
+    ],
+    "why": "the skeleton's place to fill is an instruction written as a plain sentence again: a writer reading the skeleton keeps the sentence in the file it writes, and the widened skeleton lint fails (ORCH-820)"
+  },
+  {
+    "id": "cfp26-project-conventions-instruction-back",
+    "file": "next/plugins/vsdd-factory/templates/project-conventions.md",
+    "old": "<!-- One line saying what the file holds. -->",
+    "new": "One line saying what the file holds.",
+    "tests": [
+      "tests/unit/test_co_final_product_26_round.py::test_every_skeleton_ships_no_plain_instruction"
+    ],
+    "why": "the skeleton's place to fill is an instruction written as a plain sentence again: a writer reading the skeleton keeps the sentence in the file it writes, and the widened skeleton lint fails (ORCH-820)"
+  },
+  {
+    "id": "cfp26-review-rules-instruction-back",
+    "file": "next/plugins/vsdd-factory/templates/review-rules.md",
+    "old": "<!-- One line saying what the file holds. -->",
+    "new": "One line saying what the file holds.",
+    "tests": [
+      "tests/unit/test_co_final_product_26_round.py::test_every_skeleton_ships_no_plain_instruction"
+    ],
+    "why": "the skeleton's place to fill is an instruction written as a plain sentence again: a writer reading the skeleton keeps the sentence in the file it writes, and the widened skeleton lint fails (ORCH-820)"
+  },
+  {
+    "id": "cfp26-review-instruction-back",
+    "file": "next/plugins/vsdd-factory/templates/review.md",
+    "old": "<!-- One line saying what the file holds. -->",
+    "new": "One line saying what the file holds.",
+    "tests": [
+      "tests/unit/test_co_final_product_26_round.py::test_every_skeleton_ships_no_plain_instruction"
+    ],
+    "why": "the skeleton's place to fill is an instruction written as a plain sentence again: a writer reading the skeleton keeps the sentence in the file it writes, and the widened skeleton lint fails (ORCH-820)"
+  },
+  {
+    "id": "cfp26-screen-instruction-back",
+    "file": "next/plugins/vsdd-factory/templates/screen.md",
+    "old": "<!-- One line saying what the screen shows. -->",
+    "new": "One line saying what the screen shows.",
+    "tests": [
+      "tests/unit/test_co_final_product_26_round.py::test_every_skeleton_ships_no_plain_instruction"
+    ],
+    "why": "the skeleton's place to fill is an instruction written as a plain sentence again: a writer reading the skeleton keeps the sentence in the file it writes, and the widened skeleton lint fails (ORCH-820)"
+  },
+  {
+    "id": "cfp26-story-second-plain-line",
+    "file": "next/plugins/vsdd-factory/templates/story.md",
+    "old": "One line saying what belongs under Acceptance criteria.",
+    "new": "One line saying what belongs under Acceptance criteria.\nA second line saying what belongs under Acceptance criteria.",
+    "tests": [
+      "tests/unit/test_co_final_product_26_round.py::test_every_skeleton_ships_no_plain_instruction"
+    ],
+    "why": "a second plain instruction line enters the story skeleton: the exemption the widened skeleton lint grants it holds its one plain line, the plan gate's placeholder, and no other, so a second line fails the lint (co-final-product-59-C1-1)"
+  },
+  {
+    "id": "cfp26-subsystem-instruction-back",
+    "file": "next/plugins/vsdd-factory/templates/subsystem.md",
+    "old": "<!-- One line saying what the subsystem does. -->",
+    "new": "One line saying what the subsystem does.",
+    "tests": [
+      "tests/unit/test_co_final_product_26_round.py::test_every_skeleton_ships_no_plain_instruction"
+    ],
+    "why": "the skeleton's place to fill is an instruction written as a plain sentence again: a writer reading the skeleton keeps the sentence in the file it writes, and the widened skeleton lint fails (ORCH-820)"
+  },
+  {
+    "id": "cfp26-supplement-instruction-back",
+    "file": "next/plugins/vsdd-factory/templates/supplement.md",
+    "old": "<!-- One line saying what the supplement holds; items are ## <ID>: <title> headings, the forms the registry mints: NFR-001 in nfr.md, E-<AREA>-001 in errors.md (<AREA> is your group, in capital letters); interfaces.md holds no items. -->",
+    "new": "One line saying what the supplement holds; items are ## <ID>: <title> headings, the forms the registry mints: NFR-001 in nfr.md, E-<AREA>-001 in errors.md (<AREA> is your group, in capital letters); interfaces.md holds no items.",
+    "tests": [
+      "tests/unit/test_co_final_product_26_round.py::test_every_skeleton_ships_no_plain_instruction"
+    ],
+    "why": "the skeleton's place to fill is an instruction written as a plain sentence again: a writer reading the skeleton keeps the sentence in the file it writes, and the widened skeleton lint fails (ORCH-820)"
+  },
+  {
+    "id": "cfp26-ux-overview-instruction-back",
+    "file": "next/plugins/vsdd-factory/templates/ux-overview.md",
+    "old": "<!-- One line saying what the file holds. -->",
+    "new": "One line saying what the file holds.",
+    "tests": [
+      "tests/unit/test_co_final_product_26_round.py::test_every_skeleton_ships_no_plain_instruction"
+    ],
+    "why": "the skeleton's place to fill is an instruction written as a plain sentence again: a writer reading the skeleton keeps the sentence in the file it writes, and the widened skeleton lint fails (ORCH-820)"
+  },
+  {
+    "id": "cfp26-verification-property-instruction-back",
+    "file": "next/plugins/vsdd-factory/templates/verification-property.md",
+    "old": "<!-- One line saying what the file holds. -->",
+    "new": "One line saying what the file holds.",
+    "tests": [
+      "tests/unit/test_co_final_product_26_round.py::test_every_skeleton_ships_no_plain_instruction"
+    ],
+    "why": "the skeleton's place to fill is an instruction written as a plain sentence again: a writer reading the skeleton keeps the sentence in the file it writes, and the widened skeleton lint fails (ORCH-820)"
+  },
+  {
+    "id": "cfp26-brief-instruction-back",
+    "file": "next/plugins/vsdd-factory/templates/brief.md",
+    "old": "## Scope",
+    "new": "## Scope\n\nOne line saying what belongs under Scope.",
+    "tests": [
+      "tests/unit/test_co_final_product_26_round.py::test_every_skeleton_ships_no_plain_instruction"
+    ],
+    "why": "a plain instruction line ships in the brief skeleton again (its ``In:`` and ``Out:`` stay, they are labels a person fills after, not instructions): the widened skeleton lint fails (ORCH-820)"
+  },
+  {
+    "id": "cfp26-brief-marker-clause-out",
+    "file": "next/plugins/vsdd-factory/methods/brief.md",
+    "old": ". Every line the skeleton carries as an HTML comment is a place to fill, and the draft replaces each and keeps none.",
+    "new": ".",
+    "tests": [
+      "tests/unit/test_co_final_product_26_round.py::test_every_writer_method_says_the_markers_are_replaced"
+    ],
+    "why": "the clause is taken out: the method writes from a markdown skeleton and no longer says that every line the skeleton carries as an HTML comment is replaced and none is kept, and the writer walk fails (ORCH-820)"
+  },
+  {
+    "id": "cfp26-clone-assessment-marker-clause-out",
+    "file": "next/plugins/vsdd-factory/methods/clone-assessment.md",
+    "old": ". Every line the skeleton carries as an HTML comment is a place to fill, and the assessment replaces each and keeps none.",
+    "new": ".",
+    "tests": [
+      "tests/unit/test_co_final_product_26_round.py::test_every_writer_method_says_the_markers_are_replaced"
+    ],
+    "why": "the clause is taken out: the method writes from a markdown skeleton and no longer says that every line the skeleton carries as an HTML comment is replaced and none is kept, and the writer walk fails (ORCH-820)"
+  },
+  {
+    "id": "cfp26-conventions-marker-clause-out",
+    "file": "next/plugins/vsdd-factory/methods/conventions.md",
+    "old": ". Every line the skeleton carries as an HTML comment is a place to fill, and the file replaces each and keeps none.",
+    "new": ".",
+    "tests": [
+      "tests/unit/test_co_final_product_26_round.py::test_every_writer_method_says_the_markers_are_replaced"
+    ],
+    "why": "the clause is taken out: the method writes from a markdown skeleton and no longer says that every line the skeleton carries as an HTML comment is replaced and none is kept, and the writer walk fails (ORCH-820)"
+  },
+  {
+    "id": "cfp26-data-model-marker-clause-out",
+    "file": "next/plugins/vsdd-factory/methods/data-model.md",
+    "old": ". Every line the skeleton carries as an HTML comment is a place to fill, and the assessment replaces each and keeps none.",
+    "new": ".",
+    "tests": [
+      "tests/unit/test_co_final_product_26_round.py::test_every_writer_method_says_the_markers_are_replaced"
+    ],
+    "why": "the clause is taken out: the method writes from a markdown skeleton and no longer says that every line the skeleton carries as an HTML comment is replaced and none is kept, and the writer walk fails (ORCH-820)"
+  },
+  {
+    "id": "cfp26-decision-record-marker-clause-out",
+    "file": "next/plugins/vsdd-factory/methods/decision-record.md",
+    "old": ". Every line the skeleton carries as an HTML comment is a place to fill, and the record replaces each and keeps none.",
+    "new": ".",
+    "tests": [
+      "tests/unit/test_co_final_product_26_round.py::test_every_writer_method_says_the_markers_are_replaced"
+    ],
+    "why": "the clause is taken out: the method writes from a markdown skeleton and no longer says that every line the skeleton carries as an HTML comment is replaced and none is kept, and the writer walk fails (ORCH-820)"
+  },
+  {
+    "id": "cfp26-decompose-marker-clause-out",
+    "file": "next/plugins/vsdd-factory/methods/decompose.md",
+    "old": ". Every line the skeleton carries as an HTML comment is a place to fill, and the epic replaces each and keeps none.",
+    "new": ".",
+    "tests": [
+      "tests/unit/test_co_final_product_26_round.py::test_every_writer_method_says_the_markers_are_replaced"
+    ],
+    "why": "the clause is taken out: the method writes from a markdown skeleton and no longer says that every line the skeleton carries as an HTML comment is replaced and none is kept, and the writer walk fails (ORCH-820)"
+  },
+  {
+    "id": "cfp26-design-variants-marker-clause-out",
+    "file": "next/plugins/vsdd-factory/methods/design-variants.md",
+    "old": ". Every line the skeleton carries as an HTML comment is a place to fill, and the file replaces each and keeps none.",
+    "new": ".",
+    "tests": [
+      "tests/unit/test_co_final_product_26_round.py::test_every_writer_method_says_the_markers_are_replaced"
+    ],
+    "why": "the clause is taken out: the method writes from a markdown skeleton and no longer says that every line the skeleton carries as an HTML comment is replaced and none is kept, and the writer walk fails (ORCH-820)"
+  },
+  {
+    "id": "cfp26-disposition-marker-clause-out",
+    "file": "next/plugins/vsdd-factory/methods/disposition.md",
+    "old": ". Every line the skeleton carries as an HTML comment is a place to fill, and the disposition replaces each and keeps none.",
+    "new": ".",
+    "tests": [
+      "tests/unit/test_co_final_product_26_round.py::test_every_writer_method_says_the_markers_are_replaced"
+    ],
+    "why": "the clause is taken out: the method writes from a markdown skeleton and no longer says that every line the skeleton carries as an HTML comment is replaced and none is kept, and the writer walk fails (ORCH-820)"
+  },
+  {
+    "id": "cfp26-domain-spec-marker-clause-out",
+    "file": "next/plugins/vsdd-factory/methods/domain-spec.md",
+    "old": ". Every line the skeleton carries as an HTML comment is a place to fill, and the file replaces each and keeps none.",
+    "new": ".",
+    "tests": [
+      "tests/unit/test_co_final_product_26_round.py::test_every_writer_method_says_the_markers_are_replaced"
+    ],
+    "why": "the clause is taken out: the method writes from a markdown skeleton and no longer says that every line the skeleton carries as an HTML comment is replaced and none is kept, and the writer walk fails (ORCH-820)"
+  },
+  {
+    "id": "cfp26-holdout-scenarios-marker-clause-out",
+    "file": "next/plugins/vsdd-factory/methods/holdout-scenarios.md",
+    "old": ". Every line the skeleton carries as an HTML comment is a place to fill, and the scenario replaces each and keeps none.",
+    "new": ".",
+    "tests": [
+      "tests/unit/test_co_final_product_26_round.py::test_every_writer_method_says_the_markers_are_replaced"
+    ],
+    "why": "the clause is taken out: the method writes from a markdown skeleton and no longer says that every line the skeleton carries as an HTML comment is replaced and none is kept, and the writer walk fails (ORCH-820)"
+  },
+  {
+    "id": "cfp26-ingest-broad-marker-clause-out",
+    "file": "next/plugins/vsdd-factory/methods/ingest-broad.md",
+    "old": ". Every line the skeleton carries as an HTML comment is a place to fill, and the analysis replaces each and keeps none.",
+    "new": ".",
+    "tests": [
+      "tests/unit/test_co_final_product_26_round.py::test_every_writer_method_says_the_markers_are_replaced"
+    ],
+    "why": "the clause is taken out: the method writes from a markdown skeleton and no longer says that every line the skeleton carries as an HTML comment is replaced and none is kept, and the writer walk fails (ORCH-820)"
+  },
+  {
+    "id": "cfp26-ingest-deepen-marker-clause-out",
+    "file": "next/plugins/vsdd-factory/methods/ingest-deepen.md",
+    "old": ". Every line the skeleton carries as an HTML comment is a place to fill, and the analysis replaces each and keeps none.",
+    "new": ".",
+    "tests": [
+      "tests/unit/test_co_final_product_26_round.py::test_every_writer_method_says_the_markers_are_replaced"
+    ],
+    "why": "the clause is taken out: the method writes from a markdown skeleton and no longer says that every line the skeleton carries as an HTML comment is replaced and none is kept, and the writer walk fails (ORCH-820)"
+  },
+  {
+    "id": "cfp26-ingest-synthesis-marker-clause-out",
+    "file": "next/plugins/vsdd-factory/methods/ingest-synthesis.md",
+    "old": ". Every line the skeleton carries as an HTML comment is a place to fill, and the synthesis replaces each and keeps none.",
+    "new": ".",
+    "tests": [
+      "tests/unit/test_co_final_product_26_round.py::test_every_writer_method_says_the_markers_are_replaced"
+    ],
+    "why": "the clause is taken out: the method writes from a markdown skeleton and no longer says that every line the skeleton carries as an HTML comment is replaced and none is kept, and the writer walk fails (ORCH-820)"
+  },
+  {
+    "id": "cfp26-intake-marker-clause-out",
+    "file": "next/plugins/vsdd-factory/methods/intake.md",
+    "old": ". Every line the skeleton carries as an HTML comment is a place to fill, and the file replaces each and keeps none.",
+    "new": ".",
+    "tests": [
+      "tests/unit/test_co_final_product_26_round.py::test_every_writer_method_says_the_markers_are_replaced"
+    ],
+    "why": "the clause is taken out: the method writes from a markdown skeleton and no longer says that every line the skeleton carries as an HTML comment is replaced and none is kept, and the writer walk fails (ORCH-820)"
+  },
+  {
+    "id": "cfp26-multi-repo-synthesis-marker-clause-out",
+    "file": "next/plugins/vsdd-factory/methods/multi-repo-synthesis.md",
+    "old": ". Every line the skeleton carries as an HTML comment is a place to fill, and the file replaces each and keeps none.",
+    "new": ".",
+    "tests": [
+      "tests/unit/test_co_final_product_26_round.py::test_every_writer_method_says_the_markers_are_replaced"
+    ],
+    "why": "the clause is taken out: the method writes from a markdown skeleton and no longer says that every line the skeleton carries as an HTML comment is replaced and none is kept, and the writer walk fails (ORCH-820)"
+  },
+  {
+    "id": "cfp26-port-analysis-marker-clause-out",
+    "file": "next/plugins/vsdd-factory/methods/port-analysis.md",
+    "old": ". Every line the skeleton carries as an HTML comment is a place to fill, and the analysis replaces each and keeps none.",
+    "new": ".",
+    "tests": [
+      "tests/unit/test_co_final_product_26_round.py::test_every_writer_method_says_the_markers_are_replaced"
+    ],
+    "why": "the clause is taken out: the method writes from a markdown skeleton and no longer says that every line the skeleton carries as an HTML comment is replaced and none is kept, and the writer walk fails (ORCH-820)"
+  },
+  {
+    "id": "cfp26-port-assessment-marker-clause-out",
+    "file": "next/plugins/vsdd-factory/methods/port-assessment.md",
+    "old": ". Every line the skeleton carries as an HTML comment is a place to fill, and the assessment replaces each and keeps none.",
+    "new": ".",
+    "tests": [
+      "tests/unit/test_co_final_product_26_round.py::test_every_writer_method_says_the_markers_are_replaced"
+    ],
+    "why": "the clause is taken out: the method writes from a markdown skeleton and no longer says that every line the skeleton carries as an HTML comment is replaced and none is kept, and the writer walk fails (ORCH-820)"
+  },
+  {
+    "id": "cfp26-recover-contracts-marker-clause-out",
+    "file": "next/plugins/vsdd-factory/methods/recover-contracts.md",
+    "old": ". Every line the skeleton carries as an HTML comment is a place to fill, and the file replaces each and keeps none.",
+    "new": ".",
+    "tests": [
+      "tests/unit/test_co_final_product_26_round.py::test_every_writer_method_says_the_markers_are_replaced"
+    ],
+    "why": "the clause is taken out: the method writes from a markdown skeleton and no longer says that every line the skeleton carries as an HTML comment is replaced and none is kept, and the writer walk fails (ORCH-820)"
+  },
+  {
+    "id": "cfp26-requirements-marker-clause-out",
+    "file": "next/plugins/vsdd-factory/methods/requirements.md",
+    "old": ". Every line the skeleton carries as an HTML comment is a place to fill, and the file replaces each and keeps none.",
+    "new": ".",
+    "tests": [
+      "tests/unit/test_co_final_product_26_round.py::test_every_writer_method_says_the_markers_are_replaced"
+    ],
+    "why": "the clause is taken out: the method writes from a markdown skeleton and no longer says that every line the skeleton carries as an HTML comment is replaced and none is kept, and the writer walk fails (ORCH-820)"
+  },
+  {
+    "id": "cfp26-spec-delta-marker-clause-out",
+    "file": "next/plugins/vsdd-factory/methods/spec-delta.md",
+    "old": ". Every line the skeleton carries as an HTML comment is a place to fill, and the contract replaces each and keeps none.",
+    "new": ".",
+    "tests": [
+      "tests/unit/test_co_final_product_26_round.py::test_every_writer_method_says_the_markers_are_replaced"
+    ],
+    "why": "the clause is taken out: the method writes from a markdown skeleton and no longer says that every line the skeleton carries as an HTML comment is replaced and none is kept, and the writer walk fails (ORCH-820)"
+  },
+  {
+    "id": "cfp26-story-marker-clause-out",
+    "file": "next/plugins/vsdd-factory/methods/story.md",
+    "old": ". Every line the skeleton carries as an HTML comment is a place to fill, and the record replaces each and keeps none.",
+    "new": ".",
+    "tests": [
+      "tests/unit/test_co_final_product_59_round.py::test_the_story_method_tells_both_of_its_writers"
+    ],
+    "why": "the record clause is taken out of the Feature-flags section: the story skeleton's own line stays plain -- the plan gate reads it as its placeholder -- so the record writer is the only writer of the story method left carrying the clause, and the round's story-method test fails (co-final-product-59-C1-1)"
+  },
+  {
+    "id": "cfp26-ux-spec-marker-clause-out",
+    "file": "next/plugins/vsdd-factory/methods/ux-spec.md",
+    "old": ". Every line the skeleton carries as an HTML comment is a place to fill, and the file replaces each and keeps none.",
+    "new": ".",
+    "tests": [
+      "tests/unit/test_co_final_product_26_round.py::test_every_writer_method_says_the_markers_are_replaced"
+    ],
+    "why": "the clause is taken out: the method writes from a markdown skeleton and no longer says that every line the skeleton carries as an HTML comment is replaced and none is kept, and the writer walk fails (ORCH-820)"
+  },
+  {
+    "id": "cfp26-verification-assessment-marker-clause-out",
+    "file": "next/plugins/vsdd-factory/methods/verification-assessment.md",
+    "old": ". Every line the skeleton carries as an HTML comment is a place to fill, and the assessment replaces each and keeps none.",
+    "new": ".",
+    "tests": [
+      "tests/unit/test_co_final_product_26_round.py::test_every_writer_method_says_the_markers_are_replaced"
+    ],
+    "why": "the clause is taken out: the method writes from a markdown skeleton and no longer says that every line the skeleton carries as an HTML comment is replaced and none is kept, and the writer walk fails (ORCH-820)"
+  },
+  {
+    "id": "cfp26-verification-properties-marker-clause-out",
+    "file": "next/plugins/vsdd-factory/methods/verification-properties.md",
+    "old": ". Every line the skeleton carries as an HTML comment is a place to fill, and the file replaces each and keeps none.",
+    "new": ".",
+    "tests": [
+      "tests/unit/test_co_final_product_26_round.py::test_every_writer_method_says_the_markers_are_replaced"
+    ],
+    "why": "the clause is taken out: the method writes from a markdown skeleton and no longer says that every line the skeleton carries as an HTML comment is replaced and none is kept, and the writer walk fails (ORCH-820)"
+  },
+  {
+    "id": "cfp26-market-intel-marker-clause-out",
+    "file": "next/plugins/vsdd-factory/methods/market-intel.md",
+    "old": "`question`; every line the skeleton carries as an HTML comment is a place to fill, and the report replaces each and keeps none; at most 32,000 bytes.",
+    "new": "`question`; at most 32,000 bytes.",
+    "tests": [
+      "tests/unit/test_co_final_product_26_round.py::test_writer_methods_say_every_marker_line_is_replaced_and_none_is_kept",
+      "tests/unit/test_co_final_product_26_round.py::test_every_writer_method_says_the_markers_are_replaced"
+    ],
+    "why": "the clause is taken out of the report's write step: the method writes the report from the skeleton and no longer says that every marker line is replaced and none is kept, and both writer tests fail (co-final-product-26-C1-2, ORCH-820)"
+  },
+  {
+    "id": "cfp26-discovery-marker-clause-out",
+    "file": "next/plugins/vsdd-factory/methods/discovery.md",
+    "old": "`question`; every line the skeleton carries as an HTML comment is a place to fill, and the report replaces each and keeps none; at most 32,000 bytes.",
+    "new": "`question`; at most 32,000 bytes.",
+    "tests": [
+      "tests/unit/test_co_final_product_26_round.py::test_writer_methods_say_every_marker_line_is_replaced_and_none_is_kept",
+      "tests/unit/test_co_final_product_26_round.py::test_every_writer_method_says_the_markers_are_replaced"
+    ],
+    "why": "the clause is taken out of the report's write step: the method writes the report from the skeleton and no longer says that every marker line is replaced and none is kept, and both writer tests fail (co-final-product-26-C1-2, ORCH-820)"
+  },
+  {
+    "id": "cfp26-risk-sweep-marker-clause-out",
+    "file": "next/plugins/vsdd-factory/methods/risk-sweep.md",
+    "old": "`question`; every line the skeleton carries as an HTML comment is a place to fill, and the report replaces each and keeps none; at most 32,000 bytes.",
+    "new": "`question`; at most 32,000 bytes.",
+    "tests": [
+      "tests/unit/test_co_final_product_26_round.py::test_writer_methods_say_every_marker_line_is_replaced_and_none_is_kept",
+      "tests/unit/test_co_final_product_26_round.py::test_every_writer_method_says_the_markers_are_replaced"
+    ],
+    "why": "the clause is taken out of the report's write step: the method writes the report from the skeleton and no longer says that every marker line is replaced and none is kept, and both writer tests fail (co-final-product-26-C1-2, ORCH-820)"
   }
 ]

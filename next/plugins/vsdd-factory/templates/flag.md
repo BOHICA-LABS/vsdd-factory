@@ -13,4 +13,4 @@ default_because:
 repo:
 ---
 
-What the flag controls, the value each state serves, and when it comes off.
+<!-- What the flag controls, the value each state serves, and when it comes off. -->

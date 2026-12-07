@@ -7,7 +7,7 @@ The `ux` stage of a `spec` run, for a complex screen; a fix pass that reworks on
 The screen paths. Use paths as given. An id becomes a path with `vsdd -C <project dir> path <id>`, which prints the path alone; run it as the whole command of its own Bash call, a path with a space in single quotes; a double-quoted argument is refused. A required input that is missing means `blocked`, not a substitute.
 
 ## Steps
-1. In the screen's own file, written from `templates/screen.md`, a `## Variants` section: two or three `### Variant <letter>`.
+1. In the screen's own file, written from `templates/screen.md`, a `## Variants` section: two or three `### Variant <letter>`. Every line the skeleton carries as an HTML comment is a place to fill, and the file replaces each and keeps none.
 2. Each variant is scored 1 to 5 on the same named criteria, in one table; then a line `Recommended: <letter>` with the reason.
 3. When the task gives findings: per blocking finding read the cited file and clause, then change the artifact or dispute the finding with evidence; advisory findings where cheap. One `resolutions` entry a key: `fixed` (`commit` stays empty) or `disputed` with the evidence in `note`. A missing key reads as fixed. A fix that is another role's file is `disputed`, naming the role.
 

@@ -6,4 +6,4 @@ contracts:
 category: 
 must_pass: 
 ---
-One line saying what the scenario proves.
+<!-- One line saying what the scenario proves. -->

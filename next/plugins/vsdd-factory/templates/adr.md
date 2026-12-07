@@ -5,4 +5,4 @@ status: proposed
 subsystems: 
 supersedes: 
 ---
-One line saying what the decision proposes.
+<!-- One line saying what the decision proposes. -->

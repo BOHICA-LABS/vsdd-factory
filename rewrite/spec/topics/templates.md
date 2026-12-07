@@ -14,7 +14,9 @@ headings, each with one line saying what belongs under it.
 Skeletons live in `<plugin>/templates/<kind>.md`, one per agent-written kind, about 25 files of at most 40
 lines. The registry is exact about what one holds: the frontmatter block lists every key of the row in
 order, `status` holds the first allowed value and every other key is empty, and the body then has each
-required heading with one line under it, or one line saying what the file holds. A skeleton for a `toml`
+required heading with one line under it, or one line saying what the file holds, every such line a
+whole-line HTML comment the writer replaces, but the story skeleton's, which the plan gate reads as
+its placeholder. A skeleton for a `toml`
 kind is comments naming the tables; the `raw` and `json` kinds, the idea, spike-ledger-entry and
 change-request kinds have no skeleton and `vsdd new` refuses them. A lint test checks each skeleton
 against its registry entry — `skeleton_problems`, empty while skeletons and rows agree — so the two

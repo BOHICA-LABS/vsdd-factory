@@ -9,7 +9,7 @@ The reference repository's path and name (the scope); the brief of the port and 
 ## Steps
 1. For each capability of the analysis: dispose of it as `model` (the reference code is the model to rebuild from), `reimplement` (only its behaviour matters), `enhance` (carry it over and improve it) or `leave` (stay out of the port).
 2. Give the reason, citing the brief's clause or the guidance, and the reference code in `ingest-deepen`'s citation form.
-3. Write `<project dir>/.factory/analysis/<scope>/disposition.md`, `pass: disposition`, from the skeleton `templates/analysis.md` in the plugin directory (the parent of this file's `methods` folder): `title`, `pass`; one entry per capability. The shell is for read-only commands.
+3. Write `<project dir>/.factory/analysis/<scope>/disposition.md`, `pass: disposition`, from the skeleton `templates/analysis.md` in the plugin directory (the parent of this file's `methods` folder): `title`, `pass`; one entry per capability. The shell is for read-only commands. Every line the skeleton carries as an HTML comment is a place to fill, and the disposition replaces each and keeps none.
 4. Cap: at most 24,000 bytes a file and 40 files a scope — split before the cap, merge before the count.
 
 ## Do not
