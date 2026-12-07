@@ -108,5 +108,75 @@
       "tests/lint/test_fix_finding_outside_scope.py::test_story_diff_step_three_hands_the_unwritable_to_the_wave"
     ],
     "why": "co-final-product-163-r2-C1-2: the second condition no longer names its case by the task's own words ('as your method directs'), so a task that defers to the method is not read as naming no owner; the lint must fail"
+  },
+  {
+    "id": "rsd-step3-class-clause-beside-first-branch",
+    "file": "next/plugins/vsdd-factory/methods/review-story-diff.md",
+    "old": "this step adds no classes of its own; where the task leaves",
+    "new": "this step adds no classes of its own; in such a story documentation still goes to the `technical-writer` and a test to the `test-writer`, `scope` `integration`; where the task leaves",
+    "tests": [
+      "tests/lint/test_fix_finding_outside_scope.py::test_story_diff_step_three_hands_the_unwritable_to_the_wave"
+    ],
+    "why": "co-final-product-163-r2-C2-1 (1): a list of classes added as a clause of its own after the first ';' names agents and `integration` outside the owner-less branch, a second answer beside the task's owner sentence; the lint must fail"
+  },
+  {
+    "id": "rsd-step3-second-answer-reworded",
+    "file": "next/plugins/vsdd-factory/methods/review-story-diff.md",
+    "old": "a test in a story whose kind has a tests stage is the story's own; every finding",
+    "new": "a test in a story whose kind has a tests stage is the story's own; a test in a harness story or a chore goes to the `test-writer` with `scope` `integration`; every finding",
+    "tests": [
+      "tests/lint/test_fix_finding_outside_scope.py::test_story_diff_step_three_hands_the_unwritable_to_the_wave"
+    ],
+    "why": "co-final-product-163-r2-C2-1 (2): B7 reworded so that neither absent phrase ('whatever the task names', 'has no tests stage') returns, yet the `test-writer` answers beside the story's-own clause, outside the owner-less branch; the lint must fail"
+  },
+  {
+    "id": "rsd-step3-holdover-widened",
+    "file": "next/plugins/vsdd-factory/methods/review-story-diff.md",
+    "old": "or names none, for such a finding this step holds over step 5's",
+    "new": "or names none, for every finding this step holds over step 5's",
+    "tests": [
+      "tests/lint/test_fix_finding_outside_scope.py::test_story_diff_step_three_hands_the_unwritable_to_the_wave"
+    ],
+    "why": "co-final-product-163-r2-C2-1 (3): with the hold-over widened to every finding, a feature, fix or port story sends every finding to the wave although the step holds over step 5 for such a finding only; the lint must fail"
+  },
+  {
+    "id": "rsd-step3-routes-every-finding-cut",
+    "file": "next/plugins/vsdd-factory/methods/review-story-diff.md",
+    "old": "that sentence routes every finding and this step adds no classes of its own",
+    "new": "this step adds no classes of its own",
+    "tests": [
+      "tests/lint/test_fix_finding_outside_scope.py::test_story_diff_step_three_hands_the_unwritable_to_the_wave"
+    ],
+    "why": "co-final-product-163-r2-C2-1 (4): with the first branch's consequence cut, the branch no longer says that the task's owner sentence routes every finding, so the branch carries no answer for a finding; the lint must fail"
+  },
+  {
+    "id": "rsd-step3-first-branch-consequence-narrowed",
+    "file": "next/plugins/vsdd-factory/methods/review-story-diff.md",
+    "old": "that sentence routes every finding and",
+    "new": "that sentence routes every finding of its own kind and",
+    "tests": [
+      "tests/lint/test_fix_finding_outside_scope.py::test_story_diff_step_three_hands_the_unwritable_to_the_wave"
+    ],
+    "why": "co-final-product-224-C1-1 (1): the first branch's consequence narrowed -- rule (ii) holds the phrase once but not that the branch says nothing more, so the whole-text pin of the line outside the owner-less branch must fail"
+  },
+  {
+    "id": "rsd-step3-second-answer-in-the-tail",
+    "file": "next/plugins/vsdd-factory/methods/review-story-diff.md",
+    "old": "is the story's own; every finding",
+    "new": "is the story's own; a test in a chore goes to the wave; every finding",
+    "tests": [
+      "tests/lint/test_fix_finding_outside_scope.py::test_story_diff_step_three_hands_the_unwritable_to_the_wave"
+    ],
+    "why": "co-final-product-224-C1-1 (2): a second answer in the tail outside the owner-less branch that names neither a walls agent id nor `integration`, so the whole-text pin of the line outside the owner-less branch must fail"
+  },
+  {
+    "id": "rsd-kind-words-typed-out",
+    "file": "next/tests/lint/test_fix_finding_outside_scope.py",
+    "old": "    words = {row[\"id\"] for row in rows}\n",
+    "new": "    words = {\"feature\", \"fix\", \"port\", \"facade\", \"docs\", \"chore\", \"harness\"}\n",
+    "tests": [
+      "tests/lint/test_fix_finding_outside_scope.py::test_a_kind_added_to_the_table_and_named_on_the_line_turns_the_lint_red"
+    ],
+    "why": "co-final-product-224-C2-1: with the kind words typed out instead of read from the [[story-kind]] rows, a kind added to the table and named on line 14 is not seen by the holder; the added-table case must fail -- it passes only by the holder's own error, beside the line's own `docs`, where the whole-text pin holds, and inside the owner-less branch, where it does not"
   }
 ]

@@ -1,0 +1,12 @@
+[
+  {
+    "id": "co-final-product-224-C1-1",
+    "origin": "co-final-product-224, confirmation",
+    "severity": "minor",
+    "where": "next/tests/lint/test_fix_finding_outside_scope.py (_story_diff_step_three_holds); next/tests/lint/fix_finding_outside_scope_breaks.json",
+    "problem": "Open list for W2: the shape guard of step 3 of next/plugins/vsdd-factory/methods/review-story-diff.md (line 14) reads free prose, an open surface. Not caused as a defect by the fix: the fix of co-final-product-163-r2-C2-1 builds the rule (i) to (iii) exactly as its rider asks, and every break of the rider and one break of the confirmer's own beside each new row turn the lint red. Two further spellings, laid into line 14 of a clone of the mark ca0f0a5d (refs/widen/co-final-product-224/last), each leave tests/lint/test_fix_finding_outside_scope.py at '6 passed': (1) 'that sentence routes every finding and' -> 'that sentence routes every finding of its own kind and' -- the first branch's consequence narrowed (the class of the rider's parts (4) and (5)); rule (ii) holds the phrase once, not that the branch says no more. (2) 'is the story's own; every finding' -> 'is the story's own; a test in a chore goes to the wave; every finding' -- a second answer outside the owner-less branch that names neither an agent id of the walls rows nor 'integration' (the class of the rider's part (2) and B7); rule (i) holds two word lists, not the routing. Off the path of ordinary use: the shipped line 14 is right.",
+    "proposed_resolution": "Change of approach (a guarantee measured elsewhere in place of word lists): in tests/lint/test_fix_finding_outside_scope.py::_story_diff_step_three_holds hold the text outside the second branch whole -- `outside_second` (line[:second_at] + line[line.index(';', second_at):]) equal to a constant, or its sha256 kept beside LINE_PINS, pinned on the shipped line 14 that both confirmers read against the review task of all seventeen cells -- so the routing the line adds can change only inside the owner-less branch, whose own words stay held by (iii), the walls ids and 'integration'; keep (i) to (iii) as the messages. Add two rows to next/tests/lint/fix_finding_outside_scope_breaks.json for the two spellings above, each naming tests/lint/test_fix_finding_outside_scope.py::test_story_diff_step_three_hands_the_unwritable_to_the_wave; run_breaks.py over the table then holds 17 of 17. No line of the method moves.",
+    "packages": ["W2"],
+    "on_slice_path": false
+  }
+]

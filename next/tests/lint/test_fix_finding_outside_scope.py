@@ -46,14 +46,19 @@ those pins would turn red under the neighbours' landings with no defect
 behind them. The pins were computed on the round's base
 3e88d490f41e8b747c6609a9a28ab0819464ae8b, 2026-12-05; `git show` is not
 available in a shipped tree, so the pin is data here, and only a change to a
-guarded line can move one.
+guarded line can move one. Since co-final-product-224 line 14 of
+review-story-diff.md is held as well, outside its owner-less branch, by
+OUTSIDE_SECOND_PIN beside LINE_PINS (computed on the shipped line): the
+step's guards are asked first, each for its own break, and that pin last,
+for what none of them names.
 
 Red first: the first pass wrote the fixer, story-diff and wave tests red on
 the base (3e88d490f41e8b747c6609a9a28ab0819464ae8b), before the change. The
 second pass adds two reds of its own: with the round-1 wave line put back the
 wave test fails (a row of fix_finding_outside_scope_breaks.json holds it),
 and while the kind words are typed out instead of read from the table the
-added-table case below fails.
+added-table case below fails (a row of the table holds it since
+co-final-product-224-C2-1: the case passes only by the holder's own error).
 """
 
 from __future__ import annotations
@@ -91,11 +96,24 @@ FRAME_LINES = {
 #: co1-ff-dobullet of tests/unit/co_methods_breaks.json quotes, and step 5 of
 #: the story diff's review, whose `scope` and `owner` the round's line 14
 #: bounds. Every other line is this round's or another unit's to change, so
-#: nothing else is pinned.
+#: no other whole line is pinned; line 14 itself is held outside its
+#: owner-less branch by OUTSIDE_SECOND_PIN below (co-final-product-224).
 LINE_PINS = {
     ("fix-findings.md", 23): "7b5c2d8a19f4de6b852bb5ca5cb3b29d698d0e147090ea570f80601ae423b971",
     ("review-story-diff.md", 16): "007640e645bd78fe8f14259fd10954497979063971d859568ae41327a54b4046",
 }
+
+#: The sha256 of the text outside the second branch of line 14 of
+#: review-story-diff.md -- everything of the line but the owner-less branch's
+#: own words (from "where the task leaves the owner" to the next ';'): the
+#: `outside_second` span of _story_diff_step_three_holds. Computed on the
+#: shipped line 14, 2026-12-07 (co-final-product-224-C1-1), the line both
+#: confirmers read against the review task of all seventeen cells. The line's
+#: own routing lives in that branch alone, so any other change of it -- a
+#: second answer beside the first branch or in the tail, a narrowed
+#: consequence -- turns this red and is read against the seventeen cells
+#: before the pin moves.
+OUTSIDE_SECOND_PIN = "76cd565df47990ec814d3c6a20d871e5765ac866b57d8658629a39c02c56e334"
 
 #: The design's own dispute sentence, carried by twenty-one artifact methods
 #: (measured on the base 3e88d490; a later method may add itself, so at least
@@ -158,9 +176,9 @@ def _story_diff_step_three_holds(load) -> None:
     assert "`not_checkable`" in line, line
     assert "still reported, never dropped" in line, line
     # Old pin, "whatever the task names": the step once held over the task's
-    # routing for every kind. New pin: where the task carries an owner
-    # sentence it routes every finding, and the line adds no classes of its
-    # own (co-final-product-163-r2).
+    # routing for every kind. New pin:
+    # where the task names the story's builder and, in a parenthesis, what it may write, it routes
+    # every finding, and the line adds no classes of its own (co-final-product-163-r2).
     assert "this step adds no classes of its own" in line, line
     # Held over step 5 for such a finding only: the fixable stays `unit`.
     assert "holds over step 5" in line, line
@@ -207,6 +225,35 @@ def _story_diff_step_three_holds(load) -> None:
     # and B8, and the ruled row that puts the old example back).
     assert "whatever the task names" not in line, line
     assert "has no tests stage" not in line, line
+    # co-final-product-163-r2-C2-1: the rule behind the examples, not the
+    # examples. Both branches are read as spans under one rule: the first
+    # branch is the text from the first condition to the next ';' (the window
+    # `middle` above), the second branch the text from the second condition
+    # to the next ';'.
+    second_branch = line[second_at:line.index(";", second_at)]
+    outside_second = line[:second_at] + line[line.index(";", second_at):]
+    first_branch = middle
+    # (i) The routing the line itself adds lives in the owner-less branch
+    # alone: outside the second branch the line names no agent id of the
+    # shipped walls rows, with or without backticks, and no `integration` --
+    # a class list beside the first branch is a second answer beside the
+    # task's owner sentence. The ids are read from the walls table's
+    # 'vsdd-factory:<name>' keys, never retyped.
+    ids = sorted(
+        key.split(":", 1)[1]
+        for key in load("walls")
+        if key.startswith("vsdd-factory:")
+    )
+    assert ids, "the walls table holds no vsdd-factory agent rows"
+    for agent in ids:
+        assert agent not in outside_second, (agent, outside_second)
+    assert "integration" not in outside_second, outside_second
+    # (ii) The first branch routes every finding and adds no classes, once each.
+    assert first_branch.count("that sentence routes every finding") == 1, first_branch
+    assert first_branch.count("this step adds no classes of its own") == 1, first_branch
+    # (iii) The hold over step 5 is bounded to such a finding, inside the
+    # second branch.
+    assert second_branch.count("for such a finding this step holds over step 5") == 1, second_branch
 
     # The kinds and owners the sentence names are held against the shipped
     # [[story-kind]] rows, read, never retyped.
@@ -246,6 +293,16 @@ def _story_diff_step_three_holds(load) -> None:
     # line turns this red (no second list of the table's ids goes stale).
     spans = set(re.findall(r"`([^`]+)`", line))
     assert spans & _kind_words(rows) == {"docs"}, spans & _kind_words(rows)
+    # co-final-product-224-C1-1: outside the owner-less branch the line is
+    # held whole, by the sha256 of its bytes (OUTSIDE_SECOND_PIN beside
+    # LINE_PINS, computed on the shipped line 14). The routing the line adds
+    # can then change only inside that branch: a narrowed consequence in the
+    # first branch, or a second answer in the text before or after it, moves
+    # the pin. It is asked last (co-final-product-224-C2-1): every guard
+    # above is reached first and fails for its own break, and the pin holds
+    # what none of them names.
+    digest = hashlib.sha256(outside_second.encode("utf-8")).hexdigest()
+    assert digest == OUTSIDE_SECOND_PIN, (digest, outside_second)
 
 
 def test_story_diff_step_three_hands_the_unwritable_to_the_wave():
@@ -267,7 +324,12 @@ def test_a_kind_added_to_the_table_and_named_on_the_line_turns_the_lint_red(monk
     -- a second enumerated kind on the sentence's line -- turn the lint red,
     so no list of kinds beside the table's can go stale unnoticed. A break
     row can change one file only, so the row arrives through a patched
-    policy.load and the naming through a patched reader of the line."""
+    policy.load and the naming through a patched reader of the line. Two
+    worlds name the kind: beside the line's own `docs`, as the case was
+    written, and inside the owner-less branch, the one place of the line
+    that OUTSIDE_SECOND_PIN does not hold whole, where the holder is the
+    only guard that can answer. In both the case passes only by the holder's
+    own error (co-final-product-224-C2-1): any other guard's is a failure."""
     real_load = policy.load
 
     def with_guide_row(name):
@@ -287,12 +349,23 @@ def test_a_kind_added_to_the_table_and_named_on_the_line_turns_the_lint_red(monk
     monkeypatch.setattr(policy, "load", with_guide_row)
     real_changed_line = _changed_line
 
-    def named_on_the_line(name):
-        return real_changed_line(name).replace("a `docs` story", "a `docs` or `guide` story")
+    worlds = (
+        ("a `docs` story", "a `docs` or `guide` story"),
+        ("or names none, for such a finding",
+         "or names none, as in a `guide` story, for such a finding"),
+    )
+    for old, new in worlds:
+        def named_on_the_line(name, old=old, new=new):
+            return real_changed_line(name).replace(old, new)
 
-    monkeypatch.setattr(sys.modules[__name__], "_changed_line", named_on_the_line)
-    with pytest.raises(AssertionError):
-        _story_diff_step_three_holds(policy.load)
+        monkeypatch.setattr(sys.modules[__name__], "_changed_line", named_on_the_line)
+        assert "`guide`" in named_on_the_line("review-story-diff.md"), old
+        with pytest.raises(AssertionError) as caught:
+            _story_diff_step_three_holds(policy.load)
+        # The holder's own message is the set of the table's kind words the
+        # line backticks; no other guard of the step says it.
+        said = str(caught.value).split("\n", 1)[0]
+        assert said in ("{'docs', 'guide'}", "{'guide', 'docs'}"), (old, caught.value)
 
 
 def test_wave_step_three_keeps_the_deferred_findings_owner():
