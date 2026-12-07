@@ -1,0 +1,128 @@
+[
+  {
+    "id": "orch552-lost-predicate-dead",
+    "file": "next/plugins/vsdd-factory/workflows/verify.js",
+    "old": "    const lost = (x) => {\n      if (!x || !x.ok || x.gate !== 'release' || !safe(x.sha)) return ''",
+    "new": "    const lost = (x) => {\n      if (true) return ''",
+    "tests": ["tests/workflows/verify.test.mjs"],
+    "runner": "node",
+    "why": "The askGate predicate that spots a yes answer whose relay lost the reader's metrics.required never fires (ORCH-552): the metric-less answer reaches the reader, which ends the run with 'metrics.required is no array' and no ask again -- v19's once-lost failed baseline and v9's lostRun both expect the ask-again call."
+  },
+  {
+    "id": "orch552-no-ask-again",
+    "file": "next/plugins/vsdd-factory/workflows/verify.js",
+    "old": "      g = await relay(`${name}-lost`, '', GATE(only), S_GATE, 'Gate')",
+    "new": "      // the ask-again is not made: the break",
+    "tests": ["tests/workflows/verify.test.mjs"],
+    "runner": "node",
+    "why": "The ask-again relay is dropped, so a metric-less yes answer is refused without the second ask and the once-lost run cannot go on: v19's failed baseline expects two baseline-r1 calls, the second labelled -lost, and round 2 after it."
+  },
+  {
+    "id": "orch552-twice-passes-as-ok",
+    "file": "next/plugins/vsdd-factory/workflows/verify.js",
+    "old": "        g = { ...emptyOf(S_GATE), ok: false, error: `The clerk's relay lost ${lk}.` }",
+    "new": "        g = { ...g, ok: true, error: '' }",
+    "tests": ["tests/workflows/verify.test.mjs"],
+    "runner": "node",
+    "why": "A twice-lost answer masquerades as a yes without metrics, so the relay's own refusal ('The clerk's relay lost metrics.required.') is replaced by the wrong-shape refusal of the metrics: v19's lost-twice block expects the relay's sentence at the head of the summary and no fix round after it."
+  },
+  {
+    "id": "orch552-findings-branch-dead",
+    "file": "next/plugins/vsdd-factory/workflows/verify.js",
+    "old": "      if (x.passed !== true && !Array.isArray(x.findings)) return 'findings'",
+    "new": "      if (false && x.passed !== true && !Array.isArray(x.findings)) return 'findings'",
+    "tests": ["tests/workflows/verify.test.mjs"],
+    "runner": "node",
+    "why": "The findings branch of the askGate predicate never fires (ORCH-552): a failed answer whose relay lost findings reaches the reader, which refuses it with 'a failed round named no finding for the pass to answer' and no ask again -- v19's failed-baseline and failed-measured lost-findings worlds expect the second -lost call and round 2 after it."
+  },
+  {
+    "id": "orch552-needs-branch-dead",
+    "file": "next/plugins/vsdd-factory/workflows/verify.js",
+    "old": "      if (!(x.metrics && x.metrics.needs && typeof x.metrics.needs === 'object')) return 'metrics.needs'",
+    "new": "      if (false && !(x.metrics && x.metrics.needs && typeof x.metrics.needs === 'object')) return 'metrics.needs'",
+    "tests": ["tests/workflows/verify.test.mjs"],
+    "runner": "node",
+    "why": "The metrics.needs branch of the askGate predicate never fires (ORCH-552): the measured answer that lost needs is read as needs {}, so the run skips the security review the baseline asked for or fails on 'asks other reviews than the baseline named' -- v19's measuredLostNeeds world expects the -lost call, the security review, and a converged verdict."
+  },
+  {
+    "id": "orch552-batches-branch-dead",
+    "file": "next/plugins/vsdd-factory/workflows/verify.js",
+    "old": "      if (!Array.isArray(x.metrics && x.metrics.holdout_batches)) return 'metrics.holdout_batches'",
+    "new": "      if (false && !Array.isArray(x.metrics && x.metrics.holdout_batches)) return 'metrics.holdout_batches'",
+    "tests": ["tests/workflows/verify.test.mjs"],
+    "runner": "node",
+    "why": "The metrics.holdout_batches branch of the askGate predicate never fires (ORCH-552): the measured answer that lost holdout_batches is read as batches [], so the twice-lost run converges instead of stopping with the relay's sentence -- v19's measuredLostBatchesTwice world expects the summary to name the key."
+  },
+  {
+    "id": "c1-1-ask-again-other-command",
+    "file": "next/plugins/vsdd-factory/workflows/verify.js",
+    "old": "      g = await relay(`${name}-lost`, '', GATE(only), S_GATE, 'Gate')",
+    "new": "      g = await relay(`${name}-lost`, '', GATE(''), S_GATE, 'Gate')",
+    "tests": ["tests/workflows/verify.test.mjs"],
+    "runner": "node",
+    "why": "The ask-again is sent with another command than the first relay -- no --only baseline -- so the clerk answers the measured question for the baseline's ask-again: v19 holds the last line of the baseline-r1-lost prompt equal to the baseline-r1 prompt, both 'gate release --only baseline' (co-final-product-176-C1-1)."
+  },
+  {
+    "id": "orch1146-guard-drops-ok",
+    "file": "next/plugins/vsdd-factory/workflows/verify.js",
+    "old": "      if (!x || !x.ok || x.gate !== 'release' || !safe(x.sha)) return ''",
+    "new": "      if (!x || x.gate !== 'release' || !safe(x.sha)) return ''",
+    "tests": ["tests/workflows/verify.test.mjs"],
+    "runner": "node",
+    "why": "The guard drops ok, so the tool's own not-attempted refusal -- ok false, gate 'release', a commit, empty metrics -- is asked for once more: v19's baselineNotAttempted and measuredNotAttempted worlds hold one relay call with no -lost label, the tool's own error in the summary, and a close sent with no --outcome (ORCH-1146)."
+  },
+  {
+    "id": "orch1147-findings-asked-on-passed-too",
+    "file": "next/plugins/vsdd-factory/workflows/verify.js",
+    "old": "      if (x.passed !== true && !Array.isArray(x.findings)) return 'findings'",
+    "new": "      if (!Array.isArray(x.findings)) return 'findings'",
+    "tests": ["tests/workflows/verify.test.mjs"],
+    "runner": "node",
+    "why": "The findings branch asks on a passed answer too, so a passed baseline that carries no findings key is asked for once more: v19's passedBaselineNoFindings world holds one baseline-r1 call with no -lost label and no relay loss in the summary (ORCH-1147 E4)."
+  },
+  {
+    "id": "orch1147-needs-any-truthy-passes",
+    "file": "next/plugins/vsdd-factory/workflows/verify.js",
+    "old": "      if (!(x.metrics && x.metrics.needs && typeof x.metrics.needs === 'object')) return 'metrics.needs'",
+    "new": "      if (!(x.metrics && x.metrics.needs)) return 'metrics.needs'",
+    "tests": ["tests/workflows/verify.test.mjs"],
+    "runner": "node",
+    "why": "Any truthy needs passes when the object shape is not asked for, so a measured answer whose metrics.needs is the string 'security' is read as present: v19's measuredLostNeedsString world holds the -lost call and the security review after the whole answer (ORCH-1147 E6)."
+  },
+  {
+    "id": "orch1147-needs-presence-alone-passes",
+    "file": "next/plugins/vsdd-factory/workflows/verify.js",
+    "old": "      if (!(x.metrics && x.metrics.needs && typeof x.metrics.needs === 'object')) return 'metrics.needs'",
+    "new": "      if (!(x.metrics && 'needs' in x.metrics)) return 'metrics.needs'",
+    "tests": ["tests/workflows/verify.test.mjs"],
+    "runner": "node",
+    "why": "Presence alone passes, so a measured answer whose metrics.needs is null is read as present and the baseline's reader then reads {} and skips the security review with no word: v19's measuredLostNeedsNull world holds the -lost call, the security review, and the converged verdict (ORCH-1147 E7)."
+  },
+  {
+    "id": "orch1147-batches-presence-alone-passes",
+    "file": "next/plugins/vsdd-factory/workflows/verify.js",
+    "old": "      if (!Array.isArray(x.metrics && x.metrics.holdout_batches)) return 'metrics.holdout_batches'",
+    "new": "      if (!(x.metrics && 'holdout_batches' in x.metrics)) return 'metrics.holdout_batches'",
+    "tests": ["tests/workflows/verify.test.mjs"],
+    "runner": "node",
+    "why": "Presence alone passes for holdout_batches too (null, a string), where the predicate asks an array: v19's measuredLostBatchesNull and measuredLostBatchesString worlds hold the -lost call and the converged round after the whole answer (ORCH-1147 E8)."
+  },
+  {
+    "id": "orch1147-order-batches-before-needs",
+    "file": "next/plugins/vsdd-factory/workflows/verify.js",
+    "old": "      if (!(x.metrics && x.metrics.needs && typeof x.metrics.needs === 'object')) return 'metrics.needs'\n      if (!Array.isArray(x.metrics && x.metrics.holdout_batches)) return 'metrics.holdout_batches'",
+    "new": "      if (!Array.isArray(x.metrics && x.metrics.holdout_batches)) return 'metrics.holdout_batches'\n      if (!(x.metrics && x.metrics.needs && typeof x.metrics.needs === 'object')) return 'metrics.needs'",
+    "tests": ["tests/workflows/verify.test.mjs"],
+    "runner": "node",
+    "why": "The order of the predicate decides which key the twice-lost sentence names when two were lost: swapping needs and holdout_batches makes v19's measuredLostNeedsAndBatchesTwice world name metrics.holdout_batches where it holds 'The clerk's relay lost metrics.needs.' (ORCH-1147 E13)."
+  },
+  {
+    "id": "orch1147-order-findings-before-required",
+    "file": "next/plugins/vsdd-factory/workflows/verify.js",
+    "old": "      if (!Array.isArray(x.metrics && x.metrics.required)) return 'metrics.required'\n      if (x.passed !== true && !Array.isArray(x.findings)) return 'findings'",
+    "new": "      if (x.passed !== true && !Array.isArray(x.findings)) return 'findings'\n      if (!Array.isArray(x.metrics && x.metrics.required)) return 'metrics.required'",
+    "tests": ["tests/workflows/verify.test.mjs"],
+    "runner": "node",
+    "why": "Swapping metrics.required and the findings branch makes a failed answer that lost both name findings in its twice-lost sentence, where v19's baselineLostFindingsAndRequiredTwice world holds 'The clerk's relay lost metrics.required.' (ORCH-1147 E14)."
+  }
+]

@@ -1,0 +1,12 @@
+[
+  {
+    "id": "co-final-product-176-C1-1",
+    "origin": "co-final-product-176, confirmation",
+    "severity": "minor",
+    "where": "next/tests/workflows/verify.test.mjs",
+    "problem": "No test checks that the ask-again sends the same command as the first relay. v19 (and v9's lostRun) check only the label of the second call ('baseline-r1-lost'), not the command it sends. My break in a clone of the mark 4a9d9178 changed verify.js 4805 from `g = await relay(`${name}-lost`, '', GATE(only), S_GATE, 'Gate')` to `... GATE('') ...`. With it, the baseline's ask-again runs the whole release gate without `--only baseline`, so the reader gets the measured answer in place of the baseline's. All 48 tests of tests/workflows/verify.test.mjs and tests/workflows/team_delivery.test.mjs still pass (exit 0).",
+    "proposed_resolution": "In v19 (next/tests/workflows/verify.test.mjs), for both the once-lost and the twice-lost world, assert that the last line of the '-lost' call's prompt equals the first call's: CLERK_LINES, or the prompt's last line of each baseline-r1 call, both carrying `gate release --only baseline`. Add a row to next/tests/unit/co_final_product_176_breaks.json whose old text is the verify.js 4805 line with GATE(only) and whose new text uses GATE(''), with tests ['tests/workflows/verify.test.mjs'] and runner node. Run the table whole.",
+    "packages": ["W7"],
+    "on_slice_path": false
+  }
+]

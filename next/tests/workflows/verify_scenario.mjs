@@ -483,6 +483,170 @@ export const SCENARIOS = {
       { passed: true, sha: 'h1', diff_patch: '/p/d1.patch', metrics: { required: ['baseline', 'mutation'], needs: {}, holdout_batches: [], base: 'h0', holdout: { seed: '', contracts: {} } } },
     ],
   },
+  // ORCH-552, the second sighting: the FAILED baseline's own relay lost `metrics` (a long
+  // answer: failures and findings). The script asks once more (r2-C1-1), the clerk answers
+  // whole, and the run goes on -- the failed round names its finding, the fix story is
+  // written, and round 2 measures. The second entry is the ask-again's whole answer; the
+  // last two are round 2's baseline and measured answer.
+  baselineFailedLostMetrics: {
+    frame: { route: 'standard', first_release: false, required: ['baseline', 'adversarial'] },
+    gates: [
+      { passed: false, sha: 'h1', findings: [finding({ key: 'mut:core', category: 'test', owner: 'implementer', scope: 'integration' })], failures: ['the mutation score is under the bar'], lost: ['metrics'], metrics: { required: ['baseline', 'mutation'], needs: {}, holdout_batches: [], base: 'h0', holdout: { seed: '', contracts: {} } } },
+      { passed: false, sha: 'h1', findings: [finding({ key: 'mut:core', category: 'test', owner: 'implementer', scope: 'integration' })], failures: ['the mutation score is under the bar'], metrics: { required: ['baseline', 'mutation'], needs: {}, holdout_batches: [], base: 'h0', holdout: { seed: '', contracts: {} } } },
+      { passed: true, sha: 'h2', diff_patch: '/p/d2.patch', metrics: { required: ['baseline', 'mutation'], needs: {}, holdout_batches: [], base: 'h1', holdout: { seed: '', contracts: {} } } },
+      { passed: true, sha: 'h2', diff_patch: '/p/d2.patch', metrics: { required: ['baseline', 'mutation'], needs: {}, holdout_batches: [], base: 'h1', holdout: { seed: '', contracts: {} } } },
+    ],
+    claims: { 'review-adversary-l1-p2': [] },
+    fixes: [{ units: [unit('S-9.96', { fixes: ['mut:core'] })] }],
+  },
+  // The same FAILED baseline, the key lost twice: the ask-again is answered metric-less too,
+  // the relay refuses with the key named, and the reader reads that refusal as any refusal.
+  baselineFailedLostTwice: {
+    frame: { route: 'standard', first_release: false, required: ['baseline', 'adversarial'] },
+    gates: [
+      { passed: false, sha: 'h1', findings: [finding({ key: 'mut:core', category: 'test', owner: 'implementer', scope: 'integration' })], failures: ['the mutation score is under the bar'], lost: ['metrics'], metrics: { required: ['baseline', 'mutation'], needs: {}, holdout_batches: [], base: 'h0', holdout: { seed: '', contracts: {} } } },
+      { passed: false, sha: 'h1', findings: [finding({ key: 'mut:core', category: 'test', owner: 'implementer', scope: 'integration' })], failures: ['the mutation score is under the bar'], lost: ['metrics'], metrics: { required: ['baseline', 'mutation'], needs: {}, holdout_batches: [], base: 'h0', holdout: { seed: '', contracts: {} } } },
+    ],
+  },
+  // ORCH-552, the reader's other keys. The FAILED baseline's relay lost `findings` (the tool
+  // prints findings on every ok answer, so a lost one is a relay loss): asked once more,
+  // answered whole, and the run goes on -- the failed round names its finding, the fix story
+  // is written, and round 2 measures.
+  baselineFailedLostFindings: {
+    frame: { route: 'standard', first_release: false, required: ['baseline', 'adversarial'] },
+    gates: [
+      { passed: false, sha: 'h1', findings: [finding({ key: 'mut:core', category: 'test', owner: 'implementer', scope: 'integration' })], failures: ['the mutation score is under the bar'], lost: ['findings'], metrics: { required: ['baseline', 'mutation'], needs: {}, holdout_batches: [], base: 'h0', holdout: { seed: '', contracts: {} } } },
+      { passed: false, sha: 'h1', findings: [finding({ key: 'mut:core', category: 'test', owner: 'implementer', scope: 'integration' })], failures: ['the mutation score is under the bar'], metrics: { required: ['baseline', 'mutation'], needs: {}, holdout_batches: [], base: 'h0', holdout: { seed: '', contracts: {} } } },
+      { passed: true, sha: 'h2', diff_patch: '/p/d2.patch', metrics: { required: ['baseline', 'mutation'], needs: {}, holdout_batches: [], base: 'h1', holdout: { seed: '', contracts: {} } } },
+      { passed: true, sha: 'h2', diff_patch: '/p/d2.patch', metrics: { required: ['baseline', 'mutation'], needs: {}, holdout_batches: [], base: 'h1', holdout: { seed: '', contracts: {} } } },
+    ],
+    claims: { 'review-adversary-l1-p2': [] },
+    fixes: [{ units: [unit('S-9.97', { fixes: ['mut:core'] })] }],
+  },
+  // The FAILED measured round's relay lost `findings`: the round's baseline relay was whole,
+  // so the round's review runs; asked once more and answered whole, the failed measured round
+  // names its finding, the fix story is written, and round 2 measures and converges.
+  measuredFailedLostFindings: {
+    frame: { route: 'standard', first_release: false, required: ['baseline', 'adversarial'] },
+    gates: [
+      { passed: true, sha: 'h1', diff_patch: '/p/d1.patch', metrics: { required: ['baseline', 'mutation'], needs: {}, holdout_batches: [], base: 'h0', holdout: { seed: '', contracts: {} } } },
+      { passed: false, sha: 'h1', findings: [finding({ key: 'mut:core', category: 'test', owner: 'implementer', scope: 'integration' })], failures: ['the mutation score is under the bar'], lost: ['findings'], metrics: { required: ['baseline', 'mutation'], needs: {}, holdout_batches: [], base: 'h0', holdout: { seed: '', contracts: {} } } },
+      { passed: false, sha: 'h1', findings: [finding({ key: 'mut:core', category: 'test', owner: 'implementer', scope: 'integration' })], failures: ['the mutation score is under the bar'], metrics: { required: ['baseline', 'mutation'], needs: {}, holdout_batches: [], base: 'h0', holdout: { seed: '', contracts: {} } } },
+      { passed: true, sha: 'h2', diff_patch: '/p/d2.patch', metrics: { required: ['baseline', 'mutation'], needs: {}, holdout_batches: [], base: 'h1', holdout: { seed: '', contracts: {} } } },
+      { passed: true, sha: 'h2', diff_patch: '/p/d2.patch', metrics: { required: ['baseline', 'mutation'], needs: {}, holdout_batches: [], base: 'h1', holdout: { seed: '', contracts: {} } } },
+    ],
+    claims: { 'review-adversary-l1-p2': [] },
+    fixes: [{ units: [unit('S-9.98', { fixes: ['mut:core'] })] }],
+  },
+  // The measured relay lost `metrics.needs` while the baseline asked for the security review:
+  // without the ask-again the run would read needs as {} and skip the review the tool asked
+  // for, with no word. Asked once more, answered whole, the security review runs and the round
+  // converges.
+  measuredLostNeeds: {
+    frame: { route: 'standard', first_release: false, required: ['baseline', 'adversarial'] },
+    gates: [
+      { passed: true, sha: 'h1', diff_patch: '/p/d1.patch', metrics: { required: ['baseline', 'mutation'], needs: { security: true }, holdout_batches: [], base: 'h0', holdout: { seed: '', contracts: {} } } },
+      { passed: true, sha: 'h1', diff_patch: '/p/d1.patch', lost: ['metrics.needs'], metrics: { required: ['baseline', 'mutation'], needs: { security: true }, holdout_batches: [], base: 'h0', holdout: { seed: '', contracts: {} } } },
+      { passed: true, sha: 'h1', diff_patch: '/p/d1.patch', metrics: { required: ['baseline', 'mutation'], needs: { security: true }, holdout_batches: [], base: 'h0', holdout: { seed: '', contracts: {} } } },
+    ],
+  },
+  // The measured relay lost `metrics.holdout_batches` and the ask-again is answered without it
+  // too: the relay refuses with the key named, and the reader reads that refusal as any
+  // refusal -- the run stops before any round with the relay's sentence.
+  measuredLostBatchesTwice: {
+    frame: { route: 'standard', first_release: false, required: ['baseline', 'adversarial'] },
+    gates: [
+      { passed: true, sha: 'h1', diff_patch: '/p/d1.patch', metrics: { required: ['baseline', 'mutation'], needs: {}, holdout_batches: [], base: 'h0', holdout: { seed: '', contracts: {} } } },
+      { passed: true, sha: 'h1', diff_patch: '/p/d1.patch', lost: ['metrics.holdout_batches'], metrics: { required: ['baseline', 'mutation'], needs: {}, holdout_batches: [], base: 'h0', holdout: { seed: '', contracts: {} } } },
+      { passed: true, sha: 'h1', diff_patch: '/p/d1.patch', lost: ['metrics.holdout_batches'], metrics: { required: ['baseline', 'mutation'], needs: {}, holdout_batches: [], base: 'h0', holdout: { seed: '', contracts: {} } } },
+    ],
+  },
+  // ORCH-1146 (r2-C1-1): the tool's own not-attempted refusal -- ok false, gate 'release', a
+  // commit, the gate job's own error, empty metrics -- names the gate and the commit and is a
+  // no answer, never a loss: the relay keeps it as it stands and asks no -lost call, and the
+  // reader ends the run with the tool's own sentence.
+  baselineNotAttempted: {
+    frame: { route: 'standard', first_release: false, required: ['baseline'] },
+    gates: [{ ok: false, error: 'the gate job failed', gate: 'release', sha: 'h1', metrics: {} }],
+  },
+  // The same not-attempted refusal at the measured relay, behind a whole passing baseline.
+  measuredNotAttempted: {
+    frame: { route: 'standard', first_release: false, required: ['baseline'] },
+    gates: [
+      { passed: true, sha: 'h1', diff_patch: '/p/d1.patch', metrics: { required: ['baseline', 'mutation'], needs: {}, holdout_batches: [], base: 'h0', holdout: { seed: '', contracts: {} } } },
+      { ok: false, error: 'the gate job failed', gate: 'release', sha: 'h1', metrics: {} },
+    ],
+  },
+  // ORCH-1147 (E4): a passed baseline that carries no findings key at all is read as it stands
+  // -- the ask-again's findings branch holds on a failed answer only -- so no -lost call is
+  // made and the round converges.
+  passedBaselineNoFindings: {
+    frame: { route: 'standard', first_release: false, required: ['baseline'] },
+    gates: [
+      { passed: true, sha: 'h1', lost: ['findings'], metrics: { required: ['baseline'], needs: {}, holdout_batches: [], base: 'h0', holdout: { seed: '', contracts: {} } } },
+    ],
+  },
+  // ORCH-1147 (E7): the measured answer's metrics.needs present but null is a loss the reader
+  // refuses for -- presence alone is not the object the predicate asks: asked once more,
+  // answered whole, the security review the baseline asked for runs and the round converges.
+  measuredLostNeedsNull: {
+    frame: { route: 'standard', first_release: false, required: ['baseline', 'adversarial'] },
+    gates: [
+      { passed: true, sha: 'h1', diff_patch: '/p/d1.patch', metrics: { required: ['baseline', 'mutation'], needs: { security: true }, holdout_batches: [], base: 'h0', holdout: { seed: '', contracts: {} } } },
+      { passed: true, sha: 'h1', diff_patch: '/p/d1.patch', metrics: { required: ['baseline', 'mutation'], needs: null, holdout_batches: [], base: 'h0', holdout: { seed: '', contracts: {} } } },
+      { passed: true, sha: 'h1', diff_patch: '/p/d1.patch', metrics: { required: ['baseline', 'mutation'], needs: { security: true }, holdout_batches: [], base: 'h0', holdout: { seed: '', contracts: {} } } },
+    ],
+  },
+  // ORCH-1147 (E6): the measured answer's metrics.needs present as a string is a loss too --
+  // the predicate asks an object, not any truthy value: asked once more, answered whole, the
+  // round goes on.
+  measuredLostNeedsString: {
+    frame: { route: 'standard', first_release: false, required: ['baseline', 'adversarial'] },
+    gates: [
+      { passed: true, sha: 'h1', diff_patch: '/p/d1.patch', metrics: { required: ['baseline', 'mutation'], needs: { security: true }, holdout_batches: [], base: 'h0', holdout: { seed: '', contracts: {} } } },
+      { passed: true, sha: 'h1', diff_patch: '/p/d1.patch', metrics: { required: ['baseline', 'mutation'], needs: 'security', holdout_batches: [], base: 'h0', holdout: { seed: '', contracts: {} } } },
+      { passed: true, sha: 'h1', diff_patch: '/p/d1.patch', metrics: { required: ['baseline', 'mutation'], needs: { security: true }, holdout_batches: [], base: 'h0', holdout: { seed: '', contracts: {} } } },
+    ],
+  },
+  // ORCH-1147 (E8): the measured answer's metrics.holdout_batches present but null, and present
+  // as a string, are each a loss the predicate asks once more for: answered whole, the round
+  // converges.
+  measuredLostBatchesNull: {
+    frame: { route: 'standard', first_release: false, required: ['baseline', 'adversarial'] },
+    gates: [
+      { passed: true, sha: 'h1', diff_patch: '/p/d1.patch', metrics: { required: ['baseline', 'mutation'], needs: {}, holdout_batches: [], base: 'h0', holdout: { seed: '', contracts: {} } } },
+      { passed: true, sha: 'h1', diff_patch: '/p/d1.patch', metrics: { required: ['baseline', 'mutation'], needs: {}, holdout_batches: null, base: 'h0', holdout: { seed: '', contracts: {} } } },
+      { passed: true, sha: 'h1', diff_patch: '/p/d1.patch', metrics: { required: ['baseline', 'mutation'], needs: {}, holdout_batches: [], base: 'h0', holdout: { seed: '', contracts: {} } } },
+    ],
+  },
+  measuredLostBatchesString: {
+    frame: { route: 'standard', first_release: false, required: ['baseline', 'adversarial'] },
+    gates: [
+      { passed: true, sha: 'h1', diff_patch: '/p/d1.patch', metrics: { required: ['baseline', 'mutation'], needs: {}, holdout_batches: [], base: 'h0', holdout: { seed: '', contracts: {} } } },
+      { passed: true, sha: 'h1', diff_patch: '/p/d1.patch', metrics: { required: ['baseline', 'mutation'], needs: {}, holdout_batches: 'b1', base: 'h0', holdout: { seed: '', contracts: {} } } },
+      { passed: true, sha: 'h1', diff_patch: '/p/d1.patch', metrics: { required: ['baseline', 'mutation'], needs: {}, holdout_batches: [], base: 'h0', holdout: { seed: '', contracts: {} } } },
+    ],
+  },
+  // ORCH-1147 (E13): two keys lost together, and the twice-lost sentence names the predicate's
+  // first -- metrics.needs is read before metrics.holdout_batches.
+  measuredLostNeedsAndBatchesTwice: {
+    frame: { route: 'standard', first_release: false, required: ['baseline', 'adversarial'] },
+    gates: [
+      { passed: true, sha: 'h1', diff_patch: '/p/d1.patch', metrics: { required: ['baseline', 'mutation'], needs: { security: true }, holdout_batches: [], base: 'h0', holdout: { seed: '', contracts: {} } } },
+      { passed: true, sha: 'h1', diff_patch: '/p/d1.patch', lost: ['metrics.needs', 'metrics.holdout_batches'], metrics: { required: ['baseline', 'mutation'], needs: { security: true }, holdout_batches: [], base: 'h0', holdout: { seed: '', contracts: {} } } },
+      { passed: true, sha: 'h1', diff_patch: '/p/d1.patch', lost: ['metrics.needs', 'metrics.holdout_batches'], metrics: { required: ['baseline', 'mutation'], needs: { security: true }, holdout_batches: [], base: 'h0', holdout: { seed: '', contracts: {} } } },
+    ],
+  },
+  // ORCH-1147 (E14): a failed answer that lost findings and metrics.required together names
+  // metrics.required in its twice-lost sentence -- the reader's metrics.required is read
+  // before the findings branch.
+  baselineLostFindingsAndRequiredTwice: {
+    frame: { route: 'standard', first_release: false, required: ['baseline'] },
+    gates: [
+      { passed: false, sha: 'h1', findings: [finding({ key: 'mut:core', category: 'test', owner: 'implementer', scope: 'integration' })], failures: ['the mutation score is under the bar'], lost: ['findings', 'metrics.required'], metrics: { required: ['baseline'], needs: {}, holdout_batches: [], base: 'h0', holdout: { seed: '', contracts: {} } } },
+      { passed: false, sha: 'h1', findings: [finding({ key: 'mut:core', category: 'test', owner: 'implementer', scope: 'integration' })], failures: ['the mutation score is under the bar'], lost: ['findings', 'metrics.required'], metrics: { required: ['baseline'], needs: {}, holdout_batches: [], base: 'h0', holdout: { seed: '', contracts: {} } } },
+    ],
+  },
   // A failed baseline round whose finding is gone in the passed round: the measured claim
   // resolves. The round's review runs (the frame asks adversarial; the passed baseline carries
   // the delta's patch) and its claims are empty: only the measurement can resolve the measured

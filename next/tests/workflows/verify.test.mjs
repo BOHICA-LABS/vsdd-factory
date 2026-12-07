@@ -372,7 +372,7 @@ test('v9: each case of usable(), a failed round\'s consequences, and M6', async 
     [{ ok: false, error: 'the baseline job died' }, 'blocked', /the baseline job died/],
     [{ ok: true, gate: 'wave', passed: true, sha: 'h1', metrics: { required: [] } }, 'failed', /The release gate's answer is unusable: the answer names no release gate\./],
     [{ ok: true, gate: 'release', passed: true, sha: '', metrics: { required: [] } }, 'failed', /no commit the run can measure at/],
-    [{ ok: true, gate: 'release', passed: true, sha: 'h1', metrics: { required: [], repos: { api: {} } } }, 'blocked', /The release gate answered for a hub: verify there is not built\./],
+    [{ ok: true, gate: 'release', passed: true, sha: 'h1', metrics: { required: [], repos: { api: {} }, needs: {}, holdout_batches: [] } }, 'blocked', /The release gate answered for a hub: verify there is not built\./],
   ]
   for (const [gate, word, re] of cases) {
     const run = await runVerify({
@@ -500,6 +500,161 @@ test('v9: each case of usable(), a failed round\'s consequences, and M6', async 
   assert.match(stuckHead.result.summary, /The head is still h1 after the fix round of round 1\./)
   assert.equal(EXISTS(stuckHead, 'baseline-r2'), true)
   assert.equal(EXISTS(stuckHead, 'baseline-r3'), false, 'no third round over one commit')
+})
+
+test('v19: the lost key of a relayed gate answer is asked for once more, and a loss twice is named (ORCH-552)', async () => {
+  // ORCH-552, the second sighting: the leg's three runs died unusable on the
+  // baseline's own answer, whose relay lost `metrics`; the landed worlds lose
+  // the key on a passing answer's relay only. A failed baseline is a yes
+  // answer still (r2-C1-1), so it asks the same question: once more, whole,
+  // and the run goes on -- the fix story and round 2. Lost twice, the relay's
+  // refusal is the reader's word for it (blocked), the loop stops before any
+  // round, and the close the stop opens carries the summary's sentence whole;
+  // the close's own answer is the run's status, as at every stop.
+  const run = await runVerify(SCENARIOS.baselineFailedLostMetrics)
+  held('v19 failed baseline lost metrics', run)
+  assert.equal(run.reasked.length, 0, JSON.stringify(run.reasked))
+  const baselines = (run.calls || []).filter((c) => /^ · baseline-r1(-lost)?$/.test(c.label || ''))
+  assert.equal(baselines.length, 2, JSON.stringify((run.calls || []).map((c) => c.label)))
+  assert.match(baselines[1].label, /· baseline-r1-lost$/)
+  assert.equal(EXISTS(run, 'new-fix-r1'), true, 'the failed baseline runs its fix round')
+  assert.equal(EXISTS(run, 'baseline-r2'), true, 'the run goes on to round 2')
+  assert.doesNotMatch(run.result.summary, /metrics\.required is no array/)
+  assert.equal(run.result.status, 'needs_human', run.result.summary)
+  const twice = await runVerify(SCENARIOS.baselineFailedLostTwice)
+  held('v19 lost twice', twice)
+  const asked = (twice.calls || []).filter((c) => /^ · baseline-r1(-lost)?$/.test(c.label || ''))
+  assert.equal(asked.length, 2, JSON.stringify((twice.calls || []).map((c) => c.label)))
+  assert.equal(twice.reasked.length, 0, JSON.stringify(twice.reasked))
+  assert.match(twice.result.summary, /^The clerk's relay lost metrics\.required\.$/)
+  assert.equal(EXISTS(twice, 'new-fix-r1'), false, 'no fix round after an unusable baseline')
+  assert.equal(EXISTS(twice, 'baseline-r2'), false, 'the run ends at the refused baseline')
+  // The close the stop opens is not sent out with --outcome failed: the refusal
+  // of a relayed answer is not the tool's verdict (the word 'blocked').
+  assert.equal(CLERK_LINES(twice).filter((l) => l.includes('checkpoint verify') && l.includes('--outcome failed')).length, 0)
+  // co-final-product-176-C1-1: the ask-again is sent with the same command as the
+  // first relay -- both carry `gate release --only baseline`, so the clerk answers the
+  // baseline question again, not the measured one.
+  const firstLine = baselines[0].prompt.split('\n').pop()
+  const againLine = baselines[1].prompt.split('\n').pop()
+  assert.match(firstLine, / gate release --only baseline --run /)
+  assert.equal(againLine, firstLine)
+  const twiceFirstLine = asked[0].prompt.split('\n').pop()
+  const twiceAgainLine = asked[1].prompt.split('\n').pop()
+  assert.match(twiceFirstLine, / gate release --only baseline --run /)
+  assert.equal(twiceAgainLine, twiceFirstLine)
+  // The same ask-again on every key a gate reader refuses a yes answer for (ORCH-552): the
+  // failed baseline's lost `findings`, the failed measured round's lost `findings`, the
+  // measured answer's lost `metrics.needs` with the security review needed. Each answers
+  // whole on the ask-again and the run goes on; the lost-twice holdout world's summary
+  // names the key, as the lost-twice metrics world above names its own.
+  const lostFindings = await runVerify(SCENARIOS.baselineFailedLostFindings)
+  held('v19 failed baseline lost findings', lostFindings)
+  assert.equal(lostFindings.reasked.length, 0, JSON.stringify(lostFindings.reasked))
+  const baseLF = (lostFindings.calls || []).filter((c) => /^ · baseline-r1(-lost)?$/.test(c.label || ''))
+  assert.equal(baseLF.length, 2, JSON.stringify((lostFindings.calls || []).map((c) => c.label)))
+  assert.match(baseLF[1].label, /· baseline-r1-lost$/)
+  assert.equal(EXISTS(lostFindings, 'new-fix-r1'), true, 'the failed baseline runs its fix round')
+  assert.equal(EXISTS(lostFindings, 'baseline-r2'), true, 'the run goes on to round 2')
+  assert.doesNotMatch(lostFindings.result.summary, /named no finding for the pass to answer/)
+
+  const measLost = await runVerify(SCENARIOS.measuredFailedLostFindings)
+  held('v19 failed measured lost findings', measLost)
+  assert.equal(measLost.reasked.length, 0, JSON.stringify(measLost.reasked))
+  const meas = (measLost.calls || []).filter((c) => /^ · measured-r1(-lost)?$/.test(c.label || ''))
+  assert.equal(meas.length, 2, JSON.stringify((measLost.calls || []).map((c) => c.label)))
+  assert.match(meas[1].label, /· measured-r1-lost$/)
+  assert.equal(EXISTS(measLost, 'new-fix-r1'), true, 'the failed measured round runs its fix round')
+  assert.equal(EXISTS(measLost, 'baseline-r2'), true, 'the run goes on to round 2')
+  assert.doesNotMatch(measLost.result.summary, /named no finding for the pass to answer/)
+
+  const lostNeeds = await runVerify(SCENARIOS.measuredLostNeeds)
+  held('v19 measured lost metrics.needs', lostNeeds)
+  assert.equal(lostNeeds.reasked.length, 0, JSON.stringify(lostNeeds.reasked))
+  const needsCalls = (lostNeeds.calls || []).filter((c) => /^ · measured-r1(-lost)?$/.test(c.label || ''))
+  assert.equal(needsCalls.length, 2, JSON.stringify((lostNeeds.calls || []).map((c) => c.label)))
+  assert.match(needsCalls[1].label, /· measured-r1-lost$/)
+  assert.equal(EXISTS(lostNeeds, 'review-security-reviewer-l1-p1'), true, 'the security review the baseline asked for runs')
+  assert.equal((lostNeeds.result.verdicts || [{}])[0].outcome, 'converged', JSON.stringify(lostNeeds.result.verdicts))
+
+  const lostBatches = await runVerify(SCENARIOS.measuredLostBatchesTwice)
+  held('v19 measured lost holdout_batches twice', lostBatches)
+  assert.equal(lostBatches.reasked.length, 0, JSON.stringify(lostBatches.reasked))
+  assert.match(lostBatches.result.summary, /^The clerk's relay lost metrics\.holdout_batches\.$/)
+  // ORCH-1146 (r2-C1-1): the tool's own not-attempted refusal -- ok false, gate 'release', a
+  // commit, empty metrics -- names the gate and the commit and is never asked again: the relay
+  // keeps it as it stands, the run ends with the tool's own error, and the close the stop opens
+  // goes out with no --outcome (blocked, not failed).
+  const refusedBase = await runVerify(SCENARIOS.baselineNotAttempted)
+  held('v19 baseline not attempted', refusedBase)
+  assert.equal(refusedBase.reasked.length, 0, JSON.stringify(refusedBase.reasked))
+  assert.equal((refusedBase.calls || []).filter((c) => /^ · baseline-r1(-lost)?$/.test(c.label || '')).length, 1,
+    JSON.stringify((refusedBase.calls || []).map((c) => c.label)))
+  assert.match(refusedBase.result.summary, /the gate job failed/)
+  assert.equal(CLERK_LINES(refusedBase).filter((l) => l.includes('checkpoint verify') && l.includes('--outcome')).length, 0)
+  const refusedMeas = await runVerify(SCENARIOS.measuredNotAttempted)
+  held('v19 measured not attempted', refusedMeas)
+  assert.equal(refusedMeas.reasked.length, 0, JSON.stringify(refusedMeas.reasked))
+  assert.equal((refusedMeas.calls || []).filter((c) => /^ · measured-r1(-lost)?$/.test(c.label || '')).length, 1,
+    JSON.stringify((refusedMeas.calls || []).map((c) => c.label)))
+  assert.match(refusedMeas.result.summary, /the gate job failed/)
+  assert.equal(CLERK_LINES(refusedMeas).filter((l) => l.includes('checkpoint verify') && l.includes('--outcome')).length, 0)
+  // ORCH-1147 (E4): a passed baseline that carries no findings key at all is not asked again --
+  // the findings branch holds on a failed answer only.
+  const passedNoFindings = await runVerify(SCENARIOS.passedBaselineNoFindings)
+  held('v19 passed baseline no findings key', passedNoFindings)
+  assert.equal(passedNoFindings.reasked.length, 0, JSON.stringify(passedNoFindings.reasked))
+  assert.equal((passedNoFindings.calls || []).filter((c) => /^ · baseline-r1(-lost)?$/.test(c.label || '')).length, 1,
+    JSON.stringify((passedNoFindings.calls || []).map((c) => c.label)))
+  assert.doesNotMatch(passedNoFindings.result.summary, /The clerk's relay lost/)
+  // ORCH-1147 (E7): metrics.needs present but null is asked for once more, and answered whole
+  // the run goes on -- the security review the baseline asked for runs.
+  const needsNull = await runVerify(SCENARIOS.measuredLostNeedsNull)
+  held('v19 measured lost needs, null', needsNull)
+  assert.equal(needsNull.reasked.length, 0, JSON.stringify(needsNull.reasked))
+  const needsNullCalls = (needsNull.calls || []).filter((c) => /^ · measured-r1(-lost)?$/.test(c.label || ''))
+  assert.equal(needsNullCalls.length, 2, JSON.stringify((needsNull.calls || []).map((c) => c.label)))
+  assert.match(needsNullCalls[1].label, /· measured-r1-lost$/)
+  assert.equal(EXISTS(needsNull, 'review-security-reviewer-l1-p1'), true, 'the security review the baseline asked for runs')
+  assert.equal((needsNull.result.verdicts || [{}])[0].outcome, 'converged', JSON.stringify(needsNull.result.verdicts))
+  // ORCH-1147 (E6): metrics.needs present as a string is asked for once more too -- the
+  // predicate asks an object, not any truthy value.
+  const needsString = await runVerify(SCENARIOS.measuredLostNeedsString)
+  held('v19 measured lost needs, a string', needsString)
+  assert.equal(needsString.reasked.length, 0, JSON.stringify(needsString.reasked))
+  const needsStringCalls = (needsString.calls || []).filter((c) => /^ · measured-r1(-lost)?$/.test(c.label || ''))
+  assert.equal(needsStringCalls.length, 2, JSON.stringify((needsString.calls || []).map((c) => c.label)))
+  assert.match(needsStringCalls[1].label, /· measured-r1-lost$/)
+  assert.equal(EXISTS(needsString, 'review-security-reviewer-l1-p1'), true, 'the security review the baseline asked for runs')
+  assert.equal((needsString.result.verdicts || [{}])[0].outcome, 'converged', JSON.stringify(needsString.result.verdicts))
+  // ORCH-1147 (E8): metrics.holdout_batches present but null, and present as a string, are each
+  // asked for once more, and answered whole the round converges.
+  const batchesNull = await runVerify(SCENARIOS.measuredLostBatchesNull)
+  held('v19 measured lost holdout_batches, null', batchesNull)
+  assert.equal(batchesNull.reasked.length, 0, JSON.stringify(batchesNull.reasked))
+  const batchesNullCalls = (batchesNull.calls || []).filter((c) => /^ · measured-r1(-lost)?$/.test(c.label || ''))
+  assert.equal(batchesNullCalls.length, 2, JSON.stringify((batchesNull.calls || []).map((c) => c.label)))
+  assert.match(batchesNullCalls[1].label, /· measured-r1-lost$/)
+  assert.equal((batchesNull.result.verdicts || [{}])[0].outcome, 'converged', JSON.stringify(batchesNull.result.verdicts))
+  const batchesString = await runVerify(SCENARIOS.measuredLostBatchesString)
+  held('v19 measured lost holdout_batches, a string', batchesString)
+  assert.equal(batchesString.reasked.length, 0, JSON.stringify(batchesString.reasked))
+  const batchesStringCalls = (batchesString.calls || []).filter((c) => /^ · measured-r1(-lost)?$/.test(c.label || ''))
+  assert.equal(batchesStringCalls.length, 2, JSON.stringify((batchesString.calls || []).map((c) => c.label)))
+  assert.match(batchesStringCalls[1].label, /· measured-r1-lost$/)
+  assert.equal((batchesString.result.verdicts || [{}])[0].outcome, 'converged', JSON.stringify(batchesString.result.verdicts))
+  // ORCH-1147 (E13): two keys lost together, the twice-lost sentence names the predicate's
+  // first -- metrics.needs is read before metrics.holdout_batches.
+  const needsAndBatches = await runVerify(SCENARIOS.measuredLostNeedsAndBatchesTwice)
+  held('v19 measured lost needs and batches twice', needsAndBatches)
+  assert.equal(needsAndBatches.reasked.length, 0, JSON.stringify(needsAndBatches.reasked))
+  assert.match(needsAndBatches.result.summary, /^The clerk's relay lost metrics\.needs\.$/)
+  // ORCH-1147 (E14): a failed answer that lost findings and metrics.required together names
+  // metrics.required -- the reader's metrics.required is read before the findings branch.
+  const findingsAndRequired = await runVerify(SCENARIOS.baselineLostFindingsAndRequiredTwice)
+  held('v19 baseline lost findings and required twice', findingsAndRequired)
+  assert.equal(findingsAndRequired.reasked.length, 0, JSON.stringify(findingsAndRequired.reasked))
+  assert.match(findingsAndRequired.result.summary, /^The clerk's relay lost metrics\.required\.$/)
 })
 
 test('v10: three rounds and the arbiter; claims fixed with the story\'s commit and no text', async () => {

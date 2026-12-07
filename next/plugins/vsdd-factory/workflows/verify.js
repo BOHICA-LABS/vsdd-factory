@@ -4792,19 +4792,35 @@ try {
   // release` prints no metrics, so a schema that required them would bury the gate's own error
   // under a relay loss -- an ok-false answer goes to the reader as it stands. The reader's own
   // conditions hold on a yes answer only (ORCH-552): one that names the release gate and its
-  // commit, yet whose metrics.required is no array, is asked for once more through the relay's
-  // one retry; lost twice, the answer comes back refused with the lost key named, which the
-  // reader reads as any refusal. An answer that fails the reader on other grounds -- no gate
-  // named, no commit -- is the clerk's invention or the tool's worst day: the reader's own
-  // verdict on it stands, and no key is asked for.
+  // commit is asked for once more through the relay's one retry when the relay lost a key a
+  // reader refuses for -- metrics.required (the one reader), findings on a failed answer (the
+  // failed baseline's as the failed measured round's), metrics.needs and
+  // metrics.holdout_batches (the measured answer's, each read against the baseline's). Lost
+  // twice, the answer comes back refused with the lost key named, which the reader reads as
+  // any refusal. An answer that fails the reader on other grounds -- no gate named, no
+  // commit -- is the clerk's invention or the tool's worst day: the reader's own verdict on
+  // it stands, and no key is asked for.
   const askGate = async (name, only) => {
-    const lost = (x) => x && x.ok && x.gate === 'release' && safe(x.sha) &&
-      !Array.isArray(x.metrics && x.metrics.required)
+    // The first key a reader of a yes answer refuses for and the relay lost (ORCH-552), in
+    // the order the readers refuse them. findings is asked for on a failed answer only, and
+    // one that is present but empty is the reader's own word (no finding to answer), not a
+    // loss. needs and holdout_batches stand on every answer the tool prints; a lost one
+    // silently skips the reviews the tool asked for or draws the wrong holdout.
+    const lost = (x) => {
+      if (!x || !x.ok || x.gate !== 'release' || !safe(x.sha)) return ''
+      if (!Array.isArray(x.metrics && x.metrics.required)) return 'metrics.required'
+      if (x.passed !== true && !Array.isArray(x.findings)) return 'findings'
+      if (!(x.metrics && x.metrics.needs && typeof x.metrics.needs === 'object')) return 'metrics.needs'
+      if (!Array.isArray(x.metrics && x.metrics.holdout_batches)) return 'metrics.holdout_batches'
+      return ''
+    }
     let g = await relay(name, '', GATE(only), S_GATE, 'Gate')
-    if (lost(g)) {
+    let lk = lost(g)
+    if (lk) {
       g = await relay(`${name}-lost`, '', GATE(only), S_GATE, 'Gate')
-      if (lost(g)) {
-        g = { ...emptyOf(S_GATE), ok: false, error: 'The clerk\'s relay lost metrics.required.' }
+      lk = lost(g)
+      if (lk) {
+        g = { ...emptyOf(S_GATE), ok: false, error: `The clerk's relay lost ${lk}.` }
       }
     }
     return g
@@ -4893,10 +4909,11 @@ try {
     waived: s.waived || [], holder: true, direct,
     review: async (k, claims) => {
     if (stopped) return { ok: false }
-    // The baseline relay is held to the schema that requires what the one
-    // reader reads (ORCH-552): a yes answer that lost `metrics.required` is
-    // asked for once more, the lost key named, and never reaches the reader;
-    // a refusal goes to the reader as it stands (r2-C1-1).
+    // The baseline relay is held to the schema that requires what the one reader
+    // reads (ORCH-552): a yes answer that lost a reader's key -- metrics.required, findings
+    // on a failed answer, metrics.needs, metrics.holdout_batches -- is asked for once more,
+    // the lost key named, and never reaches the reader; a refusal goes to the reader as it
+    // stands (r2-C1-1).
     const b = await askGate(`baseline-r${k}`, 'baseline')
     let bad = usable(b)
     if (bad) return stop(bad.word, bad.why)

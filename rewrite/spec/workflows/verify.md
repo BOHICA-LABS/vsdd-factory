@@ -40,9 +40,9 @@ empty: the run is the cycle's. The commit the reviews account to is the round ba
 
 - Step and agent: `baseline-r<k>`: clerk running `vsdd gate release --only baseline`
   ([[command:gate-release]]). The relay hands the gate-result schema; a yes answer that names the
-  release gate and its commit but whose metrics.required is no array is asked for once more, a
-  refusal is read as it stands, and an answer lost twice is read as a refusal that names
-  metrics.required.
+  release gate and its commit but lost a key a reader refuses for (`metrics.required`; `findings`
+  on a failed answer; `metrics.needs`; `metrics.holdout_batches`) is asked for once more, a
+  refusal is read as it stands, and an answer lost twice is read as a refusal that names the key.
 - Runs: every round, first, alone.
 - Blocking when: as [[command:gate-release]] defines it.
 
@@ -51,10 +51,10 @@ empty: the run is the cycle's. The commit the reviews account to is the round ba
 - Step and agent: `measured-r<k>`: one clerk running `vsdd gate release`, which runs every measured
   check that is due as one job: `formal` (for every verification property in scope whose module
   changed), `perf` (when budgets are configured), `ui` (UI products). The checks run in parallel
-  inside the tool; `--only <check>` selects one. The relay hands the gate-result schema; a yes
-  answer that names the release gate and its commit but whose metrics.required is no array is asked
-  for once more, a refusal is read as it stands, and an answer lost twice is read as a refusal that
-  names metrics.required.
+  inside the tool; `--only <check>` selects one. Its relay is held as the baseline's: a yes answer
+  that lost one of those keys is asked for once more, a refusal is read as it stands, and an
+  answer lost twice is read as a refusal that names the key; the measured answer's
+  `metrics.needs` and `metrics.holdout_batches` are read against the baseline's.
 - Runs: beside the reviewers, after the baseline passes. A failed measured check drops the round's
   reviews, as the tool reads a failed round.
 - Blocking when: as [[command:gate-release]] defines it.
