@@ -16874,5 +16874,65 @@
   "where": "the run wf_20f3d1e6-117 (task wpg7d3llh) of the further pass co-final-product-210-r2: two passes, four agents, four transcripts; the scan: U/.check/co-final-product-210-r2-report/out/run-commands.txt",
   "problem": "PROCESS, NO LINE OF THE PRODUCT. The run's agents gave 319 shell commands (103, 69, 72 and 75 a transcript). (1) The first fixer ran an import probe without -B in the unit's worktree, which left two __pycache__ folders under next/plugins; its whole line then read ONE FAILED (tests/lint/test_check.py::TestRepositoryChecks::test_every_registered_check), which it traced to them. It removed them first with `find <the worktree>/next/plugins -name __pycache__ -type d -print -delete`, a removal fed by a search (the bare word find, at 19:19:49 UTC), which removes nothing that is not empty, and then by their two exact paths with rm -rf (19:20:44); the test passed alone afterwards and the report's own line of the worktree reads 1963 passed with no such folder. (2) The second fixer waited in an until loop on `pgrep -f \"test_slot.py -- uv run\"` and on `ps aux` searched for a test's name: a search of the process table by command line, which can see another session's line and wait on it; nothing was signalled. (3) Six until loops and twenty-one sleeps. (4) The first fixer's summary gave figures of a tree it did not keep (27 of 34 and 10 of 12 said); the first confirmer measured 17 and 9 on the pass's first mark and the second fixer corrected the record. NOT FOUND in any of the four transcripts: a real claude program (the one hit is the making of the refusing stand-ins), docker, tmux, a git clone, a copied worktree (one cp -r of a folder of an own export), git config, git remote, a signal to any process, a pytest line of a file or more outside the queue (31 calls of the queue), a fixed-name file under /tmp, --help to a tool. Each agent made one temp root with mktemp and queued it for the bounded remover; all four are gone.",
   "proposed_resolution": "No change of the product. For the notes of later rounds, if the orchestrating session wants it said again: an import probe of the product runs with -B (or PYTHONDONTWRITEBYTECODE=1) in an export, never in the worktree; a wait asks for the agent's own output file or its own child, never the process table by a command line."
+ },
+ {
+  "id": "ORCH-1341",
+  "origin": "the report of co-final-product-136 (task wu1f5nvva, run wf_1148eeda-268), taken by a fork of the orchestrating session on 2026-12-07 (U/.orch/co-final-product-136-join/README-report.txt)",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "process"
+  ],
+  "where": "the run wf_1148eeda-268 (round co-final-product-136, four agents, 349 Bash commands), read from the run's transcripts (the counts: U/.check/co-final-product-136-report/transcripts-scan.txt)",
+  "problem": "PROCESS, NO LINE OF THE PRODUCT: (1) six pytest lines of a file or more were started outside the queue (rewrite/tools/test_slot.py): the second confirmer ran the round's whole line once outside the queue with its output in the session's scratchpad, the others ran in clones; (2) three clones were made with --local, two of them by the second confirmer without --no-hardlinks under a bare mktemp root; (3) 19 until loops where the notes ask one wait and a look; (4) 13 rm -rf of own roots, each by its exact path. NOT FOUND in the 349 commands: a real claude program, docker, tmux, a copied worktree, a removal by pattern, a tool given --help. No signal and no removal in the unit's changed lines takes its target from a record: the added lines of the four product files and of the round's test file hold no os.kill, killpg, rmtree, rmdir, unlink or remove. BESIDE THE RUN: README-launch.txt of this join folder says round co-final-product-65 is never cut beside this round; it was at work from 14:42 while this round ran (it holds test_fix_toolchain_source_catch_all.py and its table, which this unit does not change, so nothing met).",
+  "proposed_resolution": "No round. The notes of later rounds keep saying it: every pytest line of a file or more goes through the queue, the confirmer's too; a clone is made with --no-hardlinks under the agent's one temp root; one wait and a look, never an until loop."
+ },
+ {
+  "id": "ORCH-1342",
+  "origin": "the report of co-final-product-136 (task wu1f5nvva, run wf_1148eeda-268), taken by a fork of the orchestrating session on 2026-12-07 (U/.orch/co-final-product-136-join/README-report.txt)",
+  "severity": "major",
+  "on_slice_path": false,
+  "packages": [
+   "S1"
+  ],
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/toolchain.py::_classes_a_file (its walk takes every entry that is neither a folder nor a link as a file of the class; the literal stem asks start.is_file() and is right); rewrite/spec/artifacts/toolchain.md (the sentence this round added: \"the line waits until a regular file of the class exists under the project's root\")",
+  "problem": "A SOURCE CLASS WHOSE ONLY ENTRY IS A FIFO OR A SOCKET IS APPLIED, AND THE SOURCE WALL OPENS (the base's own: equal on the base f897b410 and on the mark 130f669c; the class of ORCH-1071, which was the same for links). Measured through toolchain plan, toolchain apply and the real hook (the worlds fifo and special-socket of U/.check/co-final-product-136-report/tools/myworlds.py): the planned [paths].source line is applied over the catch-all though no regular file of the class exists, and the callers holdout-evaluator and scenario-reviewer then read lib/core.py (exit 0), which the catch-all had refused (read-walls/class_denied). The page's sentence of this round says \"a regular file\", which the product does not keep for these two kinds. Off the path of ordinary use (a project whose planned source class holds a special file and no regular one).",
+  "proposed_resolution": "For the close-out, a product round of one condition, tests first: in the walk an entry counts only where it is a regular file (entry.is_file(follow_symlinks=False)), as the literal stem already asks; one test for each of the two kinds through the plan and the real hook, and a row of breaks. The page's sentence then stands as written."
+ },
+ {
+  "id": "ORCH-1343",
+  "origin": "the report of co-final-product-136 (task wu1f5nvva, run wf_1148eeda-268), taken by a fork of the orchestrating session on 2026-12-07 (U/.orch/co-final-product-136-join/README-report.txt)",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "S1"
+  ],
+  "where": "next/plugins/vsdd-factory/py/vsdd/project.py::path_class and ::compiled_class_globs (this round's change: the globs of every class are compiled before the first class is asked)",
+  "problem": "THE WALLS' CLASS READER RAISES WHERE THE BASE ANSWERED, FOR A [paths] TABLE THE LOADER NEVER PASSES (the round's own). Handed a configuration whose LATER class holds a value that is no list (tests a list, source a number), path_class answered `tests` for a tests file on the base and raises TypeError on the mark. Measured: 2 of 22 odd-shape cells of U/.check/co-final-product-136-report/tools/pathclass.py; the 216 hub cells and the 39 single cells of loaded shapes are equal. No loaded file reaches it: config.py refuses such a table at the load and hooks/paths.py hands path_class the loaded configuration.",
+  "proposed_resolution": "For the close-out, small: compiled_class_globs passes a value that is no list over as the base's loop did, with one test of the odd shape; or the row is closed as accepted with the loader's refusal named as the reason."
+ },
+ {
+  "id": "ORCH-1344",
+  "origin": "the report of co-final-product-136 (task wu1f5nvva, run wf_1148eeda-268), taken by a fork of the orchestrating session on 2026-12-07 (U/.orch/co-final-product-136-join/README-report.txt)",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "S1"
+  ],
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/toolchain.py::_classes_a_file; next/tests/unit/co_final_product_71_breaks.json; the further look's table brought level with the mark: U/.check/co-final-product-136-report/tools/look-breaks-leveled-on-the-mark.json (37 rows: 28 held, 9 not held); the plays: U/.check/co-final-product-136-report/look-not-held-played.txt",
+  "problem": "FOUR LINES OF THE HOLD-BACK THAT NO TEST HOLDS (tests; the product's lines are right). Of the nine breaks of the further look that the round's tests do not hold, five are equivalent: K06 and K17 (the two landed rows the round dropped: 0 of 46 worlds and 0 of 150 file-for-file cases differ, the four test files read 309 passed under each), K23 (the line before it passes every link over), K04 (the one caller hands the planned table with the source line already set), K31 (a `..` part is refused at the plan and a `.` part matches no path as written; four worlds). FOUR ARE GAPS: (1) K10, A GUARD'S LINE: with `.factory` taken out of the walk's prune, the world k10-plain-state-below (the class's only file stands in a plain folder named .factory below the root: sub/.factory/x.py, the planned glob sub/**) is APPLIED where the base and the mark hold the line back; no test fails. (2) K34: with the backslash no longer read as a separator in a glob's stem, a folder literally named a\\b is applied where the base and the mark hold its line back for ever (the careful side and the base's own; a class of such a folder can never be applied, and no page says so). (3) K05 and (4) K01h, the hub's judgment (path_class asked with the project's root, and with the planned table): no test fails under either and none of my eight hub worlds tells them apart; their weight is not measured.",
+  "proposed_resolution": "For the close-out's test pass: a test and a row for K10 (the world above); for K34 a test and a row, or a sentence in rewrite/spec/artifacts/toolchain.md that a backslash in a glob is read as a separator; for K05 and K01h either a hub world that tells each apart, with its row, or the proof that each is equivalent, and then the line is made simpler."
+ },
+ {
+  "id": "ORCH-1345",
+  "origin": "the report of co-final-product-136 (task wu1f5nvva, run wf_1148eeda-268), taken by a fork of the orchestrating session on 2026-12-07 (U/.orch/co-final-product-136-join/README-report.txt)",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "S1"
+  ],
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/toolchain.py::_classes_a_file (the hub's branch, which asks vsdd.project.path_class of each file); the world hub-planned-tests-claims of U/.check/co-final-product-136-report/tools/myworlds.py",
+  "problem": "SEEN AND NOT SETTLED (equal on the base and on the mark, so no matter of this round): AT A HUB A PLANNED [paths].tests THAT CLAIMS EVERY FILE THE PLANNED SOURCE GLOB MATCHES DOES NOT HOLD THE SOURCE LINE BACK. The world: a hub of two members with no paths of their own, a toolchain file with tests = [\"api/**\"] and source = [\"api/**\"]: the plan reads pending and the apply writes source = [\"api/**\"]. In a single project the same file holds the line back (the test of ORCH-915 (iii): a source glob that matches test files alone). At a hub path_class reads the member's view of the configuration it is handed. I did not settle whether the member's view rightly leaves a planned top-level tests class out, or whether the hold-back misses a class of higher precedence there.",
+  "proposed_resolution": "For the close-out, a read first: what the member's view of a planned top-level [paths] table is meant to be (rewrite/spec/config/paths.md and the hub's page). Then either a sentence in the page with a test that pins the answer, or a product round, and the severity is read again."
  }
 ]

@@ -7759,3 +7759,9 @@ fix-selftest-fail-form-shape  own  next/tests/unit/test_fix_selftest_fail_form_s
 fix-selftest-fail-form-shape  hunk next/plugins/vsdd-factory/py/vsdd/cli/cmd_hooks.py
 fix-selftest-fail-form-shape  hunk next/tests/unit/test_co_final_product_35_round.py
 fix-selftest-fail-form-shape  hunk next/tests/unit/co_final_product_35_breaks.json
+
+# co-final-product-136: FOUR FILES THE ROUND'S SECOND PASS CHANGED OFF THE UNIT'S LINES (sh rewrite/tools/unit.sh scope co-final-product-136 names each OUTSIDE; written at 16:34 on 2026-12-07 by the fork that took the round's report). The first confirmer's entries asked for them: co-final-product-136-C1-5 (the precedence gets one home: vsdd.project.compiled_class_globs, which path_class and the hold-back both read: 38 lines of project.py) and co-final-product-136-C1-4 (one sentence each on three pages that no longer said what the code does). The round's notes said a file off the lines is named and left; the second fixer changed them and said so. MEASURED BY THE REPORT: path_class answers on the mark as on the base in 155,520 file judgments of 640 configurations, 216 cells of a hub with two members and 39 of a single project; the three sentences are true of the mark but for two words of the first (see README-report.txt point 6). NOBODY ELSE HOLDS ONE OF THE FOUR (python3 -B U/.orch/sweeps/holders_of.py at 15:58: this unit's worktree alone, no path line). THE STACK'S TOP CHANGED project.py SINCE THE UNIT'S BASE (one level, 154 lines in another function): the unit's hunk merges three ways with no stop (README-report.txt point 5). Add with python3 -B U/.orch/add_paths.py 3 <this file>, then rename it paths-added-at-the-report.txt; scope is then silent.
+co-final-product-136  hunk next/plugins/vsdd-factory/py/vsdd/project.py
+co-final-product-136  hunk rewrite/spec/artifacts/toolchain.md
+co-final-product-136  hunk rewrite/spec/commands/status.md
+co-final-product-136  hunk rewrite/spec/config/paths.md
