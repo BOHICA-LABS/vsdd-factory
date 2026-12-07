@@ -969,3 +969,57 @@ def test_the_file_check_takes_the_relative_globs(value):
         member = (COMMANDS_ONLY + f"\n[[repo]]\nname = \"sub\"\n"
                   f"[repo.paths]\n{cls} = ['{value}']\n")
         assert file_refusal(member) == "", (cls, value)
+
+
+#: ORCH-917: the lists the mixed-list case gives the file's check — two
+#: and of three members, the one absolute member first, in the middle and
+#: last (in a list of two there is no middle). Every other member is a
+#: clean relative glob, so the refusal hangs on the ONE absolute member,
+#: whichever seat it sits in.
+MIXED_LISTS = (
+    # two members, the absolute one first
+    ("/tally/**", "tally/**"),
+    # two members, the absolute one last
+    ("tally/**", "/tally/**"),
+    # three members, first
+    ("/tally/**", "tally/**", "docs/*.md"),
+    # three members, middle
+    ("tally/**", "/tally/**", "docs/*.md"),
+    # three members, last
+    ("tally/**", "docs/*.md", "/tally/**"),
+)
+
+
+@pytest.mark.parametrize("members", MIXED_LISTS)
+@pytest.mark.parametrize("placement", ("top", "member"))
+def test_the_file_check_refuses_a_list_with_one_absolute_member(
+        placement, members):
+    """ORCH-917: a ``[paths]`` list that holds ONE absolute member among
+    relative ones refuses the file whole — the fault is read in any member,
+    first, middle or last, of a list of two or of three, in the top table
+    and in a member's entry. The sentence names the key (and the entry),
+    never the value as typed (D33-21). OLD: every matrix test of this file
+    gave its ``[paths]`` value as a list of one member, so with ``any``
+    read as ``all`` in ``config.absolute_path_faults`` the whole round's
+    three test files passed (189 of 189) and the line stood guarded by no
+    test."""
+    from vsdd.state.toolchain import file_refusal
+
+    listing = ", ".join(f"'{one}'" for one in members)
+    expected = (
+        "[paths].source holds an absolute path: a path class holds globs "
+        "relative to the project's root; the file is refused whole (D9)"
+    )
+    body = COMMANDS_ONLY + f"\n[paths]\nsource = [{listing}]\n"
+    if placement == "member":
+        body = (COMMANDS_ONLY + "\n[[repo]]\nname = \"sub\"\n"
+                f"[repo.paths]\nsource = [{listing}]\n")
+        expected = (
+            "[[repo]] sub: [paths].source holds an absolute path: a path "
+            "class holds globs relative to the project's root; the file is "
+            "refused whole (D9)"
+        )
+    answer = file_refusal(body)
+    assert answer == expected, (body, answer)
+    for one in members:  # never the value as typed
+        assert one not in answer, (one, answer)

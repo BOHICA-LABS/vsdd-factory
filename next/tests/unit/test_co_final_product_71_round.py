@@ -31,7 +31,6 @@ The break rows of this round live beside this file, in
 from __future__ import annotations
 
 import json
-import shlex
 import subprocess
 import tomllib
 from pathlib import Path
@@ -376,14 +375,24 @@ def test_status_doctor_and_config_set_with_an_absolute_value(tmp_path):
 
     def run(*args):
         # config set is person-only (decision 2): a terminal's standard
-        # input is part of that, so the call runs under a pty
+        # input is part of that, so the call's standard input is a pty's
+        # slave end, the house way (test_config_set_cmd.py::_run_bin) — no
+        # program named `script`, whose BSD form on macOS takes no -c
+        # (ORCH-1067)
         argv = [str(LAUNCHER), "-C", str(root), *args]
         if args and args[0] == "config":
-            return subprocess.run(
-                ["script", "-qec", " ".join(shlex.quote(a) for a in argv),
-                 "/dev/null"],
-                capture_output=True, text=True, env=env,
-            )
+            import os
+            import pty
+
+            master, slave = pty.openpty()
+            try:
+                return subprocess.run(
+                    argv, capture_output=True, text=True, env=env,
+                    stdin=slave,
+                )
+            finally:
+                os.close(master)
+                os.close(slave)
         return subprocess.run(argv, capture_output=True, text=True, env=env)
 
     status = run("status")
@@ -585,6 +594,299 @@ def test_an_unreadable_folder_is_skipped_not_refused(tmp_path):
         assert _source(root) == ["**"], _source(root)
     finally:
         locked.chmod(stat.S_IRWXU)
+
+
+# ------------- the conditions the C1-1 fix added (the close-out's C2-1) ----
+
+
+def test_the_literal_stem_file_asks_the_precedence(tmp_path):
+    """co-final-product-71-C2-1 (1): the literal-stem branch judges the
+    stem file's CLASS too (the ``and path_class(...) == "source"`` clause),
+    not the regex alone. A source glob with no wildcard part whose file the
+    tests class claims first (higher precedence) classes no file of the
+    class through the branch as well: the line waits, the catch-all stands
+    and the source wall of the callers denied source stays shut. OLD: with
+    the clause out the branch answered on the regex alone, the line was
+    applied over the catch-all, and a source class that classes no file as
+    source opened the wall (the wildcard shape's pin,
+    test_the_hold_back_asks_the_precedence, held the branch's literal shape
+    by nothing)."""
+    from tests.unit._repo import set_keys
+    from vsdd.state.toolchain import toolchain_apply, toolchain_plan
+
+    root = sup.make(tmp_path / "literal-precedence")
+    set_keys(root, "paths", source=["**"], tests=["tests/**"])
+    (root / "tests").mkdir(exist_ok=True)
+    (root / "tests" / "test_a.py").write_text("X = 1\n", encoding="utf-8")
+    (root / "lib").mkdir()
+    (root / "lib" / "core.py").write_text("X = 1\n", encoding="utf-8")
+    _write_toolchain(
+        root,
+        '[paths]\ntests = ["tests/**"]\nsource = ["tests/test_a.py"]\n')
+    spp.approve_spec(root, standing=True)
+
+    plan = toolchain_plan(root)
+    assert plan["state"] == "current", plan
+    assert plan.get("waited") == [PLACEHOLDER_NOTE], plan
+    assert all(row.get("key") != "source" for row in plan["lines"]), (
+        plan["lines"])
+    applied = toolchain_apply(root)
+    assert applied["state"] == "current", applied
+    assert _source(root) == ["**"], _source(root)
+    # the wall stays shut: the catch-all classes lib/core.py source, so the
+    # callers denied source are refused it (measured exit 10 on the mark)
+    for agent in (EVALUATOR, SCENARIO):
+        refused = _fire(root, agent, f"cat {root}/lib/core.py")
+        assert refused["exit"] != 0, (agent, refused)
+        assert "read-walls/class_denied" in refused["first_line"], refused
+
+
+def test_an_unreadable_folder_does_not_stop_the_walk(tmp_path):
+    """co-final-product-71-C2-1 (2): the OSError arm of the walk SKIPS the
+    folder it cannot read and goes on — a later start whose file the class
+    names is still seen, and the line is applied as on the base. OLD: with
+    the arm's ``continue`` a ``return False``, the first unreadable folder
+    ended the walk, a later start was never reached, and the class read as
+    empty (the line waited for ever;
+    test_an_unreadable_folder_is_skipped_not_refused pins only 'not
+    refused', not that the walk carries on)."""
+    import os
+    import stat
+
+    from tests.unit._repo import set_keys
+    from vsdd.state.toolchain import toolchain_apply, toolchain_plan
+
+    if hasattr(os, "geteuid") and os.geteuid() == 0:
+        pytest.skip("an unreadable folder cannot be arranged as root")
+
+    root = sup.make(tmp_path / "walk-on")
+    set_keys(root, "paths", source=["**"])
+    (root / "a").mkdir()
+    locked = root / "a" / "locked"
+    locked.mkdir()
+    locked.chmod(0)
+    (root / "b").mkdir()
+    (root / "b" / "x.py").write_text("X = 1\n", encoding="utf-8")
+    _write_toolchain(root, '[paths]\nsource = ["a/**", "b/**"]\n')
+    spp.approve_spec(root, standing=True)
+    try:
+        plan = toolchain_plan(root)
+        rows = [(row["value"], row.get("note")) for row in plan["lines"]
+                if row.get("key") == "source"]
+        assert rows == [(
+            ["a/**", "b/**"], "replaces the catch-all init wrote")], plan
+        assert not plan.get("waited"), plan
+        applied = toolchain_apply(root)
+        assert applied["state"] == "applied", applied
+        assert _source(root) == ["a/**", "b/**"], _source(root)
+    finally:
+        locked.chmod(stat.S_IRWXU)
+
+
+class _OrderedListing(list):
+    """A directory listing that answers both to ``with os.scandir(...)``
+    (the walk's form) and to plain iteration (whatever else reads folders
+    while the patch stands)."""
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        return False
+
+
+def _loaded_factory(root):
+    """The loaded configuration data of the project's ``factory.toml`` —
+    the ``data`` the application itself passes into the walk."""
+    from vsdd.config import load as load_config
+
+    config = load_config(Path(root) / ".factory" / "factory.toml")
+    return getattr(config, "data", config)
+
+
+def _walkable_files(root):
+    """Every readable file under ``root``, pruned as the walk prunes:
+    git's folder, the state directory and nested worktrees."""
+    import os
+
+    stack = [Path(root)]
+    while stack:
+        here = stack.pop()
+        try:
+            with os.scandir(here) as dot:
+                entries = sorted(dot, key=lambda one: one.name)
+        except OSError:
+            continue
+        for entry in entries:
+            if entry.is_dir(follow_symlinks=False):
+                if entry.name in (".git", ".factory") or os.path.exists(
+                    os.path.join(entry.path, ".git")
+                ):
+                    continue
+                stack.append(Path(entry.path))
+                continue
+            yield Path(entry.path)
+
+
+def _classes_a_file_oracle(root, globs, data, planned):
+    """The same judgment, walked from the files alone: every readable file
+    of the project is asked ``vsdd.project.path_class`` under the synthetic
+    configuration — the planned ``[paths]`` with the source class taken
+    from ``globs`` — and the oracle answers ``True`` when any file of the
+    class answers. It knows nothing of starts, stacks or literal stems."""
+    from vsdd.project import path_class
+
+    synthetic = dict(data)
+    synthetic["paths"] = dict(planned)
+    synthetic["paths"]["source"] = list(globs)
+    for path in _walkable_files(root):
+        if path_class(str(path), root=str(root), config=synthetic) == "source":
+            return True
+    return False
+
+
+_WALK_CASES = (
+    # (id, the planned source globs, the seat of the claiming tests class —
+    # in factory.toml too ("loaded"), or only in the planned table
+    # ("planned") —, the seat of the folder that cannot be read, the
+    # answer the construction itself dictates). The walk's own files stand
+    # under tally/ and out/, folders the base project of the fixture never
+    # plants files in: with src/** or ** the base tree's own src/module.py
+    # or top-level files answer first, and the unreadable folder's seat
+    # would never be reached.
+    ("literal-loaded-none", ("tests/test_a.py",), "loaded", "none", False),
+    ("literal-planned-none", ("tests/test_a.py",), "planned", "none", False),
+    # the further look of the same repair: a literal that names no file, a
+    # literal file beside a glob that does not match it, a literal part
+    # behind a wildcard, and files the walk prunes (git's own folder, a
+    # folder that is a work tree of its own)
+    ("literal-missing", ("absent.py",), "loaded", "none", False),
+    ("literal-second-glob", ("tally/pkg/x.py", "nothing/**"), "loaded",
+     "none", True),
+    ("wildcard-then-literal", ("tally/*/x.py",), "loaded", "none", True),
+    ("git-folder-pruned", ("**/HEAD",), "loaded", "none", False),
+    ("nested-tree-pruned", ("**/n.txt",), "loaded", "none", False),
+    # the second form of the repair (its independent confirmation of
+    # 2026-12-07): four worlds in which a break the first look called not
+    # owed opens the wall — a second start inside git's folder, a literal
+    # of the state directory read against that directory's own work tree,
+    # and a nested work tree's file that a glob of the root names
+    ("starts-collapse-to-the-root", ("*.nomatch", ".git/**"), "loaded",
+     "none", False),
+    ("literal-in-the-state-directory",
+     (".factory/factory.toml", "factory.toml"), "loaded", "none", False),
+    ("nested-tree-walk-prefilter", ("nest/*.nomatch", "n.txt"), "loaded",
+     "none", False),
+    ("nested-tree-literal-prefilter", ("nest/n.txt/*", "n.txt"), "loaded",
+     "none", False),
+    ("wildcard-loaded-none", ("tally/**",), "loaded", "none", True),
+    ("wildcard-planned-none", ("tally/**",), "planned", "none", True),
+    # the wildcard shape whose files the claiming class claims: the seat
+    # factor reaches the walk branch too (the repair of
+    # co-final-product-127-C1-1 after its second confirmation)
+    ("wildcard-claimed-loaded-none", ("tests/**",), "loaded", "none", False),
+    ("wildcard-claimed-planned-none", ("tests/**",), "planned", "none",
+     False),
+    ("wildcard-loaded-beside", ("tally/**",), "loaded", "beside", True),
+    ("wildcard-planned-beside", ("tally/**",), "planned", "beside", True),
+    ("wildcard-loaded-elsewhere", ("tally/**", "out/**"), "loaded",
+     "elsewhere", True),
+    ("wildcard-planned-elsewhere", ("tally/**", "out/**"), "planned",
+     "elsewhere", True),
+    ("catch-all-loaded-none", ("**",), "loaded", "none", True),
+    ("catch-all-planned-none", ("**",), "planned", "none", True),
+)
+
+
+@pytest.mark.parametrize(
+    "case,globs,seat,locked,expected",
+    _WALK_CASES,
+    ids=[one[0] for one in _WALK_CASES],
+)
+def test_the_walk_answers_as_the_classes_of_the_project_do(
+    tmp_path, monkeypatch, case, globs, seat, locked, expected
+):
+    """co-final-product-127-C1-1: the walk of ``_classes_a_file`` is judged
+    differentially, against an oracle walked from the files alone, across
+    three crossings: the glob shape (a literal file stem, a wildcard stem,
+    the root catch-all), the seat of the claiming class of higher precedence
+    (in ``factory.toml`` as well, or only in the planned table the toolchain
+    file carries), and the seat of a folder that cannot be read (none; a
+    sibling of the classed file under the same start, with the listing
+    order fixed by patching ``os.scandir`` so the locked folder comes last
+    and is popped first; or a start of its own). The chosen cases of the
+    round co-final-product-71-C2-1 kept two breaks standing, both measured
+    green over 243 passing tests on the mark f546dcfe on 2026-12-06: the
+    literal stem judged under the loaded configuration instead of the
+    synthetic one (there factory.toml carried the tests row too, so loaded
+    and planned agreed), and the OSError arm emptying the walk's stack with
+    ``break`` instead of skipping the folder (there the locked folder and
+    the file sat under separate starts, where ``break`` is invisible). The
+    crossing here holds both."""
+    import os
+    import stat
+
+    from tests.unit._repo import set_keys
+    from vsdd.state.toolchain import _classes_a_file
+
+    if locked != "none" and hasattr(os, "geteuid") and os.geteuid() == 0:
+        pytest.skip("an unreadable folder cannot be arranged as root")
+
+    root = sup.make(tmp_path / "walk-case")
+    keys = {"source": ["**"]}
+    if seat == "loaded":
+        keys["tests"] = ["tests/**"]
+    set_keys(root, "paths", **keys)
+    (root / "tests").mkdir(exist_ok=True)
+    (root / "tests" / "test_a.py").write_text("X = 1\n", encoding="utf-8")
+    (root / "tally" / "pkg").mkdir(parents=True)
+    (root / "tally" / "pkg" / "x.py").write_text("X = 1\n", encoding="utf-8")
+    # a folder with a .git entry of its own: the walk prunes it
+    (root / "nest" / ".git").mkdir(parents=True)
+    (root / "nest" / "n.txt").write_text("X = 1\n", encoding="utf-8")
+    locked_dir = None
+    if locked == "beside":
+        locked_dir = root / "tally" / "locked"
+        locked_dir.mkdir()
+    elif locked == "elsewhere":
+        locked_dir = root / "out" / "locked"
+        locked_dir.mkdir(parents=True)
+    if locked_dir is not None:
+        locked_dir.chmod(0)
+    # the planned table the toolchain file carries: the tests class, whether
+    # factory.toml carries it too or not
+    planned = {"source": list(globs), "tests": ["tests/**"]}
+    data = _loaded_factory(root)
+    if seat == "planned":
+        # this world's factory.toml carries no tests row: the base project
+        # of the fixture plants one (tests = ["tests/**"]), and here the
+        # class is planned by the toolchain file alone
+        data = dict(data, paths={
+            key: value for key, value in (data.get("paths") or {}).items()
+            if key != "tests"
+        })
+
+    try:
+        if locked_dir is not None:
+            real_scandir = os.scandir
+
+            def ordered(path):
+                # the listing order fixed: the locked folder last, so the
+                # walk's stack pops it first
+                with real_scandir(path) as listed:
+                    entries = list(listed)
+                entries.sort(key=lambda one: one.name == "locked")
+                return _OrderedListing(entries)
+
+            monkeypatch.setattr(os, "scandir", ordered)
+        answer = _classes_a_file(root, list(globs), data, planned)
+    finally:
+        if locked_dir is not None:
+            locked_dir.chmod(stat.S_IRWXU)
+        monkeypatch.undo()
+
+    oracle = _classes_a_file_oracle(root, globs, data, planned)
+    assert answer == oracle == expected, (case, answer, oracle, expected)
 
 
 def test_the_dot_slash_is_read_away_in_a_member_row_too(tmp_path):

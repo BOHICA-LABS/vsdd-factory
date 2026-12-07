@@ -481,8 +481,15 @@ def planned_lines(project) -> dict:
     """The plan a packet prints (ORCH-358): :func:`toolchain_plan` with the
     approval gate read as the close's own state — at the ``spec`` close the
     decision is the one opening, so its unset keys are the lines the
-    approval will write, and ``not_approved`` never answers. The state is
-    ``refused``, ``none``, ``pending`` or ``current``."""
+    approval will write, and ``not_approved`` never answers. With
+    ``skip_approval`` the reading also carries the held-back
+    ``[paths].source`` row (ORCH-915 (X3), the row's note
+    :data:`_WAITS_NOTE`): a source class that classes no file of the
+    project yet stands in ``lines`` with that note, so the packet says that
+    the line waits and why the catch-all init wrote stands; a reader that
+    takes ``lines`` for the classes the approval will supply skips a row
+    whose note is ``_WAITS_NOTE`` — the approval does not write that line.
+    The state is ``refused``, ``none``, ``pending`` or ``current``."""
     return _plan(project, skip_approval=True)
 
 

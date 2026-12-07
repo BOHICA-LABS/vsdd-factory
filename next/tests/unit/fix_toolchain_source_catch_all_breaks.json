@@ -181,5 +181,16 @@
     ],
     "runner": "pytest",
     "why": "ORCH-915 (ii) at this seat: the toolchain file's own leading ./ is read away with the loader's one function, so the planned and applied value is the plain form and the plan of the applied file reads current instead of rewriting the same bytes."
+  },
+  {
+    "id": "ftsc-any-all-in-absolute-path-faults",
+    "file": "next/plugins/vsdd-factory/py/vsdd/config.py",
+    "old": "            if any(path_class_fault(one) for one in members):",
+    "new": "            if all(path_class_fault(one) for one in members):",
+    "tests": [
+      "tests/unit/test_fix_toolchain_source_catch_all.py::test_the_file_check_refuses_a_list_with_one_absolute_member"
+    ],
+    "runner": "pytest",
+    "why": "ORCH-917: a [paths] list that holds ONE absolute member among relative ones is refused. With `all` read for `any`, only a list whose every member is at fault refuses the file, a list of one absolute member among relative ones loads as on the base, and the mixed-list test is red (the matrix tests gave every value as a list of one member, so they cannot tell any from all)."
   }
 ]
