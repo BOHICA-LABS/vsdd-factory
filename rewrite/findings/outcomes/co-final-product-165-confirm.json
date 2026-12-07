@@ -1,0 +1,8 @@
+[
+  {
+    "id": "fix-plan-owner-C2-2",
+    "outcome": "not-fixed",
+    "what_was_done": "Part (1) is fixed and held: cap-summary, cap-report and architect-stranded give the real blocked close (realBlockedClose), the harness's report step answers blocked kind spec_gap by default (plan_scenario.mjs defaultStep, ORCH-579 branch, on the base), cap-report-done plays the done report with the measured partial close, and test_replayed_caps_match_the_stand_in_closes ties the closes to the real checkpoint (replayed here: capReportBlocked and capReportArchitectBlocked close ok true, status blocked, spec-gap.plan, next human; capReportDone ok false, status partial, error 'the review verdict is failed (no_result)', no decision, next workflow plan). The When lines of arbitrate.md and story.md carry the report clause, held. Part (2) is only half made: the page's schedule paragraph gained '(a report step that answers anything else leaves the close partial with no decision)', but the same paragraph still says 'after a `done` the plan is measured once more: ... a fail ends the run `blocked` with what that measure named' and still ends 'the close's sentence says what stood, never \"the review verdict is failed (no_result)\"'. The round's own case cap-report-done pins the opposite on that path: status partial and a summary that ends 'the review verdict is failed (no_result)' (played: 'partial | The plan gate still fails after 2 fix rounds: P-SCEN:uncovered: the wave W-04 has no hidden scenario; the open findings: P-SCEN:uncovered:.factory/holdout:W-04 (owner product-owner) the review verdict is failed (no_result)'). The finding's part (2) named exactly that 'never' sentence as true only for a blocked report.",
+    "where": "rewrite/spec/workflows/plan.md"
+  }
+]

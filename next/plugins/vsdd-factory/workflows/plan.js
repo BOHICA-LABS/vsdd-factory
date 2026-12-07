@@ -4784,7 +4784,12 @@ try {
   }
   // D5: at most 2 fix rounds a run, counted across the schedule stage and the review's re-measures,
   // so the run ends. `ok` false is "could not measure": never a fix round, never a pass.
-  const M3 = (failureText) => `The plan gate still fails after 2 fix rounds: ${failureText}`
+  // C2-1: the sentence tells the rounds the run spent. Both spent keep the landed sentence; fewer
+  // say so - a stranded loop, or a round that cured one owner's findings and left the other's,
+  // left the loop with rounds unspent - and never claim two rounds that did not run.
+  const M3 = (failureText) => fixRounds.n === 2
+    ? `The plan gate still fails after 2 fix rounds: ${failureText}`
+    : `The plan gate fails with findings no fix step of the plan run can cure (${fixRounds.n} fix rounds spent): ${failureText}`
   // ORCH-482: a schedule finding goes to its owner. The plan gate's findings carry `owner`:
   // P-SCEN:uncovered's is the product-owner, the flag rows' unmeasured findings' (F-*:unmeasured)
   // the architect, every other check's the story-writer. A finding is sent to the agent that can
@@ -4797,8 +4802,10 @@ try {
   // that may be the run's last the step is asked to return blocked, naming the finding and its
   // owner, so the checkpoint opens its decision for a blocked step and a person is asked once.
   // When the loop leaves at the cap with no step having stopped, one reporting step named
-  // schedule-report-<owner> goes to the first open finding's owner for the blocked word; the
-  // close's sentence says what stood, never "the review verdict is failed (no_result)".
+  // schedule-report-<owner> goes to the first open finding's owner for the blocked word. When the
+  // report step answered blocked, the close's sentence says what stood, never "the review verdict
+  // is failed (no_result)"; after a done whose measure fails, the reason still names the findings
+  // and their owners and the checkpoint's error rides after it.
   const OWNED = (f) => `${f && f.key ? f.key : '?'} (owner ${f && f.owner ? f.owner : '?'})`
   const Owner = (findings, owner) => (findings || []).filter((f) => f && f.owner === owner)
   const Others = (findings) => (findings || []).filter((f) => !f || !f.owner || f.owner === 'story-writer')

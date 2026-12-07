@@ -1,7 +1,7 @@
 # story
 
 ## When
-A write, refine or split step of a `plan` run, one step an epic; the story-draft step of a `feature` run; the story task of the `author` skill.
+A write, refine or split step of a `plan` run, one step an epic; the story-draft step of a `feature` run; the story task of the `author` skill. In a `plan` run, also the `schedule-report-story-writer` step at the schedule's cap: it reports the open findings as its brief asks, and writes no story.
 
 ## Inputs
 The epic's outline entry; on a fast route, the delta record path, the route's stories and the readiness chores to write; for a fix, the findings inline. Use paths as given. An id becomes a path with `vsdd -C <project dir> path <id>`, which prints the path alone; run it as the whole command of its own Bash call, a path with a space in single quotes; a double-quoted argument is refused. Your shell runs one `vsdd` call at a time, as the whole command: no `cd`, pipe or redirect. A `vsdd` call that exits 2, or prints `ok: false` with an `error`, could not run: `blocked`, kind `environment`, with its output. It is never a pass. A required input that is missing means `blocked`, not a substitute.

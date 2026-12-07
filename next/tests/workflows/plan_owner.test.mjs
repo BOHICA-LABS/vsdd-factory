@@ -12,7 +12,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 
-import { runPlan, gate, finding, psenFinding, psenGate } from './plan_scenario.mjs'
+import { runPlan, gate, finding, psenFinding, psenGate, SCENARIOS } from './plan_scenario.mjs'
 
 const namesOf = (run) => (run.calls || []).map((c) => /^([^·]*) · ([a-z0-9-]+)/.exec(c.label || '')?.[2] || c.label)
 const agentCalls = (run, name) => (run.calls || []).filter((c) => c.agentType === `vsdd-factory:${name}`)
@@ -155,17 +155,30 @@ test('cap-close: the last fix step returns blocked naming the finding and its ow
 })
 
 // The real checkpoint's answer for a run whose records hold the report step's
-// blocked record (kind spec_gap): the decision spec-gap.plan is open and the
-// next move is the person's. Measured through `vsdd checkpoint plan --json` in
-// tests/unit/test_fix_plan_owner.py; the shape here follows that measure and
-// the typed S_CLOSE schema.
-const REAL_BLOCKED_CLOSE = [{
+// blocked record (kind spec_gap), whichever owner the report step reached
+// (measured for both, fix-plan-owner-C2-2): the decision spec-gap.plan is open
+// and the next move is the person's. Measured through `vsdd checkpoint plan
+// --json` in tests/unit/test_fix_plan_owner.py; the shape here follows that
+// measure and the typed S_CLOSE schema. The decision's summary is the report
+// step's own summary, so it names what the agent wrote there.
+const realBlockedClose = (summary) => [{
   ok: true, error: '', status: 'blocked', progress: false,
-  decisions: [{ id: 'spec-gap.plan', kind: 'spec-gap', summary: 'the wave W-04 still has no hidden scenario after 2 fix rounds' }],
+  decisions: [{ id: 'spec-gap.plan', kind: 'spec-gap', summary }],
   sync: null, not_pushed: [], uncommitted: [], next: { kind: 'human' },
 }]
+const REAL_BLOCKED_CLOSE = realBlockedClose('the wave W-04 still has no hidden scenario after 2 fix rounds')
 
-test('cap-summary: even a run whose last step answers done names the finding and its owner at the cap', async () => {
+// The real checkpoint's answer for the same records when the report step
+// answers done (measured, fix-plan-owner-C2-2): no blocked record stands, so
+// the base's close returns - partial, no decision, the review that never ran
+// named in the error, the plan run itself as the next move.
+const REAL_PARTIAL_CLOSE = [{
+  ok: false, error: 'the review verdict is failed (no_result)', status: 'partial', progress: false,
+  decisions: [], sync: null, not_pushed: [], uncommitted: [],
+  next: { kind: 'workflow', command: 'plan' },
+}]
+
+test('cap-summary: the reporting step answers blocked as asked, and the close is the real checkpoint\'s answer', async () => {
   const run = await runPlan({
     close: REAL_BLOCKED_CLOSE,
     schedules: [psenGate(1), psenGate(2), psenGate(3)],
@@ -179,9 +192,34 @@ test('cap-summary: even a run whose last step answers done names the finding and
   assert.deepEqual(run.result.next, { kind: 'human' })
 })
 
+test('cap-report-done: a report step that answers done leaves the base\'s partial close, its reason naming the finding', async () => {
+  // The case plays the SCENARIOS world the replay test dumps (C1-2): a change
+  // to the case's world cannot leave the replay green on a copy that agrees
+  // only by luck. A fresh schedules array rides with it: the clerk consumes the
+  // list in place.
+  const run = await runPlan({
+    ...SCENARIOS.capReportDone,
+    schedules: [...SCENARIOS.capReportDone.schedules],
+    close: REAL_PARTIAL_CLOSE,
+  })
+  assertResultShape('cap-report-done', run)
+  // A done report buys one more measure (ORCH-579): the fourth relay, failed,
+  // ends the run with the pinned two-round sentence.
+  assert.deepEqual(namesOf(run).filter((n) => /^schedule-\d+$/.test(n)),
+    ['schedule-1', 'schedule-2', 'schedule-3', 'schedule-4'])
+  assert.equal(rStatus(run), 'partial')
+  assert.match(run.result.summary, /The plan gate still fails after 2 fix rounds/)
+  // The finding and its owner are named all the same (fix-plan-owner-C2-2).
+  assert.match(run.result.summary, /P-SCEN:uncovered:\.factory\/holdout:W-04 \(owner product-owner\)/)
+  // The base's close: the checkpoint's own error rides after the reason.
+  assert.match(run.result.summary, /the review verdict is failed \(no_result\)$/)
+  assert.deepEqual(run.result.decisions, [])
+  assert.deepEqual(run.result.next, { kind: 'workflow', command: 'plan' })
+})
+
 test('cap-report: at the cap with every fix step done, one reporting step asks the first open finding\'s owner for the blocked word', async () => {
   const run = await runPlan({
-    close: BLOCKED_CLOSE,
+    close: REAL_BLOCKED_CLOSE,
     schedules: [psenGate(1), psenGate(2), psenGate(3)],
   })
   assertResultShape('cap-report', run)
@@ -205,10 +243,14 @@ test('cap-report: at the cap with every fix step done, one reporting step asks t
 })
 
 test('architect-stranded: a finding whose owner has no fix step ends the loop at once, without spending a round', async () => {
-  const stranded = psenGate(1)
-  stranded.findings = [finding({ key: 'F-REQUIRE:unmeasured:x', owner: 'architect' })]
-  stranded.failures = ['F-REQUIRE:unmeasured:x the flag row is unmeasured']
-  const run = await runPlan({ close: BLOCKED_CLOSE, schedules: [stranded] })
+  // The case plays the SCENARIOS world the replay test dumps (C1-2), the
+  // architect's report blocked by the harness's default; a fresh schedules
+  // array rides with it, because the clerk consumes the list in place.
+  const run = await runPlan({
+    ...SCENARIOS.capReportArchitectBlocked,
+    schedules: [...SCENARIOS.capReportArchitectBlocked.schedules],
+    close: realBlockedClose('F-REQUIRE:unmeasured:x the flag row is unmeasured'),
+  })
   assertResultShape('architect-stranded', run)
   const names = namesOf(run)
   // No round spent: the measure ran once and the loop ended.
@@ -221,6 +263,45 @@ test('architect-stranded: a finding whose owner has no fix step ends the loop at
   assert.match(report.prompt, /spec_gap/)
   // The close names the finding and its owner.
   assert.match(run.result.summary, /F-REQUIRE:unmeasured:x \(owner architect\)/)
+  // C2-1: no round was spent, so the close's sentence says so - it names the
+  // rounds spent (0) and does not claim the two that never ran. The report
+  // step's brief carries the same sentence.
+  assert.doesNotMatch(run.result.summary, /after 2 fix rounds/)
+  assert.match(run.result.summary, /\(0 fix rounds spent\)/)
+  assert.doesNotMatch(report.prompt, /after 2 fix rounds/)
+  assert.match(report.prompt, /\(0 fix rounds spent\)/)
+  assert.equal(rStatus(run), 'blocked')
+})
+
+test('po-cured-architect-left: one round cures the product-owner\'s finding and leaves an architect\'s, and the close names the one round', async () => {
+  // Round 1 spends its scenario fix on the product-owner's finding; the second
+  // measure fails with the architect's finding alone, whose owner has no fix
+  // step, so the loop strands with one round spent (C1-1). The close and the
+  // report brief name the one round and do not claim the two that did not run.
+  const left = psenGate(2)
+  left.findings = [finding({ key: 'F-REQUIRE:unmeasured:x', owner: 'architect' })]
+  left.failures = ['F-REQUIRE:unmeasured:x the flag row is unmeasured']
+  const run = await runPlan({
+    close: realBlockedClose('F-REQUIRE:unmeasured:x the flag row is unmeasured'),
+    schedules: [psenGate(1), left],
+  })
+  assertResultShape('po-cured-architect-left', run)
+  const names = namesOf(run)
+  // One round: the two relays and the product-owner's scenario fix, no
+  // story-writer fix, no third relay.
+  assert.deepEqual(names.filter((n) => /^schedule-\d+$/.test(n)), ['schedule-1', 'schedule-2'])
+  assert.deepEqual(names.filter((n) => /^schedule-scenarios-\d+$/.test(n)), ['schedule-scenarios-1'])
+  assert.deepEqual(names.filter((n) => /^schedule-fix-\d+$/.test(n)), [])
+  // The stranded finding's report goes to the architect.
+  assert.deepEqual(names.filter((n) => /^schedule-report-/.test(n)), ['schedule-report-architect'])
+  // The close names the finding and its owner, and the one round spent.
+  assert.match(run.result.summary, /F-REQUIRE:unmeasured:x \(owner architect\)/)
+  assert.match(run.result.summary, /\(1 fix rounds spent\)/)
+  assert.doesNotMatch(run.result.summary, /after 2 fix rounds/)
+  const report = agentCalls(run, 'architect').find((c) => / · schedule-report-architect #/.test(c.label))
+  assert.ok(report, 'the reporting step ran on the architect')
+  assert.match(report.prompt, /\(1 fix rounds spent\)/)
+  assert.doesNotMatch(report.prompt, /after 2 fix rounds/)
   assert.equal(rStatus(run), 'blocked')
 })
 

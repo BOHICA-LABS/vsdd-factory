@@ -93,5 +93,72 @@
     "new": "            f\"the wave {wave} has no hidden scenario; the product-owner writes one \"",
     "tests": ["tests/unit/test_fix_plan_owner.py::test_p_scen_sentence_names_the_wave_contracts"],
     "why": "The ids dropped from the message: the finding no longer names the wave's uncovered contracts, and its test fails."
+  },
+  {
+    "id": "CAP-SENTENCE-NAMES-THE-ROUNDS-SPENT",
+    "file": "next/plugins/vsdd-factory/workflows/plan.js",
+    "old": "  const M3 = (failureText) => fixRounds.n === 2\n    ? `The plan gate still fails after 2 fix rounds: ${failureText}`\n    : `The plan gate fails with findings no fix step of the plan run can cure (${fixRounds.n} fix rounds spent): ${failureText}`",
+    "new": "  const M3 = (failureText) => `The plan gate still fails after 2 fix rounds: ${failureText}`",
+    "tests": ["tests/workflows/plan_owner.test.mjs"],
+    "runner": "node",
+    "why": "The close's sentence claims two fix rounds again whatever the run spent: the architect-stranded case fails on a summary that names rounds that never ran."
+  },
+  {
+    "id": "STAND-IN-BLOCKED-CLOSE-READS-PARTIAL",
+    "file": "next/tests/workflows/plan_owner.test.mjs",
+    "old": "const realBlockedClose = (summary) => [{\n  ok: true, error: '', status: 'blocked', progress: false,",
+    "new": "const realBlockedClose = (summary) => [{\n  ok: true, error: '', status: 'partial', progress: false,",
+    "tests": ["tests/unit/test_fix_plan_owner.py::test_replayed_caps_match_the_stand_in_closes"],
+    "why": "The stand-in's blocked close reads partial: the replay test fails when the real checkpoint's answer is compared with it."
+  },
+  {
+    "id": "REPORT-METHOD-WHEN-ARBITRATE-DROPPED",
+    "file": "next/plugins/vsdd-factory/methods/arbitrate.md",
+    "old": "The `arbitrate-l<n>` step of a review loop that did not converge. One ruling per open finding the loop left. In a `plan` run, also the `schedule-report-architect` step at the schedule's cap: it reports the open findings as its brief asks, and rules nothing.",
+    "new": "The `arbitrate-l<n>` step of a review loop that did not converge. One ruling per open finding the loop left.",
+    "tests": ["tests/unit/test_fix_plan_owner.py::test_report_method_when_lines_name_the_plan_report_step"],
+    "why": "The plan run's report clause dropped from the method's When line: an agent that follows its method sees the report step as none of its, and its test fails."
+  },
+  {
+    "id": "REPORT-METHOD-WHEN-STORY-DROPPED",
+    "file": "next/plugins/vsdd-factory/methods/story.md",
+    "old": "A write, refine or split step of a `plan` run, one step an epic; the story-draft step of a `feature` run; the story task of the `author` skill. In a `plan` run, also the `schedule-report-story-writer` step at the schedule's cap: it reports the open findings as its brief asks, and writes no story.",
+    "new": "A write, refine or split step of a `plan` run, one step an epic; the story-draft step of a `feature` run; the story task of the `author` skill.",
+    "tests": ["tests/unit/test_fix_plan_owner.py::test_report_method_when_lines_name_the_plan_report_step"],
+    "why": "The plan run's report clause dropped from the method's When line: an agent that follows its method sees the report step as none of its, and its test fails."
+  },
+  {
+    "id": "M3-CLAIMS-TWO-ROUNDS-AFTER-ONE",
+    "file": "next/plugins/vsdd-factory/workflows/plan.js",
+    "old": "  const M3 = (failureText) => fixRounds.n === 2",
+    "new": "  const M3 = (failureText) => fixRounds.n >= 1",
+    "tests": ["tests/workflows/plan_owner.test.mjs"],
+    "runner": "node",
+    "why": "The close's sentence claims two fix rounds once one has run: the po-cured-architect-left case fails on a summary and a report brief that claim two rounds and name none spent."
+  },
+  {
+    "id": "PAGE-DONE-PATH-PARTIAL-DROPPED",
+    "file": "rewrite/spec/workflows/plan.md",
+    "old": "  once more: a pass goes on to the review, a measure that cannot run stops by its own word, a fail\n  ends the script's run with what that measure named, and as no blocked record stands the\n  checkpoint closes it `partial` with no decision, its next move the plan run again; a step that",
+    "new": "  once more: a pass goes on to the review, a measure that cannot run stops by its own word, a fail\n  ends the run `blocked` with what that measure named; a step that",
+    "tests": ["tests/unit/test_fix_plan_owner.py::test_spec_page_schedule_section_names_the_routing_and_the_cap"],
+    "why": "The page's done-path clause taken out: the close of a failed measure after a done report reads blocked again, and the page test fails on the flattened section that names the partial close."
+  },
+  {
+    "id": "STAND-IN-DONE-WORLD-REPORT-BLOCKED",
+    "file": "next/tests/workflows/plan_scenario.mjs",
+    "old": "        ...r, status: 'done', summary: 'the stored scenario covers the wave now',",
+    "new": "        ...r, status: 'blocked', summary: 'the stored scenario covers the wave now',\n        blocked: { kind: 'spec_gap', reason: 'the plan gate still fails after 2 fix rounds' },",
+    "tests": ["tests/workflows/plan_owner.test.mjs"],
+    "runner": "node",
+    "why": "capReportDone's report step answers blocked (kind spec_gap) as asked: the cap-report-done case, which plays that SCENARIOS world, no longer buys the fourth measure its close is about, and the case fails."
+  },
+  {
+    "id": "STAND-IN-DONE-WORLD-REPORT-BLOCKED-REPLAY",
+    "file": "next/tests/workflows/plan_scenario.mjs",
+    "old": "        ...r, status: 'done', summary: 'the stored scenario covers the wave now',",
+    "new": "        ...r, status: 'blocked', summary: 'the stored scenario covers the wave now',\n        blocked: { kind: 'spec_gap', reason: 'the plan gate still fails after 2 fix rounds' },",
+    "tests": ["tests/unit/test_fix_plan_owner.py::test_replayed_caps_match_the_stand_in_closes"],
+    "why": "The dumped capReportDone world then carries a blocked record (kind spec_gap, the word the report step is asked for), so the real checkpoint closes it blocked with the decision open where the stand-in says partial: the replay test fails."
   }
 ]

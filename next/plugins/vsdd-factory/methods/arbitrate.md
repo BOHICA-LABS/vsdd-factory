@@ -1,7 +1,7 @@
 # arbitrate
 
 ## When
-The `arbitrate-l<n>` step of a review loop that did not converge. One ruling per open finding the loop left.
+The `arbitrate-l<n>` step of a review loop that did not converge. One ruling per open finding the loop left. In a `plan` run, also the `schedule-report-architect` step at the schedule's cap: it reports the open findings as its brief asks, and rules nothing.
 
 ## Inputs
 The open findings with their keys; the builder's dispute notes; the tree root or worktree path, so the cited lines can be read. Use paths as given. An id becomes a path with `vsdd -C <project dir> path <id>`, which prints the path alone; run it as the whole command of its own Bash call. A required input that is missing means `blocked`, not a substitute.

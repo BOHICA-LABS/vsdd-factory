@@ -1,0 +1,22 @@
+[
+  {
+    "id": "co-final-product-165-C1-1",
+    "origin": "co-final-product-165, confirmation",
+    "severity": "minor",
+    "where": "next/tests/workflows/plan_owner.test.mjs (no case for the one-round instance); next/plugins/vsdd-factory/workflows/plan.js (M3, chase's close at the cap)",
+    "problem": "fix-plan-owner-C2-1 named two instances of the misleading cap sentence: no round spent (architect-stranded), and one round spent when round 1 cures the product-owner's finding and leaves only an architect's finding. The fix makes both right. Played on the stand-ins with schedules [psenGate(1), a gate whose findings are F-REQUIRE:unmeasured:x (owner architect)]: the steps are 'schedule-1 schedule-scenarios-1 schedule-2 schedule-report-architect close' and the summary is 'The plan gate fails with findings no fix step of the plan run can cure (1 fix rounds spent): F-REQUIRE:unmeasured:x the flag row is unmeasured; ...'. On the base it was 'The plan gate still fails after 2 fix rounds: ...'. Only the no-round instance has a test. In a scratch clone of the mark, M3's condition `fixRounds.n === 2` was changed to `fixRounds.n >= 1`, which puts the one-round run back on 'after 2 fix rounds'. node --test tests/workflows/*.test.mjs stayed green (659 pass, 0 fail).",
+    "proposed_resolution": "In next/tests/workflows/plan_owner.test.mjs add a case 'po-cured-architect-left'. Its schedules are [psenGate(1), a schedule-2 gate whose findings are [finding({ key: 'F-REQUIRE:unmeasured:x', owner: 'architect' })] and whose failures are ['F-REQUIRE:unmeasured:x the flag row is unmeasured']], and its close is realBlockedClose(...). Assert: the schedule relays are ['schedule-1', 'schedule-2'], the fix steps are ['schedule-scenarios-1'], and the report step is 'schedule-report-architect'. Both the run's summary and that step's brief must match /\\(1 fix rounds spent\\)/ and must not match /after 2 fix rounds/. Add a break row to next/tests/unit/fix_plan_owner_breaks.json (runner node) that changes M3's `fixRounds.n === 2` to `fixRounds.n >= 1`: the new case fails.",
+    "packages": ["W6"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-165-C1-2",
+    "origin": "co-final-product-165, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_fix_plan_owner.py (test_replayed_caps_match_the_stand_in_closes); next/tests/workflows/plan_scenario.mjs (SCENARIOS.capReportArchitectBlocked, SCENARIOS.capReportDone); next/tests/workflows/plan_owner.test.mjs (architect-stranded, cap-report-done)",
+    "problem": "The replay test that ties the node cases' stand-in closes to the real checkpoint (fix-plan-owner-C2-2) does not replay the cases' own records. It dumps copies kept in plan_scenario.mjs (capReportArchitectBlocked, capReportDone), while architect-stranded and cap-report-done build their worlds inline in plan_owner.test.mjs. The copies are built the same way today. cap-summary and cap-report play the harness's default blocked report (summary ''), while the replayed capReportBlocked overrides that step. The tie therefore holds only while each copy agrees with its case: a change to a case's inline world, such as a story-writer finding added to architect-stranded, leaves the replay green on the copy. That is the class C2-2 (1) was about: a stand-in close the real checkpoint does not give for the run the case plays. It is a second definition that agrees today.",
+    "proposed_resolution": "Have the node cases architect-stranded and cap-report-done play the SCENARIOS worlds that the replay dumps. Import SCENARIOS from ./plan_scenario.mjs and run runPlan({ ...SCENARIOS.capReportDone, schedules: [...SCENARIOS.capReportDone.schedules], close: REAL_PARTIAL_CLOSE }). Pass a fresh schedules array, because clerkAnswer shifts sc.schedules in place. Do the same for capReportArchitectBlocked with realBlockedClose('F-REQUIRE:unmeasured:x the flag row is unmeasured'). The cases keep all their assertions. Add a break row to next/tests/unit/fix_plan_owner_breaks.json that sets capReportDone's report step in plan_scenario.mjs to status blocked: both cap-report-done (node) and the replay test fail.",
+    "packages": ["W6"],
+    "on_slice_path": false
+  }
+]

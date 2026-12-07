@@ -539,6 +539,31 @@ export const SCENARIOS = {
       }),
     },
   },
+  // fix-plan-owner-C2-2: the architect-stranded world (one schedule failing with
+  // the flag rows' unmeasured finding, owner architect; the reporting step
+  // answers blocked as asked, the stand-ins' default of the harness), dumped for
+  // the replay test in tests/unit/test_fix_plan_owner.py. It is the world of the
+  // architect-stranded case in plan_owner.test.mjs.
+  capReportArchitectBlocked: {
+    close: BLOCKED_CLOSE,
+    schedules: [(() => {
+      const g = psenGate(1)
+      g.findings = [finding({ key: 'F-REQUIRE:unmeasured:x', owner: 'architect' })]
+      g.failures = ['F-REQUIRE:unmeasured:x the flag row is unmeasured']
+      return g
+    })()],
+  },
+  // The product-owner world with the report step answering done: no blocked
+  // record stands, and the real checkpoint answers the base's partial close.
+  capReportDone: {
+    close: BLOCKED_CLOSE,
+    schedules: [psenGate(1), psenGate(2), psenGate(3)],
+    steps: {
+      'schedule-report-product-owner': (r) => ({
+        ...r, status: 'done', summary: 'the stored scenario covers the wave now',
+      }),
+    },
+  },
   // j8: the review fixes a story; the plan is measured again on the new sha and items.
   reviewFixed: {
     schedules: [gate(1, { metrics: { waves: { 'W-01': ['S-1.01'] }, estimate: { stories: 1, waves: 1, agents: 4 } } }),

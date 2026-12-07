@@ -253,6 +253,17 @@ def test_spec_page_schedule_section_names_the_routing_and_the_cap():
     assert "`F-*:unmeasured`" in flat, flat
     assert "`schedule-report-<owner>`" in flat, flat
     assert "without spending a round" in flat, flat
+    # The done path's close (fix-plan-owner-C2-2 part 2): a report step that
+    # answers done buys one more measure, and a fail of that measure leaves no
+    # blocked record standing, so the checkpoint closes the run partial with no
+    # decision, its next move the plan run again; and the closing clause holds
+    # the never-sentence for the blocked report beside what rides after the
+    # reason when the measure of a done report fails.
+    assert "closes it `partial` with no decision, its next move the plan run again" in flat, flat
+    assert (
+        "after a `done` whose measure fails, the reason still names the findings and their owners"
+        in flat
+    ), flat
 
 
 def test_gate_plan_page_sentence_on_p_scen():
@@ -342,3 +353,79 @@ def test_cap_report_opens_spec_gap_plan_at_the_real_checkpoint(tmp_path):
     assert "the wave W-04 still has no hidden scenario after 2 fix rounds" in one["summary"], answer
     assert answer["next"]["kind"] == "human", answer
     assert "the review verdict is failed (no_result)" not in str(answer.get("error", "")), answer
+
+
+# --------------------------------------------------- the stand-in closes, replayed
+
+
+def _stand_in_shapes() -> dict:
+    """The canned close constants of plan_owner.test.mjs, read as text the way
+    the landed lints read the scripts: the blocked close the cap cases give
+    (realBlockedClose) and the partial close of the done-report case
+    (REAL_PARTIAL_CLOSE), each as (status, decision ids, next.kind)."""
+    text = (NEXT / "tests" / "workflows" / "plan_owner.test.mjs").read_text(encoding="utf-8")
+
+    def block(after: str) -> str:
+        return text.split(after, 1)[1].split("\nconst ", 1)[0]
+
+    def shape(piece: str) -> tuple:
+        status = re.search(r"status: '([a-z_]+)'", piece).group(1)
+        ids = re.findall(r"\bid: '([a-z.-]+)'", piece)
+        nxt = re.search(r"next: \{ kind: '([a-z_]+)'", piece).group(1)
+        return status, ids, nxt
+
+    return {
+        "blocked": shape(block("const realBlockedClose = ")),
+        "partial": shape(block("const REAL_PARTIAL_CLOSE = ")),
+    }
+
+
+def test_replayed_caps_match_the_stand_in_closes(tmp_path):
+    """The node cases' canned closes are tied to the real checkpoint by replay
+    (fix-plan-owner-C2-2): each case's dumped records are stored through the
+    real store_step under a run the real survey opened, the real checkpoint
+    (`vsdd checkpoint plan --json`) is asked, and its status, decision ids and
+    next.kind are compared with the stand-in the node file gives.
+
+    The blocked worlds are the report step's two owners: the product-owner's
+    (capReportBlocked, the cap-summary and cap-report cases' world) and the
+    architect's (capReportArchitectBlocked, the architect-stranded case's
+    world, whose report step the real store takes in a plan run). Both close
+    status blocked with spec-gap.plan open and the person as the next move.
+    The done world (capReportDone, the cap-report-done case) closes as on the
+    base: partial, no decision, the plan run itself as the next move."""
+    from tests.unit.test_wf_plan_seam import dumped_plan_run
+
+    stand_in = _stand_in_shapes()
+
+    def replayed(world: str, home) -> tuple:
+        got = dumped_plan_run(home, world)["checkpoint"]
+        ids = [str(d["id"]).split("@", 1)[0] for d in got["decisions"]]
+        return got["status"], ids, str(got["next"]["kind"])
+
+    assert replayed("capReportBlocked", tmp_path / "po") == stand_in["blocked"], stand_in
+    # The architect's report through the real checkpoint: the same close.
+    assert replayed("capReportArchitectBlocked", tmp_path / "arch") == stand_in["blocked"], stand_in
+    assert replayed("capReportDone", tmp_path / "done") == stand_in["partial"], stand_in
+
+
+def test_report_method_when_lines_name_the_plan_report_step():
+    """The report step's two methods name it (fix-plan-owner-C2-2): the When
+    lines of arbitrate.md and story.md carry the plan run's schedule-report
+    clause, so an agent that follows its method and not the brief sees the
+    report step as its own and answers as the brief asks (the measured world
+    where a method-following agent answers done is the base's partial close)."""
+    arbitrate = (PLUGIN / "methods" / "arbitrate.md").read_text(encoding="utf-8")
+    when = arbitrate.split("## When", 1)[1].split("##", 1)[0]
+    assert "`schedule-report-architect`" in when, when
+    assert "rules nothing" in when, when
+    # The rest of the When line is the shipped one: the clause is added, not
+    # substituted.
+    assert "The `arbitrate-l<n>` step of a review loop that did not converge." in when, when
+    assert "One ruling per open finding the loop left." in when, when
+    story = (PLUGIN / "methods" / "story.md").read_text(encoding="utf-8")
+    when = story.split("## When", 1)[1].split("##", 1)[0]
+    assert "`schedule-report-story-writer`" in when, when
+    assert "writes no story" in when, when
+    assert "A write, refine or split step of a `plan` run" in when, when
+    assert "the story task of the `author` skill." in when, when
