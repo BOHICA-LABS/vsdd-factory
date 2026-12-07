@@ -54,7 +54,19 @@ written under `flush.lock` the way the toolchain write is measured: the new text
 data plus these entries, passes the loader and keeps the old text as its prefix. A kill between the
 first commit and the append leaves a repository and no entry, which the next run adopts, commits if
 it holds no commit, and appends. A repository already at the path is adopted, never re-initialised;
-a directory that holds files and no `.git` directory is refused, untouched. A `.git` directory at
+a directory that holds files and no `.git` directory is refused, untouched. A member folder whose
+real path lies outside the hub — a link to a repository kept elsewhere — is refused, untouched,
+before anything is made: move the repository under `repos/<name>`, or name another member. A member
+whose git directory's real path lies outside the hub — a `.git` that links to a git directory kept
+elsewhere — is refused, untouched, before anything is made, the split's first commit never written
+outside the hub: move the repository under `repos/<name>`, or name another member. A member whose
+git directory stands in the hub but whose repository's common directory lies outside it — a worktree's
+admin folder moved in by hand, its `commondir` naming a repository kept elsewhere — is refused the
+same way, for the first commit's objects and its branch ref are written into the common directory. A member
+whose `.git` is the hub's own repository, or a link to it or to a worktree of it, is refused,
+untouched, so the split never
+reads the hub's repository for a member and, the hub's head unborn, never writes its first commit
+into it (ORCH-802). A `.git` directory at
 the path that git does not read as a repository (another `repos split` is making the member, or an
 interrupted `git init` left it) is refused, untouched, and the refusal names both remedies; every
 git call the command makes for a member is held to the member's own folder and never answered by,
@@ -67,8 +79,12 @@ cannot fetch it until a person gives the member a remote and writes its `url` in
 ## Output and failure cases
 
 `{ok, error, repos}` ([[schema:repos-split-result]]), exit 0; a refusal answers `ok` false, exit 1,
-`repos` as they stand: a name outside `[[config:repo]]`'s name grammar, an occupied path, a `.git`
-directory that is no repository, a member git could not read, a git refusal, a missing git
+`repos` as they stand: a name outside `[[config:repo]]`'s name grammar, an occupied path, a member
+folder that links outside the hub, a member git directory that links outside the hub, a member
+whose git directory's common directory lies outside the hub, a member
+whose git directory is the hub's own, a `.git`
+directory that is no repository, a member git could not read, the hub's own repository git cannot
+read or state, a git refusal, a missing git
 identity, the text not measured, the flush lock busy. Every name and path is
 validated before anything is made: a refusal of one member leaves the others unmade. Every refusal
 names its remedy; the remedy that is a command is run as typed by the tests

@@ -1,0 +1,8 @@
+[
+  {
+    "id": "ORCH-948",
+    "outcome": "not-fixed",
+    "what_was_done": "The product part holds (the confirmer's own play through the real launcher: w08-dotgit-link-outside-born and -unborn exit 1 with way (A)'s sentence, nothing changed outside the hub, the hub's .git unchanged; the remedy played: exit 1, then exit 0 once the repository is moved under repos/app, born and unborn; 'name another member': app2 made, exit 0). The test part ruled by (Y3) does not hold: test_the_members_git_directory_outside_the_hub_is_refused and ..._head_unborn_is_refused link repos/app/.git to the outer repository's WORKING FOLDER (elsewhere-gitdir), not to its git directory (elsewhere-gitdir/.git, as the w07 controls link store/.git). git does not read that link as a repository: on since both answer exit 1 with the not-a-repository sentence (measured: the final test file against the repair mark's product fails both at assert 'lies outside the hub'), not the exit 0 adoption and the twelve entries outside their docstrings claim; 'the directory outside equal' cannot fail in their world. Measured: way (A) narrowed to unborn heads alone gives 103 passed, 1 skipped over the six files that play the split, while the play's w08-born is then adopted (exit 0).",
+    "where": "next/tests/unit/test_fix_hub_split_race.py"
+  }
+]

@@ -20,6 +20,8 @@ from __future__ import annotations
 
 import json
 import os
+import pytest
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -795,3 +797,870 @@ def test_a_refused_init_names_the_init(tmp_path, monkeypatch):
     assert b"repos/app/" not in _exclude_lines(hub), "an exclude line was written"
     assert sorted(p.name for p in member.iterdir()) == [], \
         "something was written into the folder"
+
+
+# ------- the identity check compares folders, not spellings (C2-2) ---------
+
+
+def test_another_spelling_of_the_same_git_dir(tmp_path, monkeypatch):
+    """Git answers ``--absolute-git-dir`` from its own ``getcwd`` and its
+    own realpath, while the identity check built the other side from the
+    root's spelling: where the two spell one folder differently, an
+    ordinary member was refused 'is not a git repository' on every run,
+    and the remedy the sentence names does not help. Here a stand-in
+    answers the real ``--absolute-git-dir`` of every read with the hub's
+    path spelled through a link to the hub: the folders are compared, and
+    the split makes the member — exit 0, app appended and committed. On
+    the base the string comparison refused it (exit 1). Where a spelling
+    difference could happen for real — a case-insensitive macOS volume
+    with the root given in another case than the stored one — is the
+    hosted run's to show: this worker is Linux and case-sensitive."""
+    from vsdd.state import gitrun
+
+    hub = make_with_split(tmp_path, third=True)
+    other = tmp_path / "other-spelling"
+    os.symlink(hub, other)
+    real = gitrun.git
+
+    def git(cwd, *args, **kwargs):
+        answer = real(cwd, *args, **kwargs)
+        if "--absolute-git-dir" in args:
+            answer = answer.replace(str(hub.resolve()), str(other))
+        return answer
+
+    monkeypatch.setattr(gitrun, "git", git)
+    code, out, err = vsdd(hub, "repos", "split", "--json", key=SESSION,
+                          tmp=tmp_path)
+    assert code == 0, (out, err)
+    data = json.loads(out)
+    assert data["ok"] is True and data["error"] == "", data
+    assert "app" in [row["name"] for row in data["repos"]], data
+    member = hub / "repos" / "app"
+    assert _git(member, "rev-parse", "HEAD"), "the member was not committed"
+
+
+def test_another_spelling_case_variant(tmp_path):
+    """The spelling world's case variant: the hub's root given with its
+    last component upper-cased — the same folder on a case-insensitive
+    volume, spelled differently than the stored one (where a spelling
+    difference happens for real; fix-hub-split-race-C2-2, the rider's
+    macOS leg). The folders are compared: the split makes the member —
+    exit 0, ok true, app appended and committed. The hosted macOS leg
+    shows it red on the string comparison of the break row
+    fhsr-folders-not-spellings, whose tests name this test. SKIPPED ON
+    LINUX: this worker's disk is case-sensitive, so the variant cannot
+    be measured here; the probe below decides."""
+    (tmp_path / "CaseProbe").touch()
+    if not (tmp_path / "caseprobe").exists():
+        pytest.skip("the volume is case-sensitive: the case variant is the "
+                    "hosted macOS run's to show")
+    hub = make_with_split(tmp_path, third=True)
+    other = hub.with_name(hub.name.upper())
+    assert other != hub, "the volume upper-cased nothing: no case variant"
+    code, out, err = vsdd(other, "repos", "split", "--json", key=SESSION,
+                          tmp=tmp_path)
+    assert code == 0, (out, err)
+    data = json.loads(out)
+    assert data["ok"] is True and data["error"] == "", data
+    assert "app" in [row["name"] for row in data["repos"]], data
+    member = hub / "repos" / "app"
+    assert _git(member, "rev-parse", "HEAD"), "the member was not committed"
+
+
+# --- a member whose .git is the hub's own repository (ORCH-802) ------------
+
+
+def _member_dotgit_linked(hub: Path, name: str, target: Path) -> Path:
+    """The finding's shape, made by hand: ``repos/<name>`` holds nothing
+    but ``.git``, a symbolic link to ``target``."""
+    path = hub / "repos" / name
+    path.mkdir(parents=True)
+    os.symlink(target, path / ".git")
+    return path
+
+
+def test_the_member_linked_to_the_hubs_git_is_refused(tmp_path):
+    """A member whose ``.git`` is a link to the hub's own ``.git``, the
+    hub's head born: the split refuses the link, untouched — it never
+    adopts the hub's repository as the member. On the base it was adopted:
+    exit 0, app appended, an exclude line written, the hub's head read for
+    the member."""
+    hub = make_with_split(tmp_path, third=True)
+    member = _member_dotgit_linked(hub, "app", hub / ".git")
+    config = hub / ".factory" / "factory.toml"
+    config_before = config.read_bytes()
+
+    def state() -> tuple[str, list[str], str]:
+        head = _git(hub, "symbolic-ref", "HEAD")
+        refs = _git(hub, "for-each-ref", "--format=%(refname)")
+        return head, sorted(refs.splitlines()), _git(hub, "write-tree")
+
+    before = state()
+    code, out, err = vsdd(hub, "repos", "split", "--json", key=SESSION,
+                          tmp=tmp_path)
+    assert code == 1, (out, err)
+    data = json.loads(out)
+    assert data["ok"] is False, data
+    assert _sentence(member) in data["error"], data
+    assert "is the hub's own repository" in data["error"], data
+    assert "name another member" in data["error"], data
+    assert "app" not in [row["name"] for row in data["repos"]], data
+    assert b"repos/app/" not in _exclude_lines(hub), "an exclude line was written"
+    assert config.read_bytes() == config_before, "the configuration moved"
+    assert state() == before, "the hub's repository moved"
+    assert (member / ".git").is_symlink(), "the link was touched"
+    assert (member / ".git").resolve() == (hub / ".git").resolve()
+
+
+def test_the_member_linked_to_the_hubs_git_is_refused_head_unborn(tmp_path):
+    """The same link with the hub on a branch that has no commit yet: the
+    split's first commit must never be written into the hub's repository —
+    the split refuses the linked member, and the hub's HEAD, its refs and
+    the tree of its index are equal before and after. On the base the
+    commit 'member repository: made by vsdd repos split' stood on the
+    hub's branch."""
+    hub = make_with_split(tmp_path, third=True)
+    subprocess.run(["git", "checkout", "-q", "--orphan", "lone"], cwd=str(hub),
+                   check=True, capture_output=True)
+    member = _member_dotgit_linked(hub, "app", hub / ".git")
+    config = hub / ".factory" / "factory.toml"
+    config_before = config.read_bytes()
+
+    def state() -> tuple[str, list[str], str]:
+        head = _git(hub, "symbolic-ref", "HEAD")
+        refs = _git(hub, "for-each-ref", "--format=%(refname)")
+        return head, sorted(refs.splitlines()), _git(hub, "write-tree")
+
+    before = state()
+    code, out, err = vsdd(hub, "repos", "split", "--json", key=SESSION,
+                          tmp=tmp_path)
+    assert code == 1, (out, err)
+    data = json.loads(out)
+    assert data["ok"] is False, data
+    assert _sentence(member) in data["error"], data
+    assert "is the hub's own repository" in data["error"], data
+    assert "app" not in [row["name"] for row in data["repos"]], data
+    assert b"repos/app/" not in _exclude_lines(hub), "an exclude line was written"
+    assert config.read_bytes() == config_before, "the configuration moved"
+    assert state() == before, "the hub's repository moved"
+    assert (member / ".git").is_symlink(), "the link was touched"
+
+
+# ---- the guard's three narrow answers, fail closed (C1-1) ------------------
+
+
+def test_a_member_answer_of_a_missing_folder_is_refused(tmp_path, monkeypatch):
+    """The member's ``--absolute-git-dir`` answers a folder that cannot be
+    stated (the member's ``.git`` moved between git's answer and the
+    comparison): exit 1 with the not-a-repository sentence, nothing made,
+    no exclude line. The comparison stands in a try whose OSError the
+    not-a-repository refusal answers (co-final-product-77-C1-1 (1)); with
+    the try removed the command answers exit 2, ``internal error:
+    FileNotFoundError``."""
+    from vsdd.state import gitrun
+
+    hub = make_with_split(tmp_path, third=True)
+    member = _repository_with_commit(hub, "app", _branch(hub))
+    config = hub / ".factory" / "factory.toml"
+    config_before = config.read_bytes()
+    real = gitrun.git
+
+    def git(cwd, *args, **kwargs):
+        answer = real(cwd, *args, **kwargs)
+        if Path(cwd) == member and "--absolute-git-dir" in args:
+            return answer + "-gone"
+        return answer
+
+    monkeypatch.setattr(gitrun, "git", git)
+    code, out, err = vsdd(hub, "repos", "split", "--json", key=SESSION,
+                          tmp=tmp_path)
+    assert code == 1, (out, err)
+    data = json.loads(out)
+    assert data["ok"] is False, data
+    assert _sentence(member) in data["error"], data
+    assert "app" not in [row["name"] for row in data["repos"]], data
+    assert b"repos/app/" not in _exclude_lines(hub), "an exclude line was written"
+    assert config.read_bytes() == config_before, "the configuration moved"
+
+
+def test_the_hubs_unreadable_repository_is_refused(tmp_path, monkeypatch):
+    """The hub's own common directory cannot be answered (git fails at the
+    hub's root, on the read that asks ``git rev-parse --git-common-dir``
+    there): exit 1 with 'the hub's own repository could not be read',
+    nothing made, no exclude line. The hub read's GitError is
+    answered by that refusal (co-final-product-77-C1-1 (2)); with the
+    clause removed the command answers exit 2, ``internal error:
+    GitError``."""
+    from vsdd.state import gitrun
+
+    hub = make_with_split(tmp_path, third=True)
+    _repository_with_commit(hub, "app", _branch(hub))
+    config = hub / ".factory" / "factory.toml"
+    config_before = config.read_bytes()
+    real = gitrun.git
+
+    def git(cwd, *args, **kwargs):
+        if Path(cwd) == hub and "--git-common-dir" in args:
+            raise gitrun.GitError(
+                "git rev-parse --git-common-dir timed out after 60 s: boomed",
+                124, "boomed")
+        return real(cwd, *args, **kwargs)
+
+    monkeypatch.setattr(gitrun, "git", git)
+    code, out, err = vsdd(hub, "repos", "split", "--json", key=SESSION,
+                          tmp=tmp_path)
+    assert code == 1, (out, err)
+    data = json.loads(out)
+    assert data["ok"] is False, data
+    assert "the hub's own repository could not be read" in data["error"], data
+    assert "run the same command again" in data["error"], data
+    assert "app" not in [row["name"] for row in data["repos"]], data
+    assert b"repos/app/" not in _exclude_lines(hub), "an exclude line was written"
+    assert config.read_bytes() == config_before, "the configuration moved"
+
+
+def test_the_hubs_unstatable_git_dir_refuses_the_link(tmp_path, monkeypatch):
+    """R11's world, the hub's answer a folder that cannot be stated: the
+    member's ``.git`` is a link to the hub's own ``.git`` and the hub's
+    common-directory read answers ``<answer>-gone``. The guard on the
+    hub's own repository must refuse, never pass where it cannot measure:
+    exit 1 with the could-not-be-read sentence, the hub's HEAD, refs,
+    index tree and factory.toml equal before and after, the link
+    untouched. On the mark the guard's OSError answered 'no' — the hub's
+    repository was adopted as the member, exit 0 — so this test is red on
+    the mark (co-final-product-77-C1-1 (3))."""
+    from vsdd.state import gitrun
+
+    hub = make_with_split(tmp_path, third=True)
+    member = _member_dotgit_linked(hub, "app", hub / ".git")
+    config = hub / ".factory" / "factory.toml"
+    config_before = config.read_bytes()
+
+    def state() -> tuple[str, list[str], str]:
+        head = _git(hub, "symbolic-ref", "HEAD")
+        refs = _git(hub, "for-each-ref", "--format=%(refname)")
+        return head, sorted(refs.splitlines()), _git(hub, "write-tree")
+
+    before = state()
+    real = gitrun.git
+
+    def git(cwd, *args, **kwargs):
+        answer = real(cwd, *args, **kwargs)
+        if Path(cwd) == hub and "--git-common-dir" in args:
+            return answer + "-gone"
+        return answer
+
+    monkeypatch.setattr(gitrun, "git", git)
+    code, out, err = vsdd(hub, "repos", "split", "--json", key=SESSION,
+                          tmp=tmp_path)
+    assert code == 1, (out, err)
+    data = json.loads(out)
+    assert data["ok"] is False, data
+    assert "the hub's own repository could not be read" in data["error"], data
+    assert "app" not in [row["name"] for row in data["repos"]], data
+    assert b"repos/app/" not in _exclude_lines(hub), "an exclude line was written"
+    assert config.read_bytes() == config_before, "the configuration moved"
+    assert state() == before, "the hub's repository moved"
+    assert (member / ".git").is_symlink(), "the link was touched"
+    assert (member / ".git").resolve() == (hub / ".git").resolve()
+
+
+def test_the_members_git_gone_before_the_hub_read_is_refused(tmp_path, monkeypatch):
+    """The member's ``.git`` is gone when the guard on the hub's own
+    repository states it — another process moved it between the identity
+    check and the hub's common-directory read: exit 1 with the
+    not-a-repository sentence, nothing made, no exclude line, the
+    configuration untouched. The stat of the member's side stands in a try
+    whose OSError the not-a-repository refusal answers
+    (co-final-product-77-C2-1, the fourth failure point of the guard); with
+    the try removed the command answers exit 2, ``internal error:
+    FileNotFoundError``."""
+    from vsdd.state import gitrun
+
+    hub = make_with_split(tmp_path, third=True)
+    member = _repository_with_commit(hub, "app", _branch(hub))
+    config = hub / ".factory" / "factory.toml"
+    config_before = config.read_bytes()
+    real = gitrun.git
+    moved = {"times": 0}
+
+    def git(cwd, *args, **kwargs):
+        if Path(cwd) == hub and "--git-common-dir" in args and not moved["times"]:
+            # the other process, directly before the hub's own read answers
+            (member / ".git").rename(member / "moved-git")
+            moved["times"] += 1
+        return real(cwd, *args, **kwargs)
+
+    monkeypatch.setattr(gitrun, "git", git)
+    code, out, err = vsdd(hub, "repos", "split", "--json", key=SESSION,
+                          tmp=tmp_path)
+    assert moved["times"] == 1, "the hub's own read was never asked: the world was not reached"
+    assert code == 1, (out, err)
+    data = json.loads(out)
+    assert data["ok"] is False, data
+    assert _sentence(member) in data["error"], data
+    assert "is not a git repository" in data["error"], data
+    assert "app" not in [row["name"] for row in data["repos"]], data
+    assert b"repos/app/" not in _exclude_lines(hub), "an exclude line was written"
+    assert config.read_bytes() == config_before, "the configuration moved"
+    assert (member / "moved-git").is_dir(), "the moved folder was touched"
+
+
+def test_a_failed_common_dir_read_of_the_member_is_refused(tmp_path, monkeypatch):
+    """The guard's own question to the member — ``git rev-parse
+    --git-common-dir``, asked in the member's folder under the member's
+    ceiling — cannot be answered (git times out): exit 1 with the read's
+    sentence, the configuration byte-equal, no exclude line, nothing made.
+    A failed read is never taken for 'no': the read stands in a try whose
+    GitError the not-a-repository refusal (where git names no repository)
+    or the member read's refusal answers (the guard's fifth failure
+    point, ORCH-947); with the try removed the command answers exit 2,
+    ``internal error: GitError``."""
+    from vsdd.state import gitrun
+
+    hub = make_with_split(tmp_path, third=True)
+    member = _repository_with_commit(hub, "app", _branch(hub))
+    config = hub / ".factory" / "factory.toml"
+    config_before = config.read_bytes()
+    real = gitrun.git
+    asked = []
+
+    def git(cwd, *args, **kwargs):
+        if Path(cwd) == member and "--git-common-dir" in args:
+            asked.append(args)
+            raise gitrun.GitError(
+                "git rev-parse --git-common-dir timed out after 60 s: boomed",
+                124, "boomed")
+        return real(cwd, *args, **kwargs)
+
+    monkeypatch.setattr(gitrun, "git", git)
+    code, out, err = vsdd(hub, "repos", "split", "--json", key=SESSION,
+                          tmp=tmp_path)
+    assert asked, "the guard's question to the member was never asked"
+    assert code == 1, (out, err)
+    data = json.loads(out)
+    assert data["ok"] is False, data
+    assert "git could not read the member app" in data["error"], data
+    assert "run the same command again" in data["error"], data
+    assert "app" not in [row["name"] for row in data["repos"]], data
+    assert b"repos/app/" not in _exclude_lines(hub), "an exclude line was written"
+    assert config.read_bytes() == config_before, "the configuration moved"
+
+
+# ---- the guard's failure points, one table: each exit 1, never 0 or 2 ------
+#
+# co-final-product-77-r2-C1-2: a clause of the guard on the hub's own
+# repository that no test reaches is closed by a row here — each row one
+# stand-in on the product's one git helper, failing exactly one read of the
+# guard, and the refusal sentence that read owes, through the command as the
+# file's other tests go. A new clause becomes a new row, with a break row.
+
+_NOT_A_REPOSITORY_ROW = (
+    "is not a git repository",
+    "another vsdd repos split may be making the member",
+    "run the same command again",
+    "git init -b",
+)
+_MEMBER_READ_ROW = ("git could not read the member app",
+                    "run the same command again")
+_HUB_READ_ROW = ("the hub's own repository could not be read",
+                 "run the same command again")
+
+_FAILURE_POINT_ROWS = [
+    ("locate-read-boomed", _MEMBER_READ_ROW),
+    ("locate-answer-unstatable", _NOT_A_REPOSITORY_ROW),
+    ("common-dir-read-not-a-repository", _NOT_A_REPOSITORY_ROW),
+    ("common-dir-read-boomed", _MEMBER_READ_ROW),
+    ("member-side-unstatable", _NOT_A_REPOSITORY_ROW),
+    ("hub-read-boomed", _HUB_READ_ROW),
+    ("hub-answer-unstatable", _HUB_READ_ROW),
+]
+
+
+@pytest.mark.parametrize(
+    "row,owed", _FAILURE_POINT_ROWS,
+    ids=[name for name, _ in _FAILURE_POINT_ROWS])
+def test_the_guards_failure_point_is_refused(tmp_path, monkeypatch, row, owed):
+    """One row of the failure-point table: the guard's read named by the row
+    fails, and the split answers exit 1 — never 0, never exit 2's internal
+    error — with the sentence the read owes, nothing made, no exclude line,
+    the configuration byte-equal and the hub's HEAD, refs and index tree
+    unchanged. The row common-dir-read-not-a-repository reaches the branch
+    the prose tests miss: a member's ``--git-common-dir`` read whose
+    standard error names no repository of ours answers the not-a-repository
+    refusal, not the could-not-read one (r2-C1-2 (1))."""
+    from vsdd.state import gitrun
+
+    hub = make_with_split(tmp_path, third=True)
+    member = _repository_with_commit(hub, "app", _branch(hub))
+    config = hub / ".factory" / "factory.toml"
+    config_before = config.read_bytes()
+
+    def state():
+        return (_git(hub, "symbolic-ref", "HEAD"),
+                sorted(_git(hub, "for-each-ref", "--format=%(refname)").splitlines()),
+                _git(hub, "write-tree"))
+
+    before = state()
+    real = gitrun.git
+    acted = {"n": 0}
+
+    def git(cwd, *args, **kwargs):
+        where = Path(cwd)
+        if where == member and "--absolute-git-dir" in args:
+            if row == "locate-read-boomed":
+                acted["n"] += 1
+                raise gitrun.GitError(
+                    "git rev-parse --absolute-git-dir timed out after 60 s: "
+                    "boomed", 124, "boomed")
+            if row == "locate-answer-unstatable":
+                acted["n"] += 1
+                return real(cwd, *args, **kwargs) + "-gone"
+        if where == member and "--git-common-dir" in args:
+            if row == "common-dir-read-not-a-repository":
+                acted["n"] += 1
+                raise gitrun.GitError(
+                    "git rev-parse --git-common-dir exited 128: fatal: "
+                    "not a git repository (or any of the parent "
+                    "directories): .git", 128,
+                    "fatal: not a git repository (or any of the parent "
+                    "directories): .git")
+            if row == "common-dir-read-boomed":
+                acted["n"] += 1
+                raise gitrun.GitError(
+                    "git rev-parse --git-common-dir timed out after 60 s: "
+                    "boomed", 124, "boomed")
+        if where == hub and "--git-common-dir" in args:
+            if row == "hub-read-boomed":
+                acted["n"] += 1
+                raise gitrun.GitError(
+                    "git rev-parse --git-common-dir timed out after 60 s: "
+                    "boomed", 124, "boomed")
+            if row == "hub-answer-unstatable":
+                acted["n"] += 1
+                return real(cwd, *args, **kwargs) + "-gone"
+            if row == "member-side-unstatable" and not acted["n"]:
+                # the member's .git is gone when the guard states it
+                acted["n"] += 1
+                (member / ".git").rename(member / "moved-git")
+        return real(cwd, *args, **kwargs)
+
+    monkeypatch.setattr(gitrun, "git", git)
+    code, out, err = vsdd(hub, "repos", "split", "--json", key=SESSION,
+                          tmp=tmp_path)
+    assert acted["n"] >= 1, "the stand-in never met its call: the row's failure point was not reached"
+    assert code == 1, (out, err)
+    assert "internal error" not in out + err, (out, err)
+    data = json.loads(out)
+    assert data["ok"] is False, data
+    for fragment in owed:
+        assert fragment in data["error"], (row, data)
+    assert "app" not in [r["name"] for r in data["repos"]], data
+    assert b"repos/app/" not in _exclude_lines(hub), "an exclude line was written"
+    assert config.read_bytes() == config_before, "the configuration moved"
+    assert state() == before, "the hub's repository moved"
+
+
+def test_the_double_race_is_refused_at_the_members_stat(tmp_path, monkeypatch):
+    """The fourth failure point's clause, distinguished from the head read's
+    own refusal (r2-C1-2 (2)): the member's ``.git`` is renamed away when
+    the hub's common directory is asked, and a link to the hub's own
+    ``.git`` is laid in its place before the head read. The guard refuses at
+    the member's stat — exit 1 with the not-a-repository sentence, the
+    hub's HEAD, refs and index tree unchanged, the head read never reached.
+    With the clause answering ``False`` instead, the guard passes, the head
+    read answers the HUB's head through the laid link — the hub's
+    repository is read for the member — and the split is refused only
+    later, by ORCH-802's sentence at the making's own guard."""
+    from vsdd.state import gitrun
+
+    hub = make_with_split(tmp_path, third=True)
+    member = _repository_with_commit(hub, "app", _branch(hub))
+    config = hub / ".factory" / "factory.toml"
+    config_before = config.read_bytes()
+
+    def state():
+        return (_git(hub, "symbolic-ref", "HEAD"),
+                sorted(_git(hub, "for-each-ref", "--format=%(refname)").splitlines()),
+                _git(hub, "write-tree"))
+
+    before = state()
+    real = gitrun.git
+    acted = {"renamed": 0, "linked": 0}
+
+    def git(cwd, *args, **kwargs):
+        where = Path(cwd)
+        if where == hub and "--git-common-dir" in args and not acted["renamed"]:
+            acted["renamed"] += 1
+            (member / ".git").rename(member / "moved-git")
+        elif (where == member and "HEAD" in args and "--verify" in args
+              and not (member / ".git").exists()):
+            acted["linked"] += 1
+            os.symlink(hub / ".git", member / ".git")
+        return real(cwd, *args, **kwargs)
+
+    monkeypatch.setattr(gitrun, "git", git)
+    code, out, err = vsdd(hub, "repos", "split", "--json", key=SESSION,
+                          tmp=tmp_path)
+    assert acted["renamed"] == 1, "the member's .git never vanished: the world was not reached"
+    assert acted["linked"] == 0, "the head read ran although the member's side could not be stated"
+    assert code == 1, (out, err)
+    assert "internal error" not in out + err, (out, err)
+    data = json.loads(out)
+    assert data["ok"] is False, data
+    assert _sentence(member) in data["error"], data
+    assert "is not a git repository" in data["error"], data
+    assert "app" not in [row["name"] for row in data["repos"]], data
+    assert b"repos/app/" not in _exclude_lines(hub), "an exclude line was written"
+    assert config.read_bytes() == config_before, "the configuration moved"
+    assert state() == before, "the hub's repository moved"
+    assert (member / "moved-git").is_dir(), "the moved folder was touched"
+
+
+# ---- a git directory inside the hub whose COMMON directory is outside ------
+# (r2-C1-3): the first commit writes its objects and its branch ref into the
+# COMMON directory, so the way (A) question alone does not hold the bound.
+
+
+def test_a_common_directory_outside_the_hub_is_refused(tmp_path):
+    """A member whose ``.git`` is a real directory inside the hub but whose
+    COMMON directory lies outside it — the admin folder of a worktree of an
+    outer repository moved in by hand, its ``commondir`` written absolute to
+    the outer ``.git``. The split's first commit writes into the common
+    directory: refused before anything is made, the head unborn here, and
+    the repository outside keeps its tree. On the base the split answered
+    exit 0, app appended, and four entries changed outside the hub
+    (co-final-product-77-r2-C1-3)."""
+    hub = make_with_split(tmp_path / "hub", third=True)
+    outer = tmp_path / "outer"
+    outer.mkdir()
+    subprocess.run(["git", "init", "-q", "-b", _branch(hub), str(outer)],
+                   check=True, capture_output=True)
+    subprocess.run(["git", "commit", "-q", "--allow-empty", "-m", "seed"],
+                   cwd=str(outer), check=True, capture_output=True)
+    tree = tmp_path / "wt-tree"
+    subprocess.run(["git", "worktree", "add", "--detach", str(tree)],
+                   cwd=str(outer), check=True, capture_output=True)
+    subprocess.run(["git", "checkout", "-q", "--orphan", "wt-app"],
+                   cwd=str(tree), check=True, capture_output=True)
+    admin = outer / ".git" / "worktrees" / tree.name
+    member = hub / "repos" / "app"
+    member.mkdir(parents=True)
+    shutil.copytree(admin, member / ".git")
+    (member / ".git" / "commondir").write_text(f"{outer / '.git'}\n",
+                                               encoding="utf-8")
+    config = hub / ".factory" / "factory.toml"
+    config_before = config.read_bytes()
+    outer_before = _tree_listing(outer / ".git")
+    member_before = _tree_listing(member / ".git")
+    code, out, err = vsdd(hub, "repos", "split", "--json", key=SESSION,
+                          tmp=tmp_path)
+    assert code == 1, (out, err)
+    assert "internal error" not in out + err, (out, err)
+    data = json.loads(out)
+    assert data["ok"] is False, data
+    assert _sentence(member) in data["error"], data
+    assert "common directory" in data["error"], data
+    assert "lies outside the hub" in data["error"], data
+    assert "move the repository under repos/app" in data["error"], data
+    assert "name another member" in data["error"], data
+    assert "app" not in [row["name"] for row in data["repos"]], data
+    assert _tree_listing(outer / ".git") == outer_before, \
+        "the repository outside changed"
+    assert _tree_listing(member / ".git") == member_before, \
+        "the moved admin folder changed"
+    assert config.read_bytes() == config_before, "the configuration moved"
+    assert b"repos/app/" not in _exclude_lines(hub), "an exclude line was written"
+
+
+# --- a member folder that links outside the hub (ORCH-804) -----------------
+
+
+def test_a_member_folder_linked_outside_the_hub_is_refused(tmp_path):
+    """A member folder that is a link to a repository with a commit that
+    stands beside the hub (a person keeps the member's checkout elsewhere
+    and links it in): the split refuses the folder, untouched, before
+    anything is made, with one sentence that names the folder and the
+    remedy. On the base the command answered exit 2, ``internal error:
+    ValueError: ... is not in the subpath of ...``, from the relative path
+    of the making's answer."""
+    hub = make_with_split(tmp_path / "hub", third=True)
+    outer = tmp_path / "elsewhere-app"
+    outer.mkdir()
+    subprocess.run(["git", "init", "-q", "-b", "main", str(outer)],
+                   check=True, capture_output=True)
+    subprocess.run(["git", "commit", "-q", "--allow-empty", "-m", "seed"],
+                   cwd=str(outer), check=True, capture_output=True)
+    (hub / "repos").mkdir(parents=True, exist_ok=True)
+    member = hub / "repos" / "app"
+    os.symlink(outer, member)
+    config = hub / ".factory" / "factory.toml"
+    config_before = config.read_bytes()
+    before = _git(outer, "rev-parse", "HEAD")
+    code, out, err = vsdd(hub, "repos", "split", "--json", key=SESSION,
+                          tmp=tmp_path)
+    assert code == 1, (out, err)
+    assert "internal error" not in out + err, (out, err)
+    data = json.loads(out)
+    assert data["ok"] is False, data
+    # ORCH-804's whole sentence: the git-directory sentence behind it
+    # ('the git directory <member>/.git lies outside the hub') meets every
+    # fragment of the old assert, so only the whole sentence holds the two
+    # guards apart (co-final-product-77-r2-C1-1)
+    assert data["error"] == (
+        f"repos split: {member} lies outside the hub: move the repository"
+        f" under repos/app, or name another member"
+    ), data
+    assert member.is_symlink() and member.resolve() == outer.resolve(), \
+        "the link was touched"
+    assert _git(outer, "rev-parse", "HEAD") == before, "the repository moved"
+    assert config.read_bytes() == config_before, "the configuration moved"
+    assert b"repos/app/" not in _exclude_lines(hub), "an exclude line was written"
+
+
+def test_the_repos_link_leaves_the_hub_and_the_member_is_absent(tmp_path):
+    """ORCH-804's other world (the report's w20), held by its guard alone:
+    ``repos`` itself is a link to a folder outside the hub and the member
+    is absent. Refused with ORCH-804's whole sentence before anything is
+    made, nothing written in the folder outside, no exclude line,
+    ``factory.toml`` byte-equal. With the guard dropped the validation
+    passes — the member has no folder yet — the making inits the member
+    through the link, and the answer's relative path ends the command at
+    exit 2, ``internal error: ValueError ... is not in the subpath of``,
+    with the member's repository written outside the hub
+    (co-final-product-77-r2-C1-1)."""
+    hub = make_with_split(tmp_path / "hub", third=True)
+    outside = tmp_path / "elsewhere-repos"
+    outside.mkdir()
+    # the fixture's cloned members stand under repos/: the world puts the
+    # link in its place, and the member is absent beyond it
+    shutil.rmtree(hub / "repos")
+    os.symlink(outside, hub / "repos")
+    member = hub / "repos" / "app"
+    config = hub / ".factory" / "factory.toml"
+    config_before = config.read_bytes()
+    before = _tree_listing(outside)
+    code, out, err = vsdd(hub, "repos", "split", "--json", key=SESSION,
+                          tmp=tmp_path)
+    assert code == 1, (out, err)
+    assert "internal error" not in out + err, (out, err)
+    data = json.loads(out)
+    assert data["ok"] is False, data
+    assert data["error"] == (
+        f"repos split: {member} lies outside the hub: move the repository"
+        f" under repos/app, or name another member"
+    ), data
+    assert _tree_listing(outside) == before, "the folder outside changed"
+    assert config.read_bytes() == config_before, "the configuration moved"
+    assert b"repos/app/" not in _exclude_lines(hub), "an exclude line was written"
+    assert (hub / "repos").is_symlink(), "the link was touched"
+    assert (hub / "repos").resolve() == outside.resolve(), "the link was touched"
+
+
+# ---- a member whose .git links to the admin folder of a worktree of the
+# hub (ORCH-947): the guard compares COMMON directories ----------------------
+
+
+def _tree_listing(root: Path) -> list[str]:
+    """Every path under ``root``, sorted: the tree of a ``.git`` folder
+    listed before and after, so a new object or a new ref shows."""
+    return sorted(str(p.relative_to(root)) for p in root.rglob("*"))
+
+
+def _member_dotgit_linked_to_hub_worktree(hub: Path, tmp_path: Path,
+                                          born: bool) -> tuple[Path, Path]:
+    """The finding's world made by hand: a worktree of the hub (its admin
+    folder stands in the hub's ``.git/worktrees``), ``repos/app`` holding
+    nothing but ``.git``, a symbolic link to that admin folder. Unborn,
+    the worktree stands on a branch with no commit yet."""
+    tree = tmp_path / "wt-tree"
+    subprocess.run(["git", "worktree", "add", "--detach", str(tree)],
+                   cwd=str(hub), check=True, capture_output=True)
+    if not born:
+        subprocess.run(["git", "checkout", "-q", "--orphan", "wt-app"],
+                       cwd=str(tree), check=True, capture_output=True)
+    admin = hub / ".git" / "worktrees" / tree.name
+    member = _member_dotgit_linked(hub, "app", admin)
+    return member, admin
+
+
+def _assert_the_link_is_refused_untouched(code, out, err, hub, member,
+                                          admin, config, config_before,
+                                          before_listing, error_fragment):
+    assert code == 1, (out, err)
+    data = json.loads(out)
+    assert data["ok"] is False, data
+    assert _sentence(member) in data["error"], data
+    assert error_fragment in data["error"], data
+    assert "app" not in [row["name"] for row in data["repos"]], data
+    assert b"repos/app/" not in _exclude_lines(hub), "an exclude line was written"
+    assert config.read_bytes() == config_before, "the configuration moved"
+    assert _tree_listing(hub / ".git") == before_listing, \
+        "the hub's .git changed beyond its info/exclude"
+    assert (member / ".git").is_symlink(), "the link was touched"
+    assert (member / ".git").resolve() == admin.resolve(), "the link was touched"
+
+
+def test_the_member_linked_to_a_hub_worktrees_admin_folder_is_refused(tmp_path):
+    """A member whose ``.git`` is a link a person made to the admin folder
+    of a worktree of the hub, the worktree's head born: the guard on the
+    hub's own repository compares the COMMON directories — the admin
+    folder's common directory is the hub's ``.git`` — and refuses. On the
+    base the hub's worktree was adopted as the member, the hub's
+    repository read for it: exit 0, app appended (ORCH-947)."""
+    hub = make_with_split(tmp_path / "hub", third=True)
+    member, admin = _member_dotgit_linked_to_hub_worktree(hub, tmp_path, born=True)
+    config = hub / ".factory" / "factory.toml"
+    config_before = config.read_bytes()
+    before = _tree_listing(hub / ".git")
+    code, out, err = vsdd(hub, "repos", "split", "--json", key=SESSION,
+                          tmp=tmp_path)
+    _assert_the_link_is_refused_untouched(code, out, err, hub, member, admin,
+                                          config, config_before, before,
+                                          "is the hub's own repository")
+
+
+def test_the_member_linked_to_a_hub_worktrees_admin_folder_head_unborn(tmp_path):
+    """The same link with the worktree's head unborn: the split's first
+    commit must never be written into the hub's repository — a new object
+    and a new branch ref stood there on the base. The split refuses the
+    linked member and the hub's ``.git`` keeps its tree (ORCH-947)."""
+    hub = make_with_split(tmp_path / "hub", third=True)
+    member, admin = _member_dotgit_linked_to_hub_worktree(hub, tmp_path,
+                                                          born=False)
+    config = hub / ".factory" / "factory.toml"
+    config_before = config.read_bytes()
+    before = _tree_listing(hub / ".git")
+    code, out, err = vsdd(hub, "repos", "split", "--json", key=SESSION,
+                          tmp=tmp_path)
+    _assert_the_link_is_refused_untouched(code, out, err, hub, member, admin,
+                                          config, config_before, before,
+                                          "is the hub's own repository")
+
+
+# ---- a member whose .git links to a git directory outside the hub
+# (ORCH-948, way A) -----------------------------------------------------------
+
+def test_the_members_git_directory_outside_the_hub_is_refused(tmp_path):
+    """A member folder inside the hub whose ``.git`` is a link to the git
+    directory of a repository kept outside (``elsewhere-gitdir/.git``, the
+    w07 controls' shape), the head born: the real path of the member's git
+    directory lies outside the hub — refused before anything is made, with
+    one sentence that names the git directory and carries ORCH-804's
+    remedies, and nothing changes in the git directory outside. On the
+    base the member was adopted: exit 0, app appended (ORCH-948)."""
+    hub = make_with_split(tmp_path / "hub", third=True)
+    outside = tmp_path / "elsewhere-gitdir"
+    outside.mkdir()
+    subprocess.run(["git", "init", "-q", "-b", _branch(hub), str(outside)],
+                   check=True, capture_output=True)
+    subprocess.run(["git", "commit", "-q", "--allow-empty", "-m", "seed"],
+                   cwd=str(outside), check=True, capture_output=True)
+    member = _member_dotgit_linked(hub, "app", outside / ".git")
+    config = hub / ".factory" / "factory.toml"
+    config_before = config.read_bytes()
+    before = _tree_listing(outside / ".git")
+    code, out, err = vsdd(hub, "repos", "split", "--json", key=SESSION,
+                          tmp=tmp_path)
+    assert code == 1, (out, err)
+    data = json.loads(out)
+    assert data["ok"] is False, data
+    # way (A)'s whole sentence: the common-directory guard behind it (the
+    # twin of this pass, r2-C1-3) refuses the same world with another
+    # subject, and only the whole sentence holds the two refusals apart
+    assert data["error"] == (
+        f"repos split: the git directory {member / '.git'} lies outside"
+        f" the hub: move the repository under repos/app, or name another"
+        f" member"
+    ), data
+    assert "app" not in [row["name"] for row in data["repos"]], data
+    assert _tree_listing(outside / ".git") == before, "the directory outside changed"
+    assert config.read_bytes() == config_before, "the configuration moved"
+    assert b"repos/app/" not in _exclude_lines(hub), "an exclude line was written"
+    assert (member / ".git").is_symlink(), "the link was touched"
+    assert (member / ".git").resolve() == (outside / ".git").resolve(), \
+        "the link was touched"
+
+
+def test_the_members_git_directory_outside_the_hub_head_unborn_is_refused(tmp_path):
+    """The same link — ``.git`` to the git directory kept outside — with no
+    commit yet in it: on the base the split's first commit was written
+    there, twelve entries changed in the git directory outside the hub.
+    The real path of the member's git directory lies outside the hub:
+    refused before anything is made, and the directory outside keeps its
+    tree."""
+    hub = make_with_split(tmp_path / "hub", third=True)
+    outside = tmp_path / "elsewhere-gitdir"
+    outside.mkdir()
+    subprocess.run(["git", "init", "-q", "-b", _branch(hub), str(outside)],
+                   check=True, capture_output=True)
+    member = _member_dotgit_linked(hub, "app", outside / ".git")
+    config = hub / ".factory" / "factory.toml"
+    config_before = config.read_bytes()
+    before = _tree_listing(outside / ".git")
+    code, out, err = vsdd(hub, "repos", "split", "--json", key=SESSION,
+                          tmp=tmp_path)
+    assert code == 1, (out, err)
+    data = json.loads(out)
+    assert data["ok"] is False, data
+    # way (A)'s whole sentence, as in the born test
+    assert data["error"] == (
+        f"repos split: the git directory {member / '.git'} lies outside"
+        f" the hub: move the repository under repos/app, or name another"
+        f" member"
+    ), data
+    assert "app" not in [row["name"] for row in data["repos"]], data
+    assert _tree_listing(outside / ".git") == before, "the directory outside changed"
+    assert config.read_bytes() == config_before, "the configuration moved"
+    assert b"repos/app/" not in _exclude_lines(hub), "an exclude line was written"
+    assert (member / ".git").is_symlink(), "the link was touched"
+    assert (member / ".git").resolve() == (outside / ".git").resolve(), \
+        "the link was touched"
+
+
+# ---- controls: a git directory of its own inside the hub stays adopted -----
+
+
+def test_a_git_directory_of_its_own_inside_the_hub_is_adopted(tmp_path):
+    """Control for the two guards (the report's worlds w07, born): the
+    member's ``.git`` links to a git directory of its own INSIDE the hub —
+    not the hub's own, its real path inside — and the split adopts the
+    member as today: exit 0, app appended, the seed commit kept."""
+    hub = make_with_split(tmp_path / "hub", third=True)
+    store = hub / "stores" / "app"
+    store.mkdir(parents=True)
+    subprocess.run(["git", "init", "-q", "-b", _branch(hub), str(store)],
+                   check=True, capture_output=True)
+    subprocess.run(["git", "commit", "-q", "--allow-empty", "-m", "seed"],
+                   cwd=str(store), check=True, capture_output=True)
+    seed = _git(store, "rev-parse", "HEAD")
+    member = _member_dotgit_linked(hub, "app", store / ".git")
+    code, out, err = vsdd(hub, "repos", "split", "--json", key=SESSION,
+                          tmp=tmp_path)
+    assert code == 0, (out, err)
+    data = json.loads(out)
+    assert data["ok"] is True and data["error"] == "", data
+    assert "app" in [row["name"] for row in data["repos"]], data
+    assert _git(member, "rev-parse", "HEAD") == seed, "the member moved"
+    assert b"repos/app/" in _exclude_lines(hub), "no exclude line was written"
+
+
+def test_a_git_directory_of_its_own_inside_the_hub_unborn_is_adopted(tmp_path):
+    """Control (the report's worlds w07, unborn): the linked git directory
+    of its own inside the hub holds no commit — the split makes the first
+    commit IN it (inside the hub, but never in the hub's own repository)
+    and appends: exit 0."""
+    hub = make_with_split(tmp_path / "hub", third=True)
+    store = hub / "stores" / "app"
+    store.mkdir(parents=True)
+    subprocess.run(["git", "init", "-q", "-b", _branch(hub), str(store)],
+                   check=True, capture_output=True)
+    member = _member_dotgit_linked(hub, "app", store / ".git")
+    code, out, err = vsdd(hub, "repos", "split", "--json", key=SESSION,
+                          tmp=tmp_path)
+    assert code == 0, (out, err)
+    data = json.loads(out)
+    assert data["ok"] is True and data["error"] == "", data
+    assert "app" in [row["name"] for row in data["repos"]], data
+    assert _git(member, "rev-parse", "HEAD"), "no first commit was made"
+    assert b"repos/app/" in _exclude_lines(hub), "no exclude line was written"

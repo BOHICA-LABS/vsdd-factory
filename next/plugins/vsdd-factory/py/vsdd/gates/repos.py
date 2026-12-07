@@ -16,12 +16,18 @@ untouched; a repository already there is adopted, never re-initialised
 (5.3). A ``.git`` directory that git does not read as a repository is
 refused, untouched, and every git call made for a member is held to the
 member's own folder, never answered by — or written into — the hub's own
-repository (ORCH-767). A kill between the first commit and the append
-leaves a repository and no entry, which the next run adopts (5.2).
+repository (ORCH-767). A member whose git directory is the hub's own, a
+member folder whose real path lies outside the hub, a member whose git
+directory's real path lies outside the hub, and a git directory whose
+common directory lies outside the hub, are refused, untouched, before
+anything is made (ORCH-802, ORCH-804, ORCH-948). A kill between the first
+commit and the append leaves a repository and no entry, which the next run
+adopts (5.2).
 """
 
 from __future__ import annotations
 
+import os
 from pathlib import Path
 
 from ..hub import HubError  # re-exports: the site's refusal codes
@@ -78,7 +84,13 @@ def _validate_free(root: Path, name: str) -> None:
     """One new member's name and path, before anything is made: the name in
     the grammar (``bad_name``, M5), the path free — a directory that holds
     files and no ``.git`` directory is refused, an empty one is free, a
-    repository there is adopted (5.3). The remedy is the subsystem file to
+    repository there is adopted (5.3), a folder whose real path lies
+    outside the hub is refused (ORCH-804), and so is a member whose git
+    directory's real path lies outside the hub (ORCH-948), a ``.git``
+    directory git does not read as a repository is refused, untouched
+    (ORCH-767), and so is a member whose repository (its common directory)
+    is the hub's own (ORCH-802).
+    The remedy is the subsystem file to
     edit, not ``init``'s ``--member``. (A name twice is unreachable here:
     :func:`_wanted_names` removes repeats and ``new`` leaves out every
     entry's name — the twice-given check lived where it could not hold,
@@ -98,6 +110,26 @@ def _validate_free(root: Path, name: str) -> None:
         raise _Refused(
             f"repos split: {path} holds files and is no git repository:"
             " move them or name another member"
+        )
+    if not _within_the_hub(root, path):
+        # ORCH-804, before anything is made: a member folder that is a
+        # link to a repository kept outside the hub — the entry's path and
+        # the exclude line would name the folder the link answers, and the
+        # making's relative path answered the internal error.
+        raise _Refused(
+            f"repos split: {path} lies outside the hub: move the repository"
+            f" under repos/{name}, or name another member"
+        )
+    if (path / ".git").exists() and not _git_directory_within_the_hub(root, path):
+        # ORCH-948, before anything is made: a .git that links to a git
+        # directory kept outside the hub — with no commit yet, the split's
+        # first commit would be written where the link leads, outside the
+        # hub. A narrowing beyond ORCH-804's words by the round's ruling:
+        # the git directory's own real path is asked, not the folder's.
+        raise _Refused(
+            f"repos split: the git directory {(path / '.git')} lies outside"
+            f" the hub: move the repository under repos/{name}, or name"
+            " another member"
         )
     if (path / ".git").is_dir():
         # ORCH-767, before anything is made (5.1: a refusal of one member
@@ -465,8 +497,14 @@ def _head_commit(root: Path, directory: Path, name: str) -> str | None:
     """The member's own head, read held to the member's folder
     (:func:`_member_ceiling`) and held by identity too: before the head is
     read, ``git rev-parse --absolute-git-dir`` is asked under the same
-    ceiling and the not-a-repository refusal is answered unless it names
-    this member's own ``.git`` — the ceiling is a colon-separated list in
+    ceiling and the not-a-repository refusal is answered unless the folder
+    it names is this member's own ``.git`` — the folders are compared, not
+    the spellings, for git answers from its own ``getcwd`` and its own
+    realpath while the other side was spelled from the root's spelling
+    (fix-hub-split-race-C2-2) — and a member whose repository (its common
+    directory) is the hub's own is refused there, before the head is read
+    (ORCH-802). The
+    ceiling is a colon-separated list in
     which a colon cannot be escaped, so a hub root that holds one leaves
     the list in pieces and git's search climbs (ORCH-767). It answers
     three ways: a commit id; ``None`` where git answers exit 1 with
@@ -489,11 +527,31 @@ def _head_commit(root: Path, directory: Path, name: str) -> str | None:
             f"repos split: git could not read the member {name}: {exc} — "
             "run the same command again"
         ) from exc
-    if Path(located) != (directory / ".git").resolve():
+    try:
+        same = os.path.samefile(located, directory / ".git")
+    except OSError as exc:
+        # the member's .git moved under the read: the same refusal the
+        # head's read answers
+        raise _not_a_repository(root, directory) from exc
+    if not same:
         # the ceiling could not hold git to this folder (a root that holds
         # ':', say): another repository — the hub's own, say — answered in
-        # the member's stead
+        # the member's stead. The folders are compared, not the spellings:
+        # git answers --absolute-git-dir from its own getcwd and its own
+        # realpath, pathlib spells the other side from the root's spelling
+        # (fix-hub-split-race-C2-2).
         raise _not_a_repository(root, directory)
+    if _is_the_hubs_repository(root, directory, name):
+        # ORCH-802, before anything is made: the member's .git is the
+        # hub's own repository (a link a person made by hand) — adopting
+        # it reads the hub's head for the member and, the head unborn,
+        # writes the split's first commit into the hub's repository.
+        raise _Refused(
+            f"repos split: {directory / '.git'} is the hub's own "
+            "repository: a member holds a repository of its own — remove "
+            "the link, give the member a repository of its own, or name "
+            "another member"
+        )
     try:
         head = gitrun.git(directory, "rev-parse", "--verify", "--quiet", "HEAD",
                           env=_member_ceiling(root)).strip()
@@ -508,6 +566,116 @@ def _head_commit(root: Path, directory: Path, name: str) -> str | None:
             "run the same command again"
         ) from exc
     return head or None
+
+
+def _is_the_hubs_repository(root: Path, directory: Path, name: str) -> bool:
+    """Whether the member's repository IS the hub's own (ORCH-802): the two
+    COMMON directories compared, not the git directories — the member's
+    ``git rev-parse --git-common-dir``, asked in the member's folder under
+    the member's ceiling (:func:`_member_ceiling`), a relative answer joined
+    to that folder, against the hub's own common directory, asked at the
+    hub's root; both stated, and compared by stat with
+    :func:`os.path.samestat` — the folders are compared, not the spellings.
+    The admin folder of a worktree of the hub is not the hub's ``.git``,
+    but its common directory is: a member whose ``.git`` links there passes
+    the identity check on git directories, and only the common directories
+    answer the guard — adopted, the hub's head was read for the member and,
+    the head unborn, the split's first commit was written into the hub's
+    repository (ORCH-947). It fails closed in every clause
+    (co-final-product-77-C1-1): it never answers 'no' where it cannot
+    measure — the member's common directory that git cannot answer raises
+    the not-a-repository refusal where git names no repository and the
+    member read's refusal otherwise, the member's side that cannot be
+    stated raises the not-a-repository refusal
+    (:func:`_not_a_repository`), and the hub's read whose git cannot answer
+    and the hub's side that cannot be stated raise the could-not-be-read
+    refusal. A member whose common directory's real path lies outside the
+    hub is refused there too, before anything is made — the first commit
+    writes into the common directory (ORCH-948's bound, r2-C1-3)."""
+    from ..state import gitrun
+
+    try:
+        member_answer = gitrun.git(
+            directory, "rev-parse", "--git-common-dir",
+            env=_member_ceiling(root)).strip()
+    except gitrun.GitError as exc:
+        if "not a git repository" in str(exc.stderr or ""):
+            raise _not_a_repository(root, directory) from exc
+        raise _Refused(
+            f"repos split: git could not read the member {name}: {exc} — "
+            "run the same command again"
+        ) from exc
+    try:
+        hub_answer = gitrun.git(root, "rev-parse", "--git-common-dir").strip()
+    except gitrun.GitError as exc:
+        raise _Refused(
+            "repos split: the hub's own repository could not be read: "
+            f"{exc} — run the same command again"
+        ) from exc
+    member_common = (Path(member_answer) if os.path.isabs(member_answer)
+                     else directory / member_answer)
+    hub_common = (Path(hub_answer) if os.path.isabs(hub_answer)
+                  else root / hub_answer)
+    try:
+        member_side = os.stat(member_common)
+    except OSError as exc:
+        # the member's .git moved under the read: the same refusal the
+        # identity check before it answers
+        raise _not_a_repository(root, directory) from exc
+    if not _within_the_hub(root, member_common):
+        # ORCH-948 way (A)'s twin, the common directory (r2-C1-3), before
+        # anything is made: the first commit's objects and branch ref go
+        # into the COMMON directory — a git directory that stands in the
+        # hub but keeps its repository outside it (a worktree's admin
+        # folder moved in by hand, its commondir absolute elsewhere) would
+        # have the split's first commit written outside the hub. Named for
+        # the git directory, with ORCH-804's remedies.
+        raise _Refused(
+            f"repos split: the common directory of the git directory"
+            f" {(directory / '.git')} lies outside the hub: move the"
+            f" repository under repos/{name}, or name another member"
+        )
+    try:
+        hub_side = os.stat(hub_common)
+    except OSError as exc:
+        # the hub's git directory cannot be stated: the same refusal the
+        # hub read's failure answers — the guard never passes where it
+        # cannot measure
+        raise _Refused(
+            "repos split: the hub's own repository could not be read: "
+            f"{exc} — run the same command again"
+        ) from exc
+    return os.path.samestat(member_side, hub_side)
+
+
+def _within_the_hub(root: Path, path: Path) -> bool:
+    """Whether a member folder's real path lies under the hub's own
+    (ORCH-804): a folder that links outside the hub is refused before
+    anything is made, untouched — the entry's ``path`` and the exclude
+    line would name the folder the link answers, never the link."""
+    try:
+        path.resolve().relative_to(Path(root).resolve())
+    except ValueError:
+        return False
+    return True
+
+
+def _git_directory_within_the_hub(root: Path, path: Path) -> bool:
+    """Whether a member's git directory's real path lies under the hub's own
+    (ORCH-948): a ``.git`` that links to a git directory kept outside the
+    hub is refused before anything is made — with no commit yet, the split's
+    first commit would be written where the link leads, outside the hub.
+    Asked of the git directory; :func:`_within_the_hub` asks it of the
+    folder. Only the not-under answer is caught: ``Path.resolve`` in its
+    non-strict form raises no ``OSError`` for a git directory it cannot
+    walk, and the caller's ``.exists()`` keeps a link loop's
+    ``RuntimeError`` away, so an ``OSError`` half here would be a clause no
+    run reaches (co-final-product-77-r2-C1-2)."""
+    try:
+        (path / ".git").resolve().relative_to(Path(root).resolve())
+    except ValueError:
+        return False
+    return True
 
 
 def _relative(root: Path, path: Path) -> str:

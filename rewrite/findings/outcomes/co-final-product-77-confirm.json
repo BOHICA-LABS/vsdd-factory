@@ -1,0 +1,8 @@
+[
+  {
+    "id": "fix-hub-split-race-C2-2",
+    "outcome": "not-fixed",
+    "what_was_done": "The defect itself is fixed and confirmed. _head_commit compares the folders with os.path.samefile. test_another_spelling_of_the_same_git_dir fails on the base 5ab7e497 (exit 1, the not-a-repository refusal) and passes on the mark 6797b7ee. Two breaks turn it red: the row fhsr-folders-not-spellings, and the confirmer's own break that restores the base's exact pathlib comparison 'Path(located) == (directory / \".git\").resolve()'. One part of the rider's repair is not built: 'on a macOS runner with a case-insensitive volume the variant with the root upper-cased'. No test plays that variant. The docstring of test_another_spelling_of_the_same_git_dir says it is 'the hosted run's to show', but the suite holds nothing for the hosted macOS leg to run. So the one world where the finding could happen for real is measured by nobody. It cannot be measured on this Linux worker, whose disk is case-sensitive.",
+    "where": "next/tests/unit/test_fix_hub_split_race.py"
+  }
+]

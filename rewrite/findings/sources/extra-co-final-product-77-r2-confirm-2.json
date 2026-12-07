@@ -1,0 +1,22 @@
+[
+  {
+    "id": "co-final-product-77-r2-C2-1",
+    "origin": "co-final-product-77-r2, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/fix_hub_split_race_breaks.json; next/tests/unit/test_fix_hub_split_race.py",
+    "problem": "Caused by this pass's fix. The row fhsr-members-outside-the-hub's `why` and the docstring of test_the_repos_link_leaves_the_hub_and_the_member_is_absent say something about the row's break that is false on the final tree. The fixer's account says the same false thing ('the second with exit 2 internal error ValueError'). The row's why says the second test's world (w20) 'would answer exit 2'. The docstring says the command ends 'at exit 2, internal error: ValueError ... is not in the subpath of'. The why's restored first clause ('the making adopts the outer repository, and its relative path answers the internal error ValueError') is not true of the linked-folder world either. Measured in a scratch clone of the last mark 00a64bbd with the row's old replaced by its new. In w20, git init runs through the link and writes 29 entries in the folder outside the hub. The common-directory guard of r2-C1-3 then refuses: exit 1, 'repos split: the common directory of the git directory <hub>/repos/app/.git lies outside the hub: ...'. In the linked-folder world, way (A) refuses before anything is made: exit 1, 'repos split: the git directory <member>/.git lies outside the hub: ...'. Both tests still fail under the break, on their whole-sentence equality, so the row holds (run_breaks: 26 of 26 held). Only the text that explains the break is wrong. Off the path of ordinary use.",
+    "proposed_resolution": "Change no assertion. Rewrite the row's `why` to say what the break does now. With ORCH-804's refusal dropped, way (A) refuses the linked-folder world with its own sentence, so the first test's equality fails. In w20 (`repos` a link outside the hub, the member absent), the making runs git init through the link, writing a repository outside the hub, and the common-directory guard then refuses with its sentence at exit 1. The second test fails on the sentence and would fail on the listing of the folder outside. Correct the w20 test's docstring the same way: exit 1 with the common-directory sentence after the repository is written outside, not exit 2 ValueError. Check by applying the row in a scratch clone and reading both failures.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-77-r2-C2-2",
+    "origin": "co-final-product-77-r2, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/repos.py",
+    "problem": "Caused by this pass's fix of r2-C1-2 (3). gates/repos.py::_git_directory_within_the_hub lost its OSError half. The docstring's new reason says: 'Path.resolve in its non-strict form raises no OSError for a git directory it cannot walk ... an OSError half here would be a clause no run reaches.' On the floor interpreters 3.11 and 3.12 that is not true. Read in /usr/lib/python3.12/posixpath.py::_joinrealpath: non-strict mode catches the OSError of os.lstat, but os.readlink(newpath) is not in a try. pathlib.Path.resolve (3.12, lines 1241-1245) re-raises every OSError that is not ELOOP. A `.git` link removed or replaced between git's lstat and its readlink makes the guard raise. The command then answers exit 2 internal error where the removed half answered a refusal (fail closed). Python 3.13 and later catch readlink's error too, so the venv's 3.14 cannot show it. Nothing is lost: the guard runs in _validate_free before anything is made. A race that needs overlapping calls, off the path of ordinary use.",
+    "proposed_resolution": "Either restore `except (ValueError, OSError): return False` in _git_directory_within_the_hub (fail closed, way (A)'s refusal) and test it through the command. For the test, a stand-in on pathlib.Path.resolve raises OSError for the member's `.git` alone: exit 1 with way (A)'s sentence, never 2. Add a break row whose new is `except ValueError:` (measured red: exit 2). Or keep the half removed and narrow the docstring's reason to what holds: no OSError on 3.13 and later, and on 3.11 and 3.12 only a link changed between lstat and readlink, answered by the internal error with nothing made. The same exposure stands in _within_the_hub since the base. Settle both with one rule if the half is restored.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  }
+]

@@ -1,0 +1,42 @@
+[
+  {
+    "id": "co-final-product-77-r2-C1-1",
+    "origin": "co-final-product-77-r2, confirmation",
+    "severity": "major",
+    "where": "next/tests/unit/test_fix_hub_split_race.py; next/tests/unit/fix_hub_split_race_breaks.json",
+    "problem": "Caused by this pass's fix: ORCH-804's guard alone is held by no test any more, and its break row was widened so the table still reads held. Way (A)'s refusal stands directly after ORCH-804's, and its sentence ('repos split: the git directory <member>/.git lies outside the hub: move the repository under repos/app, or name another member') meets every assertion of test_a_member_folder_linked_outside_the_hub_is_refused (str(member), 'lies outside the hub', 'move the repository under repos/app', 'name another member'). Measured in a clone of the last mark d2250a55: the row fhsr-members-outside-the-hub as since wrote it (ORCH-804's `if not _within_the_hub` dropped; its old text did not move and still stands once in the final file) gives 103 passed, 1 skipped over the six files that play the split. The fixer rewrote that row's old, new and why to drop both guards together, so the breaks tool reads 23 of 23 held. Only ORCH-804 holds the world where `repos` is a link that leaves the hub and the member is absent (the report's world w20). The confirmer's play under since's row, on the final tree: exit 2, internal error ValueError, and 41 entries written outside the hub, with every unit test green.",
+    "proposed_resolution": "In test_a_member_folder_linked_outside_the_hub_is_refused, assert ORCH-804's whole sentence (f\"repos split: {member} lies outside the hub: move the repository under repos/app, or name another member\") so that way (A)'s sentence cannot satisfy it. Add a test through the command for w20: `repos` a link to a folder outside the hub, the member absent. It must answer exit 1 with ORCH-804's sentence, leave the folder outside listed equal before and after, write no exclude line, and leave .factory/factory.toml byte-equal. Put the row fhsr-members-outside-the-hub back to since's old, new and why (ORCH-804 alone), naming both tests. The orch948 row keeps way (A).",
+    "packages": ["S3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-77-r2-C1-2",
+    "origin": "co-final-product-77-r2, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/repos.py; next/tests/unit/test_fix_hub_split_race.py; next/tests/unit/fix_hub_split_race_breaks.json",
+    "problem": "Class not closed, the third time: this is the class of co-final-product-77-C1-1 and -C2-1, a clause of the guard's failure points that no test reaches. Three cases on the final tree, each a break in a clone of the last mark. (1) _is_the_hubs_repository, the member's --git-common-dir read: its branch `if 'not a git repository' in stderr: raise _not_a_repository` was removed, so every GitError answers the could-not-read sentence. Result: 103 passed, 1 skipped over the six split files. The one test of the fifth failure point raises stderr 'boomed' and never reaches the branch. This is new code of this pass. (2) The member side's stat opened (`except OSError: return False`): 36 passed, 1 skipped on the unit's file. In the C2-1 world the head read under the ceiling refuses next with the same sentence. A double race tells the two apart: the member's .git is renamed away at the hub's read, and a link to the hub's .git is laid in its place before the head read. With the clause open, the hub's repository is then adopted. This clause stood on since. (3) _git_directory_within_the_hub, `except (ValueError, OSError)`: answering True on OSError gives 103 passed. Non-strict Path.resolve raises no OSError on Python 3.13+. On 3.11 and 3.12 a link loop raises RuntimeError, which the `.exists()` before it keeps away. So this half is unreachable, and the docstring's 'fails closed' says nothing. This is new code of this pass.",
+    "proposed_resolution": "Make the change of approach that C2-1 proposed and ruling (Y5) put off for the repair. Write one table-driven test through the command over the guard's failure points: each row is a stand-in on gitrun.git and the refusal sentence owed, and each asserts exit 1, never 0 or 2. Add a row for (1): a GitError whose stderr reads 'fatal: not a git repository' for the member's --git-common-dir, owing the not-a-repository sentence with its `git init -b` remedy. Add a row for (2): the double-race stand-in, owing exit 1 with the hub's HEAD, refs and tree unchanged. Give each clause a break row. For (3), remove the OSError half and its docstring claim, or give it a stand-in on Path.resolve and a row.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-77-r2-C1-3",
+    "origin": "co-final-product-77-r2, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/repos.py; rewrite/spec/commands/repos-split.md",
+    "problem": "The base's own; this pass did not make it worse. Way (A) asks the real path of the member's GIT directory, but the split's first commit writes its objects and branch ref into the COMMON directory. Example: repos/app/.git is a real directory inside the hub, the admin folder of a worktree of an outer repository moved there by hand, its commondir written absolute to the outer .git. It passes way (A) (the git directory is inside the hub) and the guard on the hub (the common directory is not the hub's). The confirmer's play through the real launcher, the same on base 5ab7e497, on the repair mark and on the final tree: with the head unborn, exit 0, app appended, and 4 entries written outside the hub (refs/heads/wt-app, its log, two objects). With the head born: exit 0, nothing written outside. The page's new sentence says that the split's first commit is 'never written outside the hub'. That is wider than the code in this world. The hub-side twin, an admin folder of a hub worktree moved in with commondir naming the hub's .git, is refused on the final tree with ORCH-802's sentence; on the base it was adopted with 5 entries in the hub's .git.",
+    "proposed_resolution": "In _validate_free or _is_the_hubs_repository, also refuse before anything is made where the real path of the member's common directory (member_common, which _is_the_hubs_repository already states) lies outside the hub, failing closed and naming the git directory with ORCH-804's remedies. Add a test through the command for the moved-admin-folder world with the head unborn: exit 1, the outer repository listed equal before and after. Add one break row. Alternatively, narrow the page's clause to what the code holds, as a named limit.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-77-r2-C1-4",
+    "origin": "co-final-product-77-r2, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/repos.py; next/tests/unit/test_fix_hub_split_race.py",
+    "problem": "Wording that this pass's change of question made stale. _head_commit's docstring ('a member whose git directory is the hub's own is refused there') and _validate_free's docstring ('a member whose git directory is the hub's own repository (ORCH-802)') still name git directories, but the guard now compares common directories. In test_the_hubs_unreadable_repository_is_refused, the stand-in's GitError text still reads 'git rev-parse --absolute-git-dir timed out', though it now answers the --git-common-dir read.",
+    "proposed_resolution": "Say 'whose repository (its common directory) is the hub's own' in both docstrings, and make the stand-in's message name --git-common-dir. No assertion changes.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  }
+]

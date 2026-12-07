@@ -74,7 +74,7 @@
   {
     "id": "fhsr-colon-identity",
     "file": "next/plugins/vsdd-factory/py/vsdd/gates/repos.py",
-    "old": "    if Path(located) != (directory / \".git\").resolve():\n        # the ceiling could not hold git to this folder (a root that holds\n        # ':', say): another repository — the hub's own, say — answered in\n        # the member's stead\n        raise _not_a_repository(root, directory)",
+    "old": "    if not same:\n        # the ceiling could not hold git to this folder (a root that holds\n        # ':', say): another repository — the hub's own, say — answered in\n        # the member's stead. The folders are compared, not the spellings:\n        # git answers --absolute-git-dir from its own getcwd and its own\n        # realpath, pathlib spells the other side from the root's spelling\n        # (fix-hub-split-race-C2-2).\n        raise _not_a_repository(root, directory)",
     "new": "    if False:\n        raise _not_a_repository(root, directory)",
     "tests": [
       "tests/unit/test_fix_hub_split_race.py::test_a_colon_root_world_c",
@@ -85,8 +85,8 @@
   {
     "id": "fhsr-locate-failure-none",
     "file": "next/plugins/vsdd-factory/py/vsdd/gates/repos.py",
-    "old": "        raise _Refused(\n            f\"repos split: git could not read the member {name}: {exc} — \"\n            \"run the same command again\"\n        ) from exc\n    if Path(located)",
-    "new": "        return None\n    if Path(located)",
+    "old": "        raise _Refused(\n            f\"repos split: git could not read the member {name}: {exc} — \"\n            \"run the same command again\"\n        ) from exc\n    try:\n        same = os.path.samefile(located, directory / \".git\")",
+    "new": "        return None\n    try:\n        same = os.path.samefile(located, directory / \".git\")",
     "tests": [
       "tests/unit/test_fix_hub_split_race.py::test_a_failed_locate_is_no_no_commit"
     ],
@@ -141,5 +141,129 @@
       "tests/unit/test_fix_hub_split_race.py::test_a_refused_init_names_the_init"
     ],
     "why": "ORCH-814 (5), the init's refusal replaced by pass: the split still refuses, with the not-a-repository sentence, which blames a concurrent split and not the failed init"
+  },
+  {
+    "id": "fhsr-folders-not-spellings",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/repos.py",
+    "old": "        same = os.path.samefile(located, directory / \".git\")\n    except OSError as exc:\n        # the member's .git moved under the read: the same refusal the\n        # head's read answers\n        raise _not_a_repository(root, directory) from exc\n    if not same:",
+    "new": "        same = str(Path(located)) == str((directory / \".git\").resolve())\n    except OSError as exc:\n        # the member's .git moved under the read: the same refusal the\n        # head's read answers\n        raise _not_a_repository(root, directory) from exc\n    if not same:",
+    "tests": [
+      "tests/unit/test_fix_hub_split_race.py::test_another_spelling_of_the_same_git_dir",
+      "tests/unit/test_fix_hub_split_race.py::test_another_spelling_case_variant"
+    ],
+    "why": "fix-hub-split-race-C2-2, the string comparison restored: where git spells the member's own .git through another path to the same folder, the ordinary member is refused 'is not a git repository' on every run, and the remedy the sentence names does not help; test_another_spelling_case_variant (skipped on Linux) is the case-insensitive volume's leg, red on this break for the hosted macOS run"
+  },
+  {
+    "id": "fhsr-hubs-own-repository",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/repos.py",
+    "old": "    if _is_the_hubs_repository(root, directory, name):\n        # ORCH-802, before anything is made: the member's .git is the\n        # hub's own repository (a link a person made by hand) — adopting\n        # it reads the hub's head for the member and, the head unborn,\n        # writes the split's first commit into the hub's repository.\n        raise _Refused(\n            f\"repos split: {directory / '.git'} is the hub's own \"\n            \"repository: a member holds a repository of its own — remove \"\n            \"the link, give the member a repository of its own, or name \"\n            \"another member\"\n        )",
+    "new": "    if False:\n        # ORCH-802, before anything is made: the member's .git is the\n        # hub's own repository (a link a person made by hand) — adopting\n        # it reads the hub's head for the member and, the head unborn,\n        # writes the split's first commit into the hub's repository.\n        raise _Refused(\n            f\"repos split: {directory / '.git'} is the hub's own \"\n            \"repository: a member holds a repository of its own — remove \"\n            \"the link, give the member a repository of its own, or name \"\n            \"another member\"\n        )",
+    "tests": [
+      "tests/unit/test_fix_hub_split_race.py::test_the_member_linked_to_the_hubs_git_is_refused",
+      "tests/unit/test_fix_hub_split_race.py::test_the_member_linked_to_the_hubs_git_is_refused_head_unborn"
+    ],
+    "why": "ORCH-802, the hub's own refusal dropped: a member whose .git is a link to the hub's own .git passes the identity check, is adopted as the member, and with the hub's head unborn the split's first commit is written into the hub's repository"
+  },
+  {
+    "id": "fhsr-members-outside-the-hub",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/repos.py",
+    "old": "    if not _within_the_hub(root, path):\n        # ORCH-804, before anything is made: a member folder that is a\n        # link to a repository kept outside the hub — the entry's path and\n        # the exclude line would name the folder the link answers, and the\n        # making's relative path answered the internal error.\n        raise _Refused(\n            f\"repos split: {path} lies outside the hub: move the repository\"\n            f\" under repos/{name}, or name another member\"\n        )",
+    "new": "    if False:\n        # ORCH-804, before anything is made: a member folder that is a\n        # link to a repository kept outside the hub — the entry's path and\n        # the exclude line would name the folder the link answers, and the\n        # making's relative path answered the internal error.\n        raise _Refused(\n            f\"repos split: {path} lies outside the hub: move the repository\"\n            f\" under repos/{name}, or name another member\"\n        )",
+    "tests": [
+      "tests/unit/test_fix_hub_split_race.py::test_a_member_folder_linked_outside_the_hub_is_refused",
+      "tests/unit/test_fix_hub_split_race.py::test_the_repos_link_leaves_the_hub_and_the_member_is_absent"
+    ],
+    "why": "ORCH-804, the refusal of a member folder that links outside the hub dropped: the validation passes the linked folder, the making adopts the outer repository, and its relative path answers the internal error ValueError 'is not in the subpath of' — the first test holds the linked-folder world, the second the world where repos itself is a link and the member is absent (w20), whose command would answer exit 2 (co-final-product-77-r2-C1-1)"
+  },
+  {
+    "id": "c11-members-locate-oserror-uncaught",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/repos.py",
+    "old": "    try:\n        same = os.path.samefile(located, directory / \".git\")\n    except OSError as exc:\n        # the member's .git moved under the read: the same refusal the\n        # head's read answers\n        raise _not_a_repository(root, directory) from exc\n    if not same:",
+    "new": "    same = os.path.samefile(located, directory / \".git\")\n    if not same:",
+    "tests": [
+      "tests/unit/test_fix_hub_split_race.py::test_a_member_answer_of_a_missing_folder_is_refused"
+    ],
+    "why": "co-final-product-77-C1-1 (1), the try around the folder comparison removed: a member whose --absolute-git-dir answers a folder that cannot be stated ends the command as internal error FileNotFoundError (exit 2) instead of the not-a-repository refusal (exit 1)"
+  },
+  {
+    "id": "c11-hub-giterror-uncaught",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/repos.py",
+    "old": "    try:\n        hub_answer = gitrun.git(root, \"rev-parse\", \"--git-common-dir\").strip()\n    except gitrun.GitError as exc:\n        raise _Refused(\n            \"repos split: the hub's own repository could not be read: \"\n            f\"{exc} — run the same command again\"\n        ) from exc",
+    "new": "    hub_answer = gitrun.git(root, \"rev-parse\", \"--git-common-dir\").strip()",
+    "tests": [
+      "tests/unit/test_fix_hub_split_race.py::test_the_hubs_unreadable_repository_is_refused"
+    ],
+    "why": "co-final-product-77-C1-1 (2), the hub read's GitError clause removed: a hub whose own common directory git cannot answer (--git-common-dir, asked at the hub's root) ends the command as internal error GitError (exit 2) instead of 'the hub's own repository could not be read' (exit 1)"
+  },
+  {
+    "id": "c11-hub-oserror-false",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/repos.py",
+    "old": "    try:\n        hub_side = os.stat(hub_common)\n    except OSError as exc:\n        # the hub's git directory cannot be stated: the same refusal the\n        # hub read's failure answers — the guard never passes where it\n        # cannot measure\n        raise _Refused(\n            \"repos split: the hub's own repository could not be read: \"\n            f\"{exc} — run the same command again\"\n        ) from exc",
+    "new": "    try:\n        hub_side = os.stat(hub_common)\n    except OSError:\n        return False  # the break: the guard passes where it cannot measure",
+    "tests": [
+      "tests/unit/test_fix_hub_split_race.py::test_the_hubs_unstatable_git_dir_refuses_the_link"
+    ],
+    "why": "co-final-product-77-C1-1 (3), the hub side's OSError answered False again: in R11's world (the member's .git a link to the hub's own .git, the hub's common directory a folder that cannot be stated) the guard passes where it cannot measure and the hub's repository is adopted as the member, exit 0"
+  },
+  {
+    "id": "c21-member-stat-oserror-uncaught",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/repos.py",
+    "old": "    try:\n        member_side = os.stat(member_common)\n    except OSError as exc:\n        # the member's .git moved under the read: the same refusal the\n        # identity check before it answers\n        raise _not_a_repository(root, directory) from exc",
+    "new": "    member_side = os.stat(member_common)  # the break: the member's side stated bare",
+    "tests": [
+      "tests/unit/test_fix_hub_split_race.py::test_the_members_git_gone_before_the_hub_read_is_refused"
+    ],
+    "why": "co-final-product-77-C2-1, the fourth failure point of the guard on the hub's own repository, the member side's stat outside its try: where the member's .git is gone between the identity check and the hub's read (another process moved it), the command answers exit 2, internal error: FileNotFoundError, where the not-a-repository refusal is owed (exit 1)"
+  },
+  {
+    "id": "orch947-member-common-dir-giterror-uncaught",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/repos.py",
+    "old": "    try:\n        member_answer = gitrun.git(\n            directory, \"rev-parse\", \"--git-common-dir\",\n            env=_member_ceiling(root)).strip()\n    except gitrun.GitError as exc:\n        if \"not a git repository\" in str(exc.stderr or \"\"):\n            raise _not_a_repository(root, directory) from exc\n        raise _Refused(\n            f\"repos split: git could not read the member {name}: {exc} — \"\n            \"run the same command again\"\n        ) from exc",
+    "new": "    member_answer = gitrun.git(\n        directory, \"rev-parse\", \"--git-common-dir\",\n        env=_member_ceiling(root)).strip()  # the break: the read stated bare",
+    "tests": [
+      "tests/unit/test_fix_hub_split_race.py::test_a_failed_common_dir_read_of_the_member_is_refused"
+    ],
+    "why": "ORCH-947, the guard's own read of the member's common directory (--git-common-dir, asked in the member's folder under the member's ceiling) outside its try: a read git cannot answer ends the command as internal error GitError (exit 2), where the member read's refusal is owed (exit 1) — the guard's fifth failure point, fail closed"
+  },
+  {
+    "id": "orch948-git-dir-outside-unchecked",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/repos.py",
+    "old": "    if (path / \".git\").exists() and not _git_directory_within_the_hub(root, path):\n        # ORCH-948, before anything is made: a .git that links to a git\n        # directory kept outside the hub — with no commit yet, the split's\n        # first commit would be written where the link leads, outside the\n        # hub. A narrowing beyond ORCH-804's words by the round's ruling:\n        # the git directory's own real path is asked, not the folder's.\n        raise _Refused(\n            f\"repos split: the git directory {(path / '.git')} lies outside\"\n            f\" the hub: move the repository under repos/{name}, or name\"\n            \" another member\"\n        )",
+    "new": "    if False:\n        # ORCH-948, before anything is made: a .git that links to a git\n        # directory kept outside the hub — with no commit yet, the split's\n        # first commit would be written where the link leads, outside the\n        # hub. A narrowing beyond ORCH-804's words by the round's ruling:\n        # the git directory's own real path is asked, not the folder's.\n        raise _Refused(\n            f\"repos split: the git directory {(path / '.git')} lies outside\"\n            f\" the hub: move the repository under repos/{name}, or name\"\n            \" another member\"\n        )",
+    "tests": [
+      "tests/unit/test_fix_hub_split_race.py::test_the_members_git_directory_outside_the_hub_is_refused",
+      "tests/unit/test_fix_hub_split_race.py::test_the_members_git_directory_outside_the_hub_head_unborn_is_refused"
+    ],
+    "why": "ORCH-948 way (A), the refusal of a member whose git directory's real path lies outside the hub dropped: with no commit yet the split's first commit is written where the link leads, outside the hub, and the adopted member is appended, exit 0 — the tests hold way (A)'s whole sentence, so the common-directory guard of r2-C1-3 standing behind it (the same remedies, another subject) cannot satisfy them"
+  },
+  {
+    "id": "c1r2-member-common-notarepo-branch",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/repos.py",
+    "old": "    except gitrun.GitError as exc:\n        if \"not a git repository\" in str(exc.stderr or \"\"):\n            raise _not_a_repository(root, directory) from exc\n        raise _Refused(\n            f\"repos split: git could not read the member {name}: {exc} — \"\n            \"run the same command again\"\n        ) from exc\n    try:\n        hub_answer = gitrun.git(root, \"rev-parse\", \"--git-common-dir\").strip()",
+    "new": "    except gitrun.GitError as exc:\n        raise _Refused(\n            f\"repos split: git could not read the member {name}: {exc} — \"\n            \"run the same command again\"\n        ) from exc\n    try:\n        hub_answer = gitrun.git(root, \"rev-parse\", \"--git-common-dir\").strip()",
+    "tests": [
+      "tests/unit/test_fix_hub_split_race.py::test_the_guards_failure_point_is_refused[common-dir-read-not-a-repository]"
+    ],
+    "why": "co-final-product-77-r2-C1-2 (1), the not-a-repository branch of the member's --git-common-dir read removed: a member whose common-directory read git refuses with 'not a git repository' on standard error is answered by the could-not-read sentence instead of the not-a-repository refusal with its two remedies — the guard's fifth failure point's branch, reached by no prose test (its stand-in raises 'boomed')"
+  },
+  {
+    "id": "c1r2-member-stat-oserror-false",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/repos.py",
+    "old": "    try:\n        member_side = os.stat(member_common)\n    except OSError as exc:\n        # the member's .git moved under the read: the same refusal the\n        # identity check before it answers\n        raise _not_a_repository(root, directory) from exc",
+    "new": "    try:\n        member_side = os.stat(member_common)\n    except OSError:\n        return False  # the break: the guard passes where it cannot measure",
+    "tests": [
+      "tests/unit/test_fix_hub_split_race.py::test_the_double_race_is_refused_at_the_members_stat"
+    ],
+    "why": "co-final-product-77-r2-C1-2 (2), the member side's OSError answered False: in the double race (the member's .git renamed away at the hub's read, a link to the hub's .git laid in its place before the head read) the guard passes, the hub's head is read for the member through the laid link, and the refusal comes only later from ORCH-802's sentence at the making's own guard — a clause that stood on since, indistinguishable from the head read's own refusal without the second act"
+  },
+  {
+    "id": "c1r3-member-common-outside-unchecked",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/repos.py",
+    "old": "    if not _within_the_hub(root, member_common):\n        # ORCH-948 way (A)'s twin, the common directory (r2-C1-3), before\n        # anything is made: the first commit's objects and branch ref go\n        # into the COMMON directory — a git directory that stands in the\n        # hub but keeps its repository outside it (a worktree's admin\n        # folder moved in by hand, its commondir absolute elsewhere) would\n        # have the split's first commit written outside the hub. Named for\n        # the git directory, with ORCH-804's remedies.\n        raise _Refused(\n            f\"repos split: the common directory of the git directory\"\n            f\" {(directory / '.git')} lies outside the hub: move the\"\n            f\" repository under repos/{name}, or name another member\"\n        )",
+    "new": "",
+    "tests": [
+      "tests/unit/test_fix_hub_split_race.py::test_a_common_directory_outside_the_hub_is_refused"
+    ],
+    "why": "co-final-product-77-r2-C1-3, the common-directory guard removed: a member whose git directory stands in the hub but whose common directory lies outside it (a moved worktree admin folder, commondir absolute elsewhere) passes both the folder and the git-directory guards, and with no commit yet the split's first commit writes its objects and branch ref outside the hub — exit 0 where the refusal is owed"
   }
 ]
