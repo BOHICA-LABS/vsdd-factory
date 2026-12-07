@@ -7093,3 +7093,15 @@ co-final-product-171  hunk next/tests/unit/fix_descoped_contract_readers_breaks.
 fix-hosted-16  own  rewrite/findings/outcomes/fix-hosted-16*.json
 fix-hosted-16  own  next/tests/unit/fix_hosted_16_breaks.json
 fix-hosted-16  hunk next/tests/unit/test_co_final_product_46_round.py
+
+# The round co-final-product-208 (2026-12-07; cut from the stack's top): ORCH-1138: the stop of a product signals a recorded
+# process or group id only where it is an integer greater than 1 and not the caller's own (os.killpg(1, sig)
+# is a signal to every process the person owns): one rule in gates/jobs.py, asked by the export engine's
+# stop too; one sentence on the stop's page; a test file and a table of its own whose tests record and never
+# signal. Nobody else holds the files (U/.orch/sweeps/holders_of.py at the round's making).
+co-final-product-208  own  rewrite/findings/outcomes/co-final-product-208*.json
+co-final-product-208  own  next/tests/unit/test_co_final_product_208_round.py
+co-final-product-208  own  next/tests/unit/co_final_product_208_breaks.json
+co-final-product-208  hunk next/plugins/vsdd-factory/py/vsdd/gates/jobs.py
+co-final-product-208  hunk next/plugins/vsdd-factory/py/vsdd/export/engine.py
+co-final-product-208  hunk rewrite/spec/commands/env-stop.md
