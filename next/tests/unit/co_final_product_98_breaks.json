@@ -1,0 +1,113 @@
+[
+  {
+    "id": "orch777-url-held",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/cmd_init.py",
+    "old": "    def ask(*argv: str) -> str:\n        return git(directory, *argv, check=False, env=ceiling).strip()",
+    "new": "    def ask(*argv: str) -> str:\n        return git(directory, *argv, check=False).strip()",
+    "tests": [
+      "tests/unit/test_co_final_product_98_round.py::test_the_member_url_reads_are_held_when_the_git_folder_stops_reading"
+    ],
+    "why": "ORCH-777, the hold dropped from the url's reads: a .git folder that stops reading as a repository between the door's held test and these reads lets git's search climb into the repository around the folder — at a hub, the hub's own — and its url is written for the member"
+  },
+  {
+    "id": "orch777-member-door",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/cmd_init.py",
+    "old": "        if not member_is_repository(root, directory):",
+    "new": "        if False and not member_is_repository(root, directory):",
+    "tests": [
+      "tests/unit/test_co_final_product_98_round.py::test_init_refuses_a_member_git_folder_that_is_no_repository"
+    ],
+    "why": "ORCH-777, the door's held test silenced: a folder whose .git directory is no repository passes the shape guard, _member_url is answered by the repository around the folder, and init --hub --member writes a [[repo]] entry whose url is the hub's own remote"
+  },
+  {
+    "id": "orch777-site-guard",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/hub.py",
+    "old": "    if not member_is_repository(root, directory):\n        raise HubError(\n            \"not_a_repository\",",
+    "new": "    if not (directory / \".git\").exists():\n        raise HubError(\n            \"not_a_repository\",",
+    "tests": [
+      "tests/unit/test_co_final_product_98_round.py::test_the_hubs_answers_for_a_member_that_lost_its_repository"
+    ],
+    "why": "ORCH-777, the site reads 'a checkout' as what holds a .git entry: a member whose .git directory is no repository is answered a Site, and every later git call at site.git is answered by — or made in — the hub's own repository"
+  },
+  {
+    "id": "orch777-members-state",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/hub.py",
+    "old": "            state = \"present\" if member_is_repository(root, directory) else \"not_a_repository\"",
+    "new": "            state = \"present\" if (directory / \".git\").exists() else \"not_a_repository\"",
+    "tests": [
+      "tests/unit/test_co_final_product_98_round.py::test_the_hubs_answers_for_a_member_that_lost_its_repository"
+    ],
+    "why": "ORCH-777, the members' list reads 'a checkout' as what holds a .git entry: a member entry whose folder holds an empty .git is answered present, and the status's readers take the member for a repository"
+  },
+  {
+    "id": "orch777-scan-lists",
+    "file": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_repos_scan.py",
+    "old": "        holds_git = (directory / \".git\").is_dir() and member_is_repository(\n            start, directory\n        )",
+    "new": "        holds_git = (directory / \".git\").is_dir()",
+    "tests": [
+      "tests/unit/test_co_final_product_98_round.py::test_scan_lists_only_the_folders_git_reads_as_repositories"
+    ],
+    "why": "ORCH-777, the scan lists what holds a .git entry: a folder whose .git directory is no repository is listed as a repository, its url read through _member_url from the repository around the folder — the outer repository's url, offered to the person to confirm"
+  },
+  {
+    "id": "orch777-git-file-checkout",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/hub.py",
+    "old": "    if not (directory / \".git\").exists():\n        return False",
+    "new": "    if not (directory / \".git\").is_dir():\n        return False",
+    "tests": [
+      "tests/unit/test_co_final_product_98_round.py::test_the_bound_a_git_file_is_a_checkout"
+    ],
+    "why": "co-final-product-98-C1-1, the identity reverted to the folder's own .git: a member whose .git is a file — a linked worktree, a --separate-git-dir clone, a submodule — has no git dir at <folder>/.git, so the held read is thrown away for a checkout that works, the members' list answers not_a_repository and the site refuses it"
+  },
+  {
+    "id": "orch777-identity-always-true",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/hub.py",
+    "old": "    directory = Path(directory)\n    if not (directory / \".git\").exists():\n        return False",
+    "new": "    directory = Path(directory)\n    return True",
+    "tests": [
+      "tests/unit/test_co_final_product_98_round.py::test_a_root_whose_path_holds_a_colon"
+    ],
+    "why": "co-final-product-98-C1-1, the comparison replaced by True: every folder holding a .git entry answers a checkout, and at a root whose path holds ':' the ceiling's list is in pieces — git climbs and the hub's own repository answers for the member — so init --hub --member writes a [[repo]] entry whose url is the hub's remote"
+  },
+  {
+    "id": "c2-reader-strip-restored",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/hub.py",
+    "old": "            directory, \"rev-parse\", \"--show-cdup\",\n            check=True, env=_member_ceiling(root),\n        )",
+    "new": "            directory, \"rev-parse\", \"--show-toplevel\",\n            check=False, env=_member_ceiling(root),\n        ).strip()",
+    "tests": [
+      "tests/unit/test_co_final_product_98_round.py::test_a_member_folder_named_with_a_trailing_blank_tab_or_line_feed",
+      "tests/unit/test_co_final_product_98_round.py::test_scan_lists_a_clone_whose_name_ends_in_a_blank"
+    ],
+    "why": "co-final-product-98-C2-1, the strip put back after the git call: git's answer ends in the member folder's own name, so a folder whose name ends in a blank, a tab or a line feed is compared with a path that has none — the members' list answers not_a_repository for a working checkout, vsdd status sends the person to move it aside, and the scan lists nothing for a clone named 'svc '"
+  },
+  {
+    "id": "orch989-dot-git-condition-taken-out",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/hub.py",
+    "old": "    if not (directory / \".git\").exists():\n        return False\n    try:\n        located = git(",
+    "new": "    try:\n        located = git(",
+    "tests": [
+      "tests/unit/test_co_final_product_98_round.py::test_a_git_directory_that_is_its_own_work_tree_is_no_checkout"
+    ],
+    "why": "ORCH-989, the base's own condition taken out of the reader: a member's folder replaced by a git directory that is its own work tree (no .git entry, core.bare false, core.worktree naming the folder) is named by git as the top of its own work tree, so the members' list answers present where the base answered not_a_repository and the site answers a Site for it"
+  },
+  {
+    "id": "c2r2-text-comparison-through-gitrun",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/hub.py",
+    "old": "        located = git(\n            directory, \"rev-parse\", \"--show-cdup\",\n            check=True, env=_member_ceiling(root),\n        )\n    except GitError:\n        return False\n    return located == \"\"",
+    "new": "        located = git(\n            directory, \"rev-parse\", \"--show-toplevel\",\n            check=False, env=_member_ceiling(root),\n        )\n    except GitError:\n        return False\n    if not located:\n        return False\n    return Path(located).resolve() == directory.resolve()",
+    "tests": [
+      "tests/unit/test_co_final_product_98_round.py::test_a_differential_over_member_folder_names_of_every_character_class"
+    ],
+    "why": "co-final-product-98-r2-C1-1, the reader put back on the text comparison through gitrun.git: gitrun.git runs git with text=True, and Python's text mode turns every \\r\\n and every lone \\r of git's answer into \\n before the one trailing line feed is taken off, so a member folder whose name ends in a carriage return or holds one inside it is compared with a path that has none — the members' list answers not_a_repository for a working checkout the base read as present, and the differential's carriage-return rows fail"
+  },
+  {
+    "id": "r2c1-2-answer-bound-to-the-resolved-folder",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/hub.py",
+    "old": "    return located == \"\"",
+    "new": "    return located == \"\" and directory.resolve() == directory",
+    "tests": [
+      "tests/unit/test_co_final_product_98_round.py::test_the_reader_answers_a_member_reached_through_links"
+    ],
+    "why": "co-final-product-98-r2-C1-2, the reader's answer bound to the already-resolved folder: every caller but the reader itself hands a resolved folder, so the resolve reaches only a direct call through a link — the hub reached through a link beside it and the member reached through a link inside the hub are refused, the reader's public contract broken"
+  }
+]

@@ -2,8 +2,9 @@
 RESOLUTIONS-hub.md T3).
 
 The person's listing before ``init --hub``: every directory to depth 3
-under the start that holds a ``.git`` directory, and the start when it
-holds one and a manifest. It enters no repository found and no
+under the start that holds a ``.git`` directory and that git, held to the
+folder's own directory, reads as a repository (ORCH-777) — and the start
+when it holds one and a manifest. It enters no repository found and no
 ``node_modules`` or dot directory, and stops at 2,000 directories, saying
 so. ``--list`` prints one line a repository, the ``--member`` word as
 typed; ``--count`` the number. A list or a count that found repositories
@@ -59,9 +60,14 @@ def _run(inv, args) -> Reply:
 
 def scan(inv) -> dict:
     """The one path to a scan: the walk, the manifests, the edges (T3).
-    Never raises for what it reads: a fault is one line of ``unread``."""
+    Never raises for what it reads: a fault is one line of ``unread``.
+    A listed repository is what git, held to the folder's own directory,
+    reads as one — a ``.git`` directory that is no repository (an emptied
+    one, an init another process is still making) is never answered by the
+    repository around the folder, and is not listed (ORCH-777)."""
     from .. import hub as vh
     from ..state.cmd_init import _member_url
+    from ..state.hub import member_is_repository
 
     start = Path(inv.start).resolve()
     unread: list[dict] = []
@@ -74,7 +80,9 @@ def scan(inv) -> dict:
         if visited > _START_MAX:
             stop = True
             break
-        holds_git = (directory / ".git").is_dir()
+        holds_git = (directory / ".git").is_dir() and member_is_repository(
+            start, directory
+        )
         at_start = directory == start
         manifests = _manifests_of(directory, unread)
         if at_start:
@@ -86,7 +94,7 @@ def scan(inv) -> dict:
         row = {
             "name": name,
             "path": _display(start, directory),
-            "url": _url_of(directory, name, _member_url, unread),
+            "url": _url_of(start, directory, name, _member_url, unread),
             "manifests": manifests,
             "depends_on": [],
             "_abs": str(directory),
@@ -174,14 +182,15 @@ def _name_of(directory, vh):
     return name
 
 
-def _url_of(directory, name, reader, unread) -> str:
+def _url_of(root, directory, name, reader, unread) -> str:
     """D1's reader, named: ``cmd_init._member_url`` — the tracked remote's
-    url, else the one remote's. Its refusal (no remote) is not the scan's:
+    url, else the one remote's, every call held to the folder's own
+    repository (ORCH-777). Its refusal (no remote) is not the scan's:
     the listing says ``no remote`` (T3)."""
     if not name:
         return ""
     try:
-        return reader(directory, name)
+        return reader(root, directory, name)
     except Exception:
         return ""
 

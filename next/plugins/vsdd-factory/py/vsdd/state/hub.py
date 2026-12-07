@@ -52,13 +52,61 @@ def _config_error(exc) -> Exception:
     return exc if isinstance(exc, ConfigError) else ConfigError(str(exc))
 
 
+def member_is_repository(root, directory) -> bool:
+    """Whether the folder is a checkout: a folder with a ``.git`` entry that
+    git, held to the member's own folder, names as the top of its own work
+    tree — with the base's condition beside it, for a folder with no
+    ``.git`` entry is no checkout, whatever git held to the folder names
+    (ORCH-989: a git directory that is its own work tree is named by git,
+    and on the base such a folder was answered ``not_a_repository`` for want
+    of the entry). The hold is ``GIT_CEILING_DIRECTORIES`` naming the root,
+    through :func:`vsdd.state.gitrun.git`'s ``env`` — the one helper
+    gates/repos.py's ORCH-767 round uses, so git's search for a repository
+    stops at the root and a ``.git`` directory that is no repository (an
+    emptied one, an init another process is still making) is never answered
+    by the repository around the folder: at a hub, the hub's own.
+
+    The ask is ``git rev-parse --show-cdup``, and the folder is a checkout
+    only when the answer is empty: git prints the empty line exactly when
+    the folder it is asked at is the top of its own work tree — a clone's,
+    and a linked worktree's alike, so a member whose ``.git`` is a file, a
+    ``--separate-git-dir`` clone or a submodule, is held as itself. No
+    character of the folder's own name is read: the answer at the top is
+    empty whatever the folder is called, so a name that ends in a blank, a
+    tab, a line feed or a carriage return, holds one inside it, or begins
+    with a blank, survives whole (co-final-product-98-C2-1,
+    co-final-product-98-r2-C1-1: a text comparison through ``gitrun.git``'s
+    ``text=True`` had every carriage return of git's answer turned into a
+    line feed before the comparison). A non-empty answer names the distance
+    to the top — ``../`` at an empty ``.git`` nothing holds, the absolute
+    work tree when ``core.worktree`` names one elsewhere — and git held to
+    the folder that answers nothing (exit 128 under the ceiling) raises
+    :class:`GitError`: every one of them answers False."""
+    from ..gates.repos import _member_ceiling
+    from .gitrun import GitError, git
+
+    directory = Path(directory)
+    if not (directory / ".git").exists():
+        return False
+    try:
+        located = git(
+            directory, "rev-parse", "--show-cdup",
+            check=True, env=_member_ceiling(root),
+        )
+    except GitError:
+        return False
+    return located == ""
+
+
 def site(root, repo: str = "", *, config=None) -> Site:
     """The site of ``repo``: the hub level with no name, the member's with.
 
     In a single project every ``repo`` is ``not_hub`` (M1). At a hub the
     name is validated (``bad_name``, M5), must name an entry
     (``unknown_repo``, M6) and its directory must exist (``member_missing``,
-    M4) as a checkout (``not_a_repository``).
+    M4) as a checkout (``not_a_repository``): a folder with a ``.git`` entry
+    that git, held to the member's own folder, names as the top of its own
+    work tree (ORCH-777, ORCH-989, :func:`member_is_repository`).
     """
     root = root_of(root)
     if config is None:
@@ -95,7 +143,7 @@ def site(root, repo: str = "", *, config=None) -> Site:
             f"member {repo} is not cloned at {directory}: "
             f"{remedy('missing', str(directory))}",
         )
-    if not (directory / ".git").exists():
+    if not member_is_repository(root, directory):
         raise HubError(
             "not_a_repository",
             f"member {repo} at {directory} is not a git checkout: "
@@ -327,7 +375,7 @@ def members(root, config) -> list:
             directory = _member_dir(root, entry)
             state = "missing"
             if directory.is_dir():
-                state = "present" if (directory / ".git").exists() else "not_a_repository"
+                state = "present" if member_is_repository(root, directory) else "not_a_repository"
             path = str(directory)
         except HubError:
             state, path = "bad", raw

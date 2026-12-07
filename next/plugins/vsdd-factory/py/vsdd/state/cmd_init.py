@@ -772,6 +772,7 @@ def _hub_member_specs(args, root: Path) -> list[dict]:
     directory at or under the root with a ``.git`` directory, a name of
     ``NAME_RE``, no name twice, a remote to take the url from."""
     from .. import hub as vh
+    from .hub import member_is_repository
 
     specs: list[dict] = []
     seen: set[str] = set()
@@ -805,21 +806,42 @@ def _hub_member_specs(args, root: Path) -> list[dict]:
                 f"--member {name}: {path} is not a member repository "
                 "(a directory with a .git directory at or under the project root)"
             )
+        if not member_is_repository(root, directory):
+            # ORCH-777: the .git folder stands and git reads no repository
+            # there — an emptied folder, an init another process is still
+            # making. Held to the member's own folder, git answers nothing;
+            # without the hold the repository around the folder — at a hub,
+            # the hub's own — answers, and its url would be written.
+            raise Refuse(
+                f"--member {name}: {directory / '.git'} is not a git "
+                "repository: an init may be under way — run the same "
+                "command again; if the folder stays so, complete it "
+                f"yourself: git init {directory}"
+            )
         specs.append({"name": name, "path": path, "directory": directory})
     for spec in specs:
-        spec["url"] = _member_url(spec["directory"], spec["name"])
+        spec["url"] = _member_url(root, spec["directory"], spec["name"])
     for spec in specs:
         spec["detected"] = _member_detected(spec["directory"])
     return specs
 
 
-def _member_url(directory: Path, name: str) -> str:
+def _member_url(root: Path, directory: Path, name: str) -> str:
     """The url of the remote the member's branch tracks, else of its one
-    remote (D1); M7 when git names none."""
+    remote (D1); M7 when git names none. Every call is held to the
+    member's own folder — ``GIT_CEILING_DIRECTORIES`` naming the root,
+    through :func:`vsdd.state.gitrun.git`'s ``env``, the helper
+    gates/repos.py's ORCH-767 round uses — so a ``.git`` directory that
+    stops reading as a repository between the callers' held test and these
+    reads is never answered by the repository around the folder
+    (ORCH-777)."""
+    from ..gates.repos import _member_ceiling
     from .gitrun import git
 
+    ceiling = _member_ceiling(root)
+
     def ask(*argv: str) -> str:
-        return git(directory, *argv, check=False).strip()
+        return git(directory, *argv, check=False, env=ceiling).strip()
 
     upstream = ask("rev-parse", "--abbrev-ref", "--symbolic-full-name", "@{upstream}")
     candidates = [upstream.split("/", 1)[0]] if upstream and not upstream.startswith("@") else []
