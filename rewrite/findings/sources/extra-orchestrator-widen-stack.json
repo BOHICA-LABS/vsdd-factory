@@ -15775,7 +15775,7 @@
   "severity": "major",
   "on_slice_path": true,
   "packages": [
-   "F1"
+   "F3"
   ],
   "where": "next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py::_cleanup_text (the cleanup story's frontmatter line `flag: <key>`); met through `vsdd story new-fix --maintain` in a project with flags on",
   "problem": "THE CLEANUP STORY OF A FLAG WHOSE KEY HOLDS AN UNDERSCORE CANNOT BE DRAFTED (the row co-final-product-168-C1-3 of the report of co-final-product-168; it reached no fixer; outside that round's files). _cleanup_text writes the cleanup story's line `flag: <key>` bare, and the story record's frontmatter reader refuses a bare value with an underscore: `vsdd story new-fix --maintain` exits 1 with \"frontmatter line 11: 'checkout_v2' a bare value with an underscore is outside the subset: put it in quotes\". Measured again by the report's fork on the lay over the stack's top in a bounded child: the key checkout_v2 is refused, four keys without an underscore parse, and the same text with the key quoted parses. On the path of ordinary use for a project with flags on: the landed scenarios' own flag is such a key. The landed test tests/unit/test_flags_duties_real.py::test_rl_removal_auto_checkout_v2_verbatim is a strict expected failure that names this defect and turns the suite red the minute it is repaired.",

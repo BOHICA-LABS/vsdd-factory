@@ -7281,3 +7281,16 @@ co-final-spec-15  hunk rewrite/spec/packaging/packaging-assumptions.md
 co-final-spec-15  hunk rewrite/spec/packaging/e2e-story-tier.md
 co-final-spec-15  hunk rewrite/spec/workflows/story.md
 co-final-spec-15  hunk rewrite/spec/registry.d/probes.toml
+
+# The round fix-flag-cleanup-key (2026-12-07; cut from the stack's top): ORCH-1250, a major on the path of a project with flags
+# on: the cleanup story of a flag whose key holds an underscore could not be drafted (the writer put the key
+# down bare and the story record's frontmatter reader refuses it); flags/lifecycle.py::_cleanup_text writes
+# the key in a form the reader takes; the strict expected-failure twin of co-final-product-168 loses its
+# mark; a test file and a table of breaks of its own. The frontmatter reader is not on these lines. With the rider's remainder: two comments of the flag scenario file and one row's hold.
+fix-flag-cleanup-key  own  rewrite/findings/outcomes/fix-flag-cleanup-key*.json
+fix-flag-cleanup-key  own  next/tests/unit/fix_flag_cleanup_key_breaks.json
+fix-flag-cleanup-key  own  next/tests/unit/test_fix_flag_cleanup_key.py
+fix-flag-cleanup-key  hunk next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py
+fix-flag-cleanup-key  hunk next/tests/unit/test_flags_duties_real.py
+fix-flag-cleanup-key  hunk next/tests/workflows/flag_scenario.mjs
+fix-flag-cleanup-key  hunk next/tests/unit/flags_duties_breaks.json
