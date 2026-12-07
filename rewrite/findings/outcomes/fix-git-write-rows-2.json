@@ -1,0 +1,50 @@
+[
+  {
+    "id": "ORCH-424",
+    "outcome": "fixed",
+    "what_was_done": "The open part (g5) is built: the two rows the confirmation found missing were added to next/tests/hooks/fix_git_write_rows_breaks.json. fwtr-old-sentence-in-a-method puts the base's git sentence (the approval rule reading `add`, `commit`, `status`, `diff` and `log`, `rm`, `mv`, `restore` and `rev-parse` meeting the ordinary prompt) into tdd.md and holds tests/lint/test_method_command_spelling.py red on it; fwtr-tie-row-among-refusals puts `(\"git-rm\", \"git -C '{wt}' rm src/stats.py\")` back into REFUSED_FORMS of next/tests/hooks/test_method_command_spelling_permits.py and holds test_every_refusal_of_the_real_run_stays_refused red on it. The third case of (g5), the sentence naming a verb the table does not hold, stays held by mcs-rev-parse-named-as-read in next/tests/lint/fix_method_command_spelling_breaks.json, as the confirmation recorded. The breaks tool over the whole table: 11 rows held, 0 not held, 0 control failures. Because the C1-1 fix of this round added the literal-operand guard, fwtr-rm-r-taken was re-pointed to the new case row git-rm-recursive-file (`git rm -r src/lib.rs`, a file operand, so the flags leg alone decides; the folder leg stays with the new guard), which the old row's case `rm -r .` shares with the guard.",
+    "where": "next/tests/hooks/fix_git_write_rows_breaks.json (rows fwtr-old-sentence-in-a-method, fwtr-tie-row-among-refusals); new case row and break re-point in next/tests/hooks/cases/auto-allow.toml and the same table"
+  },
+  {
+    "id": "fix-git-write-rows-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "In next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py: the tuple LITERAL_OPERANDS = {rm, mv, restore} now stands beside the git tables and _git_table_form's operand loop refuses, for those verbs, an operand that starts with ':' (pathspec magic) or carries '*', '?' or '[', and — for rm — an operand that resolves to a directory (os.path.isdir on the resolved path). The check rides after the existing containment check, so the form's own checks and the round-one break anchors stand untouched. Case rows at the end of `no permit: git-forms` in next/tests/hooks/cases/auto-allow.toml, each paired to its approved row: git-rm-glob (`rm -q -f 'src/*'`), git-rm-magic (`rm -q -f ':(glob)**/*.rs'`), git-restore-magic (`restore ':(glob)**'`), git-rm-folder (`rm -q -f src`), all expect none, their ids added to the closed list of test_auto_allow_rows.py. Break row fwtr-literal-operands-unchecked drops the check and holds all four nodes red. Measured red on the tree before the guard (4 failed) and green after; through the real launcher after the fix, `rm 'src/*'`, `rm ':(glob)**/*.rs'`, `rm 'src/?ib.rs'`, `rm ':/*'` from src, `rm -q -f src` and `restore ':(glob)**'` all answer none, and the spec page's git form now says 'every operand a literal path inside the worktree' with the why.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py (LITERAL_OPERANDS, _literal_path, the operand loop of _git_table_form); next/tests/hooks/cases/auto-allow.toml; next/tests/hooks/test_auto_allow_rows.py (closed list); next/tests/hooks/fix_git_write_rows_breaks.json; rewrite/spec/rules/auto-allow.md"
+  },
+  {
+    "id": "fix-git-write-rows-C1-2",
+    "outcome": "fixed",
+    "what_was_done": "The refusal row git-restore-source in next/tests/hooks/cases/auto-allow.toml is now spelled `git -C '{wt}' restore --source=HEAD src/lib.rs` (a bare head, so the option list of GIT['restore'] alone decides; '~' no longer hides behind the tokenizer). Beside it the optional row git-restore-s (`git -C '{wt}' restore -s HEAD src/lib.rs`, pair git-restore-file, expect none: git-restore has no lowercase -s) was added and its id put on the closed list. Break row fwtr-restore-source-taken takes prefixes=(\"--source=\",) into the restore row and holds tests/hooks/test_auto_allow_rows.py::test_row[git-restore-source] red (measured: the tool reports it held).",
+    "where": "next/tests/hooks/cases/auto-allow.toml; next/tests/hooks/test_auto_allow_rows.py (closed list); next/tests/hooks/fix_git_write_rows_breaks.json"
+  },
+  {
+    "id": "fix-git-write-rows-C1-3",
+    "outcome": "fixed",
+    "what_was_done": "The git sentence's end no longer names `clean` as meeting the ordinary prompt. GIT_SENTENCE in next/tests/lint/test_method_command_spelling.py now ends: '`clean` is refused by the Bash wall, and `rev-parse` meets the prompt at `core` and is read at `extended`' — measured through the real launcher on the full registry: bare `clean` and `clean -f` are blocked (code 10, bash-git/family_not_granted and bash-destructive/git_clean_force) at both scopes for both builders, `rev-parse HEAD` gets none at core and the auto-allow permit at extended. The same bytes went into the 20 committing methods (each changed in its Inputs sentence alone) and into the quoting row mcs-failing-tests-git-sentence-gone of next/tests/lint/fix_method_command_spelling_breaks.json. The new tie in next/tests/hooks/test_method_command_spelling_permits.py, test_the_git_sentence_end_says_what_the_full_hook_answers, parses the sentence's last clause into (verb, claim) pairs and plays each named verb through the real launcher with the whole registry (the way test_launcher_row plays its rows), at both scopes for both callers, asserting the claim's answer; a clause the test does not know fails with a measure-first message. Break row fwtr-clean-named-at-the-prompt restores the old end (`clean` among the verbs that meet the ordinary prompt) and holds the new test red. test_the_git_sentence_names_the_verbs_the_rule_reads's span is untouched by the change, and the walker test_agents_support_files passes.",
+    "where": "next/tests/lint/test_method_command_spelling.py; the 20 methods under next/plugins/vsdd-factory/methods/; next/tests/lint/fix_method_command_spelling_breaks.json; next/tests/hooks/test_method_command_spelling_permits.py; next/tests/hooks/fix_git_write_rows_breaks.json"
+  },
+  {
+    "id": "fix-git-write-rows-C1-4",
+    "outcome": "fixed",
+    "what_was_done": "Both docstrings of next/tests/hooks/test_method_command_spelling_permits.py are reworded, no assertion changed. test_the_git_sentence_names_the_verbs_the_rule_reads now records 'each key, `rm`, `mv` and `restore` among them since fix-git-write-rows, permitted at both scopes'. The module docstring dates the rm, mv and restore permits to this round's measurement: 'the git forms `rm`, `mv` and `restore` on fix-git-write-rows (99da6fec), 2026-12-04', between the 7adbeb59 measurement of the original forms and the READS_BY_SCOPE exception, whose dating to rules-bash as joined (cc69e29e on 1894c756) stands unharmed — no sentence dates the exception to 7adbeb59.",
+    "where": "next/tests/hooks/test_method_command_spelling_permits.py (two docstrings)"
+  },
+  {
+    "id": "fix-git-write-rows-C1-5",
+    "outcome": "fixed",
+    "what_was_done": "Option (a): D4's Decided answer in rewrite/spec/decisions.md now lists `git add`, `commit`, `rm`, `mv`, `restore`, `status`, `diff` and `log` inside those worktrees, with the three writes credited to the orchestrating session's ruling of 14:35 on 2026-12-04 (the builders' methods name them as their permitted git writes). The user's decision record and the rule's page are level again. python3 -B rewrite/tools/spec_lint.py: 0 problems.",
+    "where": "rewrite/spec/decisions.md (decision D4)"
+  },
+  {
+    "id": "fix-git-write-rows-C1-6",
+    "outcome": "fixed",
+    "what_was_done": "Option (a), the named limit: the git form of rewrite/spec/rules/auto-allow.md carries 'Limit: `the worktree` is a story or spike worktree of the project — the hook knows no caller's story, so the operands of a second story's worktree read as inside (the case row git-rm-other-story pins the answer).' The approved case row git-rm-other-story in next/tests/hooks/cases/auto-allow.toml (`git -C '{root}/.worktrees/S-1.03' rm -q -f src/lib.rs` by a test-writer, pair git-rm-file, expect allow, judged by merge-guard) pins the measured answer — through the real launcher the second story's worktree answers allow ('auto-allow (core): git') — and its id joined the closed list. Option (b) was not taken: binding the family to the caller's own step's worktree needs the hook to know a caller's story, which it does not (the row's commands grant families; no caller-to-story binding exists on the base), so the honest 1.0 form is the limit stated where the user reads it before cutover.",
+    "where": "rewrite/spec/rules/auto-allow.md; next/tests/hooks/cases/auto-allow.toml; next/tests/hooks/test_auto_allow_rows.py (closed list)"
+  },
+  {
+    "id": "widen-rules-bash-r8-C2-1",
+    "outcome": "fixed",
+    "what_was_done": "Taken with this round's docstring work (C1-4). The module docstring of next/tests/hooks/test_method_command_spelling_permits.py already carried the rider's requested last sentence — 'Measured on 7adbeb59, 2026-12-04; the forms ``READS_BY_SCOPE`` holds measured at both scopes on rules-bash as joined (cc69e29e on 1894c756), 2026-12-04.' — from the first round; this round's amendment dated the rm, mv and restore permits to fix-git-write-rows (99da6fec) and left the rider's sentence byte for byte in place, so no sentence dates the READS_BY_SCOPE exception to 7adbeb59. Verified against git show 7adbeb59:next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py, which holds neither GIT_READ nor rev-parse. No assertion changed and no break row, as the rider asked.",
+    "where": "next/tests/hooks/test_method_command_spelling_permits.py (module docstring, last sentence)"
+  }
+]

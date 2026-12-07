@@ -53,7 +53,7 @@
  {
   "id": "ftms-git-sentence-out",
   "file": "next/plugins/vsdd-factory/methods/toolchain.md",
-  "old": "Git is typed as `git -C <worktree> <verb> ...`, one verb a call, never after `cd`; the approval rule reads `add`, `commit`, `status`, `diff` and `log` (the head's id: `git -C <worktree> log -1 --format=%H`), and another verb, `rm`, `mv`, `restore` and `rev-parse` among them, meets the ordinary prompt.",
+  "old": "Git is typed as `git -C <worktree> <verb> ...`, one verb a call, never after `cd`; the approval rule reads `add`, `commit`, `rm`, `mv`, `restore`, `status`, `diff` and `log` (the head's id: `git -C <worktree> log -1 --format=%H`); a file is removed or renamed by `rm` or `mv` of that form as the whole command, never by a plain `rm` or `mv`; `clean` is refused by the Bash wall, and `rev-parse` meets the prompt at `core` and is read at `extended`.",
   "new": "",
   "tests": [
    "tests/lint/test_fix_toolchain_method_sentences.py::TestMethodCarriesTheWords::test_the_method_carries_each_sentence_once_and_the_bullet_last",

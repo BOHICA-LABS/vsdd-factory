@@ -58,9 +58,11 @@ COMMAND_SENTENCE = (
 #: the hook test's tie holds the two equal (measured 2026-12-04, see there).
 GIT_SENTENCE = (
     "Git is typed as `git -C <worktree> <verb> ...`, one verb a call, never after `cd`; "
-    "the approval rule reads `add`, `commit`, `status`, `diff` and `log` "
-    "(the head's id: `git -C <worktree> log -1 --format=%H`), and another verb, "
-    "`rm`, `mv`, `restore` and `rev-parse` among them, meets the ordinary prompt."
+    "the approval rule reads `add`, `commit`, `rm`, `mv`, `restore`, `status`, `diff` and `log` "
+    "(the head's id: `git -C <worktree> log -1 --format=%H`); a file is removed or renamed by "
+    "`rm` or `mv` of that form as the whole command, never by a plain `rm` or `mv`; "
+    "`clean` is refused by the Bash wall, and `rev-parse` meets the prompt at `core` and is read "
+    "at `extended`."
 )
 
 #: The clause whose presence puts a method under this lint.

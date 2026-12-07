@@ -10,7 +10,9 @@ configured test command as ``vsdd config --json`` prints it, every form the
 sentences name gets the rule's permit and every form the real run of
 2026-12-03 saw refused gets none, except the forms ``READS_BY_SCOPE``
 holds, which the rule reads at ``extended``. Measured on 7adbeb59,
-2026-12-04.
+2026-12-04; the git forms `rm`, `mv` and `restore` on fix-git-write-rows
+(99da6fec), 2026-12-04; the forms ``READS_BY_SCOPE`` holds measured at both
+scopes on rules-bash as joined (cc69e29e on 1894c756), 2026-12-04.
 """
 
 from __future__ import annotations
@@ -24,7 +26,7 @@ from pathlib import Path
 import pytest
 
 from tests.hooks import runner_helpers as helpers
-from tests.hooks.test_auto_allow_rows import _install_standin, ROW
+from tests.hooks.test_auto_allow_rows import _install_standin, ROW, make_worktree_readable
 from tests.lint.test_method_command_spelling import (
     COMMAND_SENTENCE,
     GIT_SENTENCE,
@@ -60,12 +62,17 @@ FORMS = (
 #: The git spellings the git sentence backs: one verb a call, `-C` the
 #: worktree. `diff` and the head's id form are measured too: the sentence
 #: names them as read (the tie below holds them equal to the rule's table).
+#: `rm`, `mv` and `restore` stand here since the round fix-git-write-rows
+#: moved them from the refused forms: the rule's table reads them now.
 GIT_FORMS = (
     ("git-add", "git -C '{wt}' add src/stats.py"),
     ("git-commit", "git -C '{wt}' commit -m story-leg"),
     ("git-status", "git -C '{wt}' status --short"),
     ("git-diff", "git -C '{wt}' diff"),
     ("git-log-head", "git -C '{wt}' log -1 --format=%H"),
+    ("git-rm", "git -C '{wt}' rm src/stats.py"),
+    ("git-mv", "git -C '{wt}' mv src/stats.py src/stats2.py"),
+    ("git-restore", "git -C '{wt}' restore src/stats.py"),
 )
 
 #: The spellings the real run saw refused, with the platform's own reasons
@@ -78,13 +85,6 @@ REFUSED_FORMS = (
     ("semi-grep", "cd '{wt}' && {tc} 2>&1 | tail -20; grep -c x build/junit.xml"),
     ("no-cd-elsewhere", "{tc}"),
     ("unittest", "cd '{wt}' && python -m unittest discover -s tests"),
-    # the verbs the git sentence leaves to the ordinary prompt: the sentence
-    # names no permit for them, at every scope (git-rm, git-mv and
-    # git-restore stand here: the round fix-git-write-rows moves them later,
-    # from its own base)
-    ("git-rm", "git -C '{wt}' rm src/stats.py"),
-    ("git-mv", "git -C '{wt}' mv src/stats.py src/stats2.py"),
-    ("git-restore", "git -C '{wt}' restore src/stats.py"),
 )
 
 #: The two git forms the rule does not read at every scope (ORCH-442): at
@@ -123,6 +123,9 @@ def _project(tmp: Path, scope: str):
     (worktree / "tools" / "junit_runner.py").write_text("# runner\n", encoding="utf-8")
     (worktree / "src").mkdir(parents=True, exist_ok=True)
     (worktree / "src" / "stats.py").write_text("x = 1\n", encoding="utf-8")
+    # the worktree a repository git reads: the taught spelling's rename to a
+    # new name asks the reading of the destination (ORCH-602)
+    make_worktree_readable(root, STORY)
     (root / ".factory" / "factory.toml").write_text(
         FACTORY.replace("{scope}", scope), encoding="utf-8")
     return root, worktree
@@ -149,10 +152,14 @@ def _configured_test_command(root: Path, home: Path) -> str:
 def world(tmp_path_factory):
     """Both scopes' projects, the configured command each prints, and the
     rule's stand-ins bound for the module: the implementer and the
-    test-writer run through the real hook runner."""
+    test-writer run through the real hook runner, and the sentence-end tie
+    runs through the real launcher, whose subprocess carries no in-process
+    state."""
     tmp = tmp_path_factory.mktemp("story-world")
     monkeypatch = pytest.MonkeyPatch()
     _install_standin(monkeypatch, tmp / "standin-plugin")
+    launch, plugin = _launcher_world(tmp)
+    LAUNCH_WORLD.append((launch, plugin))
     built = {}
     for scope in SCOPES:
         root, worktree = _project(tmp, scope)
@@ -164,11 +171,67 @@ def world(tmp_path_factory):
     try:
         yield tmp, built
     finally:
+        LAUNCH_WORLD.clear()
         monkeypatch.undo()
 
 
-def _run(root: Path, command: str, caller: str, cwd: Path):
-    """One PreToolUse bash call of ``caller`` through the real hook runner."""
+def _launcher_world(tmp: Path):
+    """A launch copy that holds the stand-in (its source is written to the
+    copy's ``py/vsdd/rules/gate_guard.py``): the launcher then runs the
+    whole registry under a closed environment."""
+    launch, plugin = helpers.launch_copy(tmp / "launch-copy")
+    from tests.hooks.test_auto_allow_rows import _write_standin_tree
+
+    _write_standin_tree(plugin)
+    return launch, plugin
+
+
+def _launcher_decision(root: Path, command: str, caller: str, launch: Path,
+                       plugin: Path, home: Path):
+    """One Bash call of ``caller`` through the real launcher with the whole
+    registry: ``(returncode, decision-or-None, stderr)``."""
+    payload = {
+        "hook_event_name": "PreToolUse",
+        "tool_name": "Bash",
+        "session_id": "mcs-launch",
+        "cwd": str(root),
+        "permission_mode": "default",
+        "agent_type": caller,
+        "agent_id": "mcs-launch",
+        "tool_input": {"command": command},
+    }
+    env = {
+        "VSDD_FACTORY_ROOT": str(root),
+        "VSDD_EVENTS_DIR": str(root / ".factory" / "events"),
+        "HOME": str(home),
+        "LC_ALL": "C",
+        "CLAUDE_PLUGIN_ROOT": str(plugin),
+        "AA_JUDGING": "[\"merge-guard\"]",
+        "AA_JUDGE": "{}",
+        "PYTHONDONTWRITEBYTECODE": "1",
+    }
+    from tests.hooks.runner_helpers import launch as run_launch
+
+    done = run_launch("bash", launch, ["hook", "gate"], Path(payload["cwd"]),
+                      stdin_text=json.dumps(payload), env=env)
+    decision = None
+    if done.stdout.strip():
+        parsed = json.loads(done.stdout)
+        specific = parsed.get("hookSpecificOutput", {})
+        answer = specific.get("permissionDecision")
+        if answer is not None:
+            decision = (answer, specific.get("permissionDecisionReason", ""))
+    return done.returncode, decision, done.stderr
+
+
+#: The launch copy the ``world`` fixture makes for the module: the
+#: sentence-end tie runs its calls through the real launcher, whose
+#: subprocess carries none of the process's state.
+LAUNCH_WORLD: list = []
+
+
+def _payload_env(root: Path, command: str, caller: str, cwd: Path):
+    """The PreToolUse bash payload and environment both runners give."""
     payload = {
         "hook_event_name": "PreToolUse",
         "tool_name": "Bash",
@@ -186,6 +249,12 @@ def _run(root: Path, command: str, caller: str, cwd: Path):
         "AA_JUDGING": "[\"merge-guard\"]",
         "AA_JUDGE": "{}",
     }
+    return payload, env
+
+
+def _run(root: Path, command: str, caller: str, cwd: Path):
+    """One PreToolUse bash call of ``caller`` through the real hook runner."""
+    payload, env = _payload_env(root, command, caller, cwd)
     code, out, err = helpers.run_hook(payload, "gate", entries=[ROW], env=env)
     assert code == 0, (out, err)
     if not out.strip():
@@ -314,11 +383,76 @@ def test_the_git_sentence_names_the_verbs_the_rule_reads():
     ``vsdd.rules.auto_allow.GIT``, read from the module and not spelled again
     here — the sentence cannot promise a verb the rule does not read, and it
     cannot miss one the rule grants. Measured 2026-12-04 through the real
-    hook: each key permitted at both scopes; `rm`, `mv` and `restore`
-    getting none at both scopes; `rev-parse HEAD` and `show` getting none
-    at core and the rule's permit at extended (READS_BY_SCOPE, ORCH-442)."""
+    hook: each key, `rm`, `mv` and `restore` among them since
+    fix-git-write-rows, permitted at both scopes; `rev-parse HEAD` and
+    `show` getting none at core and the rule's permit at extended
+    (READS_BY_SCOPE, ORCH-442)."""
     at = GIT_SENTENCE.index(VERB_LEAD) + len(VERB_LEAD)
     span = GIT_SENTENCE[at:GIT_SENTENCE.index("(the head's id", at)]
     named = re.findall(r"`([^`]+)`", span)
     assert len(named) == len(set(named)), named
     assert set(named) == set(auto_allow.GIT), (named, sorted(auto_allow.GIT))
+
+
+#: The claims the git sentence's end may make of a verb, each held against
+#: the full registry (the Bash wall's rows included), through the real
+#: launcher: ``refused`` — the Bash wall blocks the verb in every scope, the
+#: call gets no permit (the launcher's block answer); ``scopes`` — no permit
+#: at ``core``, the rule's permit at ``extended``. Measured 2026-12-05
+#: through the real launcher, both scopes, both builders (the round
+#: fix-git-write-rows; finding fix-git-write-rows-C1-3).
+END_CLAIMS = (
+    ("refused by the Bash wall", "refused"),
+    ("meets the prompt at `core` and is read at `extended`", "scopes"),
+)
+
+END_SCOPES = ("core", "extended")
+
+
+def _end_claims() -> tuple[tuple[str, str], ...]:
+    """The ``(verb, claim)`` pairs of the git sentence's last clause: one
+    verb a clause, each clause one of ``END_CLAIMS``' claims — any other
+    wording fails, so the end cannot name a behaviour no test measures."""
+    end = GIT_SENTENCE[GIT_SENTENCE.rindex("; ") + 2:].rstrip(".")
+    claims = []
+    for clause in end.split(", and "):
+        named = [word for word in re.findall(r"`([^`]+)`", clause)
+                 if word not in END_SCOPES]
+        assert len(named) == 1, (clause, named)
+        for text, claim in END_CLAIMS:
+            if text in clause:
+                claims.append((named[0], claim))
+                break
+        else:
+            pytest.fail(
+                "the git sentence's end makes a claim this test does not "
+                f"know: {clause!r} — measure it on the full registry first "
+                "and name it in END_CLAIMS")
+    return tuple(claims)
+
+
+@pytest.mark.parametrize("caller", CALLERS)
+@pytest.mark.parametrize("scope", SCOPES)
+def test_the_git_sentence_end_says_what_the_full_hook_answers(world, scope, caller):
+    """The sentence's end records the full registry, not this rule's row
+    alone (finding fix-git-write-rows-C1-3): ``clean`` is refused by the
+    Bash wall — the block answer, no permit — at both scopes, and
+    ``rev-parse`` meets the prompt at ``core`` and is read at ``extended``.
+    Each call runs through the real launcher, as ``test_launcher_row`` runs
+    its rows: the subprocess carries none of the process's state."""
+    _tmp, built = world
+    launch, plugin = LAUNCH_WORLD[-1]
+    root, worktree, _printed = built[scope]
+    claims = _end_claims()
+    assert {"clean", "rev-parse"} <= {verb for verb, _claim in claims}, claims
+    for verb, claim in claims:
+        code, decision, err = _launcher_decision(
+            root, f"git -C '{worktree}' {verb}", caller, launch, plugin, _tmp)
+        if claim == "refused":
+            assert code != 0 and decision is None, (verb, scope, code, decision, err)
+            assert "vsdd-factory blocked" in err, (verb, scope, err)
+        elif scope == "extended":
+            assert decision is not None and decision[0] == "allow", (verb, decision)
+            assert "auto-allow" in decision[1], (verb, decision)
+        else:
+            assert code == 0 and decision is None, (verb, scope, code, decision, err)

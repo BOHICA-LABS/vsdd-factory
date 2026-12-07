@@ -1,0 +1,8 @@
+[
+  {
+    "id": "ORCH-424",
+    "outcome": "not-fixed",
+    "what_was_done": "Confirmed in its main part: the git table now has rows for rm (-q, -f, --quiet, --force, --cached), mv (-f, --force) and restore (--staged, -S, --worktree, -W), each in the family git-commit. Merge-guard judges every git-commit verb. The nine case rows play as written through the real hook runner, and the three approved ones were also played through the real launcher. The tie test is red on the base 99da6fec (missing mv, restore, rm) and green after. The six break rows of fix_git_write_rows_breaks.json all held. The 20 methods carry the new sentence byte for byte and nothing else changed in them. The spec page's two places match the table word by word (13901 -> 14022 bytes). One part is not done: (g5). The entry asked for three more rows in THE TABLE next/tests/hooks/fix_git_write_rows_breaks.json, beside (f): the sentence naming a verb the table does not hold; a method left with the old sentence; a row of the tie left among the refused forms. The table holds only the six rows of (f). I applied the three breaks by hand in a clone of the mark. The first is held by mcs-rev-parse-named-as-read in the other table. A method left with the old sentence (tdd.md) makes tests/lint/test_method_command_spelling.py fail (1 failed, 4 passed). git-rm put back into REFUSED_FORMS makes tests/hooks/test_method_command_spelling_permits.py fail (1 failed, 76 passed). So the guards work; only the two rows that no table holds are still owed. Separate new problems are listed under fix-git-write-rows-C1-1 to C1-6.",
+    "where": "next/tests/hooks/fix_git_write_rows_breaks.json"
+  }
+]

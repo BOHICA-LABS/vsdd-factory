@@ -387,10 +387,10 @@ def _uses_letter(call: Call, letter: str) -> bool:
 # --- the git table -----------------------------------------------------------
 
 #: The git subcommands auto-allow approves, with their options (plan 3.3).
-#: ``add`` and ``commit`` are family ``git-commit``; ``status``, ``diff`` and
-#: ``log`` are ``git-read``. The table is an allow-list over this rule's own
-#: token grammar, not a reader of what a git command means: ``merge-guard``
-#: still judges every call.
+#: ``add``, ``commit``, ``rm``, ``mv`` and ``restore`` are family
+#: ``git-commit``; ``status``, ``diff`` and ``log`` are ``git-read``. The
+#: table is an allow-list over this rule's own token grammar, not a reader of
+#: what a git command means: ``merge-guard`` still judges every call.
 GIT: dict[str, Opt] = {
     "add": Opt(clusters="Auvn", flags=("--all", "--update")),
     "commit": Opt(
@@ -399,6 +399,9 @@ GIT: dict[str, Opt] = {
         prefixes=("--message=",),
         flags=("--all", "--quiet", "--amend", "--no-edit", "--allow-empty"),
     ),
+    "rm": Opt(flags=("-q", "-f", "--quiet", "--force", "--cached")),
+    "mv": Opt(flags=("-f", "--force")),
+    "restore": Opt(flags=("--staged", "-S", "--worktree", "-W")),
     "status": Opt(
         clusters="sbz",
         prefixes=("--porcelain=",),
@@ -425,10 +428,467 @@ GIT: dict[str, Opt] = {
 FAMILY: dict[str, str] = {
     "add": "git-commit",
     "commit": "git-commit",
+    "rm": "git-commit",
+    "mv": "git-commit",
+    "restore": "git-commit",
     "status": "git-read",
     "diff": "git-read",
     "log": "git-read",
 }
+
+#: The write verbs whose operands are literal paths of a file of the worktree
+#: (findings fix-git-write-rows-C1-1 and -C2-1): a pathspec magic word or a
+#: glob reads more than the one path the row approves — git's glob spans
+#: ``/``, so ``rm 'src/*'`` removes a tree — and a folder git removes or
+#: renames whole, the recursive or folding form the rows do not carry. For
+#: ``restore`` and for ``rm`` of a path absent from the disk, the index
+#: overlaid with ``HEAD``'s tree, not the disk alone, answers what a file
+#: is (findings fix-git-write-rows-r2-C1-1 and -C2-1). ORCH-3's positive
+#: grammar: a row approves what it reads and nothing near it.
+LITERAL_OPERANDS: frozenset[str] = frozenset({"rm", "mv", "restore"})
+
+
+def _holds_dotgit(text) -> bool:
+    """Whether a path text holds a part named ``.git``, compared without
+    regard to case (ORCH-720): a worktree's own pointer and the git directory
+    a write would reach through it are named ``.git``, and git carries a
+    rename onto such a name out on the disk whatever the index then refuses
+    (ORCH-704). ``.gitignore``, ``.gitattributes`` and ``.gitmodules`` — any
+    name that merely begins with ``.git`` — are not that part."""
+    return any(part.lower() == ".git"
+               for part in str(text).replace(os.sep, "/").split("/") if part)
+
+
+def _names_dotgit(operand, asked, resolved) -> bool:
+    """Whether any reading of one operand holds a part named ``.git``
+    (ORCH-720): the text as typed — an ``add`` or ``commit`` operand's text
+    after its pathspec magic signature among them — the normalized path the
+    reading asks and the resolved path."""
+    texts = [str(operand)]
+    if operand.startswith(":("):
+        end = operand.find(")")
+        if end >= 0:
+            texts.append(operand[end + 1:])
+    elif operand.startswith(":"):
+        # git's short magic: a colon, any of `/`, `!` and `^`, then one
+        # optional closing colon, the path after it
+        # (fix-git-write-rows-r5-C1-3): `::.git`, `:/:.git` and `:!:.git`
+        # all read `.git`
+        index = 1
+        while index < len(operand) and operand[index] in "/!^":
+            index += 1
+        if index < len(operand) and operand[index] == ":":
+            index += 1
+        texts.append(operand[index:])
+    texts += [str(asked), str(resolved)]
+    return any(_holds_dotgit(text) for text in texts)
+
+
+def _literal_path(sub: str, operand: str, asked: str, pending: list,
+                  dest: bool = False, staged: bool = False) -> bool:
+    """Whether one operand of a :data:`LITERAL_OPERANDS` verb is a literal
+    path of a file: no empty word, no pathspec magic (it starts with ``:``),
+    no glob character of git's four (``*``, ``?``, ``[``, ``\\``), and no
+    existing directory — git removes or renames a folder whole, ``rm`` of one
+    takes ``-r``, a flag the row does not carry, and a ``mv`` destination
+    that is a folder would fold the file into it. A path that does not exist
+    still passes for ``rm`` and ``mv`` (a deleted file removed from the
+    index, the new name of a rename); for ``restore``, and for ``rm`` of a
+    path absent from the disk (fix-git-write-rows-r2-C1-1 part 3), the index
+    overlaid with ``HEAD``'s tree answers as git itself reads it
+    (fix-git-write-rows-r2-C2-1): the operand passes only when the reading
+    (:func:`_one_index_entries`) holds exactly one entry whose path equals it
+    — a folder deleted from the disk is still a folder in the index and
+    restores or removes its every staged file whole, so it gets no permit.
+    An operand of ``restore`` with ``--staged`` or ``-S``, which writes the
+    index from ``HEAD``, is read like an absent one even when it stands on
+    the disk (fix-git-write-rows-r4-C1-2): it is pended as ``staged`` then,
+    so the reading's parent check runs for it too, where the operand's own
+    entry is named by the disk.
+    Every check reads ``asked``, the text git acts on: git matches a
+    pathspec after its own normalization of the text, never through the
+    filesystem's symbolic links, so an operand spelled into a linked folder
+    and back out with ``..`` is judged by its normalized text and not by the
+    realpath the disk's walk would take (fix-git-write-rows-r3-C2-1).
+    Such an operand is appended to ``pending`` as ``asked``, the path the
+    reading asks about — the operand's own path, never its realpath (git
+    changes into the ``-C`` folder and matches a pathspec by its text, so a
+    tracked symbolic link reads as itself; fix-git-write-rows-r3-C1-2) — and
+    one command reads the batch together. ``pending`` is a required list:
+    every caller gathers the operands of one command, so the reading costs the
+    one git process the hooks' budget allows (ORCH-550), and a reading that
+    cannot be made gives no permit. The verb ``sub`` names the row the
+    operand belongs to; ``dest`` says the operand is the last of an ``mv``,
+    whose reading the entry of ``free`` judges (ORCH-602)."""
+    if not operand:
+        return False
+    if operand.startswith(":") or any(char in operand for char in "*?[\\"):
+        return False
+    if os.path.isdir(asked):
+        return False
+    if sub == "restore" and staged:
+        pending.append((asked, "staged" if os.path.exists(asked) else "held"))
+    elif sub in ("restore", "rm") and not os.path.exists(asked):
+        pending.append((asked, "held"))
+    elif sub == "mv" and dest and not os.path.exists(asked):
+        pending.append((asked, "free"))
+    return True
+
+
+def _collect_literal(sub: str, resolved_operands: list, worktree: str,
+                     staged: bool = False) -> list | None:
+    """One call's operands through the gates, gathered: every operand's own
+    gates (:func:`_literal_path`) and the folder walk before them, the
+    operands' pending entries accumulated in order. The pending list, or
+    ``None`` when an operand is no literal path of a file. The gathering is
+    the unit of the booking below: the command's calls are gathered the same
+    way its judging reads them."""
+    pending: list = []
+    last = len(resolved_operands) - 1
+    for position, (operand, resolved, asked) in enumerate(resolved_operands):
+        if _names_dotgit(operand, asked, resolved):
+            return None
+        if os.path.realpath(asked) != resolved:
+            return None
+        parent = os.path.dirname(asked)
+        while parent.startswith(worktree + os.sep):
+            if os.path.islink(parent):
+                return None
+            if sub in ("restore", "rm") and os.path.isfile(parent):
+                return None
+            parent = os.path.dirname(parent)
+        if not _literal_path(sub, operand, asked, pending,
+                             dest=position == last, staged=staged):
+            return None
+    return pending
+
+
+def _literal_operands(sub: str, resolved_operands: list, worktree: str, ctx,
+                      staged: bool = False) -> bool:
+    """Whether every operand of one :data:`LITERAL_OPERANDS` call is a
+    literal path of a file: :func:`_literal_path`'s own gates first, then
+    the reading of the index for the operands it answers, ONE git subprocess
+    for the whole command (ORCH-550: the hooks' budget is one git process a
+    rule, so the pending operands of every write-verb call of the command
+    share one reading, fix-git-write-rows-r4-C1-3). The reading asks the
+    operand's own path and never its realpath — git matches a pathspec by
+    its text, so a tracked symbolic link reads as itself
+    (fix-git-write-rows-r3-C1-2) — and an operand whose parent folders
+    descend through a symbolic link gets none: the index holds no path by
+    that text, and git refuses such a pathspec outright. An operand whose
+    realpath differs from the realpath of its own normalized text gets none
+    too: a ``..`` after a linked part of the path makes git act on the
+    normalized text while the disk's walk descends elsewhere
+    (fix-git-write-rows-r3-C2-1); a parent of the operand that is a file on
+    the disk — a file and a folder under one name — gets none before the
+    reading is asked (ORCH-602)."""
+    pending = _collect_literal(sub, resolved_operands, worktree, staged)
+    if pending is None:
+        return False
+    if not pending:
+        return True
+    held = [os.path.relpath(requested, worktree)
+            for requested, role in pending if role == "held"]
+    staged_names = [os.path.relpath(requested, worktree)
+                    for requested, role in pending if role == "staged"]
+    free = [os.path.relpath(requested, worktree)
+            for requested, role in pending if role == "free"]
+    reading = _command_reading(ctx, worktree, held, staged_names, free)
+    if reading is None:
+        return False
+    return _judge_index_entries(reading, held, free, staged_names)
+
+
+def _command_reading(ctx, worktree: str, held: list, staged: list,
+                     free: list) -> frozenset | None:
+    """The one reading of the command (fix-git-write-rows-r4-C1-3): on its
+    first use for a check the pending operands of every ``rm``, ``mv`` and
+    ``restore`` call of the command are booked — each through
+    :func:`_collect_literal`'s gates, per worktree — and the ONE
+    ``ls-files`` answer is kept on the context for this rule's check, every
+    call of the command judged against it, two renames in one command
+    costing one git process. ``None`` when the reading cannot be made."""
+    bookings = getattr(ctx, "auto_allow_reading", None)
+    if bookings is None:
+        bookings: dict = {}
+        ctx.auto_allow_reading = bookings
+        _book_literal_calls(ctx, bookings)
+    book = bookings.setdefault(
+        worktree, {"held": [], "staged": [], "free": [], "asked": (),
+                   "entries": None})
+    fresh: list = []
+    for role, names in (("held", held), ("staged", staged), ("free", free)):
+        for name in names:
+            if name not in book[role]:
+                book[role].append(name)
+                fresh.append(name)
+    if book["entries"] is None:
+        asked: list = []
+        for name in (*book["held"], *book["staged"], *book["free"]):
+            if name not in asked:
+                asked.append(name)
+        parents: list = []
+        for name in (*book["held"], *book["staged"], *book["free"]):
+            parent = os.path.dirname(name)
+            while parent and parent != ".":
+                if parent not in parents:
+                    parents.append(parent)
+                parent = os.path.dirname(parent)
+        book["asked"] = tuple(asked)
+        book["entries"] = _index_entries(asked, parents, worktree, ctx)
+        return book["entries"]
+    # fail closed (fix-git-write-rows-r4-C2-2): a name the booking missed
+    # while the reading stands is a name the reading never asked about — the
+    # judgement against the kept answer would pass it unread
+    if any(name not in book["asked"] for name in fresh):
+        return None
+    return book["entries"]
+
+
+def _book_literal_calls(ctx, bookings: dict) -> None:
+    """Book the pending operands of every ``rm``, ``mv`` and ``restore`` call
+    of the command (fix-git-write-rows-r4-C1-3): the command's calls are
+    walked as its judging walks them, each call's operands passed through
+    :func:`_collect_literal`'s gates and their names booked per worktree,
+    that one ``ls-files`` may answer for them all. A call whose gates refuse
+    books nothing — its own judgement refuses it too."""
+    text = ctx.tool_input.get("command")
+    if not isinstance(text, str) or not text:
+        return
+    calls = read_command(text)
+    command = ctx.command
+    if calls is None or command is None or command.opaque:
+        return
+    if len(command.segments) != len(calls):
+        return
+    project = ctx.project
+    for position, call in enumerate(calls):
+        if call.program != "git":
+            continue
+        args = call.args
+        minus_c = None
+        if args and args[0] == "-C" and len(args) >= 3:
+            minus_c = args[1]
+            args = args[2:]
+        if not args or args[0] not in LITERAL_OPERANDS:
+            continue
+        sub = args[0]
+        opt = GIT.get(sub)
+        if opt is None:
+            continue
+        split = _words(args[1:], opt)
+        if split is None or not split[0]:
+            continue
+        segment = command.segments[position]
+        if segment.opaque or segment.assignments:
+            continue
+        where = segment.where
+        if not where:
+            continue
+        # the folder clause of the judging, mirrored: the booking books
+        # nothing for a call the judging refuses on a part named `.git` in
+        # the `-C` folder or in the folder the call runs in
+        # (fix-git-write-rows-r5-C1-1), so the one reading is never asked
+        # for a name of a refused call
+        if ((minus_c is not None and _holds_dotgit(minus_c))
+                or _holds_dotgit(where)):
+            continue
+        worktree = _worktree_holding(ctx, project, where)
+        if worktree is None:
+            continue
+        resolved_operands: list = []
+        inside = True
+        for operand in split[0]:
+            resolved = os.path.realpath(os.path.join(where, operand))
+            if not _inside(worktree, Path(resolved)):
+                inside = False
+                break
+            asked = os.path.normpath(os.path.join(os.path.realpath(where),
+                                                  operand))
+            if not _inside(worktree, Path(asked)):
+                inside = False
+                break
+            resolved_operands.append((operand, resolved, asked))
+        if not inside:
+            continue
+        pending = _collect_literal(
+            sub, resolved_operands, str(worktree),
+            sub == "restore" and _staged_restore(args[1:]),
+        )
+        if pending is None:
+            continue
+        book = bookings.setdefault(
+            str(worktree),
+            {"held": [], "staged": [], "free": [], "asked": (),
+             "entries": None})
+        for requested, role in pending:
+            name = os.path.relpath(requested, str(worktree))
+            if name not in book[role]:
+                book[role].append(name)
+
+
+def _staged_restore(words) -> bool:
+    """Whether the words hold ``restore``'s ``--staged`` or ``-S`` before the
+    first ``--``: the variant that writes the index from ``HEAD``
+    (fix-git-write-rows-r4-C1-2). The row's option words are flags alone, so
+    a bundled letter cannot carry either."""
+    for word in words:
+        if word == "--":
+            return False
+        if word in ("--staged", "-S"):
+            return True
+    return False
+
+
+_NAME_ESCAPES = {"a": 7, "b": 8, "f": 12, "n": 10, "r": 13, "t": 9,
+                 "v": 11, "\\": 92, '"': 34}
+
+
+def _quoted_name(line: str) -> bytes:
+    """The name of one ``ls-files`` line, git's C-style quoting read: a bare
+    line is the name itself; a quoted line escapes the quote, the backslash,
+    the control characters and, with ``core.quotePath`` forced on, every byte
+    above 0x7f as three octal digits — the name's own bytes on the disk, so
+    the answer stays ASCII whatever names the repository holds and the
+    reading never trips over a name that is no UTF-8 (ORCH-602)."""
+    if not line.startswith('"'):
+        return os.fsencode(line)
+    body = line[1:line.rindex('"')]
+    out = bytearray()
+    index = 0
+    size = len(body)
+    while index < size:
+        char = body[index]
+        if char != "\\":
+            out += char.encode("ascii")
+            index += 1
+            continue
+        index += 2
+        if body[index - 1] in "01234567":
+            out.append(int(body[index - 1:index + 2], 8))
+            index += 2
+            continue
+        out.append(_NAME_ESCAPES[body[index - 1]])
+    return bytes(out)
+
+
+def _one_index_entries(relatives: list, worktree: str, ctx, free: list = ()) -> bool:
+    """Whether every relative path reads as the one entry of the worktree's
+    index overlaid with ``HEAD``'s tree that equals it
+    (fix-git-write-rows-r2-C2-1): ``git ls-files --with-tree=HEAD`` answers a
+    file HEAD holds and the index no longer holds as one entry, a folder as
+    several or none, so the undo of the ``rm`` row's own form keeps its
+    permit and a folder — a folder that lives only in the index among them —
+    gets none. The operand's parent folders are asked in the same call, and
+    the operand passes only when no parent's own name answers as an entry:
+    the index or ``HEAD`` holding a file of the parent's name where the
+    operand reads through the folder is a conflict git does not leave at the
+    one file (ORCH-602). A relative path of ``free`` — the destination of an
+    ``mv``, absent from the disk — passes only when no entry equals it and
+    none lies under it, the rename then writing over nothing (ORCH-602,
+    fix-git-write-rows-r4-C1-2). Names are read with ``core.quotePath``
+    forced on, so a name of any bytes arrives escaped and the answer's
+    comparison is one of bytes (:func:`_quoted_name`).
+    ONE git subprocess for all the operands that need it, through
+    hooks/gitfs.py::``git`` and nothing else (ORCH-550: the budget is one
+    git process a rule, 1.5 s, counted on the context). A reading that
+    cannot be made — the budget spent by an earlier git call of the command,
+    the 1.5 s passed, git absent, no repository, a non-zero exit, an answer
+    that cannot be read (fix-git-write-rows-r2-C2-2) — answers False: no
+    permit is granted on a measurement that could not be made, by the rule's
+    own line and never by an error the runner swallows."""
+    asked: list = []
+    for relative in (*relatives, *free):
+        if relative not in asked:
+            asked.append(relative)
+    parents: list = []
+    for relative in relatives:
+        parent = os.path.dirname(relative)
+        while parent and parent != ".":
+            if parent not in parents:
+                parents.append(parent)
+            parent = os.path.dirname(parent)
+    entries = _index_entries(asked, parents, worktree, ctx)
+    if entries is None:
+        return False
+    return _judge_index_entries(entries, relatives, free)
+
+
+def _index_entries(asked: list, parents: list, worktree: str, ctx) -> frozenset | None:
+    """The entries of the worktree's index overlaid with ``HEAD``'s tree that
+    one ``ls-files`` answers for the asked names and their parents, as a
+    frozenset of names in bytes, or ``None`` when the reading cannot be
+    made — the budget spent by an earlier git call of the command, the 1.5 s
+    passed, git absent, no repository, a non-zero exit, an answer that
+    cannot be read (fix-git-write-rows-r2-C2-2). ONE git subprocess through
+    hooks/gitfs.py::``git`` and nothing else (ORCH-550); the reading forces
+    ``core.quotePath`` on, so every name arrives ASCII-escaped whatever
+    bytes the repository's names hold (ORCH-602)."""
+    from ..hooks import gitfs
+
+    try:
+        done = gitfs.git(
+            ctx,
+            ("-c", "core.quotePath=true", "ls-files", "--full-name",
+             "--with-tree=HEAD", "--", *asked, *parents),
+            cwd=worktree,
+        )
+    except (RuntimeError, OSError, ValueError, gitfs.subprocess.TimeoutExpired):
+        return None
+    if done.returncode != 0:
+        return None
+    return frozenset(_quoted_name(line)
+                     for line in done.stdout.replace("\0", "\n").split("\n")
+                     if line)
+
+
+def _parent_entry(entries, relative: str) -> bool:
+    """Whether a parent folder of ``relative`` answers as an entry itself:
+    the index or ``HEAD`` holding a file of the parent's name where the
+    operand reads through the folder is a conflict git does not leave at the
+    one file (ORCH-602)."""
+    parent = os.path.dirname(relative)
+    while parent and parent != ".":
+        if os.fsencode(parent) in entries:
+            return True
+        parent = os.path.dirname(parent)
+    return False
+
+
+def _judge_index_entries(entries, relatives: list, free: list,
+                         staged: list = ()) -> bool:
+    """One judgement against one reading: a held relative passes only when
+    exactly one entry equals it and no parent's own name answers as an entry
+    (ORCH-602); a staged relative — an operand of ``restore --staged`` that
+    stands on the disk, named by the disk — passes only when no parent's own
+    name answers as an entry (fix-git-write-rows-r4-C1-2); a relative of
+    ``free`` — the destination of an ``mv``, absent from the disk — passes
+    only when no entry equals it, none lies under it and no parent of it
+    answers as an entry (ORCH-602, fix-git-write-rows-r4-C1-2, ORCH-721) —
+    a destination under a tracked link or a tracked file is a rename through
+    what the reading holds, judged against the disk as it stood."""
+    for relative in relatives:
+        binary = os.fsencode(relative)
+        matched = [name for name in entries
+                   if name == binary or name.startswith(binary + b"/")]
+        if matched != [binary]:
+            return False
+        parent = os.path.dirname(relative)
+        while parent and parent != ".":
+            if os.fsencode(parent) in entries:
+                return False
+            parent = os.path.dirname(parent)
+    for relative in staged:
+        if _parent_entry(entries, relative):
+            return False
+    for relative in free:
+        binary = os.fsencode(relative)
+        if any(name == binary or name.startswith(binary + b"/")
+               for name in entries):
+            return False
+        if _parent_entry(entries, relative):
+            return False
+    return True
 
 #: The read-only programs of the ``extended`` scope, with their options.
 READ: dict[str, Opt] = {
@@ -1447,13 +1907,32 @@ def _at_root_or_worktree(ctx, where: str) -> bool:
     return worktree is not None and resolved == str(worktree)
 
 
+def _minus_c_agrees(minus_c: str, where: str) -> bool:
+    """Whether git's ``chdir`` into the ``-C`` folder lands where the call's
+    text resolves it (fix-git-write-rows-r4-C1-1). The shell reader normalizes
+    the text logically — ``os.path.normpath``, which cancels a ``..`` against
+    the part before it — while ``chdir`` resolves each part against the disk
+    and follows a symbolic link before a later ``..`` climbs out of its
+    target: the two part ways exactly when a linked part of the text precedes
+    a ``..``, and then every operand of the call is judged against a folder
+    git never runs in. An absolute text is compared by its realpath with the
+    realpath of the reader's normalization; a relative text with a ``..`` in
+    it names a folder the call's own working folder decides, which the reader
+    holds only as text, so it agrees never."""
+    if not minus_c.startswith("/"):
+        return ".." not in minus_c.split(os.sep)
+    return os.path.realpath(minus_c) == os.path.realpath(where)
+
+
 def _git_form(ctx, scope: str, call: Call, segment) -> bool:
     if call.program != "git":
         return False
     args = call.args
+    minus_c = None
     if args and args[0] == "-C":
         if len(args) < 3:
             return False
+        minus_c = args[1]
         args = args[2:]
     # the fused ``-C<dir>`` is outside the grammar's forms (WR-12): the
     # subcommand slot then holds ``-C<dir>`` and no table has it
@@ -1462,22 +1941,25 @@ def _git_form(ctx, scope: str, call: Call, segment) -> bool:
     sub = args[0]
     opt = GIT.get(sub)
     if opt is not None:
-        return _git_table_form(ctx, call, segment, sub, opt, args[1:])
+        return _git_table_form(ctx, call, segment, sub, opt, args[1:],
+                               minus_c=minus_c)
     if SCOPES.index(scope) < _EXTENDED:
         return False
     read_opt = GIT_READ.get(sub)
     if read_opt is None:
         return False
-    return _git_table_form(ctx, call, segment, sub, read_opt, args[1:], read=True)
+    return _git_table_form(ctx, call, segment, sub, read_opt, args[1:],
+                           read=True)
 
 
 def _git_table_form(ctx, call: Call, segment, sub: str, opt: Opt,
-                    words, read: bool = False) -> bool:
+                    words, read: bool = False, minus_c: str | None = None) -> bool:
     """The ``git`` form over one table: options of the table, operands inside
     the worktree, the row granting the subcommand's family (plan 3.3; the
     extended read form of 3.6, where the family is the family module's
     answer and no operand holds ``:`` — a ``<rev>:<path>`` reads another
     branch's file)."""
+    resolved_operands: list = []
     split = _words(words, opt)
     if split is None:
         return False
@@ -1486,12 +1968,46 @@ def _git_table_form(ctx, call: Call, segment, sub: str, opt: Opt,
     worktree = _worktree_holding(ctx, ctx.project, where) if where else None
     if worktree is None:
         return False
+    # the folder the call runs in — the ``-C`` folder's resolution over the
+    # segment's own, the leading ``cd``'s target for a later call — must
+    # stand on the disk as a real directory when the call is judged
+    # (ORCH-721): a ``-C`` folder absent from the disk answers no decision
+    # where it answered allow, the base's one narrowed cell (git fails there
+    # today).
+    if not os.path.isdir(where):
+        return False
+    write = not read and FAMILY.get(sub) == "git-commit"
+    if write and ((minus_c is not None and _holds_dotgit(minus_c))
+                  or _holds_dotgit(where)):
+        return False
+    if (sub in LITERAL_OPERANDS and minus_c is not None
+            and not _minus_c_agrees(minus_c, where)):
+        return False
     for operand in operands:
         if read and ":" in operand:
             return False  # D7: a <rev>:<path> gets no permit
         resolved = os.path.realpath(os.path.join(where, operand))
         if not _inside(worktree, Path(resolved)):
             return False
+        # the path the index reading asks about: the operand's own path over
+        # the resolved one — git changes into the ``-C`` folder and matches a
+        # pathspec by its text (fix-git-write-rows-r3-C1-2); the realpath
+        # stays with the fence above and the disk's checks
+        asked = os.path.normpath(os.path.join(os.path.realpath(where), operand))
+        if not _inside(worktree, Path(asked)):
+            return False
+        # a part named ``.git`` in any reading of ``add``'s or ``commit``'s
+        # operand (ORCH-720); the operands of ``rm``, ``mv`` and ``restore``
+        # are gathered through _collect_literal, whose own clause holds them
+        if (write and sub not in LITERAL_OPERANDS
+                and _names_dotgit(operand, asked, resolved)):
+            return False
+        resolved_operands.append((operand, resolved, asked))
+    if sub in LITERAL_OPERANDS and not _literal_operands(
+        sub, resolved_operands, str(worktree), ctx,
+        staged=sub == "restore" and _staged_restore(words),
+    ):
+        return False
     row = ctx.row
     families = row.get("commands") or ()
     if read:
@@ -1506,7 +2022,7 @@ def _git_table_form(ctx, call: Call, segment, sub: str, opt: Opt,
         family = FAMILY[sub]
         if family not in families and "*" not in families:
             return False
-    if sub in ("add", "commit") and not _judges(ctx, "merge-guard"):
+    if FAMILY.get(sub) == "git-commit" and not _judges(ctx, "merge-guard"):
         return False
     return True
 

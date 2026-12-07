@@ -10,7 +10,7 @@
   {
     "id": "mcs-failing-tests-git-sentence-gone",
     "file": "next/plugins/vsdd-factory/methods/failing-tests.md",
-    "old": "Git is typed as `git -C <worktree> <verb> ...`, one verb a call, never after `cd`; the approval rule reads `add`, `commit`, `status`, `diff` and `log` (the head's id: `git -C <worktree> log -1 --format=%H`), and another verb, `rm`, `mv`, `restore` and `rev-parse` among them, meets the ordinary prompt.",
+    "old": "Git is typed as `git -C <worktree> <verb> ...`, one verb a call, never after `cd`; the approval rule reads `add`, `commit`, `rm`, `mv`, `restore`, `status`, `diff` and `log` (the head's id: `git -C <worktree> log -1 --format=%H`); a file is removed or renamed by `rm` or `mv` of that form as the whole command, never by a plain `rm` or `mv`; `clean` is refused by the Bash wall, and `rev-parse` meets the prompt at `core` and is read at `extended`.",
     "new": "",
     "tests": ["tests/lint/test_method_command_spelling.py"],
     "why": "the git sentence taken out of the committing method failing-tests.md: the lint fails, the verbs the rule reads and the head's id reading go untaught (ORCH-312)"
@@ -42,8 +42,8 @@
   {
     "id": "mcs-rev-parse-named-as-read",
     "file": "next/tests/lint/test_method_command_spelling.py",
-    "old": "    \"the approval rule reads `add`, `commit`, `status`, `diff` and `log` \"\n",
-    "new": "    \"the approval rule reads `add`, `commit`, `status`, `diff`, `log` and `rev-parse` \"\n",
+    "old": "    \"the approval rule reads `add`, `commit`, `rm`, `mv`, `restore`, `status`, `diff` and `log` \"\n",
+    "new": "    \"the approval rule reads `add`, `commit`, `rm`, `mv`, `restore`, `status`, `diff`, `log` and `clean` \"\n",
     "tests": [
       "tests/hooks/test_method_command_spelling_permits.py::test_the_git_sentence_names_the_verbs_the_rule_reads"
     ],

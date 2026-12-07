@@ -1,0 +1,12 @@
+[
+  {
+    "id": "fix-git-write-rows-r6-C1-1",
+    "origin": "fix-git-write-rows-r6, confirmation",
+    "severity": "minor",
+    "where": "next/tests/hooks/test_wave_prompt_words_permits.py (lines 349-353, the helper _sentence_pieces)",
+    "problem": "Not this unit's file and not caused by it (landed with cd133da39, ORCH-655 part B / fix-wave-prompt-words). Met while reading the test that the row wpw-git-sentence-denies-the-plain-prompt names: the two decorators @pytest.mark.parametrize(\"scope\", SCOPES) and @pytest.mark.parametrize(\"verb,form\", (...)) stand on the helper def _sentence_pieces(verb), a function pytest never collects, so the marks do nothing. They are a duplicate of the decorators of test_git_own_way_names_a_true_sentence fifteen lines below and make a reader think the helper is a parametrized test. Dead code; no test result changes.",
+    "proposed_resolution": "In next/tests/hooks/test_wave_prompt_words_permits.py delete the five decorator lines 349-353 above def _sentence_pieces and leave the helper's body and the decorators of test_git_own_way_names_a_true_sentence as they are. The test: pytest --collect-only -q tests/hooks/test_wave_prompt_words_permits.py lists the same node ids before and after (the four cells of test_git_own_way_names_a_true_sentence among them), and the table next/tests/lint/fix_wave_prompt_words_breaks.json stays held whole (12/12) through run_breaks.py.",
+    "packages": ["H6"],
+    "on_slice_path": false
+  }
+]

@@ -51,7 +51,9 @@ These change what is built.
   and commit inside a workflow asks you.
 - **Decided.** Yes, offered once per project at setup and scoped: edits inside story and spike worktrees and the
   state directory by the agent whose role may write them; the project's configured build and test commands;
-  `git add`, `commit`, `status`, `diff` and `log` inside those worktrees; and `vsdd` commands the caller's role
+  `git add`, `commit`, `rm`, `mv`, `restore`, `status`, `diff` and `log` inside those worktrees — the three
+  writes added by the orchestrating session's ruling of 14:35 on 2026-12-04, the builders' methods naming them
+  as their permitted git writes; and `vsdd` commands the caller's role
   allows. A call is approved only when every other hook rule passes.
 - **What the answer changes.** Two findings waited on this answer (COV-04, OPS-12) and are closed now that it is
   yes. If no: you run pipeline sessions in a permission mode of your choosing, a six-story wave raises dozens to

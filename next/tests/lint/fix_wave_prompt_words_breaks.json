@@ -98,9 +98,9 @@
   {
     "id": "wpw-git-sentence-denies-the-plain-prompt",
     "file": "next/tests/lint/test_method_command_spelling.py",
-    "old": "among them, meets the ordinary prompt.",
-    "new": "among them, is refused outright: never rename or remove.",
+    "old": "the approval rule reads `add`, `commit`, `rm`, `mv`, `restore`, `status`, `diff` and `log` ",
+    "new": "the approval rule reads `add`, `commit`, `status`, `diff` and `log`, and another verb, `rm`, `mv` and `restore` among them, meets the ordinary prompt ",
     "tests": ["tests/hooks/test_wave_prompt_words_permits.py::test_git_own_way_names_a_true_sentence"],
-    "why": "the git sentence's constant rewritten so the verbs no longer meet the ordinary prompt, the methods' bytes left as they are: the four cells of the hook test's (m3) turn red, for the cell holds the sentence's tail at its boundaries, never its bytes (fix-wave-prompt-words-C1-2)"
+    "why": "the git sentence's constant written back as the base held it, the verbs put behind 'and another verb' to meet the ordinary prompt again, the methods' bytes left as they are: the four cells of the hook test's (m3) turn red, for the cell holds the sentence's tail at its boundaries, never its bytes (fix-wave-prompt-words-C1-2)"
   }
 ]

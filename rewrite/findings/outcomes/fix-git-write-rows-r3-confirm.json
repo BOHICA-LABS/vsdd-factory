@@ -1,0 +1,8 @@
+[
+  {
+    "id": "fix-git-write-rows-r2-C2-2",
+    "outcome": "not-fixed",
+    "what_was_done": "Parts (1) and (3) hold. The equality break (len(matched) != 1, or presence only) fails test_restore_of_a_folder_in_the_index_alone_answers_none. The backslash check dropped fails test_backslash_reads_as_a_pattern. Two guards that stand after the change still fail no test; the round's ruling asks that every such guard fail a test when broken and that a branch no caller can reach be removed. (2) ValueError taken out of the except tuple of _one_index_entries leaves test_fix_git_write_rows.py and test_auto_allow_rows.py at 171 passed, 0 failed, in a scratch clone of the mark 856c837a. The branch is reachable: a folder in the index that holds a file with a non-UTF-8 name (src/bad/x\\xff.rs, committed) and is gone from the disk makes gitfs.git raise UnicodeDecodeError, and _one_index_entries answers False only because ValueError is caught. Without the catch, the rule raises and the answer none comes from the runner swallowing the crash, the pattern of fix-git-write-rows-C2-3. test_the_reading_survives_faults_without_raising injects RuntimeError, TimeoutExpired and FileNotFoundError and a non-zero exit, never a ValueError. (4) The unreachable pardir branch is gone, but a new one stands: `if pending is None: return False` in _literal_path. Its only caller in the product, _literal_operands, always passes a list. Turned to `return True`, it fails no test (171 passed).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py (_one_index_entries, _literal_path); next/tests/hooks/test_fix_git_write_rows.py"
+  }
+]

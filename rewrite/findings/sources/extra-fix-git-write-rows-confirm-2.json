@@ -1,0 +1,42 @@
+[
+  {
+    "id": "fix-git-write-rows-C2-1",
+    "origin": "fix-git-write-rows, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+    "problem": "Class not closed: this is a second case of C1-1 part (3), a restore that discards every change in the tree, on the same mechanism, and the fix caused it. It is not on the path of ordinary use. _literal_path refuses a folder only for `rm`, so `restore` reads a folder, the worktree's root included. Measured through the real launcher with the full registry, on a real git story worktree, at core and at extended: `git -C '<wt>' restore src/..`, `git -C '<wt>' restore '<wt>'`, `git -C '<wt>/src' restore ..`, `git -C '<wt>' restore -W src/..` and `restore -S -W src/..` each answer allow ('auto-allow (core): git'). In the scratch repository, `git restore src/..` turned three dirty files clean. `git -C '<wt>' restore src` also answers allow and discards every change under src. In a second story's worktree (the limit of C1-6), `git -C '<root>/.worktrees/S-1.03' restore src/..` answers allow too. bash-destructive's git_restore_dot blocks this action only when spelled `.`, `./`, `*` or `:/` (its _spot_word). Through the rule's row alone, `restore .` also answers allow. On the base 99da6fec, auto_allow.py holds no `restore`, so each of these met the prompt. The spec's own reason ('a pattern reads more than the one file the row approves') holds for a folder too.",
+    "proposed_resolution": "Change of approach: the write verbs that discard, `rm` and `restore`, read files only. In _literal_path (rules/auto_allow.py), refuse a directory operand for `restore` as for `rm` (`sub in (\"rm\", \"restore\") and os.path.isdir(resolved)`). A path that does not exist, such as a deleted file being restored or removed, still passes. `restore --staged .` would then meet the prompt; it destroys nothing, so this loses little. Add case rows git-restore-folder (`git -C '{wt}' restore src`) and git-restore-root (`git -C '{wt}' restore src/..`), each with pair git-restore-file, expect none, and ids on the round's line of the closed list. In rewrite/spec/rules/auto-allow.md, write '`rm` and `restore` read no folder'. Break row: `restore` taken out of the directory check, and both rows answer allow.",
+    "packages": ["H6"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-git-write-rows-C2-2",
+    "origin": "fix-git-write-rows, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/rules/auto-allow.md",
+    "problem": "The fix caused this. The git form (line 94) now reads 'every operand a literal path inside the worktree' for every verb of the git table, and the next sentence defines a literal path (no `:` magic, no `*`, `?` or `[`). The code checks this only for LITERAL_OPERANDS (`rm`, `mv`, `restore`). Measured through the real launcher at core (implementer): `git -C '<wt>' add 'src/*'`, `git -C '<wt>' add ':(glob)**'` and `git -C '<wt>' diff 'src/*'` each answer allow ('auto-allow (core): git'). The page's second place, the core bullet at line 137, says only 'every operand inside the worktree', so the two places now differ.",
+    "proposed_resolution": "Reword line 94 to 'every operand inside the worktree, and for `rm`, `mv` and `restore` a literal path', and keep the definition that follows. Bring the core bullet (line 137) level with it. Change no code: `add` of a pattern only stages (`add .` is approved already), and `diff` and `log` only read. Measure the page against its cap of 16,384 bytes (14,586 now), then run spec_lint. No break row is needed, since only the page changes.",
+    "packages": ["H6"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-git-write-rows-C2-3",
+    "origin": "fix-git-write-rows, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+    "problem": "The fix caused this. _literal_path reads `operand[0]`. For an empty operand it raises IndexError: `python -B -c` on `auto_allow._literal_path('rm', '', '/tmp')` gives 'IndexError string index out of range'. The tokenizer does yield that operand: read_command(\"git -C /x rm ''\") gives args ('-C', '/x', 'rm', ''). The empty operand resolves to the worktree's root, so it passes the containment check and reaches _literal_path. check()'s `except Exception: return None` swallows the error. So `git -C '<wt>' rm ''`, `rm -- ''`, `restore ''` and `mv '' src/x.rs` answer none, which is right only by accident, and no test reaches the branch.",
+    "proposed_resolution": "In _literal_path, refuse an empty operand explicitly (`if not operand: return False`) and test `operand.startswith(\":\")` in place of `operand[0] == \":\"`. In next/tests/hooks/test_fix_git_write_rows.py, assert that `auto_allow._literal_path(\"rm\", \"\", \"/x\") is False`. Break: put back `operand[0]` without the empty check, and the test fails with IndexError. Optionally add a case row git-rm-empty (`git -C '{wt}' rm ''`, pair git-rm-file, expect none).",
+    "packages": ["H6"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-git-write-rows-C2-4",
+    "origin": "fix-git-write-rows, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py",
+    "problem": "This is not this unit's file, and this unit did not cause it. bash-destructive reads an operand after `--` as an option. Measured through the real launcher on a real git story worktree (implementer, core): `git -C '<wt>' rm -- -r` is blocked as [bash-destructive/worktree_delete] '<wt> is a worktree's directory; only the tool removes a worktree'. That command removes the one file named `-r`, and auto-allow's row alone approves it, correctly, as a literal operand. In the file-backed test project the same call is blocked as [bash-destructive/git_rm_protected]. It is not on the path of ordinary use, because it needs a file named like an option.",
+    "proposed_resolution": "In bash_destructive.py, the reading of `git rm`'s recursion flag stops at `--`: words after `--` are operands, never `-r`. Add a case row in bash-destructive's case table: `git -C '{wt}' rm -- -r` passes, paired with `git -C '{wt}' rm -r -- src` blocked. Break: the `--` stop dropped, and the passing row is blocked.",
+    "packages": ["H2"],
+    "on_slice_path": false
+  }
+]

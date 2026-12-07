@@ -167,6 +167,42 @@ judging = ["merge-guard"]
 expect = "allow"
 
 [[row]]
+id = "git-rm-other-story"
+scope = "core"
+caller = "vsdd-factory:test-writer"
+tool = "Bash"
+call = "git -C '{root}/.worktrees/S-1.03' rm -q -f src/lib.rs"
+judging = ["merge-guard"]
+expect = "allow"
+
+[[row]]
+id = "git-rm-file"
+scope = "core"
+caller = "vsdd-factory:implementer"
+tool = "Bash"
+call = "git -C '{wt}' rm -q -f src/lib.rs"
+judging = ["merge-guard"]
+expect = "allow"
+
+[[row]]
+id = "git-mv-file"
+scope = "core"
+caller = "vsdd-factory:implementer"
+tool = "Bash"
+call = "git -C '{wt}' mv src/lib.rs src/lib2.rs"
+judging = ["merge-guard"]
+expect = "allow"
+
+[[row]]
+id = "git-restore-file"
+scope = "core"
+caller = "vsdd-factory:implementer"
+tool = "Bash"
+call = "git -C '{wt}' restore src/lib.rs"
+judging = ["merge-guard"]
+expect = "allow"
+
+[[row]]
 id = "edit"
 scope = "core"
 caller = "vsdd-factory:implementer"
@@ -689,6 +725,246 @@ tool = "Bash"
 call = "git -C '{wt}' add -A"
 judging = []
 pair = "commit"
+expect = "none"
+
+[[row]]
+id = "git-rm-recursive"
+scope = "core"
+caller = "vsdd-factory:implementer"
+tool = "Bash"
+call = "git -C '{wt}' rm -r ."
+judging = ["merge-guard"]
+pair = "git-rm-file"
+expect = "none"
+
+[[row]]
+id = "git-rm-recursive-file"
+scope = "core"
+caller = "vsdd-factory:implementer"
+tool = "Bash"
+call = "git -C '{wt}' rm -r src/lib.rs"
+judging = ["merge-guard"]
+pair = "git-rm-file"
+expect = "none"
+
+[[row]]
+id = "git-rm-outside"
+scope = "core"
+caller = "vsdd-factory:implementer"
+tool = "Bash"
+call = "git -C '{wt}' rm -q -f /etc/passwd"
+judging = ["merge-guard"]
+pair = "git-rm-file"
+expect = "none"
+
+[[row]]
+id = "git-mv-outside"
+scope = "core"
+caller = "vsdd-factory:implementer"
+tool = "Bash"
+call = "git -C '{wt}' mv src/lib.rs /etc/hosts"
+judging = ["merge-guard"]
+pair = "git-mv-file"
+expect = "none"
+
+[[row]]
+id = "git-restore-source"
+scope = "core"
+caller = "vsdd-factory:implementer"
+tool = "Bash"
+call = "git -C '{wt}' restore --source=HEAD src/lib.rs"
+judging = ["merge-guard"]
+pair = "git-restore-file"
+expect = "none"
+
+[[row]]
+id = "git-restore-s"
+scope = "core"
+caller = "vsdd-factory:implementer"
+tool = "Bash"
+call = "git -C '{wt}' restore -s HEAD src/lib.rs"
+judging = ["merge-guard"]
+pair = "git-restore-file"
+expect = "none"
+
+[[row]]
+id = "git-clean-f"
+scope = "core"
+caller = "vsdd-factory:implementer"
+tool = "Bash"
+call = "git -C '{wt}' clean -f"
+judging = ["merge-guard"]
+pair = "git-rm-file"
+expect = "none"
+
+[[row]]
+id = "git-rm-no-merge-guard"
+scope = "core"
+caller = "vsdd-factory:implementer"
+tool = "Bash"
+call = "git -C '{wt}' rm -q -f src/lib.rs"
+judging = []
+pair = "git-rm-file"
+expect = "none"
+
+[[row]]
+id = "git-rm-glob"
+scope = "core"
+caller = "vsdd-factory:implementer"
+tool = "Bash"
+call = "git -C '{wt}' rm -q -f 'src/*'"
+judging = ["merge-guard"]
+pair = "git-rm-file"
+expect = "none"
+
+[[row]]
+id = "git-rm-magic"
+scope = "core"
+caller = "vsdd-factory:implementer"
+tool = "Bash"
+call = "git -C '{wt}' rm -q -f ':(glob)**/*.rs'"
+judging = ["merge-guard"]
+pair = "git-rm-file"
+expect = "none"
+
+[[row]]
+id = "git-restore-magic"
+scope = "core"
+caller = "vsdd-factory:implementer"
+tool = "Bash"
+call = "git -C '{wt}' restore ':(glob)**'"
+judging = ["merge-guard"]
+pair = "git-restore-file"
+expect = "none"
+
+[[row]]
+id = "git-rm-folder"
+scope = "core"
+caller = "vsdd-factory:implementer"
+tool = "Bash"
+call = "git -C '{wt}' rm -q -f src"
+judging = ["merge-guard"]
+pair = "git-rm-file"
+expect = "none"
+
+[[row]]
+id = "git-restore-folder"
+scope = "core"
+caller = "vsdd-factory:implementer"
+tool = "Bash"
+call = "git -C '{wt}' restore src"
+judging = ["merge-guard"]
+pair = "git-restore-file"
+expect = "none"
+
+[[row]]
+id = "git-restore-root"
+scope = "core"
+caller = "vsdd-factory:implementer"
+tool = "Bash"
+call = "git -C '{wt}' restore src/.."
+judging = ["merge-guard"]
+pair = "git-restore-file"
+expect = "none"
+
+[[row]]
+id = "git-restore-worktree"
+scope = "core"
+caller = "vsdd-factory:implementer"
+tool = "Bash"
+call = "git -C '{wt}' restore '{wt}'"
+judging = ["merge-guard"]
+pair = "git-restore-file"
+expect = "none"
+
+[[row]]
+id = "git-restore-dot"
+scope = "core"
+caller = "vsdd-factory:implementer"
+tool = "Bash"
+call = "git -C '{wt}' restore ."
+judging = ["merge-guard"]
+pair = "git-restore-file"
+expect = "none"
+
+[[row]]
+id = "git-mv-folder"
+scope = "core"
+caller = "vsdd-factory:implementer"
+tool = "Bash"
+call = "git -C '{wt}' mv src src2"
+judging = ["merge-guard"]
+pair = "git-mv-file"
+expect = "none"
+
+[[row]]
+id = "git-rm-empty"
+scope = "core"
+caller = "vsdd-factory:implementer"
+tool = "Bash"
+call = "git -C '{wt}' rm ''"
+judging = ["merge-guard"]
+pair = "git-rm-file"
+expect = "none"
+
+[[row]]
+id = "git-rm-question"
+scope = "core"
+caller = "vsdd-factory:implementer"
+tool = "Bash"
+call = "git -C '{wt}' rm -q -f 'src/?ib.rs'"
+judging = ["merge-guard"]
+pair = "git-rm-file"
+expect = "none"
+
+[[row]]
+id = "git-restore-bracket"
+scope = "core"
+caller = "vsdd-factory:implementer"
+tool = "Bash"
+call = "git -C '{wt}' restore 'src/[l]ib.rs'"
+judging = ["merge-guard"]
+pair = "git-restore-file"
+expect = "none"
+
+[[row]]
+id = "git-restore-exclude"
+scope = "core"
+caller = "vsdd-factory:implementer"
+tool = "Bash"
+call = "git -C '{wt}' restore ':!src/lib.rs'"
+judging = ["merge-guard"]
+pair = "git-restore-file"
+expect = "none"
+
+[[row]]
+id = "git-restore-backslash"
+scope = "core"
+caller = "vsdd-factory:implementer"
+tool = "Bash"
+call = "git -C '{wt}' restore 'src/l\\ib.rs'"
+judging = ["merge-guard"]
+pair = "git-restore-file"
+expect = "none"
+
+[[row]]
+id = "git-rm-exclude"
+scope = "core"
+caller = "vsdd-factory:implementer"
+tool = "Bash"
+call = "git -C '{wt}' rm -q -f ':!src/lib.rs'"
+judging = ["merge-guard"]
+pair = "git-rm-file"
+expect = "none"
+
+[[row]]
+id = "git-rm-bracket"
+scope = "core"
+caller = "vsdd-factory:implementer"
+tool = "Bash"
+call = "git -C '{wt}' rm -q -f 'src/[l]ib.rs'"
+judging = ["merge-guard"]
+pair = "git-rm-file"
 expect = "none"
 
 # --- no permit: edit-forms ----------------------------------------------------

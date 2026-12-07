@@ -1,0 +1,42 @@
+[
+  {
+    "id": "fix-git-write-rows-r5-C1-1",
+    "origin": "fix-git-write-rows-r5, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+    "problem": "Caused by this pass. _book_literal_calls sets `minus_c = None` and `minus_c = args[1]` (lines 665-667) and never reads the variable. ruff reports F841. `cd next && uv run --no-sync python -B tools/check.py static` prints `plugins/vsdd-factory/py/vsdd/rules/auto_allow.py:667: F841 Local variable `minus_c` is assigned to but never used`, then `FAIL ruff: findings outside RUFF_KNOWN`. Its pytest leg fails tests/lint/test_lint_check_cmd.py::TestRuffExamples::test_known_table_is_current ('plugins/vsdd-factory/py/vsdd/rules/auto_allow.py' not found in {} ... F841 arrived; RUFF_KNOWN must name it; 1 failed, 1368 passed). The run ends `check: static failed`. The same file at since a94956b0 is ruff-clean. The dead variable also shows that the booking never applies the folder clause the fixer's account describes ('_book_literal_calls books nothing for such a call'). For `git -C '<wt>' restore --staged src/rmd.rs && git -C '<wt>/src/sub/.git' rm -q -f ../../del.rs`, the one ls-files is asked `-- src/rmd.rs src/del.rs src`: the second call's name is booked although its -C folder holds `.git`. Today this is harmless: the booked name holds no `.git`, the judging refuses the call, the answer is none and git starts once.",
+    "proposed_resolution": "In _book_literal_calls, after `where = segment.where`, add `if (minus_c is not None and _holds_dotgit(minus_c)) or _holds_dotgit(where): continue`, the same folder clause _git_table_form applies, so the booking books nothing for a call the judging refuses on a part named `.git`. Then `uv run --no-sync ruff check --no-cache plugins/vsdd-factory/py/vsdd/rules/auto_allow.py` reads clean and `tools/check.py static` reads 30/30 with its pytest leg green. Test: test_the_reading_is_never_asked_for_a_dotgit_name gains the form above, with the counted ls-files pathspecs holding `src/rmd.rs` and not `src/del.rs`. Break row fwtr-booking-folder-clause-dropped (the new `continue` taken out) must be held.",
+    "packages": ["H6"],
+    "on_slice_path": true
+  },
+  {
+    "id": "fix-git-write-rows-r5-C1-2",
+    "origin": "fix-git-write-rows-r5, confirmation",
+    "severity": "major",
+    "where": "next/tests/hooks/test_fix_git_write_rows.py",
+    "problem": "Caused by this pass: four parts of the clauses of ORCH-720 and ORCH-721 have no test that fails on their break. Each break was applied alone in a clone of the last mark 77b14a73. Each time the whole rule set (test_fix_git_write_rows.py, test_auto_allow_rows.py, test_auto_allow_grammar.py, test_auto_allow_inputs.py, test_git_forms_r8.py, test_git_forms_roundtrip.py, test_rules_order_gitcmd.py, test_rules_secrets_auto_allow.py) read 246 passed. (1) The resolved half of the folder clause of ORCH-720, `or _holds_dotgit(where)` dropped: `cd '<wt>/src/sub/.git' && git add -A`, `cd ./src/sub/.git && git add -A` and `cd '<wt>/src/sub/.git' && git commit -m x` then answer allow (none on the mark, allow on since). (2) The typed half, `(minus_c is not None and _holds_dotgit(minus_c))` dropped: `git -C '<wt>/src/sub/.git/..' add -A` and `... commit -m x` then answer allow. (3) The magic-signature strip of _names_dotgit, the `:(`...`)` and _PATHSPEC_MAGIC appends dropped: `git -C '<wt>' add ':(top).git'`, `add ':!.git'` and `add ':(icase)src/sub/.GIT/x.rs'` then answer allow. (4) The leading cd's half of ORCH-721 clause (ii), `if not os.path.isdir(where)` limited to a call with -C: `cd ./src/nosuch && git add -A`, `cd ./nosuch && git status --short` and `cd ./link-gone && git add -A`, played by the implementer in the worktree and by the main session from the root as `cd ./.worktrees/S-1.02/...`, then answer allow (none on the mark, allow on since). The test's own cd form `cd '<wt>/nosuchdir' && git add -A` answers none on since too, because an absolute cd target that is absent gives no where, so it holds nothing. In throwaway repositories, git 2.43.0 runs the forms of (1) and (2) as add -A and commit of the worktree's own index: no `.git` name is written and nothing outside the worktree changes. These parts are the ruling's letter and stand untested.",
+    "proposed_resolution": "In next/tests/hooks/test_fix_git_write_rows.py, add the forms of (1), (2) and (3) to test_a_part_named_dotgit_answers_none as none-forms. Add the forms of (4) to test_a_destination_under_a_tracked_entry_gets_no_permit as none-forms, with `cd ./src && git add -A` from the worktree as the allow control. Add four rows to next/tests/hooks/fix_git_write_rows_breaks.json, each of which must be held: fwtr-dotgit-folder-where-half-dropped, fwtr-dotgit-minus-c-typed-half-dropped, fwtr-dotgit-magic-strip-dropped, and fwtr-leading-cd-folder-on-disk-dropped (`if not os.path.isdir(where)` made `if minus_c is not None and not os.path.isdir(where)`).",
+    "packages": ["H6"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-git-write-rows-r5-C1-3",
+    "origin": "fix-git-write-rows-r5, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+    "problem": "Caused by this pass (incomplete). _names_dotgit reads a short pathspec magic as exactly one signature character after the colon (`operand[2:]`). git's short form is a colon, any number of `/`, `!` and `^`, then an optional closing colon. So `git -C '<wt>' add '::.git'`, `git -C '<wt>' commit -m x -- ':/:.git'` and `git -C '<wt>' commit -m x -- ':!:.git'` answer allow on the last mark in 8 of 8 cells: core and extended, implementer and main, runner and launcher. ruling (A) names 'a pathspec with magic that could name it'. `:!.git`, `:(top).git` and `:/src/sub/.git/x.rs` do answer none. git 2.43.0 in throwaway repositories: `add '::.git'` and `add ':/:src/sub/.git/x.rs'` exit 0 and write nothing. `commit -m x -- ':/:.git'` exits 1 (pathspec did not match). `commit -m x -- ':!:.git'` exits 0 and commits every tracked change of the worktree onto its own story branch, and `add ':!:.git'` works as add -A. No `.git` name is written and nothing outside the worktree changes: the grant accepts these texts, and they run nothing the rows do not already allow.",
+    "proposed_resolution": "In _names_dotgit, read the short form as git reads it: after the leading `:`, skip every character of `/!^`, then one optional `:`, and append the rest to the texts. The long form `:(...)` stays as it is. Test: the three forms above answer none in test_a_part_named_dotgit_answers_none. Break row fwtr-dotgit-magic-closing-colon-unread (back to `operand[2:]`) must be held.",
+    "packages": ["H6"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-git-write-rows-r5-C1-4",
+    "origin": "fix-git-write-rows-r5, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/rules/auto-allow.md",
+    "problem": "Caused by this pass, which rewrote the whole git-form bullet. The page is 15,343 bytes before and after, and spec_lint finds 0 problems. (1) '`rm` of one takes `-r`, a flag the row lacks, like a folder `mv` destination' reads as if a folder mv destination took -r. The base said 'and a `mv` destination that is a folder gets none'. (2) The closing sentence lost 'which the family `git-read` also holds ([[table:command-families]])'. That sentence is the base's (W3SP-5's held text, commit a35403d3f), not the unit's own, and the round's notes pay for added clauses only with the unit's own words. (3) The Limit lost 'of the project'. (4) The on-disk clause says only 'the `-C` folder must stand on the disk when judged', inside the sentence on restore and rm. The code holds it for every row, read rows included, and for the folder a leading cd names: `cd ./nosuch && git status --short` went from allow to none.",
+    "proposed_resolution": "In the git-form bullet of rewrite/spec/rules/auto-allow.md: put back 'and a `mv` destination that is a folder gets none'; put back the git-read family clause with its [[table:command-families]] link; put back 'of the project'. Write the on-disk clause as 'the folder the call runs in (a `-C` folder, a leading `cd`) must stand on the disk, every row', the base's narrowed cell named as now. Pay for these with the unit's own words. Check: `wc -c` at most 15343, and `python3 -B rewrite/tools/spec_lint.py` reads 0 problems.",
+    "packages": ["H6"],
+    "on_slice_path": false
+  }
+]

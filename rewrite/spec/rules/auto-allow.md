@@ -89,13 +89,30 @@ The forms, at the scope the row names, are:
   and no operand; or `grep` with the options of the read table but `r`, one operand and no `-e`.
 - `command` (`core`: the `build` and `test` keys of `[commands]` and of each `[[component]]`;
   `extended`: the other string keys but `test_report`): the configured-command match of D5 below.
-- `git` (`core`): `git [-C <dir>] <sub>` with the subcommand and options of the git table (`GIT` in
-  `py/vsdd/rules/auto_allow.py`; `add` and `commit` are family `git-commit`, `status`, `diff` and
-  `log` are `git-read`), every operand inside the worktree, and the row's `commands` holding the
-  family or `*`. `add` and `commit` need `merge-guard` judging.
-  The form reads `git` alone: the host tool's read commands, which the family `git-read` also
-  holds ([[table:command-families]]), get no permit from the row's `commands` and meet the ordinary
-  permission prompt.
+- `git` (`core`): `git [-C <dir>] <sub>` with the git table's subcommand and options (`GIT` in
+  `py/vsdd/rules/auto_allow.py`; the writes `add`, `commit`, `rm`, `mv` and `restore` are family
+  `git-commit`, judged by `merge-guard`; the reads `status`, `diff` and `log` are `git-read`),
+  every operand inside the worktree, and for `rm`, `mv` and `restore` a literal path of a file —
+  no pathspec magic (an operand starting `:`), no empty word, no glob
+  character (`*`, `?`, `[`, `\`; git's glob spans `/`), and no folder, which `rm`, `mv` and
+  `restore` remove or rename whole — `rm` of one takes `-r`, a flag the row lacks, and a
+  `mv` destination that is a folder gets none. No write verb's operand, in any reading — in
+  `add` and `commit` after a pathspec's magic too — nor the `-C` folder holds a part named `.git`,
+  case-folded (`.gitignore` and friends are not it). A path that does not exist passes (a
+  deleted file, a rename's new name nobody holds — no parent of it an entry); for `restore` and
+  `rm` off the disk, the index overlaid with HEAD's tree
+  (`git ls-files --with-tree=HEAD`) answers the reading: the path's one entry, no parent
+  an entry — a folder restores or removes its staged files whole; a submodule's entry reads as
+  its one entry, a named limit; a linked-folder operand or a `-C` folder whose chdir parts from
+  its text is none; the folder the call runs in (a `-C` folder, a leading `cd`) must stand on
+  the disk, every row — absent from the disk, no decision where it answered allow, the base's
+  narrowed cell.
+  Limit: `the worktree` is a story or spike worktree of the project — the hook knows no caller's
+  story, so a second story's operands read as inside (case row `git-rm-other-story`). An
+  operand on the disk reads from the disk: where the index holds a folder under a file's name,
+  `restore` acts on its entries.
+  The form reads `git` alone, which the family `git-read` also holds
+  ([[table:command-families]]): the host tools' read commands meet the ordinary prompt.
 - `read` (`extended`): `ls`, `cat`, `head`, `tail`, `wc`, `grep`, `rg` or `find` with the options of
   the read table (`READ` in `py/vsdd/rules/auto_allow.py`), every operand and option value inside
   the worktree, `read-walls` and `secrets` judging; a recursive reader (`rg`, `find`, `grep` with
@@ -136,10 +153,9 @@ What decision D4 lists, made to work unattended.
   call for call — program, raw words, joiner and dup — against the calls after the leading `cd`, or
   against the whole text's calls when the string carries its own leading `cd`
   (finding `P3OPS-15`).
-- `git add`, `commit`, `status`, `diff` and `log` inside those worktrees, as the git form of "How a
-  command is read" gives them: the options of the git table, every operand inside the worktree, the
-  row's `commands` holding the family, and `merge-guard` judging `add` and `commit`
-  ([[topic:rule-model]]).
+- `git add`, `commit`, `rm`, `mv`, `restore`, `status`, `diff` and `log` inside those worktrees, as
+  the git form of "How a command is read" gives them, the row's `commands` holding the family,
+  and `merge-guard` judging every write verb of the table ([[topic:rule-model]]).
 - A `vsdd` call the caller's row grants, including for the main session `vsdd driver`,
   `vsdd checkpoint brief` and `vsdd note`, which the driver and the brief skill run.
 - A `Workflow` call by the main session that starts one of this plugin's workflows by its name and

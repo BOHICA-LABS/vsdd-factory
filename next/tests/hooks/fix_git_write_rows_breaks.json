@@ -1,0 +1,566 @@
+[
+  {
+    "id": "fwtr-rm-row-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+    "old": "    \"rm\": Opt(flags=(\"-q\", \"-f\", \"--quiet\", \"--force\", \"--cached\")),\n",
+    "new": "",
+    "tests": [
+      "tests/hooks/test_auto_allow_rows.py::test_row[git-rm-file]"
+    ],
+    "why": "the rm row dropped from the rule's git table: the approved case answers none, the rule then reads a verb the methods teach as a write (ORCH-424)"
+  },
+  {
+    "id": "fwtr-rm-r-taken",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+    "old": "    \"rm\": Opt(flags=(\"-q\", \"-f\", \"--quiet\", \"--force\", \"--cached\")),",
+    "new": "    \"rm\": Opt(flags=(\"-q\", \"-f\", \"-r\", \"--quiet\", \"--force\", \"--cached\")),",
+    "tests": [
+      "tests/hooks/test_auto_allow_rows.py::test_row[git-rm-recursive-file]"
+    ],
+    "why": "recursion taken into the rm row: `git rm -r <file>` is then approved, though the round's row carries no -r; the folder case stays refused by the literal-operand rule (fix-git-write-rows-C1-1), so this row is played on a file operand (ORCH-424)"
+  },
+  {
+    "id": "fwtr-operand-check-skipped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+    "old": "    for operand in operands:\n        if read and \":\" in operand:",
+    "new": "    for operand in (() if not read and sub in (\"rm\", \"mv\", \"restore\") else operands):\n        if read and \":\" in operand:",
+    "tests": [
+      "tests/hooks/test_auto_allow_rows.py::test_row[git-rm-outside]",
+      "tests/hooks/test_auto_allow_rows.py::test_row[git-mv-outside]"
+    ],
+    "why": "the operand containment skipped for the new write verbs: a file outside the worktree is then removed or renamed on the rule's permit, and the outside cases answer allow (ORCH-424)"
+  },
+  {
+    "id": "fwtr-merge-guard-asked-for-two",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+    "old": "    if FAMILY.get(sub) == \"git-commit\" and not _judges(ctx, \"merge-guard\"):",
+    "new": "    if sub in (\"add\", \"commit\") and not _judges(ctx, \"merge-guard\"):",
+    "tests": [
+      "tests/hooks/test_auto_allow_rows.py::test_row[git-rm-no-merge-guard]",
+      "tests/hooks/test_fix_git_write_rows.py::test_every_family_write_verb_has_a_judged_row"
+    ],
+    "why": "merge-guard asked for `add` and `commit` alone instead of the family: a write verb of the table is then approved unjudged, and the unjudged case answers allow (ORCH-424)"
+  },
+  {
+    "id": "fwtr-clean-added",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+    "old": "        flags=(\"--oneline\", \"--stat\", \"--name-only\", \"--name-status\", \"--graph\", \"--all\"),\n    ),\n}\n\n#: The command family of each git subcommand, as the wall rows' ``commands``\n#: name them.\nFAMILY: dict[str, str] = {\n    \"add\": \"git-commit\",",
+    "new": "        flags=(\"--oneline\", \"--stat\", \"--name-only\", \"--name-status\", \"--graph\", \"--all\"),\n    ),\n    \"clean\": Opt(flags=(\"-f\", \"-d\", \"-x\", \"-e\")),\n}\n\n#: The command family of each git subcommand, as the wall rows' ``commands``\n#: name them.\nFAMILY: dict[str, str] = {\n    \"add\": \"git-commit\",\n    \"clean\": \"git-commit\",",
+    "tests": [
+      "tests/hooks/test_auto_allow_rows.py::test_row[git-clean-f]"
+    ],
+    "why": "`clean` added to the git table against the round's ruling: the ruled-out verb is then approved, and its case answers allow (ORCH-424)"
+  },
+  {
+    "id": "fwtr-tie-loosened",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+    "old": "    \"restore\": \"git-commit\",",
+    "new": "    \"restore\": \"git-read\",",
+    "tests": [
+      "tests/hooks/test_fix_git_write_rows.py::test_every_family_write_verb_has_a_judged_row"
+    ],
+    "why": "the tie between the family table and the rule's rows loosened: `restore` keeps its row but loses the `git-commit` family, the tie test fails while no case row of the table changes its answer (ORCH-424)"
+  },
+  {
+    "id": "fwtr-old-sentence-in-a-method",
+    "file": "next/plugins/vsdd-factory/methods/tdd.md",
+    "old": "Git is typed as `git -C <worktree> <verb> ...`, one verb a call, never after `cd`; the approval rule reads `add`, `commit`, `rm`, `mv`, `restore`, `status`, `diff` and `log` (the head's id: `git -C <worktree> log -1 --format=%H`); a file is removed or renamed by `rm` or `mv` of that form as the whole command, never by a plain `rm` or `mv`; `clean` is refused by the Bash wall, and `rev-parse` meets the prompt at `core` and is read at `extended`.",
+    "new": "Git is typed as `git -C <worktree> <verb> ...`, one verb a call, never after `cd`; the approval rule reads `add`, `commit`, `status`, `diff` and `log` (the head's id: `git -C <worktree> log -1 --format=%H`), and another verb, `rm`, `mv`, `restore` and `rev-parse` among them, meets the ordinary prompt.",
+    "tests": [
+      "tests/lint/test_method_command_spelling.py"
+    ],
+    "why": "a method left with the old git sentence: the lint fails, the method then teaches a verb enumeration the rule's table does not hold and hides the removal and rename clause (ORCH-424 g5)"
+  },
+  {
+    "id": "fwtr-tie-row-among-refusals",
+    "file": "next/tests/hooks/test_method_command_spelling_permits.py",
+    "old": "    (\"unittest\", \"cd '{wt}' && python -m unittest discover -s tests\"),\n)",
+    "new": "    (\"unittest\", \"cd '{wt}' && python -m unittest discover -s tests\"),\n    (\"git-rm\", \"git -C '{wt}' rm src/stats.py\"),\n)",
+    "tests": [
+      "tests/hooks/test_method_command_spelling_permits.py::test_every_refusal_of_the_real_run_stays_refused"
+    ],
+    "why": "a row of the tie left among the refused forms: `git rm` of the taught shape is a permit of the table now, the refusal test fails, the two listings disagree (ORCH-424 g5)"
+  },
+  {
+    "id": "fwtr-literal-operands-unchecked",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+    "old": "    if sub in LITERAL_OPERANDS and not _literal_operands(\n        sub, resolved_operands, str(worktree), ctx,\n        staged=sub == \"restore\" and _staged_restore(words),\n    ):\n        return False\n",
+    "new": "",
+    "tests": [
+      "tests/hooks/test_auto_allow_rows.py::test_row[git-rm-glob]",
+      "tests/hooks/test_auto_allow_rows.py::test_row[git-rm-magic]",
+      "tests/hooks/test_auto_allow_rows.py::test_row[git-restore-magic]",
+      "tests/hooks/test_auto_allow_rows.py::test_row[git-rm-folder]"
+    ],
+    "why": "the literal-operand check of the write verbs dropped: a git glob or pathspec magic word is read as one path, and `rm` of a folder is approved, though git recurses or refuses (fix-git-write-rows-C1-1)"
+  },
+  {
+    "id": "fwtr-restore-source-taken",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+    "old": "    \"restore\": Opt(flags=(\"--staged\", \"-S\", \"--worktree\", \"-W\")),",
+    "new": "    \"restore\": Opt(flags=(\"--staged\", \"-S\", \"--worktree\", \"-W\"),\n                   prefixes=(\"--source=\",)),",
+    "tests": [
+      "tests/hooks/test_auto_allow_rows.py::test_row[git-restore-source]"
+    ],
+    "why": "`--source=` taken into the restore row against the ruling: restoring another tree's content is then approved, and the case row spelled with a bare head fails (fix-git-write-rows-C1-2)"
+  },
+  {
+    "id": "fwtr-clean-named-at-the-prompt",
+    "file": "next/tests/lint/test_method_command_spelling.py",
+    "old": "    \"`rm` or `mv` of that form as the whole command, never by a plain `rm` or `mv`; \"\n    \"`clean` is refused by the Bash wall, and `rev-parse` meets the prompt at `core` and is read \"\n    \"at `extended`.\"",
+    "new": "    \"`rm` or `mv` of that form as the whole command, never by a plain `rm` or `mv`; another verb, \"\n    \"`clean` among them, meets the ordinary prompt, and `rev-parse` is read at `extended`.\"",
+    "tests": [
+      "tests/hooks/test_method_command_spelling_permits.py::test_the_git_sentence_end_says_what_the_full_hook_answers"
+    ],
+    "why": "`clean` named again as meeting the ordinary prompt: the sentence's end claims what the full registry does not answer, the tie test fails on the claim it does not know (fix-git-write-rows-C1-3)"
+  },
+  {
+    "id": "fwtr-folder-check-rm-only",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+    "old": "    if os.path.isdir(asked):\n        return False\n",
+    "new": "    if sub == \"rm\" and os.path.isdir(asked):\n        return False\n",
+    "tests": [
+      "tests/hooks/test_auto_allow_rows.py::test_row[git-restore-folder]",
+      "tests/hooks/test_auto_allow_rows.py::test_row[git-restore-root]",
+      "tests/hooks/test_auto_allow_rows.py::test_row[git-mv-folder]"
+    ],
+    "why": "the folder refusal narrowed back to `rm` alone: `restore` of a folder or of `src/..` and `mv` of a folder are then approved, and git discards or renames every change under them on the rule's permit (fix-git-write-rows-C2-1)"
+  },
+  {
+    "id": "fwtr-empty-operand-unrefused",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+    "old": "    if not operand:\n        return False\n    if operand.startswith(\":\") or any(char in operand for char in \"*?[\\\\\"):\n        return False\n",
+    "new": "    if operand[0] == \":\" or any(char in operand for char in \"*?[\\\\\"):\n        return False\n",
+    "tests": [
+      "tests/hooks/test_fix_git_write_rows.py::test_empty_operand_is_no_literal_path"
+    ],
+    "why": "the empty operand reaches ``operand[0]`` again: the unit test then dies of IndexError, the answer none resting on the rule's swallowed error and not on its own line (fix-git-write-rows-C2-3)"
+  },
+  {
+    "id": "fwtr-glob-chars-narrowed",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+    "old": "    if operand.startswith(\":\") or any(char in operand for char in \"*?[\\\\\"):\n        return False\n",
+    "new": "    if operand.startswith(\":\") or any(char in operand for char in \"*\"):\n        return False\n",
+    "tests": [
+      "tests/hooks/test_fix_git_write_rows.py::test_magic_word_and_patterns_read_as_patterns"
+    ],
+    "why": "the glob characters narrowed from ``*?[\\`` to ``*``: a `?` or `[` pattern whose operand exists on the disk is then read as one literal path of that file, the index reading never reached, and the unit test answering both shapes fails (fix-git-write-rows-C1-1, fix-git-write-rows-r2-C2-2; the case rows git-rm-question and git-rm-bracket ride the reading now and cannot carry the break themselves)"
+  },
+  {
+    "id": "fwtr-magic-colon-check-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+    "old": "    if operand.startswith(\":\") or any(char in operand for char in \"*?[\\\\\"):\n",
+    "new": "    if any(char in operand for char in \"*?[\\\\\"):\n",
+    "tests": [
+      "tests/hooks/test_fix_git_write_rows.py::test_magic_word_and_patterns_read_as_patterns"
+    ],
+    "why": "the pathspec-magic check dropped, the glob characters kept: an operand starting ``:`` with no glob character (``:!src/lib.rs``, whose pathspec excludes the named file and discards every other change in the tree) is then read as one literal path of the file the operand resolves to, and the unit test fails (fix-git-write-rows-C1-1, fix-git-write-rows-r2-C2-2; the case row git-rm-exclude rides the index reading now and cannot carry the break itself)"
+  },
+  {
+    "id": "fwtr-restore-index-lookup-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+    "old": "    if sub == \"restore\" and staged:\n        pending.append((asked, \"staged\" if os.path.exists(asked) else \"held\"))\n    elif sub in (\"restore\", \"rm\") and not os.path.exists(asked):\n        pending.append((asked, \"held\"))\n",
+    "new": "",
+    "tests": [
+      "tests/hooks/test_fix_git_write_rows.py::test_restore_of_a_folder_in_the_index_alone_answers_none",
+      "tests/hooks/test_fix_git_write_rows.py::test_rm_of_a_deleted_file_keeps_its_permit_and_a_folder_gets_none"
+    ],
+    "why": "the index reading dropped, the disk's answer left standing: a folder that lives only in the index passes as 'a path that does not exist' and `restore -S -W` of it drops the staged versions of every file under it on the rule's permit, the unit test failing on the folder's forms (fix-git-write-rows-r2-C1-1)"
+  },
+  {
+    "id": "fwtr-with-tree-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+    "old": "            (\"-c\", \"core.quotePath=true\", \"ls-files\", \"--full-name\",\n             \"--with-tree=HEAD\", \"--\", *asked, *parents),\n",
+    "new": "            (\"-c\", \"core.quotePath=true\", \"ls-files\", \"--full-name\",\n             \"--\", *asked, *parents),\n",
+    "tests": [
+      "tests/hooks/test_fix_git_write_rows.py::test_the_undo_of_the_rm_row_answers_allow_again",
+      "tests/hooks/test_fix_git_write_rows.py::test_a_folder_head_holds_under_a_files_name_answers_none"
+    ],
+    "why": "the reading reads the index alone again: a file HEAD holds and the index no longer holds answers none — the undo of the rm row's own form, the four forms the second pass narrowed — and a folder HEAD holds under a file's name in the index reads as one entry and answers allow, writing HEAD's folder back whole (fix-git-write-rows-r2-C2-1, -r2-C1-1)"
+  },
+  {
+    "id": "fwtr-index-equality-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+    "old": "        if matched != [binary]:\n            return False\n",
+    "new": "        if not matched:\n            return False\n",
+    "tests": [
+      "tests/hooks/test_fix_git_write_rows.py::test_restore_of_a_folder_in_the_index_alone_answers_none"
+    ],
+    "why": "the equality of the one entry with the operand narrowed to mere presence: a folder of one staged file (src/one) then reads as the file its entry holds and `restore -S -W` of it answers allow, dropping the staged version of every file under the folder (fix-git-write-rows-r2-C2-2)"
+  },
+  {
+    "id": "fwtr-reading-fault-answers-permit",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+    "old": "    except (RuntimeError, OSError, ValueError, gitfs.subprocess.TimeoutExpired):\n        return None\n",
+    "new": "    except (RuntimeError, OSError, ValueError, gitfs.subprocess.TimeoutExpired):\n        return True\n",
+    "tests": [
+      "tests/hooks/test_fix_git_write_rows.py::test_the_reading_survives_faults_without_raising",
+      "tests/hooks/test_fix_git_write_rows.py::test_a_second_git_call_of_the_command_gets_none"
+    ],
+    "why": "the fault answer of the reading turned to a permit: a reading that cannot be made — the budget spent, the 1.5 s passed, git absent, an unreadable answer — grants the permit then, the permit resting on a measurement that was not taken (ORCH-550)"
+  },
+  {
+    "id": "fwtr-reading-except-narrowed",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+    "old": "    except (RuntimeError, OSError, ValueError, gitfs.subprocess.TimeoutExpired):\n",
+    "new": "    except OSError:\n",
+    "tests": [
+      "tests/hooks/test_fix_git_write_rows.py::test_the_reading_survives_faults_without_raising"
+    ],
+    "why": "the except narrowed to OSError: the helper's RuntimeError (the budget spent) and TimeoutExpired (the 1.5 s) then reach the runner, the answer none resting on the runner swallowing the rule's raise and not on the rule's own line (ORCH-550, fix-git-write-rows-r2-C2-2)"
+  },
+  {
+    "id": "fwtr-rm-index-reading-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+    "old": "    elif sub in (\"restore\", \"rm\") and not os.path.exists(asked):\n",
+    "new": "    elif sub == \"restore\" and not os.path.exists(asked):\n",
+    "tests": [
+      "tests/hooks/test_fix_git_write_rows.py::test_rm_of_a_deleted_file_keeps_its_permit_and_a_folder_gets_none"
+    ],
+    "why": "the reading limited to restore's absent operands again: `rm --cached` or `rm -q -f` of a folder that lives only in the index is then approved on an operand git refuses outright, and rm of a deleted file passes unread (fix-git-write-rows-r2-C1-1 part 3)"
+  },
+  {
+    "id": "fwtr-bare-subprocess-put-back",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+    "old": "        done = gitfs.git(\n",
+    "new": "        done = subprocess.run(\n",
+    "tests": [
+      "tests/hooks/test_fix_git_write_rows.py::test_the_reading_is_one_git_process_for_the_whole_call",
+      "tests/hooks/test_fix_git_write_rows.py::test_the_rule_imports_no_subprocess_of_its_own"
+    ],
+    "why": "the bare subprocess put back in the place of the helper: the rule starts a git process of its own outside the hooks' budget — no count on the context, no 1.5 s — and the test that counts the helper's calls and the one that reads the module fail (ORCH-550)"
+  },
+  {
+    "id": "fwtr-reading-valueerror-uncaught",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+    "old": "    except (RuntimeError, OSError, ValueError, gitfs.subprocess.TimeoutExpired):\n",
+    "new": "    except (RuntimeError, OSError, gitfs.subprocess.TimeoutExpired):\n",
+    "tests": [
+      "tests/hooks/test_fix_git_write_rows.py::test_the_reading_survives_faults_without_raising"
+    ],
+    "why": "the ``ValueError`` arm taken out of the reading's ``except``: a name in git's answer that is no UTF-8 (``UnicodeDecodeError`` is one) then escapes the reading, and the answer none rests on the runner swallowing the crash and not on the rule's own line — the surviving faults test plants that fault at the helper; the escaped answer itself the reading takes apart in bytes (fix-git-write-rows-r2-C2-2, fix-git-write-rows-r3-C2-3, fix-git-write-rows-r4-C1-4)"
+  },
+  {
+    "id": "fwtr-realpath-reading-put-back",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+    "old": "    held = [os.path.relpath(requested, worktree)\n            for requested, role in pending if role == \"held\"]\n",
+    "new": "    held = [os.path.relpath(os.path.realpath(requested), worktree)\n            for requested, role in pending if role == \"held\"]\n",
+    "tests": [
+      "tests/hooks/test_fix_git_write_rows.py::test_a_tracked_symlink_reads_as_itself"
+    ],
+    "why": "the reading asks the operand's realpath again: a tracked symbolic link reads as the target's path, for which the index holds no entry, and `rm --cached`, `rm -q -f` and `restore` of ``link-dang`` answer none where the unit test expects allow (fix-git-write-rows-r3-C1-2)"
+  },
+  {
+    "id": "fwtr-linked-folder-allowed",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+    "old": "        parent = os.path.dirname(asked)\n        while parent.startswith(worktree + os.sep):\n            if os.path.islink(parent):\n                return None\n            if sub in (\"restore\", \"rm\") and os.path.isfile(parent):\n                return None\n            parent = os.path.dirname(parent)\n",
+    "new": "",
+    "tests": [
+      "tests/hooks/test_fix_git_write_rows.py::test_a_tracked_symlink_reads_as_itself"
+    ],
+    "why": "the linked-folder refusal dropped: an operand whose parent folders descend through a symbolic link then reads from the disk or from the index by its own text, though git refuses such a pathspec outright, and `restore link-dir/a.rs` answers allow where the unit test expects none (fix-git-write-rows-r3-C1-2)"
+  },
+  {
+    "id": "fwtr-backslash-unread",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+    "old": "    if operand.startswith(\":\") or any(char in operand for char in \"*?[\\\\\"):\n        return False\n",
+    "new": "    if operand.startswith(\":\") or any(char in operand for char in \"*?[\"):\n        return False\n",
+    "tests": [
+      "tests/hooks/test_auto_allow_rows.py::test_row[git-restore-backslash]"
+    ],
+    "why": "the backslash dropped from the glob set, git's four characters narrowed to three: a pathspec that holds one is then read as a literal path of the file its escapes name, and the case row answers allow (fix-git-write-rows-r2-C1-2)"
+  },
+  {
+    "id": "fwtr-asked-realpath-equality-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+    "old": "        if os.path.realpath(asked) != resolved:\n            return None\n",
+    "new": "",
+    "tests": [
+      "tests/hooks/test_fix_git_write_rows.py::test_an_operand_through_a_linked_folder_and_out_answers_none"
+    ],
+    "why": "the equality of the operand's realpath with the realpath of its own normalized text dropped: an operand spelled through a linked folder and out with `..` is then judged by the disk's walk alone, and the direct call of the literal-operand rule answers True where the unit test expects False (fix-git-write-rows-r3-C2-1)"
+  },
+  {
+    "id": "fwtr-asked-disk-checks-resolved",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+    "old": "        if not _literal_path(sub, operand, asked, pending,\n                             dest=position == last, staged=staged):\n            return None\n",
+    "new": "        if not _literal_path(sub, operand, resolved, pending,\n                             dest=position == last, staged=staged):\n            return None\n",
+    "tests": [
+      "tests/hooks/test_fix_git_write_rows.py::test_an_operand_through_a_linked_folder_and_out_answers_none"
+    ],
+    "why": "the disk's checks read the operand's realpath again: a tracked dangling link is then pended by the target's path, for which the reading holds no entry, and `rm --cached` and `restore` of ``link-dang`` answer none where the unit test expects allow (fix-git-write-rows-r3-C2-1)"
+  },
+  {
+    "id": "fwtr-asked-fence-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+    "old": "        if not _inside(worktree, Path(asked)):\n            return False\n",
+    "new": "",
+    "tests": [
+      "tests/hooks/test_fix_git_write_rows.py::test_the_asked_fence_holds_the_operand_inside"
+    ],
+    "why": "the fence over the operand's own text dropped: a spelling that normalizes out of the worktree while its realpath stays inside, `status link-dir/../..` among them, is then approved, and the unit test's status form answers allow (fix-git-write-rows-r3-C2-2)"
+  },
+  {
+    "id": "fwtr-parent-entry-blind",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+    "old": "        parent = os.path.dirname(relative)\n        while parent and parent != \".\":\n            if os.fsencode(parent) in entries:\n                return False\n            parent = os.path.dirname(parent)\n",
+    "new": "",
+    "tests": [
+      "tests/hooks/test_fix_git_write_rows.py::test_a_file_and_folder_under_one_name_conflict_answers_none"
+    ],
+    "why": "the parent's-own-name check of the reading dropped: a file the index holds under a folder's name is then crossed by `restore --staged` of a file under it, the staged file dropped from the index on the rule's permit, and the unit test's first form answers allow (ORCH-602)"
+  },
+  {
+    "id": "fwtr-disk-parent-blind",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+    "old": "            if sub in (\"restore\", \"rm\") and os.path.isfile(parent):\n                return None\n",
+    "new": "",
+    "tests": [
+      "tests/hooks/test_fix_git_write_rows.py::test_a_file_and_folder_under_one_name_conflict_answers_none"
+    ],
+    "why": "the disk's parent-file refusal dropped: `restore` and `rm --cached` of a file under an untracked disk file's name are then read by the index alone, which holds the staged folder's entry and answers allow while git deletes the disk file to make the folder, and the unit test answers allow (ORCH-602)"
+  },
+  {
+    "id": "fwtr-mv-dest-unread",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+    "old": "    elif sub == \"mv\" and dest and not os.path.exists(asked):\n        pending.append((asked, \"free\"))\n",
+    "new": "",
+    "tests": [
+      "tests/hooks/test_fix_git_write_rows.py::test_a_file_and_folder_under_one_name_conflict_answers_none"
+    ],
+    "why": "the reading of an `mv` destination absent from the disk dropped: the rename onto a name the index still holds — a tracked file deleted from the disk — is then approved, the held entry written over without `-f`, and the unit test's mv form answers allow (ORCH-602)"
+  },
+  {
+    "id": "fwtr-minus-c-folder-agreement-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+    "old": "    if (sub in LITERAL_OPERANDS and minus_c is not None\n            and not _minus_c_agrees(minus_c, where)):\n        return False\n",
+    "new": "",
+    "tests": [
+      "tests/hooks/test_fix_git_write_rows.py::test_the_minus_c_folder_agrees_with_git"
+    ],
+    "why": "the agreement of the `-C` folder's chdir with its text dropped: a folder spelled through a linked part and out with `..` is then read by its logical normalization alone, `git -C '<wt>/src/up/..' restore top` reads `top` as the file src/top and answers allow, and the unit test's restore form answers allow (fix-git-write-rows-r4-C1-1)"
+  },
+  {
+    "id": "fwtr-free-refuses-every-destination",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+    "old": "    for relative in free:\n        binary = os.fsencode(relative)\n        if any(name == binary or name.startswith(binary + b\"/\")\n               for name in entries):\n            return False\n",
+    "new": "    if free:\n        return False\n",
+    "tests": [
+      "tests/hooks/test_fix_git_write_rows.py::test_a_rename_to_a_new_name_keeps_its_permit"
+    ],
+    "why": "the free check made to refuse every destination absent from the disk: a rename whose new name nobody holds — the shape the methods teach — is then answered none, and the rename-to-a-new-name test fails on its three permitted forms (fix-git-write-rows-r4-C1-3)"
+  },
+  {
+    "id": "fwtr-reading-per-call-put-back",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+    "old": "    bookings = getattr(ctx, \"auto_allow_reading\", None)\n    if bookings is None:\n        bookings: dict = {}\n        ctx.auto_allow_reading = bookings\n        _book_literal_calls(ctx, bookings)\n",
+    "new": "    bookings = {}\n",
+    "tests": [
+      "tests/hooks/test_fix_git_write_rows.py::test_a_rename_to_a_new_name_keeps_its_permit"
+    ],
+    "why": "the reading put back to one a call: a fresh booking answers every write-verb call of the command on its own, the second call of a two-rename command meets the spent budget and gets none, and the rename-to-a-new-name test fails on its joined forms (fix-git-write-rows-r4-C1-3)"
+  },
+  {
+    "id": "fwtr-free-under-name-blind",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+    "old": "    for relative in free:\n        binary = os.fsencode(relative)\n        if any(name == binary or name.startswith(binary + b\"/\")\n               for name in entries):\n            return False\n",
+    "new": "    for relative in free:\n        if os.fsencode(relative) in entries:\n            return False\n",
+    "tests": [
+      "tests/hooks/test_fix_git_write_rows.py::test_a_file_and_folder_under_one_name_conflict_answers_none"
+    ],
+    "why": "the free check narrowed back to the exact name: a destination nobody holds by its own name but the index holds a folder under — src/gone, its staged files gone from the disk — then passes, git writes the rename over the folder's entries, and the conflict test's mv forms answer allow (fix-git-write-rows-r4-C1-2)"
+  },
+  {
+    "id": "fwtr-staged-operand-unpended",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+    "old": "    if sub == \"restore\" and staged:\n        pending.append((asked, \"staged\" if os.path.exists(asked) else \"held\"))\n",
+    "new": "    if sub == \"restore\" and staged and not os.path.exists(asked):\n        pending.append((asked, \"held\"))\n",
+    "tests": [
+      "tests/hooks/test_fix_git_write_rows.py::test_a_file_and_folder_under_one_name_conflict_answers_none"
+    ],
+    "why": "the on-disk operand of a staged restore no longer pended: the operand on the disk is then read from the disk alone, the parent check of the reading never runs, `restore --staged` of a file under a staged file's name answers allow and drops the staged file from the index, and the conflict test's staged form answers allow (fix-git-write-rows-r4-C1-2)"
+  },
+  {
+    "id": "fwtr-octal-branch-unread",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+    "old": "        if body[index - 1] in \"01234567\":\n            out.append(int(body[index - 1:index + 2], 8))\n            index += 2\n            continue\n",
+    "new": "        if body[index - 1] in \"01234567\":\n            out.append(0)\n            index += 2\n            continue\n",
+    "tests": [
+      "tests/hooks/test_fix_git_write_rows.py::test_the_reading_answers_none_when_a_name_is_not_utf8",
+      "tests/hooks/test_fix_git_write_rows.py::test_quoted_names_are_read_in_bytes"
+    ],
+    "why": "the octal escapes of a quoted name unread: a byte above 0x7f arrives as three octal digits and is read as a zero, the escaped name decodes to bytes the index holds no entry of, the held reading of a committed `src/dé.rs` — and of `src/bad/x\\377.rs` — answers False where the two tests answer True (fix-git-write-rows-r4-C1-4, fix-git-write-rows-r3-C2-3)"
+  },
+  {
+    "id": "fwtr-named-escapes-unread",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+    "old": "        out.append(_NAME_ESCAPES[body[index - 1]])\n",
+    "new": "        out.append(0)\n",
+    "tests": [
+      "tests/hooks/test_fix_git_write_rows.py::test_quoted_names_are_read_in_bytes"
+    ],
+    "why": "the named escapes of a quoted name unread: the `\"` a name carries arrives as `\\\"` and is read as a zero, the escaped name decodes to bytes the index holds no entry of, and the held reading of a committed `src/q\\\"t.rs` answers False where the test answers True (fix-git-write-rows-r4-C1-4)"
+  },
+  {
+    "id": "fwtr-dotgit-operand-clause-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+    "old": "        if _names_dotgit(operand, asked, resolved):\n            return None\n        if os.path.realpath(asked) != resolved:\n",
+    "new": "        if os.path.realpath(asked) != resolved:\n",
+    "tests": [
+      "tests/hooks/test_fix_git_write_rows.py::test_a_part_named_dotgit_answers_none",
+      "tests/hooks/test_fix_git_write_rows.py::test_the_booking_parity_holds",
+      "tests/hooks/test_fix_git_write_rows.py::test_the_reading_is_never_asked_for_a_dotgit_name"
+    ],
+    "why": "the part named `.git` taken out of the literal operands' gather — the one clause the judging and the booking share: `git mv src/lib.rs .git` over the worktree's own pointer file is then approved, the reading is asked for the refused call's names, and git 2.43.0 carries the rename out on the disk — the pointer re-written, the worktree re-pointed at another story's git directory — where the unit tests answer none (ORCH-720)"
+  },
+  {
+    "id": "fwtr-dotgit-add-commit-clause-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+    "old": "        # a part named ``.git`` in any reading of ``add``'s or ``commit``'s\n        # operand (ORCH-720); the operands of ``rm``, ``mv`` and ``restore``\n        # are gathered through _collect_literal, whose own clause holds them\n        if (write and sub not in LITERAL_OPERANDS\n                and _names_dotgit(operand, asked, resolved)):\n            return False\n",
+    "new": "",
+    "tests": [
+      "tests/hooks/test_fix_git_write_rows.py::test_a_part_named_dotgit_answers_none"
+    ],
+    "why": "the part named `.git` taken out of the write verbs' operand walk: `add .git`, `commit -m x -- src/sub/.git/x.rs` and the `-C` form are then approved, and the unit test answers none for each (ORCH-720)"
+  },
+  {
+    "id": "fwtr-dotgit-case-fold-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+    "old": "    return any(part.lower() == \".git\"",
+    "new": "    return any(part == \".git\"",
+    "tests": [
+      "tests/hooks/test_fix_git_write_rows.py::test_a_part_named_dotgit_answers_none"
+    ],
+    "why": "the comparison without regard to case taken out: a rename onto `src/dir/.GIT` is then approved on a name git reads the same way, and the unit test answers none for it (ORCH-720)"
+  },
+  {
+    "id": "fwtr-dotgit-minus-c-folder-clause-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+    "old": "    if write and ((minus_c is not None and _holds_dotgit(minus_c))\n                  or _holds_dotgit(where)):\n        return False\n",
+    "new": "",
+    "tests": [
+      "tests/hooks/test_fix_git_write_rows.py::test_a_part_named_dotgit_answers_none"
+    ],
+    "why": "the part named `.git` taken out of the folder the call runs in: `git -C '<wt>/src/sub/.git' add -A` is then approved, running the write inside the planted pointer folder, and the unit test answers none for it (ORCH-720)"
+  },
+  {
+    "id": "fwtr-free-destination-parent-blind",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+    "old": "    for relative in free:\n        binary = os.fsencode(relative)\n        if any(name == binary or name.startswith(binary + b\"/\")\n               for name in entries):\n            return False\n        if _parent_entry(entries, relative):\n            return False\n",
+    "new": "    for relative in free:\n        binary = os.fsencode(relative)\n        if any(name == binary or name.startswith(binary + b\"/\")\n               for name in entries):\n            return False\n",
+    "tests": [
+      "tests/hooks/test_fix_git_write_rows.py::test_a_destination_under_a_tracked_entry_gets_no_permit"
+    ],
+    "why": "the parent check of a free destination taken out: a rename through a tracked link the command's own first call restored — or under a tracked file — is then approved, judged against the disk as it stood, and the unit test answers none for the link forms (ORCH-721)"
+  },
+  {
+    "id": "fwtr-minus-c-folder-on-disk-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+    "old": "    if not os.path.isdir(where):\n        return False\n    write = not read and FAMILY.get(sub) == \"git-commit\"",
+    "new": "    write = not read and FAMILY.get(sub) == \"git-commit\"",
+    "tests": [
+      "tests/hooks/test_fix_git_write_rows.py::test_a_destination_under_a_tracked_entry_gets_no_permit"
+    ],
+    "why": "the folder's presence on the disk taken out: `git -C '<wt>/link-out' add -A` through a tracked link absent from the disk is then approved where git fails, the base's one narrowed cell returns to allow, and the unit test answers none for it (ORCH-721)"
+  },
+  {
+    "id": "fwtr-free-parents-unasked",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+    "old": "        for name in (*book[\"held\"], *book[\"staged\"], *book[\"free\"]):\n            parent = os.path.dirname(name)",
+    "new": "        for name in (*book[\"held\"], *book[\"staged\"]):\n            parent = os.path.dirname(name)",
+    "tests": [
+      "tests/hooks/test_fix_git_write_rows.py::test_a_destination_under_a_tracked_entry_gets_no_permit"
+    ],
+    "why": "the reading asks the parents of held and staged names only: the free destination's parent is then never an entry of the answer, the parent check of the free loop passes hollow, and the tracked-link destination answers allow where the unit test answers none (ORCH-721)"
+  },
+  {
+    "id": "fwtr-minus-c-relative-dotdot-agrees",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+    "old": "        return \"..\" not in minus_c.split(os.sep)",
+    "new": "        return True",
+    "tests": [
+      "tests/hooks/test_fix_git_write_rows.py::test_the_minus_c_folder_agrees_with_git"
+    ],
+    "why": "the relative half of the `-C` agreement dropped: a relative `-C` text with a `..` in it is then read by its logical normalization alone, `cd '<wt>/src/up' && git -C .. restore top` answers allow, and the unit test's two relative forms fail (fix-git-write-rows-r4-C2-1)"
+  },
+  {
+    "id": "fwtr-booking-staged-role-lost",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+    "old": "            sub == \"restore\" and _staged_restore(args[1:]),",
+    "new": "            False,",
+    "tests": [
+      "tests/hooks/test_fix_git_write_rows.py::test_the_booking_parity_holds"
+    ],
+    "why": "the booking's staged role made False: the staged restore beside an `rm` is then booked under no name, the fail-closed check refuses the command, and the unit test's allow with one git process fails (fix-git-write-rows-r4-C2-2)"
+  },
+  {
+    "id": "fwtr-reading-fail-open-on-unasked-name",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+    "old": "    # fail closed (fix-git-write-rows-r4-C2-2): a name the booking missed\n    # while the reading stands is a name the reading never asked about — the\n    # judgement against the kept answer would pass it unread\n    if any(name not in book[\"asked\"] for name in fresh):\n        return None\n",
+    "new": "",
+    "tests": [
+      "tests/hooks/test_fix_git_write_rows.py::test_the_booking_parity_holds"
+    ],
+    "why": "the fail-closed check of the one reading dropped: a staged name the booking missed is then judged against the kept answer without having been asked, `rm --cached link-dang && restore --staged src/y/a.rs` answers allow through a stale reading, and the unit test's two refused forms fail (fix-git-write-rows-r4-C2-2)"
+  },
+  {
+    "id": "fwtr-booking-folder-clause-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+    "old": "        if ((minus_c is not None and _holds_dotgit(minus_c))\n                or _holds_dotgit(where)):\n            continue\n",
+    "new": "",
+    "tests": [
+      "tests/hooks/test_fix_git_write_rows.py::test_the_reading_is_never_asked_for_a_dotgit_name"
+    ],
+    "why": "the booking's folder clause taken out: the reading is then asked for the name of a call whose `-C` folder holds a part named `.git`, `git -C '<wt>' restore --staged src/rmd.rs && git -C '<wt>/src/sub/.git' rm -q -f ../../del.rs` asks src/del.rs of the one ls-files, and the unit test's counted pathspecs fail (fix-git-write-rows-r5-C1-1)"
+  },
+  {
+    "id": "fwtr-dotgit-folder-where-half-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+    "old": "    if write and ((minus_c is not None and _holds_dotgit(minus_c))\n                  or _holds_dotgit(where)):\n        return False\n",
+    "new": "    if write and (minus_c is not None and _holds_dotgit(minus_c)):\n        return False\n",
+    "tests": [
+      "tests/hooks/test_fix_git_write_rows.py::test_a_part_named_dotgit_answers_none"
+    ],
+    "why": "the resolved half of the folder clause taken out: a leading `cd` into a folder named `.git` is then approved, `cd '<wt>/src/sub/.git' && git add -A` writes through the planted pointer folder, and the unit test answers none for it and for the commit form (fix-git-write-rows-r5-C1-2 (1))"
+  },
+  {
+    "id": "fwtr-dotgit-minus-c-typed-half-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+    "old": "    if write and ((minus_c is not None and _holds_dotgit(minus_c))\n                  or _holds_dotgit(where)):\n        return False\n",
+    "new": "    if write and _holds_dotgit(where):\n        return False\n",
+    "tests": [
+      "tests/hooks/test_fix_git_write_rows.py::test_a_part_named_dotgit_answers_none"
+    ],
+    "why": "the typed half of the folder clause taken out: a `-C` folder whose text holds the part while its resolution cancels it is then approved, `git -C '<wt>/src/sub/.git/..' add -A` and the commit form answer allow, and the unit test answers none for them (fix-git-write-rows-r5-C1-2 (2))"
+  },
+  {
+    "id": "fwtr-dotgit-magic-strip-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+    "old": "    texts = [str(operand)]\n    if operand.startswith(\":(\"):\n        end = operand.find(\")\")\n        if end >= 0:\n            texts.append(operand[end + 1:])\n    elif operand.startswith(\":\"):\n        # git's short magic: a colon, any of `/`, `!` and `^`, then one\n        # optional closing colon, the path after it\n        # (fix-git-write-rows-r5-C1-3): `::.git`, `:/:.git` and `:!:.git`\n        # all read `.git`\n        index = 1\n        while index < len(operand) and operand[index] in \"/!^\":\n            index += 1\n        if index < len(operand) and operand[index] == \":\":\n            index += 1\n        texts.append(operand[index:])\n    texts += [str(asked), str(resolved)]\n",
+    "new": "    texts = [str(operand)]\n    texts += [str(asked), str(resolved)]\n",
+    "tests": [
+      "tests/hooks/test_fix_git_write_rows.py::test_a_part_named_dotgit_answers_none"
+    ],
+    "why": "the pathspec magic signature strip taken out: the text after a signature is then read by its raw text alone, `add ':(top).git'` and `add ':!.git'` answer allow and write a `.git` name, and the unit test answers none for them (fix-git-write-rows-r5-C1-2 (3))"
+  },
+  {
+    "id": "fwtr-dotgit-magic-closing-colon-unread",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+    "old": "        index = 1\n        while index < len(operand) and operand[index] in \"/!^\":\n            index += 1\n        if index < len(operand) and operand[index] == \":\":\n            index += 1\n        texts.append(operand[index:])\n",
+    "new": "        texts.append(operand[2:])\n",
+    "tests": [
+      "tests/hooks/test_fix_git_write_rows.py::test_a_part_named_dotgit_answers_none"
+    ],
+    "why": "the short magic read as one signature character again: the optional closing colon of git's short form stays unread, `add '::.git'`, `commit -m x -- ':/:.git'` and `commit -m x -- ':!:.git'` answer allow, and the unit test answers none for them (fix-git-write-rows-r5-C1-3)"
+  },
+  {
+    "id": "fwtr-leading-cd-folder-on-disk-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+    "old": "    if not os.path.isdir(where):\n        return False\n",
+    "new": "    if minus_c is not None and not os.path.isdir(where):\n        return False\n",
+    "tests": [
+      "tests/hooks/test_fix_git_write_rows.py::test_a_destination_under_a_tracked_entry_gets_no_permit"
+    ],
+    "why": "the folder's presence on the disk narrowed to the `-C` calls alone: a leading `cd` into a folder that does not stand on the disk is then approved, `cd ./src/nosuch && git add -A` and the status and link-out forms answer allow, and the unit test answers none for them (fix-git-write-rows-r5-C1-2 (4))"
+  }
+]

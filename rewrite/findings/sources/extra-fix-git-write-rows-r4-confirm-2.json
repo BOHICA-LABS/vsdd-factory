@@ -1,0 +1,52 @@
+[
+  {
+    "id": "fix-git-write-rows-r4-C2-1",
+    "origin": "fix-git-write-rows-r4, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+    "problem": "Caused by this pass, off the path of ordinary use. No test fails for the relative half of the fix of r4-C1-1. In _minus_c_agrees, `if not minus_c.startswith(\"/\"): return \"..\" not in minus_c.split(os.sep)` refuses a relative -C text with a `..`, and no test reaches it: every -C form of test_the_minus_c_folder_agrees_with_git is absolute. Measured in a scratch clone of the last mark 1c2724b0 with the line made `return True`: test_fix_git_write_rows.py, test_auto_allow_rows.py, test_auto_allow_inputs.py and test_method_command_spelling_permits.py read 22, 158, 23 and 93 passed. The guard can be reached. On r3-report-probe's fixture plus the untracked link src/up -> <wt>/top, with whole registry, runner and launcher, implementer and main, core: `cd '<wt>/src/up' && git -C .. restore top` and `cd '<root>' && git -C .worktrees/S-1.02/src/up/.. restore top` answer none as built and allow in 4 of 4 cells with the guard dropped. On since 20094bd4 the first answered allow. git 2.43.0: chdir follows src/up to top, `..` climbs to the worktree's root, and `top` is the folder there: the unstaged change of top/b.rs is discarded.",
+    "proposed_resolution": "In next/tests/hooks/test_fix_git_write_rows.py, test_the_minus_c_folder_agrees_with_git gains two forms that answer none, `cd '<wt>/src/up' && git -C .. restore top` and `cd '<root>' && git -C .worktrees/S-1.02/src/up/.. restore top`, and the relative control `cd '<root>' && git -C .worktrees/S-1.02/src/up restore a.rs`, which answers allow. Add break row fwtr-minus-c-relative-dotdot-agrees to fix_git_write_rows_breaks.json: the line `        return \"..\" not in minus_c.split(os.sep)\\n` made `        return True\\n`; it must be held.",
+    "packages": ["H6"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-git-write-rows-r4-C2-2",
+    "origin": "fix-git-write-rows-r4, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+    "problem": "Caused by this pass (r4-C1-3 and r4-C1-2), off the path of ordinary use. The one reading per command fails open, and no test holds the booking's parity with the judging. _command_reading adds a call's names to a book whose entries are already read, then judges them against that answer without checking that the reading asked for them. So a free (mv destination) or staged name that _book_literal_calls did not book passes unread. Today the booking mirrors the judging, but nothing tests that. Measured in a scratch clone of the last mark 1c2724b0 with `sub == \"restore\" and _staged_restore(args[1:])` in _book_literal_calls made `False`: the four rule test files pass (22, 158, 23, 93). On r3-report-probe's fixture (HEAD holds the folder src/y, the index a staged FILE src/y, the disk the folder src/y with an untracked a.rs), `git -C '<wt>' rm --cached link-dang && git -C '<wt>' restore --staged src/y/a.rs` then answers allow in 4 of 4 cells (whole registry, runner and launcher, implementer and main, core), where it answers none as built. git 2.43.0 drops the staged file src/y from the index. Every multi-call test is an allow; no test asserts that a later call of the command is refused through the shared reading.",
+    "proposed_resolution": "In rules/auto_allow.py _command_reading, fail closed: when book[\"entries\"] is already read and a name of the call is not among the names that reading asked, answer None. Tests in next/tests/hooks/test_fix_git_write_rows.py on _git_story_project, through the hook:\n- `git -C '<wt>' mv src/lib.rs src/new1.rs && git -C '<wt>' mv src/dir/a.rs src/del.rs` answers none;\n- `git -C '<wt>' rm --cached link-dang && git -C '<wt>' restore --staged src/y/a.rs` (the state above) answers none;\n- `git -C '<wt>' rm --cached link-dang && git -C '<wt>' mv src/lib.rs src/gone` answers none;\n- `git -C '<wt>' rm --cached link-dang && git -C '<wt>' restore --staged src/lib.rs` answers allow, with one git process.\nBreak rows: the booking's staged flag made False; the fail-closed check dropped.",
+    "packages": ["H6"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-git-write-rows-r4-C2-3",
+    "origin": "fix-git-write-rows-r4, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+    "problem": "Class not closed, the class of r4-C1-3: the reading's cost moved onto forms that did not need it, against the round's ruling. Caused by this round (ORCH-602 (b) and r4-C1-2 (1)), off the path of ordinary use. The one reading per command is one reading per worktree: one ls-files reads one index. A command whose calls need the reading in two worktrees gets none, because the second reading meets the spent budget. Since this round a rename to a new name and a staged restore of a file on the disk need the reading too. Three forms moved from allow on since 20094bd4 to none on the last mark 1c2724b0, 4 of 4 cells each (whole registry, runner and launcher, implementer and main, core; on r3-report-probe's fixture, where <other> is the second story's worktree S-1.03):\n- `git -C '<other>' restore --staged o2.rs && git -C '<wt>' mv src/lib.rs src/new1.rs`\n- `git -C '<other>' restore --staged o2.rs && git -C '<wt>' restore --staged src/lib.rs`\n- `git -C '<wt>' mv src/lib.rs src/new1.rs && git -C '<other>' mv o.rs o3.rs`\ngit 2.43.0 touches one file in each call. The control `git -C '<other>' restore --staged o2.rs && git -C '<wt>' restore src/lib.rs` stays allow. Major only by the ruling that no form of a file that answered allow after the third round answers none afterwards.",
+    "proposed_resolution": "One git process cannot read two worktrees' indexes, so the orchestrating session rules. Either (a) name on rewrite/spec/rules/auto-allow.md, inside the git form's limit sentence and paid for by words taken out of the unit's own sentences, that a command needing the reading in two worktrees gets none; or (b) rule that a command in another story's worktree, already the named limit pinned by git-rm-other-story, is outside the ruling's measure. Then pin the three forms at the ruled answer in test_fix_git_write_rows.py: a test with an `other` worktree that git reads, with the control.",
+    "packages": ["H6"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-git-write-rows-r4-C2-4",
+    "origin": "fix-git-write-rows-r4, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/rules/auto-allow.md",
+    "problem": "Two sentences of the git form are untrue after this pass, which shortened them to pay for the -C clause. (1) 'A path that does not exist passes (a deleted file, a rename's new name)': this pass dropped 'nobody holds'. The rule refuses a rename onto a name the index or HEAD holds, or onto a folder that only the index holds (`mv src/lib.rs src/del.rs`, `mv src/lib.rs src/gone`: none). (2) '... a linked-folder operand or a `-C` folder whose chdir parts from its text is none, git refusing': git refuses neither form. It acts on another path: on the folder top/ for `restore link-dir/../top` and for `git -C '<wt>/src/up/..' restore top`.",
+    "proposed_resolution": "In the git form of rewrite/spec/rules/auto-allow.md, put back 'a rename's new name nobody holds' (13 bytes more) and take out ', git refusing' (14 bytes fewer). The page goes from 15343 to 15342 bytes, at most 15348. Run spec_lint and wc -c before and after.",
+    "packages": ["H6"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-git-write-rows-r4-C2-5",
+    "origin": "fix-git-write-rows-r4, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+    "problem": "Dead code left by this pass. The rule no longer calls _one_index_entries. The hook's path is _literal_operands -> _command_reading -> _index_entries -> _judge_index_entries; only test_fix_git_write_rows.py calls it (8 direct calls). Its loop over the parents is a second copy of _command_reading's. _judge_index_entries has the parent walk inline for held names and through _parent_entry for staged ones. _literal_path's docstring still names _one_index_entries as the reading.",
+    "proposed_resolution": "Remove _one_index_entries and point the direct-call tests (not-UTF-8, quoted names, second-call budget, faults) at _command_reading with a real Ctx and no command, or at _index_entries plus _judge_index_entries. Compute the parents in one helper that _command_reading uses, and use _parent_entry for held names too. Correct _literal_path's docstring. Every break row of the reading must still be held.",
+    "packages": ["H6"],
+    "on_slice_path": false
+  }
+]

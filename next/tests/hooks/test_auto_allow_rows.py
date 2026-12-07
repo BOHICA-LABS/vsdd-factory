@@ -14,6 +14,8 @@ under ``tmp_path``; children get a closed stdin and an explicit environment.
 from __future__ import annotations
 
 import json
+import shutil
+import subprocess
 import sys
 import tempfile
 import tomllib
@@ -285,22 +287,67 @@ FACTORIES = (
 )
 
 
+def make_worktree_readable(root: Path, story: str) -> None:
+    """The story worktree as a repository git reads: a real standalone git
+    directory laid out inside the linked gitdir the pointer file names, the
+    fixture's files committed, so the reading of the write verbs' operands —
+    which the file-backed pointer layout alone cannot answer — is a
+    measurement the rule can make (ORCH-602,
+    fix-git-write-rows-r4-C1-3)."""
+    worktree = root / ".worktrees" / story
+    git_dir = root / ".git" / "worktrees" / story
+    scratch = root / ".worktrees" / f".{story}.init"
+    subprocess.run(
+        ["git", "init", "-q", "-b", f"story/{story}", str(scratch)],
+        check=True, capture_output=True,
+    )
+    shutil.rmtree(git_dir)
+    shutil.move(str(scratch / ".git"), str(git_dir))
+    shutil.rmtree(scratch)
+    (worktree / ".git").write_text(f"gitdir: {git_dir}\n", encoding="utf-8")
+    # the back pointer git writes for a linked worktree (fix-worktree-own-pointer
+    # asks for it): the folder above was replaced whole
+    (git_dir / "gitdir").write_text(f"{worktree / '.git'}\n", encoding="utf-8")
+    subprocess.run(["git", "add", "-A"], cwd=str(worktree),
+                   check=True, capture_output=True)
+    subprocess.run(
+        ["git", "-c", "user.email=t@t", "-c", "user.name=T", "commit", "-qm", "seed"],
+        cwd=str(worktree), check=True, capture_output=True,
+    )
+
+
 def make_case_project(tmp: Path, scope: str, story: str = STORY):
     """One factory project with the scope and the commands of the cases: a
-    story worktree, a source file, a symlink to outside, and a path with a
-    space and an accent, under ``tmp``. ``<root>/link-in`` is a link outside
-    the worktree that points into it — the ``target_literal`` containment of
-    the edit row reads it (WR-4, part 7)."""
+    story worktree, a source file, a file whose name holds a backslash, a
+    symlink to outside, and a path with a space and an accent, under ``tmp``.
+    ``<root>/link-in`` is a link outside the worktree that points into it —
+    the ``target_literal`` containment of the edit row reads it (WR-4,
+    part 7)."""
     holder = Path(tmp) / "pro jé"
     holder.mkdir(parents=True, exist_ok=True)
     root = helpers.make_project(holder, story=story)
     worktree = root / ".worktrees" / story
     (worktree / "src").mkdir(parents=True, exist_ok=True)
     (worktree / "src" / "lib.rs").write_text("fn main() {}\n", encoding="utf-8")
+    (worktree / "src" / "l\\ib.rs").write_text("fn escaped() {}\n", encoding="utf-8")
     (worktree / "link-out").symlink_to("/etc")
     link_in = root / "link-in"
     if not link_in.exists():
         link_in.symlink_to(worktree / "src" / "lib.rs")
+    make_worktree_readable(root, story)
+    # the other story's worktree, a real repository: the git-rm-other-story
+    # row removes ``src/lib.rs`` in it, and since the index reading of the
+    # rm and restore operands (fix-git-write-rows-r2-C2-1) a worktree git
+    # cannot read answers no permit — the worktree the row names has to be
+    # one git reads (fix-git-write-rows-r3).
+    other_wt = root / ".worktrees" / "S-1.03"
+    # a linked worktree of the project as the first story's is (a folder with
+    # a git directory of its own is no worktree of the project:
+    # fix-worktree-by-place, fix-worktree-own-pointer)
+    helpers._linked_worktree(root, "S-1.03", "story/S-1.03")
+    (other_wt / "src").mkdir()
+    (other_wt / "src" / "lib.rs").write_text("fn main() {}\n", encoding="utf-8")
+    make_worktree_readable(root, "S-1.03")
     config = root / ".factory" / "factory.toml"
     config.write_text("".join(FACTORIES).replace("{scope}", scope), encoding="utf-8")
     return root, worktree
@@ -505,6 +552,11 @@ def test_closed():
         "read-method", "vsdd-agent", "vsdd-agent-gate", "vsdd-main",
         "vsdd-main-note", "vsdd-main-brief", "test", "test-tail", "test-head-n",
         "filter-grep", "test-spaced", "commit", "commit-message", "git-status",
+        "git-rm-file", "git-mv-file", "git-restore-file", "git-rm-recursive", "git-rm-outside", "git-mv-outside", "git-restore-source", "git-clean-f", "git-rm-no-merge-guard",
+        "git-rm-other-story", "git-restore-s", "git-rm-glob", "git-rm-magic", "git-restore-magic", "git-rm-folder", "git-rm-recursive-file",
+        # the round of 2026-12-05 (fix-git-write-rows r2 and r2-2): a folder, the empty operand, the
+        # guard's lone branches, and git's fourth glob character with the pathspec magic beside it
+        "git-restore-folder", "git-restore-root", "git-restore-worktree", "git-restore-dot", "git-mv-folder", "git-rm-empty", "git-rm-question", "git-restore-bracket", "git-restore-exclude", "git-restore-backslash", "git-rm-exclude", "git-rm-bracket",
         "git-diff", "git-log", "edit", "edit-write", "edit-po", "workflow",
         "lint", "read-only", "ro-cat", "ro-ls", "ro-rg", "ro-find",
         "edit-tmp", "edit-tmp-edit", "read-tmp", "edit-tmp-other-project",
