@@ -6816,3 +6816,23 @@ co-final-product-157  own  next/tests/unit/test_co_final_product_157_round.py
 co-final-product-157  own  next/tests/unit/co_final_product_157_breaks.json
 co-final-product-157  hunk next/tests/unit/test_fix_spec_closes_on_failed_scenarios.py
 co-final-product-157  hunk next/tests/unit/fix_spec_closes_on_failed_scenarios_breaks.json
+
+# The round co-final-product-182 (2026-12-07; a last round of the close-out, cut from the stack's top): what the record left to the close-out in product files and their tests: two method texts on the path of a real ingest and of a project with flags on, the copy reader of the launch record, the lint of the test plugins, and the entries their holders have freed.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+co-final-product-182  own  rewrite/findings/outcomes/co-final-product-182*.json
+co-final-product-182  own  next/tests/unit/test_co_final_product_182_round.py
+co-final-product-182  own  next/tests/unit/co_final_product_182_breaks.json
+co-final-product-182  hunk next/plugins/vsdd-factory/py/vsdd/hooks/reads.py
+co-final-product-182  hunk rewrite/spec/topics/hook-platform-facts.md
+co-final-product-182  hunk next/tests/unit/co_final_product_137_breaks.json
+co-final-product-182  hunk next/tests/unit/co_final_product_42_breaks.json
+
+# The round co-final-product-126 (2026-12-07; a last round of the close-out, cut from the stack's top): what the record left to the close-out in product files and their tests: two method texts on the path of a real ingest and of a project with flags on, the copy reader of the launch record, the lint of the test plugins, and the entries their holders have freed.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+co-final-product-126  own  rewrite/findings/outcomes/co-final-product-126*.json
+co-final-product-126  own  next/tests/unit/test_co_final_product_126_round.py
+co-final-product-126  own  next/tests/unit/co_final_product_126_breaks.json
+co-final-product-126  hunk next/tests/unit/test_fix_evaluation_name.py
+co-final-product-126  hunk next/tests/unit/test_co_final_product_39_round.py
+co-final-product-126  hunk next/tests/unit/co_final_product_39_breaks.json
+co-final-product-126  hunk next/tests/unit/test_team_claims_store.py
