@@ -742,3 +742,78 @@ def test_branch_head_fetches_the_members_target(tmp_path):
                  repo="api", git_dir=member.git)
     assert rel.runs_pr, rel.mode
     assert GR.branch_head(rel, "main") == bare_main
+
+
+def test_a_members_merge_form_lands_in_the_member(tmp_path):
+    """widen-hub-deliver-r1-C2-1: the local landing's merge form at a member
+    moves the member's branch in the member. A member whose integration
+    branch moved after the release commit is landed by a real merge —
+    ``Merge release <V> into main`` — and the branch's move runs through the
+    member's home: the hub root holds no branch of the target's name, a move
+    read there answers stale, and the landing ends in ``keeps moving``."""
+    hub, cycle, run_id = _prepared(tmp_path)
+    from tests.unit import delivery_fixtures as fx
+    from tests.unit.hub_run_project import SESSION, _git
+    from vsdd.gates import release as RL
+    from vsdd.state.hub import site
+
+    # the precondition the landing leans on: the hub root holds no branch of
+    # the target's name — the member's main lives in the member alone
+    assert _git(hub, "for-each-ref", "refs/heads/main").stdout.strip() == ""
+    branched: list[str] = []
+
+    def inject(name):
+        # the second ``branched`` point is web's (api is released first):
+        # web's integration branch moves after its release commit stands
+        if name == "branched":
+            branched.append(name)
+            if len(branched) == 2:
+                _git(site(hub, "web").git, "commit", "-q", "--allow-empty",
+                     "-m", "web: the target moved under the release")
+
+    RL._point.replace(inject)
+    try:
+        ctx = fx.job_context(hub, "", run_id, session=SESSION)
+        ctx.args = {"run": run_id, "cycle": cycle, "session": SESSION}
+        answer = RL.work(ctx)
+    finally:
+        RL._point.replace(lambda name: None)
+    assert branched == ["branched", "branched"], branched
+    assert answer["ok"] is True, answer
+    assert answer["state"] == "published", answer
+    # the merge commit stands in the member: main carries the landing's own
+    # merge of the release, made in the member's integration tree
+    log = _git(site(hub, "web").git, "log", "--format=%s", "main").stdout
+    assert any(line.startswith("Merge release") and line.endswith("into main")
+               for line in log.splitlines()), log
+
+
+def test_a_members_create_form_lands_in_the_member(tmp_path):
+    """widen-hub-deliver-r1-C2-1 (the create form): the landing that creates
+    the target branch at a member creates it in the member. A member whose
+    target branch exists nowhere — the hub root holds no branch of the
+    target's name — is landed by the create form: the branch stands in the
+    member at the release commit, and the hub root gains no branch."""
+    hub, cycle, run_id = _prepared(tmp_path)
+    from tests.unit import delivery_fixtures as fx
+    from tests.unit.hub_run_project import SESSION, _git
+    from vsdd.gates import release as GR
+    from vsdd.gates import release_land as RL
+    from vsdd.state.hub import site
+
+    member = site(hub, "api")
+    ctx = fx.job_context(hub, "", run_id, session=SESSION)
+    ctx.args = {"run": run_id, "cycle": cycle, "session": SESSION}
+    rel = GR.Rel(ctx=ctx, config=member.config, cycle=cycle, run_id=run_id,
+                 session=SESSION, repo="api", git_dir=member.git)
+    assert GR.part_commit(rel).done
+    # the precondition the create form leans on: no branch of the target's
+    # name at the hub root — the member's stable lives in the member alone
+    assert _git(hub, "for-each-ref", "refs/heads/stable").stdout.strip() == ""
+    landing = RL.land(rel, "stable", title="t", create=True)
+    assert landing.state == "landed", landing
+    # the branch was created in the member, at the release commit
+    assert _git(member.git, "rev-parse", "refs/heads/stable").stdout.strip() \
+        == GR.rel_R(rel)
+    # and the hub root still holds no branch of the target's name
+    assert _git(hub, "for-each-ref", "refs/heads/stable").stdout.strip() == ""

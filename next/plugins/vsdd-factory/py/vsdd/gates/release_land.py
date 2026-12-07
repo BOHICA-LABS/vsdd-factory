@@ -106,9 +106,8 @@ def _land_local_once(rel, branch: str, head: str, *, create: bool) -> Landing:
                 # a fast-forward from the head that was read, under the lock;
                 # the member's keyword rides only with a member (ORCH-443's
                 # rule: the landed stand-ins keep their shape without one)
-                _home = {"home": rel.git} if rel.repo else {}
                 state, value = local.move_branch(rel.ctx, branch, head,
-                                                 release_commit, **_home)
+                                                 release_commit, **rel.home_kw)
                 if state == "moved":
                     _point("moved")
                     _record(rel, branch, release_commit)
@@ -175,7 +174,11 @@ def _merge_into(rel, tree, branch: str, head: str) -> Landing:
         return Landing("refused", error=_with_again(
             f"the merge commit into {branch} was refused: {line}"))
     merged = gitrun.git(tree, "rev-parse", "HEAD").strip()
-    state, value = local.move_branch(rel.ctx, branch, head, merged)
+    # the branch is the member's: the move reads the member's home (rule (b)
+    # of the join — every git call of a release reads rel.git), else the
+    # move answers stale at the hub root and the landing keeps moving
+    state, value = local.move_branch(rel.ctx, branch, head, merged,
+                                     **rel.home_kw)
     if state == "moved":
         _point("moved")
         _record(rel, branch, merged)
@@ -249,7 +252,7 @@ def page(rel):
         return Step(error=_with_again(
             "no remote serves the release branch: set an upstream or a [[repo]] remote"))
     try:
-        address = remote.address(rel.git, remote_name, home=rel.git)
+        address = remote.address(rel.git, remote_name, **rel.home_kw)
     except remote.RemoteError as exc:
         return Step(error=_with_again(exc.message))
     repo = host.serves(address)
@@ -317,7 +320,7 @@ def _land_pr(rel, branch: str, title: str) -> Landing:
         return Landing("refused", error=_with_again(
             "no remote serves the branch: set an upstream or a [[repo]] remote"))
     try:
-        address = remote.address(root, remote_name, home=rel.git)
+        address = remote.address(root, remote_name, **rel.home_kw)
     except remote.RemoteError as exc:
         return Landing("refused", error=_with_again(exc.message))
     repo = host.serves(address)
@@ -336,8 +339,7 @@ def _land_pr(rel, branch: str, title: str) -> Landing:
     if head != release_commit:
         try:
             state, detail = remote.push(rel.ctx, root, remote_name, work_branch,
-                                        release_commit,
-                                        **({"home": rel.git} if rel.repo else {}))
+                                        release_commit, **rel.home_kw)
         except remote.RemoteError as exc:
             return Landing("refused", error=_with_again(exc.message))
         if state != remote.ACCEPTED:

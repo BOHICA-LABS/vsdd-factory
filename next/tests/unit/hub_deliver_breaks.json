@@ -418,11 +418,11 @@
   "id": "hd-merged-answer-directory-form",
   "file": "next/plugins/vsdd-factory/py/vsdd/delivery/pr.py",
   "old": "        patch_id=patch_id, extra=extra, home=home)",
-  "new": "        patch_id=patch_id, extra=extra, home=home.git if home is not None else None)",
+  "new": "        patch_id=patch_id, extra=extra, home=None)",
   "tests": [
    "tests/unit/test_hub_deliver_story.py::test_pr_merged_answer_deletes_the_members_branch_pattern"
   ],
-  "why": "WR-hub-deliver-8: the merged answer takes the directory form, so the cleanup reads the hub's configuration and names story/<id> for a member whose view overrides [branches].story \u2014 the member's feat/<id> branch is kept"
+  "why": "WR-hub-deliver-8: the merged answer passes no site (``None`` is the root), so the cleanup runs at the root and reads the hub's configuration, naming story/<id> for a member whose view overrides [branches].story \u2014 the member's feat/<id> branch is kept"
  },
  {
   "id": "hd-newfix-h3-branch-dropped",
@@ -467,7 +467,7 @@
  {
   "id": "hd-branch-head-fetch-at-the-hub",
   "file": "next/plugins/vsdd-factory/py/vsdd/gates/release.py",
-  "old": "        return _remote.fetch(rel.ctx, remote_name, branch,\n                             **({\"home\": rel.git} if rel.repo else {}))",
+  "old": "        return _remote.fetch(rel.ctx, remote_name, branch, **rel.home_kw)",
   "new": "        return _remote.fetch(rel.ctx, remote_name, branch)",
   "tests": [
    "tests/unit/test_hub_deliver_release.py::test_branch_head_fetches_the_members_target"
@@ -513,5 +513,25 @@
    "tests/unit/test_hub_deliver_story.py::test_updated_rebases_kept_in_the_member"
   ],
   "why": "WR-hub-deliver-8: the kept rebase's call in _updated loses the member, and the detached worktree of the rebase opens at the hub with no member - WorktreeError, the form is not kept"
+ },
+ {
+  "id": "hd-merge-move-at-the-member",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/release_land.py",
+  "old": "    state, value = local.move_branch(rel.ctx, branch, head, merged,\n                                     **rel.home_kw)",
+  "new": "    state, value = local.move_branch(rel.ctx, branch, head, merged)",
+  "tests": [
+   "tests/unit/test_hub_deliver_release.py::test_a_members_merge_form_lands_in_the_member"
+  ],
+  "why": "widen-hub-deliver-r1-C2-1: the merge form's move runs without the member's home, at the hub root, where the member's branch is not at the head that was read - the move answers stale, the landing's attempts end, and the release answers 'main keeps moving'"
+ },
+ {
+  "id": "hd-create-at-the-member",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/release_land.py",
+  "old": "            git_run(root, \"update-ref\", f\"refs/heads/{branch}\", release_commit, \"\")",
+  "new": "            git_run(rel.root, \"update-ref\", f\"refs/heads/{branch}\", release_commit, \"\")",
+  "tests": [
+   "tests/unit/test_hub_deliver_release.py::test_a_members_create_form_lands_in_the_member"
+  ],
+  "why": "widen-hub-deliver-r1-C2-1: the create form's update-ref runs at the hub root and not in the member - the hub's repository does not hold the member's release commit, the create answers 'the branch stable could not be created ... nonexistent object', and the landing is refused"
  }
 ]

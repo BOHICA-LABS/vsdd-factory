@@ -122,6 +122,13 @@ class Rel:
         return Path(self.git_dir) if self.git_dir is not None else Path(self.root)
 
     @property
+    def home_kw(self) -> dict:
+        """The delivery helpers' home keyword, rule (b) of the join — every
+        git call of a release reads ``self.git`` — with the keyword riding
+        only with a member (ORCH-443's rule)."""
+        return {"home": self.git} if self.repo else {}
+
+    @property
     def kind(self) -> str:
         return str(self.cycle_record.get("kind", "") or "")
 
@@ -1140,8 +1147,7 @@ def part_commit(rel: Rel) -> Step:
         remote_name = _remote_name(rel, rel.branch_work)
         # the member's keyword rides only with a member (ORCH-443's rule)
         state, detail = _remote.push(
-            rel.ctx, root, remote_name, rel.branch_work, commit,
-            **({"home": rel.git} if rel.repo else {}))
+            rel.ctx, root, remote_name, rel.branch_work, commit, **rel.home_kw)
         if state != _remote.ACCEPTED:
             return Step(error=_remote_refusal(state, detail))
     point("pushed")
@@ -1324,8 +1330,7 @@ def branch_head(rel: Rel, branch: str) -> str:
 
         # the fetch runs in the member's home, only with a member
         # (ORCH-505; the keyword rides only with a member, ORCH-443's rule)
-        return _remote.fetch(rel.ctx, remote_name, branch,
-                             **({"home": rel.git} if rel.repo else {}))
+        return _remote.fetch(rel.ctx, remote_name, branch, **rel.home_kw)
     except Exception:  # noqa: BLE001 - a branch absent on the remote is absent
         return ""
 
