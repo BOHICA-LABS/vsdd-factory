@@ -44,6 +44,15 @@ STANDING = "_standing"
 #: T-FRESH).
 TAKE_BUDGET = 30.0
 
+#: The next step a spent take budget's refusal names (ORCH-824), measured
+#: on 2026-12-06: the deadline is the process's, so the take can be run
+#: again; a push is accepted only whole, so nothing was claimed or pushed
+#: half, and the retried take's own first sync brings in any claim commit
+#: the spent take pushed.
+SPENT_BUDGET_REMEDY = (
+    "run the command again: it syncs first, and any claim the spent take "
+    "pushed arrives whole with that sync")
+
 #: The commit message of the one commit a claim changes (T-PUBLISH).
 COMMIT_TITLE = "factory: work claims"
 
@@ -99,7 +108,12 @@ def _compile(glob: str) -> re.Pattern:
     index = 0
     while index < len(glob):
         if glob.startswith("**", index):
-            out.append(".*")
+            # ORCH-966: a path may carry a line feed, so the run the `**`
+            # spells matches every character (the inline DOTALL flag); the
+            # pattern ends in `\Z`, which keeps the whole path to the end
+            # of its text ($ would also match before a line feed that
+            # ends it).
+            out.append("(?s:.*)")
             index += 2
             continue
         char = glob[index]
@@ -122,7 +136,7 @@ def _compile(glob: str) -> re.Pattern:
         else:
             out.append(re.escape(char))
         index += 1
-    return re.compile("".join(out) + r"$")
+    return re.compile("".join(out) + r"\Z")
 
 
 @dataclass(frozen=True)
@@ -542,13 +556,13 @@ def bound_run(root) -> dict:
 def guard(path) -> None:
     """The store's write-path half of T-CLAIM (plan 3.1, D4): a refusal
     when the path lies under a claim's covers and this clone may not
-    write it. A covers_new match of the unit-held story scope judges a
-    creation only: its matches pass over when a regular file already
-    stands at the path. A run-held scope's covers_new match passes a
-    standing file over where it is a decision's record (the
-    state-relative path ends ``.json``): a decision is opened by the
-    holder and settled by any person, and the record's packet is judged
-    as on the base. The act-held open scopes' matches judge every write,
+    write it. A covers_new match of the unit-held story scope or of a
+    run-held scope judges a creation only, and its pass-over of a
+    standing file takes a decision's record alone (the state-relative
+    path ends ``.json``): a decision is opened by the holder and settled
+    by any person, and the record's packet is judged as on the base
+    (ORCH-924, the story scope's own narrowing). The act-held open
+    scopes' matches judge every write,
     under a claim that cannot be read among it. Raises
     ``StoreRefused("claim_not_held", ...)``; returns
     quietly everywhere else."""
@@ -575,20 +589,23 @@ def guard(path) -> None:
         template = _TEMPLATES.get(scope_id) or _TEMPLATES["story.<id>"]
         # ORCH-571 with widen-team-handoff-r4-C1-1: covers_new is "globs
         # of files only the holder may create; anyone may change them
-        # afterwards" — the unit-held story scope passes a standing file
-        # over. For a run-held scope the pass-over takes a decision's
-        # record alone (ORCH-923, the ruling of 2026-12-06): the
-        # state-relative path ends .json — "A decision's settlement is
-        # covered by no claim: any person on any clone may settle any
-        # open decision" names the settlement, and a settlement writes
-        # the record; the packet is the holder's, judged as on the base.
-        # The act-held open scopes stay out: no sentence of the table
-        # names a standing cycle record's change, so that cell keeps the
-        # claim's own reading, an unreadable claim among it (the
-        # moved-cells ruling of 2026-12-06).
-        if stands and kind == "new" and (
-                template.held == "unit"
-                or (template.held == "run" and relative.endswith(".json"))):
+        # afterwards" — the pass-over of a standing file takes a
+        # decision's record alone (the state-relative path ends .json),
+        # the run-held cycle scope's own narrowing (ORCH-923, the ruling
+        # of 2026-12-06) made for the unit-held story scope too
+        # (ORCH-924: its pass-over took a standing decision's packet as
+        # well, and a clone that does not hold the story opened the
+        # story's settled decision again — played on a real pair,
+        # co-final-product-125). "A decision's settlement is covered by
+        # no claim: any person on any clone may settle any open decision"
+        # names the settlement, and a settlement writes the record; the
+        # packet is the holder's, judged as on the base. The act-held
+        # open scopes stay out: no sentence of the table names a standing
+        # cycle record's change, so that cell keeps the claim's own
+        # reading, an unreadable claim among it (the moved-cells ruling
+        # of 2026-12-06).
+        if stands and kind == "new" and relative.endswith(".json") and (
+                template.held in ("unit", "run")):
             continue
         claim = read(root, cycle, scope_id)
         if claim is None:
@@ -818,7 +835,8 @@ def take(root, wants, *, run: str, workflow: str, subject: str = "",
     with hold(root, wait=max(_budget(), 1.0)):
         for _round in range(5):
             if _budget() <= 0.0:
-                return _result("busy", error="the take budget of 30 s is spent")
+                return _result("busy", error="the take budget of 30 s is spent",
+                               remedy=SPENT_BUDGET_REMEDY)
             # Step 1, sync: the claims read are the remote's (T-PUBLISH).
             # The sync sees what remains of the take's budget (D6), never
             # more: the whole take — its syncs included — spends the one
@@ -826,7 +844,8 @@ def take(root, wants, *, run: str, workflow: str, subject: str = "",
             # nothing spent means busy.
             remaining = _budget()
             if remaining <= 0.0:
-                return _result("busy", error="the take budget of 30 s is spent")
+                return _result("busy", error="the take budget of 30 s is spent",
+                               remedy=SPENT_BUDGET_REMEDY)
             answer = run_sync(root, "claim", run=run,
                               budget=min(remaining, DEFAULT_BUDGET))
             if not answer.get("ok"):
@@ -900,7 +919,8 @@ def take(root, wants, *, run: str, workflow: str, subject: str = "",
             remaining = _budget()
             if remaining <= 0.0:
                 return _result("busy", commit=commit,
-                               error="the take budget of 30 s is spent")
+                               error="the take budget of 30 s is spent",
+                               remedy=SPENT_BUDGET_REMEDY)
             answer = run_sync(root, "claim", run=run,
                               budget=min(remaining, DEFAULT_BUDGET))
             if not answer.get("ok"):
@@ -1305,7 +1325,9 @@ def _opening(root, function, *, scope: str, kind: str, title: str, request: str,
 
     with hold(root, wait=max(_budget(), 1.0)):
         if _budget() <= 0.0:
-            raise StoreRefused("claim_held", "the take budget of 30 s is spent")
+            raise StoreRefused(
+                "claim_held",
+                f"the take budget of 30 s is spent: {SPENT_BUDGET_REMEDY}")
         remaining = _budget()
         answer = run_sync(root, "open", run="",
                           budget=min(remaining, DEFAULT_BUDGET))
@@ -1341,8 +1363,9 @@ def _opening(root, function, *, scope: str, kind: str, title: str, request: str,
             # the take's budget (finding WR-team-claims-10).
             remaining = _budget()
             if remaining <= 0.0:
-                raise StoreRefused("claim_held",
-                                   "the take budget of 30 s is spent")
+                raise StoreRefused(
+                    "claim_held",
+                    f"the take budget of 30 s is spent: {SPENT_BUDGET_REMEDY}")
             taken_in = run_sync(root, "open", run="",
                                 budget=min(remaining, DEFAULT_BUDGET))
             if not taken_in.get("ok"):

@@ -14,7 +14,9 @@ import pytest
 from tests.design import design_path
 from tests.unit.story_ready import make_project
 from vsdd.state import claims
+from vsdd.state.decisions import decision_open, decision_read, settle_decision
 from vsdd.state.store import StoreRefused, write_via_tmp
+from vsdd.state.sync import sync as run_sync
 
 NEXT = Path(__file__).resolve().parents[2]
 
@@ -588,21 +590,30 @@ def _standing_story_decision(project, name: str, story: str, body: bytes) -> Pat
 
 
 def test_guard_standing_decision_of_a_held_story_written(project):
-    # widen-team-handoff-r4 (ORCH-571): a covers_new match judges a
-    # creation only. With nothing bound and story.S-0.01 held by another
-    # clone, a decision file of that story that already stands is written
-    # — "anyone may change them afterwards, which is how a decision is
-    # opened by the holder and settled by any person" — and one that does
-    # not stand is still the holder's to create (the r3 test above stays
-    # as it is).
+    # widen-team-handoff-r4 (ORCH-571) with ORCH-924: a covers_new match
+    # judges a creation only, and the pass-over takes a decision's RECORD
+    # alone (the state-relative path ends .json) — the cycle scope's own
+    # narrowing made for the unit-held story scope. With nothing bound and
+    # story.S-0.01 held by another clone, a decision record that stands is
+    # written — "anyone may change them afterwards, which is how a
+    # decision is opened by the holder and settled by any person" — the
+    # standing packet is the holder's, refused with the base's words, and
+    # one that does not stand is still the holder's to create (the r3
+    # test above stays as it is).
     _team_mount(project)
     claim_path = _laid_claim(project, "c1", "story.S-0.01", "story", "S-0.01")
     try:
-        for name in ("review.S-0.01.json", "review.S-0.01.md",
+        for name in ("review.S-0.01.json",
                      "blocked.S-0.01.json", "spec-gap.S-0.01.json"):
             target = _standing_story_decision(project, name, "S-0.01", b"{}\n")
             write_via_tmp(target, b"changed\n")
             assert target.read_bytes() == b"changed\n", name
+        standing_packet = _standing_story_decision(
+            project, "review.S-0.01.md", "S-0.01", b"{}\n")
+        with pytest.raises(StoreRefused) as packet_exc:
+            write_via_tmp(standing_packet, b"changed\n")
+        assert packet_exc.value.code == "claim_not_held"
+        assert "belongs to story.S-0.01" in str(packet_exc.value)
         fresh = _standing_story_decision(project, "plan.S-0.01.json",
                                          "S-0.01", b"{}\n")
         fresh.unlink()
@@ -615,17 +626,23 @@ def test_guard_standing_decision_of_a_held_story_written(project):
 
 
 def test_guard_standing_decision_of_a_held_story_bound_run(project):
-    # widen-team-handoff-r4 (ORCH-571), with the run bound: a story run
-    # bound to another story changes a decision file of a held story that
-    # stands, and cannot create one that does not.
+    # widen-team-handoff-r4 (ORCH-571) with ORCH-924, with the run bound: a
+    # story run bound to another story changes a decision record of a held
+    # story that stands, cannot create one that does not, and cannot write
+    # the standing packet either.
     claims_mod = _bind_story_run(project, "S-9.01")
     claim_path = _laid_claim(project, "c1", "story.S-0.01", "story", "S-0.01")
     try:
-        for name in ("review.S-0.01.json", "review.S-0.01.md",
+        for name in ("review.S-0.01.json",
                      "blocked.S-0.01.json", "spec-gap.S-0.01.json"):
             target = _standing_story_decision(project, name, "S-0.01", b"{}\n")
             write_via_tmp(target, b"changed\n")
             assert target.read_bytes() == b"changed\n", name
+        standing_packet = _standing_story_decision(
+            project, "review.S-0.01.md", "S-0.01", b"{}\n")
+        with pytest.raises(StoreRefused) as packet_exc:
+            write_via_tmp(standing_packet, b"changed\n")
+        assert packet_exc.value.code == "claim_not_held"
         fresh = _standing_story_decision(project, "plan.S-0.01.json",
                                          "S-0.01", b"{}\n")
         fresh.unlink()
@@ -666,6 +683,70 @@ def test_product_settlement_of_a_held_storys_decision(project):
         assert record["choice"] == "retry"
     finally:
         claim_path.unlink()
+
+
+def test_a_storys_settled_decision_is_not_opened_again_by_a_clone_without_the_claim(
+        tmp_path):
+    # ORCH-924, through the store's own door on a real pair of clones: the
+    # story's claim is the origin's, its finding decision is settled there
+    # and published; the other clone syncs it in and then calls
+    # decision_open for it — the packet write is refused
+    # ``claim_not_held`` (a settlement writes the record; the packet is
+    # the holder's), the decision still reads approved on both clones
+    # after their syncs, and the other clone's settlement of a standing
+    # story decision that is still open is written: a settlement writes
+    # the record, and the record alone is the pass-over's.
+    from tests.unit._team_claims import CYCLE, stories, take
+    from tests.unit.test_team_records_publish import _team_pair
+    from vsdd.state.runs import run_open
+
+    ns = _team_pair(tmp_path)
+    story = stories(ns, 1)[0]
+    # the holder's run is opened, so the claim survives the holder's full
+    # sync (T-RELEASE: a claim whose run is not live, the story not begun,
+    # is what a full sync removes)
+    run = run_open(ns.origin, workflow="story", cycle=CYCLE, session="a1",
+                   subject=story, stories=[story])
+    taken = take(ns.origin, [(f"story.{story}", CYCLE)], run=run["id"],
+                 workflow="story", subject=story)
+    assert taken["ok"] is True, taken["error"]
+    decision_open(ns.origin, cycle=CYCLE, kind="finding", subject=story,
+                  packet="# waiver, by A\n")
+    settled = settle_decision(ns.origin, f"finding.{story}@{CYCLE}", "waive",
+                              [("key", "k1")], "the reason", "a-session")
+    assert settled["status"] == "approved"
+    assert run_sync(ns.origin, "sync", budget=None)["ok"]
+    assert run_sync(ns.clone, "sync", budget=None)["ok"]
+    assert decision_read(ns.clone, f"finding.{story}@{CYCLE}")["status"] \
+        == "approved"
+    # The store's own door: decision_open of the settled story decision on
+    # the clone that holds no claim is refused at the packet.
+    with pytest.raises(StoreRefused) as exc:
+        decision_open(ns.clone, cycle=CYCLE, kind="finding", subject=story,
+                      packet="# waiver, opened again by B\n")
+    assert exc.value.code == "claim_not_held"
+    assert f"belongs to story.{story}" in str(exc.value)
+    # The holder's settlement stands, on both clones, after the syncs.
+    assert run_sync(ns.clone, "sync", budget=None)["ok"]
+    assert run_sync(ns.origin, "sync", budget=None)["ok"]
+    assert decision_read(ns.origin, f"finding.{story}@{CYCLE}")["status"] \
+        == "approved"
+    assert decision_read(ns.clone, f"finding.{story}@{CYCLE}")["status"] \
+        == "approved"
+    # The record alone is the other clone's to settle: a standing story
+    # decision that is still open is settled there, and the settlement
+    # stands after the syncs.
+    decision_open(ns.origin, cycle=CYCLE, kind="blocked", subject=story,
+                  packet="# blocked\n", reason="environment")
+    assert run_sync(ns.origin, "sync", budget=None)["ok"]
+    assert run_sync(ns.clone, "sync", budget=None)["ok"]
+    answer = settle_decision(ns.clone, f"blocked.{story}@{CYCLE}", "retry",
+                             {}, "", "b-session")
+    assert answer["status"] == "approved"
+    assert run_sync(ns.clone, "sync", budget=None)["ok"]
+    assert run_sync(ns.origin, "sync", budget=None)["ok"]
+    assert decision_read(ns.origin, f"blocked.{story}@{CYCLE}")["status"] \
+        == "approved"
 
 
 def test_guard_standing_kind_paths_of_a_held_story_still_refused(project):

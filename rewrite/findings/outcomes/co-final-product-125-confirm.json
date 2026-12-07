@@ -1,0 +1,8 @@
+[
+ {
+  "id": "ORCH-824",
+  "outcome": "not-fixed",
+  "what_was_done": "The part in claims.py holds: the three busy answers of take carry remedy=SPENT_BUDGET_REMEDY, the two refusals in _opening add it to the message, the dispatcher's `claim take spec --json` answers busy with the remedy (test held; break row co-final-product-125-824-remedy-emptied held), and the story survey's admission (claims.admit_claim) joins it with ' — '. The path the finding measured is still wrong. state/surveys/row_team_claims.py::survey_claim raises Stop(str(answer['error'])) and drops the remedy. Played on the served pair of tests/unit/test_team_claims_survey.py with claims._budget_until set five seconds in the past: `vsdd survey wave --subject W-01 --json` exits 1 with error 'the take budget of 30 s is spent', no remedy key, and 'run the command again' appears nowhere in the answer. The batch frames' surveys (wave, feature, verify, maintain, multi) still show no next step. row_team_claims.py is not on this round's lines, and the fixer's return does not name it.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_team_claims.py::survey_claim (the remedy is dropped); next/plugins/vsdd-factory/py/vsdd/state/claims.py (fixed part)"
+ }
+]

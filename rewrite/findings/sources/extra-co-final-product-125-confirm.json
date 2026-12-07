@@ -1,0 +1,32 @@
+[
+ {
+  "id": "co-final-product-125-C1-1",
+  "origin": "co-final-product-125, confirmation",
+  "severity": "major",
+  "where": "next/tests/unit/test_co_final_product_125_round.py (test_line_feed_files_of_a_held_story_are_set_aside_like_their_twins, test_the_write_paths_reading_carries_a_line_feed, test_the_spent_take_budgets_refusal_names_the_next_step); next/tests/unit/test_team_claims_store.py::test_a_storys_settled_decision_is_not_opened_again_by_a_clone_without_the_claim",
+  "problem": "The fix brought in a test-order fault of the class ORCH-159 and ORCH-824 describe. Three of the new tests call claims.take directly. They neither set claims._budget_until back first nor go through tests/unit/_team_claims.py::take, which the ORCH-159 rule requires. The take deadline belongs to the process and is never renewed, so when an earlier file in the same pytest process took a claim more than 30 s before, these takes answer busy. Reproduced in a clone of the mark, in one process: tests/unit/test_claims_adoption_states.py, then a test that sleeps 31 s, then the three tests. Result: '3 failed, 11 passed', each with 'AssertionError: the take budget of 30 s is spent'. They passed in the round's pytest line only because of that line's order. The ORCH-824 test also sets the module global by hand: if an assertion fails between its two settings, it leaves a spent deadline behind, and on success it leaves a fresh 30 s deadline running.",
+  "proposed_resolution": "In test_co_final_product_125_round.py, add an autouse fixture `monkeypatch.setattr(claims, \"_budget_until\", 0.0)`, as in test_team_claims_hold.py::_fresh_budget, and set the deadline for each take: either take through tests/unit/_team_claims.py::take, or set `claims._budget_until = 0.0` just before each direct take. In the ORCH-824 test, set both deadline values with monkeypatch.setattr so pytest restores them. In test_team_claims_store.py's new real-pair test, set the budget back (monkeypatch) before the take, or use the helper. Test: the reproduction above (the adoption file, a 31 s pause, then the three tests in one process) is green. Break: remove the reset and the reproduction turns red.",
+  "packages": ["M2"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-125-C1-2",
+  "origin": "co-final-product-125, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/claims.py::take (the second and third busy answers) and ::_opening (both spent-budget refusals)",
+  "problem": "Four of the five product lines changed for ORCH-824 have no test that fails without them, which breaks round rule (5). Only the first busy answer of take is read by a test. I reverted each other site alone in a clone of the mark and ran test_co_final_product_125_round.py, test_team_claims_take.py, test_team_claims_hold.py and test_team_claims_publish.py. Each time: '52 passed, 1 skipped'. The sites: take's check after the first _budget() (claims.py about line 845), take's busy answer after the push (about line 920, the one that carries commit=), and _opening's two StoreRefused('claim_held', ...) refusals (about lines 1328 and 1366). None of them has a row of breaks of its own.",
+  "proposed_resolution": "Add tests in next/tests/unit/test_co_final_product_125_round.py. (a) The opening's first refusal: with claims._budget_until set spent by monkeypatch, run a team-on opening (cycle open) in process. Assert code claim_held, a message equal to 'the take budget of 30 s is spent: ' + SPENT_BUDGET_REMEDY, and no claim file written. (b) The take's answer after the push: wrap sync_push.push_commit with monkeypatch so the deadline is spent once the real push returns. Assert state busy, a non-empty commit, the remedy, and that the claim arrives at the retried take's first sync. (c) The second check and the opening's take-in refusal: monkeypatch claims._budget with a sequence of values. Add one break row per site in next/tests/unit/co_final_product_125_breaks.json, each dropping that site's remedy.",
+  "packages": ["M2"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-125-C1-3",
+  "origin": "co-final-product-125, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/test_co_final_product_125_round.py::test_a_path_with_a_line_feed_is_covered_as_its_plain_twin",
+  "problem": "The test counts rows of a table that later units add to (the ORCH-69 rule in the round's notes). It asserts `len(starred) == 2` over every `**` glob in claims.SCOPES, then pairs the globs with the demo and specs path families by `zip` in table order. A later unit that adds a `**` glob to any scope turns this test red. A reordering would pair a glob with the wrong family.",
+  "proposed_resolution": "Pick the two globs by their text, `demo/<cycle>/<id>/**` and `specs/**`, from _glob_pairs(), and assert that each one is present. Map each to its family by name, not by position. Do not assert how many `**` globs the table holds. Break: rename either glob in the test's selection and the test fails because that glob is not found.",
+  "packages": ["M2"],
+  "on_slice_path": false
+ }
+]

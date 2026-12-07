@@ -1,0 +1,62 @@
+[
+ {
+  "id": "co-final-product-125-dotall-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/claims.py",
+  "old": "            out.append(\"(?s:.*)\")",
+  "new": "            out.append(\".*\")",
+  "tests": [
+   "tests/unit/test_co_final_product_125_round.py::test_a_path_with_a_line_feed_is_covered_as_its_plain_twin"
+  ],
+  "why": "ORCH-966's inline DOTALL flag taken out of the one compiler (state/claims.py::_compile): the `**` run stops at a line feed again, and a demo or specs page whose name holds one is covered by no claim where its plain twin is covered"
+ },
+ {
+  "id": "co-final-product-125-824-remedy-emptied",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/claims.py",
+  "old": "SPENT_BUDGET_REMEDY = (\n    \"run the command again: it syncs first, and any claim the spent take \"\n    \"pushed arrives whole with that sync\")",
+  "new": "SPENT_BUDGET_REMEDY = \"\"",
+  "tests": [
+   "tests/unit/test_co_final_product_125_round.py::test_the_spent_take_budgets_refusal_names_the_next_step"
+  ],
+  "why": "ORCH-824's sentence emptied of the take's spent-budget refusal (state/claims.py: the busy answers and the openings' refusals): the error stays and the answer names no next step any more"
+ },
+ {
+  "id": "co-final-product-125-824-second-check-remedy-emptied",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/claims.py",
+  "old": "            remaining = _budget()\n            if remaining <= 0.0:\n                return _result(\"busy\", error=\"the take budget of 30 s is spent\",\n                               remedy=SPENT_BUDGET_REMEDY)\n            answer = run_sync(root, \"claim\", run=run,",
+  "new": "            remaining = _budget()\n            if remaining <= 0.0:\n                return _result(\"busy\", error=\"the take budget of 30 s is spent\")\n            answer = run_sync(root, \"claim\", run=run,",
+  "tests": [
+   "tests/unit/test_co_final_product_125_round.py::test_the_takes_second_check_names_the_remedy_before_its_first_sync"
+  ],
+  "why": "ORCH-824's sentence taken out of take's second budget check (state/claims.py::take, the remaining check before the take's first sync): the busy answer is the budget's error alone, and names no next step"
+ },
+ {
+  "id": "co-final-product-125-824-after-push-remedy-emptied",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/claims.py",
+  "old": "                return _result(\"busy\", commit=commit,\n                               error=\"the take budget of 30 s is spent\",\n                               remedy=SPENT_BUDGET_REMEDY)",
+  "new": "                return _result(\"busy\", commit=commit,\n                               error=\"the take budget of 30 s is spent\")",
+  "tests": [
+   "tests/unit/test_co_final_product_125_round.py::test_the_take_answers_busy_with_the_remedy_once_the_push_returns"
+  ],
+  "why": "ORCH-824's sentence taken out of take's busy answer after the claim's own push (state/claims.py::take, the answer that carries the commit): the busy answer names the commit and the error, and no next step"
+ },
+ {
+  "id": "co-final-product-125-824-opening-start-remedy-emptied",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/claims.py",
+  "old": "        if _budget() <= 0.0:\n            raise StoreRefused(\n                \"claim_held\",\n                f\"the take budget of 30 s is spent: {SPENT_BUDGET_REMEDY}\")",
+  "new": "        if _budget() <= 0.0:\n            raise StoreRefused(\"claim_held\",\n                               \"the take budget of 30 s is spent\")",
+  "tests": [
+   "tests/unit/test_co_final_product_125_round.py::test_an_opening_started_with_the_deadline_spent_refuses_with_the_remedy"
+  ],
+  "why": "ORCH-824's sentence taken out of the opening's first spent-budget refusal (state/claims.py::_opening, the check under the sync lock): the opening is refused claim_held with the budget's error alone"
+ },
+ {
+  "id": "co-final-product-125-824-opening-take-in-remedy-emptied",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/claims.py",
+  "old": "            remaining = _budget()\n            if remaining <= 0.0:\n                raise StoreRefused(\n                    \"claim_held\",\n                    f\"the take budget of 30 s is spent: {SPENT_BUDGET_REMEDY}\")",
+  "new": "            remaining = _budget()\n            if remaining <= 0.0:\n                raise StoreRefused(\"claim_held\",\n                                   \"the take budget of 30 s is spent\")",
+  "tests": [
+   "tests/unit/test_co_final_product_125_round.py::test_the_openings_take_in_refusal_names_the_remedy"
+  ],
+  "why": "ORCH-824's sentence taken out of the opening's take-in refusal (state/claims.py::_opening, the remaining check after the claim's own push): the refusal carries the budget's error alone"
+ }
+]
