@@ -1,0 +1,12 @@
+[
+  {
+    "id": "co-final-product-181-C2-1",
+    "origin": "co-final-product-181, confirmation",
+    "severity": "minor",
+    "where": "next/workflow-lib/prelude.js::gated (the failures/note lines after the gs line, 4360-4361; the same text in the generated copies and in rewrite/spec/topics/prelude-steps.md)",
+    "problem": "Not caused by this unit's fix: it stands the same at the base 36b89b3e (gs = all.slice(0, 1)). Without o.each, when the entry that counts passed but its sha is not r.head (the builder committed after running its gate, so its only answer is at an older sha), the step is retried, as the spec says, but the retry note names no reason. failures = bad.map((g) => (g.failures || []).join('; ')) gives [''] for a passed entry, and the note reads 'The green gate did not pass last time: . Deal with that first.' Measured in a clone of the last mark ab578a56 and again at 36b89b3e with the story harness: implement returns [gateEntry('green', `${r.head}-older`, {})] and 'implement-retry1' returns r; the prompt of implement-retry1 holds exactly 'The green gate did not pass last time: . Deal with that first.' The builder is not told that the gate passed at another commit than the head it left, nor that the remedy is to run the gate again at the head. The with-each branch already words its own case ('passed, but its unit is not in data.units'). The step's retry still works, so the message misleads while the run goes on.",
+    "proposed_resolution": "In gated() of next/workflow-lib/prelude.js, build the single-mode note part of a counted entry that passed at another sha as its reason, mirroring the each branch: failures = o.each ? why : bad.map((g) => g.passed ? `passed at ${g.sha}, not at the head ${r.head}: run the ${gate} gate again at the head` : (g.failures || []).join('; ')). Run tools/build.py so the generated copies follow, and add one sentence to the ORCH-708 paragraph of rewrite/spec/topics/prelude-steps.md (an answer that passed at another sha is named so in the note). Test: in the ORCH-708 test of next/tests/workflows/story.test.mjs add the case [gateEntry('green', `${r.head}-older`, {})] with 'implement-retry1': (r) => r, and assert the retry prompt includes 'not at the head' and does not include 'last time: . '. Break row in the unit's breaks table: the new failures line back to bad.map((g) => (g.failures || []).join('; ')), runner node, build true, tests tests/workflows/story.test.mjs, measured red before it is kept.",
+    "packages": ["B4a"],
+    "on_slice_path": false
+  }
+]

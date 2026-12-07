@@ -192,8 +192,9 @@ test('p3. gated with each: the differential over two subjects and a need, two at
   }
 })
 
-// p4: without each, the first entry counts and its sha must equal head.
-test('p4. gated single: the first entry counts and its sha is held to head', async (t) => {
+// p4: without each, the answer at the head counts (the last entry whose sha is head, else the
+// last) and its sha must equal head.
+test('p4. gated single: the answer at the head counts (the last entry whose sha is head, else the last) and its sha is held to head', async (t) => {
   const stale = [['S-1.01', 'stale']]
   const runAt = (mode) => run(t, 'p4row',
     `RUN.wf = 'p4'\n` +

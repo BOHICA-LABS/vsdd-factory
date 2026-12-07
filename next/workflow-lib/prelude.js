@@ -4343,7 +4343,7 @@ async function gated(type, name, subject, task, gate, o = {}) {
     if (r.status !== 'done') return r
     const all = (r.gates || []).filter((x) => x.gate === gate)
     const units = (r.data && r.data.units) || []
-    let gs = all.slice(0, 1), ok = (g) => g.passed && g.sha === r.head, bad = gs.filter((g) => !ok(g)), why = []
+    let gs = [all.filter((g) => g.sha === r.head).pop() || all[all.length - 1]].filter(Boolean), ok = (g) => g.passed && g.sha === r.head, bad = gs.filter((g) => !ok(g)), why = [] // ORCH-708: without o.each the answer at the step's own head counts (the last entry whose sha is r.head, else the last), not the first
     if (o.each) { // E1 the last entry of a subject; E2 a story's sha is gate plan's, not this step's head
       const last = new Map(); for (const g of all) last.set(g.subject, g)
       gs = [...last.values()]; ok = (g) => g.passed && units.some((u) => u.id === g.subject)

@@ -1,0 +1,52 @@
+[
+  {
+    "id": "ORCH-708-first-answer",
+    "file": "next/workflow-lib/prelude.js",
+    "old": "    let gs = [all.filter((g) => g.sha === r.head).pop() || all[all.length - 1]].filter(Boolean), ok = (g) => g.passed && g.sha === r.head, bad = gs.filter((g) => !ok(g)), why = [] // ORCH-708: without o.each the answer at the step's own head counts (the last entry whose sha is r.head, else the last), not the first",
+    "new": "    let gs = all.slice(0, 1), ok = (g) => g.passed && g.sha === r.head, bad = gs.filter((g) => !ok(g)), why = []",
+    "tests": ["tests/workflows/story.test.mjs"],
+    "runner": "node",
+    "build": true,
+    "why": "Putting the first-answer read back sends a step whose head answer passed round again: 'the implement answer at the step head decides, not the first gate answer (ORCH-708)' turns red on the two-answer cases."
+  },
+  {
+    "id": "ORCH-708-B1-last-entry-wins",
+    "file": "next/workflow-lib/prelude.js",
+    "old": "    let gs = [all.filter((g) => g.sha === r.head).pop() || all[all.length - 1]].filter(Boolean), ok = (g) => g.passed && g.sha === r.head, bad = gs.filter((g) => !ok(g)), why = [] // ORCH-708: without o.each the answer at the step's own head counts (the last entry whose sha is r.head, else the last), not the first",
+    "new": "    let gs = [all[all.length - 1]].filter(Boolean), ok = (g) => g.passed && g.sha === r.head, bad = gs.filter((g) => !ok(g)), why = []",
+    "tests": ["tests/workflows/story.test.mjs"],
+    "runner": "node",
+    "build": true,
+    "why": "B1 drops the head preference: the newest-first list [passed at head, failed at an older sha] of case (a) is retried with the note 'old-fail' where the test takes the step with the six steps and one implement call; red there."
+  },
+  {
+    "id": "ORCH-708-B4-no-fallback",
+    "file": "next/workflow-lib/prelude.js",
+    "old": "    let gs = [all.filter((g) => g.sha === r.head).pop() || all[all.length - 1]].filter(Boolean), ok = (g) => g.passed && g.sha === r.head, bad = gs.filter((g) => !ok(g)), why = [] // ORCH-708: without o.each the answer at the step's own head counts (the last entry whose sha is r.head, else the last), not the first",
+    "new": "    let gs = [all.filter((g) => g.sha === r.head).pop()].filter(Boolean), ok = (g) => g.passed && g.sha === r.head, bad = gs.filter((g) => !ok(g)), why = []",
+    "tests": ["tests/workflows/story.test.mjs"],
+    "runner": "node",
+    "build": true,
+    "why": "B4 drops the 'else the last entry' fallback: with no entry at the head gs is empty and the note answers 'no gate result was returned' where cases (b) and (c) hold the note built from the last stale entry ('lint.', 'beta.'); red there."
+  },
+  {
+    "id": "ORCH-708-B2-first-fallback",
+    "file": "next/workflow-lib/prelude.js",
+    "old": "    let gs = [all.filter((g) => g.sha === r.head).pop() || all[all.length - 1]].filter(Boolean), ok = (g) => g.passed && g.sha === r.head, bad = gs.filter((g) => !ok(g)), why = [] // ORCH-708: without o.each the answer at the step's own head counts (the last entry whose sha is r.head, else the last), not the first",
+    "new": "    let gs = [all.filter((g) => g.sha === r.head).pop() || all[0]].filter(Boolean), ok = (g) => g.passed && g.sha === r.head, bad = gs.filter((g) => !ok(g)), why = []",
+    "tests": ["tests/workflows/story.test.mjs"],
+    "runner": "node",
+    "build": true,
+    "why": "B2 takes the first entry of the list as the fallback: case (c) [failed at -older 'alpha', failed at -older2 'beta'] is answered 'alpha' in place of the last entry's 'beta.'; red on the assertion that the note holds 'beta.' and not 'alpha'."
+  },
+  {
+    "id": "ORCH-708-B3-first-at-head",
+    "file": "next/workflow-lib/prelude.js",
+    "old": "    let gs = [all.filter((g) => g.sha === r.head).pop() || all[all.length - 1]].filter(Boolean), ok = (g) => g.passed && g.sha === r.head, bad = gs.filter((g) => !ok(g)), why = [] // ORCH-708: without o.each the answer at the step's own head counts (the last entry whose sha is r.head, else the last), not the first",
+    "new": "    let gs = [all.filter((g) => g.sha === r.head)[0] || all[all.length - 1]].filter(Boolean), ok = (g) => g.passed && g.sha === r.head, bad = gs.filter((g) => !ok(g)), why = []",
+    "tests": ["tests/workflows/story.test.mjs"],
+    "runner": "node",
+    "build": true,
+    "why": "B3 takes the first answer at the head in place of the last: case (d)'s [failed at head 'flake', passed at head] is retried where the test takes the step, and its [passed at head, failed at head 'late-fail'] is taken where the test retries with 'late-fail' in the note; red there."
+  }
+]

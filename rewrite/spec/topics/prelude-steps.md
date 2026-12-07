@@ -80,7 +80,7 @@ async function gated(type, name, subject, task, gate, o = {}) {
     if (r.status !== 'done') return r
     const all = (r.gates || []).filter((x) => x.gate === gate)
     const units = (r.data && r.data.units) || []
-    let gs = all.slice(0, 1), ok = (g) => g.passed && g.sha === r.head, bad = gs.filter((g) => !ok(g)), why = []
+    let gs = [all.filter((g) => g.sha === r.head).pop() || all[all.length - 1]].filter(Boolean), ok = (g) => g.passed && g.sha === r.head, bad = gs.filter((g) => !ok(g)), why = [] // ORCH-708: without o.each the answer at the step's own head counts (the last entry whose sha is r.head, else the last), not the first
     if (o.each) { // E1 the last entry of a subject; E2 a story's sha is gate plan's, not this step's head
       const last = new Map(); for (const g of all) last.set(g.subject, g)
       gs = [...last.values()]; ok = (g) => g.passed && units.some((u) => u.id === g.subject)
@@ -154,6 +154,13 @@ function emptyOf(schema) {
   return out
 }
 ```
+
+Without `o.each`, the answer that counts is the one of the step's own head, not the first: the last
+entry of the gate whose `sha` is the result's `head`, else the last entry, and a retry's note is
+built from the entry that counted — a builder that answered twice in one step, a failed run and
+then a green one at the head it left, is not sent round for the older failure (ORCH-708). A step
+whose head's answer failed is never taken; a step with no answer at its head is judged by its last
+answer.
 
 
 ## The gated step with `each`

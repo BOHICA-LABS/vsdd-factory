@@ -9,7 +9,7 @@ import path from 'node:path'
 
 import { validateValue } from './harness.mjs'
 import {
-  unit, finding, contract, SCENARIOS, runStory, STORY_FILE, BACKGROUND_SENTENCES, ROOT,
+  unit, finding, contract, gateEntry, SCENARIOS, runStory, STORY_FILE, BACKGROUND_SENTENCES, ROOT,
 } from './story_scenario.mjs'
 
 const PLUGIN = path.join(ROOT, 'plugins', 'vsdd-factory')
@@ -136,6 +136,107 @@ test('a failing green gate is retried', async () => {
   const run = await story('greenFailsOnce')
   assert.ok(first(run, 'implement-retry1'), 'no retry after the failed green gate')
   assert.equal(run.result.status, 'done')
+})
+
+test('the implement answer at the step head decides, not the first gate answer (ORCH-708)', async () => {
+  // The measured leg: a builder ran its green gate twice inside the one implement step, failed at
+  // an older sha then passed at the head, and returned both answers, the failed one first. The
+  // step is taken: no retry is spent on the older failure, and the story goes on.
+  const bothReturned = await story('clean', {
+    steps: {
+      implement: (r) => ({ ...r, gates: [
+        gateEntry('green', `${r.head}-older`, { passed: false, failures: ['commands.format_check failed (exit 1)'] }),
+        gateEntry('green', r.head, {}),
+      ] }),
+    },
+  })
+  assert.deepEqual(names(bothReturned), ['survey', 'tests', 'implement', 'review-adversary-l1-p1', 'deliver-1', 'close'])
+  assert.equal(named(bothReturned, 'implement').length, 1, 'the step whose head answer passed ran once')
+  // The mirror: the entry at the head itself failed (an older sha holds the passed answer), so the
+  // step is retried, and the retry's note is built from the failed entry at the head.
+  const headFailed = await story('clean', {
+    steps: {
+      implement: (r) => ({ ...r, gates: [
+        gateEntry('green', `${r.head}-older`, {}),
+        gateEntry('green', r.head, { passed: false, failures: ['commands.format_check failed (exit 1)'] }),
+      ] }),
+      'implement-retry1': (r) => r,
+    },
+  })
+  const retry = first(headFailed, 'implement-retry1')
+  assert.ok(retry, 'the step whose head answer failed was not retried')
+  assert.ok(
+    retry.prompt.includes('The green gate did not pass last time: commands.format_check failed (exit 1)'),
+    'the retry note is not built from the failed answer at the head',
+  )
+  assert.equal(headFailed.result.status, 'done')
+  // One entry behaves as today: a failed entry at an older sha is judged by its own answer, and
+  // the step is retried (p4 of prelude.test.mjs holds the same row at the prelude level).
+  const oneStale = await story('clean', {
+    steps: {
+      implement: (r) => ({ ...r, gates: [gateEntry('green', `${r.head}-older`, { passed: false, failures: ['lint'] })] }),
+      'implement-retry1': (r) => r,
+    },
+  })
+  assert.ok(first(oneStale, 'implement-retry1'), 'one failed entry at an older sha is retried, as today')
+  assert.ok(
+    first(oneStale, 'implement-retry1').prompt.includes('The green gate did not pass last time: lint.'),
+    'the one stale entry is the fallback, so the retry note is built from it',
+  )
+  assert.equal(oneStale.result.status, 'done')
+  // The head preference: a newest-first list whose older entry failed is still taken on its passed
+  // answer at the head (breaking the preference retries it with the note 'old-fail').
+  const headPassedOlderFailed = await story('clean', {
+    steps: {
+      implement: (r) => ({ ...r, gates: [
+        gateEntry('green', r.head, {}),
+        gateEntry('green', `${r.head}-older`, { passed: false, failures: ['old-fail'] }),
+      ] }),
+    },
+  })
+  assert.deepEqual(names(headPassedOlderFailed), ['survey', 'tests', 'implement', 'review-adversary-l1-p1', 'deliver-1', 'close'])
+  assert.equal(named(headPassedOlderFailed, 'implement').length, 1, 'the answer at the head decides over an older failed one')
+  // No answer at the head at all: the last entry counts and the note is built from it, not from
+  // the first (breaking the fallback answers 'no gate result was returned' or 'alpha').
+  const twoStale = await story('clean', {
+    steps: {
+      implement: (r) => ({ ...r, gates: [
+        gateEntry('green', `${r.head}-older`, { passed: false, failures: ['alpha'] }),
+        gateEntry('green', `${r.head}-older2`, { passed: false, failures: ['beta'] }),
+      ] }),
+      'implement-retry1': (r) => r,
+    },
+  })
+  const lastStale = first(twoStale, 'implement-retry1')
+  assert.ok(lastStale, 'two stale answers are retried')
+  assert.ok(lastStale.prompt.includes('did not pass last time: beta.'), 'the fallback counts the last entry')
+  assert.ok(!lastStale.prompt.includes('alpha'), 'the first entry is not the fallback answer')
+  assert.equal(twoStale.result.status, 'done')
+  // Two answers at the head itself: the last of them decides (taking the first would pass a step
+  // whose head answer failed, and retry a step whose head answer passed).
+  const flakeThenPass = await story('clean', {
+    steps: {
+      implement: (r) => ({ ...r, gates: [
+        gateEntry('green', r.head, { passed: false, failures: ['flake'] }),
+        gateEntry('green', r.head, {}),
+      ] }),
+    },
+  })
+  assert.deepEqual(names(flakeThenPass), ['survey', 'tests', 'implement', 'review-adversary-l1-p1', 'deliver-1', 'close'])
+  assert.equal(named(flakeThenPass, 'implement').length, 1, 'the last answer at the head passes the step')
+  const passThenLateFail = await story('clean', {
+    steps: {
+      implement: (r) => ({ ...r, gates: [
+        gateEntry('green', r.head, {}),
+        gateEntry('green', r.head, { passed: false, failures: ['late-fail'] }),
+      ] }),
+      'implement-retry1': (r) => r,
+    },
+  })
+  const lateRetry = first(passThenLateFail, 'implement-retry1')
+  assert.ok(lateRetry, 'the last answer at the head failed, so the step is retried')
+  assert.ok(lateRetry.prompt.includes('did not pass last time: late-fail.'), 'the retry note is built from the last answer at the head')
+  assert.equal(passThenLateFail.result.status, 'done')
 })
 
 test('a wrong frozen test goes to the test-writer and back', async () => {
