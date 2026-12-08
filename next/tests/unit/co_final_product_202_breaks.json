@@ -1,0 +1,158 @@
+[
+ {
+  "id": "co-final-product-202-2-probe-path-exists-back",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py",
+  "old": "                if expected is not None and not os.path.exists(\n                    Path(references) / expected\n                ):",
+  "new": "                if expected is not None and not (Path(references) / expected).exists():",
+  "tests": [
+   "tests/unit/test_co_final_product_202_round.py::test_reference_probe_answers_absent_when_the_ask_refuses"
+  ],
+  "why": "ORCH-960's round-2 remainder, the probe put back to Path.exists: under 3.11 to 3.13 the ask raises out of check_text for an expected file inside a folder that can be listed and not entered, where 3.14 answers False \u2014 the reference reads as the walk's error instead of the dangling_reference the measure gives. os.path.exists reads the OSError as ABSENT on every interpreter, the answer 3.14 gives. The stand-in test raises Path.exists for the expected file and turns red wherever the probe asks it itself."
+ },
+ {
+  "id": "co-final-product-202-2-unreadable-folders-unheard",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py",
+  "old": "        if unreadable_folders is not None:\n            folder = path.parent.relative_to(top).as_posix()\n            if folder not in seen:\n                seen.add(folder)\n                unreadable_folders.append(folder)\n    return rels",
+  "new": "    return rels",
+  "tests": [
+   "tests/unit/test_co_final_product_202_round.py::test_tree_rels_reports_each_refused_folder_once",
+   "tests/unit/test_co_final_product_202_round.py::test_tree_rels_hears_a_real_refused_folder_without_raising"
+  ],
+  "why": "C1-1's ruling, the collector unheard: tree_rels appends every folder whose entries it read past, once per folder, named alone \u2014 the read past is never silent where a caller judges. With the recording out the walk reads past in silence again, and no caller can name the folder. The stand-in test raises the entries' own ask (the 3.11 to 3.13 answer) and the real-mode test takes the holdout's mode away (the 3.14 answer, whose ask the interpreter swallows and the entry's own stat names)."
+ },
+ {
+  "id": "co-final-product-202-2-check-paths-folder-lines-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py",
+  "old": "    for folder in unreadable_folders:\n        problems.append(\n            Problem(\n                folder,\n                \"unreadable\",\n                f\"{folder} cannot be listed or entered; the files under it \"\n                \"are not checked\",\n                \"error\",\n            )\n        )",
+  "new": "",
+  "tests": [
+   "tests/unit/test_co_final_product_202_round.py::test_check_paths_names_a_refused_folder_for_a_whole_tree_check"
+  ],
+  "why": "C1-1's ruling, the whole-tree check never silent: check_paths(rels=None) adds one unreadable error per folder the walk read past, naming the folder alone, so a caller that checks the whole tree refuses and names it. With the emission out the whole-tree answer rides on as the mark's did \u2014 ok with a file it could not read. A caller that checks a given scope is spared: its own wall decides what a refused folder means for it."
+ },
+ {
+  "id": "co-final-product-202-2-tree-problems-folder-lines-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py",
+  "old": "    if whole_tree:\n        # the caller judges the whole tree: a folder read past is named, the\n        # folder alone and nothing inside it (co-final-product-202-2)\n        problems.extend(\n            Problem(\n                folder,\n                \"unreadable\",\n                f\"{folder} cannot be listed or entered; the files under it \"\n                \"are not checked\",\n                \"error\",\n            )\n            for folder in unreadable_folders\n        )\n    return problems",
+  "new": "    return problems",
+  "tests": [
+   "tests/unit/test_co_final_product_202_round.py::test_validate_names_a_refused_folder_through_bin_vsdd"
+  ],
+  "why": "C1-1 case (1), the emission cmd_validate composes from: tree_problems over the WHOLE tree (rels=None, or the walk's own full list, as vsdd validate passes) adds one unreadable error per folder read past, so vsdd validate exits 1 and names the folder on every interpreter \u2014 where the mark answered ok true with empty problems and the base's 3.11 answered exit 2, an internal error with the hidden file's path. A scoped caller (the gate's S-ITEMS) is spared: the equality of a refused part with the readable world stands."
+ },
+ {
+  "id": "co-final-product-202-2-next-id-mints-over-a-refused-folder",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py",
+  "old": "            refused = _refused_places(unreadable_folders, entry)\n            if refused:\n                raise ArtifactError(\n                    f\"{', '.join(refused)} cannot be read: the \"\n                    \"allocator does not mint a number the files under it \"\n                    \"may already hold\"\n                )",
+  "new": "",
+  "tests": [
+   "tests/unit/test_co_final_product_202_round.py::test_allocator_names_a_refused_folder_instead_of_minting"
+  ],
+  "why": "C1-1 case (3), the kind branch of the allocator: with the contract folder refused, next_id raises ArtifactError naming the folder instead of minting an id the unreadable file already holds \u2014 where the mark minted BC-1.01.001 beside the id it could not see and the base's 3.11 raised a bare PermissionError. RED with the raise out, wherever the process is not root."
+ },
+ {
+  "id": "co-final-product-202-2-item-ids-read-past-silently",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py",
+  "old": "    refused = _refused_places(\n        unreadable_folders, registry().kinds[item.in_kind])\n    if refused:\n        raise ArtifactError(\n            f\"{', '.join(refused)} cannot be read: the \"\n            \"allocator does not mint a number a heading under it may \"\n            \"already hold\"\n        )",
+  "new": "",
+  "tests": [
+   "tests/unit/test_co_final_product_202_round.py::test_item_ids_name_a_refused_folder_instead_of_reading_past"
+  ],
+  "why": "C1-1 case (3), the item branch: _item_ids raises ArtifactError naming a folder it read past, the same never-a-silent-skip answer its docstring promises for an unreadable file \u2014 the allocator must not mint a number a heading under the refused folder may already hold. RED with the raise out, wherever the process is not root."
+ },
+ {
+  "id": "co-final-product-202-r2-whole-tree-by-order-back",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py",
+  "old": "    # the whole tree is judged by what it holds, not by an order: the walk's\n    # own list comes in the walk's order, a caller's list in any order --\n    # both name the whole tree when they hold every path of it (R1)\n    whole_tree = set(rels) >= set(tree)",
+  "new": "    whole_tree = sorted(rels) == tree",
+  "tests": [
+   "tests/unit/test_co_final_product_202_round.py::test_tree_problems_name_a_refused_folder_in_any_order",
+   "tests/unit/test_co_final_product_202_round.py::test_validate_names_a_refused_folder_beside_alike_names"
+  ],
+  "why": "R1's ruling, the comparison put back to the two orders: tree_problems judged the whole tree by sorted(rels) == tree, a string order held against the walk's own partwise order, and beside two folders whose names begin alike (.factory/analysis/auth beside .factory/analysis/auth-service, the report's world w6, with the holdout at 0o444) the whole tree was not known as whole and the refused folder's error was dropped -- vsdd validate answered ok true with empty problems under 3.11 and 3.14 both, where the base refused. Judged by what the lists hold, the walk's own list is the whole tree in any order. RED with the comparison back, on every interpreter."
+ },
+ {
+  "id": "co-final-product-202-r2-allocator-stem-test-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py",
+  "old": "    stems = _kind_stems(kind)\n    return [\n        folder\n        for folder in folders\n        if any(\n            folder == stem\n            or folder.startswith(stem + \"/\")\n            or stem.startswith(folder + \"/\")\n            for stem in stems\n        )\n    ]",
+  "new": "    return list(folders)",
+  "tests": [
+   "tests/unit/test_co_final_product_202_round.py::test_allocator_answers_a_refused_folder_outside_the_kind",
+   "tests/unit/test_co_final_product_202_round.py::test_item_ids_answer_a_refused_folder_outside_the_kind"
+  ],
+  "why": "R3's ruling, the stem test out: next_id and _item_ids raise for every refused folder the walk names again, not only for one where a file of the kind could stand -- with .factory/holdout at 0o444 beside a readable contracts/1.01 the allocator refuses an answer the base gave correctly (BC-1.01.002; the base's 3.14 answered so), because kind_of puts no contract under the holdout. RED with the stem test out, under 3.11 and 3.14 both."
+ },
+ {
+  "id": "co-final-product-202-r2-kind-stem-cut-back-to-the-first-wildcard",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py",
+  "old": "    for alternative in _alternatives(kind.raw_glob, f\"[{kind.name}]\"):\n        head = _WORD_PLACEHOLDER_RE.sub(\"*\", alternative).split(\"*\", 1)[0]\n        folder = head.rsplit(\"/\", 1)[0] if \"/\" in head else \"\"\n        if folder and folder not in stems:\n            stems.append(folder)",
+  "new": "    for alternative in _alternatives(kind.raw_glob, f\"[{kind.name}]\"):\n        stem = _WORD_PLACEHOLDER_RE.sub(\"*\", alternative).split(\"*\", 1)[0]\n        stem = stem.rstrip(\"/\")\n        if stem and stem not in stems:\n            stems.append(stem)",
+  "tests": [
+   "tests/unit/test_co_final_product_202_round.py::test_allocator_names_a_refused_story_folder_instead_of_minting"
+  ],
+  "why": "The pass's finding C1-1, the cut put back to the first wildcard: a stem cut mid-segment is no folder -- the story's glob (.factory/stories/E-*/S-*.md) and the epic's (.factory/stories/E-<N>/epic.md) come out .factory/stories/E-, so a refused .factory/stories/E-3 is no relation of the stem and next_id mints S-3.01 and E-1 over files it cannot see, where the sealed round raised naming the folder. Cut at the last / before the first wildcard, the stem is the whole folder .factory/stories and the raise stands at 0o444 and at 0o000. RED with the cut back."
+ },
+ {
+  "id": "co-final-product-202-r2-ancestor-clause-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py",
+  "old": "        if any(\n            folder == stem\n            or folder.startswith(stem + \"/\")\n            or stem.startswith(folder + \"/\")\n            for stem in stems\n        )",
+  "new": "        if any(\n            folder == stem\n            or folder.startswith(stem + \"/\")\n            for stem in stems\n        )",
+  "tests": [
+   "tests/unit/test_co_final_product_202_round.py::test_allocator_names_a_refused_ancestor_of_the_kind"
+  ],
+  "why": "The pass's finding C1-1, the ancestor clause taken out: a refused folder that is an ANCESTOR of a fixed stem of the kind's glob (a folder that lies inside it, or is the stem, or has the stem under it) is a place a file of the kind could stand -- with .factory/specs/product at 0o000 the contract's stem .factory/specs/product/contracts lies inside the refused folder, and next_id must raise naming it, where the clause gone leaves the allocator minting over files it cannot see. RED with the clause out."
+ },
+ {
+  "id": "co-final-product-202-r2-listing-error-swallowed-again",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py",
+  "old": "        except OSError:\n            # the folder cannot be listed: what it holds is unknown, and\n            # the folder alone is named for it (mode 0o000, 0o111, ...).\n            # Named only when the folder itself stands -- its own stat\n            # answers. Inside a parent that can be listed and not entered,\n            # the subfolder's listing refuses too, and it is the entry tail\n            # that names the parent once: no name inside the refused folder\n            # is ever recorded (the pass co-final-product-202-r2's ruling).\n            try:\n                os.stat(directory)\n            except OSError:\n                continue\n            if unreadable_folders is not None:\n                folder = directory.relative_to(top).as_posix()\n                if folder not in seen:\n                    seen.add(folder)\n                    unreadable_folders.append(folder)\n            continue",
+  "new": "        except OSError:\n            continue",
+  "tests": [
+   "tests/unit/test_co_final_product_202_round.py::test_tree_rels_names_a_folder_that_cannot_be_listed",
+   "tests/unit/test_co_final_product_202_round.py::test_validate_names_a_folder_it_cannot_list",
+   "tests/unit/test_co_final_product_202_round.py::test_tree_rels_records_listing_refused_folders_in_its_walk_order"
+  ],
+  "why": "The pass's finding C2-1 (ruling (R4) way (i)), the listing error swallowed again: tree_rels' own loop records a folder whose listing raises any OSError but 'no such file' and 'not a directory', once, named alone -- the folder a folder that cannot be LISTED (mode 0o000, 0o111) costs, which rglob swallowed without a word on every interpreter, so vsdd validate passed in silence where the same world readable exits 1. With the recording out the listing error is swallowed again: validate answers ok true and the walk's order of the recorded folders is gone. RED with the branch's recording out."
+ },
+ {
+  "id": "co-final-product-202-r2-listing-refused-subfolder-recorded",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py",
+  "old": "            try:\n                os.stat(directory)\n            except OSError:\n                continue",
+  "new": "",
+  "tests": [
+   "tests/unit/test_co_final_product_202_round.py::test_tree_rels_names_a_listed_but_unentered_folder_alone",
+   "tests/unit/test_co_final_product_202_round.py::test_validate_names_only_the_folder_when_its_insides_refuse"
+  ],
+  "why": "The pass's finding C1-2, the subfolder recorded beside its parent: in a folder that can be listed and not entered (0o444) each subfolder's listing refuses too, and recorded blindly the subfolder's name stands beside the parent's -- a name inside the refused folder, against the docstring's 'named alone and nothing inside it'. The recording is owed to a folder whose own stat answers; when the stat refuses too, the entry tail names the parent once. RED with the stat answer out: the holdout's evaluations is named again beside .factory/holdout, in the walk's list and through bin/vsdd, for the main session and for the implementer."
+ },
+ {
+  "id": "co-final-product-202-r2-listing-gone-between-the-asks-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py",
+  "old": "        except (FileNotFoundError, NotADirectoryError):\n            continue  # gone between the parent's listing and this ask",
+  "new": "",
+  "tests": [
+   "tests/unit/test_co_final_product_202_round.py::test_tree_rels_passes_over_a_listing_gone_between_the_asks"
+  ],
+  "why": "The pass's finding C1-3, the narrow branch out: a folder whose listing answers 'no such file' or 'not a directory' is gone between its parent's listing and this ask -- no fault, nothing recorded. With the narrow branch out the error reaches the refused-listing branch, and a folder that still stands is recorded for a listing it never owed. RED with the branch out."
+ },
+ {
+  "id": "co-final-product-202-r2-entry-is-dir-guard-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py",
+  "old": "            try:\n                below = entry.is_dir(follow_symlinks=False)\n            except OSError:\n                below = False  # the entry's own ask refuses: judged by its stat",
+  "new": "            below = entry.is_dir(follow_symlinks=False)",
+  "tests": [
+   "tests/unit/test_co_final_product_202_round.py::test_tree_rels_survives_an_entry_whose_is_dir_refuses"
+  ],
+  "why": "The pass's finding C1-3, the guard around the loop's own ask out: an entry whose is_dir refuses (an OSError, the answer of a d_type-less listing where the stat refuses) is judged by its stat in the tail and the folder whose entries it read past is recorded once -- with the guard out the OSError rises out of the walk. RED with the guard out."
+ },
+ {
+  "id": "co-final-product-202-r2-listing-sort-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py",
+  "old": "                listing = sorted(entries, key=lambda entry: entry.name)",
+  "new": "                listing = list(entries)",
+  "tests": [
+   "tests/unit/test_co_final_product_202_round.py::test_tree_rels_sorts_a_listing_before_it_walks_on"
+  ],
+  "why": "The pass's finding C1-3, part 3, the listing's sort out: the order in which the walk records two folders whose listings refuse is the sorted listing's (the stack pops the last sibling pushed first), not the order the file system hands the entries in -- with the sort out and a listing stood in in reverse name order the walk pops `analysis` first and the recorded order turns. RED with the sort out."
+ }
+]

@@ -27,6 +27,7 @@ Registry-cell grammar, decided in the plan (decision 7):
 from __future__ import annotations
 
 import functools
+import os
 import re
 from dataclasses import dataclass, replace as _dc_replace
 from pathlib import Path
@@ -1505,7 +1506,9 @@ def _check_references(
                 continue
             if target_kind is not None and target_kind.id_re is not None:
                 expected = target_kind.expected_rel(ident)
-                if expected is not None and not (Path(references) / expected).exists():
+                if expected is not None and not os.path.exists(
+                    Path(references) / expected
+                ):
                     problems.append(
                         Problem(
                             rel,
@@ -1706,6 +1709,41 @@ def _items_in_tree(root, rels: list[str], problems=None) -> dict[str, dict[str, 
     return found
 
 
+def _kind_stems(kind) -> list[str]:
+    """The fixed stems of a kind's glob: the whole folder each alternative's
+    fixed head names, cut at the last ``/`` before the first wildcard (the
+    ``<word>`` placeholders counted a wildcard) — never at a wildcard that
+    falls mid-segment, where the cut would leave half a folder's name. An
+    alternative without a wildcard is a fixed file, and its stem is its
+    parent folder. A file of the kind can stand only under a stem."""
+    stems: list[str] = []
+    for alternative in _alternatives(kind.raw_glob, f"[{kind.name}]"):
+        head = _WORD_PLACEHOLDER_RE.sub("*", alternative).split("*", 1)[0]
+        folder = head.rsplit("/", 1)[0] if "/" in head else ""
+        if folder and folder not in stems:
+            stems.append(folder)
+    return stems
+
+
+def _refused_places(folders: list[str], kind) -> list[str]:
+    """The refused folders where a file of ``kind`` could stand — a folder
+    that is an ancestor of, or lies inside, a fixed stem of the kind's glob
+    (the pass co-final-product-202-r2's ruling (R3)). Every other refused
+    folder is ``validate``'s: the allocator answers as if it were not
+    there."""
+    stems = _kind_stems(kind)
+    return [
+        folder
+        for folder in folders
+        if any(
+            folder == stem
+            or folder.startswith(stem + "/")
+            or stem.startswith(folder + "/")
+            for stem in stems
+        )
+    ]
+
+
 def next_id(tree, kind: str, group: str = "") -> str:
     """The identifier ``mint`` renders from the group's highest number plus
     one, 1 when none: the ids present are the kind's files (``Kind.id_of``)
@@ -1722,11 +1760,21 @@ def next_id(tree, kind: str, group: str = "") -> str:
         mint, group_re, id_re = entry.mint, entry.group_re, entry.id_re
         if mint:
             source = _mint_source(mint, group_re)
+            unreadable_folders: list[str] = []
             present = [
                 value
-                for value in (entry.id_of(rel) for rel in tree_rels(root))
+                for value in (
+                    entry.id_of(rel) for rel in tree_rels(root, unreadable_folders)
+                )
                 if value is not None
             ]
+            refused = _refused_places(unreadable_folders, entry)
+            if refused:
+                raise ArtifactError(
+                    f"{', '.join(refused)} cannot be read: the "
+                    "allocator does not mint a number the files under it "
+                    "may already hold"
+                )
         else:
             present = []
         name = kind
@@ -1767,9 +1815,13 @@ def _item_ids(root, item) -> list[str]:
     """The ids an item's headings give across the tree. A file of the item's
     kind that cannot be read or decoded is an ``ArtifactError``, never a
     silent skip: the allocator must not mint a number a heading already
-    holds."""
+    holds. A refused folder where a file of the item's kind could stand is
+    the same fault: its files are unseen, so the walk names the folder in
+    the same ``ArtifactError`` (the rounds co-final-product-202-2 and
+    co-final-product-202-r2's rulings)."""
     out: list[str] = []
-    for rel in tree_rels(root):
+    unreadable_folders: list[str] = []
+    for rel in tree_rels(root, unreadable_folders):
         if kind_of(rel) != item.in_kind:
             continue
         try:
@@ -1780,6 +1832,14 @@ def _item_ids(root, item) -> list[str]:
             ident
             for ident, _title in defined_items(text, item.in_kind)
             if item.pattern.fullmatch(ident)
+        )
+    refused = _refused_places(
+        unreadable_folders, registry().kinds[item.in_kind])
+    if refused:
+        raise ArtifactError(
+            f"{', '.join(refused)} cannot be read: the "
+            "allocator does not mint a number a heading under it may "
+            "already hold"
         )
     return out
 
@@ -1808,13 +1868,26 @@ def tree_problems(root, rels=None, *, config) -> list[Problem]:
     """The problems of the tree as a whole, not of one file: ``register_limit``
     warnings, computed over the whole tree in every mode; an item defined
     twice, naming both files and the next free id, reported when at least one
-    of the files is among ``rels`` (``rels=None`` examines the whole tree)."""
+    of the files is among ``rels`` (``rels=None`` examines the whole tree).
+
+    A folder of the tree that can be listed and not entered is one
+    ``unreadable`` error, the folder named alone, when the caller's ``rels``
+    are the whole tree (``rels=None``, or the walk's own full list): the
+    whole-tree caller judges every folder, so a refused one is never read
+    past in silence — ``vsdd validate`` exits 1 and names it, on every
+    interpreter. A caller that checks a given scope is not judged here: its
+    own wall decides what a refused folder means for it."""
     root = Path(root)
     registry_ = registry()
-    tree = tree_rels(root)
+    unreadable_folders: list[str] = []
+    tree = tree_rels(root, unreadable_folders)
     if rels is None:
         rels = tree
     rels = [Path(rel).as_posix() for rel in rels]
+    # the whole tree is judged by what it holds, not by an order: the walk's
+    # own list comes in the walk's order, a caller's list in any order --
+    # both name the whole tree when they hold every path of it (R1)
+    whole_tree = set(rels) >= set(tree)
     in_rels = set(rels)
     problems: list[Problem] = []
     # register_limit: a kind's files over ``max_files`` in one directory,
@@ -1861,18 +1934,123 @@ def tree_problems(root, rels=None, *, config) -> list[Problem]:
                     "error",
                 )
             )
+    if whole_tree:
+        # the caller judges the whole tree: a folder read past is named, the
+        # folder alone and nothing inside it (co-final-product-202-2)
+        problems.extend(
+            Problem(
+                folder,
+                "unreadable",
+                f"{folder} cannot be listed or entered; the files under it "
+                "are not checked",
+                "error",
+            )
+            for folder in unreadable_folders
+        )
     return problems
 
 
-def tree_rels(root) -> list[str]:
-    """Every file under ``.factory/``, as project-relative POSIX paths."""
+def tree_rels(root, unreadable_folders=None) -> list[str]:
+    """Every file under ``.factory/``, as project-relative POSIX paths.
+
+    The walk is this module's own ``os.scandir`` loop. In a tree whose
+    every folder can be listed and entered the answer is byte for byte the
+    list ``sorted(base.rglob("*"))`` gives: the same paths in the same
+    order, links included — a link in the place of a folder, a link to
+    nowhere and a link loop are read exactly as the ``rglob`` walk reads
+    them (a link is judged where it points; the loop descends into real
+    folders only).
+
+    The walk never reads a folder past in silence (the rounds
+    co-final-product-202-2 and co-final-product-202-r2's rulings). An entry
+    that cannot be asked whether it is a file is no file: the ``OSError``
+    of a folder that can be listed and not entered (its search bit taken
+    away) reads as the answer Python 3.14 gives for the whole walk, where
+    3.11 to 3.13 raise out of ``Path.is_file`` (ORCH-960) — the entry is
+    read past, and the folder's own finding stands in for its paths (the
+    spec gate's :func:`_scope_past_refused` reads the same way). A folder
+    that cannot even be LISTED (its read bit taken away, mode 0o000 or
+    0o111) is named by the loop itself: the listing's ``OSError`` — any but
+    'no such file' and 'not a directory', what ``rglob`` swallowed without
+    a word — records the folder, but only while the folder itself stands
+    (its own ``stat`` answers): a subfolder of a parent that can be listed
+    and not entered has its listing refuse too, and the parent's entry
+    stands for it, so no name inside the refused folder is ever recorded.
+    When ``unreadable_folders`` is a list, every folder so read past is
+    appended to it ONCE, named alone and nothing inside it, on every
+    interpreter."""
     base = Path(root) / ".factory"
     rels: list[str] = []
     if not base.is_dir():
         return rels
-    for path in sorted(base.rglob("*")):
-        if path.is_file():
-            rels.append(path.relative_to(Path(root)).as_posix())
+    seen: set[str] = set()
+    top = Path(root)
+    paths: list[Path] = []
+    stack: list[Path] = [base]
+    while stack:
+        directory = stack.pop()
+        try:
+            with os.scandir(directory) as entries:
+                listing = sorted(entries, key=lambda entry: entry.name)
+        except (FileNotFoundError, NotADirectoryError):
+            continue  # gone between the parent's listing and this ask
+        except OSError:
+            # the folder cannot be listed: what it holds is unknown, and
+            # the folder alone is named for it (mode 0o000, 0o111, ...).
+            # Named only when the folder itself stands -- its own stat
+            # answers. Inside a parent that can be listed and not entered,
+            # the subfolder's listing refuses too, and it is the entry tail
+            # that names the parent once: no name inside the refused folder
+            # is ever recorded (the pass co-final-product-202-r2's ruling).
+            try:
+                os.stat(directory)
+            except OSError:
+                continue
+            if unreadable_folders is not None:
+                folder = directory.relative_to(top).as_posix()
+                if folder not in seen:
+                    seen.add(folder)
+                    unreadable_folders.append(folder)
+            continue
+        for entry in listing:
+            path = Path(entry.path)
+            paths.append(path)
+            try:
+                below = entry.is_dir(follow_symlinks=False)
+            except OSError:
+                below = False  # the entry's own ask refuses: judged by its stat
+            if below:
+                stack.append(path)
+    for path in sorted(paths):
+        try:
+            standing = path.is_file()
+        except OSError:
+            standing = None  # the walk's own ask refused: read past below
+        if standing:
+            rels.append(path.relative_to(top).as_posix())
+            continue
+        if standing is False:
+            # the interpreter answered no: its answer may swallow the
+            # entry's own OSError, so the entry's stat is asked to tell a
+            # plain directory from a refused folder
+            try:
+                if path.is_symlink():
+                    continue  # a link is judged where it points, never here
+            except OSError:
+                pass  # the entry itself refuses: judged with its own stat
+            try:
+                path.stat()
+            except (FileNotFoundError, NotADirectoryError):
+                continue  # gone between the listing and the stat: no fault
+            except OSError:
+                pass  # listable, not enterable: the entry is read past
+            else:
+                continue  # the entry stands (a plain directory): nothing read past
+        if unreadable_folders is not None:
+            folder = path.parent.relative_to(top).as_posix()
+            if folder not in seen:
+                seen.add(folder)
+                unreadable_folders.append(folder)
     return rels
 
 
@@ -1891,8 +2069,9 @@ def check_paths(root, rels=None, *, config, references=True):
     file's check.
     """
     root = Path(root)
+    unreadable_folders: list[str] = []
     if rels is None:
-        rels = tree_rels(root)
+        rels = tree_rels(root, unreadable_folders)
     rels = [Path(rel).as_posix() for rel in rels]
     in_rels = set(rels)
     problems: list[Problem] = []
@@ -1950,6 +2129,23 @@ def check_paths(root, rels=None, *, config, references=True):
                 references=root if references is True else (references or None),
                 items=item_map,
                 root=root,
+            )
+        )
+    # A folder of the whole-tree walk that can be listed and not entered:
+    # one error naming the folder alone, never a silent read past — the
+    # whole-tree caller judges the tree as a whole, so ``vsdd validate``
+    # (and every caller that checks ``rels=None``) refuses and names the
+    # folder, on every interpreter (the round co-final-product-202-2's
+    # ruling). A caller that checks a given scope is not judged here: its
+    # own wall decides what a refused folder means for it.
+    for folder in unreadable_folders:
+        problems.append(
+            Problem(
+                folder,
+                "unreadable",
+                f"{folder} cannot be listed or entered; the files under it "
+                "are not checked",
+                "error",
             )
         )
     # A file of the item scan outside ``rels`` that cannot be read: reported

@@ -1,0 +1,8 @@
+[
+ {
+  "id": "co-final-product-202-r2-C1-3",
+  "outcome": "not-fixed",
+  "what_was_done": "Parts (1), (2) and (4) are fixed. I applied each of the three new rows in a clone of the mark 4ed76e55 and the named tests turned red: listing-gone-between-the-asks-out, entry-is-dir-guard-out, and listing-error-swallowed-again (which turned 6 tests red, the order test among them). Part (3) is not fixed. I replaced the listing's sort in tree_rels (`listing = sorted(entries, key=lambda entry: entry.name)`) with `listing = list(entries)` in the clone, and tests/unit/test_co_final_product_202_round.py plus tests/unit/test_co_final_product_78_round.py stayed green: 51 passed, exit 0. test_tree_rels_records_listing_refused_folders_in_its_walk_order pins [.factory/holdout, .factory/analysis] on the real filesystem. Here (ext4) the raw listing of .factory already gives ['analysis', 'holdout'], which is the sorted order, so taking the sort out changes nothing the test can see. Only a reversed sort turns it red. The account's 'which also covers the listing's sort' does not hold on this machine, and no break row takes the sort out.",
+  "where": "next/tests/unit/test_co_final_product_202_round.py (test_tree_rels_records_listing_refused_folders_in_its_walk_order); next/plugins/vsdd-factory/py/vsdd/state/artifacts.py (tree_rels, the listing's sort)"
+ }
+]

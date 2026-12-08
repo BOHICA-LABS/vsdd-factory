@@ -876,10 +876,10 @@ def _raising_walk(monkeypatch):
     it: ``gate_spec.files_of`` and ``digests.spec_file_set`` raise
     PermissionError — on 3.14 neither raises, so the readable world's
     answer is captured without the patch and the refused world's with it.
-    (The S-ITEMS whole-tree walk raises on the refused folder's entries
-    under 3.11 to 3.13 through ``state.artifacts.tree_rels``, which this
-    pass does not own; the tests that play a refused world through the
-    real bin/vsdd accept that residual shape beside the equality.)"""
+    (Since ORCH-960 the S-ITEMS and S-VALID whole-tree walks through
+    ``state.artifacts.tree_rels`` read past the refused folder's entries on
+    every interpreter, so the equality holds through the real bin/vsdd
+    wherever the walk raises.)"""
     from vsdd.gates import gate_spec
     from vsdd.state import digests
 
@@ -890,30 +890,15 @@ def _raising_walk(monkeypatch):
     monkeypatch.setattr(digests, "spec_file_set", raising)
 
 
-def _assert_refused_part(with_refused, readable, walk_residual=False):
+def _assert_refused_part(with_refused, readable):
     """One refused world's ``--only`` answer beside the readable world's:
-    equal when this interpreter's file-set walk stayed quiet (3.14, 3.15);
-    on an interpreter whose walk raises (3.11 to 3.13) the S-ITEMS
-    whole-tree walk dies on an entry of the refused folder through
-    ``state.artifacts.tree_rels``, which this pass does not own (the
-    ruling's (G2) stop), and the answer is the refusal folded for the
-    wall — failed, the holdout's interior unnamed, as the base answered.
-    The folded signature is what an in-process test accepts (its own walk
-    patch never reaches the tree walk); a real bin/vsdd play on a raising
-    interpreter answers ``walk_residual=True``, where the walk may die on
-    an entry of a refused folder OUTSIDE the holdout and the line then
-    stays unfolded (the base's own shape, the arch folder no wall)."""
-    failures = with_refused.get("failures") or []
-    folded = any("a file inside the holdout cannot be read" in one
-                 for one in failures)
-    if with_refused.get("ok") is False and any(
-            "PermissionError" in one for one in failures):
-        if walk_residual or folded:
-            assert with_refused["passed"] is False, with_refused
-            for line in failures:
-                for secret in (SCENARIO_ID, SCENARIO_FILE):
-                    assert secret not in line, (secret, line)
-            return
+    EQUAL, on every interpreter. The reader's lstat of every entry and the
+    quiet walk of ``state.artifacts.tree_rels`` (ORCH-960: a path that
+    cannot be asked whether it is a file is no file, the answer 3.14 gives)
+    leave no interpreter whose answer carries the walk's error beside the
+    part's measure — a part the refused folder cannot hide is measured on
+    the set read past it, as 3.14 measures it, so nothing may be accepted
+    beside the equality any more."""
     for field in ("passed", "failures", "metrics", "sha", "error", "findings"):
         assert with_refused[field] == readable[field], \
             (field, with_refused, readable)
@@ -954,13 +939,25 @@ def test_only_parts_of_a_refused_world_answer_as_readable_through_bin_vsdd(
     passed true); with .factory/specs/architecture at 0o444, ``--only
     scenarios`` and ``--only product`` do, and the flags part — whose own
     file the refused folder holds — answers the base's nothing-to-check
-    line. On an interpreter whose walk raises (3.11 to 3.13) the equality
-    rides the tolerant walk; here it pins the 3.14 shape the hosted leg
-    compares. The refused world's OWN part answers the folder lines alone
+    line. Equal on every interpreter: the tolerant walk serves the file
+    set, and the walks of the checks themselves read past the refused
+    folder (state.artifacts.tree_rels, ORCH-960). The refused world's OWN
+    part answers the folder lines alone
     and is not compared (its fault is a finding the readable world has
     not)."""
     _skip_if_root()
     root, home, _run_id = _world(tmp_path)
+    # a contract whose references dangle (no SS-01 architecture file, no
+    # CAP-001 anywhere): the product part's comparisons then measure the
+    # reference probe of S-VALID, whose ask on a folder that can be listed
+    # and not entered reads as ABSENT on every interpreter (ORCH-960's
+    # round-2 remainder) — never as the walk's PermissionError
+    contracts = root / ".factory" / "specs" / "product" / "contracts" / "1.01"
+    contracts.mkdir(parents=True)
+    (contracts / "BC-1.01.001.md").write_text(
+        "---\nid: \"BC-1.01.001\"\ntitle: Contract\nstatus: draft\n"
+        "subsystem: SS-01\ncapability: CAP-001\norigin: new\n---\n\n"
+        "## Behavior\n\nIt ingests.\n", encoding="utf-8")
 
     def part_answer(part):
         code, out, _err = real(root, home, "gate", "spec", "--only", part,
@@ -985,8 +982,7 @@ def test_only_parts_of_a_refused_world_answer_as_readable_through_bin_vsdd(
                                        key=spp.caller_key(root))
                 _assert_refused_part(_answer(out), readable["architecture"])
             for part in parts:
-                _assert_refused_part(part_answer(part), readable[part],
-                                     walk_residual=True)
+                _assert_refused_part(part_answer(part), readable[part])
         finally:
             os.chmod(refused, 0o755)
     code, out, _err = real(root, home, "gate", "spec", "--only", "flags",
@@ -1149,15 +1145,15 @@ def test_a_walk_that_raises_with_no_folder_refused_rises_as_on_the_base(
     as on the base: the gate answers failed with the error's own line, for
     the flag part, whole and for architecture, never the readable world's
     answer. RED when the condition is taken out: the set is then read past
-    nothing. THE FLAG PART IS THE CASE THE REAL GATE SHOWS (measured by the
-    repair's independent confirmer through bin/vsdd under 3.11 and 3.12,
-    .factory/notes at 0o444): with the condition out its error line turns
-    into 'nothing to check' with ok true, while the whole gate and
-    architecture still answer the error there, because the walk of their
-    own checks (state/artifacts.py::tree_rels) raises on the same entry,
-    and no part passes. Only in this test's staged world, where that walk
-    stays quiet, do the whole gate and architecture answer what the
-    readable world answers (architecture: passed) with the condition out."""
+    nothing, and every part gives the readable world's answer — through
+    the real gate (bin/vsdd under 3.11, .factory/notes at 0o444: the whole
+    gate the walled-findings line with ok true, --only architecture passed
+    true, --only flags 'nothing to check' with ok true) and in this test's
+    staged world (files_of and spec_file_set raising, the same three
+    answers): the test turns red on its first part, flags. Since
+    ORCH-960, state/artifacts.py::tree_rels is quiet, so
+    `if not unreadable: raise` in gates/gate_spec.py::_measure is the only
+    guard that keeps world B failing under 3.11 to 3.13."""
     _skip_if_root()
     from vsdd.gates import gate_spec
 

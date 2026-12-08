@@ -1,0 +1,8 @@
+[
+ {
+  "id": "co-final-product-202-r2-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "Part 3 of the second confirmer's entry (no test fails when the listing's sort in tree_rels is taken out), by a tests-only repair of the fork that took the pass's report; no product line. MEASURED FIRST in an export of the pass's last mark 4ed76e55: with `listing = sorted(entries, key=lambda entry: entry.name)` replaced by `listing = list(entries)` the test of the walk's order (test_tree_rels_records_listing_refused_folders_in_its_walk_order) still passes, because this file system lists .factory in name order. ADDED: next/tests/unit/test_co_final_product_202_round.py::test_tree_rels_sorts_a_listing_before_it_walks_on (44 lines: os.scandir stood in inside a monkeypatch context so that .factory lists its two folders in reverse name order and the listing of each refuses; no mode changed; the recorded folders are [.factory/holdout, .factory/analysis] as the sorted walk names them) and the row co-final-product-202-r2-listing-sort-out of next/tests/unit/co_final_product_202_breaks.json (10 lines, appended; the fourteen rows before it byte for byte). RED with the sort out (the new test fails at its last assertion; the old order test passes), green unbroken. No assertion that stood was touched.",
+  "where": "next/tests/unit/test_co_final_product_202_round.py::test_tree_rels_sorts_a_listing_before_it_walks_on; next/tests/unit/co_final_product_202_breaks.json (the row co-final-product-202-r2-listing-sort-out)"
+ }
+]

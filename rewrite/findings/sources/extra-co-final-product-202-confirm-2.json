@@ -1,0 +1,22 @@
+[
+ {
+  "id": "co-final-product-202-C2-1",
+  "origin": "co-final-product-202, confirmation",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py",
+  "problem": "The class is not closed. This is the second case on the same mechanism. A folder of the state tree that cannot be LISTED (mode 0o000; no read bit) is still read past in silence, on every interpreter, by the callers that judge the tree. tree_rels' new collector hears only entries whose own stat refuses. Path.rglob swallows the listing's PermissionError on 3.11 and on 3.14 alike, and the folder's own entry stats fine, so it is never recorded. The docstring says 'every folder whose entries were read past is appended', and the C1-1 rule says the read-past is never silent where a caller judges. Neither holds for such a folder. Not caused by the fix: the base answers the same. Measured through the real bin/vsdd on exports of the base 82a5a5f7 and the mark 641d0dfc, under 3.11.17 and 3.14.10. (1) The round's _world with .factory/holdout at 0o000: `vsdd validate --json` exits 0, ok true, problems [] on base and tree under both interpreters. Readable, the same world has three errors in HS-77.md and exits 1. (2) In process: with .factory/specs/product/contracts/1.01 at 0o000 holding BC-1.01.001.md, artifacts.next_id(root, 'contract', '1.01') mints BC-1.01.001, the id the unreadable file holds, on base and tree under both interpreters. Off the path of ordinary use: it needs a folder whose mode was taken away.",
+  "proposed_resolution": "One loop under one rule in state/artifacts.py::tree_rels. Walk with an os.scandir loop of its own, or os.walk(onerror=...), not Path.rglob. Record a folder ONCE, named alone, when its listing raises any OSError other than FileNotFoundError or NotADirectoryError, as well as when an entry's own stat refuses. gates/gate_spec.py::_unreadable_folders already tells these cases apart for the scope with lstat. The list tree_rels returns stays byte for byte the same in a readable tree. Tests through the real bin/vsdd under 3.11 and 3.14: the holdout at 0o000 makes `vsdd validate --json` exit 1 with one unreadable error naming .factory/holdout and nothing inside it. In process: next_id with contracts/1.01 at 0o000 raises ArtifactError naming the folder, and the collector given a 0o000 subfolder names it once. Break row: the listing's error swallowed again.",
+  "packages": ["G5"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-202-C2-2",
+  "origin": "co-final-product-202, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py",
+  "problem": "Caused by the fix: the allocator's new refusal is wider than its reason. next_id and _item_ids raise ArtifactError for any folder of .factory that tree_rels read past, including folders where no file of the kind or item can stand. Measured in process on the mark 641d0dfc under 3.11.17 and 3.14.10, with .factory/holdout at 0o444 and a readable contracts/1.01 holding BC-1.01.001.md. next_id(root, 'contract', '1.01') raises '.factory/holdout cannot be read: the allocator does not mint a number the files under it may already hold'. The base's 3.14.10 answered BC-1.01.002, which is correct, because kind_of puts no contract under .factory/holdout. So the message is untrue for that folder, and on 3.14 an answer the base gave correctly now refuses. The safe direction; off the path of ordinary use.",
+  "proposed_resolution": "In next_id (kind branch) and _item_ids (item branch), raise only for a refused folder where a file of the kind could stand. That is a folder that is an ancestor of, or lies inside, the fixed stem of the kind's glob (the in_kind glob for an item), so a probe path under it can answer kind_of(...) == the kind. Leave every other refused folder to validate. Tests: the holdout at 0o444 gives next_id(root, 'contract', '1.01') == 'BC-1.01.002'; contracts/1.01 at 0o444 still raises ArtifactError naming the folder. Break row: the stem test taken out.",
+  "packages": ["G5"],
+  "on_slice_path": false
+ }
+]

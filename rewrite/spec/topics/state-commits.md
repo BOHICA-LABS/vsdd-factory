@@ -30,7 +30,8 @@ per wave. Nothing is lost in between: the files are on disk.
    `partial` ([[topic:state-directory]]).
 3. Validates each changed or new file against the registry (the same check as the write hook
    [[table:artifacts]]). A file that fails is left uncommitted and reported, so something written through
-   the shell cannot slip in. It reads the changed paths through the state core's `changed_paths`
+   the shell cannot slip in. A state folder that can be listed and not entered leaves its files
+   uncommitted, and the checkpoint's own record is committed. It reads the changed paths through the state core's `changed_paths`
    helper, which passes `-uall` to `git status`, so an untracked directory is never collapsed to its
    directory name (finding S3B-state-core-3). The record kinds flush validates are its own table
    (`vsdd.state.commits.record_kinds`), and a tracked file under the record folders — the cycles tree
