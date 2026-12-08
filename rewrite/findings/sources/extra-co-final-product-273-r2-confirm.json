@@ -1,0 +1,32 @@
+[
+  {
+    "id": "co-final-product-273-r2-C1-1",
+    "origin": "co-final-product-273-r2, confirmation",
+    "severity": "major",
+    "where": "next/tests/unit/test_co_final_product_273_round.py (the four merged-world cases); next/plugins/vsdd-factory/py/vsdd/state/cycles.py::feature_survey_pending (the merged condition)",
+    "problem": "CAUSED BY THE FIX (its tests). No test checks the merged condition of feature_survey_pending over every story of the cycle. In all four merged worlds the merged story is S-9.01, which closures_list returns first (units/story.S-9.01.json sorts before story.S-9.02.json). Measured on an export of the mark c59658cb, through the queue, on test_co_final_product_273_round.py and test_fix_feature_dead_end.py: with `for closure in stories` replaced by `for closure in stories[:1]` in the predicate's `return not any(...)`, 25 passed (NOT HELD). With that break, a fast-route cycle whose first story by path is open or blocked and whose second is merged would name the survey remedy where the survey closes nothing. That is the forbidden kind of cell (W1) removes. The code is right today. For comparison, the merged condition taken out entirely is held (4 failed), and so is the row cofp273-merged-condition-taken-out.",
+    "proposed_resolution": "Add one case to next/tests/unit/test_co_final_product_273_round.py through the real bin/vsdd, as _person_close plays it. Build fde._world(tmp_path / 'merged-second', 'trivial') (S-9.01 admitted, not merged), then fde._second_story(root, cid, fde.SECOND_STORY), then fde.sbp.deliver(root, cid, fde.SECOND_STORY), then fde._block(root, cid, choice='descope'). The close with no version must exit 2 and name VERSION_REMEDY, not '/vsdd-factory:feature'. Add a row to next/tests/unit/co_final_product_273_breaks.json whose break reads the first story alone (old: the predicate's `(closure.get(\"delivery\") or {}).get(\"merged_sha\") for closure in stories\\n    )\\n\\n\\ndef _descoped_maintenance`, new: the same with `stories[:1]`), with that case as its test. Measure the row red with the breaks tool.",
+    "packages": ["W6"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-273-r2-C1-2",
+    "origin": "co-final-product-273-r2, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/cmd_cycle.py::_run (the comment above `if feature_survey_pending(inv.root, cycle):`, lines 93-99 of the mark c59658cb)",
+    "problem": "CAUSED BY THE FIX (a stale comment beside the changed predicate). The comment still says that 'between the person's `descope` (...) and the next feature survey the version remedy cannot work', and that 'the refusal names the survey, which takes the stories out and closes the cycle'. After this pass the window holds only where no story of the cycle is merged. Where a story is merged, the version remedy is printed and works once the release is approved (world m2-merged-release-approved: `--version 1.1.0` closes, exit 0). The refusal's sentence also now reads 'or names what still stands in its way'. The comment describes the round's first predicate, not the code it sits on.",
+    "proposed_resolution": "Rewrite the comment, and only the comment, in cmd_cycle.py::_run. Between the person's descope and the next feature survey, where no story of the cycle is merged (cycles.feature_survey_pending, the window's one predicate), the version remedy cannot work, so the refusal names the survey: the survey takes the stories out and closes the cycle, or names what still stands in its way. Move no code line. The row cofp273-version-remedy-again anchors on the two lines below the comment and must still stand once (tests/lint/test_breaks_rows_stand.py).",
+    "packages": ["W6"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-273-r2-C1-3",
+    "origin": "co-final-product-273-r2, confirmation (another package's file; not caused by the unit's change)",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/outcome.py (the stuck count behind `vsdd checkpoint feature`: failed_runs / _stuck_limit)",
+    "problem": "The same world, played by the report's own tool on the same tree, gave two different checkpoint answers. In play273.py's world m2-merged-and-blocked-after-survey, cell 6 is a session's `vsdd checkpoint feature --run <the second survey's run> --json` after a second feature survey. In the first play on an export of c59658cb (run while a pytest line ran beside it) it answered status 'blocked', progress false, with decisions [blocked.feature: '2 runs without a stage entry and without a decision']. A second play of the same world on the same export answered status 'done', progress true, decisions []. My play of the base 5aa55fb9 and the report's two kept plays (base and the round's mark) also answered 'done'. This unit's change touches neither the checkpoint nor the survey. It was seen once in four plays, so a timing-dependent stuck count is the likely cause; the mechanism was not measured.",
+    "proposed_resolution": "The package that owns surveys/outcome.py plays the world m2-merged-and-blocked-after-survey of U/.check/co-final-product-273-report/play273.py many times, with load beside it, and reads cell 6. If the answer moves, make the stuck count (failed_runs with `now`) give the same answer for the same records whatever the clock reads between the calls, with a test that fixes `now` on both sides of the boundary that moved it.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  }
+]

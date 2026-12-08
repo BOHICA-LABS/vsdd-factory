@@ -68,8 +68,12 @@ Closing reads the STORED status of the release decision (decision D6): the comma
 or not yet written, whose `blocked.feature` decision is stored `rejected` (the person's `descope`),
 whose every story closure is descoped and none of whose stories is merged: the cycle's whole work was
 descoped out of it, so it closes with no version too. The close does not itself take the stories out —
-the survey does — so a close typed between the person's `descope` and the next feature survey still
-asks for the version. The computed status is never read here: it would turn
+the survey does — so a close typed between the person's `descope` and the next feature survey, where
+no story of the cycle is merged — a single project's window: at a hub the survey there closes nothing
+and the version remedy stands — refuses with a remedy that works there: `the descope is settled; the
+feature survey takes the stories out and closes the cycle, or names what still stands in its way:
+/vsdd-factory:feature <request>`, `<request>` the change request the cycle record names. The computed
+status is never read here: it would turn
 `stale` with the release's own merge or tag commit. A version typed at a close these two rows permit is
 taken as any release close's: it stands in the record, and the request the record names reads `done`;
 at ORCH-504's close with no version it reads `dropped`, at D39's `done`.
@@ -92,6 +96,9 @@ holds it. The close typed with a version does not ask the clause and answers the
 base's refusal (exit 1), or the release row's close where a release decision is
 approved.
 
-Two refusals carry a remedy, each run by the refused caller: "give the released version: `vsdd cycle
-close --cycle <id> --version <version>`", and "a run is live (<workflow> <subject>); wait, or when you
-know it is gone: `vsdd lock release --force`".
+Three refusals carry a remedy, each run by the refused caller: "give the released version: `vsdd cycle
+close --cycle <id> --version <version>`"; the window's, in a single project, between the person's
+`descope` and the next feature survey, where no story of the cycle is merged: "the descope is settled;
+the feature survey takes the stories out and closes the cycle, or names what still stands in its way:
+`/vsdd-factory:feature <request>`", `<request>` the change request the cycle record names; and "a run
+is live (<workflow> <subject>); wait, or when you know it is gone: `vsdd lock release --force`".

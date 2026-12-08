@@ -1,0 +1,52 @@
+[
+  {
+    "id": "co-final-product-273-r3-C1-1",
+    "origin": "co-final-product-273-r3, confirmation",
+    "severity": "major",
+    "where": "next/tests/unit/test_co_final_product_273_round.py",
+    "problem": "No test fails when the request the sentence names is read from somewhere other than the cycle record ((X1): `<request>` is the change request the cycle record names). Break laid by hand on a scratch export of the mark: in cycles.py::feature_survey_pending, `request = str(record.get(\"request\", \"\"))` replaced by the store's first active change request (`requests_list(project, kind=\"change\", status=\"active\")[0][\"id\"]`). The four unit files of the round's line answer 45 passed. Every world the tests play holds exactly one active change request, so the record's request and the store's first active one are the same. Not caused by a wrong answer of the product: measured on the mark in y-hotfix-beside-feature (feature-1 open with CR-001 active, hotfix-1.2.1 beside it with CR-002), the close names `/vsdd-factory:feature CR-002` and that command typed closes hotfix-1.2.1 with no version. Not on the path of ordinary use (a guard missing from the tests).",
+    "proposed_resolution": "In test_co_final_product_273_round.py, add the hotfix beside an open feature cycle to test_in_every_window_world_the_command_does_what_the_sentence_promises (or give it its own case): fde._world(tmp, 'trivial') (feature-1 with CR-001 active), survey_build_project.open_hotfix(root), fde._second_story(root, hot, fde.SECOND_STORY), fde._block(root, hot, choice='descope'). Assert that the close names the hotfix record's own request (CR-002, read from cycle_read), that the command taken from the refusal and typed closes hotfix-1.2.1 with no version, and that feature-1 stays open. Add one row to co_final_product_273_breaks.json with the break above, held by that case, and measure it red with the breaks tool.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-273-r3-C1-2",
+    "origin": "co-final-product-273-r3, confirmation",
+    "severity": "major",
+    "where": "next/tests/unit/test_co_final_product_273_round.py",
+    "problem": "No test reaches the id guard of (X1): where the cycle record's `request` is not a change request's id, the predicate does not hold and the base's sentence stands. Break laid by hand on the scratch export: in cycles.py::feature_survey_pending, the lines `if not REQUEST_ID_RE.fullmatch(request): return \"\"` taken out. The round's four unit files answer 45 passed. No test plays a feature or hotfix cycle record whose `request` is a text and not a CR-<NNN> id. The cycle-record schema allows any string, so such a record can be written; the product's own cycle_open always stores an id. Not on the path of ordinary use (it needs a record written by hand).",
+    "proposed_resolution": "Add a case to test_co_final_product_273_round.py: the window's world (fde._world trivial, then fde._block descope), the cycle record's `request` rewritten by cycle_write to a text that is no id (for example 'the change'). The close with no version must answer the version sentence (VERSION_REMEDY), plain and --json, exit 2, and must not name /vsdd-factory:feature. Add one row that takes the fullmatch guard out, held by that case.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-273-r3-C1-3",
+    "origin": "co-final-product-273-r3, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/cycles.py",
+    "problem": "No test holds (X4)'s order, `the hub guard is asked last, so that a close outside the window reads no configuration`. Break laid by hand: _hub_reading asked first in feature_survey_pending again, with its catch kept. The round's four unit files answer 45 passed. With the catch in place the order cannot be seen through the command: a configuration that does not load gives the base's sentence either way. The outside case test_a_configuration_that_does_not_load_answers_the_base_outside also passes under the break of row cofp273-config-catch-taken-out (the breaks tool: `1 failed, 1 passed`; by hand, only ..._inside failed), so that row's why (`the two cases through the command fail`) overclaims: only the inside case turns. Caused by the fix's ordering without a test.",
+    "proposed_resolution": "Add an in-process case outside the window (decision open), the close run through vsdd.cli.dispatch.main as fde._person_cli runs it, with monkeypatch on vsdd.state.cycles._hub_reading (or vsdd.state.hub._config_or_none) raising AssertionError. It asserts the version sentence, so the configuration is never read outside the window. Add a row that moves the hub guard first, held by that case. Correct row cofp273-config-catch-taken-out: its why names the inside case as the one that turns, or its tests list holds that case alone.",
+    "packages": ["W6"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-273-r3-C1-4",
+    "origin": "co-final-product-273-r3, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/cycles.py",
+    "problem": "Caused by the fix: cycles._at_hub has no caller left in next/. A grep of plugins, tests and tools finds only its definition and docstring mentions; the predicate now calls the new _hub_reading. Its docstring still says the second definition beside state/worktrees.py::_at_hub stands on purpose, and feature_survey_pending's docstring still says the project is `read as :func:`_at_hub` reads it`. The result is dead code and a third reading of `at a hub` beside _hub_reading and worktrees._at_hub.",
+    "proposed_resolution": "Remove cycles._at_hub. Move its sentence on why a second definition stands beside worktrees._at_hub (False also where the configuration does not load) into _hub_reading's docstring, and name _hub_reading in feature_survey_pending's docstring. No row anchors on cycles._at_hub; tests/lint/test_breaks_rows_stand.py must stay green.",
+    "packages": ["W6"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-273-r3-C1-5",
+    "origin": "co-final-product-273-r3, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/commands/cycle-close.md",
+    "problem": "No test reads the page's last paragraph (`Three refusals carry a remedy`), which (X5) changed. Break laid by hand: that paragraph put back as the further pass wrote it, with no single-project condition and the bare `/vsdd-factory:feature`. tests/lint whole plus test_fix_feature_dead_end.py::test_the_pages_state_the_dead_end_rule and test_fix_frame_descope_pr.py::test_the_pages_name_the_two_kinds_of_the_close answer 1692 passed, 13 skipped. (X5) rules that no row anchors on that paragraph. The window's own sentence is held: reverting it un-anchors the landed row ORCH-504-cycle-close-page-sentence-reverted, which the rows lint catches.",
+    "proposed_resolution": "Either the orchestrating session rules that the page sentence needs no test (the r2 confirmer's own proposal), or the round's file gets one assertion that reads design_path('commands/cycle-close.md'). It would check that the paragraph after `Three refusals carry a remedy` holds `in a single project` and `/vsdd-factory:feature <request>`, read through design_path and never a built rewrite/spec path. Then tests/unit/test_release_tools_x3.py is run once.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  }
+]

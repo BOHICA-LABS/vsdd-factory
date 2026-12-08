@@ -1,0 +1,38 @@
+[
+  {
+    "id": "ORCH-1592",
+    "outcome": "fixed",
+    "what_was_done": "Part (b), with part (a) left to the orchestrating session's word: the window now holds only where the survey's own baseline holds. cycles.py::feature_survey_pending asks state/surveys/feature.py::baseline_of(root_of(project)) after the merged-story check (a local import; no line of surveys/feature.py moved; the read touches cycle and closure records alone, never the configuration) and answers '' where it is empty, so in y-hotfix-beside-product — the helper-built world of a hotfix cycle beside the open, unreleased product cycle c-1 (story_ready.make_project, survey_build_project.open_hotfix, fde._second_story, fde._block descope) — the close with no version answers the base's version sentence, plain and --json, exit 2, where on the mark it named /vsdd-factory:feature and the command taken from the refusal answered exit 1 `baseline_exists: no baseline exists (a release, an ingest, or an import)` (measured on base, since and mark; the confirm's play). The r3-1 outcome's sentence that this world's typed command `descopes the story and closes the cycle with no version` was wrong and is withdrawn by the measurement the confirm laid: with the fix the close names no command there, and part (a) — whether a world no product-made project stands in is a cell under (M3) — stays the orchestrating session's ruling to record. New case test_a_hotfix_beside_an_unreleased_cycle_answers_the_base builds that world and asserts the version sentence, plain and --json, exit 2; red first, the close naming the survey before the condition. New row cofp273-baseline-condition-taken-out takes the condition out and is held by that case (breaks tool: held, 1 failed). Every kept window world holds: c-1 closed at 1.0.0 in all of them, so baseline_of answers there and the sentence with the request stands unchanged; the released two-cycle worlds keep their baselines (1.0.0, 1.2.0) and the typed command still closes them.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/cycles.py; tests/unit/test_co_final_product_273_round.py::test_a_hotfix_beside_an_unreleased_cycle_answers_the_base, tests/unit/co_final_product_273_breaks.json::cofp273-baseline-condition-taken-out"
+  },
+  {
+    "id": "co-final-product-273-r3-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "The request the sentence names is now held to the cycle record by a test of its own. New case test_the_request_is_read_from_the_cycle_record: fde._world trivial (feature-1 with CR-001 active), survey_build_project.open_hotfix beside it (hotfix-1.2.1, its record naming CR-002, asserted from cycle_read), fde._second_story on the hotfix, fde._block descope; the close with no version names /vsdd-factory:feature CR-002 (the command read back from the refusal's own words, ending in the record's request), the command typed as the workflow types it closes hotfix-1.2.1 with no version, and feature-1 stays open. Red under the check's own break — the predicate reading requests_list(project, kind='change', status='active')[0]['id'] in place of the record's request, which in every one-cycle world agrees with the record (45 passed there) and in this two-active world names CR-001. New row cofp273-request-read-from-the-store lays exactly that break and is held by the case (breaks tool: held, 1 failed).",
+    "where": "next/tests/unit/test_co_final_product_273_round.py::test_the_request_is_read_from_the_cycle_record; tests/unit/co_final_product_273_breaks.json::cofp273-request-read-from-the-store"
+  },
+  {
+    "id": "co-final-product-273-r3-C1-2",
+    "outcome": "fixed",
+    "what_was_done": "The window's id guard is reached by a test. New case test_a_record_whose_request_is_no_id_answers_the_base: the window world (fde._world trivial plus fde._block descope) with the cycle record's `request` rewritten by cycle_write to 'the change' (the cycle-record schema allows any string; the product's cycle_open stores an id, so a hand-written record is the one way); the close with no version answers VERSION_REMEDY, plain and --json, exit 2, and names /vsdd-factory:feature nowhere. Red with the fullmatch guard taken out of feature_survey_pending. New row cofp273-request-id-guard-taken-out lays that break and is held by the case (breaks tool: held, 1 failed).",
+    "where": "next/tests/unit/test_co_final_product_273_round.py::test_a_record_whose_request_is_no_id_answers_the_base; tests/unit/co_final_product_273_breaks.json::cofp273-request-id-guard-taken-out"
+  },
+  {
+    "id": "co-final-product-273-r3-C1-3",
+    "outcome": "fixed",
+    "what_was_done": "The hub guard's order is held by a test. New in-process case test_outside_the_window_the_configuration_is_never_read: the world outside the window (the decision open), the close run through vsdd.cli.dispatch.main as fde._person_cli runs it, with monkeypatch setting vsdd.state.cycles._hub_reading to raise AssertionError; the close answers the version sentence — the configuration is never read outside the window. Red with the hub guard moved before the window's own conditions (then _hub_reading is asked with the decision open and the case explodes). New row cofp273-hub-guard-asked-first lays that break and is held by the case (breaks tool: held, 1 failed). Row cofp273-config-catch-taken-out corrected: its why now names the inside case as the one that turns — the breaks tool reads `1 failed, 1 passed` for it (the outside case never reaches the hub guard, the guard asked last).",
+    "where": "next/tests/unit/test_co_final_product_273_round.py::test_outside_the_window_the_configuration_is_never_read; tests/unit/co_final_product_273_breaks.json::cofp273-hub-guard-asked-first, cofp273-config-catch-taken-out"
+  },
+  {
+    "id": "co-final-product-273-r3-C1-4",
+    "outcome": "fixed",
+    "what_was_done": "Dead code taken out: cycles._at_hub is removed (its only caller had been replaced by _hub_reading in the r3 fix). Its sentence on why a second definition of `at a hub` stands beside state/worktrees._at_hub (False also where the configuration does not load, answered as None there) moved into _hub_reading's docstring, and feature_survey_pending's docstring now names _hub_reading where it said the project is `read as :func:`_at_hub` reads it`. No row anchors on cycles._at_hub (the config-catch row anchors on _hub_reading's try/except, which stands); tests/lint/test_breaks_rows_stand.py green; ruff default and --select F821,F822 green on the file.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/cycles.py"
+  },
+  {
+    "id": "co-final-product-273-r3-C1-5",
+    "outcome": "fixed",
+    "what_was_done": "The page's last paragraph is now read by a test. New case test_the_pages_last_paragraph_carries_the_single_project_condition reads design_path('commands/cycle-close.md') and asserts the paragraph after `Three refusals carry a remedy` holds `in a single project` and `/vsdd-factory:feature <request>` — the form (X5) gave it. The page itself did not move this round (6578 bytes, as r3-1 left it); the paragraph already carries both strings. tests/unit/test_release_tools_x3.py run once after the new test (played whole: passed). No row anchors on the paragraph, as (X5) rules.",
+    "where": "next/tests/unit/test_co_final_product_273_round.py::test_the_pages_last_paragraph_carries_the_single_project_condition"
+  }
+]

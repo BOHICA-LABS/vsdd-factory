@@ -31,6 +31,12 @@ _VERSION_REMEDY = (
     "give the released version: vsdd cycle close --cycle <id> --version <version>"
 )
 
+_SURVEY_REMEDY = (
+    "the descope is settled; the feature survey takes the stories out "
+    "and closes the cycle, or names what still stands in its way: "
+    "/vsdd-factory:feature"
+)
+
 _LIVE_REMEDY = (
     "a run is live ({workflow} {subject}); wait, or when you know it is gone: "
     "vsdd lock release --force"
@@ -54,7 +60,7 @@ def _run(inv, args: argparse.Namespace) -> Reply:
     inv.require_person("cycle close")
     from .cycles import (
         _check_cycle_id, cycle_close, cycle_dropped, cycle_read, cycles_open,
-        cycles_unfinished,
+        cycles_unfinished, feature_survey_pending,
     )
 
     cycle = args.cycle or ""
@@ -84,6 +90,19 @@ def _run(inv, args: argparse.Namespace) -> Reply:
     # without a version — it was never released, so the close records none
     # (WR-survey-plan-18). The rule's one home is cycles.cycle_dropped.
     if not record.get("closed") and not args.version and not cycle_dropped(inv.root, cycle):
+        # fix-feature-dead-end-C2-3: between the person's `descope` (the
+        # blocked.feature decision stored rejected on a fast or unrouted
+        # feature route) and the next feature survey, where no story of the
+        # cycle is merged (cycles.feature_survey_pending, the window's one
+        # predicate), the version remedy cannot work — the release
+        # checkpoint has no approved decision — so the refusal names the
+        # survey with the change request the cycle record names (the
+        # predicate's answer), which takes the stories out and closes the
+        # cycle or names what still stands in its way
+        # (co-final-product-273-r3, ORCH-1592). Beside _descoped_feature.
+        request = feature_survey_pending(inv.root, cycle)
+        if request:
+            raise Refuse(f"{cycle} is open; {_SURVEY_REMEDY} {request}")
         raise Refuse(f"{cycle} is open; {_VERSION_REMEDY}")
     if not _closable(inv, cycle, record, version=args.version or ""):
         return _refused(

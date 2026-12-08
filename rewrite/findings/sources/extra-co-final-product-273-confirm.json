@@ -1,0 +1,32 @@
+[
+  {
+    "id": "co-final-product-273-C1-1",
+    "origin": "co-final-product-273, confirmation",
+    "severity": "major",
+    "where": "next/tests/unit/fix_feature_dead_end_breaks.json (row ORCH-504-cycle-close-page-sentence-reverted); rewrite/spec/commands/cycle-close.md",
+    "problem": "CAUSED BY THE FIX. The page sentence the entry asked to change is the anchor of a landed row that is not on this unit's lines. The row is ORCH-504-cycle-close-page-sentence-reverted in next/tests/unit/fix_feature_dead_end_breaks.json. Its old ends '... the next feature survey still\\nasks for the version. The computed status is never read here: it would turn', and that text now stands 0 times in cycle-close.md. So tests/lint/test_breaks_rows_stand.py::test_every_row_of_every_table_stands_once fails. Measured: the round's pytest set, run through the queue, ended '1 failed, 1721 passed, 13 skipped'. `tools/check.py static` ended '30/30 checks passed', then its pytest leg '1 failed, 1688 passed, 13 skipped, 1 deselected', then 'check: static failed'. The fixer named the row in its outcome record. But the table is not on co-final-product-273's lines in wave-3/paths.txt, so no fixer of this unit can re-anchor it.",
+    "proposed_resolution": "Re-anchor the row's old on the page's new paragraph, from \"`drop`; or — ORCH-504 — a cycle of the feature workflow, kind\" through \"closes the cycle: /vsdd-factory:feature`. The computed status is never read here: it would turn\". Keep its new ('`drop`. The computed status is never read here: it would turn'), its id, its why and its tests as they are. Measured in a scratch clone of the mark: that old stands once in the page, and test_fix_feature_dead_end.py::test_the_pages_state_the_dead_end_rule fails on it, so the row stays held. Re-cut it on the page's final wording if C2-3's next pass or C1-3 changes the paragraph again. The orchestrating session either gives co-final-product-273 a hunk line for next/tests/unit/fix_feature_dead_end_breaks.json in wave-3/paths.txt or makes the re-anchoring at the join. Then tests/lint/test_breaks_rows_stand.py and `tools/check.py static` pass.",
+    "packages": ["W6"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-273-C1-2",
+    "origin": "co-final-product-273, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/cycles.py (feature_survey_pending); next/tests/unit/test_co_final_product_273_round.py",
+    "problem": "CAUSED BY THE FIX (its tests). No test holds the route guard or the kind guard of the new predicate feature_survey_pending. Measured in a scratch clone of the mark, running test_co_final_product_273_round.py and test_fix_feature_dead_end.py through the queue: (1) Remove the predicate's two route lines ('if str(record.get(\"route\", \"\") or \"\") not in (\"\", \"trivial\", \"bugfix\", \"hotfix\"):' and its 'return False'): 19 passed. With that break, a standard-route feature cycle whose blocked.feature is stored rejected would name the survey remedy, though on a standard route the survey takes no story out (test_a_standard_route_rejected_decision_changes_nothing). On the fix that world answers exit 2 'feature-1 is open; give the released version: ...' through the real command, as the base does, but nothing pins it. (2) Replace the kind guard with 'if record is None: return False': 19 passed. No hotfix-kind cycle in the window is played through the command. The decision-status check is held (2 tests fail on 'return True'). The predicate also repeats the kind, route and decision head of _descoped_feature: a second definition that agrees today. It is kept apart only so that the landed rows anchored on _descoped_feature still apply.",
+    "proposed_resolution": "Add two cases to next/tests/unit/test_co_final_product_273_round.py, each through the real bin/vsdd as _person_close plays it. (a) fde._world(route='standard') with fde._block(descope): `cycle close --cycle <id> --json` exits 2, names 'give the released version' and not '/vsdd-factory:feature'. (b) A hotfix-kind cycle on a fast route with blocked.feature settled descope and no survey yet (the hotfix worlds of tests/unit/test_fix_frame_descope_pr.py): the close names the survey remedy. Add two rows to next/tests/unit/co_final_product_273_breaks.json. One takes the route guard out of feature_survey_pending, held by (a). One narrows the kind tuple to \"feature\" alone, held by (b). Anchor each row on lines that stand once, for example from '    record = cycle_read(project, cycle)\\n    if record is None or str(record.get(\"kind\", \"\"))' (in _descoped_feature a comment line stands between those two lines). Measure each row red with the breaks tool. Since C2-3's narrowing rewrites this function, make these cases on its final text.",
+    "packages": ["W6"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-273-C1-3",
+    "origin": "co-final-product-273, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/commands/cycle-close.md (the last paragraph, 'Two refusals carry a remedy')",
+    "problem": "CAUSED BY THE FIX. The page's list of remedies is now stale. It still says 'Two refusals carry a remedy, each run by the refused caller: \"give the released version: `vsdd cycle close --cycle <id> --version <version>`\", and \"a run is live (<workflow> <subject>); wait, or when you know it is gone: `vsdd lock release --force`\"'. The window's refusal now carries a third remedy, 'the descope is settled; the feature survey takes the stories out and closes the cycle: /vsdd-factory:feature', which the person runs and which the list does not name.",
+    "proposed_resolution": "In cycle-close.md's last paragraph write 'Three refusals carry a remedy, each run by the refused caller:'. List the version remedy, then the window's (\"between the person's `descope` and the next feature survey: `the descope is settled; the feature survey takes the stories out and closes the cycle: /vsdd-factory:feature`\"), then the live-run remedy. Where C2-3's narrowing changes when the window refusal is given, the list follows the narrowed window. It is a page sentence, so it needs no test. Run spec_lint, `tools/build.py --check` and `tools/check.py static` (spec_literals_are_the_generated_set) after it. Re-cut the row of C1-1 if the paragraph it anchors moves.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  }
+]

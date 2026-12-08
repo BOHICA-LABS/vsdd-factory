@@ -1,0 +1,8 @@
+[
+  {
+    "id": "co-final-product-273-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "A tests-only repair by the fork that took the round's report (2026-12-07), by the fork procedure for a small tests-only repair: the landed row ORCH-504-cycle-close-page-sentence-reverted of next/tests/unit/fix_feature_dead_end_breaks.json anchored its old on the sentence of rewrite/spec/commands/cycle-close.md that the round's entry changed ('... the next feature survey still asks for the version'), so its old stood 0 times and tests/lint/test_breaks_rows_stand.py was red. The row's old is cut again on the page's sentence as it stands on the round's mark ('... the next feature survey refuses with a remedy that works there: `the descope is settled; the feature survey takes the stories out and closes the cycle: /vsdd-factory:feature`. The computed status is never read here: it would turn'); its id, new, tests and why stand word for word (the why is still true: the break takes the whole ORCH-504 clause off the page). One line of the table moved (1 added, 1 removed); no other row, no test file, no product line and no page moved. Measured by hand in an export of the mark: with the row's break laid on the page tests/unit/test_fix_feature_dead_end.py::test_the_pages_state_the_dead_end_rule fails at its first assertion on the close page; unbroken it passes; the rows lint reads 4 passed with the repaired table and 1 failed, 3 passed with the table as it stood.",
+    "where": "next/tests/unit/fix_feature_dead_end_breaks.json (the row ORCH-504-cycle-close-page-sentence-reverted, its old alone)"
+  }
+]

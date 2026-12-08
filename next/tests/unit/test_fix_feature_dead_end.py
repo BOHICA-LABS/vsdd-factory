@@ -258,7 +258,19 @@ def test_the_persons_close_after_the_descope_refuses_until_a_survey_ran(tmp_path
     code, data, err = _person_cli(root, "cycle", "close", "--cycle", cid,
                                   "--json")
     assert code == 2, (code, data, err)
-    assert "give the released version" in str(data.get("error", "")), data
+    # fix-feature-dead-end-C2-3: in the window between the person's
+    # `descope` and the next feature survey the refusal names the remedy
+    # that works there — the feature survey with the cycle's own request
+    # (co-final-product-273-r3) — no longer the version, whose
+    # command the release checkpoint refuses. (The assertion this one
+    # replaced read `"give the released version" in ...`, the base's
+    # version remedy, in this window dead.)
+    assert ("the descope is settled; the feature survey takes the stories "
+            "out and closes the cycle, or names what still stands in its "
+            "way: /vsdd-factory:feature "
+            + str((cycle_read(root, cid) or {}).get("request", ""))
+            in str(data.get("error", ""))), data
+    assert "give the released version" not in str(data.get("error", "")), data
     closure = closure_read(root, cid, "story", STORY) or {}
     assert closure.get("state") == "open", closure
     assert closure.get("descoped", "") == "", closure
@@ -295,7 +307,15 @@ def test_the_close_refuses_while_a_second_story_is_not_descoped(tmp_path):
     code, data, err = _person_cli(root, "cycle", "close", "--cycle", cid,
                                   "--json")
     assert code == 2, (code, data, err)
-    assert "give the released version" in str(data.get("error", "")), data
+    # the second story not descoped yet: still C2-3's window, the refusal
+    # naming the survey that closes the cycle once the kept story is out,
+    # the cycle's own request behind the command
+    # (co-final-product-273-r3), read from the world's cycle record
+    assert ("the descope is settled; the feature survey takes the stories "
+            "out and closes the cycle, or names what still stands in its "
+            "way: /vsdd-factory:feature "
+            + str((cycle_read(root, cid) or {}).get("request", ""))
+            in str(data.get("error", ""))), data
     second = closure_read(root, cid, "story", SECOND_STORY) or {}
     assert second.get("state") == "open", second
     assert second.get("descoped", "") == "", second
@@ -603,6 +623,11 @@ def test_the_pages_state_the_dead_end_rule(tmp_path):
     cycles_page = design_path("topics/cycles.md").read_text(encoding="utf-8")
     assert "descoped" in cycles_page, cycles_page
     assert "no version" in cycles_page, cycles_page
+    # ORCH-1484: the phrase of the breaks row
+    # ORCH-504-cycles-page-sentence-reverted that stands nowhere else on
+    # the page, so the row's break — the paragraph taken out — turns this
+    # case red and the row holds
+    assert "the feature survey closes the cycle itself" in cycles_page, cycles_page
 
     request_page = design_path("artifacts/change-request.md").read_text(
         encoding="utf-8")

@@ -1,0 +1,32 @@
+[
+  {
+    "id": "co-final-product-273-r2-C2-1",
+    "origin": "co-final-product-273-r2, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/cycles.py (::feature_survey_pending, the hub guard asked first; ::_at_hub)",
+    "problem": "CAUSED BY THE FIX (d567c5cf, the hub guard). feature_survey_pending now asks _at_hub before anything else, and _at_hub reads the configuration through state/hub.py::_config_or_none, which raises ConfigError when .factory/factory.toml does not load. So every close with no version that is not dropped reads the configuration, outside the window too, on a path where the base read none. Measured through the real bin/vsdd (a pty on stdin, a scratch HOME) on one export of the base 5aa55fb9 and one of the mark d567c5cf. World: fde._world(trivial), no decision (outside the window), with '\\n[this is not toml\\n' appended to .factory/factory.toml. Base: `vsdd cycle close --cycle feature-1 --json` exits 2 with 'feature-1 is open; give the released version: vsdd cycle close --cycle <id> --version <version>'. Mark: exit 2 with '<root>/.factory/factory.toml: invalid TOML: Expected ']' at the end of a table declaration (at line 142, column 7)'. The plain form moves the same way, and so does the same world with descope settled. The exit status, the JSON key set {ok, error} and the close typed with a version (exit 1, no approved release decision) do not move. Outside the window, then, the answer is no longer the base's byte for byte. The helper is also a second definition of the 'at a hub' predicate beside state/worktrees.py::_at_hub: that one answers False where no factory.toml stands and raises WorktreeError where one does not load. Not on the path of ordinary use: the world needs a factory.toml that does not load.",
+    "proposed_resolution": "In cycles.py::feature_survey_pending, ask the hub guard last, only where the window would otherwise hold: compute the merged condition, then `return pending and not _at_hub(project)`. In cycles.py::_at_hub, answer False where the configuration does not load (catch the ConfigError that hub._config_or_none raises), so the close falls back to the base's version remedy. Add two cases to next/tests/unit/test_co_final_product_273_round.py through the real bin/vsdd, as _person_close plays it. First: fde._world(tmp_path / 'cfg', 'trivial') with no decision and the factory.toml made invalid TOML; the close with no version must exit 2 and name VERSION_REMEDY, plain and --json. Second: the same world with fde._block(descope), with the same answer. Add a row to co_final_product_273_breaks.json whose break takes the catch out, with those cases as its tests, and re-cut the old of cofp273-hub-guard-taken-out where the guard moves. Measure both rows red with the breaks tool. The alternative is for the orchestrating session to rule the configuration's own error the right answer there and to write it on rewrite/spec/commands/cycle-close.md; then no line moves.",
+    "packages": ["W6"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-273-r2-C2-2",
+    "origin": "co-final-product-273-r2, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/commands/cycle-close.md (the last paragraph, 'Three refusals carry a remedy')",
+    "problem": "CAUSED BY THE FIX (d567c5cf, the hub guard): a page sentence the fix left incomplete. The window sentence of the ORCH-504 paragraph now says the window is 'a single project's window: at a hub the survey there closes nothing and the version remedy stands'. The last paragraph still gives the window's remedy as the refusal 'between the person's `descope` and the next feature survey, where no story of the cycle is merged', without the single-project condition. In a hub world that meets that condition (measured: make_hub, member story S-1.01 with repo: api admitted to a trivial-route feature cycle, descope settled), the close answers the version remedy and not the window's.",
+    "proposed_resolution": "In the last paragraph of rewrite/spec/commands/cycle-close.md, word the window's remedy as the ORCH-504 paragraph words it: 'the window's, in a single project, between the person's `descope` and the next feature survey, where no story of the cycle is merged: ...'. It is a page sentence and needs no test; no row anchors on that paragraph. Run spec_lint, build.py --check and check.py static after it, and give wc -c of the page before and after.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-273-r2-C2-3",
+    "origin": "co-final-product-273-r2, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/fix_feature_dead_end_breaks.json (row ORCH-504-cycle-close-page-sentence-reverted)",
+    "problem": "CAUSED BY THE FIX (d567c5cf, the re-cut of the landed row's old). The re-cut old now ends 'it would turn\\n', but the row's new still ends 'it would turn' with no line break. On `since` and on c59658cb the old ended without one. Laid on the page, the break therefore also joins two lines: the reverted page reads '... it would turn`stale` with the release's own merge or tag commit'. That is more than the why describes ('the close page's D39 sentence loses the descoped fast route'). The row still holds: test_the_pages_state_the_dead_end_rule turns red, by the breaks tool and by hand. Without the trailing line break the old still stands once on the page (counted).",
+    "proposed_resolution": "Drop the trailing '\\n' from the row's old, so that it ends 'The computed status is never read here: it would turn' as the new does; leave the id, file, new, why and tests as they are. Then run tests/lint/test_breaks_rows_stand.py (the old must stand once) and the landed table whole with the breaks tool (16 of 16 held).",
+    "packages": ["S3"],
+    "on_slice_path": false
+  }
+]

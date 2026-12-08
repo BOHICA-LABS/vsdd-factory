@@ -1,0 +1,231 @@
+[
+  {
+    "id": "cofp273-version-remedy-again",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/cmd_cycle.py",
+    "old": "        request = feature_survey_pending(inv.root, cycle)\n        if request:\n            raise Refuse(f\"{cycle} is open; {_SURVEY_REMEDY} {request}\")\n",
+    "new": "        request = feature_survey_pending(inv.root, cycle)\n        if request:\n            raise Refuse(f\"{cycle} is open; {_VERSION_REMEDY}\")\n",
+    "tests": [
+      "tests/unit/test_fix_feature_dead_end.py::test_the_persons_close_after_the_descope_refuses_until_a_survey_ran",
+      "tests/unit/test_co_final_product_273_round.py::test_the_close_in_the_descope_window_names_the_feature_survey"
+    ],
+    "why": "the version remedy again in the window between the person's descope and the next feature survey, where it cannot work: the close right after the descope refuses naming the version whose command the release checkpoint refuses, and both cases fail"
+  },
+  {
+    "id": "cofp273-merged-condition-taken-out",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/cycles.py",
+    "old": "    stories = [\n        closure for closure in closures_list(project, cycle)\n        if closure.get(\"workflow\") == \"story\"\n    ]\n    if any(\n        (closure.get(\"delivery\") or {}).get(\"merged_sha\") for closure in stories\n    ):\n        return \"\"\n",
+    "new": "    stories = [\n        closure for closure in closures_list(project, cycle)\n        if closure.get(\"workflow\") == \"story\"\n    ]\n    if False:\n        return \"\"\n",
+    "tests": [
+      "tests/unit/test_co_final_product_273_round.py::test_a_merged_story_alone_names_the_version",
+      "tests/unit/test_co_final_product_273_round.py::test_a_merged_and_a_blocked_story_names_the_version_before_the_survey",
+      "tests/unit/test_co_final_product_273_round.py::test_a_merged_and_a_blocked_story_names_the_version_after_the_surveys_checkpoint",
+      "tests/unit/test_co_final_product_273_round.py::test_with_the_release_approved_the_version_closes_and_no_version_names_it"
+    ],
+    "why": "the merged condition out of cycles.feature_survey_pending: the predicate reads no story again, so in the merged worlds the close with no version names the survey that closes nothing there — the report's fifteen forbidden cells — and the four merged cases fail"
+  },
+  {
+    "id": "cofp273-route-guard-taken-out",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/cycles.py",
+    "old": "    record = cycle_read(project, cycle)\n    if record is None or str(record.get(\"kind\", \"\")) not in (\"feature\", \"hotfix\"):\n        return \"\"\n    if str(record.get(\"route\", \"\") or \"\") not in (\"\", \"trivial\", \"bugfix\", \"hotfix\"):\n        return \"\"\n",
+    "new": "    record = cycle_read(project, cycle)\n    if record is None or str(record.get(\"kind\", \"\")) not in (\"feature\", \"hotfix\"):\n        return \"\"\n    if False:\n        return \"\"\n",
+    "tests": [
+      "tests/unit/test_co_final_product_273_round.py::test_a_standard_route_names_the_version"
+    ],
+    "why": "the route guard out of cycles.feature_survey_pending: a standard route whose blocked.feature decision is stored rejected would name the survey remedy, though the survey takes no story out on a standard route, and the standard-route case through the command fails"
+  },
+  {
+    "id": "cofp273-kind-guard-narrowed",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/cycles.py",
+    "old": "    record = cycle_read(project, cycle)\n    if record is None or str(record.get(\"kind\", \"\")) not in (\"feature\", \"hotfix\"):\n",
+    "new": "    record = cycle_read(project, cycle)\n    if record is None or str(record.get(\"kind\", \"\")) != \"feature\":\n",
+    "tests": [
+      "tests/unit/test_co_final_product_273_round.py::test_a_hotfix_kind_cycle_in_the_window_names_the_survey"
+    ],
+    "why": "the kind guard narrowed to feature alone: a cycle of kind hotfix in the window would be left to the version remedy, though the feature survey's survey_begin opens the hotfix kind and takes its stories out, and the hotfix-kind cases through the command fail"
+  },
+  {
+    "id": "cofp273-merged-condition-reads-the-first-story-alone",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/cycles.py",
+    "old": "    if any(\n        (closure.get(\"delivery\") or {}).get(\"merged_sha\") for closure in stories\n    ):\n",
+    "new": "    if any(\n        (closure.get(\"delivery\") or {}).get(\"merged_sha\") for closure in stories[:1]\n    ):\n",
+    "tests": [
+      "tests/unit/test_co_final_product_273_round.py::test_a_merged_second_story_names_the_version"
+    ],
+    "why": "the merged condition read of the first story alone: a fast-route cycle whose first story by path is open and whose second is merged would name the survey where the survey closes nothing — the cycle goes on to its release — and the merged-second case through the command fails"
+  },
+  {
+    "id": "cofp273-hub-guard-taken-out",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/cycles.py",
+    "old": "    hub = _hub_reading(project)\n    if hub is None or hub:\n        return \"\"\n",
+    "new": "    hub = _hub_reading(project)\n    if False:\n        return \"\"\n",
+    "tests": [
+      "tests/unit/test_co_final_product_273_round.py::test_at_a_hub_the_close_answers_the_version"
+    ],
+    "why": "the hub guard out of cycles.feature_survey_pending: at a hub the close would name the survey remedy though the survey there refuses the member's real story worktree and closes nothing, and the hub case through the command fails"
+  },
+  {
+    "id": "cofp273-request-out-of-the-sentence",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/cmd_cycle.py",
+    "old": "            raise Refuse(f\"{cycle} is open; {_SURVEY_REMEDY} {request}\")\n",
+    "new": "            raise Refuse(f\"{cycle} is open; {_SURVEY_REMEDY}\")\n",
+    "tests": [
+      "tests/unit/test_fix_feature_dead_end.py::test_the_persons_close_after_the_descope_refuses_until_a_survey_ran",
+      "tests/unit/test_fix_feature_dead_end.py::test_the_close_refuses_while_a_second_story_is_not_descoped",
+      "tests/unit/test_co_final_product_273_round.py::test_the_command_the_close_names_closes_the_two_cycle_world"
+    ],
+    "why": "the request taken out of the sentence (co-final-product-273-r3, ORCH-1592): the close names the bare command again, which typed as named answers `no request to take` and closes nothing in the two-cycle state the product itself makes, and the sentence-whole cases fail"
+  },
+  {
+    "id": "cofp273-config-catch-taken-out",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/cycles.py",
+    "old": "    try:\n        config = _config_or_none(root_of(project))\n    except ConfigError:\n        return None\n",
+    "new": "    try:\n        config = _config_or_none(root_of(project))\n    except ConfigError:\n        raise\n",
+    "tests": [
+      "tests/unit/test_co_final_product_273_round.py::test_a_configuration_that_does_not_load_answers_the_base_outside",
+      "tests/unit/test_co_final_product_273_round.py::test_a_configuration_that_does_not_load_answers_the_base_inside"
+    ],
+    "why": "the catch out of cycles._hub_reading: the configuration's own error stands in the version sentence's place again inside the window, and the inside case through the command fails (the outside case never reaches the hub guard, the hub guard asked last)"
+  },
+  {
+    "id": "cofp273-request-read-from-the-store",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/cycles.py",
+    "old": "    request = str(record.get(\"request\", \"\"))\n",
+    "new": "    from .requests import requests_list\n    request = str(requests_list(project, kind=\"change\", status=\"active\")[0][\"id\"])\n",
+    "tests": [
+      "tests/unit/test_co_final_product_273_round.py::test_the_request_is_read_from_the_cycle_record"
+    ],
+    "why": "the request read from the store's first active change request instead of the cycle record (co-final-product-273-r3-C1-1): in every one-cycle world the two readings agree, and in the two-active world the close names CR-001 where the record names CR-002, so the command the refusal names does not carry the record's request and the two-active case fails"
+  },
+  {
+    "id": "cofp273-request-id-guard-taken-out",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/cycles.py",
+    "old": "    request = str(record.get(\"request\", \"\"))\n    if not REQUEST_ID_RE.fullmatch(request):\n        return \"\"\n",
+    "new": "    request = str(record.get(\"request\", \"\"))\n    if False:\n        return \"\"\n",
+    "tests": [
+      "tests/unit/test_co_final_product_273_round.py::test_a_record_whose_request_is_no_id_answers_the_base"
+    ],
+    "why": "the id guard out of cycles.feature_survey_pending (co-final-product-273-r3-C1-2): a cycle record whose `request` is a text and no change request's id would name the survey remedy where the record names no request to type, and the no-id case through the command fails"
+  },
+  {
+    "id": "cofp273-baseline-condition-taken-out",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/cycles.py",
+    "old": "    if not baseline_of(root_of(project)):\n        return \"\"\n",
+    "new": "    if False:\n        return \"\"\n",
+    "tests": [
+      "tests/unit/test_co_final_product_273_round.py::test_a_hotfix_beside_an_unreleased_cycle_answers_the_base"
+    ],
+    "why": "the baseline condition out of cycles.feature_survey_pending (ORCH-1592): where the project holds no baseline the survey typed as named refuses `baseline_exists` and closes nothing, so the close must answer the base's version sentence, and the unreleased-beside-hotfix case through the command fails"
+  },
+  {
+    "id": "cofp273-hub-guard-asked-first",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/cycles.py",
+    "old": "    record = cycle_read(project, cycle)\n    if record is None or str(record.get(\"kind\", \"\")) not in (\"feature\", \"hotfix\"):\n        return \"\"\n",
+    "new": "    hub = _hub_reading(project)\n    if hub is None or hub:\n        return \"\"\n    record = cycle_read(project, cycle)\n    if record is None or str(record.get(\"kind\", \"\")) not in (\"feature\", \"hotfix\"):\n        return \"\"\n",
+    "tests": [
+      "tests/unit/test_co_final_product_273_round.py::test_outside_the_window_the_configuration_is_never_read"
+    ],
+    "why": "the hub guard asked before the window's own conditions (co-final-product-273-r3-C1-3): a close outside the window reads the configuration again, and the in-process case with _hub_reading set to raise fails"
+  },
+  {
+    "id": "cofp273-baseline-condition-reads-the-last-release-alone",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/cycles.py",
+    "old": "    if not baseline_of(root_of(project)):\n        return \"\"\n",
+    "new": "    from .surveys.feature import _last_release\n\n    if not _last_release(root_of(project))[0]:\n        return \"\"\n",
+    "tests": [
+      "tests/unit/test_co_final_product_273_round.py::test_the_window_holds_on_an_ingest_baseline"
+    ],
+    "why": "the baseline condition narrowed to the last release (co-final-product-273-r3-C2-1): on an ingest baseline, where no closed cycle holds a version, the close answers the version sentence in the window, and the ingest case through the command fails"
+  },
+  {
+    "id": "cofp273-baseline-condition-reads-the-newest-closed-cycle-alone",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/cycles.py",
+    "old": "    if not baseline_of(root_of(project)):\n        return \"\"\n",
+    "new": "    from .surveys.feature import _closed_newest, _standing_baseline\n\n    _newest = _closed_newest(root_of(project))\n    if not ((_newest and str(_newest[0].get(\"version\", \"\") or \"\"))\n            or _standing_baseline(root_of(project))):\n        return \"\"\n",
+    "tests": [
+      "tests/unit/test_co_final_product_273_round.py::test_the_window_holds_on_a_release_between_cycles_closed_with_no_version"
+    ],
+    "why": "the baseline condition narrowed to the newest closed cycle's own version, else the standing baseline (the independent reviewer's first look at the repair of co-final-product-273-r3-C2-1): in a released project whose newest closed cycle holds no version the close answers the version sentence in the window, whose typed command is refused, and the case of a release between two cycles closed with no version fails at its second window"
+  },
+  {
+    "id": "cofp273-baseline-condition-reads-the-oldest-closed-cycle-alone",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/cycles.py",
+    "old": "    if not baseline_of(root_of(project)):\n        return \"\"\n",
+    "new": "    from .surveys.feature import _closed_newest, _standing_baseline\n\n    _closed = _closed_newest(root_of(project))\n    if not ((_closed and str(_closed[-1].get(\"version\", \"\") or \"\"))\n            or _standing_baseline(root_of(project))):\n        return \"\"\n",
+    "tests": [
+      "tests/unit/test_co_final_product_273_round.py::test_the_window_holds_on_a_release_between_cycles_closed_with_no_version"
+    ],
+    "why": "the baseline condition narrowed to the oldest closed cycle's own version, else the standing baseline (the class walked for the repair's further form): where the oldest closed cycle holds no version and a later one was released the close answers the version sentence in the window, and the same case fails at its first window"
+  },
+  {
+    "id": "cofp273-baseline-condition-leaves-the-import-out",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/cycles.py",
+    "old": "    if not baseline_of(root_of(project)):\n        return \"\"\n",
+    "new": "    from .surveys.feature import _last_release, _standing_baseline\n\n    if not (_last_release(root_of(project))[0]\n            or _standing_baseline(root_of(project)) == \"ingest\"):\n        return \"\"\n",
+    "tests": [
+      "tests/unit/test_co_final_product_273_round.py::test_the_window_holds_on_a_standing_import_with_no_closed_cycle"
+    ],
+    "why": "the baseline condition counting a release and a standing ingest alone (the independent reviewer's first look at the repair of co-final-product-273-r3-C2-1): on a standing import the close answers the version sentence in the window, whose typed command is refused, and the import case through the command fails"
+  },
+  {
+    "id": "cofp273-baseline-condition-leaves-the-ingest-out",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/cycles.py",
+    "old": "    if not baseline_of(root_of(project)):\n        return \"\"\n",
+    "new": "    from .surveys.feature import _last_release, _standing_baseline\n\n    if not (_last_release(root_of(project))[0]\n            or _standing_baseline(root_of(project)) == \"import\"):\n        return \"\"\n",
+    "tests": [
+      "tests/unit/test_co_final_product_273_round.py::test_the_window_holds_on_a_standing_ingest_with_no_closed_cycle",
+      "tests/unit/test_co_final_product_273_round.py::test_the_window_holds_on_an_ingest_baseline"
+    ],
+    "why": "the baseline condition counting a release and a standing import alone (the class walked for the repair's further form): on a standing ingest the close answers the version sentence in the window, and the two ingest cases through the command fail"
+  },
+  {
+    "id": "cofp273-baseline-condition-asks-a-closed-cycle-first",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/cycles.py",
+    "old": "    if not baseline_of(root_of(project)):\n        return \"\"\n",
+    "new": "    from .surveys.feature import _closed_newest\n\n    if not _closed_newest(root_of(project)) or not baseline_of(root_of(project)):\n        return \"\"\n",
+    "tests": [
+      "tests/unit/test_co_final_product_273_round.py::test_the_window_holds_on_a_standing_import_with_no_closed_cycle",
+      "tests/unit/test_co_final_product_273_round.py::test_the_window_holds_on_a_standing_ingest_with_no_closed_cycle"
+    ],
+    "why": "the baseline asked only where a closed cycle stands (the class walked for the repair's further form): in a project that holds no closed cycle, the shape an import or an ingest leaves, the close answers the version sentence in the window, and the two cases with no closed cycle fail"
+  },
+  {
+    "id": "cofp273-route-guard-leaves-the-bugfix-route-out",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/cycles.py",
+    "old": "    if str(record.get(\"route\", \"\") or \"\") not in (\"\", \"trivial\", \"bugfix\", \"hotfix\"):\n        return \"\"\n",
+    "new": "    if str(record.get(\"route\", \"\") or \"\") not in (\"\", \"trivial\", \"hotfix\"):\n        return \"\"\n",
+    "tests": [
+      "tests/unit/test_co_final_product_273_round.py::test_the_window_holds_on_the_bugfix_route"
+    ],
+    "why": "the route guard leaving the bugfix route out (the class walked for the repair's further form): a feature cycle on the bugfix route in the window gets the version sentence, whose typed command is refused, and the bugfix case through the command fails"
+  },
+  {
+    "id": "cofp273-store-refusal-of-the-decision-read-not-caught",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/cycles.py",
+    "old": "    try:\n        blocked = decision_read(project, f\"blocked.feature@{cycle}\")\n    except StoreRefused:\n        return \"\"\n    if str(blocked.get(\"status\", \"\")) != \"rejected\":\n        return \"\"\n    stories = [\n",
+    "new": "    try:\n        blocked = decision_read(project, f\"blocked.feature@{cycle}\")\n    except StoreRefused:\n        raise\n    if str(blocked.get(\"status\", \"\")) != \"rejected\":\n        return \"\"\n    stories = [\n",
+    "tests": [
+      "tests/unit/test_co_final_product_273_round.py::test_a_cycle_with_no_blocked_decision_answers_the_base"
+    ],
+    "why": "the store's refusal of a decision that is not there no longer caught (the class walked for the repair's further form): for a fast-route feature cycle that holds no blocked.feature decision the close with no version answers the factory's internal error in the version sentence's place, exit 2, and the case with no decision fails"
+  },
+  {
+    "id": "cofp273-approved-blocked-decision-counted",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/cycles.py",
+    "old": "    try:\n        blocked = decision_read(project, f\"blocked.feature@{cycle}\")\n    except StoreRefused:\n        return \"\"\n    if str(blocked.get(\"status\", \"\")) != \"rejected\":\n        return \"\"\n    stories = [\n",
+    "new": "    try:\n        blocked = decision_read(project, f\"blocked.feature@{cycle}\")\n    except StoreRefused:\n        return \"\"\n    if str(blocked.get(\"status\", \"\")) not in (\"rejected\", \"approved\"):\n        return \"\"\n    stories = [\n",
+    "tests": [
+      "tests/unit/test_co_final_product_273_round.py::test_a_blocked_decision_settled_otherwise_answers_the_base"
+    ],
+    "why": "a blocked.feature decision stored approved counted as the descope (the class walked for the repair's further form): after the person's retry the close names the survey, whose command goes on with the feature and closes nothing, and the case of a decision settled otherwise fails at its retry"
+  },
+  {
+    "id": "cofp273-revise-blocked-decision-counted",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/cycles.py",
+    "old": "    try:\n        blocked = decision_read(project, f\"blocked.feature@{cycle}\")\n    except StoreRefused:\n        return \"\"\n    if str(blocked.get(\"status\", \"\")) != \"rejected\":\n        return \"\"\n    stories = [\n",
+    "new": "    try:\n        blocked = decision_read(project, f\"blocked.feature@{cycle}\")\n    except StoreRefused:\n        return \"\"\n    if str(blocked.get(\"status\", \"\")) not in (\"rejected\", \"revise\"):\n        return \"\"\n    stories = [\n",
+    "tests": [
+      "tests/unit/test_co_final_product_273_round.py::test_a_blocked_decision_settled_otherwise_answers_the_base"
+    ],
+    "why": "a blocked.feature decision stored revise counted as the descope (the class walked for the repair's further form): after the person's direct the close names the survey, whose command goes on with the feature and closes nothing, and the case of a decision settled otherwise fails at its direct"
+  }
+]

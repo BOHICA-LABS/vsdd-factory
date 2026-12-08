@@ -440,6 +440,122 @@ def _descoped_feature(project, cycle: str) -> bool:
     )
 
 
+def _hub_reading(project) -> bool | None:
+    """The hub half of :func:`feature_survey_pending`'s window, asked last,
+    only where the window would otherwise hold
+    (co-final-product-273-r2-C2-1): ``True`` at a hub, ``False`` at a
+    single project, ``None`` where the project's own configuration does not
+    load — the one read of the configuration the window's predicate makes,
+    so a close outside the window reads none.
+
+    A second definition stands beside :func:`state.worktrees._at_hub` on
+    purpose (fix-feature-dead-end-C2-3): that one answers False too where
+    no ``factory.toml`` stands at all, this one answers ``None`` — never an
+    error, the question ``hub or not`` is left unanswered — also where the
+    configuration is there but does not load
+    (co-final-product-273-r2-C2-1): a close beside such a configuration
+    answers the base's sentence, inside the window and outside it, so the
+    window's predicate of :func:`feature_survey_pending` closes where the
+    configuration could not be read."""
+    from .hub import _config_or_none, _is_hub_config
+    from ..config import ConfigError
+
+    try:
+        config = _config_or_none(root_of(project))
+    except ConfigError:
+        return None
+    return _is_hub_config(config)
+
+
+def feature_survey_pending(project, cycle: str) -> str:
+    """The window between the person's ``descope`` and the next feature
+    survey (fix-feature-dead-end-C2-3): a cycle of the feature workflow,
+    kind ``feature`` or ``hotfix``, whose route is a fast one or not yet
+    written, whose ``blocked.feature`` decision is stored ``rejected`` —
+    the decision of :func:`_descoped_feature`'s clause — and none of whose
+    story closures holds a merged delivery yet (a closure whose
+    ``delivery`` holds a ``merged_sha``), read as
+    :func:`_descoped_feature` reads it, beside it. The one read of the
+    cycle record decides the window and gives the request: the answer is
+    the change request's id the cycle record names (its ``request``,
+    ``CR-`` and three digits or more, :data:`state.requests.REQUEST_ID_RE`),
+    the one command the survey takes, and where the record names no change
+    request's id the window does not hold and the close answers the base's
+    sentence (co-final-product-273-r3, ORCH-1592). The window alone: where
+    a story of the cycle is merged, the cycle goes on to its release and
+    the close answers the version remedy as the base does. The one home
+    of the condition ``cycle close``'s refusal reads: asked beside
+    :func:`cycle_dropped`, in the window the version its refusal named
+    cannot work (no release was approved), so the refusal names the
+    survey with the request, which takes the stories out and closes the
+    cycle, or names what still stands in its way. Shaped like the head of
+    :func:`_descoped_feature` — the kinds surveys/feature.py::survey_begin
+    opens, the route, the decision read as the close reads the release's
+    (D6), the story closures :func:`closures_list` reads — and asked
+    beside it, each reader of the four facts holding its own predicate.
+    Not at a hub: there the survey the sentence names refuses the member's
+    story worktree (ORCH-850's false sentence) and closes nothing, so the
+    predicate answers empty — the project read by :func:`_hub_reading` —
+    and the close says the version remedy the base says. The hub guard is
+    asked last, only where the window would otherwise hold
+    (co-final-product-273-r2-C2-1): a close outside the window reads no
+    configuration, and where the configuration does not load the window
+    does not hold either — the close answers the base's bytes there,
+    inside the window and outside it. Held only where the survey's own
+    baseline holds too (ORCH-1592): :func:`surveys.feature.baseline_of`
+    answers the project's baseline, and where it answers empty the survey
+    typed there refuses ``baseline_exists`` before anything else, so the
+    predicate answers empty and the close says the version remedy the base
+    says — a read of cycle and closure records alone, never of the
+    configuration."""
+    from .decisions import decision_read
+    from .requests import REQUEST_ID_RE
+    from .store import StoreRefused
+    from .surveys.feature import baseline_of
+
+    record = cycle_read(project, cycle)
+    if record is None or str(record.get("kind", "")) not in ("feature", "hotfix"):
+        return ""
+    if str(record.get("route", "") or "") not in ("", "trivial", "bugfix", "hotfix"):
+        return ""
+    request = str(record.get("request", ""))
+    if not REQUEST_ID_RE.fullmatch(request):
+        return ""
+    try:
+        blocked = decision_read(project, f"blocked.feature@{cycle}")
+    except StoreRefused:
+        return ""
+    if str(blocked.get("status", "")) != "rejected":
+        return ""
+    stories = [
+        closure for closure in closures_list(project, cycle)
+        if closure.get("workflow") == "story"
+    ]
+    if any(
+        (closure.get("delivery") or {}).get("merged_sha") for closure in stories
+    ):
+        return ""
+    # ORCH-1592: the survey the sentence names runs behind the
+    # baseline_exists precondition (surveys.feature's baseline_of), so
+    # where the project holds no baseline the survey typed as named refuses
+    # `baseline_exists` before anything else and the close answers the
+    # base's version sentence. The read touches cycle and closure records
+    # alone — never the configuration, so a factory.toml that does not
+    # load keeps answering the base's bytes (co-final-product-273-r2-C2-1).
+    if not baseline_of(root_of(project)):
+        return ""
+    # fix-feature-dead-end-C2-3, the hub, asked last
+    # (co-final-product-273-r2-C2-1): the survey the sentence names closes
+    # nothing at a hub — its refusal of the member's story worktree stands
+    # in the way — and where the configuration does not load the close
+    # answers the version remedy, word for word the base's, inside the
+    # window and outside it.
+    hub = _hub_reading(project)
+    if hub is None or hub:
+        return ""
+    return request
+
+
 def _descoped_maintenance(project, cycle: str) -> bool:
     """The maintenance clause of :func:`cycle_dropped` (ORCH-853, the
     sibling of ORCH-504's, :func:`_descoped_feature`): a cycle of kind
