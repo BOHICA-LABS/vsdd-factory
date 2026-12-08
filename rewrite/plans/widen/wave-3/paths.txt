@@ -8799,3 +8799,10 @@ co-final-product-328  hunk next/tests/unit/test_skills_control_commands.py
 co-final-product-328  hunk next/tests/unit/test_fix_hub_scan_listing.py
 co-final-product-328  hunk next/tests/unit/fix_hub_scan_listing_breaks.json
 co-final-product-328  hunk next/tests/unit/ci2_tests_breaks.json
+
+# The round co-final-spec-25 (2026-12-08; a last round of the close-out, cut from the stack's top): sentences of rewrite/spec that say what 1.0 is: the read walls' named limits, the latency bound said once, and what the riders of this hour give; no product line and no test.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+co-final-spec-25  own  rewrite/findings/outcomes/co-final-spec-25*.json
+co-final-spec-25  hunk rewrite/spec/rules/bash-destructive.md
+co-final-spec-25  hunk rewrite/spec/commands/gate-wave.md
+co-final-spec-25  hunk next/tests/unit/test_co_final_product_235_round.py

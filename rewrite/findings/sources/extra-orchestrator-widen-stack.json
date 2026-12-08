@@ -20693,5 +20693,89 @@
   "where": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py: ::_carried_separators (the clause that skips a -c pair whose set holds a dollar sign), ::_message_blocks with ::_scan_texts and ::_trailer_hit (a text or a --trailer value the shell reader hands with the ANSI-C marker, its escapes undecoded), and no line at all for a trailer.<token>.cmd or trailer.<token>.command pair on the call; rewrite/spec/rules/bash-git.md names none of the four as a limit",
   "problem": "A GUARD WEAKER THAN ITS PAGE, EQUAL ON THE BASE 0cd31b9f AND ON THE FIRST FORM'S MARK 2dbe20cd OF co-final-product-256 (not that round's making; the round's four ruled cells and its repair do not touch them): FOUR SPELLINGS OF A COMMIT COMMAND PASS THE COMMIT RULE (exit 0, no word, for the main session in a story worktree and for the implementer) WHILE REAL GIT 2.43.0 WRITES AN AI'S CO-AUTHOR OR GENERATED LINE. Each was played through the real hook entry with the whole registry on exports of both trees and asked of git in a scratch repository with no global or system configuration (U/.check/co-final-product-256-report/repair-2/the-open-forms-on-base-and-mark.txt). (1) A LITERAL DOLLAR SIGN IN THE CALL'S SEPARATOR SET (the first look of the repair's reviewer): `git -c 'trailer.separators=:$9' commit --trailer \"Co-authored-by9Claude <c@example.com>\"`, and the same set typed `\"trailer.separators=:\\$9\"` or bare `trailer.separators=:\\$9`: the carrier takes the dollar sign for an expansion and skips the set; git reads the set `:$9` and writes `Co-authored-by: Claude <c@example.com>` (`Generated-by9Claude Code` likewise). (2) ANSI-C ESCAPES IN A --trailer VALUE (the same look): the reader hands `$'...'` with its escapes undecoded, so `--trailer $'Co-authored-by:\\tClaude <c@example.com>'`, `$'Co-authored-by: \\x43laude <c@example.com>'` (and the octal `\\103` and the `\\u0043` forms), `$'Generated-by: \\x43laude Code'`, `$'\\x43laude Code: yes'` and, under `-c trailer.separators=:9`, `$'Co-authored-by\\t9Claude <c@example.com>'` pass; git writes the co-author line, the generated line, or the value whole beginning with the name. Refused all the same: an escaped colon, an escape inside the key, a tab before the colon, `\\n` before a key line. (3) THE SAME ESCAPES IN AN -m MESSAGE (found by the class walk of the repair's second form; wider than the trailer's reading): `git commit -m $'x\\n\\nCo-authored-by: \\x43laude <c@example.com>'` and the same with `Co-authored-by\\x3a Claude` or `Co-authored-by:\\tClaude` pass, and git writes the co-author line into the message; the unescaped twin is refused. (4) A VALUE THAT A COMMAND OF THE CALL'S OWN CONFIGURATION WRITES (found by the same walk): `git -c trailer.co.key=Co-authored-by -c 'trailer.co.cmd=echo Claude' commit --trailer co` (and `trailer.co.command`, and `-c 'trailer.co-authored-by.cmd=echo Claude' --trailer co-authored-by`, and the generated key): the typed value `co` names nothing, git runs the command and writes `Co-authored-by: Claude`. None of the four is the stored set of the named limit, and no page says them.",
   "proposed_resolution": "A product round on rules/bash_git.py behind co-final-product-256 (its rider: U/.orch/leftovers, placed at that unit's stacking), red first through the real hook with each command above beside its refused twin and what git writes asked once. (1) The carrier tells a literal dollar sign from an expansion where the reader says which it is (the riders of fix-session-link-attribution-r2-C1-2 ask the reader for each word's quoting kind; one seam serves both); where it cannot, it fails closed: a call whose separator set cannot be read has each --trailer value judged whole for an AI's name behind any character. (2) and (3) A text or a value handed with the ANSI-C marker is read a second time with the escapes bash decodes there decoded (\\t, \\xHH, \\NNN, \\uHHHH, \\UHHHHHHHH and the single-letter escapes), beside the reading as typed, a refusal of either standing: the marker is also handed for a double-quoted value that begins with a variable, so neither reading replaces the other. (4) A `-c trailer.<token>.cmd` or `.command` pair on the call makes the trailer's text unreadable: the command's own literal words are judged for the patterns and, where they cannot be read, the call answers the advice message_unread as an unread message does. THE BOUND FOR ITS REPORT: forbidden: a command the base refuses passes; the cells that move are exactly the forms above and their kin, from exit 0 to a refusal (form (4) where unreadable: to the advice); a person's value in each spelling still passes; the page gains the sentences and loses the two forms from the named limit's words."
+ },
+ {
+  "id": "ORCH-1658",
+  "origin": "the rider of ORCH-1538 with ORCH-1539 (U/.orch/fix-holdout-git-wall-join/r5/for-leftovers/), parted by holder by the seventeenth free sweep on the orchestrating session's ruling; a number of its own because the first part takes both ids",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "H3"
+  ],
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/commits.py: ORCH-1538: `git -C .factory merge refs/remotes/<remote>/<branch>` (line 1237: THE FIRST OF THEM, a team pair meets it) and `git -C .factory config user.name ...` (line 991); ORCH-1539: `git -C .factory -c core.hooksPath=/dev/null push ...` (line 1087: bash-git/git_hooks_path)",
+  "problem": "A PART OF ORCH-1538 WITH ORCH-1539 (row 86: a person is misled): a line the product prints names a git command that the product then refuses for the caller it is printed to, and does not say whose step it is; this file's lines stand in a file a unit holds, so they are parted from the words round on the files nobody holds (the orchestrating session's ruling: parted by holder).",
+  "proposed_resolution": "Words and a test, by (Y3): each line says that it is run in the person's own terminal, or gives a form a session may run where one exists; the test that reads the line is brought level; the line leaves the owed list of the lint next/tests/lint/test_printed_git_lines.py. For the next round on the file behind its holder: co-final-product-276."
+ },
+ {
+  "id": "ORCH-1659",
+  "origin": "the rider of ORCH-1538 with ORCH-1539 (U/.orch/fix-holdout-git-wall-join/r5/for-leftovers/), parted by holder by the seventeenth free sweep on the orchestrating session's ruling; a number of its own because the first part takes both ids",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "H3"
+  ],
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/preconditions.py: ORCH-1538: `git -C .factory log --oneline -- <path>` (line 415); ORCH-1539: `git -C .factory checkout -- <path>` and its kin (lines 79, 413: write-scopes/shell_state_write)",
+  "problem": "A PART OF ORCH-1538 WITH ORCH-1539 (row 86: a person is misled): a line the product prints names a git command that the product then refuses for the caller it is printed to, and does not say whose step it is; this file's lines stand in a file a unit holds, so they are parted from the words round on the files nobody holds (the orchestrating session's ruling: parted by holder).",
+  "proposed_resolution": "Words and a test, by (Y3): each line says that it is run in the person's own terminal, or gives a form a session may run where one exists; the test that reads the line is brought level; the line leaves the owed list of the lint next/tests/lint/test_printed_git_lines.py. For the next round on the file behind its holder: co-final-product-290."
+ },
+ {
+  "id": "ORCH-1660",
+  "origin": "the rider of ORCH-1538 with ORCH-1539 (U/.orch/fix-holdout-git-wall-join/r5/for-leftovers/), parted by holder by the seventeenth free sweep on the orchestrating session's ruling; a number of its own because the first part takes both ids",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "H3"
+  ],
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/worktrees.py: ORCH-1538: `git -C <wt> switch <branch>` (line 341); ORCH-1539: `git worktree remove --force .worktrees/<story>; git branch -D <branch>` (line 394: bash-destructive/git_worktree_force)",
+  "problem": "A PART OF ORCH-1538 WITH ORCH-1539 (row 86: a person is misled): a line the product prints names a git command that the product then refuses for the caller it is printed to, and does not say whose step it is; this file's lines stand in a file a unit holds, so they are parted from the words round on the files nobody holds (the orchestrating session's ruling: parted by holder).",
+  "proposed_resolution": "Words and a test, by (Y3): each line says that it is run in the person's own terminal, or gives a form a session may run where one exists; the test that reads the line is brought level; the line leaves the owed list of the lint next/tests/lint/test_printed_git_lines.py. For the next round on the file behind its holder: co-final-product-170."
+ },
+ {
+  "id": "ORCH-1661",
+  "origin": "the rider of ORCH-1538 with ORCH-1539 (U/.orch/fix-holdout-git-wall-join/r5/for-leftovers/), parted by holder by the seventeenth free sweep on the orchestrating session's ruling; a number of its own because the first part takes both ids",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "H3"
+  ],
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/handcommits.py: ORCH-1538: `git merge <start>` (line 88)",
+  "problem": "A PART OF ORCH-1538 WITH ORCH-1539 (row 86: a person is misled): a line the product prints names a git command that the product then refuses for the caller it is printed to, and does not say whose step it is; this file's lines stand in a file a unit holds, so they are parted from the words round on the files nobody holds (the orchestrating session's ruling: parted by holder).",
+  "proposed_resolution": "Words and a test, by (Y3): each line says that it is run in the person's own terminal, or gives a form a session may run where one exists; the test that reads the line is brought level; the line leaves the owed list of the lint next/tests/lint/test_printed_git_lines.py. For the next round on the file behind its holder: co-final-product-307."
+ },
+ {
+  "id": "ORCH-1662",
+  "origin": "the rider of ORCH-1538 with ORCH-1539 (U/.orch/fix-holdout-git-wall-join/r5/for-leftovers/), parted by holder by the seventeenth free sweep on the orchestrating session's ruling; a number of its own because the first part takes both ids",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "H3"
+  ],
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/status_checks.py: ORCH-1539: `git -C .factory checkout -- <path>` (line 104: write-scopes/shell_state_write)",
+  "problem": "A PART OF ORCH-1538 WITH ORCH-1539 (row 86: a person is misled): a line the product prints names a git command that the product then refuses for the caller it is printed to, and does not say whose step it is; this file's lines stand in a file a unit holds, so they are parted from the words round on the files nobody holds (the orchestrating session's ruling: parted by holder).",
+  "proposed_resolution": "Words and a test, by (Y3): each line says that it is run in the person's own terminal, or gives a form a session may run where one exists; the test that reads the line is brought level; the line leaves the owed list of the lint next/tests/lint/test_printed_git_lines.py. For the next round on the file behind its holder: co-final-product-275."
+ },
+ {
+  "id": "ORCH-1663",
+  "origin": "the rider of ORCH-1538 with ORCH-1539 (U/.orch/fix-holdout-git-wall-join/r5/for-leftovers/), parted by holder by the seventeenth free sweep on the orchestrating session's ruling; a number of its own because the first part takes both ids",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "H3"
+  ],
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py: ORCH-1539: `git worktree remove --force .worktrees/_integration` (line 1154: bash-destructive/git_worktree_force)",
+  "problem": "A PART OF ORCH-1538 WITH ORCH-1539 (row 86: a person is misled): a line the product prints names a git command that the product then refuses for the caller it is printed to, and does not say whose step it is; this file's lines stand in a file a unit holds, so they are parted from the words round on the files nobody holds (the orchestrating session's ruling: parted by holder).",
+  "proposed_resolution": "Words and a test, by (Y3): each line says that it is run in the person's own terminal, or gives a form a session may run where one exists; the test that reads the line is brought level; the line leaves the owed list of the lint next/tests/lint/test_printed_git_lines.py. For the next round on the file behind its holder: co-final-product-249 and round co-final-product-314."
+ },
+ {
+  "id": "ORCH-1664",
+  "origin": "the rider of ORCH-1538 with ORCH-1539 (U/.orch/fix-holdout-git-wall-join/r5/for-leftovers/), parted by holder by the seventeenth free sweep on the orchestrating session's ruling; a number of its own because the first part takes both ids",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "H3"
+  ],
+  "where": "next/plugins/vsdd-factory/py/vsdd/delivery/branch.py: ORCH-1538: `git -C <wt> switch --detach <the pushed commit>` (the remedy of ::_occupied, lines 491 to 493 on the top; the plain `switch --detach` passes)",
+  "problem": "A PART OF ORCH-1538 WITH ORCH-1539 (row 86: a person is misled): a line the product prints names a git command that the product then refuses for the caller it is printed to, and does not say whose step it is; this file's lines stand in a file a unit holds, so they are parted from the words round on the files nobody holds (the orchestrating session's ruling: parted by holder).",
+  "proposed_resolution": "Words and a test, by (Y3): each line says that it is run in the person's own terminal, or gives a form a session may run where one exists; the test that reads the line is brought level; the line leaves the owed list of the lint next/tests/lint/test_printed_git_lines.py. For the next round on the file behind its holder: the small round of co-final-product-172-C2-1's two sentences (not cut yet)."
  }
 ]

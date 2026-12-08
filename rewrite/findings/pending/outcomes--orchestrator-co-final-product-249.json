@@ -1,0 +1,80 @@
+[
+ {
+  "id": "fix-release-gate-baseline-C2-3",
+  "outcome": "fixed",
+  "what_was_done": "By (W1), way (a): the command's own exit line is kept by the wave gate's two judges (gate_wave._suite_judge and _lint_judge, their applied branches), and gate_release._restore_exit_line and _sarif_now are gone: the release gate asks the judge alone. Measured by the report on 408 worlds a tree, each asked at both gates' real workers, and on twelve of them through the real command line: no world either gate fails on the base passes on the mark; 37 cells of the wave gate move from passed to failed and 38 keep failing with `lint did not run` in the place of the baseline's sentence, and in each of them but the cell of co-final-product-249-C1-7 the wave gate answers what the release gate answered on the base; the release gate moves in no world for this entry. Both pages say the one rule. THE WHOLE SUITE OF THE JOINED TREE b3b4c7948e15ee20c9e8c6d83df2884aaeb33ddd (co-final-product-249-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 23313, 'skipped': 53, 'xfailed': 14} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py; next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py; rewrite/spec/commands/gate-wave.md; rewrite/spec/commands/gate-release.md; next/tests/unit/test_fix_release_gate_baseline.py"
+ },
+ {
+  "id": "ORCH-1440",
+  "outcome": "fixed",
+  "what_was_done": "The release gate's stamp line for the baseline check carries every part the record holds and the digest of the cycle's own red tests (read through gate_wave.own_of). Measured by the report on 23 second calls at one head: a pass the base served is measured again after a change of the record's scan part, its mutation part, its format part and of the cycle's own red tests (five worlds; one of them served a stale pass on the base and fails now); nothing the base measured again is served; a record taken again to the same content is still served; a stamp edited by hand is measured again on both trees. At a hub's member through the real command line: four worlds, equal on both trees. THE WHOLE SUITE OF THE JOINED TREE b3b4c7948e15ee20c9e8c6d83df2884aaeb33ddd (co-final-product-249-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 23313, 'skipped': 53, 'xfailed': 14} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py::_baseline_stamp_line; rewrite/spec/commands/gate-release.md; next/tests/unit/test_co_final_product_236_round.py; next/tests/unit/test_co_final_product_249_round.py"
+ },
+ {
+  "id": "co-final-product-249-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "gate_wave._suite_baseline answers three values again, as the landed tests pin it; the judge reads the record's part through _suite_terms. The four landed tests are green on the lay. THE WHOLE SUITE OF THE JOINED TREE b3b4c7948e15ee20c9e8c6d83df2884aaeb33ddd (co-final-product-249-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 23313, 'skipped': 53, 'xfailed': 14} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py"
+ },
+ {
+  "id": "co-final-product-249-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "Both judges' applied branches ask their part-free conditions first, so a report that names failed cases never reads the part; the three landed tests of tests/unit/test_gate_wave_job.py are green on the lay. THE WHOLE SUITE OF THE JOINED TREE b3b4c7948e15ee20c9e8c6d83df2884aaeb33ddd (co-final-product-249-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 23313, 'skipped': 53, 'xfailed': 14} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py"
+ },
+ {
+  "id": "co-final-product-249-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "gate_wave.own_of is the public name the release gate calls; the landed public-names test is green on the lay. THE WHOLE SUITE OF THE JOINED TREE b3b4c7948e15ee20c9e8c6d83df2884aaeb33ddd (co-final-product-249-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 23313, 'skipped': 53, 'xfailed': 14} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py; next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py"
+ },
+ {
+  "id": "co-final-product-249-C1-4",
+  "outcome": "fixed",
+  "what_was_done": "Two rows in co_final_product_236_breaks.json (the record's name dropped from the line; the member's read made without its repository), each held (the table whole: 11 of 11). THE WHOLE SUITE OF THE JOINED TREE b3b4c7948e15ee20c9e8c6d83df2884aaeb33ddd (co-final-product-249-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 23313, 'skipped': 53, 'xfailed': 14} failed 0.",
+  "where": "next/tests/unit/co_final_product_236_breaks.json"
+ },
+ {
+  "id": "co-final-product-249-C1-5",
+  "outcome": "fixed",
+  "what_was_done": "The round's outcome records corrected by the report's fork (the record half of its repair, no product line): the nine kept worlds whose wave-gate cell moves and the two whose line alone moves, the tables' row counts, the public name own_of, and the direction of the cell of co-final-product-249-C1-7 as measured (passed on the base, failed on the cure, at both gates). In the repair's second form the three stale row counts of the records' `where` fields are corrected (20, 11 and 17). THE WHOLE SUITE OF THE JOINED TREE b3b4c7948e15ee20c9e8c6d83df2884aaeb33ddd (co-final-product-249-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 23313, 'skipped': 53, 'xfailed': 14} failed 0.",
+  "where": "rewrite/findings/outcomes/co-final-product-249.json; rewrite/findings/outcomes/co-final-product-249-2.json; rewrite/findings/outcomes/co-final-product-249-repair.json"
+ },
+ {
+  "id": "co-final-product-249-C1-6",
+  "outcome": "fixed",
+  "what_was_done": "The two dead assignments of scope.baseline_parts are gone from gate_release._prime_cycle_baseline and the unreachable None guards from the two applied branches, with one comment that says why the part is never None there. THE WHOLE SUITE OF THE JOINED TREE b3b4c7948e15ee20c9e8c6d83df2884aaeb33ddd (co-final-product-249-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 23313, 'skipped': 53, 'xfailed': 14} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py; next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py"
+ },
+ {
+  "id": "co-final-product-249-C1-7",
+  "outcome": "fixed",
+  "what_was_done": "A record whose tests part holds a negative exit value excuses nothing at the suite's exit line (the excuse asks for a positive recorded status, as gates/baseline.py::judge_tests and the record's page already did): one cell moves from passed to failed at the release gate and at the wave gate (the tests part in mode exit at -15, every case passing, the lane ended by SIGTERM), measured by the report through both workers and through the real command line; no world either gate fails on the base passes. One test through both workers and one break row, held. Ratified as built by the orchestrating session's word of 04:39 on 2026-12-08 (word-on-the-report.txt, (A-b)). THE WHOLE SUITE OF THE JOINED TREE b3b4c7948e15ee20c9e8c6d83df2884aaeb33ddd (co-final-product-249-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 23313, 'skipped': 53, 'xfailed': 14} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py::_suite_judge; rewrite/spec/commands/gate-wave.md; rewrite/spec/commands/gate-release.md; next/tests/unit/test_co_final_product_249_round.py"
+ },
+ {
+  "id": "co-final-product-249-X1",
+  "outcome": "fixed",
+  "what_was_done": "A tests-only repair by the report's fork: the landed break row no-record-left-to-wave-judge, which the round took out because its named test passes under the break, stands again in fix_release_gate_baseline_breaks.json on the two landed tests that hold it (measured: both red under the break, the table whole 20 of 20 held). No test changed. THE WHOLE SUITE OF THE JOINED TREE b3b4c7948e15ee20c9e8c6d83df2884aaeb33ddd (co-final-product-249-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 23313, 'skipped': 53, 'xfailed': 14} failed 0.",
+  "where": "next/tests/unit/fix_release_gate_baseline_breaks.json"
+ },
+ {
+  "id": "co-final-product-249-X2",
+  "outcome": "fixed",
+  "what_was_done": "A tests-only repair by the report's fork: the mode condition of the suite's signal arm had no guard (the arm made to answer in every mode left the round's seven test files green while four cells of the wave gate moved). One test through the wave gate's real worker and one row in the round's own table, held (the table whole, as the second form leaves it: 17 of 17); the test is red under the break and green unbroken, under Python 3.11, 3.14 and 3.15. THE WHOLE SUITE OF THE JOINED TREE b3b4c7948e15ee20c9e8c6d83df2884aaeb33ddd (co-final-product-249-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 23313, 'skipped': 53, 'xfailed': 14} failed 0.",
+  "where": "next/tests/unit/test_co_final_product_249_round.py; next/tests/unit/co_final_product_249_breaks.json"
+ },
+ {
+  "id": "co-final-product-249-X3",
+  "outcome": "fixed",
+  "what_was_done": "The second form of the report's tests-only repair, made after the independent reviewer refused the first (three mutants of the reviewer's left every test green while a world passed a gate the mark fails). In the round's own test file and table alone: five worlds whose row's command SIGKILL ended (the suite and the lint under a part in mode ids; the suite whose every case passes, the suite with a failing case that is not the cycle's own, and the lint under a part in mode exit), each failing at both gates' workers with its line whole, the row's judge asked inside the wave gate's worker at every status a signal can leave, while the record's part holds exit 0, exit 1 and that same status, and failing the row at each; two second calls from a cycle that names no baseline to a record that cannot be applied, measured again and loud; one world beside the signals' (a tests part in mode ids that holds exit 1 excuses nothing); thirteen rows. Measured by the fork's own walk of twenty-two mutants, each laid alone: 18 left the first form's files green and are red on this form by their own assertion, 2 were held before, 2 are green on both and pass no world. The table whole: 17 of 17 held. No product line and no page moved; no landed assertion changed. THE WHOLE SUITE OF THE JOINED TREE b3b4c7948e15ee20c9e8c6d83df2884aaeb33ddd (co-final-product-249-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 23313, 'skipped': 53, 'xfailed': 14} failed 0.",
+  "where": "next/tests/unit/test_co_final_product_249_round.py; next/tests/unit/co_final_product_249_breaks.json"
+ },
+ {
+  "id": "ORCH-1596",
+  "outcome": "left-for-builder",
+  "what_was_done": "Not made: the trunk's own, equal on the unit's base and mark, and a word of the orchestrating session comes first. At the wave gate a suite that a signal ended passes under a tests part in mode none when its report names a failed case that is not the cycle's own; the rider carries the measure, the bound and the test to re-rule. THE WHOLE SUITE OF THE JOINED TREE b3b4c7948e15ee20c9e8c6d83df2884aaeb33ddd (co-final-product-249-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 23313, 'skipped': 53, 'xfailed': 14} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py::_suite_judge; rewrite/spec/commands/gate-wave.md"
+ }
+]
