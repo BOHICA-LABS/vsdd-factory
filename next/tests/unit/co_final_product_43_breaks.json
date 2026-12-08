@@ -88,11 +88,23 @@
  {
   "id": "cfp43-a-warning-alone-also-withholds-the-run-sentence",
   "file": "next/plugins/vsdd-factory/py/vsdd/state/status_checks.py",
-  "old": "        item.severity == \"error\"",
-  "new": "        True",
+  "old": "    refused = bool(refused_paths(root, rels, cfg))",
+  "new": "    refused = True",
   "tests": [
    "tests/unit/test_co_final_product_43_round.py::test_a_warning_alone_keeps_the_run_sentence"
   ],
   "why": "the severity test of U1 replaced by True: a changed file whose only fault is a warning — the unknown artifact path of a registry whose [_unknown] policy is not block — then withholds the run's sentence, though the whole flush commits the file and typing the command does continue the run (C1-3)"
+ },
+ {
+  "id": "cfp43-the-status-asks-check-paths-alone-again",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/status_checks.py",
+  "old": "    refused = bool(refused_paths(root, rels, cfg))",
+  "new": "    refused = any(\n        item.severity == \"error\"\n        for item in check_paths(root, rels, config=cfg, references=False)\n    )",
+  "tests": [
+   "tests/unit/test_co_final_product_43_round.py::test_the_tie_beside_a_stray_file_under_the_runs_tree",
+   "tests/unit/test_co_final_product_43_round.py::test_the_tie_beside_a_corrupt_notes_record",
+   "tests/unit/test_co_final_product_43_round.py::test_the_tie_beside_a_corrupt_work_claim"
+  ],
+  "why": "_check_validate asks check_paths alone again: a changed file the flush refuses for a reason of its own (a stray file no validator claims, a corrupt record, a local path under team use) no longer withholds the run's sentence - the three tie tests fail, the status reads the run's sentence where the survey it names exits 1 at its opening flush (co-final-product-43-r2-C1-1)"
  }
 ]

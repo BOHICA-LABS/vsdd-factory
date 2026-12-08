@@ -159,7 +159,11 @@ def test_the_flush_refuses_a_changed_story_of_an_unknown_method(tmp_path):
     story.write_text(with_key("direct"), encoding="utf-8")
     refused = commits.flush(root, "the test's flush")
     assert refused["ok"] is False and refused["state"] == "partial", refused
-    assert refused["error"] == "nothing committed; every changed file was refused", refused
+    assert refused["error"].startswith(
+        "nothing committed; every changed file was refused; "
+        + STORY_REL
+        + ": frontmatter_invalid: impl_method `direct` is no method of the implementer"
+    ), refused
     mine = [one for one in refused["rejected"] if one["path"] == STORY_REL]
     assert mine, refused
     assert any("frontmatter_invalid" in problem and "direct" in problem

@@ -1,0 +1,32 @@
+[
+ {
+  "id": "co-final-product-154-r2-C1-1",
+  "origin": "co-final-product-154-r2, confirmation",
+  "severity": "major",
+  "where": "next/tests/unit/test_co_final_product_154_round.py (the walled clause of next/plugins/vsdd-factory/py/vsdd/state/commits.py::_refusal_reasons)",
+  "problem": "ORCH-1236's walled clause is held by tests for scenario files alone (.factory/holdout/HS-001.md, HS-77.md, 'HS 79.md'). The rest of the holdout tree, which the ruling's added sentence D names walled places of (Q1) (the evaluations, .factory/holdout/evaluations/<cycle>/, and the walled spikes' entries, .factory/holdout/evaluations/_spikes/), is held by no test. The confirmer's own break in a clone of the mark 1289b6b6, `if under_holdout(path) and \"/holdout/HS\" in path:` in place of `if under_holdout(path):` (a narrower second list of walled places, which (Q1) forbids), turns no test red: 130 passed over test_co_final_product_154_round.py, _43_round, test_status_checks, test_status_cmd, test_state_commits, _78_round and test_fix_spec_closes_on_failed_scenarios. Under that break a direct flush of a story-ready project with .factory/holdout/evaluations/c-1/x.json ('{not json') answers 'nothing committed; every changed file was refused; .factory/holdout/evaluations/c-1/x.json: unknown_artifact_path: .factory/holdout/evaluations/c-1/x.json is under the state directory but matches no artifact kind'. The same leak happens for .factory/holdout/evaluations/c-1/report.md, .factory/holdout/evaluations/_spikes/s.json and .factory/holdout/notes.txt. On the mark itself the code is right: all four worlds answer the base's sentence, and beside a corrupt notes.json they carry the notes reason alone.",
+  "proposed_resolution": "In next/tests/unit/test_co_final_product_154_round.py, add a flush test with a refused file under .factory/holdout/evaluations/<cycle>/ and one under .factory/holdout/evaluations/_spikes/, each alone and each beside the corrupt .factory/notes.json. Alone: the error equals 'nothing committed; every changed file was refused'. Beside: the error carries '; .factory/notes.json: corrupt:' and no 'holdout' word. Name the test in the row cfp154-the-walled-refused-file-is-silent-in-the-sentence. Add one row to next/tests/unit/co_final_product_154_breaks.json that narrows the predicate to scenario files: old '        if under_holdout(path):\\n            continue', new '        if under_holdout(path) and \"/holdout/HS\" in path:\\n            continue'. Its tests name the new test, and the row must be held.",
+  "packages": ["S3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-154-r2-C1-2",
+  "origin": "co-final-product-154-r2, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/test_co_final_product_154_round.py::test_the_status_line_of_a_walled_refusal_is_the_base_s_own",
+  "problem": "The pass's new test asserts the base's own wall leak as expected behaviour. It requires `vsdd status --json` to carry '.factory/holdout/HS-001.md: frontmatter_invalid: status is required' for a refused hidden scenario. Ruling (R5)/E1 says to LEAVE that naming and number it as a finding of its own. It does not say to hold it. As written, the owner who later fixes that leak (state/status_checks.py::_check_validate) meets a red test in this unit's file. That test asserts a holdout file's name and its problem in the status answer. The confirmer measured that the test passes on the base f61da9b9 and on the mark alike.",
+  "proposed_resolution": "Hold what (Q4) needs and not the leak. Either assert that the status answer's validate_failed check is still reported and still sends the reader to `vsdd validate`, with no assertion that the walled file's name or problem appears. Or keep the equality with the base, but name it in the test's docstring and assertion message as the base's leak (the E1 finding's number) that the leak's fix inverts. No other test changes.",
+  "packages": ["S3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-154-r2-C1-3",
+  "origin": "co-final-product-154-r2, confirmation",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/steps.py::survey_flush; next/plugins/vsdd-factory/py/vsdd/state/status_checks.py::_check_validate",
+  "problem": "The base itself names a refused file inside the holdout wall, in answers a walled caller reads. This is the cell that ruling E1 of co-final-product-154-r2 leaves to the base; it is not caused by this unit. If the orchestrating session has already numbered it from the pass's report, this entry is that one. (1) survey_flush adds '; the files refused: ' + every refused path with no question about a wall. A story-ready project with a refused .factory/holdout/HS-001.md (front matter without status), surveyed through the dispatcher, answers 'nothing committed; every changed file was refused; the files refused: .factory/holdout/HS-001.md'. (2) _check_validate prints '<file>: <code>: <message>' for the first problems of the changed files. `vsdd status --json` in the same world carries '.factory/holdout/HS-001.md: frontmatter_invalid: status is required'. Both were measured through the mark's tests test_the_survey_stops_on_a_walled_refusal_with_the_base_sentence and test_the_status_line_of_a_walled_refusal_is_the_base_s_own, which pass on the base f61da9b9 (the mark's test file run in a clone of the base) and on the mark alike.",
+  "proposed_resolution": "Ask the same one home, state/steps.py::under_holdout, in both places. In survey_flush, a walled refused path is left out of the list, or folded to '.factory/holdout' as gates/gate_spec.py::_named_folder folds it for a caller the wall does not admit. In _check_validate, a walled file's line is folded to '.factory/holdout: a file inside the holdout is refused'. Add tests with a refused hidden scenario as a walled caller and as an admitted one, and a break row that takes each question out.",
+  "packages": ["S3", "S2c"],
+  "on_slice_path": true
+ }
+]

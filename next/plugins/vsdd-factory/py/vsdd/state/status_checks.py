@@ -117,6 +117,7 @@ def _decisions_parse(root, decisions_list) -> None:
 def _check_validate(root, obj, inv) -> list[dict]:  # noqa: ARG001
     from ..config import load
     from .artifacts import changed_paths, check_paths
+    from .commits import refused_paths
 
     config = load(root / ".factory" / "factory.toml")
     rels = changed_paths(root)
@@ -126,20 +127,19 @@ def _check_validate(root, obj, inv) -> list[dict]:  # noqa: ARG001
     problems = check_paths(root, rels, config=cfg)
     if not problems:
         return []
-    # ORCH-898: one ground of the flush's own refusal is the reading
-    # ``commits._flush_locked`` also makes — ``check_paths`` over the same
-    # changed files, without the references. Where that answer carries an
-    # ``error`` every locking survey stops at its opening flush — the run's
-    # command cannot continue the run — so the base line, the remedy that
-    # works, stands, lock or no lock. A dangling reference alone never
-    # answers here. The flush refuses for further grounds this reading does
-    # not answer (a record validator, an unclaimed record file, a local
-    # path under team use); the one home for that whole judgement is the
-    # flush's, and this reading claims only what it asks.
-    refused = any(
-        item.severity == "error"
-        for item in check_paths(root, rels, config=cfg, references=False)
-    )
+    # ORCH-898, one home now (co-final-product-43-r2-C1-1): the flush's own
+    # per-file refusal — ``commits.refused_paths``, the judgement
+    # ``commits._flush_locked`` itself makes (a tracked local path while
+    # team use is on, the errors of ``check_paths`` without the references,
+    # a record validator's refusal, an unclaimed record file) — is asked
+    # over the changed files this status reads, which is not the whole
+    # flush's own selection: the flush also judges the deletions it stages
+    # and the paths a killed flush left staged, and sets the leftovers
+    # row's candidates aside. Where the reading names any path every
+    # locking survey stops at its opening flush — the run's command cannot
+    # continue the run — so the base line, the remedy that works, stands,
+    # lock or no lock. A dangling reference alone never answers here.
+    refused = bool(refused_paths(root, rels, cfg))
     # One line per problem, as `vsdd validate` prints it (never the dataclass's
     # repr), and the count is of the distinct files (co-final-product-8-r2-O1):
     # two problems on one file are one file to fix.
@@ -178,9 +178,10 @@ def _validate_fix(obj) -> str:
     of any other workflow is passed over, as a row with no workflow is.
     With no row left the base line stands byte for byte and no problem is
     added or dropped. The base line also stands, lock or no lock, wherever
-    the caller's ``check_paths`` with ``references=False`` (ORCH-898) — one
-    ground of the flush's own refusal — answers an error, and this function
-    is asked only when that reading holds no error."""
+    the flush's own per-file refusal — ``commits.refused_paths``, one home
+    with ``_flush_locked`` (ORCH-898; co-final-product-43-r2-C1-1) — names
+    any changed file, and this function is asked only when that refusal is
+    empty."""
     from .store import parse_time
     from .surveys import FRAMES
 

@@ -136,7 +136,7 @@ def flush(root, reason: str, *, run: str = "", paths=None) -> dict:
 
 def _flush_locked(root: Path, reason: str, *, run: str, paths=None) -> dict:
     from ..config import ConfigError, load as load_config
-    from .artifacts import changed_paths, check_paths
+    from .artifacts import changed_paths
     from .gitrun import GitError, git as run_git
     from .mount import mounted
 
@@ -172,8 +172,8 @@ def _flush_locked(root: Path, reason: str, *, run: str, paths=None) -> dict:
         # unchanged: its caller chose.
         #
         # A store fault stands the selection down to its classified half
-        # (fix-run-leftovers-r3-C1-2): the runs tree unreadable — a stray
-        # file beside the run records, a corrupt record — costs the walk
+        # (fix-run-leftovers-r3-C1-2): the runs tree unreadable — a run
+        # record that does not parse — costs the walk
         # over the done records, never the whole flush, which commits the
         # rest and names the fault in its answer.
         from .surveys.row_leftovers import candidates as leftovers_candidates
@@ -219,9 +219,10 @@ def _flush_locked(root: Path, reason: str, *, run: str, paths=None) -> dict:
     # Team use on, two added branches read sync.stamp before anything is
     # staged (plan team-sync 3.2): the clone's identity and record (M-WHO,
     # M-NOREC), and T-LOCAL's refusal of every tracked path under
-    # .factory/local/.
+    # .factory/local/ — one judgement with the rest of the flush's per-file
+    # refusal, asked through refused_paths below
+    # (co-final-product-43-r2-C1-1).
     stamp_text = _team_stamp(root, cfg)
-    problems_by_path: dict[str, list[str]] = {}
     if stamp_text:
         return named({
             **_CLEAN,
@@ -230,27 +231,7 @@ def _flush_locked(root: Path, reason: str, *, run: str, paths=None) -> dict:
             "rejected": [],
             "error": stamp_text,
         })
-    if _team_on(cfg):
-        for rel in changed:
-            local_part = _local_path_part(rel)
-            if local_part is not None:
-                problems_by_path.setdefault(rel, []).append(f"local_path: {local_part}")
-    # Only the changed files are checked (PL3-3), and never a deleted one: a
-    # deletion has no text to judge, and capping it would stat a missing file.
-    present = [rel for rel in changed if (root / rel).exists()]
-    for problem in check_paths(root, present, config=cfg, references=False):
-        if problem.severity == "error":
-            problems_by_path.setdefault(problem.rel, []).append(f"{problem.code}: {problem.message}")
-    for rel in present:
-        name = rel[len(".factory/") :]
-        detail = _record_problem(root, name)
-        if detail is None and _record_folders(name):
-            detail = [
-                f"no_validator: {name} is a tracked record file no validator claims; "
-                "register it in vsdd.state.commits.record_kinds (topics/state-commits.md)"
-            ]
-        if detail:
-            problems_by_path.setdefault(rel, []).extend(detail)
+    problems_by_path = refused_paths(root, changed, cfg)
 
     rejected = [
         {"path": rel, "problems": problems_by_path[rel]}
@@ -264,7 +245,8 @@ def _flush_locked(root: Path, reason: str, *, run: str, paths=None) -> dict:
             "ok": False,
             "state": "partial",
             "rejected": rejected,
-            "error": "nothing committed; every changed file was refused",
+            "error": "nothing committed; every changed file was refused"
+            + _refusal_reasons(rejected, root),
         })
     try:
         trailer_run = run or _live_lock_run(root)
@@ -348,7 +330,8 @@ def _flush_locked(root: Path, reason: str, *, run: str, paths=None) -> dict:
                 "ok": not rejected,
                 "state": "partial" if rejected else "clean",
                 "rejected": rejected,
-                "error": "" if not rejected else "some changed files stay uncommitted",
+                "error": "" if not rejected else "some changed files stay uncommitted"
+                + _refusal_reasons(rejected, root),
             })
         # git config exits 1 when the key is unset; that is the answer, not
         # an error (the no-identity fallback must be reachable).
@@ -375,10 +358,133 @@ def _flush_locked(root: Path, reason: str, *, run: str, paths=None) -> dict:
             "commit": commit,
             "files": commit_rels,
             "rejected": rejected,
-            "error": "" if not rejected else "some changed files stay uncommitted",
+            "error": "" if not rejected else "some changed files stay uncommitted"
+            + _refusal_reasons(rejected, root),
         })
     except GitError as exc:
         return _failure(str(exc), exc.stderr)
+
+
+def refused_paths(root: Path, rels, cfg) -> dict[str, list[str]]:
+    """The changed files the flush refuses, each with its reasons (one home
+    for the flush's whole per-file refusal, co-final-product-43-r2-C1-1):
+    a tracked path under ``.factory/local/`` while team use is on
+    (T-LOCAL), an error of ``check_paths`` with the references off, a
+    record file its validator refuses (``_record_problem``) and a tracked
+    record file no validator claims. ``rels`` are the changed paths as
+    :func:`vsdd.state.artifacts.changed_paths` spells them
+    (``.factory/``-prefixed); ``cfg`` is the loaded configuration's data.
+    ``_flush_locked`` asks it with the same effect its inline judgement
+    had. The status's ``validate_failed`` check asks it over the changed
+    files as ``changed_paths`` reads them (state/status_checks.py) — not
+    over the flush's own selection: the flush also judges the deletions
+    it stages and the paths a killed flush left staged, and sets the
+    leftovers row's candidates aside, so a file the flush refuses can
+    stand outside the status's reading."""
+    from .artifacts import check_paths
+
+    problems: dict[str, list[str]] = {}
+    if _team_on(cfg):
+        for rel in rels:
+            local_part = _local_path_part(rel)
+            if local_part is not None:
+                problems.setdefault(rel, []).append(f"local_path: {local_part}")
+    # Only the changed files are checked (PL3-3), and never a deleted one: a
+    # deletion has no text to judge, and capping it would stat a missing file.
+    present = [rel for rel in rels if (root / rel).exists()]
+    for problem in check_paths(root, present, config=cfg, references=False):
+        if problem.severity == "error":
+            problems.setdefault(problem.rel, []).append(f"{problem.code}: {problem.message}")
+    for rel in present:
+        name = rel[len(".factory/") :]
+        detail = _record_problem(root, name)
+        if detail is None and _record_folders(name):
+            detail = [
+                f"no_validator: {name} is a tracked record file no validator claims; "
+                "register it in vsdd.state.commits.record_kinds (topics/state-commits.md)"
+            ]
+        if detail:
+            problems.setdefault(rel, []).extend(detail)
+    return problems
+
+
+def _refusal_reasons(rejected: list[dict], root: Path) -> str:
+    """The refused files each with its first problem, as the rejection rows
+    carry them (ORCH-688) — a file the holdout wall keeps from a caller
+    excepted (ORCH-1236), and a file whose reading crosses a link with them
+    (co-final-product-154-r3, ORCH-1319): a rejected row whose path lies
+    under ``.factory/holdout/`` gives the sentence nothing, neither its name
+    nor a word of its problem (a problem's text carries the file's path, its
+    absolute place, and may quote its content), so a flush whose refused
+    files all stand inside the wall answers the base's sentence byte for
+    byte, and a flush that also refuses a file outside the wall says that
+    file's reason as ever. A rejected row whose file is a symbolic link, or
+    stands behind one below the state directory, and a rejected row whose
+    file is a regular file bearing more than one name, are silent by the
+    same measure (:func:`_reads_through_a_link`: a second name of a walled
+    file would otherwise say the walled file's problem under that name,
+    where the base named no file), whatever the link leads to; a row whose
+    file is gone at the flush keeps its reason. The one question ``is this
+    path inside a wall`` is the state layer's own,
+    :func:`vsdd.state.steps.under_holdout`, asked by an import inside the
+    function as ``verdicts.is_walled`` asks it; the clauses are by the path
+    alone, for every caller alike, the flush being handed no caller. The
+    sentence a person reads names why, where it names the file, and the
+    status's ``validate_failed`` line sends the reader to ``vsdd validate``
+    for the rest. Empty when nothing was refused, so a flush that refuses
+    nothing reads as before."""
+    from .steps import under_holdout
+
+    parts: list[str] = []
+    for row in rejected:
+        path = str(row.get("path", ""))
+        if under_holdout(path):
+            continue
+        problems = row.get("problems") or []
+        if _reads_through_a_link(root, path):
+            continue
+        first = str(problems[0]) if problems else ""
+        parts.append(f"{path}: {first}" if first else path)
+    return "".join(f"; {part}" for part in parts)
+
+
+def _reads_through_a_link(root: Path, rel: str) -> bool:
+    """Whether the file a rejection row names is a symbolic link, or stands
+    behind one below the state directory, or is a regular file bearing more
+    than one name (co-final-product-154-r3, ORCH-1319). The row's path is
+    walked part by part below the REAL place of the state directory, each
+    part asked by ``lstat``, none followed: nothing at or above the state
+    directory is asked, so a project whose root is reached through a link
+    is read as its own files stand — a clause that compares the whole
+    path's real place with its spelling from the root would silence every
+    file of such a project. Any part that is a symbolic link, the last part
+    or one before it, makes the row silent, whatever the link leads to: a
+    walled file, a file of another class, a place outside the state
+    directory, nothing at all. A regular file whose name count is above one
+    is silent too, wherever its other name stands. Nothing stands where a
+    part is asked and the file is gone at that moment: the row keeps its
+    reason; an ``lstat`` that fails for any other reason (a folder that
+    cannot be searched) decides nothing and the row keeps its reason."""
+    import os
+
+    parts = [part for part in rel.split("/") if part and part != "."]
+    if parts and parts[0] == ".factory":
+        parts = parts[1:]
+    here = os.path.realpath(root / ".factory")
+    last = len(parts) - 1
+    for index, part in enumerate(parts):
+        here = os.path.join(here, part)
+        try:
+            infos = os.lstat(here)
+        except OSError:
+            # nothing stands there (gone at this moment), or the place
+            # cannot be asked: the row keeps its reason
+            return False
+        if stat.S_ISLNK(infos.st_mode):
+            return True
+        if index == last and stat.S_ISREG(infos.st_mode) and infos.st_nlink > 1:
+            return True
+    return False
 
 
 def _deleted_paths(root: Path) -> list[str]:

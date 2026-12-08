@@ -672,3 +672,100 @@ def test_the_frames_are_read_live_not_a_typed_list(monkeypatch):
     assert _validate_fix({"locks": [stale_row(gained.workflow)]}) == _stale_fix(
         gained.workflow
     )
+
+
+# ------------------------------- the third round: C1-1's residual (one home) ---
+
+
+def _tie_world(tmp_path, files: dict[str, str] | None = None):
+    """The tie's world: a story-ready project whose one changed story is
+    touched (a dangling reference alone), under a stale story lock held by
+    a session that is gone, with optional state files beside it that the
+    flush refuses for reasons ``check_paths`` does not answer
+    (co-final-product-43-r2-C1-1)."""
+    root = _touched_story_project(tmp_path)
+    for rel, text in (files or {}).items():
+        path = root / ".factory" / rel
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text, encoding="utf-8")
+    _begin_lock(root, "sess-gone", old=True, workflow="story", subject="S-9.01")
+    return root
+
+
+def _tie_survey(tmp_path, files: dict[str, str], refused: str, reason: str) -> None:
+    """The survey half of the tie: typed through the dispatcher from
+    another session the story survey stops at its opening flush, exit 1,
+    and its partial sentence names the refused file with the first
+    problem's code (``some changed files stay uncommitted; <file>:
+    <reason>:``) — the survey's half is as it was; the status half is what
+    moves to meet it."""
+    from tests.unit import story_ready
+
+    root = _tie_world(tmp_path, files=files)
+    key = story_ready.write_caller(root, session_id=story_ready.SESSION)
+    problem = _validate_failed(_status_object(root))
+    assert problem["fix"] == BASE_FIX, problem
+    code, out, err = _type_the_command(
+        root, key, "survey", "story", "--subject", "S-9.01", "--json"
+    )
+    assert code == 1, out or err
+    answer = out + err
+    assert "the files refused" in answer, answer
+    assert refused in answer, answer
+    assert (
+        f"some changed files stay uncommitted; {refused}: {reason}:" in answer
+    ), answer
+
+
+def test_the_tie_beside_a_stray_file_under_the_runs_tree(tmp_path):
+    """A tracked stray file under the runs' cycle tree the flush refuses
+    unclaimed (``no_validator`` — a file no row claims): the status reads
+    the base line there, not the run's sentence, for the survey the
+    sentence names exits 1 at its opening flush (the residual of ruling
+    (U1), measured and standing)."""
+    _tie_survey(
+        tmp_path,
+        {"cycles/c-1/stray.txt": "stray\n"},
+        ".factory/cycles/c-1/stray.txt",
+        "no_validator",
+    )
+
+
+def test_the_tie_beside_a_corrupt_notes_record(tmp_path):
+    """A changed ``notes.json`` that does not parse (``corrupt``): the
+    flush refuses it, so the base line stands beside it too, under the
+    same stale story lock."""
+    _tie_survey(tmp_path, {"notes.json": "{not json"}, ".factory/notes.json", "corrupt")
+
+
+def test_the_tie_beside_a_corrupt_work_claim(tmp_path):
+    """A changed work-claim record that does not parse (``corrupt``): the
+    flush refuses it, and the base line stands under the same stale story
+    lock."""
+    _tie_survey(
+        tmp_path,
+        {"cycles/c-1/claims/x.json": "{not json"},
+        ".factory/cycles/c-1/claims/x.json",
+        "corrupt",
+    )
+
+
+def test_the_story_alone_still_reads_the_run_sentence(tmp_path):
+    """The control: the touched story alone under the same stale story
+    lock — the flush commits it (the reference is no error with the
+    references off), so the run's sentence stands and the survey typed
+    from another session takes the run over."""
+    from tests.unit import story_ready
+
+    root = _tie_world(tmp_path)
+    problem = _validate_failed(_status_object(root))
+    assert problem["fix"] == _stale_fix("story"), problem
+    key = story_ready.write_caller(root, session_id=story_ready.SESSION)
+    code, out, err = _type_the_command(
+        root, key, "survey", "story", "--subject", "S-9.01", "--json"
+    )
+    assert code == 0, err or out  # the survey continues the run
+    import json as _json
+
+    answer = _json.loads(out)
+    assert answer.get("ok") is True and answer.get("run_id"), answer

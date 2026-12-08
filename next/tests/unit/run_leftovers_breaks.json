@@ -291,7 +291,7 @@
    "tests/hooks/test_run_leftovers_rule.py::test_an_unreadable_runs_tree_names_the_records_fault"
   ],
   "runner": "pytest",
-  "why": "The catch around the record walk removed, a stray file under .factory/local/runs raises out of the rule instead of a refusal that names the unreadable records (fix-run-leftovers-r3-C2-1)."
+  "why": "The catch around the record walk removed, a run record that does not parse raises out of the rule instead of a refusal that names the unreadable records (fix-run-leftovers-r3-C2-1)."
  },
  {
   "id": "rl-race-store-strip-dropped",

@@ -1,0 +1,116 @@
+[
+ {
+  "id": "cfp154-the-refusal-sentence-carries-the-reason",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/commits.py",
+  "old": "            \"error\": \"nothing committed; every changed file was refused\"\n            + _refusal_reasons(rejected, root),",
+  "new": "            \"error\": \"nothing committed; every changed file was refused\",",
+  "tests": [
+   "tests/unit/test_co_final_product_154_round.py::test_the_refusal_sentence_holds_the_key_and_the_word",
+   "tests/unit/test_co_final_product_154_round.py::test_a_second_refused_file_is_named_with_its_own_reason"
+  ],
+  "why": "The flush's refusal sentence drops the first problem's code and message again: the survey stops at its opening flush and the answer names the refused file with no reason - the hand-written impl_method story's answer holds neither the key nor the word, so both tests fail (ORCH-688)"
+ },
+ {
+  "id": "cfp154-the-partial-sentence-carries-the-reason",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/commits.py",
+  "old": "            \"files\": commit_rels,\n            \"rejected\": rejected,\n            \"error\": \"\" if not rejected else \"some changed files stay uncommitted\"\n            + _refusal_reasons(rejected, root),",
+  "new": "            \"files\": commit_rels,\n            \"rejected\": rejected,\n            \"error\": \"\" if not rejected else \"some changed files stay uncommitted\",",
+  "tests": [
+   "tests/unit/test_co_final_product_43_round.py::test_the_tie_beside_a_stray_file_under_the_runs_tree",
+   "tests/unit/test_co_final_product_43_round.py::test_the_tie_beside_a_corrupt_notes_record",
+   "tests/unit/test_co_final_product_43_round.py::test_the_tie_beside_a_corrupt_work_claim"
+  ],
+  "why": "The partial flush's sentence (the site before the final `except GitError`) drops the refused files' first problems again: the survey's tie answer reads 'some changed files stay uncommitted; <file>' with no reason, and each tie test's assertion on '<file>: <reason>:' fails (co-final-product-154-C1-2)"
+ },
+ {
+  "id": "cfp154-the-staging-cancelled-sentence-carries-the-reason",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/commits.py",
+  "old": "                \"state\": \"partial\" if rejected else \"clean\",\n                \"rejected\": rejected,\n                \"error\": \"\" if not rejected else \"some changed files stay uncommitted\"\n                + _refusal_reasons(rejected, root),",
+  "new": "                \"state\": \"partial\" if rejected else \"clean\",\n                \"rejected\": rejected,\n                \"error\": \"\" if not rejected else \"some changed files stay uncommitted\",",
+  "tests": [
+   "tests/unit/test_co_final_product_154_round.py::test_the_staging_cancelled_sentence_carries_the_reason_too"
+  ],
+  "why": "The staging-cancelled branch's sentence drops the refused files' first problems again: a flush whose staging cancels every valid change names the refused file with no reason, and the test's assertion on '<file>: corrupt:' fails (co-final-product-154-C1-2)"
+ },
+ {
+  "id": "cfp154-the-first-problem-not-the-last",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/commits.py",
+  "old": "        first = str(problems[0]) if problems else \"\"",
+  "new": "        first = str(problems[-1]) if problems else \"\"",
+  "tests": [
+   "tests/unit/test_co_final_product_154_round.py::test_the_sentence_carries_the_first_problem_and_not_the_second"
+  ],
+  "why": "The sentence carried a refused file's LAST problem instead of its first: a record with several problems is named with the fifth's code and message and the first's are lost, so the test's assertions on problems[0] and problems[1] fail (co-final-product-154-C1-2)"
+ },
+ {
+  "id": "cfp154-the-walled-refused-file-is-silent-in-the-sentence",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/commits.py",
+  "old": "        path = str(row.get(\"path\", \"\"))\n        if under_holdout(path):\n            continue\n        problems = row.get(\"problems\") or []",
+  "new": "        path = str(row.get(\"path\", \"\"))\n        problems = row.get(\"problems\") or []",
+  "tests": [
+   "tests/unit/test_co_final_product_154_round.py::test_a_walled_refused_file_adds_nothing_to_the_sentence",
+   "tests/unit/test_co_final_product_154_round.py::test_the_walled_file_is_silent_beside_a_refused_file_outside",
+   "tests/unit/test_co_final_product_154_round.py::test_the_evaluations_and_spikes_of_the_wall_add_nothing_to_the_sentence",
+   "tests/unit/test_co_final_product_154_round.py::test_the_survey_stops_on_a_walled_refusal_with_the_base_sentence",
+   "tests/unit/test_co_final_product_154_round.py::test_the_close_of_a_walled_refusal_names_no_walled_file",
+   "tests/unit/test_co_final_product_154_round.py::test_the_close_keeps_the_outside_file_reason_alone"
+  ],
+  "why": "The walled-file clause is taken out again: the flush's sentences name a holdout file, its problem and the file's absolute place in answers a walled caller reads, where the base named no file, so the walled-refusal tests' equalities and no-leak assertions fail (ORCH-1236)"
+ },
+ {
+  "id": "cfp154-the-walled-clause-holds-the-whole-tree",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/commits.py",
+  "old": "        if under_holdout(path):\n            continue",
+  "new": "        if under_holdout(path) and \"/holdout/HS\" in path:\n            continue",
+  "tests": [
+   "tests/unit/test_co_final_product_154_round.py::test_the_evaluations_and_spikes_of_the_wall_add_nothing_to_the_sentence"
+  ],
+  "why": "The walled-file clause is narrowed to a second list of walled places, the scenario files' '/holdout/HS' alone: a refused evaluation record or walled spike's entry of the same tree leaks its name and its problem's words into the sentence again, so the whole-tree test's equality and no-holdout assertions fail (co-final-product-154-r2-C1-1)"
+ },
+ {
+  "id": "cfp154-the-walled-clause-asks-the-one-home",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/commits.py",
+  "old": "        if under_holdout(path):\n            continue",
+  "new": "        if under_holdout(path) and (\"/holdout/HS\" in path or \"/holdout/evaluations/\" in path):\n            continue",
+  "tests": [
+   "tests/unit/test_co_final_product_154_round.py::test_the_walled_clause_asks_the_one_home_and_no_list_of_places"
+  ],
+  "why": "A list of places NARROWS the one home's yes (the scenario files and the evaluations): the one home's answer no longer decides alone, so a path the one home calls walled and the list does not name says its reason again: the corrupt notes record under the one home bent to answer yes for it (part (a) of the one-home test), and a refused file of the wall outside the list's places (.factory/holdout/notes.txt, index.json, drafts/HS-2.md: part (b)) leaks its name and its problem's words; parts (a) and (b) fail (co-final-product-154-r2-C1-1, the last confirmer's)"
+ },
+ {
+  "id": "cfp154-the-walled-clause-takes-no-list-beside-the-one-home",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/commits.py",
+  "old": "        if under_holdout(path):\n            continue",
+  "new": "        if under_holdout(path) or \"/holdout/\" in path:\n            continue",
+  "tests": [
+   "tests/unit/test_co_final_product_154_round.py::test_the_walled_clause_asks_the_one_home_and_no_list_of_places"
+  ],
+  "why": "The word of the wall is ADDED beside the one home (`or \"/holdout/\" in path`): the clause is silent where the one home answers no: at each of the three places the one home is bent to answer no for (.factory/holdout/notes.txt, HS-001.md, evaluations/c-1/x.json) the file's reason does not come back (part (c) of the one-home test), and the two refused files outside the wall by the one home (.factory/specs/holdout/x.json and HS-1.json) lose their reasons (part (d)); parts (c) and (d) fail, where the test's first form passed (co-final-product-154-r2-C1-1, the first look of the repair's reviewer)"
+ },
+ {
+  "id": "cfp154-the-walled-clause-takes-not-the-findings-list-beside-the-one-home",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/commits.py",
+  "old": "        if under_holdout(path):\n            continue",
+  "new": "        if under_holdout(path) or \"/holdout/HS\" in path or \"/holdout/evaluations/\" in path:\n            continue",
+  "tests": [
+   "tests/unit/test_co_final_product_154_round.py::test_the_walled_clause_asks_the_one_home_and_no_list_of_places"
+  ],
+  "why": "The finding's own list of places is ADDED beside the one home (the scenario files and the evaluations): where the one home is bent to answer no for .factory/holdout/HS-001.md and for .factory/holdout/evaluations/c-1/x.json the file's reason does not come back (part (c) of the one-home test), and a refused .factory/specs/holdout/HS-1.json, outside the wall by the one home, loses its reason (part (d)); the bend at notes.txt and the refused .factory/specs/holdout/x.json pass under it, and the test's second form passed whole (co-final-product-154-r2-C1-1, the second look of the repair's reviewer)"
+ },
+ {
+  "id": "cfp154-a-link-in-the-path-is-silent-in-the-sentence",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/commits.py",
+  "old": "        if _reads_through_a_link(root, path):\n            continue\n        first = str(problems[0]) if problems else \"\"",
+  "new": "        first = str(problems[0]) if problems else \"\"",
+  "tests": [
+   "tests/unit/test_co_final_product_154_round.py::test_a_link_to_a_walled_file_adds_nothing_to_the_sentence",
+   "tests/unit/test_co_final_product_154_round.py::test_a_link_adds_nothing_beside_a_refused_file_outside_the_wall",
+   "tests/unit/test_co_final_product_154_round.py::test_the_survey_relays_a_link_worlds_base_sentence",
+   "tests/unit/test_co_final_product_154_round.py::test_a_link_whatever_its_target_is_silent",
+   "tests/unit/test_co_final_product_154_round.py::test_the_clauses_walk_of_a_row_behind_a_linked_folder",
+   "tests/unit/test_co_final_product_154_round.py::test_a_second_name_of_a_file_is_silent_too",
+   "tests/unit/test_co_final_product_154_round.py::test_the_close_of_a_link_refusal_names_no_link"
+  ],
+  "why": "The link's clause is taken out again: a rejected file that is a symbolic link, or stands behind one, or bears a second name, says in the sentence what it reads - a walled file's problem under the link's or the second name's own name, where the base named no file - so the link tests' byte-for-byte equalities and no-secret assertions fail (ORCH-1319)"
+ }
+]
