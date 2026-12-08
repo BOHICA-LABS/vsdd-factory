@@ -1016,8 +1016,7 @@ def path_class_fault(value: object) -> str:
     value is read once through :func:`read_dot_slash_away` at its head, and
     every kind is asked of that reading: a spelling whose plain form is at
     fault is the same fault spelled with a leading ``./`` (the round's C1).
-    A
-    value is at fault where it is absolute (as
+    A value is at fault where it is absolute (as
     :func:`is_absolute_path` reads it: a slash, a backslash, a drive
     letter, or a tilde at its start), or is empty or blank, is led by a
     blank or a tab, holds ``$`` (a variable), holds a tilde anywhere, holds

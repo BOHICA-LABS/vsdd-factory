@@ -1562,6 +1562,12 @@ def _classes_a_file(project, globs, data, planned) -> bool:
                         continue
                     stack.append(entry.path)
                     continue
+                if not entry.is_file(follow_symlinks=False):
+                    # ORCH-1342: an entry that is no regular file — a FIFO, a
+                    # socket, a device — classes nothing, as the literal
+                    # stem's is_file asks; a class whose only entries are
+                    # special files classes no file and its line waits.
+                    continue
                 relative = os.path.relpath(entry.path, root_str)
                 if not any(
                     regex.fullmatch(relative) for regex in regexes

@@ -1337,7 +1337,7 @@ def test_the_walk_answers_as_the_classes_of_the_project_do(
     (root / "links" / "l").symlink_to(root / "across",
                                       target_is_directory=True)
     (root / "links" / "f.py").symlink_to(root / "across" / "f.py")
-    # the nested work tree two levels deep, and the root's own l.txt
+    # the nested work tree two levels deep
     (root / "nest" / "deep").mkdir(parents=True)
     (root / "nest" / "deep" / "n.txt").write_text("X = 1\n",
                                                   encoding="utf-8")
@@ -1413,3 +1413,221 @@ def test_the_dot_slash_is_read_away_in_a_member_row_too(tmp_path):
     members = [(row["table"], row["key"], row["value"])
                for row in plan["lines"] if row.get("repo") == "api"]
     assert members == [("paths", "source", ["x/**"])], plan["lines"]
+
+
+# ------------------------------- the walk's entries and the hub's judgment ---
+
+
+def test_the_walk_classes_only_a_regular_file_fifo(tmp_path):
+    """ORCH-1342: a planned source class whose only entry is a FIFO classes
+    no file — the walk's entry counts only where it is a regular file (the
+    literal stem's own ask) — so the plan waits, the catch-all init wrote
+    stands, and the two callers denied source are still refused. OLD: the
+    walk counted every entry that is neither a folder nor a link, the line
+    was applied over the catch-all and the wall stood open (measured on the
+    base 67243256: the play's world fifo answers applied, both readers read
+    lib/core.py with exit 0)."""
+    import os
+
+    from tests.unit._repo import set_keys
+    from vsdd.state.toolchain import toolchain_apply, toolchain_plan
+
+    root = sup.make(tmp_path / "fifo")
+    set_keys(root, "paths", source=["**"])
+    (root / "lib").mkdir()
+    (root / "lib" / "core.py").write_text("X = 1\n", encoding="utf-8")
+    (root / "pipes").mkdir()
+    os.mkfifo(root / "pipes" / "p")
+    _write_toolchain(root, '[paths]\nsource = ["pipes/**"]\n')
+    spp.approve_spec(root, standing=True)
+
+    plan = toolchain_plan(root)
+    assert plan["state"] == "current", plan
+    assert plan.get("waited") == [PLACEHOLDER_NOTE], plan
+    applied = toolchain_apply(root)
+    assert applied["state"] == "current", applied
+    assert _source(root) == ["**"], "the catch-all must stand"
+    for agent in (EVALUATOR, SCENARIO):
+        refused = _fire(root, agent, f"cat {root}/lib/core.py")
+        assert refused["exit"] != 0, (agent, refused)
+        assert "read-walls/class_denied" in refused["first_line"], (
+            agent, refused)
+
+
+def test_the_walk_classes_only_a_regular_file_socket(tmp_path):
+    """ORCH-1342, the socket kind: a planned source class whose only entry
+    is a bound UNIX socket classes no file — the line waits and the wall
+    stays shut. OLD: the walk counted the socket as a file of the class and
+    applied the line over the catch-all (measured on the base 67243256: the
+    play's world special-socket answers applied, both readers exit 0). The
+    world lives under a short root of its own: the bind of an AF_UNIX
+    socket is held to ~108 characters, deeper than pytest's tmp_path sits."""
+    import shutil
+    import socket
+    import tempfile
+
+    from tests.unit._repo import set_keys
+    from vsdd.state.toolchain import toolchain_apply, toolchain_plan
+
+    short = Path(tempfile.mkdtemp(prefix="of1342-", dir="/tmp"))
+    try:
+        root = sup.make(short / "p")
+        set_keys(root, "paths", source=["**"])
+        (root / "lib").mkdir()
+        (root / "lib" / "core.py").write_text("X = 1\n", encoding="utf-8")
+        (root / "socks").mkdir()
+        holder = socket.socket(socket.AF_UNIX)
+        try:
+            holder.bind(str(root / "socks" / "s"))
+        finally:
+            holder.close()
+        _write_toolchain(root, '[paths]\nsource = ["socks/**"]\n')
+        spp.approve_spec(root, standing=True)
+
+        plan = toolchain_plan(root)
+        assert plan["state"] == "current", plan
+        assert plan.get("waited") == [PLACEHOLDER_NOTE], plan
+        toolchain_apply(root)
+        assert _source(root) == ["**"], "the catch-all must stand"
+        for agent in (EVALUATOR, SCENARIO):
+            refused = _fire(root, agent, f"cat {root}/lib/core.py")
+            assert refused["exit"] != 0, (agent, refused)
+            assert "read-walls/class_denied" in refused["first_line"], (
+                agent, refused)
+    finally:
+        shutil.rmtree(short, ignore_errors=True)
+
+
+def test_the_walk_prunes_a_plain_state_folder_below_the_root(tmp_path):
+    """ORCH-1344 (K10): the walk's prune of the state directory's name holds
+    below the root too — the class's only file stands in a plain folder
+    named ``.factory`` below the root (``sub/.factory/x.py``, the planned
+    glob ``sub/**``) and the line waits. With ``.factory`` taken out of the
+    prune, the line is applied where the base holds it back (the further
+    look's break K10, no test failed under it; measured on the base
+    67243256, the play's world k10-plain-state-below: current, waited)."""
+    from tests.unit._repo import set_keys
+    from vsdd.state.toolchain import toolchain_apply, toolchain_plan
+
+    root = sup.make(tmp_path / "k10")
+    set_keys(root, "paths", source=["**"])
+    (root / "sub" / ".factory").mkdir(parents=True)
+    (root / "sub" / ".factory" / "x.py").write_text("X = 1\n",
+                                                    encoding="utf-8")
+    _write_toolchain(root, '[paths]\nsource = ["sub/**"]\n')
+    spp.approve_spec(root, standing=True)
+
+    plan = toolchain_plan(root)
+    assert plan["state"] == "current", plan
+    assert plan.get("waited") == [PLACEHOLDER_NOTE], plan
+    toolchain_apply(root)
+    assert _source(root) == ["**"], "the catch-all must stand"
+
+
+def test_the_stem_reads_a_backslash_as_a_separator(tmp_path):
+    """ORCH-1344 (K34): the stem of a glob is read with the backslash as a
+    separator (the stem's ``replace``), so a folder literally named
+    ``a\\b`` is never walked — the planned glob ``a\\b/**`` classes no file
+    and the line waits for ever (the careful side and the base's own: a
+    class of such a folder can never be applied, and no page says so). With
+    the backslash read as no separator, the folder's file is walked and the
+    line applied (the further look's break K34; measured on the base
+    67243256, the play's world k34-backslash-folder: current, waited)."""
+    import json as _json
+
+    from tests.unit._repo import set_keys
+    from vsdd.state.toolchain import toolchain_apply, toolchain_plan
+
+    root = sup.make(tmp_path / "k34")
+    set_keys(root, "paths", source=["**"])
+    (root / "a\\b").mkdir()
+    (root / "a\\b" / "x.py").write_text("X = 1\n", encoding="utf-8")
+    _write_toolchain(
+        root, "[paths]\nsource = %s\n" % _json.dumps(["a\\b/**"]))
+    spp.approve_spec(root, standing=True)
+
+    plan = toolchain_plan(root)
+    assert plan["state"] == "current", plan
+    assert plan.get("waited") == [PLACEHOLDER_NOTE], plan
+    toolchain_apply(root)
+    assert _source(root) == ["**"], "the catch-all must stand"
+
+
+def test_the_hubs_judgment_reads_the_planned_table(tmp_path):
+    """ORCH-1344 (K01h), the hub's judgment told apart: at a hub whose
+    loaded tests class is unset the planned tests row is pending, and the
+    hold-back answers the member's view of the PLANNED table — the source
+    line waits while the planned tests class claims its files. Judged under
+    the loaded table instead (the break), the loaded catch-all answers
+    ``source`` for every file and the line is applied (measured on the base
+    67243256: plan pending, the waited sentence carried)."""
+    from tests.unit._repo import set_keys
+    from vsdd.state.toolchain import toolchain_apply, toolchain_plan
+
+    root = make_project(tmp_path / "k01h")
+    set_keys(root, "project", layout="hub")
+    factory = root / ".factory" / "factory.toml"
+    factory.write_text(
+        factory.read_text(encoding="utf-8")
+        + '[[repo]]\nname = "api"\npath = "api"\nurl = "u"\n',
+        encoding="utf-8",
+    )
+    (root / "api" / "deep").mkdir(parents=True)
+    (root / "api" / "deep" / "x.py").write_text("X = 1\n", encoding="utf-8")
+    (root / "web").mkdir()
+    (root / "web" / "w.py").write_text("X = 1\n", encoding="utf-8")
+    set_keys(root, "paths", source=["**"], tests=[])
+    _write_toolchain(
+        root, '[paths]\ntests = ["api/**"]\nsource = ["api/**"]\n')
+    spp.approve_spec(root, standing=True)
+
+    plan = toolchain_plan(root)
+    assert plan.get("waited"), plan
+    toolchain_apply(root)
+    assert _source(root) == ["**"], "the catch-all must stand"
+
+
+def test_the_hubs_judgment_asks_from_the_projects_root(tmp_path):
+    """ORCH-1344 (K05), the hub's judgment told apart from the project's
+    root: ``path_class`` is asked with the project's root, so at the hub the
+    member's view of the synthetic table — the ``[[repo]]`` api entry's own
+    ``[repo.paths]`` tests — answers ``tests`` for ``api/deep/x.py`` and the
+    planned source line waits (plan current with the waited sentence, the
+    catch-all stands after the apply). Asked from the walk's stem instead
+    (``root=start``, the break), the member folder ``api`` — it holds a
+    ``.factory/factory.toml`` of its own (``schema = 1``) and no ``.git`` —
+    is mistaken for the project: the configured-hub check finds the nearer
+    ``.factory`` holder, no ``[[repo]]`` row places a member under it and
+    the top-level synthetic table answers ``source``, so the line is applied
+    over the catch-all (measured on the base 67243256: unbroken current and
+    waited; under the break, pending and applied)."""
+    from tests.unit._repo import set_keys
+    from vsdd.state.toolchain import toolchain_apply, toolchain_plan
+
+    root = make_project(tmp_path / "k05")
+    set_keys(root, "project", layout="hub")
+    factory = root / ".factory" / "factory.toml"
+    factory.write_text(
+        factory.read_text(encoding="utf-8")
+        + '[[repo]]\nname = "api"\npath = "api"\nurl = "u"\n'
+        + '[repo.paths]\ntests = ["api/**"]\n'
+        + '[[repo]]\nname = "web"\npath = "web"\nurl = "u"\n',
+        encoding="utf-8",
+    )
+    (root / "api" / ".factory").mkdir(parents=True)
+    (root / "api" / ".factory" / "factory.toml").write_text(
+        "schema = 1\n", encoding="utf-8"
+    )
+    (root / "api" / "deep").mkdir(parents=True)
+    (root / "api" / "deep" / "x.py").write_text("X = 1\n", encoding="utf-8")
+    (root / "web").mkdir()
+    (root / "web" / "w.py").write_text("X = 1\n", encoding="utf-8")
+    set_keys(root, "paths", source=["**"])
+    _write_toolchain(root, '[paths]\nsource = ["api/**"]\n')
+    spp.approve_spec(root, standing=True)
+
+    plan = toolchain_plan(root)
+    assert plan["state"] == "current", plan
+    assert plan.get("waited") == [PLACEHOLDER_NOTE], plan
+    toolchain_apply(root)
+    assert _source(root) == ["**"], "the catch-all must stand"

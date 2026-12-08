@@ -69,7 +69,7 @@
   {
     "id": "cfp71-classes-a-file-except-out",
     "file": "next/plugins/vsdd-factory/py/vsdd/state/toolchain.py",
-    "old": "            except OSError:\n                # co-final-product-71-C1-1 (2): a folder that cannot be read\n                # is skipped \u2014 the class waits rather than the plan being\n                # refused, and no path of the machine rides into the error.\n                continue",
+    "old": "            except OSError:\n                # co-final-product-71-C1-1 (2): a folder that cannot be read\n                # is skipped — the class waits rather than the plan being\n                # refused, and no path of the machine rides into the error.\n                continue",
     "new": "            except ZeroDivisionError:  # the OSError arm taken out\n                continue",
     "tests": [
       "tests/unit/test_co_final_product_71_round.py::test_an_unreadable_folder_is_skipped_not_refused"
@@ -108,7 +108,7 @@
       "tests/unit/test_co_final_product_71_round.py::test_the_literal_stem_file_asks_the_precedence"
     ],
     "runner": "pytest",
-    "why": "co-final-product-71-C2-1 (1): the literal-stem branch judges the stem file's CLASS too, not the regex alone. With the class clause out, source = [\"tests/test_a.py\"] beside tests = [\"tests/**\"] is applied over the catch-all \u2014 a value that classes no file as source, the tests class claiming the file first \u2014 and the source wall of the callers denied source stands open: the literal-stem precedence test is red."
+    "why": "co-final-product-71-C2-1 (1): the literal-stem branch judges the stem file's CLASS too, not the regex alone. With the class clause out, source = [\"tests/test_a.py\"] beside tests = [\"tests/**\"] is applied over the catch-all — a value that classes no file as source, the tests class claiming the file first — and the source wall of the callers denied source stands open: the literal-stem precedence test is red."
   },
   {
     "id": "cfp71-walk-return-not-continue",
@@ -130,7 +130,7 @@
       "tests/unit/test_co_final_product_71_round.py::test_the_walk_answers_as_the_classes_of_the_project_do"
     ],
     "runner": "pytest",
-    "why": "co-final-product-127-C1-1 (1): the literal-stem branch judges the stem file's class under the SYNTHETIC configuration \u2014 the planned [paths] with the source class taken from the globs \u2014 not under the loaded one: a tests class the toolchain file plans alone (factory.toml carries none) claims the file first in the planned world, and the branch must see that. Judged under the loaded configuration, source = [\"tests/test_a.py\"] beside a planned tests = [\"tests/**\"] is applied over the catch-all although it classes no file as source, and the source wall of the callers denied source stands open. The chosen-case test of the round co-final-product-71-C2-1 kept factory.toml's tests row, where the loaded and the planned tables agree; the differential's literal-planned case tells them apart and is red. Measured green over 243 passing tests on the mark f546dcfe on 2026-12-06 before this row was kept."
+    "why": "co-final-product-127-C1-1 (1): the literal-stem branch judges the stem file's class under the SYNTHETIC configuration — the planned [paths] with the source class taken from the globs — not under the loaded one: a tests class the toolchain file plans alone (factory.toml carries none) claims the file first in the planned world, and the branch must see that. Judged under the loaded configuration, source = [\"tests/test_a.py\"] beside a planned tests = [\"tests/**\"] is applied over the catch-all although it classes no file as source, and the source wall of the callers denied source stands open. The chosen-case test of the round co-final-product-71-C2-1 kept factory.toml's tests row, where the loaded and the planned tables agree; the differential's literal-planned case tells them apart and is red. Measured green over 243 passing tests on the mark f546dcfe on 2026-12-06 before this row was kept."
   },
   {
     "id": "cfp71-oserror-arm-break-not-continue",
@@ -207,18 +207,18 @@
       "tests/unit/test_co_final_product_71_round.py::test_the_walk_answers_as_the_classes_of_the_project_do"
     ],
     "runner": "pytest",
-    "why": "co-final-product-127-C1-1, the further look of its repair (the reviewer's M1): the nested-tree prune asks for a .git ENTRY of any kind, a FILE among them \u2014 the way `git worktree add` makes one. Asking for a folder named .git instead, a linked work tree below a plain folder (holder/linked, its .git a file) is walked into, its l.txt answers `source` for source = [\"**/l.txt\"], and the hold-back says the class holds a file. Played through toolchain_plan, toolchain_apply and the real hook by the second independent confirmation: unbroken, the plan waits, the catch-all stands and both callers are refused; broken, applied and both read lib/core.py with exit 0. The cases linked-tree-pruned and nested-below-a-folder are red."
+    "why": "co-final-product-127-C1-1, the further look of its repair (the reviewer's M1): the nested-tree prune asks for a .git ENTRY of any kind, a FILE among them — the way `git worktree add` makes one. Asking for a folder named .git instead, a linked work tree below a plain folder (holder/linked, its .git a file) is walked into, its l.txt answers `source` for source = [\"**/l.txt\"], and the hold-back says the class holds a file. Played through toolchain_plan, toolchain_apply and the real hook by the second independent confirmation: unbroken, the plan waits, the catch-all stands and both callers are refused; broken, applied and both read lib/core.py with exit 0. The cases linked-tree-pruned and nested-below-a-folder are red."
   },
   {
     "id": "cfp71-walk-judges-a-folder-as-a-file",
     "file": "next/plugins/vsdd-factory/py/vsdd/state/toolchain.py",
-    "old": "                    stack.append(entry.path)\n                    continue\n",
-    "new": "                    stack.append(entry.path)\n                    pass\n",
+    "old": "                    stack.append(entry.path)\n                    continue\n                if not entry.is_file(follow_symlinks=False):",
+    "new": "                    stack.append(entry.path)\n                    pass\n                if False:  # break: the folder falls through and is judged as a file, the regular-file gate out (ORCH-1342)",
     "tests": [
       "tests/unit/test_co_final_product_71_round.py::test_the_walk_answers_as_the_classes_of_the_project_do"
     ],
     "runner": "pytest",
-    "why": "co-final-product-127-C1-1, the further look of its repair (the reviewer's M9): after a folder is pushed the `continue` moves to the next entry; a `pass` falls through and judges the FOLDER as a file. A glob that matches a folder's name alone (source = [\"tally/*\"] matching tally/pkg), path_class answers `source` for the folder's path, and the hold-back says the class holds a file (X5 broken: a class that classes no file is applied). Played through toolchain_plan, toolchain_apply and the real hook by the second independent confirmation: unbroken, the plan waits and both callers are refused; broken, applied and both read lib/core.py with exit 0. The case folder-only-match is red."
+    "why": "co-final-product-127-C1-1, the further look of its repair (the reviewer's M9): after a folder is pushed the `continue` moves to the next entry; a `pass` falls through and judges the FOLDER as a file. A glob that matches a folder's name alone (source = [\"tally/*\"] matching tally/pkg), path_class answers `source` for the folder's path, and the hold-back says the class holds a file (X5 broken: a class that classes no file is applied). The row is anchored again over the regular-file gate ORCH-1342 added in the same cascade — with the gate standing, a fallen-through folder exited at the gate and the break was masked. Played through toolchain_plan, toolchain_apply and the real hook by the second independent confirmation: unbroken, the plan waits and both callers are refused; broken, applied and both read lib/core.py with exit 0. The case folder-only-match is red."
   },
   {
     "id": "cfp71-walk-prune-asks-its-own-git",
@@ -240,18 +240,18 @@
       "tests/unit/test_co_final_product_71_round.py::test_the_walk_answers_as_the_classes_of_the_project_do"
     ],
     "runner": "pytest",
-    "why": "ORCH-1071, the ruling of 01:41 on 2026-12-07: a start that stands inside git's folder, the state directory or a nested worktree classes nothing, as an entry of a listing already does. With the prune out, a start inside git's folder walks git's own files (source = [\".git/**\"]) and a literal or wildcard stem inside a nested worktree is read against that tree (source = [\"nest/n.txt\", \"n.txt\"], [\"nest/*.txt\", \"n.txt\"]), and the hold-back says the class holds a file where no caller's read is ever judged for \u2014 the source wall stands open. Played through toolchain_plan, toolchain_apply and the real hook by the finding's report (U/.check/co-final-product-127-report/edges-answers.txt and four-worlds-answers.txt); the cases gits-own-folder-start, nested-literal-file and nested-wildcard-file are red, the case a-link-to-a-folder stands green."
+    "why": "ORCH-1071, the ruling of 01:41 on 2026-12-07: a start that stands inside git's folder, the state directory or a nested worktree classes nothing, as an entry of a listing already does. With the prune out, a start inside git's folder walks git's own files (source = [\".git/**\"]) and a literal or wildcard stem inside a nested worktree is read against that tree (source = [\"nest/n.txt\", \"n.txt\"], [\"nest/*.txt\", \"n.txt\"]), and the hold-back says the class holds a file where no caller's read is ever judged for — the source wall stands open. Played through toolchain_plan, toolchain_apply and the real hook by the finding's report (U/.check/co-final-product-127-report/edges-answers.txt and four-worlds-answers.txt); the cases gits-own-folder-start, nested-literal-file and nested-wildcard-file are red, the case a-link-to-a-folder stands green."
   },
   {
     "id": "cfp71-walk-passes-no-links",
     "file": "next/plugins/vsdd-factory/py/vsdd/state/toolchain.py",
-    "old": "                if entry.is_symlink():\n                    # ORCH-1071: a symbolic link is passed over, whatever\n",
-    "new": "                if False:\n                    # ORCH-1071: a symbolic link is passed over, whatever\n",
+    "old": "                if entry.is_symlink():\n                    # ORCH-1071: a symbolic link is passed over, whatever\n                    # it names — never asked and never followed.\n                    continue\n                if entry.is_dir(follow_symlinks=False):\n                    if entry.name in (\".git\", \".factory\") or os.path.exists(\n                        os.path.join(entry.path, \".git\")\n                    ):\n                        continue\n                    stack.append(entry.path)\n                    continue\n                if not entry.is_file(follow_symlinks=False):",
+    "new": "                if False:\n                    # ORCH-1071: a symbolic link is passed over, whatever\n                    # it names — never asked and never followed.\n                    continue\n                if entry.is_dir(follow_symlinks=False):\n                    if entry.name in (\".git\", \".factory\") or os.path.exists(\n                        os.path.join(entry.path, \".git\")\n                    ):\n                        continue\n                    stack.append(entry.path)\n                    continue\n                if False:  # break: the regular-file gate out with the link skip (ORCH-1342)",
     "tests": [
       "tests/unit/test_co_final_product_71_round.py::test_the_walk_answers_as_the_classes_of_the_project_do"
     ],
     "runner": "pytest",
-    "why": "ORCH-1071, the ruling of 01:41 on 2026-12-07: a symbolic link is passed over, whatever it names \u2014 never asked and never followed; a class whose only entries are links classes no file, so its line waits and the catch-all stands. With the skip out, a link to a folder is asked and answers `source` for source = [\"links/**\"], and the hold-back says the class holds a file. Played through toolchain_plan, toolchain_apply and the real hook by the finding's report (U/.check/co-final-product-127-report/edges-answers.txt). The case a-link-to-a-folder is red."
+    "why": "ORCH-1071, the ruling of 01:41 on 2026-12-07: a symbolic link is passed over, whatever it names — never asked and never followed; a class whose only entries are links classes no file, so its line waits and the catch-all stands. With the skip out, a link to a folder is asked and answers `source` for source = [\"links/**\"], and the hold-back says the class holds a file. Played through toolchain_plan, toolchain_apply and the real hook by the finding's report (U/.check/co-final-product-127-report/edges-answers.txt). The case a-link-to-a-folder is red. The row is anchored again over the regular-file gate ORCH-1342 added in the same cascade: with the gate standing, a fallen-through link exited at the gate and the break was masked."
   },
   {
     "id": "cfp996-dot-slash-emptiness-after-the-reading",
@@ -262,7 +262,7 @@
       "tests/unit/test_co_final_product_71_round.py::test_the_loader_refuses_a_dot_slash_empty_after_the_reading"
     ],
     "runner": "pytest",
-    "why": "ORCH-996: the emptiness of (i) is asked of a [paths] value AFTER the leading ./ is read away, so a value that is `./` alone (or `././`) is refused 'an empty value' at the loader's two seats and at the toolchain file's check, where the base read the ./ away and loaded the class as the empty value. Measured on the mark f897b410 (the base loads [\"./\"], a typed \"\" is refused in the same cells); the loader test of the three seats is red."
+    "why": "ORCH-996: the emptiness of (i) is asked of a [paths] value AFTER the leading ./ is read away, so a value that is `./` alone (or `././`) is refused 'an empty value' at the loader's two seats and at the toolchain file's check. THIS BREAK REMOVES THE EMPTY-VALUE REFUSAL ITSELF: the kind is never answered, the reading loads where the base refuses, and the loader test of the three seats is red (measured on the base 67243256)."
   },
   {
     "id": "cfp999-loader-names-the-first-fault-alone",
@@ -285,7 +285,7 @@
       "tests/unit/test_co_final_product_71_round.py::test_status_names_the_waiting_line"
     ],
     "runner": "pytest",
-    "why": "ORCH-997: the plan's waited sentence is read by one command a person meets after the approval \u2014 the status's readiness part (state/status_readiness.py, which reads planned_lines already) says it while the line waits, in the plan's own words. With the reader out, `vsdd status` on a project whose line waits prints no line of it, and the status test is red."
+    "why": "ORCH-997: the plan's waited sentence is read by one command a person meets after the approval — the status's readiness part (state/status_readiness.py, which reads planned_lines already) says it while the line waits, in the plan's own words. With the reader out, `vsdd status` on a project whose line waits prints no line of it, and the status test is red."
   },
   {
     "id": "cfp71-hub-walk-prefilter-out",
@@ -382,10 +382,11 @@
     "new": "    pass  # break: the kinds asked of the value as typed",
     "tests": [
       "tests/unit/test_co_final_product_71_round.py::test_the_loader_asks_the_kinds_of_the_reading",
-      "tests/unit/test_co_final_product_71_round.py::test_the_loader_refuses_the_readings_of_the_spellings"
+      "tests/unit/test_co_final_product_71_round.py::test_the_loader_refuses_the_readings_of_the_spellings",
+      "tests/unit/test_co_final_product_71_round.py::test_the_loader_refuses_a_dot_slash_empty_after_the_reading"
     ],
     "runner": "pytest",
-    "why": "co-final-product-136-C1-3: every kind of a [paths] value is asked of the value AFTER the leading ./ is read away, so a spelling whose plain form is at fault is refused like the plain form (the toolchain file's check reads the same predicate). Asked of the value as typed again, .//etc/**, ./ x/**, ./C:x and ./\\srv\\x load where their plain forms are refused (each measured loading on the round's mark), and the two readings tests are red."
+    "why": "co-final-product-136-C1-3: every kind of a [paths] value is asked of the value AFTER the leading ./ is read away, so a spelling whose plain form is at fault is refused like the plain form (the toolchain file's check reads the same predicate). Asked of the value as typed again, .//etc/**, ./ x/**, ./C:x and ./\\srv\\x load where their plain forms are refused (each measured loading on the round's mark), and the two readings tests are red; the reading gone, ./ and ././ pass the emptiness of the value as typed too, and the loader test of the dot-slash emptiness is red with them (co-final-product-136-C2-1)."
   },
   {
     "id": "cfp136-status-carries-the-waited-row",
@@ -408,5 +409,61 @@
     ],
     "runner": "pytest",
     "why": "co-final-product-136-C1-5: the precedence's one home — vsdd.project.compiled_class_globs feeds path_class a precedence at a time and the hold-back's fast path once of the compiled globs, so the two readings of the classes above a class cannot drift apart. With the precedence's first class dropped in the shared home, the tests class claims nothing in either reading, a planned source = [\"tests/**\"] that the tests class claims is applied over the catch-all, and the differential's claimed cases (answer == oracle == expected) are red."
+  },
+  {
+    "id": "orch-1342-regular-file-out",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/toolchain.py",
+    "old": "                if not entry.is_file(follow_symlinks=False):",
+    "new": "                if False:  # break: every entry neither folder nor link counts (ORCH-1342)",
+    "tests": [
+      "tests/unit/test_co_final_product_71_round.py::test_the_walk_classes_only_a_regular_file_fifo",
+      "tests/unit/test_co_final_product_71_round.py::test_the_walk_classes_only_a_regular_file_socket"
+    ],
+    "runner": "pytest",
+    "why": "ORCH-1342: an entry of the walk counts only where it is a regular file (follow_symlinks=False), as the literal stem already asks — a planned source class whose only entries are a FIFO or a UNIX socket classes no file and its line waits, as the walls' page says ('a regular file'). Counting every entry that is neither a folder nor a link again, the line is applied over the catch-all and the two walled readers read lib/core.py (measured on the base 67243256 through toolchain plan, toolchain apply and the real hook: the worlds fifo and special-socket answer applied, both readers exit 0); the two tests of the row are red."
+  },
+  {
+    "id": "orch-1344-k10-prune-factory-out",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/toolchain.py",
+    "old": "                    if entry.name in (\".git\", \".factory\") or os.path.exists(",
+    "new": "                    if entry.name in (\".git\",) or os.path.exists(",
+    "tests": [
+      "tests/unit/test_co_final_product_71_round.py::test_the_walk_prunes_a_plain_state_folder_below_the_root"
+    ],
+    "runner": "pytest",
+    "why": "ORCH-1344 (K10): the walk's prune of the state directory's name holds below the root — the class's only file in a plain folder named .factory below the root (sub/.factory/x.py, the planned glob sub/**) classes nothing and the line waits. With .factory taken out of the prune, the line is applied where the base holds it back (the further look's break K10, which no landed test noticed; measured on the base 67243256, the play's world k10-plain-state-below: current, waited); the test of the row is red."
+  },
+  {
+    "id": "orch-1344-k34-backslash-not-read",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/toolchain.py",
+    "old": "        for part in str(one).replace(\"\\\\\", \"/\").split(\"/\"):",
+    "new": "        for part in str(one).split(\"/\"):",
+    "tests": [
+      "tests/unit/test_co_final_product_71_round.py::test_the_stem_reads_a_backslash_as_a_separator"
+    ],
+    "runner": "pytest",
+    "why": "ORCH-1344 (K34): the stem of a glob is read with the backslash as a separator, so a folder literally named a\\b is never walked and its class can never be applied — the line waits for ever (the careful side and the base's own; no page says otherwise). With the backslash read as no separator in the stem, the folder's file is walked and the line applied where the base holds it back (the further look's break K34; measured on the base 67243256, the play's world k34-backslash-folder: current, waited); the test of the row is red."
+  },
+  {
+    "id": "orch-1344-k01h-hub-judged-under-loaded-config",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/toolchain.py",
+    "old": "                        entry.path, root=root, config=synthetic\n                    ) == \"source\"",
+    "new": "                        entry.path, root=root, config=data\n                    ) == \"source\"",
+    "tests": [
+      "tests/unit/test_co_final_product_71_round.py::test_the_hubs_judgment_reads_the_planned_table"
+    ],
+    "runner": "pytest",
+    "why": "ORCH-1344 (K01h): the hub's judgment reads the member's view of the PLANNED table the hold-back is asked of — a planned tests class that is genuinely pending (the loaded class unset) claims its files and the source line waits. Judged under the loaded table instead, the loaded catch-all answers source for every file and the line is applied (measured on the base 67243256 with a hub whose loaded tests class is unset and a toolchain file carrying tests = [\"api/**\"] and source = [\"api/**\"]: plan pending, the waited sentence carried); the test of the row is red."
+  },
+  {
+    "id": "orch-1344-k05-hub-judged-from-the-start",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/toolchain.py",
+    "old": "                        entry.path, root=root, config=synthetic\n",
+    "new": "                        entry.path, root=start, config=synthetic\n",
+    "tests": [
+      "tests/unit/test_co_final_product_71_round.py::test_the_hubs_judgment_asks_from_the_projects_root"
+    ],
+    "runner": "pytest",
+    "why": "ORCH-1344 (K05): the hub's judgment is asked from the PROJECT'S root — path_class gets root=root, its configured-hub check and worktree fallback see the hub, and the member's view of the synthetic table (the [[repo]] api entry's own [repo.paths] tests; the member api holds a .factory/factory.toml of its own and no .git) answers tests for api/deep/x.py, so the source line waits (plan current with the waited sentence, the catch-all stands). Asked from the walk's stem instead (root=start), the member folder is mistaken for the project — the configured-hub check finds the nearer .factory holder, no [[repo]] row places a member under it and the top-level synthetic table answers source — and the line is applied over the catch-all (measured on the base 67243256: unbroken current and waited, under the break pending and applied); the test of the row is red."
   }
 ]

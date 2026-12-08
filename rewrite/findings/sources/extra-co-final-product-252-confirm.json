@@ -1,0 +1,22 @@
+[
+  {
+    "id": "co-final-product-252-C1-1",
+    "origin": "co-final-product-252, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/co_final_product_71_breaks.json",
+    "problem": "Caused by the fix (the same class as co-final-product-136-C2-1: a text that says something the code does not). The new why of the row cfp996-dot-slash-emptiness-after-the-reading, and the fixer's outcome for co-final-product-136-C2-1, say: 'the restored-order break was measured NOT HELD on this base — the loader and the file check hand the predicate the reading already taken, so the predicate-internal order is no seat's observable'. Both halves are false. (1) The seats hand the predicate the value as typed: next/plugins/vsdd-factory/py/vsdd/config.py:1140 `kind = path_class_fault(one)` runs before the reading at 1144-1147, and next/plugins/vsdd-factory/py/vsdd/state/toolchain.py:700 `absolute_path_faults(given)` reads the parsed file (file_refusal runs at 582, `_read_dot_slash_of_given` at 591, after it). (2) A restored-order break is held: measured in a clone of the mark f07ff4f5 with config.py's `    value = read_dot_slash_away(value)\\n    if not value.strip():` replaced by `    if not value.strip():\\n        return \"an empty value\"\\n    value = read_dot_slash_away(value)\\n    if not value.strip():\\n        return \"\"\\n    if False:` (the emptiness asked of the value as typed alone): tests/unit/test_co_final_product_71_round.py::test_the_loader_refuses_a_dot_slash_empty_after_the_reading is red (1 failed). The row itself holds (its break, the refusal taken out, is red as the why's first part says). Off the path of ordinary use.",
+    "proposed_resolution": "In next/tests/unit/co_final_product_71_breaks.json, row cfp996-dot-slash-emptiness-after-the-reading: delete the sentence that begins 'The former why of this row described the order...' up to '(co-final-product-136-C2-1).' and keep the rest; or give the row back its meaning with the restored-order break above (its old `    value = read_dot_slash_away(value)\\n    if not value.strip():` stands once in config.py) and a why that says it asks the emptiness of the value as typed. Run the breaks tool over the table whole: every row held.",
+    "packages": ["S1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-252-C1-2",
+    "origin": "co-final-product-252, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_co_final_product_71_round.py",
+    "problem": "Caused by the fix: ORCH-1342's rider asks one test for each of the two kinds through the plan AND THE REAL HOOK, and the fixer's outcome says 'One test per kind through the plan and the real hook'. test_the_walk_classes_only_a_regular_file_socket goes through toolchain_plan and toolchain_apply and asserts the catch-all stands, but fires no hook; only the FIFO test fires it. The product line is right and both tests fail on the row's break (orch-1342-regular-file-out held; an own break that lets a socket count again turns the socket test alone red). Measured by a play through the real hook: the socket world on the mark refuses holdout-evaluator and scenario-reviewer (exit 10, read-walls/class_denied); on the base 67243256 both read lib/core.py with exit 0. Off the path of ordinary use.",
+    "proposed_resolution": "In test_the_walk_classes_only_a_regular_file_socket, inside the try and before the rmtree, add the FIFO test's loop: `for agent in (EVALUATOR, SCENARIO): refused = _fire(root, agent, f\"cat {root}/lib/core.py\"); assert refused[\"exit\"] != 0, (agent, refused); assert \"read-walls/class_denied\" in refused[\"first_line\"], (agent, refused)`. The row orch-1342-regular-file-out stays as it is and is held.",
+    "packages": ["S1"],
+    "on_slice_path": false
+  }
+]
