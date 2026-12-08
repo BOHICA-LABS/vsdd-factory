@@ -1,0 +1,12 @@
+[
+  {
+    "id": "co-final-product-322-C1-1",
+    "origin": "co-final-product-322, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/packaging/ci.md (lines 40-43, the rule of a split)",
+    "problem": "A spec sentence the fix left standing against it: the page's rule says a part whose leg passes the bar splits by 'one more include row, one more name in the part list and one changed range, nothing else', while the split of 2026-12-08 it tells twenty lines later (ORCH-1634) replaced one include row by four, added three names and wrote new words; the page does not say the hooks split departs from the rule or why (the whole part projected to about 83 minutes, so two parts could not both end inside half the bound).",
+    "proposed_resolution": "In rewrite/spec/packaging/ci.md, beside the rule sentence of lines 40-43 or in the paragraph of the split of 2026-12-08, one sentence: the rule's one-more-row form is the split of a part over the bar into two; a part projected over the bound itself, as `hooks` was at about 83 minutes on run 48047563029, splits into as many parts as its measure needs, each inside half the bound (the order of 06:45 on 2026-12-08, ORCH-1634). Spec-only: spec_lint 0 problems; no test or break owed.",
+    "packages": ["H2"],
+    "on_slice_path": false
+  }
+]

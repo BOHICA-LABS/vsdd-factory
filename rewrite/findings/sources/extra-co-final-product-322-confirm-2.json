@@ -1,0 +1,12 @@
+[
+  {
+    "id": "co-final-product-322-C2-1",
+    "origin": "co-final-product-322, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/packaging/ci.md (line 18, the Time cell of the row `unit`)",
+    "problem": "The second pass wrote the table cell as 'the hooks parts 18.8 and 32.5 on run 48047563029's log, 32.5 the largest, hooks-3's 22.5 and hooks-4 after the cancel (ORCH-1634)'. It gives hooks-3's 22.5 with nothing to say that the figure covers only the first 3,447 of its 3,817 cases. Read one way, the cell says hooks-3 takes 22.5 minutes in all, which is too low. Read the other way, 'after the cancel' also covers hooks-3's 22.5, which is false. It also does not say which part is 18.8 and which is 32.5. The paragraph at lines 73-81 states the measure correctly, so only the cell is wrong.",
+    "proposed_resolution": "In rewrite/spec/packaging/ci.md line 18, write the cell's hooks clause as: 'the hooks parts on run 48047563029's log at about 18.8 (hooks-1) and 32.5 (hooks-2, the largest measured), hooks-3 22.5 for its first 3,447 of 3,817 cases, its last 370 cases and all of hooks-4 after the cancel and not measured (ORCH-1634)'. This changes the spec only: spec_lint must report 0 problems, and no test or break is owed.",
+    "packages": ["H2"],
+    "on_slice_path": false
+  }
+]

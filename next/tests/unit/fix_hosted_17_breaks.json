@@ -46,8 +46,8 @@
   {
     "id": "fix-hosted-17-b05",
     "file": "next/.github/workflows/ci.yml",
-    "old": "            tests: \"tests/hooks tests/conformance tests/cross\"",
-    "new": "            tests: \"tests/hooks tests/conformance tests/cross tests/unit/test_f.p[y]\"",
+    "old": "            tests: \"tests/conformance tests/cross\"",
+    "new": "            tests: \"tests/conformance tests/cross tests/unit/test_f.p[y]\"",
     "tests": [
       "tests/unit/test_fix_hosted_17.py::test_the_edge_family_of_the_cut_falls_in_one_part_each"
     ],

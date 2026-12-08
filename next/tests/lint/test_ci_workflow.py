@@ -937,6 +937,34 @@ def test_check_names() -> None:
     core_check_names(load_ci())
 
 
+def test_hooks_parts_of_the_2026_12_08_split() -> None:
+    """ORCH-1634: the part `hooks` stands in the matrix as four parts, cut
+    by the letter behind ``test_`` and, inside the ``test_fix_`` names, by
+    the letter behind ``test_fix_`` — the one part whose macOS leg of hosted
+    run 48047563029 filled the bound of 75 minutes and was cancelled at 92
+    per cent is refused. hooks-2 holds the ``test_fix_s`` names alone, so
+    that ``test_fix_session_link_attribution.py``, the largest of them at
+    about 30.3 minutes, sits in a part with little else: on the log of the
+    leg's job 147412561648 the parts measured (hooks-1 about 18.8 minutes,
+    hooks-2 about 32.5, hooks-3 22.5 of its 3,817 cases) end inside half the
+    bound, 37.5. Each part's words are said whole, so a widened word
+    (a second part's file taken) is a change of this test, not of the
+    workflow alone."""
+    matrix = load_ci()["jobs"]["unit"]["strategy"]["matrix"]
+    axis = [str(v) for v in matrix["part"]]
+    assert axis[-4:] == ["hooks-1", "hooks-2", "hooks-3", "hooks-4"], \
+        f"the four hooks parts of the split of 2026-12-08: {axis}"
+    assert "hooks" not in axis, "the merged one-part shape is refused"
+    rows = {str(row["part"]): str(row["tests"]) for row in matrix["include"]}
+    assert rows.get("hooks-1") == (
+        "tests/hooks/test_[!f-z]*.py tests/hooks/test_f[!i]*.py"
+        " tests/hooks/test_fi[!x]*.py tests/hooks/test_fix_[!s]*.py"
+    ), rows.get("hooks-1")
+    assert rows.get("hooks-2") == "tests/hooks/test_fix_s*.py", rows.get("hooks-2")
+    assert rows.get("hooks-3") == "tests/hooks/test_[g-z]*.py", rows.get("hooks-3")
+    assert rows.get("hooks-4") == "tests/conformance tests/cross", rows.get("hooks-4")
+
+
 def core_floors(doc: dict) -> None:
     """T4's assertions."""
     roster = tomllib.loads(ROSTER_PATH.read_text(encoding="utf-8"))["platform"]
