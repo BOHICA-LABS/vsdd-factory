@@ -15,8 +15,8 @@
  {
   "id": "fixredbyremoval-gone-test-clause-taken-out",
   "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
-  "old": "    for identity in sorted(base_identities):",
-  "new": "    for identity in ():",
+  "old": "    for identity in base_report:\n",
+  "new": "    for identity in ():\n",
   "tests": [
    "tests/unit/test_fix_red_by_removal.py::test_r04_base_test_deleted_beside_an_honest_stub",
    "tests/unit/test_fix_red_by_removal.py::test_r14_base_test_renamed",
@@ -53,7 +53,7 @@
    "tests/unit/test_fix_red_by_removal.py::test_r07_a_line_that_only_gains_text",
    "tests/unit/test_fix_red_by_removal.py::test_r08_parameter_added_to_a_base_signature"
   ],
-  "why": "Every changed line counted: the mercy that lets a hunk's removed text stand in what the hunk adds is gone, so a name added to an import list or a parameter added to a signature is refused — the dead end the ruling rejects."
+  "why": "Every changed line counted: the mercy that lets a hunk's removed text stand in what the hunk adds is gone, so a name added to an import list or a parameter added to a signature is refused \u2014 the dead end the ruling rejects."
  },
  {
   "id": "fixredbyremoval-moved-reading-taken-out",
@@ -105,13 +105,13 @@
   "tests": [
    "tests/unit/test_fix_red_by_removal.py::test_a_source_file_renamed_unchanged_is_a_removal"
   ],
-  "why": "Rename detection let back into the name-status pass: a rename record carries two paths, the one-path walk loses its place at it, and the record after the rename — a removal in another file — is never named."
+  "why": "Rename detection let back into the name-status pass: a rename record carries two paths, the one-path walk loses its place at it, and the record after the rename \u2014 a removal in another file \u2014 is never named."
  },
  {
   "id": "fixredbyremoval-u0-dropped",
   "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
-  "old": "            \"-U0\", \"--inter-hunk-context=0\", base, head, \"--\", name)",
-  "new": "            \"--inter-hunk-context=0\", base, head, \"--\", name)",
+  "old": "        patch = gitrun.git_bytes(\n            tree, \"diff\", \"--no-color\", \"--no-ext-diff\", \"--no-renames\", \"--text\",\n            \"--no-textconv\", \"-U0\", \"--inter-hunk-context=0\", base, head,\n            \"--\", name, env=gitrun.LITERAL_PATHSPECS)\n        pairs: list = []  # one (base line, taken, added) per run of changes\n        taken: list[str] = []\n        added: list[str] = []\n        old_left = new_left = 0\n        next_old = 0  # the base line the hunk's next taken line sits at\n        for raw in patch.split(b\"\\n\"):  # b\"\\n\" only: a form feed is text\n            if old_left == 0 == new_left:\n                hunk = re.match(\n                    rb\"@@ -(\\d+)(?:,(\\d+))? \\+(\\d+)(?:,(\\d+))? @@\", raw)\n                if hunk is None:\n                    continue\n                old_left = int(hunk.group(2)) if hunk.group(2) is not None else 1\n                new_left = int(hunk.group(4)) if hunk.group(4) is not None else 1\n                next_old = int(hunk.group(1))  # ORCH-740: the hunk's base line\n                taken, added = [], []\n                pairs.append((next_old, taken, added))\n            else:\n                mark, text = raw[:1], raw[1:].decode(\"utf-8\", \"surrogateescape\")\n                if text.endswith(\"\\r\"):\n                    text = text[:-1]  # a line end is \\r\\n or \\n, never text\n                if mark == b\"-\":\n                    taken.append(text)\n                    old_left -= 1\n                    next_old += 1\n                elif mark == b\"+\":\n                    added.append(text)\n                    new_left -= 1\n                elif raw == b\"\" or mark == b\" \":\n                    # A context line ends the run (fix-red-by-removal-C2-1):\n                    # a blank context line printed bare --\n                    # diff.suppressBlankEmpty=true -- reads as one, and a\n                    # context line never stands on both sides, so no context\n                    # setting -- GIT_DIFF_OPTS, diff.interHunkContext, a\n                    # dropped -U0 -- can fuse two runs into one hunk of the\n                    # reading. The line's own base line is stepped past\n                    # before the pair of the run after it starts\n                    # (co-final-product-237-C1-1): the lines a run takes are\n                    # counted from the base line after the context's.\n                    old_left -= 1\n                    new_left -= 1\n                    next_old += 1\n                    taken, added = [], []\n                    pairs.append((next_old, taken, added))\n",
+  "new": "        patch = gitrun.git_bytes(\n            tree, \"diff\", \"--no-color\", \"--no-ext-diff\", \"--no-renames\", \"--text\",\n            \"--no-textconv\", \"--inter-hunk-context=0\", base, head,\n            \"--\", name, env=gitrun.LITERAL_PATHSPECS)\n        pairs: list = []  # one (base line, taken, added) per run of changes\n        taken: list[str] = []\n        added: list[str] = []\n        old_left = new_left = 0\n        next_old = 0  # the base line the hunk's next taken line sits at\n        for raw in patch.split(b\"\\n\"):  # b\"\\n\" only: a form feed is text\n            if old_left == 0 == new_left:\n                hunk = re.match(\n                    rb\"@@ -(\\d+)(?:,(\\d+))? \\+(\\d+)(?:,(\\d+))? @@\", raw)\n                if hunk is None:\n                    continue\n                old_left = int(hunk.group(2)) if hunk.group(2) is not None else 1\n                new_left = int(hunk.group(4)) if hunk.group(4) is not None else 1\n                next_old = int(hunk.group(1))  # ORCH-740: the hunk's base line\n                taken, added = [], []\n                pairs.append((next_old, taken, added))\n            else:\n                mark, text = raw[:1], raw[1:].decode(\"utf-8\", \"surrogateescape\")\n                if text.endswith(\"\\r\"):\n                    text = text[:-1]  # a line end is \\r\\n or \\n, never text\n                if mark == b\"-\":\n                    taken.append(text)\n                    old_left -= 1\n                    next_old += 1\n                elif mark == b\"+\":\n                    added.append(text)\n                    new_left -= 1\n                elif mark == b\" \":\n                    # a line of both sides: the pre-round reading, context\n                    # stuffed into the hunk's taken and added alike\n                    taken.append(text)\n                    added.append(text)\n                    old_left -= 1\n                    new_left -= 1\n",
   "tests": [
    "tests/unit/test_fix_red_by_removal.py::test_a_removal_beside_an_addition_is_its_own_hunk"
   ],
@@ -120,8 +120,8 @@
  {
   "id": "fixredbyremoval-gone-needs-a-changed-file",
   "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
-  "old": "        if not holder or holder not in changed_paths:\n            continue",
-  "new": "        if False:\n            continue",
+  "old": "        if any(one in changed_paths for one in candidates):\n",
+  "new": "        if True:\n",
   "tests": [
    "tests/unit/test_fix_red_by_removal.py::test_an_honest_stub_beside_an_import_break_names_no_removal",
    "tests/unit/test_fix_red_by_removal.py::test_a_base_test_whose_identity_differs_from_run_to_run_passes"
@@ -141,8 +141,8 @@
  {
   "id": "fixredbyremoval-replaced-test-is-gone",
   "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
-  "old": "        if any(place == holder and case.red and not case.exempt\n               for case, place in counted):\n            continue",
-  "new": "        if False:\n            continue",
+  "old": "            pool = sum(red_in_file.get(one, 0) for one in candidates)\n            if pool - used.get(key, 0) > 0:\n",
+  "new": "            pool = 0\n            if pool - used.get(key, 0) > 0:\n",
   "tests": [
    "tests/unit/test_fix_red_by_removal.py::test_a_base_test_replaced_in_its_own_file_by_a_red_new_test_is_not_gone"
   ],
@@ -151,8 +151,8 @@
  {
   "id": "fixredbyremoval-replaced-by-any-new-test",
   "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
-  "old": "        if any(place == holder and case.red and not case.exempt\n               for case, place in counted):\n            continue",
-  "new": "        if any(place == holder for case, place in counted):\n            continue",
+  "old": "            pool = sum(red_in_file.get(one, 0) for one in candidates)\n            if pool - used.get(key, 0) > 0:\n",
+  "new": "            pool = sum(1 for one in candidates\n                       for case, place in counted if place == one)\n            if pool - used.get(key, 0) > 0:\n",
   "tests": [
    "tests/unit/test_fix_red_by_removal.py::test_a_base_test_deleted_beside_a_passing_new_test_is_gone",
    "tests/unit/test_fix_red_by_removal.py::test_a_base_test_deleted_beside_an_exempt_new_test_is_gone"
@@ -193,8 +193,8 @@
  {
   "id": "fixredbyremoval-text-dropped",
   "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
-  "old": "        patch = gitrun.git_bytes(\n            tree, \"diff\", \"--no-color\", \"--no-ext-diff\", \"--no-renames\", \"--text\",\n            \"-U0\", \"--inter-hunk-context=0\", base, head, \"--\", name)",
-  "new": "        patch = gitrun.git_bytes(\n            tree, \"diff\", \"--no-color\", \"--no-ext-diff\", \"--no-renames\",\n            \"-U0\", \"--inter-hunk-context=0\", base, head, \"--\", name)",
+  "old": "        patch = gitrun.git_bytes(\n            tree, \"diff\", \"--no-color\", \"--no-ext-diff\", \"--no-renames\", \"--text\",\n            \"--no-textconv\", \"-U0\", \"--inter-hunk-context=0\", base, head,\n            \"--\", name, env=gitrun.LITERAL_PATHSPECS)\n",
+  "new": "        patch = gitrun.git_bytes(\n            tree, \"diff\", \"--no-color\", \"--no-ext-diff\", \"--no-renames\",\n            \"--no-textconv\", \"-U0\", \"--inter-hunk-context=0\", base, head,\n            \"--\", name, env=gitrun.LITERAL_PATHSPECS)\n",
   "tests": [
    "tests/unit/test_fix_red_by_removal.py::test_a_binary_source_file_taken_out_is_named"
   ],
@@ -203,8 +203,8 @@
  {
   "id": "fixredbyremoval-absolute-attr-suffix-read",
   "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
-  "old": "        base_case = base_cases.get(identity)\n        holder = \"\"\n        if base_case is not None:\n            raw = base_case.file_attr or \"\"\n            if raw and Path(raw).is_absolute():\n                ends = [one for one in base_tests_files\n                        if raw.endswith(\"/\" + one)]\n                holder = ends[0] if len(ends) == 1 else file_from_classname(\n                    base_case.classname, base_tests_files)\n            else:\n                holder = _file_of(base_case, tree, base_tests_files)",
-  "new": "        base_case = base_cases.get(identity)\n        holder = _file_of(base_case, tree, base_tests_files) if base_case else \"\"",
+  "old": "        base_case = base_cases.get(identity)\n        candidates: list[str] = []\n        if base_case is not None:\n            raw = base_case.file_attr or \"\"\n            if raw and Path(raw).is_absolute():\n                ends = [one for one in base_tests_files\n                        if raw.endswith(\"/\" + one)]\n                candidates = ([ends[0]] if len(ends) == 1\n                              else _classname_candidates(\n                                  base_case.classname, base_tests_files))\n            else:\n                told = _file_of(base_case, tree, base_tests_files)\n                candidates = [told] if told else _classname_candidates(\n                    base_case.classname, base_tests_files)\n",
+  "new": "        base_case = base_cases.get(identity)\n        told = _file_of(base_case, tree, base_tests_files) if base_case else \"\"\n        candidates = [told] if told else []\n",
   "tests": [
    "tests/unit/test_fix_red_by_removal.py::test_an_absolute_file_attribute_names_a_deleted_base_test"
   ],
@@ -213,8 +213,8 @@
  {
   "id": "fixredbyremoval-holder-from-the-heads-files",
   "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
-  "old": "            else:\n                holder = _file_of(base_case, tree, base_tests_files)",
-  "new": "            else:\n                holder = _file_of(base_case, tree, tests_files)",
+  "old": "                told = _file_of(base_case, tree, base_tests_files)\n                candidates = [told] if told else _classname_candidates(\n                    base_case.classname, base_tests_files)\n",
+  "new": "                told = _file_of(base_case, tree, tests_files)\n                candidates = [told] if told in tests_files else (\n                    _classname_candidates(base_case.classname, tests_files))\n",
   "tests": [
    "tests/unit/test_fix_red_by_removal.py::test_a_base_test_file_named_when_the_report_carries_no_file_attribute"
   ],
@@ -223,22 +223,12 @@
  {
   "id": "fixredbyremoval-untold-holder-named",
   "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
-  "old": "        if not holder or holder not in changed_paths:\n            continue",
-  "new": "        if holder and holder not in changed_paths:\n            continue",
+  "old": "        if not candidates:\n            continue\n",
+  "new": "        if False:\n            continue\n",
   "tests": [
    "tests/unit/test_fix_red_by_removal.py::test_an_untold_holder_is_not_named"
   ],
   "why": "An untold holder named anyway (fix-red-by-removal-r2-C1-2 part 2): a base case whose holder cannot be told is read as gone, so a deletion beside the stub of a report that writes the case by name alone fails an honest step."
- },
- {
-  "id": "fixredbyremoval-deleted-file-not-changed",
-  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
-  "old": "        if not name:\n            continue  # a record of no name has none to class\n        changed_paths.add(name)",
-  "new": "        if not name:\n            continue  # a record of no name has none to class\n        if status != b\"D\":\n            changed_paths.add(name)",
-  "tests": [
-   "tests/unit/test_fix_red_by_removal.py::test_a_whole_base_test_file_deleted_is_named"
-  ],
-  "why": "A deleted test file no longer counts as changed (fix-red-by-removal-r2-C1-2 part 3): the D record never reaches changed_paths, so a base test file the step deletes outright goes unnamed."
  },
  {
   "id": "fixredbyremoval-carriage-return-all-text",
@@ -253,8 +243,8 @@
  {
   "id": "fixredbyremoval-exempt-test-rescues",
   "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
-  "old": "        if any(place == holder and case.red and not case.exempt\n               for case, place in counted):\n            continue",
-  "new": "        if any(place == holder and case.red\n               for case, place in counted):\n            continue",
+  "old": "            pool = sum(red_in_file.get(one, 0) for one in candidates)\n            if pool - used.get(key, 0) > 0:\n",
+  "new": "            pool = sum(1 for one in candidates\n                       for case, place in counted\n                       if place == one and case.red)\n            if pool - used.get(key, 0) > 0:\n",
   "tests": [
    "tests/unit/test_fix_red_by_removal.py::test_a_base_test_deleted_beside_a_red_exempt_new_test_is_gone"
   ],
@@ -263,8 +253,8 @@
  {
   "id": "fixredbyremoval-absolute-ends-from-the-heads-files",
   "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
-  "old": "                ends = [one for one in base_tests_files\n                        if raw.endswith(\"/\" + one)]\n                holder = ends[0] if len(ends) == 1 else file_from_classname(\n                    base_case.classname, base_tests_files)",
-  "new": "                ends = [one for one in tests_files\n                        if raw.endswith(\"/\" + one)]\n                holder = ends[0] if len(ends) == 1 else file_from_classname(\n                    base_case.classname, tests_files)",
+  "old": "                ends = [one for one in base_tests_files\n                        if raw.endswith(\"/\" + one)]\n                candidates = ([ends[0]] if len(ends) == 1\n                              else _classname_candidates(\n                                  base_case.classname, base_tests_files))\n",
+  "new": "                ends = [one for one in tests_files\n                        if raw.endswith(\"/\" + one)]\n                candidates = ([ends[0]] if len(ends) == 1\n                              else _classname_candidates(\n                                  base_case.classname, tests_files))\n",
   "tests": [
    "tests/unit/test_fix_red_by_removal.py::test_an_absolute_file_attribute_names_a_whole_deleted_base_test_file"
   ],
@@ -273,22 +263,12 @@
  {
   "id": "fixredbyremoval-absolute-classname-fallback-emptied",
   "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
-  "old": "                holder = ends[0] if len(ends) == 1 else file_from_classname(\n                    base_case.classname, base_tests_files)",
-  "new": "                holder = ends[0] if len(ends) == 1 else \"\"",
+  "old": "                candidates = ([ends[0]] if len(ends) == 1\n                              else _classname_candidates(\n                                  base_case.classname, base_tests_files))\n",
+  "new": "                candidates = [ends[0]] if len(ends) == 1 else []\n",
   "tests": [
    "tests/unit/test_fix_red_by_removal.py::test_an_absolute_file_attribute_that_ends_no_base_file_reads_the_classname"
   ],
   "why": "The classname fallback of an absolute attribute emptied (fix-red-by-removal-r2-C2-1 part 2): an attribute no base test file's path ends tells no holder, and a base test the step deletes from tests/test_stats.py goes unnamed."
- },
- {
-  "id": "fixredbyremoval-absolute-first-ending-taken",
-  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
-  "old": "                holder = ends[0] if len(ends) == 1 else file_from_classname(",
-  "new": "                holder = ends[0] if ends else file_from_classname(",
-  "tests": [
-   "tests/unit/test_fix_red_by_removal.py::test_an_absolute_file_attribute_that_ends_two_base_files_reads_the_classname"
-  ],
-  "why": "The first ending taken wherever the path ends any file (fix-red-by-removal-r2-C2-1 part 3): a nested test file's absolute path ends the plain tests/test_stats.py too, the holder is read there, a file the step did not change, and the nested deletion goes unnamed."
  },
  {
   "id": "fixredbyremoval-absolute-ends-alone-from-the-heads-files",
@@ -303,11 +283,359 @@
  {
   "id": "fixredbyremoval-absolute-fallback-alone-from-the-heads-files",
   "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
-  "old": "                    base_case.classname, base_tests_files)",
-  "new": "                    base_case.classname, tests_files)",
+  "old": "                ends = [one for one in base_tests_files\n                        if raw.endswith(\"/\" + one)]\n                candidates = ([ends[0]] if len(ends) == 1\n                              else _classname_candidates(\n                                  base_case.classname, base_tests_files))\n",
+  "new": "                candidates = ([ends[0]] if len(ends) == 1\n                              else _classname_candidates(\n                                  base_case.classname, tests_files))\n",
   "tests": [
    "tests/unit/test_fix_red_by_removal.py::test_an_absolute_file_attribute_abroad_names_a_whole_deleted_base_test_file"
   ],
   "why": "The classname fallback alone read against the head's files (co-final-product-22-C1-1 part 2): an attribute abroad ends no base test file's path, the ending list is empty, and the whole-deleted base test file is named only when the fallback reads the base tree's own files."
+ },
+ {
+  "id": "fixredbyremoval-run-boundary-both-sides",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+  "tests": [
+   "tests/unit/test_fix_red_by_removal.py::test_a_removal_is_named_when_the_environment_stretches_the_patch"
+  ],
+  "why": "A context line put into both sides of one hunk again: under a GIT_DIFF_OPTS in the environment the removal's text stands in what the fused hunk adds, and the gate passes a removal, as the base passed every removal.",
+  "old": "                elif raw == b\"\" or mark == b\" \":\n                    # A context line ends the run (fix-red-by-removal-C2-1):\n                    # a blank context line printed bare --\n                    # diff.suppressBlankEmpty=true -- reads as one, and a\n                    # context line never stands on both sides, so no context\n                    # setting -- GIT_DIFF_OPTS, diff.interHunkContext, a\n                    # dropped -U0 -- can fuse two runs into one hunk of the\n                    # reading. The line's own base line is stepped past\n                    # before the pair of the run after it starts\n                    # (co-final-product-237-C1-1): the lines a run takes are\n                    # counted from the base line after the context's.\n                    old_left -= 1\n                    new_left -= 1\n                    next_old += 1\n                    taken, added = [], []\n                    pairs.append((next_old, taken, added))\n",
+  "new": "                elif mark == b\" \":\n                    # a line of both sides: the pre-round reading, context\n                    # stuffed into the hunk's taken and added alike\n                    taken.append(text)\n                    added.append(text)\n                    old_left -= 1\n                    new_left -= 1\n"
+ },
+ {
+  "id": "fixredbyremoval-no-textconv-line-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+  "tests": [
+   "tests/unit/test_fix_red_by_removal.py::test_a_removal_is_named_when_a_textconv_converts_the_source"
+  ],
+  "why": "The per-file patch open to a textconv on the source files: the converted diff says nothing, no hunk is read, and the removal is never named -- the gate passes a removal as its base did.",
+  "old": "            \"--no-textconv\", \"-U0\", \"--inter-hunk-context=0\", base, head,\n",
+  "new": "            \"-U0\", \"--inter-hunk-context=0\", base, head,\n"
+ },
+ {
+  "id": "fixredbyremoval-literal-pathspec-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+  "tests": [
+   "tests/unit/test_fix_red_by_removal.py::test_a_bracketed_source_name_is_named_alone"
+  ],
+  "why": "The per-file pathspec a glob again: a source name that holds a bracket pulls in the hunks of every file it matches, and that file's removal is named under the wrong name too.",
+  "old": "            \"--\", name, env=gitrun.LITERAL_PATHSPECS)\n",
+  "new": "            \"--\", name)\n"
+ },
+ {
+  "id": "fixredbyremoval-grammar-refusal-guard",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+  "tests": [
+   "tests/unit/test_fix_red_by_removal.py::test_a_name_status_record_without_a_name_is_refused"
+  ],
+  "why": "The refusal of a `--name-status` answer outside the grammar put back to the dead guard: a status with no name is swallowed, and no output of git and no test tells the difference.",
+  "old": "        if not name:\n            raise gitrun.GitError(\n                \"name-status records outside the grammar: \"\n                f\"the status {status!r} carries no name\", 0, \"\")\n",
+  "new": "        if not name:\n            continue  # a record of no name has none to class\n"
+ },
+ {
+  "id": "fixredbyremoval-one-for-one-any-red",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+  "tests": [
+   "tests/unit/test_fix_red_by_removal.py::test_two_base_tests_out_and_one_red_test_in_name_one",
+   "tests/unit/test_fix_red_by_removal.py::test_seven_base_tests_out_and_one_red_test_in_name_six"
+  ],
+  "why": "Any red new test of the holder rescuing every gone test of it again (ORCH-628 as first built, ORCH-727 undone): two base tests out and one red test in are excused whole, and seven for one passes, though an honest fix story never needs many for one.",
+  "old": "            pool = sum(red_in_file.get(one, 0) for one in candidates)\n            if pool - used.get(key, 0) > 0:\n",
+  "new": "            if any(one == place and case.red and not case.exempt\n                   for case, place in counted for one in candidates):\n                continue\n            pool = 0\n            if pool - used.get(key, 0) > 0:\n"
+ },
+ {
+  "id": "fixredbyremoval-unchanged-holder-excused",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+  "tests": [
+   "tests/unit/test_fix_red_by_removal.py::test_a_new_tests_file_taking_a_base_test_out_at_import_names_it",
+   "tests/unit/test_fix_red_by_removal.py::test_a_case_taken_out_of_another_files_list_names_the_gone_test",
+   "tests/unit/test_fix_red_by_removal.py::test_a_holder_two_classnames_answer_names_the_deletion"
+  ],
+  "why": "A holder the step did not change excusing its gone tests again (ORCH-627 whole, ORCH-728 undone): a base test that vanishes through a new tests file's import, a parametrised case taken out of another file's list and a deletion under two candidate holders go unnamed.",
+  "old": "        # The step did not change the holder (ORCH-728): still named, unless\n        # the head's report holds a build or harness error of the holder's\n        # module (the suite does not import), or a new identity in that same\n        # holder (a run-dependent name: one identity gone, one new).\n        if any(case.harness_error and _error_of_module(case, candidates)\n               for case in head_cases.values()):\n            continue\n        if any(place in candidates for _, place in counted):\n            continue\n",
+  "new": "        if True:\n            continue\n"
+ },
+ {
+  "id": "fixredbyremoval-skipped-base-named",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+  "tests": [
+   "tests/unit/test_fix_red_by_removal.py::test_a_base_test_skipped_in_place_is_named"
+  ],
+  "why": "A base test the head's report holds skipped named no more: the tests step disables a delivered test in place and the gate says nothing, as it did before the skip rule.",
+  "old": "            if head_case.skipped and not base_report[identity].skipped:\n                skipped_base.append(identity)\n            continue\n",
+  "new": "            continue\n"
+ },
+ {
+  "id": "fixredbyremoval-literal-prefix-under-literal-env",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+  "old": "            \"--\", name, env=gitrun.LITERAL_PATHSPECS)\n",
+  "new": "            \"--\", \":(literal)\" + name, env=gitrun.LITERAL_PATHSPECS)\n",
+  "tests": [
+   "tests/unit/test_fix_red_by_removal.py::test_a_removal_is_named_under_literal_pathspecs_in_the_environment"
+  ],
+  "why": "The :(literal) prefix spelled back on the path while the four settings ride the call's env: under an inherited GIT_LITERAL_PATHSPECS the prefix is read as a plain name that matches nothing, the per-file patch is empty, and the removal is never named."
+ },
+ {
+  "id": "fixredbyremoval-bare-blank-context-ignored",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+  "old": "                elif raw == b\"\" or mark == b\" \":\n",
+  "new": "                elif mark == b\" \":\n",
+  "tests": [
+   "tests/unit/test_fix_red_by_removal.py::test_a_removal_is_named_when_a_blank_context_line_prints_bare"
+  ],
+  "why": "A blank context line printed bare (diff.suppressBlankEmpty=true) read as no line of the hunk: the walk drifts off the counts of the @@ header, the next hunk's header is read as a body line and its taken lines are skipped, and the removal is never named."
+ },
+ {
+  "id": "fixredbyremoval-name-record-refusal-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+  "old": "        if index >= len(records):\n            raise gitrun.GitError(\n                \"name-status records outside the grammar: \"\n                f\"the status {status!r} has no name record\", 0, \"\")\n",
+  "new": "        if False:\n            raise gitrun.GitError(\n                \"name-status records outside the grammar: \"\n                f\"the status {status!r} has no name record\", 0, \"\")\n",
+  "tests": [
+   "tests/unit/test_fix_red_by_removal.py::test_a_name_status_record_without_a_name_is_refused"
+  ],
+  "why": "The refusal of a `--name-status` status with no name record dropped: the walk indexes past the answer and IndexError answers where a GitError of the grammar must."
+ },
+ {
+  "id": "fixredbyremoval-context-line-stepped-last",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+  "old": "                elif raw == b\"\" or mark == b\" \":\n                    # A context line ends the run (fix-red-by-removal-C2-1):\n                    # a blank context line printed bare --\n                    # diff.suppressBlankEmpty=true -- reads as one, and a\n                    # context line never stands on both sides, so no context\n                    # setting -- GIT_DIFF_OPTS, diff.interHunkContext, a\n                    # dropped -U0 -- can fuse two runs into one hunk of the\n                    # reading. The line's own base line is stepped past\n                    # before the pair of the run after it starts\n                    # (co-final-product-237-C1-1): the lines a run takes are\n                    # counted from the base line after the context's.\n                    old_left -= 1\n                    new_left -= 1\n                    next_old += 1\n                    taken, added = [], []\n                    pairs.append((next_old, taken, added))\n",
+  "new": "                elif raw == b\"\" or mark == b\" \":\n                    # A context line ends the run, but the pair of the\n                    # run after it is appended before the context's own\n                    # base line is stepped past: the lines the run takes\n                    # are counted from the context's line.\n                    taken, added = [], []\n                    pairs.append((next_old, taken, added))\n                    old_left -= 1\n                    new_left -= 1\n                    next_old += 1\n",
+  "tests": [
+   "tests/unit/test_fix_red_by_removal.py::test_the_lines_a_run_takes_are_counted_after_a_context_line"
+  ],
+  "why": "The pair of the run after a context line appended before the context's own base line is stepped past: the lines the run takes are counted from the context's line, and the removal's bracket names the line above the one taken out (co-final-product-237-C1-1)."
+ },
+ {
+  "id": "fixredbyremoval-deleted-file-not-changed",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+  "old": "        changed_paths.add(name)\n",
+  "new": "        if status != b\"D\":\n            changed_paths.add(name)\n",
+  "tests": [
+   "tests/unit/test_fix_red_by_removal.py::test_a_deleted_holder_beside_a_failing_package_of_its_name_is_named"
+  ],
+  "why": "A deleted test file no longer counts as changed (fix-red-by-removal-r2-C1-2 part 3): the D record never reaches changed_paths, a base tests file the step deletes outright reads as a holder the step did not change, and a build error under the holder's own module name (a failing package put in its place) then excuses the tests it lost: the removal line is gone and the build error stands alone."
+ },
+ {
+  "id": "fixredbyremoval-absolute-first-ending-taken",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+  "old": "                candidates = ([ends[0]] if len(ends) == 1\n",
+  "new": "                candidates = ([ends[0]] if ends\n",
+  "tests": [
+   "tests/unit/test_fix_red_by_removal.py::test_a_nested_deletion_beside_a_red_test_in_the_plain_file_is_named",
+   "tests/unit/test_fix_red_by_removal.py::test_the_holder_reading_of_an_absolute_file_attribute_crossed"
+  ],
+  "why": "The first ending taken wherever the path ends any file (fix-red-by-removal-r2-C2-1 part 3): a nested test file's absolute path ends the plain tests/test_stats.py too, the holder is read there, a red new test of the step in the plain file stands in the nested deletion's place and the gate passes; and a bare classname's nested deletion, which the classname rule leaves untold, is named against the plain file."
+ },
+ {
+  "id": "fixredbyremoval-skipped-line-leaves-the-mark",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+  "old": "        f\"red by removal: {identity}: a test of the story's base is skipped\"\n",
+  "new": "        f\"skipped in place: {identity}: a test of the story's base is skipped\"\n",
+  "tests": [
+   "tests/unit/test_fix_blocked_step_opens.py::test_the_facts_read_the_gates_own_words",
+   "tests/unit/test_fix_red_by_removal.py::test_a_base_test_skipped_in_place_is_named",
+   "tests/unit/test_fix_blocked_step_opens.py::test_both_removal_sentences_are_the_gates"
+  ],
+  "why": "The gate's third removal line written without the mark `red by removal`: the walk over the lines the gate's removal_lines block writes finds one that does not begin with the mark, the tie of the red-gate stop's texts to the gate's own words counts two marked removal lines where the gate writes three, and the gate's answer to a base test skipped in place holds no removal line."
+ },
+ {
+  "id": "fixredbyremoval-type-change-not-changed",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+  "old": "        changed_paths.add(name)\n",
+  "new": "        if status != b\"T\":\n            changed_paths.add(name)\n",
+  "tests": [
+   "tests/unit/test_fix_red_by_removal.py::test_a_base_tests_file_turned_into_a_link_is_named"
+  ],
+  "why": "A tests file whose kind the step changed no longer counts as changed: the T record never reaches changed_paths, a base tests file the step turns into a symbolic link reads as a holder the step did not change, the link's passing new test reads as a new identity in it, and the gate passes though the base test is gone."
+ },
+ {
+  "id": "fixredbyremoval-ending-read-without-its-separator",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+  "old": "                        if raw.endswith(\"/\" + one)]\n",
+  "new": "                        if raw.endswith(one)]\n",
+  "tests": [
+   "tests/unit/test_fix_red_by_removal.py::test_an_absolute_attribute_ends_a_base_file_at_a_path_boundary_alone"
+  ],
+  "why": "The absolute `file` attribute's ending read without the path separator: tests/x/mytests/test_stats.py then ends tests/test_stats.py too, the path ends two base files, a bare classname tells neither, the holder stays untold, and a test the step deletes from the nested file passes the gate."
+ },
+ {
+  "id": "fixredbyremoval-any-build-error-excuses",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+  "old": "        if any(case.harness_error and _error_of_module(case, candidates)\n",
+  "new": "        if any(case.harness_error\n",
+  "tests": [
+   "tests/unit/test_fix_red_by_removal.py::test_a_module_broken_since_the_base_excuses_no_other_holder"
+  ],
+  "why": "The excuse of a holder the step did not change read off any build or harness error in the head's report, the module left out: a tests module broken since the base excuses every other holder, and a base test a new tests file takes out at import passes the gate."
+ },
+ {
+  "id": "fixredbyremoval-module-ending-made-a-containment",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+  "old": "        return any(dotted.endswith(\n            Path(one).with_suffix(\"\").as_posix().replace(\"/\", \".\"))\n            for one in candidates)\n",
+  "new": "        return any(\n            Path(one).with_suffix(\"\").as_posix().replace(\"/\", \".\") in dotted\n            for one in candidates)\n",
+  "tests": [
+   "tests/unit/test_fix_red_by_removal.py::test_a_broken_module_whose_name_begins_as_the_holders_excuses_nothing"
+  ],
+  "why": "The module's ending in the build-error excuse made a containment: a broken module whose name only begins with the holder's, tests/test_stats_extra.py beside tests/test_stats.py, reads as the holder's module, the untouched holder is excused, and a base test a new tests file takes out at import passes the gate."
+ },
+ {
+  "id": "fixredbyremoval-failed-case-read-as-a-build-error",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+  "old": "        if any(case.harness_error and _error_of_module(case, candidates)\n               for case in head_cases.values()):\n            continue\n",
+  "new": "        if any((case.harness_error or case.failed) and _error_of_module(case, candidates)\n               for case in head_cases.values()):\n            continue\n",
+  "tests": [
+   "tests/unit/test_fix_red_by_removal.py::test_a_failing_test_of_the_holder_is_no_build_error_of_it"
+  ],
+  "why": "The build-error excuse of a holder the step did not change taking a failed case as well as an error case: a base test of the holder made to fail from another tests file excuses the holder, and the base test the same file takes out at import passes the gate."
+ },
+ {
+  "id": "fixredbyremoval-every-candidate-must-be-changed",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+  "old": "        if any(one in changed_paths for one in candidates):\n",
+  "new": "        if all(one in changed_paths for one in candidates):\n",
+  "tests": [
+   "tests/unit/test_fix_red_by_removal.py::test_a_new_identity_in_one_candidate_excuses_no_changed_holder"
+  ],
+  "why": "Where two files answer a classname the holder read as changed only when every candidate is in the step's diff: a deletion in one of them reads as a holder the step did not change, a run-dependent name in the other reads as a new identity in it, and the gate passes."
+ },
+ {
+  "id": "fixredbyremoval-classname-equality-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+  "old": "                if Path(one).with_suffix(\"\").as_posix() == prefix\n                or Path(one).with_suffix(\"\").as_posix().endswith(\"/\" + prefix)\n",
+  "new": "                if Path(one).with_suffix(\"\").as_posix().endswith(\"/\" + prefix)\n",
+  "tests": [
+   "tests/unit/test_fix_red_by_removal.py::test_a_new_identity_in_one_candidate_excuses_no_changed_holder"
+  ],
+  "why": "The candidates of a classname read by the ending alone, the equal path left out: tests/test_stats.py is no candidate of its own tests, their holder reads as the nested file the step did not change, its run-dependent name excuses it, and a deletion in the plain file passes the gate."
+ },
+ {
+  "id": "fixredbyremoval-classname-whole-path-never-tried",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+  "old": "        for cut in range(len(parts), 0, -1):\n            prefix = \"/\".join(parts[:cut])\n            matches = [\n                one for one in files\n",
+  "new": "        for cut in range(len(parts) - 1, 0, -1):\n            prefix = \"/\".join(parts[:cut])\n            matches = [\n                one for one in files\n",
+  "tests": [
+   "tests/unit/test_fix_red_by_removal.py::test_a_module_level_test_two_files_answer_is_named"
+  ],
+  "why": "The classname walk begun one part short: the whole path is never tried, a test function, whose classname is its module's whole path, finds no candidate where two files answer it, the holder is untold, and its deletion passes the gate."
+ },
+ {
+  "id": "fixredbyremoval-classname-first-part-never-tried",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+  "old": "        for cut in range(len(parts), 0, -1):\n            prefix = \"/\".join(parts[:cut])\n            matches = [\n                one for one in files\n",
+  "new": "        for cut in range(len(parts), 1, -1):\n            prefix = \"/\".join(parts[:cut])\n            matches = [\n                one for one in files\n",
+  "tests": [
+   "tests/unit/test_fix_red_by_removal.py::test_a_bare_classname_two_files_end_with_is_named"
+  ],
+  "why": "The classname walk ended one part early: the first part alone is never tried, a bare classname of one part finds no candidate where two files' paths end with it, the holder is untold, and a deletion passes the gate."
+ },
+ {
+  "id": "fixredbyremoval-classname-ending-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+  "old": "                if Path(one).with_suffix(\"\").as_posix() == prefix\n                or Path(one).with_suffix(\"\").as_posix().endswith(\"/\" + prefix)\n",
+  "new": "                if Path(one).with_suffix(\"\").as_posix() == prefix\n",
+  "tests": [
+   "tests/unit/test_fix_red_by_removal.py::test_a_bare_classname_two_files_end_with_is_named"
+  ],
+  "why": "The candidates of a classname read by equality alone, the ending left out: a bare classname equals no file's path, the two files whose paths end with it are no candidates, the holder is untold, and a deletion passes the gate."
+ },
+ {
+  "id": "fixredbyremoval-classname-ending-made-a-containment",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+  "old": "                or Path(one).with_suffix(\"\").as_posix().endswith(\"/\" + prefix)\n",
+  "new": "                or (\"/\" + prefix) in Path(one).with_suffix(\"\").as_posix()\n",
+  "tests": [
+   "tests/unit/test_fix_red_by_removal.py::test_a_red_test_in_a_file_that_is_no_candidate_excuses_nothing",
+   "tests/unit/test_fix_red_by_removal.py::test_an_untold_holder_is_not_named"
+  ],
+  "why": "The classname's ending made a containment: tests/x/tests/test_stats_more.py, whose path only contains the classname's path, reads as a candidate, its red new test stands in the gone test's place, and a deletion in the plain file passes the gate; and a case of no classname, whose holder cannot be told, finds every file a candidate and is named."
+ },
+ {
+  "id": "fixredbyremoval-classname-ending-without-its-separator",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+  "old": "                or Path(one).with_suffix(\"\").as_posix().endswith(\"/\" + prefix)\n",
+  "new": "                or Path(one).with_suffix(\"\").as_posix().endswith(prefix)\n",
+  "tests": [
+   "tests/unit/test_fix_red_by_removal.py::test_a_red_test_in_a_file_that_is_no_candidate_excuses_nothing",
+   "tests/unit/test_fix_red_by_removal.py::test_an_untold_holder_is_not_named"
+  ],
+  "why": "The classname's ending read without its separator: tests/x/mytests/test_stats.py reads as a candidate of tests.test_stats, its red new test stands in the gone test's place, and a deletion in the plain file passes the gate; and a case of no classname, whose holder cannot be told, finds every file a candidate and is named."
+ },
+ {
+  "id": "fixredbyremoval-every-candidates-module-must-fail",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+  "old": "        return any(dotted.endswith(\n            Path(one).with_suffix(\"\").as_posix().replace(\"/\", \".\"))\n            for one in candidates)\n",
+  "new": "        return all(dotted.endswith(\n            Path(one).with_suffix(\"\").as_posix().replace(\"/\", \".\"))\n            for one in candidates)\n",
+  "tests": [
+   "tests/unit/test_fix_red_by_removal.py::test_an_import_break_where_two_files_answer_names_no_removal"
+  ],
+  "why": "The build-error excuse asking the error of every candidate's module: where two files answer the classname and the stub breaks the import of the plain suite, the untouched holder is no longer excused and its seven tests are named gone beside the build error (ORCH-627's import break)."
+ },
+ {
+  "id": "fixredbyremoval-skipped-since-the-base-named",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+  "old": "            if head_case.skipped and not base_report[identity].skipped:\n",
+  "new": "            if head_case.skipped:\n",
+  "tests": [
+   "tests/unit/test_fix_red_by_removal.py::test_a_base_test_skipped_since_the_base_is_no_removal"
+  ],
+  "why": "The skip clause read off the head's report alone: a test the base's report already holds as skipped is named as switched off by the step, and an honest step is refused."
+ },
+ {
+  "id": "fixredbyremoval-two-red-tests-spent-on-one",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+  "old": "            pool = sum(red_in_file.get(one, 0) for one in candidates)\n            if pool - used.get(key, 0) > 0:\n                used[key] = used.get(key, 0) + 1\n",
+  "new": "            pool = sum(red_in_file.get(one, 0) for one in candidates)\n            if pool - used.get(key, 0) > 0:\n                used[key] = used.get(key, 0) + 2\n",
+  "tests": [
+   "tests/unit/test_fix_red_by_removal.py::test_two_base_tests_out_and_two_red_tests_in_pass"
+  ],
+  "why": "Two red new tests spent on one gone test: of two base tests replaced by two red tests in their own file the second is named, and one for one refuses the honest replacement."
+ },
+ {
+  "id": "fixredbyremoval-skipped-left-out-of-the-count",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+  "old": "    metrics[\"removed\"] = len(removals) + len(gone) + len(skipped_base)\n",
+  "new": "    metrics[\"removed\"] = len(removals) + len(gone)\n",
+  "tests": [
+   "tests/unit/test_fix_red_by_removal.py::test_a_base_test_skipped_in_place_counts_as_removed"
+  ],
+  "why": "The base tests skipped in place left out of the answer's count of removals: the gate names the removal and its `removed` reads nought."
+ },
+ {
+  "id": "fixredbyremoval-taken-line-not-stepped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+  "old": "                    taken.append(text)\n                    old_left -= 1\n                    next_old += 1\n",
+  "new": "                    taken.append(text)\n                    old_left -= 1\n",
+  "tests": [
+   "tests/unit/test_fix_red_by_removal.py::test_the_lines_two_runs_take_are_each_their_own"
+  ],
+  "why": "A taken line no longer stepping the base line on: where the person's git prints two runs in one hunk, the second run's lines are counted one too low for every line the first took, and the removal line names the writer of the line above the one taken out."
+ },
+ {
+  "id": "fixredbyremoval-gone-tests-in-sorted-order",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+  "old": "    for identity in base_report:\n",
+  "new": "    for identity in sorted(base_report):\n",
+  "tests": [
+   "tests/unit/test_fix_red_by_removal.py::test_the_gone_tests_are_excused_in_the_base_reports_order"
+  ],
+  "why": "One for one spent in sorted order and not in the base report's: where the report's order is another, the gone test excused and the gone test named change places."
+ },
+ {
+  "id": "fixredbyremoval-context-line-old-count-not-stepped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+  "old": "                    old_left -= 1\n                    new_left -= 1\n                    next_old += 1\n                    taken, added = [], []\n                    pairs.append((next_old, taken, added))\n",
+  "new": "                    new_left -= 1\n                    next_old += 1\n                    taken, added = [], []\n                    pairs.append((next_old, taken, added))\n",
+  "tests": [
+   "tests/unit/test_fix_red_by_removal.py::test_the_lines_two_runs_take_are_each_their_own"
+  ],
+  "why": "A context line no longer counted against the old side of its hunk: the hunk never ends, the next hunk's header is read as a line of the body, its base line is never taken, and the lines a later hunk's run took are counted on from the first hunk: the removal line names the writers of other lines."
+ },
+ {
+  "id": "fixredbyremoval-context-line-new-count-not-stepped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+  "old": "                    old_left -= 1\n                    new_left -= 1\n                    next_old += 1\n                    taken, added = [], []\n                    pairs.append((next_old, taken, added))\n",
+  "new": "                    old_left -= 1\n                    next_old += 1\n                    taken, added = [], []\n                    pairs.append((next_old, taken, added))\n",
+  "tests": [
+   "tests/unit/test_fix_red_by_removal.py::test_the_lines_two_runs_take_are_each_their_own"
+  ],
+  "why": "A context line no longer counted against the new side of its hunk: the hunk never ends, the next hunk's header is read as a line of the body, its base line is never taken, and the lines a later hunk's run took are counted on from the first hunk: the removal line names the writers of other lines."
  }
 ]

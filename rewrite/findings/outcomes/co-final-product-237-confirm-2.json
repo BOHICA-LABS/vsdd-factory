@@ -1,0 +1,8 @@
+[
+ {
+  "id": "co-final-product-237-C1-2",
+  "outcome": "not-fixed",
+  "what_was_done": "Confirmed still open on mark ae32918a; the fixer's reason holds. gatelib.py::_red still carries its local _classname_candidates (gatelib.py lines 939-957), which re-implements the classname walk of junit.file_from_classname: '::' and '.' read as '/', the loop over cuts, and the equals-or-ends predicate. This is a second definition of the VSA-12 rule that agrees today. The fix needs a new function in next/plugins/vsdd-factory/py/vsdd/gates/junit.py. That file is not on co-final-product-237's lines (wave-3/paths.txt lines 7667-7674). Its owner is the baseline unit (wave-2/paths.txt line 886, packages G7 and G2), and co-support-cmds holds a hunk on it (wave-3/paths.txt line 1210). The defect is minor and off the path of ordinary use, so under the stop rule it is left for the builder, G2, the holder of junit.py. Resolution: add classname_candidates(classname, tests_files) -> list[str] to junit.py, returning the walk's first non-empty list of matches; make file_from_classname return that list's one element or ''; replace gatelib.py::_red's local _classname_candidates with a call to junit.classname_candidates. Test: classname_candidates over the a16 files returns both tests/test_stats.py and tests/x/tests/test_stats.py, a single file returns that file, and test_a_holder_two_classnames_answer_names_the_deletion stays green. Break row: classname_candidates answering [] for several matches (test_a_holder_two_classnames_answer_names_the_deletion fails).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py::_red (local _classname_candidates); next/plugins/vsdd-factory/py/vsdd/gates/junit.py (owner: unit baseline; hunk: co-support-cmds)"
+ }
+]

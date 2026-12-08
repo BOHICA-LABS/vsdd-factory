@@ -52,6 +52,10 @@ REMOVAL = ("red by removal: tally/stats.py: the tests step took out what the "
 GONE_FORM = ("red by removal: tests/test_stats.py::test_mean_raises_on_empty: "
              "a test of the story's base is gone; a wrong test of the base "
              "is the test-defects step's, after the first freeze")
+# The gate's third removal line, written since co-final-product-237 (a base
+# test the tests step switched off in place).
+SKIPPED_FORM = ("red by removal: tests/test_stats.py::test_mean_raises_on_empty: "
+                "a test of the story's base is skipped")
 CAPITALISED = "Red by removal: tally/stats.py: the tests step took out a base test"
 LONGER = "the gate said no red test today, so the step stopped to ask"
 HALF = "fewer than half of the non-exempt new tests are red (1 of 3)"
@@ -205,6 +209,7 @@ def test_the_ruled_wave_cell_opens_the_story_decision_at_the_first_run(tmp_path,
 @pytest.mark.parametrize("key, line", [
     ("place-form", REMOVAL),
     ("gone-test-form", GONE_FORM),
+    ("skipped-test-form", SKIPPED_FORM),
 ])
 def test_each_removal_form_alone_opens_at_the_first_run(tmp_path, key, line):
     """One case per gate form of the removal mark, each alone in the
@@ -212,7 +217,10 @@ def test_each_removal_form_alone_opens_at_the_first_run(tmp_path, key, line):
     out ...``) and the gone-test form (``red by removal: <identity>: a test
     of the story's base is gone; ...``). Each opens ``blocked.<story>`` at
     the first run, with the ruled summary and the packet line whole. Red on
-    the base cd133da3: there the first run opened nothing."""
+    the base cd133da3: there the first run opened nothing. The skipped-test
+    form (``red by removal: <identity>: a test of the story's base is
+    skipped``) is the gate's third, written since co-final-product-237: it
+    begins with the same mark and opens the same decision."""
     root = make_story_project(tmp_path / key)
     closed = _story_shape_run(root, failures=[line])
     _assert_ruled_opening(root, closed)
@@ -837,7 +845,10 @@ def test_the_facts_read_the_gates_own_words():
     """The four texts the facts read are the gate's own words: the two
     beginnings of the new-test lines stand in the gate's source, and the
     two middles of the removal lines are the middles of the f-strings the
-    gate's ``removal_lines`` block writes."""
+    gate's ``removal_lines`` block writes. The gate writes three removal
+    lines since co-final-product-237; the third, a base test skipped in
+    place, holds neither middle: the facts read no place and no gone test
+    out of it."""
     source = _gatelib_source()
     assert unit_outcome._SKIPPED_NEW_LINE in source
     assert unit_outcome._BUILD_ERROR_LINE in source
@@ -849,9 +860,12 @@ def test_the_facts_read_the_gates_own_words():
                            if isinstance(part, ast.Constant))
             if text.startswith(unit_outcome._REMOVAL_LINE + ": "):
                 joined.append(text)
-    assert len(joined) == 2, joined
+    assert len(joined) == 3, joined
     place_join = next(text for text in joined if "took out" in text)
     gone_join = next(text for text in joined if "is gone" in text)
+    skipped_join = next(text for text in joined if "is skipped" in text)
+    assert unit_outcome._REMOVAL_PLACE_MID not in skipped_join
+    assert unit_outcome._REMOVAL_GONE_MID not in skipped_join
     assert unit_outcome._REMOVAL_PLACE_MID in place_join
     assert unit_outcome._REMOVAL_GONE_MID in gone_join
     assert unit_outcome._REMOVAL_PLACE_MID == PLACE_MID

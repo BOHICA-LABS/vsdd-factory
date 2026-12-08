@@ -847,7 +847,10 @@ def _red(ctx, spec: dict, report_rel: str, outputs: list[str]):
     tree, base, head = Path(spec["worktree"]), spec["base"], spec["head"]
     config = spec["config"]
     head_cases = _head_report(ctx, spec, report_rel, outputs)
-    base_identities = set(_base_cases(ctx, spec, report_rel, outputs))
+    # The base report's cases in the report's own order: the gone tests a
+    # holder's excuse does not cover are named in it (ORCH-727).
+    base_report = _base_cases(ctx, spec, report_rel, outputs)
+    base_identities = set(base_report)
     frozen, tests_files = frozen_set(tree, config, base, head)
 
     counted = _new_cases(tree, config, head_cases, base_identities, tests_files)
@@ -881,10 +884,19 @@ def _red(ctx, spec: dict, report_rel: str, outputs: list[str]):
     # Two clauses, appended here so a failing measurement freezes nothing.
     # Source: one failure line a file of class `source` in the diff from the
     # base, read as flags/scanner.py reads a diff (plan D11): the names and
-    # statuses from one `--name-status -z` pass, each file's hunks from its
-    # own patch (`--no-color --no-ext-diff --text`, no context lines, no
-    # rename detection), the lines of a hunk counted out by the counts of
-    # its `@@` header, the bytes split on b"\n" alone. A hunk takes text out
+    # statuses from one `--name-status -z` pass that refuses output outside
+    # its grammar, each file's hunks from its own patch (`--no-color
+    # --no-ext-diff --text --no-textconv`, no context lines asked, no
+    # rename detection, the pathspec read literally whatever the person's
+    # pathspec settings: the four settings of gitrun.LITERAL_PATHSPECS ride
+    # the call's env, and the name is never spelled `:(literal)`, which an
+    # inherited GIT_LITERAL_PATHSPECS blinds), the lines
+    # of a hunk counted out by the counts of its `@@` header, the bytes
+    # split on b"\n" alone. A hunk of the reading is a run of changed lines:
+    # a context line the person's git prints anyway (GIT_DIFF_OPTS,
+    # diff.interHunkContext), and a blank context line printed bare
+    # (diff.suppressBlankEmpty), ends the run and never stands on both
+    # sides, so no setting can fuse two runs into one hunk. A hunk takes text out
     # when the text it removes, blank lines aside, does not stand, character
     # for character and in order, in the text the same hunk adds -- a line
     # that only gains text is a stub's (a name in an import list, a
@@ -894,14 +906,24 @@ def _red(ctx, spec: dict, report_rel: str, outputs: list[str]):
     # stands before its line end, `\r\n` or `\n`; a carriage return inside a
     # line stays text. Gone test: an identity of the base report the head no
     # longer holds; a flag story's moved test is held, read with the flags
-    # package's own reading of a moved name. Gone is named only when the
-    # tests step changed or deleted the file that held the test at the base
-    # (the file read as the gate reads a head case's, else not named), and
-    # not when that file holds, at the head, a red new test of the step in
-    # the gone test's place: a fix story's regression test takes the base
-    # test's place in its own file. The removal lines come after the build
-    # or harness errors, the half rule and `no red test`: a head that did
-    # not build says so first.
+    # package's own reading of a moved name. The holder is the file that
+    # held the test at the base, read out of the base tree's own files as
+    # the gate reads a head case's file; where the classname rule finds
+    # several files, the holder is one of them and counts as changed when
+    # any of them is in the step's diff. A holder the step changed or
+    # deleted excuses its gone tests only up to the number of red, counted,
+    # non-exempt new tests of the step in it (ORCH-727, one for one): a fix
+    # story's regression test takes the base test's place in its own file,
+    # and the gone tests beyond that number are named. A holder the step did
+    # not change excuses its gone tests when the head's report holds a build
+    # or harness error of the holder's module, or a new identity in that
+    # same holder (a run-dependent name: one identity gone, one new,
+    # ORCH-728); otherwise the gone test is named. A base identity the
+    # head's report holds as skipped, when the base's report did not, is
+    # named `red by removal: <identity>: a test of the story's base is
+    # skipped`. The removal lines come after the build or harness errors,
+    # the half rule and `no red test`: a head that did not build says so
+    # first.
     import re
 
     from .. import project as project_mod
@@ -914,6 +936,38 @@ def _red(ctx, spec: dict, report_rel: str, outputs: list[str]):
                 found += 1
         return found == len(needle)
 
+    def _classname_candidates(classname: str, files: list[str]) -> list[str]:
+        # junit.file_from_classname's walk (VSA-12) giving the matches it
+        # found: its one answer as a one-element list; the several matches
+        # that named no file are the candidates the holder is one of.
+        first = file_from_classname(classname, files)
+        if first:
+            return [first]
+        path = classname.replace("::", "/").replace(".", "/")
+        parts = path.split("/")
+        for cut in range(len(parts), 0, -1):
+            prefix = "/".join(parts[:cut])
+            matches = [
+                one for one in files
+                if Path(one).with_suffix("").as_posix() == prefix
+                or Path(one).with_suffix("").as_posix().endswith("/" + prefix)
+            ]
+            if matches:
+                return matches
+        return []
+
+    def _error_of_module(case, candidates: list[str]) -> bool:
+        # A build or harness error of the holder's module: the error case's
+        # own file, else its identity's module path ending the holder's (a
+        # failed import is the loader's `unittest.loader._FailedTest.<module>`
+        # case, with the holder's module path at its tail).
+        if _file_of(case, tree, tests_files) in candidates:
+            return True
+        dotted = case.identity.replace("::", ".")
+        return any(dotted.endswith(
+            Path(one).with_suffix("").as_posix().replace("/", "."))
+            for one in candidates)
+
     move_key = flags.scope.k if flags is not None else ""
     if move_key:
         from ..flags.story_checks import tokens as flag_tokens
@@ -921,7 +975,6 @@ def _red(ctx, spec: dict, report_rel: str, outputs: list[str]):
         tree, "diff", "--name-status", "-z", "--no-renames", base, head
     ).split(b"\0")
     per_file: dict = {}
-    starts: dict = {}  # ORCH-740: the base line each hunk of a source file starts at
     changed_paths: set[str] = set()  # every file the step's diff names, any status
     index = 0
     while index < len(records):
@@ -929,23 +982,31 @@ def _red(ctx, spec: dict, report_rel: str, outputs: list[str]):
         index += 1
         if not status:
             continue
+        if index >= len(records):
+            raise gitrun.GitError(
+                "name-status records outside the grammar: "
+                f"the status {status!r} has no name record", 0, "")
         # The name comes from the -z record, never from a patch header: a
         # header is quoted, padded and prefixed as the person's git pleases.
         name = os.fsdecode(records[index])
         index += 1
         if not name:
-            continue  # a record of no name has none to class
+            raise gitrun.GitError(
+                "name-status records outside the grammar: "
+                f"the status {status!r} carries no name", 0, "")
         changed_paths.add(name)
         if project_mod.path_class(
                 tree / name, root=tree, config=config) != "source":
             continue
         patch = gitrun.git_bytes(
             tree, "diff", "--no-color", "--no-ext-diff", "--no-renames", "--text",
-            "-U0", "--inter-hunk-context=0", base, head, "--", name)
-        pairs: list = []
+            "--no-textconv", "-U0", "--inter-hunk-context=0", base, head,
+            "--", name, env=gitrun.LITERAL_PATHSPECS)
+        pairs: list = []  # one (base line, taken, added) per run of changes
         taken: list[str] = []
         added: list[str] = []
         old_left = new_left = 0
+        next_old = 0  # the base line the hunk's next taken line sits at
         for raw in patch.split(b"\n"):  # b"\n" only: a form feed is text
             if old_left == 0 == new_left:
                 hunk = re.match(
@@ -954,9 +1015,9 @@ def _red(ctx, spec: dict, report_rel: str, outputs: list[str]):
                     continue
                 old_left = int(hunk.group(2)) if hunk.group(2) is not None else 1
                 new_left = int(hunk.group(4)) if hunk.group(4) is not None else 1
+                next_old = int(hunk.group(1))  # ORCH-740: the hunk's base line
                 taken, added = [], []
-                pairs.append((taken, added))
-                starts.setdefault(name, []).append(int(hunk.group(1)))  # ORCH-740
+                pairs.append((next_old, taken, added))
             else:
                 mark, text = raw[:1], raw[1:].decode("utf-8", "surrogateescape")
                 if text.endswith("\r"):
@@ -964,29 +1025,42 @@ def _red(ctx, spec: dict, report_rel: str, outputs: list[str]):
                 if mark == b"-":
                     taken.append(text)
                     old_left -= 1
+                    next_old += 1
                 elif mark == b"+":
                     added.append(text)
                     new_left -= 1
-                elif mark == b" ":  # no context at -U0, yet a line of both
-                    taken.append(text)
-                    added.append(text)
+                elif raw == b"" or mark == b" ":
+                    # A context line ends the run (fix-red-by-removal-C2-1):
+                    # a blank context line printed bare --
+                    # diff.suppressBlankEmpty=true -- reads as one, and a
+                    # context line never stands on both sides, so no context
+                    # setting -- GIT_DIFF_OPTS, diff.interHunkContext, a
+                    # dropped -U0 -- can fuse two runs into one hunk of the
+                    # reading. The line's own base line is stepped past
+                    # before the pair of the run after it starts
+                    # (co-final-product-237-C1-1): the lines a run takes are
+                    # counted from the base line after the context's.
                     old_left -= 1
                     new_left -= 1
+                    next_old += 1
+                    taken, added = [], []
+                    pairs.append((next_old, taken, added))
                 # else b"\\": "No newline at end of file", neither side's line
         per_file[name] = pairs
     removals: list[str] = []
     took: dict = {}  # ORCH-740: the base lines, blanks aside, the removing hunks took out
     for changed, pairs in per_file.items():
-        for at, (taken, added) in enumerate(pairs):
+        for start, taken, added in pairs:
             take = "".join(one for one in taken if one.strip())
             give = "".join(one for one in added if one.strip())
             if take and not _stands_in(take, give):
                 if changed not in removals:
                     removals.append(changed)
                 took.setdefault(changed, []).extend(
-                    starts[changed][at] + offset
+                    start + offset
                     for offset, one in enumerate(taken) if one.strip())
     gone: list[str] = []
+    skipped_base: list[str] = []  # ORCH-728: base tests the head holds skipped
     # The tests-class files of the base tree: the file that held a base test
     # is read as the gate reads a head case's file, against the base tree's
     # own files. The base cases come from the kept report of D7, read again
@@ -1005,8 +1079,23 @@ def _red(ctx, spec: dict, report_rel: str, outputs: list[str]):
         if one and project_mod.path_class(
             tree / one, root=tree, config=config) == "tests"
     ]
-    for identity in sorted(base_identities):
-        if identity in head_cases:
+    # ORCH-727, one for one: a holder's gone tests are excused only up to
+    # the red, counted, non-exempt new tests of the step the holder holds;
+    # the excuse is spent on the gone tests in the base report's order.
+    red_in_file: dict = {}
+    for case, place in counted:
+        if case.red and not case.exempt:
+            red_in_file[place] = red_in_file.get(place, 0) + 1
+    used: dict = {}
+    for identity in base_report:
+        head_case = head_cases.get(identity)
+        if head_case is not None:
+            # The test still runs; the tests step disabled it in place when
+            # the head's report holds it skipped and the base's did not
+            # (ORCH-728): a delivered test switched off is a removal, said
+            # in its own words.
+            if head_case.skipped and not base_report[identity].skipped:
+                skipped_base.append(identity)
             continue
         if move_key:
             found = flag_tokens(identity, move_key)
@@ -1017,35 +1106,54 @@ def _red(ctx, spec: dict, report_rel: str, outputs: list[str]):
                      and other_tokens.own == identity
                      for other in head_cases):
                 continue  # the head holds it under the moved token
-        # Gone is a removal only when the tests step changed or deleted the
-        # file that held the test at the base (ORCH-627); a base case whose
-        # file cannot be told is not named. The base report is measured in a
-        # detached worktree of the base, never under the story's worktree, so
-        # an absolute `file` attribute of a base case is read against the
-        # base tree's own files: the holder is the one base test file the
-        # path ends with, else the classname rule; a relative attribute
-        # stays as _file_of reads it.
+        # The holder is the file that held the test at the base, read out of
+        # the base tree's own files (the base report is measured in a
+        # detached worktree of the base, never under the story's worktree,
+        # so an absolute `file` attribute of a base case is read against the
+        # base tree's own files): the one base test file the absolute path
+        # ends with, else the classname rule; a relative attribute stays as
+        # _file_of reads it. Where the classname rule finds several files,
+        # the holder is one of them (ORCH-728): changed when any of them is
+        # in the step's diff. A base case whose file cannot be told names
+        # no removal.
         base_case = base_cases.get(identity)
-        holder = ""
+        candidates: list[str] = []
         if base_case is not None:
             raw = base_case.file_attr or ""
             if raw and Path(raw).is_absolute():
                 ends = [one for one in base_tests_files
                         if raw.endswith("/" + one)]
-                holder = ends[0] if len(ends) == 1 else file_from_classname(
-                    base_case.classname, base_tests_files)
+                candidates = ([ends[0]] if len(ends) == 1
+                              else _classname_candidates(
+                                  base_case.classname, base_tests_files))
             else:
-                holder = _file_of(base_case, tree, base_tests_files)
-        if not holder or holder not in changed_paths:
+                told = _file_of(base_case, tree, base_tests_files)
+                candidates = [told] if told else _classname_candidates(
+                    base_case.classname, base_tests_files)
+        if not candidates:
             continue
-        # A base test replaced in its own file by a red new test of the step
-        # is not gone (ORCH-628): a fix story's regression test takes the
-        # base test's place in the file it lived in.
-        if any(place == holder and case.red and not case.exempt
-               for case, place in counted):
+        key = tuple(candidates)
+        if any(one in changed_paths for one in candidates):
+            # The holder changed: a base test replaced in its own file by a
+            # red new test of the step is not gone (ORCH-628), one for one
+            # (ORCH-727); the gone tests beyond that count are named.
+            pool = sum(red_in_file.get(one, 0) for one in candidates)
+            if pool - used.get(key, 0) > 0:
+                used[key] = used.get(key, 0) + 1
+                continue
+            gone.append(identity)
+            continue
+        # The step did not change the holder (ORCH-728): still named, unless
+        # the head's report holds a build or harness error of the holder's
+        # module (the suite does not import), or a new identity in that same
+        # holder (a run-dependent name: one identity gone, one new).
+        if any(case.harness_error and _error_of_module(case, candidates)
+               for case in head_cases.values()):
+            continue
+        if any(place in candidates for _, place in counted):
             continue
         gone.append(identity)
-    metrics["removed"] = len(removals) + len(gone)
+    metrics["removed"] = len(removals) + len(gone) + len(skipped_base)
     # ORCH-740: the removal line names, directly after its first clause and
     # before the instruction, who wrote the lines taken out -- so the cap of
     # 400 characters cuts the instruction and never a name -- and no step
@@ -1064,6 +1172,9 @@ def _red(ctx, spec: dict, report_rel: str, outputs: list[str]):
         "a wrong test of the base is the test-defects step's, after the "
         "first freeze"
         for identity in gone
+    ] + [
+        f"red by removal: {identity}: a test of the story's base is skipped"
+        for identity in skipped_base
     ]
     if not counted:
         failures.append("no new tests")

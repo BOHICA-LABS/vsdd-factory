@@ -45,15 +45,29 @@ in a file classed as `source` does not count." (Story kinds without a red gate: 
   alone never pass the gate. A new test that is skipped fails the gate, named, exempt or not: it cannot be
   judged; make it run or take it out.
 - **Removal.** The first freeze reads the tests step's source-class diff from the base: no
-  context lines, no renames; a `source`-class hunk taking text out — what it removes, blanks and line
-  ends aside, does not stand, character for character, in order, in what it adds — fails the gate,
-  `red by removal: <path>`; a line that only gains text is a stub's. A base test the head no longer
-  reports fails, `red by removal: <identity>`, but only when the step changed or deleted the file that
-  held the test at the base (a base case whose file cannot be told is not named; a base case's
-  `file` attribute is read against the base tree's own files, an absolute path naming its holder by its
-  one ending, else by the classname rule, never against the story's worktree), and never when that
-  file holds, at the head, a red new test of the step that is not exempt in its place: a fix story's
-  regression test takes the base test's place in its own file. A flag story's moved test is not gone.
+  context lines, no renames, no textconv, the per-file pathspec read literally whatever the
+  person's pathspec settings — and a context line the person's git prints nevertheless
+  (`GIT_DIFF_OPTS`, `diff.interHunkContext`, a dropped `-U0`), like a blank context line printed
+  bare (`diff.suppressBlankEmpty`), counts as context, ends the run of changed lines and never
+  stands on both sides; a `source`-class hunk
+  taking text out — what it removes, blanks and line ends aside, does not stand, character for
+  character, in order, in what it adds — fails the gate, `red by removal: <path>`; a line that
+  only gains text is a stub's. A `--name-status` answer outside the grammar is refused. A base
+  test the head no longer reports fails, `red by removal: <identity>`. Its holder is the file
+  that held the test at the base, read out of the base tree's own files (a base case whose file
+  cannot be told is not named; a base case's `file` attribute is read against the base tree's
+  own files, an absolute path naming its holder by its one ending, else by the classname rule,
+  never against the story's worktree); where the classname rule finds several files, the holder
+  is one of them and counts as changed when any of them is in the step's diff. A holder the
+  step changed or deleted excuses its gone tests only up to the number of the step's red,
+  counted, non-exempt new tests in it — a fix story's regression test takes the base test's
+  place in its own file, one for one (ORCH-727) — and the gone tests beyond that number are
+  named, in the base report's order. A holder the step did not change excuses its gone tests
+  when the head's report holds a build or harness error of the holder's module, or a new
+  identity in that same holder; otherwise the gone test is named (ORCH-728). A base test the
+  head's report holds as skipped, when the base's report held it unskipped, is named
+  `red by removal: <identity>: a test of the story's base is skipped`. A flag story's moved
+  test is not gone.
   The removal lines come
   after the build or harness errors, the half rule and `no red test`. A stub only adds; a story whose new
   tests pass on its base is delivered: blocked, kind `conflict`, saying which behaviour stands on the

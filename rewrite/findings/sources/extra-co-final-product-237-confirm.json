@@ -1,0 +1,22 @@
+[
+ {
+  "id": "co-final-product-237-C1-1",
+  "origin": "co-final-product-237, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py::_red (the context-line branch of the per-file hunk walk, next_old)",
+  "problem": "CAUSED BY THE FIX (the run boundary of fix-red-by-removal-C2-1). The context-line branch appends the new (start, taken, added) pair while next_old still holds the context line's own number, and advances next_old only afterwards. So every taken line of a run that follows a context line is attributed to the base line above it. The `took` lines go to delivered.wrote, which writes the removal line's bracket naming who wrote the lines taken out (ORCH-740). Measured in a scratch clone of mark 6f553740, with _red driven in-process (as the C2-3 test drives it) and delivered.wrote spied: red_commit, then base line 23 of tally/stats.py (`    _check_non_empty(items, \"variance\")`) taken out. No setting gives [('tally/stats.py', [23])]. GIT_DIFF_OPTS=-u3 gives [('tally/stats.py', [22])]; the base gives [20, 21, 22, 23, 24, 25], with the context lines counted as taken. Under a stretched patch the bracket names the writer of the line above the removed one, which misleads.",
+  "proposed_resolution": "In gatelib.py::_red, branch `elif mark == b\" \":`, decrement old_left and new_left and advance next_old first, then start the new pair (`taken, added = [], []; pairs.append((next_old, taken, added))`). The pair then carries the base line its next taken line sits at, as its comment says. Test in next/tests/unit/test_fix_red_by_removal.py: drive _red in-process with delivered.wrote monkeypatched to record its lines, under monkeypatch.setenv('GIT_DIFF_OPTS', '-u3'), and assert [23] (red on the mark). Row in next/tests/unit/fix_red_by_removal_breaks.json: the pair appended before next_old advances (the test fails). If the fix of fix-red-by-removal-C2-1 also reads a bare blank line as context, that branch takes the same order.",
+  "packages": ["G2"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-237-C1-2",
+  "origin": "co-final-product-237, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py::_red (the local _classname_candidates)",
+  "problem": "CAUSED BY THE FIX (ORCH-728). The local _classname_candidates in gatelib.py::_red re-implements the classname walk of junit.file_from_classname (junit.py lines 101-122): the same replacement of '::' and '.', the same loop over cuts and the same equals-or-ends predicate. It does so to return the several matches that the rule declines to name. That is a second definition of the classname rule (VSA-12, plan D8) that agrees today. If junit.py's walk changes, the removal rule's holder candidates follow a different rule from the one that gives a head case its file, and no test compares the two.",
+  "proposed_resolution": "next/plugins/vsdd-factory/py/vsdd/gates/junit.py gains classname_candidates(classname, tests_files) -> list[str], the first non-empty list of matches of the walk. file_from_classname returns its one element or ''. gatelib.py::_red calls it in place of the local copy. junit.py is not on this round's lines (unit baseline owns it and co-support-cmds holds a hunk), so this is for the holder of junit.py. Test: a unit test of classname_candidates on the a16 files (tests/test_stats.py beside tests/x/tests/test_stats.py returns both; a single file returns that file), with test_a_holder_two_classnames_answer_names_the_deletion kept. Row: classname_candidates answering [] for several matches (the a16 test fails).",
+  "packages": ["G2"],
+  "on_slice_path": false
+ }
+]

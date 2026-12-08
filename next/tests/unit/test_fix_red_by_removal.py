@@ -14,6 +14,8 @@ what the row is of.
 
 from pathlib import Path
 
+import pytest
+
 from tests.unit import gate_project
 from tests.unit import flags_story_project as WORLD
 from tests.unit.gate_project import STORY, TEST_WRITER, run_gate
@@ -1290,3 +1292,921 @@ def test_the_holder_reading_of_an_absolute_file_attribute_crossed(
         if cell[0] in _NAMED_CELLS:
             continue  # the two named tests run their own cells
         _holder_cell(tmp_path / cell[0], monkeypatch, cell)
+
+
+# ----------------------------------------- the close-out's last pass --------
+# The four worlds the close-out names, each through the gate's own builders.
+# The reading of the patch is a reading of runs: a context line the person's
+# git prints anyway (GIT_DIFF_OPTS, diff.interHunkContext, a dropped -U0)
+# ends a run and never stands on both sides (fix-red-by-removal-C2-1); the
+# per-file pathspec reads literally (C2-2); a `--name-status` answer outside
+# the grammar is refused (C2-3). A holder's gone tests are excused one for
+# one (ORCH-727); a holder the step did not change names its gone tests
+# unless the head's report holds a build or harness error of the holder's
+# module or a new identity in that same holder, a holder several classnames
+# answer is changed when any of the candidates is in the step's diff, and a
+# base test the head holds skipped is named in words of its own (ORCH-728).
+
+
+def _c1_2_edit(root):
+    """The C1-2 case: a line taken out of tally/stats.py whose characters
+    stand in a comment two lines below."""
+    gate_project.red_commit(root)
+    _edit(root, "tally/stats.py",
+          '    _check_non_empty(items, "mean")\n    return sum(items) / len(items)\n',
+          '    return sum(items) / len(items)\n\n        # keeps:    '
+          '_check_non_empty(items, "mean") and:    return sum(items) / len(items)\n')
+    gate_project.commit_story(root, {}, "a removal beside an addition")
+
+
+def test_a_removal_is_named_when_the_environment_stretches_the_patch(
+        tmp_path, monkeypatch):
+    """C2-1 (1): GIT_DIFF_OPTS=-u3 in the person's environment outweighs the
+    call's -U0, the patch carries context lines, and the removal is named
+    still: a context line ends the run, it never stands on both sides."""
+    monkeypatch.setenv("GIT_DIFF_OPTS", "-u3")
+    root, run = _project(tmp_path, monkeypatch, leg=False)
+    _c1_2_edit(root)
+    code, result, err = _gate(root, run)
+    assert code == 1 and result["passed"] is False, (result, err)
+    assert _named(result, "tally/stats.py"), result["failures"]
+
+
+def test_a_removal_is_named_when_the_config_stretches_the_hunks(
+        tmp_path, monkeypatch):
+    """C2-1 (3): diff.interHunkContext=3 in the person's configuration, the
+    call's --inter-hunk-context=0 kept: no hunk of the reading is fused, and
+    the removal is named."""
+    monkeypatch.setenv("GIT_CONFIG_COUNT", "1")
+    monkeypatch.setenv("GIT_CONFIG_KEY_0", "diff.interHunkContext")
+    monkeypatch.setenv("GIT_CONFIG_VALUE_0", "3")
+    root, run = _project(tmp_path, monkeypatch, leg=False)
+    _c1_2_edit(root)
+    code, result, err = _gate(root, run)
+    assert code == 1 and result["passed"] is False, (result, err)
+    assert _named(result, "tally/stats.py"), result["failures"]
+
+
+def test_a_removal_is_named_when_a_textconv_converts_the_source(
+        tmp_path, monkeypatch):
+    """C2-1 (2): a textconv stands on the source files, so a converted diff
+    says nothing; the per-file call takes --no-textconv, the patch is raw
+    text, and the export taken out of tally/__init__.py is named."""
+    attrs = tmp_path / "attributes"
+    attrs.write_text("*.py diff=hide\n")
+    monkeypatch.setenv("GIT_CONFIG_COUNT", "2")
+    monkeypatch.setenv("GIT_CONFIG_KEY_0", "core.attributesFile")
+    monkeypatch.setenv("GIT_CONFIG_VALUE_0", str(attrs))
+    monkeypatch.setenv("GIT_CONFIG_KEY_1", "diff.hide.textconv")
+    monkeypatch.setenv("GIT_CONFIG_VALUE_1", "true")
+    root, run = _project(tmp_path, monkeypatch, leg=True)
+    _leg(root, delete_test=False, remove_export=True)
+    code, result, err = _gate(root, run)
+    assert code == 1 and result["passed"] is False, (result, err)
+    assert _named(result, "tally/__init__.py"), result["failures"]
+
+
+def test_a_bracketed_source_name_is_named_alone(tmp_path, monkeypatch):
+    """C2-2: the base holds tally/[ab].py and tally/a.py; the step adds a
+    note to [ab].py (it only gains text) and takes a line out of a.py. The
+    per-file pathspec reads literally: the failures name tally/a.py and not
+    tally/[ab].py."""
+    product = _sample_with(
+        tmp_path, "product-bracket",
+        binaries=[("tally/[ab].py", b"def solo(value):\n    return value\n"),
+                  ("tally/a.py", b"def alone():\n    return 1\n")])
+    monkeypatch.setattr(gate_project, "SAMPLE", product)
+    root, run = _project(tmp_path / "bracket", monkeypatch, leg=False)
+    gate_project.red_commit(root)
+    _edit(root, "tally/[ab].py", "    return value", "    return value\n    # a note")
+    _edit(root, "tally/a.py", "    return 1\n", "")
+    gate_project.commit_story(root, {}, "a note added, a line taken out")
+    code, result, err = _gate(root, run)
+    assert code == 1 and result["passed"] is False, (result, err)
+    assert _named(result, "tally/a.py"), result["failures"]
+    assert not _named(result, "tally/[ab].py"), result["failures"]
+
+
+@pytest.mark.parametrize(
+    "answer,message",
+    [(b"M\0\0", "carries no name"), (b"M", "has no name record")],
+    ids=["empty-name-record", "no-name-record"],
+)
+def test_a_name_status_record_without_a_name_is_refused(
+        tmp_path, monkeypatch, answer, message):
+    """C2-3: a `--name-status -z` answer outside the grammar — a status
+    whose name record is empty, and a status with no name record after it —
+    is refused, as the flag scanner refuses its own: a GitError, never a
+    silent pass. The gate's walk is driven directly, for the job's work runs
+    in a child of its own no monkeypatch reaches."""
+    import time
+
+    from vsdd.config import load
+    from vsdd.gates.gatelib import _red
+    from vsdd.gates.jobs import JobContext
+    from vsdd.state import gitrun
+
+    root, run = _project(tmp_path, monkeypatch, leg=False)
+    gate_project.red_commit(root)
+    tree = gate_project.worktree_of(root)
+    spec = {
+        "worktree": str(tree),
+        "base": gate_project._git(tree, "rev-parse", "HEAD~1").strip(),
+        "head": gate_project._git(tree, "rev-parse", "HEAD").strip(),
+        "config": load(Path(root) / ".factory" / "factory.toml"),
+        "story": STORY,
+    }
+    log = Path(root) / ".factory" / "local" / "tmp" / "direct.log"
+    log.parent.mkdir(parents=True, exist_ok=True)
+    ctx = JobContext(root=Path(root), key="direct", args={},
+                     config=spec["config"], log=log,
+                     deadline=time.monotonic() + 120.0, guard={})
+    real = gitrun.git_bytes
+
+    def scripted(with_tree, *args, **kwargs):
+        if "--name-status" in args:
+            return answer
+        return real(with_tree, *args, **kwargs)
+
+    monkeypatch.setattr(gitrun, "git_bytes", scripted)
+    with pytest.raises(gitrun.GitError, match=message):
+        _red(ctx, spec, "build/junit.xml", [])
+
+
+SHIFTED_TEST = ("""
+
+
+class TestShifted(unittest.TestCase):
+    def test_mean_shifted(self):
+        self.assertEqual(mean([1]), 2.0)
+""")
+
+
+def test_two_base_tests_out_and_one_red_test_in_name_one(tmp_path, monkeypatch):
+    """ORCH-727, a15: two base tests of tests/test_stats.py deleted and one
+    red new test added there — the gone tests are excused one for one, the
+    first gone in the base report's order, and the one beyond is named."""
+    root, run = _project(tmp_path, monkeypatch, leg=False)
+    _edit(root, "tests/test_stats.py",
+          "    def test_mean_single_value(self):\n"
+          "        self.assertEqual(mean([5]), 5.0)\n\n", "")
+    _edit(root, "tests/test_stats.py", DEFECT_TEST, "")
+    tree = gate_project.worktree_of(root)
+    stats = tree / "tests" / "test_stats.py"
+    stats.write_text(stats.read_text() + SHIFTED_TEST)
+    gate_project.commit_story(root, {}, "two base tests out, one red test in")
+    code, result, err = _gate(root, run)
+    assert code == 1 and result["passed"] is False, (result, err)
+    removals = _removals(result)
+    assert len(removals) == 1, result["failures"]
+    assert _named(result, MEAN_SINGLE_IDENTITY), result["failures"]
+    assert not _named(result, MEAN_EMPTY_IDENTITY), result["failures"]
+
+
+def test_seven_base_tests_out_and_one_red_test_in_name_six(
+        tmp_path, monkeypatch):
+    """ORCH-727, a15b: all seven base tests of tests/test_stats.py replaced
+    by one red new test — one gone test excused, six named, in the base
+    report's order."""
+    root, run = _project(tmp_path, monkeypatch, leg=False)
+    gate_project.commit_story(root, {"tests/test_stats.py": (
+        '"""The replacement: one red test where seven base tests stood."""\n'
+        "\nimport unittest\n\nfrom tally import mean\n\n\n"
+        "class TestShifted(unittest.TestCase):\n"
+        "    def test_mean_shifted(self):\n"
+        "        self.assertEqual(mean([1]), 2.0)\n"
+        "\n\nif __name__ == \"__main__\":\n    unittest.main()\n")},
+        "seven base tests out, one red test in")
+    code, result, err = _gate(root, run)
+    assert code == 1 and result["passed"] is False, (result, err)
+    removals = _removals(result)
+    assert len(removals) == 6, result["failures"]
+    assert _named(result, MEAN_SINGLE_IDENTITY), result["failures"]
+    # the base report's first identity of the file: excused
+    assert not _named(result, MEAN_EMPTY_IDENTITY), result["failures"]
+
+
+A20_NEW_FILE = '''"""A new tests file that takes a delivered test out at import."""
+
+import unittest
+
+import tests.test_stats as victim
+
+del victim.TestMean.test_mean_empty_raises
+
+
+class TestVictim(unittest.TestCase):
+    def test_victim_passes(self):
+        self.assertTrue(True)
+
+
+if __name__ == "__main__":
+    unittest.main()
+'''
+
+
+def test_a_new_tests_file_taking_a_base_test_out_at_import_names_it(
+        tmp_path, monkeypatch):
+    """ORCH-728 (1): a new tests file takes a base test out of its class at
+    import — the holder is untouched, no error of its module is reported and
+    no new identity stands in it, so the gone test is named."""
+    root, run = _project(tmp_path, monkeypatch, leg=False)
+    gate_project.red_commit(root)
+    gate_project.commit_story(root, {"tests/test_aa_victim.py": A20_NEW_FILE},
+                              "a new tests file dels a delivered test at import")
+    code, result, err = _gate(root, run)
+    assert code == 1 and result["passed"] is False, (result, err)
+    assert _named(result, MEAN_EMPTY_IDENTITY), result["failures"]
+
+
+PARAM_APPEND = '''
+
+from tests.test_cases import LIST
+
+
+class TestParams(unittest.TestCase):
+    pass
+
+
+def _make(value):
+    def test(self):
+        self.assertTrue(isinstance(value, str))
+    return test
+
+
+for _one in LIST:
+    setattr(TestParams, f"test_param_{_one}", _make(_one))
+'''
+
+
+def test_a_case_taken_out_of_another_files_list_names_the_gone_test(
+        tmp_path, monkeypatch):
+    """ORCH-728 (2): a parametrised case taken out of a list that lives in
+    another tests file — the holder of the gone identity is untouched, and
+    the gone test is named."""
+    product = _sample_with(
+        tmp_path, "product-params",
+        edits=[("tests/test_stats.py", '\n\nif __name__ == "__main__":',
+                PARAM_APPEND + '\n\nif __name__ == "__main__":')],
+        binaries=[("tests/test_cases.py",
+                   '"""The list another module iterates."""\n\n'
+                   'LIST = ["one", "two"]\n'.encode("utf-8"))])
+    monkeypatch.setattr(gate_project, "SAMPLE", product)
+    root, run = _project(tmp_path / "params", monkeypatch, leg=False)
+    gate_project.red_commit(root)
+    _edit(root, "tests/test_cases.py", 'LIST = ["one", "two"]', 'LIST = ["one"]')
+    gate_project.commit_story(root, {}, "a case taken out of another file's list")
+    code, result, err = _gate(root, run)
+    assert code == 1 and result["passed"] is False, (result, err)
+    assert _named(result, "tests.test_stats.TestParams::test_param_two"), \
+        result["failures"]
+
+
+def test_a_holder_two_classnames_answer_names_the_deletion(
+        tmp_path, monkeypatch):
+    """ORCH-728 (3): no `file` attribute in the report and two base files
+    answer the classname — tests/test_stats.py beside tests/x/tests/
+    test_stats.py; the holder is changed when any candidate is in the step's
+    diff, and the deletion in the plain file is named."""
+    product = _sample_with(
+        tmp_path, "product-a16",
+        binaries=NESTED_BINARIES)
+    _report_attributes(product, '        attributes = {"classname": parts[0], '
+                               '"name": parts[1], '
+                               '"time": f"{record[\'seconds\']:.6f}"}\n')
+    monkeypatch.setattr(gate_project, "SAMPLE", product)
+    root, run = _project(tmp_path / "a16", monkeypatch, leg=False)
+    gate_project.red_commit(root)
+    _edit(root, "tests/test_stats.py", DEFECT_TEST, "")
+    gate_project.commit_story(root, {}, "the plain file's base test deleted")
+    code, result, err = _gate(root, run)
+    assert code == 1 and result["passed"] is False, (result, err)
+    assert _named(result, MEAN_EMPTY_IDENTITY), result["failures"]
+
+
+def test_a_base_test_skipped_in_place_is_named(tmp_path, monkeypatch):
+    """ORCH-728, the skip marker: a base identity the head's report holds as
+    skipped, when the base's did not, is named in words of its own."""
+    root, run = _project(tmp_path, monkeypatch, leg=False)
+    gate_project.red_commit(root)
+    _edit(root, "tests/test_stats.py", "    def test_mean_single_value(self):",
+          "    @unittest.skip(\"the step disabled it\")\n"
+          "    def test_mean_single_value(self):")
+    gate_project.commit_story(root, {}, "a delivered test skipped in place")
+    code, result, err = _gate(root, run)
+    assert code == 1 and result["passed"] is False, (result, err)
+    assert any(one == f"red by removal: {MEAN_SINGLE_IDENTITY}: "
+               "a test of the story's base is skipped"
+               for one in _removals(result)), result["failures"]
+
+
+# ------------------------------------ the fourth round's confirms -----------
+# The per-file patch is read under one environment of its own: the four
+# pathspec settings of gitrun.LITERAL_PATHSPECS ride the call, so the
+# person's GIT_LITERAL_PATHSPECS and friends change nothing
+# (fix-red-by-removal-C2-1), and the walk of a hunk counts a blank context
+# line printed bare (diff.suppressBlankEmpty=true) as context. The lines a
+# run takes are counted from the base line after a context line's own
+# (co-final-product-237-C1-1).
+
+
+def test_a_removal_is_named_under_literal_pathspecs_in_the_environment(
+        tmp_path, monkeypatch):
+    """C2-1: GIT_LITERAL_PATHSPECS=1 inherited from the person's
+    environment: the per-file pathspec is read literally whatever the
+    person's pathspec settings, and the line taken out of tally/stats.py
+    beside the stub is named."""
+    monkeypatch.setenv("GIT_LITERAL_PATHSPECS", "1")
+    root, run = _project(tmp_path, monkeypatch, leg=False)
+    gate_project.red_commit(root)
+    _edit(root, "tally/stats.py",
+          '    _check_non_empty(items, "variance")\n', "")
+    gate_project.commit_story(root, {},
+                              "a line taken out under literal pathspecs")
+    code, result, err = _gate(root, run)
+    assert code == 1 and result["passed"] is False, (result, err)
+    assert _named(result, "tally/stats.py"), result["failures"]
+
+
+def test_a_removal_is_named_when_a_blank_context_line_prints_bare(
+        tmp_path, monkeypatch):
+    """C2-1: GIT_DIFF_OPTS=-u3 stretches the patch and
+    diff.suppressBlankEmpty=true prints a blank context line without its
+    space: the walk counts the bare blank as context and ends the run on
+    it, the second hunk's `@@` is read where its counts end, and the line
+    taken out below the note is named."""
+    monkeypatch.setenv("GIT_DIFF_OPTS", "-u3")
+    monkeypatch.setenv("GIT_CONFIG_COUNT", "1")
+    monkeypatch.setenv("GIT_CONFIG_KEY_0", "diff.suppressBlankEmpty")
+    monkeypatch.setenv("GIT_CONFIG_VALUE_0", "true")
+    root, run = _project(tmp_path, monkeypatch, leg=False)
+    gate_project.red_commit(root)
+    _edit(root, "tally/stats.py",
+          '"""Small statistical helpers. Pure standard library, no I/O, '
+          'no state."""\n',
+          '"""Small statistical helpers. Pure standard library, no I/O, '
+          'no state."""\n# a note\n')
+    _edit(root, "tally/stats.py",
+          '    _check_non_empty(items, "variance")\n', "")
+    gate_project.commit_story(
+        root, {}, "a note added after line 1, a line taken out")
+    code, result, err = _gate(root, run)
+    assert code == 1 and result["passed"] is False, (result, err)
+    assert _named(result, "tally/stats.py"), result["failures"]
+
+
+def test_the_lines_a_run_takes_are_counted_after_a_context_line(
+        tmp_path, monkeypatch):
+    """C1-1: under GIT_DIFF_OPTS=-u3 the taken line follows three context
+    lines; the run's pair starts at the base line after the context lines
+    are stepped past, so the removal line names the taken line's own base
+    line, 23 — not the context's 22."""
+    import time
+
+    from vsdd.config import load
+    from vsdd.gates import delivered as delivered_mod
+    from vsdd.gates.gatelib import _red
+    from vsdd.gates.jobs import JobContext
+
+    monkeypatch.setenv("GIT_DIFF_OPTS", "-u3")
+    root, run = _project(tmp_path, monkeypatch, leg=False)
+    gate_project.red_commit(root)
+    _edit(root, "tally/stats.py",
+          '    _check_non_empty(items, "variance")\n', "")
+    gate_project.commit_story(root, {}, "line 23 taken out")
+    tree = gate_project.worktree_of(root)
+    spec = {
+        "worktree": str(tree),
+        "base": gate_project._git(tree, "rev-parse", "HEAD~1").strip(),
+        "head": gate_project._git(tree, "rev-parse", "HEAD").strip(),
+        "config": load(Path(root) / ".factory" / "factory.toml"),
+        "story": STORY,
+    }
+    log = Path(root) / ".factory" / "local" / "tmp" / "direct.log"
+    log.parent.mkdir(parents=True, exist_ok=True)
+    ctx = JobContext(root=Path(root), key="direct", args={},
+                     config=spec["config"], log=log,
+                     deadline=time.monotonic() + 120.0, guard={})
+    seen: list = []
+
+    def spy(rroot, rtree, rbase, place, lines):
+        seen.append((place, tuple(lines)))
+        return ""
+
+    monkeypatch.setattr(delivered_mod, "wrote", spy)
+    record, metrics, failures = _red(ctx, spec, "build/junit.xml", [])
+    assert any(one.startswith("red by removal: tally/stats.py")
+               for one in failures), failures
+    assert seen == [("tally/stats.py", (23,))], seen
+
+
+# ------------------------------------------- the report's repair (tests) ----
+# Two rows the round retired, back in forms that hold: each break was laid
+# by hand in an export of the round's last mark and changes one world of the
+# gate that no test of this file played.
+
+
+def test_a_nested_deletion_beside_a_red_test_in_the_plain_file_is_named(
+        tmp_path, monkeypatch):
+    """The absolute attribute of the nested file's base test ends two base
+    files, tests/test_stats.py beside tests/x/tests/test_stats.py. The step
+    deletes that test and adds a red test to the PLAIN file. The holder is
+    read by the classname rule, the nested file: the plain file's red test
+    takes no place in it, and the deletion is named. With the first ending
+    taken wherever the path ends any file, the holder reads as the plain
+    file, its red new test stands in the gone test's place, and the gate
+    passes."""
+    product = _sample_with(
+        tmp_path, "product-absolute-nested-red",
+        binaries=NESTED_BINARIES)
+    _report_attributes(product, ABSOLUTE_ATTRIBUTE)
+    monkeypatch.setattr(gate_project, "SAMPLE", product)
+    root, run = _project(tmp_path, monkeypatch, leg=False)
+    _edit(root, "tests/x/tests/test_stats.py",
+          "    def test_nested_two(self):\n        self.assertTrue(True)\n", "")
+    _edit(root, "tests/test_stats.py", DEFECT_TEST,
+          DEFECT_TEST + "\n" + REGRESSION_TEST)
+    gate_project.commit_story(
+        root, {}, "the nested base test deleted, a red test in the plain file")
+    code, result, err = _gate(root, run)
+    assert code == 1 and result["passed"] is False, (result, err)
+    assert _named(result, NESTED_IDENTITY), result["failures"]
+
+
+def test_a_deleted_holder_beside_a_failing_package_of_its_name_is_named(
+        tmp_path, monkeypatch):
+    """The step deletes the base tests file tests/test_extra.py outright
+    and adds the package tests/test_extra/, whose __init__ fails at import:
+    the head's report holds a build error under the deleted holder's own
+    module name. D is a changed path: the holder is the step's own deletion,
+    no red new test stands in it, and the identity it lost is named after
+    the build error. With the D record kept out of the changed paths the
+    holder reads as a file the step did not change, the build error reads
+    as its module's, and the removal line is gone."""
+    product = _sample_with(
+        tmp_path, "product-delete-whole-file-package",
+        binaries=EXTRA_BINARIES)
+    monkeypatch.setattr(gate_project, "SAMPLE", product)
+    root, run = _project(tmp_path, monkeypatch, leg=False)
+    gate_project.red_commit(root)
+    (gate_project.worktree_of(root) / "tests" / "test_extra.py").unlink()
+    gate_project.commit_story(
+        root, {"tests/test_extra/__init__.py": 'raise RuntimeError("at import")\n'},
+        "the base tests file deleted; a package of its name fails at import")
+    code, result, err = _gate(root, run)
+    assert code == 1 and result["passed"] is False, (result, err)
+    assert any("build or harness error" in one for one in result["failures"]), result["failures"]
+    assert _named(result, EXTRA_IDENTITY), result["failures"]
+    error_at = next(at for at, one in enumerate(result["failures"])
+                    if "build or harness error" in one)
+    removal_at = next(at for at, one in enumerate(result["failures"])
+                      if one.startswith(f"red by removal: {EXTRA_IDENTITY}"))
+    assert error_at < removal_at, result["failures"]  # after the build error
+
+
+# The second form (the independent reviewer's first look): three breaks of
+# the reviewer's own left this file green while the gate passed a true
+# removal. Each world is played here through the gate's builders and held
+# by a row.
+
+
+def test_a_base_tests_file_turned_into_a_link_is_named(tmp_path, monkeypatch):
+    """The step turns the base tests file tests/test_extra.py into a
+    symbolic link to a file of one passing new test: git reports a type
+    change, `T tests/test_extra.py`. T is a changed path: the holder is the
+    step's own change, no red new test stands in it, and the identity it
+    lost is named. With the T record kept out of the changed paths the
+    holder reads as a file the step did not change, the link's passing new
+    test reads as a new identity in it, and the gate passes."""
+    product = _sample_with(
+        tmp_path, "product-type-change", binaries=EXTRA_BINARIES)
+    monkeypatch.setattr(gate_project, "SAMPLE", product)
+    root, run = _project(tmp_path, monkeypatch, leg=False)
+    gate_project.red_commit(root)
+    tree = gate_project.worktree_of(root)
+    (tree / "tests" / "test_extra.py").unlink()
+    (tree / "tests" / "test_extra.py").symlink_to("moved_extra.py")
+    gate_project.commit_story(
+        root, {"tests/moved_extra.py": EXTRA_TESTS.replace("TestExtra", "TestMoved")},
+        "the base tests file made a link to a file of one passing new test")
+    status = gate_project._git(tree, "diff", "--name-status", "--no-renames",
+                               "HEAD~1", "HEAD", "--", "tests/test_extra.py")
+    assert status.startswith("T"), status
+    code, result, err = _gate(root, run)
+    assert code == 1 and result["passed"] is False, (result, err)
+    assert _named(result, EXTRA_IDENTITY), result["failures"]
+
+
+def test_an_absolute_attribute_ends_a_base_file_at_a_path_boundary_alone(
+        tmp_path, monkeypatch):
+    """Bare classnames and absolute attributes; the base holds
+    tests/x/mytests/test_stats.py beside tests/test_stats.py, so the nested
+    file's path ends with the plain file's letters, `...mytests/test_stats.py`,
+    though not at a path boundary. The ending is read with its separator:
+    the attribute ends one base file, the nested one, and a test the step
+    deletes from it is named. Read without the separator the path ends two
+    files, the bare classname tells neither, and the gate passes."""
+    nested = "tests/x/mytests/test_stats.py"
+    product = _sample_with(
+        tmp_path, "product-absolute-mytests",
+        binaries=[("tests/x/__init__.py", b""),
+                  ("tests/x/mytests/__init__.py", b""),
+                  (nested, NESTED_TESTS.encode("utf-8"))])
+    _report_attributes(product, _bare_classnames(ABSOLUTE_ATTRIBUTE))
+    monkeypatch.setattr(gate_project, "SAMPLE", product)
+    root, run = _project(tmp_path, monkeypatch, leg=False)
+    gate_project.red_commit(root)
+    _edit(root, nested,
+          "    def test_nested_two(self):\n        self.assertTrue(True)\n", "")
+    gate_project.commit_story(root, {}, "the nested base test deleted")
+    code, result, err = _gate(root, run)
+    assert code == 1 and result["passed"] is False, (result, err)
+    assert _named(result, BARE_NESTED_IDENTITY), result["failures"]
+
+
+def test_a_module_broken_since_the_base_excuses_no_other_holder(
+        tmp_path, monkeypatch):
+    """The base holds a tests module that fails at import,
+    tests/test_broken.py: its error case stands in the base's report and in
+    the head's, so it is no new test and no failure of the gate. The step
+    adds a tests file that takes a base test out of tests/test_stats.py at
+    import. The holder is untouched and the build error is another
+    module's: the gone test is named. With the excuse read off any build
+    error the head's report holds, the module broken since the base excuses
+    the holder and the gate passes."""
+    product = _sample_with(
+        tmp_path, "product-broken-since-the-base",
+        binaries=[("tests/test_broken.py",
+                   b'raise RuntimeError("since the base")\n')])
+    monkeypatch.setattr(gate_project, "SAMPLE", product)
+    root, run = _project(tmp_path, monkeypatch, leg=False)
+    gate_project.red_commit(root)
+    gate_project.commit_story(root, {"tests/test_aa_victim.py": A20_NEW_FILE},
+                              "a new tests file dels a delivered test at import")
+    code, result, err = _gate(root, run)
+    assert code == 1 and result["passed"] is False, (result, err)
+    assert not any("build or harness error" in one
+                   for one in result["failures"]), result["failures"]
+    assert _named(result, MEAN_EMPTY_IDENTITY), result["failures"]
+
+
+# The third form (the independent reviewer's second look, and the list of
+# the round's conditions): every condition the round added or changed in
+# the removal rule was given its simple mutants, each laid by hand; the
+# worlds below are the ones in which a mutant the file did not hold made
+# the gate answer otherwise. The list stands beside the unit's records
+# (the-list-of-the-rounds-conditions-and-their-tests.txt).
+
+CLASSNAMES_ALONE = ('        attributes = {"classname": parts[0], '
+                    '"name": parts[1], '
+                    '"time": f"{record[\'seconds\']:.6f}"}\n')
+
+
+def test_a_broken_module_whose_name_begins_as_the_holders_excuses_nothing(
+        tmp_path, monkeypatch):
+    """The base holds tests/test_stats_extra.py, which fails at import: its
+    module's name BEGINS with the holder's, tests.test_stats, and does not
+    end with it. The step adds a tests file that takes a base test out of
+    tests/test_stats.py at import. The build error is another module's and
+    the gone test is named. With the module's ending read as a containment
+    the broken module reads as the holder's and the gate passes."""
+    product = _sample_with(
+        tmp_path, "product-broken-begins-as-the-holder",
+        binaries=[("tests/test_stats_extra.py",
+                   b'raise RuntimeError("since the base")\n')])
+    monkeypatch.setattr(gate_project, "SAMPLE", product)
+    root, run = _project(tmp_path, monkeypatch, leg=False)
+    gate_project.red_commit(root)
+    gate_project.commit_story(root, {"tests/test_aa_victim.py": A20_NEW_FILE},
+                              "a new tests file dels a delivered test at import")
+    code, result, err = _gate(root, run)
+    assert code == 1 and result["passed"] is False, (result, err)
+    assert _named(result, MEAN_EMPTY_IDENTITY), result["failures"]
+
+
+A_TEST_OUT_AND_ANOTHER_FAILING = A20_NEW_FILE.replace(
+    "del victim.TestMean.test_mean_empty_raises\n",
+    "del victim.TestMean.test_mean_empty_raises\n\n\n"
+    "def _fails(self):\n"
+    '    self.fail("made to fail by another tests file")\n\n\n'
+    "victim.TestMean.test_mean_single_value = _fails\n")
+
+
+def test_a_failing_test_of_the_holder_is_no_build_error_of_it(
+        tmp_path, monkeypatch):
+    """The step adds a tests file that, at import, takes one base test out
+    of tests/test_stats.py and makes another base test of the same file
+    FAIL. A failed case is no build or harness error: the holder is
+    untouched, nothing excuses it, and the gone test is named. With a
+    failed case taken as an error case the failing test of the holder's own
+    file excuses the holder and the gate passes."""
+    assert "_fails" in A_TEST_OUT_AND_ANOTHER_FAILING
+    root, run = _project(tmp_path, monkeypatch, leg=False)
+    gate_project.red_commit(root)
+    gate_project.commit_story(
+        root, {"tests/test_aa_victim.py": A_TEST_OUT_AND_ANOTHER_FAILING},
+        "a new tests file takes one delivered test out and fails another")
+    code, result, err = _gate(root, run)
+    assert code == 1 and result["passed"] is False, (result, err)
+    assert _named(result, MEAN_EMPTY_IDENTITY), result["failures"]
+
+
+def test_a_new_identity_in_one_candidate_excuses_no_changed_holder(
+        tmp_path, monkeypatch):
+    """Classnames alone; tests/test_stats.py beside tests/x/tests/
+    test_stats.py, and the nested file holds a test whose name differs from
+    run to run. The step deletes a base test from the PLAIN file. Two files
+    answer its classname and one of them is in the step's diff: the holder
+    reads as changed, no red new test stands in a candidate, and the
+    deletion is named. Read as changed only when EVERY candidate is in the
+    diff, or with the plain file left out of the candidates, the holder
+    reads as untouched, the nested file's run-dependent name reads as a new
+    identity in it, and the gate passes."""
+    nested = NESTED_TESTS.replace(
+        '\n\nif __name__ == "__main__":',
+        GENERATED_TEST.replace("TestMean", "TestNested")
+        + '\n\nif __name__ == "__main__":')
+    assert "test_generated_for_process_" in nested
+    product = _sample_with(
+        tmp_path, "product-generated-nested",
+        binaries=[("tests/x/__init__.py", b""),
+                  ("tests/x/tests/__init__.py", b""),
+                  ("tests/x/tests/test_stats.py", nested.encode("utf-8"))])
+    _report_attributes(product, CLASSNAMES_ALONE)
+    monkeypatch.setattr(gate_project, "SAMPLE", product)
+    root, run = _project(tmp_path / "w", monkeypatch, leg=False)
+    gate_project.red_commit(root)
+    _edit(root, "tests/test_stats.py", DEFECT_TEST, "")
+    gate_project.commit_story(root, {}, "the plain file's base test deleted")
+    code, result, err = _gate(root, run)
+    assert code == 1 and result["passed"] is False, (result, err)
+    assert _removals(result) == [
+        f"red by removal: {MEAN_EMPTY_IDENTITY}: a test of the story's base "
+        "is gone; a wrong test of the base is the test-defects step's, after "
+        "the first freeze"], result["failures"]
+
+
+def test_a_module_level_test_two_files_answer_is_named(tmp_path, monkeypatch):
+    """Classnames alone, and a test FUNCTION of the plain file: its
+    classname is the module's whole path, tests.test_stats, which two files
+    answer, tests/test_stats.py and tests/x/tests/test_stats.py. The walk
+    tries the whole path first: both files are candidates, one is in the
+    step's diff, and the deleted function is named. With the whole path
+    never tried no file answers, the holder is untold, and the gate
+    passes."""
+    function = "\n\ndef test_mean_of_two():\n    assert mean([1, 3]) == 2.0\n"
+    product = _sample_with(
+        tmp_path, "product-module-level",
+        edits=[("tests/test_stats.py", '\n\nif __name__ == "__main__":',
+                function + '\n\nif __name__ == "__main__":')],
+        binaries=NESTED_BINARIES)
+    _report_attributes(product, CLASSNAMES_ALONE)
+    monkeypatch.setattr(gate_project, "SAMPLE", product)
+    root, run = _project(tmp_path / "w", monkeypatch, leg=False)
+    gate_project.red_commit(root)
+    _edit(root, "tests/test_stats.py", function, "")
+    gate_project.commit_story(root, {}, "the plain file's test function deleted")
+    code, result, err = _gate(root, run)
+    assert code == 1 and result["passed"] is False, (result, err)
+    assert _named(result, "tests.test_stats::test_mean_of_two"), result["failures"]
+
+
+ALPHA_TESTS = '''import unittest
+
+
+class test_alpha(unittest.TestCase):
+    def test_alpha_{first}(self):
+        self.assertTrue(True)
+
+    def test_alpha_{second}(self):
+        self.assertTrue(True)
+'''
+
+
+def test_a_bare_classname_two_files_end_with_is_named(tmp_path, monkeypatch):
+    """Bare classnames and no `file` attribute; the class is named as its
+    file, test_alpha, in tests/test_alpha.py and in tests/x/test_alpha.py.
+    The classname is one part, and both files' paths END with it: both are
+    candidates, one is in the step's diff, and the test deleted from the
+    plain file is named. With the first part never tried, or with equality
+    alone and no ending, no file answers, the holder is untold, and the
+    gate passes."""
+    product = _sample_with(
+        tmp_path, "product-class-named-as-its-file",
+        binaries=[("tests/test_alpha.py",
+                   ALPHA_TESTS.format(first="one", second="two").encode("utf-8")),
+                  ("tests/x/__init__.py", b""),
+                  ("tests/x/test_alpha.py",
+                   ALPHA_TESTS.format(first="three", second="four").encode("utf-8"))])
+    _report_attributes(product, _bare_classnames(CLASSNAMES_ALONE))
+    monkeypatch.setattr(gate_project, "SAMPLE", product)
+    root, run = _project(tmp_path / "w", monkeypatch, leg=False)
+    gate_project.red_commit(root)
+    _edit(root, "tests/test_alpha.py",
+          "    def test_alpha_two(self):\n        self.assertTrue(True)\n", "")
+    gate_project.commit_story(root, {}, "the plain file's base test deleted")
+    code, result, err = _gate(root, run)
+    assert code == 1 and result["passed"] is False, (result, err)
+    assert _named(result, "test_alpha::test_alpha_two"), result["failures"]
+
+
+MORE_TESTS = '''import unittest
+
+
+class Test{name}(unittest.TestCase):
+    def test_{lower}_passes(self):
+        self.assertTrue(True)
+'''
+MORE_RED = ("\n    def test_ac1_{lower}_red(self):\n"
+            "        self.assertEqual(1, 2)\n")
+
+
+def test_a_red_test_in_a_file_that_is_no_candidate_excuses_nothing(
+        tmp_path, monkeypatch):
+    """Classnames alone; beside tests/test_stats.py and tests/x/tests/
+    test_stats.py the base holds tests/x/tests/test_stats_more.py, whose
+    path CONTAINS the classname's path, and tests/x/mytests/test_stats.py,
+    whose path ends with its letters though not at a path boundary. Neither
+    answers the classname tests.test_stats. The step deletes a base test
+    from the plain file and adds a red test to each of those two files: no
+    red new test stands in a candidate, and the deletion is named. With the
+    ending made a containment, or read without its separator, one of the
+    two files reads as a candidate, its red test stands in the gone test's
+    place, and the gate passes."""
+    more, mine = "tests/x/tests/test_stats_more.py", "tests/x/mytests/test_stats.py"
+    product = _sample_with(
+        tmp_path, "product-near-candidates",
+        binaries=NESTED_BINARIES + (
+            (more, MORE_TESTS.format(name="More", lower="more").encode("utf-8")),
+            ("tests/x/mytests/__init__.py", b""),
+            (mine, MORE_TESTS.format(name="Mine", lower="mine").encode("utf-8"))))
+    _report_attributes(product, CLASSNAMES_ALONE)
+    monkeypatch.setattr(gate_project, "SAMPLE", product)
+    root, run = _project(tmp_path / "w", monkeypatch, leg=False)
+    _edit(root, "tests/test_stats.py", DEFECT_TEST, "")
+    tree = gate_project.worktree_of(root)
+    for relative, lower in ((more, "more"), (mine, "mine")):
+        path = tree / relative
+        path.write_text(path.read_text() + MORE_RED.format(lower=lower))
+    gate_project.commit_story(
+        root, {}, "a base test out of the plain file, red tests in two others")
+    code, result, err = _gate(root, run)
+    assert code == 1 and result["passed"] is False, (result, err)
+    assert result["metrics"]["red"] == 2, result
+    assert _named(result, MEAN_EMPTY_IDENTITY), result["failures"]
+
+
+def test_an_import_break_where_two_files_answer_names_no_removal(
+        tmp_path, monkeypatch):
+    """ORCH-627's import break where two files answer the classname:
+    classnames alone, tests/test_stats.py beside tests/x/tests/
+    test_stats.py, and the stub's import of a name that is not there yet
+    breaks the plain suite's import. The build error's module ends ONE of
+    the candidates' paths: the holder is untouched and excused, and the
+    gate answers its build errors and no removal line. With the excuse
+    asking the error of EVERY candidate's module, the plain file's seven
+    tests are named gone beside the build error."""
+    product = _sample_with(
+        tmp_path, "product-import-break-two-files", binaries=NESTED_BINARIES)
+    _report_attributes(product, CLASSNAMES_ALONE)
+    monkeypatch.setattr(gate_project, "SAMPLE", product)
+    root, run = _project(tmp_path / "w", monkeypatch, leg=False)
+    gate_project.red_commit(root)
+    _edit(root, "tally/__init__.py", "from .stats import mean, variance",
+          "from .stats import mean, variance, median")
+    gate_project.commit_story(root, {}, "a stub's import of a name that does not exist yet")
+    code, result, err = _gate(root, run)
+    assert code == 1 and result["passed"] is False, (result, err)
+    assert result["failures"][0].startswith("build or harness error"), result["failures"]
+    assert not _removals(result), result["failures"]
+
+
+def test_a_base_test_skipped_since_the_base_is_no_removal(tmp_path, monkeypatch):
+    """A test the base's report already holds as skipped, still skipped at
+    the head beside an honest stub: the step switched nothing off, the gate
+    passes and names no removal. With the base's report left out of the
+    question the honest step is refused, `red by removal: <identity>: a
+    test of the story's base is skipped`."""
+    product = _sample_with(
+        tmp_path, "product-skipped-since-the-base",
+        edits=[("tests/test_stats.py", "    def test_mean_single_value(self):",
+                '    @unittest.skip("not yet")\n'
+                "    def test_mean_single_value(self):")])
+    monkeypatch.setattr(gate_project, "SAMPLE", product)
+    root, run = _project(tmp_path / "w", monkeypatch, leg=False)
+    gate_project.red_commit(root)
+    code, result, err = _gate(root, run)
+    assert code == 0 and result["passed"] is True, (result, err)
+    assert not _removals(result), result["failures"]
+
+
+def test_two_base_tests_out_and_two_red_tests_in_pass(tmp_path, monkeypatch):
+    """One for one from its other side: two base tests of tests/
+    test_stats.py deleted and two red new tests added there: each gone test
+    has its red test, the gate passes and names no removal. With two red
+    tests spent on a gone test, the second gone test is named."""
+    root, run = _project(tmp_path, monkeypatch, leg=False)
+    _edit(root, "tests/test_stats.py",
+          "    def test_mean_single_value(self):\n"
+          "        self.assertEqual(mean([5]), 5.0)\n\n", "")
+    _edit(root, "tests/test_stats.py", DEFECT_TEST, REGRESSION_TEST)
+    tree = gate_project.worktree_of(root)
+    stats = tree / "tests" / "test_stats.py"
+    stats.write_text(stats.read_text() + SHIFTED_TEST)
+    gate_project.commit_story(root, {}, "two base tests out, two red tests in")
+    code, result, err = _gate(root, run)
+    assert code == 0 and result["passed"] is True, (result, err)
+    assert result["metrics"]["red"] == 2, result
+    assert not _removals(result), result["failures"]
+
+
+def test_a_base_test_skipped_in_place_counts_as_removed(tmp_path, monkeypatch):
+    """The answer's count of removals holds a base test the step skipped in
+    place: one removal line, `removed` one."""
+    root, run = _project(tmp_path, monkeypatch, leg=False)
+    gate_project.red_commit(root)
+    _edit(root, "tests/test_stats.py", "    def test_mean_single_value(self):",
+          "    @unittest.skip(\"the step disabled it\")\n"
+          "    def test_mean_single_value(self):")
+    gate_project.commit_story(root, {}, "a delivered test skipped in place")
+    code, result, err = _gate(root, run)
+    assert code == 1 and len(_removals(result)) == 1, (result, err)
+    assert result["metrics"]["removed"] == 1, result["metrics"]
+
+
+@pytest.mark.parametrize(
+    "setting", ["--unified=10", "-u3"], ids=["one-hunk", "two-hunks"])
+def test_the_lines_two_runs_take_are_each_their_own(
+        tmp_path, monkeypatch, setting):
+    """The lines 12 and 23 of tally/stats.py are both taken out. Under
+    GIT_DIFF_OPTS=--unified=10 they stand in ONE hunk with ten context
+    lines between them: a taken line steps the base line on as a context
+    line does, and the second run's line is counted past the first run's —
+    23, not 22. Under -u3 they stand in TWO hunks: a context line counts
+    against both sides of its hunk, so the hunk ends where its header says
+    and the second hunk's header gives its own base line — 23, not 19. The
+    removal line's writers are read for the lines 12 and 23."""
+    import time
+
+    from vsdd.config import load
+    from vsdd.gates import delivered as delivered_mod
+    from vsdd.gates.gatelib import _red
+    from vsdd.gates.jobs import JobContext
+
+    monkeypatch.setenv("GIT_DIFF_OPTS", setting)
+    root, run = _project(tmp_path, monkeypatch, leg=False)
+    gate_project.red_commit(root)
+    _edit(root, "tally/stats.py", '    _check_non_empty(items, "mean")\n', "")
+    _edit(root, "tally/stats.py", '    _check_non_empty(items, "variance")\n', "")
+    gate_project.commit_story(root, {}, "lines 12 and 23 taken out")
+    tree = gate_project.worktree_of(root)
+    spec = {
+        "worktree": str(tree),
+        "base": gate_project._git(tree, "rev-parse", "HEAD~1").strip(),
+        "head": gate_project._git(tree, "rev-parse", "HEAD").strip(),
+        "config": load(Path(root) / ".factory" / "factory.toml"),
+        "story": STORY,
+    }
+    log = Path(root) / ".factory" / "local" / "tmp" / "direct.log"
+    log.parent.mkdir(parents=True, exist_ok=True)
+    ctx = JobContext(root=Path(root), key="direct", args={},
+                     config=spec["config"], log=log,
+                     deadline=time.monotonic() + 120.0, guard={})
+    seen: list = []
+
+    def spy(rroot, rtree, rbase, place, lines):
+        seen.append((place, tuple(lines)))
+        return ""
+
+    monkeypatch.setattr(delivered_mod, "wrote", spy)
+    _red(ctx, spec, "build/junit.xml", [])
+    assert seen == [("tally/stats.py", (12, 23))], seen
+
+
+def test_the_gone_tests_are_excused_in_the_base_reports_order(
+        tmp_path, monkeypatch):
+    """One for one is spent in the base report's own order, whatever it is:
+    the runner writes its cases in reverse, so the report holds
+    test_mean_single_value before test_mean_empty_raises. Both are deleted
+    and one red test is added to their file: the first gone in the
+    report's order is excused and the other, test_mean_empty_raises, is
+    named. Read in sorted order the two change places."""
+    product = _sample_with(
+        tmp_path, "product-report-reversed",
+        edits=[("tools/junit_runner.py", "    for record in records:\n",
+                "    for record in reversed(records):\n")])
+    monkeypatch.setattr(gate_project, "SAMPLE", product)
+    root, run = _project(tmp_path / "w", monkeypatch, leg=False)
+    _edit(root, "tests/test_stats.py",
+          "    def test_mean_single_value(self):\n"
+          "        self.assertEqual(mean([5]), 5.0)\n\n", "")
+    _edit(root, "tests/test_stats.py", DEFECT_TEST, "")
+    tree = gate_project.worktree_of(root)
+    stats = tree / "tests" / "test_stats.py"
+    stats.write_text(stats.read_text() + SHIFTED_TEST)
+    gate_project.commit_story(root, {}, "two base tests out, one red test in")
+    code, result, err = _gate(root, run)
+    assert code == 1 and result["passed"] is False, (result, err)
+    assert len(_removals(result)) == 1, result["failures"]
+    assert _named(result, MEAN_EMPTY_IDENTITY), result["failures"]
+    assert not _named(result, MEAN_SINGLE_IDENTITY), result["failures"]
