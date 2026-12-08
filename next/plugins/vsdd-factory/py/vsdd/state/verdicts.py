@@ -449,8 +449,13 @@ def _row_name_of(workflows: tuple[str, ...]) -> str:
 
 def _walled_from(record: dict, walled: list) -> None:
     """A walled finding is one returned by ``vsdd-factory:scenario-reviewer``
-    or located under ``.factory/holdout/`` (topic walled-findings). The
-    predicate is :func:`is_walled`'s — one test, one definition."""
+    or located under ``.factory/holdout/`` — whatever its key, the empty
+    text included (ORCH-1191: the wall fails closed; a record that already
+    stands with an empty key contributes it, and its walled key is the hash
+    of the empty text). The predicate is :func:`is_walled`'s — one test, one
+    definition. The key walls once here; two walled findings that share the
+    empty key are each replaced by the one walled key they hash to, and
+    neither leaves the list it stood in."""
     data = record.get("data")
     if not isinstance(data, dict) or record.get("status", "") != "done":
         return
@@ -459,10 +464,11 @@ def _walled_from(record: dict, walled: list) -> None:
         return
     agent_type = record.get("agent_type", "")
     for finding in findings:
-        if not isinstance(finding, dict) or not finding.get("key"):
+        if not isinstance(finding, dict) or not is_walled(agent_type, finding):
             continue
-        if is_walled(agent_type, finding) and finding["key"] not in walled:
-            walled.append(finding["key"])
+        key = finding.get("key", "")
+        if key not in walled:
+            walled.append(key)
 
 
 def _coverage_missing(items, winners, row=None) -> list:
@@ -1132,9 +1138,11 @@ def walled_key(key) -> str:
 def is_walled(agent_type: str, finding) -> bool:
     """Whether a finding is walled: one returned by the
     ``vsdd-factory:scenario-reviewer``, or one whose location lies under
-    ``.factory/holdout/`` (topic walled-findings). One test with
-    :func:`_walled_from`."""
-    if not isinstance(finding, dict) or not finding.get("key"):
+    ``.factory/holdout/`` — whatever its key, the empty text included
+    (ORCH-1191: the wall fails closed; a record that already stands with an
+    empty key answers its walled key, the hash of the empty text). One test
+    with :func:`_walled_from`."""
+    if not isinstance(finding, dict):
         return False
     if agent_type == _PLUGIN_PREFIX + "scenario-reviewer":
         return True

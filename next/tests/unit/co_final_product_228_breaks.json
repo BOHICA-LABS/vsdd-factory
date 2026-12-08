@@ -1,0 +1,34 @@
+[
+ {
+  "id": "co-final-product-228-is-walled-empty-clause-back",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/verdicts.py",
+  "old": "    if not isinstance(finding, dict):\n        return False\n",
+  "new": "    if not isinstance(finding, dict) or not finding.get(\"key\"):\n        return False\n",
+  "tests": [
+   "tests/unit/test_co_final_product_228_round.py::test_empty_key_inside_the_wall_is_walled_by_location",
+   "tests/unit/test_co_final_product_228_round.py::test_empty_key_returned_by_the_scenario_reviewer_is_walled",
+   "tests/unit/test_co_final_product_228_round.py::test_a_stored_record_whose_key_was_emptied_by_hand",
+   "tests/unit/test_co_final_product_228_round.py::test_a_waiver_by_the_empty_keys_walled_key_frees_it",
+   "tests/unit/test_co_final_product_228_round.py::test_the_outcome_frame_names_the_empty_walled_key",
+   "tests/unit/test_co_final_product_228_round.py::test_the_release_decisions_blocking_line_names_the_empty_walled_key",
+   "tests/unit/test_co_final_product_228_round.py::test_the_close_packet_names_the_empty_walled_key"
+  ],
+  "why": "the emptiness clause back in :func:`verdicts.is_walled` (ORCH-1191): a finding inside the holdout wall whose key is the empty text is not walled again, so ``vsdd review show`` prints it in clear, the hand-emptied record with it, the scenario reviewer's empty key shows and the waiver by ``walled:e3b0c44298fc`` never expands"
+ },
+ {
+  "id": "co-final-product-228-walled-from-empty-clause-back",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/verdicts.py",
+  "old": "        if not isinstance(finding, dict) or not is_walled(agent_type, finding):\n            continue\n        key = finding.get(\"key\", \"\")\n",
+  "new": "        if not isinstance(finding, dict) or not finding.get(\"key\"):\n            continue\n        if not is_walled(agent_type, finding):\n            continue\n        key = finding.get(\"key\", \"\")\n",
+  "tests": [
+   "tests/unit/test_co_final_product_228_round.py::test_empty_key_inside_the_wall_is_walled_by_location",
+   "tests/unit/test_co_final_product_228_round.py::test_empty_key_returned_by_the_scenario_reviewer_is_walled",
+   "tests/unit/test_co_final_product_228_round.py::test_a_stored_record_whose_key_was_emptied_by_hand",
+   "tests/unit/test_co_final_product_228_round.py::test_a_waiver_by_the_empty_keys_walled_key_frees_it",
+   "tests/unit/test_co_final_product_228_round.py::test_the_outcome_frame_names_the_empty_walled_key",
+   "tests/unit/test_co_final_product_228_round.py::test_the_release_decisions_blocking_line_names_the_empty_walled_key",
+   "tests/unit/test_co_final_product_228_round.py::test_the_close_packet_names_the_empty_walled_key"
+  ],
+  "why": "the walk's emptiness skip back in :func:`verdicts._walled_from` (ORCH-1191): the wall's walk passes over a finding for its key's emptiness before the predicate is asked, so the verdict's walled set loses the empty text and every reader of the set — ``vsdd review show``, the waivers, the outcome frame — answers as on the base"
+ }
+]

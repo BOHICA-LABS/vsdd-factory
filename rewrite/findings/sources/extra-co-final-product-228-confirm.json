@@ -1,0 +1,12 @@
+[
+ {
+  "id": "co-final-product-228-C1-1",
+  "origin": "co-final-product-228, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py::_last_pass_findings (the clause `if not key: continue` in its gather), read by ::_stuck_lines",
+  "problem": "Not caused by co-final-product-228. It is the same on the base b7163bf9 and on the mark 1cf076f0, and the file is not on this round's lines. A stuck unit's packet drops a finding whose key is the empty text from its line '- the last review pass left open: ...' before the wall is asked. With one open finding at .factory/holdout/HS-001.md with key \"\" stored through store_step, packet._stuck_lines answers '- the last review pass left open: none' on both trees. With the landed key in the same world it answers '- the last review pass left open: walled:248dfd53aec0'. Nothing shows in clear, but the person reading the packet is told that the last pass left nothing open while one finding blocks. The same clause also drops an empty-key finding outside the wall. The fixer of co-final-product-228 measured this too and named it for the packet's owner.",
+  "proposed_resolution": "In packet.py::_last_pass_findings, gather a finding whatever its key: drop `if not key: continue` and keep the key as the text it is. _stuck_lines then names an empty key inside the wall as walled:e3b0c44298fc (verdicts.rebuilt's walled set holds the empty text since co-final-product-228) and one outside the wall by its key. Test, in the stuck-packet file (tests/unit/test_fix_stuck_packet_wall.py): store one review pass with a finding at .factory/holdout/HS-001.md and key \"\", then assert that the line reads '- the last review pass left open: walled:e3b0c44298fc'. Add a break row that puts the clause back; the test must fail on it.",
+  "packages": ["S3"],
+  "on_slice_path": false
+ }
+]
