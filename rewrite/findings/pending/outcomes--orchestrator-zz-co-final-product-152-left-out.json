@@ -1,0 +1,56 @@
+[
+ {
+  "id": "ORCH-884",
+  "outcome": "left-for-builder",
+  "what_was_done": "NOT HAD IN 1.0: THE NAMED LIMIT H60 (U/.orch/leftovers/named-limits-of-1-0/LIST.txt). Its cure, the unit co-final-product-152 (the admission opens the member's part), was left out after four passes: each pass's report found one more form in which the cure's own question made an admission fail where the trunk admits; the fourth found thirteen worlds in three exception classes that no list of fault classes closes (U/.orch/co-final-product-152-join/r4/README-r4-report.txt). ON THE TRUNK THE STATE STANDS AS FOUND, and a shipped command makes it (measured by the unit's first round on the base: the real `vsdd gate wave --wave W-1 --repo api` at a hub whose plan's wave lists another repository's story alone admits a fix story for api, and no part of the wave is opened for api). What a person does: the fix story's own story run carries it (`vsdd survey story --subject <id>`). The rider, for after 1.0, with what four passes measured laid under it: U/.orch/leftovers/after-1-0/rider-orch-884-a-hubs-closed-wave-leaves-an-admitted-fix-story-of-a-member-without-a-part.txt; the unit's worktree and branch are kept until 1.0 is cut.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/admission.py::_open_member_part; next/plugins/vsdd-factory/py/vsdd/state/hub.py::owes_part, ::member_placed; rewrite/spec/topics/waves.md"
+ },
+ {
+  "id": "ORCH-1257",
+  "outcome": "left-for-builder",
+  "what_was_done": "THE TRUNK'S OWN STATE, A SIBLING WORLD OF ORCH-884, AND NO ROUND'S IN 1.0 (ruled a limit at 13:08 on 2026-12-07, (N4)): a second fix story for a repository whose part of the open wave is already closed is admitted and the wave reads closed behind it; equal on the unit's base and mark by the unit's first report (U/.check/co-final-product-152-report/test_zz_cfp152_play.py::w_closed_part_second). The unit's pin and page sentence for it fall with the unit. Its world is laid under the rider of ORCH-884 for after 1.0, and the named limit H60 gains its sentence by the orchestrating session's hand (U/.orch/co-final-product-152-join/r4/left-out/h60-a-sentence-the-limit-may-gain.txt).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/admission.py::_open_member_part; rewrite/spec/topics/waves.md"
+ },
+ {
+  "id": "ORCH-1258",
+  "outcome": "left-for-builder",
+  "what_was_done": "ITS TRUNK HALF IS FOR THE NEXT SPEC ROUND ON rewrite/spec/topics/waves.md; ITS UNIT HALF FALLS WITH THE UNIT. On the trunk (measured on the unit's base: U/.check/co-final-product-152-r2-report/close-base.jsonl, the world w_close_placed_dropped) a fix story of a repository the plan's wave places, dropped after its admission, keeps that repository's part open: the wave run passes its gate, the checkpoint answers partial, `vsdd status` keeps naming the wave workflow with that repository, and the page does not name a dropped story. The rider: U/.orch/leftovers/rider-orch-1258-at-a-hub-a-dropped-fix-story-holds-its-repositorys-part-and-the-page-does-not-say-what-a-person-does.txt. The half the unit carried to a repository the wave's stories miss (its marked part) does not exist on the trunk.",
+  "where": "rewrite/spec/topics/waves.md; next/tests/unit/test_co_final_product_38_round.py::test_a_passing_wave_run_does_not_close_a_dropped_story_s_part"
+ },
+ {
+  "id": "ORCH-1350",
+  "outcome": "rejected",
+  "what_was_done": "THE UNIT co-final-product-152 WAS LEFT OUT OF 1.0 BY THE RULING OF 00:13 ON 2026-12-08 ((X7); the orchestrating session's word of 07:15 on 2026-12-08: U/.orch/co-final-product-152-join/r4/word-on-the-r4-report.txt); THE FINDING IS OF THAT UNIT'S OWN CHANGE: it describes a tree that never joins, and nothing of it stands on the trunk. The unit's question raised beside a plan story that cannot be read where the trunk admits; the question does not exist on the trunk.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/admission.py::_open_member_part; next/tests/unit/test_co_final_product_38_round.py (test_an_admission_beside_an_unreadable_plan_story_completes, ..._that_names_no_artifact_completes, ..._with_an_empty_repo_completes, ..._with_a_foreign_repo_completes, test_an_admission_beyond_the_placed_member_s_story_completes, test_a_store_corrupt_of_the_part_ends_the_admission_before_the_base); next/tests/unit/hub_state_breaks.json (four new rows, one re-anchored in its old alone)"
+ },
+ {
+  "id": "ORCH-1351",
+  "outcome": "rejected",
+  "what_was_done": "THE UNIT co-final-product-152 WAS LEFT OUT OF 1.0 BY THE RULING OF 00:13 ON 2026-12-08 ((X7); the orchestrating session's word of 07:15 on 2026-12-08: U/.orch/co-final-product-152-join/r4/word-on-the-r4-report.txt); THE FINDING IS OF THAT UNIT'S OWN CHANGE: it describes a tree that never joins, and nothing of it stands on the trunk. A pin of the unit's own test file that was red on the stack's top; the test does not exist on the trunk.",
+  "where": "next/tests/unit/test_co_final_product_38_round.py::test_a_passing_wave_run_does_not_close_a_dropped_story_s_part"
+ },
+ {
+  "id": "ORCH-1348",
+  "outcome": "rejected",
+  "what_was_done": "THE UNIT co-final-product-152 WAS LEFT OUT OF 1.0 BY THE RULING OF 00:13 ON 2026-12-08 ((X7); the orchestrating session's word of 07:15 on 2026-12-08: U/.orch/co-final-product-152-join/r4/word-on-the-r4-report.txt); THE FINDING IS OF THAT UNIT'S OWN CHANGE: it describes a tree that never joins, and nothing of it stands on the trunk. The unit's hub.owes_part read a part record the trunk never reads; that read does not exist on the trunk.",
+  "where": "next/tests/unit/test_co_final_product_38_round.py::test_a_corrupt_part_of_an_unplaced_member_stops_the_route"
+ },
+ {
+  "id": "ORCH-1500",
+  "outcome": "rejected",
+  "what_was_done": "THE UNIT co-final-product-152 WAS LEFT OUT OF 1.0 BY THE RULING OF 00:13 ON 2026-12-08 ((X7); the orchestrating session's word of 07:15 on 2026-12-08: U/.orch/co-final-product-152-join/r4/word-on-the-r4-report.txt); THE FINDING IS OF THAT UNIT'S OWN CHANGE: it describes a tree that never joins, and nothing of it stands on the trunk. The third report's finding (a plan story that is not UTF-8); its decode fault was cured by the fourth pass, its (N2) part stayed open and became ORCH-1640.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/admission.py::_open_member_part"
+ },
+ {
+  "id": "ORCH-1501",
+  "outcome": "left-for-builder",
+  "what_was_done": "The trunk's own, equal on the unit's base and mark: state/artifacts.py::load_artifact lets a decode fault out raw where it says every other unreadable file as its own error. Not this unit's file. Its rider stands in for-leftovers/. AT THE LEAVING OF co-final-product-152 (2026-12-08): the rider is placed for the round on state/artifacts.py with the addition of co-final-product-152-r4-C1-2 laid behind it: U/.orch/leftovers/rider-orch-1501-the-artifact-reader-lets-a-decode-fault-out-raw-where-every-caller-guards-its-own-error.txt.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py::load_artifact"
+ },
+ {
+  "id": "ORCH-1640",
+  "outcome": "rejected",
+  "what_was_done": "THE UNIT co-final-product-152 WAS LEFT OUT OF 1.0 BY THE RULING OF 00:13 ON 2026-12-08 ((X7); the orchestrating session's word of 07:15 on 2026-12-08: U/.orch/co-final-product-152-join/r4/word-on-the-r4-report.txt); THE FINDING IS OF THAT UNIT'S OWN CHANGE: it describes a tree that never joins, and nothing of it stands on the trunk. The fourth report's finding: thirteen worlds of a plan record no shipped writer makes in which the unit's admission raises where the trunk admits (StoreRefused, StoreCorrupt, a plain ValueError): the reason the unit is left out.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/admission.py::_open_member_part"
+ }
+]
