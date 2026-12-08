@@ -6,10 +6,9 @@ ORCH-752: the change log's day is the UTC day of the approval. ``Rel.day``
 reads the first ten characters of the release decision's ``settled`` — a
 UTC stamp — so a release approved late in the local evening west of
 Greenwich is dated the UTC day. The same release's retrospective is named
-with that same day once the release workflow's task hands the writer the
-release's day: the method takes the day the task hands on, and until the
-task carries it the writer names the report with its own date (the page's
-named limit, co-final-product-179-C1-2). No line that computes the day
+with that same day: the release workflow's task hands the writer the
+release's day (the survey frame's ``released.day``, ORCH-1245), and the
+method takes the day the task hands on. No line that computes the day
 moves; the page says the day is the UTC day of the approval.
 
 ORCH-786: in a single project the release's closure record holds
@@ -202,29 +201,27 @@ def test_the_retrospective_method_hands_the_writer_the_releases_day():
     assert "the release's day" in step4, step4
     assert "the UTC day of the release decision's `settled`" in step4, step4
     assert "handed to you by the task" in step4, step4
-    # the bare "today" rule is gone from the write step; the cap sentence's
-    # "report of today's date" (another ruling's anchor) stays untouched
+    # the bare "today" rule is gone from the write step, and the cap sentence
+    # takes the handed day (the pin turned by fix-release-retro-day-C1-1:
+    # before, it read "A report of today's date and your slug is your earlier
+    # attempt", stale for a writer the task hands a day)
     assert "(today;" not in text, text[text.find("(today;"):][:120]
-    assert "A report of today's date and your slug is your earlier attempt" in text
+    assert "A report of that day and your slug is your earlier attempt" in text
+    assert "A report of today's date and your slug" not in text
 
 
 def test_the_release_page_says_the_day_is_utc_and_single_project_holds_done():
     """The page sentences of both rulings: the change log's day is the UTC
-    day of the approval, with the retrospective's report named from that day
-    only as the release workflow's task hands it — the writer's own date
-    until the task carries it, the hand-off named as W7's limit
-    (co-final-product-179-C1-2); and a single project's ``release`` table
+    day of the approval, with the release's retrospective named from that
+    same day, handed to its writer by the release workflow's task
+    (fix-release-retro-day, ORCH-1245, in the place of the hand-off limit
+    co-final-product-179-C1-2); and a single project's ``release`` table
     holds ``done`` too, the one form of the last part's write."""
     page = " ".join(
         design_path("commands/release.md").read_text(encoding="utf-8").split())
     assert "The change log's day is the UTC day of the approval" in page, page
-    assert ("The retrospective's method names its report with that same day "
-            "once the release workflow's task hands the writer the release's day") \
-        in page, page
-    assert ("until the task carries the day, the writer names the report "
-            "with its own date") in page, page
-    assert ("That hand-off is a named limit of this page, owned by W7 "
-            "(co-final-product-179-C1-2)") in page, page
+    assert ("The release's retrospective is named with that same day, handed "
+            "to its writer by the release workflow's task") in page, page
     assert "the closure's `release` table holds `done`" in page, page
 
 

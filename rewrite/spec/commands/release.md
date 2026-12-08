@@ -89,10 +89,8 @@ Version files, the change log, the tag, the publish commands, the hotfix merge-b
 record, the release closure. One of the two governed merge routes ([[topic:governed-delivery]]).
 
 The change log's day is the UTC day of the approval — the release decision's `settled` — whatever zone
-the machine keeps. The retrospective's method names its report with that same day once the release
-workflow's task hands the writer the release's day; until the task carries the day, the writer names
-the report with its own date. That hand-off is a named limit of this page, owned by W7
-(co-final-product-179-C1-2). In a single project the closure's `release` table holds `done` (`version`
+the machine keeps. The release's retrospective is named with that same day, handed to its writer by the
+release workflow's task. In a single project the closure's `release` table holds `done` (`version`
 and `tag`) too, written by the last part beside the top-level `version` and `tag`; at a hub it is the
 member's `release.repos.<name>` that holds its own.
 

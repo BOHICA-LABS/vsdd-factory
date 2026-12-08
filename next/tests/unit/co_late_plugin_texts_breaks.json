@@ -248,8 +248,8 @@
   {
     "id": "smalls-retrospective-cap",
     "file": "next/plugins/vsdd-factory/methods/retrospective.md",
-    "old": "A report of today's date and your slug is your earlier attempt: finish it. A body line of the report holds at most 1,000 characters: break a long paragraph into several lines.",
-    "new": "A report of today's date and your slug is your earlier attempt: finish it.",
+    "old": "A report of that day and your slug is your earlier attempt: finish it. A body line of the report holds at most 1,000 characters: break a long paragraph into several lines.",
+    "new": "A report of that day and your slug is your earlier attempt: finish it.",
     "tests": [
       "tests/unit/test_co_late_plugin_texts_methods.py::TestResearchReportBodyLineCap::test_retrospective_write_step_holds_the_cap"
     ],

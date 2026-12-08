@@ -21,7 +21,8 @@ when two are open) ([[table:preconditions]]).
 - Step and agent: clerk.
 - Does: precondition — decision `release` approved for the verified commit.
 - Answers: under `config.frame` the survey also answers `released` (`version` and `tag`, empty until
-  the release is published; at a hub each is the members' words) and `retro`, the cycle's facts.
+  the release is published; at a hub each is the members' words; `day`, the UTC day of the release
+  decision's `settled`, empty where none) and `retro`, the cycle's facts.
 
 ### release
 

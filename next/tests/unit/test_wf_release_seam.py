@@ -122,7 +122,14 @@ def test_s1_real_survey_release_and_close(tmp_path):
     assert isinstance(answer["preconditions"], list)
     assert isinstance(answer["config"], dict) and isinstance(answer["limits"], dict)
     frame = answer["config"]["frame"]
-    assert frame["released"] == {"version": "", "tag": ""}
+    # ORCH-1245: the frame's day is the settled day of release@<cycle>, read
+    # through the gate's one home of the day — here the stamp the fixture
+    # settled the approval with, moments before the survey.
+    from vsdd.state.decisions import decision_read
+
+    settled = str(decision_read(root, f"release@{cycle}").get("settled", "") or "")
+    assert settled, "the fixture's release decision settled with no stamp"
+    assert frame["released"] == {"version": "", "tag": "", "day": settled[:10]}
     assert isinstance(frame["retro"], dict)
     # The survey opens a run of its own in the builder's cycle (the
     # builder's run holds no lock, and re-entry is the lock holder's:

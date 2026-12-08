@@ -4904,9 +4904,19 @@ try {
     retroState = 'written by an earlier run'
   } else {
     const cycleName = safe(s.cycle) ? s.cycle : 'not shown'
+    // The release's day rides the survey's frame (released.day, ORCH-1245):
+    // the task names it when it is ten characters of the form yyyy-mm-dd and
+    // nothing else — the day is data the writer names a report file with, and
+    // no other word of the decision record takes the road into the task (the
+    // class of ORCH-1109). Any other shape, or none: no sentence, and the
+    // method's own fallback (today's date) keeps the run working.
+    const releaseDay = typeof released.day === 'string' && /^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(released.day)
+      ? words(released.day)
+      : ''
+    const daySentence = releaseDay ? `Release day (UTC): ${releaseDay}. ` : ''
     const task = `Retrospective of cycle ${cycleName}, released as ${version || 'not shown'} (tag ${tag || 'not shown'}). ` +
       `${factsSentence(frame.retro)} ` +
-      `Earlier retrospectives: none are named. Research directory: ${RUN.dir}/.factory/research.`
+      `${daySentence}Earlier retrospectives: none are named. Research directory: ${RUN.dir}/.factory/research.`
     const r = await step('researcher', 'retro', '', task, { phase: 'Retro', method: 'retrospective' })
     const bare = String(r.summary || '')
     const withoutDot = bare.endsWith('.') ? bare.slice(0, -1) : bare

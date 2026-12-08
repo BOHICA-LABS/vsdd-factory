@@ -2,8 +2,8 @@
   {
     "id": "cfp179-day-reads-local",
     "file": "next/plugins/vsdd-factory/py/vsdd/gates/release.py",
-    "old": "        settled = str(record.get(\"settled\", \"\") or \"\")\n        return settled[:10] if settled else _today()",
-    "new": "        settled = str(record.get(\"settled\", \"\") or \"\")\n        if not settled:\n            return _today()\n        from datetime import datetime\n\n        parsed = datetime.fromisoformat(settled.replace(\"Z\", \"+00:00\"))\n        return parsed.astimezone().strftime(\"%Y-%m-%d\")",
+    "old": "        return settled_day(record) or _today()",
+    "new": "        if not str(record.get(\"settled\", \"\") or \"\"):\n            return _today()\n        from datetime import datetime\n\n        parsed = datetime.fromisoformat(str(record.get(\"settled\")).replace(\"Z\", \"+00:00\"))\n        return parsed.astimezone().strftime(\"%Y-%m-%d\")",
     "tests": [
       "tests/unit/test_co_final_product_179_round.py::test_change_logs_day_is_the_utc_day_of_the_approval"
     ],
@@ -22,8 +22,8 @@
   {
     "id": "cfp179-page-retro-hand-off-limit",
     "file": "rewrite/spec/commands/release.md",
-    "old": "the machine keeps. The retrospective's method names its report with that same day once the release\nworkflow's task hands the writer the release's day; until the task carries the day, the writer names\nthe report with its own date. That hand-off is a named limit of this page, owned by W7\n(co-final-product-179-C1-2). In a single project",
-    "new": "the machine keeps, and the release's retrospective is named with that same day. In a single project",
+    "old": "the machine keeps. The release's retrospective is named with that same day, handed to its writer by the\nrelease workflow's task. In a single project",
+    "new": "the machine keeps. In a single project",
     "tests": [
       "tests/unit/test_co_final_product_179_round.py::test_the_release_page_says_the_day_is_utc_and_single_project_holds_done"
     ],

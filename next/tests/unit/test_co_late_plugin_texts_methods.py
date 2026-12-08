@@ -289,11 +289,21 @@ class TestCoMethodsResults(unittest.TestCase):
 class TestResearchReportBodyLineCap(unittest.TestCase):
     """fix-trunk-smalls-C1-1: every writer method's write step holds the cap."""
 
+    #: The write-step anchor each method's own cap follows: the retrospective
+    #: names its report with the release's day the task hands (ORCH-1245,
+    #: fix-release-retro-day-C1-1), discovery and risk-sweep with the writer's
+    #: own date.
+    _ANCHORS = {
+        "discovery": "A report of today's date and your slug is your earlier attempt: finish it.",
+        "risk-sweep": "A report of today's date and your slug is your earlier attempt: finish it.",
+        "retrospective": "A report of that day and your slug is your earlier attempt: finish it.",
+    }
+
     def _cap_holds(self, name: str):
         text = _method(name)
         at = text.find(CAP_SENTENCE)
         self.assertGreater(at, -1, f"{name}.md: the write step must hold the body-line cap")
-        anchor = text.find("A report of today's date and your slug is your earlier attempt: finish it.")
+        anchor = text.find(self._ANCHORS[name])
         self.assertGreater(anchor, -1, f"{name}.md: the write-step anchor is missing")
         self.assertGreater(at, anchor, f"{name}.md: the cap follows the write step's anchor")
         self.assertIn("`<project dir>/.factory/research/<yyyy-mm-dd>-<slug>.md`", text)

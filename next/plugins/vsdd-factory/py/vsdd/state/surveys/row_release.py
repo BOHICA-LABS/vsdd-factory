@@ -191,9 +191,12 @@ def _note(config: dict, line: str) -> None:
 
 def facts_row(ctx) -> None:
     """The survey row: under ``config.frame`` the answer carries ``released``
-    (the release's ``version`` and ``tag``, empty until published) and
-    ``retro``, the cycle's facts (WB-agents-analysis-4). A source of the
-    facts that does not read leaves its line in ``config.notes`` (5.1)."""
+    (the release's ``version`` and ``tag``, empty until published, and
+    ``day``, the release's day — the UTC day of the release decision's
+    ``settled``, ``''`` where it holds none, read through the release gate's
+    one home of the day, ORCH-1245) and ``retro``, the cycle's facts
+    (WB-agents-analysis-4). A source of the facts that does not read leaves
+    its line in ``config.notes`` (5.1)."""
     if ctx.frame.workflow != "release":
         return
     config = None
@@ -209,7 +212,10 @@ def facts_row(ctx) -> None:
             config["frame"] = frame
         errors: dict[str, Exception] = {}
         version, tag = published(ctx.root, ctx.cycle)
-        frame["released"] = {"version": version, "tag": tag}
+        from ...gates.release import release_day
+
+        frame["released"] = {"version": version, "tag": tag,
+                             "day": release_day(ctx.root, ctx.cycle)}
         frame["retro"] = facts(ctx.root, ctx.cycle, errors)
         for name, error in errors.items():
             _note(config, f"the release facts: {name} did not read: {str(error)[:200]}")

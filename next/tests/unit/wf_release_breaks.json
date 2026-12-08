@@ -98,8 +98,8 @@
   {
     "id": "B9",
     "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_release.py",
-    "old": "        frame[\"released\"] = {\"version\": version, \"tag\": tag}",
-    "new": "        frame[\"released\"] = {\"version\": \"\", \"tag\": \"\"}",
+    "old": "        frame[\"released\"] = {\"version\": version, \"tag\": tag,\n                             \"day\": release_day(ctx.root, ctx.cycle)}",
+    "new": "        frame[\"released\"] = {\"version\": \"\", \"tag\": \"\", \"day\": \"\"}",
     "tests": [
       "tests/unit/test_wf_release_rows.py::test_examples"
     ],

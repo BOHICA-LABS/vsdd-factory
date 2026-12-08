@@ -24,7 +24,7 @@ from pathlib import Path, PurePosixPath
 from ..state import gitrun
 from ..state.store import root_of
 
-__all__ = ["Approval", "Rel", "Step", "work"]
+__all__ = ["Approval", "Rel", "Step", "release_day", "settled_day", "work"]
 
 #: The tag a person's ``release.tag_format`` makes, validated by
 #: ``git check-ref-format``; ``W`` never carries a slash (F1: beside a
@@ -251,8 +251,7 @@ class Rel:
         machines) — else today's."""
         record = self._memo("decision", lambda: _decision_read(self.root,
                                                                f"release@{self.cycle}"))
-        settled = str(record.get("settled", "") or "")
-        return settled[:10] if settled else _today()
+        return settled_day(record) or _today()
 
     @property
     def runs_pr(self) -> bool:
@@ -278,6 +277,28 @@ def _decision_read(root, qualified: str) -> dict:
     from ..state.decisions import decision_read
 
     return decision_read(root, qualified) or {}
+
+
+def settled_day(record: dict) -> str:
+    """The day a release decision record carries: the first ten characters
+    of its ``settled`` — a UTC stamp, D11 — and ``''`` where it holds none.
+    The one home of 'the release's day' (ORCH-1245): ``Rel.day`` adds the
+    gate's fallback to today's day, and the survey's release frame carries
+    ``''`` where the record holds none."""
+    settled = str(record.get("settled", "") or "")
+    return settled[:10]
+
+
+def release_day(root, cycle: str) -> str:
+    """The release's day of ``release@<cycle>``: :func:`settled_day` of the
+    decision record, ``''`` where the decision holds no ``settled``, is
+    absent, or does not read — the form the survey's release frame carries;
+    the gate's ``Rel.day`` alone keeps a fallback (ORCH-1245)."""
+    try:
+        record = _decision_read(root, f"release@{cycle}")
+    except Exception:
+        return ""
+    return settled_day(record)
 
 
 def tag_of(root, config, version: str) -> str:

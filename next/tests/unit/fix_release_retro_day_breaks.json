@@ -1,0 +1,60 @@
+[
+  {
+    "id": "frrd-frame-day",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_release.py",
+    "old": "        frame[\"released\"] = {\"version\": version, \"tag\": tag,\n                             \"day\": release_day(ctx.root, ctx.cycle)}",
+    "new": "        frame[\"released\"] = {\"version\": version, \"tag\": tag}",
+    "tests": [
+      "tests/unit/test_fix_release_retro_day.py::test_the_frames_day_is_the_settled_stamps_utc_day",
+      "tests/unit/test_wf_release_rows.py::test_examples"
+    ],
+    "why": "ORCH-1245: the day dropped from the release frame — the survey answer carries released with no day, the retrospective's writer is handed no release day, and the child's UTC-day test and the rows pin read red.",
+    "runner": "pytest"
+  },
+  {
+    "id": "frrd-task-sentence",
+    "file": "next/plugins/vsdd-factory/workflows/release.js",
+    "old": "      `${daySentence}Earlier retrospectives: none are named. Research directory: ${RUN.dir}/.factory/research.`",
+    "new": "      `Earlier retrospectives: none are named. Research directory: ${RUN.dir}/.factory/research.`",
+    "tests": [
+      "tests/workflows/release.test.mjs"
+    ],
+    "why": "ORCH-1245: the task's day sentence dropped — the frame carries a well-formed day and the retro task names none, and the r11 test reads red.",
+    "runner": "node",
+    "build": true
+  },
+  {
+    "id": "frrd-task-day-form",
+    "file": "next/plugins/vsdd-factory/workflows/release.js",
+    "old": "    const releaseDay = typeof released.day === 'string' && /^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(released.day)\n      ? words(released.day)\n      : ''",
+    "new": "    const releaseDay = typeof released.day === 'string' ? words(released.day) : ''",
+    "tests": [
+      "tests/workflows/release.test.mjs"
+    ],
+    "why": "ORCH-1245: the form check of the day taken out — a day with a letter, a slash, a blank or a newline reaches the task, and the r11 test that holds the task equal to the base's reads red.",
+    "runner": "node",
+    "build": true
+  },
+  {
+    "id": "frrd-gate-day-fallback",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/release.py",
+    "old": "        return settled_day(record) or _today()",
+    "new": "        return settled_day(record)",
+    "tests": [
+      "tests/unit/test_fix_release_retro_day.py::test_the_gates_day_falls_back_to_today_without_settled"
+    ],
+    "why": "fix-release-retro-day-C1-3: the gate's fallback to today's day dropped — a record whose ``settled`` is gone gives the change log no day at all, and the fallback test reads red.",
+    "runner": "pytest"
+  },
+  {
+    "id": "frrd-retro-cap-that-day",
+    "file": "next/plugins/vsdd-factory/methods/retrospective.md",
+    "old": "A report of that day and your slug is your earlier attempt: finish it.",
+    "new": "A report of today's date and your slug is your earlier attempt: finish it.",
+    "tests": [
+      "tests/unit/test_co_final_product_179_round.py::test_the_retrospective_method_hands_the_writer_the_releases_day"
+    ],
+    "why": "fix-release-retro-day-C1-1: the stale sentence put back — step 4 names the report with the release's day the task hands and the cap sends the writer to today's file, and the step-4 test reads red.",
+    "runner": "pytest"
+  }
+]

@@ -560,3 +560,43 @@ test('the plan facts scenario of the probe: facts() matches the promise shape', 
   assert.equal(f.perimeters[0].perimeter, 'story')
   assert.deepEqual(f.not_measured, ['runs'])
 })
+
+test('r11 (fix-release-retro-day): the retro task names the release day the frame carries', async () => {
+  // The survey frame's released.day reaches the task when it is ten
+  // characters of the form yyyy-mm-dd and nothing else: the day is data the
+  // writer names a file with, and no other word of the decision record takes
+  // the road into the task (the class of ORCH-1109). Any other shape, or
+  // none, leaves the sentence out, and the task is the base's byte for byte.
+  const retroOf = async (day, absent = false) => {
+    const run = await runScenario('published', {
+      survey: (s) => {
+        const base = SCENARIOS.published.survey(s)
+        const released = { ...base.config.frame.released }
+        if (absent) delete released.day
+        else released.day = day
+        return { ...base, config: { ...base.config, frame: { ...base.config.frame, released } } }
+      },
+    })
+    return callOf(run, 'retro').prompt
+  }
+
+  const noDay = await retroOf(null, true)
+  assert.ok(!noDay.includes('Release day (UTC)'), noDay)
+  assert.equal(await retroOf(null, true), noDay)
+
+  const withDay = await retroOf('2026-12-06')
+  assert.match(withDay, /Release day \(UTC\): 2026-12-06\./)
+  assert.ok(withDay.indexOf('Release day (UTC): 2026-12-06.') > withDay.indexOf('Facts measured by the tool.'),
+    withDay)
+  assert.ok(withDay.indexOf('Release day (UTC): 2026-12-06.') < withDay.indexOf('Earlier retrospectives'),
+    withDay)
+
+  // empty, nine characters, eleven, a letter, a slash, a blank, a newline
+  // (the shapes a settled stamp's first ten characters can take), a value
+  // that is no string and null: none of them names the sentence
+  for (const day of ['', '2026-12-6', '2026-12-067', '2x26-12-06', '2026/12/06',
+    '2 26-12-06', '2026-12\n06', 3, null]) {
+    const prompt = await retroOf(day)
+    assert.equal(prompt, noDay, `day ${JSON.stringify(day)}`)
+  }
+})

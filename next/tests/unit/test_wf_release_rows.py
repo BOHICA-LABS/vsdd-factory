@@ -119,7 +119,8 @@ def test_examples(tmp_path):
     ctx = _ctx(root, output={"ok": True, "config": {"tier_override": None, "frame": {}}})
     facts_row(ctx)
     frame = ctx.output["config"]["frame"]
-    assert frame["released"] == {"version": "1.2.3", "tag": "v1.2.3"}
+    # no release decision in this world: the day is the '' of ORCH-1245
+    assert frame["released"] == {"version": "1.2.3", "tag": "v1.2.3", "day": ""}
     facts = frame["retro"]
     assert facts["perimeters"] == [STORY_ROW, VERIFY_ROW]
     assert facts["runs"] == [{"workflow": "story", "count": 1}]
@@ -208,7 +209,7 @@ def test_faults(monkeypatch, tmp_path):
     ctx = _ctx(root, output={"ok": True, "config": "no dict"})
     facts_row(ctx)
     assert isinstance(ctx.output["config"], dict)
-    assert ctx.output["config"]["frame"]["released"] == {"version": "", "tag": ""}
+    assert ctx.output["config"]["frame"]["released"] == {"version": "", "tag": "", "day": ""}
     assert any("facts" in str(note) for note in ctx.output["config"].get("notes", []))
 
 
@@ -277,7 +278,17 @@ def test_other_frames(tmp_path):
     answer = json.loads(proc.stdout)
     assert "frame" in answer["config"], answer
     assert "[origin/" not in json.dumps(answer), answer
-    assert "retro" not in json.dumps(answer), answer
+    # the frame is what carries no retro; the answer whole is read too, with
+    # the path spellings it carries masked away — the plugin's root and the
+    # project's own, given and resolved, since either may spell the word in
+    # any tree whose name holds it — so a notes line or a config key outside
+    # the frame that says "retro" is caught as well (fix-release-retro-day-C1-2)
+    text = json.dumps(answer)
+    for spelling in (str(NEXT), os.path.realpath(str(NEXT)),
+                     str(tmp_path), os.path.realpath(str(tmp_path))):
+        text = text.replace(spelling, "")
+    assert "retro" not in text, answer
+    assert "retro" not in json.dumps(answer["config"]["frame"]), answer
 
 
 def test_assess_row(tmp_path):
