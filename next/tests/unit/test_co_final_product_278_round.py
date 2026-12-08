@@ -621,6 +621,148 @@ def test_the_heal_names_the_member_whose_checkout_is_gone(
     assert SH.baselined(hub, "api") is True
 
 
+def test_the_heal_names_the_member_whose_branch_is_gone(
+        tmp_path, plan_review_ok_local):
+    """ORCH-1745: the git half of the hook's catch, through the real
+    commands. At the healing checkpoint of the dead run — the death in a
+    child between the built-in closure write and the hook — a member whose
+    integration branch is renamed away (its checkout stands) raises
+    ``gitrun.GitError`` where the member's head is asked; the hook catches
+    it beside the hub's own error and answers the member's sentence with
+    git's own words in it, the checkpoint keeps the built-in step's
+    ``partial`` status, and the other member is healed with the hub's stamp
+    and decision pointer."""
+    hub = make_hub(tmp_path)
+    _configure(hub, tmp_path)
+    key = caller(hub)
+    survey = _survey(hub, key, tmp_path)
+    _analyse(hub)
+    _plant_review(hub, survey["run_id"], _heads(hub)["api"])
+
+    # the child that dies between the built-in closure write and the hook:
+    # the machine's own closure step runs, the frame's hook never returns
+    child = tmp_path / "dying_checkpoint.py"
+    child.write_text(textwrap.dedent("""
+        import os
+        import sys
+
+        sys.path.insert(0, sys.argv[4])
+        import vsdd.state as state_pkg
+        from vsdd.state import verdicts as _verdicts
+
+        _real = _verdicts.verdict
+
+        def _fake(project, subject, workflow="story", **_waivers):
+            if workflow in ("plan", "spec", "ingest", "feature"):
+                return {"outcome": "converged", "reason": "clean", "head": "h0",
+                        "blocking": [], "advisory": [], "deferred": [],
+                        "dismissed": [], "coverage_missing": [],
+                        "subject": subject}
+            return _real(project, subject, workflow=workflow)
+
+        _verdicts.verdict = _fake
+        state_pkg.__dict__["verdict"] = _fake
+        from vsdd.state.surveys import ingest as ingest_module
+
+        def _die(ctx):
+            os._exit(9)
+
+        ingest_module.checkpoint_closure = _die
+        from vsdd.cli import dispatch
+
+        code = dispatch.main(
+            ["-C", sys.argv[1], "checkpoint", "ingest", "--run", sys.argv[2],
+             "--wait", "180", "--json"],
+            stdout=sys.stdout, stderr=sys.stderr, stdin_tty=True,
+            environ={"HOME": sys.argv[3], "VSDD_CALLER": sys.argv[5]},
+        )
+        sys.exit(code)
+    """).lstrip(), encoding="utf-8")
+    proc = subprocess.run(
+        [sys.executable, "-B", str(child), str(hub), survey["run_id"],
+         str(tmp_path / "home"), str(NEXT / "plugins" / "vsdd-factory" / "py"),
+         caller(hub)],
+        capture_output=True, text=True, timeout=120,
+        env={**dict(os.environ), "PYTHONDONTWRITEBYTECODE": "1",
+             "HOME": str(tmp_path / "home")},
+    )
+    assert proc.returncode == 9, (proc.returncode, proc.stdout, proc.stderr)
+
+    # the built-in write stands, the hook never ran: the hub's unit closed,
+    # the members' closures open
+    from vsdd.state import hub as SH
+
+    hub_closure = _closure(hub, "ingest", "")
+    assert hub_closure is not None and hub_closure["state"] == "closed"
+    assert not any(SH.baselined(hub, name) for name in ("api", "web"))
+
+    # the member's integration branch is renamed away; the healing
+    # checkpoint of the dead run is typed again after the approval. A pause
+    # first: the hub's stamp was written by the earlier checkpoint, and the
+    # healed member's stamp must be readable as the one close's
+    time.sleep(1.05)
+    subprocess.run(["git", "-C", str(hub / "repos" / "web é"),
+                    "branch", "-m", "main", "hidden-main"],
+                   check=True, capture_output=True, text=True)
+    code, out, err = _decide(hub, tmp_path, "spec", "approve")
+    assert code == 0, (out, err)
+    key = caller(hub)  # a fresh marker: the dying child took the first
+    code, closed = _checkpoint(hub, key, tmp_path, survey["run_id"])
+    assert code == 1, closed
+    assert "the specification is approved" in closed["error"], closed
+    # the hook's own sentence names the member whose branch is gone, with
+    # git's own words in it, and the status is the built-in step's
+    assert "the member web stays open" in closed["error"], closed
+    assert "the member's checkout could not be read" in closed["error"], closed
+    assert "git rev-parse" in closed["error"], closed
+    assert "128" in closed["error"], closed
+    assert closed["status"] == "partial", closed
+    assert _closure(hub, "ingest", "web")["state"] != "closed", closed
+    healed = _closure(hub, "ingest", "api")
+    assert healed["state"] == "closed", healed
+    assert healed["closed"] == hub_closure["closed"], healed
+    assert healed.get("decision", "") == hub_closure.get("decision", ""), healed
+    assert SH.baselined(hub, "api") is True
+
+
+def test_a_fault_of_the_code_is_not_answered_as_a_members_sentence(
+        tmp_path, monkeypatch):
+    """ORCH-1745's second half: a fault of the code where the member's head
+    is asked — neither a git error nor the hub's — is not swallowed into
+    the member's sentence: ``_baseline_shortcoming`` raises it, where a
+    catch widened to every error would answer the member's checkout as
+    unreadable. The world is the gate's own take at a hub-level run: the
+    members' baselines stand behind open closures, no checkpoint."""
+    hub = make_hub(tmp_path)
+    _configure(hub, tmp_path)
+    from vsdd.gates import gate_ingest
+    from vsdd.state import hub as SH
+    from vsdd.state import locks
+    from vsdd.state.cycles import STANDING
+
+    site = SH.site(hub, "")
+    run_id = locks.run_begin(
+        hub, scope=SH.scopes(hub, site)[0], workflow="ingest", subject="",
+        session="round-1745", cycle=STANDING, repository="", stories=[],
+    )["run"]["id"]
+    measured = gate_ingest.measure(hub, "", run_id, wait=180)
+    assert measured["ok"] is True, measured
+
+    from vsdd.gates import hubgate
+    from vsdd.state.surveys.ingest import _baseline_shortcoming
+
+    # the world reaches the member's head: the record stands and reads
+    # whole, the head is equal — no shortcoming on the base
+    assert _baseline_shortcoming(hub, "api") == ""
+
+    def blows(_site):
+        raise RuntimeError("the planted fault of the code")
+
+    monkeypatch.setattr(hubgate, "member_head", blows)
+    with pytest.raises(RuntimeError):
+        _baseline_shortcoming(hub, "api")
+
+
 def _closed_hub(tmp_path, name: str) -> tuple[Path, str]:
     """The round's own road to a closed hub-level run: the real survey, the
     analysis, the review step's record and the checkpoint — which answers
@@ -722,10 +864,12 @@ def test_the_close_skips_a_member_closed_by_its_own_run(
     """ORCH-1601: the hook's skip of a member whose standing closure is
     closed already and the one close's stamp, held through the real
     commands on the top — the member closed by its own run (the road the
-    co-final-product-209 round's tests play) keeps its closure byte for
-    byte at the hub-level close and is named by no error, its head moved by
-    a commit since its baseline; the other member is closed with the hub's
-    `closed` stamp and decision pointer."""
+    co-final-product-209 round's tests play) keeps the close's own fields
+    (state, the one `closed` stamp, the decision pointer) and is named by
+    no error, its head moved by a commit since its baseline: the gate's
+    take at the hub-level checkpoint refreshes its `baseline` to the
+    member's present head, every other key of the closure equal; the other
+    member is closed with the hub's `closed` stamp and decision pointer."""
     hub = make_hub(tmp_path)
     _configure(hub, tmp_path)
     key = caller(hub)
@@ -789,6 +933,10 @@ def test_the_close_skips_a_member_closed_by_its_own_run(
     assert after is not None and after["state"] == "closed", after
     assert after["closed"] == own["closed"], after
     assert after.get("decision", "") == own.get("decision", ""), after
+    # the sentence held key for key: of the closure's keys exactly
+    # `baseline` differs — the gate's take wrote the member's moved head
+    assert {key: value for key, value in after.items() if key != "baseline"} == (
+        {key: value for key, value in own.items() if key != "baseline"}), after
     # the hub-level checkpoint's answer names no member and waits at the
     # decision: the closed member is said by no error of the hub's own
     # close

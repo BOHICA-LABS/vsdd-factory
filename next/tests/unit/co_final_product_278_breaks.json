@@ -108,5 +108,25 @@
    "tests/unit/test_co_final_product_278_round.py::test_a_revise_or_a_drop_of_the_spec_returns_the_hub_to_its_ingest"
   ],
   "why": "co-final-product-278-C1-1's break through the real commands (the same dropped condition the due rows' table holds by test_examples): without it the hub is told `multi {stage synthesize}` after the hub-level close once the specification's decision is settled revise or rejected, where the base answers `ingest` with args {}; the five-worlds test turns red at its first world, the revise"
- }
+ },
+  {
+   "id": "baseline-shortcoming-git-error-escaped",
+   "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/ingest.py",
+   "old": "    except (gitrun.GitError, vh.HubError) as exc:",
+   "new": "    except vh.HubError as exc:",
+   "tests": [
+    "tests/unit/test_co_final_product_278_round.py::test_the_heal_names_the_member_whose_branch_is_gone"
+   ],
+   "why": "ORCH-1745's break: the git half of the catch is taken out, the escaped GitError at the healing checkpoint answers 'the ingest checkpoint could not finish: git rev-parse ...' with an empty status where the base answers partial with the hook's own sentence and git's words in it, and the member is named by no sentence of the hook's"
+  },
+  {
+   "id": "baseline-shortcoming-catch-widened",
+   "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/ingest.py",
+   "old": "    except (gitrun.GitError, vh.HubError) as exc:",
+   "new": "    except Exception as exc:",
+   "tests": [
+    "tests/unit/test_co_final_product_278_round.py::test_a_fault_of_the_code_is_not_answered_as_a_members_sentence"
+   ],
+   "why": "ORCH-1745's second break: the catch widened to every error answers a fault of the code as the member's sentence (the report's mutant I2), where the base lets the fault raise"
+  }
 ]

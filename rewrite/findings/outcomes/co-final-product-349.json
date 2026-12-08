@@ -1,0 +1,20 @@
+[
+  {
+    "id": "co-final-product-278-r3-C2-1",
+    "outcome": "fixed",
+    "what_was_done": "In next/tests/unit/test_hub_run_due.py::test_examples the comment over the shared-place cell now says what stands: the record the order reads latest is the settled drop (spec@c-1, `rejected`) — at the same `follows` the qualified id breaks the tie and '.' sorts before '@' — the hand record spec.z@c-1 is a settled revise, and the stage is due because the newest place is shared (no settled decision is read from it). The sentence is held by a new assertion after _hand_spec_decision: latest_decision answers ('spec@c-1', status 'rejected'). No standing assertion moved. The red-first device is a new row of next/tests/unit/hub_run_breaks.json, du-examples-hand-record-one-later: with the hand record written at follows + 1 it is the one latest record and the new assertion turns red; the row du-synth-order-problem-ignored still turns test_examples red at the shared-place cell (the table run whole: 52 of 52 held, was 51 rows on the base).",
+    "where": "next/tests/unit/test_hub_run_due.py::test_examples (comment + assertion); next/tests/unit/hub_run_breaks.json row du-examples-hand-record-one-later"
+  },
+  {
+    "id": "ORCH-1745",
+    "outcome": "fixed",
+    "what_was_done": "Tests alone; no line of next/plugins moved. (1) New test test_the_heal_names_the_member_whose_branch_is_gone through the real commands: the death in a child between the built-in closure write and the hook (the landed tests' own device), the member web's integration branch renamed away, the dead run's checkpoint typed again after the approval: exit 1, status `partial`, 'the member web stays open' with 'the member's checkout could not be read' and git's own words ('git rev-parse', '128') in the error, the other member healed with the hub's stamp and decision pointer. (2) New test test_a_fault_of_the_code_is_not_answered_as_a_members_sentence: in the gate's own take world (both baselines standing behind open closures, measured on the base first: _baseline_shortcoming answers '') it plants a RuntimeError where the member's head is asked and asserts it is NOT answered as a member's sentence — it raises. Two new rows in next/tests/unit/co_final_product_278_breaks.json: baseline-shortcoming-git-error-escaped (the catch narrowed to vh.HubError; red by the first test's own assertions: the base answers partial where the mutant answers 'the ingest checkpoint could not finish: git rev-parse ...' with an empty status) and baseline-shortcoming-catch-widened (the catch widened to Exception, the report's mutant I2; red by the second test). No standing assertion moved; the table run whole: 13 of 13 held (was 11 rows on the base).",
+    "where": "next/tests/unit/test_co_final_product_278_round.py::test_the_heal_names_the_member_whose_branch_is_gone and ::test_a_fault_of_the_code_is_not_answered_as_a_members_sentence; next/tests/unit/co_final_product_278_breaks.json rows baseline-shortcoming-git-error-escaped and baseline-shortcoming-catch-widened"
+  },
+  {
+    "id": "ORCH-1746",
+    "outcome": "fixed",
+    "what_was_done": "Words alone in next/tests/unit/test_co_final_product_278_round.py::test_the_close_skips_a_member_closed_by_its_own_run: the docstring no longer says 'keeps its closure byte for byte'; it says the member keeps the close's own fields (state, the one `closed` stamp, the decision pointer) and is named by no error, and that the gate's take at the hub-level checkpoint refreshes its `baseline` to the member's present head. The sentence is held by one new assertion that every key of the closure but `baseline` is equal before and after the hub-level close (the report measured exactly one differing key). No standing assertion moved; no break row added (no product line changed; the existing row ingest-close-closed-skip-dropped still holds the test red — the table run whole: 13 of 13).",
+    "where": "next/tests/unit/test_co_final_product_278_round.py::test_the_close_skips_a_member_closed_by_its_own_run (docstring + one key-wise assertion)"
+  }
+]

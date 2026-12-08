@@ -513,5 +513,15 @@
       "tests/unit/test_hub_run_due.py::test_examples"
     ],
     "why": "the newest place two records share (D4) is read as a settled decision (co-final-product-278-r3-C1-1): with two spec records at the same greatest place the row is held down although no settled decision is read — the order problem is no settle, the stage answers as it did before the pass"
+  },
+  {
+    "id": "du-examples-hand-record-one-later",
+    "file": "next/tests/unit/test_hub_run_due.py",
+    "old": "    _hand_spec_decision(hub, \"c-1\", ident=\"spec.z\", follows=latest[1][\"follows\"],\n                        status=\"revise\", choice=\"revise\")",
+    "new": "    _hand_spec_decision(hub, \"c-1\", ident=\"spec.z\", follows=latest[1][\"follows\"] + 1,\n                        status=\"revise\", choice=\"revise\")",
+    "tests": [
+      "tests/unit/test_hub_run_due.py::test_examples"
+    ],
+    "why": "co-final-product-278-r3-C2-1's red-first device: the hand record written one place later is the one latest record (spec.z@c-1, a settled revise), the newest place is no longer shared, and the test's own assertion that the order reads spec@c-1, `rejected`, latest turns red"
   }
 ]

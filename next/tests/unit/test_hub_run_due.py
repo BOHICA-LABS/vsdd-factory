@@ -84,16 +84,20 @@ def test_examples(tmp_path):
                   files=files, reason="the drop world")
     settle_decision(hub, "spec", "drop", {}, "", SESSION)
     assert DU.synthesize(hub, config) is False
-    # the newest place two records share (D4): no settled decision is read
-    # — the row answers as it did before the pass, although the record the
-    # order reads latest is a settled revise
-    # (co-final-product-278-r3-C1-1's second cell)
+    # the newest place two records share (D4): the record the order reads
+    # latest is the settled drop (spec@c-1, `rejected`) — at the same
+    # `follows` the qualified id breaks the tie and '.' sorts before '@' —
+    # the hand record spec.z@c-1 below is a settled revise, and the stage
+    # is due because the newest place is shared: no settled decision is
+    # read from it (co-final-product-278-r3-C1-1's second cell)
     from vsdd.state import decisions as decisions_mod
 
     latest = decisions_mod.latest_decision(hub, "spec")
     assert latest is not None and isinstance(latest[1].get("follows"), int), latest
     _hand_spec_decision(hub, "c-1", ident="spec.z", follows=latest[1]["follows"],
                         status="revise", choice="revise")
+    latest = decisions_mod.latest_decision(hub, "spec")
+    assert latest[0] == "spec@c-1" and latest[1]["status"] == "rejected", latest
     assert sorted(decisions_mod.order_problem(hub, "spec")) == [
         "spec.z@c-1", "spec@c-1"]
     assert DU.synthesize(hub, config) is True
