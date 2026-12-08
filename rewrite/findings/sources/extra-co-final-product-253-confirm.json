@@ -1,0 +1,12 @@
+[
+  {
+    "id": "co-final-product-253-C1-1",
+    "origin": "co-final-product-253, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_orch_762_descoped_story_in_the_list.py",
+    "problem": "The fix introduced this. In _story_rows (lines 76-79) and _contract_status (lines 85-88) the exit code of the --json call goes into `_code` and is thrown away. The next line, `assert code == 0, data`, checks the plain call's code a second time. So the --json half of 'plain and --json' never has its exit code checked. cmd_list::_run answers code 1 and still gives its rows when a computed status depended on a file it could not read (state/cmd_list.py, Reply(code=0 if not unreadable else 1, data={... 'rows': rows ...})). A --json run that exits 1 with the same rows would pass.",
+    "proposed_resolution": "In both helpers, replace the second assert with `assert _code == 0, data` (or name the variables json_code and plain_code). Break: in an export of the mark, make cmd_list::_run answer code 1 only when --json is given; the w1 test must turn red at that assert.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  }
+]

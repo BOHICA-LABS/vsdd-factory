@@ -554,11 +554,20 @@ def _status_rows() -> list:
     ``accepted()``, ``spec_files()`` and ``spec_approved()`` read the record
     stores once per call. A predicate raises ``StoreError`` or
     ``ConfigError`` for a record it cannot read, and returns ``False`` when
-    it does not hold; ``StoreRefused`` (an unsafe cycle) is taken as no."""
+    it does not hold; ``StoreRefused`` (an unsafe cycle) is taken as no. The
+    ``descoped`` story row's predicate (ORCH-762) is bound late — a lambda
+    over :func:`_story_descoped`, named below this table's one build at
+    import — so the build names the reader only when a row is asked."""
     global _STATUS_ROWS
     if _STATUS_ROWS is None:
         _STATUS_ROWS = [
             (frozenset({"story"}), "done", _story_done),
+            # ORCH-762: a story whose closure carries the descope mark and no
+            # recorded merge, before the in-progress row can take it. The
+            # predicate is the landed one of the coverage view, bound late:
+            # the table is built at import, above the reader's def.
+            (frozenset({"story"}), "descoped",
+             lambda root, entry, ctx: _story_descoped(root, entry)),
             (frozenset({"story"}), "in-progress", _admitted),
             (frozenset({"story"}), "ready", _waves),
             (frozenset({"contract"}), "implemented", _implemented),

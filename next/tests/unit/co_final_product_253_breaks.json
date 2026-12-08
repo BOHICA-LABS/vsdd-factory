@@ -1,0 +1,34 @@
+[
+ {
+  "id": "B1-the-descoped-row-taken-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/catalogue.py",
+  "old": "            (frozenset({\"story\"}), \"descoped\",\n             lambda root, entry, ctx: _story_descoped(root, entry)),\n",
+  "new": "",
+  "tests": [
+   "tests/unit/test_orch_762_descoped_story_in_the_list.py::test_w1_descoped_no_merge_cycle_closed_the_list_says_descoped",
+   "tests/unit/test_orch_762_descoped_story_in_the_list.py::test_w3_descoped_no_merge_cycle_open_the_list_says_descoped_too"
+  ],
+  "why": "with the row out the in-progress row takes the descoped story with no recorded merge again: w1 and w3 read `in-progress` in `vsdd list story` plain and --json and in the target row of `vsdd refs`, and both turn red; w2 stays green, its merged delivery winning at the done row before any of it"
+ },
+ {
+  "id": "B2-the-descoped-row-above-the-done-row",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/catalogue.py",
+  "old": "            (frozenset({\"story\"}), \"done\", _story_done),\n            # ORCH-762: a story whose closure carries the descope mark and no\n            # recorded merge, before the in-progress row can take it. The\n            # predicate is the landed one of the coverage view, bound late:\n            # the table is built at import, above the reader's def.\n            (frozenset({\"story\"}), \"descoped\",\n             lambda root, entry, ctx: _story_descoped(root, entry)),\n",
+  "new": "            (frozenset({\"story\"}), \"descoped\",\n             lambda root, entry, ctx: _story_descoped(root, entry)),\n            (frozenset({\"story\"}), \"done\", _story_done),\n            # ORCH-762: a story whose closure carries the descope mark and no\n            # recorded merge, before the in-progress row can take it. The\n            # predicate is the landed one of the coverage view, bound late:\n            # the table is built at import, above the reader's def.\n",
+  "tests": [
+   "tests/unit/test_orch_762_descoped_story_in_the_list.py::test_w1_descoped_then_hotfix_merge_recorded_the_list_says_done",
+   "tests/unit/test_orch_762_descoped_story_in_the_list.py::test_the_descoped_row_of_the_status_table_kinds_and_place"
+  ],
+  "why": "with the row above the done row, a descoped story whose delivery is recorded in a cycle other than the one its file names (the hotfix) meets the descoped row first: _story_descoped reads the story's own cycle alone, where no merge stands, so the cell reads `descoped` where ruling (L0) keeps `done` — the hotfix world turns red, and the table's own test turns red with it, the row's index no longer after the done row"
+ },
+ {
+  "id": "B3-the-descoped-row-kinds-widened",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/catalogue.py",
+  "old": "            (frozenset({\"story\"}), \"descoped\",\n",
+  "new": "            (frozenset({\"story\", \"contract\"}), \"descoped\",\n",
+  "tests": [
+   "tests/unit/test_orch_762_descoped_story_in_the_list.py::test_the_descoped_row_of_the_status_table_kinds_and_place"
+  ],
+  "why": "the kinds of the row widened past the story kind: on every input a non-story entry has no story closure under its own id and the predicate answers no, so no world test turns — the table's own test alone holds the kinds of the row and turns red"
+ }
+]

@@ -21,7 +21,8 @@ modification time, proved on every read (no lock), and its absence or corruption
 "`<kind>` is an artifact kind from `artifacts.toml` (`contract`, `story`, `scenario`, `property` and the
 rest)" ([[table:artifacts]]). "Whether a contract is implemented, an epic done, a decision record
 superseded" and a story in progress are computed, not stored: "`list` shows computed statuses"
-([[topic:computed-status]]).
+([[topic:computed-status]]). A story whose closure carries the descope mark and no recorded merge is
+computed `descoped`, in a closed cycle and in an open one ([[topic:computed-status]]).
 
 Wall behaviour. `list` takes no `--include-walled`: its rows come from the classes the `[reveals]` entry
 of `walls.toml` gives the kind, and the hook judges the command. As in the design, an unknown kind is
