@@ -1,0 +1,86 @@
+[
+ {
+  "id": "ORCH-677",
+  "outcome": "fixed",
+  "what_was_done": "The proofs' instruments, no line of the product. (1) In run_attempt the first interrupt (SIGTERM or SIGINT; a caller that ignores SIGINT stays ignored) installs a holding handler for both signals until result.json and the attempt's run.json entry are written, the agent-count rewrite and the origin write included; the interrupt is raised only then. (2) The resume recovers from the folders: before the loop, Driver.recover_killed makes a turn of an attempt folder that holds a command.json and stands in no turn and no run.json entry, with killed true and its row and phase read from the command it typed (the whole prompt, among the opening rows not done of the phase being played and after); a turn run.py's own recovery made takes its row and phase the same way; a drive session names no row and stays `recovered` in the phase being played. Measured by the report on the shipped scripts (a killed drive session of green's feature phase stays in that phase; a killed opening row reads done and is not typed again) and by the round's tests with real signals raised in the test's own process (two SIGTERMs, two SIGINTs, SIGINT then SIGTERM: the killed attempt's entry and result stand). A run that is not killed writes run.json, result.json and the attempt folder as on the base (played base beside mark: equal). The launchers' part (4) of the finding is the orchestrating session's own tool and is not made (a note in at-the-stacking.txt). Open beside it: ORCH-1569. THE WHOLE SUITE OF THE JOINED TREE e16ca6e990d01751fe6a253efb288e526d1d5627 (co-final-product-269-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 23277, 'skipped': 53, 'xfailed': 14} failed 0.",
+  "where": "next/tests/e2e/probe.py::run_attempt, ::_raise_interrupt, ::_hold_interrupt; next/tests/e2e/proofs/driver.py::Driver.recover_killed, ::_command_row, ::_recovered_turn, ::play; next/tests/unit/test_e2e_probe.py; next/tests/unit/test_co_final_product_269_round.py"
+ },
+ {
+  "id": "ORCH-632",
+  "outcome": "fixed",
+  "what_was_done": "Row 61's answer (a), a named limit of 1.0 and no member form of `vsdd config set`. Played first through the real commands on a hub made by the proofs' project maker: after `vsdd init --hub` both members' entries read mode pr while the hub's own reads local, and with the two entries edited by hand both members' views read local. Built: the script reader takes a person's act `edit` (`<path>: <old> => <new>`, optional `times`; the one file .factory/factory.toml; every bad form refused with a sentence at the load: no arrow, an empty old text, a climbing, absolute or backslash path, any other file, a path with a dot segment or a doubled slash, times under 1 or no whole number, times beside another act, caps beside edit); the driver performs it as the person's own hand, recorded with no attempt (a count that does not match, a missing old text, a file that cannot be read, a link at the file or at .factory: a stop `terminal` and nothing written); the hub's script brown-hub.toml gains the row members-delivery before its row delivery; rewrite/spec/commands/config-set.md says the limit in one sentence; test_pj_hub_members_deliver_locally passes with its strict expected-failure mark off. The judge's digest for the hub's script moved with the script. Measured by the report: 46 forms of the act at the load and through the driver, the same with the temp root reached through a link. The list's entry D1 is brought level (named-limit-words-proposed-by-the-report.txt); the proof page's sentence rides a spec round (the rider in for-leftovers/); open beside it: ORCH-1570. THE WHOLE SUITE OF THE JOINED TREE e16ca6e990d01751fe6a253efb288e526d1d5627 (co-final-product-269-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 23277, 'skipped': 53, 'xfailed': 14} failed 0.",
+  "where": "next/tests/e2e/proofs/script.py::parse_edit, ::OpenRow; next/tests/e2e/proofs/driver.py::Driver._edit_turn; next/tests/e2e/proofs/scripts/brown-hub.toml; next/tests/e2e/proofs/brown_checks.py::SCRIPT_DIGESTS; rewrite/spec/commands/config-set.md; next/tests/unit/test_proof_drivers_projects.py"
+ },
+ {
+  "id": "co-final-product-11-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "The probe reads the platform files through one merged view (a later session folder's file replaces an earlier one's at the same relative path, as the copy does); collect(copy=False) reads the records, transcripts, journals and refusal agents that collect(copy=True) reads where a session id names folders under two projects (the five-layout differential test). Played by the report on a plain run: both readings equal on the base and on the mark. THE WHOLE SUITE OF THE JOINED TREE e16ca6e990d01751fe6a253efb288e526d1d5627 (co-final-product-269-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 23277, 'skipped': 53, 'xfailed': 14} failed 0.",
+  "where": "next/tests/e2e/probe.py::_platform_view, ::_files_matching, ::_records_of, ::_meta_agent_type; next/tests/unit/test_e2e_probe.py"
+ },
+ {
+  "id": "co-final-product-11-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "run.json is read once a collection and quietly; a meta file that is no object or nests too deep names no agent type; a transcript keeps only object lines. Both judges still refuse a run.json they cannot read by themselves (their corrupt-record tests pass on the mark). THE WHOLE SUITE OF THE JOINED TREE e16ca6e990d01751fe6a253efb288e526d1d5627 (co-final-product-269-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 23277, 'skipped': 53, 'xfailed': 14} failed 0.",
+  "where": "next/tests/e2e/probe.py::collect, ::_attempt_entry, ::_meta_agent_type, ::_transcript_of; next/tests/unit/test_e2e_probe.py"
+ },
+ {
+  "id": "co-final-product-269-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "The recovery names a killed attempt's row by its whole prompt among the opening rows not done of the phase being played and the phases after it, never by the first word and never an earlier phase's row; the phase being played is the last turn that is not a recovered one. Tests on the shipped green, brown-ingest and brown-bare scripts; two break rows. THE WHOLE SUITE OF THE JOINED TREE e16ca6e990d01751fe6a253efb288e526d1d5627 (co-final-product-269-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 23277, 'skipped': 53, 'xfailed': 14} failed 0.",
+  "where": "next/tests/e2e/proofs/driver.py::Driver._command_row, ::recover_killed; next/tests/unit/test_co_final_product_269_round.py"
+ },
+ {
+  "id": "co-final-product-269-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "The judge's table of script digests and its pin hold the sha256 of brown-hub.toml as the tree holds it (fcf6fad2...); the cross test that the scripts are the ones the table seals is green. Measured by the report: on each tree the table equals the tree's scripts; the mark's judge accepts a run-4 record with the mark's digest alone and refuses the base's; no other proof's cell moves. At the second join with co-final-product-288 the two neighbouring lines of the table and of its pin meet: the-meeting-with-co-final-product-288-at-the-second-join.txt. THE WHOLE SUITE OF THE JOINED TREE e16ca6e990d01751fe6a253efb288e526d1d5627 (co-final-product-269-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 23277, 'skipped': 53, 'xfailed': 14} failed 0.",
+  "where": "next/tests/e2e/proofs/brown_checks.py::SCRIPT_DIGESTS; next/tests/unit/test_proof_brown_checks.py::test_script_digests_are_the_rulings"
+ },
+ {
+  "id": "co-final-product-269-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "The round's signal tests end their stand-in session through its own handle; no test of the round makes a real kill with an id read from a file (the landed test_sigint_kills_and_records, the base's own, still does through its helper and is not this round's). THE WHOLE SUITE OF THE JOINED TREE e16ca6e990d01751fe6a253efb288e526d1d5627 (co-final-product-269-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 23277, 'skipped': 53, 'xfailed': 14} failed 0.",
+  "where": "next/tests/unit/test_e2e_probe.py::test_two_sigterms_leave_the_record_safe, ::_two_signals_leave_the_record_safe"
+ },
+ {
+  "id": "co-final-product-269-C1-4",
+  "outcome": "fixed",
+  "what_was_done": "The handlers' return is asserted by the three signal tests, and the editor act's three guards (a link out of the project, a link to another inner file, a file that cannot be read) are tested stops with a break row each. THE WHOLE SUITE OF THE JOINED TREE e16ca6e990d01751fe6a253efb288e526d1d5627 (co-final-product-269-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 23277, 'skipped': 53, 'xfailed': 14} failed 0.",
+  "where": "next/tests/unit/test_e2e_probe.py; next/tests/unit/test_co_final_product_269_round.py; next/tests/unit/co_final_product_269_breaks.json"
+ },
+ {
+  "id": "co-final-product-269-C1-5",
+  "outcome": "fixed",
+  "what_was_done": "The quiet fall-back of _attempt_entry is tested; the read-only Attempt.platform assertion stands again; the two re-anchored rows of co_final_product_11_breaks.json keep their base why and tests. THE WHOLE SUITE OF THE JOINED TREE e16ca6e990d01751fe6a253efb288e526d1d5627 (co-final-product-269-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 23277, 'skipped': 53, 'xfailed': 14} failed 0.",
+  "where": "next/tests/e2e/probe.py::_attempt_entry; next/tests/unit/test_e2e_probe.py; next/tests/unit/co_final_product_11_breaks.json"
+ },
+ {
+  "id": "co-final-product-269-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "A REPAIR BY THE FORK THAT TOOK THE ROUND'S REPORT, IN A FILE OF THE TESTS TREE THAT IS AN INSTRUMENT (next/tests/e2e/probe.py; no product line, no page). Measured first, both windows, by a signal raised in the test's own process from a seam: between run_attempt's installs and its try, and inside the wait's own finally, the interrupt left the holding handlers installed for the rest of the process. The cure: one decorator, _handlers_back, reads the caller's SIGTERM and SIGINT handlers before the call and puts them back in its finally on every path; it is the one home of that restore (the two restore lines of the tail's finally are replaced, since the round's own break row over them read not held beside a second home; the row is moved onto the decorator's restore). One test in two cases; the round's table 13 of 13 held. In a real run each window is a few interpreter instructions wide, once an attempt, and in the second the attempt's record is the resume's to recover from the folder. THE WHOLE SUITE OF THE JOINED TREE e16ca6e990d01751fe6a253efb288e526d1d5627 (co-final-product-269-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 23277, 'skipped': 53, 'xfailed': 14} failed 0.",
+  "where": "next/tests/e2e/probe.py::_handlers_back, ::run_attempt; next/tests/unit/test_e2e_probe.py::test_an_interrupt_outside_the_try_puts_the_handlers_back; next/tests/unit/co_final_product_269_breaks.json (the row co-final-product-269-handlers-returned-early)"
+ },
+ {
+  "id": "co-final-product-269-C2-2",
+  "outcome": "fixed",
+  "what_was_done": "No code: the four files the passes changed off the unit's lines get their path lines (the judge's digest table and its pin; the re-anchored rows JLT-11 of fix_job_log_tail_breaks.json and OD-VERDICT-BELOW-RAISE and OD-RESULT-KWARG of origin_proof_breaks.json, old and new alone), with two more for the report's repair (the landed stand-in of test_e2e_smoke_probes.py; the pinned rows of test_fix_proof_request_effects.py). The report's repair also cures three landed reds the round's line had not read: five tests of test_e2e_smoke_probes.py (a stand-in attempt without the attribute the readers now ask), test_fix_proof_request_effects.py::test_the_typed_text_is_the_bases (the hub's new row joins the pin's table) and test_proof_drivers_cmd.py::test_the_tests_always_name_a_stand_in (the round's own Driver names its stand-in). THE WHOLE SUITE OF THE JOINED TREE e16ca6e990d01751fe6a253efb288e526d1d5627 (co-final-product-269-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 23277, 'skipped': 53, 'xfailed': 14} failed 0.",
+  "where": "rewrite/plans/widen/wave-3/paths.txt (six lines); next/tests/unit/test_e2e_smoke_probes.py::_attempt; next/tests/unit/test_fix_proof_request_effects.py::BASE_ROWS; next/tests/unit/test_proof_drivers_projects.py::test_pj_hub_members_deliver_locally"
+ },
+ {
+  "id": "ORCH-1569",
+  "outcome": "left-for-builder",
+  "what_was_done": "Found and played by the report, not built: the resume's recovery reads an attempt folder that holds command.json alone (the session was never started: the driver ended between the write of the command and the start) as a turn that happened, so the opening row it names is never typed. Off the path of ordinary use; such a leg stops or fails its judge. Its rider, with ORCH-1570, stands in for-leftovers/. THE WHOLE SUITE OF THE JOINED TREE e16ca6e990d01751fe6a253efb288e526d1d5627 (co-final-product-269-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 23277, 'skipped': 53, 'xfailed': 14} failed 0.",
+  "where": "next/tests/e2e/proofs/driver.py::Driver.recover_killed; next/tests/e2e/probe.py::run_attempt"
+ },
+ {
+  "id": "ORCH-1570",
+  "outcome": "left-for-builder",
+  "what_was_done": "Found and played by the report, not built: an edit row whose file can be read and not written ends the driver by an uncaught PermissionError with the turn already in the record. Off the path of ordinary use. Its rider, with ORCH-1569, stands in for-leftovers/. THE WHOLE SUITE OF THE JOINED TREE e16ca6e990d01751fe6a253efb288e526d1d5627 (co-final-product-269-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 23277, 'skipped': 53, 'xfailed': 14} failed 0.",
+  "where": "next/tests/e2e/proofs/driver.py::Driver._edit_turn"
+ },
+ {
+  "id": "ORCH-1606",
+  "outcome": "left-for-builder",
+  "what_was_done": "Six riders the repair's independent reviewer left open on the handlers' restore of the proofs' runner (none held the repair back): the new test uses the default handlers as the caller's, so a restore of the defaults leaves the file green; a window between the two restores; a record not written in the finally's window; a test that compares to the handler it finds standing; a handler not installed from Python; a loose comment. Its rider stands in for-leftovers/ for the next round on the runner, with ORCH-1569 and ORCH-1570. THE WHOLE SUITE OF THE JOINED TREE e16ca6e990d01751fe6a253efb288e526d1d5627 (co-final-product-269-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 23277, 'skipped': 53, 'xfailed': 14} failed 0.",
+  "where": "next/tests/e2e/probe.py; next/tests/unit/test_e2e_probe.py"
+ }
+]

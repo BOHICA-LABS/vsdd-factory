@@ -8606,3 +8606,21 @@ co-final-product-312  hunk next/tests/unit/team_delivery_breaks.json
 # Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
 co-final-spec-23  own  rewrite/findings/outcomes/co-final-spec-23*.json
 co-final-spec-23  hunk rewrite/spec/rules/bash-destructive.md
+
+# The unit fix-stat-stand-in-py311 (2026-12-08; ORCH-1608, tests alone, a fork's small repair by U/.orch/speed-push-20261205/fork_small_test_repair.txt): three landed tests of round 85 lay a stand-in over Path.stat that takes no keyword, and are red on Python 3.11 since the landing of the fifty-five levels (the hosted run 48047563029).
+# Both landed files are held by nobody (U/.orch/sweeps/holders_of.py at 05:59 on 2026-12-08: changed in no worktree, on the path lines of no unit that stands or is to be cut).
+fix-stat-stand-in-py311  own  rewrite/findings/outcomes/fix-stat-stand-in-py311*.json
+fix-stat-stand-in-py311  hunk next/tests/unit/test_co_final_product_85_round.py
+fix-stat-stand-in-py311  hunk next/tests/unit/co_final_product_85_breaks.json
+
+# Path line owed by co-final-product-294 (the report's fork, 2026-12-08), in add_paths.py's form: python3 -B U/.orch/add_paths.py 3 U/.orch/co-final-product-294-join/paths-owed-at-the-report.txt
+# ONE LINE, AND IT WAITS FOR YOUR WORD ON THE ASSERTION IT CARRIES (README-report.txt, point 1): the round's second pass changed ONE ASSERTION AND ITS DOCSTRING in the landed test file next/tests/unit/test_route_blocked_waiting.py (::test_g_a_decision_of_another_unit_does_not_hold: old `assert next_step(root) == SPEC, root`, new the person's line `the decisions: blocked.plan`), writing `under the orchestrating session's grant`; no grant of yours stands in the record: the words are the first confirmer's proposed fix. The file is held by nobody (python3 -B U/.orch/sweeps/holders_of.py at 05:10 on 2026-12-08: changed in this unit's worktree alone, no path line of a unit that stands or is to be cut; fix-route-blocked is landed). unit.sh scope answers OUTSIDE for it until the line is added.
+co-final-product-294  hunk next/tests/unit/test_route_blocked_waiting.py
+
+# Path line owed by co-final-product-288 (the report's fork, 2026-12-08): the round's second pass changed the landed test file next/tests/unit/test_fix_proof_request_effects.py (BASE_ROWS gains the import script's two person's rows, which ruling (I1) adds; the table's comment names it; no assertion moves: the first confirmer's co-final-product-288-C1-1 asked for exactly this hunk), and no path line of the unit holds the file: unit.sh scope answers OUTSIDE for it. WHO ELSE HOLDS IT (python3 -B U/.orch/sweeps/holders_of.py at 05:15 on 2026-12-08): co-final-product-258 (landed) and co-final-product-269 (sealed, waiting for its join: it adds one brown-hub row to the same table eight lines above; the two hunks lay over each other with an offset of one line and no reject). The form is add_paths.py's: python3 -B U/.orch/add_paths.py 3 <this file>.
+co-final-product-288  hunk next/tests/unit/test_fix_proof_request_effects.py
+
+# Path lines owed by co-final-product-290 FOR ITS SECOND PASS ALONE (way (i) of the report's point 1 (c)); not owed if the unit joins as it stands. The form is add_paths.py's: python3 -B U/.orch/add_paths.py 3 <this file>. Holders (python3 -B U/.orch/sweeps/holders_of.py, 04:46 on 2026-12-08): rules/decisions.py: nobody; state/story_unit.py: co-final-product-196, stacked; tables/preconditions.toml: nobody.
+co-final-product-290  hunk next/plugins/vsdd-factory/py/vsdd/rules/decisions.py
+co-final-product-290  hunk next/plugins/vsdd-factory/py/vsdd/state/story_unit.py
+co-final-product-290  hunk rewrite/spec/tables/preconditions.toml
