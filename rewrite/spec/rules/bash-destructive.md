@@ -69,8 +69,14 @@ tool removes a worktree directory, and a sibling worktree's contents are a perso
 
 The rule blocks what it reads: a command called by its own name with literal words. A script, an
 interpreter, an alias, an unknown wrapper or a path held in a variable is not read, and nothing else
-measures these actions: commit work before a risky command. An interpreter stage is judged by its
-grammar, not its name alone: the grammar holds every option the reader lets pass, each with its kind
+measures these actions: commit work before a risky command. A destructive command behind `eval` or
+behind `xargs sh -c` is not read by this rule either, for the main session and the implementer
+alike: `eval 'rm -rf /'`, `eval rm -rf /`, `echo x | xargs sh -c 'rm -rf /'` and
+`eval ' git reset --hard HEAD~3'` pass where `rm -rf /`, `sh -c 'rm -rf /'` and
+`git reset --hard HEAD~3` block; a download run as a shell is the one form read there, in eval's
+words and in the string xargs hands `sh -c`, so `eval 'curl … | sh'` and
+`echo x | xargs sh -c 'curl … | sh'` block. An interpreter stage is judged by its grammar, not its
+name alone: the grammar holds every option the reader lets pass, each with its kind
 of value — `none`, `attached` (the rest of its own word, and never the next word), `required` (the
 rest of its word, or else the next word; a required value of node's never begins with `-`),
 `digits` (the digits of its own word, and then the cluster goes on: perl's `-l` and `-0`, ruby's
@@ -153,12 +159,14 @@ what the case's own body runs, so
 `case x in x) curl …;; esac | sh` passes; in a subshell's `case` only the first arm's first
 command is read as joined to the pipe: a compound whose condition is a redirect alone, a run behind
 `;`, `&&` or `||` in the arm, and every later arm pass, so `curl … | (case x in y) :;; x) sh;;
-esac)` passes — and so does a member that follows a `case` standing first in a group, and any
-member of a subshell that holds a `case` and is fed through its closer, for the case's extent is
-lost with its head: `curl … | { case y in y) echo;; esac; sh; }` and
-`( sh; case y in y) :;; esac ) < <(curl …)` pass, while `curl … | { sh; case y in y) echo;; esac; }`
-and `curl … | { echo; case y in y) echo;; esac; sh; }` block; a descriptor opened `n<` straight from
-a download's process
+esac)` passes — and so does every member that follows a `case` in a subshell, for the case
+pattern's `)` ends the subshell for the reader, a member that follows a `case` standing first in a
+brace group, and any member of a subshell that holds a `case` and is fed through its closer, for
+the case's extent is lost with its head: `curl … | { case y in y) echo;; esac; sh; }`,
+`curl … | ( echo; case y in y) echo;; esac; sh )` and `( sh; case y in y) :;; esac ) < <(curl …)`
+pass, while `curl … | { sh; case y in y) echo;; esac; }`,
+`curl … | ( sh; case y in y) echo;; esac )` and `curl … | { echo; case y in y) echo;; esac; sh; }`
+block; a descriptor opened `n<` straight from a download's process
 substitution is read as one from elsewhere, so `{ sh <&3; } 3< <(curl …)` passes though the member
 reads the download through `<&3`; and a brace group inside the process substitution a reader that
 is no shell feeder takes is left unread, so `cat <(curl … | { cat; }) | sh` passes.
