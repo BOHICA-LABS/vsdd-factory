@@ -1,0 +1,68 @@
+[
+ {
+  "id": "ORCH-1577",
+  "outcome": "fixed",
+  "what_was_done": "A hub release releases its members in dependency order, by one rule stated once in the place of the walk and its stall (the third pass's (R1), with the two lines of its second fixer): every delivered story of the cycle is read and each id mapped to the member its repo names; a member waits on another member where one of its delivered stories depends on a delivered story of that other member (a story of the member itself, a story not delivered in the cycle, a story whose repo names no member and an unknown id are no waiting); members that wait on each other, directly or through other members, are one ring; the first member in the closures' order whose ring waits on no unlaid member outside it is taken, its whole ring is laid at once in the closures' order, and the reading starts again from the front. MEASURED BY THE REPORT OF THE THIRD PASS on the last mark 014384fc: by an oracle of its own (rings by a boolean closure, the first of all permutations that keep every rule) over every graph of one to four members and EVERY graph of five members with every set of second stories (33,554,432): a member before a member of another ring it waits on 0, a ring split 0, a ring out of the closures' order 0, an order that moves where the closures' order keeps every rule 0, a difference from the oracle 0, the set of members the base's in every graph; by the first report's generator unedited: every count 0 in every mode; through the shipped launcher, 34 real hub releases on the base and on the mark: the 20 worlds with no dependency between members or whose dependency the closures' order keeps are equal to the base byte for byte in every key, the 14 that move stand in the rule's order with every member's tags, change log and commits the base's. Held by the property over 66,066 graphs against an oracle that is no copy of the reading (each graph answered a second time with the hub's manifest reversed), by the nineteen named tests of the round's file, by one real release of three members and by the rows B1, B3 to B17 of the unit's table (16 of 16 held; every row of the order red by its named world and by the property). The page's hub paragraph and the docstring say the rule. THE WHOLE SUITE OF THE JOINED TREE 1d78a738918c85f6c0729a290e12d1e7363f9fc5 (co-final-product-308-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 28015, 'skipped': 53, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/release.py::hub_members; rewrite/spec/commands/release.md (At a hub); next/tests/unit/test_co_final_product_308_round.py; next/tests/unit/co_final_product_308_breaks.json; next/tests/unit/test_hub_deliver_release.py; next/tests/unit/hub_run_project.py"
+ },
+ {
+  "id": "co-final-product-308-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "The fallback that laid every waiting member at once is gone with the walk: a ring is laid whole only where it waits on no unlaid member outside it. The confirmer's two worlds answer by the rule (docs with two stories on web's, api and web on each other: api, web, docs; a and b on each other and a on c, c and d on each other: c, d, a, b), each a named test, each also a real release through the shipped launcher in the report's play; the forbidden direction reads 0 in 33,554,432 graphs of five members. THE WHOLE SUITE OF THE JOINED TREE 1d78a738918c85f6c0729a290e12d1e7363f9fc5 (co-final-product-308-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 28015, 'skipped': 53, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/release.py::hub_members; next/tests/unit/test_co_final_product_308_round.py (::test_a_self_edge_is_no_ring_and_the_member_follows_the_ring, ::test_a_ring_that_waits_on_a_ring_is_released_behind_it); next/tests/unit/co_final_product_308_breaks.json (B5, B6)"
+ },
+ {
+  "id": "co-final-product-308-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "A ring's members are laid in the closures' order: the ring of three answers api, web, docs (the base's order again, equal to the base byte for byte through the launcher); a ring out of the closures' order reads 0 in every graph of one to five members; rows B8, B11, B14 and B15 hold it. THE WHOLE SUITE OF THE JOINED TREE 1d78a738918c85f6c0729a290e12d1e7363f9fc5 (co-final-product-308-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 28015, 'skipped': 53, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/release.py::hub_members; next/tests/unit/test_co_final_product_308_round.py (::test_a_ring_of_three_keeps_the_closures_order); next/tests/unit/co_final_product_308_breaks.json"
+ },
+ {
+  "id": "ORCH-1576",
+  "outcome": "fixed",
+  "what_was_done": "Tests alone: what gates/release.py::_delivered reads as a recorded merge of a descoped story is held by the plain-object test and by a real hub release of a member descoped with a whole unmerged delivery; 21 of 21 breaks of the guard are red by both (the first report's kept play, unedited, on the last mark), the reviewer's mutant E1 of co-final-product-267 among them; rows B2 and B3 added to the landed table beside its landed row (3 of 3 held). THE WHOLE SUITE OF THE JOINED TREE 1d78a738918c85f6c0729a290e12d1e7363f9fc5 (co-final-product-308-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 28015, 'skipped': 53, 'xfailed': 12} failed 0.",
+  "where": "next/tests/unit/test_co_final_product_291_round.py; next/tests/unit/co_final_product_291_breaks.json; next/tests/unit/test_hub_deliver_release.py"
+ },
+ {
+  "id": "ORCH-1665",
+  "outcome": "fixed",
+  "what_was_done": "A member that waits on nothing no longer moves ahead of a ring and a ring that stands first is no longer released last: where the closures' order keeps every dependency between rings and holds every ring together the answer is the closures' order (0 of 20,144,896 such graphs of five members answer another); the two named worlds (first, second, third; api, web, docs, lib, cli) and the reading's fresh start (second, third, first, fourth) are tests and real releases. THE WHOLE SUITE OF THE JOINED TREE 1d78a738918c85f6c0729a290e12d1e7363f9fc5 (co-final-product-308-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 28015, 'skipped': 53, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/release.py::hub_members; next/tests/unit/test_co_final_product_308_round.py (::test_a_member_that_waits_on_nothing_does_not_jump_ahead_of_a_ring, ::test_five_members_a_ring_a_chained_member_and_a_free_one, ::test_the_reading_starts_again_from_the_front_after_a_ring_is_laid); next/tests/unit/co_final_product_308_breaks.json (B7, B13)"
+ },
+ {
+  "id": "ORCH-1666",
+  "outcome": "fixed",
+  "what_was_done": "Tests alone: the loop's two closures of test_delivered_holds_the_descoped_guard carry `\"state\": \"closed\"` at the closure's top level (the pass's first fixer had put it inside the delivery mapping, where the guard never reads it; its second fixer moved it): each of the fourteen keys alone is red AT THE LOOP'S LINE under the break that reads it as a recorded merge (14 of 14 by the kept play on the last mark). THE WHOLE SUITE OF THE JOINED TREE 1d78a738918c85f6c0729a290e12d1e7363f9fc5 (co-final-product-308-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 28015, 'skipped': 53, 'xfailed': 12} failed 0.",
+  "where": "next/tests/unit/test_co_final_product_291_round.py::test_delivered_holds_the_descoped_guard"
+ },
+ {
+  "id": "ORCH-1667",
+  "outcome": "fixed",
+  "what_was_done": "Tests alone, the base's own: one test holds that a delivered story whose repo names no member of the hub is passed over (the answer holds no such name and the member whose story depends on it is not held back), and the row B9 (the member check taken out) is red by that test's own assertion. THE WHOLE SUITE OF THE JOINED TREE 1d78a738918c85f6c0729a290e12d1e7363f9fc5 (co-final-product-308-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 28015, 'skipped': 53, 'xfailed': 12} failed 0.",
+  "where": "next/tests/unit/test_co_final_product_308_round.py::test_a_delivered_story_whose_repo_names_no_member_holds_no_member_back; next/tests/unit/co_final_product_308_breaks.json (B9)"
+ },
+ {
+  "id": "co-final-product-308-r3-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "The hub paragraph's last clause reads `wherever that order keeps every dependency between groups and holds every group together` (the ruling's letter ended at `between groups` and was untrue where a group does not stand together in the closures' order: a, b, c with a and c on each other and b free answers a, c, b). Measured by the report: in every graph of five members in which the closures' order keeps every dependency between rings and holds every ring together the answer is the closures' order. The spec lint reads 0 problems; the page stands at 13,082 bytes (13,615 on the lay over co-final-product-277). THE WHOLE SUITE OF THE JOINED TREE 1d78a738918c85f6c0729a290e12d1e7363f9fc5 (co-final-product-308-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 28015, 'skipped': 53, 'xfailed': 12} failed 0.",
+  "where": "rewrite/spec/commands/release.md (At a hub)"
+ },
+ {
+  "id": "co-final-product-308-r3-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "Tests alone: three named worlds stand the hub's manifest against the closures' order (no dependency: api, web; api and web on each other: api, web; a and c on each other with b free: a, c, b), the property answers every graph a second time with the manifest reversed, and the rows B11, B12 and B13 are each red by a named world and by the property. The report's own oracle hands the hub's names reversed in every graph: 0 differences. THE WHOLE SUITE OF THE JOINED TREE 1d78a738918c85f6c0729a290e12d1e7363f9fc5 (co-final-product-308-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 28015, 'skipped': 53, 'xfailed': 12} failed 0.",
+  "where": "next/tests/unit/test_co_final_product_308_round.py; next/tests/unit/co_final_product_308_breaks.json (B11, B12, B13)"
+ },
+ {
+  "id": "co-final-product-308-r3-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "The reading's last loop is `for _ in order:` in the place of `while len(laid) < len(order):`: each pass lays at least one ring, so it ends by its own making; the four breaks of the ring that made the release never return now turn tests red in under a second each (rows B14 to B17, held). THE WHOLE SUITE OF THE JOINED TREE 1d78a738918c85f6c0729a290e12d1e7363f9fc5 (co-final-product-308-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 28015, 'skipped': 53, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/release.py::hub_members; next/tests/unit/co_final_product_308_breaks.json (B14 to B17)"
+ },
+ {
+  "id": "co-final-product-308-r3-C1-4",
+  "outcome": "fixed",
+  "what_was_done": "The clause that was never false (`and m not in laid`) is dropped from the line that lays a ring; the rows whose `old` stood on that line are anchored again by their old and new alone; the property and the named worlds are green. THE WHOLE SUITE OF THE JOINED TREE 1d78a738918c85f6c0729a290e12d1e7363f9fc5 (co-final-product-308-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 28015, 'skipped': 53, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/release.py::hub_members"
+ }
+]
