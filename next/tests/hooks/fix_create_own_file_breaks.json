@@ -152,7 +152,7 @@
     "id": "B15",
     "file": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py",
     "old": "                folded = paths._folded(member)\n                near = any(\n                    paths._folded(name.decode(\"utf-8\", \"surrogateescape\")) == folded\n                    for name in entries\n                )\n                if near or same is None:\n                    verdict = None\n                    break\n                identified = False\n                for entry in entries:\n                    told = same(\n                        parts[:depth], entry.decode(\"utf-8\", \"surrogateescape\"), member\n                    )\n                    if told is not False:\n                        # The entry is the same file, or the file system\n                        # cannot say: the miss is no answer either way\n                        # (fail closed, finding ORCH-657).\n                        identified = True\n                        break\n                verdict = None if identified else False\n                break\n",
-    "new": "                verdict = False\n                break",
+    "new": "                verdict = False\n                break\n",
     "tests": [
       "tests/hooks/test_fix_create_own_file.py::test_a_base_file_respelled_by_a_folding_system_stays_blocked",
       "tests/hooks/test_fix_create_own_file.py::test_an_alias_the_file_system_resolves_stays_blocked",

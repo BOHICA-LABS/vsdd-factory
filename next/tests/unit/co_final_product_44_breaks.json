@@ -261,7 +261,7 @@
   "id": "cfp101-r2-2-closure-shape-not-judged",
   "file": "next/plugins/vsdd-factory/py/vsdd/state/preconditions.py",
   "old": "        if \"/units/\" in record:\n            if _validate(payload, schema_of(\"closure-record\")):\n                return False",
-  "new": "        if \"/units/\" in record:\n            if False:",
+  "new": "        if \"/units/\" in record:\n            if False:\n                pass  # the break: the closure-record shape is not judged\n",
   "tests": [
    "tests/unit/test_co_final_product_44_round.py::test_the_ingest_summary_failing_its_schema_names_the_listing"
   ],

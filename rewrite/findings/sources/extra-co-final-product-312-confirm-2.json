@@ -1,0 +1,12 @@
+[
+  {
+    "id": "co-final-product-312-C2-1",
+    "origin": "co-final-product-312, confirmation",
+    "severity": "minor",
+    "where": "next/tests/lint/test_breaks_rows_stand.py::_recipe_lays_python (the condition `str(laid).endswith(\".py\")`) and ::test_the_lint_names_a_broken_text_that_does_not_parse",
+    "problem": "CAUSED BY THIS ROUND'S FIX: a branch no test reaches. The new recipe arm walks a file only when the recipe lays it at a path ending in .py. No test holds the other side of that condition, where a recipe lays a .txt at a path that is not .py and the file must not be compiled. Measured 2026-12-08 in a scratch export of the mark 33ae4139 with the condition taken out (`str(laid).endswith(\".py\") and path.parent / str(source) == path` -> `path.parent / str(source) == path`). All 6 tests of the file passed (run through the queue). No row today stands on such a file (brownfield/ci.txt -> .github/workflows/ci.yml, hub/README.txt -> README.md), so the tree walk cannot see the break either. With the condition gone, a future row on ci.txt would be compiled as Python and named falsely.",
+    "proposed_resolution": "Extend test_the_lint_names_a_broken_text_that_does_not_parse with a negative stand-in. Write a folder whose recipe.toml holds `[files]\\n\"ci.yml\" = \"c.txt\"` and a c.txt with a YAML text that is not Python (e.g. `on: [push]\\njobs:\\n  a: 1\\n`). Give it a row whose broken text does not compile as Python (new = `on: [push\\n`). broken_text_fault must return None for that row. Break: drop `str(laid).endswith(\".py\") and` from _recipe_lays_python, and the new assertion fails.",
+    "packages": ["tests"],
+    "on_slice_path": false
+  }
+]

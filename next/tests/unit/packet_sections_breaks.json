@@ -347,7 +347,7 @@
     "id": "ps-green-minimum-dropped",
     "file": "next/plugins/vsdd-factory/py/vsdd/state/toolchain.py",
     "old": "    if not missing:\n        return \"\"",
-    "new": "    return \"\"\n    if not missing:",
+    "new": "    return \"\"  # the break: the minimum is never weighed\n    if not missing:\n        pass\n",
     "tests": [
       "tests/unit/test_packet_sections_units.py::test_the_green_minimum_of_an_empty_repository",
       "tests/unit/test_packet_sections_units.py::test_validate_reports_the_green_minimum"

@@ -1,0 +1,8 @@
+[
+  {
+    "id": "co-final-product-312-C1-1",
+    "outcome": "not-fixed",
+    "what_was_done": "Fixed for the four named rows and for the top-level [files] table: measured 2026-12-08 on the worktree (same as mark 33ae4139), 7,156 rows; the four named rows on brownfield/spread.txt, brownfield/lint_sarif.txt and no-tests/units.txt (twice) are now walked and compile; tests/lint 1697 passed, 13 skipped; with the recipe arm taken out in a scratch export of the mark, the laid stand-in fails at line 311, and with the shebang arm out the shebang leg fails at line 330. STILL WRONG (part of the class not closed, minor, off the path of ordinary use, 0 rows today): _recipe_lays_python reads only tomllib.load(...).get(\"files\"), the recipe's top-level table. It does not read the [files] of each [[member]], which tests/e2e/proofs/projects.py::_read_recipe/_validate/_build_member read and lay from the same folder. So the hub fixture's four Python programs are not walked: hub/summary.txt -> api/tally/summary.py, hub/test_summary.txt -> api/tests/test_summary.py, hub/render.txt -> web/report/render.py, hub/test_render.txt -> web/tests/test_render.py. A fifth program, brownfield/audit.txt, is laid as tally/audit.py by the commit row `mark` of tests/e2e/proofs/scripts/brown-ingest.toml (recipe brownfield; driver._commit_turn via projects.commit_source) and is also not walked. Probe: for each of the five, a row whose new leaves an unclosed `(` gives a broken text that does not compile, and broken_text_fault returns None (recipe False, shebang False). The same probe on spread.txt, units.txt and lint_sarif.txt is named.",
+    "where": "next/tests/lint/test_breaks_rows_stand.py::_recipe_lays_python"
+  }
+]

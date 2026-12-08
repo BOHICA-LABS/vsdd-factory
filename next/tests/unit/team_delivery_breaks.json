@@ -550,7 +550,7 @@
   "id": "RTD-never-asks",
   "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_team_delivery.py",
   "old": "            asked.append((story, config_branch, remote_name))",
-  "new": "pass  # the break: the story is never asked on the remote",
+  "new": "            pass  # the break: the story is never asked on the remote\n",
   "tests": [
    "tests/unit/test_team_delivery_survey.py::test_sv_arrived_the_teammates_push_is_brought_in"
   ],

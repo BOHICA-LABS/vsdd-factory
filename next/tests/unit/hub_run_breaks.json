@@ -146,7 +146,7 @@
     "id": "rp-empty-dir-refused",
     "file": "next/plugins/vsdd-factory/py/vsdd/gates/repos.py",
     "old": "        try:\n            with os.scandir(path) as listing:\n                holds = next(listing, None) is not None\n        except (FileNotFoundError, NotADirectoryError):\n            holds = False  # not there, or gone between the reads",
-    "new": "        holds = True  # the break: the empty folder refused too",
+    "new": "        try:\n            holds = True  # the break: the empty folder refused too\n",
     "tests": [
       "tests/unit/test_hub_run_repos.py::test_split_makes_an_empty_directory_a_member"
     ],

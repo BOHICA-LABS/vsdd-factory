@@ -1,0 +1,22 @@
+[
+  {
+    "id": "co-final-product-312-C1-1",
+    "origin": "co-final-product-312, confirmation",
+    "severity": "minor",
+    "where": "next/tests/lint/test_breaks_rows_stand.py::broken_text_fault (the branch `if path.suffix not in (\".py\", \".pyi\"): return None`)",
+    "problem": "NOT CAUSED BY A REGRESSION; A NARROWNESS OF THE NEW CHECK (ORCH-1541 part 2 asks the compile walk 'where its file is a Python file'). The walk decides what is Python by the file's suffix alone, so a Python program the e2e fixtures hold under a .txt name is read by no compiler. The recipes lay these files as .py modules and run them, so a row that left one with a syntax error would be counted held without measuring anything, which is the class ORCH-1541 closes. Measured on the worktree (2026-12-08): four rows of 7,156 stand on such files: tests/unit/proof_drivers_breaks.json::fixture-trailing-whitespace-back (tests/e2e/fixtures/brownfield/lint_sarif.txt, laid as tools/lint_sarif.py by tests/e2e/fixtures/brownfield/recipe.toml:13, first line `#!/usr/bin/env python3`); tests/unit/fix_proof_bare_requests_breaks.json::orch745-fixture-defect-repaired and ::orch745-lint-line-dropped (tests/e2e/fixtures/no-tests/units.txt, laid as tally/units.py); ::t1-first-defect-repaired-in-the-fixture (tests/e2e/fixtures/brownfield/spread.txt, laid as tally/spread.py). All four compile today (compile() of the file with old replaced once by new), so nothing is red now: the gap is that a future row on them is not held to the rule.",
+    "proposed_resolution": "In broken_text_fault, also read a row's file as Python when the recipe.toml in the same fixture folder lays it at a path that ends in .py (the table's values are file names next to the recipe; tomllib is standard library), and when its first line is a `#!` line that names python. Extend test_the_lint_names_a_broken_text_that_does_not_parse with a stand-in: a folder holding recipe.toml `\"m.py\" = \"m.txt\"` and an m.txt whose row leaves an `if` with no body must be named; the same row in a parsing form must pass. Break: take the recipe arm out and the stand-in fails. The walk stays green on today's tree (the four rows compile).",
+    "packages": ["tests"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-312-C1-2",
+    "origin": "co-final-product-312, confirmation",
+    "severity": "major",
+    "where": "next/tests/unit/test_co_final_product_44_round.py::test_the_line_stays_within_600_characters_with_a_long_root (break row next/tests/unit/co_final_product_44_breaks.json::cfp101-r2-line-cut-taken-out; product next/plugins/vsdd-factory/py/vsdd/state/preconditions.py::baseline_line)",
+    "problem": "FOREIGN, NOT CAUSED BY co-final-product-312. This round changed neither preconditions.py, the test, nor that row. The break row is held only when the temp root is long, so a check passes where it cannot measure. The test makes its project root as tmp_path plus five parts of 40 characters each, and the store's error names the record's path twice. With an ordinary short temp root, the line without the helper's cut is still under 600 characters, so the break passes. Measured 2026-12-08 on an export of the unit's last mark (8fac5fd5). The rows `old` and `new` were laid by hand and the test was run through the queue. With TMPDIR=/tmp/co-final-product-312-confirm.kIIkpa/s/tmp: `1 passed` (not held). With TMPDIR set to a folder about 85 characters longer: `AssertionError: (625, ...) assert 625 <= 600` (held). The breaks tool run over the whole table reads it the same way: {\"breaks\": 65, \"held\": 64, \"not_held\": 1}, `cfp101-r2-line-cut-taken-out NOT HELD`. The fixer of this round measured the same thing. The record of co-final-product-101-r4 counted the row held, presumably under a longer temp root.",
+    "proposed_resolution": "In test_the_line_stays_within_600_characters_with_a_long_root, build the deep root until the line without the cut is sure to pass 600 characters, whatever tmp_path is: add 40-character parts until len(str(root)) >= 320, so the path twice is more than 600 on its own. Then assert that as a precondition, so the world is known to measure the cut (for example `assert 2 * len(str(root)) > 600`). Keep both of today's assertions as they stand. Break: the row cfp101-r2-line-cut-taken-out, as it stands. Its tests must then fail at every temp root, which is measured by running the row under a short TMPDIR, through the queue's in-memory folder.",
+    "packages": ["S3", "tests"],
+    "on_slice_path": false
+  }
+]
