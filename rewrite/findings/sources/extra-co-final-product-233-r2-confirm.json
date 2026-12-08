@@ -1,0 +1,12 @@
+[
+ {
+  "id": "co-final-product-233-r2-X1",
+  "origin": "co-final-product-233-r2, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/launch.sh",
+  "problem": "A sighting, not this unit's change and not caused by it: two or more launcher starts that need the same cached uv environment at the same moment, on a cold uv cache, can fail. One call exits 2 with no output, because uv cannot replace the environment another start is building. Measured once in this confirmation's play of the bound (run_bound233.sh, 8 worlds at a time, each delivery through the real launcher, every world sharing one empty UV_CACHE_DIR <root>/uv-cache): on the mark 290f003a, world a_forged_evidence_stands, step 'deliver' answered exit 2 with stdout empty. Its stderr read: error: failed to remove directory `<root>/play/uv-cache/environments-v2/cli-22b8e85434531352/bin`: Directory not empty (os error 39). The same world played again alone answered as the base does (exit 1, the gone-worktree refusal). Both trees run the same launcher. The race needs overlapping first starts and loses nothing: the next call works. It could reach a person when hooks fire at the same moment just after an install or an upgrade, because the environment's key changes and the cache is cold for it.",
+  "proposed_resolution": "In next/plugins/vsdd-factory/py/launch.sh, in the cli and hook entries before map_rc reads uv's exit code: when uv exits 2 and its stderr names `failed to remove directory` under `environments-v2`, run the same uv command once more before mapping the exit. Test: in tests/hooks/test_launcher.py, a uv double fails once with that stderr and exit 2, then succeeds; the launcher's cli and hook entries each exit 0. Break: remove the retry and the test turns red. Measure first whether the race reproduces with 8 launchers started at once on an empty UV_CACHE_DIR. If uv's own cache lock covers it at the shipped uv floor, close this sighting as rejected with that measurement.",
+  "packages": ["B2"],
+  "on_slice_path": false
+ }
+]

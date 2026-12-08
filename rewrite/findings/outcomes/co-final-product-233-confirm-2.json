@@ -1,0 +1,8 @@
+[
+ {
+  "id": "co-final-product-233-C1-2",
+  "outcome": "not-fixed",
+  "what_was_done": "The fix's code stands and its main world is tested: delivery.head = the story's head, a patch id, the implement stage with no note, and a second delivery deleting the story branch (B5 held red; my own break mark = \"\" red). But no test fails without the part the fix and its proposed resolution name 'otherwise': the newest passing green record's sha and patch id when the story branch does not stand. (1) In a clone of the mark fc28206e, `green_sha, green_mark = _green_proof(root, story)` replaced by `green_sha, green_mark = \"\", \"\"`: all 4 tests of the round's file pass. Replacing the branch read by `head = \"\"` also leaves all 4 green; only both together go red. Played by hand, the fallback works on the tree: worktree removed, `git worktree prune`, `git branch -D story/S-9.01`, then work: merged; delivery.head = the green sha = the story head; patch_id = patch_id(base, head); assess has implement and no notes; one pr.merged event. (2) The hub-member arm of the route's head code (`_story_branch(root, story, home=home)`, `_story_patch_id(git_at, ...)`) is reached by no test. Played at a hub member with the worktree removed it answers merged, with head = the member's story head and a patch id.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/delivery/deliver.py::_after_run (route, lines 236-241) and ::_green_proof; next/tests/unit/test_co_final_product_233_round.py"
+ }
+]

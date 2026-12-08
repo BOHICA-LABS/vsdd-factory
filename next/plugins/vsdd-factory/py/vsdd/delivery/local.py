@@ -472,7 +472,10 @@ def trailer_commit(root, base: str, branch: str, story: str, *, home=None) -> st
     except gitrun.GitError:
         return ""
     for commit in commits:
-        if carries_trailer(root, commit, story):
+        # the trailer is read where the commits were listed (ORCH-1279): at a
+        # hub member that is the member's repository, whose commits are
+        # unknown at the hub's root
+        if carries_trailer(root, commit, story, home=home):
             return commit
     return ""
 

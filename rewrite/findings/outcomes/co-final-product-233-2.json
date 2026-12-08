@@ -1,0 +1,26 @@
+[
+ {
+  "id": "co-final-product-233-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "The resumption's adoption route in _after_run now asks the delivery mode: the condition gained `checks.delivery_mode(config) != \"pr\"`, so the route reads and adopts the local target branch in local mode only and pr mode falls to admission's gone-worktree refusal as the base answered it. The new paragraph of rewrite/spec/topics/story-admission.md now says 'in local mode before admission'. The pr world of the check (pr mode, the closure's delivery.pr a link, the Factory-Story commit on the local develop, the worktree removed) is a new test, test_pr_mode_keeps_the_gone_worktree_refusal_and_the_link: it answers the gone-worktree refusal word for word ('story S-9.01: .worktrees/S-9.01 is gone; admit the story again to recreate it'), carries the closure's link back in the answer's pr field, leaves the closure's delivery.pr the link and writes no pr.merged event. Break row B3-route-asks-no-mode drops the mode term; the breaks tool held it.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/delivery/deliver.py (_after_run's route condition, with the mode term); rewrite/spec/topics/story-admission.md (the resumption paragraph); next/tests/unit/test_co_final_product_233_round.py::test_pr_mode_keeps_the_gone_worktree_refusal_and_the_link; next/tests/unit/co_final_product_233_breaks.json row B3-route-asks-no-mode"
+ },
+ {
+  "id": "co-final-product-233-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "test_resumption_adopts_the_standing_merge_when_the_worktree_is_gone now holds the route to the record, the event and the flush: it asserts exactly one pr.merged event for the story (read as tests/unit/test_delivery_local.py's pr.merged reader reads them, from .factory/local/events), with head = the adopted commit and branch = the target (develop), and that the flush left the state tree clean (`git -C <root>/.factory status --porcelain -uall` empty, the tracked state files committed). Break row B4-route-writes-no-event-and-no-flush deletes the route's _events_and_flush call (its old is the call line together with the first line of the return after it, so it stands exactly once); the breaks tool held it, with the test red.",
+  "where": "next/tests/unit/test_co_final_product_233_round.py::test_resumption_adopts_the_standing_merge_when_the_worktree_is_gone (the event and flush assertions, with the new helpers _merged_events and _porcelain); next/tests/unit/co_final_product_233_breaks.json row B4-route-writes-no-event-and-no-flush"
+ },
+ {
+  "id": "co-final-product-233-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "The adoption route now records the story's own head and its patch id, as the route under the lock records them: the head is read from the story branch at git_at (refs/heads/<_story_branch(root, story, home=home)>) while it stands, else the newest passing green record's sha (a new helper _green_proof reads the stored records, newest passing, no git); the patch id is _story_patch_id(git_at, recorded_base, head), falling back to that green record's patch id; both are recorded by _remember_merged and the answer's reviewed_sha is that head. The merged_sha stays the adopted commit. New test test_the_adoption_records_the_storys_head_and_patch_id: delivery.head is the story's head, delivery.patch_id equals the computed one, unit_outcome.assess holds the implement stage at the story's head with no note, and a second story deliver deletes the story branch (update-ref -d against the recorded head now removes it). Break row B5-route-records-found-as-the-head records found as the head again; the breaks tool held it, with the test red.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/delivery/deliver.py (the route's record and the new _green_proof helper beside _story_patch_id); next/tests/unit/test_co_final_product_233_round.py::test_the_adoption_records_the_storys_head_and_patch_id; next/tests/unit/co_final_product_233_breaks.json row B5-route-records-found-as-the-head"
+ },
+ {
+  "id": "co-final-product-233-C1-4",
+  "outcome": "fixed",
+  "what_was_done": "Restored word for word from c64fe477: line 151's 'Nothing has moved, and the next delivery repeats the merge.', line 174's 'the target branch checked out in the person's checkout and clean' and line 176's 'and moved by a person between step 1 and step 2'. To make room the route sentence at lines 164-165 was shortened to '...; with the worktree gone that route is asked before admission ([[topic:story-admission]]).', the topic already holding the whole rule. The page is 16,378 of 16,384 bytes and spec_lint reads 0 problems. The three phrasings the round's entries do not touch (line 44, 'stated once', 'and otherwise') and the two 'Not on the thin slice path.' cuts stand as the fix's text leaves them.",
+  "where": "rewrite/spec/commands/story-deliver.md (lines 150-152, 163-165, 174-176)"
+ }
+]

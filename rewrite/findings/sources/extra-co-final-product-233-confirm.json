@@ -1,0 +1,42 @@
+[
+ {
+  "id": "co-final-product-233-C1-1",
+  "origin": "co-final-product-233, confirmation",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/py/vsdd/delivery/deliver.py::_after_run (the route ORCH-1280 added, lines 211-238; its condition at line 221 asks no mode)",
+  "problem": "CAUSED BY THE FIX OF ORCH-1280. The new route also runs in pr mode, which is the default delivery.mode. There it lists <base>..<target> on the LOCAL target branch, although rewrite/spec/commands/story-deliver.md line 73 says 'In `pr` mode the local target branch is never moved or read'. A trailer commit found there is adopted through _remember_merged with pr=\"\". That wipes the pull-request link from the closure, and from the answer too, because work() reads the link back from the closure. The pr.merged event is written with no url, and the pr route's adoption keys (merged_by, landed) are skipped. Measured in a scratch clone of the mark 9eb83102, in process. The world: fx.deliverable; set_keys delivery mode=\"pr\"; the closure's delivery.pr set to a link; a commit 'S-9.01: t\\n\\nFactory-Story: S-9.01' on the local develop, standing for a person's pull of the host's squash merge; the worktree removed with git worktree remove --force; then deliver.work. MARK: ok true, state merged, merged_sha = that local commit, pr \"\"; the closure's delivery.pr is \"\" (it held the link); merged_by and landed are absent; one pr.merged event. BASE c64fe477, the same world with the two delivery files restored: refused 'story S-9.01: .worktrees/S-9.01 is gone; admit the story again to recreate it'; the closure's pr link stands; no event. Both rider worlds are a local-mode kill at `moved`. The spec sentence the fixer wrote sits in 'The mechanics of the built local delivery'. The ruling says the resumption adopts nothing the base would not adopt, except in the two worlds named. Off the path of ordinary use: pr mode, a gone worktree, and a trailer commit on the person's local target.",
+  "proposed_resolution": "Ask the route in local mode only. Add `checks.delivery_mode(config) != \"pr\"` to the condition at deliver.py line 221 (config is read above it, line 185). Write 'in local mode' into the new paragraph of rewrite/spec/topics/story-admission.md (line 26). Add a test to next/tests/unit/test_co_final_product_233_round.py for the world above in pr mode: the answer is the gone-worktree refusal word for word, the closure's delivery.pr stays the link, and no pr.merged event is written. Add a break row to next/tests/unit/co_final_product_233_breaks.json that drops the mode term.",
+  "packages": ["G4a"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-233-C1-2",
+  "origin": "co-final-product-233, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/delivery/deliver.py::_after_run (lines 228-229: _remember_merged(root, story, run, cycle, found, found, \"\", ...); line 238: reviewed_sha = found)",
+  "problem": "CAUSED BY THE FIX OF ORCH-1280. The new route records head = the adopted merge commit and patch_id \"\", and answers reviewed_sha = the merge commit. The base's own trailer route (_under_lock, line 403, through _merged_answer) instead records the story's head and its patch id. So this record is weaker than the base's. Two effects were measured in a scratch clone of the mark. (1) After the route, state/unit_outcome.assess gives the adopted story no implement (green) stage and adds the loud note 'the delivered story S-9.01 carries no implement entry: no passing green record at the delivered head or with its patch id'. The same lost-intent world with the worktree standing, adopted by _under_lock's route, has the stages deliver, implement and tests and no note. (2) The story branch is never deleted. In the round's own world (status --fix, then story deliver through the real launcher) story/S-9.01 still stands at the story's head after the adoption. A later call's _cleaned runs update-ref -d against the recorded head, which is the merge commit, so the branch is kept. In that world the story's head could be read: the branch stood at it.",
+  "proposed_resolution": "In the route, take the story's head from the story branch at git_at (refs/heads/<_story_branch(root, story, home=home)>) when that branch stands; otherwise take the sha of the newest passing green record of the story. Take the patch id from _story_patch_id(git_at, recorded_base, head), or from that green record's patch_id. Record both, and answer reviewed_sha = that head. Add a test to the round's file: after the route, the closure's delivery.head is the story's head, patch_id is not empty, unit_outcome.assess holds the implement stage with no note, and a second story deliver deletes the story branch. Add a break row that records `found` as the head again.",
+  "packages": ["G4a"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-233-C1-3",
+  "origin": "co-final-product-233, confirmation",
+  "severity": "major",
+  "where": "next/tests/unit/test_co_final_product_233_round.py::test_resumption_adopts_the_standing_merge_when_the_worktree_is_gone (the route's call at next/plugins/vsdd-factory/py/vsdd/delivery/deliver.py line 236)",
+  "problem": "No test fails when the new route writes no event and does no flush. In a scratch clone of the mark, the line `_events_and_flush(ctx, root, story, recorded_target, found)` was deleted from the route (deliver.py line 236). Both tests of the round's file stayed green (2 passed). The resolution of ORCH-1280 names three parts of the adoption: the record, the event and the flush. The test checks only the record: the answer's state and merged_sha, and the closure's delivery.state.",
+  "proposed_resolution": "In test_resumption_adopts_the_standing_merge_when_the_worktree_is_gone, assert exactly one pr.merged event for the story, with head = the adopted commit and branch = the target. Read it as tests/unit/test_delivery_local.py's pr.merged reader does (near its line 1020). Also assert that the flush ran: the tracked state files are committed after the deliver. Add a break row to next/tests/unit/co_final_product_233_breaks.json that deletes that call. Its `old` must stand exactly once, so take the call line together with the first line of the return that follows it.",
+  "packages": ["G4a"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-233-C1-4",
+  "origin": "co-final-product-233, confirmation",
+  "severity": "minor",
+  "where": "rewrite/spec/commands/story-deliver.md (lines 151, 174, 176, 217, 223)",
+  "problem": "CAUSED BY THE FIX (its spec sentence). spec_lint caps a page at 16 KB; the page is now 16,378 of 16,384 bytes, and was 16,382 on the base. To keep it under the cap, the fixer cut sentences that the round's entries do not touch, and two of the cuts lose a fact. Line 151: 'Nothing has moved, and the next delivery repeats the merge.' became 'Nothing has moved.', so the repeat is gone. Line 174: 'the target branch checked out in the person's checkout and clean' became 'the target checked out in the person's checkout', so the clean case is gone. Line 176: 'and moved by a person between step 1 and step 2' became 'the branch moved between steps 1 and 2'. 'Not on the thin slice path.' was cut at lines 217 and 223. Three phrasings changed with no change of fact (line 44, 'stated once', 'and otherwise'). The round's ruling (1) holds the round to its entries.",
+  "proposed_resolution": "Restore the cut facts of lines 151 and 174, and the wording of line 176, word for word from c64fe477. To make room, shorten the new sentence at lines 164-165 to a link to the topic, which already holds the whole rule, for example '...; with the worktree gone that route is asked before admission ([[topic:story-admission]]).'. That saves about 80 bytes, more than the restored words need. spec_lint must still read 0 problems with the page under 16 KB.",
+  "packages": ["G4a"],
+  "on_slice_path": false
+ }
+]

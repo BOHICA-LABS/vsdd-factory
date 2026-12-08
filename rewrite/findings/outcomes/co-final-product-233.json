@@ -1,0 +1,14 @@
+[
+ {
+  "id": "ORCH-1279",
+  "outcome": "fixed",
+  "what_was_done": "local.trailer_commit hands `home` on to carries_trailer (carries_trailer(root, commit, story, home=home)), as deliver._adopt does, so at a hub member the trailer is read where the commits were listed -- the member's repository -- not at the hub's root. Measured first on the base (the r3 play, world h_kill_moved_lost_intent, run on my base): the resumption answered refused 'S-5.01 has no changes against main'; after the fix the same world answers merged with the moved commit (merged_sha == the member's target) and the member's target gains no second commit. Test test_hub_member_lost_intent_adopts_the_standing_merge_by_its_trailer (hub builders release_hub/_admitted/_evidenced/_work_ns imported, kill at `moved`, intent dropped, descope fields written); a break row of the round's table exercises the test red without the fix.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/delivery/local.py::trailer_commit; test next/tests/unit/test_co_final_product_233_round.py; break row B1-hub-trailer-read-at-the-hubs-root of next/tests/unit/co_final_product_233_breaks.json"
+ },
+ {
+  "id": "ORCH-1280",
+  "outcome": "fixed",
+  "what_was_done": "deliver._after_run asks the trailer's route before admission where the closure records a base and a branch and no worktree stands: a commit of <base>..<target> that carries the story's trailer and sits on the target's head is adopted (the record, the event and the flush; no cleanup, the worktree being gone), else the gone-worktree refusal word for word as today. Measured first on the base (the r3 play, world x_tree_gone_lost_intent): 'vsdd story deliver' after 'status --fix' answered exit 1 refused 'story S-9.01: .worktrees/S-9.01 is gone; admit the story again to recreate it'; after the fix the same world answers exit 0 merged with the standing commit and no second commit on the target, the descope's three fields standing (the same world with the intent standing was adopted on the base already, so the adoption undoes nothing of the descope). Test test_resumption_adopts_the_standing_merge_when_the_worktree_is_gone through the real launcher (py/launch.sh cli: status --fix, then story deliver); a break row of the round's table exercises the test red without the fix. The adoption records patch_id '' and reviewed_sha = the adopted commit where the intent's fields are absent (no intent stands in the world).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/delivery/deliver.py::_after_run; test next/tests/unit/test_co_final_product_233_round.py; break row B2-resumption-asks-no-trailers-route of next/tests/unit/co_final_product_233_breaks.json"
+ }
+]

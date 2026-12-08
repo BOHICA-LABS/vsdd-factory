@@ -1,0 +1,22 @@
+[
+ {
+  "id": "B1-hub-trailer-read-at-the-hubs-root",
+  "file": "next/plugins/vsdd-factory/py/vsdd/delivery/local.py",
+  "old": "        if carries_trailer(root, commit, story, home=home):",
+  "new": "        if carries_trailer(root, commit, story):",
+  "tests": [
+   "tests/unit/test_co_final_product_233_round.py::test_hub_member_lost_intent_adopts_the_standing_merge_by_its_trailer"
+  ],
+  "why": "ORCH-1279 again: the trailer of the member's commit is read at the hub's root, where that commit is unknown, so the answer is always empty and the resumption of a member's story with its intent lost answers refused 'S-5.01 has no changes against main' instead of merged"
+ },
+ {
+  "id": "B2-second-route-refuses-what-it-adopted",
+  "file": "next/plugins/vsdd-factory/py/vsdd/delivery/deliver.py",
+  "old": "                        if not found:",
+  "new": "                        if True:",
+  "tests": [
+   "tests/unit/test_co_final_product_233_round.py::test_the_gone_worktree_refusal_and_its_remedy_records_the_standing_merge"
+  ],
+  "why": "the pass's new test of the base's remedy: the second route under the lock, which adopts the standing merge where the story's own merge left nothing to commit, is made to refuse always, so the remedy's delivery records nothing and answers refused instead of merged"
+ }
+]
