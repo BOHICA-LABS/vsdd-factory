@@ -1,0 +1,127 @@
+[
+  {
+    "id": "co-final-product-65-note-out-of-the-cut-line",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_ingest_packet.py",
+    "old": "    return f\"{_clip_bytes(body, budget)}{tail}\"",
+    "new": "    return _clip_bytes(body, budget)",
+    "tests": [
+      "tests/unit/test_co_final_product_65_round.py::test_the_cut_line_keeps_the_note"
+    ],
+    "runner": "pytest",
+    "why": "ORCH-836: the plan's note is why the line is read — the catch-all's replacement must reach the person who approves the recovered baseline whatever the list's length; a cut line that ends at the ellipsis drops the note, which the round's test red-flags."
+  },
+  {
+    "id": "co-final-product-65-word-boundary-of-the-noted-cut",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_ingest_packet.py",
+    "old": "    return f\"{_clip_bytes(body, budget)}{tail}\"",
+    "new": "    return f\"{body[:budget]} …{tail}\"",
+    "tests": [
+      "tests/unit/test_co_final_product_65_round.py::test_the_noted_cut_lands_on_a_whole_glob"
+    ],
+    "runner": "pytest",
+    "why": "C1-2 (a): the noted cut is the word-boundary clip of state/packets.py::_clip_bytes — the cut backs up to a whole item of the list; with the clip replaced by a hard slice the line ends inside a glob, which the word-boundary test red-flags."
+  },
+  {
+    "id": "co-final-product-65-the-ellipsiss-room-out",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_ingest_packet.py",
+    "old": "    budget = _LINE_BYTES - len(\" …\".encode(\"utf-8\")) - len(tail.encode(\"utf-8\"))",
+    "new": "    budget = _LINE_BYTES - len(tail.encode(\"utf-8\"))",
+    "tests": [
+      "tests/unit/test_co_final_product_65_round.py::test_the_note_survives_a_space_free_glob"
+    ],
+    "runner": "pytest",
+    "why": "C1-2 (b): the budget leaves room for the ellipsis the cut names itself, so the note-bearing line stays within the cap even where no space backs the cut up; with the ellipsis's room spent on the body the line runs four bytes past it, which the space-free glob's test red-flags."
+  },
+  {
+    "id": "co-final-product-65-the-un-noted-branch-uncut",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_ingest_packet.py",
+    "old": "        return _clip_bytes(_scrub(_planned_line(row), project))",
+    "new": "        return _planned_line(row)",
+    "tests": [
+      "tests/unit/test_co_final_product_65_round.py::test_a_members_long_command_line_is_clipped_and_scrubbed"
+    ],
+    "runner": "pytest",
+    "why": "C1-2 (c): the un-noted branch is no second form — a long member command prints cut, and a command naming the project's own path prints it scrubbed; with the raw planned line returned the machine path rides into the tracked packet and the long line prints whole, which the hub's test red-flags."
+  },
+  {
+    "id": "co-final-product-65-the-in-cap-threshold-narrowed",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_ingest_packet.py",
+    "old": "    if len(whole.encode(\"utf-8\")) <= _LINE_BYTES:",
+    "new": "    if len(whole.encode(\"utf-8\")) < _LINE_BYTES - 400:",
+    "tests": [
+      "tests/unit/test_co_final_product_65_round.py::test_a_noted_line_at_the_cap_prints_whole"
+    ],
+    "runner": "pytest",
+    "why": "C1-2 (d): the in-cap threshold is the cap itself — a noted line of exactly 1,200 bytes is printed byte for byte and one byte more is cut; narrowing the threshold sends the boundary line through the cut, which the cap's test red-flags."
+  },
+  {
+    "id": "co-final-product-65-member-unnamed",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/spec.py",
+    "old": "    if member:\n        line = f\"[[repo]] {member}: {line}\"",
+    "new": "    if False:\n        line = f\"[[repo]] {member}: {line}\"",
+    "tests": [
+      "tests/unit/test_co_final_product_65_round.py::test_the_spec_close_at_a_hub_names_the_member",
+      "tests/unit/test_co_final_product_65_round.py::test_world_e_the_hub_ingest_names_the_member"
+    ],
+    "runner": "pytest",
+    "why": "fix-toolchain-source-catch-all-C1-3: two planned lines can carry one key, the top level's and the member's; without the member's name both frames print the two undistinguished, and the member's planned line is unread as the member's, which the hub's tests red-flag in both frames."
+  },
+  {
+    "id": "co-final-product-65-plan-refusal-sentence-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_ingest_packet.py",
+    "old": "    if pstate == \"refused\" and planned.get(\"error\"):",
+    "new": "    if False and pstate == \"refused\" and planned.get(\"error\"):",
+    "tests": [
+      "tests/unit/test_co_final_product_65_round.py::test_world_j_the_plan_refused_where_the_file_check_is_silent",
+      "tests/unit/test_co_final_product_65_round.py::test_world_d2_a_configuration_that_does_not_load",
+      "tests/unit/test_co_final_product_65_round.py::test_world_d_a_store_error_prints_the_refusal"
+    ],
+    "runner": "pytest",
+    "why": "ORCH-837: where the plan is refused for a reason the file's own check does not see, the approval writes nothing, so the recovered [commands] lines would print a falsehood; with the branch off the row answers the commands' lines and no word of the refusal, which the worlds j and d2 red-flag, as does the store's world d (C1-1), whose refusal rides this branch too."
+  },
+  {
+    "id": "co-final-product-65-member-row-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_ingest_packet.py",
+    "old": "        if row.get(\"repo\") or row.get(\"table\") == \"paths\"",
+    "new": "        if row.get(\"table\") == \"paths\"",
+    "tests": [
+      "tests/unit/test_co_final_product_65_round.py::test_world_e_the_hub_ingest_names_the_member"
+    ],
+    "runner": "pytest",
+    "why": "ORCH-837: the approval writes a member's planned [commands] line, and the packet does not print it where only the [paths] rows of the plan are read; the filter restored to the [paths]-alone form drops the member's command line, which the hub's test red-flags."
+  },
+  {
+    "id": "co-final-product-65-the-noted-bodys-scrub-out",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_ingest_packet.py",
+    "old": "    body = _scrub(_planned_line(dict(row, note=\"\")), project)",
+    "new": "    body = _planned_line(dict(row, note=\"\"))",
+    "tests": [
+      "tests/unit/test_co_final_product_65_round.py::test_a_noted_line_prints_the_projects_own_path_scrubbed",
+      "tests/unit/test_co_final_product_65_round.py::test_every_planned_row_line_keeps_the_packet_rules"
+    ],
+    "runner": "pytest",
+    "why": "C2-1 (1): the noted branch scrubs its body as the un-noted branch scrubs its line (D33-21); with the scrub out a glob that holds the project's own path after a character prints the machine path into the tracked packet, which the real row's world and the rules' test red-flag."
+  },
+  {
+    "id": "co-final-product-65-the-notes-scrub-out",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_ingest_packet.py",
+    "old": "    tail = f\" ({_scrub(note, project)})\"",
+    "new": "    tail = f\" ({note})\"",
+    "tests": [
+      "tests/unit/test_co_final_product_65_round.py::test_every_planned_row_line_keeps_the_packet_rules"
+    ],
+    "runner": "pytest",
+    "why": "C2-1 (2): the note is printed through the same scrub as the body; the plan's notes are constants today, so only a row asked directly reaches it: with the scrub out a note that names the project's path prints it, which the rules' test red-flags."
+  },
+  {
+    "id": "co-final-product-65-the-cap-counted-in-characters",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_ingest_packet.py",
+    "old": "    if len(whole.encode(\"utf-8\")) <= _LINE_BYTES:",
+    "new": "    if len(whole) <= _LINE_BYTES:",
+    "tests": [
+      "tests/unit/test_co_final_product_65_round.py::test_every_planned_row_line_keeps_the_packet_rules"
+    ],
+    "runner": "pytest",
+    "why": "C2-1: the cap is a cap of bytes (the packet's budget counts bytes); with the whole line measured in characters a noted line of two- and three-byte text within 1,200 characters prints whole past the cap, which the rules' test red-flags."
+  }
+]

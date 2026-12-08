@@ -25,7 +25,7 @@ changes" records what the other answer would have changed. A file that comes fro
   | # | Question | Decided |
   |---|---|---|
   | 1 | May `vsdd cycle close` close a cycle that was never released? | **Yes**, when its `brief` or `spec` decision was settled `drop`. The command stays person-only ([[command:cycle-close]]) |
-  | 2 | Does an approved toolchain overwrite a `[paths]` value that detection filled? | No — the catch-all `source = ["**"]` init writes when it finds no source folder is no detected value: it counts as unset, and the toolchain's line replaces it in place |
+  | 2 | Does an approved toolchain overwrite a `[paths]` value that detection filled? | No — the catch-all `source = ["**"]` init writes when it finds no source folder is no detected value: it counts as unset, and the toolchain's line replaces it in place; amended on 2026-12-06: see the item "Amended, 2026-12-06 (answer 2)" below |
   | 3 | Is a child run, a run under its parent's lock entry, used in 1.0? | Built in the store; nothing calls it |
   | 4 | Who detects the `[release]` settings? | Nobody: they are set by hand |
   | 5 | May `vsdd new` stamp a skeleton into a class its caller may not otherwise write? | Yes, any kind |

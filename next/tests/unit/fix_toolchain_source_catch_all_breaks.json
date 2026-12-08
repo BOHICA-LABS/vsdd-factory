@@ -2,18 +2,18 @@
   {
     "id": "ftsc-sanitizer-out-of-the-paths-line",
     "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_ingest_packet.py",
-    "old": "        f\"- {_clip_bytes(_scrub(_planned_line(row), project))}\"",
-    "new": "        f\"- {_planned_line(row)}\"",
+    "old": "    budget = _LINE_BYTES - len(\" …\".encode(\"utf-8\")) - len(tail.encode(\"utf-8\"))",
+    "new": "    budget = _LINE_BYTES * 4",
     "tests": [
       "tests/unit/test_fix_toolchain_source_catch_all.py::test_the_ingest_paths_line_is_clipped_and_scrubbed"
     ],
     "runner": "pytest",
-    "why": "C1-2: the planned [paths] line passes through the same clip and scrub as the row's other lines; without them a source value holding the project's absolute path prints the machine path into the tracked packet and a 150-glob list prints a 2,005-byte line, which the clip-and-scrub test red-flags on both cases."
+    "why": "ORCH-836: the noted body is cut to the bytes the ellipsis and the note's tail leave, so the note lands inside the packet's line cap whatever the list's length; with the cap alone left to the budget the noted line keeps its whole body and ends past the cap, which the clip-and-scrub test's budget pin red-flags."
   },
   {
     "id": "ftsc-ingest-paths-block-out",
     "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_ingest_packet.py",
-    "old": "    lines += [\n        f\"- {_clip_bytes(_scrub(_planned_line(row), project))}\"\n        for row in (planned.get(\"lines\") or [])\n        if row.get(\"table\") == \"paths\"\n    ]\n    return lines",
+    "old": "    lines += [\n        f\"- {_planned_row_line(row, project)}\"\n        for row in (planned.get(\"lines\") or [])\n        if row.get(\"repo\") or row.get(\"table\") == \"paths\"\n    ]\n    return lines",
     "new": "    return lines",
     "tests": [
       "tests/unit/test_fix_toolchain_source_catch_all.py::test_the_ingest_packet_prints_the_planned_paths_lines",

@@ -571,7 +571,7 @@ def test_the_ingest_paths_line_is_clipped_and_scrubbed(tmp_path):
         plants=("g000/m000.py",))
     assert len(clipped) == 1, clipped
     line = clipped[0]
-    assert line.endswith(" …"), line
+    assert line.endswith(" … (replaces the catch-all init wrote)"), line
     assert line.startswith("- [paths] source = ['g000/**'"), line
     # the budget holds: the prefix, the cut body and the ellipsis together
     # stay at the packet's line cap

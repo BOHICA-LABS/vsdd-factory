@@ -139,8 +139,17 @@ def checkpoint_closure(ctx) -> None:
 
 def _planned_line(row: dict) -> str:
     """One planned line of the close's packet, the plan's own note appended
-    when the line carries one — the catch-all replacement says so (ORCH-440)."""
+    when the line carries one — the catch-all replacement says so (ORCH-440).
+    A member's row names its member (`[[repo]] api: [paths] tests =
+    ['t/**']`, fix-toolchain-source-catch-all-C1-3): two planned lines can
+    carry one key, the top level's and the member's, and the person who
+    approves by this form — the ingest frame's
+    :func:`surveys.row_ingest_packet.recovered_toolchain` imports it — reads
+    which is whose. A top-level row's line is unchanged."""
     line = f"[{row.get('table', '')}] {row.get('key', '')} = {row.get('value', '')}"
+    member = str(row.get("repo", "") or "")
+    if member:
+        line = f"[[repo]] {member}: {line}"
     note = str(row.get("note", "") or "")
     return f"{line} ({note})" if note else line
 

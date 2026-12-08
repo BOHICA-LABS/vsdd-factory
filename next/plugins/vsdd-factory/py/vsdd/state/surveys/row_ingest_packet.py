@@ -301,13 +301,49 @@ def _part_reports() -> dict:
     return {row.name: row.report for row in PARTS}
 
 
+def _planned_row_line(row: dict, project) -> str:
+    """One planned row's packet line, in the spec frame's own form
+    (:func:`surveys.spec._planned_line`, a member's row naming its member,
+    fix-toolchain-source-catch-all-C1-3). The plan's note is the point of
+    the line (ORCH-440) — the person who approves the recovered baseline
+    reads that it replaces the catch-all (term (ii) of the answer) — so
+    where the noted line would pass the packet's line cap the note is kept
+    out of the cut: the body is clipped to the bytes the note's tail leaves,
+    and the note follows the cut, the ellipsis standing before it (ORCH-836).
+    The cut itself is :func:`packets._clip_bytes`'s one rule — the same
+    word-boundary clip the row's other lines take, never a second copy of
+    it (co-final-product-65-C1-2). A line within the cap is byte for byte
+    the frame's own form."""
+    from ..packets import _LINE_BYTES, _clip_bytes, _scrub
+    from .spec import _planned_line
+
+    note = str(row.get("note", "") or "")
+    if not note:
+        return _clip_bytes(_scrub(_planned_line(row), project))
+    body = _scrub(_planned_line(dict(row, note="")), project)
+    tail = f" ({_scrub(note, project)})"
+    whole = f"{body}{tail}"
+    if len(whole.encode("utf-8")) <= _LINE_BYTES:
+        return whole
+    budget = _LINE_BYTES - len(" …".encode("utf-8")) - len(tail.encode("utf-8"))
+    return f"{_clip_bytes(body, budget)}{tail}"
+
+
 def recovered_toolchain(root, cycle, detail) -> list:
     """The toolchain lines the approval will write into ``factory.toml``
     (ORCH-112, ruling 2), through the one reader. A file that is absent
     prints nothing — the frame's declared line says so; a file the apply
     would refuse names the refusal here (C1-1: a refused file holds keys of
     its own, so the declared line "holds no command the configuration
-    lacks" would print a falsehood)."""
+    lacks" would print a falsehood). The plan's own refusal is printed the
+    same way, for a fault the file's own check does not see (ORCH-837): a
+    ``[[repo]]`` table where the project is no hub, or a ``factory.toml``
+    that does not load — nothing would be written, so the recovered
+    ``[commands]`` lines stand down and the refusal's sentence stands in
+    their place, as the spec frame's packet does (ORCH-358). Where the plan
+    is pending, every planned row is printed (a member's with its name, C1-3),
+    the top level's ``[commands]`` lines word for word as the recovered
+    reader gives them."""
     if not isinstance(detail, dict) or not _closing_frame(root, cycle):
         return []
     from ..packets import _clip_bytes, _scrub
@@ -328,20 +364,31 @@ def recovered_toolchain(root, cycle, detail) -> list:
             f"- {_clip_bytes(_scrub(f'{key} = {value}', project))}"
             for key, value in answer.get("commands") or []
         ]
-    # ORCH-440: after the [commands] lines, each [paths] line the approval
+    # ORCH-440: after the [commands] lines, each planned line the approval
     # will write, through the plan's one reader and in the spec frame's own
     # form, the plan's note with them — the catch-all's replacement is read
-    # by the person who approves the recovered baseline. The reader answers
-    # a store it cannot read with "refused" and no lines of its own, so the
-    # commands' lines stand alone there; no try of this row's is needed.
+    # by the person who approves the recovered baseline. The top level's
+    # [commands] rows are the recovered reader's lines above, word for word;
+    # the plan's member rows ride with theirs (ORCH-837). Where the plan's
+    # evaluation cannot read the store, the plan's reader folds the
+    # StoreError into its "refused" answer with the store's fault as the
+    # error, so that case prints the refusal's sentence too, as the spec
+    # frame's packet does — the base's commands-alone print for it is
+    # departed from on purpose (co-final-product-65-C1-1, ruling (A)).
     from ..toolchain import planned_lines
-    from .spec import _planned_line
 
     planned = planned_lines(project)
+    pstate = str(planned.get("state", ""))
+    if pstate == "refused" and planned.get("error"):
+        # ORCH-837: the plan is refused for a reason the file's own check
+        # does not see — the sentence in the place of the commands' lines.
+        sentence = refused_at_application(
+            'recovered toolchain', project, planned['error'])
+        return [f"- {sentence}"]
     lines += [
-        f"- {_clip_bytes(_scrub(_planned_line(row), project))}"
+        f"- {_planned_row_line(row, project)}"
         for row in (planned.get("lines") or [])
-        if row.get("table") == "paths"
+        if row.get("repo") or row.get("table") == "paths"
     ]
     return lines
 
