@@ -243,10 +243,49 @@ def classified(root) -> list[str]:
     return _classified(root, project)
 
 
+def _is_file(path) -> bool:
+    """Whether the path stands as a regular file, asked without raising
+    (ORCH-1522; package S3, finding co-final-product-276-C1-3). The same
+    reading the flush's own asks make at
+    :func:`vsdd.state.commits._stands`: an OSError — a state folder that
+    can be listed and not entered, whose search bit is taken away, among
+    the causes — reads as "no file to select", the answer 3.14's
+    ``pathlib.Path.is_file`` gives. Until 3.14 that pathlib ask re-raised
+    the interpreter's PermissionError, and the whole close died in it
+    before the flush's own asks were reached; the ask follows links as
+    ``Path.is_file`` does, so a dangling link reads as "no file to
+    select" too."""
+    import os
+
+    try:
+        return os.path.isfile(str(path))
+    except OSError:
+        return False
+
+
 def _classified(root, project) -> list[str]:
     """The untracked files of the create-only state classes, before any
-    done record is read."""
+    done record is read.
+
+    Every candidate is judged by its real place (ORCH-1525, ruling (L1)):
+    the pass-over resolves the candidate, so a state file reached through
+    a link inside the project is of the state's class, as by the plain
+    spelling. The candidate itself is classed as it is spelled under the
+    resolved root (co-final-product-276-r2-C1-1): the walls' classifier
+    joins that form with the candidate's resolved form, as it does for the
+    plain spelling, so a link inside the state tree keeps the class of the
+    place it stands at instead of falling to its target's classes alone. A
+    candidate whose real place lies outside the state tree — a link out of
+    it, to a place inside the project or outside it — is no file of a
+    state class and is passed over without asking the walls' classifier;
+    the flush's own judgement of a link answers for it (ORCH-1523). Only
+    the link is followed to its place: no target of a link is read, listed
+    or named beyond that."""
+    from pathlib import Path
+
     from ...hooks import paths as hook_paths
+
+    import os
 
     wanted = _create_only_state_classes(project)
     if not wanted:
@@ -255,9 +294,16 @@ def _classified(root, project) -> list[str]:
     in_class: list[str] = []
     for name in _untracked_state_files(root):
         path = factory / name
-        if not path.is_file():
+        if not _is_file(path):
             continue  # a directory entry, or a record of a file now gone
-        classes = hook_paths.classes_of(str(path), project, where=str(root))
+        real = Path(os.path.realpath(str(path)))
+        if not _within(real, factory):
+            continue  # a link out of the state tree: no file of a state class
+        # Classed as the candidate is spelled under the resolved root
+        # (co-final-product-276-r2-C1-1): the classifier joins this form
+        # with the candidate's resolved form, as for the plain spelling.
+        anchored = Path(os.path.realpath(str(root))) / ".factory" / name
+        classes = hook_paths.classes_of(str(anchored), project, where=str(root))
         if wanted & set(classes):
             in_class.append(name)
     return in_class

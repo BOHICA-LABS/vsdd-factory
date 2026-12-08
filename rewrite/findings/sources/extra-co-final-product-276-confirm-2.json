@@ -1,0 +1,22 @@
+[
+  {
+    "id": "co-final-product-276-C2-1",
+    "origin": "co-final-product-276, confirmation",
+    "severity": "major",
+    "where": "next/tests/unit/test_orch_1382_round.py",
+    "problem": "Caused by the fix of co-final-product-276-C1-2. test_close_answers_a_real_refused_folder_like_the_page_says now puts its walled file directly in the 0o444 holdout, where git lists it. It has no guard for the interpreter, so it fails on Python 3.11 to 3.13. Its docstring says it 'pins the page's sentence for 3.14 and later only', but no marker does that. Measured in a clone of the mark f72e87ef, with the same pytest 8.4.2: under 3.11.17 and 3.12.15, 'FAILED tests/unit/test_orch_1382_round.py::test_close_answers_a_real_refused_folder_like_the_page_says', AssertionError {'error': \"flush failed unexpectedly: PermissionError(13, 'Permission denied')\", 'files': [], 'ok': False, 'state': 'failed'} (1 failed, 3 passed). Under 3.14.10 and 3.15.0rc3: 4 passed. The pass-1 form of the test passes under 3.11.17 against the same product. The fixer's own outcome records that this world fails under 3.11.17. The shipped next/.github/workflows/ci.yml runs this file on its floor-Python legs: matrix python ['3.11', '3.15'], part unit-4 = tests/unit/test_[j-r]*.py, on ubuntu-latest and macos-latest. Both 3.11 unit-4 legs of the hosted check go red on the commit that lands. The worker's .venv is 3.14, so the queue's pytest line stays green.",
+    "proposed_resolution": "In next/tests/unit/test_orch_1382_round.py, mark test_close_answers_a_real_refused_folder_like_the_page_says with @pytest.mark.skipif(sys.version_info < (3, 14), reason='named limit H43: the leftovers classifier asks Path.is_file (co-final-product-276-C1-3, package S3)'). Keep the uid-0 skip, the finally and every assertion. Measured in the clone: 3.11.17 and 3.12.15 answer '3 passed, 1 skipped'; 3.14.10 answers '4 passed'. When co-final-product-276-C1-3 lands, its round removes this skip: with row_leftovers.py:258 staged as os.path.isfile(path), the unmarked test passes under 3.11.17 (measured, 4 passed). Do not pin the 3.11 failure as an expected answer.",
+    "packages": ["S2b"],
+    "on_slice_path": true
+  },
+  {
+    "id": "co-final-product-276-C2-2",
+    "origin": "co-final-product-276, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/topics/state-commits.md",
+    "problem": "Caused by the fix. The new sentences of 'What flush does', point 3, give the rest's owner as 'package co-final-product-276-C1-3'. That is a finding id, not a package: rewrite/spec/packages/ has no such file, and the finding names package S3. The three docstrings of next/tests/unit/test_orch_1382_round.py say the same (module docstring 'package co-final-product-276-C1-3', and the docstrings of test_close_commits_its_record_where_the_ask_refuses and test_close_answers_a_real_refused_folder_like_the_page_says). A reader who looks for the package finds nothing.",
+    "proposed_resolution": "In topics/state-commits.md point 3, change 'package co-final-product-276-C1-3' to 'package S3, finding co-final-product-276-C1-3'. Make the same change in the three docstrings of test_orch_1382_round.py. No test is needed: python3 -B rewrite/tools/spec_lint.py stays at 0 problems.",
+    "packages": ["S2b"],
+    "on_slice_path": false
+  }
+]

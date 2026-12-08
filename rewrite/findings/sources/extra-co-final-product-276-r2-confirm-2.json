@@ -1,0 +1,12 @@
+[
+  {
+    "id": "co-final-product-276-r2-C2-1",
+    "origin": "co-final-product-276-r2, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_orch_1382_round.py (test_a_nested_repository_under_analysis_is_no_candidate, its docstring); next/tests/unit/orch_1382_breaks.json (row orch-1525-classified-by-the-spelling, its why)",
+    "problem": "Caused by the fix of co-final-product-276-r2-C1-1. Two texts of the pass say something the code does not do. (1) The docstring of test_a_nested_repository_under_analysis_is_no_candidate says the cell is pinned 'through the real close'. The test only asks the selection (row_leftovers._untracked_state_files and classified). It never calls commits.flush. As the flush stands it could not: git add exits 128 on a nested repository (co-final-product-276-r2-C1-2). (2) The row orch-1525-classified-by-the-spelling was re-anchored to the line classes_of(str(anchored), ...). Its why still says the classification is 'taken back from the candidate's real place (the path resolved as the walls resolve a form)'. It is now taken back from the candidate as spelled under the resolved root. Both tests still turn red on their breaks (measured by hand in an archive export of a91280d4: the row fails test_checkpoint_close_by_the_three_spellings[inlink] and test_a_state_file_through_the_roots_own_link_is_of_the_states_class; 'or os.path.isdir' and 'os.path.exists' in the ask fail the nested-repository test). So only the texts are wrong. Off the path of ordinary use.",
+    "proposed_resolution": "Change texts only; no code changes and no new break. (1) In the docstring of test_a_nested_repository_under_analysis_is_no_candidate, replace 'through the real close' with 'asked of the selection alone; the flush is not asked, because a nested repository makes its git add fail (co-final-product-276-r2-C1-2)'. (2) In next/tests/unit/orch_1382_breaks.json, row orch-1525-classified-by-the-spelling, start its why with 'The classification taken back from the candidate spelled under the resolved root to the spelled path that keeps the root's link'. Keep the rest of the why and its tests.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  }
+]

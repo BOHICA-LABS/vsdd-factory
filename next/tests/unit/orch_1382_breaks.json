@@ -1,0 +1,192 @@
+[
+  {
+    "id": "orch-1382-the-validation-ask-raises",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/commits.py",
+    "old": "    present = [rel for rel in rels if _stands(root / rel)]",
+    "new": "    present = [rel for rel in rels if (root / rel).exists()]",
+    "tests": [
+      "tests/unit/test_orch_1382_round.py::test_close_commits_its_record_where_the_ask_refuses"
+    ],
+    "why": "The validation half's stands-ask handed back to ``Path.exists``, which re-raised every OSError but ENOENT, ENOTDIR, EBADF and ELOOP until 3.14: with the round's stand-in (the ask refusing under the holdout) the PermissionError rises out of ``refused_paths`` and the close answers 'flush failed unexpectedly' having committed nothing, where the round's test pins the close committing its record and leaving the walled file uncommitted."
+  },
+  {
+    "id": "orch-1382-the-staging-ask-raises",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/commits.py",
+    "old": "        existing = [rel for rel in state_rels if _stands(base / rel)]\n        gone = [rel for rel in state_rels if not _stands(base / rel)]",
+    "new": "        existing = [rel for rel in state_rels if (base / rel).exists()]\n        gone = [rel for rel in state_rels if not (base / rel).exists()]",
+    "tests": [
+      "tests/unit/test_orch_1382_round.py::test_close_commits_its_record_where_the_ask_refuses"
+    ],
+    "why": "The staging half's stands-ask (the existing/gone split that decides add against rm --cached) handed back to ``Path.exists``: with the round's stand-in the same PermissionError rises out of ``_flush_locked``'s staging for a changed path behind the wall, and the close dies uncommitted, where the round's test pins the close committing its record."
+  },
+  {
+    "id": "orch-1382-the-ask-does-not-follow-links",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/commits.py",
+    "old": "        return os.path.exists(path)",
+    "new": "        return os.path.lexists(path)",
+    "tests": [
+      "tests/unit/test_orch_1382_round.py::test_flush_leaves_an_untracked_dangling_link_out"
+    ],
+    "why": "The stands-ask handed back to ``os.path.lexists``, the round's first spelling, which does not follow symbolic links: an untracked dangling link under a state folder then stands, is carried to the validators and refused (unreadable, its target gone), and the flush answers ``partial`` with ``ok false`` and 'some changed files stay uncommitted', where the round's test pins the link read as not there to commit — left out with the state committed, on every interpreter (measured on the base d3f18204 under 3.14.10: the lexists ask answers partial, ok false, naming no file)."
+  },
+  {
+    "id": "orch-1522-the-selection-ask-raises",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_leftovers.py",
+    "old": "        if not _is_file(path):\n            continue  # a directory entry, or a record of a file now gone",
+    "new": "        if not path.is_file():\n            continue  # a directory entry, or a record of a file now gone",
+    "tests": [
+      "tests/unit/test_orch_1382_round.py::test_close_commits_its_record_where_the_ask_refuses"
+    ],
+    "why": "The leftovers selection's is-file ask handed back to pathlib's spelling, which re-raised every OSError but ENOENT, ENOTDIR, EBADF and ELOOP until 3.14: with the round's stand-in (the ask refusing under the holdout) the PermissionError rises out of the selection's _classified before the flush's own asks are reached, and the close answers 'flush failed unexpectedly' having committed nothing, where the stand-in test pins the close committing the cycle record and leaving the walled file uncommitted (ORCH-1522; the real-mode test pins the real 0o444 folder, and passes unmarked under 3.11 and 3.12 with the cure)."
+  },
+  {
+    "id": "orch-1525-classified-by-the-spelling",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_leftovers.py",
+    "old": "        classes = hook_paths.classes_of(str(anchored), project, where=str(root))",
+    "new": "        classes = hook_paths.classes_of(str(path), project, where=str(root))",
+    "tests": [
+      "tests/unit/test_orch_1278_linked_root.py::test_checkpoint_close_by_the_three_spellings[inlink]"
+    ],
+    "why": "The classification taken back from the candidate spelled under the resolved root to the spelled path that keeps the root's link: at a project root reached through a link inside itself the spelled path misses the classifier's state branch and falls into the branch that reads a configuration the selection's Project does not carry, and the close answers 'flush failed unexpectedly: AttributeError' — where the reading's turned inlink cell pins the close as the plain spelling closes it (ORCH-1525, ruling E2)."
+  },
+  {
+    "id": "orch-1523-outlink-handed-to-the-classifier",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_leftovers.py",
+    "old": "        real = Path(os.path.realpath(str(path)))\n        if not _within(real, factory):\n            continue  # a link out of the state tree: no file of a state class",
+    "new": "        real = Path(os.path.realpath(str(path)))",
+    "tests": [
+      "tests/unit/test_orch_1382_round.py::test_close_passes_a_link_out_of_the_state_tree_over"
+    ],
+    "why": "The pass-over taken out, so a candidate whose real place lies outside the state tree (a link out of it, to a place inside the project or outside it) is handed to the walls' classifier again: the destination's own form falls into the branch that reads a configuration, and the close answers 'flush failed unexpectedly: AttributeError' — where the test pins the close committing the checkpoint's record, leaving the link uncommitted, and saying so in the flush's own sentence (ORCH-1523; measured on the base: the link world answers partial, the link refused by the artifact-kind check, no mode-120000 file in any head commit)."
+  },
+  {
+    "id": "orch-1523-bounded-by-the-project-root",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_leftovers.py",
+    "old": "        if not _within(real, factory):",
+    "new": "        if not _within(real, root):",
+    "tests": [
+      "tests/unit/test_orch_1382_round.py::test_close_passes_a_link_out_of_the_state_tree_over"
+    ],
+    "why": "The pass-over bounded by the project instead of the state tree: a link whose real place lies inside the project but outside the state tree — the test's ../../notes-beside.md world and its .factory-sibling/x.md world — is then handed to the walls' classifier, whose destination form falls into the branch that reads a configuration, and the close answers 'flush failed unexpectedly: AttributeError' — where the test pins the close committing the checkpoint's record and leaving each link uncommitted (ORCH-1523, r2-C1-1's amendment: the in-project link is spelled ../../notes-beside.md and the sibling world stands)."
+  },
+  {
+    "id": "orch-1523-compared-by-text",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_leftovers.py",
+    "old": "        if not _within(real, factory):",
+    "new": "        if not str(real).startswith(str(factory.resolve())):",
+    "tests": [
+      "tests/unit/test_orch_1382_round.py::test_close_passes_a_link_out_of_the_state_tree_over"
+    ],
+    "why": "The places compared by text instead of by path: a folder beside the state folder whose name begins with the state folder's (.factory-sibling, the test's sib.md link into it) then reads as inside the state tree, its candidate is handed to the walls' classifier, and the close answers 'flush failed unexpectedly: AttributeError' — where the test pins the close committing the checkpoint's record and leaving the link uncommitted (ORCH-1523)."
+  },
+  {
+    "id": "orch-1525-inside-passed-over-through-the-root-link",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_leftovers.py",
+    "old": "        if not _within(real, factory):",
+    "new": "        if not str(real).startswith(str(factory) + os.sep):",
+    "tests": [
+      "tests/unit/test_orch_1382_round.py::test_a_state_file_through_the_roots_own_link_is_of_the_states_class"
+    ],
+    "why": "Every candidate whose real place is compared against the state folder spelled with the root's link is passed over: at a project root reached through a link inside itself the resolved real place never carries that spelling, the classing answers empty, the flush judges the leftover itself and answers partial, ok false, naming it unknown_artifact_path — where the test pins the selection answering both spellings alike (classified ['analysis/leftover.md'] by the linked root and by the plain one) and the close committing by the linked spelling (ORCH-1525, r2's amendment: the world holds an untracked create-only file)."
+  },
+  {
+    "id": "r2-c1-1-classed-by-the-target-alone",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_leftovers.py",
+    "old": "        classes = hook_paths.classes_of(str(anchored), project, where=str(root))",
+    "new": "        classes = hook_paths.classes_of(str(real), project, where=str(root))",
+    "tests": [
+      "tests/unit/test_orch_1382_round.py::test_a_link_inside_the_state_tree_keeps_the_class_of_its_place"
+    ],
+    "why": "The candidate classed by its link's target alone: an untracked link standing under .factory/analysis that leads to another file of the state tree loses the analysis class (the target's classes are not the analysis class), so it is no longer set aside or left out of the flush, the flush judges the link itself and refuses it, and the close fails — where the test pins the link in the selection's answer (classified ['analysis/alink.md'] with the target ../.gitignore) and the flush committed with the link left (co-final-product-276-r2-C1-1, measured through the real bin/vsdd: exit 1, ok false, 'some changed files stay uncommitted')."
+  },
+  {
+    "id": "r2-c1-1-ask-follows-no-link",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_leftovers.py",
+    "old": "        return os.path.isfile(str(path))",
+    "new": "        return os.path.isfile(str(path)) and not os.path.islink(str(path))",
+    "tests": [
+      "tests/unit/test_orch_1382_round.py::test_a_link_to_a_state_file_is_selected_beside_its_target"
+    ],
+    "why": "The selection's is-file ask made to follow no link: a link whose target is a file of the state tree then reads as no file to select and is dropped before the classing, so the selection no longer answers the link beside its target — where the test pins specs/slink.md (target ../analysis/new.md) and analysis/new.md both in the selection's answer (co-final-product-276-r2-C1-1, cell ii)."
+  },
+  {
+    "id": "r2-c1-1-ask-takes-a-folder-for-a-file",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_leftovers.py",
+    "old": "        return os.path.isfile(str(path))",
+    "new": "        return os.path.isfile(str(path)) or os.path.isdir(str(path))",
+    "tests": [
+      "tests/unit/test_orch_1382_round.py::test_a_nested_repository_under_analysis_is_no_candidate"
+    ],
+    "why": "The selection's is-file ask made to answer True for a folder: an untracked nested repository under .factory/analysis then passes the ask, is classed in the analysis class, and is taken for a leftover of the set-aside — where the test pins the folder in no class the set-aside takes (classified []; co-final-product-276-r2-C1-1, cell iii; the gap itself is the base's own semantics, the row keeps it watched)."
+  },
+  {
+    "id": "r2-ask-takes-a-dangling-link-for-a-file",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_leftovers.py",
+    "old": "        return os.path.isfile(str(path))",
+    "new": "        return os.path.lexists(str(path)) and not os.path.isdir(str(path))",
+    "tests": [
+      "tests/unit/test_orch_1382_round.py::test_a_dangling_link_under_analysis_is_no_candidate"
+    ],
+    "why": "The selection's is-file ask made to take a link for a file whether or not it leads anywhere: a dangling link under .factory/analysis then stands in the analysis class and the selection answers it (measured); read from the code and not run: the survey's row moves what the selection answers, and a whole flush leaves it out \u2014 where the test pins the selection's answer empty for it (ORCH-1522: the ask follows links, as Path.is_file does)."
+  },
+  {
+    "id": "r2-ask-takes-only-a-file-the-caller-may-read",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_leftovers.py",
+    "old": "        return os.path.isfile(str(path))",
+    "new": "        return os.path.isfile(str(path)) and os.access(str(path), os.R_OK)",
+    "tests": [
+      "tests/unit/test_orch_1382_round.py::test_an_unreadable_leftover_under_analysis_is_selected"
+    ],
+    "why": "The selection's is-file ask made to take only a file the caller may read (the mode; the repair's reviewer, break E1): an untracked analysis file of mode 0 is then passed over and the flush refuses it as unreadable \u2014 where the test pins it selected and the flush committed. Measured through the real checkpoint with the break laid: exit 1, ok false, where the base and this unit exit 0, ok true."
+  },
+  {
+    "id": "r2-ask-takes-only-a-file-of-one-name",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_leftovers.py",
+    "old": "        return os.path.isfile(str(path))",
+    "new": "        return os.path.isfile(str(path)) and os.stat(str(path)).st_nlink == 1",
+    "tests": [
+      "tests/unit/test_orch_1382_round.py::test_a_leftover_of_two_names_under_analysis_is_selected"
+    ],
+    "why": "The selection's is-file ask made to take only a file of one name (the link count; the repair's reviewer, break E2): an untracked analysis file with a hard link beside it is then passed over by both names \u2014 where the test pins both selected and the flush committed. Measured through the real checkpoint with the break laid: exit 1, ok false, where the base and this unit exit 0, ok true."
+  },
+  {
+    "id": "r2-ask-takes-only-a-file-that-holds-a-byte",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_leftovers.py",
+    "old": "        return os.path.isfile(str(path))",
+    "new": "        return os.path.isfile(str(path)) and os.path.getsize(str(path)) > 0",
+    "tests": [
+      "tests/unit/test_orch_1382_round.py::test_a_leftover_is_selected_whatever_its_mode_size_age_and_name"
+    ],
+    "why": "The selection's is-file ask made to take only a file that is not empty (the size): an empty untracked analysis file is then passed over \u2014 where the test pins it selected among the eleven and the flush committed. Measured through the real checkpoint with the break laid: exit 1, ok false, where the base and this unit exit 0, ok true."
+  },
+  {
+    "id": "r2-ask-takes-only-the-callers-own-file",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_leftovers.py",
+    "old": "        return os.path.isfile(str(path))",
+    "new": "        return os.path.isfile(str(path)) and os.stat(str(path)).st_uid == os.getuid()",
+    "tests": [
+      "tests/unit/test_orch_1382_round.py::test_a_leftover_is_selected_whatever_a_record_no_test_can_make_says"
+    ],
+    "why": "The selection's is-file ask made to take only a file the caller owns (the owner): where the record os.stat answers for the leftover is staged with another owner the selection then answers empty \u2014 where the test pins it selected. No real close was played for it: the worker cannot make a file of another owner."
+  },
+  {
+    "id": "r2-ask-takes-only-a-file-changed-in-the-last-day",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_leftovers.py",
+    "old": "        return os.path.isfile(str(path))",
+    "new": "        return os.path.isfile(str(path)) and __import__(\"time\").time() - os.path.getmtime(str(path)) < 86400",
+    "tests": [
+      "tests/unit/test_orch_1382_round.py::test_a_leftover_is_selected_whatever_its_mode_size_age_and_name"
+    ],
+    "why": "The selection's is-file ask made to take only a file changed in the last day (the age): an untracked analysis file last changed in 2001 is then passed over \u2014 where the test pins it selected among the eleven and the flush committed. Measured through the real checkpoint with the break laid: exit 1, ok false, where the base and this unit exit 0, ok true."
+  },
+  {
+    "id": "r2-ask-takes-only-an-ascii-name",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_leftovers.py",
+    "old": "        return os.path.isfile(str(path))",
+    "new": "        return os.path.isfile(str(path)) and os.path.basename(str(path)).isascii()",
+    "tests": [
+      "tests/unit/test_orch_1382_round.py::test_a_leftover_is_selected_whatever_its_mode_size_age_and_name"
+    ],
+    "why": "The selection's is-file ask made to take only a name inside ASCII (the name): an untracked analysis file of a name outside it is then passed over \u2014 where the test pins it selected among the eleven and the flush committed. Measured through the real checkpoint with the break laid: exit 1, ok false, where the base and this unit exit 0, ok true."
+  }
+]

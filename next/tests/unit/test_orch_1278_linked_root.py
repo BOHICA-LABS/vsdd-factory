@@ -53,6 +53,13 @@ configuration tolerantly (``path_class`` already accepts ``config=None``
 and loads it itself); either would move exactly the five closing worlds'
 inlink cells from exit 1 to the plain spelling's close, and no cell of the
 plain path or of a link beside the project.
+
+Turned by the pass co-final-product-276-r2 (ruling E2 on ORCH-1525, one
+rule at the selection, no line of the classifier): the leftovers' selection
+classes each candidate by its real place, so the closing worlds' inlink
+cells close as the plain spelling does and the pinned raising function is
+no longer reached — its test below keeps pinning the raise it still makes
+for a project with no configuration.
 """
 
 from __future__ import annotations
@@ -98,13 +105,12 @@ def test_checkpoint_close_by_the_three_spellings(tmp_path: Path,
                                                  spelling: str) -> None:
     """Through the real commands, one world per spelling (ORCH-1278, as
     measured on da156b3c at a hub by the r5 play and here in a single
-    project, remeasured in a single project on 2026-12-08): the plain
-    path and a link beside the project close the checkpoint (exit 0,
-    ``ok: true``, an empty error, ``status: done``); the link INSIDE the
-    project answers exit 1, ``ok: false``, the flush-failed
-    AttributeError and ``status: done`` — the run does not close, and
-    the single-project cell answers the hub's answer exactly. The
-    inlink status is pinned as measured on this base, not as right."""
+    project, remeasured in a single project on 2026-12-08; the inlink cell
+    turned by co-final-product-276-r2, ruling E2 on ORCH-1525): every
+    spelling closes the checkpoint (exit 0, ``ok: true``, an empty error,
+    ``status: done``) — the plain path, a link beside the project and the
+    link INSIDE the project alike, the inside link by the selection's
+    real-place classification."""
     spelled, run_id, key = _open_spelled(tmp_path, f"inlink-{spelling}",
                                          spelling)
     code, out, err = spp.vsdd(spelled, "checkpoint", "ingest", "--run",
@@ -114,20 +120,10 @@ def test_checkpoint_close_by_the_three_spellings(tmp_path: Path,
         closed = json.loads(out)
     except ValueError:
         closed = {}
-    if spelling == "inlink":
-        assert code == 1, (code, out, err)
-        assert closed["ok"] is False, closed
-        assert closed["error"].startswith(_FLUSH_FAILED_PREFIX), closed
-        assert _ATTRIBUTE_ERROR_TEXT in closed["error"], closed
-        # ORCH-1278: the status pinned as measured on da156b3c (done at
-        # the hub and in a single project alike, on every run), not as
-        # right.
-        assert closed["status"] == "done", closed
-    else:
-        assert code == 0, (out, err)
-        assert closed["ok"] is True, closed
-        assert closed["error"] == "", closed
-        assert closed["status"] == "done", closed
+    assert code == 0, (code, out, err)
+    assert closed["ok"] is True, closed
+    assert closed["error"] == "", closed
+    assert closed["status"] == "done", closed
 
 
 def test_the_raising_function_and_the_plain_contrast(tmp_path: Path) -> None:
@@ -137,7 +133,22 @@ def test_the_raising_function_and_the_plain_contrast(tmp_path: Path) -> None:
     'config'")`` — the exception ``_product_classes`` raises and the
     flush's blanket handler wraps; with the project detected from the
     plain spelling the same question answers ``('control',)`` without
-    touching the attribute."""
+    touching the attribute.
+
+    Where the classifier's own question ``vsdd.hooks.paths._folds`` answers
+    yes at the root, the classifier respells every form on disk below the
+    root, re-rooting it at its first ancestor that is the same file as the
+    resolved root, which ``<root>/inlink`` is: the link-spelled form
+    becomes the plain one and the same question answers ``('control',)``
+    with no raise. ORCH-1628: on the one hosted macOS leg that ran this
+    file (unit-4, Python 3.11) this test read ``DID NOT RAISE`` and the
+    inlink close completed, the two answers of such a disk; what the
+    question answers on macOS is read from those two, not measured. Both
+    answers are asked here on every disk: the one the disk gives, and the
+    respelled one with that question staged to answer yes."""
+    import os
+
+    from vsdd.hooks import paths as hook_paths
     from vsdd.hooks.paths import classes_of
     from vsdd.project import detect
 
@@ -157,11 +168,26 @@ def test_the_raising_function_and_the_plain_contrast(tmp_path: Path) -> None:
     link.symlink_to(".")
     link_project = detect(link)
     assert link_project is not None
-    with pytest.raises(AttributeError) as exc_info:
-        classes_of(str(link / ".factory" / "cycles" / "_standing" / "units"
-                       / "ingest.libfoo.json"),
-                   link_project, where=str(link))
-    assert _ATTRIBUTE_ERROR_TEXT in str(exc_info.value)
+    spelled = str(link / ".factory" / "cycles" / "_standing" / "units"
+                  / "ingest.libfoo.json")
+    if hook_paths._folds(Path(os.path.realpath(root))):
+        # the question answers yes here: the respelled form is the plain one
+        assert classes_of(spelled, link_project, where=str(link)) == (
+            "control",
+        )
+    else:
+        with pytest.raises(AttributeError) as exc_info:
+            classes_of(spelled, link_project, where=str(link))
+        assert _ATTRIBUTE_ERROR_TEXT in str(exc_info.value)
+
+    # the respelled answer, asked on every disk: the classifier's own
+    # question staged to answer yes (what the hosted macOS leg's two
+    # answers show; the question's own answer was not measured there)
+    with pytest.MonkeyPatch.context() as staged:
+        staged.setattr(hook_paths, "_folds", lambda _root: True)
+        assert classes_of(spelled, link_project, where=str(link)) == (
+            "control",
+        )
 
 
 def test_the_root_is_handed_on_unresolved(tmp_path: Path) -> None:

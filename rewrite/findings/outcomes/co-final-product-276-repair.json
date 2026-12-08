@@ -1,0 +1,14 @@
+[
+ {
+  "id": "co-final-product-276-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "A tests-only repair by the fork that took the round's report (00:55 on 2026-12-08), marked co-final-product-276-repair, to be confirmed by an independent reviewer before any seal. The real-mode test test_close_answers_a_real_refused_folder_like_the_page_says is marked `@pytest.mark.skipif(sys.version_info < (3, 14), reason=...)` (the reason names the limit H43, the leftovers selection's ask in state/surveys/row_leftovers.py::_classified, package S3 and the finding co-final-product-276-C1-3); `import sys` and `import pytest` stand at the file's head for it. No assertion moved, the uid-0 skip and the finally are kept. RED FIRST, measured on a git-archive export of the round's last mark f72e87efa0d21cdb7535c83e1704822726350260 with the unit's own pytest on PYTHONPATH and a real interpreter: 3.11.17: 1 failed, 3 passed; 3.12.15: 1 failed, 3 passed (the real-mode test: `flush failed unexpectedly: PermissionError(13, 'Permission denied')`, state failed where committed is asserted); 3.15.0rc3: 4 passed. WITH THE REPAIR on the same export: 3.11.17 and 3.12.15: 3 passed, 1 skipped; 3.14.10 and 3.15.0rc3: 4 passed. The failure under the floor interpreters is not pinned as an expected answer. NO BREAK ROW IS ADDED AND NONE CAN HOLD IT: the marker is true on the queue's interpreter (3.14), where the test passes with it and without it; what holds it is the hosted run's 3.11 legs (part unit-4), which read the mark's file red and the repair's file skipped. The round of ORCH-1278's cure, which hardens the classifier's ask, takes the marker out again (the test then passes under 3.11.17 unmarked: measured with that line staged).",
+  "where": "next/tests/unit/test_orch_1382_round.py (the marker above test_close_answers_a_real_refused_folder_like_the_page_says; two import lines)"
+ },
+ {
+  "id": "co-final-product-276-C2-2",
+  "outcome": "partial",
+  "what_was_done": "The test file's half, by the same repair: the three docstrings (the module's, test_close_commits_its_record_where_the_ask_refuses, test_close_answers_a_real_refused_folder_like_the_page_says) say `package S3, finding co-final-product-276-C1-3` where they said `package co-final-product-276-C1-3`; the real-mode test's docstring says that it is skipped below 3.14 by its marker. THE PAGE'S HALF IS LEFT (rewrite/spec/topics/state-commits.md, 'What flush does', point 3: `package co-final-product-276-C1-3`): a page is no test file, and the round that hardens the classifier's ask rewrites that sentence whole.",
+  "where": "next/tests/unit/test_orch_1382_round.py (three docstrings); left: rewrite/spec/topics/state-commits.md point 3"
+ }
+]

@@ -1,0 +1,32 @@
+[
+  {
+    "id": "co-final-product-276-C1-1",
+    "origin": "co-final-product-276, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/commits.py",
+    "problem": "Caused by the fix. ::_stands asks os.path.lexists. Path.exists, the base's ask, follows a link, and so does 3.14's Path.exists (os.path.exists); lexists does not, so a dangling symbolic link now 'stands'. The flush's answer changes on every interpreter. Measured on 3.14.10 through commits.flush in make_project worlds, base d3f18204 against mark 97f4f7fb, one untracked link to a missing target each: '.factory/specs/dangling.md' and '.factory/analysis/dangling.md' give base committed, ok true, link left out; mark partial, ok false, 'some changed files stay uncommitted' with no file named (the row is silenced as a link), rejected 'unreadable ... [Errno 2]'. '.factory/dangling-top' gives base: nothing committed; mark: the dangling link committed to the state branch ('dangling-top' tracked as mode 120000). A tracked link whose target is gone is committed by both. The docstring of _stands and the comments at refused_paths and _flush_locked say the ask gives 'the answer 3.14's Path.exists gives', which is untrue for a link. No test pins a link's answer, and the fixer's account does not report the change.",
+    "proposed_resolution": "Keep the base's link answers. In ::_stands ask os.path.exists(path) in the same try: it follows links, never raises on 3.11 and later, and is exactly 3.14's Path.exists. Re-point the stand-in of tests/unit/test_orch_1382_round.py::test_close_commits_its_record_where_the_ask_refuses from os.path.lexists to os.path.exists (or os.stat). Add a test in that file: an untracked dangling link under .factory/specs is left out and the flush answers committed with ok true. Add a break row in orch_1382_breaks.json that turns the ask back to os.path.lexists. If lexists is wanted instead, write the link answers into topics/state-commits.md point 3, pin each with a test, and correct the docstring and comments.",
+    "packages": ["S2b"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-276-C1-2",
+    "origin": "co-final-product-276, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_orch_1382_round.py",
+    "problem": "Caused by the fix's tests. test_close_answers_a_real_refused_folder_like_the_page_says puts its walled file at .factory/holdout/evaluations/c1/u-1.json, two folders below the folder set to 0o444. git status cannot descend there, so changed_paths never lists the file (measured under 3.11.17: with holdout at 0o444, changed_paths lists '.factory/holdout/direct.json' and not the deeper file). The flush never asks about it. The test is green on the base under 3.11.17 (measured with the base's commits.py in a clone), where the finding's fault stands. It cannot fail for the fault, yet its docstring and the module docstring say it pins the page's sentence for a folder that can be listed and not entered. With the file directly in the 0o444 folder, the flush still dies under 3.11.17 on the mark (measured). The stand-in test stages Path.exists and os.path.lexists only, not Path.is_file (the leftovers classifier's ask, which raises first under 3.11 to 3.13). So it is green on the mark while the real flush under 3.11 dies, and its docstring 'the floor interpreter's answer staged' claims more than it stages.",
+    "proposed_resolution": "Put the real-mode test's walled file where git lists it: directly in the 0o444 folder, or the e7 layout (holdout/evaluations/c1 at 0o444 holding u-1.json). Keep the uid-0 skip and the mode given back in the finally. It then pins the page's sentence on 3.14 and later. Narrow both docstrings to what each test stages. Once co-final-product-276-C1-3 lands, add Path.is_file to the stand-in's refusing asks so that the stand-in test covers the leftovers selection too.",
+    "packages": ["S2b"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-276-C1-3",
+    "origin": "co-final-product-276, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_leftovers.py",
+    "problem": "Not caused by this round. It is the rest of ORCH-1382, in a file outside the round's lines. ::_classified (line 258, 'if not path.is_file():'), reached from commits.py::_flush_locked through candidates/_candidates for every whole flush, raises PermissionError under Python 3.11 to 3.13 for an untracked state file that git lists inside a folder that can be listed and not entered. On those versions Path.is_file re-raises every OSError but ENOENT, ENOTDIR, EBADF and ELOOP. The close then answers 'flush failed unexpectedly: PermissionError(13, ...)' and commits nothing. Measured through the real bin/vsdd under 3.11.17 on the mark 97f4f7fb, walls worlds e1 and e7 (traceback ends at row_leftovers.py:258). With that one ask staged as os.path.isfile(path) in a scratch clone, the close under 3.11.17 commits 'factory: checkpoint spec' in e0, e1, e4 and e7 and answers byte for byte what 3.14.10 answers.",
+    "proposed_resolution": "In row_leftovers.py::_classified replace 'if not path.is_file():' with 'if not os.path.isfile(path):'. os.path.isfile never raises and is what 3.14's Path.is_file asks, so a refused path reads as not there and is left in the selection's other half. Add a test through vsdd.state.commits.flush in a project whose create-only state classes are not empty, with an untracked file directly in .factory/holdout at 0o444 and Path.is_file staged to raise PermissionError under the holdout (3.11's spelling): the cycle record is committed and the walled file is left uncommitted. Add a break row that restores 'path.is_file()'. When it lands, the page sentence of topics/state-commits.md point 3 holds on every interpreter and the named limit H43 leaves the list.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  }
+]

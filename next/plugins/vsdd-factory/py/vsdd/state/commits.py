@@ -19,6 +19,7 @@ flush run from a hook is not sandboxed.
 from __future__ import annotations
 
 import json
+import os
 import shlex
 import stat
 import time
@@ -266,8 +267,11 @@ def _flush_locked(root: Path, reason: str, *, run: str, paths=None) -> dict:
         # A path gone from the worktree is staged with rm --cached: add -A
         # refuses a path that is in neither the worktree nor the index, which
         # a deletion staged by a killed flush (or by an earlier flush) is.
-        existing = [rel for rel in state_rels if (base / rel).exists()]
-        gone = [rel for rel in state_rels if not (base / rel).exists()]
+        # The stands-ask never raises (ORCH-1382): a path behind a folder
+        # that can be listed and not entered goes to the gone half — left
+        # uncommitted, the answer every interpreter gives.
+        existing = [rel for rel in state_rels if _stands(base / rel)]
+        gone = [rel for rel in state_rels if not _stands(base / rel)]
         # A path under local/ that the index already holds is staged alone
         # with -f (co-spec-delivery-team-C1-1): git refuses an ignored path
         # otherwise, and with team use off the whole flush failed with it,
@@ -365,6 +369,29 @@ def _flush_locked(root: Path, reason: str, *, run: str, paths=None) -> dict:
         return _failure(str(exc), exc.stderr)
 
 
+def _stands(path: Path) -> bool:
+    """Whether a changed path stands, asked without raising (ORCH-1382).
+    The ask is ``os.path.exists`` in a try, where ``pathlib.Path.exists``
+    re-raised every OSError but ENOENT, ENOTDIR, EBADF and ELOOP until
+    3.14: an OSError — a state folder that can be listed and not entered,
+    whose search bit is taken away, among the causes — reads as "not there
+    to commit", the answer 3.14's ``Path.exists`` gives, and the path is
+    left uncommitted. The ask follows symbolic links as ``Path.exists``
+    does (``os.path.lexists``, the round's first spelling, did not): a
+    dangling link reads as "not there to commit" too, on every
+    interpreter. On 3.11 to 3.13 the old pathlib ask made the whole flush
+    die with the interpreter's ``PermissionError`` and commit nothing,
+    where the page's sentence (topics/state-commits.md, "What flush
+    does", point 3) has the checkpoint's own record committed. The
+    leftovers selection makes the same reading for its own is-file ask
+    (``vsdd.state.surveys.row_leftovers._is_file``, ORCH-1522): one
+    reading, two homes, neither importing the other."""
+    try:
+        return os.path.exists(path)
+    except OSError:
+        return False
+
+
 def refused_paths(root: Path, rels, cfg) -> dict[str, list[str]]:
     """The changed files the flush refuses, each with its reasons (one home
     for the flush's whole per-file refusal, co-final-product-43-r2-C1-1):
@@ -391,7 +418,10 @@ def refused_paths(root: Path, rels, cfg) -> dict[str, list[str]]:
                 problems.setdefault(rel, []).append(f"local_path: {local_part}")
     # Only the changed files are checked (PL3-3), and never a deleted one: a
     # deletion has no text to judge, and capping it would stat a missing file.
-    present = [rel for rel in rels if (root / rel).exists()]
+    # The stands-ask never raises (ORCH-1382): a changed file behind a folder
+    # that can be listed and not entered reads as absent to commit, never as
+    # the interpreter's PermissionError.
+    present = [rel for rel in rels if _stands(root / rel)]
     for problem in check_paths(root, present, config=cfg, references=False):
         if problem.severity == "error":
             problems.setdefault(problem.rel, []).append(f"{problem.code}: {problem.message}")
