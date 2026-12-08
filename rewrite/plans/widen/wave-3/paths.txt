@@ -9127,3 +9127,23 @@ co-final-product-335  hunk rewrite/spec/commands/env-start.md
 # A path line owed by co-final-product-333 only if its further pass is ruled with (prop Y2) (the report's fork, 2026-12-08), in add_paths.py's form: python3 -B U/.orch/add_paths.py 3 U/.orch/co-final-product-333-join/paths-owed-only-under-the-ruling-of-the-second-pass.txt
 # THE LANDED TABLE OF ANOTHER ROUND WHOSE ROW THE UNIT'S SECOND PASS LEFT UNABLE TO APPLY (co-final-product-333-C2-1: fix_review_data_breaks.json::rider-used; its `old` alone is anchored again). Nobody holds the table (holders_of.py at 13:04 on 2026-12-08: no worktree changes it and no path line of a unit that stands or is to be cut names it).
 co-final-product-333  hunk next/tests/unit/fix_review_data_breaks.json
+
+# The round co-final-product-340 (2026-12-08; a last round of the close-out, cut from the stack's top): what the record left to the close-out in product files and their tests: two method texts on the path of a real ingest and of a project with flags on, the copy reader of the launch record, the lint of the test plugins, and the entries their holders have freed.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+co-final-product-340  own  rewrite/findings/outcomes/co-final-product-340*.json
+co-final-product-340  own  next/tests/unit/test_co_final_product_340_round.py
+co-final-product-340  own  next/tests/unit/co_final_product_340_breaks.json
+co-final-product-340  hunk next/tests/hooks/test_fix_commit_trailer_spellings.py
+co-final-product-340  hunk next/tests/hooks/fix_commit_trailer_spellings_breaks.json
+
+# The round co-final-product-350 (2026-12-08; a last round of the close-out, cut from the stack's top): what the record left to the close-out in product files and their tests: two method texts on the path of a real ingest and of a project with flags on, the copy reader of the launch record, the lint of the test plugins, and the entries their holders have freed.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+co-final-product-350  own  rewrite/findings/outcomes/co-final-product-350*.json
+co-final-product-350  own  next/tests/unit/test_co_final_product_350_round.py
+co-final-product-350  own  next/tests/unit/co_final_product_350_breaks.json
+co-final-product-350  hunk next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py
+co-final-product-350  hunk next/tests/hooks/test_fix_holdout_git_wall.py
+co-final-product-350  hunk next/tests/hooks/fix_holdout_git_wall_cases.json
+co-final-product-350  hunk next/tests/hooks/fix_holdout_git_wall_breaks.json
+co-final-product-350  hunk next/tests/hooks/cases/ordinary-commands.toml
+co-final-product-350  hunk rewrite/spec/topics/git-wall.md
