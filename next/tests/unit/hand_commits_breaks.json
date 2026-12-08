@@ -414,16 +414,6 @@
   "why": "The one broad except of the unit is the survey row's _notice (5.1, WR-hand-commits-1-6 part 4b): a broad handler in the library swallows errors that are a red to be read."
  },
  {
-  "id": "hc-refused-notutf8",
-  "file": "next/plugins/vsdd-factory/py/vsdd/state/handcommits.py",
-  "old": "    except (StoreError, OSError, ValueError):\n        return \"\"",
-  "new": "    except (StoreError, OSError):\n        return \"\"",
-  "tests": [
-   "tests/unit/test_hand_commits_rows.py::test_another_run_s_refusal_opens_nothing"
-  ],
-  "why": "Bytes that are not utf-8 raise UnicodeDecodeError, a ValueError the store's read lets through (widen-hand-commits-1-r2-C1-1): without the member the wave checkpoint dies on a corrupt note instead of answering no decision (5.1 row 7)."
- },
- {
   "id": "hc-refused-broad-tuple",
   "file": "next/plugins/vsdd-factory/py/vsdd/state/handcommits.py",
   "old": "    except (StoreError, OSError, ValueError):\n        return \"\"",
@@ -769,6 +759,36 @@
    "tests/unit/test_hand_commits_gates.py::test_wave_lists_the_teammates_commit"
   ],
   "why": "D7: each patch is written beside the subject's evidence; written in the _hand folder's own place, the subject's evidence folder holds no patch and every reader of the evidence is misled."
+ },
+ {
+  "id": "hc-write-patch-notutf8-strict",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/handcommits.py",
+  "old": "        try:\n            diff = raw.decode(\"utf-8\")\n        except UnicodeDecodeError:\n            # Not UTF-8 (a Latin-1 legacy source, a cp1252 fixture): the\n            # strict text write raised here (co-final-product-47-C1-1), so\n            # git's bytes are kept, one final newline off \u2014 the form\n            # gates/diffpatch.py writes (WB-flags-core-7's rule).\n            body = raw[:-1] if raw.endswith(b\"\\n\") else raw\n        else:\n            # The text reader's own rule (WB-flags-core-7): every \\r\\n and\n            # every lone \\r a \\n, one final newline off \u2014 git()'s answer\n            # again, so the file is byte for byte the strict encode's.\n            diff = diff.replace(\"\\r\\n\", \"\\n\").replace(\"\\r\", \"\\n\")\n            if diff.endswith(\"\\n\"):\n                diff = diff[:-1]\n            body = diff.encode(\"utf-8\")",
+  "new": "        text = raw.decode(\"utf-8\", \"surrogateescape\")\n        text = text.replace(\"\\r\\n\", \"\\n\").replace(\"\\r\", \"\\n\")\n        if text.endswith(\"\\n\"):\n            text = text[:-1]\n        body = text.encode(\"utf-8\")",
+  "tests": [
+   "tests/unit/test_hand_commits_list.py::test_patch_of_a_diff_that_is_not_utf8"
+  ],
+  "why": "A diff that is not utf-8 dies in the strict encode (co-final-product-47-C1-1): kept as git's bytes, one final newline off, the listing with evidence, entry and unit_items(write=True) answer what a utf-8 commit gets; the text read and the strict encode back, the writer raises UnicodeEncodeError where the listing must answer unmeasured."
+ },
+ {
+  "id": "hc-write-patch-cr-rule",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/handcommits.py",
+  "old": "            diff = diff.replace(\"\\r\\n\", \"\\n\").replace(\"\\r\", \"\\n\")\n",
+  "new": "",
+  "tests": [
+   "tests/unit/test_hand_commits_list.py::test_patch_of_a_diff_that_is_not_utf8"
+  ],
+  "why": "A UTF-8 diff that carries carriage returns is written as the text reader answers it, every \\r\\n and lone \\r a \\n (WB-flags-core-7's rule; co-final-product-232-C1-1): without the rule the patch keeps git's CR bytes and is no longer byte for byte the strict encode's file."
+ },
+ {
+  "id": "hc-write-patch-head-lines-utf8-strict",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/handcommits.py",
+  "old": "head_lines.encode(\"utf-8\", \"surrogateescape\")",
+  "new": "head_lines.encode(\"utf-8\")",
+  "tests": [
+   "tests/unit/test_hand_commits_list.py::test_patch_head_lines_in_the_log_output_encoding"
+  ],
+  "why": "A repository whose i18n.logOutputEncoding is not UTF-8 puts bytes in the head lines that only the surrogate escape survives (an ISO-8859-1 author name; co-final-product-232-C1-1): the strict encode raises UnicodeEncodeError where the listing with evidence must answer listed."
  },
  {
   "id": "hc5-git-at-gone",

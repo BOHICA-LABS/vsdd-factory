@@ -45,7 +45,7 @@ from pathlib import Path
 
 from ..config import ConfigError
 from .digests import COMMIT_ID_RE
-from .gitrun import GitError, git
+from .gitrun import GitError, git, git_bytes
 from .store import StoreError, root_of
 
 __all__: list[str] = []
@@ -1479,11 +1479,19 @@ def _write_patch(root, commit: str, evidence: str, git_at=None) -> str:
     """The commit's patch, in the subject's evidence folder (D7, T5): the
     commit, author, date and subject lines, then the diff against the
     first parent — ``diff-tree --root`` for a commit with none — by
-    rename. ``git_at`` names the tree the git reads run in. A patch the
-    folder already holds is kept: every write of one commit's patch has
-    the same bytes (the id, author and content are the commit's), so the
-    listing's write and the entry's read agree and each patch is written
-    once. Answers the path."""
+    rename. The diff is read as bytes once (plan D11): one that decodes
+    as UTF-8 is written as the text reader answers it, byte for byte the
+    strict encode's file; one that does not is git's bytes, one final
+    newline off, as :func:`gates.diffpatch.write_patch` writes (finding
+    co-final-product-47-C1-1). The head lines are the text reader's
+    answer and encode with ``'utf-8', 'surrogateescape'``: a repository
+    whose ``i18n.logOutputEncoding`` is not UTF-8 keeps the author's
+    bytes, where the strict encode would raise (finding
+    co-final-product-232-C1-1). ``git_at`` names the tree the git reads
+    run in. A patch the folder already holds is kept: every write of one
+    commit's patch has the same bytes (the id, author and content are the
+    commit's), so the listing's write and the entry's read agree and each
+    patch is written once. Answers the path."""
     from .gate_evidence import evidence_dir
     from .store import write_via_tmp
 
@@ -1495,14 +1503,31 @@ def _write_patch(root, commit: str, evidence: str, git_at=None) -> str:
                      "commit %H%nauthor %an <%ae>%ndate %aI%nsubject %s",
                      commit)
     if parent:
-        diff = git(where, "diff", "--no-color", "--no-ext-diff", parent,
-                   commit)
+        raw = git_bytes(where, "diff", "--no-color", "--no-ext-diff",
+                        parent, commit)
     else:
-        diff = git(where, "diff-tree", "--root", "-p", "--no-commit-id",
-                   "--no-color", commit)
+        raw = git_bytes(where, "diff-tree", "--root", "-p", "--no-commit-id",
+                        "--no-color", commit)
     target = evidence_dir(root, evidence) / f"hand.{commit[:12]}.patch"
     if not target.exists():
-        write_via_tmp(target, (head_lines + "\n" + diff + "\n").encode("utf-8"))
+        try:
+            diff = raw.decode("utf-8")
+        except UnicodeDecodeError:
+            # Not UTF-8 (a Latin-1 legacy source, a cp1252 fixture): the
+            # strict text write raised here (co-final-product-47-C1-1), so
+            # git's bytes are kept, one final newline off — the form
+            # gates/diffpatch.py writes (WB-flags-core-7's rule).
+            body = raw[:-1] if raw.endswith(b"\n") else raw
+        else:
+            # The text reader's own rule (WB-flags-core-7): every \r\n and
+            # every lone \r a \n, one final newline off — git()'s answer
+            # again, so the file is byte for byte the strict encode's.
+            diff = diff.replace("\r\n", "\n").replace("\r", "\n")
+            if diff.endswith("\n"):
+                diff = diff[:-1]
+            body = diff.encode("utf-8")
+        write_via_tmp(target, head_lines.encode("utf-8", "surrogateescape")
+                      + b"\n" + body + b"\n")
     return str(target)
 
 

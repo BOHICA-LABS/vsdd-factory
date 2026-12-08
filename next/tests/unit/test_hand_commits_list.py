@@ -955,3 +955,113 @@ def test_patch(tmp_path):
     assert "first.txt" in root_patch and "+root" in root_patch
     hp._git(h.root, "checkout", "-q", "develop")
     hp._git(h.root, "branch", "-D", "sprout")
+
+
+def test_patch_of_a_diff_that_is_not_utf8(tmp_path):
+    """A hand commit whose diff adds a file that is not UTF-8
+    (co-final-product-47-C1-1): through ``listing`` with ``evidence``,
+    ``entry`` and ``unit_items(write=True)`` the answer is the one a
+    UTF-8 commit gets — listed, the patch written, git's bytes undecoded
+    in it. For a commit whose diff is UTF-8 the patch file is byte for
+    byte the strict encode's: the head lines, the diff, the final
+    newline. A UTF-8 diff that carries carriage returns is the text
+    reader's answer again — every \\r\\n and lone \\r a \\n, no CR byte
+    left in the file (co-final-product-232-C1-1). The ``listing`` writes
+    S-9.02's folder and ``unit_items(write=True)`` writes S-9.01's, so
+    each of the two writes is exercised on a folder no earlier call
+    wrote."""
+    from vsdd.state.gitrun import git as git_text
+    from vsdd.state.gitrun import git_bytes
+
+    for world, data in (("utf8", "héllo\n".encode("utf-8")),
+                        ("crlf", b"one\r\ntwo\r\nlone\rcr\n"),
+                        ("latin1", b"caf\xe9 cr\xe8me\n")):
+        h = hp.make(tmp_path / world)
+        hp.close_wave(h, "w1")
+        path = h.root / "notes" / "hand.txt"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(data)
+        hp._git(h.root, "add", "-A")
+        hp._git(h.root, "-c", "user.name=Bob Field",
+                "-c", "user.email=bob@example.test",
+                "commit", "-qm", f"a teammate's commit ({world})")
+        sha = hp._git(h.root, "rev-parse", "HEAD")
+        parent = hp._git(h.root, "rev-parse", f"{sha}^1")
+
+        # listing with evidence: listed, and the patch file holds the
+        # commit's diff exactly as git gave it to the writer. S-9.02, so
+        # S-9.01's folder below is written by unit_items alone.
+        listed = _listing(h, evidence="S-9.02")
+        assert listed.state == "listed", (world, listed.error)
+        assert [row["commit"] for row in listed.commits] == [sha]
+        target = (Path(h.root) / ".factory" / "local" / "evidence"
+                  / "S-9.02" / f"hand.{sha[:12]}.patch")
+        raw = target.read_bytes()
+        head_lines = git_text(
+            h.root, "show", "-s",
+            "--format=commit %H%nauthor %an <%ae>%ndate %aI%nsubject %s",
+            sha)
+        diff_raw = git_bytes(h.root, "diff", "--no-color", "--no-ext-diff",
+                             parent, sha)
+        diff_text = git_text(h.root, "diff", "--no-color", "--no-ext-diff",
+                             parent, sha)
+        if world != "latin1":
+            # Today's writer, byte for byte (the strict encode's file):
+            # the text reader's rule again, every \r\n and lone \r a \n.
+            assert raw == (head_lines + "\n" + diff_text + "\n").encode(
+                "utf-8"), world
+            assert b"\r" not in raw, world
+        else:
+            # git's bytes, undecoded: one final newline off, the file's
+            # trailing newline back.
+            body = diff_raw[:-1] if diff_raw.endswith(b"\n") else diff_raw
+            assert raw == (head_lines.encode("utf-8", "surrogateescape")
+                           + b"\n" + body + b"\n"), world
+            assert b"caf\xe9 cr\xe8me" in raw, world
+
+        # entry with evidence: the same patch, under the entry's subject.
+        one = HC.entry(h.root, sha, evidence="w1")
+        assert one["patch"].endswith(f"hand.{sha[:12]}.patch"), world
+        assert Path(one["patch"]).read_bytes() == raw, world
+
+        # unit_items(write=True): the item stands and the story's evidence
+        # folder holds the patch. No earlier call wrote S-9.01's folder
+        # (the listing wrote S-9.02's, the entry w1's), so this leg is the
+        # write's own holder: with _write_patch out of _unit_items_of the
+        # patch never appears and the leg fails (co-final-product-232-C1-1).
+        hp.delivery(h, "S-9.01", merged_sha="",
+                    hand_commits=[{"commit": sha, "author": "Bob"}])
+        story_patch = (Path(h.root) / ".factory" / "local" / "evidence"
+                       / "S-9.01" / f"hand.{sha[:12]}.patch")
+        assert not story_patch.exists(), world
+        held = HC.unit_items(h.root, h.cycle, "S-9.01", sha, write=True)
+        assert held == [HC.item(sha)], (world, held)
+        assert story_patch.read_bytes() == raw, world
+
+
+def test_patch_head_lines_in_the_log_output_encoding(tmp_path):
+    """The repository tells git to answer its log in an encoding that is
+    not UTF-8 — ``i18n.logOutputEncoding=ISO-8859-1`` — and the hand
+    commit's author is not ASCII (co-final-product-232-C1-1): the head
+    lines reach the writer through the text reader's surrogate escape, so
+    the listing with evidence answers ``listed`` and the patch holds the
+    author's bytes as git gave them."""
+    h = hp.make(tmp_path)
+    hp.close_wave(h, "w1")
+    hp._git(h.root, "config", "i18n.logOutputEncoding", "ISO-8859-1")
+    path = h.root / "notes" / "log.txt"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("plain\n", encoding="utf-8")
+    hp._git(h.root, "add", "-A")
+    hp._git(h.root, "-c", "user.name=José Field",
+            "-c", "user.email=jose@example.test",
+            "commit", "-qm", "a teammate's commit (iso-8859-1)")
+    sha = hp._git(h.root, "rev-parse", "HEAD")
+
+    listed = _listing(h, evidence="S-9.03")
+    assert listed.state == "listed", (listed.state, listed.error)
+    assert [row["commit"] for row in listed.commits] == [sha]
+    target = (Path(h.root) / ".factory" / "local" / "evidence"
+              / "S-9.03" / f"hand.{sha[:12]}.patch")
+    raw = target.read_bytes()
+    assert b"author Jos\xe9 Field <jose@example.test>" in raw, raw
