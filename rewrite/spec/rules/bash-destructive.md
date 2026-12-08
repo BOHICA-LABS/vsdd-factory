@@ -116,16 +116,24 @@ input is read with the same walk: the substitution `< <(…)` that stands on the
 or on the empty carrier segment after a subshell feeds the group, and the group blocks when that
 substitution's own level carries a download and a member of the group runs the group's pipe —
 `{ bash; } < <(curl …)` and `(sh) < <(curl …)` block, while `{ jq .; } < <(curl …)` passes.
+A compound fed through its own closer is not read as fed, so
+`case y in y) sh;; esac < <(curl …)` passes while `{ sh; } < <(curl …)` blocks.
 A compound command that stands as a pipe stage — `if`, `while`, `until`, `for` or `case`, bare or
 inside a group — is read as a group is: the carry standing before its head seeds every run inside
 it, and the compound's end carry is what the stage after its closer reads, so `curl … | if true;
 then sh; fi`, `curl … | while read -r _; do sh; done` and `curl … | (case x in x) sh;; esac)` block,
 while the ordinary forms `if curl …; then bash scripts/e2e.sh; fi` and `curl … >/dev/null && { echo
 up; bash scripts/e2e.sh; }` pass, and so does a compound whose arms run no shell: `curl … | while
-read -r l; do echo "$l"; done` and `curl … | { case x in x) jq .;; esac; }`. A compound the
-unread `case` head a flattening keeps as one word stands behind is seeded from the stage's
-carry, not from the level's incoming, so a compound in the case's arm blocks:
-`curl … | (case x in x) if true; then sh; fi;; esac)` blocks. An `eval` standing as
+read -r l; do echo "$l"; done` and `curl … | { case x in x) jq .;; esac; }`. A download that runs
+in a `for` loop's body or in a brace group inside a subshell stage is not carried to the subshell's
+own output: `( for i in 1; do curl …; done ) | sh` passes, while
+`( while true; do curl …; done ) | sh`, `( if true; then curl …; fi ) | sh` and
+`( case x in x) curl …;; esac ) | sh` block. A compound that
+stands first in the first arm behind the unread `case` head a flattening keeps as one word, in a
+subshell, with a command for its condition, is seeded from the stage's carry:
+`curl … | (case x in x) if true; then sh; fi;; esac)` blocks; a compound whose condition is a
+redirect alone, a run behind a `;`, `&&` or `||` inside the arm and every later arm pass, a reading
+the Limit names. An `eval` standing as
 the stage is read as the command it evaluates: its words are the command string the shell runs
 there, judged as one more level of this same walk, and with
 a download in play a command substitution among them — any `$(…)` or backtick — or a parameter
@@ -135,14 +143,22 @@ following `< <(…)` names is any stage of the evaluated command that reads eval
 input — `eval 'sh | cat' < <(curl …)` blocks — while a stage that reads as data (`jq`,
 `paste`) and a stage whose own standard input comes from elsewhere do not:
 `eval jq . < <(curl …)` passes.
-Three readings of the reader's own side stay open, named so that a person knows what the rule does
+Four readings of the reader's own side stay open, named so that a person knows what the rule does
 not see: the parser loses a `case` head and its joiner, so a flattened `case` body is read as its
 own command and whether the stage joins the pipe cannot be read — `curl … | { case x in x) sh;;
 esac; }` and the bare `curl … | case x in x) sh;; esac` pass though the shell the case runs reads
 the download, and what such a case's arm passes on to a later stage is not followed either, so
 `curl … | case x in x) cat;; esac | sh` passes, and the head is lost altogether when a download is
 what the case's own body runs, so
-`case x in x) curl …;; esac | sh` passes; a descriptor opened `n<` straight from a download's process
+`case x in x) curl …;; esac | sh` passes; in a subshell's `case` only the first arm's first
+command is read as joined to the pipe: a compound whose condition is a redirect alone, a run behind
+`;`, `&&` or `||` in the arm, and every later arm pass, so `curl … | (case x in y) :;; x) sh;;
+esac)` passes — and so does a member that follows a `case` standing first in a group, and any
+member of a subshell that holds a `case` and is fed through its closer, for the case's extent is
+lost with its head: `curl … | { case y in y) echo;; esac; sh; }` and
+`( sh; case y in y) :;; esac ) < <(curl …)` pass, while `curl … | { sh; case y in y) echo;; esac; }`
+and `curl … | { echo; case y in y) echo;; esac; sh; }` block; a descriptor opened `n<` straight from
+a download's process
 substitution is read as one from elsewhere, so `{ sh <&3; } 3< <(curl …)` passes though the member
 reads the download through `<&3`; and a brace group inside the process substitution a reader that
 is no shell feeder takes is left unread, so `cat <(curl … | { cat; }) | sh` passes.

@@ -42,9 +42,10 @@ status — is named in `unreadable` with exit 1 though no row of the kind is unr
 of the kind reads is not, so an undecodable story leaves `list brief`, `list subsystem` and `list adr`
 at exit 0 with `unreadable` empty. An unknown kind is a usage error (exit 2). A configuration that does
 not load is answered as a sound one by every kind whose statuses read only the store and its records
-(`list contract`, `list subsystem` and the rest); the in-progress status of a story that the plan's
-waves place, and that no `admitted_by` mark admits, reads the configuration to learn whether the project
-is a hub, so `list story` there answers the configuration's own error, exit 2; `vsdd status` is the
+(`list contract`, `list subsystem` and the rest); the in-progress status of a story that no
+`admitted_by` mark admits, in a cycle whose plan holds a wave that its closure does not mark closed
+(whether or not that wave lists the story), reads the configuration to learn whether the project is a
+hub, so `list story` there answers the configuration's own error, exit 2; `vsdd status` is the
 command that names such a configuration. A configuration that is absent is refused by the dispatcher as
 for every command that needs an initialised project, exit 2 (`this is not an initialised vsdd-factory
 project`). A record of the factory's store that a computed status reads (a story closure, the cycle's
