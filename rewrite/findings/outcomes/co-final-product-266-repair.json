@@ -1,0 +1,8 @@
+[
+ {
+  "id": "ORCH-1519",
+  "outcome": "fixed",
+  "what_was_done": "A tests-only repair by the fork of the orchestrating session that took the round's report (2026-12-08; U/.orch/speed-push-20261205/fork_small_test_repair.txt; the orchestrating session's word (C-a) and (C-b) on the report). MEASURED FIRST: on the worktree at the round's last mark 7c8313ffd7a1a3e4eeafe0add6db48719b246844 the landed lint of the frame package reads 1 failed ('steps.py:_decision_reading has a broad except Exception'): the round's new reader of an opened decision holds a broad handler and the lint's list held no reasoned entry for it; on the base 7c3b2e054e2ae09c8ef27e1ec6851514594b8c40 the file reads 1 passed. THE REPAIR: one entry of seven lines in the lint's list ALLOWED, (\"steps.py\", \"_decision_reading\"): (1, the reason: a reading that cannot be taken counts as open, so the base's answer stands), between the entries of ::_closed_status and ::_reconcile_requests; no other line of the file, no product line. The entry allows one broad handler in that one function: a second handler there, or one in another function of the package, is still a violation, and the entry without the handler is a stale entry (the lint's own three checks). co-final-product-241 holds a path line on the same file and had changed no line of it when the entry was laid.",
+  "where": "next/tests/unit/test_survey_plan_lint.py (ALLOWED: the entry of steps.py::_decision_reading)"
+ }
+]

@@ -1,0 +1,12 @@
+[
+  {
+    "id": "co-final-product-266-C1-1",
+    "origin": "co-final-product-266, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/commands/checkpoint.md",
+    "problem": "Caused by the fix of ORCH-1363. The spec page that owns the checkpoint answer does not say what the code now does, and no reader of the new key is named. (1) The section 'The frame's close' does not state the one-reading rule: when the route answers a workflow and every decision the close opened reads otherwise than open, the status is done by a close, else partial, with a top-level summary 'the close opened <id>: it reads <reading>'. (2) The D7 bullet of that section says a blocked record 'opens blocked.<unit> and the result is blocked'. Since the fix this has an exception: when that decision reads otherwise than open at the answer and next is a workflow, the result is partial. (3) The new top-level `summary` is printed on one path only. It is outside [[schema:checkpoint-result]], and that schema cannot take it as an optional property: it is a relayed schema, and tools/check.py::relayed_outputs_require_every_property requires set(required) == set(properties). So the clerk's relay under S_CLOSE need not carry the key, and the workflow scripts read nothing of it: spec.js end() copies status, progress, decisions and next only (next/plugins/vsdd-factory/workflows/spec.js lines 4848-4851). On the path of a workflow run the summary reaches no one, and the page does not say so.",
+    "proposed_resolution": "In rewrite/spec/commands/checkpoint.md, section 'The frame's close', add one bullet stating the rule as built (ORCH-1363): the condition, the status done by a close else partial, the summary sentence, and the base's answer kept byte for byte where an opened decision still reads open or the close opened none. Write the exception into the D7 bullet. Say that `summary` is the command's own key, printed only on that path, outside [[schema:checkpoint-result]] and not carried by the relay or the workflow result. Leave the schema unchanged: the relay rule forbids an optional property, and the rider keeps the base's answer byte for byte elsewhere. If a workflow result must show the reading, that is a separate change to each script's end() (W packages); note it in the page. Check: python3 -B rewrite/tools/spec_lint.py reports 0 problems.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  }
+]

@@ -97,6 +97,13 @@ ALLOWED: dict[tuple[str, str], tuple[int, str]] = {
         "an ended run answers from the closures; an unreadable decision is "
         "conservatively needs_human",
     ),
+    ("steps.py", "_decision_reading"): (
+        1,
+        "the one-reading rule's read of a decision the checkpoint opened "
+        "(ORCH-1363): a reading that cannot be taken counts as open, so "
+        "the base's answer stands; the rule re-orders a coherent answer "
+        "and moves nothing it could not read",
+    ),
     ("steps.py", "_reconcile_requests"): (
         1,
         "a surprise after the close is a checked Stop, a store refusal a "

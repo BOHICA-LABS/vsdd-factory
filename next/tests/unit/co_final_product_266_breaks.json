@@ -1,0 +1,64 @@
+[
+  {
+    "id": "cfp266-one-reading-rule-out",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/steps.py",
+    "old": "    ctx.output[\"next\"] = route_next(ctx.root)\n    _answer_one_reading(ctx)\n",
+    "new": "    ctx.output[\"next\"] = route_next(ctx.root)\n",
+    "tests": [
+      "tests/unit/test_co_final_product_266_round.py::test_the_spec_close_answers_the_workflow_when_the_decision_settles",
+      "tests/unit/test_co_final_product_266_round.py::test_the_multi_amendment_close_answers_the_workflow_when_it_settles"
+    ],
+    "why": "the one-reading rule is taken out of checkpoint_answer: an answer whose next is a workflow keeps saying needs_human (or blocked) beside decisions that no longer read open, where the rule makes the status the workflow's with the summary naming each opened decision and how it reads (ORCH-1363, the remainder of part (2) of ORCH-660)"
+  },
+  {
+    "id": "cfp266-workflow-guard-out",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/steps.py",
+    "old": "    if not ctx.opened or str(ctx.output[\"next\"].get(\"kind\", \"\")) != \"workflow\":\n        return\n",
+    "new": "    if not ctx.opened:\n        return\n",
+    "tests": [
+      "tests/unit/test_co_final_product_266_round.py::test_the_answer_is_the_bases_when_the_route_answers_a_person"
+    ],
+    "why": "the rule's first guard — next is a workflow — is dropped: the rule then overrides an answer whose next is a person, where the base answers needs_human with no summary (ORCH-1363 B1)"
+  },
+  {
+    "id": "cfp266-open-return-pass",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/steps.py",
+    "old": "        if reading == \"open\":\n            return\n",
+    "new": "        if reading == \"open\":\n            pass\n",
+    "tests": [
+      "tests/unit/test_co_final_product_266_round.py::test_the_discover_close_is_the_bases_while_ideas_reads_open",
+      "tests/unit/test_co_final_product_266_round.py::test_a_reading_that_cannot_be_taken_keeps_the_bases_answer"
+    ],
+    "why": "the rule stops keeping the base's answer where an opened decision reads open (or its reading cannot be taken): the base's needs_human becomes done with a summary naming the open decision (ORCH-1363 B2, B4); the spec frame's own open-decision boundary hides behind the workflow guard, so the discover close and a raising read carry it"
+  },
+  {
+    "id": "cfp266-partial-forced-done",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/steps.py",
+    "old": "    elif str(getattr(ctx.args, \"outcome\", \"\") or \"\") == \"failed\":\n        ctx.output[\"status\"] = \"failed\"\n    else:\n        ctx.output[\"status\"] = \"partial\"\n",
+    "new": "    elif str(getattr(ctx.args, \"outcome\", \"\") or \"\") == \"failed\":\n        ctx.output[\"status\"] = \"failed\"\n    else:\n        ctx.output[\"status\"] = \"done\"\n",
+    "tests": [
+      "tests/unit/test_co_final_product_266_round.py::test_the_held_close_answers_the_workflow_when_the_blocked_decision_settles"
+    ],
+    "why": "the not-closed branch is forced to the closed status: a held close whose blocked decision was settled then answers done, where the rule gives the not-closed case partial (ORCH-1363 B3)"
+  },
+  {
+    "id": "cfp266-outcome-ignored",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/steps.py",
+    "old": "    elif str(getattr(ctx.args, \"outcome\", \"\") or \"\") == \"failed\":\n        ctx.output[\"status\"] = \"failed\"\n",
+    "new": "",
+    "tests": [
+      "tests/unit/test_co_final_product_266_round.py::test_the_failed_outcome_names_the_held_close"
+    ],
+    "why": "the not-closed branch ignores --outcome failed: the rule answers partial where the base composes failed for a run with no decision opened (ORCH-1363 part (5))"
+  },
+  {
+    "id": "cfp266-raising-read-approved",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/steps.py",
+    "old": "        return \"open\"",
+    "new": "        return \"approved\"",
+    "tests": [
+      "tests/unit/test_co_final_product_266_round.py::test_a_reading_that_cannot_be_taken_keeps_the_bases_answer"
+    ],
+    "why": "a reading that cannot be taken answers approved instead of open: the rule overrides an answer whose decision record is gone, where the base's answer stands (ORCH-1363 B4)"
+  }
+]

@@ -147,7 +147,22 @@ the usage refusal's, as for the survey. Decisions of the build:
   A close drops the evidence of each gate the frame measured, under the gate's own name.
 - D7: a unit's exceptional decision is `<kind>.<unit>`, the unit its subject, else its workflow; a
   blocked record or the stuck count (`limits.failed_runs_before_stuck` runs without a stage entry or
-  a decision) opens `blocked.<unit>` and the result is `blocked`.
+  a decision) opens `blocked.<unit>` and the result is `blocked` — save the one-reading rule below:
+  when that decision reads otherwise than `open` at the answer and `next` is a workflow, the result
+  is the workflow's, not `blocked`.
+- One answer, one reading (ORCH-1363, the remainder of part (2) of ORCH-660). When the route's `next`
+  is a workflow and every decision the close opened reads otherwise than `open` at the answer — a
+  decision can go stale, or be settled, between its opening and the route's read — the status is the
+  workflow's: `done` by a close, else the status the base composes for a run with no decision opened
+  (`failed` with `--outcome failed`, else `partial`), and `decisions` still lists what the close
+  opened. Where one opened decision still reads `open`, or the close opened none, or the route's
+  answer is no workflow, the base's answer stands byte for byte. That one path alone prints the
+  command's own key `summary` — `the close opened <id>: it reads <reading>`, one sentence per opened
+  decision. `summary` stands outside [[schema:checkpoint-result]] (the relay rule holds
+  `required` equal to `properties`, so the schema takes no optional key): the relay under S_CLOSE
+  need not carry it, and no workflow script reads it — each script's `end()` copies `status`,
+  `progress`, `decisions` and `next` alone; a workflow result that shows the reading is a separate
+  change to every script's `end()` (W packages).
 - An ended run answers from the closures and writes nothing: `done`, or `needs_human` while the
   closure's decision pointer stands open; a closure that is not closed answers `blocked` with the
   open `blocked.<unit>` or `spec-gap.<unit>` decision of the unit held in `decisions`, spelled as

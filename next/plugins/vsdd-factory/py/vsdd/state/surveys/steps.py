@@ -715,6 +715,54 @@ def checkpoint_answer(ctx) -> None:
         for record in _opened_once(ctx.opened)
     ]
     ctx.output["next"] = route_next(ctx.root)
+    _answer_one_reading(ctx)
+
+
+def _answer_one_reading(ctx) -> None:
+    """ORCH-1363 (the remainder of part (2) of ORCH-660): one answer, one
+    reading. The answer composes ``status`` and ``decisions`` from what the
+    close opened and ``next`` from the route, and a decision can go stale —
+    or be settled — between its opening and the route's read; the answer
+    then says ``needs_human`` beside a ``next`` that is a workflow, with a
+    decision the route does not name. When the route answers a workflow and
+    every decision the close opened reads otherwise than open at that
+    moment, the status is the workflow's — ``done`` by a close, else the
+    status the base composes for a run with no decision opened
+    (``failed`` under ``--outcome failed``, else ``partial``) — and the
+    summary names each opened decision and how it reads. Where one opened
+    decision still reads open, or the close opened none, the base's answer
+    stands byte for byte; a driver reads this answer, so no key is renamed
+    or dropped and ``decisions`` still lists what the close opened."""
+    if not ctx.opened or str(ctx.output["next"].get("kind", "")) != "workflow":
+        return
+    lines: list[str] = []
+    for record in _opened_once(ctx.opened):
+        reading = _decision_reading(ctx, record)
+        if reading == "open":
+            return
+        lines.append(f"the close opened {record.get('id', '')}: "
+                     f"it reads {reading}")
+    if getattr(ctx, "closed", False):
+        ctx.output["status"] = "done"
+    elif str(getattr(ctx.args, "outcome", "") or "") == "failed":
+        ctx.output["status"] = "failed"
+    else:
+        ctx.output["status"] = "partial"
+    ctx.output["summary"] = "; ".join(lines)
+
+
+def _decision_reading(ctx, record: dict) -> str:
+    """How one opened decision reads now — the stored status, ``stale``
+    when the kind's digest no longer matches (topic digests). A reading
+    that cannot be taken counts as ``open``, and the base's answer stands:
+    the rule re-orders a coherent answer, it never swallows a read."""
+    from ..decisions import decision_status
+
+    cycle = str(record.get("_cycle", "") or "") or ctx.cycle
+    try:
+        return decision_status(ctx.root, f"{record.get('id', '')}@{cycle}")
+    except Exception:
+        return "open"
 
 
 def _opened_once(opened: list) -> list:
