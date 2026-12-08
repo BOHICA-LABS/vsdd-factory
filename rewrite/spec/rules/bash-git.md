@@ -35,8 +35,9 @@ Blocked:
   `--trailer` value is read as a commit message's is, the trailer alone, and a rebase that carries
   `--trailer` at all is refused, at every strength of `attribution`, for git writes a rebase's
   trailer in forms the check cannot all read. A commit's, merge's or tag's own `--trailer` value is
-  read as git reads it — split at its first `:` or `=`, the blanks around the separator dropped, the
-  key's case folded — so a key of the patterns in any spelling answers as the colon form does, and a
+  read as git reads it — the default reading splits at the value's first `:` or `=`, the blanks
+  around the separator dropped, the key's case folded — so a key of the patterns in any spelling
+  answers as the colon form does, and a
   key the check cannot resolve (an alias, a prefix of a configured key) has its value read as the
   colon form reads a `Co-authored-by:` value, no more and no less — it names an AI when the value
   begins with a name of the patterns, ending before a character that is no letter or digit — while a
@@ -45,7 +46,19 @@ Blocked:
   read) is searched whole: an AI's name as a word of the text before the first `<`, begun at its
   start, after a blank, or after a character that is no letter, digit or hyphen, so an address or a
   hyphenated person's name does not name one; a value that names an AI is refused, fail closed, under
-  the `ai_attribution_trailer` code. The
+  the `ai_attribution_trailer` code. Beside the default, never wider than its ruling and never
+  weaker than its base: a value the blind split keys but git's key-run split does not — git splits
+  at the separator behind the value's leading run of letters, digits and hyphens, read in ASCII, and
+  writes a value whose run no separator of its set follows whole, as a key — is read by its
+  beginning, as the colon form reads a `Co-authored-by:` value, the ANSI-C `$` marker dropped, an
+  answer there carried under the `ai_attribution_trailer` code; and a separator set the call itself
+  carries (`-c trailer.separators=<set>`) is read where the default leaves the value passing, the
+  value split as git splits it under that set — `=`, git's command-line set, plus the set — and
+  judged as the default judges it, the token reading or the whole judgment for no key. The named
+  limit: a `trailer.separators` held anywhere else — a configuration file, a `--config-env` pair
+  (its value names an environment variable), or the environment's
+  `GIT_CONFIG_KEY_n`/`GIT_CONFIG_VALUE_n` — stays unread, and a value only such a set would split
+  differently is judged by the default and the readings beside it alone. The
   patterns are matched over the text with markdown links flattened and runs of white space
   collapsed, so the platform's own footer line, `Generated with [Claude Code](...)`, is held; the
   value-carrying letters of a bundle (`-am`, `-qm`, `-aF`) are read as `-m` and `-F` are.

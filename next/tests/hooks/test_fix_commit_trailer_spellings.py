@@ -5,10 +5,14 @@ The attribution check matched the typed text ``co-authored-by:`` alone, so a
 commit whose ``--trailer`` carries the AI co-author line in git's other
 spellings — ``key=value``, a spaced ``:``, an alias of the configuration, a
 prefix of a configured key — passed where the colon form was refused. Every
-``--trailer`` value of a commit, merge or tag is split as git splits it (at
-its first ``:`` or ``=``, the blanks around the separator dropped, the key's
-case folded); a key of the patterns answers as the colon form answers, a key
-the check cannot resolve has its value read as the colon form reads a
+``--trailer`` value of a commit, merge or tag is read as git reads it: the
+default reading splits at its first ``:`` or ``=`` (the blanks around the
+separator dropped, the key's case folded), and the readings beside it — a
+value keyed under the blind split but keyless under git's key-run split,
+read by its beginning, and the separator set the call itself carries
+(``-c trailer.separators=<set>``) — refuse what the default passes, fail
+closed. A key of the patterns answers as the colon form answers, a key the
+check cannot resolve has its value read as the colon form reads a
 ``Co-authored-by:`` value — no more and no less (ORCH-641) — and a value
 with no key is searched whole, fail closed. Nothing is executed here: the
 commands are judged through the real hook runner with the whole registry, in
@@ -277,6 +281,555 @@ def test_a_keyless_value_without_an_ai_passes(tmp_path):
     code, verdict = _judge(
         tmp_path, 'git commit --allow-empty -m x --trailer "Reviewed-by"')
     assert code == 0, verdict
+
+
+# --- the separator set the call itself carries (C1-1, the close-out) ---------
+
+CALL_SET_ROWS = [
+    pytest.param('git -c trailer.separators=:9 commit --allow-empty -m x '
+                 '--trailer "Co-authored-by9Claude: pairing day 2"',
+                 id="calls-set-colon-value"),
+    pytest.param('git -c trailer.separators=:9 commit --allow-empty -m x '
+                 '--trailer "Co-authored-by9Claude=1"',
+                 id="calls-set-equals-value"),
+    pytest.param('git -c trailer.separators=:9 commit --allow-empty -m x '
+                 '--trailer "Co-authored-by9Claude : pairing"',
+                 id="calls-set-spaced-value"),
+    pytest.param('git -c trailer.separators=:9 commit --allow-empty -m x '
+                 '--trailer "Co-authored-by9Claude <claude@example.com>"',
+                 id="digit-separator"),
+]
+
+
+@pytest.mark.parametrize("caller", ["main", "vsdd-factory:implementer"])
+@pytest.mark.parametrize("command", CALL_SET_ROWS)
+def test_the_calls_separator_set_resolves_the_key(tmp_path, command, caller):
+    """A separator set the call itself carries (``-c
+    trailer.separators=<set>``) is read beside the default: where the
+    default's blind split passes the value — an unresolved token, or a name
+    that is no word's start — the value is split as git splits it under the
+    set the call carries (``=`` plus the set, git's command-line set), and
+    the co-author line there is refused with the literal key's own code (the
+    rider of fix-commit-trailer-spellings-C1-1). A set stored in the
+    configuration stays unread — the page's named limit."""
+    code, verdict = _judge(tmp_path, command, agent=caller)
+    assert code == 10, verdict
+    assert "ai_attribution_coauthor" in verdict, verdict
+
+
+def test_the_calls_separator_set_reads_a_clean_value(tmp_path):
+    """The set the call carries reads a clean value without a refusal: under
+    ``trailer.separators=:9`` the token ``Reviewed-by9`` reads
+    ``Reviewed-by``, and the person's value under it passes, as the colon
+    form passes the same value."""
+    code, verdict = _judge(
+        tmp_path, 'git -c trailer.separators=:9 commit --allow-empty -m x '
+                  '--trailer "Reviewed-by9Jane Doe <jane@example.com>"')
+    assert code == 0, verdict
+
+
+WHOLE_RUN_ROWS = [
+    pytest.param(f'git commit --allow-empty -m x --trailer '
+                 f'"{AI} (pairing: day 2)"', id="whole-value-later-colon"),
+    pytest.param('git commit --allow-empty -m x --trailer '
+                 '"Claude Code (model=opus)"', id="no-key-behind-the-run"),
+    pytest.param("git commit --allow-empty -m x --trailer "
+                 "$'Claude <claude@example.com> (pairing: day 2)'",
+                 id="ansi-c-twin-of-the-whole-value"),
+    pytest.param("git commit --allow-empty -m x --trailer "
+                 "$'Claude Code (model=opus)'",
+                 id="ansi-c-twin-of-no-key-behind-the-run"),
+]
+
+
+@pytest.mark.parametrize("caller", ["main", "vsdd-factory:implementer"])
+@pytest.mark.parametrize("command", WHOLE_RUN_ROWS)
+def test_a_value_whose_separator_stands_behind_no_key_run_is_refused(
+        tmp_path, command, caller):
+    """A value whose first ``:`` or ``=`` stands behind no key run — a
+    sentence's text, the ``=`` inside a parenthesis — is read by its
+    beginning, as the colon form reads a ``Co-authored-by:`` value: git
+    splits at the separator behind the leading run of letters, digits and
+    hyphens alone, writes the value whole as a key otherwise, and the AI's
+    name the value opens with is refused (the finding
+    co-final-product-256-C1-1). An ANSI-C word answers as its double-quoted
+    twin, the ``$`` marker dropped."""
+    code, verdict = _judge(tmp_path, command, agent=caller)
+    assert code == 10, verdict
+    assert "ai_attribution_trailer" in verdict, verdict
+    assert "judged by its beginning" in verdict or \
+        "its beginning was read" in verdict, verdict
+
+
+BEGINNING_PASS_ROWS = [
+    pytest.param("git commit --allow-empty -m x --trailer "
+                 "$'Refs: the Gemini parser bug #12'", id="ansi-c-sentence"),
+    pytest.param("git commit --allow-empty -m x --trailer "
+                 "$'Reviewed-by: Jane Doe (checked against the Claude docs)'",
+                 id="ansi-c-person-sentence"),
+    pytest.param('git commit --allow-empty -m x --trailer '
+                 '"Refs: the Gemini parser bug #12"',
+                 id="double-quoted-twin-of-ansi-c-sentence"),
+    pytest.param('git commit --allow-empty -m x --trailer '
+                 '"Reviewed-by: Jane Doe (checked against the Claude docs)"',
+                 id="person-sentence"),
+    pytest.param('git commit --allow-empty -m x --trailer '
+                 '"See also: the Claude Code hooks docs"',
+                 id="two-word-key-sentence"),
+    pytest.param('git commit --allow-empty -m x --trailer '
+                 '"see https://claude.ai/code/session_011abc"',
+                 id="link-in-a-sentence"),
+]
+
+
+@pytest.mark.parametrize("caller", ["main", "vsdd-factory:implementer"])
+@pytest.mark.parametrize("command", BEGINNING_PASS_ROWS)
+def test_a_whole_value_key_whose_beginning_names_no_ai_passes(
+        tmp_path, command, caller):
+    """A sentence's value — keyed under the blind split, keyless under the
+    key-run split — passes when its beginning names no AI, whatever the
+    reading beside the default makes of it: the beginning reading answers a
+    co-author line's own shape alone (the finding
+    co-final-product-256-C1-1, rows (1) and (2)). An ANSI-C word answers as
+    its double-quoted twin."""
+    code, verdict = _judge(tmp_path, command, agent=caller)
+    assert code == 0, verdict
+
+
+BEGINNING_REFUSE_ROWS = [
+    pytest.param('git commit --allow-empty -m x --trailer '
+                 '"Co-authored-by <pair>: Claude <c@example.com>"',
+                 id="address-before-the-colon"),
+    pytest.param('git commit --allow-empty -m x --trailer '
+                 '"Jane <jane@example.com> (pair: Claude)"',
+                 id="person-before-the-colon"),
+]
+
+
+@pytest.mark.parametrize("caller", ["main", "vsdd-factory:implementer"])
+@pytest.mark.parametrize("command", BEGINNING_REFUSE_ROWS)
+def test_a_lt_before_the_first_separator_stays_refused(
+        tmp_path, command, caller):
+    """A ``<`` before the value's first ``:`` or ``=`` leaves the base's
+    keyed reading standing: the token is unresolved, and its value — the
+    text behind the blind split — is read as the colon form reads a
+    ``Co-authored-by:`` value (the finding co-final-product-256-C1-1, row
+    (3)). The base refuses these rows, and the base's reading is kept."""
+    code, verdict = _judge(tmp_path, command, agent=caller)
+    assert code == 10, verdict
+    assert "ai_attribution_trailer" in verdict, verdict
+    assert "cannot be resolved here" in verdict, verdict
+
+
+# --- the carrier's own corners (C1-2) ----------------------------------------
+
+def test_a_dollar_valued_set_is_skipped_and_the_readable_one_stands(tmp_path):
+    """A ``-c`` pair whose set is a dollar expansion is skipped — its value
+    names an environment variable, and the reading of it here would mistake
+    the variable's name for a set — and the earlier readable one stands: the
+    value the readable ``:#`` set passes is passed (the finding
+    co-final-product-256-C1-2, part 5)."""
+    code, verdict = _judge(
+        tmp_path, 'git -c trailer.separators=:# -c '
+                  'trailer.separators=$SEPS commit --allow-empty -m x '
+                  '--trailer "Co-authored-bySClaude <c@example.com> '
+                  '(p: day 2)"')
+    assert code == 0, verdict
+
+
+def test_of_two_readable_sets_the_last_wins(tmp_path):
+    """Of two readable ``-c`` sets the last wins, as git's last ``-c`` wins:
+    the later ``:9`` is the call's set, and the value it passes is passed
+    (the finding co-final-product-256-C1-2, part 5)."""
+    code, verdict = _judge(
+        tmp_path, 'git -c trailer.separators=SEPS -c '
+                  'trailer.separators=:9 commit --allow-empty -m x '
+                  '--trailer "Co-authored-bySClaude <c@example.com> '
+                  '(p: day 2)"')
+    assert code == 0, verdict
+
+
+def test_a_config_env_set_is_unread(tmp_path):
+    """A set given by ``--config-env`` is not read: the pair names an
+    environment variable that holds the set, and the variable's value is not
+    the value of the call's option (the finding
+    co-final-product-256-C1-2, parts 1 and 5). The value passes as it passes
+    with no set at all."""
+    code, verdict = _judge(
+        tmp_path, 'git --config-env trailer.separators=SEPS commit '
+                  '--allow-empty -m x --trailer "Co-authored-bySClaude '
+                  '<c@example.com>"')
+    assert code == 0, verdict
+
+
+def test_a_dash_c_after_the_verb_is_not_read(tmp_path):
+    """A ``-c`` after the verb is the verb's own option (commit's
+    ``--reedit-message``), never the carrier of a separator set: the walk of
+    the call's own options reads the globals alone (the finding
+    co-final-product-256-C1-2, parts 2 and 5)."""
+    code, verdict = _judge(
+        tmp_path, 'git commit -c trailer.separators=:# --allow-empty -m x '
+                  '--trailer "Co-authored-by#Claude <c@example.com> '
+                  '(p: day 2)"')
+    assert code == 0, verdict
+
+
+@pytest.mark.parametrize("caller", ["main", "vsdd-factory:implementer"])
+def test_the_readable_set_stands_beside_an_unreadable_one(tmp_path, caller):
+    """Where a ``-c`` pair this rule cannot read (a dollar expansion) stands
+    behind a readable one, the readable set is still the call's set: the
+    value it keys is refused as the colon form is, so an unreadable pair does
+    not reset the set to none (the finding co-final-product-256-C1-2, part 5,
+    the half its second confirmer left open; a repair of the round's report,
+    tests alone)."""
+    code, verdict = _judge(
+        tmp_path, 'git -c trailer.separators=:# -c '
+                  'trailer.separators=$SEPS commit --allow-empty -m x '
+                  '--trailer "Co-authored-by#Claude <c@example.com> '
+                  '(p: day 2)"', agent=caller)
+    assert code == 10, verdict
+    assert "ai_attribution_coauthor" in verdict, verdict
+
+
+@pytest.mark.parametrize("caller", ["main", "vsdd-factory:implementer"])
+def test_a_value_the_calls_set_leaves_keyless_is_judged_whole(tmp_path, caller):
+    """A value the blind split keys but the call's own set does not — under
+    ``#`` git writes ``Claude: pairing day 2`` whole, as a key — is judged
+    whole, and it names an AI (the finding co-final-product-256-C2-1, part 2:
+    the branch had no test; a repair of the round's report, tests alone)."""
+    code, verdict = _judge(
+        tmp_path, 'git -c trailer.separators=# commit --allow-empty -m x '
+                  '--trailer "Claude: pairing day 2"', agent=caller)
+    assert code == 10, verdict
+    assert "ai_attribution_trailer" in verdict, verdict
+
+
+@pytest.mark.parametrize("caller", ["main", "vsdd-factory:implementer"])
+def test_the_calls_set_reads_an_ansi_c_value_without_its_marker(tmp_path, caller):
+    """The ANSI-C twin of a value the call's set keys is keyed too: the
+    reading under the call's set drops the shell reader's ``$`` marker, so
+    ``$'Co-authored-by9Claude ...'`` under ``:9`` is refused as its
+    double-quoted twin is (the finding co-final-product-256-C2-1, part 3; a
+    repair of the round's report, tests alone)."""
+    code, verdict = _judge(
+        tmp_path, "git -c trailer.separators=:9 commit --allow-empty -m x "
+                  "--trailer $'Co-authored-by9Claude <c@example.com>'",
+        agent=caller)
+    assert code == 10, verdict
+    assert "ai_attribution_coauthor" in verdict, verdict
+
+
+# --- the spellings a look of its own left unheld (the repair's second form) ---
+
+SPELLING_ROWS = [
+    # above each row: what real git 2.43.0 writes for the command, asked once
+    # in a scratch repository with a configuration file of its own
+    # git writes: Co-authored-by: Claude <c@example.com>
+    pytest.param('git -c Trailer.Separators=:9 commit --allow-empty -m x '
+                 '--trailer "Co-authored-by9Claude <c@example.com>"',
+                 "ai_attribution_coauthor", id="set-key-in-another-case"),
+    # git writes: Co-authored-by: Claude <c@example.com>
+    pytest.param('git -c trailer.separators=:9= commit --allow-empty -m x '
+                 '--trailer "Co-authored-by9Claude <c@example.com>"',
+                 "ai_attribution_coauthor", id="set-with-a-trailing-equals"),
+    # git writes: Co-authored-by: Claude <c@example.com>
+    pytest.param('git -c trailer.separators=:9 -c trailer.co.key=Co-authored-by '
+                 'commit --allow-empty -m x '
+                 '--trailer "co9Claude <c@example.com>"',
+                 "ai_attribution_trailer", id="alias-of-a-configured-key-under-the-set"),
+    # git writes: Generated-by: Claude Code
+    pytest.param('git -c trailer.separators=:9 commit --allow-empty -m x '
+                 '--trailer "Generated-by9Claude Code"',
+                 "ai_attribution_generated", id="generated-line-under-the-set"),
+    # git writes: Co-authored-by: Claude <c@example.com>
+    pytest.param('git -c trailer.separators=:9 commit --allow-empty -m x '
+                 '--trailer "Co-authored-by\t9Claude <c@example.com>"',
+                 "ai_attribution_coauthor", id="tab-before-the-sets-character"),
+    # git writes: Claude Code: yes:   (the value whole, as a key)
+    pytest.param('git commit --allow-empty -m x --trailer "Claude Code: yes"',
+                 "ai_attribution_trailer", id="name-first-blanks-before-the-colon"),
+    # git writes: Claude: pairing day 2#   (the value whole, as a key)
+    pytest.param("git -c trailer.separators=# commit --allow-empty -m x "
+                 "--trailer $'Claude: pairing day 2'",
+                 "ai_attribution_trailer", id="ansi-c-value-the-set-leaves-keyless"),
+    # git writes: Co-authored-by: Claude <c@example.com>
+    pytest.param('git -c trailer.separators=:=9 commit --allow-empty -m x '
+                 '--trailer "Co-authored-by9Claude <c@example.com>"',
+                 "ai_attribution_coauthor", id="set-with-an-equals-inside"),
+    # git writes: Co-authored-by: Claude <c@example.com>
+    pytest.param('git -c trailer.separators=:#9 commit --allow-empty -m x '
+                 '--trailer "Co-authored-by9Claude <c@example.com>"',
+                 "ai_attribution_coauthor", id="set-of-three-characters"),
+    # git writes: Co-authored-by: Claude <c@example.com>
+    pytest.param('git -c trailer.separators=:S commit --allow-empty -m x '
+                 '--trailer "Co-authored-bySClaude <c@example.com>"',
+                 "ai_attribution_coauthor", id="set-with-a-capital-letter"),
+    # git writes: Co-authored-by: Claude <c@example.com>
+    pytest.param('git --no-pager -c trailer.separators=:9 commit --allow-empty -m x '
+                 '--trailer "Co-authored-by9Claude <c@example.com>"',
+                 "ai_attribution_coauthor", id="set-behind-another-global"),
+    # git writes: Co-authored-by: Claude <c@example.com>
+    pytest.param('git -c trailer.separators=:9 commit --allow-empty -m x '
+                 '--trailer "Co-authored-by 9Claude <c@example.com>"',
+                 "ai_attribution_coauthor", id="blank-before-the-sets-character"),
+    # git writes: co2: Claude <c@example.com>
+    pytest.param('git -c trailer.separators=:9 commit --allow-empty -m x '
+                 '--trailer "co29Claude <c@example.com>"',
+                 "ai_attribution_trailer", id="key-that-ends-in-a-digit"),
+    # git writes: Claude<TAB>Code: yes:   (the value whole, as a key)
+    pytest.param('git commit --allow-empty -m x --trailer "Claude\tCode: yes"',
+                 "ai_attribution_trailer", id="name-first-a-tab-inside"),
+    # git writes: Claude Code: yes:   (the value whole, as a key, its leading blank dropped)
+    pytest.param('git commit --allow-empty -m x --trailer " Claude Code: yes"',
+                 "ai_attribution_trailer", id="name-first-behind-a-leading-blank"),
+    # git writes: Reviewed-by: Jane Doe <jane@example.com> / Co-authored-by: Claude <c@example.com>
+    pytest.param('git -c trailer.separators=:9 commit --allow-empty -m x '
+                 '--trailer "Reviewed-by9Jane Doe <jane@example.com>" '
+                 '--trailer "Co-authored-by9Claude <c@example.com>"',
+                 "ai_attribution_coauthor", id="second-of-two-trailers-under-the-set"),
+    # git writes: Claude Code: yes: / Reviewed-by: Jane Doe <jane@example.com>
+    pytest.param('git commit --allow-empty -m x --trailer "Claude Code: yes" '
+                 '--trailer "Reviewed-by: Jane Doe <jane@example.com>"',
+                 "ai_attribution_trailer", id="first-of-two-trailers"),
+    # --- the third form's rows: a mark that ends the key's run directly behind
+    # an AI's name that stands first (git writes the value whole), one row for
+    # each mark; a name of two words with a word behind it, and under a key
+    # git writes: Anthropic!Code: yes:   (the value whole, as a key)
+    pytest.param("git commit --allow-empty -m x --trailer 'Anthropic!Code: yes'",
+                 "ai_attribution_trailer", id="name-first-an-exclamation-mark-behind-it"),
+    # git writes: GPT"Code: yes:   (the value whole, as a key)
+    pytest.param('git commit --allow-empty -m x --trailer \'GPT"Code: yes\'',
+                 "ai_attribution_trailer", id="name-first-a-double-quote-behind-it"),
+    # git writes: OpenAI#Code: yes:   (the value whole, as a key)
+    pytest.param("git commit --allow-empty -m x --trailer 'OpenAI#Code: yes'",
+                 "ai_attribution_trailer", id="name-first-a-hash-behind-it"),
+    # git writes: Gemini$Code: yes:   (the value whole, as a key)
+    pytest.param("git commit --allow-empty -m x --trailer 'Gemini$Code: yes'",
+                 "ai_attribution_trailer", id="name-first-a-dollar-sign-behind-it"),
+    # git writes: Claude%Code: yes:   (the value whole, as a key)
+    pytest.param("git commit --allow-empty -m x --trailer 'Claude%Code: yes'",
+                 "ai_attribution_trailer", id="name-first-a-percent-sign-behind-it"),
+    # git writes: Claude&Code: yes:   (the value whole, as a key)
+    pytest.param("git commit --allow-empty -m x --trailer 'Claude&Code: yes'",
+                 "ai_attribution_trailer", id="name-first-an-ampersand-behind-it"),
+    # git writes: Anthropic'Code: yes:   (the value whole, as a key)
+    pytest.param('git commit --allow-empty -m x --trailer "Anthropic\'Code: yes"',
+                 "ai_attribution_trailer", id="name-first-a-single-quote-behind-it"),
+    # git writes: GPT(Code: yes:   (the value whole, as a key)
+    pytest.param("git commit --allow-empty -m x --trailer 'GPT(Code: yes'",
+                 "ai_attribution_trailer", id="name-first-an-opening-parenthesis-behind-it"),
+    # git writes: OpenAI)Code: yes:   (the value whole, as a key)
+    pytest.param("git commit --allow-empty -m x --trailer 'OpenAI)Code: yes'",
+                 "ai_attribution_trailer", id="name-first-a-closing-parenthesis-behind-it"),
+    # git writes: Gemini*Code: yes:   (the value whole, as a key)
+    pytest.param("git commit --allow-empty -m x --trailer 'Gemini*Code: yes'",
+                 "ai_attribution_trailer", id="name-first-an-asterisk-behind-it"),
+    # git writes: Claude+Code: yes:   (the value whole, as a key)
+    pytest.param("git commit --allow-empty -m x --trailer 'Claude+Code: yes'",
+                 "ai_attribution_trailer", id="name-first-a-plus-sign-behind-it"),
+    # git writes: Claude,Code: yes:   (the value whole, as a key)
+    pytest.param("git commit --allow-empty -m x --trailer 'Claude,Code: yes'",
+                 "ai_attribution_trailer", id="name-first-a-comma-behind-it"),
+    # git writes: Claude.ai: yes:   (the value whole, as a key)
+    pytest.param("git commit --allow-empty -m x --trailer 'Claude.ai: yes'",
+                 "ai_attribution_trailer", id="name-first-a-dot-behind-it"),
+    # git writes: Anthropic/Code: yes:   (the value whole, as a key)
+    pytest.param("git commit --allow-empty -m x --trailer 'Anthropic/Code: yes'",
+                 "ai_attribution_trailer", id="name-first-a-slash-behind-it"),
+    # git writes: GPT;Code: yes:   (the value whole, as a key)
+    pytest.param("git commit --allow-empty -m x --trailer 'GPT;Code: yes'",
+                 "ai_attribution_trailer", id="name-first-a-semicolon-behind-it"),
+    # git writes: OpenAI<Code: yes:   (the value whole, as a key)
+    pytest.param("git commit --allow-empty -m x --trailer 'OpenAI<Code: yes'",
+                 "ai_attribution_trailer", id="name-first-a-less-than-sign-behind-it"),
+    # git writes: Gemini>Code: yes:   (the value whole, as a key)
+    pytest.param("git commit --allow-empty -m x --trailer 'Gemini>Code: yes'",
+                 "ai_attribution_trailer", id="name-first-a-greater-than-sign-behind-it"),
+    # git writes: Claude?Code: yes:   (the value whole, as a key)
+    pytest.param("git commit --allow-empty -m x --trailer 'Claude?Code: yes'",
+                 "ai_attribution_trailer", id="name-first-a-question-mark-behind-it"),
+    # git writes: Claude@Code: yes:   (the value whole, as a key)
+    pytest.param("git commit --allow-empty -m x --trailer 'Claude@Code: yes'",
+                 "ai_attribution_trailer", id="name-first-an-at-sign-behind-it"),
+    # git writes: Anthropic[Code: yes:   (the value whole, as a key)
+    pytest.param("git commit --allow-empty -m x --trailer 'Anthropic[Code: yes'",
+                 "ai_attribution_trailer", id="name-first-an-opening-bracket-behind-it"),
+    # git writes: GPT\Code: yes:   (the value whole, as a key)
+    pytest.param("git commit --allow-empty -m x --trailer 'GPT\\Code: yes'",
+                 "ai_attribution_trailer", id="name-first-a-backslash-behind-it"),
+    # git writes: OpenAI]Code: yes:   (the value whole, as a key)
+    pytest.param("git commit --allow-empty -m x --trailer 'OpenAI]Code: yes'",
+                 "ai_attribution_trailer", id="name-first-a-closing-bracket-behind-it"),
+    # git writes: Gemini^Code: yes:   (the value whole, as a key)
+    pytest.param("git commit --allow-empty -m x --trailer 'Gemini^Code: yes'",
+                 "ai_attribution_trailer", id="name-first-a-caret-behind-it"),
+    # git writes: Claude_Code: yes:   (the value whole, as a key)
+    pytest.param("git commit --allow-empty -m x --trailer 'Claude_Code: yes'",
+                 "ai_attribution_trailer", id="name-first-an-underscore-behind-it"),
+    # git writes: Claude{Code: yes:   (the value whole, as a key)
+    pytest.param("git commit --allow-empty -m x --trailer 'Claude{Code: yes'",
+                 "ai_attribution_trailer", id="name-first-an-opening-brace-behind-it"),
+    # git writes: Claude|Code: yes:   (the value whole, as a key)
+    pytest.param("git commit --allow-empty -m x --trailer 'Claude|Code: yes'",
+                 "ai_attribution_trailer", id="name-first-a-bar-behind-it"),
+    # git writes: Anthropic}Code: yes:   (the value whole, as a key)
+    pytest.param("git commit --allow-empty -m x --trailer 'Anthropic}Code: yes'",
+                 "ai_attribution_trailer", id="name-first-a-closing-brace-behind-it"),
+    # git writes: GPT~Code: yes:   (the value whole, as a key)
+    pytest.param("git commit --allow-empty -m x --trailer 'GPT~Code: yes'",
+                 "ai_attribution_trailer", id="name-first-a-tilde-behind-it"),
+    # git writes: OpenAI<NO-BREAK SPACE>Code: yes:   (the value whole, as a key)
+    pytest.param("git commit --allow-empty -m x --trailer 'OpenAI\xa0Code: yes'",
+                 "ai_attribution_trailer", id="name-first-a-no-break-space-behind-it"),
+    # git writes: Gemini—Code: yes:   (the value whole, as a key)
+    pytest.param("git commit --allow-empty -m x --trailer 'Gemini\u2014Code: yes'",
+                 "ai_attribution_trailer", id="name-first-an-em-dash-behind-it"),
+    # git writes: Claude·Code: yes:   (the value whole, as a key)
+    pytest.param("git commit --allow-empty -m x --trailer 'Claude\xb7Code: yes'",
+                 "ai_attribution_trailer", id="name-first-a-middle-dot-behind-it"),
+    # git writes: Google AI Studio: yes:   (the value whole, as a key)
+    pytest.param("git commit --allow-empty -m x --trailer 'Google AI Studio: yes'",
+                 "ai_attribution_trailer", id="two-word-name-first-a-word-behind-it"),
+    # git writes: Reviewed-by: Google AI <x@example.com>
+    pytest.param("git commit --allow-empty -m x --trailer 'Reviewed-by: Google AI <x@example.com>'",
+                 "ai_attribution_trailer", id="two-word-name-under-another-key"),
+    # git writes: Co-authored-by: Google AI <x@example.com>
+    pytest.param("git commit --allow-empty -m x --trailer 'Co-authored-by=Google AI <x@example.com>'",
+                 "ai_attribution_coauthor", id="two-word-name-under-the-co-author-key"),
+]
+
+
+@pytest.mark.parametrize("caller", ["main", "vsdd-factory:implementer"])
+@pytest.mark.parametrize("command,name", SPELLING_ROWS)
+def test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code(
+        tmp_path, command, name, caller):
+    """Each row is a commit command for which git writes a co-author line, a
+    generated line, a key whose value begins with an AI's name, or a value
+    whole that begins with one, in a spelling of the separator set, of the
+    trailer's key or of the value that no other test of this file holds: the
+    set's key in another case of letters, an equals sign inside the set, a
+    longer set, a capital letter in it, a global option before it; an alias
+    of a configured key, a generated key and a key that ends in a digit under
+    the call's set; a tab or a blank before the set's character; a value that
+    begins with an AI's name and holds a blank or a tab before its colon, or
+    a leading blank; the ANSI-C twin of a value the set leaves keyless; two
+    ``--trailer`` values; each mark that ends the key's run directly behind an
+    AI's name that stands first (the ASCII punctuation marks git ends the run
+    at, and three marks outside ASCII), and a name of two words with a word
+    behind it or under a key (the third form's rows). The rule refuses each with exit 10 and the code
+    named beside it, for the main session and for the implementer (the
+    findings co-final-product-256-C1-1, -C1-2 and -C2-1; the second form of
+    the report's repair, tests alone: each row has a break of its own in the
+    table)."""
+    code, verdict = _judge(tmp_path, command, agent=caller)
+    assert code == 10, verdict
+    assert name in verdict, verdict
+
+
+def test_the_key_run_is_ascii_as_gits_is(tmp_path):
+    """The key run is read as git reads it, in ASCII: a letter outside ASCII
+    ends the run, so ``Ré-viewed9…`` is keyless under the call's set and
+    passes where a Unicode-wide run would read the key ``ré-viewed`` and
+    refuse the value (the finding co-final-product-256-C1-2, part 4)."""
+    code, verdict = _judge(
+        tmp_path, 'git -c trailer.separators=:9 commit --allow-empty -m x '
+                  '--trailer "Ré-viewed9Claude <c@example.com>"')
+    assert code == 0, verdict
+
+
+# --- what the real git writes: the differential (C1-1) -----------------------
+
+DIFFERENTIAL_GRID = (
+    # (value as the shell hands it to the hook, the text git itself sees)
+    ("'Co-authored-by: Claude <c@example.com>'",
+     "Co-authored-by: Claude <c@example.com>", "colon-form"),
+    ("'Co-authored-by=Claude <c@example.com>'",
+     "Co-authored-by=Claude <c@example.com>", "equals-form"),
+    ("'Co-authored-by9Claude <c@example.com>'",
+     "Co-authored-by9Claude <c@example.com>", "nine-separator"),
+    ("'Co-authored-by#Claude <c@example.com>'",
+     "Co-authored-by#Claude <c@example.com>", "hash-separator"),
+    ("'Reviewed-by: Claude'", "Reviewed-by: Claude", "token-then-ai"),
+    ("'Reviewed-by: Jane Doe <jane@example.com>'",
+     "Reviewed-by: Jane Doe <jane@example.com>", "token-then-person"),
+    ("'Claude <c@example.com> (pairing: day 2)'",
+     "Claude <c@example.com> (pairing: day 2)", "whole-value-later-colon"),
+    ("'Claude Code (model=opus)'", "Claude Code (model=opus)",
+     "whole-value-paren-equals"),
+    ("$'Refs: the Gemini parser bug #12'",
+     "Refs: the Gemini parser bug #12", "ansi-c-sentence"),
+    ("'See also: the Claude Code hooks docs'",
+     "See also: the Claude Code hooks docs", "double-quoted-sentence"),
+)
+DIFFERENTIAL_SETS = (None, ":#", ":9", "9")
+
+
+def _git_trailer_message(repo, value_text, separators):
+    """The message the real git writes for one ``--trailer`` value: an empty
+    commit in a scratch repository of its own — the repository's git talks
+    to no configuration but the file this test hands it, and its environment
+    carries no key of the caller's (the finding
+    fix-commit-trailer-spellings-C1-1, the differential)."""
+    import os
+    import subprocess
+    environment = dict(os.environ)
+    environment["HOME"] = str(repo)
+    environment["GIT_CONFIG_GLOBAL"] = str(repo / "gitconfig")
+    environment["GIT_CONFIG_NOSYSTEM"] = "1"
+    (repo / "gitconfig").write_text(
+        "[user]\n\tname = The Tester\n\temail = tester@example.com\n"
+        "[init]\n\tdefaultBranch = main\n", encoding="utf-8")
+    run = repo / "r"
+    run.mkdir(exist_ok=True)
+    subprocess.run(["git", "init", "-q", "."], cwd=run, env=environment,
+                   check=True, capture_output=True)
+    prefix = () if separators is None else ("-c", f"trailer.separators={separators}")
+    subprocess.run(
+        ["git", *prefix, "commit", "--allow-empty", "-m", ".", "--no-verify",
+         "--trailer", value_text],
+        cwd=run, env=environment, check=True, capture_output=True)
+    log = subprocess.run(["git", "log", "-1", "--pretty=%B"], cwd=run,
+                         env=environment, check=True, capture_output=True)
+    return log.stdout.decode("utf-8", "replace")
+
+
+@pytest.mark.parametrize("separators", DIFFERENTIAL_SETS)
+@pytest.mark.parametrize("shell_value,gitted,name", DIFFERENTIAL_GRID)
+def test_the_rule_refuses_what_gits_message_carries(
+        tmp_path, shell_value, gitted, name, separators):
+    """THE DIFFERENTIAL (the finding fix-commit-trailer-spellings-C1-1): for
+    a grid of values — the key-run shapes, a ``:`` and an ``=`` behind the
+    run, blanks, an ANSI-C word and double quotes — times the separator sets
+    (none, ``:#``, ``:9``, ``9``), the real git of this machine writes the
+    commit's message in a scratch repository with a configuration of its
+    own, and the rule refuses every value whose written message carries a
+    key of the patterns followed by an AI's name. What git writes of a value
+    is data here, never the test's own reading: each cell's demand is the
+    implication alone."""
+    message = _git_trailer_message(tmp_path, gitted, separators)
+    expected = False
+    for line in message.splitlines():
+        key, mark, tail = line.partition(":")
+        if not mark:
+            continue
+        if key.strip().lower() not in ("co-authored-by", "generated-with",
+                                       "generated-by"):
+            continue
+        tail = tail.strip().lower()
+        for name_ in ("claude", "anthropic", "gpt", "openai", "gemini",
+                      "google ai"):
+            if tail.startswith(name_) and not tail[len(name_):len(name_) + 1]\
+                    .isalnum():
+                expected = True
+    command = "git "
+    if separators is not None:
+        command += f"-c trailer.separators={separators} "
+    command += f"commit --allow-empty -m x --trailer {shell_value}"
+    code, verdict = _judge(tmp_path, command)
+    if expected:
+        assert code == 10, (name, separators, message, verdict)
+        assert "ai_attribution" in verdict, (name, separators, message, verdict)
+
 
 
 # --- a person's value under an unresolved token (C1-2) ------------------------

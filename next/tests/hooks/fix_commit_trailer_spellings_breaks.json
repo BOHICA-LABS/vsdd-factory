@@ -35,8 +35,8 @@
  {
   "id": "ORCH-542-empty-token-unjudged",
   "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
-  "old": "    if _names_the_ai(value):",
-  "new": "    if not token:\n        return None\n    if _names_the_ai(value):",
+  "old": "        if _names_the_ai(value):\n            return (\"ai_attribution_trailer\", detail)",
+  "new": "        if False:\n            return (\"ai_attribution_trailer\", detail)",
   "tests": [
    "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_value_with_no_key_is_judged_whole[configured-separator-main]",
    "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_value_with_no_key_is_judged_whole[value-alone-main]",
@@ -75,5 +75,710 @@
    "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_keyless_hyphenated_person_passes"
   ],
   "why": "a name held at any position of the display part finds the AI inside a hyphenated person's name, and the keyless hyphenated person is refused where the round lets her pass (fix-commit-trailer-spellings-C2-2)"
+ },
+ {
+  "id": "fix-commit-trailer-spellings-C1-1-call-set-unread",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "        hit = _trailer_hit(value, carried)",
+  "new": "        hit = _trailer_hit(value)",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_the_calls_separator_set_resolves_the_key[digit-separator-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_the_calls_separator_set_resolves_the_key[digit-separator-vsdd-factory:implementer]"
+  ],
+  "why": "a call whose trailer judgment ignores the separator set the call itself carries splits the value by the default alone, and the co-author line the call's set resolves passes where the round refuses it (fix-commit-trailer-spellings-C1-1)"
+ },
+ {
+  "id": "fix-commit-trailer-spellings-C1-1-run-blind-again",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "        if not blanks and ((ch.isascii() and ch.isalnum()) or ch == \"-\"):",
+  "new": "        if True:",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_value_whose_separator_stands_behind_no_key_run_is_refused[whole-value-later-colon-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_value_whose_separator_stands_behind_no_key_run_is_refused[whole-value-later-colon-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_value_whose_separator_stands_behind_no_key_run_is_refused[no-key-behind-the-run-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_value_whose_separator_stands_behind_no_key_run_is_refused[no-key-behind-the-run-vsdd-factory:implementer]"
+  ],
+  "why": "a splitter that scans for the first separator whatever the run before it reads a key out of a sentence's colon or a parenthesis's equals sign, and the value it would write whole, as a key, passes where the round refuses it (fix-commit-trailer-spellings-C1-1)"
+ },
+ {
+  "id": "fix-commit-trailer-spellings-C1-1-carried-keyless-only",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "    if carried is not None:",
+  "new": "    if carried is not None and not token:",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_the_calls_separator_set_resolves_the_key[calls-set-colon-value-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_the_calls_separator_set_resolves_the_key[calls-set-equals-value-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_the_calls_separator_set_resolves_the_key[calls-set-spaced-value-main]"
+  ],
+  "why": "putting back the early return for a keyed token before the carried reading consults the call's set where the blind split found no key at all, and the co-author line the call's set resolves under a keyed token passes where the round refuses it (fix-commit-trailer-spellings-C1-1)"
+ },
+ {
+  "id": "co-final-product-256-C1-1-base-blind-split-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "    token, tail = _split_trailer(value)",
+  "new": "    token, tail = _split_trailer(value, _TRAILER_SPLIT_SEPARATORS)",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_lt_before_the_first_separator_stays_refused[address-before-the-colon-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_lt_before_the_first_separator_stays_refused[address-before-the-colon-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_lt_before_the_first_separator_stays_refused[person-before-the-colon-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_lt_before_the_first_separator_stays_refused[person-before-the-colon-vsdd-factory:implementer]"
+  ],
+  "why": "taking the blind split out and splitting by the key run alone makes a value with a '<' before its first ':' keyless, the whole judgment answers in the keyed reading's place, and the base's own refusal of the row is lost (co-final-product-256-C1-1)"
+ },
+ {
+  "id": "co-final-product-256-C1-1-beginning-reads-whole",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "            hit = _beginning_hit(body)",
+  "new": "            hit = (\"ai_attribution_trailer\", \"the beginning judgment is broken here\") if _names_the_ai(value) else None",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_whole_value_key_whose_beginning_names_no_ai_passes[two-word-key-sentence-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_whole_value_key_whose_beginning_names_no_ai_passes[link-in-a-sentence-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_whole_value_key_whose_beginning_names_no_ai_passes[ansi-c-sentence-vsdd-factory:implementer]"
+  ],
+  "why": "reading the beginning of a value git writes whole, as a key, by the whole judgment instead searches a name held anywhere in it, and the sentence rows the beginning passes are refused where the round lets them pass (co-final-product-256-C1-1)"
+ },
+ {
+  "id": "co-final-product-256-C1-2-dollar-valued-set-read",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "            if key.lower() == \"trailer.separators\" and quoted:",
+  "new": "            if key.lower() == \"trailer.separators\":",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_dollar_valued_set_is_skipped_and_the_readable_one_stands"
+  ],
+  "why": "a dollar-valued set read as its own text makes the variable's name the separator set, the value the earlier readable set passes is refused under it, and the row's clean answer is lost (co-final-product-256-C1-2)"
+ },
+ {
+  "id": "co-final-product-256-C1-2-first-set-wins",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "                carried = value",
+  "new": "                carried = carried if carried is not None else value",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_of_two_readable_sets_the_last_wins"
+  ],
+  "why": "a first readable set that wins where git lets the last -c win reads the value under the wrong set, and the row's clean answer is lost (co-final-product-256-C1-2)"
+ },
+ {
+  "id": "co-final-product-256-C1-2-config-env-read",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "        if previous == \"-c\":",
+  "new": "        if previous in (\"-c\", \"--config-env\"):",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_config_env_set_is_unread"
+  ],
+  "why": "a --config-env pair read as a carried set mistakes the environment variable's name for the set, and the value that passes under no set is refused (co-final-product-256-C1-2)"
+ },
+ {
+  "id": "co-final-product-256-C1-2-rest-walked",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "    for word in call.globals:",
+  "new": "    for word in (*call.globals, *call.rest):",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_dash_c_after_the_verb_is_not_read"
+  ],
+  "why": "walking the verb's own options makes commit's -c the carrier of a separator set, and the value that passes under no set is refused (co-final-product-256-C1-2)"
+ },
+ {
+  "id": "co-final-product-256-C1-2-run-unicode-wide",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "        if not blanks and ((ch.isascii() and ch.isalnum()) or ch == \"-\"):",
+  "new": "        if not blanks and (ch.isalnum() or ch == \"-\"):",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_the_key_run_is_ascii_as_gits_is"
+  ],
+  "why": "a Unicode-wide key run reads a key out of a value whose accented head ends the run as git reads it, and the keyless value is refused where the round lets it pass (co-final-product-256-C1-2)"
+ },
+ {
+  "id": "co-final-product-256-C1-2-unreadable-set-resets",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "            if key.lower() == \"trailer.separators\" and quoted:\n                carried = value",
+  "new": "            if key.lower() == \"trailer.separators\" and quoted:\n                carried = value\n            elif key.lower() == \"trailer.separators\":\n                carried = None",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_the_readable_set_stands_beside_an_unreadable_one[main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_the_readable_set_stands_beside_an_unreadable_one[vsdd-factory:implementer]"
+  ],
+  "why": "an unreadable -c pair that resets the call's set to none loses the readable set before it, and the co-author line that set keys passes (co-final-product-256-C1-2, part 5: the earlier readable one stands)"
+ },
+ {
+  "id": "co-final-product-256-C2-1-carried-whole-judgment-off",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "        if not c_token and token and _names_the_ai(value):",
+  "new": "        if False:",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_value_the_calls_set_leaves_keyless_is_judged_whole[main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_value_the_calls_set_leaves_keyless_is_judged_whole[vsdd-factory:implementer]"
+  ],
+  "why": "without the whole judgment under the call's set, a value that set leaves keyless and git writes whole, beginning with an AI's name, passes (co-final-product-256-C2-1, part 2)"
+ },
+ {
+  "id": "co-final-product-256-C2-1-carried-split-keeps-the-ansi-c-marker",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "        c_token, c_tail = _split_trailer(body, \"=\" + carried)",
+  "new": "        c_token, c_tail = _split_trailer(value, \"=\" + carried)",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_the_calls_set_reads_an_ansi_c_value_without_its_marker[main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_the_calls_set_reads_an_ansi_c_value_without_its_marker[vsdd-factory:implementer]"
+  ],
+  "why": "a split under the call's set that keeps the shell reader's ANSI-C marker reads no key out of the ANSI-C twin of a keyed value, and the co-author line git writes for it passes (co-final-product-256-C2-1, part 3)"
+ },
+ {
+  "id": "co-final-product-256-C1-2-set-key-case-kept",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "            if key.lower() == \"trailer.separators\" and quoted:",
+  "new": "            if key == \"trailer.separators\" and quoted:",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[set-key-in-another-case-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[set-key-in-another-case-vsdd-factory:implementer]"
+  ],
+  "why": "a carrier that compares the pair's key without folding its case reads no set out of -c Trailer.Separators=<set>, which git reads as the set, and the co-author line that set keys passes (the first look's mutant M01)"
+ },
+ {
+  "id": "co-final-product-256-C1-2-set-behind-the-last-equals",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "            key, _, value = word.partition(\"=\")",
+  "new": "            key, _, value = word.rpartition(\"=\")",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[set-with-a-trailing-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[set-with-a-trailing-equals-vsdd-factory:implementer]"
+  ],
+  "why": "a carrier that divides the pair at its last equals sign reads the key trailer.separators=:9 and no set where the set itself holds an equals sign, and the co-author line git writes under that set passes (the first look's mutant M03)"
+ },
+ {
+  "id": "co-final-product-256-C2-1-carried-reading-for-literal-keys-only",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "        hit = _keyed_hit(value, c_token, c_tail)",
+  "new": "        hit = _keyed_hit(value, c_token, c_tail) if c_token in _TRAILER_KEYS else None",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[alias-of-a-configured-key-under-the-set-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[alias-of-a-configured-key-under-the-set-vsdd-factory:implementer]"
+  ],
+  "why": "a reading under the call's set that answers for the three literal keys alone passes an alias or a prefix of a configured key whose value begins with an AI's name, and git writes the co-author line for it (the first look's mutant M06)"
+ },
+ {
+  "id": "co-final-product-256-C2-1-carried-hit-for-the-coauthor-code-only",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "        hit = _keyed_hit(value, c_token, c_tail)\n        if hit is not None:",
+  "new": "        hit = _keyed_hit(value, c_token, c_tail)\n        if hit is not None and hit[0] == \"ai_attribution_coauthor\":",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[generated-line-under-the-set-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[generated-line-under-the-set-vsdd-factory:implementer]"
+  ],
+  "why": "a reading under the call's set that keeps its hit for the co-author code alone passes the generated line the set keys, and the alias whose value names an AI beside it (the first look's mutant M14)"
+ },
+ {
+  "id": "co-final-product-256-C1-1-tab-ends-the-key-run",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "            if ch == \" \" or ch == \"\\t\":",
+  "new": "            if ch == \" \":",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[tab-before-the-sets-character-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[tab-before-the-sets-character-vsdd-factory:implementer]"
+  ],
+  "why": "a key run that a tab ends reads no key out of a value whose key is followed by a tab and the set's character, which git swallows as it swallows a blank, and the co-author line passes (the first look's mutant M08)"
+ },
+ {
+  "id": "co-final-product-256-C1-1-letters-go-on-after-blanks",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch == \"-\"):",
+  "new": "            if (ch.isascii() and ch.isalnum()) or ch == \"-\":",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-blanks-before-the-colon-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-blanks-before-the-colon-vsdd-factory:implementer]"
+  ],
+  "why": "a key run whose letters go on after a blank reads the key 'claude code' where git reads none and writes the value whole, and the value that begins with an AI's name passes (the first look's mutant M09)"
+ },
+ {
+  "id": "co-final-product-256-C2-1-carried-whole-judgment-skips-ansi-c",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "        if not c_token and token and _names_the_ai(value):",
+  "new": "        if not c_token and token and not value.startswith(\"$\") and _names_the_ai(value):",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[ansi-c-value-the-set-leaves-keyless-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[ansi-c-value-the-set-leaves-keyless-vsdd-factory:implementer]"
+  ],
+  "why": "a whole judgment under the call's set that skips a value handed with the ANSI-C marker passes the ANSI-C twin of a value the set leaves keyless, which git writes whole, beginning with an AI's name (the first look's mutant M16)"
+ },
+ {
+  "id": "co-final-product-256-C1-2-set-cut-at-its-next-equals",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "            key, _, value = word.partition(\"=\")",
+  "new": "            key, _, value = word.partition(\"=\")\n            value = value.partition(\"=\")[0]",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[set-with-an-equals-inside-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[set-with-an-equals-inside-vsdd-factory:implementer]"
+  ],
+  "why": "a carrier that cuts the set at its next equals sign reads the set ':' out of ':=9', and the co-author line git writes under the whole set passes (the class walk of the repair's second form)"
+ },
+ {
+  "id": "co-final-product-256-C1-2-set-cut-to-two-characters",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "                carried = value",
+  "new": "                carried = value[:2]",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[set-of-three-characters-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[set-of-three-characters-vsdd-factory:implementer]"
+  ],
+  "why": "a carrier that keeps two characters of the set loses the third, and the co-author line that third character keys passes (the class walk of the repair's second form)"
+ },
+ {
+  "id": "co-final-product-256-C1-2-set-letters-folded",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "                carried = value",
+  "new": "                carried = value.lower()",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[set-with-a-capital-letter-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[set-with-a-capital-letter-vsdd-factory:implementer]"
+  ],
+  "why": "a carrier that folds the set's case loses a capital letter git reads as a separator, and the co-author line it keys passes (the class walk of the repair's second form)"
+ },
+ {
+  "id": "co-final-product-256-C1-2-set-only-as-the-first-global",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "        if previous == \"-c\":",
+  "new": "        if previous == \"-c\" and call.globals[0] == \"-c\":",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[set-behind-another-global-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[set-behind-another-global-vsdd-factory:implementer]"
+  ],
+  "why": "a carrier that reads the set only where -c is the call's first global word loses a set that stands behind another global option, and the co-author line it keys passes (the class walk of the repair's second form)"
+ },
+ {
+  "id": "co-final-product-256-C1-1-blank-ends-the-key-run",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "            if ch == \" \" or ch == \"\\t\":",
+  "new": "            if ch == \"\\t\":",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[blank-before-the-sets-character-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[blank-before-the-sets-character-vsdd-factory:implementer]"
+  ],
+  "why": "a key run that a blank ends reads no key out of a value whose key is followed by a blank and the set's character, which git swallows, and the co-author line passes (the class walk of the repair's second form)"
+ },
+ {
+  "id": "co-final-product-256-C1-1-digit-ends-the-key-run",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch == \"-\"):",
+  "new": "            if not blanks and ((ch.isascii() and ch.isalpha()) or ch == \"-\"):",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[key-that-ends-in-a-digit-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[key-that-ends-in-a-digit-vsdd-factory:implementer]"
+  ],
+  "why": "a key run that a digit ends reads no key where git reads a key that holds a digit, and the value under it that begins with an AI's name passes (the class walk of the repair's second form)"
+ },
+ {
+  "id": "co-final-product-256-C1-1-tab-is-a-key-character",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch == \"-\"):",
+  "new": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch in \"-\\t\"):",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-tab-inside-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-tab-inside-vsdd-factory:implementer]"
+  ],
+  "why": "a key run that takes a tab as a key's character reads a key where git reads none and writes the value whole, and the value that begins with an AI's name passes (the class walk of the repair's second form)"
+ },
+ {
+  "id": "co-final-product-256-C1-1-beginning-skips-a-leading-blank",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "            hit = _beginning_hit(body)",
+  "new": "            hit = _beginning_hit(body) if body[:1] not in \" \\t\" else None",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-behind-a-leading-blank-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-behind-a-leading-blank-vsdd-factory:implementer]"
+  ],
+  "why": "a beginning reading that skips a value with a leading blank passes the value git writes whole with that blank dropped, beginning with an AI's name (the class walk of the repair's second form)"
+ },
+ {
+  "id": "co-final-product-256-C2-1-set-for-the-first-trailer-alone",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "        hit = _trailer_hit(value, carried)",
+  "new": "        hit = _trailer_hit(value, carried if value == trailers[0] else None)",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[second-of-two-trailers-under-the-set-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[second-of-two-trailers-under-the-set-vsdd-factory:implementer]"
+  ],
+  "why": "a scan that hands the call's set to the first --trailer value alone reads the second without it, and the co-author line the set keys there passes (the class walk of the repair's second form)"
+ },
+ {
+  "id": "co-final-product-256-C1-1-last-trailer-alone-read",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "    for value in trailers:\n        hit = _trailer_hit(value, carried)",
+  "new": "    for value in trailers[-1:]:\n        hit = _trailer_hit(value, carried)",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[first-of-two-trailers-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[first-of-two-trailers-vsdd-factory:implementer]"
+  ],
+  "why": "a scan that reads the last --trailer value alone passes a value before it that git writes whole, beginning with an AI's name (the class walk of the repair's second form)"
+ },
+ {
+  "id": "co-final-product-256-C1-1-an-exclamation-mark-is-a-key-character",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch == \"-\"):",
+  "new": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch in (\"-\", '!')):",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-an-exclamation-mark-behind-it-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-an-exclamation-mark-behind-it-vsdd-factory:implementer]"
+  ],
+  "why": "a key run that takes an exclamation mark for a key's character reads a key where git reads none and writes the value whole, and the value that begins with an AI's name passes (the walk of the repair's third form)"
+ },
+ {
+  "id": "co-final-product-256-C1-1-a-double-quote-is-a-key-character",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch == \"-\"):",
+  "new": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch in (\"-\", '\"')):",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-double-quote-behind-it-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-double-quote-behind-it-vsdd-factory:implementer]"
+  ],
+  "why": "a key run that takes a double quote for a key's character reads a key where git reads none and writes the value whole, and the value that begins with an AI's name passes (the walk of the repair's third form)"
+ },
+ {
+  "id": "co-final-product-256-C1-1-a-hash-is-a-key-character",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch == \"-\"):",
+  "new": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch in (\"-\", '#')):",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-hash-behind-it-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-hash-behind-it-vsdd-factory:implementer]"
+  ],
+  "why": "a key run that takes a hash for a key's character reads a key where git reads none and writes the value whole, and the value that begins with an AI's name passes (the walk of the repair's third form)"
+ },
+ {
+  "id": "co-final-product-256-C1-1-a-dollar-sign-is-a-key-character",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch == \"-\"):",
+  "new": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch in (\"-\", '$')):",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-dollar-sign-behind-it-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-dollar-sign-behind-it-vsdd-factory:implementer]"
+  ],
+  "why": "a key run that takes a dollar sign for a key's character reads a key where git reads none and writes the value whole, and the value that begins with an AI's name passes (the walk of the repair's third form)"
+ },
+ {
+  "id": "co-final-product-256-C1-1-a-percent-sign-is-a-key-character",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch == \"-\"):",
+  "new": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch in (\"-\", '%')):",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-percent-sign-behind-it-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-percent-sign-behind-it-vsdd-factory:implementer]"
+  ],
+  "why": "a key run that takes a percent sign for a key's character reads a key where git reads none and writes the value whole, and the value that begins with an AI's name passes (the walk of the repair's third form)"
+ },
+ {
+  "id": "co-final-product-256-C1-1-an-ampersand-is-a-key-character",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch == \"-\"):",
+  "new": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch in (\"-\", '&')):",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-an-ampersand-behind-it-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-an-ampersand-behind-it-vsdd-factory:implementer]"
+  ],
+  "why": "a key run that takes an ampersand for a key's character reads a key where git reads none and writes the value whole, and the value that begins with an AI's name passes (the walk of the repair's third form)"
+ },
+ {
+  "id": "co-final-product-256-C1-1-a-single-quote-is-a-key-character",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch == \"-\"):",
+  "new": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch in (\"-\", \"'\")):",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-single-quote-behind-it-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-single-quote-behind-it-vsdd-factory:implementer]"
+  ],
+  "why": "a key run that takes a single quote for a key's character reads a key where git reads none and writes the value whole, and the value that begins with an AI's name passes (the walk of the repair's third form)"
+ },
+ {
+  "id": "co-final-product-256-C1-1-an-opening-parenthesis-is-a-key-character",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch == \"-\"):",
+  "new": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch in (\"-\", '(')):",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-an-opening-parenthesis-behind-it-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-an-opening-parenthesis-behind-it-vsdd-factory:implementer]"
+  ],
+  "why": "a key run that takes an opening parenthesis for a key's character reads a key where git reads none and writes the value whole, and the value that begins with an AI's name passes (the walk of the repair's third form)"
+ },
+ {
+  "id": "co-final-product-256-C1-1-a-closing-parenthesis-is-a-key-character",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch == \"-\"):",
+  "new": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch in (\"-\", ')')):",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-closing-parenthesis-behind-it-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-closing-parenthesis-behind-it-vsdd-factory:implementer]"
+  ],
+  "why": "a key run that takes a closing parenthesis for a key's character reads a key where git reads none and writes the value whole, and the value that begins with an AI's name passes (the walk of the repair's third form)"
+ },
+ {
+  "id": "co-final-product-256-C1-1-an-asterisk-is-a-key-character",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch == \"-\"):",
+  "new": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch in (\"-\", '*')):",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-an-asterisk-behind-it-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-an-asterisk-behind-it-vsdd-factory:implementer]"
+  ],
+  "why": "a key run that takes an asterisk for a key's character reads a key where git reads none and writes the value whole, and the value that begins with an AI's name passes (the walk of the repair's third form)"
+ },
+ {
+  "id": "co-final-product-256-C1-1-a-plus-sign-is-a-key-character",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch == \"-\"):",
+  "new": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch in (\"-\", '+')):",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-plus-sign-behind-it-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-plus-sign-behind-it-vsdd-factory:implementer]"
+  ],
+  "why": "a key run that takes a plus sign for a key's character reads a key where git reads none and writes the value whole, and the value that begins with an AI's name passes (the walk of the repair's third form)"
+ },
+ {
+  "id": "co-final-product-256-C1-1-a-comma-is-a-key-character",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch == \"-\"):",
+  "new": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch in (\"-\", ',')):",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-comma-behind-it-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-comma-behind-it-vsdd-factory:implementer]"
+  ],
+  "why": "a key run that takes a comma for a key's character reads a key where git reads none and writes the value whole, and the value that begins with an AI's name passes (the walk of the repair's third form)"
+ },
+ {
+  "id": "co-final-product-256-C1-1-a-dot-is-a-key-character",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch == \"-\"):",
+  "new": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch in (\"-\", '.')):",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-dot-behind-it-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-dot-behind-it-vsdd-factory:implementer]"
+  ],
+  "why": "a key run that takes a dot for a key's character reads a key where git reads none and writes the value whole, and the value that begins with an AI's name passes (the walk of the repair's third form; the second look's mutant N1b)"
+ },
+ {
+  "id": "co-final-product-256-C1-1-a-slash-is-a-key-character",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch == \"-\"):",
+  "new": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch in (\"-\", '/')):",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-slash-behind-it-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-slash-behind-it-vsdd-factory:implementer]"
+  ],
+  "why": "a key run that takes a slash for a key's character reads a key where git reads none and writes the value whole, and the value that begins with an AI's name passes (the walk of the repair's third form)"
+ },
+ {
+  "id": "co-final-product-256-C1-1-a-semicolon-is-a-key-character",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch == \"-\"):",
+  "new": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch in (\"-\", ';')):",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-semicolon-behind-it-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-semicolon-behind-it-vsdd-factory:implementer]"
+  ],
+  "why": "a key run that takes a semicolon for a key's character reads a key where git reads none and writes the value whole, and the value that begins with an AI's name passes (the walk of the repair's third form)"
+ },
+ {
+  "id": "co-final-product-256-C1-1-a-less-than-sign-is-a-key-character",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch == \"-\"):",
+  "new": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch in (\"-\", '<')):",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-less-than-sign-behind-it-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-less-than-sign-behind-it-vsdd-factory:implementer]"
+  ],
+  "why": "a key run that takes a less than sign for a key's character reads a key where git reads none and writes the value whole, and the value that begins with an AI's name passes (the walk of the repair's third form)"
+ },
+ {
+  "id": "co-final-product-256-C1-1-a-greater-than-sign-is-a-key-character",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch == \"-\"):",
+  "new": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch in (\"-\", '>')):",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-greater-than-sign-behind-it-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-greater-than-sign-behind-it-vsdd-factory:implementer]"
+  ],
+  "why": "a key run that takes a greater than sign for a key's character reads a key where git reads none and writes the value whole, and the value that begins with an AI's name passes (the walk of the repair's third form)"
+ },
+ {
+  "id": "co-final-product-256-C1-1-a-question-mark-is-a-key-character",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch == \"-\"):",
+  "new": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch in (\"-\", '?')):",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-question-mark-behind-it-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-question-mark-behind-it-vsdd-factory:implementer]"
+  ],
+  "why": "a key run that takes a question mark for a key's character reads a key where git reads none and writes the value whole, and the value that begins with an AI's name passes (the walk of the repair's third form)"
+ },
+ {
+  "id": "co-final-product-256-C1-1-an-at-sign-is-a-key-character",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch == \"-\"):",
+  "new": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch in (\"-\", '@')):",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-an-at-sign-behind-it-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-an-at-sign-behind-it-vsdd-factory:implementer]"
+  ],
+  "why": "a key run that takes an at sign for a key's character reads a key where git reads none and writes the value whole, and the value that begins with an AI's name passes (the walk of the repair's third form)"
+ },
+ {
+  "id": "co-final-product-256-C1-1-an-opening-bracket-is-a-key-character",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch == \"-\"):",
+  "new": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch in (\"-\", '[')):",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-an-opening-bracket-behind-it-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-an-opening-bracket-behind-it-vsdd-factory:implementer]"
+  ],
+  "why": "a key run that takes an opening bracket for a key's character reads a key where git reads none and writes the value whole, and the value that begins with an AI's name passes (the walk of the repair's third form)"
+ },
+ {
+  "id": "co-final-product-256-C1-1-a-backslash-is-a-key-character",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch == \"-\"):",
+  "new": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch in (\"-\", '\\\\')):",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-backslash-behind-it-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-backslash-behind-it-vsdd-factory:implementer]"
+  ],
+  "why": "a key run that takes a backslash for a key's character reads a key where git reads none and writes the value whole, and the value that begins with an AI's name passes (the walk of the repair's third form)"
+ },
+ {
+  "id": "co-final-product-256-C1-1-a-closing-bracket-is-a-key-character",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch == \"-\"):",
+  "new": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch in (\"-\", ']')):",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-closing-bracket-behind-it-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-closing-bracket-behind-it-vsdd-factory:implementer]"
+  ],
+  "why": "a key run that takes a closing bracket for a key's character reads a key where git reads none and writes the value whole, and the value that begins with an AI's name passes (the walk of the repair's third form)"
+ },
+ {
+  "id": "co-final-product-256-C1-1-a-caret-is-a-key-character",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch == \"-\"):",
+  "new": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch in (\"-\", '^')):",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-caret-behind-it-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-caret-behind-it-vsdd-factory:implementer]"
+  ],
+  "why": "a key run that takes a caret for a key's character reads a key where git reads none and writes the value whole, and the value that begins with an AI's name passes (the walk of the repair's third form)"
+ },
+ {
+  "id": "co-final-product-256-C1-1-an-underscore-is-a-key-character",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch == \"-\"):",
+  "new": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch in (\"-\", '_')):",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-an-underscore-behind-it-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-an-underscore-behind-it-vsdd-factory:implementer]"
+  ],
+  "why": "a key run that takes an underscore for a key's character reads a key where git reads none and writes the value whole, and the value that begins with an AI's name passes (the walk of the repair's third form; the second look's mutant N1)"
+ },
+ {
+  "id": "co-final-product-256-C1-1-an-opening-brace-is-a-key-character",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch == \"-\"):",
+  "new": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch in (\"-\", '{')):",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-an-opening-brace-behind-it-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-an-opening-brace-behind-it-vsdd-factory:implementer]"
+  ],
+  "why": "a key run that takes an opening brace for a key's character reads a key where git reads none and writes the value whole, and the value that begins with an AI's name passes (the walk of the repair's third form)"
+ },
+ {
+  "id": "co-final-product-256-C1-1-a-bar-is-a-key-character",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch == \"-\"):",
+  "new": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch in (\"-\", '|')):",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-bar-behind-it-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-bar-behind-it-vsdd-factory:implementer]"
+  ],
+  "why": "a key run that takes a bar for a key's character reads a key where git reads none and writes the value whole, and the value that begins with an AI's name passes (the walk of the repair's third form)"
+ },
+ {
+  "id": "co-final-product-256-C1-1-a-closing-brace-is-a-key-character",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch == \"-\"):",
+  "new": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch in (\"-\", '}')):",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-closing-brace-behind-it-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-closing-brace-behind-it-vsdd-factory:implementer]"
+  ],
+  "why": "a key run that takes a closing brace for a key's character reads a key where git reads none and writes the value whole, and the value that begins with an AI's name passes (the walk of the repair's third form)"
+ },
+ {
+  "id": "co-final-product-256-C1-1-a-tilde-is-a-key-character",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch == \"-\"):",
+  "new": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch in (\"-\", '~')):",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-tilde-behind-it-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-tilde-behind-it-vsdd-factory:implementer]"
+  ],
+  "why": "a key run that takes a tilde for a key's character reads a key where git reads none and writes the value whole, and the value that begins with an AI's name passes (the walk of the repair's third form)"
+ },
+ {
+  "id": "co-final-product-256-C1-1-a-no-break-space-is-a-key-character",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch == \"-\"):",
+  "new": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch in (\"-\", '\\xa0')):",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-no-break-space-behind-it-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-no-break-space-behind-it-vsdd-factory:implementer]"
+  ],
+  "why": "a key run that takes a no break space for a key's character reads a key where git reads none and writes the value whole, and the value that begins with an AI's name passes (the walk of the repair's third form)"
+ },
+ {
+  "id": "co-final-product-256-C1-1-an-em-dash-is-a-key-character",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch == \"-\"):",
+  "new": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch in (\"-\", '\\u2014')):",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-an-em-dash-behind-it-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-an-em-dash-behind-it-vsdd-factory:implementer]"
+  ],
+  "why": "a key run that takes an em dash for a key's character reads a key where git reads none and writes the value whole, and the value that begins with an AI's name passes (the walk of the repair's third form)"
+ },
+ {
+  "id": "co-final-product-256-C1-1-a-middle-dot-is-a-key-character",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch == \"-\"):",
+  "new": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch in (\"-\", '\\xb7')):",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-middle-dot-behind-it-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-middle-dot-behind-it-vsdd-factory:implementer]"
+  ],
+  "why": "a key run that takes a middle dot for a key's character reads a key where git reads none and writes the value whole, and the value that begins with an AI's name passes (the walk of the repair's third form)"
+ },
+ {
+  "id": "co-final-product-256-C1-1-beginning-reads-the-first-word-alone",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "    hit = _attribution_pattern(f\"co-authored-by: {body}\")",
+  "new": "    hit = _attribution_pattern(f\"co-authored-by: {body.strip().partition(' ')[0]}\")",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-word-name-first-a-word-behind-it-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-word-name-first-a-word-behind-it-vsdd-factory:implementer]"
+  ],
+  "why": "a beginning reading that reads the value's first word alone finds no name in the first word of a two-word name, and the value git writes whole, beginning with that name, passes (the second look's mutant N6)"
+ },
+ {
+  "id": "co-final-product-256-C1-1-unresolved-keys-value-read-by-its-first-word",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "        hit = _attribution_pattern(f\"co-authored-by: {tail}\")",
+  "new": "        hit = _attribution_pattern(f\"co-authored-by: {tail.partition(' ')[0]}\")",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-word-name-under-another-key-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-word-name-under-another-key-vsdd-factory:implementer]"
+  ],
+  "why": "a reading of the value under an unresolved key by its first word alone finds no name in the first word of a two-word name, and the line git writes, a key whose value begins with that name, passes (the walk of the repair's third form)"
+ },
+ {
+  "id": "co-final-product-256-C1-1-coauthor-keys-value-read-by-its-first-word",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "            canonical = f\"{token}: {tail}\"",
+  "new": "            canonical = f\"{token}: {tail.partition(' ')[0]}\"",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-word-name-under-the-co-author-key-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-word-name-under-the-co-author-key-vsdd-factory:implementer]"
+  ],
+  "why": "a reading of the co-author key's value by its first word alone finds no name in the first word of a two-word name, and the co-author line git writes for the equals spelling passes (the walk of the repair's third form)"
  }
 ]

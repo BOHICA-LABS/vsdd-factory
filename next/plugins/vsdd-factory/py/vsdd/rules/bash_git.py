@@ -66,10 +66,12 @@ _TRAILER_OPTIONS = ("--trailer",)
 _MESSAGE_VERBS = ("commit", "merge", "tag", "notes")
 
 #: The verbs whose ``--trailer`` values the check reads as git reads a
-#: trailer (the finding ORCH-542): split at the value's first ``:`` or ``=``,
-#: the blanks around the separator dropped, the token's case folded. A
-#: rebase's trailer is refused whole above it, and ``git notes`` takes no
-#: trailer option.
+#: trailer (the finding ORCH-542): the default reading splits at the value's
+#: first ``:`` or ``=``, the blanks around the separator dropped, the token's
+#: case folded, and the readings beside it — the key-run split's beginning
+#: reading, and the separator set the call itself carries — refuse what the
+#: default passes, fail closed. A rebase's trailer is refused whole above it,
+#: and ``git notes`` takes no trailer option.
 _TRAILER_JUDGED_VERBS = ("commit", "merge", "tag")
 
 #: The literal keys of the eleven patterns: a ``--trailer`` token of these
@@ -79,6 +81,14 @@ _TRAILER_JUDGED_VERBS = ("commit", "merge", "tag")
 #: is judged by its value (ORCH-542), and so is a value with no token at all
 #: before its separator (the finding fix-commit-trailer-spellings-C1-1).
 _TRAILER_KEYS = ("co-authored-by", "generated-with", "generated-by")
+
+#: The separators of the key-run split of a ``--trailer`` value under git's
+#: default command-line set: the colon and the ``=`` spelling git answers for
+#: beside it (the finding ORCH-542). A set the call itself carries
+#: (``-c trailer.separators=<set>``) is read beside this default; a set
+#: stored in the configuration is not (the page's named limit, the finding
+#: fix-commit-trailer-spellings-C1-1).
+_TRAILER_SPLIT_SEPARATORS = ":="
 
 #: The verbs whose read texts and ``--trailer`` values the session reading
 #: reads (the finding ORCH-696): a commit, a merge and a tag. A note's text
@@ -383,7 +393,9 @@ def _message_blocks(ctx, seg, call, attribution: str):
     ``-m`` the next word and loses a ``--trailer`` that follows it.
 
     A commit's, merge's or tag's ``--trailer`` value is read as git reads it,
-    by token and value beside the whole-text reading (the finding ORCH-542).
+    by token and value beside the whole-text reading (the finding ORCH-542),
+    the separator set the call itself carries read beside the default (the
+    finding fix-commit-trailer-spellings-C1-1).
 
     A commit's, merge's or tag's read texts — not a trailer's value — are
     read line by line for a session line, and its ``--trailer`` values as git
@@ -441,8 +453,9 @@ def _message_blocks(ctx, seg, call, attribution: str):
             elif text is not None:
                 texts.append(text)
                 lines.append((text, "command" if value == "-" else "plain"))
+    carried = _carried_separators(call)
     found = _scan_texts(texts, unread, attribution) + _scan_trailers(
-        trailers, attribution)
+        trailers, attribution, carried)
     if call.verb in _SESSION_VERBS:
         found.extend(_scan_sessions(lines, trailers, attribution))
     return found
@@ -566,14 +579,17 @@ def _attribution_pattern(text: str):
 # --- a --trailer value read as git reads it (ORCH-542) ------------------------------
 
 
-def _scan_trailers(trailers, attribution: str):
+def _scan_trailers(trailers, attribution: str, carried: str | None = None):
     """The verdicts of a commit's, merge's or tag's ``--trailer`` values, at
     the strength the attribution check answers at: git writes the value as
     ``Key: value`` whatever separator was typed, so the value is split as git
-    splits it and the token answers (ORCH-542)."""
+    splits it and the token answers (ORCH-542). ``carried`` is the separator
+    set the call itself carries by ``-c trailer.separators=<set>``; its
+    reading stands beside the default and a refusal of either reading stands,
+    fail closed (the finding fix-commit-trailer-spellings-C1-1)."""
     found = []
     for value in trailers:
-        hit = _trailer_hit(value)
+        hit = _trailer_hit(value, carried)
         if hit is None:
             continue
         code, reason = hit
@@ -584,23 +600,98 @@ def _scan_trailers(trailers, attribution: str):
     return found
 
 
-def _trailer_hit(value: str):
+def _trailer_hit(value: str, carried: str | None = None):
     """The ``(code, reason)`` of one ``--trailer`` value, read as git reads
-    it, or ``None``. A token that is a literal key of the patterns answers as
-    the colon form answers, with the same codes. The value under any other
-    token — an alias of the configuration, or a prefix of a configured key,
-    given by ``-c``, by ``GIT_CONFIG_*`` or by a stored file the rule does
-    not read — is read as the colon form reads a ``Co-authored-by:`` value,
-    no more and no less (the finding ORCH-641): it names an AI exactly when
-    it begins with a name of the patterns, ending before a character that is
-    no letter or digit, and the rule answers with its own code then; a
-    phrase or a held address in the value is the whole-text reading's, with
-    its own code. A value with no key before the separator, or no separator
-    at all, is searched whole, fail closed, for git writes a trailer there
-    too and its separators may come from configuration the rule does not
-    read (the finding fix-commit-trailer-spellings-C1-1). A value that names
-    a person passes."""
+    it, or ``None``. The base reading comes first: the value is split at its
+    first ``:`` or ``=`` — the blind split — and a token that is a literal
+    key of the patterns answers as the colon form answers, with the same
+    codes. The value under any other token — an alias of the configuration,
+    or a prefix of a configured key, given by ``-c``, by ``GIT_CONFIG_*`` or
+    by a stored file the rule does not read — is read as the colon form reads
+    a ``Co-authored-by:`` value, no more and no less (the finding ORCH-641):
+    it names an AI exactly when it begins with a name of the patterns, ending
+    before a character that is no letter or digit, and the rule answers with
+    its own code then; a phrase or a held address in the value is the
+    whole-text reading's, with its own code. A value with no key before the
+    separator, or no separator at all, is searched whole, fail closed, for
+    git writes a trailer there too and its separators may come from
+    configuration the rule does not read (the finding
+    fix-commit-trailer-spellings-C1-1).
+
+    Where the base reading passes the value, the judgment fails closed
+    beside it, never wider than the ruling's four cells (the finding
+    co-final-product-256-C1-1): a value keyed under the blind split but
+    keyless under git's key-run split — git writes it whole, as a key — is
+    read by its beginning, as the colon form reads a ``Co-authored-by:``
+    value (:func:`_beginning_hit`); and, when the call itself carries a
+    separator set (``-c trailer.separators=<set>``), the value is split as
+    git splits it under that set — ``=`` plus the set, git's command-line
+    set — judged as the default reading is judged, the token reading or the
+    whole judgment for no key, and a refusal there stands (the rider of
+    fix-commit-trailer-spellings-C1-1). The readings beside the default
+    read the value with the shell reader's ANSI-C ``$`` marker dropped —
+    the marker is the packaging of the handover, no part of the value git
+    sees, and a value the marker hides keyed stays keyed. A stored
+    ``trailer.separators`` stays unread — the page's named limit. A value
+    that names a person passes."""
     token, tail = _split_trailer(value)
+    hit = _keyed_hit(value, token, tail)
+    if hit is not None:
+        return hit
+    # the ANSI-C marker is the shell reader's packaging, no part of the
+    # value git sees: the readings beside the default read the value
+    # without it, so a keyed value the marker hides stays keyed
+    body = value[1:] if value.startswith("$") else value
+    if token:
+        run_token, _run_tail = _split_trailer(body, _TRAILER_SPLIT_SEPARATORS)
+        if not run_token:
+            hit = _beginning_hit(body)
+            if hit is not None:
+                return hit
+    else:
+        detail = (
+            "the value carries no key before ':' or '=', so it was judged "
+            f"whole, and it names an AI ({value.strip()})."
+        )
+        if _names_the_ai(value):
+            return ("ai_attribution_trailer", detail)
+    if carried is not None:
+        c_token, c_tail = _split_trailer(body, "=" + carried)
+        hit = _keyed_hit(value, c_token, c_tail)
+        if hit is not None:
+            return hit
+        if not c_token and token and _names_the_ai(value):
+            detail = (
+                "the value carries no key the call's separator set divides, "
+                "so it was judged whole, and it names an AI "
+                f"({value.strip()})."
+            )
+            return ("ai_attribution_trailer", detail)
+    return None
+
+
+def _beginning_hit(value: str):
+    """The beginning reading of a value git writes whole, as a key (the
+    finding co-final-product-256-C1-1): the value, its ANSI-C ``$`` marker
+    dropped, is read as the colon form reads a ``Co-authored-by:`` value —
+    an ``ai_attribution_coauthor`` hit is answered as
+    ``ai_attribution_trailer``, and no other pattern's hit answers here."""
+    body = value[1:] if value.startswith("$") else value
+    hit = _attribution_pattern(f"co-authored-by: {body}")
+    if hit is not None and hit[0] == "ai_attribution_coauthor":
+        detail = (
+            "the value's key is divided by no reading of git's, so its "
+            f"beginning was read as a co-author's value ({body.strip()})."
+        )
+        return ("ai_attribution_trailer", detail)
+    return None
+
+
+def _keyed_hit(value: str, token: str, tail: str):
+    """The verdict the token reading answers for a ``--trailer`` value whose
+    split reads ``token`` and ``tail``: the colon form's answer of a literal
+    key of the patterns, the value's reading under an unresolved token beside
+    it (ORCH-641), or ``None`` — no key present, or the value passes."""
     if token in _TRAILER_KEYS:
         if token == "co-authored-by":
             canonical = f"{token}: {tail}"
@@ -616,27 +707,62 @@ def _trailer_hit(value: str):
         if hit is not None and hit[0] == "ai_attribution_coauthor":
             return ("ai_attribution_trailer", detail)
         return None
-    detail = (
-        "the value carries no key before ':' or '=', so it was judged "
-        f"whole, and it names an AI ({value.strip()})."
-    )
-    if _names_the_ai(value):
-        return ("ai_attribution_trailer", detail)
     return None
 
 
-def _split_trailer(value: str):
-    """The ``(token, tail)`` of a ``--trailer`` value: split at its first
-    ``:`` or ``=``, the blanks around the separator dropped, the token's
-    case folded. An empty token — no separator stands, or only blanks before
-    the first one — is ``("", tail)``: git writes a trailer there too (its
-    separator may be a character of the configuration, which this rule does
-    not read, and it accepts an empty key), so the caller judges the whole
-    value (the finding fix-commit-trailer-spellings-C1-1)."""
+def _carried_separators(call) -> str | None:
+    """The separator set the git call itself carries by ``-c
+    trailer.separators=<set>`` — the last readable one, for git lets the
+    last ``-c`` win — and ``None`` when the call carries none this rule can
+    read. The walk takes the globals alone: a ``-c`` after the verb is the
+    verb's own option (commit's ``--reedit-message``). A ``--config-env``
+    value names an environment variable, not the set, and a set stored in
+    the configuration — a file, or the environment's
+    ``GIT_CONFIG_KEY_n``/``GIT_CONFIG_VALUE_n`` — is not read here: the
+    page's named limit (the finding fix-commit-trailer-spellings-C1-1)."""
+    previous = ""
+    carried = None
+    for word in call.globals:
+        if previous == "-c":
+            key, _, value = word.partition("=")
+            quoted = "$" not in value and "`" not in value
+            if key.lower() == "trailer.separators" and quoted:
+                carried = value
+        previous = word
+    return carried
+
+
+def _split_trailer(value: str, separators: str | None = None):
+    """The ``(token, tail)`` of a ``--trailer`` value, the blanks around the
+    separator dropped, the token's case folded. Without a set — the session
+    reading's call — the value is split at its first ``:`` or ``=``. With a
+    set it is split as git splits it: at the first character of the set
+    behind the value's leading run of letters, digits and hyphens — the run
+    read as git reads it, in ASCII — the run's blanks swallowed; when no
+    character of the set stands behind such a run, the whole value is the
+    token, for git writes it whole, as a key. An empty token — no separator
+    stands, or none behind the run — is ``("", value)``: git writes a
+    trailer there too (its separator may be a character of the
+    configuration, which this rule does not read, and it accepts an empty
+    key), so the caller judges the whole value (the finding
+    fix-commit-trailer-spellings-C1-1)."""
     at = -1
-    for index, ch in enumerate(value):
-        if ch == ":" or ch == "=":
-            at = index
+    if separators is None:
+        for index, ch in enumerate(value):
+            if ch == ":" or ch == "=":
+                at = index
+                break
+    else:
+        blanks = False
+        for index, ch in enumerate(value):
+            if ch in separators:
+                at = index
+                break
+            if not blanks and ((ch.isascii() and ch.isalnum()) or ch == "-"):
+                continue
+            if ch == " " or ch == "\t":
+                blanks = True
+                continue
             break
     if at < 0:
         return "", value
