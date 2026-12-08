@@ -8488,3 +8488,9 @@ co-final-product-269  hunk next/tests/unit/fix_job_log_tail_breaks.json
 co-final-product-269  hunk next/tests/unit/origin_proof_breaks.json
 co-final-product-269  hunk next/tests/unit/test_e2e_smoke_probes.py
 co-final-product-269  hunk next/tests/unit/test_fix_proof_request_effects.py
+
+# Path lines owed by co-final-product-279 (the report's fork, 2026-12-08): the round changed two files that stand on no path line of the unit. The form is add_paths.py's.
+# next/tests/hooks/fix_shell_interior_quoting_breaks.json: the first pass anchored ONE row's `old` again (fsiq-joined-words-again: the line of ::_parse it anchors on gained the flag's argument); id, new, why and tests stand; the table reads 46 of 46 held. Nobody else holds the file (holders_of.py: changed in this unit's worktree alone, no path line of a unit that stands or is to be cut).
+# rewrite/spec/topics/risks-hooks.md: the second pass wrote the limit of co-final-product-279-C1-4 as its item 14 (seven lines; the page of the read walls has nine bytes of room under the lint's cap). Nobody else holds the file.
+co-final-product-279  hunk next/tests/hooks/fix_shell_interior_quoting_breaks.json
+co-final-product-279  hunk rewrite/spec/topics/risks-hooks.md
