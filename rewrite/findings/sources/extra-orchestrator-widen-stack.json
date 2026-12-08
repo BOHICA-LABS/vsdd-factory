@@ -19699,5 +19699,192 @@
   "where": "rewrite/spec/topics/information-walls.md (the bulleted list of reading facts; held by fix-holdout-git-wall, which changed the page in its worktree)",
   "problem": "THE PAGE OF THE WALLS DOES NOT SAY HOW A LINE CONTINUATION WHERE NO WORD HAS BEGUN IS READ, NOR WHERE A REAL BACKGROUND `&` WITH A SPACED REDIRECT BEHIND IT IS READ AS A JOINED OPERATOR. My ruling (L5) gives the page its sentence where a page of the walls speaks of how a command is read; that page stands on no line of co-final-product-279 and is held by another unit, so the round's first fixer named the sentence and left the page. What the round built stands on no page but for the one limit the second pass wrote as item 14 of rewrite/spec/topics/risks-hooks.md (a top-level subshell).",
   "proposed_resolution": "A spec round, behind fix-holdout-git-wall's stacking, lays this sentence into the page's list of reading facts, word for word as the first fixer wrote it and as the report measured it on the mark: \"On a command's own path a line continuation before the command's first word hides nothing: the lexer skips a backslash-and-line-feed pair wherever no word has begun, so a command indented on the line behind `\\\\` is read exactly as its one-line twin, and a real background `&` with a spaced `>`-family redirect behind it is a background operator everywhere but an interior the reader hands on as rejoined words, where the pairs are gone from the text and `& >` cannot be told apart from `&>` (co-final-product-108-r4-C1-3, co-final-product-108-r4-C2-1).\" The round reads it against the stack's top of its minute and adds, if the page has the room, that inside a span the reader declines 180 cells of the report's forms stay lifted (the named limit H49 as it then reads)."
+ },
+ {
+  "id": "ORCH-1576",
+  "origin": "the report of co-final-product-291 (a fork of the orchestrating session, 2026-12-08), its own instrument tools/hub_guard_runs.py on an export of the mark 56f763d0256234c415e7267419f0cb276bf92e3d",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "tests",
+   "G2"
+  ],
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/release.py::_delivered (the descoped guard the round co-final-product-291 added: `if closure.get(\"descoped\") and not (closure.get(\"delivery\") or {}).get(\"merged_sha\"): return False`); next/tests/unit/test_co_final_product_291_round.py, next/tests/unit/test_hub_deliver_release.py, next/tests/unit/co_final_product_291_breaks.json",
+  "problem": "TESTS ALONE, THE CLASS OF ORCH-1506 AT THE HUB'S NEW GUARD: NO TEST HOLDS WHAT THE GUARD OF THE HUB'S MEMBER COUNT READS AS A RECORDED MERGE. The product is right on the round's mark (measured by the report through a real hub release: a member whose only story was descoped while its delivery kept a pull request's link, state closed, is not released, not tagged and gets no change log: world h03; the same with the sha an empty text: h12). But every closure the round's tests hand that guard holds no delivery at all (the plain objects of test_delivered_holds_the_descoped_guard; the two hub release tests pop the delivery), so a guard that reads any other key of the delivery as a recorded merge stays green. MEASURED on an export of the mark, one break at a time, the product file put back by its hash each time (U/.check/co-final-product-291-report/keys-hub-guard.txt): the guard made to read each of the fourteen keys a shipped writer leaves in a story that was not merged (state, pr, head, pushed, patch_id, dependencies, detail, needs_person, run, at, branch, base, rebased, hand_commits) as a recorded merge: the round's own file, the landed hub release tests of a descoped or undelivered member and the landed round file of co-final-product-267 read green under every one of them (for `pr` the whole of test_hub_deliver_release.py: 36 passed). The world such a break lets through is ordinary: at a hub with pull-request delivery a person descopes a member's only story while its pull request stood open (the survey's descope closes the pull request and the closure; the delivery keeps state, pr, head, pushed and more); with such a break that member is released, tagged and given a change log though nothing of it was merged. The two guards of the change log's reader hold all fourteen keys since the third form of co-final-product-267's repair (28 of 28 breaks red on this mark too: keys-two-guards.txt).",
+  "proposed_resolution": "Tests alone, in the next round on gates/release.py or its tests (the close-out): (1) a real hub release (the landed fixture release_hub) in which one member's only story is descoped the way the survey's descope leaves a story whose pull request stood open: the closure closed with the mark, its delivery holding every key a shipped writer leaves but merged_sha (the fourteen of test_a_descoped_story_whose_pull_request_stood_open_takes_no_delivered_line, each of the eight shipped states, each form of the mark): that member is not released, not tagged and gets no change log, and the other member is released as before; (2) the plain objects of test_delivered_holds_the_descoped_guard gain the same deliveries; (3) break rows in co_final_product_291_breaks.json: the hub guard reads a link as a recorded merge; the hub guard reads the pushed head as a recorded merge; each red by the test's own assertion and each broken file parsing (ORCH-1541)."
+ },
+ {
+  "id": "ORCH-1577",
+  "origin": "the report of co-final-product-291 (a fork of the orchestrating session, 2026-12-08): met while the hub's member count was read for the round's bound; a probe on one export of the base c020e44fcd87a855db5af7aa5f90d7d3c6c3fee3 and one of the mark 56f763d0256234c415e7267419f0cb276bf92e3d",
+  "severity": "major",
+  "on_slice_path": false,
+  "packages": [
+   "G2",
+   "H"
+  ],
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/release.py::hub_members (the walk behind `# the members in dependency order`: `story_members[name] = name` for each member name, then `waiting = [story_members.get(dep, dep) for dep in deps.get(name, [])]` and `all(dep in placed or dep not in order for dep in waiting)`); rewrite/spec/commands/release.md (the hub paragraph: the members with a delivered story in dependency order); next/tests/unit/hub_run_project.py::release_hub and next/tests/unit/test_hub_deliver_release.py::test_hub_releases_the_members_in_order",
+  "problem": "THE BASE'S OWN, EQUAL ON THE UNIT'S BASE AND ON ITS MARK, NOT THIS ROUND'S CHANGE: A HUB RELEASE DOES NOT RELEASE ITS MEMBERS IN DEPENDENCY ORDER: THE ORDER IS THE ORDER OF THE STORY CLOSURES. hub_members collects for each member the depends_on of its first delivered story, which are STORY ids, and then asks whether each dependency is placed or `not in order`, where `order` holds MEMBER names; the map that should turn a story id into its member holds member names alone (`story_members[name] = name`), so a story id is never found in `order` and no dependency ever holds a member back. PLAYED on both exports with the landed fixture release_hub (U/.check/co-final-product-291-report/tools/test_zz_cfp291_order_probe.py, out/order-probe-base.json and -mark.json): with api's delivered story S-1.01 made to depend on web's S-2.01, hub_members answers ['api', 'web'] on both trees, where the page and the function's own docstring give web first ('a member enters at its first story, after the members its stories depend on'). The release then writes, commits, tags and runs the publish commands of the depending member before the member it depends on. No landed test sees it: the fixture's docstring says web's story depends on api's, but its story files hold no depends_on at all, so test_hub_releases_the_members_in_order passes by the closures' order alone.",
+  "proposed_resolution": "A round on gates/release.py::hub_members (free once co-final-product-291 is stacked): the walk maps each delivered story's id to its member (from the same closures and frontmatter it already reads) and holds a member back until the members of the stories its delivered stories depend on are placed; a dependency on a story of the same member, on a story that is not delivered in this cycle or on an unknown id holds nothing back; a cycle among members keeps the file order, as the comment says. RED FIRST through a real hub release with the landed fixture: the first member's story depends on the second's: the release's `version` and `tag` words, the order of release.repos' done stamps and the order of the members' release commits give the second member first. The fixture's stories gain the depends_on its docstring names. THE BOUND FOR ITS REPORT (a reader a release acts on): the set of members released is equal to the base's in every world; only their order moves, and only where a delivered story of one member depends on a delivered story of another."
+ },
+ {
+  "id": "ORCH-1578",
+  "origin": "the report of co-final-product-291 (a fork of the orchestrating session, 2026-12-08)",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "process"
+  ],
+  "where": "the run wf_3438d4a8-ce1 (task wty2ik3p7) of the round co-final-product-291: one pass, two agents, 122 Bash commands (the fixer 77, the confirmer 45); U/.check/co-final-product-291-report/transcript-scan.txt",
+  "problem": "PROCESS, ONE THING, read from the run's two transcripts: the confirmer gave the record's breaks tool `--help` (`python3 -B rewrite/tools/run_breaks.py --help 2>&1 | head -40`), against the standing rule that an owner tool or the orchestrating session's tools are never given --help (the tool's head is read instead). Nothing else was found: no pytest line outside the queue, no clone with --local and no copy of a worktree, no process ended by a number, no writing git command in the unit's worktree but the unit tool's mark, no start of a claude program, no removal by pattern (the confirmer removed its own small temp root by its exact path and queued its 456 MiB export for the bounded remover; the fixer removed its own temp root by its exact path).",
+  "proposed_resolution": "No row and no round: the confirm step's text names the rule; said for the count of process findings."
+ },
+ {
+  "id": "ORCH-1579",
+  "origin": "the report of round co-final-product-295 (task w0ccjxvca), its own plays of 2026-12-08",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "E3",
+   "H1"
+  ],
+  "where": "next/plugins/vsdd-factory/methods/release-notes.md, step 2 (the spans the round co-final-product-295 wrote) against next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py (the git table's row `log`: its flags --oneline, --stat, --name-only, --name-status, --graph, --all, its prefixes --format= and --pretty= among them, its numeric -<n>; the row `diff`; the operand grammar)",
+  "problem": "EVERY GIT READ THE RELEASE-NOTES METHOD NAMES ASKS THE PERSON, WHERE THE SPELLING IT REPLACED WAS APPROVED WITHOUT ASKING. Measured by the report of co-final-product-295 through the shipped launcher with the whole registry, at the approval scope extended, for the technical writer, the implementer and the main session, on the round's own tree and on a lay over the holdout's git wall (U/.check/co-final-product-295-report/the-plays-lay-beside-the-rounds-own-tree.txt): `git -C <wt> log --oneline --decorate --first-parent -50`, `log --oneline HEAD~9..HEAD~5`, `log --stat HEAD~9..HEAD~5`, `diff --stat HEAD~9..HEAD~5` and the side-branch forms `HEAD~<a>^2~<b>` each answer no decision (the platform asks the person); none is refused. The approval rule's table knows neither `--decorate` nor `--first-parent`, and an operand that holds `~` or `^` is approved in no row. On the round's own tree the spellings by a tag (`log --oneline v0.1.0..HEAD`) are approved; the wall refuses them. So with the wall joined a release-notes story asks a person at each of its range reads (about five calls), and in a real leg each is a prompt of the wave session (named limit E3, whose aim is none). APPROVED AND LET THROUGH BY THE WALL, measured: `git -C <wt> log --format='%h%d %s' -<n>` (the plain listing with its decorations), the same with --graph, `log --stat -<n>`, `log --oneline -<n>`, `log --oneline HEAD -<n>`, `rev-list --count --first-parent HEAD`, `tag --list`.",
+  "proposed_resolution": "Two halves. (1) Words, in the second pass of co-final-product-295 if the orchestrating session takes it there: where two spellings read the same thing and one is approved, the method names the approved one (the plain decorated listing as `log --format='%h%d %s' -<n>`, if the lint's walker over a method's backquoted calls takes the span). (2) A permit's widening, a round of its own with a bound of its own (a permit is never joined wider than its ruling): the approval rule's git table gains `--decorate` and `--first-parent` for `log`, and HEAD-form operands (`HEAD`, `HEAD~<n>`, `HEAD~<a>^2~<b>` and a range of two of them) for `log` and `diff`, for the callers whose row grants git-read; the holdout's git wall judges every such call after the permit as it does today (it lets HEAD forms through and refuses every other revision). Red first through the real hook entry: each of the method's spans approved for the technical writer; forbidden: any call approved on the mark that the base asks about or refuses, but the named shapes."
+ },
+ {
+  "id": "ORCH-1580",
+  "origin": "the report of round co-final-product-295, the search of its run's transcripts",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "process"
+  ],
+  "where": "the run wf_faf1c915-c3a (task w0ccjxvca) of round co-final-product-295: one pass, two agents, 118 Bash commands counted from the agents' transcripts (the fixer 52, the confirmer 66)",
+  "problem": "PROCESS. The fixer ran one pytest line of five files twice outside the queue (tests/lint/test_agents_support_files.py tests/lint/test_method_command_spelling.py tests/lint/test_fix_toolchain_method_sentences.py tests/lint/test_agent_files.py tests/unit/test_agents_support_story.py, by the worktree's own interpreter, TMPDIR under its temp root); its two later lines and all seven of the confirmer's went through the queue. The fixer made and removed a stray file in the unit's worktree (.probe-root.txt). Each agent removed its own temp root by its exact path with rm -rf without reading its size. NOT FOUND: a real claude program, a copy of a worktree, a clone with --local, a removal by pattern, a signal, a tool given --help, a git command that writes in the worktree beside the unit tool's mark. The confirmer backgrounded its line and read its end by `ps -p` of a process id it had written itself: no signal was sent.",
+  "proposed_resolution": "No row, no round. The fix step's text is read for the queue's line once more: a line of a file or more goes through the queue also where it is `only the lint files`."
+ },
+ {
+  "id": "ORCH-1581",
+  "origin": "the report of co-final-product-281 (the fork that took it, 2026-12-08), measuring the round's bound (3): no walled file's content or name beyond what the wall allows in a reason, for any caller",
+  "severity": "major",
+  "on_slice_path": false,
+  "packages": [
+   "H7"
+  ],
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/step_results.py::_grounding with next/plugins/vsdd-factory/py/vsdd/grounding.py::ground (the step-results rule grounds every finding that names a path, whoever returns it); the trunk's own: equal on the unit's base a822e17b and on its last mark f8d2abdf, and the rule's file is byte-equal on both",
+  "problem": "THE GROUNDING ANSWERS ANY CALLER ABOUT A FILE INSIDE THE HOLDOUT WALL: WHETHER A NAMED FILE STANDS THERE, HOW MANY LINES IT HAS, WHETHER A QUOTED TEXT STANDS IN IT AND AT WHICH LINE. Played through the real step-results hook (the landed tests' in-process harness of each tree; U/.check/co-final-product-281-report/out/hook-base.jsonl and hook-mark.jsonl, 840 cells a tree) with a step result that carries one finding whose location names a path under .factory/holdout, returned by vsdd-factory:implementer, vsdd-factory:test-writer and vsdd-factory:adversary (callers the read walls keep from the holdout) as by the two that may read it. ON THE BASE AND ON THE MARK ALIKE: a path that does not stand answers `file not found:` and one that stands does not (the name of a scenario file is confirmed or denied); a range past the file's end answers `lines 20-20 are outside  (8 lines)` (the file's line count: for every such range on the base, and on the mark where the range holds no quote or one that stands nowhere); a quote that stands within three lines of the cited range is stored at once with no block, one that stands nowhere answers `quote not found in`, and one that stands elsewhere answers `the quote stands at line 8 of , not at the lines cited` (the text is confirmed and its line named, in one call, wherever it stands: ORCH-601's hint). The wall's dressing cuts the PATH from these lines and nothing else. A builder that returns guessed texts as quotes of a finding can so read a hidden scenario text by text. On the mark the same holds with the wall's word in the path's place, and a range past the end with a quote that stands is stored at once: the unit widens nothing in kind (the base's hint already confirmed a text anywhere in the file and named its line) and closes nothing. NOT PLAYED: a real session; whether a builder's step result schema lets `data.findings` through for every step (the play's implement step took it: stored, code 0).",
+  "proposed_resolution": "For the orchestrating session to rule; the report's proposal: a finding whose path lies inside the holdout wall is grounded against the file only for a caller the read walls let read the holdout (the scenario reviewer and the holdout evaluator); for every other caller the rule reads nothing of the file: the first return is refused with one sentence that says nothing of the file (`a finding of this step cannot cite a file inside the holdout wall`), the second is stored with the finding advisory (grounded: false), and no answer differs by whether the file stands, by its length or by its text. Red first through the real hook for the three builders' callers: the six answers above are one and the same sentence. THE BOUND: nothing moves for the two callers that may read the holdout and for a path outside the wall; no finding of a builder that blocks today for a holdout path keeps blocking (it cannot have read the file). The one caller-and-wall predicate is the read walls' own, asked, not copied."
+ },
+ {
+  "id": "ORCH-1582",
+  "origin": "the report of co-final-product-281 (the fork that took it, 2026-12-08): the page's diff read line by line and its size measured",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "H7"
+  ],
+  "where": "rewrite/spec/rules/step-results.md (16,383 of the spec lint's 16,384 bytes on the unit's last mark f8d2abdf; 15,758 on its base)",
+  "problem": "THE PAGE OF THE STEP-RESULTS RULE STANDS ONE BYTE UNDER ITS CAP, AND FOUR LANDED CLAUSES WERE CUT TO MAKE ROOM FOR THE ROUND'S SENTENCES. The two passes of co-final-product-281 added their sentences to points 5 and 7 and, to stay under the cap, took out of the page: `so the author can cite the file's own lines;` (point 5, ORCH-601's reason), `however the quote stands in it` (point 5, ORCH-834's clause on the cap), `One bad citation therefore cannot use up the platform's retries and lose the pass.` (point 5, the reason of the second return's storing) and `beside the grounding block and` (point 7). No ruling names one of them. Any further sentence on this page is refused by the spec lint: round co-final-product-300 (ORCH-1546's fix line) owes it one, this unit's own corrections owe it two (the stored lines; the answer over the cap for a range past the end), and the unit's sentence in point 7 on the wall's own folder is false of the hook for the bare path `holdout`.",
+  "proposed_resolution": "The grounding's rules of point 5 (what is checked, the reasons, the cap, rule (a) of ORCH-1433) move to a page of their own that point 5 links, in the pass or the spec round that next holds the page; the four clauses stand again where they stood or on the new page; the fixer measures the spec's registry and its link rule first. Until then no round adds a sentence to the page without taking one out, and says which."
+ },
+ {
+  "id": "ORCH-1583",
+  "origin": "the report of co-final-product-281 (the fork that took it, 2026-12-08): the search of the run's transcripts",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "process"
+  ],
+  "where": "the run wf_465dd26b-31c (task wlgxvg99l) of round co-final-product-281: two passes, four agents, 249 Bash commands (counted from the agents' transcripts: U/.check/co-final-product-281-report/out/transcripts-scan.txt)",
+  "problem": "PROCESS, FOUR POINTS. (1) The second pass's fixer removed bytecode folders in the unit's worktree by a removal fed from find (`find next/plugins -name __pycache__ -type d -exec rm -rf {} +`, 07:44 UTC on 2026-12-08): the class of ORCH-1446. (2) The first fixer ran two diagnostic pytest lines beside the queue (its own account). (3) Both passes changed rewrite/spec/rules/step-results.md, which stands on no path line of the unit, and neither account names the missing line; the first pass's account says `the spec page that owns the changed facts`. (4) Five temp roots were removed by rm -rf of their exact paths with no size read (three of them in one command by the second pass's fixer). Found none: a start of the real claude program, a clone with --local, a copy of a worktree, a signal to a process, a tmux or a docker call.",
+  "proposed_resolution": "No row, no round: the fix step's and the confirm step's texts are read for the four points as they stand today (the queue's line; a removal by exact path under the queue's rule for large folders; a file off the unit's lines is named and left)."
+ },
+ {
+  "id": "ORCH-1584",
+  "origin": "the report of round co-final-product-282 (the fork of the orchestrating session, 2026-12-08): forms outside the unit's grid; the trunk's own, not the unit's",
+  "severity": "major",
+  "on_slice_path": false,
+  "packages": [
+   "H2"
+  ],
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py (the judgement of a shell command's write target for a caller that is an agent with a product-class grant: ::_shell_targets, ::_one_form, ::_check_outside); rewrite/spec/rules/write-scopes.md check 2 ('A path reached through a symlink is judged where the call names it and where it lands, and both must pass')",
+  "problem": "AN AGENT'S SHELL WRITE THROUGH A SYMBOLIC LINK THAT STANDS IN A FOLDER OF A CLASS IT MAY WRITE AND THAT LANDS OUTSIDE THE PROJECT AND OUTSIDE THE TEMPORARY DIRECTORY IS ALLOWED, WHERE THE FILE TOOLS' WRITE AND THE MAIN SESSION'S SHELL WRITE OF THE SAME PATH ARE REFUSED outside_project. THE TRUNK'S OWN: equal on the unit's base a822e17b, on the stack's top co-final-spec-21 (50ffaea5), on the unit's last mark and on the lay. Met while the report of co-final-product-282 played forms outside its grid; measured through the hook entry in process with the whole registry, in a chore story of the method toolchain, with a link whose landing is a folder under U/.check (outside the project, outside /tmp; U/.check/co-final-product-282-report/out/yforms.*.txt). ON THE BASE: vsdd-factory:devops: `echo x > tally/farlink/y.py` and `cp tally/stats.py tally/farlink/y.py` (the link in the source folder; devops holds source:create@toolchain): allowed; vsdd-factory:verifier: `echo x > tools/farlink/y.py` and `echo x | tee tools/farlink/y.py` (the link in the harness folder; the verifier holds harness): allowed; THE LINK ITSELF MAY BE MADE BY THE SAME AGENT: `ln -s <a folder outside the project> tally/far2` by devops and `... tools/far2` by the verifier: allowed (a link is a new file of the class). BESIDE THEM, REFUSED AS THE PAGE SAYS: the Write tool through the same link for every caller (outside_project), and the same three shell forms typed by the main session (outside_project). With co-final-product-282's clause the same holds for devops and the class harness in the toolchain chore (three more cells, the same shape). NOT PLAYED: a real shell (the hook judges; nothing was written), other classes and agents, a link made and used in one command, macOS.",
+  "proposed_resolution": "FOR THE ORCHESTRATING SESSION TO RULE; the report's proposal: an agent's shell write target is asked where it lands as a file tool's is: where the path reaches through a link to a place outside the project and outside the temporary directory the write is refused outside_project for every caller, whatever class the path's spelling has; red first through the real hook entry for devops (source, the toolchain chore) and the verifier (harness), each beside its file-tool twin and the main session's shell twin; and the page's sentence then holds for a shell target. Whether `ln -s` to a target outside the project is itself a write the wall refuses is ruled with it. THE BOUND: no cell that the base refuses is allowed; the cells that move are the shell writes of an agent through such a link, from allowed to refused."
+ },
+ {
+  "id": "ORCH-1585",
+  "origin": "the report of round co-final-product-282 (the fork of the orchestrating session, 2026-12-08)",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "process"
+  ],
+  "where": "the run wf_885ad101-33c (task w0m1nhn8h) of round co-final-product-282: two passes, four agents, 366 Bash commands, counted from the agents' transcripts by a script",
+  "problem": "PROCESS. (1) The second fixer changed a product file that stands on no path line of the unit and that the ruling's (G1) (`one clause and no other`) does not name, next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py::_create_grant_holds, to cure a minor of the first confirmer; the notes say a file off the lines is named and left. Its change turns three landed tests of other units red, and its account does not report them: the second confirmer found them. (2) The same fixer rewrote the comment above IMPL_GRANTS in workflows/story.js, where the ruling beside co-final-product-270 gives the round the one line of the devops list. (3) The same fixer removed four temp roots of its own in one `rm -rf` without reading their sizes (eight mktemp calls stand in its transcript). (4) The first fixer said in its account that two diagnostic pytest lines ran beside the queue; the script finds every pytest line of a file or more of all four agents going through the queue, so those two were single named tests, which the rule lets run directly. NOT FOUND in the four transcripts: a start of the claude program, a copy of a worktree (each scratch tree is a git archive export), a clone with --local, a removal by pattern, a signal by a typed number, --help to a tool, a writing git command in the worktree but the unit tool's mark.",
+  "proposed_resolution": "No row and no rider. The fix step's text is read for the sentence on a file off the unit's lines (name it and leave it; a product file a ruling does not name is never changed to cure a minor) and for the sentence that a landed test turned red by the pass is said first in the account."
+ },
+ {
+  "id": "ORCH-1586",
+  "origin": "the report of the round co-final-product-270 by a fork of the orchestrating session, 2026-12-08",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "A6a",
+   "W6"
+  ],
+  "where": "next/workflow-lib/prelude.js::withStoppedWords (stamped into the twelve shipped scripts and the three toys); next/plugins/vsdd-factory/schemas/workflow-result.schema.json (summary: at most 600 characters)",
+  "problem": "THE STOPPED END'S SENTENCE IS ITSELF UNBOUNDED, AND WHERE IT MAKES THE SUMMARY TOO LONG THE SUMMARY'S TAIL IS CUT IN THE MIDDLE OF A WORD WITH NO MARK. Played by the report of co-final-product-270 on an export of the round's last mark (U/.check/co-final-product-270-report/out/sentence-and-the-cap-on-the-mark.json; tools/play_cap.mjs). (a) The function cuts the summary to make room for the sentence and cuts a person's reason to keep the sentence within 300 characters, but it never bounds what a workflow next's args add: a next whose one argument is 700 characters gives a summary of 800 characters, a next with forty arguments one of 1,081, where the result's schema allows 600. The nexts the product's route builds today carry an id, a stage or a member's name, so no route-shaped next was found that reaches it; a member's name is the one value whose length a person sets. (b) A summary of 600 characters beside a workflow next comes back as its first 508 characters, cut inside a word, then the sentence: the tail of the paragraph a step's agent wrote is gone and nothing says that it was cut. On the round's base the summary was handed on whole.",
+  "proposed_resolution": "With the cure of co-final-product-270-C1-2 in the unit's third pass: the sentence is bounded as a whole (where it would pass its bound, the command alone is named), and a summary that is cut for it is cut at a word's end and says so in one mark; one test for each, and the break row of the cut is anchored again."
+ },
+ {
+  "id": "ORCH-1587",
+  "origin": "the report of the round co-final-product-270 by a fork of the orchestrating session, 2026-12-08",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "A6a",
+   "W6"
+  ],
+  "where": "next/workflow-lib/prelude.js::parseArgs (the `guidance=` branch the round added)",
+  "problem": "A SECOND guidance= IN ONE LINE DROPS THE FIRST ONE'S WORDS WITHOUT A WORD. Played on one export of the base and one of the mark through each script's own argument form (U/.check/co-final-product-270-report/out/args-base-beside-mark.txt): `guidance=one two guidance=three four` gives, on the mark, guidance `three four` and nothing of `one two`; on the base it gave guidance `three` and the request `two four`. No test of the round holds a line with the name twice, and the page of the workflow arguments does not say which one counts.",
+  "proposed_resolution": "Tests and one line, in the unit's third pass or the close-out: the second value is joined to the first with a blank (nothing a person typed is lost), or the page says that the last one counts; one case in the round's grid of nine and one break row."
+ },
+ {
+  "id": "ORCH-1588",
+  "origin": "the report of the round co-final-product-270 by a fork of the orchestrating session, 2026-12-08",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "W6",
+   "B4a"
+  ],
+  "where": "rewrite/spec/topics/result-schemas.md (the bullet the round added: 'A result whose end is partial or blocked ends its `summary` with one sentence ...'); every shipped script's refusals that return before its `end` (feature.js line 4914 of the mark: `return fin({ ...out, status: 'blocked', summary: why.slice(0, 600), next: s.next })`, and its like in the eleven other scripts); next/tests/workflows/*_scenario.mjs (the stubs' next: `command: 'vsdd-factory:<name>'`)",
+  "problem": "THE PAGE SAYS MORE THAN THE SCRIPTS DO, AND THE SCRIPTS' OWN SCENARIOS CANNOT SHOW THE SENTENCE ON A NEXT SHAPED AS THE ROUTE SHAPES IT. Measured over every run of the landed tests on the round's last mark, the harness's log on (U/.check/co-final-product-270-report/out/log-mark): of 506 results that end partial or blocked, 30 carry the new sentence. (a) The sentence is appended at a run's own `end` alone: a result that is blocked before a run exists (the survey's refusal, the origin's refusal, a usage refusal) hands on the survey's `next` and carries no sentence; 18 such results of shipped scripts have a next that names a step in a form the sentence's reader takes (twelve origin refusals, six with a person's next), and the wave's team end (`Stories not yet delivered ... Run /vsdd-factory:wave W-1 again.`, a person's next) carries its own sentence and not the new one. The page's bullet says `A result whose end is partial or blocked`. (b) The scenario modules of the scripts' tests answer a next whose command is `vsdd-factory:<name>`; the route writes the bare name (state/route.py::_workflow) and the sentence's reader refuses any other form, so in 57 further results of those tests no sentence can appear whatever the script does: the sentence on a route-shaped next is held by the round's own cases alone (u16 and p17).",
+  "proposed_resolution": "Words and tests, in the unit's third pass: the page's bullet says which ends carry the sentence (a run that was opened and ended through its close; a refusal before a run exists carries the survey's own words); and one scenario a script answers a next in the route's own form, so that a break of the sentence's call at a script's `end` turns that script's own test red."
+ },
+ {
+  "id": "ORCH-1589",
+  "origin": "the report of the round co-final-product-270 by a fork of the orchestrating session, 2026-12-08",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "S3",
+   "W6"
+  ],
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/route.py::_workflow (args.cycle where a hotfix stands beside another cycle) and next/plugins/vsdd-factory/workflows/spec.js, plan.js, wave.js (their parseArgs forms: spec `guidance` with sources, variant, only, repo; plan `guidance` with repo; wave `wave` with repo)",
+  "problem": "THE ROUTE GIVES THE SPEC, THE PLAN AND THE WAVE A NEXT THAT NO TYPED LINE CAN SAY (the base's own; a sighting met while the stopped end's sentence was typed back). Where a hotfix cycle stands beside another cycle the route's next for spec, plan and wave carries args.cycle. The driver hands next.args on as an object, and spec.js and plan.js read `cycle` from an object; none of the three takes `cycle` as a typed name, so `/vsdd-factory:spec cycle=H-001` is read as the guidance `cycle=H-001` and `/vsdd-factory:wave cycle=H-001` as the wave `cycle=H-001` (played: U/.check/co-final-product-270-report/out/sentence-typed-back-on-the-mark.json). A person who types the workflow's own command cannot name the cycle; wave.js reads no cycle argument at all.",
+  "proposed_resolution": "For the orchestrating session to rule with the third pass of co-final-product-270: either `cycle` joins the typed names of spec and plan (and the wave script says how its cycle is chosen), or the stopped end's sentence and the pages send a person to /vsdd-factory:drive for a next that carries arguments, which hands them on whole."
+ },
+ {
+  "id": "ORCH-1590",
+  "origin": "the report of the round co-final-product-270 by a fork of the orchestrating session, 2026-12-08",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "process"
+  ],
+  "where": "the run wf_2ea35cc1-93c (task w62jiny0f) of round co-final-product-270: two passes, four agents, 668 Bash commands (counted from the agents' transcripts: U/.check/co-final-product-270-report/out/transcripts-scan.txt)",
+  "problem": "PROCESS, THE RUN OF co-final-product-270. (1) The first fixer ran ten pytest lines of a file or more outside the queue, the whole of tests/lint among them once (at 00:22 on 2026-12-08: 06:22 UTC in the transcript), and the second fixer one (the round's own test file); seven more of the first fixer's were named tests alone, which the rule allows. (2) The second confirmer made its scratch tree with `git clone --local --no-hardlinks --no-checkout` of the unit's worktree: a full copy by the second flag, but the first flag is the one the rule forbids by name. (3) The first fixer removed, beside its own mktemp root, a folder with a typed name (/tmp/co-final-product-270-tmp) in one rm -rf, and no agent read a root's size before removing it. (4) Both fixers' records named prelude functions that do not exist (stoppedWords; then stoppedCommand and stoppedHuman): the second confirmer's entry co-final-product-270-C1-1. No real claude program was started (0 commands name it), no copy of a worktree by cp, rsync or tar, no signal by a name or a typed number, no removal by a pattern, no tool given --help.",
+  "proposed_resolution": "No row, no round: the fix step's text is read again for the queue's line on a file or more, and for `a function a record names is searched in the tree before it is written`."
  }
 ]

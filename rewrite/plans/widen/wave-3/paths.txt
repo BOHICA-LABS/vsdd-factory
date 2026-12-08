@@ -8494,3 +8494,40 @@ co-final-product-269  hunk next/tests/unit/test_fix_proof_request_effects.py
 # rewrite/spec/topics/risks-hooks.md: the second pass wrote the limit of co-final-product-279-C1-4 as its item 14 (seven lines; the page of the read walls has nine bytes of room under the lint's cap). Nobody else holds the file.
 co-final-product-279  hunk next/tests/hooks/fix_shell_interior_quoting_breaks.json
 co-final-product-279  hunk rewrite/spec/topics/risks-hooks.md
+
+# The round co-final-product-305 (2026-12-08; a last round of the close-out, cut from the stack's top): what the record left to the close-out in product files and their tests: two method texts on the path of a real ingest and of a project with flags on, the copy reader of the launch record, the lint of the test plugins, and the entries their holders have freed.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+co-final-product-305  own  rewrite/findings/outcomes/co-final-product-305*.json
+co-final-product-305  own  next/tests/unit/test_co_final_product_305_round.py
+co-final-product-305  own  next/tests/unit/co_final_product_305_breaks.json
+co-final-product-305  hunk next/plugins/vsdd-factory/methods/story.md
+co-final-product-305  hunk next/plugins/vsdd-factory/methods/failing-tests.md
+co-final-product-305  hunk next/plugins/vsdd-factory/methods/review-story-diff.md
+
+# Path line owed by co-final-product-281 (the report's fork, 2026-12-08): both passes changed the page rewrite/spec/rules/step-results.md (its points 5 and 7 say what the round built), and no path line of the unit holds it: unit.sh scope answers OUTSIDE for it. No unit that stands or is to be cut holds the page (python3 -B U/.orch/sweeps/holders_of.py: changed in this unit's worktree alone; round co-final-product-300 was told the page is off its lines). THE PAGE STANDS AT 16,383 OF 16,384 BYTES ON THE MARK: README-report.txt, point 2. The form is add_paths.py's (python3 -B U/.orch/add_paths.py 3 <this file>).
+co-final-product-281  hunk rewrite/spec/rules/step-results.md
+
+# Path lines owed by co-final-product-282 (the report's fork, 2026-12-08), in add_paths.py's form: python3 -B U/.orch/add_paths.py 3 U/.orch/co-final-product-282-join/paths-owed-at-the-report.txt
+# THREE LINES, OWED UNDER EITHER WAY OF THE REPORT'S POINT 1 (each file changed by the round, each held by nobody: python3 -B U/.orch/sweeps/holders_of.py, run between 03:16 and 03:24 on 2026-12-08):
+#  next/tests/hooks/test_walls_write_examples.py: the additive fixture toolchain_story_harness and its FIXTURES entry, which the ruled case row m10 of tests/hooks/cases/write-scopes.toml needs to resolve its project ((G2); the first confirmer's co-final-product-282-C1-2).
+#  rewrite/spec/agents/devops.md and rewrite/spec/workflows/story.md: the grant's copies in words ((G2): every copy is brought level; the first confirmer's co-final-product-282-C1-4, made by the second pass).
+# NOT IN THIS FILE, BY THE REPORT'S LEANING (way (i): the second pass's product change is taken back, and the file is then byte-equal to the base): next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py. UNDER WAY (ii) IT IS OWED TOO, as a hunk beside co-final-product-296 (at work: its ruling-beside names ::_create_grant_holds as this unit's) and fix-walls-paths: the line is `co-final-product-282  hunk next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py`, added by hand with a ruling.
+# NOT OWED: next/tests/design/MANIFEST.toml (the scope tool is silent on it: additive by wave-5 paths.txt, note 30) and next/plugins/vsdd-factory/py/vsdd/hooks/workflow-scripts.toml (generated: tools/build.py's product; the scope tool is silent on it).
+co-final-product-282  hunk next/tests/hooks/test_walls_write_examples.py
+co-final-product-282  hunk rewrite/spec/agents/devops.md
+co-final-product-282  hunk rewrite/spec/workflows/story.md
+
+# Path lines owed by co-final-product-270 (the report's fork, 03:48 on 2026-12-08): the round's two passes changed eight files that stand on no path line of the unit (sh rewrite/tools/unit.sh scope co-final-product-270 answers OUTSIDE for each). Each change is needed by an entry of the round and weakens nothing (read line by line: README-report.txt, point 2). The form is add_paths.py's: python3 -B U/.orch/add_paths.py 3 U/.orch/co-final-product-270-join/paths-owed-at-the-report.txt ; then the file is renamed paths-added-at-the-report.txt.
+# WHO ELSE HOLDS EACH (python3 -B U/.orch/sweeps/holders_of.py at 03:33 on 2026-12-08): no unit that stands or is to be cut holds any of the eight but by the lines below:
+#   next/tests/workflows/plan_owner.test.mjs, spike.test.mjs, ingest.test.mjs: the glob line `fix-spec-assessments hunk next/tests/workflows/*.mjs` (that unit is LANDED, its worktree not yet dropped): no live holder.
+#   next/tests/unit/wf_feature_breaks.json, wf_release_breaks.json: nobody.
+#   rewrite/spec/topics/workflow-arguments.md: nobody. rewrite/spec/topics/result-schemas.md: fix-spec-assessments (LANDED): no live holder.
+#   rewrite/spec/commands/gate-plan.md: fix-plan-cover-claim holds a hunk line and changed the page in its worktree; that unit is left out of 1.0 (OUT_OF_1_0 of the cut tool): it does not join.
+co-final-product-270  hunk next/tests/workflows/plan_owner.test.mjs
+co-final-product-270  hunk next/tests/workflows/spike.test.mjs
+co-final-product-270  hunk next/tests/workflows/ingest.test.mjs
+co-final-product-270  hunk next/tests/unit/wf_feature_breaks.json
+co-final-product-270  hunk next/tests/unit/wf_release_breaks.json
+co-final-product-270  hunk rewrite/spec/topics/workflow-arguments.md
+co-final-product-270  hunk rewrite/spec/topics/result-schemas.md
+co-final-product-270  hunk rewrite/spec/commands/gate-plan.md
