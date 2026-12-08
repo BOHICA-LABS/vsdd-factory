@@ -18,13 +18,14 @@ remedy's delivery answered ``merged`` with the standing commit.
 from __future__ import annotations
 
 import json
+import shlex
 import shutil
 import subprocess
 from pathlib import Path
 
 import pytest
 
-from tests.tool_path import SYSTEM, with_uv
+from tests.tool_path import SYSTEM, interpreter_env, with_uv
 from tests.unit import delivery_fixtures as fx
 from tests.unit import story_ready
 
@@ -84,7 +85,15 @@ def _porcelain(root) -> str:
 
 def _launch(root, home, args: list[str]):
     """One call of the real launcher, its PATH holding the uv link alone and
-    refusing stand-ins of claude (no session of any kind is started)."""
+    refusing stand-ins of claude (no session of any kind is started). The
+    child is handed where uv keeps its interpreters (``interpreter_env()``):
+    its working folder is the scratch project, with no environment above it,
+    and its ``HOME`` is a scratch one, so on a machine whose search path
+    holds no Python 3.11 or newer that entry alone gives the launcher's uv
+    its interpreter (ORCH-1627: the hosted macOS leg of run 48047563029 read
+    'No interpreter found for Python >=3.11' in both launcher tests below).
+    On the Linux worker /usr/bin/python3, a 3.12, served the child before
+    this entry; with it, uv prefers the session's managed interpreter."""
     bindir = home / "launch-bin"
     bindir.mkdir(exist_ok=True)
     for name in ("claude", "claude-code"):
@@ -95,8 +104,56 @@ def _launch(root, home, args: list[str]):
         ["sh", str(LAUNCH), "cli", "-C", str(root), *args],
         cwd=str(root), capture_output=True, text=True,
         env={"HOME": str(home), "PATH": f"{bindir}:{with_uv(SYSTEM)}",
-             "VSDD_CALLER": story_ready.write_caller(root)},
+             "VSDD_CALLER": story_ready.write_caller(root), **interpreter_env()},
     )
+
+
+def test_the_launchers_uv_looks_for_interpreters_where_the_session_does(
+        tmp_path, tmp_path_factory, monkeypatch, request):
+    """ORCH-1627, held on every machine and every Python: in each launcher
+    test's own world the uv the real launcher starts in ``_launch``'s child
+    keeps its interpreters where the session's own uv does -- not under the
+    child's scratch ``HOME``, where none stands. Each launcher test of this
+    file is played whole: its own body, in a temp folder of its own named
+    as pytest names that test's, under patches of its own and under that
+    test's name as the running test, so every state it builds stands at its
+    two calls of the launcher (the kill at ``moved``, the intent lost, the
+    worktree gone, the later commit, the remedy's second run). One thing is
+    added to its world: a stand-in named uv, first on the child's PATH,
+    that puts the question ``python dir`` to the real uv under the
+    environment the launcher handed it, appends the answer outside the
+    world, and then runs the real uv with the launcher's words. Both
+    answers of each test are compared.
+
+    What is left, and only this: a form keyed to this test itself (the
+    stand-in it wrote, its frame on the stack) is green in both orders of
+    the file's tests; a form keyed to their order in the process (the count
+    of the helper's calls, the number at a temp folder's end) is green in
+    one order and red in the other. There the hosted macOS leg alone is
+    the measure."""
+    real = shutil.which("uv")
+    if real is None:
+        pytest.skip("uv is not on the PATH: the launcher's tests do not run here")
+    uv = shlex.quote(str(Path(real).resolve()))
+    here = subprocess.run(["uv", "python", "dir"], capture_output=True, text=True, timeout=60)
+    assert here.returncode == 0, here.stderr
+    answers = {}
+    for body in (test_the_gone_worktree_refusal_and_its_remedy_records_the_standing_merge,
+                 test_after_the_remedy_a_moved_branch_refuses_and_keeps_its_commit):
+        world = tmp_path_factory.mktemp(body.__name__[:30], numbered=True)
+        answer = tmp_path / f"{body.__name__}.txt"
+        answer.write_text("", encoding="utf-8")
+        bindir = world / "launch-bin"
+        bindir.mkdir()
+        standin = bindir / "uv"
+        standin.write_text(f'#!/bin/sh\n{uv} python dir >> {shlex.quote(str(answer))}\nexec {uv} "$@"\n')
+        standin.chmod(0o755)
+        with monkeypatch.context() as patch:
+            patch.setenv("PYTEST_CURRENT_TEST",
+                         f"{request.node.nodeid.rsplit('::', 1)[0]}::{body.__name__} (call)")
+            body(world, patch)
+        answers[body.__name__] = answer.read_text(encoding="utf-8").splitlines()
+    assert answers == {name: [here.stdout.strip()] * 2 for name in answers}
 
 
 def test_hub_member_lost_intent_adopts_the_standing_merge_by_its_trailer(tmp_path, monkeypatch):

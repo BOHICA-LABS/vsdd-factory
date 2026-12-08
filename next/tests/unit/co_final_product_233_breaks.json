@@ -18,5 +18,45 @@
    "tests/unit/test_co_final_product_233_round.py::test_the_gone_worktree_refusal_and_its_remedy_records_the_standing_merge"
   ],
   "why": "the pass's new test of the base's remedy: the second route under the lock, which adopts the standing merge where the story's own merge left nothing to commit, is made to refuse always, so the remedy's delivery records nothing and answers refused instead of merged"
+ },
+ {
+  "id": "B3-the-launchers-child-is-handed-no-interpreter-folder",
+  "file": "next/tests/unit/test_co_final_product_233_round.py",
+  "old": "             \"VSDD_CALLER\": story_ready.write_caller(root), **interpreter_env()},",
+  "new": "             \"VSDD_CALLER\": story_ready.write_caller(root)},",
+  "tests": [
+   "tests/unit/test_co_final_product_233_round.py::test_the_launchers_uv_looks_for_interpreters_where_the_session_does"
+  ],
+  "why": "ORCH-1627, the repair taken out: the round's helper hands the launcher's child a scratch HOME, a PATH of the system floor with the uv link alone and the caller's marker again, and not where uv keeps its interpreters; the uv the launcher starts then looks for them under the scratch HOME, where none stands (on the hosted macOS leg of run 48047563029, whose search path holds no Python 3.11 or newer, the launcher ended with exit 2 and 'No interpreter found for Python >=3.11' in both launcher tests). The new test holds it on every machine: it plays each launcher test whole and compares the answers of the launcher's own uv calls; the two launcher tests themselves show it only where the search path holds no new enough python3"
+ },
+ {
+  "id": "B4-the-interpreter-folder-is-handed-at-a-tests-first-call-alone",
+  "file": "next/tests/unit/test_co_final_product_233_round.py",
+  "old": "             \"VSDD_CALLER\": story_ready.write_caller(root), **interpreter_env()},",
+  "new": "             \"VSDD_CALLER\": story_ready.write_caller(root), **({} if (bindir / \"called\").exists() else ((bindir / \"called\").touch() or interpreter_env()))},",
+  "tests": [
+   "tests/unit/test_co_final_product_233_round.py::test_the_launchers_uv_looks_for_interpreters_where_the_session_does"
+  ],
+  "why": "ORCH-1627, the repair kept for a test's first call of the helper and taken out for every later one (a marker file in the child's own bin folder tells them apart): each launcher test calls the helper twice, so on a machine whose search path holds no Python 3.11 or newer the second call's launcher ends with exit 2 again while a test of one call stays green. The new test plays each launcher test whole and compares both answers of the launcher's uv: the second is a folder under the scratch HOME"
+ },
+ {
+  "id": "B5-the-interpreter-folder-is-handed-only-where-no-delivery-has-begun",
+  "file": "next/tests/unit/test_co_final_product_233_round.py",
+  "old": "             \"VSDD_CALLER\": story_ready.write_caller(root), **interpreter_env()},",
+  "new": "             \"VSDD_CALLER\": story_ready.write_caller(root), **({} if (Path(root) / \".factory\" / \"local\" / \"delivery\").exists() else interpreter_env())},",
+  "tests": [
+   "tests/unit/test_co_final_product_233_round.py::test_the_launchers_uv_looks_for_interpreters_where_the_session_does"
+  ],
+  "why": "ORCH-1627, the repair kept only where no delivery has been begun under the project's root: a state each launcher test builds on purpose before its first call (the delivery killed at moved), so both of its calls hand the child no interpreter folder, while a test that calls the helper in a world without that kill stays green (the form that refused the second form of this repair at the reviewer's second look). The new test plays each launcher test's own body in its own world: both answers of the launcher's uv are folders under the scratch HOME"
+ },
+ {
+  "id": "B6-the-interpreter-folder-is-handed-only-where-the-target-has-not-moved",
+  "file": "next/tests/unit/test_co_final_product_233_round.py",
+  "old": "             \"VSDD_CALLER\": story_ready.write_caller(root), **interpreter_env()},",
+  "new": "             \"VSDD_CALLER\": story_ready.write_caller(root), **(interpreter_env() if fx.target_head(root) == fx.base_of(root, args[args.index(\"--story\") + 1]) else {})},",
+  "tests": [
+   "tests/unit/test_co_final_product_233_round.py::test_the_launchers_uv_looks_for_interpreters_where_the_session_does"
+  ],
+  "why": "ORCH-1627, the repair kept only where the target branch still stands at the base the story's closure recorded at admission: each launcher test moves the target on purpose (the merge that stands after the kill at moved), so its first call hands the child no interpreter folder, while a test whose world has no such merge stays green (the second form that refused at the reviewer's second look). The new test plays each launcher test's own body in its own world and compares the answers of the launcher's uv with the session's own"
  }
 ]
