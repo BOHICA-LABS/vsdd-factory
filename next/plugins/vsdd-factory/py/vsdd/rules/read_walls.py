@@ -391,7 +391,7 @@ def _from_above(ctx, row, forms, rest: str, tool: str, root: Path, hidden: Path,
         return _ancestor_block(
             shown,
             f"the project's .git/info/exclude does not hide {name}",
-            fix=f"Add the line {relative}/ to .git/info/exclude, or narrow the path." if relative else None,
+            fix=f"Ask the person to add the line {relative}/ to .git/info/exclude in a terminal of their own (a tool call cannot write there), or narrow the path." if relative else None,
         )
     return None
 

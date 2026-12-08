@@ -366,12 +366,12 @@ def test_above(tmp_path):
     # the state directory's line is judged first, then the worktree home's
     err = block_tag(root, payload_for(root, "Grep", grep),
                     tag="read-walls/ancestor_search")
-    assert "Add the line .factory/ to .git/info/exclude" in err, err
+    assert "Ask the person to add the line .factory/ to .git/info/exclude" in err, err
     with exclude.open("w", encoding="utf-8") as handle:
         handle.write(".factory/\n")
     err = block_tag(root, payload_for(root, "Grep", grep),
                     tag="read-walls/ancestor_search")
-    assert "Add the line .claude/worktrees/ to .git/info/exclude" in err, err
+    assert "Ask the person to add the line .claude/worktrees/ to .git/info/exclude" in err, err
     assert "worktree home of walled spike" in err, err
     with exclude.open("a", encoding="utf-8") as handle:
         handle.write(".claude/worktrees/\n")
@@ -380,7 +380,7 @@ def test_above(tmp_path):
     # fix names it, and the line applied the call passes
     err = block_tag(root, payload_for(root, "Grep", grep),
                     tag="read-walls/ancestor_search")
-    assert "Add the line .worktrees/ to .git/info/exclude" in err, err
+    assert "Ask the person to add the line .worktrees/ to .git/info/exclude" in err, err
     with exclude.open("a", encoding="utf-8") as handle:
         handle.write(".worktrees/\n")
     passes(root, payload_for(root, "Grep", grep))

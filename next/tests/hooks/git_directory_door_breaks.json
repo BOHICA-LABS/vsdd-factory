@@ -282,5 +282,18 @@
       "tests/hooks/test_git_directory_door.py::test_r10_every_state_writer_in_each_class_of_its_own_is_refused_by_the_clause"
     ],
     "why": "A form of one state class is let through the clause (analysis): the codebase analyzer's and the security reviewer's writes below a .git part of that class pass, and their analysis cases of the state writers' row fail."
+  },
+  {
+    "id": "GD29",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py",
+    "old": "fix=f\"Ask the person to add the line {relative}/ to .git/info/exclude in a terminal of their own (a tool call cannot write there), or narrow the path.\" if relative else None,",
+    "new": "fix=f\"Add the line {relative}/ to .git/info/exclude, or narrow the path.\" if relative else None,",
+    "tests": [
+      "tests/hooks/test_git_directory_door.py::test_r11_the_exclude_remedy_asks_the_person[main]",
+      "tests/hooks/test_git_directory_door.py::test_r11_the_exclude_remedy_asks_the_person[no-type]",
+      "tests/hooks/test_git_directory_door.py::test_r11_the_exclude_remedy_asks_the_person[typed]",
+      "tests/hooks/test_walls_read_rule.py::test_remedies_work"
+    ],
+    "why": "The read walls' ancestor_search remedy names the write again in the place of the person: the words `Ask the person` leave the answer, the remedy tells twelve of thirteen callers to make the write to .git/info/exclude that the door refuses of every one of them, and the remedy rows fail (co-final-product-296-C1-4)."
   }
 ]

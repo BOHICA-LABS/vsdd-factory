@@ -2936,7 +2936,7 @@ def test_remedies_work(tmp_path):
     plain = make(tmp_path / "plain", exclude=False)
     (plain / "docs").mkdir(exist_ok=True)
     err = blocks(plain, tool_payload("Grep", {"pattern": "x"}, agent=None, cwd=str(plain)), "ancestor_search")
-    assert "Add the line .factory/ to .git/info/exclude" in err, err
+    assert "Ask the person to add the line .factory/ to .git/info/exclude" in err, err
     # the narrowed-search remedy names the search root, not a literal
     # <root> placeholder (finding WR-walls-read-10)
     err = blocks(project, tool_payload("Glob", {"pattern": "**/*.rs"}, agent=None, cwd=str(project)), "ancestor_search")

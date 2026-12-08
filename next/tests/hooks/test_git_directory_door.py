@@ -792,3 +792,50 @@ def test_r10_every_state_writer_in_each_class_of_its_own_is_refused_by_the_claus
     code, _out, err = _ask(w.root, w.root, tool, tool_input,
                            None if name is None else f"vsdd-factory:{name}")
     _blocked(code, err)
+
+
+# --- (R11) the read walls' exclude remedy names a person's step ----------------
+#
+# Round co-final-product-296-C1-4, under rulings GD3 and GD8: no line the
+# product prints may name a step the product then refuses. The read walls'
+# ancestor_search remedy pointed the caller at a write of the project's own
+# .git/info/exclude — the write the git-directory clause above refuses to
+# every caller; the remedy asks the person instead, in a terminal of their
+# own, beside the narrowing the caller itself may still do.
+
+
+@pytest.mark.parametrize("agent", [None, NO_TYPE, "vsdd-factory:implementer"],
+                         ids=["main", "no-type", "typed"])
+def test_r11_the_exclude_remedy_asks_the_person(tmp_path, agent):
+    """In a world whose .git/info/exclude lacks the ``.factory/`` line, a
+    Grep from the root is refused read-walls/ancestor_search and its remedy
+    holds no step the write walls refuse: the path the remedy names, the
+    project's own .git/info/exclude, is asked for a Write, an Edit and a
+    shell append and every one is refused — the clause's own code where the
+    clause answers, another check's where it is consulted last — while the
+    remedy's words ask the person, in a terminal of their own."""
+    root = helpers.make_project(tmp_path / "remedy-person")
+    exclude = root / ".git" / "info" / "exclude"
+    exclude.parent.mkdir(parents=True, exist_ok=True)
+    exclude.write_text(".worktrees/\n.claude/worktrees/\n", encoding="utf-8")
+    code, _out, err = _ask(root, root, "Grep", {"pattern": "x", "path": str(root)}, agent)
+    assert code == 10, err
+    assert "read-walls/ancestor_search" in err, err
+    assert ("Ask the person to add the line .factory/ to .git/info/exclude "
+            "in a terminal of their own") in err, err
+    target = str(exclude)
+    for tool, tool_input in (
+        ("Write", {"file_path": target, "content": "x\n"}),
+        ("Edit", {"file_path": target, "old_string": "a", "new_string": "b"}),
+    ):
+        code, _out, werr = _ask(root, root, tool, tool_input, agent)
+        assert code == 10, werr
+        if agent is None or agent == NO_TYPE:
+            _blocked(code, werr)
+        else:
+            # the clause is consulted last: a builder's file-tool write keeps
+            # the answer another check of the write scopes gave first —
+            # refused all the same (GD1's law, the write-scopes rule's own tag)
+            assert "write-scopes/" in werr, werr
+    code, _out, werr = _ask(root, root, "Bash", {"command": f"echo x >> {target}"}, agent)
+    _blocked(code, werr)

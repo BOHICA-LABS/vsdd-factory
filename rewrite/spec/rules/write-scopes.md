@@ -108,7 +108,9 @@ Enforces the write half of the information walls, keyed on the calling agent's t
    removal of the folder); a second name made by a hard link; a git directory that holds no
    component named `.git` (a bare repository, a separate git directory); a name the file system
    folds onto `.git` otherwise than by case; a git directory outside the project or under the
-   temporary directory; and a read or a copy out of a git directory (ORCH-1471).
+   temporary directory; and a read or a copy out of a git directory (ORCH-1471). Beyond these, the
+   four classes of the design's part 5 that this page does not name are the hooks' general limits,
+   named where they stand: the list above is a limit and not the whole.
 
 Check 5 applies to reads as well: [[rule:read-walls]] blocks a `Read`, `Grep` or `Glob` of a path that
 is, or resolves to, a stray `.factory` in a linked worktree and prints the correct path, so an agent
