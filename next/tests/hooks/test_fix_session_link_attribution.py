@@ -1516,10 +1516,13 @@ _PLUGIN_PY = str(Path(__file__).resolve().parents[2] / "plugins"
 
 _TIMING_CHILD = """
 import resource, sys, time
+bound_taken = True
 try:
     resource.setrlimit(resource.RLIMIT_AS, (4 << 30, 4 << 30))
 except (ValueError, OSError):
-    pass
+    # macOS refuses the raising of RLIMIT_AS (ORCH-1717): the child goes on
+    # under the parent's time bound alone
+    bound_taken = False
 sys.dont_write_bytecode = True
 sys.path.insert(0, sys.argv[1])
 import vsdd.rules.bash_git as bg
@@ -1532,7 +1535,22 @@ for _ in range(3):
     answer = bg._session_line(text, "command")
     spent = time.perf_counter() - start
     best = spent if best is None or spent < best else best
-print("%.4f" % best, "a line" if answer is not None else "none")
+# the child's own peak, in KiB (VmHWM of the status file where it exists,
+# else the child's own ru_maxrss, divided on macOS where the figure is
+# bytes): where the limit was refused this is the figure the parent holds
+# against the same 4 GiB
+peak = 0
+try:
+    lines = open("/proc/self/status").readlines()
+except FileNotFoundError:
+    peak = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+    if sys.platform == 'darwin': peak //= 1024
+else:
+    for line in lines:
+        if line.startswith('VmHWM'): peak = int(line.split()[1])
+if not bound_taken and peak <= 0:
+    sys.exit('no bound taken and no peak read: the child cannot be held')
+print("%.4f" % best, peak, "a line" if answer is not None else "none")
 """
 
 # the seven shapes of the fourth report's cost table, as its time_child.py
@@ -1561,10 +1579,22 @@ _LONG_LINE_SHAPES = (
 )
 
 
+# the timing child's answer is held against the same 4 GiB its bound asks
+# for (ORCH-1717): beside the address-space limit where the platform took
+# the setting, in its place where the platform refused it (macOS)
+_LINK_CHILD_BOUND_BYTES = 4 << 30
+
+
+def _the_childs_peak_holds(peak_kib: int, name, size) -> None:
+    assert 0 < peak_kib * 1024 <= _LINK_CHILD_BOUND_BYTES, (name, size, peak_kib)
+
+
 def _reading_seconds(tmp_path, name, make_text, size):
     """The best of three runs of the reading over one shape's text at one
     size, in a child of the test's own interpreter under a bound of memory
-    (4 GiB of address space, where the platform takes it) and time."""
+    (4 GiB of address space, where the platform takes it) and time; the
+    child answers its own peak and the parent holds it against the same
+    4 GiB (ORCH-1717)."""
     text = make_text(size)
     path = tmp_path / ("line-%s-%d.txt" % (name, size))
     path.write_text(text, encoding="utf-8")
@@ -1579,7 +1609,9 @@ def _reading_seconds(tmp_path, name, make_text, size):
     assert child.returncode == 0, (
         name, size, "the bound ended the child:", child.args[1:5],
         child.stderr[-400:])
-    return float(child.stdout.split()[0])
+    figures = child.stdout.split()
+    _the_childs_peak_holds(int(figures[1]), name, size)
+    return float(figures[0])
 
 
 @pytest.mark.parametrize("name,make_text",

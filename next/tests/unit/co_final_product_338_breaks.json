@@ -1,0 +1,74 @@
+[
+  {
+    "id": "338-bound-fallback-untaken",
+    "file": "next/tests/hooks/test_fix_shell_variable_targets.py",
+    "old": "except (ValueError, OSError):\n    bound_taken = False",
+    "new": "except (ValueError, OSError):\n    raise  # the break: the refused bound is not survived",
+    "tests": [
+      "tests/unit/test_co_final_product_338_round.py::test_the_refused_bound_is_survived_and_still_holds"
+    ],
+    "why": "ORCH-1717, the helper's first half: with the fallback out, the staged refusal ends the child at its first line, rc 1, as the eight hosted reds on the macOS leg — the surviving child answers its peak instead."
+  },
+  {
+    "id": "338-peak-hold-untaken",
+    "file": "next/tests/hooks/test_fix_shell_variable_targets.py",
+    "old": "    assert 0 < peak_kib * 1024 <= _CHILD_BOUND_BYTES, (where, peak_kib)",
+    "new": "    return  # the break: the peak answers against nothing",
+    "tests": [
+      "tests/unit/test_co_final_product_338_round.py::test_a_child_over_the_bound_is_held",
+      "tests/unit/test_co_final_product_338_round.py::test_the_parents_holding_of_the_peak"
+    ],
+    "why": "ORCH-1717, the helper's second half: with the parent's holding out, a child answering a peak over the 4 GiB bound (the stand-in status file's 5 GiB) passes unchecked — the bound is left unheld where the platform refused the limit."
+  },
+  {
+    "id": "338-link-peak-hold-untaken",
+    "file": "next/tests/hooks/test_fix_session_link_attribution.py",
+    "old": "    assert 0 < peak_kib * 1024 <= _LINK_CHILD_BOUND_BYTES, (name, size, peak_kib)",
+    "new": "    return  # the break: the child's peak answers against nothing",
+    "tests": [
+      "tests/unit/test_co_final_product_338_round.py::test_the_link_attribution_child_holds_its_peak",
+      "tests/unit/test_co_final_product_338_round.py::test_link_child_over_the_bound_is_refused"
+    ],
+    "why": "ORCH-1717, the timing child's half: with the holding out, the session-link reader's child, unbounded but for its time limit, answers a peak no parent reads — held where the helper is probed with a figure and where a child over the bound answers through ::_reading_seconds."
+  },
+  {
+    "id": "338-sixteen-callers-hold-untaken",
+    "file": "next/tests/hooks/test_fix_shell_variable_targets.py",
+    "old": "    _the_childs_bound_holds(\"sixteen callers\", int(peak))",
+    "new": "    pass  # the break: the sixteen callers' peak answers against nothing",
+    "tests": [
+      "tests/unit/test_co_final_product_338_round.py::test_sixteen_callers_over_the_bound_is_refused"
+    ],
+    "why": "co-final-product-338-C1-1: with the sixteen-callers test's holding out, its child answering over the 4 GiB bound (the stand-in status file's VmHWM of 5 GiB) passes unchecked."
+  },
+  {
+    "id": "338-memo-ratio-hold-untaken",
+    "file": "next/tests/hooks/test_fix_shell_variable_targets.py",
+    "old": "    _the_childs_bound_holds(\"memo ratio\", int(peak_figure))",
+    "new": "    pass  # the break: the memo ratio's peak answers against nothing",
+    "tests": [
+      "tests/unit/test_co_final_product_338_round.py::test_memo_ratio_over_the_bound_is_refused"
+    ],
+    "why": "co-final-product-338-C1-1: with the memo-ratio test's holding out, its child answering over the 4 GiB bound (the stand-in status file's VmHWM of 5 GiB) passes unchecked."
+  },
+  {
+    "id": "338-reader-seconds-hold-untaken",
+    "file": "next/tests/hooks/test_fix_session_link_attribution.py",
+    "old": "    _the_childs_peak_holds(int(figures[1]), name, size)",
+    "new": "    pass  # the break: the timing child's peak answers against nothing",
+    "tests": [
+      "tests/unit/test_co_final_product_338_round.py::test_link_child_over_the_bound_is_refused"
+    ],
+    "why": "co-final-product-338-C1-1: with the holding's call inside ::_reading_seconds out, the reader's child answering over the bound (the stand-in status file's VmHWM of 5 GiB) passes unchecked."
+  },
+  {
+    "id": "338-child-tail-exit-untaken",
+    "file": "next/tests/hooks/test_fix_shell_variable_targets.py",
+    "old": "    \"\\n    sys.exit('no bound taken and no peak read: the child cannot be held')\"",
+    "new": "    \"\\n    pass  # the break: the child that cannot be held ends unheard\"",
+    "tests": [
+      "tests/unit/test_co_final_product_338_round.py::test_a_child_that_cannot_be_held_ends_loudly"
+    ],
+    "why": "co-final-product-338-C1-1, the helper's tail: with the child-side exit out, the child with no bound taken and no peak readable goes on unheard, and the parent's holding answers where the child's loud ending should."
+  }
+]

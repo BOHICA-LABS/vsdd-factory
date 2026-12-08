@@ -1223,21 +1223,30 @@ def test_the_non_own_literals_are_bounded_by_the_readings():
 
 # --- the fifth round: the reader's own bounds (ORCH-1037 to ORCH-1041) ---------
 
-_READER_TIMED = (
-    "import resource, sys, time;"
-    "resource.setrlimit(resource.RLIMIT_AS, (4 << 30, 4 << 30));"
-    "sys.path.insert(0, sys.argv[1]);"
-    "from vsdd.hooks import shell, writes;"
-    "started = time.perf_counter();"
-    "cmd = writes.thread_names(shell.parse(sys.argv[2], '/nowhere'));"
-    "[writes.write_targets(s) or writes.shell_command_targets(s) for s in cmd.segments];"
-    "tops = dict.fromkeys(sys.argv[3].split(','), 0) if len(sys.argv) > 3 else {};"
-    "@COUNTER@"
+# --- the bound every bounded child of this file takes, said once -------------
+# (ORCH-1717) The child raises its address-space limit to 4 GiB where the
+# platform takes the setting; where it refuses the raising — macOS answers
+# `ValueError: current limit exceeds maximum limit` at the setrlimit (the
+# hosted leg of check/12, job 147594649931, 2026-12-08) — the child goes on
+# under the parent's time bound alone and answers its own peak, which the
+# parent holds against the same 4 GiB. A child bounded in neither way ends
+# itself loudly: no child of this file runs unbounded unheld.
+_CHILD_BOUND_HEAD = """\
+import resource, sys, time
+bound_taken = True
+try:
+    resource.setrlimit(resource.RLIMIT_AS, (4 << 30, 4 << 30))
+except (ValueError, OSError):
+    bound_taken = False
+"""
+
+# the child's own peak, in KiB, read from the status file the program has
+# named in `status` where that file exists (Linux: VmHWM), else the child's
+# own ru_maxrss — divided on macOS, where the figure is bytes (r6-C1-2, X4);
+# written in the quoted-piece form the landed rows of the table of breaks
+# anchor on (r6-child-measure-ru-maxrss, r6-child-proc-no-fallback)
+_CHILD_PEAK_TAIL = (
     "peak = 0"
-    # the child's own peak: VmHWM of /proc/self/status where that file
-    # exists (Linux); elsewhere the ru_maxrss of the child's own process,
-    # divided on macOS, where the figure is bytes (r6-C1-2, X4)
-    "\nstatus = sys.argv[4] if len(sys.argv) > 4 else '/proc/self/status'"
     "\ntry:"
     "\n    lines = open(status).readlines()"
     "\nexcept FileNotFoundError:"
@@ -1246,7 +1255,34 @@ _READER_TIMED = (
     "\nelse:"
     "\n    for line in lines:"
     "\n        if line.startswith('VmHWM'): peak = int(line.split()[1])"
-    "\nprint('%.3f' % (time.perf_counter() - started),"
+    "\nif not bound_taken and peak <= 0:"
+    "\n    sys.exit('no bound taken and no peak read: the child cannot be held')"
+    "\n"
+)
+
+_CHILD_BOUND_BYTES = 4 << 30
+
+
+def _the_childs_bound_holds(where: str, peak_kib: int) -> None:
+    """The child's peak answers against the same 4 GiB the helper asks of it
+    (ORCH-1717): beside the address-space limit where the platform took the
+    setting, in its place where the platform refused it (macOS). A peak of
+    nothing is no answer — the child ends itself loudly instead."""
+    assert 0 < peak_kib * 1024 <= _CHILD_BOUND_BYTES, (where, peak_kib)
+
+
+_READER_TIMED = (
+    _CHILD_BOUND_HEAD
+    + "sys.path.insert(0, sys.argv[1]);"
+    "from vsdd.hooks import shell, writes;"
+    "started = time.perf_counter();"
+    "cmd = writes.thread_names(shell.parse(sys.argv[2], '/nowhere'));"
+    "[writes.write_targets(s) or writes.shell_command_targets(s) for s in cmd.segments];"
+    "tops = dict.fromkeys(sys.argv[3].split(','), 0) if len(sys.argv) > 3 else {};"
+    "@COUNTER@"
+    "\nstatus = sys.argv[4] if len(sys.argv) > 4 else '/proc/self/status'"
+    "\n" + _CHILD_PEAK_TAIL +
+    "print('%.3f' % (time.perf_counter() - started),"
     "       peak,"
     "       ' '.join('%s=%d' % top for top in sorted(tops.items())))"
 )
@@ -1268,7 +1304,8 @@ def _reader_in_a_child(form: str, seconds: float = 60.0,
                        names: tuple[str, ...] = (),
                        status: str = "/proc/self/status") -> tuple:
     """One form the reader plays in a child of its own, bounded at 4 GiB of
-    memory (the limit set before the tree is imported) and ended at the
+    memory (the limit set before the tree is imported where the platform
+    takes the setting) and ended at the
     time bound, the form named in every failure (the launch's rule A).
     Returns the child's reading seconds and the child's OWN peak (VmHWM of
     the status file, the new program's own high water, in KiB; where the
@@ -1278,7 +1315,8 @@ def _reader_in_a_child(form: str, seconds: float = 60.0,
     exec, X4) and — for the
     names given — the largest count of literals one segment carries for
     each, counted inside the child: a form a break row lets grow must never
-    be walked in the test's own process (ORCH-1039, rule A)."""
+    be walked in the test's own process (ORCH-1039, rule A). The peak is
+    held here against the 4 GiB bound whatever the platform took (ORCH-1717)."""
     root = os.path.dirname(os.path.dirname(os.path.abspath(vsdd.__file__)))
     counter = _COUNTER if names else ""
     program = _READER_TIMED.replace("@COUNTER@", counter)
@@ -1290,6 +1328,7 @@ def _reader_in_a_child(form: str, seconds: float = 60.0,
     )
     assert done.returncode == 0, (form, done.stderr[-2000:])
     read, kib, *tallies = done.stdout.split()
+    _the_childs_bound_holds("_reader_in_a_child", int(kib))
     counted = dict(item.split("=") for item in tallies) if names else {}
     return float(read), int(kib), {name: int(top) for name, top in counted.items()}
 
@@ -2088,11 +2127,10 @@ def test_a_readonly_made_calls_deep_from_a_loops_body_freezes_the_name():
         assert wall in held, (depth, held)
 
 
-_READONLY_MAKING_TIMED = """\
-import resource, sys, time
-resource.setrlimit(resource.RLIMIT_AS, (4 << 30, 4 << 30))
+_READONLY_MAKING_TIMED = _CHILD_BOUND_HEAD + """\
 sys.path.insert(0, sys.argv[1])
 from vsdd.hooks import shell, writes
+status = '/proc/self/status'
 segments = shell.parse(sys.argv[2], '/nowhere').segments
 level = writes._Level(segments, {})
 index, end = 0, len(segments)
@@ -2109,7 +2147,8 @@ elapsed = time.perf_counter() - started
 if elapsed > float(sys.argv[4]):
     sys.exit('the marking pass took %.3f s, over its %s s bound'
              % (elapsed, sys.argv[4]))
-print('%.3f %d' % (elapsed, len(made)))
+""" + _CHILD_PEAK_TAIL + """\
+print('%.3f %d %d' % (elapsed, len(made), peak))
 """
 
 
@@ -2138,8 +2177,9 @@ def test_sixteen_callers_mark_in_a_bounded_child():
         env={**os.environ, "PYTHONDONTWRITEBYTECODE": "1"},
     )
     assert done.returncode == 0, (done.stderr[-2000:], done.stdout)
-    seconds, marked = done.stdout.split()
+    seconds, marked, peak = done.stdout.split()
     assert int(marked) == 128, marked  # eight readonly words a body
+    _the_childs_bound_holds("sixteen callers", int(peak))
 
 
 def test_a_mutating_declare_assigns_a_typed_literal():
@@ -2253,11 +2293,10 @@ def test_the_nameref_record_survives_a_quiet_join():
                         "X") == ()
 
 
-_MEMO_RATIO_TIMED = """\
-import resource, sys, time
-resource.setrlimit(resource.RLIMIT_AS, (4 << 30, 4 << 30))
+_MEMO_RATIO_TIMED = _CHILD_BOUND_HEAD + """\
 sys.path.insert(0, sys.argv[1])
 from vsdd.hooks import shell, writes
+status = '/proc/self/status'
 
 real = writes._body_adds
 
@@ -2278,7 +2317,8 @@ best = {}
 for mode in ('on', 'off'):
     writes._body_adds = real if mode == 'on' else no_memo
     best[mode] = min(read_once() for _ in range(3))
-print('%.4f %.4f' % (best['on'], best['off']))
+""" + _CHILD_PEAK_TAIL + """\
+print('%.4f %.4f %d' % (best['on'], best['off'], peak))
 """
 
 
@@ -2323,9 +2363,11 @@ def test_the_body_adds_conditions_hold_their_readings():
         env={**os.environ, "PYTHONDONTWRITEBYTECODE": "1"},
     )
     assert done.returncode == 0, (done.stderr[-2000:], done.stdout)
-    on_s, off_s = (float(figure) for figure in done.stdout.split())
+    on_figure, off_figure, peak_figure = done.stdout.split()
+    on_s, off_s = float(on_figure), float(off_figure)
     assert on_s > 0.0, (on_s, off_s)
     assert 2 * on_s <= off_s, (on_s, off_s)
+    _the_childs_bound_holds("memo ratio", int(peak_figure))
 
 
 def test_differential_against_a_real_bash(tmp_path):

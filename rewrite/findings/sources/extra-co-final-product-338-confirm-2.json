@@ -1,0 +1,12 @@
+[
+  {
+    "id": "co-final-product-338-C2-1",
+    "origin": "co-final-product-338, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_co_final_product_338_round.py (::test_link_child_over_the_bound_is_refused docstring, lines 156-161; the comment on _STATUS_LINE, lines 38-39)",
+    "problem": "Two pieces of wording the second fix pass added say something other than the code does. The fix caused both; neither changes what a test measures. (1) The docstring of test_link_child_over_the_bound_is_refused says 'where the reader's own call of the holding is taken out (the break row 338-link-peak-hold-untaken) the same answer passes unchecked'. Row 338-link-peak-hold-untaken takes out the assertion inside _the_childs_peak_holds. The break that takes out the reader's own call (`_the_childs_peak_holds(int(figures[1]), name, size)` in ::_reading_seconds) is row 338-reader-seconds-hold-untaken. Both rows name this test and both are red with it (measured: each row applied by itself in a git archive export of refs/widen/co-final-product-338/last, through the queue: 'DID NOT RAISE'), so only the pairing of row id and description is wrong. (2) The comment on _STATUS_LINE says 'the status line the three program texts of the reader's file say once'. Only _READONLY_MAKING_TIMED and _MEMO_RATIO_TIMED hold `status = '/proc/self/status'`. _READER_TIMED takes its status from sys.argv[4] (`status = sys.argv[4] if len(sys.argv) > 4 else '/proc/self/status'`) and does not hold that text.",
+    "proposed_resolution": "Wording alone, no test change and no break row needed. In next/tests/unit/test_co_final_product_338_round.py: (1) in the docstring of test_link_child_over_the_bound_is_refused, replace '(the break row 338-link-peak-hold-untaken)' with '(the break row 338-reader-seconds-hold-untaken; the row 338-link-peak-hold-untaken, which takes out the holding's assertion, is red here too)'. (2) Change the comment on _STATUS_LINE to 'the status line that _READONLY_MAKING_TIMED and _MEMO_RATIO_TIMED each hold once (_READER_TIMED takes its status from its fourth argument)'. Check: the round file stays 10 passed, and run_breaks.py over next/tests/unit/co_final_product_338_breaks.json still shows 7 of 7 held.",
+    "packages": ["tests"],
+    "on_slice_path": false
+  }
+]
