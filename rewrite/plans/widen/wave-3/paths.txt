@@ -8481,3 +8481,10 @@ co-final-product-303  hunk next/tests/hooks/fix_shell_variable_targets_rows.json
 co-final-product-303  hunk next/tests/hooks/test_writes.py
 co-final-product-303  hunk next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py
 co-final-product-303  hunk next/tests/hooks/test_walls_write_shell.py
+
+co-final-product-269  hunk next/tests/e2e/proofs/brown_checks.py
+co-final-product-269  hunk next/tests/unit/test_proof_brown_checks.py
+co-final-product-269  hunk next/tests/unit/fix_job_log_tail_breaks.json
+co-final-product-269  hunk next/tests/unit/origin_proof_breaks.json
+co-final-product-269  hunk next/tests/unit/test_e2e_smoke_probes.py
+co-final-product-269  hunk next/tests/unit/test_fix_proof_request_effects.py
