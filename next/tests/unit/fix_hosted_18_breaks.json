@@ -59,5 +59,15 @@
    "tests/unit/test_fix_hosted_18.py::test_a_seed_commit_starts_no_background_maintenance"
   ],
   "why": "GIT_TRACE is pointed at a file other than the one the test reads, that one left empty: the trace then records nothing of the commit, and only the guard for 'trace: built-in: git commit' turns the test red -- where without the guard an empty trace passed as 'no start' (a measured nothing)."
+ },
+ {
+  "id": "fh18-needle-misspelled",
+  "file": "next/tests/unit/test_fix_hosted_18.py",
+  "old": "        _head, _sep, tail = line.partition(\"trace: run_command: \")",
+  "new": "        _head, _sep, tail = line.partition(\"trace: run-command: \")",
+  "tests": [
+   "tests/unit/test_fix_hosted_18.py::test_a_seed_commit_starts_no_background_maintenance"
+  ],
+  "why": "the parser's needle 'trace: run_command: ' is spelled 'trace: run-command: ', standing for a git whose trace spells its child lines otherwise: the built-in guard still sees the commit recorded, but the positive control finds no start where one was forced by -c maintenance.auto=true, and the test is red -- where without the control the test passed on the mark's tree even under the base's session file (fix-hosted-18-C2-1, measured)."
  }
 ]

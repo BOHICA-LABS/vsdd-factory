@@ -65,6 +65,7 @@ this one, meeting the origin refusal while asserting a refusal of its own,
 then fails by itself instead of passing unseen.
 """
 
+import _io
 import builtins
 import getpass
 import io
@@ -601,12 +602,19 @@ def origin_refused_asserted(request, tmp_path):
 # of the suite, the way the kept play instrument
 # .check/hosted-run-47746986580/eilseq_emul.py works for one file: the
 # calls that create an entry are wrapped for the pytest process alone --
-# ``io.open`` and ``builtins.open`` in the write modes, ``os.open`` with
-# ``O_CREAT``, ``os.mkdir``, ``os.makedirs``, ``os.rename``,
-# ``os.replace``, ``os.symlink`` and ``os.link`` -- and a call whose
-# created entry's last name does not decode as UTF-8 raises
-# ``OSError(92, "Illegal byte sequence")`` before the entry can stand. A
-# name handed to a reader, to git's standard input or to a function under
+# ``io.open``, ``builtins.open`` and ``_io.open`` in the write modes,
+# ``io.FileIO`` in the write modes, ``os.open`` with ``O_CREAT``,
+# ``os.mkdir``, ``os.makedirs``, ``os.rename``, ``os.replace``,
+# ``os.symlink``, ``os.link``, ``os.mkfifo`` and ``os.mknod`` -- and a
+# call whose created entry's last name does not decode as UTF-8 raises
+# ``OSError(92, "Illegal byte sequence")`` before the entry can stand.
+# ``io.FileIO`` is wrapped by a SUBCLASS of the class the name held, so a
+# wrapped call returns an instance of that subclass, ``fileio_wrapped``,
+# and no ``FileIO``: ``isinstance(x, io.FileIO)`` holds as before (the
+# class standings of an instance are kept), and the exact type of the
+# returned object does not -- an object tested with ``type(x) is
+# io.FileIO`` answers False under 3.11 to 3.15. A name handed to a
+# reader, to git's standard input or to a function under
 # test creates nothing and is not refused; the fixture of
 # tests/hooks/test_fix_git_write_rows.py carries its one non-UTF-8 name
 # into the index in bytes and is never touched by this. Nothing is wrapped
@@ -638,8 +646,10 @@ def _install_non_utf8_name_refusal():
     before (ORCH-1173)."""
     io_open_before = io.open
     builtins_open_before = builtins.open
+    io_module_open_before = _io.open
+    fileio_before = io.FileIO
     real = (os.open, os.mkdir, os.makedirs, os.rename, os.replace,
-            os.symlink, os.link)
+            os.symlink, os.link, os.mkfifo, os.mknod)
     (
         real_os_open,
         real_os_mkdir,
@@ -648,6 +658,8 @@ def _install_non_utf8_name_refusal():
         real_os_replace,
         real_os_symlink,
         real_os_link,
+        real_os_mkfifo,
+        real_os_mknod,
     ) = real
 
     def make_open_wrapped(over):
@@ -690,15 +702,41 @@ def _install_non_utf8_name_refusal():
         _refuse_non_utf8_name(dst)
         return real_os_link(src, dst, *args, **kwargs)
 
-    if io_open_before is builtins_open_before:
-        # the same callable, as in CPython: one wrapper object serves both
-        io_open_wrapped = builtins_open_wrapped = make_open_wrapped(
-            io_open_before)
-    else:
-        io_open_wrapped = make_open_wrapped(io_open_before)
-        builtins_open_wrapped = make_open_wrapped(builtins_open_before)
-    io.open = io_open_wrapped
-    builtins.open = builtins_open_wrapped
+    def mkfifo_wrapped(path, *args, **kwargs):
+        _refuse_non_utf8_name(path)
+        return real_os_mkfifo(path, *args, **kwargs)
+
+    def mknod_wrapped(path, *args, **kwargs):
+        _refuse_non_utf8_name(path)
+        return real_os_mknod(path, *args, **kwargs)
+
+    def make_fileio_wrapped(over):
+        # FileIO cannot stand in as a bare function: the name is a class and
+        # stays one, so an instance passes ``isinstance(x, io.FileIO)`` as
+        # before and the wrapper refuses where the constructor would create
+        class fileio_wrapped(over):
+            def __init__(self, file, mode="r", *args, **kwargs):
+                if not isinstance(file, int) and any(
+                    letter in mode for letter in "wax+"
+                ):
+                    _refuse_non_utf8_name(file)
+                super().__init__(file, mode, *args, **kwargs)
+
+        return fileio_wrapped
+
+    # one wrapper object per distinct callable: each name is wrapped over
+    # what THAT name held at the install, so a wrapper laid on one of them
+    # before the install is still reached through it (ORCH-1173); on
+    # CPython ``io.open`` is ``_io.open``, and one wrapper then serves both
+    # names
+    open_wrappers = {}
+    for held in (io_open_before, builtins_open_before, io_module_open_before):
+        if held not in open_wrappers:
+            open_wrappers[held] = make_open_wrapped(held)
+    io.open = open_wrappers[io_open_before]
+    builtins.open = open_wrappers[builtins_open_before]
+    _io.open = open_wrappers[io_module_open_before]
+    io.FileIO = make_fileio_wrapped(fileio_before)
     os.open, os.mkdir, os.makedirs = (
         os_open_wrapped,
         mkdir_wrapped,
@@ -710,12 +748,16 @@ def _install_non_utf8_name_refusal():
         symlink_wrapped,
         link_wrapped,
     )
+    os.mkfifo, os.mknod = mkfifo_wrapped, mknod_wrapped
 
     def restore():
         io.open = io_open_before
         builtins.open = builtins_open_before
+        _io.open = io_module_open_before
+        io.FileIO = fileio_before
         os.open, os.mkdir, os.makedirs = real[0], real[1], real[2]
         os.rename, os.replace = real[3], real[4]
         os.symlink, os.link = real[5], real[6]
+        os.mkfifo, os.mknod = real[7], real[8]
 
     return restore

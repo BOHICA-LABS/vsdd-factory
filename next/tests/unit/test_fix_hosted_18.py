@@ -25,11 +25,15 @@ the 2.43.0 manual and stops nothing by itself here.
 Two tests hold the arrangement, each certain and neither hopeful of luck:
 the first reads the git trace of a seed commit run the way the failed test
 runs it, under the test process's own environment, and holds that the
-commit records no maintenance or garbage-collection child -- first holding
-that the trace records the commit itself (``trace: built-in: git
-commit``), so that 'no record' on a git whose trace spells its lines
-differently cannot pass for 'no start'; the second reads
-the session file itself the way a git child reads it (``git config
+commit records no maintenance or garbage-collection child. Before it
+believes a 'no start' it holds two things, each against one way the empty
+list could be the test's own blindness: that the trace records the commit
+itself (``trace: built-in: git commit``) -- the guard against a trace that
+records nothing -- and that the same git, in a second scratch repository,
+forced by ``-c maintenance.auto=true`` and traced to a file of its own,
+leaves a start the parser reads -- the control against a git whose trace
+spells its child lines in a form the parser does not read. The second test
+reads the session file itself the way a git child reads it (``git config
 --file``) and holds every key with its value.
 """
 
@@ -80,9 +84,35 @@ def test_a_seed_commit_starts_no_background_maintenance(tmp_path):
 
     The test first holds that the trace recorded the commit at all
     (``trace: built-in: git commit``): an empty or misdirected trace is a
-    measured nothing, not a pass -- on a git whose trace spells its lines
-    differently or records nothing of the command, this guard turns the
-    test red instead of letting 'no record' stand for 'no start'."""
+    measured nothing, not a pass. It then holds that the same git, in a
+    second scratch repository under the same environment, forced by
+    ``-c maintenance.auto=true`` and traced to a file of its own, leaves a
+    start ``_maintenance_starts`` reads. The guard covers a git whose trace
+    records nothing of the command; the control covers a git whose trace
+    spells its child lines in a form the parser does not read; neither lets
+    'no record' stand for 'no start'."""
+    control_repo = tmp_path / "control"
+    control_repo.mkdir()
+    subprocess.run(["git", "init", "-q", "-b", "main", str(control_repo)],
+                   check=True, capture_output=True)
+    control_trace = tmp_path / "control-commit.trace"
+    control_env = dict(os.environ, GIT_TRACE=str(control_trace))
+    # the forced commit runs under the session's autoDetach keys, so the
+    # maintenance work it starts runs before the command returns and leaves
+    # no background process behind
+    subprocess.run(
+        ["git", "-c", "maintenance.auto=true", "commit", "-q",
+         "--allow-empty", "-m", "control"],
+        cwd=str(control_repo), env=control_env, check=True, capture_output=True)
+    forced = _maintenance_starts(control_trace)
+    assert forced, (
+        "the positive control found no maintenance start the parser reads "
+        "even where one was forced by -c maintenance.auto=true: this git's "
+        "trace shows no start in a spelling _maintenance_starts reads, so "
+        "the empty list measured below would be the parser's deafness and "
+        "not the session gitconfig's silence -- extend _maintenance_starts "
+        "to the spellings this git's trace writes"
+    )
     repo = tmp_path / "seeded"
     repo.mkdir()
     subprocess.run(["git", "init", "-q", "-b", "main", str(repo)],

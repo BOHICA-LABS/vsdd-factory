@@ -32,8 +32,8 @@
   {
     "id": "fw15-os-verbs-behind-method-branch",
     "file": "next/tests/lint/test_fix_hosted_15_names_and_tools.py",
-    "old": "        # the module-level ``os.<verb>`` form first: ``os.mkdir(x)`` and\n        # its kin are not methods of the receiver ``os``, whose own name\n        # reads no argument of the call\n        if (\n            isinstance(func.value, ast.Name)\n            and func.value.id == \"os\"\n            and func.attr in _OS_CREATORS\n            and call.args\n        ):\n            if func.attr in _OS_ONE_PLACE:\n                return func.attr, [call.args[0]]\n            if len(call.args) > 1:\n                return func.attr, [call.args[1]]\n            return None\n        if func.attr in _CREATORS:\n            positions = [func.value]\n            if func.attr in _TWO_PLACE and call.args:\n                positions.append(call.args[0])\n            return func.attr, positions\n",
-    "new": "        if func.attr in _CREATORS:\n            positions = [func.value]\n            if func.attr in _TWO_PLACE and call.args:\n                positions.append(call.args[0])\n            return func.attr, positions\n        # the module-level ``os.<verb>`` form, behind the method form: the\n        # os calls are then read as methods of the receiver ``os``\n        if (\n            isinstance(func.value, ast.Name)\n            and func.value.id == \"os\"\n            and func.attr in _OS_CREATORS\n            and call.args\n        ):\n            if func.attr in _OS_ONE_PLACE:\n                return func.attr, [call.args[0]]\n            if len(call.args) > 1:\n                return func.attr, [call.args[1]]\n            return None\n",
+    "old": "        if (\n            isinstance(func.value, ast.Name)\n            and func.value.id == \"os\"\n            and func.attr in _OS_CREATORS\n        ):\n            if func.attr == \"open\" and not _flags_o_creat(call):\n                return None\n            if func.attr in _OS_ONE_PLACE:\n                positions = list(call.args[:1])\n                positions.extend(\n                    keyword.value\n                    for keyword in call.keywords\n                    if keyword.arg == (\"name\" if func.attr == \"makedirs\" else \"path\")\n                )\n                return (func.attr, positions) if positions else None\n            positions = list(call.args[1:2])\n            positions.extend(\n                keyword.value for keyword in call.keywords if keyword.arg == \"dst\"\n            )\n            return (func.attr, positions) if positions else None\n        if func.attr in _CREATORS:\n            if func.attr == \"open\" and not _call_writes(call, 0):\n                return None\n            positions = [func.value]\n            if func.attr in _TWO_PLACE and call.args:\n                positions.append(call.args[0])\n            return func.attr, positions\n",
+    "new": "        if func.attr in _CREATORS:\n            if func.attr == \"open\" and not _call_writes(call, 0):\n                return None\n            positions = [func.value]\n            if func.attr in _TWO_PLACE and call.args:\n                positions.append(call.args[0])\n            return func.attr, positions\n        # the module-level ``os.<verb>`` form, behind the method form: the\n        # os calls are then read as methods of the receiver ``os``\n        if (\n            isinstance(func.value, ast.Name)\n            and func.value.id == \"os\"\n            and func.attr in _OS_CREATORS\n        ):\n            if func.attr == \"open\" and not _flags_o_creat(call):\n                return None\n            if func.attr in _OS_ONE_PLACE:\n                positions = list(call.args[:1])\n                positions.extend(\n                    keyword.value\n                    for keyword in call.keywords\n                    if keyword.arg == (\"name\" if func.attr == \"makedirs\" else \"path\")\n                )\n                return (func.attr, positions) if positions else None\n            positions = list(call.args[1:2])\n            positions.extend(\n                keyword.value for keyword in call.keywords if keyword.arg == \"dst\"\n            )\n            return (func.attr, positions) if positions else None\n",
     "tests": [
       "tests/lint/test_fix_hosted_15_names_and_tools.py::test_the_os_module_calls_are_found"
     ],
@@ -188,5 +188,115 @@
       "tests/lint/test_fix_hosted_15_names_and_tools.py::test_a_bad_middle_part_travels_as_it_stands"
     ],
     "why": "the helper decodes the whole path in place of its last name, so a path whose middle part is no UTF-8 and whose last name is ordinary is refused (errno 92) where the real call answers ENOENT (errno 2): the middle-part test is red"
+  },
+  {
+    "id": "fw15-readers-counted-creators",
+    "file": "next/tests/lint/test_fix_hosted_15_names_and_tools.py",
+    "old": "    for node in _spelled_modes(call, mode_index):\n        if isinstance(node, ast.Constant) and isinstance(node.value, str):\n            return any(letter in node.value for letter in _WRITE_MODE_LETTERS)\n    return False\n",
+    "new": "    return True\n",
+    "tests": [
+      "tests/lint/test_fix_hosted_15_names_and_tools.py::test_a_reader_is_no_creator_and_a_keyword_destination_is_found"
+    ],
+    "why": "every call of open is read as a creator again, so the read samples of the default and the read modes become findings and the reader test is red (the lint counts a reader as a creator again)"
+  },
+  {
+    "id": "fw15-o-creat-flag-unread",
+    "file": "next/tests/lint/test_fix_hosted_15_names_and_tools.py",
+    "old": "            if func.attr == \"open\" and not _flags_o_creat(call):\n                return None\n",
+    "new": "            return None\n",
+    "tests": [
+      "tests/lint/test_fix_hosted_15_names_and_tools.py::test_a_reader_is_no_creator_and_a_keyword_destination_is_found"
+    ],
+    "why": "os.open is read as a creator by no flag, so the two O_CREAT samples of the writer block are no findings and the reader test is red at its writer assertion"
+  },
+  {
+    "id": "fw15-keyword-destination-unread",
+    "file": "next/tests/lint/test_fix_hosted_15_names_and_tools.py",
+    "old": "            positions.extend(\n                keyword.value for keyword in call.keywords if keyword.arg == \"dst\"\n            )\n",
+    "new": "",
+    "tests": [
+      "tests/lint/test_fix_hosted_15_names_and_tools.py::test_a_reader_is_no_creator_and_a_keyword_destination_is_found"
+    ],
+    "why": "the lint reads a destination given by keyword no more, so the four os.rename/os.replace/os.symlink/os.link dst= samples are no findings and the reader test is red at its keyword assertion"
+  },
+  {
+    "id": "fw15-dead-word-restored",
+    "file": "next/tests/lint/test_fix_hosted_15_names_and_tools.py",
+    "old": "_TWO_PLACE = {\"rename\", \"replace\"}",
+    "new": "_TWO_PLACE = {\"rename\", \"replace\", \"symlink\"}",
+    "tests": [
+      "tests/lint/test_fix_hosted_15_names_and_tools.py::test_a_reader_is_no_creator_and_a_keyword_destination_is_found"
+    ],
+    "why": "the dead word is back in _TWO_PLACE: no branch reaches it, but the test holds the set free of it and is red at the last assertion"
+  },
+  {
+    "id": "fw15-mkfifo-refusal-out",
+    "file": "next/tests/conftest.py",
+    "old": "        _refuse_non_utf8_name(path)\n        return real_os_mkfifo",
+    "new": "        return real_os_mkfifo",
+    "tests": [
+      "tests/lint/test_fix_hosted_15_names_and_tools.py::test_the_refusal_answers_every_wrapped_call"
+    ],
+    "why": "the refusal no longer watches os.mkfifo, so the probe reaches the real call: aimed under a folder that is never made, it answers ENOENT (errno 2) and creates nothing, and the refusal test is red (2 is not 92)"
+  },
+  {
+    "id": "fw15-mknod-refusal-out",
+    "file": "next/tests/conftest.py",
+    "old": "        _refuse_non_utf8_name(path)\n        return real_os_mknod",
+    "new": "        return real_os_mknod",
+    "tests": [
+      "tests/lint/test_fix_hosted_15_names_and_tools.py::test_the_refusal_answers_every_wrapped_call"
+    ],
+    "why": "the refusal no longer watches os.mknod, so the probe reaches the real call: aimed under a folder that is never made, it answers ENOENT (errno 2) and creates nothing, and the refusal test is red (2 is not 92)"
+  },
+  {
+    "id": "fw15-fileio-refusal-out",
+    "file": "next/tests/conftest.py",
+    "old": "                _refuse_non_utf8_name(file)\n                super().__init__(file, mode, *args, **kwargs)\n",
+    "new": "                super().__init__(file, mode, *args, **kwargs)\n",
+    "tests": [
+      "tests/lint/test_fix_hosted_15_names_and_tools.py::test_the_refusal_answers_every_wrapped_call"
+    ],
+    "why": "io.FileIO's constructor wrapper no longer refuses, so the write-mode probe reaches the real call: aimed under a folder that is never made, it answers ENOENT (errno 2) and creates nothing, and the refusal test is red (2 is not 92)"
+  },
+  {
+    "id": "fw15-io-module-open-refusal-out",
+    "file": "next/tests/conftest.py",
+    "old": "    _io.open = open_wrappers[io_module_open_before]",
+    "new": "    _io.open = io_module_open_before",
+    "tests": [
+      "tests/lint/test_fix_hosted_15_names_and_tools.py::test_the_refusal_answers_every_wrapped_call"
+    ],
+    "why": "the _io module's own open name is left real, so a call spelled _io.open reaches the real call past the wrappers of io.open and builtins.open: the probe answers ENOENT (errno 2) and the refusal test is red (2 is not 92)"
+  },
+  {
+    "id": "fw15-keyword-only-call-falls-through",
+    "file": "next/tests/lint/test_fix_hosted_15_names_and_tools.py",
+    "old": "        if (\n            isinstance(func.value, ast.Name)\n            and func.value.id == \"os\"\n            and func.attr in _OS_CREATORS\n        ):\n",
+    "new": "        if (\n            isinstance(func.value, ast.Name)\n            and func.value.id == \"os\"\n            and func.attr in _OS_CREATORS\n            and call.args\n        ):\n",
+    "tests": [
+      "tests/lint/test_fix_hosted_15_names_and_tools.py::test_a_reader_is_no_creator_and_a_keyword_destination_is_found"
+    ],
+    "why": "the os.<verb> branch asks for a positional argument again, so a two-place call spelled all by keyword - os.rename(src=s, dst=<bad>) and its three twins - falls to the method branch, whose position is the receiver os: the all-keyword samples are no findings and the reader test is red at its keyword assertion"
+  },
+  {
+    "id": "fw15-x-mode-letter-unread",
+    "file": "next/tests/lint/test_fix_hosted_15_names_and_tools.py",
+    "old": "_WRITE_MODE_LETTERS = \"wax+\"",
+    "new": "_WRITE_MODE_LETTERS = \"wa+\"",
+    "tests": [
+      "tests/lint/test_fix_hosted_15_names_and_tools.py::test_a_reader_is_no_creator_and_a_keyword_destination_is_found"
+    ],
+    "why": "the x letter is out of the write-mode letters, so the exclusive-creation sample open(name, \"x\") of the writer block is no finding and the reader test is red at its writer assertion"
+  },
+  {
+    "id": "fw15-restore-mkfifo-mknod-line-out",
+    "file": "next/tests/conftest.py",
+    "old": "        os.mkfifo, os.mknod = real[7], real[8]\n",
+    "new": "",
+    "tests": [
+      "tests/lint/test_fix_hosted_15_names_and_tools.py::test_an_io_open_wrapper_laid_before_the_install_is_kept"
+    ],
+    "why": "restore leaves os.mkfifo and os.mknod wrapped, so the child process of the wrapper-laid-before test finds os.mkfifo no more the object it held before the install and the test is red"
   }
 ]

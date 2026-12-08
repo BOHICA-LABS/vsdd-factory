@@ -17,13 +17,30 @@ bound to such a value, or to a ``/`` join that names one, in the same
 function. The module-level ``os.<verb>`` form is read first, so
 ``os.mkdir(x)`` and its kin are not mistaken for methods of the receiver
 ``os`` (the round's confirmer measured ``os.mkdir``, ``os.open``,
-``os.rename`` and ``os.replace`` read that way and so silent). A name
-handed to a reader, to git's standard input or to a function under test is
-not a finding: only the calls that create an entry are walked, so the
-round's own index line — the fixture's name that travels on git's standard
-input in bytes — stays silent. The lint reads the literal forms fast; the
-suite-wide refusal of every in-process spelling stands in
-``next/tests/conftest.py``.
+``os.rename`` and ``os.replace`` read that way and so silent), and the
+destination of ``os.rename``, ``os.replace``, ``os.symlink`` and
+``os.link`` is read by its keyword ``dst`` as by its position — as the
+created name of ``os.mkdir`` and ``os.open`` is read by its keyword
+``path`` and that of ``os.makedirs`` by its keyword ``name``, beside the
+positional one. A reader is
+no creator, against the rider fix-hosted-15-C1-1 (b): ``open`` — builtin
+or method — is walked only where the call spells a write mode (``w``,
+``a``, ``x`` or ``+``) and ``os.open`` only where its flags name
+``O_CREAT``. A mode or flags bound to a name — ``open(bad, m)`` with
+``m = "w"``, ``os.open(bad, fl)`` with ``fl = os.O_CREAT |
+os.O_WRONLY`` — is read as no write: the call is no finding, and the
+suite-wide refusal of the test process stands behind the literal forms
+there too. A name handed to a reader, to git's standard input or to a
+function under test is not a finding: only the calls that create an entry
+are walked, so the round's own index line — the fixture's name that
+travels on git's standard input in bytes — stays silent. The lint reads
+the literal forms fast; the suite-wide refusal of every in-process
+spelling stands in ``next/tests/conftest.py``. Neither of the two sees
+past the test process: an entry a CHILD PROCESS puts on the disk — a git
+that checks a committed such name out, a ``touch``, a child interpreter,
+the product's own launcher — is read by no syntax tree and wrapped by no
+wrapper of the suite, and the hosted macOS legs of the workflow stay the
+one measure of those.
 
 The round's second macOS fact, a test that starts the program ``script``,
 is ORCH-1067's and is not this lint's.
@@ -31,10 +48,12 @@ is ORCH-1067's and is not this lint's.
 
 from __future__ import annotations
 
+import _io
 import ast
 import builtins
 import io
 import os
+import stat
 import subprocess
 import sys
 from pathlib import Path
@@ -75,8 +94,63 @@ _OS_CREATORS = {
 _OS_ONE_PLACE = {"mkdir", "makedirs", "open"}
 
 #: Verbs whose created entry's name is an argument beside the receiver or
-#: the source.
-_TWO_PLACE = {"rename", "replace", "symlink"}
+#: the source. ``symlink`` stood here once (the rider fix-hosted-15-C1-1
+#: (c)); no branch of ``_created_name_positions`` reaches this set with it
+#: — a method ``.symlink`` is no walked form, and the module-level
+#: ``os.symlink`` is read by the ``os.<verb>`` branch alone — so the word
+#: is dropped.
+_TWO_PLACE = {"rename", "replace"}
+
+#: The letters a call of ``open`` — builtin or method — must spell in its
+#: mode for the lint to read the call as one that creates or cuts an entry.
+_WRITE_MODE_LETTERS = "wax+"
+
+
+def _spelled_modes(call, mode_index):
+    """The mode literals a call of ``open`` spells: one positional
+    argument and the ``mode`` keyword. The builtin's mode is its second
+    argument (``open(path, mode)``); the method's is its first, beside the
+    receiver (``handle.open(mode)``)."""
+    if len(call.args) > mode_index:
+        yield call.args[mode_index]
+    for keyword in call.keywords:
+        if keyword.arg == "mode":
+            yield keyword.value
+
+
+def _call_writes(call, mode_index):
+    """Whether a call of ``open`` — builtin or method — spells a write
+    mode (``w``, ``a``, ``x`` or ``+``): a call that spells none —
+    ``open(path)`` and ``open(path, "r")`` among them — reads an entry
+    that stands and creates nothing, and is no finding. A mode that is
+    another name's value is read as no mode; the suite-wide refusal of
+    ``next/tests/conftest.py`` stands behind the literal forms."""
+    for node in _spelled_modes(call, mode_index):
+        if isinstance(node, ast.Constant) and isinstance(node.value, str):
+            return any(letter in node.value for letter in _WRITE_MODE_LETTERS)
+    return False
+
+
+def _flags_o_creat(call):
+    """Whether the flags of a call of ``os.open`` — the second positional
+    argument or the ``flags`` keyword — name ``O_CREAT`` anywhere under
+    them, a union of flags among them: without the flag the call opens an
+    entry that stands and creates nothing, and is no finding. A flags
+    value bound to a name — ``fl = os.O_CREAT | os.O_WRONLY`` handed over
+    as ``fl`` — is read as no ``O_CREAT``: the call is no finding, and the
+    suite-wide refusal of ``next/tests/conftest.py`` stands behind the
+    literal forms there too."""
+    nodes = [call.args[1]] if len(call.args) > 1 else []
+    for keyword in call.keywords:
+        if keyword.arg == "flags":
+            nodes.append(keyword.value)
+    for node in nodes:
+        for part in ast.walk(node):
+            if (isinstance(part, ast.Attribute) and part.attr == "O_CREAT") or (
+                isinstance(part, ast.Name) and part.id == "O_CREAT"
+            ):
+                return True
+    return False
 
 
 def _fsdecode_of_bad_bytes(node):
@@ -152,7 +226,15 @@ def _bound_names(function_node):
 
 def _created_name_positions(call):
     """The expressions of one call that name an entry the call creates or
-    writes, or ``None`` when the call is none of the walked forms."""
+    writes, or ``None`` when the call is none of the walked forms. A
+    reader is no creator: ``open`` counts only where the call spells a
+    write mode and ``os.open`` only where its flags name ``O_CREAT``, and
+    a destination spelled by the ``dst`` keyword
+    (``os.rename(src, dst=...)``) is read with the positional one — the
+    whole ``os.<verb>`` branch reads its argument by keyword too, so an
+    all-keyword call (``os.rename(src=s, dst=d)``) is read as the
+    positional one is: ``path`` for ``os.mkdir`` and ``os.open``,
+    ``name`` for ``os.makedirs``, ``dst`` for the two-place verbs."""
     func = call.func
     if isinstance(func, ast.Attribute):
         # the module-level ``os.<verb>`` form first: ``os.mkdir(x)`` and
@@ -162,20 +244,33 @@ def _created_name_positions(call):
             isinstance(func.value, ast.Name)
             and func.value.id == "os"
             and func.attr in _OS_CREATORS
-            and call.args
         ):
+            if func.attr == "open" and not _flags_o_creat(call):
+                return None
             if func.attr in _OS_ONE_PLACE:
-                return func.attr, [call.args[0]]
-            if len(call.args) > 1:
-                return func.attr, [call.args[1]]
-            return None
+                positions = list(call.args[:1])
+                positions.extend(
+                    keyword.value
+                    for keyword in call.keywords
+                    if keyword.arg == ("name" if func.attr == "makedirs" else "path")
+                )
+                return (func.attr, positions) if positions else None
+            positions = list(call.args[1:2])
+            positions.extend(
+                keyword.value for keyword in call.keywords if keyword.arg == "dst"
+            )
+            return (func.attr, positions) if positions else None
         if func.attr in _CREATORS:
+            if func.attr == "open" and not _call_writes(call, 0):
+                return None
             positions = [func.value]
             if func.attr in _TWO_PLACE and call.args:
                 positions.append(call.args[0])
             return func.attr, positions
         return None
     if isinstance(func, ast.Name) and func.id == "open" and call.args:
+        if not _call_writes(call, 1):
+            return None
         return "open", [call.args[0]]
     return None
 
@@ -301,7 +396,9 @@ def test_the_os_module_calls_are_found():
     so ``os.mkdir``, ``os.open``, ``os.rename`` and ``os.replace`` name
     their created entry by their argument — ``mkdir``, ``makedirs`` and
     ``open`` by the first, ``rename``, ``replace``, ``symlink`` and
-    ``link`` by the second — each found at its line."""
+    ``link`` by the second — each found at its line, by the keyword the
+    real call takes (``path`` for ``os.mkdir`` and ``os.open``, ``name``
+    for ``os.makedirs``) as by its position."""
     sample = r'''
 import os
 
@@ -310,6 +407,11 @@ def make(src, folder):
     os.open(folder / os.fsdecode(b"x\xff.rs"), os.O_CREAT | os.O_WRONLY)
     os.rename(src / "made.rs", folder / os.fsdecode(b"x\xff.rs"))
     os.replace(src / "made.rs", folder / os.fsdecode(b"x\xff.rs"))
+
+def make_by_keyword(folder):
+    os.mkdir(path=folder / os.fsdecode(b"x\xff"))
+    os.makedirs(name=folder / os.fsdecode(b"x\xff.d"), exist_ok=True)
+    os.open(path=folder / os.fsdecode(b"x\xff.rs"), flags=os.O_CREAT | os.O_WRONLY)
 '''
     findings = findings_in_source(sample)
     assert [row[1:] for row in findings] == [
@@ -317,7 +419,102 @@ def make(src, folder):
         (6, "open"),
         (7, "rename"),
         (8, "replace"),
+        (11, "mkdir"),
+        (12, "makedirs"),
+        (13, "open"),
     ], findings
+
+
+def test_a_reader_is_no_creator_and_a_keyword_destination_is_found():
+    """The rider fix-hosted-15-C1-1 (a) to (c): ``open`` of a default or
+    read mode and ``os.open`` whose flags name no ``O_CREAT`` are no
+    findings — the lint counts no reader as a creator, against its own
+    docstring — while ``open`` with a write mode stays a finding, the
+    destination of ``os.rename``, ``os.replace``, ``os.symlink`` and
+    ``os.link`` is read by the ``dst`` keyword as by its position — the
+    source spelled by its keyword ``src`` too, so the all-keyword call is
+    a finding as the positional one is — and ``_TWO_PLACE`` holds no word
+    no branch reaches. A mode or flags bound to a name is read as no
+    write, as the module docstring says, and is no finding."""
+    readers = r'''
+import os
+
+def read(folder):
+    name = folder / os.fsdecode(b"x\xff.rs")
+    open(name)
+    open(name, "r")
+    open(name, "rb")
+    open(name, mode="r")
+    name.open("r")
+    os.open(name, os.O_RDONLY)
+    os.open(name, os.O_WRONLY)
+    os.open(name, flags=os.O_RDONLY)
+    m = "w"
+    open(name, m)
+    fl = os.O_CREAT | os.O_WRONLY
+    os.open(name, fl)
+'''
+    assert findings_in_source(readers) == []
+    writers = r'''
+import os
+
+def write(folder):
+    name = folder / os.fsdecode(b"x\xff.rs")
+    open(name, "w")
+    open(name, "x")
+    open(name, mode="r+")
+    name.open("ab")
+    os.open(name, os.O_WRONLY | os.O_CREAT)
+    os.open(name, flags=os.O_CREAT)
+'''
+    found = findings_in_source(writers)
+    assert [row[1:] for row in found] == [
+        (6, "open"),
+        (7, "open"),
+        (8, "open"),
+        (9, "open"),
+        (10, "open"),
+        (11, "open"),
+    ], found
+    keyword_destinations = r'''
+import os
+
+def move(src, folder):
+    os.rename(src, dst=folder / os.fsdecode(b"x\xff.rs"))
+
+def swap(src, folder):
+    os.replace(src, dst=folder / os.fsdecode(b"x\xff.rs"))
+
+def tie(src, folder):
+    os.symlink(src, dst=folder / os.fsdecode(b"x\xff.rs"))
+
+def bond(src, folder):
+    os.link(src, dst=folder / os.fsdecode(b"x\xff.rs"))
+
+def move_both(src, folder):
+    os.rename(src=src, dst=folder / os.fsdecode(b"x\xff.rs"))
+
+def swap_both(src, folder):
+    os.replace(src=src, dst=folder / os.fsdecode(b"x\xff.rs"))
+
+def tie_both(src, folder):
+    os.symlink(src=src, dst=folder / os.fsdecode(b"x\xff.rs"))
+
+def bond_both(src, folder):
+    os.link(src=src, dst=folder / os.fsdecode(b"x\xff.rs"))
+'''
+    found = findings_in_source(keyword_destinations)
+    assert [row[1:] for row in found] == [
+        (5, "rename"),
+        (8, "replace"),
+        (11, "symlink"),
+        (14, "link"),
+        (17, "rename"),
+        (20, "replace"),
+        (23, "symlink"),
+        (26, "link"),
+    ], found
+    assert "symlink" not in _TWO_PLACE
 
 
 def test_a_two_step_binding_is_found():
@@ -426,14 +623,15 @@ def test_the_keyword_spellings_answer_as_the_real_call(tmp_path):
 
 
 def test_the_refusal_answers_every_wrapped_call(tmp_path):
-    """Every one of the nine calls the suite-wide refusal wraps, spelled as
-    the real call spells it, answers ``OSError 92`` for a name that is no
-    UTF-8 and makes nothing: ``builtins.open`` and ``io.open`` in the write
-    modes ``w``, ``a``, ``x`` and ``r+``, ``os.open`` with ``O_CREAT``,
-    ``os.mkdir``, ``os.makedirs`` under a regular file (it makes the folders
-    above the name, so its probe stands where nothing can be made,
-    fix-hosted-15-C2-2), ``os.rename``, ``os.replace``, ``os.symlink`` and
-    ``os.link`` onto the new name; ``Path.write_text`` and ``Path.touch``
+    """Every one of the thirteen calls the suite-wide refusal wraps, spelled
+    as the real call spells it, answers ``OSError 92`` for a name that is no
+    UTF-8 and makes nothing: ``builtins.open``, ``io.open`` and ``_io.open``
+    in the write modes ``w``, ``a``, ``x`` and ``r+``, ``io.FileIO`` in a
+    write mode, ``os.open`` with ``O_CREAT``, ``os.mkdir``, ``os.makedirs``
+    under a regular file (it makes the folders above the name, so its probe
+    stands where nothing can be made, fix-hosted-15-C2-2), ``os.rename``,
+    ``os.replace``, ``os.symlink``, ``os.link``, ``os.mkfifo`` and
+    ``os.mknod`` onto the new name; ``Path.write_text`` and ``Path.touch``
     ride ``open`` and ``os.open`` and are played beside them. Every probe
     aims under a folder that is never made: where the refusal is missing the
     real call answers ENOENT (errno 2) and creates nothing, so a break of
@@ -458,6 +656,18 @@ def test_the_refusal_answers_every_wrapped_call(tmp_path):
         assert raised.value.errno == 92, raised.value
     with pytest.raises(OSError) as raised:
         os.open(absent / _non_utf8("o"), os.O_WRONLY | os.O_CREAT)
+    assert raised.value.errno == 92, raised.value
+    with pytest.raises(OSError) as raised:
+        io.FileIO(absent / _non_utf8("f"), "w")
+    assert raised.value.errno == 92, raised.value
+    with pytest.raises(OSError) as raised:
+        _io.open(absent / _non_utf8("u"), "w")
+    assert raised.value.errno == 92, raised.value
+    with pytest.raises(OSError) as raised:
+        os.mkfifo(absent / _non_utf8("k"))
+    assert raised.value.errno == 92, raised.value
+    with pytest.raises(OSError) as raised:
+        os.mknod(absent / _non_utf8("n"))
     assert raised.value.errno == 92, raised.value
     with pytest.raises(OSError) as raised:
         os.mkdir(absent / _non_utf8("d"))
@@ -552,6 +762,18 @@ def test_the_refused_name_is_found_under_every_spelling(tmp_path):
     with pytest.raises(OSError) as raised:
         os.replace(src=swapped, dst=absent / _non_utf8("p"))
     assert raised.value.errno == 92, raised.value
+    with pytest.raises(OSError) as raised:
+        io.FileIO(file=absent / _non_utf8("kf"), mode="w")
+    assert raised.value.errno == 92, raised.value
+    with pytest.raises(OSError) as raised:
+        _io.open(file=absent / _non_utf8("ku"), mode="w")
+    assert raised.value.errno == 92, raised.value
+    with pytest.raises(OSError) as raised:
+        os.mkfifo(path=absent / _non_utf8("kk"))
+    assert raised.value.errno == 92, raised.value
+    with pytest.raises(OSError) as raised:
+        os.mknod(path=absent / _non_utf8("kn"))
+    assert raised.value.errno == 92, raised.value
     # nothing was made: the folder that is never made is still not there,
     # the wall is still a file, and the sources of the renames and links
     # stand as they were
@@ -564,9 +786,13 @@ def test_the_refused_name_is_found_under_every_spelling(tmp_path):
 
 def test_every_wrapped_call_passes_a_valid_name(tmp_path):
     """A valid name creates, renames, links and reads as ever, for each of
-    the nine wrapped calls, and a name that is no UTF-8 handed to a reader is
-    passed on: the real call answers ENOENT under the folder that is never
-    made (ORCH-1174)."""
+    the thirteen wrapped calls, and a name that is no UTF-8 handed to a
+    reader is passed on: the real call answers ENOENT under the folder that
+    is never made (ORCH-1174). The ``os.mknod`` probe asks for a FIFO: a
+    plain ``os.mknod(name)`` stands for mode ``0o600``, a regular file,
+    which only a privileged call may create on macOS (EPERM) — a FIFO is
+    the one node an unprivileged ``mknod`` may make on both kernels, so
+    this probe travels; its macOS answer can be measured on a Mac alone."""
     absent = tmp_path / "absent"
     written = tmp_path / "written.txt"
     with builtins.open(written, "w") as handle:
@@ -595,7 +821,23 @@ def test_every_wrapped_call_passes_a_valid_name(tmp_path):
     ridden.write_text("fn w() {}\n", encoding="utf-8")
     touched = tmp_path / "touched.txt"
     touched.touch()
+    by_fileio = tmp_path / "fileio.txt"
+    fileio_handle = io.FileIO(by_fileio, "w")
+    fileio_handle.write(b"fn F() {}\n")
+    fileio_handle.close()
+    by_module_open = tmp_path / "underscore-open.txt"
+    module_open = _io.open(by_module_open, "w")
+    module_open.write("fn U() {}\n")
+    module_open.close()
+    piped = tmp_path / "pipe.fifo"
+    os.mkfifo(piped)
+    noded = tmp_path / "node.bin"
+    os.mknod(noded, 0o600 | stat.S_IFIFO)
     assert written.read_text(encoding="utf-8") == "fn b() {}\n"
+    assert by_fileio.read_text(encoding="utf-8") == "fn F() {}\n"
+    assert by_module_open.read_text(encoding="utf-8") == "fn U() {}\n"
+    assert piped.exists() and not piped.is_file()
+    assert stat.S_ISFIFO(noded.stat().st_mode)
     assert replaced.read_text(encoding="utf-8") == "fn s() {}\n"
     assert soft.is_symlink()
     assert os.readlink(soft) == replaced.name
@@ -635,18 +877,24 @@ def test_a_bad_middle_part_travels_as_it_stands(tmp_path):
 def test_an_io_open_wrapper_laid_before_the_install_is_kept(tmp_path):
     """A wrapper of ``io.open`` alone, laid before the install, is still
     reached after it: each of the two names is wrapped over what THAT name
-    held at the install, and restore puts back into each name what it held.
-    Measured in a child interpreter, the install called by hand on the
-    function -- never by wrapping open for the suite's own process
-    (ORCH-1173)."""
+    held at the install, and restore puts back into each name what it
+    held — ``_io.open``, ``io.FileIO``, ``os.mkfifo`` and ``os.mknod``
+    asserted the objects they held before the install, so a restore line
+    dropped in conftest turns this test red. Measured in a child
+    interpreter, the install called by hand on the function -- never by
+    wrapping open for the suite's own process (ORCH-1173)."""
     script = (
-        "import builtins, importlib.util, io, os, sys\n"
+        "import _io, builtins, importlib.util, io, os, sys\n"
         "conf, work, site = sys.argv[1], sys.argv[2], sys.argv[3]\n"
         "sys.path.insert(0, site)\n"
         "spec = importlib.util.spec_from_file_location('conftest_under_test', conf)\n"
         "module = importlib.util.module_from_spec(spec)\n"
         "spec.loader.exec_module(module)\n"
         "held = io.open\n"
+        "underscore_open_before = _io.open\n"
+        "fileio_before = io.FileIO\n"
+        "mkfifo_before = os.mkfifo\n"
+        "mknod_before = os.mknod\n"
         "seen = []\n"
         "def laid_before(file, *args, **kwargs):\n"
         "    seen.append(str(file))\n"
@@ -658,6 +906,10 @@ def test_an_io_open_wrapper_laid_before_the_install_is_kept(tmp_path):
         "assert len(seen) == 1, seen\n"
         "restore()\n"
         "assert io.open is laid_before, 'restore lost the laid wrapper'\n"
+        "assert _io.open is underscore_open_before, 'restore lost _io.open'\n"
+        "assert io.FileIO is fileio_before, 'restore lost io.FileIO'\n"
+        "assert os.mkfifo is mkfifo_before, 'restore lost os.mkfifo'\n"
+        "assert os.mknod is mknod_before, 'restore lost os.mknod'\n"
         "print('REACHED', len(seen))\n"
     )
     site = str(Path(pytest.__file__).resolve().parent.parent)

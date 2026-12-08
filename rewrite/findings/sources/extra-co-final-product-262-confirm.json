@@ -1,0 +1,12 @@
+[
+  {
+    "id": "co-final-product-262-C1-1",
+    "origin": "co-final-product-262, confirmation",
+    "severity": "major",
+    "where": "next/tests/lint/test_fix_hosted_15_names_and_tools.py::test_every_wrapped_call_passes_a_valid_name",
+    "problem": "Caused by this round's fix. The rule: a test passes on both supported platforms, macOS and Linux. The new valid-name probe calls os.mknod(noded) with Python's default mode 0o600, which asks for a regular file. On macOS this fails for any user who is not root. XNU's mknod (bsd/vfs/vfs_syscalls.c) sends only an S_IFIFO mode on to mkfifo1. Every other mode meets the suser() check first and answers EPERM, before the type switch that would answer EINVAL; the mknod(2) man page says the same. So os.mknod raises PermissionError(1), and the test is red on a Mac. That covers a developer's `cd next && uv run --no-sync python tools/check.py` and `tools/check.py static`, which runs pytest tests/lint. On this Linux worker it passes (unprivileged regular-file mknod is allowed), and the hosted run does not show it either: the macOS legs of ci.yml run only tests/unit/* and 'tests/hooks tests/conformance tests/cross', and the static job is ubuntu-latest. The refusal probes os.mknod(absent / _non_utf8(...)) are not affected, because the wrapper raises 92 before the real call.",
+    "proposed_resolution": "In test_every_wrapped_call_passes_a_valid_name, make the node a FIFO, which both kernels allow an unprivileged user: os.mknod(noded, 0o600 | stat.S_IFIFO) (import stat), then assert stat.S_ISFIFO(noded.stat().st_mode) in place of noded.is_file(). Measured on the worker under 3.11.17, 3.12.15, 3.14.10 and 3.15.0rc3: real and wrapped calls answer the same for this form. The rows fw15-mknod-refusal-out and fw15-fileio-refusal-out stand unchanged. No other assertion moves. The macOS answer itself can only be measured on a Mac (a hosted leg that runs tests/lint, or a developer's check run): say so in the return.",
+    "packages": ["H6"],
+    "on_slice_path": true
+  }
+]
