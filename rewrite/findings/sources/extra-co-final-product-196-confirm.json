@@ -1,0 +1,12 @@
+[
+ {
+  "id": "co-final-product-196-C1-1",
+  "origin": "co-final-product-196, confirmation",
+  "severity": "minor",
+  "where": "rewrite/spec/topics/human-stops.md (line 103, the blocked kind's retry line) and rewrite/spec/tables/decision-kinds.toml (line 79, the blocked row's note)",
+  "problem": "A spec sentence the fix left behind. Both pages say of retry: 'the note is the next run's config.guidance'. After this round a story's note travels in the story unit's `guidance` (state/story_unit.py::unit_decisions, through surveys/done.py::retry_guidance), which is the one place the story script reads the person's word (`u.guidance ? `Direction from the person: ${u.guidance}.` : ''`; story.js reads no config.guidance). In a wave run and a fast-route feature run config.guidance stays '' while the unit's guidance carries the note (measured in a scratch clone of the mark 432fc355: the wave world and the feature survey's unit answer the note, config.guidance ''; the maintain survey builds its units by the same build() and was not measured), and never beside a `finding` block. The spec names the frame's channel only, so a reader of the spec looks for the note where it is not for a story. Caused by the fix in the sense that it changed where the note goes; the product packet line (state/decisions.py, the retry effect) has no such clause and stays as the rider rules.",
+  "proposed_resolution": "In rewrite/spec/topics/human-stops.md line 103 and rewrite/spec/tables/decision-kinds.toml line 79, change the clause to: 'the note is the next run's config.guidance, and for a story the story unit's guidance, which the story script hands every builder and reviewer of the run as the person's direction (never beside a finding decision, whose pair the script reads as a direct)'. If tools/build.py copies the table note into a generated literal, run it so the copies match; rewrite/tools/spec_lint.py stays at 0 problems. No product line changes.",
+  "packages": ["W3"],
+  "on_slice_path": false
+ }
+]

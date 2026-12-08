@@ -101,7 +101,9 @@ holds the waves after it ([[workflow:wave]]).
   the nine sections' order, before the review section where the frame declares one. The packet holds no
   choice command without its line of what it does to the run: `retry`
   runs the blocked step once more with your note as guidance and keeps every stage that is done (the
-  note is the next run's `config.guidance`); `direct -- <guidance>` writes the frame again from its
+  note is the next run's `config.guidance`, and for a story the story unit's `guidance`, which the story
+  script hands every builder and reviewer of the run as the person's direction — never beside a
+  `finding` decision, whose pair the script reads as a direct); `direct -- <guidance>` writes the frame again from its
   first stage with your note in every task; `descope` takes the unit out of the cycle. On the feature
   frame's `blocked.feature` decision of a fast route (trivial, bugfix, hotfix), or of a cycle whose
   route was never written, `descope` takes the cycle's undelivered stories out by the story rule at

@@ -1,0 +1,64 @@
+[
+ {
+  "id": "B1-the-retry-source-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/story_unit.py",
+  "old": "    if revise:  # a person's direct: its note rides, and wins where both stand\n        guidance = blocking[\"note\"]\n    else:\n        # ORCH-790: the note of the story's newest settled `retry` reaches\n        # the task the packet promises, through the one reader a frame\n        # answers its config.guidance from — the call, never a copied rule.\n        from .surveys.done import retry_guidance\n\n        guidance = retry_guidance(root, cycle, story, story, \"story\")\n",
+  "new": "    if revise:  # a person's direct: its note rides, and wins where both stand\n        guidance = blocking[\"note\"]\n    else:\n        guidance = \"\"\n",
+  "tests": [
+   "tests/unit/test_co_final_product_196_round.py::test_the_note_of_a_retry_stands_in_a_story_run_unit",
+   "tests/unit/test_co_final_product_196_round.py::test_the_note_of_a_retry_stands_in_a_wave_run_unit",
+   "tests/unit/test_co_final_product_196_round.py::test_the_task_sentence_holds_the_note_once"
+  ],
+  "why": "the retry source dropped: the unit's guidance answers no settled retry's note, and the person's word reaches no task of the story again — the finding's own break (ORCH-790)"
+ },
+ {
+  "id": "B2-the-finding-guard-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/story_unit.py",
+  "old": "        if guidance and blocking is not None and blocking[\"kind\"] == \"finding\":\n            guidance = \"\"  # the script reads (guidance, finding) as a direct\n",
+  "new": "",
+  "tests": [
+   "tests/unit/test_co_final_product_196_round.py::test_a_settled_retry_hands_nothing_while_a_finding_blocks"
+  ],
+  "why": "the finding guard dropped: a settled retry's note rides beside a finding block, where the story script reads the pair as a person's direct — one more review round with the arbiter skipped, though a retry is no direct"
+ },
+ {
+  "id": "B3-the-newer-settlement-end-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/done.py",
+  "old": "    for _qualified, record in revise_records(root, cycle, unit, workflow, decision):\n        settled = str(record.get(\"settled\", \"\") or \"\")\n        if settled > latest:\n            latest = settled\n",
+  "new": "",
+  "tests": [
+   "tests/unit/test_co_final_product_196_round.py::test_a_newer_settlement_the_closure_does_not_name_ends_the_note"
+  ],
+  "why": "the newer-settlement end dropped: a revise-family settlement newer than the retry no longer ends its note while the closure still names the blocked decision, and the unit carries the superseded note (ORCH-790 (2); the same break as packet_sections_breaks.json ps-retry-guidance-ignores-revise, tied here to the round's own survey-level test)"
+ },
+ {
+  "id": "B4-the-finding-guard-narrowed-to-an-open-finding",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/story_unit.py",
+  "old": "        if guidance and blocking is not None and blocking[\"kind\"] == \"finding\":\n",
+  "new": "        if guidance and blocking is not None and blocking[\"kind\"] == \"finding\" and blocking[\"status\"] == \"open\":\n",
+  "tests": [
+   "tests/unit/test_co_final_product_196_round.py::test_a_settled_retry_hands_nothing_beside_a_waived_finding_the_closure_names"
+  ],
+  "why": "the finding guard narrowed to an open finding: a settled retry's note rides beside a finding that was waived and that the story's closure still names (the block's kind is finding, open false), where the story script reads the pair as a person's direct"
+ },
+ {
+  "id": "B5-the-finding-guard-only-where-the-closure-names-the-finding",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/story_unit.py",
+  "old": "        if guidance and blocking is not None and blocking[\"kind\"] == \"finding\":\n",
+  "new": "        if guidance and blocking is not None and blocking[\"kind\"] == \"finding\" and blocking[\"id\"] == named:\n",
+  "tests": [
+   "tests/unit/test_co_final_product_196_round.py::test_a_settled_retry_hands_nothing_beside_an_open_finding_the_closure_does_not_name"
+  ],
+  "why": "the finding guard made to fire only where the story's closure names the finding: a settled retry's note rides beside an open finding that blocks as the first open decision while the closure names none (the block's kind is finding, open true), where the story script reads the pair as a person's direct"
+ },
+ {
+  "id": "B6-the-finding-guard-only-where-the-record-holds-a-reason",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/story_unit.py",
+  "old": "        if guidance and blocking is not None and blocking[\"kind\"] == \"finding\":\n",
+  "new": "        if guidance and blocking is not None and blocking[\"kind\"] == \"finding\" and blocking[\"reason\"]:\n",
+  "tests": [
+   "tests/unit/test_co_final_product_196_round.py::test_a_settled_retry_hands_nothing_beside_a_finding_opened_the_products_way"
+  ],
+  "why": "the finding guard made to fire only where the decision's record holds a reason: the product opens a story's finding by the checkpoint's cap row, whose reason is the empty text, so a settled retry's note rides beside a finding opened the product's way, waived by the person and named by the closure (the block's kind is finding, open false), where the story script reads the pair as a person's direct"
+ }
+]

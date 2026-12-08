@@ -279,7 +279,12 @@ def unit_decisions(root, cycle: str, story: str) -> dict:
     and ``finding.<s>``. ``blocking`` is ``{id, kind, status, reason, note,
     settled}`` of the one the closure's ``decision`` names, else of the first
     that is ``open``, else ``None``. When it is ``revise`` (a person's
-    ``direct``), ``guidance`` is its note and ``owed_pass`` is true.
+    ``direct``), ``guidance`` is its note and ``owed_pass`` is true; a
+    revise's note wins where a settled ``retry``'s stands too. Otherwise
+    ``guidance`` is the note of the story's newest settled ``retry`` of a
+    ``blocked`` decision, by :func:`surveys.done.retry_guidance`'s one rule
+    (ORCH-790, ORCH-206) — never beside a ``finding`` block, whose note the
+    story script would read as a person's direct.
     """
     root = root_of(root)
     from .cycles import closure_read
@@ -316,9 +321,20 @@ def unit_decisions(root, cycle: str, story: str) -> dict:
         if named == ident:
             break
     revise = blocking is not None and blocking["status"] == "revise"
+    if revise:  # a person's direct: its note rides, and wins where both stand
+        guidance = blocking["note"]
+    else:
+        # ORCH-790: the note of the story's newest settled `retry` reaches
+        # the task the packet promises, through the one reader a frame
+        # answers its config.guidance from — the call, never a copied rule.
+        from .surveys.done import retry_guidance
+
+        guidance = retry_guidance(root, cycle, story, story, "story")
+        if guidance and blocking is not None and blocking["kind"] == "finding":
+            guidance = ""  # the script reads (guidance, finding) as a direct
     return {
         "blocking": blocking,
-        "guidance": blocking["note"] if revise else "",
+        "guidance": guidance,
         "owed_pass": revise,
     }
 
