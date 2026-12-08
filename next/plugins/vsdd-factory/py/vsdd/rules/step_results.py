@@ -249,6 +249,47 @@ _STORE_REFUSED_FIX = (
     "and the identity the prompt gave."
 )
 
+# One fix line for each cause the store refuses a result with (ORCH-1546),
+# the words read from the store's own sentences (state/steps.py,
+# state/store.py) and from nothing else. The answer-again line above stays
+# for the causes it is true of — a run that is not live, an identity that is
+# not the prompt's — and the store cuts no summary: the agent shortens it.
+_SENTENCE_FIX = (
+    "Give what the sentence names as the sentence says, and return again."
+)
+
+_STEP_EXISTS_FIX = (
+    "The record of this step already stands from another agent: leave it "
+    "standing and do not answer again; say in your last message that the "
+    "step's result is stored."
+)
+
+_SUMMARY_LENGTH_TEMPLATE = (
+    "the summary is {n} characters: give at most {maximum}, two or three "
+    "sentences; put the rest into data or the concern"
+)
+
+# The tail of a compound refusal: the store joins up to five problems of one
+# refusal with '; ' (state/store.py::write_record), so a detail that holds a
+# fault beside the summary's is answered with the figures and the rest of
+# the sentence followed as it says — the figures alone refuse the agent
+# again.
+_SUMMARY_OTHER_REMEDY = (
+    "; and give what the rest of the sentence names as it says, then return again"
+)
+
+_RECORD_CAP_TEMPLATE = (
+    "the record is {n} bytes: give at most {cap}; cut the largest field "
+    "first, and where you can write files, carry its bulk in a file the "
+    "artifacts name"
+)
+
+_SUMMARY_LENGTH_SEARCH = re.compile(
+    r"\$\.summary: string is ([0-9]+) characters; the maximum is ([0-9]+)"
+)
+
+_OVER_CAP_SEARCH = re.compile(r"is ([0-9]+) bytes; the cap is ([0-9]+)")
+
 
 def _ended_remedy() -> str:
     """What an agent of an ended run is told to do (the rider ORCH-68): the
@@ -267,24 +308,67 @@ def _ended_remedy() -> str:
 
 
 def _refusal_fix(project, exc, step) -> str:
-    """The fix text of a store refusal. The ended run's sentence is the
-    liveness block's to say — it answers before the store is asked
-    (ORCH-170), with the sentence's one home in
-    :data:`~vsdd.state.runs.RUN_ENDED_AGENT_SENTENCE` — so the one call
-    that reaches a ``run_not_live`` of the store itself is the race
+    """The fix text of a store refusal: one line for each cause the store
+    refuses a result with, its figures read from the store's own sentence
+    (ORCH-1546). The ended run's sentence is the liveness block's to say —
+    it answers before the store is asked (ORCH-170), with the sentence's one
+    home in :data:`~vsdd.state.runs.RUN_ENDED_AGENT_SENTENCE` — so the one
+    call that reaches a ``run_not_live`` of the store itself is the race
     between the two checks: the run ends after the liveness answer and
     before the store (ORCH-363). That race is told the ended remedy again,
     read from the same home as the liveness block's; the reason has
     stripped the sentence from the store's message, so the words stand
-    once in the rendered block. Every other refusal asks for an answer
-    again."""
+    once in the rendered block. A summary refused over its length is told
+    the remedy in figures — the store cuts no summary, the agent shortens
+    it — and every other schema fault the field the sentence names; the
+    capped record its bytes and cap; the twin-stored step its standing
+    record. An answer again stays the
+    remedy of the causes it is true of: a run that is not live, an identity
+    that is not the prompt's (``bad_identity``, ``unsafe_id``, the origin's
+    race)."""
     from ..state import runs as runs_store
 
+    reason = str(exc)
     if exc.code == "run_not_live":
         record = runs_store.run_read(project, str(step.get("run", "") or ""))
         if record is not None and record.get("ended", "") != "":
             return _ended_remedy()
+    if exc.code == "schema_invalid":
+        return _schema_invalid_fix(reason)
+    if exc.code == "over_cap":
+        return _over_cap_fix(reason)
+    if exc.code == "step_exists":
+        return _STEP_EXISTS_FIX
     return _STORE_REFUSED_FIX
+
+
+def _schema_invalid_fix(reason: str) -> str:
+    """The schema fault's remedy (ORCH-1546): the summary refused over its
+    limit names the remedy in figures — its maximum read as the store's
+    sentence carries it, 600 today — and every other fault the field the
+    sentence names. The store joins up to five problems with '; ': a detail
+    that holds a fault beside the summary's is answered with the figures and
+    the rest of the sentence followed as it says, for the figures alone
+    refuse the agent again."""
+    found = _SUMMARY_LENGTH_SEARCH.search(reason)
+    if found is not None:
+        figures = _SUMMARY_LENGTH_TEMPLATE.format(
+            n=found.group(1), maximum=found.group(2)
+        )
+        detail = reason.partition("fails step-record: ")[2]
+        if "; $." in detail:
+            return figures + _SUMMARY_OTHER_REMEDY
+        return figures
+    return _SENTENCE_FIX
+
+
+def _over_cap_fix(reason: str) -> str:
+    """The cap's remedy in figures, read from the store's sentence; a
+    sentence of another wording keeps the general line."""
+    found = _OVER_CAP_SEARCH.search(reason)
+    if found is not None:
+        return _RECORD_CAP_TEMPLATE.format(n=found.group(1), cap=found.group(2))
+    return _SENTENCE_FIX
 
 
 def _marked(result, failing):

@@ -1,0 +1,80 @@
+[
+ {
+  "id": "sfl-figures-dispatch",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/step_results.py",
+  "old": "    if exc.code == \"schema_invalid\":\n        return _schema_invalid_fix(reason)",
+  "new": "    if exc.code == \"schema_invalid\":\n        return _STORE_REFUSED_FIX",
+  "tests": [
+   "tests/hooks/test_step_result_fix_lines.py::test_the_legs_five_summaries_get_the_figures",
+   "tests/hooks/test_step_result_fix_lines.py::test_another_schema_fault_names_the_field"
+  ],
+  "runner": "pytest",
+  "why": "ORCH-1546 (S1): with the schema refusal routed to the answer-again text again, a summary refused for its length is told nothing of shortening — the leg's five refusals in a row — and a fault of another shape loses the line that names its field."
+ },
+ {
+  "id": "sfl-figures-words",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/step_results.py",
+  "old": "    \"the summary is {n} characters: give at most {maximum}, two or three \"",
+  "new": "    \"the summary is {n} characters: give at most {maximum} characters; \"",
+  "tests": [
+   "tests/hooks/test_step_result_fix_lines.py::test_the_legs_five_summaries_get_the_figures"
+  ],
+  "runner": "pytest",
+  "why": "ORCH-1546 (S1): the remedy's words moved — the sentence no longer reads as the ruling gives it, two or three sentences and the rest into data or the concern — and the test that holds the line word for word fails."
+ },
+ {
+  "id": "sfl-sentence-words",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/step_results.py",
+  "old": "_SENTENCE_FIX = (\n    \"Give what the sentence names as the sentence says, and return again.\"\n)",
+  "new": "_SENTENCE_FIX = (\n    \"Answer again.\"\n)",
+  "tests": [
+   "tests/hooks/test_step_result_fix_lines.py::test_another_schema_fault_names_the_field"
+  ],
+  "runner": "pytest",
+  "why": "ORCH-1546 (S1): a schema fault of another shape than the summary's length is sent back to answer again without being told what to change, which is the one-cause-one-line rule lost for the fault."
+ },
+ {
+  "id": "sfl-step-exists-cell",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/step_results.py",
+  "old": "        return _STEP_EXISTS_FIX",
+  "new": "        return _SENTENCE_FIX",
+  "tests": [
+   "tests/hooks/test_step_result_fix_lines.py::test_a_result_already_stored_by_another_agent_names_the_record"
+  ],
+  "runner": "pytest",
+  "why": "ORCH-1546 (S1): the step_exists refusal loses its own line — the standing record of another agent — and answers a caller whose answering again the store refuses."
+ },
+ {
+  "id": "sfl-over-cap-cell",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/step_results.py",
+  "old": "        return _over_cap_fix(reason)",
+  "new": "        return _SENTENCE_FIX",
+  "tests": [
+   "tests/hooks/test_step_result_fix_lines.py::test_a_record_past_the_cap_names_the_bytes"
+  ],
+  "runner": "pytest",
+  "why": "ORCH-1546 (S1): the capped record's refusal loses its figures — the bytes and the cap the store's sentence gives — and names no step that works."
+ },
+ {
+  "id": "sfl-compound-clause",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/step_results.py",
+  "old": "        if \"; $.\" in detail:\n            return figures + _SUMMARY_OTHER_REMEDY\n        return figures",
+  "new": "        return figures",
+  "tests": [
+   "tests/hooks/test_step_result_fix_lines.py::test_a_summary_beside_another_fault_carries_both_remedies"
+  ],
+  "runner": "pytest",
+  "why": "ORCH-1546's compound half: a refusal that holds the summary's length beside another fault loses the rest of the sentence's remedy from the Instead line, and an agent that follows the figures alone is refused again."
+ },
+ {
+  "id": "sfl-over-cap-file-clause",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/step_results.py",
+  "old": "    \"first, and where you can write files, carry its bulk in a file the \"\n    \"artifacts name\"",
+  "new": "    \"first\"",
+  "tests": [
+   "tests/hooks/test_step_result_fix_lines.py::test_a_record_past_the_cap_names_the_bytes"
+  ],
+  "runner": "pytest",
+  "why": "ORCH-1546's over-cap half: the capped record's remedy loses the step that carries its bulk, conditional on the agent's ability to write files."
+ }
+]

@@ -78,3 +78,24 @@ payload = "PreToolUse/structured-step.json"
 set = { "session_id" = "{session}", "agent_id" = "{agent}", "transcript_path" = "{transcript}", "tool_input.step.run" = "{run}", "tool_input.step.subject" = "{story}", "agent_type" = "vsdd-factory:implementer", "tool_input.artifacts" = [".factory/notes.json"] }
 expect = { outcome = "allow", rule = "step-results" }
 launcher = true
+
+[[case]]
+name = "a summary over its limit is refused by the schema"
+project = "shipped-run"
+payload = "PreToolUse/structured-step.json"
+set = { "session_id" = "{session}", "agent_id" = "{agent}", "transcript_path" = "{transcript}", "tool_input.step.run" = "{run}", "tool_input.step.subject" = "{story}", "tool_input.summary" = "the step ran and the records hold its work; the step ran and the records hold its work; the step ran and the records hold its work; the step ran and the records hold its work; the step ran and the records hold its work; the step ran and the records hold its work; the step ran and the records hold its work; the step ran and the records hold its work; the step ran and the records hold its work; the step ran and the records hold its work; the step ran and the records hold its work; the step ran and the records hold its work; the step ran and the records hold its work; the step ran and the records hold its work;" }
+expect = { outcome = "block", rule = "step-results", code = "schema_invalid" }
+
+[[case]]
+name = "a summary at the limit of 600 characters stores whole"
+project = "shipped-run"
+payload = "PreToolUse/structured-step.json"
+set = { "session_id" = "{session}", "agent_id" = "{agent}", "transcript_path" = "{transcript}", "tool_input.step.run" = "{run}", "tool_input.step.subject" = "{story}", "tool_input.summary" = "the step ran and the records hold its work; the step ran and the records hold its work; the step ran and the records hold its work; the step ran and the records hold its work; the step ran and the records hold its work; the step ran and the records hold its work; the step ran and the records hold its work; the step ran and the records hold its work; the step ran and the records hold its work; the step ran and the records hold its work; the step ran and the records hold its work; the step ran and the records hold its work; the step ran and the records hold its work; the step ran and the records" }
+expect = { outcome = "allow", rule = "step-results" }
+
+[[case]]
+name = "a status the schema does not carry is refused by the schema"
+project = "shipped-run"
+payload = "PreToolUse/structured-step.json"
+set = { "session_id" = "{session}", "agent_id" = "{agent}", "transcript_path" = "{transcript}", "tool_input.step.run" = "{run}", "tool_input.step.subject" = "{story}", "tool_input.status" = "fine" }
+expect = { outcome = "block", rule = "step-results", code = "schema_invalid" }

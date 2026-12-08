@@ -1,0 +1,12 @@
+[
+ {
+  "id": "co-final-product-300-C2-1",
+  "origin": "co-final-product-300, confirmation",
+  "severity": "minor",
+  "where": "rewrite/findings/outcomes/co-final-product-300.json",
+  "problem": "Made stale by this pass's fix of co-final-product-300-C1-2 and C1-1: the recorded outcome of ORCH-1546 no longer says what the tree holds. Its what_was_done still says 'a claim-guarded path names the claim's holder and the wait'. On the mark 8a3220f2 the claim_not_held branch and _CLAIM_NOT_HELD_FIX are gone from rules/step_results.py::_refusal_fix: grep finds neither name in step_results.py, and a claim_not_held refusal would get the answer-again line. The same text gives the rows as '(6, all held by the breaks tool)'. next/tests/hooks/step_result_fix_lines_breaks.json now holds 7 rows: sfl-claim-cell was removed and sfl-compound-clause and sfl-over-cap-file-clause were added. The text also does not name the compound tail ('; and give what the rest of the sentence names as it says, then return again') or the conditional file step of the over-cap line. Anyone who reads ORCH-1546's outcome alone, such as the author of the sentence owed to rewrite/spec/rules/step-results.md, is told of a fix line that does not exist. This is not on the path of ordinary use: no product line is affected.",
+  "proposed_resolution": "In rewrite/findings/outcomes/co-final-product-300.json, make ORCH-1546's what_was_done match the tree. (a) Replace 'a claim-guarded path names the claim's holder and the wait' with: claim_not_held gets no line of its own, because the step store cannot raise it for a step record (local/ is never claimed; co-final-product-300-C1-2). (b) Add the compound tail and the conditional file step of the over-cap line (co-final-product-300-C1-1). (c) Change the rows' count to 7. If a pass's outcome file is never edited after the pass, put a superseding ORCH-1546 entry with the same corrections in the next pass's outcome file, rewrite/findings/outcomes/co-final-product-300-3.json. Check: the file parses as an array, and python3 -B -c \"import json; t=json.dumps(json.load(open('rewrite/findings/outcomes/co-final-product-300.json'))); assert \\\"claim-guarded path names\\\" not in t\" passes (or the -3 entry stands for ORCH-1546).",
+  "packages": ["S3"],
+  "on_slice_path": false
+ }
+]

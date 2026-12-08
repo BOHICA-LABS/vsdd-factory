@@ -1,0 +1,22 @@
+[
+ {
+  "id": "co-final-product-300-C1-1",
+  "origin": "co-final-product-300, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/step_results.py",
+  "problem": "A STORE-REFUSAL FIX LINE ANSWERS ONLY PART OF THE STORE'S SENTENCE, OR ADDS A STEP THE SENTENCE DOES NOT NAME (class: a line of _refusal_fix that says less or more than the sentence it is read from; made by this round's fix, ORCH-1546). (1) A schema_invalid refusal that holds the summary's length beside another fault gets the summary's figures alone. Measured through the real hook entry with the whole registry, in process and through py/launch.sh under the three interpreters: a result with status 'fine' and a summary of 700 characters is refused with Why '... fails step-record: $.status: value 'fine' is not one of ['done', 'needs_spike', 'blocked', 'failed']; $.summary: string is 700 characters; the maximum is 600' and the one Instead line 'the summary is 700 characters: give at most 600, two or three sentences; put the rest into data or the concern'. An agent that does what the Instead line says is refused again for the status, which costs one more of the tries the platform allows before it ends the agent (the leg's failure mode). _schema_invalid_fix returns on the first match of _SUMMARY_LENGTH_SEARCH and never reads the rest of the detail, while the store joins up to five problems with '; ' (state/store.py::write_record). (2) The over-cap line 'the record is <n> bytes: give at most <cap>; cut the largest field first, and carry its bulk in a file the artifacts name' adds a step that no sentence of the store names. The scenario-reviewer cannot take that step: its tools are Read, Grep, Glob, Agent and StructuredOutput, with no Write and no Bash. The line's first step works for every agent.",
+  "proposed_resolution": "In rules/step_results.py::_schema_invalid_fix: when the detail after 'fails step-record: ' holds a problem besides the summary's (split on '; $.'), return the figures line followed by '; and give what the rest of the sentence names as it says, then return again'. In _RECORD_CAP_TEMPLATE: end the line at 'cut the largest field first', or make the file step conditional ('where you can write files, carry its bulk in a file the artifacts name'). Tests in next/tests/hooks/test_step_result_fix_lines.py through the real hook entry: a summary of 700 characters with status 'fine' expects both remedies on the one Instead line; the over-cap test's endswith assertion follows the new words. Add a row to next/tests/hooks/step_result_fix_lines_breaks.json that drops the appended clause; the compound test must fail on it.",
+  "packages": ["S3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-300-C1-2",
+  "origin": "co-final-product-300, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/step_results.py",
+  "problem": "THE claim_not_held BRANCH OF _refusal_fix ANSWERS A CAUSE THE STORE NEVER RAISES FOR A STEP RESULT (dead code, made by this round's fix, ORCH-1546). A step record is written under '.factory/local/runs/<run>/steps/' (state/steps.py::steps_dir, lines 34-35). The claim guard on the write path (state/store.py::write_via_tmp -> _claim_guard -> state/claims.py::guard) returns at once for every path under 'local/': claims.py::_relative (lines 724-733) returns None, and guard returns at lines 574-575. So the lines \"if exc.code == \\\"claim_not_held\\\": return _CLAIM_NOT_HELD_FIX\" and their constant are reached only by tests/hooks/test_step_result_fix_lines.py::test_a_claim_of_another_clone_names_its_holder, which plants a StoreRefused in store_step. Yet that file's docstring lists claim_not_held among the causes measured by playing each through the real hook entry. The line's words ('its holder writes it, and the write is yours again when the claim is released') also name no step that a step agent can take.",
+  "proposed_resolution": "Remove the claim_not_held branch and _CLAIM_NOT_HELD_FIX from rules/step_results.py::_refusal_fix. Remove the test test_a_claim_of_another_clone_names_its_holder and the row sfl-claim-cell of next/tests/hooks/step_result_fix_lines_breaks.json. In the test file's docstring, name claim_not_held as a code the step store cannot raise for a step record, because local/ is never claimed. If the branch is kept instead, the docstring and the test say that the test plants the refusal and that no real path reaches it.",
+  "packages": ["S3"],
+  "on_slice_path": false
+ }
+]
