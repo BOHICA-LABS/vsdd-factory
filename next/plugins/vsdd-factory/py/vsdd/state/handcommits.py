@@ -45,7 +45,7 @@ from pathlib import Path
 
 from ..config import ConfigError
 from .digests import COMMIT_ID_RE
-from .gitrun import GitError, git, git_bytes
+from .gitrun import GitError, git
 from .store import StoreError, root_of
 
 __all__: list[str] = []
@@ -1479,7 +1479,10 @@ def _write_patch(root, commit: str, evidence: str, git_at=None) -> str:
     """The commit's patch, in the subject's evidence folder (D7, T5): the
     commit, author, date and subject lines, then the diff against the
     first parent — ``diff-tree --root`` for a commit with none — by
-    rename. The diff is read as bytes once (plan D11): one that decodes
+    rename. The diff is read through :func:`gates.diffpatch.read_patch` —
+    git's own words, then the ``--text --no-textconv`` words, more than
+    one read, and the candidate blobs through ``cat-file`` with them
+    (plan D11's byte read): a diff that decodes
     as UTF-8 is written as the text reader answers it, byte for byte the
     strict encode's file; one that does not is git's bytes, one final
     newline off, as :func:`gates.diffpatch.write_patch` writes (finding
@@ -1494,6 +1497,7 @@ def _write_patch(root, commit: str, evidence: str, git_at=None) -> str:
     patch is written once. Answers the path."""
     from .gate_evidence import evidence_dir
     from .store import write_via_tmp
+    from ..gates.diffpatch import read_patch
 
     root = root_of(root)
     where = git_at if git_at else root
@@ -1503,11 +1507,26 @@ def _write_patch(root, commit: str, evidence: str, git_at=None) -> str:
                      "commit %H%nauthor %an <%ae>%ndate %aI%nsubject %s",
                      commit)
     if parent:
-        raw = git_bytes(where, "diff", "--no-color", "--no-ext-diff",
-                        parent, commit)
+        # --text --no-textconv (ORCH-1558, one rule with gates/diffpatch.py's
+        # read_patch): the reviewer reads the changed lines of a file git can
+        # read as text whatever an attribute of the tree says, and no
+        # textconv filter's view stands in for the file's true bytes; a
+        # section whose blob holds a NUL byte keeps git's own words — the
+        # one 'Binary files' line unless an attribute makes git read the
+        # file as text or through a textconv driver, in which case its
+        # words are what the base wrote.
+        raw = read_patch(
+            where,
+            ("diff", "--no-color", "--no-ext-diff", parent, commit),
+            ("diff", "--no-color", "--no-ext-diff", "--text", "--no-textconv",
+             parent, commit))
     else:
-        raw = git_bytes(where, "diff-tree", "--root", "-p", "--no-commit-id",
-                        "--no-color", commit)
+        raw = read_patch(
+            where,
+            ("diff-tree", "--root", "-p", "--no-commit-id", "--no-color",
+             commit),
+            ("diff-tree", "--root", "-p", "--no-commit-id", "--no-color",
+             "--text", "--no-textconv", commit))
     target = evidence_dir(root, evidence) / f"hand.{commit[:12]}.patch"
     if not target.exists():
         try:

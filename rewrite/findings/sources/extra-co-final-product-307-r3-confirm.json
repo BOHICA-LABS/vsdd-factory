@@ -1,0 +1,12 @@
+[
+ {
+  "id": "co-final-product-307-r3-C1-1",
+  "origin": "co-final-product-307-r3, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/diffpatch.py::read_patch",
+  "problem": "CAUSED BY THE FIX OF ORCH-1677 (third pass). The new reader has three branches that no test and no world reaches. (a) `parts[position] = answers.pop(0) if answers else section`: where the third reading lacks a header, its else-arm hands the --text section of a NUL-bearing file, raw content included. That is a fallback of the kind (N1) forbids, cut down to one section. Break the else to `b\"\"` and 231 of 231 pass (round file, test_diffpatch, test_co_final_product_47_round, test_hand_commits_list/gates/items/rows). (b) `for remains in plain_by_header.values(): parts.extend(remains)`: plain sections that the --text reading lacks are appended after every other section, out of git's order. Break it to `for remains in ():` and 231 of 231 pass. (c) `if plain_head != forced_head: parts.append(plain_head)`: break it to `if False:` and 231 of 231 pass. The preamble is empty in all seven argv forms the writers and the third reading hand git (gate plain, gate --text, gate third, parent, root plain, root --text, root third) across 13 worlds of mine. Off the path of ordinary use: the product's answer is right in every world played.",
+  "proposed_resolution": "In gates/diffpatch.py::read_patch: for (a), drop the arm in favour of a raised fault when the third reading lacks the header (the readings disagree and the writer cannot tell what it would write, as (N4) ruled for the blob read), or keep it but hold it with a stand-in test asserting that no NUL byte reaches the patch. For (b) and (c), add a stand-in test each in tests/unit/test_co_final_product_307_round.py with planted readings through a monkeypatched gitrun.git_bytes, as test_the_filtered_reading_is_asked_once_a_call does, asserting the bytes and their order; or take the branches out with a raise. Add a row to next/tests/unit/co_final_product_307_breaks.json for each branch that stays, red by its test's own assertion.",
+  "packages": ["E3"],
+  "on_slice_path": false
+ }
+]

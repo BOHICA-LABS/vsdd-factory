@@ -1,56 +1,56 @@
 [
-  {
-    "id": "wb-flags-core-7-text-read-back",
-    "file": "next/plugins/vsdd-factory/py/vsdd/gates/diffpatch.py",
-    "old": "    raw = gitrun.git_bytes(tree, \"diff\", \"--no-color\", \"--no-ext-diff\", start, head)\n    try:\n        text = raw.decode(\"utf-8\")\n    except UnicodeDecodeError:\n        # Not UTF-8 (a Latin-1 legacy source, a cp1252 fixture): the base's\n        # writer crashed here, so git's bytes are kept, with gitrun.git's\n        # trailing-newline rule applied to them (one final newline off).\n        diff = raw[:-1] if raw.endswith(b\"\\n\") else raw\n    else:\n        # The base's writer (WB-flags-core-7): the text reader's own rule,\n        # applied to the decoded text — every \\r\\n and every lone \\r a \\n,\n        # then one final newline off — so the UTF-8 world is byte for byte\n        # gitrun.git(...).encode(\"utf-8\"), the base's file.\n        diff = text.replace(\"\\r\\n\", \"\\n\").replace(\"\\r\", \"\\n\")\n        if diff.endswith(\"\\n\"):\n            diff = diff[:-1]\n        diff = diff.encode(\"utf-8\")\n    write_via_tmp(target, diff)",
-    "new": "    diff = gitrun.git(tree, \"diff\", \"--no-color\", \"--no-ext-diff\", start, head)\n    write_via_tmp(target, diff.encode(\"utf-8\"))",
-    "tests": [
-      "tests/unit/test_co_final_product_47_round.py::test_green_gate_writes_gits_bytes_for_a_latin1_diff",
-      "tests/unit/test_co_final_product_47_round.py::test_review_prepare_writes_gits_bytes_for_a_latin1_diff"
-    ],
-    "why": "WB-flags-core-7: the text read is put back, so write_patch re-encodes git's surrogateescape-decoded diff, and on a story whose diff holds a Latin-1 line the green gate's and review prepare's writes die with UnicodeEncodeError (the first two tests)."
-  },
-  {
-    "id": "wb-flags-core-7-strip-dropped",
-    "file": "next/plugins/vsdd-factory/py/vsdd/gates/diffpatch.py",
-    "old": "    raw = gitrun.git_bytes(tree, \"diff\", \"--no-color\", \"--no-ext-diff\", start, head)\n    try:\n        text = raw.decode(\"utf-8\")\n    except UnicodeDecodeError:\n        # Not UTF-8 (a Latin-1 legacy source, a cp1252 fixture): the base's\n        # writer crashed here, so git's bytes are kept, with gitrun.git's\n        # trailing-newline rule applied to them (one final newline off).\n        diff = raw[:-1] if raw.endswith(b\"\\n\") else raw\n    else:\n        # The base's writer (WB-flags-core-7): the text reader's own rule,\n        # applied to the decoded text — every \\r\\n and every lone \\r a \\n,\n        # then one final newline off — so the UTF-8 world is byte for byte\n        # gitrun.git(...).encode(\"utf-8\"), the base's file.\n        diff = text.replace(\"\\r\\n\", \"\\n\").replace(\"\\r\", \"\\n\")\n        if diff.endswith(\"\\n\"):\n            diff = diff[:-1]\n        diff = diff.encode(\"utf-8\")\n    write_via_tmp(target, diff)",
-    "new": "    raw = gitrun.git_bytes(tree, \"diff\", \"--no-color\", \"--no-ext-diff\", start, head)\n    try:\n        text = raw.decode(\"utf-8\")\n    except UnicodeDecodeError:\n        diff = raw\n    else:\n        diff = text.replace(\"\\r\\n\", \"\\n\").replace(\"\\r\", \"\\n\")\n        diff = diff.encode(\"utf-8\")\n    write_via_tmp(target, diff)",
-    "tests": [
-      "tests/unit/test_co_final_product_47_round.py::test_utf8_world_the_patch_file_is_gits_bytes",
-      "tests/unit/test_wf_verify_seam.py::test_s2_real_gate_release_diff_patch"
-    ],
-    "why": "WB-flags-core-7's bound: the strip is dropped, so git's final newline stays in the file and a UTF-8 diff's patch is one byte longer than the base's — the UTF-8 world test reads one byte more than gitrun.git encodes, and the landed pin test_s2_real_gate_release_diff_patch reads '... +w = 10\\n' where its _git_diff holds '... +w = 10'."
-  },
-  {
-    "id": "c2-1-gits-bytes-for-every-diff",
-    "file": "next/plugins/vsdd-factory/py/vsdd/gates/diffpatch.py",
-    "old": "    raw = gitrun.git_bytes(tree, \"diff\", \"--no-color\", \"--no-ext-diff\", start, head)\n    try:\n        text = raw.decode(\"utf-8\")\n    except UnicodeDecodeError:\n        # Not UTF-8 (a Latin-1 legacy source, a cp1252 fixture): the base's\n        # writer crashed here, so git's bytes are kept, with gitrun.git's\n        # trailing-newline rule applied to them (one final newline off).\n        diff = raw[:-1] if raw.endswith(b\"\\n\") else raw\n    else:\n        # The base's writer (WB-flags-core-7): the text reader's own rule,\n        # applied to the decoded text — every \\r\\n and every lone \\r a \\n,\n        # then one final newline off — so the UTF-8 world is byte for byte\n        # gitrun.git(...).encode(\"utf-8\"), the base's file.\n        diff = text.replace(\"\\r\\n\", \"\\n\").replace(\"\\r\", \"\\n\")\n        if diff.endswith(\"\\n\"):\n            diff = diff[:-1]\n        diff = diff.encode(\"utf-8\")\n    write_via_tmp(target, diff)",
-    "new": "    diff = gitrun.git_bytes(tree, \"diff\", \"--no-color\", \"--no-ext-diff\", start, head)\n    if diff.endswith(b\"\\n\"):\n        diff = diff[:-1]\n    write_via_tmp(target, diff)",
-    "tests": [
-      "tests/unit/test_co_final_product_47_round.py::test_green_gate_writes_the_bases_file_for_a_crlf_diff",
-      "tests/unit/test_co_final_product_47_round.py::test_crlf_without_a_final_newline_writes_the_bases_file",
-      "tests/unit/test_co_final_product_47_round.py::test_a_lone_cr_writes_the_bases_file"
-    ],
-    "why": "C2-1: git's CR is kept for every diff — the mark's form — so a UTF-8 diff that holds a CR (CRLF lines; CRLF lines without a final newline; a lone CR) is written as git's bytes with one final newline off instead of as the base's file: neither the no-CR assertion nor the byte equality holds in the three CR worlds."
-  },
-  {
-    "id": "c2-1-non-utf8-through-the-text-rule",
-    "file": "next/plugins/vsdd-factory/py/vsdd/gates/diffpatch.py",
-    "old": "    raw = gitrun.git_bytes(tree, \"diff\", \"--no-color\", \"--no-ext-diff\", start, head)\n    try:\n        text = raw.decode(\"utf-8\")\n    except UnicodeDecodeError:\n        # Not UTF-8 (a Latin-1 legacy source, a cp1252 fixture): the base's\n        # writer crashed here, so git's bytes are kept, with gitrun.git's\n        # trailing-newline rule applied to them (one final newline off).\n        diff = raw[:-1] if raw.endswith(b\"\\n\") else raw\n    else:\n        # The base's writer (WB-flags-core-7): the text reader's own rule,\n        # applied to the decoded text — every \\r\\n and every lone \\r a \\n,\n        # then one final newline off — so the UTF-8 world is byte for byte\n        # gitrun.git(...).encode(\"utf-8\"), the base's file.\n        diff = text.replace(\"\\r\\n\", \"\\n\").replace(\"\\r\", \"\\n\")\n        if diff.endswith(\"\\n\"):\n            diff = diff[:-1]\n        diff = diff.encode(\"utf-8\")\n    write_via_tmp(target, diff)",
-    "new": "    raw = gitrun.git_bytes(tree, \"diff\", \"--no-color\", \"--no-ext-diff\", start, head)\n    text = raw.decode(\"utf-8\", \"surrogateescape\").replace(\"\\r\\n\", \"\\n\").replace(\"\\r\", \"\\n\")\n    if text.endswith(\"\\n\"):\n        text = text[:-1]\n    write_via_tmp(target, text.encode(\"utf-8\", \"surrogateescape\"))",
-    "tests": [
-      "tests/unit/test_co_final_product_47_round.py::test_latin1_crlf_world_gits_bytes_are_kept"
-    ],
-    "why": "C2-1: the text reader's newline rule is applied where the diff is not UTF-8 too: the bytes survive the surrogateescape round trip, but the CRs of the Latin-1 CRLF world are translated although the base could write no file at all, so the file is not git's bytes and the Latin-1 CRLF test fails."
-  },
-  {
-    "id": "r2-c1-2-else-arm",
-    "file": "next/plugins/vsdd-factory/py/vsdd/gates/diffpatch.py",
-    "old": "        diff = raw[:-1] if raw.endswith(b\"\\n\") else raw",
-    "new": "        diff = raw[:-1]",
-    "tests": [
-      "tests/unit/test_co_final_product_47_round.py::test_a_non_utf8_diff_without_a_final_newline_is_kept_whole"
-    ],
-    "why": "r2-C1-2: the guard's other arm keeps a diff that carries no final newline whole - no output of git diff reaches it (a non-UTF-8 diff is not empty and git ends every line it prints with a newline), and cut blind the last byte goes with it, b'caf' where b'caf\\xe9' was git's whole answer."
-  }
+ {
+  "id": "wb-flags-core-7-text-read-back",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/diffpatch.py",
+  "old": "    raw = read_patch(\n        tree,\n        (\"diff\", \"--no-color\", \"--no-ext-diff\", start, head),\n        (\"diff\", \"--no-color\", \"--no-ext-diff\", \"--text\", \"--no-textconv\",\n         start, head))\n    try:\n        text = raw.decode(\"utf-8\")\n    except UnicodeDecodeError:\n        # Not UTF-8 (a Latin-1 legacy source, a cp1252 fixture): the base's\n        # writer crashed here, so git's bytes are kept, with gitrun.git's\n        # trailing-newline rule applied to them (one final newline off).\n        diff = raw[:-1] if raw.endswith(b\"\\n\") else raw\n    else:\n        # The base's writer (WB-flags-core-7): the text reader's own rule,\n        # applied to the decoded text — every \\r\\n and every lone \\r a \\n,\n        # then one final newline off — so the UTF-8 world is byte for byte\n        # gitrun.git(...).encode(\"utf-8\"), the base's file.\n        diff = text.replace(\"\\r\\n\", \"\\n\").replace(\"\\r\", \"\\n\")\n        if diff.endswith(\"\\n\"):\n            diff = diff[:-1]\n        diff = diff.encode(\"utf-8\")\n    write_via_tmp(target, diff)",
+  "new": "    diff = gitrun.git(tree, \"diff\", \"--no-color\", \"--no-ext-diff\", start, head)\n    write_via_tmp(target, diff.encode(\"utf-8\"))",
+  "tests": [
+   "tests/unit/test_co_final_product_47_round.py::test_green_gate_writes_gits_bytes_for_a_latin1_diff",
+   "tests/unit/test_co_final_product_47_round.py::test_review_prepare_writes_gits_bytes_for_a_latin1_diff"
+  ],
+  "why": "WB-flags-core-7: the text read is put back, so write_patch re-encodes git's surrogateescape-decoded diff, and on a story whose diff holds a Latin-1 line the green gate's and review prepare's writes die with UnicodeEncodeError (the first two tests)."
+ },
+ {
+  "id": "wb-flags-core-7-strip-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/diffpatch.py",
+  "old": "    raw = read_patch(\n        tree,\n        (\"diff\", \"--no-color\", \"--no-ext-diff\", start, head),\n        (\"diff\", \"--no-color\", \"--no-ext-diff\", \"--text\", \"--no-textconv\",\n         start, head))\n    try:\n        text = raw.decode(\"utf-8\")\n    except UnicodeDecodeError:\n        # Not UTF-8 (a Latin-1 legacy source, a cp1252 fixture): the base's\n        # writer crashed here, so git's bytes are kept, with gitrun.git's\n        # trailing-newline rule applied to them (one final newline off).\n        diff = raw[:-1] if raw.endswith(b\"\\n\") else raw\n    else:\n        # The base's writer (WB-flags-core-7): the text reader's own rule,\n        # applied to the decoded text — every \\r\\n and every lone \\r a \\n,\n        # then one final newline off — so the UTF-8 world is byte for byte\n        # gitrun.git(...).encode(\"utf-8\"), the base's file.\n        diff = text.replace(\"\\r\\n\", \"\\n\").replace(\"\\r\", \"\\n\")\n        if diff.endswith(\"\\n\"):\n            diff = diff[:-1]\n        diff = diff.encode(\"utf-8\")\n    write_via_tmp(target, diff)",
+  "new": "    raw = read_patch(\n        tree,\n        (\"diff\", \"--no-color\", \"--no-ext-diff\", start, head),\n        (\"diff\", \"--no-color\", \"--no-ext-diff\", \"--text\", \"--no-textconv\",\n         start, head))\n    try:\n        text = raw.decode(\"utf-8\")\n    except UnicodeDecodeError:\n        diff = raw\n    else:\n        diff = text.replace(\"\\r\\n\", \"\\n\").replace(\"\\r\", \"\\n\")\n        diff = diff.encode(\"utf-8\")\n    write_via_tmp(target, diff)",
+  "tests": [
+   "tests/unit/test_co_final_product_47_round.py::test_utf8_world_the_patch_file_is_gits_bytes",
+   "tests/unit/test_wf_verify_seam.py::test_s2_real_gate_release_diff_patch"
+  ],
+  "why": "WB-flags-core-7's bound: the strip is dropped, so git's final newline stays in the file and a UTF-8 diff's patch is one byte longer than the base's — the UTF-8 world test reads one byte more than gitrun.git encodes, and the landed pin test_s2_real_gate_release_diff_patch reads '... +w = 10\\n' where its _git_diff holds '... +w = 10'."
+ },
+ {
+  "id": "c2-1-gits-bytes-for-every-diff",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/diffpatch.py",
+  "old": "    raw = read_patch(\n        tree,\n        (\"diff\", \"--no-color\", \"--no-ext-diff\", start, head),\n        (\"diff\", \"--no-color\", \"--no-ext-diff\", \"--text\", \"--no-textconv\",\n         start, head))\n    try:\n        text = raw.decode(\"utf-8\")\n    except UnicodeDecodeError:\n        # Not UTF-8 (a Latin-1 legacy source, a cp1252 fixture): the base's\n        # writer crashed here, so git's bytes are kept, with gitrun.git's\n        # trailing-newline rule applied to them (one final newline off).\n        diff = raw[:-1] if raw.endswith(b\"\\n\") else raw\n    else:\n        # The base's writer (WB-flags-core-7): the text reader's own rule,\n        # applied to the decoded text — every \\r\\n and every lone \\r a \\n,\n        # then one final newline off — so the UTF-8 world is byte for byte\n        # gitrun.git(...).encode(\"utf-8\"), the base's file.\n        diff = text.replace(\"\\r\\n\", \"\\n\").replace(\"\\r\", \"\\n\")\n        if diff.endswith(\"\\n\"):\n            diff = diff[:-1]\n        diff = diff.encode(\"utf-8\")\n    write_via_tmp(target, diff)",
+  "new": "    diff = gitrun.git_bytes(tree, \"diff\", \"--no-color\", \"--no-ext-diff\", start, head)\n    if diff.endswith(b\"\\n\"):\n        diff = diff[:-1]\n    write_via_tmp(target, diff)",
+  "tests": [
+   "tests/unit/test_co_final_product_47_round.py::test_green_gate_writes_the_bases_file_for_a_crlf_diff",
+   "tests/unit/test_co_final_product_47_round.py::test_crlf_without_a_final_newline_writes_the_bases_file",
+   "tests/unit/test_co_final_product_47_round.py::test_a_lone_cr_writes_the_bases_file"
+  ],
+  "why": "C2-1: git's CR is kept for every diff — the mark's form — so a UTF-8 diff that holds a CR (CRLF lines; CRLF lines without a final newline; a lone CR) is written as git's bytes with one final newline off instead of as the base's file: neither the no-CR assertion nor the byte equality holds in the three CR worlds."
+ },
+ {
+  "id": "c2-1-non-utf8-through-the-text-rule",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/diffpatch.py",
+  "old": "    raw = read_patch(\n        tree,\n        (\"diff\", \"--no-color\", \"--no-ext-diff\", start, head),\n        (\"diff\", \"--no-color\", \"--no-ext-diff\", \"--text\", \"--no-textconv\",\n         start, head))\n    try:\n        text = raw.decode(\"utf-8\")\n    except UnicodeDecodeError:\n        # Not UTF-8 (a Latin-1 legacy source, a cp1252 fixture): the base's\n        # writer crashed here, so git's bytes are kept, with gitrun.git's\n        # trailing-newline rule applied to them (one final newline off).\n        diff = raw[:-1] if raw.endswith(b\"\\n\") else raw\n    else:\n        # The base's writer (WB-flags-core-7): the text reader's own rule,\n        # applied to the decoded text — every \\r\\n and every lone \\r a \\n,\n        # then one final newline off — so the UTF-8 world is byte for byte\n        # gitrun.git(...).encode(\"utf-8\"), the base's file.\n        diff = text.replace(\"\\r\\n\", \"\\n\").replace(\"\\r\", \"\\n\")\n        if diff.endswith(\"\\n\"):\n            diff = diff[:-1]\n        diff = diff.encode(\"utf-8\")\n    write_via_tmp(target, diff)",
+  "new": "    raw = read_patch(\n        tree,\n        (\"diff\", \"--no-color\", \"--no-ext-diff\", start, head),\n        (\"diff\", \"--no-color\", \"--no-ext-diff\", \"--text\", \"--no-textconv\",\n         start, head))\n    text = raw.decode(\"utf-8\", \"surrogateescape\").replace(\"\\r\\n\", \"\\n\").replace(\"\\r\", \"\\n\")\n    if text.endswith(\"\\n\"):\n        text = text[:-1]\n    write_via_tmp(target, text.encode(\"utf-8\", \"surrogateescape\"))",
+  "tests": [
+   "tests/unit/test_co_final_product_47_round.py::test_latin1_crlf_world_gits_bytes_are_kept"
+  ],
+  "why": "C2-1: the text reader's newline rule is applied where the diff is not UTF-8 too: the bytes survive the surrogateescape round trip, but the CRs of the Latin-1 CRLF world are translated although the base could write no file at all, so the file is not git's bytes and the Latin-1 CRLF test fails."
+ },
+ {
+  "id": "r2-c1-2-else-arm",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/diffpatch.py",
+  "old": "        diff = raw[:-1] if raw.endswith(b\"\\n\") else raw",
+  "new": "        diff = raw[:-1]",
+  "tests": [
+   "tests/unit/test_co_final_product_47_round.py::test_a_non_utf8_diff_without_a_final_newline_is_kept_whole"
+  ],
+  "why": "r2-C1-2: the guard's other arm keeps a diff that carries no final newline whole - no output of git diff reaches it (a non-UTF-8 diff is not empty and git ends every line it prints with a newline), and cut blind the last byte goes with it, b'caf' where b'caf\\xe9' was git's whole answer."
+ }
 ]
