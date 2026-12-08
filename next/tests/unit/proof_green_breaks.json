@@ -913,8 +913,8 @@
  {
   "id": "B93",
   "file": "next/tests/unit/test_proof_green_checks.py",
-  "old": "                    if sum(one == \"spec\" for one in open_fields) >= 2:",
-  "new": "                    if False and sum(one == \"spec\" for one in open_fields) >= 2:",
+  "old": "                        if sum(one[0] == \"spec\" for one in cur) >= 2:",
+  "new": "                        if False and sum(one[0] == \"spec\" for one in cur) >= 2:",
   "tests": [
    "tests/unit/test_proof_green_checks.py::test_floors_five_shapes"
   ],
@@ -1404,5 +1404,55 @@
    "tests/unit/test_proof_green_checks.py::test_refusal_without_the_probe"
   ],
   "why": "ORCH-768, r9 (N1): an absent `attempts` key still reads; the refusal widened to the absent key, the record without it is refused too and the absent-attempts shape of test_refusal_without_the_probe turns red."
+ },
+ {
+  "id": "B142",
+  "file": "next/tests/unit/test_proof_green_checks.py",
+  "old": "                reused = _reused_open_quote(text, enclosing)\n                if reused is not None:\n                    return (f\"line {start[0]}: {text} reuses the open \"\n                            f\"{reused}\")",
+  "new": "                reused = _reused_open_quote(text, enclosing)\n                if reused is not None:\n                    return (f\"line {start[0]}: {text} reuses the open \"\n                            f\"{enclosing[-1][0]}\")",
+  "tests": [
+   "tests/unit/test_proof_green_checks.py::test_floor_reuse_refusal_names_the_reused_quote"
+  ],
+  "why": "widen-proof-green-r5-C1-2: the STRING branch's refusal made to name the innermost open quote again, the reuse-as-string sentence names no longer the quote found in the token (the enclosing f-string's), and the message test must fail."
+ },
+ {
+  "id": "B143",
+  "file": "next/tests/unit/test_proof_green_checks.py",
+  "old": "                if text == \"{\":\n                    if not cur or cur[-1][0] == \"spec\":\n                        cur.append([\"expr\", 0])",
+  "new": "                if text == \"{\":\n                    if True:\n                        cur.append([\"expr\", 0])",
+  "tests": [
+   "tests/unit/test_proof_green_checks.py::test_floors_five_shapes"
+  ],
+  "why": "widen-proof-green-r5-C2-1: the bracket depth of the walk's fields taken out, the braces of a field's own dict, set or lambda count as nesting again, the five shapes CPython 3.11 reads are refused, and the five dict-in-field rows must fail in the whole file's run."
+ },
+ {
+  "id": "B144",
+  "file": "next/tests/unit/test_proof_green_checks.py",
+  "old": "                    if cur[-1][1] > 0:",
+  "new": "                    if False:",
+  "tests": [
+   "tests/unit/test_proof_green_checks.py::test_floors_five_shapes"
+  ],
+  "why": "co-final-product-248-C1-1: the `}` branch's lowering of the bracket depth taken out, every `}` closes the field, a dict closed inside a field's own expression no longer keeps the field open, and the two dict-closes rows must fail in the whole file's run."
+ },
+ {
+  "id": "B145",
+  "file": "next/tests/unit/test_proof_green_checks.py",
+  "old": "                elif text in (\")\", \"]\") and cur and cur[-1][1] > 0:",
+  "new": "                elif False:",
+  "tests": [
+   "tests/unit/test_proof_green_checks.py::test_floors_five_shapes"
+  ],
+  "why": "co-final-product-248-C1-1: the `)` and `]` branch's lowering of the bracket depth taken out, a field's own parentheses or brackets leave the depth raised, the `:` after them starts no format spec, and the slice and paren rows must fail in the whole file's run."
+ },
+ {
+  "id": "B146",
+  "file": "next/tests/unit/test_proof_green_checks.py",
+  "old": "            quote, first_row = open_fstrings.pop()\n            fields_stack.pop()",
+  "new": "            quote, first_row = open_fstrings.pop()",
+  "tests": [
+   "tests/unit/test_proof_green_checks.py::test_floors_five_shapes"
+  ],
+  "why": "co-final-product-248-C1-1: the ended inner f-string's field list kept, the walk counts the fields after it in the inner f-string's list, a nested spec after an ended inner f-string is seen in the wrong list and no refusal is raised, and the two inner-fstring rows must fail in the whole file's run."
  }
 ]

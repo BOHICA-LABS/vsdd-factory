@@ -3583,6 +3583,24 @@ FLOOR_SHAPES = (
     ("nested-spec-two-levels", 'x = f"{x:{y:{z}}}"', True),
     ("nested-spec-two-levels-triple", 'x = f"""{x:{y:{z}}}"""', True),
     ("nested-spec-two-levels-inner", "x = f\"{f'{x:{y:{z}}}'}\"", True),
+    # widen-proof-green-r5-C2-1: the brackets of a field's own expression
+    # -- a dict or a set literal, a lambda, a slice -- are the field's
+    # own, and CPython 3.11.17 (measured 2026-12-07) reads each of these
+    ("dict-in-field", "x = f\"{ {'a': {'b': {'c': 1}}} }\"", False),
+    ("nested-dict-in-field", 'x = f"{ {1: {2: {3}}} }"', False),
+    ("dict-in-spec", 'x = f"{x:{ {1: {2}}[1] }}"', False),
+    ("lambda-dict-in-field", 'x = f"{(lambda a: {a: {1: {2}}})(1)}"', False),
+    ("dict-comp-in-field", 'x = f"{ {k: {v: {0}} for k, v in d} }"', False),
+    # co-final-product-248-C1-1: the closing half of the depth rule and the
+    # inner f-string's own field list -- a `}` at a depth above 0 lowers the
+    # depth, a `)` or `]` lowers it, an ended f-string pops its fields --
+    # each answer measured against CPython 3.11.17 (2026-12-07)
+    ("dict-closes-then-two-specs", 'x = f"{ {1:2}[1]:{y:{z}}}"', True),
+    ("dict-closes-then-dict-nests", 'x = f"{ {1:2}[{a:{b:{c}}}] }"', False),
+    ("slice-then-two-specs", 'x = f"{a[1:2]:{b:{c}}}"', True),
+    ("paren-then-two-specs", 'x = f"{(a):{y:{z}}}"', True),
+    ("inner-fstring-then-two-levels", "x = f\"{x:{f'{a}'}{y:{z}}}\"", True),
+    ("inner-fstring-field-then-two-specs", "x = f\"{f'{a}':{y:{z}}}\"", True),
 )
 
 
@@ -3609,7 +3627,10 @@ def _floor_refusal(source: str) -> str | None:
     replacement field a comment, a backslash, a STRING, an FSTRING_START or
     a nested FSTRING_MIDDLE that reuses any enclosing quote, and -- the
     fallback's depth rule (widen-proof-green-r5-C1-2) -- a replacement
-    field opened inside a format spec that is itself inside a format spec.
+    field opened inside a format spec that is itself inside a format spec,
+    while the brackets of a field's own expression are counted for
+    themselves (widen-proof-green-r5-C2-1: a dict's or a set's braces, a
+    slice's or a lambda's colon are the field's own and are no nesting).
     A nested FSTRING_MIDDLE is part of the enclosing field, so the
     comment, backslash and quote checks hold for it too; a top-level
     f-string's own literal part is no field and is skipped."""
@@ -3626,11 +3647,14 @@ def _floor_refusal(source: str) -> str | None:
         return None
 
     open_fstrings: list[tuple[str, int]] = []  # (closing quote, start row)
-    open_fields: list[str] = []  # per open field: "expr" or its format spec
+    # per open f-string, its open replacement fields, each a
+    # ["expr" | "spec", bracket depth] of its own
+    fields_stack: list[list[list]] = []
     for tok in tokenize.generate_tokens(io.StringIO(source).readline):
         kind, text, start, end = tok.type, tok.string, tok.start, tok.end
         if kind == tokenize.FSTRING_END and open_fstrings:
             quote, first_row = open_fstrings.pop()
+            fields_stack.pop()
             if len(quote) == 1 and end[0] != first_row:
                 return (f"line {first_row}: a non-triple f-string whose "
                         f"formatted value runs to line {end[0]}")
@@ -3641,22 +3665,42 @@ def _floor_refusal(source: str) -> str | None:
                 return (f"line {start[0]}: {text} reuses the open "
                         f"{reused}")
             open_fstrings.append((text.lstrip("fFrRbBuU"), start[0]))
+            fields_stack.append([])
         elif open_fstrings:
             if kind == tokenize.OP:
                 # the fallback's depth rule: a replacement field opened
                 # inside a format spec that is itself inside a format
                 # spec -- CPython 3.11 answers `f-string: expressions
-                # nested too deeply`
+                # nested too deeply`. The brackets of the field's own
+                # expression are the field's own (the bracket depth of
+                # widen-proof-green-r5-C2-1): a `(`, `[` or `{` opened in
+                # expression state raises the field's depth and its
+                # closer lowers it, a `{` opens a field only in spec
+                # state, a `:` starts a format spec only at depth 0
+                # (`:=` is one token and never starts one), and a `}` at
+                # depth 0 closes the field.
+                cur = fields_stack[-1]
                 if text == "{":
-                    open_fields.append("expr")
-                    if sum(one == "spec" for one in open_fields) >= 2:
-                        return (f"line {start[0]}: expressions nested "
-                                f"too deeply")
-                elif text == ":" and open_fields \
-                        and open_fields[-1] == "expr":
-                    open_fields[-1] = "spec"
-                elif text == "}" and open_fields:
-                    open_fields.pop()
+                    if not cur or cur[-1][0] == "spec":
+                        cur.append(["expr", 0])
+                        if sum(one[0] == "spec" for one in cur) >= 2:
+                            return (f"line {start[0]}: expressions nested "
+                                    f"too deeply")
+                    else:
+                        cur[-1][1] += 1
+                elif text in ("(", "[") and cur \
+                        and cur[-1][0] == "expr":
+                    cur[-1][1] += 1
+                elif text in (")", "]") and cur and cur[-1][1] > 0:
+                    cur[-1][1] -= 1
+                elif text == ":" and cur and cur[-1][0] == "expr" \
+                        and cur[-1][1] == 0:
+                    cur[-1][0] = "spec"
+                elif text == "}" and cur:
+                    if cur[-1][1] > 0:
+                        cur[-1][1] -= 1
+                    else:
+                        cur.pop()
                 continue
             if kind == tokenize.FSTRING_MIDDLE and len(open_fstrings) == 1:
                 continue
@@ -3757,6 +3801,18 @@ def test_floor_refusal_agrees_with_the_floor():
         assert (walked is not None) == floor_refused, (
             name, walked, done.stderr.strip())
         assert floor_refused == refused, (name, done.stderr.strip())
+
+
+def test_floor_reuse_refusal_names_the_reused_quote():
+    """widen-proof-green-r5-C1-2: the reuse refusal names the open quote the
+    token reuses -- the one found in the token, the enclosing f-string's --
+    and not the innermost open one. Measured 2026-12-07: the walk under the
+    venv's CPython 3.14.10 answers both sentences beside CPython 3.11.17's
+    own refusals of the two shapes."""
+    assert _floor_refusal('x = f"{f\'{"a"}\'}"') == \
+        'line 1: "a" reuses the open "'
+    assert _floor_refusal('x = f"{f\'{f"{1}"}\'}"') == \
+        'line 1: f" reuses the open "'
 
 
 def test_again(tmp_path):
