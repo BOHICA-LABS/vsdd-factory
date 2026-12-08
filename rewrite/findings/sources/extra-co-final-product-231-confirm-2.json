@@ -1,0 +1,22 @@
+[
+ {
+  "id": "co-final-product-231-C2-1",
+  "origin": "co-final-product-231, confirmation",
+  "severity": "minor",
+  "where": "next/tests/e2e/proofs/brown_checks.py::_blob_of (reached from _the_definer)",
+  "problem": "Class not closed: the class of co-final-product-231-C1-2 (a path from the project's own tree reaching a sentence unmarked) has a second case on the same mechanism. The fix did not cause it. _the_definer decodes each -z listed path with 'replace' and hands it to _blob_of, and _blob_of prints that path raw: f\"the tag {_spoken(tag)} holds no {path}\". (1) Reproduction, run from the worktree with python -B: a repository with tally/__init__.py, tally/stats.py (def median) and a file whose name is the bytes b'tally/a\\n\\xff.py', tagged v0.4.0. BC._the_definer(repo, 'v0.4.0', 'tally', 'median') raises 'the tag v0.4.0 holds no tally/a<LF>\\ufffd.py', with a raw line feed in the sentence. (2) The same reproduction shows the sentence is also untrue. The tag does hold that file, but the decoded name with U+FFFD in it is handed back to git show, which finds no such path. A non-UTF-8 path under the finder's folder makes the finder fail with a false 'holds no'.",
+  "proposed_resolution": "Change the approach instead of adding one more sentence. In _the_definer, read each listed blob by the object id that ls-tree -z already gives (the third field of the entry's meta): git --no-replace-objects cat-file blob <oid>. The name then goes to git never, and only through _spoken into a sentence. Give _blob_of's own sentence {_spoken(path)} as well. Add one world in test_request_effects_finder, played twice. Build its tree entry with git update-index --index-info or git mktree, so that no filesystem has to accept the name: a path b'tally/a\\n\\xff.py' holding 'def median(:'. Assert that it reads 'cannot be read as Python source' with the path marked, no raw line feed, and no 'holds no'. Add one row of proof_brown_breaks.json that prints the path raw again, held by that world.",
+  "packages": ["E4"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-231-C2-2",
+  "origin": "co-final-product-231, confirmation",
+  "severity": "minor",
+  "where": "next/tests/e2e/proofs/brown_checks.py::_spoken (docstring) and _SPOKEN_CHARS (comment); rewrite/findings/outcomes/co-final-product-231-2.json (the C1-2 entry)",
+  "problem": "Left by the fix of co-final-product-231-C1-2. (1) _spoken now marks tree paths and a dotted module name in _the_definer's four sentences. Its docstring still names its words as 'a cycle's version, a tag's name or a tag format', and the comment on _SPOKEN_CHARS still says 'a version or a tag's name is cut at 96'. A path longer than 96 characters is now cut in the finder's sentences with its length said, and neither text says so. (2) The outcome record says 'the docstring says the paths arrive whole (-z) and are said through the marking helper'. The diff ca347360..9dff1876 leaves _the_definer's docstring as it was, and that docstring says nothing about the marking helper. Only the test's docstring does.",
+  "proposed_resolution": "Reword the docstring of _spoken and the comment on _SPOKEN_CHARS to name every word the helper carries: a version, a tag's name, a tag format, a path from the released tree and the dotted name built from it. Say that a path past 96 characters is cut with its length said. Add one clause to _the_definer's docstring saying that its sentences name each path through _spoken. Then make the record's sentence match. These are words only, so no break row is owed.",
+  "packages": ["E4"],
+  "on_slice_path": false
+ }
+]

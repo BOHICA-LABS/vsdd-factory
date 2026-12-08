@@ -1,0 +1,20 @@
+[
+ {
+  "id": "widen-proof-brown-r6-C1-1",
+  "outcome": "not-fixed",
+  "what_was_done": "The page's sentence stands (proof-brownfield.md line 48, the ruling's words; spec_lint 0 problems) and the nine mirror worlds written read NOT MET with their sentences and guard every flag (measured in a clone of the mark ca347360 with each of the four --no-replace-objects flags taken out alone: peel turns tag-mirror-obj-call, show the two file worlds, ls-tree the two finder worlds, archive the commit/tree/subtree/blob call worlds). STILL WRONG: (1) part (3), the forward direction, is not measured: the five forward worlds lay the replace ref on the OTHER commit's objects (git replace HEAD^{tree} HEAD~1^{tree}, HEAD:tally -> HEAD~1:tally, HEAD:tally/m.py -> HEAD~1:tally/m.py, while the tag stands on HEAD~1), so the tag's own tree is never replaced: with all four flags taken out of the judge the forward-only block still reads MET ('1 passed'), and with each flag out alone every forward world reads as unbroken. With the arguments swapped, tag-fwd-tree-call reads 'the call f() of tally.m at v0.4.0 returned 5, not 2' with the flags out and MET unbroken; tag-fwd-tree-file and -finder would stay hollow even swapped, since two_trees lays the other files over the tagged ones and the other tree keeps tally/keeper.py and tally/stats.py. (2) part (2): nine mirror worlds are written, not the eleven the outcome record states: the annotated tag object's file and finder forms (the rider: the commit, the tag object and the root tree each by the three forms) are missing.",
+  "where": "next/tests/unit/test_proof_brown_checks.py::test_request_effects_tag_ref; rewrite/findings/outcomes/co-final-product-231.json"
+ },
+ {
+  "id": "ORCH-1307",
+  "outcome": "not-fixed",
+  "what_was_done": "The helper _spoken stands and every sentence that prints a tag or a version goes through it (no f-string of brown_checks.py names tag or version outside it, but the show-ref argument itself); the line-feed, backslash and 305-character worlds pass, and r7-spoken-out is held. STILL WRONG: (1) the rider's case of an escape sequence is not there (the 'marked-backslash' world is a literal backslash): a break of my own that leaves ESC raw in the short arm (return repr(word)[1:-1].replace('\\\\x1b', '\\x1b')) leaves test_the_tag_is_the_formats_reading at '1 passed'; (2) the cut arm's marking is guarded by nothing: the break return word[:_SPOKEN_CHARS] + _SPOKEN_MARK.format(len(word)) also reads '1 passed' (the 300-character world is all 'x'); (3) r7-spoken-out's why says 'and no word is cut with its length said', untrue of its break, which takes out the short arm alone: with the row applied _spoken('0.4.0' + 'x' * 300) still ends ' [... 305 characters]'.",
+  "where": "next/tests/unit/test_proof_brown_checks.py::test_the_tag_is_the_formats_reading; next/tests/unit/proof_brown_breaks.json r7-spoken-out"
+ },
+ {
+  "id": "widen-proof-brown-r6-C2-1",
+  "outcome": "not-fixed",
+  "what_was_done": "(a) and (b) hold, measured: with r6-tag-hex-out applied the sha256 case reads 'git rev-parse of the tag v0.4.0 refused: ', with r7-tag-hex-peel-out it reads MET ('... returned 2'), and r6-size-after-read-out's why matches the read of _ANSWER_BOUND + 1. STILL WRONG, part (c): the third direct case is now the grown file at its real lstat, which is neither the case the rider names (a file that grew between the judge's own lstat and its read) nor the case taken out, and its comments say more than it measures ('# the bound at the lstat alone'; 'the size asked at the lstat refuses it before the read'): with the lstat size check taken out (if shown.st_size > _ANSWER_BOUND: -> if False:) test_request_effects_answer_scrutiny reads '1 passed', because the check after the read refuses the same file; r6-answer-bound-out's why still says the check before the read has no case of its own.",
+  "where": "next/tests/unit/test_proof_brown_checks.py::test_request_effects_answer_scrutiny (the third direct case of _the_childs_answer)"
+ }
+]

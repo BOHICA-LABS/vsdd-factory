@@ -45,6 +45,7 @@ another script, or from the tree's script with a row changed, is no proof. The j
 script types or queues, the fact its script names in the tree that request's cycle released; a passed effect check
 says that the one fact the script names stands in the released tree — a stub that defines the name meets the ingest
 run's feature effect, and what the feature does is judged by the leg's own tests and its holdout (a limit of 1.0).
+The judge reads the released tree as the tag's own objects hold it and follows no replacement ref.
 The reader runs the call in a child process of a bounded wait whose streams go to the null device: a process the
 project starts in a session of its own is not ended by the judge and is not waited for. The effect's call runs the
 released tree's own code; a tree whose code writes the answer itself, in the child or from a process it starts, is

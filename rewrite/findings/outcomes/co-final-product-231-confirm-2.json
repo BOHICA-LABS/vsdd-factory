@@ -1,0 +1,8 @@
+[
+ {
+  "id": "co-final-product-231-C1-2",
+  "outcome": "not-fixed",
+  "what_was_done": "The code is right in all four sentences of _the_definer (probed from the worktree: a sole definer tally/a<LF>b.py reads 'the module tally.a\\nb at v0.4.0 is no dotted name of identifiers', two definers read '2 files under tally/ at v0.4.0 define median: tally/a\\nb.py, tally/stats.py', with no raw line feed). The parse and mode sentences are guarded: in a clone of the mark 9dff1876, r8-definer-path-raw and a break of my own that prints {one} raw in the mode sentence each turn test_request_effects_finder red. STILL WRONG: the other two of the four sentences the finding names have no test that fails on their break. With ', '.join(definers) put back in the more-than-one sentence, and with {dotted} put back raw in the module sentence, test_request_effects_finder and test_request_effects_forms read '2 passed' each time. No world names a line-feed path in either sentence.",
+  "where": "next/tests/unit/test_proof_brown_checks.py::test_request_effects_finder; next/tests/e2e/proofs/brown_checks.py::_the_definer (the more-than-one and the dotted-name sentences)"
+ }
+]

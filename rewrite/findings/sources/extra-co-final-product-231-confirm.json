@@ -1,0 +1,22 @@
+[
+ {
+  "id": "co-final-product-231-C1-1",
+  "origin": "co-final-product-231, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/test_proof_brown_checks.py::test_request_effects_answer_scrutiny (the racer case of the declared limit, about lines 3836-3872)",
+  "problem": "Left by the fix of ORCH-1308: the racer case's opening comment still ends 'The racer is ended by its pid at the test's end.', while the fix took the kill out and the new comment four lines below says no signal goes to an id the test has not held and the test only waits for the id to be gone. Two comments of one case say opposite things; the old one describes code that is no longer there.",
+  "proposed_resolution": "Drop the sentence 'The racer is ended by its pid at the test's end.' from the comment above pid_file = tmp_path / \"racer.pid\", or reword it to 'The racer ends by itself; the test waits, bounded, for its id to be gone.' A comment, so no row of breaks is owed.",
+  "packages": ["E4"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-231-C1-2",
+  "origin": "co-final-product-231, confirmation",
+  "severity": "minor",
+  "where": "next/tests/e2e/proofs/brown_checks.py::_the_definer (the sentences that print {one}, {dotted} and ', '.join(definers))",
+  "problem": "Not caused by this round; the class of ORCH-1307 (and ORCH-1109) outside the three words its rider names. _the_definer lists the tree with -z, so a path the project's own tree holds reaches the sentence whole, line feeds included, and prints it unmarked: 'the entry {one} at ... is a {mode} entry', 'the file {one} at ... cannot be read as Python source', '{n} files under ... define {find}: ' + ', '.join(definers) and 'the module {dotted} at ...'. Played directly: a tree with tally/stats.py (def median) and a file named 'tally/a' + LF + 'b.py' holding 'def (:', tagged v0.4.0; BC._the_definer(repo, 'v0.4.0', 'tally', 'median') raises 'the file tally/a<LF>b.py at v0.4.0 cannot be read as Python source: SyntaxError(...)', with a raw line feed in the sentence. Off the path of an ordinary proof: a project's file name with a control character.",
+  "proposed_resolution": "In _the_definer, print every path read from the tree, and the dotted name built from it, through the judge's own _spoken (the version and tag helper of ORCH-1307), in all four sentences; one world in test_request_effects_finder with a file named with a line feed (a symlink for the mode sentence, a syntax error for the parse sentence), played twice, asserting the marked form and no raw line feed in the answer text; one row of proof_brown_breaks.json that prints {one} raw again and is held by that case.",
+  "packages": ["E4"],
+  "on_slice_path": false
+ }
+]

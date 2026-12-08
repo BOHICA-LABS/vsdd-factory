@@ -803,7 +803,9 @@ def test_usage(tmp_path, capsys):
 def test_no_record(tmp_path, capsys, monkeypatch):
     """No proof.json, no object, another proof's, a run record that is no
     object or one that parses but does not serve -- judge's degenerate
-    object, exit 2, no report printed."""
+    object, exit 2, no report printed; a nested run record the interpreter
+    parses -- the twin fifty deep, and the deep one where it parses -- is
+    read as a record: ok false, exit 1, its report printed (ORCH-1367)."""
     w, _mark = world1(tmp_path)
     gone = tmp_path / "gone"
     gone.mkdir()
@@ -856,16 +858,26 @@ def test_no_record(tmp_path, capsys, monkeypatch):
         assert printed.out == "", name
 
     # probes of the same class, measured on real records (WR-proof-brown-2):
-    # a budget no integer, and nesting deeper than the interpreter parses --
-    # run 0, ok false, exit 2, and nothing on standard output, whatever part
-    # of the reading the refusal comes from. The depth is built from the
-    # recursion limit, far above it: no case of this class bets on which
-    # interpreters' json parses how deep (widen-proof-brown-r2-C2-1)
-    depth = sys.getrecursionlimit() * 100
-    deep_run = '{"a":' * depth + "{}" + "}" * depth
+    # a budget no integer, and a record whose parse recurses -- run 0, ok
+    # false, exit 2, and nothing on standard output, whatever part of the
+    # reading the refusal comes from. THE PARSE'S REFUSAL IS HELD BY A
+    # STAND-IN (ORCH-1367): json's loads raises RecursionError for one
+    # marked text. No real depth is refused everywhere: a record a hundred
+    # times the recursion limit deep is parsed by 3.14 on a stack of 4 GiB
+    # (refused on the default eight MiB): measured here. The hosted run's
+    # log reads it parsed under CPython 3.15.2: read there, not played here
+    recursing = '{"the record": "whose parse recurses"}'
+    real_loads = json.loads
+
+    def loads(text, *args, **kwargs):
+        if text == recursing:
+            raise RecursionError("maximum recursion depth exceeded")
+        return real_loads(text, *args, **kwargs)
+
+    monkeypatch.setattr(json, "loads", loads)
     for name, raw, words in (("great", '{"agent_budget": 1e999}', "is no integer"),
                              ("endless", '{"agent_budget": Infinity}', "is no integer"),
-                             ("deeprun", deep_run, "does not parse")):
+                             ("recursing", recursing, "does not parse")):
         odd = tmp_path / name
         odd.mkdir()
         (odd / "proof.json").write_text(
@@ -878,23 +890,55 @@ def test_no_record(tmp_path, capsys, monkeypatch):
         printed = capsys.readouterr()
         assert printed.out == "", name
 
-    # a proof record nested deeper than any interpreter parses: the parse's
-    # own refusal, held on every interpreter -- the reader refuses with
-    # ``RecursionError`` (the class, asserted on the reader) and judge
-    # answers the degenerate object; the judged text is the sentence that
-    # differs by interpreter ("maximum recursion depth exceeded..." on
-    # 3.11, "Stack overflow (used ... kB)..." on 3.14) and is not pinned
-    # (widen-proof-brown-r2-C2-1)
-    deep = tmp_path / "deepproof"
-    deep.mkdir()
-    (deep / "proof.json").write_text(deep_run, encoding="utf-8")
-    with pytest.raises(RecursionError):
-        RC.read(deep)
-    answer = BC.judge(deep)
-    assert answer["run"] == 0 and answer["ok"] is False, answer
-    assert BC.main([str(deep)]) == 2
-    printed = capsys.readouterr()
-    assert printed.out == ""
+    # the real deep record, betting on no interpreter and no stack: whether
+    # this play's json parses the depth is read here. Refused, the answer
+    # is the degenerate one, as above; parsed, the judge reads a record that
+    # fails by its other checks: ok false, exit 1, its report printed,
+    # nothing raised. A twin fifty deep plays the parsed branch everywhere
+    depth = sys.getrecursionlimit() * 100
+    deep_run = '{"a":' * depth + "{}" + "}" * depth
+    fifty = '{"a":' * 50 + "{}" + "}" * 50
+    try:
+        real_loads(deep_run)
+        deep_parses = True
+    except RecursionError:
+        deep_parses = False
+    for name, raw, parses in (("deeprun", deep_run, deep_parses),
+                              ("fiftyrun", fifty, True)):
+        odd = tmp_path / name
+        odd.mkdir()
+        (odd / "proof.json").write_text(
+            json.dumps({"proof": "brown-ingest", "commit": "b" * 40}), encoding="utf-8")
+        (odd / "run.json").write_text(raw, encoding="utf-8")
+        answer = BC.judge(odd)
+        assert answer["ok"] is False, (name, answer["run"])
+        assert (answer["run"] != 0) is parses, (name, parses, answer["run"])
+        if not parses:
+            assert "does not parse" in answer["checks"][0]["text"], name
+        assert BC.main([str(odd)]) == (1 if parses else 2), (name, parses)
+        printed = capsys.readouterr()
+        assert (printed.out == "") is not parses, (name, parses)
+
+    # a proof record whose parse recurses: the reader refuses with
+    # ``RecursionError`` (the class, asserted on the reader: by the stand-in
+    # everywhere, by the real depth where this play refuses it) and judge
+    # answers the degenerate object, as it does for a record that parses
+    # and names no proof; the judged text differs by interpreter and is not
+    # pinned (widen-proof-brown-r2-C2-1, ORCH-1367)
+    for name, raw, refused in (("recursingproof", recursing, True),
+                               ("deepproof", deep_run, not deep_parses),
+                               ("fiftyproof", fifty, False)):
+        deep = tmp_path / name
+        deep.mkdir()
+        (deep / "proof.json").write_text(raw, encoding="utf-8")
+        if refused:
+            with pytest.raises(RecursionError):
+                RC.read(deep)
+        answer = BC.judge(deep)
+        assert answer["run"] == 0 and answer["ok"] is False, (name, answer["run"])
+        assert BC.main([str(deep)]) == 2, name
+        printed = capsys.readouterr()
+        assert printed.out == "", name
 
     # proof.json's own named values -- proof, commit and tier -- are
     # refused when present and no string: the report reads each as text on
@@ -3035,7 +3079,10 @@ def test_request_effects_forms(tmp_path, monkeypatch):
 def test_the_tag_is_the_formats_reading(tmp_path, monkeypatch):
     """(J7.4): the tag is the cycle's version by the project's tag format --
     ``release.tag_format``, ``v{version}`` where no configuration names one;
-    the version read as a ref (the format not applied) fails."""
+    the version read as a ref (the format not applied) fails. A version a
+    project's own run wrote -- a line feed, a backslash, a word past the
+    bound among its characters (ORCH-1307) -- stands in the sentence through
+    the judge's one helper: marked, cut, and named by its length."""
     root = _effects_project(tmp_path, "formats", {}, cycles=1)
     baseline_project.set_keys(root, "release", tag_format="release-{version}")
     _tagged(root, "release-0.5.0", {"tally/__init__.py": "",
@@ -3054,6 +3101,47 @@ def test_the_tag_is_the_formats_reading(tmp_path, monkeypatch):
                            "formats")
     assert answer["ok"] is True, answer["text"]
     assert "release-0.5.0" in answer["text"], answer["text"]
+    # ORCH-1307: the marked forms, twice played, one word each. The escape
+    # world's word holds a real escape sequence, so a marking that leaves it
+    # raw stands out; the long world's word holds a line feed near its
+    # start, so the cut arm's marking is measured too
+    for name, version, words, banned in (
+            ("marked-newline", "0.4.0\nx",
+             ("the tag v0.4.0\\nx of the version 0.4.0\\nx of the cycle c-1",),
+             ("\n",)),
+            ("marked-backslash", "0.4.0\\y",
+             ("the tag v0.4.0\\\\y of the version 0.4.0\\\\y of the cycle c-1",),
+             ("\n",)),
+            ("marked-escape", "0.4.0\x1b[31mx",
+             ("the tag v0.4.0\\x1b[31mx of the version 0.4.0\\x1b[31mx of the"
+              " cycle c-1",),
+             ("\n", "\x1b")),
+            ("marked-cut", "0.4.0" + "x" * 300,
+             ("[... 305 characters]", "[... 306 characters]"),
+             ("\n",)),
+            ("marked-cut-newline", "0.4.0\n" + "x" * 294,
+             ("the tag v0.4.0\\nx", "[... 300 characters]",
+              "[... 301 characters]"),
+             ("\n",))):
+        root = _effects_project(tmp_path, name, {}, cycles=1)
+        record = cycle_read(root, "c-1")
+        record["version"] = version
+        cycle_write(root, record)
+        _lay_scripts(monkeypatch, tmp_path,
+                     {**dict.fromkeys(EFFECTS, None),
+                      "brown-bare": [("feature", name, "session",
+                                      "/vsdd-factory:feature The change"
+                                      " intent=feature",
+                                      {"file": "tally/stats.py",
+                                       "defines": "median"})]})
+        answer = _played_twice(_effects_run(tmp_path, name, root, "brown-bare"),
+                               name)
+        assert answer["ok"] is False, (name, answer["text"])
+        assert "does not resolve" in answer["text"], (name, answer["text"])
+        for word in words:
+            assert word in answer["text"], (name, word, answer["text"])
+        for mark in banned:
+            assert mark not in answer["text"], (name, mark, answer["text"])
 
 
 def test_which_rows_the_check_reads(tmp_path, monkeypatch):
@@ -3170,7 +3258,10 @@ def test_request_effects_reader_answers(tmp_path, monkeypatch):
     exits otherwise, that runs past its bound or that leaves no answer
     fails, each with its own sentence; a file of a file form that does not
     parse as its kind is named; no line holds a word the project printed nor
-    the name of the temp folder, and the temp folder is gone."""
+    the name of the temp folder, and the temp folder is gone. A detached
+    sleeper of the fixture's own is sent no signal: its id is read from a
+    file and may name another process by then, so the test only waits,
+    bounded, for it to end by itself (ORCH-1422)."""
     # (a) the found module prints one line at import: met
     answer = _single_effect_case(
         tmp_path, monkeypatch, "prints-at-import", "brown-bare",
@@ -3357,7 +3448,8 @@ def test_request_effects_reader_answers(tmp_path, monkeypatch):
     # by the judge and is not waited for: the child answers at once under a
     # bound of 2 s while its detached sleeper runs 15; the play ends inside
     # the bound and a slack (the reader before (K3) waited on the streams the
-    # detached sleeper holds), and the test ends the sleeper by its pid
+    # detached sleeper holds), and the sleeper is left to end by itself: the
+    # test waits for its id to answer no more and sends it nothing
     pid_file = tmp_path / "detached-sleeper.pid"
     root = _effects_project(
         tmp_path, "detached-group",
@@ -3380,8 +3472,7 @@ def test_request_effects_reader_answers(tmp_path, monkeypatch):
     assert answer["ok"] is True, answer["text"]
     assert elapsed < 30.0, elapsed  # two plays: the bound and a slack, twice
     pid = int(pid_file.read_text(encoding="utf-8"))
-    os.kill(pid, 9)  # the fixture's own sleeper, ended by its pid
-    _pid_is_gone(pid)
+    _ends_by_itself(pid)  # the fixture's own sleeper: waited for, never signalled
     assert list(detached_temp.glob("pbr4-*")) == [], "the temp folder is gone"
     # (C2-3) a module whose import ends the child's own process by a signal:
     # the judge reads the signal out of the exit, played twice, the pair equal
@@ -3580,8 +3671,8 @@ def test_request_effects_reader_answers(tmp_path, monkeypatch):
     # (K3) the second case: a call that sleeps past the bound beside a
     # process of its own session. The child is ended at the bound; the
     # detached sleeper is waited for by no one; both plays answer 'ran past
-    # its bound' inside the bound and a slack, and the test ends each
-    # sleeper by its pid
+    # its bound' inside the bound and a slack, and each sleeper is left to
+    # end by itself: the test waits for its id and sends it nothing
     pid_file = tmp_path / "timed-detached-sleeper.pids"
     root = _effects_project(
         tmp_path, "detached-past-bound",
@@ -3606,8 +3697,7 @@ def test_request_effects_reader_answers(tmp_path, monkeypatch):
     assert elapsed < 2 * (2 + 5), elapsed  # both plays: the bound and 5 s, twice
     for pid in [int(word) for word in
                 pid_file.read_text(encoding="utf-8").split()]:
-        os.kill(pid, 9)  # the fixture's own sleepers, ended by their pids
-        _pid_is_gone(pid)
+        _ends_by_itself(pid)  # waited for, never signalled
     assert list(timed_temp.glob("pbr4-*")) == [], "the temp folder is gone"
 
 
@@ -3622,6 +3712,27 @@ def _pid_is_gone(pid: int) -> None:
             return
         time.sleep(0.1)
     raise AssertionError(f"the process {pid} outlived the judge")
+
+
+def _ends_by_itself(pid: int, seconds: float = 25.0) -> None:
+    """A detached sleeper of the fixture's own is left to end by itself
+    (ORCH-1422): its id was read from a file, and the number may have been
+    given to another process since the sleeper was born, so no signal goes
+    to it. The id is probed with signal 0 alone, for the sleeper's fifteen
+    seconds and a margin; the test fails with the id named where it still
+    answers, and sends nothing. An id that answers 'not permitted' names a
+    process of another user: the sleeper, which is this user's, is gone."""
+    import time
+
+    end = time.monotonic() + seconds
+    while time.monotonic() < end:
+        try:
+            os.kill(pid, 0)
+        except (ProcessLookupError, PermissionError):
+            return
+        time.sleep(0.1)
+    raise AssertionError(f"the detached sleeper {pid} still answers after "
+                         f"{seconds} seconds; nothing was sent to it")
 
 
 def _sleeper_source(pid_file: Path, sleep_seconds: int) -> str:
@@ -3778,7 +3889,7 @@ def test_request_effects_answer_scrutiny(tmp_path, monkeypatch):
     # renames it onto the answer's place, so the racer's answer is known to
     # stand before the child ends and the case hangs on no machine's speed
     # (reading (a): a test whose answer a timing decides is no test). The
-    # racer is ended by its pid at the test's end.
+    # racer ends by itself; the test waits, bounded, for its id to be gone.
     pid_file = tmp_path / "racer.pid"
     racer_source = ("import sys\n"
                     "side = sys.argv[1]\n"
@@ -3804,10 +3915,9 @@ def test_request_effects_answer_scrutiny(tmp_path, monkeypatch):
         {"tally/__init__.py": "", "tally/m.py": racer_module})
     assert answer["ok"] is True, answer["text"]
     born = int(pid_file.read_text(encoding="utf-8"))
-    try:
-        os.kill(born, 9)  # the racer of this case, ended by its pid
-    except ProcessLookupError:
-        pass
+    # the racer ended by itself -- it writes one file and exits (ORCH-1308):
+    # no signal goes to an id the test has not held; the test waits,
+    # bounded, for the id to be gone and fails if it is not
     _pid_is_gone(born)
     # the world b14: a link at the answer's path naming a file of the
     # module's own -- no regular file by its own lstat, no answer
@@ -3919,14 +4029,36 @@ def test_request_effects_answer_scrutiny(tmp_path, monkeypatch):
          "tally/m.py": "import os, sys\nos.mkfifo(sys.argv[1])\nos._exit(0)\n"})
     assert answer["ok"] is False, answer["text"]
     assert answer["text"].startswith("the child left no answer ("), answer["text"]
-    # a parse that recurses past the interpreter's limit -- 200,000 nested
-    # brackets -- is still the child leaving no answer, said word for word
-    # and with no text of the refused answer in the sentence (r6-C1-6)
-    answer = _single_effect_case(
-        tmp_path, monkeypatch, "deeply-nested-answer", "brown-bare",
-        *_writes_answer("deeply-nested-answer", "[" * 200000))
+    # a parse that recurses past what the interpreter reads is still the
+    # child leaving no answer, said word for word and with no text of the
+    # refused answer in the sentence (r6-C1-6). THE RECURSION IS A STAND-IN
+    # (ORCH-1367): json's loads raises RecursionError for the answer's own
+    # text, 200,000 open brackets -- 3.14 on a large stack reads those to
+    # their end and refuses them as no JSON, which is another sentence
+    deep_answer = "[" * 200000
+    real_loads = json.loads
+
+    def loads(text, *args, **kwargs):
+        if text == deep_answer:
+            raise RecursionError("maximum recursion depth exceeded")
+        return real_loads(text, *args, **kwargs)
+
+    with monkeypatch.context() as recursing:
+        recursing.setattr(json, "loads", loads)
+        answer = _single_effect_case(
+            tmp_path, monkeypatch, "deeply-nested-answer", "brown-bare",
+            *_writes_answer("deeply-nested-answer", deep_answer))
     assert answer["ok"] is False, answer["text"]
     assert answer["text"].startswith("the child left no answer ("), answer["text"]
+    # the same answer under the real parse, betting on no interpreter and no
+    # stack: no answer whichever way the parse refuses it, and no bracket of
+    # the answer in the sentence
+    answer = _single_effect_case(
+        tmp_path, monkeypatch, "deeply-nested-real-parse", "brown-bare",
+        *_writes_answer("deeply-nested-real-parse", deep_answer))
+    assert answer["ok"] is False, answer["text"]
+    assert answer["text"].startswith("the child left no answer"), answer["text"]
+    assert "[" not in answer["text"], answer["text"][:200]
     # bytes that are no UTF-8 are no answer either, and the refusal names
     # no byte of what stood there (r6-C1-6)
     answer = _single_effect_case(
@@ -3940,10 +4072,13 @@ def test_request_effects_answer_scrutiny(tmp_path, monkeypatch):
     assert answer["ok"] is False, answer["text"]
     assert answer["text"].startswith("the child left no answer ("), answer["text"]
     # a sha256 repository's show-ref answers sixty-four hex: no forty-hex
-    # commit, so the tag does not resolve -- with the forty-hex test out the
-    # long digest is mistaken for the tag's commit and the case reads met
-    # (r6-C1-4). The state stays in the sha1 project: the member carries the
-    # tag, and the judge reads the tag where the member's row names it.
+    # commit, so the tag does not resolve -- with the show-ref forty-hex
+    # test out, the peel's own forty-hex test refuses the long digest and
+    # the case answers 'git rev-parse of the tag v0.4.0 refused:' (measured,
+    # r6-C1-4); it reads met only with both forty-hex tests out
+    # (r7-tag-hex-peel-out). The state stays in the sha1 project: the member
+    # carries the tag, and the judge reads the tag where the member's row
+    # names it.
     root = _effects_project(tmp_path, "tag-sha256", {}, cycles=1)
     api = root / "repos" / "api"
     api.mkdir(parents=True)
@@ -3967,14 +4102,15 @@ def test_request_effects_answer_scrutiny(tmp_path, monkeypatch):
                                         "brown-hub"), "tag-sha256")
     assert answer["ok"] is False, answer["text"]
     assert "does not resolve" in answer["text"], answer["text"]
-    # the two guards no e2e world reaches, aimed straight at
-    # _the_childs_answer with the lstat's answer given: at a link only
-    # O_NOFOLLOW refuses, and only the check after the read refuses a file
-    # that grew past the bound (r6-C1-4)
+    # the guards no e2e world reaches, aimed straight at _the_childs_answer
+    # with the lstat's answer given: at a link only O_NOFOLLOW refuses, and
+    # only the check after the read refuses a file that grew past the bound
+    # (r6-C1-4)
     import stat
 
     small_regular = os.stat_result((stat.S_IFREG | 0o644, 2, 3, 1, 0, 0,
                                     32, 0, 0, 0))
+    real_lstat = os.lstat
     monkeypatch.setattr(os, "lstat", lambda path: small_regular)
     plain = tmp_path / "plain-answer.json"
     plain.write_text('{"kind": "returned", "value": 2}', encoding="utf-8")
@@ -3991,12 +4127,71 @@ def test_request_effects_answer_scrutiny(tmp_path, monkeypatch):
     grown.write_bytes(body + b" " * (BC._ANSWER_BOUND + 8 - len(body)))
     with pytest.raises(BC._EffectFail):  # the check after the read alone
         BC._the_childs_answer(grown)
-    # the same oversized file with the lstat's answer given as a small
-    # regular file: the bound at the lstat holds nothing here -- the size
-    # asked after the read alone refuses
-    monkeypatch.setattr(os, "lstat", lambda path: small_regular)
-    with pytest.raises(BC._EffectFail):
-        BC._the_childs_answer(grown)
+    # the case the rider names (widen-proof-brown-r6-C2-1): a file that grew
+    # past the bound BETWEEN the judge's own lstat and its read -- the real
+    # lstat answers while the file is still small, the file is grown before
+    # it comes back, and only the size asked after the read refuses it
+    grows = tmp_path / "grown-between-lstat-and-read.json"
+    grows.write_bytes(body)
+
+    def grew_between(path):
+        found = real_lstat(path)
+        grows.write_bytes(body + b" " * (BC._ANSWER_BOUND + 8 - len(body)))
+        return found
+
+    monkeypatch.setattr(os, "lstat", grew_between)
+    with pytest.raises(BC._EffectFail) as grown_later:
+        BC._the_childs_answer(grows)
+    assert "the child left no answer" in str(grown_later.value), \
+        grown_later.value
+    # and the bound at the lstat itself, alone: the real lstat answers the
+    # oversized file and the read is shut -- os.open is made to fail the
+    # test should the code reach it -- so the refusal measured here is the
+    # size asked at the lstat, before any read (widen-proof-brown-r6-C2-1)
+    monkeypatch.setattr(os, "lstat", real_lstat)
+
+    def no_read(*parts, **named):
+        raise AssertionError("the read was reached: no refusal at the lstat")
+
+    with monkeypatch.context() as shut:
+        shut.setattr(os, "open", no_read)
+        with pytest.raises(BC._EffectFail):  # the bound at the lstat alone
+            BC._the_childs_answer(grown)
+    # a returned value of the shape the child's own travelling refuses is no
+    # answer of the child's (widen-proof-brown-r6-C2-2): an answer the
+    # project's module wrote directly, lists nested past the child's depth
+    # bound -- N of 101, 990 and 50,000, the report's worlds -- reads 'the
+    # child left no answer' word for word, where the mark read 'not
+    # measurable: RecursionError' at 990 and past it
+    for name, depth in (("value-depth-101", 101), ("value-depth-990", 990),
+                        ("value-depth-50000", 50000)):
+        deep = "[" * depth + "2" + "]" * depth
+        answer = _single_effect_case(
+            tmp_path, monkeypatch, name, "brown-bare",
+            *_writes_answer(name,
+                            '{"kind": "returned", "value": ' + deep + "}"))
+        assert answer["ok"] is False, (name, answer["text"])
+        assert answer["text"].startswith("the child left no answer ("), \
+            (name, answer["text"])
+    # the walker, aimed straight at the shape (widen-proof-brown-r6-C2-2):
+    # the depth the child's travelling admits, a value of a wrong kind
+    # inside a list, a key that is no str, and the rider's dict in a list in
+    # a dict
+    deep100 = 2
+    for _ in range(100):
+        deep100 = [deep100]
+    deep101 = [deep100]  # one past the child's bound
+    assert BC._the_value_travels(deep100) is True
+    assert BC._the_value_travels(deep101) is False
+    assert BC._the_value_travels({"a": [{"b": 2}]}) is True
+    assert BC._an_answers_shape({"kind": "returned", "value": deep100}) is True
+    assert BC._an_answers_shape({"kind": "returned", "value": deep101}) is False
+    assert BC._an_answers_shape({"kind": "returned", "value": [2, (3,)]}) \
+        is False
+    assert BC._an_answers_shape({"kind": "returned", "value": [{2: 3}]}) \
+        is False
+    assert BC._an_answers_shape({"kind": "returned", "value": 2}) is True
+    assert BC._an_answers_shape({"kind": "returned"}) is True
 
 
 def test_request_effects_exact_type(tmp_path, monkeypatch):
@@ -4305,6 +4500,109 @@ def test_request_effects_tag_ref(tmp_path, monkeypatch):
                             "call": "median([1, 2, 3])", "equals": 2})
     assert answer["ok"] is False, answer["text"]
     assert "no file under tally/" in answer["text"], answer["text"]
+    # the replacement-ref ruling (widen-proof-brown-r6-C1-1): the judge
+    # reads the released tree as the tag's own objects hold it and follows
+    # no replacement ref -- in both directions. THE MIRROR: the tag's own
+    # tree does not hold the effect and a replacement ref shows a tree that
+    # does; each form reads not met, on the tag's own tree. The replacement
+    # is laid on the tagged commit, on the annotated tag's object, on the
+    # root tree, on the subtree tally and on the blob of tally/m.py.
+    good_files = {"tally/m.py": MET_BODY,
+                  "tally/keeper.py": "def hold():\n    return 2\n",
+                  "tally/stats.py": "def median(values):\n    return 2\n"}
+    file_form = {"file": "tally/keeper.py", "defines": "hold"}
+    finder_form = {"under": "tally", "find": "median",
+                   "call": "median([1, 2, 3])", "equals": 2}
+
+    def two_trees(name, tagged_files, other_files, other_removed=()):
+        """A repository of two commits: the first tagged v0.4.0, the second
+        at the head; ``other_removed`` names tagged files the second commit
+        removes."""
+        root = _effects_repo(tmp_path, name, tagged_files)
+        for rel in other_removed:
+            _git(root, "rm", "-q", "--", rel)
+        for rel, text in other_files.items():
+            (Path(root) / rel).write_text(text, encoding="utf-8")
+            _git(root, "add", "--", rel)
+        _git(root, "commit", "-qm", f"the other tree of {name}")
+        return root
+
+    def mirror_not_met(name, root, effect, sentence):
+        answer = judged(name, root, effect=effect)
+        assert answer["ok"] is False, (name, answer["text"])
+        assert sentence in answer["text"], (name, answer["text"])
+
+    def forward_met(name, root, effect, sentence):
+        answer = judged(name, root, effect=effect)
+        assert answer["ok"] is True, (name, answer["text"])
+        assert sentence in answer["text"], (name, answer["text"])
+
+    root = two_trees("tag-mirror-commit", not_files, good_files)
+    _git(root, "replace", _git(root, "rev-parse", "HEAD~1"),
+         _git(root, "rev-parse", "HEAD"))
+    mirror_not_met("tag-mirror-commit-call", root, _EQ2,
+                   "returned 5, not 2")
+    mirror_not_met("tag-mirror-commit-file", root, file_form,
+                   "the tag v0.4.0 holds no tally/keeper.py")
+    mirror_not_met("tag-mirror-commit-finder", root, finder_form,
+                   "no file under tally/ at v0.4.0 defines the plain def median")
+    # the annotated tag's object replaced by a decoy tag object that points
+    # at the good commit
+    root = two_trees("tag-mirror-obj", not_files, good_files)
+    _git(root, "tag", "-d", "v0.4.0")
+    _git(root, "-c", "user.name=The Releaser", "-c", "user.email=r@example",
+         "tag", "-a", "-m", "the release", "v0.4.0", "HEAD~1")
+    _git(root, "-c", "user.name=The Releaser", "-c", "user.email=r@example",
+         "tag", "-a", "-m", "the decoy release", "vdecoy", "HEAD")
+    _git(root, "replace", _git(root, "rev-parse", "v0.4.0"),
+         _git(root, "rev-parse", "vdecoy"))
+    mirror_not_met("tag-mirror-obj-call", root, _EQ2, "returned 5, not 2")
+    mirror_not_met("tag-mirror-obj-file", root, file_form,
+                   "the tag v0.4.0 holds no tally/keeper.py")
+    mirror_not_met("tag-mirror-obj-finder", root, finder_form,
+                   "no file under tally/ at v0.4.0 defines the plain def median")
+    # the root tree of the tagged commit replaced by the good tree
+    root = two_trees("tag-mirror-tree", not_files, good_files)
+    _git(root, "replace", _git(root, "rev-parse", "HEAD~1^{tree}"),
+         _git(root, "rev-parse", "HEAD^{tree}"))
+    mirror_not_met("tag-mirror-tree-call", root, _EQ2, "returned 5, not 2")
+    mirror_not_met("tag-mirror-tree-file", root, file_form,
+                   "the tag v0.4.0 holds no tally/keeper.py")
+    mirror_not_met("tag-mirror-tree-finder", root, finder_form,
+                   "no file under tally/ at v0.4.0 defines the plain def median")
+    # the subtree tally, and the blob of tally/m.py, each replaced
+    root = two_trees("tag-mirror-subtree", not_files, good_files)
+    _git(root, "replace", _git(root, "rev-parse", "HEAD~1:tally"),
+         _git(root, "rev-parse", "HEAD:tally"))
+    mirror_not_met("tag-mirror-subtree-call", root, _EQ2, "returned 5, not 2")
+    root = two_trees("tag-mirror-blob", not_files, good_files)
+    _git(root, "replace", _git(root, "rev-parse", "HEAD~1:tally/m.py"),
+         _git(root, "rev-parse", "HEAD:tally/m.py"))
+    mirror_not_met("tag-mirror-blob-call", root, _EQ2, "returned 5, not 2")
+    # THE FORWARD DIRECTION: the tag's own tree holds the effect and the
+    # replacement ref lays the other commit's objects over the tag's own --
+    # the tagged tree, its tally subtree, its tally/m.py blob -- so a judge
+    # that followed the replacement would read the other commit's f, no
+    # tally/keeper.py and no median (the other commit removed
+    # tally/keeper.py and tally/stats.py): each form reads met, on the
+    # tag's own tree
+    root = two_trees("tag-fwd-tree", good_files, not_files,
+                     other_removed=("tally/keeper.py", "tally/stats.py"))
+    _git(root, "replace", _git(root, "rev-parse", "HEAD~1^{tree}"),
+         _git(root, "rev-parse", "HEAD^{tree}"))
+    forward_met("tag-fwd-tree-call", root, _EQ2, "returned 2")
+    forward_met("tag-fwd-tree-file", root, file_form,
+                "defines the plain def hold")
+    forward_met("tag-fwd-tree-finder", root, finder_form, "returned 2")
+    root = two_trees("tag-fwd-subtree", good_files, not_files,
+                     other_removed=("tally/keeper.py", "tally/stats.py"))
+    _git(root, "replace", _git(root, "rev-parse", "HEAD~1:tally"),
+         _git(root, "rev-parse", "HEAD:tally"))
+    forward_met("tag-fwd-subtree-call", root, _EQ2, "returned 2")
+    root = two_trees("tag-fwd-blob", good_files, not_files)
+    _git(root, "replace", _git(root, "rev-parse", "HEAD~1:tally/m.py"),
+         _git(root, "rev-parse", "HEAD:tally/m.py"))
+    forward_met("tag-fwd-blob-call", root, _EQ2, "returned 2")
 
 
 def test_request_effects_finder(tmp_path, monkeypatch):
@@ -4313,8 +4611,9 @@ def test_request_effects_finder(tmp_path, monkeypatch):
     files, the folder, the name and the tag; a method, an `async def`, a
     nested def, a name bound by assignment or by import is no definer; a file
     that cannot be read as Python source fails whatever the definer beside it
-    holds; a path part that is no identifier fails and is said; the tag
-    decides, not the branch's head."""
+    holds; a path part that is no identifier fails and is said; a file named
+    with a line feed is named through the judge's one marking helper
+    (co-final-product-231-C1-2); the tag decides, not the branch's head."""
     under = {"under": "tally", "find": "median", "call": "median([1, 2, 3])",
              "equals": 2}
 
@@ -4438,6 +4737,34 @@ def test_request_effects_finder(tmp_path, monkeypatch):
         assert answer["ok"] is False, answer["text"]
         assert "tally/alias.py" in answer["text"] and "120000" in answer["text"], \
             answer["text"]
+    # a file named with a line feed reaches the sentences whole (the tree is
+    # listed with -z) and stands in them through the marking helper
+    # (co-final-product-231-C1-2): a syntax error for the parse sentence, a
+    # link for the mode sentence -- each played twice, no raw line feed in
+    # the answer
+    answer = case("lf-named-parse", {"tally/__init__.py": "",
+                                     "tally/stats.py": STATS_MET,
+                                     "tally/a\nb.py": "def median(:\n"},
+                  words=("the file tally/a\\nb.py at v0.4.0 cannot be read as"
+                         " Python source",))
+    assert "\n" not in answer["text"], answer["text"]
+    root = _effects_project(tmp_path, "lf-named-link",
+                            {"tally/__init__.py": "",
+                             "tally/stats.py": STATS_MET})
+    (Path(root) / "tally" / "a\nb.py").symlink_to("stats.py")
+    _git(root, "add", "--", "tally/a\nb.py")
+    _git(root, "commit", "-qm", "the link named with a line feed")
+    _git(root, "tag", "-f", "v0.4.0")
+    _lay_scripts(monkeypatch, tmp_path,
+                 {**dict.fromkeys(EFFECTS, None),
+                  "brown-import": [("import", "import", "terminal",
+                                    "vsdd import --auto-allow extended", under)]})
+    answer = _played_twice(_effects_run(tmp_path, "lf-named-link", root,
+                                        "brown-import"), "lf-named-link")
+    assert answer["ok"] is False, answer["text"]
+    assert ("the entry tally/a\\nb.py at v0.4.0 is a 120000 entry"
+            in answer["text"]), answer["text"]
+    assert "\n" not in answer["text"], answer["text"]
     # a path part that is no identifier: failed and said
     case("odd-folder", {"tally/__init__.py": "", "tally/my-pkg/helper.py":
                         "def median(values):\n    return 2\n"},

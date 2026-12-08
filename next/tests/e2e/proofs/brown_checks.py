@@ -82,6 +82,8 @@ GROUP = "brown"
 LINT_SECONDS = 120  # 4.4: the lint run the check itself may make
 _STOP_DETAIL_CHARS = 300  # (J4): the stop's detail is read, cut at 300
 _STOP_DETAIL_MARK = " [...]"
+_SPOKEN_CHARS = 96  # ORCH-1307: a version or a tag's name is cut at 96
+_SPOKEN_MARK = " [... {} characters]"
 _HEXDIGITS = re.compile(r"[0-9a-f]{40}\Z")
 _ROUND = re.compile(r"gate-r(\d+)\Z")
 
@@ -1439,6 +1441,20 @@ def _the_cycle_for(root, entry: dict, proof: str) -> dict:
     return found[index]
 
 
+def _spoken(word: str) -> str:
+    """A word a project's own run wrote -- a cycle's version, a tag's name
+    or a tag format -- as a sentence carries it (ORCH-1307): every
+    character that cannot be printed stands in repr's marked form, and a
+    word past the bound is cut with its length said. The word decides the
+    ref git is asked for; only the sentence that names it is marked, so two
+    plays of one tree still answer one line, and whoever reads a proof reads
+    no line a project's word could break."""
+    word = str(word)
+    if len(word) > _SPOKEN_CHARS:
+        return repr(word[:_SPOKEN_CHARS])[1:-1] + _SPOKEN_MARK.format(len(word))
+    return repr(word)[1:-1]
+
+
 def _the_tags_commit(repo: Path, tag: str) -> str:
     """The commit the release tag names, read by the tag's exact ref path
     (ORCH-1089, ruling (L8)): ``git show-ref --verify --hash`` of
@@ -1456,12 +1472,12 @@ def _the_tags_commit(repo: Path, tag: str) -> str:
     name = shown.stdout.decode("utf-8", "replace").strip()
     err = shown.stderr.decode("utf-8", "replace")
     if shown.returncode == 1 or "not a valid ref" in err:
-        raise _EffectFail(f"the tag {tag} does not resolve")
+        raise _EffectFail(f"the tag {_spoken(tag)} does not resolve")
     if shown.returncode != 0:
-        raise _EffectFail(f"git show-ref of the tag {tag} refused: "
+        raise _EffectFail(f"git show-ref of the tag {_spoken(tag)} refused: "
                           f"{err.strip()[:120]}")
     if not _HEXDIGITS.match(name):
-        raise _EffectFail(f"the tag {tag} does not resolve")
+        raise _EffectFail(f"the tag {_spoken(tag)} does not resolve")
     peeled = subprocess.run(
         ["git", "--no-replace-objects", "rev-parse", "--verify", "--quiet",
          f"{name}^{{commit}}"], cwd=repo, capture_output=True)
@@ -1472,8 +1488,9 @@ def _the_tags_commit(repo: Path, tag: str) -> str:
             # the tag names a tree or a blob: no commit peels from it, and
             # the answer goes through _the_tag's own sentence -- the hex is
             # what git is handed, never a word of the sentence
-            raise _EffectFail(f"the tag {tag} does not resolve")
-        raise _EffectFail(f"git rev-parse of the tag {tag} refused: {peel_err}")
+            raise _EffectFail(f"the tag {_spoken(tag)} does not resolve")
+        raise _EffectFail(f"git rev-parse of the tag {_spoken(tag)} refused: "
+                          f"{peel_err}")
     return commit
 
 
@@ -1494,7 +1511,8 @@ def _the_tag(repo: Path, root, cycle: dict, proof: str, member: str = "") -> str
     except _EffectFail as exc:
         if "does not resolve" not in str(exc):
             raise
-        raise _EffectFail(f"the tag {tag} of the version {version} of the cycle "
+        raise _EffectFail(f"the tag {_spoken(tag)} of the version "
+                          f"{_spoken(version)} of the cycle "
                           f"{cycle.get('id', '?')} of {proof} does not resolve") from None
     return tag
 
@@ -1578,7 +1596,7 @@ def _blob_of(repo: Path, tag: str, path: str) -> bytes:
     done = subprocess.run(["git", "--no-replace-objects", "show",
                            f"{commit}:{path}"], cwd=repo, capture_output=True)
     if done.returncode != 0:
-        raise _EffectFail(f"the tag {tag} holds no {path}")
+        raise _EffectFail(f"the tag {_spoken(tag)} holds no {path}")
     return done.stdout
 
 
@@ -1596,7 +1614,7 @@ def _the_definer(repo: Path, tag: str, under: str, find: str) -> str:
                            "-z", _the_tags_commit(repo, tag), "--", under],
                           cwd=repo, capture_output=True)
     if done.returncode != 0:
-        raise _EffectFail(f"git ls-tree {tag} -- {under} refused: "
+        raise _EffectFail(f"git ls-tree {_spoken(tag)} -- {under} refused: "
                           f"{done.stderr.decode(errors='replace').strip()[:120]}")
     modes: dict[str, str] = {}
     for chunk in done.stdout.split(b"\0"):
@@ -1609,29 +1627,32 @@ def _the_definer(repo: Path, tag: str, under: str, find: str) -> str:
     definers: list[str] = []
     for one in paths:
         if modes[one] not in ("100644", "100755"):
-            raise _EffectFail(f"the entry {one} at {tag} is a {modes[one]} entry, "
+            raise _EffectFail(f"the entry {_spoken(one)} at {_spoken(tag)} is a "
+                              f"{modes[one]} entry, "
                               "no readable Python source")
         blob = _blob_of(repo, tag, one)
         try:
             tree = ast.parse(blob)
         except Exception as exc:  # a syntax error, bytes no UTF-8, a null byte
-            raise _EffectFail(f"the file {one} at {tag} cannot be read as "
-                              f"Python source: {exc!r}") from exc
+            raise _EffectFail(f"the file {_spoken(one)} at {_spoken(tag)} cannot "
+                              f"be read as Python source: {exc!r}") from exc
         if _defines_plain(tree, find):
             definers.append(one)
     if not definers:
-        raise _EffectFail(f"no file under {under}/ at {tag} defines the plain "
-                          f"def {find}")
+        raise _EffectFail(f"no file under {under}/ at {_spoken(tag)} defines the "
+                          f"plain def {find}")
     if len(definers) > 1:
-        raise _EffectFail(f"{len(definers)} files under {under}/ at {tag} define "
-                          f"{find}: " + ", ".join(definers))
+        raise _EffectFail(f"{len(definers)} files under {under}/ at "
+                          f"{_spoken(tag)} define "
+                          f"{find}: "
+                          + ", ".join(_spoken(one) for one in definers))
     dotted = definers[0][:-len(".py")].replace("/", ".")
     if dotted.endswith(".__init__"):
         dotted = dotted[:-len(".__init__")]
     for part in dotted.split("."):
         if not part.isidentifier():
-            raise _EffectFail(f"the module {dotted} at {tag} is no dotted name "
-                              "of identifiers")
+            raise _EffectFail(f"the module {_spoken(dotted)} at {_spoken(tag)} is "
+                              "no dotted name of identifiers")
     return dotted
 
 
@@ -1667,13 +1688,17 @@ _ANSWER_BOUND = 1024 * 1024
 def _an_answers_shape(answer: dict) -> bool:
     """The answer's own shape ((L2) (b)): ``kind`` one of the four the
     child writes; ``class`` and ``message`` strings and ``bases`` a list of
-    str where the kind is ``raised``; ``value`` only beside ``returned``.
+    str where the kind is ``raised``; ``value`` only beside ``returned``,
+    and there the shape the child's own travelling admits (widen-proof-
+    brown-r6-C2-2), walked before the scrub or any comparison reads it.
     An answer of another shape is no answer of the child's; a key of
     another name -- ``not_of_message``, say -- is read by no one."""
     if answer.get("kind") not in ("import", "raised", "returned", "unreadable"):
         return False
     if "value" in answer and answer.get("kind") != "returned":
         return False
+    if answer.get("kind") == "returned":
+        return _the_value_travels(answer.get("value"))
     if answer.get("kind") == "raised":
         if not (isinstance(answer.get("class"), str)
                 and isinstance(answer.get("message"), str)):
@@ -1681,6 +1706,33 @@ def _an_answers_shape(answer: dict) -> bool:
         bases = answer.get("bases")
         if not (isinstance(bases, list)
                 and all(isinstance(one, str) for one in bases)):
+            return False
+    return True
+
+
+def _the_value_travels(value) -> bool:
+    """Whether a returned value is of the shape the child's own travelling
+    admits (widen-proof-brown-r6-C2-2): None, bool, int, float and str by
+    their exact type, lists and dicts with str keys, nested a hundred deep
+    at the most -- the child's ``_traveling`` depth bound. Walked with an
+    explicit stack, before the scrub or any comparison reads the answer:
+    a value nested past the interpreter's own depth recurses the reading,
+    and an answer of another shape is no answer of the child's, said word
+    for word. The answer came from the parse, so no value holds itself."""
+    stack = [(value, 0)]
+    while stack:
+        one, depth = stack.pop()
+        if depth > 100:
+            return False
+        if one is None or type(one) in (bool, int, float, str):
+            continue
+        if type(one) is list:
+            stack.extend((child, depth + 1) for child in one)
+        elif type(one) is dict:
+            if any(type(key) is not str for key in one):
+                return False
+            stack.extend((child, depth + 1) for child in one.values())
+        else:
             return False
     return True
 
@@ -1756,15 +1808,16 @@ def _the_answer(repo: Path, root, tag: str, module: str, effect: dict) -> dict:
              "-o", str(export_root / "tag.tar")],
             cwd=repo, capture_output=True, text=True)
         if done.returncode != 0:
-            raise _EffectFail(f"git archive {tag} refused: {done.stderr.strip()[:120]}")
+            raise _EffectFail(f"git archive {_spoken(tag)} refused: "
+                              f"{done.stderr.strip()[:120]}")
         with tarfile.open(export_root / "tag.tar") as tar:
             try:
                 tar.extractall(export, filter="data")
             except TypeError:  # Python 3.11: the filter keyword is not there
                 tar.extractall(export)
             except (tarfile.TarError, OSError) as exc:  # an absolute link, say
-                raise _EffectFail(f"the tree of {tag} cannot be exported: "
-                                  f"{exc!r}") from exc
+                raise _EffectFail(f"the tree of {_spoken(tag)} cannot be "
+                                  f"exported: {exc!r}") from exc
         answer_path = export_root / "answer.json"
         try:
             child = subprocess.Popen(
@@ -1811,22 +1864,23 @@ def _effect_file_met(repo: Path, tag: str, effect: dict) -> tuple[bool, str]:
         try:
             tree = ast.parse(blob)
         except Exception as exc:
-            raise _EffectFail(f"the file {path} at {tag} cannot be read as "
-                              f"Python source: {exc!r}") from exc
+            raise _EffectFail(f"the file {path} at {_spoken(tag)} cannot be read "
+                              f"as Python source: {exc!r}") from exc
         name = str(effect["defines"])
         if _defines_plain(tree, name):
-            return True, f"the file {path} at {tag} defines the plain def {name}"
+            return True, (f"the file {path} at {_spoken(tag)} defines the plain "
+                          f"def {name}")
         tops = [node.name for node in tree.body
                 if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))]
-        return False, (f"the file {path} at {tag} holds {tops} in its module body, "
-                       f"not the plain def {name}")
+        return False, (f"the file {path} at {_spoken(tag)} holds {tops} in its "
+                       f"module body, not the plain def {name}")
     import tomllib
 
     try:
         data = tomllib.load(BytesIO(blob))
     except Exception as exc:
-        raise _EffectFail(f"the file {path} at {tag} cannot be read as TOML: "
-                          f"{exc!r}") from exc
+        raise _EffectFail(f"the file {path} at {_spoken(tag)} cannot be read as "
+                          f"TOML: {exc!r}") from exc
     table = str(effect.get("table", ""))
     for part in table.split("."):
         data = data.get(part) if isinstance(data, dict) else None
@@ -1835,9 +1889,11 @@ def _effect_file_met(repo: Path, tag: str, effect: dict) -> tuple[bool, str]:
     wanted = effect.get("value")
     met = data == wanted or (isinstance(data, dict)
                              and any(one == wanted for one in data.values()))
-    return met, (f"the file {path} at {tag} holds no {wanted!r} under {table}"
+    return met, (f"the file {path} at {_spoken(tag)} holds no {wanted!r} under "
+                 f"{table}"
                  if not met else
-                 f"the file {path} at {tag} holds the value under {table}")
+                 f"the file {path} at {_spoken(tag)} holds the value under "
+                 f"{table}")
 
 
 def _the_comparators_message(expression: str):
@@ -1887,12 +1943,13 @@ def _effect_call_met(repo: Path, root, tag: str, effect: dict) -> tuple[bool, st
     call = str(effect.get("call", ""))
     answer = _the_answer(repo, root, tag, module, effect)
     if answer.get("kind") == "import":
-        raise _EffectFail(f"the module {module} cannot be imported at {tag}: "
+        raise _EffectFail(f"the module {module} cannot be imported at "
+                          f"{_spoken(tag)}: "
                           f"{answer.get('class')}: {answer.get('message')}")
     raised_class = str(answer.get("class", ""))
     bases = ", ".join(str(one) for one in answer.get("bases") or [])
     message = str(answer.get("message", ""))
-    where = f"the call {call} of {module} at {tag}"
+    where = f"the call {call} of {module} at {_spoken(tag)}"
     if answer.get("kind") == "unreadable":
         # The check fails before any comparison, naming the type and never
         # the repr: a default repr carries the object's address, and two

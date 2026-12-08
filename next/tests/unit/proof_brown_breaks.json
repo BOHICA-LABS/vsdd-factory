@@ -682,7 +682,7 @@
  {
   "id": "pbr4-effect-silent-skip",
   "file": "next/tests/e2e/proofs/brown_checks.py",
-  "old": "        except Exception as exc:  # a syntax error, bytes no UTF-8, a null byte\n            raise _EffectFail(f\"the file {one} at {tag} cannot be read as \"\n                              f\"Python source: {exc!r}\") from exc",
+  "old": "        except Exception as exc:  # a syntax error, bytes no UTF-8, a null byte\n            raise _EffectFail(f\"the file {_spoken(one)} at {_spoken(tag)} cannot \"\n                              f\"be read as Python source: {exc!r}\") from exc",
   "new": "        except Exception:  # a syntax error, bytes no UTF-8, a null byte\n            continue",
   "tests": [
    "tests/unit/test_proof_brown_checks.py::test_request_effects_finder",
@@ -738,7 +738,7 @@
   "tests": [
    "tests/unit/test_proof_brown_checks.py::test_the_child_is_isolated_and_bounded"
   ],
-  "why": "neither stream to the null device again: the child's standard output is a pipe nothing reads, where the judge keeps both streams from the project's reach (ORCH-838, (J7.3), ruling (K3); reworded by widen-proof-brown-r6-C1-6)"
+  "why": "the child's standard output inherited, not the null device: what the project prints stands on the judge's own standard output, and only the error stream keeps the null device, where the judge keeps both streams from the project's reach (ORCH-838, (J7.3), ruling (K3); its why brought level with the break by widen-proof-brown-r6-C1-6)"
  },
  {
   "id": "pbr4-reader-bound-word",
@@ -763,7 +763,7 @@
  {
   "id": "pbr4-reader-toml-raise",
   "file": "next/tests/e2e/proofs/brown_checks.py",
-  "old": "        raise _EffectFail(f\"the file {path} at {tag} cannot be read as TOML: \"\n                          f\"{exc!r}\") from exc",
+  "old": "        raise _EffectFail(f\"the file {path} at {_spoken(tag)} cannot be read as \"\n                          f\"TOML: {exc!r}\") from exc",
   "new": "        raise",
   "tests": [
    "tests/unit/test_proof_brown_checks.py::test_request_effects_reader_answers"
@@ -958,7 +958,7 @@
  {
   "id": "pbr4-effect-links-named",
   "file": "next/tests/e2e/proofs/brown_checks.py",
-  "old": "        if modes[one] not in (\"100644\", \"100755\"):\n            raise _EffectFail(f\"the entry {one} at {tag} is a {modes[one]} entry, \"\n                              \"no readable Python source\")",
+  "old": "        if modes[one] not in (\"100644\", \"100755\"):\n            raise _EffectFail(f\"the entry {_spoken(one)} at {_spoken(tag)} is a \"\n                              f\"{modes[one]} entry, \"\n                              \"no readable Python source\")",
   "new": "        if modes[one] not in (\"100644\", \"100755\"):\n            continue",
   "tests": [
    "tests/unit/test_proof_brown_checks.py::test_request_effects_finder"
@@ -1008,7 +1008,7 @@
  {
   "id": "pbr4-effect-more-than-one",
   "file": "next/tests/e2e/proofs/brown_checks.py",
-  "old": "    if len(definers) > 1:\n        raise _EffectFail(f\"{len(definers)} files under {under}/ at {tag} define \"\n                          f\"{find}: \" + \", \".join(definers))",
+  "old": "    if len(definers) > 1:\n        raise _EffectFail(f\"{len(definers)} files under {under}/ at \"\n                          f\"{_spoken(tag)} define \"\n                          f\"{find}: \"\n                          + \", \".join(_spoken(one) for one in definers))",
   "new": "    definers = definers[:1]",
   "tests": [
    "tests/unit/test_proof_brown_checks.py::test_request_effects_finder"
@@ -1365,7 +1365,7 @@
   "tests": [
    "tests/unit/test_proof_brown_checks.py::test_request_effects_answer_scrutiny"
   ],
-  "why": "no bound of size: an answer of any length is read whole, where the judge reads a mebibyte at the most, the size asked before the read and again after it (ORCH-1074, ruling (L2) (a)) The size check before the read alone has no case of its own: the check after the read refuses what slipped past it -- defence in depth."
+  "why": "no bound of size: an answer of any length is read whole and met, where the judge reads a mebibyte at the most, the size asked before the read and again after it; with the bound out the grown file is refused by neither size check alone, and the case that shuts os.open turns red beside the two that read it (ORCH-1074, ruling (L2) (a), widen-proof-brown-r6-C2-1)"
  },
  {
   "id": "r6-shape-kind-out",
@@ -1541,7 +1541,7 @@
   "id": "r6-exact-dict-keys-out",
   "file": "next/tests/e2e/proofs/brown_checks.py",
   "old": "        return (type(got) is dict and set(got) == set(wanted)\n                and all(_the_exact_value(got[key], wanted[key])\n                        for key in wanted))",
-  "new": "        return (type(got) is dict and set(got).issubset(set(wanted))\n                and all(_the_exact_value(got[key], wanted[key])\n                        for key in wanted))",
+  "new": "        return (type(got) is dict and set(wanted) <= set(got)\n                and all(_the_exact_value(got[key], wanted[key])\n                        for key in wanted))",
   "tests": [
    "tests/unit/test_proof_brown_checks.py::test_request_effects_exact_type"
   ],
@@ -1595,16 +1595,86 @@
   "tests": [
    "tests/unit/test_proof_brown_checks.py::test_request_effects_answer_scrutiny"
   ],
-  "why": "the size check after the read out: a file that grew past the bound between the lstat and the read is read whole (widen-proof-brown-r6-C1-4, ORCH-1074)"
+  "why": "the size check after the read out: a file that grew past the bound between the lstat and the read is read up to the bound and one byte more, and parsed (widen-proof-brown-r6-C1-4, ORCH-1074)"
  },
  {
   "id": "r6-tag-hex-out",
   "file": "next/tests/e2e/proofs/brown_checks.py",
-  "old": "    if not _HEXDIGITS.match(name):\n        raise _EffectFail(f\"the tag {tag} does not resolve\")",
-  "new": "    if False:\n        raise _EffectFail(f\"the tag {tag} does not resolve\")",
+  "old": "    if not _HEXDIGITS.match(name):\n        raise _EffectFail(f\"the tag {_spoken(tag)} does not resolve\")",
+  "new": "    if False:\n        raise _EffectFail(f\"the tag {_spoken(tag)} does not resolve\")",
   "tests": [
    "tests/unit/test_proof_brown_checks.py::test_request_effects_answer_scrutiny"
   ],
-  "why": "the forty-hex test of show-ref's answer out: a sha256 repository's sixty-four hex digest is mistaken for the tag's commit (widen-proof-brown-r6-C1-4, ORCH-1074)"
+  "why": "the forty-hex test of show-ref's answer out: the peel's own forty-hex test refuses the sha256 repository's sixty-four-hex digest and the case answers 'git rev-parse of the tag v0.4.0 refused:' -- it reads met only with both forty-hex tests out (r7-tag-hex-peel-out) (widen-proof-brown-r6-C1-4, ORCH-1074)"
+ },
+ {
+  "id": "r7-spoken-out",
+  "file": "next/tests/e2e/proofs/brown_checks.py",
+  "old": "    return repr(word)[1:-1]",
+  "new": "    return word",
+  "tests": [
+   "tests/unit/test_proof_brown_checks.py::test_the_tag_is_the_formats_reading"
+  ],
+  "why": "the marking of a version, a tag's name or a format taken out of the short arm: a line feed and a quote of a word of 96 characters or fewer stand in the sentence as written (ORCH-1307)"
+ },
+ {
+  "id": "r7-value-depth-out",
+  "file": "next/tests/e2e/proofs/brown_checks.py",
+  "old": "        if depth > 100:\n            return False",
+  "new": "        if False:\n            return False",
+  "tests": [
+   "tests/unit/test_proof_brown_checks.py::test_request_effects_answer_scrutiny"
+  ],
+  "why": "the walk's depth bound out: a returned value nested past the child's own hundred is read, and recurses the scrub, the comparison and the repr later (widen-proof-brown-r6-C2-2)"
+ },
+ {
+  "id": "r7-tag-hex-peel-out",
+  "file": "next/tests/e2e/proofs/brown_checks.py",
+  "old": "    if not _HEXDIGITS.match(name):\n        raise _EffectFail(f\"the tag {_spoken(tag)} does not resolve\")\n    peeled = subprocess.run(\n        [\"git\", \"--no-replace-objects\", \"rev-parse\", \"--verify\", \"--quiet\",\n         f\"{name}^{{commit}}\"], cwd=repo, capture_output=True)\n    commit = peeled.stdout.decode(\"utf-8\", \"replace\").strip()\n    peel_err = peeled.stderr.decode(\"utf-8\", \"replace\").strip()[:120]\n    if peeled.returncode != 0 or not _HEXDIGITS.match(commit):",
+  "new": "    if False:\n        raise _EffectFail(f\"the tag {_spoken(tag)} does not resolve\")\n    peeled = subprocess.run(\n        [\"git\", \"--no-replace-objects\", \"rev-parse\", \"--verify\", \"--quiet\",\n         f\"{name}^{{commit}}\"], cwd=repo, capture_output=True)\n    commit = peeled.stdout.decode(\"utf-8\", \"replace\").strip()\n    peel_err = peeled.stderr.decode(\"utf-8\", \"replace\").strip()[:120]\n    if False or peeled.returncode != 0:",
+  "tests": [
+   "tests/unit/test_proof_brown_checks.py::test_request_effects_answer_scrutiny"
+  ],
+  "why": "both forty-hex tests out together, show-ref's and the peel's: only then is the sha256 repository's long digest read as the tag's commit and the case reads met -- the peel's test shadows show-ref's alone (widen-proof-brown-r6-C2-1)"
+ },
+ {
+  "id": "r8-spoken-cut-raw",
+  "file": "next/tests/e2e/proofs/brown_checks.py",
+  "old": "        return repr(word[:_SPOKEN_CHARS])[1:-1] + _SPOKEN_MARK.format(len(word))",
+  "new": "        return word[:_SPOKEN_CHARS] + _SPOKEN_MARK.format(len(word))",
+  "tests": [
+   "tests/unit/test_proof_brown_checks.py::test_the_tag_is_the_formats_reading"
+  ],
+  "why": "the cut arm's marking out: the word is cut raw and only its length said, so a version that holds a line feed near its start leaves the line feed raw in the sentence (ORCH-1307)"
+ },
+ {
+  "id": "r8-definer-path-raw",
+  "file": "next/tests/e2e/proofs/brown_checks.py",
+  "old": "            raise _EffectFail(f\"the file {_spoken(one)} at {_spoken(tag)} cannot \"\n                              f\"be read as Python source: {exc!r}\") from exc",
+  "new": "            raise _EffectFail(f\"the file {one} at {_spoken(tag)} cannot be read \"\n                              f\"as Python source: {exc!r}\") from exc",
+  "tests": [
+   "tests/unit/test_proof_brown_checks.py::test_request_effects_finder"
+  ],
+  "why": "the finder's tree path printed raw again: a file named with a line feed stands in the sentence unmarked (co-final-product-231-C1-2)"
+ },
+ {
+  "id": "r9-proof-recursion-out",
+  "file": "next/tests/e2e/proofs/brown_checks.py",
+  "old": "    except (OSError, ValueError, RecursionError) as exc:\n        _leave_no_cache(cache, had_cache)\n        return _degenerate(str(exc))",
+  "new": "    except (OSError, ValueError) as exc:\n        _leave_no_cache(cache, had_cache)\n        return _degenerate(str(exc))",
+  "tests": [
+   "tests/unit/test_proof_brown_checks.py::test_no_record"
+  ],
+  "why": "judge stops answering a proof record whose parse recurses: the RecursionError the record's reader lets through raises out of judge and main instead of the degenerate object (ORCH-1367: held by the test's stand-in on every interpreter and every stack, whether the real deep record is refused or parsed)"
+ },
+ {
+  "id": "r9-answer-recursion-out",
+  "file": "next/tests/e2e/proofs/brown_checks.py",
+  "old": "    except RecursionError:\n        # an answer of 200,000 nested brackets recurses the parser past its\n        # limit: still no answer of the child's, said word for word\n        raise _EffectFail(\"the child left no answer\") from None\n    except ValueError as exc:\n        raise _EffectFail(f\"the child left no answer: {exc}\") from exc",
+  "new": "    except ValueError as exc:\n        raise _EffectFail(f\"the child left no answer: {exc}\") from exc",
+  "tests": [
+   "tests/unit/test_proof_brown_checks.py::test_request_effects_answer_scrutiny"
+  ],
+  "why": "the reader of the child's answer stops refusing an answer whose parse recurses: the RecursionError leaves the reader and the check answers 'not measurable: RecursionError(...)' where it said 'the child left no answer' (ORCH-1367: held by the test's stand-in on every interpreter and every stack)"
  }
 ]
