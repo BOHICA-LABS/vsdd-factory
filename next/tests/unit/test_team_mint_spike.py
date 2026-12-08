@@ -981,3 +981,278 @@ def test_k_found_attach_verdict_other_question(mint_pair, tmp_path,
     _assert_verdict_race_minted(solo_root, "s-a", "s-b")
     assert reply_b["state"] == reply_t["state"], (reply_b, reply_t)
     assert reply_b["ledger_id"] == reply_t["ledger_id"], (reply_b, reply_t)
+
+
+def test_k_found_open_window_zero_same_question(mint_pair, tmp_path,
+                                                monkeypatch):
+    """C2-1, window 0, B's question equal to A's: A opens ``alpha``; B, one
+    sync behind and with the worktree adopted, closes ``alpha`` in the
+    window between the mint's found answer and ``_found_open``'s own
+    lock. The verdict under B's read is never the named open's answer —
+    not its cached finding, D6's cached leg staying the quick path's own
+    — and B's open answers what team use off answers on that ledger:
+    ``opened`` SP-002, which holds B's session line, while SP-001 holds
+    A's line alone — on the clone, and on the remote after the syncs."""
+    from tests.unit import test_registers_spikes_support as sup
+    from tests.unit._repo import make_project, set_keys
+    from vsdd.state import spikes as spikes_lib
+    from vsdd.state.sync import sync as run_sync
+
+    ns = mint_pair
+    question = "A named race of two clones"
+    _found_attach(ns, question)
+    _adopt_worktree(ns.clone, "alpha")
+
+    real = spikes_lib._found_open
+    fired = {"pair": False}
+
+    def closing_before_found(*args, **kwargs):
+        if not fired["pair"]:
+            fired["pair"] = True
+            _close_alpha(ns.clone, "b-closer", question, tmp_path)
+        return real(*args, **kwargs)
+
+    monkeypatch.setattr(spikes_lib, "_found_open", closing_before_found)
+
+    run_b = sup.open_run(ns.clone, request=question)
+    code_b, reply_b = sup.spike(
+        ns.clone, "spike", "open", "--run", run_b["id"], "--name", "alpha",
+        "--json", environ=sup.marker_for(ns.clone, agent_id="b-name",
+                                         cwd=ns.clone))
+    assert code_b == 0, reply_b
+    assert reply_b["state"] == "opened", reply_b
+    assert reply_b["ledger_id"] == "SP-002", reply_b
+    assert fired["pair"] is True
+    _assert_verdict_race_minted(ns.clone, "a-name", "b-name")
+    assert run_sync(ns.clone, "sync")["state"] == "synced"
+    assert run_sync(ns.origin, "sync")["state"] == "synced"
+    _assert_verdict_race_minted(ns.origin, "a-name", "b-name")
+
+    # team use off, the same race on one tree: the ledger state B's window
+    # leaves — the name's newest entry recorded — answers a second entry of
+    # the name with the asking agent's line, never the closed entry's
+    # finding
+    solo_root = make_project(tmp_path / "solo")
+    set_keys(solo_root, "team", enabled=False)
+    _adopt_worktree(solo_root, "alpha")
+    code_s, reply_s = sup.spike(
+        solo_root, "spike", "open",
+        "--run", sup.open_run(solo_root, request=question)["id"],
+        "--name", "alpha", "--json",
+        environ=sup.marker_for(solo_root, agent_id="s-a", cwd=solo_root))
+    assert code_s == 0 and reply_s["state"] == "opened", reply_s
+    assert reply_s["ledger_id"] == "SP-001", reply_s
+    _close_alpha(solo_root, "s-closer", question, tmp_path)
+    code_t, reply_t = sup.spike(
+        solo_root, "spike", "open",
+        "--run", sup.open_run(solo_root, request=question)["id"],
+        "--name", "alpha", "--json",
+        environ=sup.marker_for(solo_root, agent_id="s-b", cwd=solo_root))
+    assert code_t == 0, reply_t
+    assert reply_t["state"] == "opened", reply_t
+    assert reply_t["ledger_id"] == "SP-002", reply_t
+    _assert_verdict_race_minted(solo_root, "s-a", "s-b")
+
+
+def test_k_found_open_window_zero_other_question(mint_pair, tmp_path,
+                                                 monkeypatch):
+    """C2-1, window 0, B's question another one: the same race with a
+    second question on B's side. A verdict recorded between the mint's
+    found answer and ``_found_open``'s lock leaves the found entry closed,
+    and the closed entry is never the reply: B's open mints a second entry
+    of the name that holds B's session line, as team use off answers the
+    same ledger."""
+    from tests.unit import test_registers_spikes_support as sup
+    from tests.unit._repo import make_project, set_keys
+    from vsdd.state import spikes as spikes_lib
+    from vsdd.state.sync import sync as run_sync
+
+    ns = mint_pair
+    question = "A named race of two clones"
+    other = "The same spike named from B"
+    _found_attach(ns, question)
+    _adopt_worktree(ns.clone, "alpha")
+
+    real = spikes_lib._found_open
+    fired = {"pair": False}
+
+    def closing_before_found(*args, **kwargs):
+        if not fired["pair"]:
+            fired["pair"] = True
+            _close_alpha(ns.clone, "b-closer", question, tmp_path)
+        return real(*args, **kwargs)
+
+    monkeypatch.setattr(spikes_lib, "_found_open", closing_before_found)
+
+    run_b = sup.open_run(ns.clone, request=other)
+    code_b, reply_b = sup.spike(
+        ns.clone, "spike", "open", "--run", run_b["id"], "--name", "alpha",
+        "--json", environ=sup.marker_for(ns.clone, agent_id="b-name",
+                                         cwd=ns.clone))
+    assert code_b == 0, reply_b
+    assert reply_b["state"] == "opened", reply_b
+    assert reply_b["ledger_id"] == "SP-002", reply_b
+    assert fired["pair"] is True
+    _assert_verdict_race_minted(ns.clone, "a-name", "b-name")
+    assert run_sync(ns.clone, "sync")["state"] == "synced"
+    assert run_sync(ns.origin, "sync")["state"] == "synced"
+    _assert_verdict_race_minted(ns.origin, "a-name", "b-name")
+
+    # team use off, the same race on one tree, the same second question
+    solo_root = make_project(tmp_path / "solo")
+    set_keys(solo_root, "team", enabled=False)
+    _adopt_worktree(solo_root, "alpha")
+    code_s, reply_s = sup.spike(
+        solo_root, "spike", "open",
+        "--run", sup.open_run(solo_root, request=question)["id"],
+        "--name", "alpha", "--json",
+        environ=sup.marker_for(solo_root, agent_id="s-a", cwd=solo_root))
+    assert code_s == 0 and reply_s["state"] == "opened", reply_s
+    assert reply_s["ledger_id"] == "SP-001", reply_s
+    _close_alpha(solo_root, "s-closer", question, tmp_path)
+    code_t, reply_t = sup.spike(
+        solo_root, "spike", "open",
+        "--run", sup.open_run(solo_root, request=other)["id"],
+        "--name", "alpha", "--json",
+        environ=sup.marker_for(solo_root, agent_id="s-b", cwd=solo_root))
+    assert code_t == 0, reply_t
+    assert reply_t["state"] == "opened", reply_t
+    assert reply_t["ledger_id"] == "SP-002", reply_t
+    _assert_verdict_race_minted(solo_root, "s-a", "s-b")
+
+
+def test_k_second_mint_found_attach(mint_pair, tmp_path, monkeypatch):
+    """C2-1, the second mint's found attach: B closes ``alpha`` in window 1
+    (from inside ``_ensure_spike_files``, as the C1-1 tests do); before
+    B's second mint the staging syncs B, syncs A and opens ``alpha`` again
+    on A — SP-002. B's row under the lock is ``name_create``, B's second
+    mint finds SP-002 open of the name, and B attaches to it: the reply is
+    ``attached`` SP-002, B's session line on it, and no answer from the
+    closed SP-001."""
+    from pathlib import Path
+
+    from tests.unit import test_registers_spikes_support as sup
+    from vsdd.state import spikes as spikes_lib
+    from vsdd.state.sync import sync as run_sync
+
+    ns = mint_pair
+    question = "A named race of two clones"
+    _found_attach(ns, question)
+    _adopt_worktree(ns.clone, "alpha")
+
+    real_ensure = spikes_lib._ensure_spike_files
+    fired = {"pair": False}
+
+    def ensure_then_stage(worktree, inner_question):
+        done = real_ensure(worktree, inner_question)
+        if not fired["pair"] and Path(worktree) == (
+                ns.clone / ".worktrees" / "spike-alpha"):
+            fired["pair"] = True
+            _close_alpha(ns.clone, "b-closer", question, tmp_path)
+            assert run_sync(ns.clone, "sync")["state"] == "synced"
+            assert run_sync(ns.origin, "sync")["state"] == "synced"
+            run_a2 = sup.open_run(ns.origin, request=question)
+            code_a2, reply_a2 = sup.spike(
+                ns.origin, "spike", "open", "--run", run_a2["id"],
+                "--name", "alpha", "--json",
+                environ=sup.marker_for(ns.origin, agent_id="a-again",
+                                       cwd=ns.origin))
+            assert code_a2 == 0, reply_a2
+            assert reply_a2["ledger_id"] == "SP-002", reply_a2
+        return done
+
+    monkeypatch.setattr(spikes_lib, "_ensure_spike_files", ensure_then_stage)
+
+    run_b = sup.open_run(ns.clone, request=question)
+    code_b, reply_b = sup.spike(
+        ns.clone, "spike", "open", "--run", run_b["id"], "--name", "alpha",
+        "--json", environ=sup.marker_for(ns.clone, agent_id="b-name",
+                                         cwd=ns.clone))
+    assert code_b == 0, reply_b
+    assert reply_b["state"] == "attached", reply_b
+    assert reply_b["ledger_id"] == "SP-002", reply_b
+    assert fired["pair"] is True
+    named = [(one["id"], bool(one["verdict"]),
+              sorted(s["agent"] for s in one["sessions"]))
+             for one in _entries(ns.clone) if one["name"] == "alpha"]
+    assert named == [("SP-001", True, ["a-name"]),
+                     ("SP-002", False, ["a-again", "b-name"])], named
+    assert run_sync(ns.clone, "sync")["state"] == "synced"
+    assert run_sync(ns.origin, "sync")["state"] == "synced"
+    remote = [(one["id"], bool(one["verdict"]),
+               sorted(s["agent"] for s in one["sessions"]))
+              for one in _entries(ns.origin) if one["name"] == "alpha"]
+    assert remote == [("SP-001", True, ["a-name"]),
+                      ("SP-002", False, ["a-again", "b-name"])], remote
+
+
+def test_k_named_loop_bounded_busy(mint_pair, monkeypatch):
+    """The bounded loop's refusal (the confirmation's C1-1): with
+    ``_found_open`` answered by the not-attach signal ``detached`` —
+    a window-0 close in every round, as the landed window-0 tests make
+    real for one round — the named open takes the mint three times and
+    then refuses ``busy`` with the same-command remedy, no session line of
+    B written and no lock left held. With the stand-in gone the same open
+    answers ``attached`` SP-001, B's session line on it."""
+    from tests.unit import test_registers_spikes_support as sup
+    from vsdd.state import spikes as spikes_lib
+    from vsdd.state.store import locked as store_locked
+    from vsdd.state.sync import sync as run_sync
+
+    ns = mint_pair
+    question = "A named race of two clones"
+    _found_attach(ns, question)
+    _adopt_worktree(ns.clone, "alpha")
+
+    calls = {"n": 0}
+
+    def detached_every_round(project, config, fields, ledger_id):
+        calls["n"] += 1
+        return {
+            "state": "detached",
+            "ledger_id": ledger_id,
+            "entry": None,
+            "finding": None,
+            "reason": "",
+            "error": "",
+        }
+
+    monkeypatch.setattr(spikes_lib, "_found_open", detached_every_round)
+
+    run_b = sup.open_run(ns.clone, request=question)
+    code_b, reply_b = sup.spike(
+        ns.clone, "spike", "open", "--run", run_b["id"], "--name", "alpha",
+        "--json", environ=sup.marker_for(ns.clone, agent_id="b-name",
+                                         cwd=ns.clone))
+    assert code_b == 1, reply_b
+    assert reply_b["state"] == "refused", reply_b
+    assert reply_b["reason"] == "busy", reply_b
+    assert reply_b["error"].endswith("run the same command again"), reply_b
+    assert calls["n"] == 3, calls
+    named = [(one["id"], bool(one["verdict"]),
+              [s["agent"] for s in one["sessions"]])
+             for one in _entries(ns.clone) if one["name"] == "alpha"]
+    assert named == [("SP-001", False, ["a-name"])], named
+    # no lock left held: the flush lock is had at once (wait 0.2)
+    with store_locked(ns.clone, "flush.lock", wait=0.2):
+        pass
+
+    monkeypatch.undo()
+    run_b2 = sup.open_run(ns.clone, request=question)
+    code_b2, reply_b2 = sup.spike(
+        ns.clone, "spike", "open", "--run", run_b2["id"], "--name", "alpha",
+        "--json", environ=sup.marker_for(ns.clone, agent_id="b-name",
+                                         cwd=ns.clone))
+    assert code_b2 == 0, reply_b2
+    assert reply_b2["state"] == "attached", reply_b2
+    assert reply_b2["ledger_id"] == "SP-001", reply_b2
+    named_after = [(one["id"], bool(one["verdict"]),
+                    [s["agent"] for s in one["sessions"]])
+                   for one in _entries(ns.clone) if one["name"] == "alpha"]
+    assert named_after == [("SP-001", False, ["a-name", "b-name"])], named_after
+    assert run_sync(ns.clone, "sync")["state"] == "synced"
+    assert run_sync(ns.origin, "sync")["state"] == "synced"
+    remote_after = [(one["id"], bool(one["verdict"]),
+                     [s["agent"] for s in one["sessions"]])
+                    for one in _entries(ns.origin) if one["name"] == "alpha"]
+    assert remote_after == [("SP-001", False, ["a-name", "b-name"])], remote_after

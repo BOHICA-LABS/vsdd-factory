@@ -186,8 +186,8 @@
   {
     "id": "tm-spk-worktree-order",
     "file": "next/plugins/vsdd-factory/py/vsdd/state/spikes.py",
-    "old": "    if minted_path:\n        minted = _open_minted(project, root, config, fields)",
-    "new": "    if minted_path:\n        if name:\n            worktree_path = _named_worktree(project, root, config, name,\n                                            fields[\"ref\"], create=True,\n                                            remedy=\"\")\n            _ensure_spike_files(worktree_path, fields[\"question\"])\n        minted = _open_minted(project, root, config, fields)",
+    "old": "        for _round in range(3):\n            minted = _open_minted(project, root, config, fields)",
+    "new": "        if name:\n            worktree_path = _named_worktree(project, root, config, name,\n                                            fields[\"ref\"], create=True,\n                                            remedy=\"\")\n            _ensure_spike_files(worktree_path, fields[\"question\"])\n        for _round in range(3):\n            minted = _open_minted(project, root, config, fields)",
     "tests": [
       "tests/unit/test_team_mint_spike.py::test_k_named_offline_leaves_no_entry"
     ],
@@ -360,8 +360,8 @@
   {
     "id": "tm-spk-attach-files",
     "file": "next/plugins/vsdd-factory/py/vsdd/state/spikes.py",
-    "old": "            _ensure_spike_files(worktree_path, entry[\"question\"])",
-    "new": "            _ensure_spike_files(worktree_path, question)",
+    "old": "                _ensure_spike_files(worktree_path, entry[\"question\"])",
+    "new": "                _ensure_spike_files(worktree_path, question)",
     "tests": [
       "tests/unit/test_team_mint_spike.py::test_k_named_pair"
     ],
@@ -400,8 +400,8 @@
   {
     "id": "tm-spk-walled-raw-entry",
     "file": "next/plugins/vsdd-factory/py/vsdd/state/spikes.py",
-    "old": "            entry = _read_entry(project, minted[\"ledger_id\"])",
-    "new": "            entry = minted[\"entry\"]",
+    "old": "                entry = _read_entry(project, minted[\"ledger_id\"])",
+    "new": "                entry = minted[\"entry\"]",
     "tests": [
       "tests/unit/test_team_mint_spike.py::test_k_named_pair_walled"
     ],
@@ -430,12 +430,33 @@
   {
     "id": "tm-spk-found-attach-verdict-mints",
     "file": "next/plugins/vsdd-factory/py/vsdd/state/spikes.py",
-    "old": "            with locked(project, \"flush.lock\"):\n                outcome, target = _open_row(_entries(project),\n                                            question=fields[\"question\"],\n                                            asker=fields[\"asker\"],\n                                            name=name, agent=fields[\"agent\"])\n                if target is not None and outcome == \"attach\":\n                    return _attach(project, target,\n                                   {\"agent_id\": fields[\"agent\"]},\n                                   fields[\"stamped\"], config)\n            # The row is name_create: the ledger takes a second entry of\n            # the name. The minted path is taken once more — its render\n            # decides on the fetched ledger, so a race carried further is\n            # answered as the table decides it — then the worktree and the\n            # two files are adopted as that path's own tail adopts them.\n            fresh = _open_minted(project, root, config, fields)\n            if fresh.get(\"state\") == \"cached\":\n                return fresh\n            if fresh.get(\"state\") == \"attached\":\n                # the fetched row is the attach again: the worktree and the\n                # two files stand (ensured above), the session line follows\n                with locked(project, \"flush.lock\"):\n                    return _attach(project,\n                                   _read_entry(project, fresh[\"ledger_id\"]),\n                                   {\"agent_id\": fields[\"agent\"]},\n                                   fields[\"stamped\"], config)\n            worktree_path = _named_worktree(project, root, config, name,\n                                            commit, create=True, remedy=remedy,\n                                            repo=repo)\n            _ensure_spike_files(worktree_path, question)\n            return _success(\"opened\", fresh, fresh[\"id\"], None)",
-    "new": "            with locked(project, \"flush.lock\"):\n                attached = _read_entry(project, minted[\"ledger_id\"])\n                if not attached[\"verdict\"]:\n                    return _attach(project, attached,\n                                   {\"agent_id\": fields[\"agent\"]},\n                                   fields[\"stamped\"], config)\n                cached = _cached_finding(\n                    project, fields[\"question\"], fields[\"asker\"],\n                    fields[\"asker_deny\"], every_reads=fields[\"any_reads\"])\n                if cached is not None and cached[\"ledger_id\"] == attached[\"id\"]:\n                    return {\n                        \"state\": \"cached\",\n                        \"ledger_id\": cached[\"ledger_id\"],\n                        \"entry\": None,\n                        \"finding\": cached[\"finding\"],\n                        \"reason\": \"\",\n                        \"error\": \"\",\n                    }\n            return _success(\"opened\", attached, attached[\"id\"], None)",
+    "old": "                with locked(project, \"flush.lock\"):\n                    outcome, target = _open_row(_entries(project),\n                                                question=fields[\"question\"],\n                                                asker=fields[\"asker\"],\n                                                name=name,\n                                                agent=fields[\"agent\"])\n                    if target is not None and outcome == \"attach\":\n                        return _attach(project, target,\n                                       {\"agent_id\": fields[\"agent\"]},\n                                       fields[\"stamped\"], config)",
+    "new": "                with locked(project, \"flush.lock\"):\n                    attached = _read_entry(project, minted[\"ledger_id\"])\n                    return _attach(project, attached,\n                                   {\"agent_id\": fields[\"agent\"]},\n                                   fields[\"stamped\"], config)",
     "tests": [
       "tests/unit/test_team_mint_spike.py::test_k_found_attach_verdict_same_question",
       "tests/unit/test_team_mint_spike.py::test_k_found_attach_verdict_other_question"
     ],
     "why": "the found attach's window decides by the row under the lock, as team use off's locked block decides: a verdict recorded between the found answer and the attach makes the row name_create, and the open mints a second entry of the name that holds the asking agent's session line; the closed entry answered instead, the named open is told it opened a closed spike or takes its finding, and no session line of the asking agent stands (co-final-product-155-C1-1)"
+  },
+  {
+    "id": "tm-spk-found-open-verdict-named",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/spikes.py",
+    "old": "            return {\n                \"state\": \"detached\",\n                \"ledger_id\": entry[\"id\"],\n                \"entry\": None,\n                \"finding\": None,\n                \"reason\": \"\",\n                \"error\": \"\",\n            }",
+    "new": "            if entry[\"verdict\"]:\n                cached = _cached_finding(\n                    project, fields[\"question\"], fields[\"asker\"],\n                    fields[\"asker_deny\"], every_reads=fields[\"any_reads\"])\n                if cached is not None and cached[\"ledger_id\"] == entry[\"id\"]:\n                    return {\n                        \"state\": \"cached\",\n                        \"ledger_id\": cached[\"ledger_id\"],\n                        \"entry\": None,\n                        \"finding\": cached[\"finding\"],\n                        \"reason\": \"\",\n                        \"error\": \"\",\n                    }\n                return entry\n            return {\n                \"state\": \"detached\",\n                \"ledger_id\": entry[\"id\"],\n                \"entry\": None,\n                \"finding\": None,\n                \"reason\": \"\",\n                \"error\": \"\",\n            }",
+    "tests": [
+      "tests/unit/test_team_mint_spike.py::test_k_found_open_window_zero_same_question",
+      "tests/unit/test_team_mint_spike.py::test_k_found_open_window_zero_other_question"
+    ],
+    "why": "the named open's verdict leg stayed the quick path's own: a verdict recorded in the found answer's window never answers a named open, neither as its cached finding nor as the closed entry; answered instead, B's open takes SP-001's finding or calls the closed SP-001 opened, and no session line of B stands (co-final-product-155-C2-1)"
+  },
+  {
+    "id": "tm-spk-named-loop-three-rounds",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/spikes.py",
+    "old": "        for _round in range(3):\n            minted = _open_minted(project, root, config, fields)",
+    "new": "        for _round in range(4):\n            minted = _open_minted(project, root, config, fields)",
+    "tests": [
+      "tests/unit/test_team_mint_spike.py::test_k_named_loop_bounded_busy"
+    ],
+    "why": "the named open's loop takes the mint at most three rounds and then refuses busy with the same-command remedy; loosened to four, the open takes a fourth mint before the refusal the bound promises (the confirmation's C1-1)"
   }
 ]

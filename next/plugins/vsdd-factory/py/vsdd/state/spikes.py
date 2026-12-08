@@ -1592,67 +1592,81 @@ def spike_open(
         if not minted_path:
             entry = _take_entry(project, root, config, fields)
     if minted_path:
-        minted = _open_minted(project, root, config, fields)
-        if minted.get("state") == "cached":
-            # the fetched ledger answers the question outright (D6); the
-            # quick path is the only one that caches, so no named worktree
-            # follows
-            return minted
-        if minted.get("state") == "attached":
-            # The attach's own reply answers (WR-team-mint-2): the state
-            # team use off answers on a tree that holds the same ledger.
-            # As team use off ensures its preview before the lock, the
-            # worktree is made at the entry's ref and the two files take
-            # the entry's question BEFORE the session line is written, so
-            # a refusal of the worktree (`occupied`, `branch_mismatch`, a
-            # fault of the maker) ends the command with no session line of
-            # an agent that has no worktree (ORCH-439). The raw entry feeds
-            # both: a walled entry's reply is the sealed outside view,
-            # whose question is blanked (widen-team-mint-r2-C1-1); the read
-            # is the preview's own, outside the lock. Under flush.lock the
-            # row is asked again, of the ledger as it stands now, exactly
-            # as team use off's locked block asks it: while the row is
-            # still the attach on this entry, the session line follows; a
-            # verdict that arrived meanwhile makes the row name_create, and
-            # the answer is team use off's on that ledger too — a second
-            # entry of the name, minted once more through the minted path,
-            # never a reply from the closed entry or its finding
-            # (co-final-product-155-C1-1).
-            entry = _read_entry(project, minted["ledger_id"])
-            worktree_path = _named_worktree(project, root, config, name,
-                                            entry["ref"], create=True,
-                                            remedy=None)
-            _ensure_spike_files(worktree_path, entry["question"])
-            with locked(project, "flush.lock"):
-                outcome, target = _open_row(_entries(project),
-                                            question=fields["question"],
-                                            asker=fields["asker"],
-                                            name=name, agent=fields["agent"])
-                if target is not None and outcome == "attach":
-                    return _attach(project, target,
-                                   {"agent_id": fields["agent"]},
-                                   fields["stamped"], config)
-            # The row is name_create: the ledger takes a second entry of
-            # the name. The minted path is taken once more — its render
-            # decides on the fetched ledger, so a race carried further is
-            # answered as the table decides it — then the worktree and the
-            # two files are adopted as that path's own tail adopts them.
-            fresh = _open_minted(project, root, config, fields)
-            if fresh.get("state") == "cached":
-                return fresh
-            if fresh.get("state") == "attached":
-                # the fetched row is the attach again: the worktree and the
-                # two files stand (ensured above), the session line follows
+        # One rule in one bounded loop (co-final-product-155-C2-1): no
+        # answer from the mint's found answer alone, for the read it
+        # answered is not the row under the attach's lock. Every round
+        # decides on the ledger as it stands now: a minted entry breaks
+        # out to the tail below; the cached answer is the quick path's
+        # own, D6; an attached found entry ensures the worktree and the
+        # two files from the raw entry, then re-asks _open_row under
+        # flush.lock — on the attach the session line follows, on
+        # name_create the lock is left and the mint is taken once more;
+        # _found_open's not-attach signal (the found entry closed within
+        # the mint's window, its verdict never a named open's answer)
+        # takes the mint once more directly. Three rounds, then `busy`
+        # with the same-command remedy.
+        for _round in range(3):
+            minted = _open_minted(project, root, config, fields)
+            state = minted.get("state")
+            if state == "cached":
+                # the fetched ledger answers the question outright (D6);
+                # the quick path is the only one that caches — a named
+                # open takes the row under the attach's lock instead
+                # (co-final-product-155-C2-1) — so no named worktree
+                # follows
+                return minted
+            if state == "attached":
+                # The attach's own reply answers (WR-team-mint-2): the state
+                # team use off answers on a tree that holds the same ledger.
+                # As team use off ensures its preview before the lock, the
+                # worktree is made at the entry's ref and the two files take
+                # the entry's question BEFORE the session line is written, so
+                # a refusal of the worktree (`occupied`, `branch_mismatch`, a
+                # fault of the maker) ends the command with no session line of
+                # an agent that has no worktree (ORCH-439). The raw entry feeds
+                # both: a walled entry's reply is the sealed outside view,
+                # whose question is blanked (widen-team-mint-r2-C1-1); the read
+                # is the preview's own, outside the lock. Under flush.lock the
+                # row is asked again, of the ledger as it stands now, exactly
+                # as team use off's locked block asks it: while the row is
+                # still the attach on this entry, the session line follows; a
+                # verdict that arrived meanwhile makes the row name_create, and
+                # the answer is team use off's on that ledger too — a second
+                # entry of the name, minted by the next round, never a reply
+                # from the closed entry or its finding
+                # (co-final-product-155-C1-1).
+                entry = _read_entry(project, minted["ledger_id"])
+                worktree_path = _named_worktree(project, root, config, name,
+                                                entry["ref"], create=True,
+                                                remedy=None)
+                _ensure_spike_files(worktree_path, entry["question"])
                 with locked(project, "flush.lock"):
-                    return _attach(project,
-                                   _read_entry(project, fresh["ledger_id"]),
-                                   {"agent_id": fields["agent"]},
-                                   fields["stamped"], config)
-            worktree_path = _named_worktree(project, root, config, name,
-                                            commit, create=True, remedy=remedy,
-                                            repo=repo)
-            _ensure_spike_files(worktree_path, question)
-            return _success("opened", fresh, fresh["id"], None)
+                    outcome, target = _open_row(_entries(project),
+                                                question=fields["question"],
+                                                asker=fields["asker"],
+                                                name=name,
+                                                agent=fields["agent"])
+                    if target is not None and outcome == "attach":
+                        return _attach(project, target,
+                                       {"agent_id": fields["agent"]},
+                                       fields["stamped"], config)
+                # The row is name_create: the ledger takes a second entry
+                # of the name, and the next round's mint decides on the
+                # fetched ledger as it stands then.
+                continue
+            if state == "detached":
+                # _found_open's not-attach signal: the found entry closed
+                # within the mint's window, and a named open is never
+                # answered from its verdict. The next round's mint
+                # decides on the ledger as it stands now.
+                continue
+            break
+        else:
+            raise SpikeRefused(
+                "busy",
+                "the named spike's row moved under three rounds of opens; "
+                "run the same command again",
+            )
         entry = minted
     if name:
         # The entry is on disk; now the branch's worktree and the two files.
@@ -1768,14 +1782,44 @@ def _open_minted(project, root: Path, config, fields: dict) -> dict:
 def _found_open(project, config, fields: dict, ledger_id: str) -> dict:
     """The answer to an open whose mint another clone, or this agent's own
     earlier call, made needless (T-MINT): the entry the ledger holds
-    decides, by the row :func:`_open_row` named. A covering verdict of the
-    question is the cached answer (decision D6); an open entry of the name
+    decides, by the row :func:`_open_row` named. An open entry of the name
     takes this agent's session line — the attach the table names, made
     after the mint, and the attach's own reply is the answer (state
-    ``attached``, WR-team-mint-2: the word the shipped workflows read);
-    this agent's own open entry is returned as it stands."""
+    ``attached``, WR-team-mint-2: the word the shipped workflows read). A
+    named open is never answered from the verdict (attaching is never
+    answered from an earlier finding): the found entry closed within the
+    mint's window answers the not-attach signal ``detached``, and
+    ``spike_open`` takes the mint once more (co-final-product-155-C2-1).
+    The quick path keeps the covering verdict's cached answer (decision
+    D6) and this agent's own open entry as it stands."""
     with locked(project, "flush.lock"):
         entry = _read_entry(project, ledger_id)
+        if (fields["name"] and not entry["verdict"]
+                and entry["name"] == fields["name"]):
+            # The row decided attach; the session line is not written here.
+            # spike_open's attached branch makes sure of the worktree and
+            # the two files first — the order of the path with team use
+            # off, whose preview ensures them before its lock — and then
+            # attaches under flush.lock, on the entry read there (ORCH-439):
+            # a refusal of the worktree ends the command with no session
+            # line of an agent that has no worktree on the entry.
+            return _success("attached", entry, entry["id"], None)
+        if fields["name"]:
+            # Not the attach: the found entry carries a verdict — it closed
+            # between the mint's finder read and this read, the window the
+            # mint's own lock order leaves open (window 0). The verdict is
+            # never the named open's answer, neither as the entry's cached
+            # finding nor as the closed entry itself: the signal sends
+            # spike_open to the mint once more, whose row decides on the
+            # ledger as it stands now (co-final-product-155-C2-1).
+            return {
+                "state": "detached",
+                "ledger_id": entry["id"],
+                "entry": None,
+                "finding": None,
+                "reason": "",
+                "error": "",
+            }
         if entry["verdict"]:
             cached = _cached_finding(
                 project, fields["question"], fields["asker"],
@@ -1789,16 +1833,6 @@ def _found_open(project, config, fields: dict, ledger_id: str) -> dict:
                     "reason": "",
                     "error": "",
                 }
-        if (fields["name"] and not entry["verdict"]
-                and entry["name"] == fields["name"]):
-            # The row decided attach; the session line is not written here.
-            # spike_open's attached branch makes sure of the worktree and
-            # the two files first — the order of the path with team use
-            # off, whose preview ensures them before its lock — and then
-            # attaches under flush.lock, on the entry read there (ORCH-439):
-            # a refusal of the worktree ends the command with no session
-            # line of an agent that has no worktree on the entry.
-            return _success("attached", entry, entry["id"], None)
     return entry
 
 

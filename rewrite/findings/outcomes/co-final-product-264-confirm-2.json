@@ -1,0 +1,8 @@
+[
+ {
+  "id": "co-final-product-264-C1-2",
+  "outcome": "not-fixed",
+  "what_was_done": "Still open, and the fixer's reason for leaving it holds. The page is byte for byte as the base holds it (git diff 579abd1b -- rewrite/spec/commands/spike-open.md is empty). Its 'Team use (decision D33; built when the build widens)' section (lines 97-103) still says nothing of the bounded loop of the named open, its bound of three rounds, or the second cause of `busy`. `busy` is still named only in the closed list (line 86) and as 'a held `flush.lock` (`busy`: run the same command again)' (line 93). The code the words must match stands at the mark c1f72f58: spikes.py line 1608 `for _round in range(3):` and lines 1664-1669, the else's SpikeRefused('busy', \"the named spike's row moved under three rounds of opens; run the same command again\"). The reason the fixer gave holds: the page is not on co-final-product-264's lines (wave-3/paths.txt lines 7885-7890 hold only the outcome records, the round's own test file and table, and hunks of spikes.py, test_team_mint_spike.py and team_mint_breaks.json), and the round's notes rule it by name: STOP for it. The page stands on the lines of registers-spikes (wave-1/paths.txt line 130), team-mint (wave-5 line 372), spike-walled (wave-3 line 679) and co-final-product-52 (wave-3 line 5648). Left for M3 as left-for-builder: the round that holds the page on its lines adds the three sentences of the finding's resolution after the failed-mint sentence of 'Team use', extends line 93 to name both causes of `busy`, and runs python3 -B rewrite/tools/spec_lint.py (0 problems).",
+  "where": "rewrite/spec/commands/spike-open.md"
+ }
+]
