@@ -1,0 +1,62 @@
+[
+  {
+    "id": "orch1547-story-criterion-place-weakened",
+    "file": "next/plugins/vsdd-factory/methods/story.md",
+    "old": "names, in its criterion, the place that format's own standard reads: the table, the key and its spelling as the standard gives them.",
+    "new": "names, in its criterion, the file the change touches.",
+    "tests": [
+      "tests/unit/test_co_final_product_305_round.py::test_a_manifest_change_names_the_place_the_formats_own_standard_reads"
+    ],
+    "why": "the story method stops saying that a criterion over a manifest names the table, the key and its spelling as the format's own standard reads them, so the criterion's wording alone is back and the leg delivers its change where the standard does not read it (ORCH-1547)"
+  },
+  {
+    "id": "orch1547-tests-value-at-the-place-weakened",
+    "file": "next/plugins/vsdd-factory/methods/failing-tests.md",
+    "old": "Where a criterion names the place that a manifest's or another file format's own standard reads, the test reads the value at that place.",
+    "new": "Where a criterion names the place that a manifest's or another file format's own standard reads, the test asserts the criterion's wording.",
+    "tests": [
+      "tests/unit/test_co_final_product_305_round.py::test_a_manifest_change_names_the_place_the_formats_own_standard_reads"
+    ],
+    "why": "the test writer's method stops sending the test to the place the format's own standard reads and lets it follow the criterion's wording again, which passed the leg's two tests over the wrong table (ORCH-1547)"
+  },
+  {
+    "id": "orch1547-review-format-rules-weakened",
+    "file": "next/plugins/vsdd-factory/methods/review-story-diff.md",
+    "old": "A changed manifest or configuration file is read against its format's own rules and not against the criterion's wording alone, and a key the format does not know is a finding.",
+    "new": "A changed manifest or configuration file is read against the criterion's wording alone, and a key the format does not know passes unreported.",
+    "tests": [
+      "tests/unit/test_co_final_product_305_round.py::test_a_manifest_change_names_the_place_the_formats_own_standard_reads"
+    ],
+    "why": "the adversary's review of a story's diff stops reading a changed manifest against its format's own rules and no longer reports a key the format does not know, which was the leg's one adversary pass over the misplaced key (ORCH-1547)"
+  },
+  {
+    "id": "orch1547-story-criterion-place-moved-out-of-steps",
+    "file": "next/plugins/vsdd-factory/methods/story.md",
+    "old": " A story that changes a manifest or another file whose format a standard or a tool defines names, in its criterion, the place that format's own standard reads: the table, the key and its spelling as the standard gives them.",
+    "new": "\n\n## Feature flags\n\nOnly when the story names `flag`: A story that changes a manifest or another file whose format a standard or a tool defines names, in its criterion, the place that format's own standard reads: the table, the key and its spelling as the standard gives them.",
+    "tests": [
+      "tests/unit/test_co_final_product_305_round.py::test_a_manifest_change_names_the_place_the_formats_own_standard_reads"
+    ],
+    "why": "the story sentence is carried out of step 2 of the method's steps into the '## Feature flags' paragraph, so it binds the story writer only when the story names `flag` and a manifest story's criterion is free again; no word changes, so the whole-file count still holds and only the test's step-placement assertion notices it (co-final-product-305-C1-1)"
+  },
+  {
+    "id": "orch1547-tests-value-at-place-moved-out-of-steps",
+    "file": "next/plugins/vsdd-factory/methods/failing-tests.md",
+    "old": " Where a criterion names the place that a manifest's or another file format's own standard reads, the test reads the value at that place.",
+    "new": "\n\n## Feature flags\n\nOnly when the story names `flag`: Where a criterion names the place that a manifest's or another file format's own standard reads, the test reads the value at that place.",
+    "tests": [
+      "tests/unit/test_co_final_product_305_round.py::test_a_manifest_change_names_the_place_the_formats_own_standard_reads"
+    ],
+    "why": "the test-writer sentence is carried out of step 2 of the method's steps into the '## Feature flags' paragraph, so the test sent to the standard's own place is demanded only on a story that names `flag`; no word changes, so the whole-file count still holds and only the test's step-placement assertion notices it (co-final-product-305-C1-1)"
+  },
+  {
+    "id": "orch1547-review-format-rules-moved-out-of-steps",
+    "file": "next/plugins/vsdd-factory/methods/review-story-diff.md",
+    "old": " A changed manifest or configuration file is read against its format's own rules and not against the criterion's wording alone, and a key the format does not know is a finding.",
+    "new": "\n\n## Commits made by hand\n\nAn item `hand:<12 hex>`: A changed manifest or configuration file is read against its format's own rules and not against the criterion's wording alone, and a key the format does not know is a finding.",
+    "tests": [
+      "tests/unit/test_co_final_product_305_round.py::test_a_manifest_change_names_the_place_the_formats_own_standard_reads"
+    ],
+    "why": "the review sentence is carried out of step 1 of the method's steps into the '## Commits made by hand' paragraph, so the changed manifest is read against its format's own rules only when a commit was made by hand; no word changes, so the whole-file count still holds and only the test's step-placement assertion notices it (co-final-product-305-C1-1)"
+  }
+]
