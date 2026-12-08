@@ -1,0 +1,22 @@
+[
+ {
+  "id": "co-final-product-325-r2-C1-1",
+  "origin": "co-final-product-325-r2, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/test_co_final_product_325_round.py::test_the_stored_analysis_is_the_amendments_own_key_for_key; next/tests/unit/co_final_product_325_breaks.json",
+  "problem": "The class is not closed (ORCH-1721's K1 and K2: a break of the store's key-for-key replacement that no test sees). A store that joins the stored analysis's critical_modules with the file's turns no test. Laid by hand in an export of the mark e650fa21, the amendment branch's store preceded by `_k = PL.stored_delta(root, cycle) or {}` and `delta = dict(delta, critical_modules=sorted(set(delta[\"critical_modules\"]) | set(_k.get(\"critical_modules\", []))))`, with the hub's condition kept. The round's file whole, the landed pin test_fix_fast_route_story_contracts.py::test_a_run_that_holds_the_amendment_answers_as_the_base and test_hub_gates.py::test_cross_hold read `12 passed`. The same join on contracts_changed (2 red) or on modules (4 red), and the file's files_estimate, ui or intent replaced by the stored value (1 red each), all turn a test. The cases are chosen key by key, and every seed of the round names critical_modules []: the key-for-key test's seed is gate_plan_project.feature_run's, with only contracts_added made non-empty, so a join and a replacement give the same list there. Nothing that reads a standard-route cycle reads critical_modules today, so nothing a person sees moves. Not on the path of ordinary use.",
+  "proposed_resolution": "Tests alone, in the round's file and table. In test_the_stored_analysis_is_the_amendments_own_key_for_key's `richer`, also seed `record[\"delta\"][\"critical_modules\"] = [\"app\"]` (inside the seed's modules [\"app\"]), so every list key of the seed is non-empty and disjoint from the file's. Replace the per-key cases with one differential assertion: the stored record's nine analysis keys equal the file's nine keys as read back from the file (`given = json.loads(delta_path.read_text()); assert {k: stored.get(k) for k in given} == given`), so that keeping or joining any key turns the test red. Add one break row in next/tests/unit/co_final_product_325_breaks.json: the critical_modules join over the guard as the mark holds it, with the hub's condition kept, red by that test. No standing row or assertion moves.",
+  "packages": ["G5"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-325-r2-C1-2",
+  "origin": "co-final-product-325-r2, confirmation",
+  "severity": "minor",
+  "where": "rewrite/spec/commands/feature-route.md (the paragraph before the table, lines 53-60)",
+  "problem": "The fix of ORCH-1722 put the hub's clause in as a dash aside that is never closed before the paragraph's colon: `... in a standard-route cycle, the only one a feature run holds the amendment in — at a hub the call answers as before and stores nothing: the cycle's `feature` closure holds it when the call answers, and the run's later stages, each handed the closure's file, and the spec packet's analysis lines read it`. As written, the clauses after the colon carry on the hub's aside, so the page says that at a hub the closure holds `it` (the analysis given with --delta-file) when the call answers. Measured through the shipped launcher (plugins/vsdd-factory/bin/vsdd) in the confirmer's own worlds on an export of the mark: at a hub (an amendment run naming a new member, one naming two members where one is stored, an amendment run with no file, the opener's third call, a bugfix-route hub, a call from a member's checkout), the closure keeps the opener's analysis byte for byte and never holds the given file's. In a single project (the product cycle a brief opened, a second amendment run after the first), the clause is true. The table's row says it correctly (`at a hub the call stores nothing`).",
+  "proposed_resolution": "Words alone on the page: close the aside before the colon, as in `... the only one a feature run holds the amendment in (at a hub the call answers as before and stores nothing): the cycle's `feature` closure holds it when the call answers, ...`, or move the hub's sentence behind the paragraph's closing parenthesis. spec_lint must read 0 problems, and the page must stay under 16,384 bytes (8,741 now).",
+  "packages": ["spec"],
+  "on_slice_path": false
+ }
+]

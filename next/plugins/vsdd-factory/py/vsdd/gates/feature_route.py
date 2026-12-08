@@ -2,8 +2,12 @@
 from the change analysis (plan widen/wave-2/gate-plan.md 3.5, D2, D12), the
 closing command of the delta step. The route is written into ``cycle.json``
 only for a live ``feature`` run that holds no amendment and whose request
-opened the cycle (CL-R1); an amendment run answers ``standard`` and touches
-nothing (5.3).
+opened the cycle (CL-R1); an amendment run answers ``standard``, leaves
+``cycle.json`` untouched, and — given ``--delta-file`` — stores the analysis
+it was given in the ``feature`` closure's ``delta``, which the run's later
+stages, each handed the closure's file, and the spec packet's analysis lines
+read (5.3); a single project's alone — at a hub the call answers as before
+and stores nothing (ORCH-1720).
 """
 
 from __future__ import annotations
@@ -275,6 +279,7 @@ def _measure(project, subject: str, run: str, *, wait=None, retry="",
              delta_file="") -> dict:
     del wait, retry
     from ..config import load
+    from ..hub import is_hub
     from ..state.runs import run_require
     from ..state.store import root_of
 
@@ -319,7 +324,27 @@ def _measure(project, subject: str, run: str, *, wait=None, retry="",
             raise PL.PlanRefused("cross_repo", "; ".join(problems))
     if amendment_held:
         # CL-R1: the amendment run answers standard and leaves cycle.json.
+        # The analysis the call was given — with --delta-file — is stored
+        # in the `feature` closure's `delta` (D2): it replaces the first
+        # request's analysis, so the run's later stages, each handed the
+        # closure's file, and the spec packet's analysis lines read the
+        # amendment's (5.3, finding co-final-product-285-C1-4). Without the
+        # file the stored analysis is derived again, to the same bytes (the
+        # route's answer does not move).
         route, reasons = "standard", ["the run holds the amendment: the route is standard"]
+        # The store is a standard-route cycle's alone — the only cycle a
+        # feature run holds the amendment in (the opener marks the run when
+        # its route comes out standard; a fast-route cycle writes no
+        # amendment). A fast route's stored analysis — its readiness with it
+        # — is the opener's derivation the plan's missing needs read
+        # (P-CL-R3); an overwrite there answers the base's needs gone
+        # (finding co-final-product-325-C1-1). And it is a single project's
+        # alone: at a hub the store is not asked — the call answers as
+        # before and the closure stands byte for byte, the feature
+        # checkpoint's cross-repo hold among it (ORCH-1720).
+        if (delta_file and not is_hub(config)
+                and str(cycle_record.get("route", "")) == "standard"):
+            _store_delta(root, cycle, delta, route, readiness, story_items, run)
     else:
         if not opens_cycle:
             raise PL.PlanRefused(

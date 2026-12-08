@@ -1,0 +1,12 @@
+[
+ {
+  "id": "co-final-product-325-r2-C2-1",
+  "origin": "co-final-product-325-r2, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/test_co_final_product_325_round.py::test_the_stored_analysis_is_the_amendments_own_key_for_key (its docstring, lines 291-300, and the comment at lines 322-323)",
+  "problem": "Caused by the fix of co-final-product-325-r2-C1-1, and only in words. The fix's new docstring says the seed's non-empty contracts_added and critical_modules mean `a join shows on every list key`, and that `keeping or joining any key answers red`. The comment above the differential assertion says `keeping, joining or dropping any one of them answers red here`. Neither is true of cross_repo. It is [] in the seed and in the file, because a single project refuses a non-empty cross_repo, so keeping the opener's cross_repo or joining it with the stored one gives the same []. Measured on an export of the mark 7c73f261: a cross_repo join laid by hand before the amendment branch's _store_delta (the hub's condition kept) leaves the round's file whole, the landed pin and test_hub_gates.py::test_cross_hold at `12 passed`. That join changes nothing that can be reached, since the store runs only where the project is no hub. So this is a docstring that claims more than the test covers, not a gap in the tests. It is the same kind of claim ORCH-1721 (U2)(iv) had corrected in the round's first test, whose docstring already says that critical_modules and cross_repo are empty on both sides there. No behaviour, page or row moves. Not on the path of ordinary use.",
+  "proposed_resolution": "Words alone, in the round's test file. In the docstring, write `so a join shows on every list key a single project allows to be non-empty (cross_repo is empty on both sides: a single project refuses it)`, and qualify `keeping or joining any key answers red` the same way. In the comment, write `keeping, joining or dropping any one of them answers red here, cross_repo apart: a single project holds it empty on both sides, so only dropping it answers red`. No assertion, row or break moves. The round's file stays 10 passed, and run_breaks.py over the table whole stays 11 of 11 held.",
+  "packages": ["G5"],
+  "on_slice_path": false
+ }
+]

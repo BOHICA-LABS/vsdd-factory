@@ -51,12 +51,18 @@ trivial: 11 files, over the 10 a trivial change touches", …). Until hub-state,
 The writes, in 5.2's order (a kill in a gap is finished by the next call): the analysis as the
 `delta` key of the cycle's `feature` closure, the route into `cycle.json`, the run's amendment
 flag, the record. Each write repeats to the same bytes. A run that holds the amendment answers
-`standard` and touches nothing; the run whose request opened the cycle derives the route and
-writes it, and on `standard` marks the run as holding the amendment (CL-R1):
+`standard` and leaves `cycle.json` untouched, and in a single project the analysis given with
+`--delta-file` replaces the first request's stored analysis in a standard-route cycle, the only
+one a feature run holds the amendment in (at a hub the call answers as before and stores
+nothing): the cycle's `feature` closure holds it when the call answers, and the run's later
+stages, each handed the closure's file, and the spec packet's analysis lines read it (without
+`--delta-file` the stored analysis is derived again, to the same bytes); the run whose request
+opened the cycle derives the route and writes it, and on `standard` marks the run as holding
+the amendment (CL-R1):
 
 | At the call | Result |
 |---|---|
-| The run holds the amendment | `standard`, `amendment: true`; `cycle.json` untouched |
+| The run holds the amendment | `standard`, `amendment: true`; in a single project the analysis given with `--delta-file` replaces the stored one as the closure's `delta` in a standard-route cycle, the only one a feature run holds the amendment in — at a hub the call stores nothing; `cycle.json` untouched |
 | It does not; the cycle's `request` is the run's and its kind `feature` or `hotfix` | derived; `route` written; on `standard`, the run marked as holding the amendment |
 | Neither | `ok: false`, "run \<id\> did not open cycle \<c\> and holds no amendment" |
 
