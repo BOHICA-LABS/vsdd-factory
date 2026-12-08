@@ -8582,3 +8582,8 @@ co-final-product-281  own  rewrite/spec/registry.d/co-final-product-281.toml
 # U/.orch/sweeps/holders_of.py at 04:00 on 2026-12-08: changed in no worktree, on the path lines of no unit that stands or is to be cut.
 co-final-product-280  hunk next/tests/unit/test_ci2_tests_round.py
 co-final-product-280  hunk next/tests/unit/ci2_tests_breaks.json
+
+co-final-product-278  hunk next/plugins/vsdd-factory/py/vsdd/gates/hubdue.py
+co-final-product-278  hunk next/tests/unit/test_hub_run_due.py
+co-final-product-278  hunk next/tests/unit/hub_run_breaks.json
+co-final-product-278  hunk next/tests/unit/test_co_final_product_209_round.py
