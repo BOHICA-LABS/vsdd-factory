@@ -1,0 +1,44 @@
+[
+ {
+  "id": "ORCH-961",
+  "outcome": "fixed",
+  "what_was_done": "The spec gate's walk names a symbolic link that stands in the place of a folder of the scope (.factory/specs, one of its three folders, .factory/holdout) a fault of its own, S-ITEMS:scope_folder_is_link, with the remedy a person carries out ('put the folder itself in the link's place'); under the holdout wall the holdout folder alone is named; the reader gate_spec.items answers None for the part the link can hide and the close holds; the page says it. Measured by the report through the real bin/vsdd on one export of the base and one of the mark, each world as a walled and as an admitted caller: 586 cells in 31 worlds: 356 of 356 cells of the worlds with no link in a folder's place equal to the base; in the 13 worlds with such a link 118 cells moved and 112 equal; no gate that the base fails passes; no walled answer holds a name from inside the holdout or the link's target (0 on both trees). THE WHOLE SUITE OF THE JOINED TREE 9e0f4ea019127e6077049af0402a79797dd63090 (co-final-product-205-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 21960, 'skipped': 53, 'xfailed': 14} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_spec.py (::_Judged, ::_link_parts, ::_unreadable_folders, ::_folder_findings); rewrite/spec/commands/gate-spec.md; next/tests/unit/test_co_final_product_205_round.py; next/tests/unit/co_final_product_205_breaks.json"
+ },
+ {
+  "id": "co-final-product-78-C1-4",
+  "outcome": "fixed",
+  "what_was_done": "Minor (b), by the ruling of 16:26 on 2026-12-07: the close names the holdout folder alone to every caller and the page says so (one sentence of rewrite/spec/commands/gate-spec.md); the pinned landed test carries the sentence in its name (its assertions byte for byte as before; the name and the docstring alone moved); gates/sweeps/spec.py does not move (equal blobs on the base and on the mark). THE WHOLE SUITE OF THE JOINED TREE 9e0f4ea019127e6077049af0402a79797dd63090 (co-final-product-205-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 21960, 'skipped': 53, 'xfailed': 14} failed 0.",
+  "where": "rewrite/spec/commands/gate-spec.md; next/tests/unit/test_co_final_product_78_round.py::test_a_scenario_file_of_mode_zero_admitted_caller_reads_the_line_of_today_the_close_names_the_holdout_folder_alone"
+ },
+ {
+  "id": "co-final-product-205-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "The first confirmer's entry (the page said more than the gate: 'a folder of the scope'): the gate kept as ruled and the page made to name the judged places, that .factory itself is followed, and the limit (a link inside one of those folders is read as a link; the files behind a folder link are no part of the specification set); the walk's docstring and comment say the same; one break row for the limit's clause. The class behind the limit is the report's finding ORCH-1530 with a named limit proposed. THE WHOLE SUITE OF THE JOINED TREE 9e0f4ea019127e6077049af0402a79797dd63090 (co-final-product-205-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 21960, 'skipped': 53, 'xfailed': 14} failed 0.",
+  "where": "rewrite/spec/commands/gate-spec.md; next/plugins/vsdd-factory/py/vsdd/gates/gate_spec.py (::_link_parts docstring, the walk's comment); next/tests/unit/test_co_final_product_205_round.py::test_the_page_says_the_link_fault_and_the_folded_close"
+ },
+ {
+  "id": "co-final-product-205-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "The first confirmer's entry, four parts: the round's record corrected to the gate's words; the product-folder test's link made to resolve to the folder it moved; the walk's unreachable try/except and its always-true clause taken out; the row of the link detection anchored again (how it was anchored is the second confirmer's entry co-final-product-205-C2-1). THE WHOLE SUITE OF THE JOINED TREE 9e0f4ea019127e6077049af0402a79797dd63090 (co-final-product-205-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 21960, 'skipped': 53, 'xfailed': 14} failed 0.",
+  "where": "rewrite/findings/outcomes/co-final-product-205.json; next/tests/unit/test_co_final_product_205_round.py; next/plugins/vsdd-factory/py/vsdd/gates/gate_spec.py::_unreadable_folders"
+ },
+ {
+  "id": "co-final-product-205-C1-3",
+  "outcome": "rejected",
+  "what_was_done": "Not this unit's and no new finding: the same raiser as ORCH-1278 (state/surveys/row_leftovers.py::_classified hands hooks/paths.py::classes_of a bare Project, and ::_product_classes reads its config: 'flush failed unexpectedly: AttributeError'), met in two more worlds (the holdout a link to a file at the project's root; .factory itself a link), equal on the base and on the mark (the report played the first: world ho_link_file). An addition for the rider of ORCH-1278 stands in additions-for-riders-that-stand/ for the orchestrating session's hand. THE WHOLE SUITE OF THE JOINED TREE 9e0f4ea019127e6077049af0402a79797dd63090 (co-final-product-205-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 21960, 'skipped': 53, 'xfailed': 14} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_leftovers.py::_classified; next/plugins/vsdd-factory/py/vsdd/hooks/paths.py::_product_classes"
+ },
+ {
+  "id": "co-final-product-205-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "The second confirmer's entry, reached no fixer (the round ended at its second pass): the row orch-961-link-place-detection-out takes the walk's `child =` line out with the detection, so its break ends in a NameError and the row holds by that and not by the fault's line (the report read the row's text: after the break no `child =` line stands and one use of `child` does; the breaks tool reads the table 4 of 4 held). The guard itself is tested (the detection alone taken out turns the five named tests red on their own assertions: the second confirmer's measure). Tests alone; its rider stands in for-leftovers/ for the next round on the table or on gates/gate_spec.py. THE WHOLE SUITE OF THE JOINED TREE 9e0f4ea019127e6077049af0402a79797dd63090 (co-final-product-205-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 21960, 'skipped': 53, 'xfailed': 14} failed 0.",
+  "where": "next/tests/unit/co_final_product_205_breaks.json (row orch-961-link-place-detection-out)"
+ },
+ {
+  "id": "ORCH-1530",
+  "outcome": "left-for-builder",
+  "what_was_done": "Found by the round's first confirmer and measured by the report, the base's own, equal on both trees: a link to a folder that stands INSIDE a folder of the scope is never entered, so the files behind it are no part of the specification set and a scenario behind one gets no review (the gate answers as if they were not there; the close opens the decision). By the ruling the unit left links inside the folders as on the base; the page says it as a limit of 1.0. Not built: a named limit is proposed (named-limit-words-proposed-by-the-report.txt) and its rider, for a round after 1.0 unless the orchestrating session rules it into the close-out, stands in for-leftovers/. THE WHOLE SUITE OF THE JOINED TREE 9e0f4ea019127e6077049af0402a79797dd63090 (co-final-product-205-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 21960, 'skipped': 53, 'xfailed': 14} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_spec.py::_unreadable_folders (the walk); rewrite/spec/commands/gate-spec.md"
+ }
+]
