@@ -1,0 +1,82 @@
+[
+  {
+    "id": "rnmr-decorated-log-out-of-the-steps",
+    "file": "next/plugins/vsdd-factory/methods/release-notes.md",
+    "old": "First read HEAD's own log with its decorations, by the first-parent listing: `git -C <worktree> log --oneline --decorate --first-parent -<n>`, `-50` and, for a wide release, `-200`; `--decorate` prints each commit's short id beside the tags and branches that name it, as `(tag: v0.2.0)`.",
+    "new": "",
+    "tests": ["tests/hooks/test_release_notes_method_reads.py"],
+    "why": "the decorated first-parent log taken out of the steps: the method then sends the technical writer hunting for the story's tag or id in no listing it names, and the count of the range's position in HEAD's own history is untaught (ORCH-1537)"
+  },
+  {
+    "id": "rnmr-blocked-case-out",
+    "file": "next/plugins/vsdd-factory/methods/release-notes.md",
+    "old": "A range one of whose ends stands neither in step 2's first-parent listing nor in its plain listing, each read to the history's first commit, is not in the worktree's history: `blocked`, naming the range and that it is not in the worktree's history.",
+    "new": "",
+    "tests": ["tests/hooks/test_release_notes_method_reads.py"],
+    "why": "the blocked case of a range absent from HEAD's own history taken out of the steps: the method then leaves the writer no answer beside the wall's refusal, which does not tell it that the range is not the worktree's (ORCH-1537)"
+  },
+  {
+    "id": "rnmr-plain-listing-out",
+    "file": "next/plugins/vsdd-factory/methods/release-notes.md",
+    "old": "Read beside the first-parent listing the plain listing, `git -C <worktree> log --format='%h %p%d %s' -<n>`: each line holds the commit's short id, then the short ids of its parents, then its decorations and its subject, and the commits of a merged side branch stand in it with the tags and branches that name them. A line that holds two parent ids is a merge, and the second of them is the tip of the side branch it merged.",
+    "new": "",
+    "tests": ["tests/hooks/test_release_notes_method_reads.py"],
+    "why": "the plain listing taken out of the steps: the writer then finds neither the tag of a commit on a merged side branch (where the product's own release puts it) nor the merge that holds such a name, and the method's `HEAD~<a>^2~<b>` has no way to be filled in (co-final-product-295-C1-1)"
+  },
+  {
+    "id": "rnmr-refusal-answer-out",
+    "file": "next/tests/hooks/test_release_notes_method_reads.py",
+    "old": "        if code != 0:\n            return \"refused\", (err or \"\").strip(), code\n",
+    "new": "",
+    "tests": ["tests/hooks/test_release_notes_method_reads.py"],
+    "why": "the reader blind again: ::_World.fire answers the decision from standard output alone, and a blocked call -- a nonzero exit of the hook entry with nothing on standard output -- reads as no decision, so the control test fails by its own assertion (ORCH-1537)"
+  },
+  {
+    "id": "rnmr-read-on-count-out",
+    "file": "next/plugins/vsdd-factory/methods/release-notes.md",
+    "old": " plus `<n>`",
+    "new": "",
+    "tests": ["tests/hooks/test_release_notes_method_reads.py::TestTheMethodReadsItsRangeInHeadForms::test_the_steps_name_the_count_s_reach_and_the_listing_s_end"],
+    "why": "the read-on count taken out of the read-on clause: a line's <k> in a --skip chunk is then its number of lines above it alone, and every form a writer builds past the first chunk points one chunk too late, so a tag past the first count is addressed as a commit it is not; ::_World._head_form_of counts in its own code and cannot notice, so the clause is held by the text test (co-final-product-295-r2-C1-1)"
+  },
+  {
+    "id": "rnmr-side-count-direction",
+    "file": "next/plugins/vsdd-factory/methods/release-notes.md",
+    "old": "`<b>` is the number of lines above the name in",
+    "new": "`<b>` is the number of lines below the name in",
+    "tests": ["tests/hooks/test_release_notes_method_reads.py::TestTheMethodReadsItsRangeInHeadForms::test_the_steps_name_the_side_listing_and_the_second_hop"],
+    "why": "the side listing's count turned to count from below: the listing is read from its head, so <b> then addresses the mirror-image commit on the side branch and the release notes cover the wrong range; ::_World._head_form_of counts in its own code and cannot notice, so the clause is held by the text test (co-final-product-295-r2-C1-1)"
+  },
+  {
+    "id": "rnmr-refusal-guard-code-out",
+    "file": "next/tests/hooks/test_release_notes_method_reads.py",
+    "old": "    return code == 0 and decision not in (\"deny\", \"refused\")",
+    "new": "    return decision not in (\"deny\", \"refused\")",
+    "tests": ["tests/hooks/test_release_notes_method_reads.py::TestTheNamedFormsMeetNoRefusal::test_the_reader_answers_a_refusal_as_refused"],
+    "why": "the judge's exit-code test taken out: an answer with no decision and a nonzero exit -- what the blinded reader gives -- then meets the judge, and the control that holds the reader's refusal red by its own assertion over ::_meets_no_refusal (co-final-product-295-r2-C1-2)"
+  },
+  {
+    "id": "rnmr-refused-form-among-the-forms",
+    "file": "next/tests/hooks/test_release_notes_method_reads.py",
+    "old": "    (\"git -C <worktree> log --oneline --decorate --first-parent -<n>\",\n     \"git -C '{wt}' log --oneline --decorate --first-parent -50\"),",
+    "new": "    (\"git -C <worktree> log --oneline --decorate --first-parent -<n>\",\n     \"cat '{wt}/../../.factory/holdout/HS-001.md'\"),",
+    "tests": ["tests/hooks/test_release_notes_method_reads.py::TestTheNamedFormsMeetNoRefusal::test_every_form_of_the_list_meets_no_refusal"],
+    "why": "a played form made the refused holdout read: the hook entry refuses the read (a nonzero exit), the judge reads the refusal, and the forms test fails instead of letting a refused form pass as no decision, which is what the file answered before the judge stood (co-final-product-295-r2-C1-2)"
+  },
+  {
+    "id": "rnmr-rel-merged-fast-forward",
+    "file": "next/tests/hooks/test_release_notes_method_reads.py",
+    "old": "self._git(root, \"merge\", \"-q\", \"--no-ff\", \"-m\", \"merge rel\", \"rel\")",
+    "new": "self._git(root, \"merge\", \"-q\", \"--ff-only\", \"-m\", \"merge rel\", \"rel\")",
+    "tests": ["tests/hooks/test_release_notes_method_reads.py::TestTheNamedFormsMeetNoRefusal::test_the_method_walks_to_the_tagged_commit", "tests/hooks/test_release_notes_method_reads.py::TestTheNamedFormsMeetNoRefusal::test_the_head_form_range_lists_what_the_tag_range_lists"],
+    "why": "the release merged with a fast-forward: no merge holds the side branch, v0.3.0 and v0.3.1 stand on the first-parent line, and the walk then builds plain HEAD~<k> forms -- the (X5) case 'a tag on a merge's second parent' is no longer measured, which the shape assertions read red (co-final-product-295-r2-C1-2)"
+  },
+  {
+    "id": "rnmr-deep-merged-fast-forward",
+    "file": "next/tests/hooks/test_release_notes_method_reads.py",
+    "old": "self._git(root, \"merge\", \"-q\", \"--no-ff\", \"-m\", \"merge deep\", \"deep\")",
+    "new": "self._git(root, \"merge\", \"-q\", \"--ff-only\", \"-m\", \"merge deep\", \"deep\")",
+    "tests": ["tests/hooks/test_release_notes_method_reads.py::TestTheNamedFormsMeetNoRefusal::test_the_method_walks_to_the_tagged_commit"],
+    "why": "the side branch's own merge made a fast-forward: no branch merged into a side branch remains, v0.0.9 stands on the side branch's own first-parent line one ^2 hop nearer, and the walk then builds one ^2 hop where the shape holds two -- the (X5) case 'deeper than one merge' is no longer measured, which the shape assertion reads red (co-final-product-295-r2-C1-2)"
+  }
+]
