@@ -1,0 +1,32 @@
+[
+  {
+    "id": "the-passing-over-taken-out",
+    "file": "next/tests/lint/test_breaks_rows_stand.py",
+    "old": "        if older:\n            return None\n",
+    "new": "",
+    "tests": [
+      "tests/unit/test_co_final_product_337_round.py::test_a_declared_newer_grammar_is_passed_over_by_name"
+    ],
+    "why": "ORCH-1709, the round's row: the pass-over of a declared row taken out, and the round's test reads a fault where the lint passes the row over by name — under the floor the walk reads the two declared rows red again."
+  },
+  {
+    "id": "the-refusal-taken-out",
+    "file": "next/tests/lint/test_breaks_rows_stand.py",
+    "old": "    if older:\n        return (\n            f\"{table.name}::{row.get('id', '?')}: its broken text parses \"\n            f\"under this interpreter (Python {sys.version_info.major}.\"\n            f\"{sys.version_info.minor}), so its broken_text_needs \"\n            f\"{row.get('broken_text_needs')!r} is refused: the key does \"\n            \"not quiet a row (ORCH-1709)\"\n        )\n",
+    "new": "",
+    "tests": [
+      "tests/unit/test_co_final_product_337_round.py::test_the_declaration_of_a_row_that_parses_is_refused"
+    ],
+    "why": "ORCH-1709, the round's other row: the refusal of a declaration on a row whose broken text parses under the running interpreter taken out, and the round's test reads no fault where the lint must refuse — the key would quiet a row."
+  },
+  {
+    "id": "the-announcement-taken-out",
+    "file": "next/tests/lint/test_breaks_rows_stand.py",
+    "old": "            note = passed_over_note(table, row)\n            if note:\n                warnings.warn(note, UserWarning)\n",
+    "new": "",
+    "tests": [
+      "tests/unit/test_co_final_product_337_round.py::test_the_walk_warns_each_row_it_passes_over"
+    ],
+    "why": "ORCH-1709, the round's third row: the walk's own announcement taken out, and the round's test warns nothing where the walk must say which rows it passed over — under the floor the lint is green and silent about the two rows it did not judge."
+  }
+]

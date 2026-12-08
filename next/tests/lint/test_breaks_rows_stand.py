@@ -30,12 +30,25 @@ The rows below are known stale, each with its rider or its record, and a
 second test fails when one of them stands once again — the list cannot rot:
 a row that stands once more leaves the list, and the first test then holds
 it like every other.
+
+And a row whose break is a construct of a newer grammar says so in the row
+itself (ORCH-1709): its ``broken_text_needs`` names the first Python whose
+grammar its broken text needs. Under an interpreter older than the one the
+row names, the compile walk passes the row over by name and says so there
+and then — ``passed_over_note``'s note is warned as a ``UserWarning``, so
+the leg's warnings summary names every row this interpreter did not judge
+— and under that Python and every newer one the row is judged as today.
+The key does not quiet a row: a declaration on a row whose broken text
+parses under the interpreter this lint runs under is refused, and so is a
+declaration that names no version.
 """
 
 from __future__ import annotations
 
 import json
+import sys
 import tomllib
+import warnings
 from pathlib import Path
 
 from tests.design import design_path
@@ -138,6 +151,39 @@ def _first_line_names_python(path: Path) -> bool:
     return first.startswith("#!") and "python" in first
 
 
+def _grammar_floor(value) -> tuple[int, ...] | None:
+    """The version a ``broken_text_needs`` value names — ``"3.12"`` reads
+    as ``(3, 12)`` — or ``None`` when it names none: the first Python
+    whose grammar a broken text needs is read as its dotted digits."""
+    parts = value.split(".") if isinstance(value, str) else []
+    if not parts or not all(part.isdigit() for part in parts):
+        return None
+    return tuple(int(part) for part in parts)
+
+
+def _walkable(row: dict) -> tuple[Path, str, str] | None:
+    """The row's ``(path, file-as-named, text)`` when the compiler walks
+    it: a file that exists and is a Python file — by suffix, by the
+    ``recipe.toml`` beside it laying it as a ``.py`` module, or by a
+    ``#!`` first line that names python — with its text. Anything else
+    (a page, a TOML table, a shell script, a workflow, a missing file)
+    is walked by no compiler here."""
+    rel = str(row.get("file", ""))
+    path = _row_file(rel)
+    if path is None or not path.is_file():
+        return None
+    if not (
+        path.suffix in (".py", ".pyi")
+        or _recipe_lays_python(path)
+        or _first_line_names_python(path)
+    ):
+        return None
+    try:
+        return path, rel, path.read_text(encoding="utf-8")
+    except OSError:
+        return None
+
+
 def broken_text_fault(table: Path, row: dict) -> str | None:
     """The row's fault when its broken text does not compile, or ``None``.
 
@@ -150,32 +196,87 @@ def broken_text_fault(table: Path, row: dict) -> str | None:
     tool's own readers judge it. A row whose ``old`` stands other than
     once, or whose file is missing, is left to ``row_fault``: the
     substituted text would be no text the tool runs.
+
+    And the compile is asked only where the running interpreter's grammar
+    can judge it (ORCH-1709): a row whose ``broken_text_needs`` names a
+    Python newer than the one running passes the compile only when the
+    broken text does not parse here — under that Python and every newer
+    one the row is judged as today. A declaration on a row whose broken
+    text parses under the interpreter running is refused, and so is a
+    declaration that names no version: the key does not quiet a row.
     """
-    rel = str(row.get("file", ""))
-    path = _row_file(rel)
-    if path is None or not path.is_file():
+    walked = _walkable(row)
+    if walked is None:
         return None
-    if not (
-        path.suffix in (".py", ".pyi")
-        or _recipe_lays_python(path)
-        or _first_line_names_python(path)
-    ):
-        return None
-    try:
-        text = path.read_text(encoding="utf-8")
-    except OSError:
-        return None
+    path, rel, text = walked
     old, new = str(row.get("old", "")), str(row.get("new", ""))
     if text.count(old) != 1:
         return None
+    declared = _grammar_floor(row.get("broken_text_needs", ""))
+    if row.get("broken_text_needs") and declared is None:
+        return (
+            f"{table.name}::{row.get('id', '?')}: its broken_text_needs "
+            f"{row.get('broken_text_needs')!r} names no Python version "
+            "(ORCH-1709: the first Python a broken text needs is read as "
+            "its dotted digits)"
+        )
+    older = (
+        declared is not None
+        and sys.version_info[:len(declared)] < declared
+    )
     try:
         compile(text.replace(old, new, 1), str(path), "exec")
     except SyntaxError as exc:
+        if older:
+            return None
         return (
             f"{table.name}::{row.get('id', '?')}: its broken text does not "
             f"parse ({exc.msg}, line {exc.lineno} of {rel}): the tool reads "
             "the row held where it measured nothing (ORCH-1541: re-make it "
             "in a form whose broken file parses)"
+        )
+    if older:
+        return (
+            f"{table.name}::{row.get('id', '?')}: its broken text parses "
+            f"under this interpreter (Python {sys.version_info.major}."
+            f"{sys.version_info.minor}), so its broken_text_needs "
+            f"{row.get('broken_text_needs')!r} is refused: the key does "
+            "not quiet a row (ORCH-1709)"
+        )
+    return None
+
+
+def passed_over_note(table: Path, row: dict) -> str | None:
+    """The pass-over, said (ORCH-1709), or ``None`` when the row is
+    judged here.
+
+    A row whose ``broken_text_needs`` names a grammar newer than the
+    running interpreter's, and whose broken text does not parse here, is
+    passed over by the rows lint: the note names the row, the declaration
+    and the interpreter that will judge it. A row whose broken text
+    parses here is not passed over — its declaration, if it makes one,
+    ``broken_text_fault`` refuses — and a row under an interpreter at or
+    above its declaration is judged as today.
+    """
+    walked = _walkable(row)
+    if walked is None:
+        return None
+    path, _rel, text = walked
+    old, new = str(row.get("old", "")), str(row.get("new", ""))
+    if text.count(old) != 1:
+        return None
+    declared = _grammar_floor(row.get("broken_text_needs", ""))
+    if declared is None or sys.version_info[:len(declared)] >= declared:
+        return None
+    try:
+        compile(text.replace(old, new, 1), str(path), "exec")
+    except SyntaxError:
+        return (
+            f"{table.name}::{row.get('id', '?')}: its broken text is "
+            f"passed over: it declares Python {row.get('broken_text_needs')} "
+            f"and this interpreter is Python {sys.version_info.major}."
+            f"{sys.version_info.minor} (ORCH-1709: judged under the Python "
+            "it names and every newer one)"
         )
     return None
 
@@ -257,7 +358,12 @@ def test_every_python_rows_broken_text_compiles():
     rows left their file with a syntax error — a ``for``, an ``if`` or a
     ``try`` whose only body line the row took out — and were read ``held``
     where they measured nothing; this walk names each such row, so none is
-    joined again."""
+    joined again. A row this interpreter's grammar cannot judge — it
+    declares a newer ``broken_text_needs`` and its broken text does not
+    parse here — is passed over by name and said so (ORCH-1709): each
+    pass-over is warned as a ``UserWarning``, so a leg that runs under an
+    older interpreter names the rows it did not judge instead of passing
+    them silently."""
     faults = []
     for table in _tables():
         rows = json.loads(table.read_text(encoding="utf-8"))
@@ -268,6 +374,9 @@ def test_every_python_rows_broken_text_compiles():
             fault = broken_text_fault(table, row)
             if fault:
                 faults.append(fault)
+            note = passed_over_note(table, row)
+            if note:
+                warnings.warn(note, UserWarning)
     assert not faults, "\n".join(faults)
 
 

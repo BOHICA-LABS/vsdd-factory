@@ -848,7 +848,8 @@
   "tests": [
    "tests/unit/test_proof_green_checks.py::test_unit_python_parses_under_the_floor"
   ],
-  "why": "widen-proof-green-r4-py311: the call back inside the f-string's formatted value is the shape only the floor refuses; the guard's tokenizer walk reads the field that runs over the line (and its r-prefixed and reused-quote kin) and must fail with the old line back."
+  "why": "widen-proof-green-r4-py311: the call back inside the f-string's formatted value is the shape only the floor refuses; the guard's tokenizer walk reads the field that runs over the line (and its r-prefixed and reused-quote kin) and must fail with the old line back.",
+  "broken_text_needs": "3.12"
  },
  {
   "id": "B87",
