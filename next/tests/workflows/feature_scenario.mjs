@@ -164,7 +164,9 @@ const stepRows = (sc) => [
   { re: /^survey$/, agent: 'clerk', relay: true, survey: true },
   { re: /^delta(-retry\d+)?$/, agent: 'architect', method: 'delta-analysis', closing: /^feature route --run \S+$/, data: ['intent', 'contracts_changed', 'files_estimate'] },
   { re: /^route$/, agent: 'clerk', relay: true, routeRelay: true },
-  { re: /^readiness-([a-z]+)(-retry\d+)?$/, agent: 'story-writer', method: 'story', closing: /^gate plan --story \S+ --run \S+$/, data: ['units'], gate: 'plan' },
+  // The readiness pass a (need, repo) item at a hub: readiness-<need>-<repo>,
+  // readiness-<need> where the item names no member (widen-hub-gates-r2-C1-1).
+  { re: /^readiness-([a-z]+)(?:-([a-z0-9][a-z0-9-]*?))?(?:-retry(\d+))?$/, agent: 'story-writer', method: 'story', closing: /^gate plan --story \S+ --run \S+$/, data: ['units'], gate: 'plan' },
   { re: /^story-draft(-retry\d+)?$/, agent: 'story-writer', method: 'story', closing: /^gate plan --story \S+ --run \S+$/, data: ['units'], gate: 'plan', each: true },
   { re: /^evolve$/, agent: 'product-owner', method: 'spec-delta' },
   { re: /^evolve-architecture(-retry\d+)?$/, agent: 'architect', method: 'architecture' },
@@ -404,10 +406,14 @@ const defaultStep = (sc) => {
       out.data = { clones_required: [], port_candidates: [] }
     }
     if (identity.name === 'delta') out.data = deltaData(sc.deltaExtra || {})
-    const readiness = /Write the one readiness chore story for ([a-z]+): kind chore, impl_method ([a-z-]+)/.exec(prompt)
+    const readiness = /Write the one readiness chore story for ([a-z]+): kind chore, impl_method ([a-z-]+)(?:, repo: ([a-z0-9-]+))?/.exec(prompt)
     if (readiness) {
       const id = `S-8.${1 + (sc._chore = (sc._chore || 0) + 1)}`
-      out.data = { units: sc.readinessUnits ? sc.readinessUnits(readiness, id) : [storyUnit(id, { kind: 'chore', impl_method: readiness[2] })] }
+      // The third group is the member the task names (the widening's
+      // widen-hub-gates-r2-C1-1): the chore carries it in repo:, as the
+      // story-writer writes it, so the plan gate's repo: rule is met.
+      const extra = readiness[3] ? { repo: readiness[3] } : {}
+      out.data = { units: sc.readinessUnits ? sc.readinessUnits(readiness, id) : [storyUnit(id, { kind: 'chore', impl_method: readiness[2], ...extra })] }
     }
     if (need.data === 'units' && !out.data.units) {
       const kind = /Write the change's own stories, kind ([a-z]+)/.exec(prompt)?.[1] || 'feature'
@@ -626,6 +632,19 @@ export const SCENARIOS = {
   passesCi: { routes: [routeResult({ readiness: [need('ci'), need('story', 'fix')] })] },
   passesHarnessCi: { routes: [routeResult({ readiness: [need('harness'), need('ci'), need('story', 'fix')] })] },
   passesAll: { routes: [routeResult({ readiness: [need('scaffold'), need('harness'), need('ci'), need('story', 'fix')] })] },
+  // A hub: two members lack the same need (widen-hub-gates-r2-C1-1). Each member's
+  // item is its own pass, keyed readiness-<need>-<repo>, the member named to the
+  // story-writer; the change's own story follows.
+  passesHubTwins: {
+    routes: [routeResult({
+      route: 'trivial',
+      readiness: [
+        { need: 'scaffold', kind: 'chore', method: 'repo-setup', repo: 'twin', depends_on: [] },
+        { need: 'scaffold', kind: 'chore', method: 'repo-setup', repo: 'api', depends_on: [] },
+        need('story', 'feature'),
+      ],
+    })],
+  },
   // Row 8: a child not done; a batch over the budget; a story held; R7's units.
   childFails: { children: { 'vsdd-factory:story': childOfStatus('failed', 'the story failed') }, close: [{ ok: true, error: '', status: 'blocked', progress: true, decisions: [], next: { kind: '' } }] },
   childNeedsHuman: { children: { 'vsdd-factory:story': childOfStatus('needs_human', 'a decision opens') } },

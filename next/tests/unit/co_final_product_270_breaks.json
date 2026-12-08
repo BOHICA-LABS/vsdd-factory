@@ -1,0 +1,346 @@
+[
+ {
+  "id": "cfp270-765-stopped-words-gate",
+  "file": "next/workflow-lib/prelude.js",
+  "old": "  const cmd = next && next.kind === 'workflow' && /^[a-z][a-z-]*$/.test(String(next.command || '')) ? String(next.command) : ''",
+  "new": "  const cmd = next && next.kind === 'workflow' && /^zzz[a-z-]*$/.test(String(next.command || '')) ? String(next.command) : ''",
+  "tests": [
+   "tests/workflows/universal.test.mjs"
+  ],
+  "runner": "node",
+  "build": true,
+  "why": "stoppedWords names the next step a workflow command alone, read by its literal shape (ORCH-765); the break unreads every command, so u16's partial half finds a summary without the next step"
+ },
+ {
+  "id": "cfp270-765-feature-names-the-next-step",
+  "file": "next/plugins/vsdd-factory/workflows/feature.js",
+  "old": "  out.summary = withStoppedWords(out.status, out.summary, out.next) // ORCH-765: the next step named, the records unread",
+  "new": "",
+  "tests": [
+   "tests/workflows/universal.test.mjs"
+  ],
+  "runner": "node",
+  "build": true,
+  "why": "feature.js's end appends ORCH-765's sentence to a partial or blocked summary; the break drops the line, so u16's partial case for feature finds a summary without the next step"
+ },
+ {
+  "id": "cfp270-765-spec-names-the-next-step",
+  "file": "next/plugins/vsdd-factory/workflows/spec.js",
+  "old": "  out.summary = withStoppedWords(out.status, out.summary, out.next) // ORCH-765: the next step named, the records unread",
+  "new": "",
+  "tests": [
+   "tests/workflows/universal.test.mjs"
+  ],
+  "runner": "node",
+  "build": true,
+  "why": "spec.js's end appends ORCH-765's sentence to a partial or blocked summary; the break drops the line, so u16's partial case for spec finds a summary without the next step"
+ },
+ {
+  "id": "cfp270-765-plan-names-the-next-step",
+  "file": "next/plugins/vsdd-factory/workflows/plan.js",
+  "old": "  out.summary = withStoppedWords(out.status, out.summary, out.next) // ORCH-765: the next step named, the records unread",
+  "new": "",
+  "tests": [
+   "tests/workflows/universal.test.mjs"
+  ],
+  "runner": "node",
+  "build": true,
+  "why": "plan.js's end appends ORCH-765's sentence to a partial or blocked summary; the break drops the line, so u16's partial case for plan finds a summary without the next step"
+ },
+ {
+  "id": "cfp270-765-verify-names-the-next-step",
+  "file": "next/plugins/vsdd-factory/workflows/verify.js",
+  "old": "  out.summary = withStoppedWords(out.status, out.summary, out.next) // ORCH-765: the next step named, the records unread",
+  "new": "",
+  "tests": [
+   "tests/workflows/universal.test.mjs"
+  ],
+  "runner": "node",
+  "build": true,
+  "why": "verify.js's end appends ORCH-765's sentence to a partial or blocked summary; the break drops the line, so u16's partial case for verify finds a summary without the next step"
+ },
+ {
+  "id": "cfp270-765-wave-names-the-next-step",
+  "file": "next/plugins/vsdd-factory/workflows/wave.js",
+  "old": "  out.summary = withStoppedWords(out.status, out.summary, out.next) // ORCH-765: the next step named, the records unread",
+  "new": "",
+  "tests": [
+   "tests/workflows/universal.test.mjs"
+  ],
+  "runner": "node",
+  "build": true,
+  "why": "wave.js's end appends ORCH-765's sentence to a partial or blocked summary; the break drops the line, so u16's partial case for wave finds a summary without the next step"
+ },
+ {
+  "id": "cfp270-765-multi-names-the-next-step",
+  "file": "next/plugins/vsdd-factory/workflows/multi.js",
+  "old": "  out.summary = withStoppedWords(out.status, out.summary, out.next) // ORCH-765: the next step named, the records unread",
+  "new": "",
+  "tests": [
+   "tests/workflows/universal.test.mjs"
+  ],
+  "runner": "node",
+  "build": true,
+  "why": "multi.js's end appends ORCH-765's sentence to a partial or blocked summary; the break drops the line, so u16's partial case for multi finds a summary without the next step"
+ },
+ {
+  "id": "cfp270-765-maintain-names-the-next-step",
+  "file": "next/plugins/vsdd-factory/workflows/maintain.js",
+  "old": "  read.summary = withStoppedWords(read.status, read.summary, read.next) // ORCH-765: the next step named, the records unread",
+  "new": "",
+  "tests": [
+   "tests/workflows/universal.test.mjs"
+  ],
+  "runner": "node",
+  "build": true,
+  "why": "maintain.js's end appends ORCH-765's sentence to a partial or blocked summary; the break drops the line, so u16's partial case for maintain finds a summary without the next step"
+ },
+ {
+  "id": "cfp270-765-release-names-the-next-step",
+  "file": "next/plugins/vsdd-factory/workflows/release.js",
+  "old": "  out.summary = withStoppedWords(out.status, out.summary, out.next) // ORCH-765: the next step named, the records unread",
+  "new": "",
+  "tests": [
+   "tests/workflows/universal.test.mjs"
+  ],
+  "runner": "node",
+  "build": true,
+  "why": "release.js's end appends ORCH-765's sentence to a partial or blocked summary; the break drops the line, so u16's partial case for release finds a summary without the next step"
+ },
+ {
+  "id": "cfp270-765-story-names-the-next-step",
+  "file": "next/plugins/vsdd-factory/workflows/story.js",
+  "old": "  out.summary = withStoppedWords(out.status, out.summary, out.next) // ORCH-765: the next step named, the records unread",
+  "new": "",
+  "tests": [
+   "tests/workflows/universal.test.mjs"
+  ],
+  "runner": "node",
+  "build": true,
+  "why": "story.js's end appends ORCH-765's sentence to a partial or blocked summary; the break drops the line, so u16's partial case for story finds a summary without the next step"
+ },
+ {
+  "id": "cfp270-765-ingest-names-the-next-step",
+  "file": "next/plugins/vsdd-factory/workflows/ingest.js",
+  "old": "  out.summary = withStoppedWords(out.status, out.summary, out.next) // ORCH-765: the next step named, the records unread",
+  "new": "",
+  "tests": [
+   "tests/workflows/universal.test.mjs"
+  ],
+  "runner": "node",
+  "build": true,
+  "why": "ingest.js's end appends ORCH-765's sentence to a partial or blocked summary; the break drops the line, so u16's partial case for ingest finds a summary without the next step"
+ },
+ {
+  "id": "cfp270-765-spike-names-the-next-step",
+  "file": "next/plugins/vsdd-factory/workflows/spike.js",
+  "old": "  out.summary = withStoppedWords(out.status, out.summary, out.next) // ORCH-765: the next step named, the records unread",
+  "new": "",
+  "tests": [
+   "tests/workflows/universal.test.mjs"
+  ],
+  "runner": "node",
+  "build": true,
+  "why": "spike.js's end appends ORCH-765's sentence to a partial or blocked summary; the break drops the line, so u16's partial case for spike finds a summary without the next step"
+ },
+ {
+  "id": "cfp270-765-discover-names-the-next-step",
+  "file": "next/plugins/vsdd-factory/workflows/discover.js",
+  "old": "  out.summary = withStoppedWords(out.status, out.summary, out.next) // ORCH-765: the next step named, the records unread",
+  "new": "",
+  "tests": [
+   "tests/workflows/universal.test.mjs"
+  ],
+  "runner": "node",
+  "build": true,
+  "why": "discover.js's end appends ORCH-765's sentence to a partial or blocked summary; the break drops the line, so u16's partial case for discover finds a summary without the next step"
+ },
+ {
+  "id": "cfp270-636-guidance-value-is-prose",
+  "file": "next/workflow-lib/prelude.js",
+  "old": "  const out = {}, rest = [], prose = names.includes('guidance')\n  let hold = false\n  for (const w of String(raw || '').trim().split(/\\s+/).filter(Boolean)) {\n    const m = /^([a-z_-]+)=(.+)$/.exec(w)\n    if (prose && m && m[1] === 'guidance') { out.guidance = out.guidance ? out.guidance + ' ' + m[2] : m[2]; hold = true }\n    else if (m && names.includes(m[1])) { out[m[1]] = m[2]; hold = false }\n    else if (prose && hold) out.guidance = `${out.guidance} ${w}`\n    else rest.push(w)\n  }",
+  "new": "  const out = {}, rest = []\n  for (const w of String(raw || '').trim().split(/\\s+/).filter(Boolean)) {\n    const m = /^([a-z_-]+)=(.+)$/.exec(w)\n    if (m && names.includes(m[1])) out[m[1]] = m[2]; else rest.push(w)\n  }",
+  "tests": [
+   "tests/workflows/prelude.test.mjs"
+  ],
+  "runner": "node",
+  "build": true,
+  "why": "parseArgs folds the guidance= value to one word and joins the rest as the main argument (ORCH-636); the break restores the base reader, so p16's prose case reads a cut guidance and a request made of its tail"
+ },
+ {
+  "id": "cfp270-636-queued-refusal-names-the-guidance",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py",
+  "old": "        told = _guidance_told(ctx)\n        raise Stop(",
+  "new": "        told = \"\"\n        raise Stop(",
+  "tests": [
+   "tests/unit/test_co_final_product_270_round.py"
+  ],
+  "why": "the queued request's refusal names the guidance beside it (ORCH-636); the break queues silently, so the round's survey test finds no guidance clause in the Stop"
+ },
+ {
+  "id": "cfp270-685-items-schema-required-list",
+  "file": "next/plugins/vsdd-factory/workflows/feature.js",
+  "old": "      required: ['items'],",
+  "new": "      required: [],",
+  "tests": [
+   "tests/workflows/feature.test.mjs"
+  ],
+  "runner": "node",
+  "build": true,
+  "why": "GATE_WITH_ITEMS's strict branch requires metrics.items, so the relay asks for the lost review items by name (ORCH-685); the break unrequires them, so a lost answer validates and the run ends after two asks with no third"
+ },
+ {
+  "id": "cfp270-685-second-ask-at-checks",
+  "file": "next/plugins/vsdd-factory/workflows/feature.js",
+  "old": "      let g = await relay(relayName, UNIT, `vsdd gate spec${cyc} --wait 540 --json`, S_GATE, 'Checks')\n      if (g.ok && g.passed && !itemsOf(g)) g = await relay(relayName, UNIT, `vsdd gate spec${cyc} --wait 540 --json`, GATE_WITH_ITEMS, 'Checks')",
+  "new": "      let g = await relay(relayName, UNIT, `vsdd gate spec${cyc} --wait 540 --json`, S_GATE, 'Checks')",
+  "tests": [
+   "tests/workflows/feature.test.mjs"
+  ],
+  "runner": "node",
+  "build": true,
+  "why": "a passing check that lost its metrics.items is asked once more under the same step name (ORCH-685); the break takes the first answer as it stands, so the lost-once run ends blocked with the lost items instead of reviewing the second answer's set"
+ },
+ {
+  "id": "cfp270-636-hub-hotfix-stop-names-the-guidance",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py",
+  "old": "                    f\"{ident} is queued: /vsdd-factory:feature {ident}{_guidance_told(ctx)}\",",
+  "new": "                    f\"{ident} is queued: /vsdd-factory:feature {ident}\",",
+  "tests": [
+   "tests/unit/test_co_final_product_270_round.py"
+  ],
+  "why": "the hub hotfix Stop names the guidance typed beside the queued request, one helper with the queued Stop (ORCH-636); the break drops the clause, so the round's hub test finds the base line alone"
+ },
+ {
+  "id": "cfp270-c12-stopped-human-reason-cut",
+  "file": "next/workflow-lib/prelude.js",
+  "old": "reason.slice(0, Math.max(0, 300 - head.length - 2 - tail.length)).trimEnd()",
+  "new": "reason",
+  "tests": [
+   "tests/workflows/prelude.test.mjs"
+  ],
+  "runner": "node",
+  "build": true,
+  "why": "the human reason of the stopped end's sentence is cut so the sentence stays within 300 characters and the summary within the result's 600 (ORCH-765, C1-2); the break rides the reason whole, so p17's long-reason case passes the cap"
+ },
+ {
+  "id": "cfp270-685-ingest-uncited-required",
+  "file": "next/plugins/vsdd-factory/workflows/ingest.js",
+  "old": "        required: ['uncited'],",
+  "new": "        required: [],",
+  "tests": [
+   "tests/workflows/universal.test.mjs"
+  ],
+  "runner": "node",
+  "build": true,
+  "why": "the coverage relay's second ask holds its answer to metrics.uncited by name (ORCH-685); the break unrequires it, so a lost answer validates on the first attempt of the second ask and the three asks fall to two"
+ },
+ {
+  "id": "cfp270-685-ingest-second-ask-at-coverage",
+  "file": "next/plugins/vsdd-factory/workflows/ingest.js",
+  "old": "      if (g.ok && !Array.isArray((g.metrics || {}).uncited)) {\n        g = await relay(relayName, SUBJ, cmd, GATE_WITH_UNCITED, 'Coverage')\n      }",
+  "new": "",
+  "tests": [
+   "tests/workflows/universal.test.mjs"
+  ],
+  "runner": "node",
+  "build": true,
+  "why": "a coverage answer that lost metrics.uncited is asked once more under the same step name (ORCH-685); the break takes the first answer as it stands, so the lost-for-ever run asks once and ends with no usable metrics instead of the lost key's name"
+ },
+ {
+  "id": "cfp270-765-multi-close-refused-names-the-next-step",
+  "file": "next/plugins/vsdd-factory/workflows/multi.js",
+  "old": "      // ORCH-765: the close-refused blocked end names the next step too \u2014 this\n      // return stood before the one call the first round built at end's foot.\n      out.summary = withStoppedWords(out.status, out.summary, out.next)",
+  "new": "",
+  "tests": [
+   "tests/workflows/universal.test.mjs"
+  ],
+  "runner": "node",
+  "build": true,
+  "why": "the close-refused blocked end of multi names the next step its result's next holds (ORCH-765); the break drops the call, so u17's refused close ends with no sentence"
+ },
+ {
+  "id": "cfp270-r3-args-ride-the-line",
+  "file": "next/workflow-lib/prelude.js",
+  "old": "      ? `The run stopped before its end: run /vsdd-factory:drive${tail}`",
+  "new": "      ? `The run stopped before its end: run /vsdd-factory:drive ${Object.keys(next.args).map((k) => `${k}=x`).join(' ')}${tail}`",
+  "tests": [
+   "tests/workflows/prelude.test.mjs"
+  ],
+  "runner": "node",
+  "build": true,
+  "why": "co-final-product-270-r3-C1-2: a next that carries args names the driver alone and the sentence writes no argument; the break writes every arg as key=value again, so p18's drive cells and p17's withArgs case fail"
+ },
+ {
+  "id": "cfp270-r3-driver-left-unnamed",
+  "file": "next/workflow-lib/prelude.js",
+  "old": "    words = hasArgs",
+  "new": "    words = !hasArgs",
+  "tests": [
+   "tests/workflows/prelude.test.mjs"
+  ],
+  "runner": "node",
+  "build": true,
+  "why": "co-final-product-270-r3-C1-2: a next that carries args names the driver; the break leaves it unnamed and answers the command form instead, so p18's drive cells read LOST"
+ },
+ {
+  "id": "cfp270-r3-cut-carries-no-mark",
+  "file": "next/workflow-lib/prelude.js",
+  "old": "  return `${head.trimEnd()}${mark} ${say}`",
+  "new": "  return `${head.trimEnd()} ${say}`",
+  "tests": [
+   "tests/workflows/prelude.test.mjs"
+  ],
+  "runner": "node",
+  "build": true,
+  "why": "co-final-product-270-r3 (ORCH-1586 b): a summary cut for the sentence is cut at a word's end and says so with the mark; the break drops the mark, so p17's cut case fails"
+ },
+ {
+  "id": "cfp270-r3-second-guidance-lost",
+  "file": "next/workflow-lib/prelude.js",
+  "old": "    if (prose && m && m[1] === 'guidance') { out.guidance = out.guidance ? out.guidance + ' ' + m[2] : m[2]; hold = true }",
+  "new": "    if (prose && m && m[1] === 'guidance') { out.guidance = m[2]; hold = true }",
+  "tests": [
+   "tests/workflows/prelude.test.mjs"
+  ],
+  "runner": "node",
+  "build": true,
+  "why": "co-final-product-270-r3 (ORCH-1587): a second guidance= on one line joins its value to the first with a blank, so nothing a person typed is lost; the break restores last-one-wins and p16's twice case fails"
+ },
+ {
+  "id": "cfp270-r3-failed-end-carries-the-sentence",
+  "file": "next/workflow-lib/prelude.js",
+  "old": "  if (status !== 'partial' && status !== 'blocked') return summary",
+  "new": "  if (status !== 'partial' && status !== 'blocked' && status !== 'failed') return summary",
+  "tests": [
+   "tests/workflows/prelude.test.mjs"
+  ],
+  "runner": "node",
+  "build": true,
+  "why": "co-final-product-270-r3-C1-3: a failed end carries no sentence; the break lets the sentence through on a failed end, so p17's failed case reads the sentence it must not"
+ },
+ {
+  "id": "cfp270-r3-cut-bound-moved-to-610",
+  "file": "next/workflow-lib/prelude.js",
+  "old": "  if (whole.length <= 599 - say.length) return `${whole} ${say}`.trim()",
+  "new": "  if (whole.length <= 609 - say.length) return `${whole} ${say}`.trim()",
+  "tests": [
+   "tests/workflows/prelude.test.mjs"
+  ],
+  "runner": "node",
+  "build": true,
+  "why": "co-final-product-270-r3-C1-3: the fit bound is 599 minus the sentence, so a summary whose join is exactly 600 is the last one handed on whole; the break moves the bound by ten, and p17's edge case (a join of 601) reads over the result's cap"
+ },
+ {
+  "id": "cfp270-r3-kept-sentence-unbounded",
+  "file": "next/workflow-lib/prelude.js",
+  "old": "  const say = own ? `${own[2].trim()}${again}` : words, whole = own ? s.slice(0, own.index + own[1].length).trimEnd() : s, mark = ' [...]'",
+  "new": "  const say = own ? `${s}${tail}` : words, whole = own ? '' : s, mark = ' [...]'",
+  "tests": [
+   "tests/workflows/prelude.test.mjs"
+  ],
+  "runner": "node",
+  "build": true,
+  "why": "co-final-product-270-r3-C1-2: the kept branch cuts the text before the script's own run-again sentence at a word's end, marks the cut and keeps the sentence whole within the result's 600; the break returns the summary unbounded with the old remark, so p17's kept case and double case read red"
+ }
+]

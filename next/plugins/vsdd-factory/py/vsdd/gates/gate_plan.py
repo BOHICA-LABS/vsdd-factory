@@ -1302,7 +1302,10 @@ def _missing(root, cycle: str) -> list[str]:
     A member's item (its ``repo`` naming the member, the widening's
     widen-hub-gates-r2-C1-1) is met by an admitted chore that carries the
     member's ``repo:``; a bare need keeps the base rule — any admitted
-    chore of the lack's method."""
+    chore of the lack's method. At a hub the member is named in the list
+    (``api: scaffold``, the lack's own form, widen-hub-gates-r2-C1-1): two
+    members that lack the same need read as two lines, and the reader says
+    which member's chore is missing."""
     delta = PL.stored_delta(root, cycle)
     readiness = delta.get("readiness")
     if not isinstance(readiness, list):
@@ -1316,7 +1319,7 @@ def _missing(root, cycle: str) -> list[str]:
             continue
         repo = str(item.get("repo", "") or "")
         if not _admitted_chore(root, cycle, need, repo):
-            missing.append(need)
+            missing.append(f"{repo}: {need}" if repo else need)
     return missing
 
 

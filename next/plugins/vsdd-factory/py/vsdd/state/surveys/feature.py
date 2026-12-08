@@ -346,17 +346,23 @@ def survey_request(ctx) -> None:
             # walk and the release command answer for the cycle.
             if _hub_layout(ctx.root):
                 _queued(ctx, ident)
+                # A guidance beside the queued request is named too (ORCH-636): the
+                # same clause the queued Stop carries, one helper for both.
                 raise Stop(
                     f"a hotfix cycle at a hub is not built in this release: "
-                    f"{ident} is queued: /vsdd-factory:feature {ident}",
+                    f"{ident} is queued: /vsdd-factory:feature {ident}{_guidance_told(ctx)}",
                     fields={"config": _queued_config(ctx, ident)},
                 )
             _hotfix_intent(ctx, ident)
             return
         _queued(ctx, ident)
+        # A request typed beside a guidance never queues silently (ORCH-636): the
+        # refusal names both — the request that was queued, and the guidance that
+        # reached no run, with the form that gives the open cycle the direction.
+        told = _guidance_told(ctx)
         raise Stop(
             f"queued: {ident} starts when cycle {open_cycles[0].get('id', '')} closes: "
-            f"/vsdd-factory:feature {ident}",
+            f"/vsdd-factory:feature {ident}{told}",
             fields={"config": _queued_config(ctx, ident)},
         )
     if record is None:
@@ -538,6 +544,19 @@ def _title_of(text: str) -> str:
 def _queued(ctx, ident: str) -> None:
     del ident  # the request file stands as written; queueing is its status
     return
+
+
+def _guidance_told(ctx) -> str:
+    """ORCH-636: a guidance typed beside a request that is queued on an open
+    cycle reaches no run. One clause for every Stop of a queued request — the
+    queued Stop and the hub hotfix Stop alike — naming the guidance and the
+    form that gives the open cycle the direction."""
+    if not str(ctx.texts.get("guidance", "") or ""):
+        return ""
+    return (
+        "; the guidance beside it reached no run: run the open cycle with "
+        "/vsdd-factory:feature guidance=<words>"
+    )
 
 
 def _queued_config(ctx, ident: str) -> dict:

@@ -8,16 +8,13 @@ export const meta = {
   ],
 }
 // >>> stamped:prelude
-// workflow-lib/prelude.js — the shared code stamped into every workflow script.
-// tools/build.py regenerates the two marked sub-blocks below (generated:tables, generated:schemas)
-// from tests/lint/roster.toml and <plugin>/schemas/*.json, then copies this whole file between the
-// ">>> stamped:prelude" markers of every workflow. The 400-line cap excludes the generated sub-blocks.
-//
-// Top-level names introduced (everything else a script sees is a platform global): RUN, TOKEN_FLOOR,
-//   LIMIT_KEYS, applyLimits, safe, shellWord, enc, parseArgs, stepSchema, made, brief, runSpike, step,
-//   gated, relay, lostKey, emptyOf, runStories, HARD, REACH, judge, walled, converge, holdoutFindings,
-//   JOB_COMMANDS, notOnPath, NOT_ON_PATH_SUMMARY; plus the generated constants (CLOSE_RESERVE, TIER, ROLE,
-//   OVERRIDE and every S_* schema literal). Constraints (packaging.md 2.5): declarations only; no import/export; no clocks.
+// workflow-lib/prelude.js — the shared code stamped into every workflow script. tools/build.py regenerates the two marked sub-blocks
+// below (generated:tables, generated:schemas) from tests/lint/roster.toml and <plugin>/schemas/*.json, then copies this whole file
+// between the ">>> stamped:prelude" markers of every workflow; the 400-line cap excludes the sub-blocks.
+// Top-level names introduced (everything else a script sees is a platform global): RUN, TOKEN_FLOOR, LIMIT_KEYS, applyLimits, safe,
+//   shellWord, enc, parseArgs, stepSchema, made, brief, runSpike, step, gated, relay, lostKey, emptyOf, runStories, HARD, REACH, judge,
+//   walled, converge, holdoutFindings, JOB_COMMANDS, withStoppedWords, notOnPath, NOT_ON_PATH_SUMMARY; plus the generated constants
+//   (CLOSE_RESERVE, TIER, ROLE, OVERRIDE and every S_* schema literal). Constraints (packaging.md 2.5): declarations only; no import/export; no clocks.
 
 // >>> generated:tables
 const TIER = {
@@ -4219,7 +4216,6 @@ const RUN = {
   limits: { agents: 900, story_agents: 40, stories_per_run: 24, attempts: 2, passes: 3, rounds: 3, delivery_rounds: 3, gate_minutes: 60, ci_minutes: 30, spikes_per_step: 2, spikes_per_run: 6, spike_minutes: 20 },
 }
 const TOKEN_FLOOR = 20000 // the smallest token budget a step may start with
-// The survey returns limits under these names (blueprint 4.12); an unknown key fails the run.
 const LIMIT_KEYS = ['agents', 'story_agents', 'stories_per_run', 'attempts', 'passes', 'rounds', 'delivery_rounds', 'gate_minutes', 'ci_minutes', 'spikes_per_step', 'spikes_per_run', 'spike_minutes']
 function applyLimits(from) {
   for (const k of Object.keys(from || {})) {
@@ -4230,13 +4226,16 @@ function applyLimits(from) {
 const safe = (s) => (/^[A-Za-z0-9][A-Za-z0-9._\/-]*$/.test(String(s || '')) ? String(s) : '') // identifiers only; never an option (-C...)
 const shellWord = (w) => { const s = String(w); return /^[A-Za-z0-9._\/-]*$/.test(s) ? s : "'" + s.replace(/'/g, "'\\''") + "'" } // one POSIX shell word: quoted (each ' as '\'') unless every character is in safe()'s set
 const enc = (s) => encodeURIComponent(String(s || '')).replace(/[!'()*]/g, (c) => '%' + c.charCodeAt(0).toString(16).toUpperCase()) // free text on a command line; even the RFC 3986 extras; the tool decodes it
-// A person's typed text, or an object, becomes the argument object; a key=value word is a named argument only when key is in names.
 function parseArgs(raw, main, names = []) {
   if (raw && typeof raw === 'object') return raw
-  const out = {}, rest = []
+  const out = {}, rest = [], prose = names.includes('guidance')
+  let hold = false
   for (const w of String(raw || '').trim().split(/\s+/).filter(Boolean)) {
     const m = /^([a-z_-]+)=(.+)$/.exec(w)
-    if (m && names.includes(m[1])) out[m[1]] = m[2]; else rest.push(w)
+    if (prose && m && m[1] === 'guidance') { out.guidance = out.guidance ? out.guidance + ' ' + m[2] : m[2]; hold = true }
+    else if (m && names.includes(m[1])) { out[m[1]] = m[2]; hold = false }
+    else if (prose && hold) out.guidance = `${out.guidance} ${w}`
+    else rest.push(w)
   }
   if (rest.length) out[main] = rest.join(' ')
   return out
@@ -4247,8 +4246,6 @@ const stepSchema = (data) => ({
   required: S_STEP_RESULT.required,
 })
 const made = (id, status, kind, reason) => ({ step: { ...id, attempt: 0 }, status, summary: reason, head: '', blocked: { kind, reason }, data: {} })
-// What every step is told. o.closing is a vsdd command without "vsdd"; with o.each the command
-// holds <id> and is run once per item, and gated() requires every entry to pass.
 function brief(id, n, task, spikes, o) {
   return [
     `Method: ${o.method}. Read ${RUN.root}/methods/${o.method}.md first.`,
@@ -4263,8 +4260,6 @@ function brief(id, n, task, spikes, o) {
       : '',
   ].filter(Boolean).join('\n')
 }
-// One research spike. Nothing about the asker is on the command line: vsdd spike open reads it from
-// the needs_spike step record, stepKey; the label and the named form are prelude-run-spike.md's (RW P2).
 async function runSpike(req, stepKey, phaseTitle, named) {
   const mode = named ? named.mode : 'open'
   if (named && mode !== 'open' && mode !== 'close') throw new Error('runSpike() mode is open or close.')
@@ -4306,9 +4301,6 @@ async function runSpike(req, stepKey, phaseTitle, named) {
   })
   return f || (named ? null : { ledger_id: '', question: req.question, verdict: 'inconclusive', answer: 'The spike agent returned nothing.', method: '', evidence: [], confidence: 0, cached: false })
 }
-// Run one step. o.method is required; retries an unusable result; serves spike requests within the limits.
-// The identity carries the method and, on review, fix and arbitrate steps, the loop and pass
-// (topics/verdicts.md), so a re-run of one pass writes new records instead of overwriting old ones.
 async function step(type, name, subject, task, o = {}) {
   if (!o.method) throw new Error(`Step ${name} names no method.`)
   const tier = RUN.tier || TIER[OVERRIDE[`${RUN.wf}/${o.stage || name}`] || ROLE[type]]
@@ -4341,9 +4333,6 @@ async function step(type, name, subject, task, o = {}) {
     spikes.push(f)
   }
 }
-// Run a step until its gate passes on the commit it left behind; spike findings carry across attempts. With o.each
-// (CL-R3; E1 to E4 in topics/prelude-steps.md): the last entry of a subject counts, its sha is not held to head,
-// subjects already answered are answered again, needs are empty.
 async function gated(type, name, subject, task, gate, o = {}) {
   let note = '', seen = new Set()
   const spikes = []
@@ -4382,9 +4371,7 @@ function emptyOf(schema) {
   }
   return out
 }
-// The vsdd commands whose call survives being moved to the background (topics/long-commands.md); the relay names a job to the clerk by its own list, so no script can forget (D4).
 const JOB_COMMANDS = ['gate red', 'gate green', 'gate wave', 'gate release', 'gate ingest', 'gate contracts', 'gate integration', 'gate sweep', 'story deliver', 'release', 'plan schedule', 'sync']
-// The first required key the answer lost, dotted at every depth the schema names ('config.frame'); '' when none is. A required value of the wrong type is the key lost; a null branch keeps its null (ORCH-205).
 function lostKey(schema, answer, prefix) {
   const s = (schema && schema.anyOf && schema.anyOf[0]) || schema || {}
   for (const key of s.required || []) {
@@ -4396,7 +4383,6 @@ function lostKey(schema, answer, prefix) {
   }
   return ''
 }
-// Run one vsdd command through the clerk and return its JSON output. One retry on nothing or on a lost key.
 async function relay(name, subject, command, schema, phaseTitle) {
   const full = RUN.dir ? command.replace(/^vsdd /, `vsdd -C ${shellWord(RUN.dir)} `) : command
   const rest = command.startsWith('vsdd ') ? command.slice(5) : null // the command without its "vsdd" head
@@ -4421,9 +4407,6 @@ async function relay(name, subject, command, schema, phaseTitle) {
   if (lost) return { ...emptyOf(schema), ok: false, error: `The clerk's relay lost ${lost}.` }
   return { ...emptyOf(schema), ok: false, error: 'The clerk step returned nothing, twice.' }
 }
-// Start child stories (wave, verify, feature, maintain, multi). A batch starts only if it fits beside
-// the close reserve; a child that throws or returns nothing is charged its full budget. A child's
-// spike share is 0 when the run's spikes_per_run is 0; a child is charged r.counts, else r.agents.
 async function runStories(units, extra = {}) {
   const per = RUN.limits.story_agents
   const fit = Math.max(0, Math.floor((RUN.limits.agents - RUN.agents - CLOSE_RESERVE) / per))
@@ -4445,8 +4428,6 @@ async function runStories(units, extra = {}) {
   return { results, skipped: units.slice(batch.length) }
 }
 const HARD = ['critical', 'high']
-// True for a finding a caller denied `holdout` may not see (topics/walled-findings.md): the category, or a location under a
-// `.factory/holdout/` tree, the path read as text — backslashes are slashes, `..` collapses, absolute paths too. Never throws.
 function walled(f) {
   if (!f || typeof f !== 'object') return false
   if (f.category === 'holdout') return true
@@ -4460,15 +4441,34 @@ function walled(f) {
   else if (p.startsWith('.factory/')) p = p.slice('.factory/'.length)
   return p === 'holdout' || p.startsWith('holdout/')
 }
-// The one answer a missing tool gets (E2RUN-3): the cause named, the remedy given, the error's bare name matched as a word.
+// ORCH-765: on a partial or blocked end the summary names the next step the result's next holds; topics/result-schemas.md owns the forms.
+function withStoppedWords(status, summary, next) {
+  if (status !== 'partial' && status !== 'blocked') return summary
+  const tail = '; read no record of the run.', again = ' Read no record of the run.', s = String(summary || '').trim()
+  const cmd = next && next.kind === 'workflow' && /^[a-z][a-z-]*$/.test(String(next.command || '')) ? String(next.command) : ''
+  const hasArgs = next && next.args && typeof next.args === 'object' && !Array.isArray(next.args) && Object.keys(next.args).length > 0
+  let words = ''
+  if (cmd) {
+    words = hasArgs
+      ? `The run stopped before its end: run /vsdd-factory:drive${tail}`
+      : `The run stopped before its end: run /vsdd-factory:${cmd}${cmd === RUN.wf ? ' again' : ''}${tail}`
+  } else if (next && next.kind === 'human') {
+    const head = 'The run stopped before its end: the next step asks a person', reason = next.args && next.args.reason ? String(next.args.reason).trim() : ''
+    words = `${head}${reason ? `: ${reason.slice(0, Math.max(0, 300 - head.length - 2 - tail.length)).trimEnd()}` : ''}${tail}`
+  }
+  if (!words || s.endsWith(words) || s.endsWith(tail) || s.endsWith(again)) return words ? s : summary
+  const own = cmd ? new RegExp(`(^|[.!?]\\s+)(Run /vsdd-factory:${cmd}[\\s\\S]*?again\\.\\s*)$`).exec(s) : null
+  const say = own ? `${own[2].trim()}${again}` : words, whole = own ? s.slice(0, own.index + own[1].length).trimEnd() : s, mark = ' [...]'
+  if (whole.length <= 599 - say.length) return `${whole} ${say}`.trim()
+  let head = whole.slice(0, 599 - say.length - mark.length)
+  head = head.lastIndexOf(' ') > 0 ? head.slice(0, head.lastIndexOf(' ')) : head
+  return `${head.trimEnd()}${mark} ${say}`
+}
 const notOnPath = (r) => !!r && /\bvsdd_not_on_path\b/.test(String(r.error || ''))
 const NOT_ON_PATH_SUMMARY =
   'vsdd_not_on_path: the session\'s shell snapshot failed as its first Bash call started, so Bash fell back to a login shell that has the plugin\'s bin directory nowhere on its path, and the vsdd call ended 127. ' +
   'Start a new session and run the command again; if it happens again, the machine is too loaded or the shell\'s start-up too slow for the snapshot\'s ten seconds.'
-const REACH = {
-  spec: ['unit', 'integration', 'system', 'spec'], plan: ['unit', 'integration', 'system', 'spec'],
-  story: ['unit'], wave: ['unit', 'integration'], release: ['unit', 'integration', 'system'],
-}
+const REACH = { spec: ['unit', 'integration', 'system', 'spec'], plan: ['unit', 'integration', 'system', 'spec'], story: ['unit'], wave: ['unit', 'integration'], release: ['unit', 'integration', 'system'] }
 function judge(findings, perimeter, waived) {
   const v = { blocking: [], advisory: [], deferred: [], spec_gaps: [] }
   for (const f of findings || []) {
@@ -4730,6 +4730,7 @@ const end = async (word, why) => {
   if (word === 'done' && c.status !== 'done' && c.status !== 'needs_human') {
     out.summary = `Verify converged in this run, but the checkpoint answered "${c.status}": it is not closed.`
   }
+  out.summary = withStoppedWords(out.status, out.summary, out.next) // ORCH-765: the next step named, the records unread
   return result()
 }
 

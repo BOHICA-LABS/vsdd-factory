@@ -612,7 +612,10 @@ test('cov::rounds: passed at call 1, 2, 3; spent at 3; the chunks of the gap rou
   const nothing = await runIngest(SCENARIOS.coverageNothingUncited)
   assert.match(nothing.result.summary, /the cited share is 0\.4/)
   const unusable = await runIngest(SCENARIOS.gateNotUsable)
-  assert.match(unusable.result.summary, /gate ingest answered no usable metrics\.uncited/)
+  // ORCH-685: the answer that lost metrics is asked once more under a schema that
+  // requires metrics.uncited, and a second loss ends on the relay's own lost-key
+  // error (universal.test.mjs u18 plays the lost-once and lost-for-ever shapes).
+  assert.match(unusable.result.summary, /The clerk's relay lost metrics\.uncited\./)
   const dead = await runIngest(SCENARIOS.gateNotOk)
   assert.match(dead.result.summary, /the baseline job died/)
 })

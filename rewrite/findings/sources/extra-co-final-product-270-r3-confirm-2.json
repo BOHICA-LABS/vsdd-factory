@@ -1,0 +1,12 @@
+[
+  {
+    "id": "co-final-product-270-r3-C2-1",
+    "origin": "co-final-product-270-r3, confirmation",
+    "severity": "minor",
+    "where": "next/tests/workflows/prelude.test.mjs",
+    "problem": "Three conditions of prelude.js::withStoppedWords turn no test. Each was broken by hand in an export of the mark (b9b11ac4), the build run, and node --test tests/workflows/prelude.test.mjs tests/workflows/universal.test.mjs run: 0 failures each time. (a) A next of kind done gets the sentence: `next.kind === 'human' || next.kind === 'done'` (prelude.js:4445). A blocked end whose next is {kind: done} then says 'the next step asks a person'. p17's noNext holds kind '' only. This gap stands since the round's first pass. (b) The idempotence guards: `|| s.endsWith(again)` (this pass) or `|| s.endsWith(tail)` (r3-1) dropped at prelude.js:4449. A summary that already ends with ' Read no record of the run.' then gets a second sentence. Played: 'Left. Run /vsdd-factory:wave W-2 again.' given twice comes back unchanged on the mark. No test calls the function twice. (c) The cut's slice bound moved by one: `whole.slice(0, 600 - say.length - mark.length)` (prelude.js:4453). A 600-character summary with no blank ('S' x 600, next {feature}) then comes back 601 characters (measured; 600 on the mark). p17's cut cases all hold blanks, and there the trim to a word's end hides the slip.",
+    "proposed_resolution": "In next/tests/workflows/prelude.test.mjs::p17, add three cases. withStoppedWords('blocked', 'A paragraph.', {kind: 'done', command: '', args: {}}) equals 'A paragraph.'. The function applied twice gives the same text as once, both on the kept form ('Left. Run /vsdd-factory:wave W-2 again.', RUN.wf wave) and on the plain form. withStoppedWords('partial', 'S'.repeat(600), {kind: 'workflow', command: 'feature'}) is at most 600 characters and carries ' [...]'. Then add one break row for each to next/tests/unit/co_final_product_270_breaks.json: the done kind let into the human branch, each idempotence guard dropped, and the slice bound moved to 600. Each row must be held by the breaks tool.",
+    "packages": ["A6a", "W6"],
+    "on_slice_path": false
+  }
+]

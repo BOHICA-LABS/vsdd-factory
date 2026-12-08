@@ -1,0 +1,32 @@
+[
+  {
+    "id": "co-final-product-270-C1-1",
+    "origin": "co-final-product-270, confirmation",
+    "severity": "major",
+    "where": "next/tests/unit/wf_feature_breaks.json, next/tests/unit/wf_release_breaks.json, next/tests/workflows/plan_owner.test.mjs, next/tests/workflows/spike.test.mjs",
+    "problem": "Caused by this round's fix. The round changed four files that are not on its lines in rewrite/plans/widen/wave-3/paths.txt. (1) next/tests/unit/wf_feature_breaks.json: row row2-one-step-all-chores was re-anchored on the restructured fast-route loop (its old and new are now the bare-need gated(...) line). (2) next/tests/unit/wf_release_breaks.json: row B34's old was extended with the new withStoppedWords line. Neither (1) nor (2) is named in the fixer's account or in the outcome record. (3) next/tests/workflows/plan_owner.test.mjs (cap-report-done, cap-later-done) and (4) next/tests/workflows/spike.test.mjs (sp::close_unopened, sp::refused) were changed and are named with the reason. The rulings say a file outside the lines is named and left, and a landed row that the wording leaves unable to apply is a stop or is named. Measured: all four changes are needed by the round's wording, and none weakens an assertion. Both re-anchored rows apply exactly once and hold in an export of the mark (fast::passes and r10 fail). plan_owner's $-anchored regexes and spike's equalities are extended by the new sentence. A scan of all 6634 landed break rows finds none that applied at the base and no longer applies. Two claims of the record are also not true. The account says feature.test.mjs fast::stops (::skipped, ::unit) was updated, but the diff changes no line of that test. The outcome record names a prelude function stoppedWords(status, next) that does not exist.",
+    "proposed_resolution": "Do not revert: the landed rows would no longer apply and the landed assertions would turn red. In rewrite/findings/outcomes/co-final-product-270.json, name each of the four files with the row's or assertion's old and new text and the reason, and correct the two claims (no stoppedWords; fast::stops unchanged). The orchestrating session then adds co-final-product-270 hunk lines for the four files to rewrite/plans/widen/wave-3/paths.txt, or rules otherwise.",
+    "packages": ["W6", "W7", "W5", "W1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-270-C1-2",
+    "origin": "co-final-product-270, confirmation",
+    "severity": "minor",
+    "where": "next/workflow-lib/prelude.js",
+    "problem": "Caused by this round's fix: prelude.js::withStoppedWords, new for ORCH-765, has three defects. (1) It names next.command alone, so a next that carries args loses them. Measured: next {kind: workflow, command: feature, args: {amend: true, cycle: c-2}} gives 'run /vsdd-factory:feature again'; {command: multi, args: {stage: deliver}} gives 'run /vsdd-factory:multi again'; {command: ingest, args: {repo: api}} gives 'run /vsdd-factory:ingest again'. state/route.py and state/hub.py build exactly these nexts. It also says 'again' when the next is another workflow: a feature run whose next is plan gets 'run /vsdd-factory:plan again'. (2) The 600 cap of workflow-result's summary is not held. A human next with a long reason makes the summary too long: a 700-character reason gave 789 characters. The cut itself has no test: replacing it with the bare summary fails no test of tests/workflows or tests/conformance. (3) Partial ends of multi and wave now say run-again twice. multi: 'The hub's stories did not all finish (1 of 1). Run /vsdd-factory:multi again. The run stopped before its end: run /vsdd-factory:multi again; read no record of the run.' wave: its own again() sentence stands beside the new one.",
+    "proposed_resolution": "In withStoppedWords: (1) write the command as a person types it, /vsdd-factory:<command> followed by each entry of next.args as <key>=<value>, and say 'again' only when next.command is RUN.wf. (2) Cut the human reason so the sentence stays within about 300 characters and the whole summary within 600. (3) Where the summary already ends with the script's own run-again sentence for the same command, replace that sentence rather than add a second. Add cases to tests/workflows/prelude.test.mjs: a next with args, a next of another workflow, a long human reason (summary length 600 or less), and the multi double. Add a break row for the cut to next/tests/unit/co_final_product_270_breaks.json.",
+    "packages": ["A6a", "W6"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-270-C1-3",
+    "origin": "co-final-product-270, confirmation",
+    "severity": "major",
+    "where": "rewrite/spec/topics/workflow-arguments.md, rewrite/spec/workflows/feature.md, rewrite/spec/commands/gate-plan.md",
+    "problem": "Caused by this round's fixes. Three spec sentences are now stale, each about a finding marked fixed (the checklist makes that major), and one new fact is stated nowhere. (1) rewrite/spec/topics/workflow-arguments.md:16-18 gives parseArgs's grammar as 'a key=value word sets a named argument only when key is one of that workflow's own argument names, and every other word is part of the main argument'. After ORCH-636 (b), the words after guidance= are the guidance, up to the next name=. (2) rewrite/spec/workflows/feature.md:89 says 'one step per readiness need, readiness-<need>'. After widen-hub-gates-r2-C1-1 (a), each hub item is its own pass, readiness-<need>-<repo>, that names the member to the story-writer. (3) rewrite/spec/commands/gate-plan.md:92 says 'metrics.missing lists the needs of the stored route'. After part (c), a hub member's unmet need reads '<member>: <need>'. (4) ORCH-765's closing sentence of a partial or blocked end is stated in no spec page.",
+    "proposed_resolution": "Write each fact into the page that owns it. workflow-arguments.md: the guidance= rule, with the feature page's example. feature.md's story-draft bullet: one step per (need, repo) item, readiness-<need>-<repo> at a hub, the member named in the story-writer's task. gate-plan.md: the member form of metrics.missing at a hub. topics/result-schemas.md (workflow result) or the prelude page: one sentence on the closing sentence of a stopped end. spec_lint must stay at 0 problems. Where a round test reads a page, it reads it through design_path.",
+    "packages": ["B4a", "W6", "G5", "C1"],
+    "on_slice_path": false
+  }
+]

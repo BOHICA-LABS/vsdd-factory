@@ -15,7 +15,14 @@ person types text after the command, and whether the platform hands a script tha
 as an object is not yet proven. Every script therefore passes `args` through one prelude function,
 `parseArgs()` ([[topic:prelude]]), which accepts an object unchanged and parses a string by a small
 grammar: a `key=value` word sets a named argument only when `key` is one of that workflow's own
-argument names, and every other word is part of the main argument. A request such as "make
+argument names, and every other word is part of the main argument. `guidance=` is the one
+exception: its value is prose, and runs to the next `name=` word or to the end of the line, so a
+direction typed as `guidance=<words>` is one argument and its tail is never read as the main
+argument; a second `guidance=` on the same line has its value joined to the first with a blank, so
+nothing a person typed is lost (ORCH-1587); a `request` typed beside a guidance on an open cycle is
+never queued silently — the
+survey's refusal names both ([[workflow:feature]] carries the form and the example). A request such
+as "make
 timeout=30 configurable" therefore keeps `timeout=30`. So
 `/vsdd-factory:feature CSV export drops the last row intent=bug-fix` sets `request` and `intent`;
 `/vsdd-factory:spike what is the cold start of uv` sets `question`;

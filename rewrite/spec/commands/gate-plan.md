@@ -90,7 +90,8 @@ run record and in a closure (`admitted_by` this run), creates `story/<id>` [...]
 worktree with the worktree library, under the run's lock. Run again for a story it has admitted, it measures
 the gate again, admits nothing new, and returns the same unit when the story still passes" ([[record:run]],
 [[record:closure]]; CL-R3 part 3). The result's `metrics.missing` lists the needs of the stored route that
-no admitted story answers; a passing gate plan carries the key in both forms — the whole plan's
+no admitted story answers, a member's need at a hub in the form the readiness item carries
+(`<member>: <need>`); a passing gate plan carries the key in both forms — the whole plan's
 measure and `--story` after its admission — an empty list when nothing is left. The `--story` result's
 `metrics.plan_findings` lists the whole plan's findings that still stand, save what the holdout
 wall holds from the story's fixer, each as its key and title,

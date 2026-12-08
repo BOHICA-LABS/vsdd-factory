@@ -663,5 +663,47 @@
       "tests/unit/test_gate_plan_route.py::test_t20_chore_without_repo_meets_nothing"
     ],
     "why": "fix-scaffold-lack-C1-3: a draft chore with no repo: line meets any member's lack again, so the plan gate loses the P-READY:no_chore finding keyed 'lack: twin: scaffold' and _missing loses the need, where the round's test holds both."
+  },
+  {
+    "id": "hg-64-readiness-key-carries-the-repo",
+    "file": "next/plugins/vsdd-factory/workflows/feature.js",
+    "old": "          ? await gated('story-writer', `readiness-${need}-${repo}`, UNIT, `${Q} The change analysis is at ${DR}. ${W(task)}`, 'plan',",
+    "new": "          ? await gated('story-writer', `readiness-${need}`, UNIT, `${Q} The change analysis is at ${DR}. ${W(task)}`, 'plan',",
+    "tests": [
+      "tests/workflows/feature.test.mjs"
+    ],
+    "runner": "node",
+    "build": true,
+    "why": "feature.js: one readiness pass a (need, repo) item at a hub, keyed readiness-<need>-<repo> (widen-hub-gates-r2-C1-1); the break keys the pass on the bare need alone, so the second member's item is never started"
+  },
+  {
+    "id": "hg-65-readiness-item-carries-the-bare-lack",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/feature_route.py",
+    "old": "        items.append({\"need\": bare, \"kind\": \"chore\", \"method\": PL.READINESS[bare],",
+    "new": "        items.append({\"need\": lack, \"kind\": \"chore\", \"method\": PL.READINESS[bare],",
+    "tests": [
+      "tests/unit/test_gate_plan_route.py::test_t20_readiness_items_at_a_hub_are_schema_clean"
+    ],
+    "why": "feature_route._readiness writes the bare lack in need and the member in repo (widen-hub-gates-r2-C1-1); the break writes the member-named lack in need, which the shipped route-data schema refuses"
+  },
+  {
+    "id": "hg-66-admitted-chore-matches-the-repo",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_plan.py",
+    "old": "        if repo and str(story[\"meta\"].get(\"repo\", \"\")) != repo:\n            continue\n",
+    "new": "",
+    "tests": [
+      "tests/unit/test_gate_plan_route.py::test_t20_readiness_items_at_a_hub_are_schema_clean"
+    ],
+    "why": "gate_plan._admitted_chore meets a member's item only by a chore that carries the member's repo: (widen-hub-gates-r2-C1-1); the break lets any member's chore meet every member's item"
+  },
+  {
+    "id": "hg-67-missing-names-the-member",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_plan.py",
+    "old": "            missing.append(f\"{repo}: {need}\" if repo else need)",
+    "new": "            missing.append(need)",
+    "tests": [
+      "tests/unit/test_gate_plan_route.py::test_t20_readiness_items_at_a_hub_are_schema_clean"
+    ],
+    "why": "gate_plan._missing names the member of each unmet item at a hub, in the lack's own form (widen-hub-gates-r2-C1-1); the break lists the bare need, so two members that lack the same need read as one"
   }
 ]

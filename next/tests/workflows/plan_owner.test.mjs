@@ -216,8 +216,10 @@ test('cap-report-done: a report step that answers done leaves the base\'s partia
   assert.match(run.result.summary, /The plan gate still fails after 2 fix rounds/)
   // The finding and its owner are named all the same (fix-plan-owner-C2-2).
   assert.match(run.result.summary, /P-SCEN:uncovered:\.factory\/holdout:W-04 \(owner product-owner\)/)
-  // The base's close: the checkpoint's own error rides after the reason.
-  assert.match(run.result.summary, /the review verdict is failed \(no_result\)$/)
+  // The base's close: the checkpoint's own error rides after the reason, and the
+  // partial end carries ORCH-765's sentence naming the next step the result's
+  // next already holds (the run's own command again).
+  assert.match(run.result.summary, /the review verdict is failed \(no_result\) The run stopped before its end: run \/vsdd-factory:plan again; read no record of the run\.$/)
   assert.deepEqual(run.result.decisions, [])
   assert.deepEqual(run.result.next, { kind: 'workflow', command: 'plan' })
 })
@@ -251,7 +253,9 @@ test('cap-later-done: the later cap of a done report ends the run partial on the
   assert.deepEqual(run.result.next, { kind: 'workflow', command: 'plan' })
   assert.match(run.result.summary, /The plan gate still fails after 2 fix rounds/)
   assert.match(run.result.summary, /P-SCEN:uncovered:\.factory\/holdout:W-04 \(owner product-owner\)/)
-  assert.match(run.result.summary, /the review verdict is failed \(no_result\)$/)
+  // The partial end carries ORCH-765's sentence naming the next step the
+  // result's next already holds (the run's own command again).
+  assert.match(run.result.summary, /the review verdict is failed \(no_result\) The run stopped before its end: run \/vsdd-factory:plan again; read no record of the run\.$/)
 })
 
 test('cap-report: at the cap with every fix step done, one reporting step asks the first open finding\'s owner for the blocked word', async () => {

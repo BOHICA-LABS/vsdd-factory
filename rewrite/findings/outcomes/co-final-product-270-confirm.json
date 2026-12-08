@@ -1,0 +1,20 @@
+[
+  {
+    "id": "ORCH-685",
+    "outcome": "not-fixed",
+    "what_was_done": "Part (1) holds for feature.js: both cross-set relays ('checks'/'checks-<n>' and 'checks-l1-p<k>') ask again under GATE_WITH_ITEMS. Rows cfp270-685-items-schema-required-list and cfp270-685-second-ask-at-checks were held by the breaks tool and in the confirmer's export. The confirmer's own break, dropping the second ask after a fix round, fails relays::lost_metrics_after_fix. Part (3) is not done where the audit itself found a sighting. ingest.js runCoverage (ingest.js:5010-5016) reads metrics.uncited, share and threshold under S_GATE, which requires ok, gate, subject, passed, sha, evidence and failures but not metrics. So a clerk that drops metrics ends a real ingest blocked with 'gate ingest answered no usable metrics.uncited' and no second ask. That is the class ORCH-685 names. The fixer named the sighting and left it because 'ingest.js is not on this entry's path lines'. But ingest.js is on the round's lines through the hunk line next/plugins/vsdd-factory/workflows/*.js, and the ruling moves a line exactly where a reader uses a key its schema does not require. The outcome 'fixed' is therefore not true of part (3).",
+    "where": "next/plugins/vsdd-factory/workflows/ingest.js"
+  },
+  {
+    "id": "ORCH-765",
+    "outcome": "not-fixed",
+    "what_was_done": "Every shipped script's final return of end() carries the sentence. The thirteen rows and u16 were held, and the confirmer's breaks of the blocked gate and of the human branch fail sp::* and u16. Not done: in multi.js end(), the close-refused path (multi.js:4672-4681) returns before the one call. When the close refuses twice with an error, it sets out.status 'blocked' and out.next = surveyNext, then returns out. So a blocked end whose next names a workflow carries no sentence. Played in an export of the mark: status blocked, next {kind: workflow, command: multi, args: {}}, summary 'the run lock holds a write of another run' and nothing more. The outcome record says that path is included ('multi's close-refusal blocked path included'). It also names a prelude function stoppedWords(status, next) that does not exist (only withStoppedWords stands).",
+    "where": "next/plugins/vsdd-factory/workflows/multi.js"
+  },
+  {
+    "id": "ORCH-636",
+    "outcome": "not-fixed",
+    "what_was_done": "Part (b) holds on its main path. Played on the shipped feature.js, parseArgs makes 'guidance=This change touches no contract: write the criterion under ### AC-1' one guidance with no request. p16 and both rows were held, and the confirmer's break of the hold reset fails p16. The queued Stop in survey_request names the guidance: the round's test was held, and the confirmer's break flipping the clause fails it. Left: the other place in the same function where a request on an open cycle is queued. That is the hub hotfix Stop at state/surveys/feature.py:347-353: severity critical beside an open cycle of another kind, at a hub, runs _queued and then 'a hotfix cycle at a hub is not built in this release: <id> is queued: /vsdd-factory:feature <id>'. It still drops a guidance typed beside the request without a word.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py"
+  }
+]

@@ -1,0 +1,42 @@
+[
+  {
+    "id": "co-final-product-270-r3-C1-2",
+    "origin": "co-final-product-270-r3, confirmation",
+    "severity": "major",
+    "where": "next/workflow-lib/prelude.js",
+    "problem": "Caused by this fix (C1-2's third part). withStoppedWords' kept branch for the script's own run-again sentence (prelude.js:4464, return `${s}${tail}`) is not bounded: it appends '; read no record of the run.' (28 characters) to a summary of up to 600, so the result's summary reaches 628 where schemas/workflow-result.schema.json gives summary maxLength 600 and the function's own comment says 'past the result's 600 the summary is cut'. Played on an export of the mark (RUN.wf wave; a summary ending ' Run /vsdd-factory:wave W-2 again.'; next {wave, {}} and {wave, {repo: api}}): inputs of 572, 581, 591 and 600 characters give 600, 609, 619 and 628; on since the same inputs give 600. Reach: wave.js::end calls it on the checkpoint's next right after out.summary = String(why || '').slice(0, 600), and pendingStop's 'Stories not yet delivered: <id> (held by <holder>), ....' + again() ends with the own sentence and grows with the held stories. No test holds the cap on this branch (u16 and p17's double case are short). The join also reads 'Run /vsdd-factory:multi again.; read no record of the run.', a period then a semicolon.",
+    "proposed_resolution": "In prelude.js::withStoppedWords' kept branch: when the joined text passes 600, cut the text before the own run-again sentence at a word's end with the same mark ' [...]', the own sentence whole and the remark last, so the result never passes 600; write the remark after the own sentence's period as a sentence of its own (e.g. ' Read no record of the run.'), keep the idempotence check in step with it, and move rewrite/spec/topics/result-schemas.md, p17's double case and u16's multi form to the words chosen. Test in next/tests/workflows/prelude.test.mjs::p17: a 600-character summary ending in the wave's own run-again sentence gives at most 600, the own sentence whole, the mark at a word's end; break row: the branch returns `${s}${tail}` unbounded again -> p17 red.",
+    "packages": ["A6a", "W6"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-270-r3-C1-1",
+    "origin": "co-final-product-270-r3, confirmation",
+    "severity": "minor",
+    "where": "next/tests/workflows/prelude.test.mjs",
+    "problem": "The red-first table (p18's STOP_SHAPES) lacks two shapes of a next of kind workflow that the three files build: (a) maintain with no args, surveys/routes.py::_one_cycle `return _workflow(\"maintain\")` (a maintenance cycle with an admitted story not delivered): the row 'route._workflow, no cycle' lists feature, spec, plan, wave, verify, release, multi and ingest, not maintain; (b) the hub's wave with a member and no cycle, hub.py::route -> _answer_wave_repo setting answer['args']['repo'] on the walk's wave answer, which carries no cycle unless a second cycle stands: the table holds only 'hub: a member named beside a cycle' {cycle, repo}. Every other shape the three files build is in the table (route.py: feature, spec, plan, wave with and without cycle, feature {amend[, cycle]}; surveys/routes.py: verify and release with and without cycle, feature {request}, ingest, verify, feature; hub.py: multi {stage}, ingest {} and {repo}, wave {cycle, repo}).",
+    "proposed_resolution": "Add 'maintain' to the row 'route._workflow, no cycle' and a row ['hub: a member named', () => ({ kind: 'workflow', command: 'wave', args: { repo: 'api' } }), ['wave']] to STOP_SHAPES in next/tests/workflows/prelude.test.mjs::p18, with the route's half for the hub member in next/tests/unit/test_co_final_product_270_round.py (tests/unit/hub_project.py, one open cycle, `vsdd status --json` answers {wave, {repo: <member>}}); break: name the driver only when args holds cycle (words = args.includes('cycle') ? ...) -> the new wave {repo} cell turns p18.",
+    "packages": ["W6", "A6a"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-270-r3-C1-3",
+    "origin": "co-final-product-270-r3, confirmation",
+    "severity": "minor",
+    "where": "next/tests/workflows/prelude.test.mjs",
+    "problem": "Two breaks of prelude.js::withStoppedWords turn no test (applied by hand in a scratch export of the mark, the whole node line run: 775 passed): (a) the sentence on a failed end (`if (status !== 'partial' && status !== 'blocked' && status !== 'failed') return summary`): no test holds that a failed end carries no sentence (p17 and u16 hold done; the needs_human break turns 9 tests); the condition stands since the round's first pass, not caused by this pass; (b) the cut's bound moved by ten (`if (s.length <= 610 - words.length - 1)` returning the summary whole): summaries of 600 - words.length to 609 - words.length characters then pass the result's 600 whole; p17's cut case plays one 599-character summary, far over the bound. Caused by this pass's cut code.",
+    "proposed_resolution": "In next/tests/workflows/prelude.test.mjs::p17: withStoppedWords('failed', 'A paragraph.', { kind: 'workflow', command: 'feature' }) and the same for needs_human equal 'A paragraph.'; two edge summaries for the cut, of 600 - words.length - 1 characters (returned whole, exactly 600, no mark) and of 600 - words.length characters (cut at a word's end with ' [...]', at most 600); one break row each in next/tests/unit/co_final_product_270_breaks.json (the failed status let through; the bound moved to 610).",
+    "packages": ["A6a", "W6"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-270-r3-C1-4",
+    "origin": "co-final-product-270-r3, confirmation",
+    "severity": "minor",
+    "where": "rewrite/findings/outcomes/co-final-product-270-r3.json",
+    "problem": "The pass's own record states measures that are not true of the tree. C2-2: 'no line of the function passes 160 characters (the widest is 129, a comment; the widest code line is 126)': measured 157 (code, prelude.js:4458, the human branch's const head line) and 138 (comment, 4445); 'One whole-line comment was written in fewer words to win a line ... relay's agent-limit comment (two lines to one)': git diff 6182439f..9af177d2 -- next/workflow-lib/prelude.js (+28/-8) changes no comment outside withStoppedWords and the header, and relay's comment stands in two lines on both (prelude.js:4391-4392); its count '395; +3, +17, -1' sums to 414, not the 415 it reports; its outcome 'fixed' where the entry stopped for the cap. The new test test_cf270_r3_a_member_that_ows_its_ingest_is_named_with_the_repo is misspelt ('ows').",
+    "proposed_resolution": "Correct C2-2's entry in rewrite/findings/outcomes/co-final-product-270-r3.json to the measures (the function 26 lines, longest 157; no comment won; 395 + 3 + 17 = 415) and its outcome to the stop (R3) names; rename the test in next/tests/unit/test_co_final_product_270_round.py to ..._owes_its_ingest_...; measure each figure before it is written.",
+    "packages": ["W6"],
+    "on_slice_path": false
+  }
+]

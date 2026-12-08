@@ -142,7 +142,13 @@ test('sp::close_unopened: the built refusal message is asserted, not the plan pa
     "no named spike ghost was open; this call's empty one is closed",
     'the built M6 message, from the prelude line, not the plan paraphrase',
   )
-  assert.equal(r.result.summary, "no named spike ghost was open; this call's empty one is closed")
+  // The blocked end carries ORCH-765's sentence: the next step the result's
+  // next already holds asks a person.
+  assert.equal(
+    r.result.summary,
+    "no named spike ghost was open; this call's empty one is closed"
+    + ' The run stopped before its end: the next step asks a person; read no record of the run.',
+  )
   // The prompt's own close line carries the built message too: rewording the prelude's
   // M6 line in a scratch copy of the stamped script fails this test.
   const runner = runnerCalls(r)[0]
@@ -227,7 +233,9 @@ test('sp::cached and sp::refused: the status is the finding\'s (D2)', async () =
   assert.equal(cached.result.finding.cached, true)
   const refused = await run({ finding: { ledger_id: '', verdict: 'refused', answer: 'no_asker: nobody', cached: false } })
   assert.equal(refused.result.status, 'blocked')
-  assert.equal(refused.result.summary, 'no_asker: nobody')
+  // The blocked end carries ORCH-765's sentence: the next step the result's
+  // next already holds asks a person.
+  assert.equal(refused.result.summary, 'no_asker: nobody The run stopped before its end: the next step asks a person; read no record of the run.')
   assert.equal(refused.result.finding.verdict, 'refused')
 })
 

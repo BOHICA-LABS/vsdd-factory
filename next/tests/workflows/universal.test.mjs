@@ -14,6 +14,7 @@ import {
   stampedTempWorkflow, HOLDERS, validateValue,
 } from './harness.mjs'
 import { designPath } from '../design/design_path.mjs'
+import { runIngest } from './ingest_scenario.mjs'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..')
 const PLUGIN = path.join(ROOT, 'plugins', 'vsdd-factory')
@@ -1693,4 +1694,165 @@ test('u15. a refused survey ends the run blocked (O-SCRIPT)', async () => {
     const problems = await refusedRun(file, profile.args)
     assert.deepEqual(problems, [], `${file}: ${JSON.stringify(problems)}`)
   }
+})
+
+
+// u16 (ORCH-765): a run that ends partial or blocked ends its summary with one sentence
+// that names the next step the result's `next` already holds and says to read no record
+// of the run; a done end carries no sentence. One case a script, over the shipped set:
+// the same minimal run twice, once closed by a checkpoint that answers partial with the
+// script's own command as the next, once closed done. multi keeps its own word for the
+// close (D10): its partial case is driven by a story child that ends needs_human, so the
+// script's own word is partial and the close names the command.
+const CLOSE_SENTENCE = (name) => `The run stopped before its end: run /vsdd-factory:${name} again; read no record of the run.`
+const U16_CHILD_BODY =
+  "RUN.wf = 'u16-child'\n" +
+  "const a = parseArgs(args, 'story', [])\n" +
+  "const sid = safe(a.story)\n" +
+  "return { workflow: 'story', subject: sid, status: 'needs_human', summary: 'a decision opens', pr: '', merged_sha: '', deferred: [], agents: 1, spikes: 0, counts: { agents: 1, spikes: 0 } }\n"
+test('u16. a partial or blocked end names its next step and says to read no record of the run; a done end does not', async (t) => {
+  const shipped = workflowFiles().filter(isShipped)
+  assert.ok(shipped.length >= 1, 'the tree ships no workflow script')
+  const childDir = fs.mkdtempSync(path.join(os.tmpdir(), 'wf-u16-'))
+  t.after(() => fs.rmSync(childDir, { recursive: true, force: true }))
+  const needsHumanChild = stampedTempWorkflow(childDir, 'u16-child', U16_CHILD_BODY)
+  for (const file of shipped) {
+    const name = path.basename(file, '.js')
+    const profile = await profileOf(file)
+    const seed = () => (isShipped(file) ? seedFor(file, profile) : { units: [], config: surveyConfig(), limits: {} })
+    const args = { project_dir: '/proj', plugin_root: '/plugin', ...(profile.args || {}) }
+    // The clerk answers every relay as okStub does, but the checkpoint is told `status`
+    // and `next`: the word and the next step the run's result carries.
+    const agents = (status, next) => ({
+      '*': okStub,
+      // The spike runner answers a refused finding, so spike's own word is blocked
+      // (its close does not move the finding's status, D2); the other scripts have
+      // no spike runner and take the stub's schema answer alone.
+      'vsdd-factory:spike-runner': (prompt, opts) => {
+        const v = okStub(prompt, opts)
+        if (v && typeof v === 'object' && 'verdict' in v) {
+          return status === 'done'
+            ? { ...v, verdict: 'confirmed', answer: 'it holds', cached: true, ledger_id: 'SP-009' }
+            : { ...v, verdict: 'refused', answer: 'no_asker: nobody', cached: false }
+        }
+        return v
+      },
+      'vsdd-factory:clerk': (prompt, opts) => {
+        const v = okStub(prompt, opts)
+        if (/ checkpoint /.test(prompt)) return { ...v, ok: true, error: '', status, progress: true, decisions: [], next }
+        return v
+      },
+    })
+    const partialChildren = name === 'multi' ? { 'vsdd-factory:story': needsHumanChild } : {}
+    const shared = {
+      directory: path.dirname(file),
+      args,
+      workflows: { 'vsdd-factory:story': path.join(TOYS, 'toy-story.js'), ...(profile.children || {}) },
+    }
+    surveyState = seed()
+    const partial = await runWorkflow(name, {
+      ...shared, workflows: { ...shared.workflows, ...partialChildren },
+      agents: agents('partial', { kind: 'workflow', command: name }),
+    })
+    assert.equal(partial.error, null, `${name}: ${String(partial.error)}`)
+    assert.ok(partial.result.status === 'partial' || partial.result.status === 'blocked', `${name}: ${partial.result.summary}`)
+    // co-final-product-270-r3-C1-2: where the script's own summary already ends with its
+    // run-again sentence for the same command (multi's partial end), that sentence stays
+    // word for word and the remark that no record is read joins it; otherwise the sentence
+    // is appended whole. Old assertion: CLOSE_SENTENCE alone.
+    assert.ok(
+      partial.result.summary.endsWith(CLOSE_SENTENCE(name)) ||
+      partial.result.summary.endsWith(`Run /vsdd-factory:${name} again. Read no record of the run.`),
+      `${name}: the partial end's summary does not end with the next-step sentence: ${JSON.stringify(partial.result.summary)}`,
+    )
+    assert.ok(partial.result.summary.length <= 600, `${name}: the summary grew past the result's cap`)
+    surveyState = seed()
+    const done = await runWorkflow(name, { ...shared, agents: agents('done', { kind: '' }) })
+    assert.equal(done.error, null, `${name}: ${String(done.error)}`)
+    assert.equal(done.result.status, 'done', `${name}: ${done.result.summary}`)
+    assert.ok(
+      !done.result.summary.includes('read no record of the run'),
+      `${name}: the done end carries the stopped sentence: ${JSON.stringify(done.result.summary)}`,
+    )
+  }
+})
+
+// u17 (ORCH-765, the close's other return): a close that refuses twice with an error
+// blocks the run through end's early return, and that return stood before the one
+// withStoppedWords call the first round built — so a blocked end whose next names a
+// workflow carried no sentence. Driven here on multi, whose close-refused branch the
+// finding was played on.
+test('u17. the close-refused blocked end names its next step too (ORCH-765)', async () => {
+  surveyState = { units: [], config: surveyConfig() }
+  const agents = {
+    '*': okStub,
+    'vsdd-factory:clerk': (prompt, opts) => {
+      const v = okStub(prompt, opts)
+      if (/ survey multi /.test(prompt)) {
+        return { ...v, ok: true, error: '', run_id: 'r1', workflow: 'multi', next: { kind: 'workflow', command: 'multi', args: {} } }
+      }
+      if (/ checkpoint /.test(prompt)) {
+        // The refusal the finding was played with: the run lock holds a write of
+        // another run, answered twice with no status, so end returns blocked early.
+        return { ...v, ok: false, error: 'the run lock holds a write of another run', status: '', progress: false, decisions: [], next: { kind: '' } }
+      }
+      return v
+    },
+  }
+  const run = await runWorkflow('multi', {
+    directory: path.join(PLUGIN, 'workflows'),
+    args: { project_dir: '/proj', plugin_root: '/plugin' },
+    agents,
+    workflows: { 'vsdd-factory:story': path.join(TOYS, 'toy-story.js') },
+    maxAgents: 80,
+  })
+  assert.equal(run.error, null, String(run.error))
+  assert.equal(run.result.status, 'blocked', run.result.summary)
+  assert.ok(
+    run.result.summary.includes('the run lock holds a write of another run'),
+    `the refusal's own line is lost: ${JSON.stringify(run.result.summary)}`,
+  )
+  assert.ok(
+    run.result.summary.endsWith(CLOSE_SENTENCE('multi')),
+    `the close-refused blocked end carries no next-step sentence: ${JSON.stringify(run.result.summary)}`,
+  )
+})
+
+// u18 (ORCH-685, the ingest sighting): the coverage relay's reader reads
+// metrics.uncited, share and threshold, which the generated S_GATE does not require,
+// so a clerk that drops metrics ended a real ingest with 'gate ingest answered no
+// usable metrics.uncited' and no second ask. A coverage answer that carries no
+// uncited list is asked once more under the same step name with a schema that
+// requires metrics.uncited — the relay's own retry making three asks in all — and
+// the gap round works from the second answer's list.
+const GATE_INGEST_CALLS = (run) => (run.calls || [])
+  .filter((c) => c.agentType === 'vsdd-factory:clerk' && (c.prompt || '').split('\n').pop().includes('gate ingest'))
+
+test('u18. the ingest coverage relay asks once more for a lost metrics.uncited (ORCH-685)', async () => {
+  // Lost once: the second answer's uncited list is what the round works from, and
+  // the run goes on to the review and its close.
+  const lostOnce = await runIngest({
+    gates: [
+      { passed: false, metrics: {} },
+      { passed: true, sha: 'h0', evidence: 'e', failures: [], metrics: { share: 1.0, threshold: 0.8, uncited: [], uncited_total: 0, baseline: { parts: {} } } },
+    ],
+  })
+  assert.equal(lostOnce.error, null, String(lostOnce.error))
+  assert.deepEqual(lostOnce.problems, [], `${lostOnce.problems.join('; ')}`)
+  assert.equal(GATE_INGEST_CALLS(lostOnce).length, 2, 'the coverage gate was asked once and then once more')
+  assert.equal(lostOnce.result.coverage.share, 1.0, 'the round did not work from the second answer')
+  assert.equal(lostOnce.result.status, 'needs_human', lostOnce.result.summary)
+
+  // Lost for ever: three asks in all (the gate's schema, the uncited schema, the
+  // relay's own retry), and the run ends on the relay's own lost-key error. The
+  // close echoes the blocked word, so the end keeps it (the checkpoint's word is
+  // the run's) and names the next step in its last sentence.
+  const lostForever = await runIngest({
+    gates: [{ passed: false, metrics: {} }],
+    close: [{ ok: true, error: '', status: 'blocked', progress: true, decisions: [], next: { kind: 'workflow', command: 'ingest', args: {} } }],
+  })
+  assert.equal(lostForever.error, null, String(lostForever.error))
+  assert.equal(GATE_INGEST_CALLS(lostForever).length, 3, 'three asks in all')
+  assert.equal(lostForever.result.status, 'blocked', lostForever.result.summary)
+  assert.match(lostForever.result.summary, /The clerk's relay lost metrics\.uncited\./)
 })

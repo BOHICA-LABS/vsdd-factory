@@ -12,7 +12,11 @@ delivers one story or evolves the specification.
 
 Arguments: `request` (required on the first run, unless `amend`), `intent` (`feature`,
 `enhancement`, `bug-fix`, `deprecation`, `port`), `severity`, `guidance`, `amend` (run the amendment
-the open cycle is waiting for), `cycle`, `repo`. Preconditions: a baseline exists (a release, an
+the open cycle is waiting for), `cycle`, `repo`. The `guidance` value is the one argument whose
+value is prose: it runs to the next named argument or to the end of the line
+(`feature guidance=add the tests for the edge case intent=bug-fix`), so a typed sentence is one
+direction and its tail is not read as the request. A request typed beside a guidance, on an open
+cycle, queues with the refusal naming both (ORCH-636). Preconditions: a baseline exists (a release, an
 ingest whose `spec` decision is approved, or an import). With `amend`: a cycle is open and a
 `spec-gap` decision was settled `amend` ([[table:preconditions]]).
 
@@ -82,7 +86,9 @@ ingest whose `spec` decision is approved, or an import). With `amend`: a cycle i
 
 ### story-draft (fast routes)
 
-- Step and agent: one step per readiness need, `readiness-<need>`, in the tool's order, each a
+- Step and agent: one step per readiness item of the route — `readiness-<need>` where the item
+  carries no member, `readiness-<need>-<repo>` at a hub, the repo named in the story-writer's task
+  (`repo: <repo>`) — in the tool's order, each a
   story-writer (planner), method `story`, its closing command `vsdd gate plan --story <id>
   --run <id>`; the chore is delivered alone before the next pass is drafted. The change's own
   stories are written last, one `story-draft` step, a story-writer with the closing command once

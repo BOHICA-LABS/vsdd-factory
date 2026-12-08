@@ -43,6 +43,18 @@ Rules that apply across them:
 - The checkpoint's output is the workflow result's `status`, `progress`, `decisions` and `next`, typed as
   [[schema:workflow-result]] types them, plus `ok` and `error`: the script returns it as the workflow's
   result, and the drive loop tests `progress` as a boolean.
+- A result whose end is partial or blocked ends its `summary` with one sentence that names the next
+  step its `next` already holds and says to read no record of the run. The sentence is carried by a run
+  that was opened and ended through its close; a result that is blocked before a run exists carries the
+  survey's own words and no sentence (ORCH-1588). A `next` of kind `workflow` whose args are empty names
+  its command (`run /vsdd-factory:<command>`, with `again` the run's own command alone); a `next` that
+  carries args names the driver (`run /vsdd-factory:drive`), which hands `next.args` to the workflow
+  whole — no argument is written into the line; a `next` of kind `human` names the person's decision
+  with its reason, cut so the sentence stays within 300 characters. Where the summary already ends with
+  the script's own run-again sentence for that command, that sentence stays word for word and the remark
+  ` Read no record of the run.` follows it as a sentence of its own. A summary cut to make room for the
+  sentence is cut at a word's end and carries the mark ` [...]` (`withStoppedWords` in [[topic:prelude]];
+  a done, failed or needs-human end carries no sentence, ORCH-765).
 - Severity has one definition and one text: the table in `workflow-lib/severity.md`, stamped into every
   reviewer file, with the levels `critical`, `high`, `medium`, `low` ([[table:severity]]).
 - Findings are grounded when stored: the tool adds `grounded` when it stores the finding

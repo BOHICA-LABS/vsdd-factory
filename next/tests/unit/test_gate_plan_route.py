@@ -496,9 +496,12 @@ def test_t20_readiness_items_at_a_hub_are_schema_clean(tmp_path):
                          "depends_on": []}], result["readiness"]
     # P-CL-R3: each member-named item is listed until the chore with its
     # member's repo: is admitted — two scaffold items stand, api's is met
-    # by the api chore, twin's by the twin chore
+    # by the api chore, twin's by the twin chore. At a hub the member is
+    # named in the list, in the lack's own form (widen-hub-gates-r2-C1-1):
+    # two members that lack the same need read as two lines.
     missing = gate_plan._missing(root, "c-feat-1")
-    assert missing.count("scaffold") == 2, missing
+    assert missing.count("twin: scaffold") == 1, missing
+    assert missing.count("api: scaffold") == 1, missing
     gp.write_story(root, "S-0.01", _chore_md("S-0.01", "api"))
     gp.admit_story(root, run, "S-0.01")
     # the plan gate's finding stands while no chore of the member's repo:
@@ -508,10 +511,11 @@ def test_t20_readiness_items_at_a_hub_are_schema_clean(tmp_path):
              if "lack: twin: scaffold" in str(one.get("key", ""))]
     assert ready, gate_plan._p_ready(ctx)
     missing = gate_plan._missing(root, "c-feat-1")
-    assert missing.count("scaffold") == 1, missing
+    assert missing.count("twin: scaffold") == 1, missing
+    assert missing.count("api: scaffold") == 0, missing
     gp.write_story(root, "S-0.02", _chore_md("S-0.02", "twin"))
     gp.admit_story(root, run, "S-0.02")
-    assert "scaffold" not in gate_plan._missing(root, "c-feat-1")
+    assert "twin: scaffold" not in gate_plan._missing(root, "c-feat-1")
     ready = [one for one in gate_plan._p_ready(ctx)
              if "lack: twin: scaffold" in str(one.get("key", ""))]
     assert not ready, gate_plan._p_ready(ctx)
@@ -546,7 +550,7 @@ def test_t20_chore_without_repo_meets_nothing(tmp_path):
     ready = [one for one in gate_plan._p_ready(ctx)
              if "lack: twin: scaffold" in str(one.get("key", ""))]
     assert ready, gate_plan._p_ready(ctx)
-    assert "scaffold" in gate_plan._missing(root, "c-feat-1")
+    assert "twin: scaffold" in gate_plan._missing(root, "c-feat-1")
 
 
 def _chore_md_without_repo(story: str) -> str:

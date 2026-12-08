@@ -743,3 +743,234 @@ test('p17. relay: the lost key of a relayed answer is named', async (t) => {
   assert.equal(JSON.stringify(silent.result.config.revise), '{}')
   assert.equal(JSON.stringify(silent.result.config.frame), '{}')
 })
+
+// p16: parseArgs, the reader's table of cases (ORCH-636). `guidance=` is the one name
+// whose value is prose: its value runs to the next <name>= of the names list or to the
+// end of the line, so a typed sentence stays one direction and its tail is not read as
+// the main argument (the tail's second change request). Every line that holds no
+// guidance= parses as before, and an object rides through unchanged.
+test('p16. parseArgs: the guidance= value is prose to the next name= or the line\'s end', async (t) => {
+  const names = ['intent', 'severity', 'guidance', 'amend', 'cycle', 'repo']
+  const cases = [
+    // [raw, expected]
+    ['guidance=This change touches no contract: write the criterion under AC-1',
+      { guidance: 'This change touches no contract: write the criterion under AC-1' }],
+    ['guidance=add the tests for the edge case intent=bug-fix',
+      { guidance: 'add the tests for the edge case', intent: 'bug-fix' }],
+    ['Fix the logout redirect guidance=keep the query parameters',
+      { guidance: 'keep the query parameters', request: 'Fix the logout redirect' }],
+    ['Fix the logout redirect',
+      { request: 'Fix the logout redirect' }],
+    ['CSV broke extra=1 intent=bug-fix',
+      { request: 'CSV broke extra=1', intent: 'bug-fix' }],
+    ['guidance=first guidance=second',
+      { guidance: 'first second' }],
+    ['guidance=a repo=twin b',
+      { guidance: 'a', repo: 'twin', request: 'b' }],
+    ['guidance=wait on not=Surely now',
+      { guidance: 'wait on not=Surely now' }],
+    ['',
+      {}],
+  ]
+  const res = await run(t, 'p16',
+    `const cases = ${JSON.stringify(cases)}\n` +
+    `const names = ${JSON.stringify(names)}\n` +
+    `return { parsed: cases.map(([raw, want]) => parseArgs(raw, 'request', names)), object: parseArgs({ request: 'plain object', guidance: 'typed' }, 'request', names) }\n`)
+  assert.equal(res.error, null, String(res.error))
+  // Cross-realm objects: compared by their sorted entries, not by identity.
+  const canon = (o) => JSON.stringify(Object.keys(o).sort().map((k) => [k, o[k]]))
+  assert.equal(res.result.parsed.map(canon).join('|'), cases.map(([, want]) => canon(want)).join('|'))
+  // The object form rides through unchanged, whatever names the caller holds.
+  assert.equal(JSON.stringify(res.result.object), JSON.stringify({ request: 'plain object', guidance: 'typed' }))
+})
+
+// p17: withStoppedWords — the stopped end's sentence (ORCH-765). A next that carries
+// args names the driver, which hands next.args to the workflow whole, and no argument
+// is written into the line (co-final-product-270-r3-C1-2); 'again' is the run's own
+// command alone when the next carries no args; the human reason is cut so the sentence
+// stays within 300 characters; and where the summary already ends with the script's own
+// run-again sentence for that command, it stays word for word and only the remark that
+// no record of the run is read joins it.
+test('p17. withStoppedWords: a next with args names the driver, no again for another workflow, the reason cut, the own run-again sentence kept', async (t) => {
+  const res = await run(t, 'p17',
+    `RUN.wf = 'feature'\n` +
+    `const withArgs = withStoppedWords('partial', 'A paragraph.', { kind: 'workflow', command: 'feature', args: { amend: true, cycle: 'c-2' } })\n` +
+    `const foreign = withStoppedWords('partial', 'A paragraph.', { kind: 'workflow', command: 'plan' })\n` +
+    `const long = withStoppedWords('partial', 'A paragraph.', { kind: 'human', args: { reason: 'r'.repeat(700) } })\n` +
+    `RUN.wf = 'multi'\n` +
+    `const double = withStoppedWords('partial', "The hub's stories did not all finish (1 of 1). Run /vsdd-factory:multi again.", { kind: 'workflow', command: 'multi' })\n` +
+    `const done = withStoppedWords('done', 'A paragraph.', { kind: 'workflow', command: 'multi' })\n` +
+    `const failed = withStoppedWords('failed', 'A paragraph.', { kind: 'workflow', command: 'multi' })\n` +
+    `const humanEnd = withStoppedWords('needs_human', 'A paragraph.', { kind: 'workflow', command: 'multi' })\n` +
+    `const noNext = withStoppedWords('blocked', 'A paragraph.', { kind: '' })\n` +
+    `return { withArgs, foreign, long, double, done, failed, humanEnd, noNext }\n`)
+  assert.equal(res.error, null, String(res.error))
+  // A next that carries args names the driver and writes no argument.
+  assert.equal(res.result.withArgs, 'A paragraph. The run stopped before its end: run /vsdd-factory:drive; read no record of the run.')
+  // Another workflow's next, no args: named without 'again'.
+  assert.equal(res.result.foreign, 'A paragraph. The run stopped before its end: run /vsdd-factory:plan; read no record of the run.')
+  // A long human reason is cut: the sentence stays within 300 characters, the summary within the result's 600.
+  assert.ok(res.result.long.length <= 313, String(res.result.long.length))
+  assert.ok(res.result.long.startsWith('A paragraph. The run stopped before its end: the next step asks a person: '), res.result.long)
+  assert.ok(res.result.long.endsWith('; read no record of the run.'), res.result.long)
+  assert.ok(!res.result.long.includes('r'.repeat(300)), 'the reason rode whole')
+  // The script's own run-again sentence stays word for word; the no-record remark follows it as a sentence of its own.
+  assert.equal(res.result.double, "The hub's stories did not all finish (1 of 1). Run /vsdd-factory:multi again. Read no record of the run.")
+  // A done, failed or needs_human end and a next that names nothing carry no sentence.
+  assert.equal(res.result.done, 'A paragraph.')
+  assert.equal(res.result.failed, 'A paragraph.')
+  assert.equal(res.result.humanEnd, 'A paragraph.')
+  assert.equal(res.result.noNext, 'A paragraph.')
+})
+
+// p17: the summary cut for the sentence (co-final-product-270-r3, ORCH-1586 b): the cut
+// lands at a word's end and carries the one mark, and the sentence stands whole at the end,
+// the result within its 600 characters.
+test('p17. withStoppedWords: the summary cut for the sentence stands at a word\'s end and carries the mark', async (t) => {
+  const prose = 'word '.repeat(120).trimEnd() // 599 characters of words
+  const res = await run(t, 'p17cut',
+    `RUN.wf = 'feature'\n` +
+    `const prose = ${JSON.stringify(prose)}\n` +
+    `const cut = withStoppedWords('partial', prose, { kind: 'workflow', command: 'feature' })\n` +
+    `const whole = withStoppedWords('partial', 'A short paragraph.', { kind: 'workflow', command: 'feature' })\n` +
+    `return { cut, whole, inLength: prose.length, outLength: cut.length }\n`)
+  assert.equal(res.error, null, String(res.error))
+  const out = res.result.cut
+  assert.ok(res.result.inLength === 599, String(res.result.inLength))
+  assert.ok(out.length <= 600, `${out.length}: ${out}`)
+  assert.ok(out.endsWith('The run stopped before its end: run /vsdd-factory:feature again; read no record of the run.'), out)
+  // the cut is spoken: the one mark stands where the summary was shortened
+  const markAt = out.indexOf(' [...]')
+  assert.ok(markAt > 0, out)
+  assert.ok(out.slice(0, markAt).length < 599, 'the mark stands outside the summary it shortened')
+  // the cut lands at a word's end: the shortened text is a whole-word prefix of the summary
+  const shortened = out.slice(0, markAt)
+  assert.ok(prose.startsWith(shortened), out)
+  assert.notEqual(shortened.charAt(shortened.length - 1), ' ', out)
+  assert.equal(prose.charAt(shortened.length), ' ', out)
+  // a summary that leaves room is not cut and carries no mark
+  assert.equal(res.result.whole, 'A short paragraph. The run stopped before its end: run /vsdd-factory:feature again; read no record of the run.')
+  // the two edges of the cut (co-final-product-270-r3-C1-3): a summary whose join is
+  // exactly 600 comes back whole with no mark, and one character more is cut at a
+  // word's end and carries the mark — both within the result's 600 characters.
+  const edges = await run(t, 'p17edges',
+    `RUN.wf = 'feature'\n` +
+    `const sentence = withStoppedWords('partial', '', { kind: 'workflow', command: 'feature' })\n` +
+    `const wide = 'word '.repeat(130)\n` +
+    `const wholeInput = wide.slice(0, 599 - sentence.length)\n` +
+    `const cutInput = wide.slice(0, 600 - sentence.length)\n` +
+    `const whole = withStoppedWords('partial', wholeInput, { kind: 'workflow', command: 'feature' })\n` +
+    `const cut = withStoppedWords('partial', cutInput, { kind: 'workflow', command: 'feature' })\n` +
+    `return { width: sentence.length, wholeLength: whole.length, whole, cut, wholeInput: wholeInput, cutInput: cutInput, wholeInputLength: wholeInput.length, cutInputLength: cutInput.length }\n`)
+  assert.equal(edges.error, null, String(edges.error))
+  assert.ok(edges.result.width > 0 && edges.result.width < 600, String(edges.result.width))
+  assert.equal(edges.result.wholeInputLength, 599 - edges.result.width, String(edges.result.wholeInputLength))
+  assert.equal(edges.result.wholeLength, 600, String(edges.result.wholeLength))
+  assert.ok(!edges.result.whole.includes(' [...]'), edges.result.whole)
+  assert.ok(edges.result.cutInputLength === 600 - edges.result.width, String(edges.result.cutInputLength))
+  assert.ok(edges.result.cut.length <= 600, String(edges.result.cut.length))
+  assert.ok(edges.result.cut.includes(' [...]'), edges.result.cut)
+  assert.ok(edges.result.cut.endsWith('The run stopped before its end: run /vsdd-factory:feature again; read no record of the run.'), edges.result.cut)
+  const cutHead = edges.result.cut.slice(0, edges.result.cut.indexOf(' [...]'))
+  assert.ok(cutHead.length < edges.result.cutInputLength, edges.result.cut)
+  assert.ok(edges.result.cutInput.startsWith(cutHead), edges.result.cut)
+  assert.notEqual(cutHead.charAt(cutHead.length - 1), ' ', edges.result.cut)
+})
+
+// p17 (co-final-product-270-r3-C1-2): the kept branch is bounded. A summary that already
+// ends with the script's own run-again sentence keeps that sentence word for word, and
+// where the joined text would pass the result's 600 the text before the sentence is cut
+// at a word's end and marked, so the result never passes 600.
+test('p17. withStoppedWords: a 600-character summary that ends with the script\'s own run-again sentence stays within 600', async (t) => {
+  const res = await run(t, 'p17kept',
+    `RUN.wf = 'wave'\n` +
+    `const own = 'Run /vsdd-factory:wave W-2 again.'\n` +
+    `let pad = 'abcdefgh. '\n` +
+    `while (pad.length < 600 - own.length) pad += 'abcdefgh. '\n` +
+    `pad = pad.slice(0, 600 - own.length - 2) + '. '\n` +
+    `const s600 = pad + own\n` +
+    `const kept = withStoppedWords('partial', s600, { kind: 'workflow', command: 'wave' })\n` +
+    `return { inputLength: s600.length, kept, padLength: pad.length }\n`)
+  assert.equal(res.error, null, String(res.error))
+  assert.equal(res.result.inputLength, 600, String(res.result.inputLength))
+  const out = res.result.kept
+  assert.ok(out.length <= 600, `${out.length}: ${out}`)
+  assert.ok(out.endsWith('Run /vsdd-factory:wave W-2 again. Read no record of the run.'), out)
+  // the own sentence stands whole, exactly once
+  const own = 'Run /vsdd-factory:wave W-2 again.'
+  assert.equal(out.indexOf(own), out.lastIndexOf(own), out)
+  // the cut is spoken and stands at a word's end of the text before the sentence
+  const markAt = out.indexOf(' [...]')
+  assert.ok(markAt > 0, out)
+  const head = out.slice(0, markAt)
+  assert.ok(!head.endsWith(' '), out)
+  assert.ok(out.startsWith(' [...]', markAt), out)
+})
+
+// p18 (co-final-product-270-r3-C1-2, red first): for every next shape the route builds,
+// the sentence's line typed back through the target script's own parseArgs form gives
+// exactly the next's args — or names the driver and nothing else where the next carries
+// args. No line of the sentence writes an argument.
+const STOP_SHAPES = [
+  ['route._workflow, no cycle', (c) => ({ kind: 'workflow', command: c, args: {} }),
+    ['feature', 'spec', 'plan', 'wave', 'verify', 'release', 'multi', 'ingest', 'maintain']],
+  ['route._workflow, a hotfix beside another cycle', (c) => ({ kind: 'workflow', command: c, args: { cycle: 'H-001' } }),
+    ['feature', 'spec', 'plan', 'wave', 'verify', 'release']],
+  ['route: the amendment', () => ({ kind: 'workflow', command: 'feature', args: { amend: true } }), ['feature']],
+  ['route: the amendment in a named cycle', () => ({ kind: 'workflow', command: 'feature', args: { amend: true, cycle: 'c-2' } }), ['feature']],
+  ['surveys/routes._no_cycle: a queued request', () => ({ kind: 'workflow', command: 'feature', args: { request: 'CR-003' } }), ['feature']],
+  ['hub: multi at a stage', () => ({ kind: 'workflow', command: 'multi', args: { stage: 'synthesize' } }), ['multi']],
+  ['hub: a member owes its ingest', () => ({ kind: 'workflow', command: 'ingest', args: { repo: 'api' } }), ['ingest']],
+  ['hub: a member named', () => ({ kind: 'workflow', command: 'wave', args: { repo: 'api' } }), ['wave']],
+  ['hub: a member named beside a cycle', (c) => ({ kind: 'workflow', command: c, args: { cycle: 'H-001', repo: 'api' } }),
+    ['wave', 'verify', 'release', 'plan', 'spec']],
+  ['a value with a blank', () => ({ kind: 'workflow', command: 'feature', args: { request: 'add a flag' } }), ['feature']],
+]
+
+test('p18. the stopped sentence names the driver for a next with args and its own command for a next without', async (t) => {
+  // the shipped scripts' own argument forms, read from the shipped files, never copied here
+  const wfDir = path.join(ROOT, 'plugins', 'vsdd-factory', 'workflows')
+  const forms = {}
+  for (const f of fs.readdirSync(wfDir).filter((f) => f.endsWith('.js'))) {
+    const src = fs.readFileSync(path.join(wfDir, f), 'utf8')
+    const m = /parseArgs\(args, '([a-z_]+)', (\[[^\]]*\])\)/.exec(src)
+    if (m) forms[f.replace(/\.js$/, '')] = [m[1], JSON.parse(m[2].replace(/'/g, '"'))]
+  }
+  assert.ok(Object.keys(forms).length >= 12, `the shipped forms are incomplete: ${Object.keys(forms)}`)
+  const cells = []
+  for (const [what, make, cmds] of STOP_SHAPES) {
+    for (const cmd of cmds) for (const own of [cmd, 'feature']) {
+      if (own !== cmd && cmd === 'feature') continue
+      cells.push([what, make(cmd), cmd, own])
+    }
+  }
+  const body = `const forms = ${JSON.stringify(forms)}\n` +
+    `const cells = ${JSON.stringify(cells.map(([, next, cmd, own]) => ({ next, own })))}\n` +
+    `return { out: cells.map(({ next, own }) => {\n` +
+    `  RUN.wf = own\n` +
+    `  const s = withStoppedWords('partial', 'A paragraph.', next)\n` +
+    `  const m = /run \\/vsdd-factory:([a-z-]+)(.*?)( again)?; read no record of the run\\.$/.exec(s)\n` +
+    `  const tail = m ? m[2].trim() : null\n` +
+    `  const form = forms[next.command] || ['', []]\n` +
+    `  const back = m ? parseArgs(tail, form[0], form[1]) : null\n` +
+    `  return { sentence: s, named: m ? m[1] : null, tail, again: Boolean(m && m[3]), back }\n` +
+    `}) }\n`
+  const res = await run(t, 'p18', body)
+  assert.equal(res.error, null, String(res.error))
+  const canon = (o) => JSON.stringify(Object.entries(o || {}).map(([k, v]) => [k, String(v)]).sort())
+  let driver = 0
+  res.result.out.forEach(({ sentence, named, tail, again, back }, at) => {
+    const [what, next, cmd] = cells[at]
+    if (next.args && Object.keys(next.args).length > 0) {
+      // the driver, and no other command: `run /vsdd-factory:drive`, no tail, no 'again'
+      assert.equal(`${named}|${tail}|${again}`, 'drive||false', `${what}/${cmd} (run ${cells[at][3]}): ${sentence}`)
+      driver++
+    } else {
+      // the next's own command; typed back, exactly the next's args
+      assert.equal(named, next.command, `${what}/${cmd} (run ${cells[at][3]}): ${sentence}`)
+      assert.equal(canon(back), canon(next.args), `${what}/${cmd} (run ${cells[at][3]}): ${sentence}`)
+    }
+    assert.equal(tail === null || tail === '', true, `${what}/${cmd} (run ${cells[at][3]}): an argument is written: ${sentence}`)
+  })
+  assert.ok(driver > 0, 'no cell carried args')
+})

@@ -1,0 +1,14 @@
+[
+  {
+    "id": "co-final-product-270-C2-2",
+    "outcome": "not-fixed",
+    "what_was_done": "The function is written at ordinary line lengths (withStoppedWords 26 lines, longest 157 at prelude.js:4458) and the header's paragraph of names equals the first pass's four lines word for word, but (R3)'s cap is not met: by tools/check.py's rule the prelude counts 415 lines against packaging.md 2.5's 400 (since 6182439f: 395; code 377, comment 37, blank 1). check.py static: 'FAIL prelude_respects_platform_constraints: prelude exceeds the 400-line cap (415 lines)', 29/30; the round's pytest line is red by it: tests/lint/test_check.py::TestRepositoryChecks::test_every_registered_check (1 failed, 1714 passed, 13 skipped), green on since. The fixer stopped for the cap as (R3) says yet returned 'fixed'. Waits on the orchestrating session's ruling on the cap.",
+    "where": "next/workflow-lib/prelude.js"
+  },
+  {
+    "id": "co-final-product-270-C1-2",
+    "outcome": "not-fixed",
+    "what_was_done": "The defect is gone and confirmed: the sentence writes no argument (play_sentence_way_ii.mjs on an export of the mark: 'cells 61: GIVES 25, DRIVER 36, LOST 0; lines that write an argument: 0'; on since: 'GIVES 43, DRIVER 0, LOST 18; ... 36'); p16, p17 (two) and p18 red on since; the two new rows and my own breaks held. Still open, the ruled tests: (1) the route's half ((K1)) stands for 3 of the node table's args shapes; the amendment shapes, multi at a stage, a member beside a cycle and the hotfix shape for feature/spec/plan/verify/release are left, with a reason that is untrue for the amendment (built in a scratch export with tests.unit.story_ready.make_project and test_survey_story_routes' _survey_run/_settle_amend: `vsdd status --json` answered {kind: workflow, command: feature, args: {amend: true}}); (2) the survey case does not type the sentence's line, asks the survey with the id directly, has no cycle open, and is green on since (no product .py moved since..mark), where the ruling asked red on since: CR-002.",
+    "where": "next/tests/unit/test_co_final_product_270_round.py"
+  }
+]

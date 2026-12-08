@@ -1,0 +1,22 @@
+[
+  {
+    "id": "co-final-product-270-C2-1",
+    "origin": "co-final-product-270, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/workflows/ingest.js",
+    "problem": "Caused by the ORCH-685 fix. In runCoverage the fallback after the second ask, `if (!metrics || typeof metrics !== 'object' || !Array.isArray(metrics.uncited)) return { word: 'blocked', why: \"The clerk's relay lost metrics.uncited.\" }`, can no longer be reached: the first answer either carries an uncited array or is asked again under GATE_WITH_UNCITED, whose relay returns either an answer that lostKey has seen hold metrics (an object, null refused) and metrics.uncited (an array), or ok false, which returns before the fallback (S_GATE's ok is typed boolean, so it is a boolean). Measured: the break that rewrites the fallback's text to 'ZZZ' is NOT HELD by tests/workflows/universal.test.mjs and tests/workflows/ingest.test.mjs (run_breaks.py over an own table: own-685-fallback-branch NOT HELD). The record rewrite/findings/outcomes/co-final-product-270-2.json (ORCH-685) says 'the take-it-anyway fallback keeps that wording where a second loss still answers', which no answer can bring about: the end that cov::rounds and u18 read comes from relay()'s own lost-key error.",
+    "proposed_resolution": "In ingest.js runCoverage remove the three lines of the unreachable fallback (keep `const metrics = g.metrics` after the `!g.ok` return) and say in the comment above GATE_WITH_UNCITED that the relay's lostKey on the strict branch guarantees metrics.uncited is an array whenever g.ok. Or, if the guard is kept on purpose, test it: a u18 case whose second answer passes lostKey but is not used (not possible with the shipped relay), so removing it is the resolution. Correct the ORCH-685 sentence of co-final-product-270-2.json. The existing tests (u18 lost once and lost for ever, cov::rounds) and the break rows cfp270-685-ingest-uncited-required and cfp270-685-ingest-second-ask-at-coverage stand unchanged and must stay held.",
+    "packages": ["W9", "W6"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-270-C2-2",
+    "origin": "co-final-product-270, confirmation",
+    "severity": "minor",
+    "where": "next/workflow-lib/prelude.js",
+    "problem": "Caused by the C1-2 fix. To keep tools/check.py::prelude_respects_platform_constraints' 400-line cap (packaging.md 2.5; the check counts body.splitlines()), withStoppedWords was written as a 777-character line holding a nested ternary with an inline arrow function (prelude.js line 4446), and the four-line header comment was joined into one 540-character line (line 4). The prelude's body went from 33,166 to 34,072 characters while its counted lines fell from 402 to 398 (measured at 721a5eb7 and 6182439f): the cap is met by joining lines, not by a smaller prelude, and the longest code line of the shared prelude, stamped into all twelve scripts and three toys, is now one no reviewer can read. The records name two helpers (stoppedCommand, stoppedHuman) that this compaction does not have.",
+    "proposed_resolution": "Write withStoppedWords as three short functions at ordinary line lengths: stoppedCommand(next) (the typed command, the fix of co-final-product-270-C1-2 included), stoppedHuman(next) (head, reason cut to 300 - head - 2 - tail, tail) and withStoppedWords(status, summary, next) composing them (the record's names then become true), and restore the header comment's four lines. Win the lines back inside the cap from comment text the cap counts (the 499-character ORCH-765/C1-2 comment above withStoppedWords says what result-schemas.md now says and can be cut to one short line pointing there), or, if that is not enough, the orchestrating session rules whether packaging.md 2.5's cap counts code lines only. Tests: prelude.test.mjs p17 and universal u16 unchanged and green; the rows cfp270-765-stopped-words-gate and cfp270-c12-stopped-human-reason-cut re-anchored on the new lines (old and new only) and held; check.py static green.",
+    "packages": ["A6a"],
+    "on_slice_path": false
+  }
+]

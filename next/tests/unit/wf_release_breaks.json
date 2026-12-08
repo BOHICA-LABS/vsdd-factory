@@ -393,7 +393,7 @@
   {
     "id": "B34",
     "file": "next/plugins/vsdd-factory/workflows/release.js",
-    "old": "  if (word === 'done' && c.status !== 'done' && c.status !== 'needs_human') {\n    out.summary = `Release ${version || 'not shown'} is published, but the checkpoint answered \"${c.status}\": the cycle is not closed. ${c.error || ''}`.slice(0, 600)\n  }\n  out.summary = out.summary.slice(0, 600)\n  return out",
+    "old": "  if (word === 'done' && c.status !== 'done' && c.status !== 'needs_human') {\n    out.summary = `Release ${version || 'not shown'} is published, but the checkpoint answered \"${c.status}\": the cycle is not closed. ${c.error || ''}`.slice(0, 600)\n  }\n  out.summary = out.summary.slice(0, 600)\n  out.summary = withStoppedWords(out.status, out.summary, out.next) // ORCH-765: the next step named, the records unread\n  return out",
     "new": "  if (word === 'done' && c.status !== 'done' && c.status !== 'needs_human') {\n    out.summary = `Release ${version || 'not shown'} is published, but the checkpoint answered \"${c.status}\": the cycle is not closed. ${c.error || ''}`\n  }\n  return out",
     "tests": [
       "tests/workflows/release.test.mjs"

@@ -831,3 +831,91 @@ test('the background sentences and the opener word for word', async () => {
   const draft = (run.calls || []).find((c) => c.result && c.result.step && c.result.step.name === 'story-draft')
   assert.ok((draft.prompt || '').includes('The change analysis is at /proj/.factory/cycles/c-1/units/feature.json'), 'DR after delta')
 })
+
+test('fast::hub: one readiness pass a member, the repo named (widen-hub-gates-r2-C1-1)', async () => {
+  // A hub: two members lack the same need. One story-writer pass a (need, repo)
+  // item, keyed readiness-<need>-<repo>, each naming its member to the
+  // story-writer; the change's own story follows.
+  const run = await runFeature({ ...SCENARIOS.passesHubTwins })
+  assert.equal(run.error, null, String(run.error))
+  assert.deepEqual(run.problems, [], `${run.problems.join('; ')}`)
+  assert.deepEqual(stepNames(run, /^readiness-/), ['readiness-scaffold-twin', 'readiness-scaffold-api'])
+  const promptOf = (stepName) => {
+    const call = (run.calls || []).find((c) => c.result && c.result.step && c.result.step.name === stepName)
+    return call ? call.prompt || '' : ''
+  }
+  assert.match(promptOf('readiness-scaffold-twin'), /Write the one readiness chore story for scaffold: kind chore, impl_method repo-setup, repo: twin, and no other\./)
+  assert.match(promptOf('readiness-scaffold-api'), /Write the one readiness chore story for scaffold: kind chore, impl_method repo-setup, repo: api, and no other\./)
+  // Each member's chore is delivered alone before the next item is read, and the
+  // change's own story is last.
+  const markers = (run.calls || []).filter((c) => {
+    const st = c.result && c.result.step
+    return (st && st.workflow === 'feature' && /^(readiness-|story-draft)/.test(st.name)) || (c.prompt || '').includes('gate green --story')
+  }).map((c) => {
+    const st = c.result && c.result.step
+    return st && st.workflow === 'feature' ? st.name : 'child'
+  })
+  assert.deepEqual(markers, [
+    'child', 'readiness-scaffold-twin', 'child', 'readiness-scaffold-api', 'child', 'story-draft',
+  ], `the passes and their deliveries in order: ${markers.join(', ')}`)
+
+  // A single project's fast route answers as on the base: the bare item's key and
+  // task keep their words, and no repo is named.
+  const single = await runFeature({ ...SCENARIOS.passesScaffold })
+  assert.equal(single.error, null, String(single.error))
+  assert.deepEqual(stepNames(single, /^readiness-/), ['readiness-scaffold'])
+  const barePrompt = ((single.calls || []).find((c) => c.result && c.result.step && c.result.step.name === 'readiness-scaffold') || {}).prompt || ''
+  assert.ok(barePrompt.includes('Write the one readiness chore story for scaffold: kind chore, impl_method repo-setup, and no other.'), barePrompt)
+})
+
+test('relays::lost_metrics: a passing check without its items is asked once more (ORCH-685)', async () => {
+  // Lost once at the check before the review: the second ask under the same step
+  // name is answered whole, and the review works from the second answer's set.
+  const lostOnce = await runFeature({
+    routes: [routeResult({ route: 'standard', readiness: [] })],
+    checks: [checkResult({ metrics: { scope: 'full', part: '', files: 4, warnings: 0, walled: 0 } }), checkResult({ sha: 'cs9' })],
+    close: [{ ok: true, error: '', status: 'needs_human', progress: true, decisions: [], next: { kind: 'human' } }],
+  })
+  assert.equal(lostOnce.result.status, 'needs_human', lostOnce.result.summary)
+  const review = (lostOnce.calls || []).find((c) => c.result && c.result.step && /^review-product-l1-p1$/.test(c.result.step.name))
+  assert.ok(review, 'the review ran')
+  assert.ok((review.prompt || '').includes('The commit under review: cs9'), 'the second answer’s set is what the review works from')
+
+  // Lost for ever: the relay asks three times in all (the gate's schema, the items
+  // schema, the relay's own retry), and the run ends with the lost key's name.
+  const lostForever = await runFeature({
+    routes: [routeResult({ route: 'standard', readiness: [] })],
+    checks: [checkResult({ metrics: { scope: 'full', part: '', files: 4, warnings: 0, walled: 0 } })],
+    close: [{ ok: true, error: '', status: 'blocked', progress: true, decisions: [], next: { kind: '' } }],
+  })
+  assert.equal(lostForever.result.status, 'blocked', lostForever.result.summary)
+  assert.equal(clerkLines(lostForever, /\bgate spec\b/).length, 3, 'three asks in all')
+  // The relay's own lost-key error is the run's end: it names the key.
+  assert.equal(lostForever.result.summary, "The clerk's relay lost metrics.items.")
+})
+
+test('relays::lost_metrics_after_fix: the re-check after a fix round is asked once more too (ORCH-685)', async () => {
+  // The check before the review fails with one routable finding; the re-check after
+  // the review's fix round answers once without its items and once whole, and the
+  // loop goes on to pass 2 in the same run.
+  const run = await runFeature({
+    routes: [routeResult({ route: 'standard', readiness: [] })],
+    checks: [
+      checkResult({ passed: false, sha: '', findings: [finding({ key: 'code:specs:r1', owner: 'product-owner', location: { path: '.factory/specs/product/BC-1.md' } })], failures: ['f1'] }),
+      checkResult({ sha: 'cs2' }),
+      checkResult({ metrics: { scope: 'full', part: '', files: 4, warnings: 0, walled: 0 } }),
+      checkResult({ sha: 'cs8' }),
+    ],
+    findings: {
+      'review-product-l1-p1': [
+        finding({ key: 'code:specs:r2', owner: 'product-owner', location: { path: '.factory/specs/product/BC-1.md' } }),
+      ],
+    },
+    claims: { 'review-product-l1-p2': [{ key: 'code:specs:r2', outcome: 'resolved' }] },
+    close: [{ ok: true, error: '', status: 'needs_human', progress: true, decisions: [], next: { kind: 'human' } }],
+  })
+  assert.equal(run.result.status, 'needs_human', run.result.summary)
+  const secondPass = (run.calls || []).find((c) => c.result && c.result.step && c.result.step.name === 'review-product-l1-p2')
+  assert.ok(secondPass, 'the loop reached pass 2 in the same run')
+  assert.ok((secondPass.prompt || '').includes('The commit under review: cs8'), 'the re-check’s second answer is the set')
+})
