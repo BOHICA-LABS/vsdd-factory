@@ -8685,3 +8685,18 @@ co-final-product-317  own  rewrite/findings/outcomes/co-final-product-317*.json
 co-final-product-317  own  next/tests/unit/test_co_final_product_317_round.py
 co-final-product-317  own  next/tests/unit/co_final_product_317_breaks.json
 co-final-product-317  hunk next/tests/unit/test_fix_descoped_contract_readers.py
+
+# The round co-final-product-324 (2026-12-08; a last round of the close-out, cut from the stack's top): what the record left to the close-out in product files and their tests: two method texts on the path of a real ingest and of a project with flags on, the copy reader of the launch record, the lint of the test plugins, and the entries their holders have freed.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+co-final-product-324  own  rewrite/findings/outcomes/co-final-product-324*.json
+co-final-product-324  own  next/tests/unit/test_co_final_product_324_round.py
+co-final-product-324  own  next/tests/unit/co_final_product_324_breaks.json
+co-final-product-324  hunk next/plugins/vsdd-factory/py/vsdd/hooks/shell.py
+co-final-product-324  hunk next/tests/hooks/test_walls_read_rule.py
+co-final-product-324  hunk next/tests/hooks/test_shell.py
+
+# Path line owed by co-final-product-285 (the report's fork, 2026-12-08): the round changed the page rewrite/spec/topics/amendments.md (ten lines: the nothing-owed sentence, which ruling (U1-4) asks for), and no path line of the unit holds the file: unit.sh scope answers OUTSIDE for it. WHO ELSE HOLDS IT (python3 -B U/.orch/sweeps/holders_of.py at 06:29 on 2026-12-08): co-final-product-241 (stacked this morning); the two units' hunks merge three ways with no conflict over 241's joined commit c7c9755517c19eb68dc1a417a759edf584154651 (on a copy). The form is add_paths.py's: python3 -B U/.orch/add_paths.py 3 <this file>. A THIRD PASS BY (R1) OF r3/entry-r3-proposed-by-the-report.txt OWES ONE MORE LINE, not written here because it is owed only if that way is taken: co-final-product-285  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/steps.py (nobody holds that file).
+co-final-product-285  hunk rewrite/spec/topics/amendments.md
+
+# The third pass of co-final-product-285 (2026-12-08, my ruling r3/ruling-r3.txt, (R1) narrowed by (N2)): the machine's built-in closure step, changed only where the entry replaced reads `reopened`. Nobody holds the file (the report's reading with U/.orch/sweeps/holders_of.py at 06:29 on 2026-12-08).
+co-final-product-285  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/steps.py
