@@ -377,5 +377,95 @@
       "tests/unit/test_co_final_product_294_round.py::TestTheStatesOfADecision::test_a_persons_line_of_the_walk_is_left[the-waves-own-decision]"
     ],
     "why": "Where the walk answers a person's line of its own, the hold's line is given in its place while a blocked frame of an open cycle is open: the commands line, the guard's line, the run lock's line, the spikes' line and the wave's own decision are then each replaced by `the decisions: blocked.plan`, where the mark leaves them — the test's last assertion fails (the repair's third form)."
+  },
+  {
+    "id": "orch1707-a-direct-settlement-beside-the-same-id-open",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/route.py",
+    "old": "        blocked = _open_blocked_frames(root, cycle)\n        if blocked:",
+    "new": "        blocked = _open_blocked_frames(root, cycle)\n        if not blocked and cycle:\n            from .decisions import decision_status as _status\n            from .decisions import decisions_list as _listed\n            _own = {q.rsplit(\"@\", 1)[0]: r for q, r in\n                    _listed(root, kind=\"blocked\", cycle=cycle)}\n            for one in cycles_open(root):\n                other = str(one.get(\"id\", \"\"))\n                if other == cycle:\n                    continue\n                for qualified, _record in _listed(root, kind=\"blocked\",\n                                                  cycle=other):\n                    bare = qualified.split(\"@\", 1)[0]\n                    if (_own.get(bare, {}).get(\"choice\") == \"direct\"\n                            and _status(root, qualified) == \"open\"):\n                        blocked = [bare]\n                        break\n                if blocked:\n                    break\n        if blocked:",
+    "tests": [
+      "tests/unit/test_co_final_product_294_round.py::TestTheStatesOfADecision::test_a_settled_named_verify_beside_the_same_id_open",
+      "tests/unit/test_co_final_product_294_round.py::TestTheStatesOfADecision::test_every_pair_of_the_states_of_the_two_decisions[verify-of-a-named-cycle]",
+      "tests/unit/test_co_final_product_294_round.py::TestTheStatesOfADecision::test_every_pair_of_the_states_of_the_two_decisions[release-of-a-named-cycle]"
+    ],
+    "why": "The answer's own decision settled direct is made to hold where the same id stands open on the open cycle beside: the route names the hotfix cycle, whose blocked.verify a person settled direct, and answers the person's line where the mark answers {workflow verify, cycle hotfix-1.2.1} and, with the release approved, {workflow release, cycle hotfix-1.2.1} — a lawful step stopped; the named world's assertion and the pair (direct, open) fail (the reviewer's third look, P3)."
+  },
+  {
+    "id": "orch1707-b-skip-settlement-beside-the-same-id-open",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/route.py",
+    "old": "        blocked = _open_blocked_frames(root, cycle)\n        if blocked:",
+    "new": "        blocked = _open_blocked_frames(root, cycle)\n        if not blocked and cycle:\n            from .decisions import decision_status as _status\n            from .decisions import decisions_list as _listed\n            _own = {q.rsplit(\"@\", 1)[0]: r for q, r in\n                    _listed(root, kind=\"blocked\", cycle=cycle)}\n            for one in cycles_open(root):\n                other = str(one.get(\"id\", \"\"))\n                if other == cycle:\n                    continue\n                for qualified, _record in _listed(root, kind=\"blocked\",\n                                                  cycle=other):\n                    bare = qualified.split(\"@\", 1)[0]\n                    if (_own.get(bare, {}).get(\"choice\") == \"skip\"\n                            and _status(root, qualified) == \"open\"):\n                        blocked = [bare]\n                        break\n                if blocked:\n                    break\n        if blocked:",
+    "tests": [
+      "tests/unit/test_co_final_product_294_round.py::TestTheStatesOfADecision::test_a_settled_named_verify_beside_the_same_id_open",
+      "tests/unit/test_co_final_product_294_round.py::TestTheStatesOfADecision::test_every_pair_of_the_states_of_the_two_decisions[verify-of-a-named-cycle]",
+      "tests/unit/test_co_final_product_294_round.py::TestTheStatesOfADecision::test_every_pair_of_the_states_of_the_two_decisions[release-of-a-named-cycle]"
+    ],
+    "why": "The answer's own decision settled skip is made to hold where the same id stands open on the open cycle beside: the route names the hotfix cycle, whose blocked.verify a person settled skip, and answers the person's line where the mark answers {workflow verify, cycle hotfix-1.2.1} and, with the release approved, {workflow release, cycle hotfix-1.2.1} — a lawful step stopped; the named world's assertion and the pair (skip, open) fail (the reviewer's third look, P1)."
+  },
+  {
+    "id": "orch1707-c-descope-settlement-beside-the-same-id-open",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/route.py",
+    "old": "        blocked = _open_blocked_frames(root, cycle)\n        if blocked:",
+    "new": "        blocked = _open_blocked_frames(root, cycle)\n        if not blocked and cycle:\n            from .decisions import decision_status as _status\n            from .decisions import decisions_list as _listed\n            _own = {q.rsplit(\"@\", 1)[0]: r for q, r in\n                    _listed(root, kind=\"blocked\", cycle=cycle)}\n            for one in cycles_open(root):\n                other = str(one.get(\"id\", \"\"))\n                if other == cycle:\n                    continue\n                for qualified, _record in _listed(root, kind=\"blocked\",\n                                                  cycle=other):\n                    bare = qualified.split(\"@\", 1)[0]\n                    if (_own.get(bare, {}).get(\"choice\") == \"descope\"\n                            and _status(root, qualified) == \"open\"):\n                        blocked = [bare]\n                        break\n                if blocked:\n                    break\n        if blocked:",
+    "tests": [
+      "tests/unit/test_co_final_product_294_round.py::TestTheStatesOfADecision::test_a_settled_named_verify_beside_the_same_id_open",
+      "tests/unit/test_co_final_product_294_round.py::TestTheStatesOfADecision::test_every_pair_of_the_states_of_the_two_decisions[verify-of-a-named-cycle]",
+      "tests/unit/test_co_final_product_294_round.py::TestTheStatesOfADecision::test_every_pair_of_the_states_of_the_two_decisions[release-of-a-named-cycle]"
+    ],
+    "why": "The answer's own decision settled descope is made to hold where the same id stands open on the open cycle beside: the route names the hotfix cycle, whose blocked.verify a person settled descope, and answers the person's line where the mark answers {workflow verify, cycle hotfix-1.2.1} and, with the release approved, {workflow release, cycle hotfix-1.2.1} — a lawful step stopped; the named world's assertion and the pair (descope, open) fail (the reviewer's third look, P3b)."
+  },
+  {
+    "id": "orch1707-d-standing-settled-retry-passes-the-hold",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/route.py",
+    "old": "        blocked = _open_blocked_frames(root, cycle)\n        if blocked:",
+    "new": "        blocked = _open_blocked_frames(root, cycle)\n        if blocked:\n            from .decisions import decisions_list as _listed\n            for _qualified, _record in _listed(root, kind=\"blocked\",\n                                               cycle=STANDING):\n                if _qualified.startswith(\"blocked.ingest@\") \\\n                        and _record.get(\"choice\") == \"retry\":\n                    blocked = []\n                    break\n        if blocked:",
+    "tests": [
+      "tests/unit/test_co_final_product_294_round.py::TestTheStatesOfADecision::test_every_state_of_a_decision_in_every_world[verify+_standing]",
+      "tests/unit/test_co_final_product_294_round.py::TestTheStatesOfADecision::test_every_state_of_a_decision_in_every_world[maintain+_standing]"
+    ],
+    "why": "A standing decision of another id settled retry passes the hold: world B with blocked.plan of the open cycle open and blocked.ingest@_standing settled retry answers {workflow verify} in the route and the status where the mark answers the person's line — the forbidden direction, in a likely world (an ingest that was blocked and retried, then a stuck plan); the walk's standing-ingest sweep fails at (open, standing-ingest settled retry) (the reviewer's third look, P6)."
+  },
+  {
+    "id": "orch1707-e-standing-open-holds-a-settled-retry",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/route.py",
+    "old": "        blocked = _open_blocked_frames(root, cycle)\n        if blocked:",
+    "new": "        blocked = _open_blocked_frames(root, cycle)\n        if not blocked and cycle:\n            from .decisions import decisions_list as _listed\n            for _qualified, _record in _listed(root, kind=\"blocked\",\n                                               cycle=STANDING):\n                if _qualified.startswith(\"blocked.ingest@\") \\\n                        and _record.get(\"status\", \"\") == \"open\":\n                    blocked = [_q.split(\"@\", 1)[0]\n                               for _q, _r in\n                               _listed(root, kind=\"blocked\", cycle=cycle)\n                               if _r.get(\"choice\") == \"retry\"]\n                    break\n        if blocked:",
+    "tests": [
+      "tests/unit/test_co_final_product_294_round.py::TestTheStatesOfADecision::test_every_state_of_a_decision_in_every_world[verify+_standing]",
+      "tests/unit/test_co_final_product_294_round.py::TestTheStatesOfADecision::test_every_state_of_a_decision_in_every_world[maintain+_standing]"
+    ],
+    "why": "The answer's own decision settled retry is made to hold where a standing decision of another id reads open: world B with blocked.plan settled retry and blocked.ingest@_standing open answers the person's line where the mark answers {workflow verify}; the walk's standing-ingest sweep fails at (retry, standing-ingest open) (the reviewer's third look, P7)."
+  },
+  {
+    "id": "orch1707-f-hold-skipped-for-a-maintenances-verify",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/route.py",
+    "old": "        blocked = _open_blocked_frames(root, cycle)\n        if blocked:",
+    "new": "        blocked = _open_blocked_frames(root, cycle)\n        if blocked and command == \"verify\" and str(next(\n                (one.get(\"kind\", \"\") for one in cycles_open(root)\n                 if str(one.get(\"id\", \"\")) == cycle), \"\")) == \"maintenance\":\n            blocked = []\n        if blocked:",
+    "tests": [
+      "tests/unit/test_co_final_product_294_round.py::TestTheHoldInEveryWorld::test_every_workflow_of_an_open_cycle_is_held[verify-of-a-maintenance]"
+    ],
+    "why": "The hold is passed by where the survey reads a maintenance cycle and the answer is the verify workflow: in the maintenance world whose admitted story is delivered the route answers {workflow verify} over an open blocked.maintain, where the mark answers the person's line — the held row's second assertion fails (the reviewer's third look, Q1)."
+  },
+  {
+    "id": "orch1707-g-hold-skipped-for-a-fast-routes-verify",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/route.py",
+    "old": "        blocked = _open_blocked_frames(root, cycle)\n        if blocked:",
+    "new": "        blocked = _open_blocked_frames(root, cycle)\n        if blocked and command == \"verify\" and str(next(\n                (one.get(\"kind\", \"\") for one in cycles_open(root)\n                 if str(one.get(\"id\", \"\")) == cycle), \"\")) == \"feature\":\n            blocked = []\n        if blocked:",
+    "tests": [
+      "tests/unit/test_co_final_product_294_round.py::TestTheHoldInEveryWorld::test_every_workflow_of_an_open_cycle_is_held[verify-of-a-fast-route]",
+      "tests/unit/test_co_final_product_294_round.py::TestTheHoldInEveryWorld::test_the_three_fast_routes_hold"
+    ],
+    "why": "The hold is passed by where the survey reads a fast route's cycle (kind feature) and the answer is the verify workflow: in the closed change-request cycle's world the route answers {workflow verify} over an open blocked.feature for the routes bugfix, hotfix and trivial, where the mark answers the person's line — the held row's second assertion and the three-routes test fail (the reviewer's third look, Q2; 20 cells move)."
+  },
+  {
+    "id": "orch1707-own-c-a-neighbours-settled-descope-holds",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/route.py",
+    "old": "        blocked = _open_blocked_frames(root, cycle)\n        if blocked:",
+    "new": "        blocked = _open_blocked_frames(root, cycle)\n        if not blocked and cycle:\n            from .decisions import decision_status as _status\n            from .decisions import decisions_list as _listed\n            _own = {q.rsplit(\"@\", 1)[0]\n                    for q, _r in _listed(root, kind=\"blocked\",\n                                         cycle=cycle)}\n            for one in cycles_open(root):\n                other = str(one.get(\"id\", \"\"))\n                if other == cycle:\n                    continue\n                for qualified, record in _listed(root, kind=\"blocked\",\n                                                 cycle=other):\n                    bare = qualified.rsplit(\"@\", 1)[0]\n                    if (bare not in _own\n                            and record.get(\"choice\") == \"descope\"):\n                        blocked = [bare]\n                        break\n                if blocked:\n                    break\n        if blocked:",
+    "tests": [
+      "tests/unit/test_co_final_product_294_round.py::TestTheStatesOfADecision::test_every_pair_of_the_states_of_the_two_decisions[verify-of-a-named-cycle]",
+      "tests/unit/test_co_final_product_294_round.py::TestTheStatesOfADecision::test_every_pair_of_the_states_of_the_two_decisions[release-of-a-named-cycle]"
+    ],
+    "why": "Another open cycle's blocked.<frame> settled descope is read as the driven cycle's hold where the driven cycle holds no record of the id: in the pair test's first world the decision beside settled descope answers the person's line while the mark answers the walk's answer (the answer's own decision absent) — the cell at (none, descope) fails; the walk's +product rows pass it too, the pair test did not, until its loops were split (co-final-product-339-C1-1)."
   }
 ]

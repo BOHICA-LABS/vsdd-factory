@@ -1,0 +1,12 @@
+[
+  {
+    "id": "co-final-product-339-C2-1",
+    "origin": "co-final-product-339, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_co_final_product_294_round.py",
+    "problem": "Words only. This pass's fix did not cause it: the sentence came with the round's first pass (ORCH-1707). It was met while checking co-final-product-339-C1-1, whose text cites this sentence. The docstring of TestTheStatesOfADecision::test_every_state_of_a_decision_in_every_world (lines 970-972) says: 'The other 34 pairs of a row with another open cycle beside are passed by test_every_pair_of_the_states_of_the_two_decisions, all 49 of them in a second world.' WALKS holds three rows with another open cycle beside (beside_kind 'product'): verify-of-a-named-cycle+product, release-of-a-named-cycle+product and hub-multi+product. The pair test is parametrized with the first two only (release-of-a-named-cycle, verify-of-a-named-cycle). For hub-multi+product the walk passes its 15 pairs, and no test passes the other 34. Measured: under the break orch1707-own-c-a-neighbours-settled-descope-holds, hub-multi+product is red at ('hub-multi+product', 'none', 'descope') in the walk, and no pair test exists for it. Product behaviour is not in doubt. The multi answer's cycle is the standing one, and route.py::_open_blocked_frames returns [] for the standing cycle. The same docstring says so ('nothing holds in any of these states'). The sentence is still wider than what the tests pass.",
+    "proposed_resolution": "Words only; no assertion or row moves. In next/tests/unit/test_co_final_product_294_round.py::TestTheStatesOfADecision::test_every_state_of_a_decision_in_every_world, replace 'The other 34 pairs of a row with another open cycle beside are passed by test_every_pair_of_the_states_of_the_two_decisions, all 49 of them in a second world.' with 'The other 34 pairs of the two rows whose answer names the hotfix cycle, with the product cycle beside, are passed by test_every_pair_of_the_states_of_the_two_decisions, which passes all 49 in worlds of its own. The hub's multi row reads the standing cycle and nothing holds there; it is walked in its 15 pairs alone.' Check: ruff, and the pytest line of the round through the queue.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  }
+]

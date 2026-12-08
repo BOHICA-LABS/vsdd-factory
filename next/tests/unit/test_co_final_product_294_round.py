@@ -41,6 +41,7 @@ from tests.unit import story_progress
 from tests.unit import survey_build_project as sbp
 from tests.unit import survey_plan_project as spp
 from tests.unit import verdicts_rest_fixtures as support
+from tests.unit import wf_maintain_project as wfm
 
 WAVE = "w1"
 SESSION = "sess-co-final-product-294"
@@ -535,6 +536,27 @@ def _maintain_world(tmp):
     return _world_maintain(tmp)
 
 
+def _maintenance_verify_world(tmp):
+    """A maintenance cycle whose admitted story is delivered: the route
+    answers verify (measured on the mark 525d47c6 by the reviewer's third
+    look of 2026-12-08 and on this tree)."""
+    root = wfm.make(tmp, product_cycle=False)
+    cid = wfm.maintenance_cycle(root)
+    sbp.admit(root, cid, "S-9.01", admitted_by="r-old")
+    sbp.deliver(root, cid, "S-9.01")
+    return root
+
+
+def _fast_route_world(tmp):
+    """The fast route's closed change-request cycle — kind feature, route
+    bugfix; the routes hotfix and trivial answer the same (tests/unit/
+    test_route_row12_fast.py::_closed_state)."""
+    from tests.unit.test_route_row12_fast import _closed_state
+
+    root, _cid = _closed_state("bugfix", tmp)
+    return root
+
+
 def _hub_wave_world(tmp):
     """The hub of tests/unit/test_hub_state_route.py::test_r_rows: its cycle
     open, the wave's one story the web member's."""
@@ -567,10 +589,11 @@ def _hub_multi_world(tmp):
 
 #: One world for each workflow answer found for an open cycle (a hotfix
 #: cycle beside the product cycle is answered with verify and with release,
-#: each naming its cycle; no world was found where a wave answer names its
-#: cycle): the builder, the kind of the cycle the route drives there, the
-#: walk's answer as built, and the frame whose blocked decision is laid
-#: open.
+#: each naming its cycle; a maintenance cycle whose admitted story is
+#: delivered and a fast route's closed change-request cycle are answered
+#: with verify; no world was found where a wave answer names its cycle):
+#: the builder, the kind of the cycle the route drives there, the walk's
+#: answer as built, and the frame whose blocked decision is laid open.
 HELD = {
     "spec": (_spec_world, "product", _walked("spec"), "plan"),
     "feature": (_feature_world, "feature", _walked("feature"), "plan"),
@@ -586,6 +609,11 @@ HELD = {
     "release-of-a-named-cycle": (
         _hotfix_release_world, "hotfix",
         _walked("release", cycle=f"hotfix-{sbp.VERSION}"), "verify"),
+    "verify-of-a-maintenance": (
+        _maintenance_verify_world, "maintenance", _walked("verify"),
+        "maintain"),
+    "verify-of-a-fast-route": (_fast_route_world, "feature",
+                               _walked("verify"), "feature"),
     "maintain": (_maintain_world, "maintenance", _walked("maintain"),
                  "verify"),
     "hub-wave": (_hub_wave_world, "product", _walked("wave", repo="web"),
@@ -640,6 +668,22 @@ class TestTheHoldInEveryWorld:
         _block(hub, _cycle_of(hub, "product"), "plan")
         assert _next(hub) == walked
         assert _status_next(hub) == walked
+
+    def test_the_three_fast_routes_hold(self, tmp_path):
+        """The fast route's closed change-request cycle answers verify for
+        the routes bugfix, hotfix and trivial alike, and an open
+        ``blocked.feature`` of the cycle holds each answer in the route
+        and in the status (red under the break
+        orch1707-g-hold-skipped-for-a-fast-routes-verify)."""
+        from tests.unit.test_route_row12_fast import _closed_state
+
+        line = _line("blocked.feature")
+        for route in ("bugfix", "hotfix", "trivial"):
+            root, cid = _closed_state(route, tmp_path / route)
+            assert _next(root) == _walked("verify"), route
+            _block(root, cid, "feature")
+            assert _next(root) == line, route
+            assert _status_next(root) == line, route
 
 
 class TestTheFramesTheHoldCovers:
@@ -749,6 +793,10 @@ class TestTheCycleTheHoldReads:
 # The repair's third form (tests alone): every state a blocked decision of
 # the cycle the route drives, and of the cycle beside it, can stand in, in
 # the world of every workflow answer; and the walk's own person's lines.
+# The close-out round co-final-product-339 (ORCH-1707, tests alone) adds
+# every pair of the two decisions' states where the cycle beside is another
+# open cycle, the standing cycle's own decision of another id, and a
+# maintenance cycle's and a fast route's verify among the rows.
 
 #: The five words the store takes for a blocked decision: the word, what
 #: the opening must carry for the word to be taken, its values, its note.
@@ -869,8 +917,10 @@ LINES = {
 
 class TestTheStatesOfADecision:
     """Each state a decision of the answer's cycle can stand in, and each
-    state a decision of the cycle beside can stand in, against each answer:
-    each decision by itself, not every pair of the two decisions' states."""
+    state a decision of the cycle beside can stand in, against each answer;
+    every pair of the two decisions' states for the two answers that name
+    the hotfix cycle with the product cycle beside, and the standing
+    cycle's own decision of another id beside the answer's own."""
 
     def test_a_named_cycles_settled_frame_beside_the_others_open_one(
             self, tmp_path):
@@ -906,15 +956,28 @@ class TestTheStatesOfADecision:
         holds in any of these states.
 
         That is 15 of the 49 pairs of the two decisions' states for a row
-        with a cycle beside. LEFT OUT: the other 34 pairs (the answer's own
-        decision in a state against the one beside absent again, open, or
-        settled by a word other than ``open-spike``, the three walked pairs
-        apart); a decision of the standing cycle on another id beside the
-        answer's own; a maintenance cycle's and a fast route's verify among
-        the rows. Three of the pairs left out, the answer's own decision
-        settled ``direct``, ``skip`` or ``descope`` beside an open one of
-        the same id, are reachable for the verify and the release that name
-        a hotfix cycle: the route answers the workflow in each."""
+        with a cycle beside. The rows whose cycle beside is the standing
+        one add its own decision of another id, ``blocked.ingest``, open
+        and settled by each word beside the answer's own decision open and
+        settled by each word: the standing one changes nothing in any of
+        those pairs (red under the breaks
+        orch1707-d-standing-settled-retry-passes-the-hold and
+        orch1707-e-standing-open-holds-a-settled-retry). The maintenance
+        cycle whose admitted story is delivered and the fast route's
+        closed cycle walk their verify answers among the rows (HELD's
+        verify-of-a-maintenance and verify-of-a-fast-route).
+
+        The other 34 pairs are passed for the two rows whose answer names
+        the hotfix cycle with the product cycle beside, by
+        test_every_pair_of_the_states_of_the_two_decisions, which passes
+        all 49 in worlds of its own; the hub's ``multi`` row, whose
+        answer reads the standing cycle, is walked in its 15 pairs alone.
+        The P2 family is among the pairs:
+        the answer's own decision open beside the same id settled
+        ``retry``, ``direct``, ``descope`` or ``skip`` answers the
+        person's line in each; no product flow was found that writes
+        those worlds (the reviewer's third look of 2026-12-08), and none
+        is built here."""
         build, kind, beside_kind, subject, walked, held = WALKS[row]
         root = build(tmp_path)
         driven = _cycle_named(root, kind)
@@ -944,6 +1007,105 @@ class TestTheStatesOfADecision:
             at(WORDS[-1][0], other, walked)
         _open(root, driven, subject)
         at("open", other, line)
+        if beside_kind == "_standing":
+            # The standing cycle's own decision of another id: open and
+            # settled by each word beside the answer's own decision open
+            # and settled by each word — it changes nothing in any pair
+            # (the reviewer's P6 and P7, ORCH-1707).
+            states = (("open", {}, [], ""),) + WORDS
+            for own_word, own_opening, own_values, own_note in states:
+                _open(root, driven, subject, **own_opening)
+                if own_word != "open":
+                    _settle(root, driven, subject, own_word, own_values,
+                            own_note)
+                for word, opening, values, note in states:
+                    _open(root, beside, "ingest", **opening)
+                    if word != "open":
+                        _settle(root, beside, "ingest", word, values, note)
+                    at(own_word, f"standing-ingest-{word}",
+                       line if own_word == "open" else walked)
+
+    @pytest.mark.parametrize("name", ("release-of-a-named-cycle",
+                                      "verify-of-a-named-cycle"))
+    def test_every_pair_of_the_states_of_the_two_decisions(self, name,
+                                                           tmp_path):
+        """All 49 pairs of the two decisions' states for the rows whose
+        answer names the hotfix cycle and whose cycle beside is the
+        product's. In the first world the decision beside is taken
+        through its seven states while the answer's own stays absent,
+        then the answer's own through its six written states against
+        each written state of the one beside (a record is written again
+        for each state: the store's opener replaces the id's record); a
+        second world takes the answer's own through its six written
+        states with nothing beside. The rule in every pair: the answer
+        is the person's line exactly while the answer's own cycle's
+        decision reads open — the state of the decision beside moves
+        nothing (red under the breaks
+        orch1707-a-direct-settlement-beside-the-same-id-open,
+        orch1707-b-skip-settlement-beside-the-same-id-open and
+        orch1707-c-descope-settlement-beside-the-same-id-open, each at
+        its own pair)."""
+        build, _kind, walked, subject = HELD[name]
+        line = _line(f"blocked.{subject}")
+        states = ("open",) + tuple(word for word, _o, _v, _n in WORDS)
+
+        def put(root, cycle, state):
+            if state == "open":
+                _open(root, cycle, subject)
+                return
+            opening, values, note = next(
+                (o, v, n) for w, o, v, n in WORDS if w == state)
+            _open(root, cycle, subject, **opening)
+            _settle(root, cycle, subject, state, values, note)
+
+        root = build(tmp_path)
+        own = _cycle_of(root, "hotfix")
+        other = _cycle_of(root, "product")
+
+        def at(own_state, other_state, want):
+            assert _next(root) == want, (name, own_state, other_state)
+
+        at("none", "none", walked)
+        for other_state in states:
+            put(root, other, other_state)
+            at("none", other_state, walked)
+        for other_state in states:
+            put(root, other, other_state)
+            for own_state in states:
+                put(root, own, own_state)
+                at(own_state, other_state,
+                   line if own_state == "open" else walked)
+        root = build(tmp_path / "own-alone")
+        own = _cycle_of(root, "hotfix")
+        for own_state in states:
+            put(root, own, own_state)
+            at(own_state, "none", line if own_state == "open" else walked)
+
+    def test_a_settled_named_verify_beside_the_same_id_open(self, tmp_path):
+        """The rider's own cells: the route names the hotfix cycle, whose
+        ``blocked.verify`` a person settled ``direct`` (with the
+        opening's ``skips`` for ``skip``; ``descope`` beside it), while
+        the product cycle's ``blocked.verify`` is open: the mark answers
+        {workflow verify, cycle hotfix-1.2.1} and, with the hotfix
+        cycle's release approved, {workflow release, cycle
+        hotfix-1.2.1}, in the route and in the real ``vsdd status``
+        — the answer is the person's line exactly while the cycle's own
+        decision reads open (red under the breaks
+        orch1707-a-direct-settlement-beside-the-same-id-open,
+        orch1707-b-skip-settlement-beside-the-same-id-open and
+        orch1707-c-descope-settlement-beside-the-same-id-open)."""
+        for row in ("verify-of-a-named-cycle", "release-of-a-named-cycle"):
+            build, _kind, walked, _subject = HELD[row]
+            for word, opening, values, note in WORDS:
+                if word not in ("direct", "skip", "descope"):
+                    continue
+                root = build(tmp_path / f"{row}-{word}")
+                hotfix = _cycle_of(root, "hotfix")
+                _open(root, _cycle_of(root, "product"), "verify")
+                _open(root, hotfix, "verify", **opening)
+                _settle(root, hotfix, "verify", word, values, note)
+                assert _next(root) == walked, (row, word)
+                assert _status_next(root) == walked, (row, word)
 
     @pytest.mark.parametrize("name", sorted(LINES))
     def test_a_persons_line_of_the_walk_is_left(self, name, tmp_path):
