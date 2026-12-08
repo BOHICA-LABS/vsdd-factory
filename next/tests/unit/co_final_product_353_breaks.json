@@ -1,0 +1,12 @@
+[
+  {
+    "id": "co353-release-second-sync",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/claims_sync.py",
+    "old": "            if _unbegun_or_none(root, claim) is False and run and not _run_live(root, run):\n                return \"the claim names a run that is not live and the story is not begun\"",
+    "new": "            if False:\n                return \"the claim names a run that is not live and the story is not begun\"",
+    "tests": [
+      "tests/unit/test_co_final_product_353_round.py::test_a_claim_nobody_works_under_leaves_at_a_later_full_sync"
+    ],
+    "why": "T-RELEASE's full-sync removal of a story claim whose run is not live and whose story is not begun: without it the claim a spent take left on the remote stands there past the sync that pulled it in and past its follower, and a team reads a held story no run is under."
+  }
+]
