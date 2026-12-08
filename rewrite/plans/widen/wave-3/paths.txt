@@ -9042,3 +9042,12 @@ co-final-product-323  hunk next/tests/hooks/test_spike_walled_worktree.py
 co-final-product-323  hunk next/tests/hooks/test_git_directory_door.py
 co-final-product-323  hunk next/tests/hooks/git_directory_door_breaks.json
 co-final-product-323  hunk rewrite/spec/rules/write-scopes.md
+
+# The tests-only repair of the two reds of the batch of five (2026-12-08, by a fork of the orchestrating session): ONE line
+# more for the unit's key. test_fix_commit_trailer_spellings.py is the landed unit fix-commit-trailer-spellings' own
+# (wave-3/paths.txt line 4078), fix-session-link-attribution's by a hunk line (line 4555; landed) and co-final-product-256's
+# by a hunk line (line 8090; sealed, joined below the wall in the batch, not stacked). Two of 256's tests there pin a pass
+# for the main session where the holdout's git wall refuses by its ruled forms (W2) and (W6); the wall's unit turns the two
+# pins (31 lines added, 5 removed; the mark fix-holdout-git-wall-repair-5). U/.orch/sweeps/holders_of.py, read by the fork at 11:17:
+# changed in the worktree of co-final-product-256 alone.
+fix-holdout-git-wall  hunk next/tests/hooks/test_fix_commit_trailer_spellings.py
