@@ -18,6 +18,11 @@ pass. What is merged is guaranteed by delivery's own checks ([[command:story-del
 the two branches from such a move in each delivery mode, and that no guard at the ref is built for
 1.0, is decision D38 ([[doc:decisions-later]]).
 
+A git-bearing command that the shell reader marks as not read is refused with `opaque_git` unless
+its place alone shows it harmless ([[rule:merge-guard]]). That refusal was measured for one class of
+such commands, a double-quoted command substitution that holds a quoted parenthesis or an apostrophe,
+and is claimed for no other (ORCH-955).
+
 The rule guards against what an agent writes in ordinary work, on purpose or by mistake, and it is not
 widened to chase spellings. A form found to pass that would change a guarded branch gets a reading and
 a blocked case only when it is ordinary: git called by its own name with literal words, as a person

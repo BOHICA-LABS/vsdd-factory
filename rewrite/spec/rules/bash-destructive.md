@@ -139,11 +139,30 @@ Three readings of the reader's own side stay open, named so that a person knows 
 not see: the parser loses a `case` head and its joiner, so a flattened `case` body is read as its
 own command and whether the stage joins the pipe cannot be read — `curl … | { case x in x) sh;;
 esac; }` and the bare `curl … | case x in x) sh;; esac` pass though the shell the case runs reads
-the download, and the head is lost altogether when a download is what the case's own body runs, so
+the download, and what such a case's arm passes on to a later stage is not followed either, so
+`curl … | case x in x) cat;; esac | sh` passes, and the head is lost altogether when a download is
+what the case's own body runs, so
 `case x in x) curl …;; esac | sh` passes; a descriptor opened `n<` straight from a download's process
 substitution is read as one from elsewhere, so `{ sh <&3; } 3< <(curl …)` passes though the member
 reads the download through `<&3`; and a brace group inside the process substitution a reader that
 is no shell feeder takes is left unread, so `cat <(curl … | { cat; }) | sh` passes.
+One reading is the shell reader's own and reaches every rule that rests on it: where a double-quoted
+command substitution holds a quoted parenthesis or an apostrophe, the reader can lose where the word
+ends, the commands after that word are then not seen as commands, and the reader marks the whole
+command as not read; this rule judges what the reader did hold and no more, so `echo "$(echo "(")"
+; rm -rf /` and `echo "$(echo "(")" ; git reset --hard HEAD~3` pass while their plain twins block: a
+named limit of 1.0 (ORCH-955). The platform's own permission stands behind the rule: in a session
+that runs with the platform's permission prompts bypassed nothing stands behind the plugin for such
+a command. Not measured: zsh (the reader was measured against bash alone), macOS, a real session,
+and what the read walls and the secrets rule lose behind such a word. The reading also errs the
+other way, as a false refusal: a quoted text that only mentions a blocked form is read as the
+command it mentions when it stands in a subshell or in a process substitution, so `(echo "x;
+rm -rf /")` and `cat <(echo "x; rm -rf /")` block with this rule's `catastrophic_root` for the main
+session and the implementer alike (for the main session the write-scopes rule refuses them too).
+The double-quoted command substitution `echo "$(echo "x; rm -rf /")"` passes this rule and is
+refused for the main session by the write-scopes rule's `outside_project` alone; the implementer's
+call passes. The plain `echo "x; rm -rf /"` passes everywhere. The way on is the command without
+that form: a named limit of 1.0 (ORCH-956).
 The fix a refused person reads: download to a file, read it, and only then run it.
 
 ## Siblings

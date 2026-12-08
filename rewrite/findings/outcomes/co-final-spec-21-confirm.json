@@ -1,0 +1,14 @@
+[
+  {
+    "id": "ORCH-1465",
+    "outcome": "not-fixed",
+    "what_was_done": "Parsed comparison on the tree: `ref`, `required` and every property are level with next/plugins/vsdd-factory/schemas/decision-record.schema.json except one property description and the file's own description. The file's own description is shortened because no JSON line under spec_lint's MAX_LINE = 400 can hold the shipped 469-character string. That shortening is forced and acceptable. The open_findings description is not forced. The fix rewrote it from 'waived ones aside' to 'waived aside'. At the base 61641e39 the two files held this description word for word, on a 399-character line in the compact style. The divergence comes only from the fix's switch to the spaced style ({ \"type\": ... }). On its own line, as `values` and `files` are written, the shipped description takes 362 characters. So the outcome's claim that the 400-character rule forces it is untrue, and the fix makes unlevel a property that was level at the base (co-final-product-190 wrote it the same in both files).",
+    "where": "rewrite/spec/schemas/decision-record.schema.json"
+  },
+  {
+    "id": "ORCH-956",
+    "outcome": "not-fixed",
+    "what_was_done": "Played through the real hook runner (story project, main and implementer, story worktree and root). `(echo \"x; rm -rf /\")` and `cat <(echo \"x; rm -rf /\")` block for both callers with bash-destructive/catastrophic_root, and for main also with write-scopes/outside_project. `echo \"$(echo \"x; rm -rf /\")\"` is never refused by this rule. For main it is refused by write-scopes/outside_project alone. For the implementer it passes at the story worktree and at the root. The landed record tests/hooks/test_fix_shell_interior_quoting.py::FALSE_REFUSALS lists it for main with {write-scopes/outside_project} only. The new sentence in the Limit of rules/bash-destructive.md still says that all three forms block. That is more than was measured, which the rider forbids ('the sentence then says what was measured, never more'). The fixer named the implementer's pass in its return but did not change the sentence.",
+    "where": "rewrite/spec/rules/bash-destructive.md"
+  }
+]

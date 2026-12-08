@@ -20,5 +20,8 @@ project opens the source wall of the holdout-evaluator and the scenario-reviewer
 a value a person typed into their own `factory.toml` or into a hub member's entry, and a class an application
 once set whose files were later moved or deleted.
 `vsdd init` detects the globs, `vsdd doctor` lists tracked files that fall in
-no class, and a write to such a file is blocked with the line to add under `[paths]`. Keys, types and
+no class, and a write to such a file is blocked with the line to add under `[paths]`. Once the
+toolchain's source line is applied, a tracked file that falls in no class is readable to the
+holdout-evaluator and the scenario-reviewer — the read walls deny classes, and a file of no class
+is denied to no one (ORCH-1345). Keys, types and
 defaults: [[table:config-keys]].

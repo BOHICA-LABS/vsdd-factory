@@ -83,14 +83,16 @@ states: `opened`, `attached`, `incremented` ([[command:spike-record]]), `cached`
 `closed`. Refusals exit 1 with `state: refused` and one reason of the closed list: `no_caller run_unknown
 run_ended no_asker asker_mismatch hub_not_built spike_limit bad_ref bad_name
 worktree_not_built occupied branch_mismatch not_permitted git unknown_id not_your_entry finding_invalid
-id_mismatch already_recorded not_named named_needs_close no_open_named entry_invalid busy`. A usage or
+id_mismatch already_recorded not_named named_needs_close no_open_named entry_invalid busy
+not_minted`. A usage or
 environment fault — a bad option set, an input file that is absent, over 64,000 bytes or no JSON object, a
 corrupt ledger entry, an invalid configuration or policy table — exits 2.
 
 Opened: the entry, `state: opened`. Answered from the ledger: the earlier id and its finding with
 `cached: true`, `state: cached`, no entry. Failure: no asker establishable, a `--asker-type` mismatch, a
 limit reached ("a step that still needs an experiment at the limit becomes a `blocked` decision with the
-reason `spike_limit`"), a held `flush.lock` (`busy`: run the same command again), a bad `--ref` or `--name`,
+reason `spike_limit`"), a held `flush.lock`, or a named open whose row moved under three rounds of
+opens (`busy`: run the same command again), a bad `--ref` or `--name`,
 a hub. Needs an initialised project: "nothing could bound a spike" outside one, so
 hooks are silent there.
 
@@ -100,4 +102,8 @@ A spike's ledger id is taken inside a sync ([[table:work-claim-checks]], T-MINT)
 judged under the `flush.lock` as with team use off, and the mint's render judges them again on the
 fetched ledger — the entry another clone opened in the same window counts. A failed mint refuses
 `not_minted` with the mint's answer, and nothing is pushed; a named spike's worktree and its two
-files follow after the entry is in the mount.
+files follow after the entry is in the mount. A named open decides on the row under the attach's
+lock, never on the mint's found answer alone. A found entry closed in the mint's window, or an
+attach row turned name_create before the session line, takes the mint once more. After three such
+rounds the open is refused `busy` (run the same command again), with no session line written and no
+lock held.
