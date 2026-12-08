@@ -1,0 +1,174 @@
+{
+ "logs": [
+  "co-final-product-144-r2, round 1: 0 of 8 fixes confirmed, 10 still open.",
+  "co-final-product-144-r2, round 2: 6 of 10 fixes confirmed, 6 still open."
+ ],
+ "result": {
+  "name": "co-final-product-144-r2",
+  "worktree": "/Users/jmagady/dev2/vsdd-factory-units/co-final-product-144",
+  "base": "f3d534b64cd953055c50a1f4cc35abb558edfe68",
+  "given": 8,
+  "rounds": [
+   {
+    "round": 1,
+    "fix": {
+     "summary": "Round co-final-product-144-r2 not completed: the pass was stopped mid-implementation by the harness. Of the eight findings, only ORCH-1490 (the core `unreadable` fix composed from where the record lies) and the (W3)/(d) one-home helpers (place_named_once, record_path, record_fix in next/plugins/vsdd-factory/py/vsdd/state/status_report.py) were written; no test, break row, spec alignment, outcomes file, check or mark was run. Residual state is in the worktree uncommitted. No mark was taken (empty mark); the work remains uncommitted under /Users/jmagady/dev2/vsdd-factory-units/co-final-product-144 on branch widen/co-final-product-144.",
+     "mark": "",
+     "tests_passed": 0,
+     "tests_failed": 0,
+     "checks": "No check was run. Pending steps for whoever resumes: (1) finish (W1) in status_report.render and (W6) in _path_printable; (2) rewire status_survey_build.py collect/problems to the core helpers, dropping the `path` key; (3) the (W4) real-command tests, (W5) branch tests, and the new break rows in next/tests/unit/co_final_product_144_breaks.json; (4) align rewrite/spec/topics/briefing.md sentences; (5) write rewrite/findings/outcomes/co-final-product-144-r2.json; (6) run the five commanded checks plus the pytest line through the queue (python3 -B /Users/jmagady/dev2/vsdd-factory/rewrite/tools/test_slot.py), the four break tables, and sh rewrite/tools/unit.sh mark co-final-product-144 co-final-product-144-r2-1. The partial status_report.py edits are uncommitted in the worktree and were read against since = 87fe1cdf.",
+     "not_fixed": [
+      {
+       "id": "ORCH-942",
+       "outcome": "not-fixed",
+       "what_was_done": "Not begun: the two-path-lengths world still lacks head lines that overflow on their own once every Problem line is gone; the (W1) render reorder it depends on was not applied.",
+       "test": "next/tests/unit/test_co_final_product_144_round.py::test_the_same_head_at_two_path_lengths (unchanged, still the since form)"
+      },
+      {
+       "id": "ORCH-1285",
+       "outcome": "not-fixed",
+       "what_was_done": "Not begun: cfp144-problems-before-head still guards only the in-process test; x02 still seeds one 198-character label five times instead of five distinct labels.",
+       "test": "next/tests/unit/test_co_final_product_144_round.py::test_the_riders_worlds_cost_no_line_of_the_control (unchanged)"
+      },
+      {
+       "id": "co-final-product-96-C1-3",
+       "outcome": "not-fixed",
+       "what_was_done": "Partially staged in the core module: status_report.record_path now reads the place from all five store sentence forms plus the bare errno form, and status_report.record_fix composes the (W3)(b)/(c) remedies (status --fix named nowhere; 'the run's folder' only for a directory; Errno 13 walks to the nearest unreadable folder). status_survey_build.py itself still carries the since form (collect returns the extra `path` key, _record_path/_corrupt_fix local), so the product still answers the old fixes.",
+       "test": "none run"
+      },
+      {
+       "id": "co-final-product-144-C2-1",
+       "outcome": "not-fixed",
+       "what_was_done": "Not begun: status_report.render still appends the Problem lines behind every later section's line (the mark's order); the base's assembly with the pointer alone moved last is not in place, cfp150-brief-verb-back's `new` not restored, and the two briefing.md sentences not aligned.",
+       "test": "none run"
+      },
+      {
+       "id": "co-final-product-144-C2-2",
+       "outcome": "not-fixed",
+       "what_was_done": "Not begun: status_survey_build.collect still answers the extra `path` key; the problems verb still reads key['path'] instead of the place from the error via the core helper.",
+       "test": "none run"
+      },
+      {
+       "id": "co-final-product-144-C2-3",
+       "outcome": "not-fixed",
+       "what_was_done": "Not begun: no stamp test for recent_events_for and no in-process surrogate-escape test for _problem_lines/cmd_status._text were added.",
+       "test": "none run"
+      },
+      {
+       "id": "ORCH-1489",
+       "outcome": "not-fixed",
+       "what_was_done": "Not begun: _path_printable still raises on a surrogate that is no surrogate escape (os.fsencode path unchanged); no break row, and the (S3) exit sentence not amended.",
+       "test": "none run"
+      },
+      {
+       "id": "ORCH-1490",
+       "outcome": "not-fixed",
+       "what_was_done": "Core half only: status_report._unreadable now composes its fix through record_fix (records under .factory/local answer `remove or repair <the place>`, Errno 13 answers `make <the nearest unreadable folder> readable again`, tracked records keep the restore sentence) and strips the path through the shared place_named_once helper. The survey-section side (survey_build asking the core by a public name) is not wired, so the outcome for the finding as a whole is not fixed; the worktree holds the partial edit uncommitted.",
+       "test": "none run"
+      }
+     ]
+    },
+    "confirm": {
+     "checks_rerun": "Every check was run by me in /Users/jmagady/dev2/vsdd-factory-units/co-final-product-144. My temp root was /tmp/co-final-product-144.pkqvYx. PATH held only refusing claude and claude-code stand-ins, a uv link, a node link, /usr/bin and /bin. The stand-ins were called 0 times.\n\nThe only file this pass changed against the mark 87fe1cdf is next/plugins/vsdd-factory/py/vsdd/state/status_report.py, compared file by file with an export of that mark. The untracked test file, the breaks table and the round's records are byte for byte the mark. The diff adds three things: place_named_once, record_path (no caller) and record_fix. _unreadable now takes its fix from record_fix. render, _droppable_index, _path_printable, recent_events_for and _problem_lines did not move. No assertion that stood was weakened, skipped or deleted; one was left stale and is now red (below).\n\n1. build.py --check: 'all generated copies are current', exit 0.\n\n2. check.py static: exit 1. 30/30 checks passed, then:\n   - 'plugins/vsdd-factory/py/vsdd/state/status_report.py:352: F841 Local variable `target` is assigned to but never used', 'FAIL ruff: findings outside RUFF_KNOWN'.\n   - its pytest step: '1 failed, 1688 passed, 13 skipped, 1 deselected', failing tests/lint/test_lint_check_cmd.py::TestRuffExamples::test_known_table_is_current. 'check: static failed'.\n\n3. The round's pytest line, 16 targets, through the queue (slot 4, 522.70 s): '2 failed, 1916 passed, 13 skipped'. The notes put since at 1918 passed, 13 skipped, 0 failed. Both reds come from this pass's edit, and neither is a load flake:\n   - tests/unit/test_co_final_product_144_round.py::test_the_unreadable_cause_loses_the_path_only_as_a_whole_token asserts 'not a directory Fix: restore the record'; it now reads 'Fix: remove or repair .factory/local/events'.\n   - tests/lint/test_lint_check_cmd.py::TestRuffExamples::test_known_table_is_current fails on the same F841.\n   The line's TMPDIR held a uv lock file left by my own build --check, so the queue ran it on disk rather than in memory.\n\n4. node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs: 749 tests, 749 pass, 0 fail.\n\n5. spec_lint: '0 problem(s)'. briefing.md is 6660 bytes and status-report.md 10763, both unchanged from since.\n\n6. ruff --select F821,F822 over the unit's nine Python files: 'All checks passed!'. The default rule set reports the one new F841 above. The mark's status_report.py passes it.\n\n7. Breaks: run_breaks.py on the worktree's own table, rows cfp144-unreadable-whole-token-out and cfp144-printable-out. cfp144-printable-out is held. cfp144-unreadable-whole-token-out reads 'CONTROL FAILED: unbroken, ... exits 1', so a row that held on since (21 of 21) is lost. Its counts: {\"breaks\": 2, \"held\": 1, \"not_held\": 0, \"control_failed\": 1}. No row of the other three tables anchors in the changed function, and they were not run. tests/lint/test_breaks_rows_stand.py passed within the line.\n\n8. No fix was built, so there was no new test to break in a scratch tree of the last mark. Instead I reran each finding's reproduction through the real dispatcher on the worktree and on the mark export:\n   - Every corrupt world answers survey_build keys ['error', 'path', 'state'].\n   - The survey fix still reads 'run /vsdd-factory:status --fix' for a lock that is a list, a lock that fails its schema, and a runs folder of mode 000.\n   - _path_printable('\\ud800') still raises UnicodeEncodeError.\n   - The core's unreadable fix moved, as measured in co-final-product-144-r2-C1-1 and -C1-2.\n\n9. Not done:\n   - The bound (bound144.sh) was not played: the pass has no mark of its own and no letter of (W1) to (W7) was built. I measured the changed answers by hand plays instead.\n   - The hosted-shape legs do not apply: the pass changed no test file.\n   - No rows of 1.4 apply: there is no plan for this unit.\n\n10. Leftovers and records:\n   - No __pycache__ under next/plugins.\n   - Nothing outside this unit was found broken, and nothing was written for another package.\n   - Mark taken: 0bc452e1f8a190052138585338a26a6a3909b727 (refs/widen/co-final-product-144/co-final-product-144-r2-confirm-1, also last). HEAD is still refs/heads/widen/co-final-product-144.\n   - Files written: rewrite/findings/outcomes/co-final-product-144-r2-confirm.json (8 entries) and rewrite/findings/sources/extra-co-final-product-144-r2-confirm.json (2 entries). Both parse as arrays.\n   - The temp root grew to 720 MiB and is queued for the bounded remover in /Users/jmagady/dev2/vsdd-factory-units/.orch/removal-queue/co-final-product-144-r2-confirm-temp-root.path.",
+     "checked": 8,
+     "confirmed": 0,
+     "still_open": 10
+    }
+   },
+   {
+    "round": 2,
+    "fix": {
+     "summary": "All ten findings fixed in the worktree /Users/jmagady/dev2/vsdd-factory-units/co-final-product-144 (branch widen/co-final-product-144, read against since 87fe1cdf), outcome file rewrite/findings/outcomes/co-final-product-144-r2-2.json. (W1) status_report.render restored to the base's assembly with the pointer alone appended last (Problem lines where the first 'full' line stood, a later section's 'full' line printed); red-first dispatcher tests for the one-rule swap, a Problem line above a real 'Sync:' line, and a printed later 'full' line; break row cfp144-problems-behind-later-out with the mark's form as its new. (W2) status_survey_build.collect answers {state, error} alone; the corrupt-keys --json test and row cfp144-survey-json-keys-out. (W3+r2-C1-2) record_fix rewritten at the one home: places composed root-relative (_factory_parts), the permission walk starting from the errno's quoted path over folders by os.access with a 3.11-safe stat, no 'status --fix' in any fix, the tracked restore sentence kept, place spelled once via place_named_once and wired into the survey's problems verb; red-first --json worlds for the run record, run folder 000, event file 000, tracked notes.json, lock-as-list, schema-failing closure, runs 0600 with stray file and runs 000; rows cfp144-fix-absolute-join-out, cfp144-fix-walk-caller-out, cfp144-survey-fix-place-out. (W4) the two-path-lengths test now overflows past every Problem line (real cycle_open cycle, three capped decision packets, two notes) so the cut reaches its head-line phase at both roots and cfp144-pointer-kept bites there; the riders test fattened to 100-character errors plus a damaged run record in world and control, asserting the control's cut head keeps 'Rules failing repeatedly: read-walls, spike-bounds, write-scopes' with the pointer last (cfp144-problems-before-head now names it); x02 seeded with five distinct 198-character labels, counted in --json. (W5) stamp re-read test with row cfp144-events-stamp-out; unfitted-object surrogate test for render and cmd_status._text with rows cfp144-head-surrogate-pass-out and cfp144-list-surrogate-pass-out. (W6) _path_printable never raises (lone surrogates shown as escapes; red-first U+D800 note test through the real command, row cfp144-printable-never-raises-out); ORCH-1490 local-record fixes named (row cfp144-local-record-restore-back; the driver's own 'vsdd driver off' stands). r2-C1-1 closed with these: the F841 'target' gone, the whole-token test leveled under ORCH-1490 with its whole-token assertions intact, checks green again. Tables: cfp144-pointer-last-out and cfp144-survey-fix-error-text-back re-leveled, cfp150-brief-verb-back's new restored to slot 'full'. Spec: briefing.md (6996 bytes) both sentences aligned plus the (W7)(b) blank-rendering half sentence; status-report.md (11019 bytes) the exit sentence now reads 'over a name that is not UTF-8 or a lone surrogate in a record's text'; spec_lint 0 problems. Checks: final measured line 1928 passed, 13 skipped, 0 failed (no load-flaky names); four breaks tables whole: 144 31/31 held, 150 12/12, 15 24/24, origin 75/76 with B74 NOT HELD exactly as the notes document (co-final-product-144-C2-4, not this unit's); hosted-shape legs of the changed test file 28/28 under Python 3.11 and 28/28 under 3.15; build --check current; check.py static 30/30; no __pycache__ under next/plugins. Two defects surfaced and were fixed during measurement: the m05 test's length window depended on the ambient TMPDIR (root now pinned with _short_root(length=72), which is why the breaks tool's control had failed twice), and the permission walk's is_dir propagated OSError under Python 3.11 (3.14's pathlib swallows it) - both re-measured green. Mark: f80c53de9ac8bcf91294526cc04c7330d62fd49a. Temp root /tmp/co-final-product-144.fXZ0U1 (about 1.1 GiB) was queued for the bounded remover at .orch/removal-queue/co-final-product-144-temp-root-r2-2.path. Assertions that moved, with the letters that moved them: the two-path test's kept-problems bound narrowed 0 < kept < totals to kept < totals (W4, the phase now legitimately eats every Problem line) and it gained the phase-reach assertions; the riders test's comparisons run on anonymized heads (W4, the damaged run's problem names each root) and it gained the direct control assertions; no standing assertion was weakened, skipped or deleted.",
+     "mark": "f80c53de9ac8bcf91294526cc04c7330d62fd49a",
+     "tests_passed": 1928,
+     "tests_failed": 0,
+     "checks": "Measured line through the queue (16 targets with tests/lint, one process): 1928 passed, 13 skipped, 0 failed. Breaks tables whole: co-final-product-144 31/31 held (was 21 rows on since, 10 added); co-final-product-150 12/12; co-final-product-15 24/24; origin_report 75/76 held with B74 NOT HELD as documented on the base too. build --check: all generated copies current. check.py static: 30/30 passed. spec_lint: 0 problems (briefing.md 6996 bytes, status-report.md 11019 bytes). Hosted-shape legs of tests/unit/test_co_final_product_144_round.py: 28 passed under Python 3.11 and 28 passed under 3.15 in the archive export. ruff (default + F821,F822) over the changed Python files: all checks passed. node --test workflows+conformance: 749 pass, 0 fail. git diff --stat vs since names only the unit's files and the record file. No __pycache__ under next/plugins. Stand-ins log held no entries (no test reached the cover). The temp root was queued for the bounded remover.",
+     "not_fixed": []
+    },
+    "confirm": {
+     "checks_rerun": "Every check was run in /Users/jmagady/dev2/vsdd-factory-units/co-final-product-144. For all 25 changed files the worktree is byte-identical to the mark refs/widen/co-final-product-144/last (f80c53de).\n(1) tools/build.py --check printed \"build --check: all generated copies are current\" (rc 0).\n(2) tools/check.py static printed \"30/30 checks passed / check: static passed\" (rc 0).\n(3) The round's pytest line, run through rewrite/tools/test_slot.py, printed \"1928 passed, 13 skipped in 512.05s\" (rc 0). No test failed, so nothing needed a rerun under load.\n(4) node --test over tests/workflows and tests/conformance: 749 tests, 749 pass, 0 fail.\n(5) rewrite/tools/spec_lint.py printed \"0 problem(s)\".\n(6) Ruff over the 9 changed Python files: --select F821,F822 printed \"All checks passed!\"; the default rule set printed \"All checks passed!\" (the F841 of r2-C1-1 is gone).\nI did not run tools/build.py, because I changed no source.\n\nThe notes name no launch file and no paths file, so I read none in the main checkout. No plan exists for this unit (no rewrite/plans/widen/wave-*/co-final-product-144.md), so there are no rows of 1.4, and I reran each finding's own reproduction through the real dispatcher (python -B, outside pytest).\n- Corrupt-state keys: ['error', 'state'] in eight worlds (lock list, lock '{\"x\": 1}', lock that does not parse, run record that does not parse, run folder of mode 000, runs folder of mode 0600, runs folder of mode 000, closure failing its schema).\n- Fixes are relative:\n  - a run record that does not parse: \"remove or repair the run's folder .factory/local/runs/r-20261206-aaaa\"\n  - a run folder of mode 000: \"make .factory/local/runs/r-20261206-bbbb readable again\"\n  - a daily event file of mode 000: \"make .factory/local/events/2026-12-06.jsonl readable again\"\n  - events folder outside the project: \"repair the record the problem names; vsdd status lists the rest\"\n  - .factory/notes.json of mode 000: the restore sentence\n  - lock '[]' and '{\"x\": 1}': \"remove or repair .factory/local/lock.json\"\n  - runs folder of mode 0600 or 000: \"make .factory/local/runs readable again\"\n  - No fix names status --fix, and the survey's text names the place once.\n- The one-rule head is the base's head with only its last two lines swapped.\n- A note holding U+D800 exits 0 and shows the escape.\n- ORCH-942 at two path lengths: on the worktree both heads (root 73 and 91 characters) are equal once each root is taken out (9 lines, 1064 characters) and the pointer is last. Under cfp144-pointer-kept the pointer is lost at both lengths.\n\nBreaks were applied in scratch trees made with git archive of the mark under /tmp/co-final-product-144-confirm.*. Each break's tests ran from the tree's next/ through the queue, with TMPDIR set to an empty folder under that tree. I did not use run_breaks.py, because it runs pytest outside the queue.\n- These rows went red (held): cfp144-problems-behind-later-out (3 failed), cfp144-survey-fix-place-out, cfp144-fix-absolute-join-out, cfp144-fix-walk-caller-out, cfp144-head-surrogate-pass-out, cfp144-list-surrogate-pass-out, cfp144-printable-never-raises-out, cfp144-local-record-restore-back, cfp144-pointer-kept (2 failed, the two-lengths test among them), cfp144-problems-before-head (the riders test fails on the control's 'Rules failing repeatedly' line), cfp144-unreadable-whole-token-out, cfp144-pointer-last-out, cfp144-survey-fix-error-text-back, cfp150-brief-verb-back.\n- Two rows go red only through a NameError and not through what their why says: cfp144-survey-json-keys-out and cfp144-events-stamp-out. With corrected breaks the same tests do turn red (\"path\" key added: fails on sorted(key); stamp ignored with `if key in cache`: fails on ['first'] == ['first', 'second']).\n- My own breaks:\n  - record_path's two new forms taken out: red.\n  - the walk's return joined from absolute parts: red.\n  - a tracked record's permission fault walked like a local one: 84 passed, no test reaches that branch.\n  - the `rel == \".factory/local\"` branch returning 'BROKEN': 84 passed, no test reaches it.\n- I compared the three trees in process: the flag departures' fix for a tracked record was the restore sentence at the base and at 0bc452e1, and is now 'repair the record the problem names'.\n\nI met no problem in another unit's files.\n\nFiles written: rewrite/findings/outcomes/co-final-product-144-r2-confirm-2.json (4 not-fixed entries) and rewrite/findings/sources/extra-co-final-product-144-r2-confirm-2.json (2 new minor findings). Both parse as JSON arrays. My scratch trees, probe folders and git-config sandboxes have been removed.",
+     "checked": 10,
+     "confirmed": 6,
+     "still_open": 6
+    }
+   }
+  ],
+  "still_open": [
+   {
+    "id": "co-final-product-144-r2-C1-2",
+    "severity": "major",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/status_report.py",
+    "problem": "Parts (a) to (d) and (f) hold: measured through the dispatcher, places are relative, the walk starts from the errno's path, the tracked sentence is kept, record_path has its caller, and both new rows hold. Part (e) is half built, against the account. There is no test of a single run folder of mode 000 and none of .factory/notes.json of mode 000; the notes test is a parse failure. Two branches of record_fix are reached by no test. (1) The tracked record's permission fault: with `if \"[Errno 13]\" in words and local:` made `if \"[Errno 13]\" in words:`, a tracked notes.json of mode 000 answers 'make .factory/notes.json readable again', and test_co_final_product_144_round.py, test_co_final_product_96_round.py, test_status_report.py and test_status_cmd.py read 84 passed. (2) `if rel == \".factory/local\": return \"remove or repair .factory/local\"`: returning 'BROKEN' there also reads 84 passed. Not on the path of ordinary use.",
+    "proposed_fix": "In next/tests/unit/test_co_final_product_144_round.py add two red-first tests through vsdd status --json, skipped for root, each mode put back in a finally. (1) .factory/local/runs/r-<id> of mode 000: the unreadable and survey_build_corrupt fixes are 'make .factory/local/runs/r-<id> readable again' and the text names the place once. (2) .factory/notes.json of mode 000: the fix is 'restore the record from git or repair it; vsdd status lists the rest'. Add a break row that removes `and local` from the Errno 13 test and names test (2). For the `rel == \".factory/local\"` branch, either test it with a sentence naming .factory/local itself (for example status_report.record_fix('<root>/.factory/local', '<root>/.factory/local: not a regular file') in process), or remove the branch.",
+    "packages": [
+     "S2c"
+    ]
+   },
+   {
+    "id": "co-final-product-144-C2-2",
+    "severity": "minor",
+    "file": "next/tests/unit/co_final_product_144_breaks.json",
+    "problem": "The code holds: the corrupt state's keys are ['error', 'state'] in eight worlds, and problems() reads the place through status_report.record_path. The break row cfp144-survey-json-keys-out is wrongly built. Its new text calls record_path(error), which status_survey_build does not define. The collect's handler raises NameError, the section becomes section_failed, and test_the_corrupt_state_s_keys_are_error_and_state_alone goes red on `key is None`, never on its keys assertion. Measured: a correct break (\"path\": \"\" added beside \"error\") turns the test red on sorted(key) == ['error', 'state'].",
+    "proposed_fix": "Replace the row's new with the collect handler returning {\"state\": \"corrupt\", \"error\": str(exc), \"path\": str(exc).split(\": \")[0]}: no undefined name, and the 'path' key really comes back. Run the row and see the test fail on the sorted(key) assertion.",
+    "packages": [
+     "S3"
+    ]
+   },
+   {
+    "id": "co-final-product-144-C2-3",
+    "severity": "minor",
+    "file": "next/tests/unit/co_final_product_144_breaks.json",
+    "problem": "Both tests exist, and the two surrogate rows hold for the reason they give. The stamp row cfp144-events-stamp-out deletes `stamp = _events_stamp(events_dir)` while `cache[key] = (stamp, events)` still reads it. test_recent_events_for_reads_a_changed_daily_file_again therefore goes red on NameError: name 'stamp' is not defined, and not because the stamp is ignored. Measured: a correct break (`if key in cache:` in place of `if stamp and cache.get(key, (\"\",))[0] == stamp:`, stamp kept defined) turns the test red on ['first'] == ['first', 'second'].",
+    "proposed_fix": "Change the row: old '    if stamp and cache.get(key, (\"\",))[0] == stamp:\\n        return cache[key][1]', new '    if key in cache:\\n        return cache[key][1]'. Run it and see the test fail on the second event.",
+    "packages": [
+     "S2c"
+    ]
+   },
+   {
+    "id": "co-final-product-96-C1-3",
+    "severity": "minor",
+    "file": "next/tests/unit/co_final_product_144_breaks.json",
+    "problem": "The code and the four --json tests hold. Lock '[]' and '{\"x\": 1}' answer 'remove or repair .factory/local/lock.json'. A closure failing its schema answers the restore sentence. A runs folder of mode 0600 or 000 answers 'make .factory/local/runs readable again'. No fix names status --fix, and a run folder of mode 000 names its place once. The last part of the finding is not built: no break row takes the two new forms out of record_path. The row given in its place, cfp144-survey-fix-place-out, replaces the whole fix. Measured by hand: with ': a record must be a JSON object' and ': fails ' taken out of record_path's marks, test_the_survey_s_fix_says_what_works goes red, so the guard exists and only the row is missing.",
+    "proposed_fix": "Add a row on status_report.py whose old is '        \": a record must be a JSON object\",\\n        \": fails \",\\n' and whose new is '', naming tests/unit/test_co_final_product_144_round.py::test_the_survey_s_fix_says_what_works. Its why: the lock list and the schema-failing record lose their place, and the fix falls back to 'repair the record the problem names'.",
+    "packages": [
+     "S3"
+    ]
+   },
+   {
+    "id": "co-final-product-144-r2-C2-1",
+    "severity": "minor",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/status_report.py",
+    "problem": "Caused by this pass's rewrite of record_fix. record_fix reads the place from the error only for [Errno 13]. Some callers pass a name and not a path (status_flags._departures_problem: unreadable(out, 'the flag departures', exc)). For them, a tracked record whose store sentence leads with its .factory path now answers 'repair the record the problem names; vsdd status lists the rest'. In process, unreadable(problems, 'the flag departures', StoreCorrupt('/r/.factory/cycles/c-1/cycle.json: does not parse: Expecting value')) gives the restore sentence at the base f3d534b6 and at the mark 0bc452e1, and 'repair the record the problem names; ...' in the worktree. That goes against sentence A (a tracked record keeps the restore sentence). No test pins it. Not on the path of ordinary use.",
+    "proposed_fix": "In record_fix: when _factory_parts(path) is None, take the place from record_path(error) for every form, not only Errno 13, before the 'repair the record the problem names' fallback. Add in-process tests: 'the flag departures' with a tracked .factory/cycles path gives the restore sentence; with a .factory/local path it gives 'remove or repair <place>'. Add one break row that restores the Errno-13-only read.",
+    "packages": [
+     "S2c"
+    ]
+   },
+   {
+    "id": "co-final-product-144-r2-C2-2",
+    "severity": "minor",
+    "file": "rewrite/spec/topics/briefing.md",
+    "problem": "Caused by this pass. briefing.md's new sentence reads: 'A character of a problem's line that is not printable renders as one blank in the head and in the Problem: list, while --json holds the name whole.' That is false for a byte that is not UTF-8 and for a lone surrogate. The head and the list show the escape (\\xff, \\ud800), and --json holds the escape, not the name whole (test_a_name_that_is_not_utf8_ends_no_status asserts r'r-\\xff\\xfe-nu' in the --json text). It also contradicts the new sentence in status-report.md, 'both show as their escapes'. That status-report.md sentence speaks of 'a problem's text and fix', but the case ruled is a note's text: _fit makes every string of the object printable.",
+    "proposed_fix": "Amend briefing.md: 'A control character or separator in a problem's line renders as one blank in the head and in the Problem: list, and --json keeps it; a byte that is not UTF-8 and a lone surrogate show as their escapes in the head, the list and --json alike ([[topic:status-report]]).' In status-report.md, say 'every string of the status object' in place of 'a problem's text and fix'. Then run spec_lint.",
+    "packages": [
+     "S2c"
+    ]
+   }
+  ],
+  "marks": {
+   "co-final-product-144-r2-2": "f80c53de9ac8bcf91294526cc04c7330d62fd49a"
+  },
+  "record_files": {
+   "outcomes": [
+    "co-final-product-144-r2.json",
+    "co-final-product-144-r2-confirm.json",
+    "co-final-product-144-r2-2.json",
+    "co-final-product-144-r2-confirm-2.json"
+   ],
+   "sources": [
+    "rewrite/findings/sources/extra-co-final-product-144-r2-confirm.json",
+    "rewrite/findings/sources/extra-co-final-product-144-r2-confirm-2.json"
+   ]
+  }
+ }
+}

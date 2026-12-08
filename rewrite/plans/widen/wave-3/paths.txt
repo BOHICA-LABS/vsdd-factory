@@ -8575,3 +8575,10 @@ co-final-product-309  hunk next/tests/hooks/fix_gate_guard_blocks_breaks.json
 co-final-product-281  hunk next/plugins/vsdd-factory/py/vsdd/rules/step_results.py
 co-final-product-281  own  rewrite/spec/topics/grounding.md
 co-final-product-281  own  rewrite/spec/registry.d/co-final-product-281.toml
+
+# The second form of the report's repair on co-final-product-280 (2026-12-08): TWO lines more for the unit's key, OWED ONLY IF THE
+# ORCHESTRATING SESSION TAKES THE SEPARATE SMALL REPAIR, the cure of co-final-product-280-C2-2 (the mark co-final-product-280-cure-c2-2):
+# the landed test that set the store's clock by its name is set at the clock's source. Both files are the landed round ci2-tests' own;
+# U/.orch/sweeps/holders_of.py at 04:00 on 2026-12-08: changed in no worktree, on the path lines of no unit that stands or is to be cut.
+co-final-product-280  hunk next/tests/unit/test_ci2_tests_round.py
+co-final-product-280  hunk next/tests/unit/ci2_tests_breaks.json
