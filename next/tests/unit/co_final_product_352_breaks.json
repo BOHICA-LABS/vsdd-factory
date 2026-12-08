@@ -1,0 +1,12 @@
+[
+  {
+    "id": "CFP352-notice-lists-nothing",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_hand_commits.py",
+    "old": "    if notice[\"state\"] == \"listed\":\n        ctx.output[\"hand_commits\"] = [",
+    "new": "    if False and notice[\"state\"] == \"listed\":\n        ctx.output[\"hand_commits\"] = [",
+    "tests": [
+      "tests/unit/test_co_final_product_352_round.py::test_the_wave_survey_lists_a_plain_push_after_its_perimeter"
+    ],
+    "why": "the wave survey's answer keeps the base's seeded empty hand_commits whatever the listing measured, so the plain commit another clone pushed to the integration branch goes unnoticed — the world of ORCH-1763's play (k:row)"
+  }
+]
