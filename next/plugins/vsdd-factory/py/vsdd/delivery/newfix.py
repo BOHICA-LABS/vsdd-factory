@@ -451,14 +451,19 @@ def _maintain_cycle(root, run_id: str) -> tuple[str, str]:
         return joined, ""
     from ..gates.baseline import BaselineError
     from ..state.surveys.feature import baseline_of
+    from ..state.store import StoreError
+    from ..state.preconditions import baseline_line
 
     # the baseline is read once, before anything is looked for or written,
     # so a record that cannot serve refuses with the brief opener's line
-    # and leaves no request and no cycle behind (fix-feature-baseline-C2-1)
+    # and leaves no request and no cycle behind (fix-feature-baseline-C2-1).
+    # Beside a record that fails its schema, one the store cannot read
+    # answers the same typed line, never the exit-2 internal error
+    # (ORCH-934): the store's own error class, as the brief opener reads.
     try:
         baseline = baseline_of(root)
-    except BaselineError as exc:
-        return "", f"the baseline cannot be judged: {exc}"
+    except (BaselineError, StoreError) as exc:
+        return "", baseline_line(root, exc)
     title = f"Maintenance fixes of run {run_id}"
     for request in requests.requests_list(root):
         if str(request.get("title", "")) == title:

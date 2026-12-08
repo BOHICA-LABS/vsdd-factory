@@ -86,11 +86,16 @@ def open_brief(root, *, session: str = "", run: str = "", assessment: str = "") 
         # The baseline is read before anything is written, so a record that
         # cannot serve refuses with a typed line instead of a crash
         # (co-final-product-44-C1-1); the name is the feature survey's own
-        # (fix-feature-baseline-C2-1).
+        # (fix-feature-baseline-C2-1). Beside a record that fails its
+        # schema, one the store cannot read answers the same typed line,
+        # never the exit-2 internal error (ORCH-934): the store's own error
+        # class, as state/surveys/verify.py::scope reads.
+        from ..preconditions import baseline_line
+
         try:
             baseline = baseline_of(root)
-        except BaselineError as exc:
-            return result(False, "", False, f"the baseline cannot be judged: {exc}")
+        except (BaselineError, StoreError) as exc:
+            return result(False, "", False, baseline_line(root, exc))
         try:
             opened = cycle_open(
                 root, kind="product", title="a product cycle", request="brief",

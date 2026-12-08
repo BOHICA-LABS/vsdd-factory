@@ -10,6 +10,8 @@ that row out.
 
 from __future__ import annotations
 
+import re
+
 from .store import root_of
 
 __all__: list[str] = []  # the facade lists only state-api names
@@ -34,6 +36,709 @@ LEFT_OUT = object()
 #: error carries it before the ``shipped_script`` row (RS P4), so the bound
 #: test builds the same prefix from this constant.
 HOOKS_ALIVE_UNMET = "no caller marker: the hooks are not active for this session"
+
+#: The record's file under the state folder, as the store's own error text
+#: names it — ``<path>: does not parse: ...`` with ``path`` inside the
+#: state folder. The clause names the record relative to the state
+#: folder, where the named checkout runs; the path is read against the
+#: project's own state folder (ORCH-1004), resolved on both sides, never
+#: by the first ``.factory/`` of the text.
+_STATE_FOLDER = ".factory"
+
+#: The typed line's beginning, its 600-character bound, the cut mark and
+#: the error's floor (the rulings (L1) to (L5) of co-final-product-101-r3):
+#: one helper builds the whole line at every seat and the line is never
+#: longer than 600 characters, so no workflow script's plain cut at 600
+#: ever cuts it. Where the clause alone fits, the error is cut — with the
+#: mark — to what the clause leaves; where it does not, the error keeps
+#: its first 60 characters and the clause is shortened by whole files,
+#: the rest counted for the next run. The floor never raises the line
+#: past 600: it is kept where the clause alone does not fit what the
+#: beginning leaves, and never imposed where the whole clause fits
+#: (co-final-product-101-r2-2-C1-2).
+_LINE_BEGIN = "the baseline cannot be judged: "
+_LINE_CUT = 600
+_CUT_MARK = "…"
+_ERROR_KEEP = 60
+
+#: The room the clause of the no-step agreement world takes when it lists
+#: the files that differ from the last flush: the error's floor is held
+#: beside it, so the line stands inside the bound whatever the error.
+_AGREEMENT_ROOM = _LINE_CUT - len(_LINE_BEGIN) - _ERROR_KEEP
+
+#: Where a named step is run (ORCH-1005): the state folder is named
+#: relatively, so every command the line names belongs at the project's
+#: root, and the clause says so directly before each command.
+_FROM_ROOT = "from the project's root: "
+
+#: The several-files checkout's form, word for word (the ruling (L3): the
+#: files of one checkout are named once, in the command, and no word of
+#: the ruling (L6) is added to this form). The shortening reads its
+#: length here, so the words and the arithmetic cannot drift apart
+#: (co-final-product-101-r3-C1-2).
+_CHECKOUT_FORM = (f"; restore from the state folder's history, {_FROM_ROOT}"
+                  f"git -C .factory checkout -- ")
+
+#: The standing closures ``baseline_of`` reads, in its own order: the first
+#: whose baseline record cannot serve is the one a ``BaselineError`` is
+#: about (the gate's summary faults name no file).
+_STANDING_NAMES = ("import", "ingest")
+
+#: The clause where the record's file cannot be named from the error: no
+#: step is named (a step that does not work in a world is not named for
+#: that world).
+_NO_RECORD = ("; the record the error is about cannot be named from the "
+              "error")
+
+#: The clause where ONE record's own clause cannot fit inside the line —
+#: the record's name too long for the ruling (L5)'s never-a-cut-name,
+#: never-a-folder: no step is named, the line keeps the error's
+#: beginning, which names the record, and no command stands after the
+#: words (the ruling (S4) of co-final-product-101-r4;
+#: co-final-product-101-r3-C1-1).
+_UNNAMABLE = ("; no step is named: the record's name is too long for a "
+              "command inside this line: repair the file the error names "
+              "where it stands")
+
+#: The clause where a record's path fails the belt of the ruling (S1)(b)
+#: of co-final-product-101-r4: no command is written for the file, its
+#: name is shown nowhere in the line, and the file is counted here.
+_NO_COMMAND = ("; a file of the record has a name no command can carry: "
+               "repair the record's file where it stands")
+
+#: The belt's characters (the ruling (S1)(b) of co-final-product-101-r4):
+#: a record's path is written into no command where it holds a character
+#: outside letters, digits, dot, underscore, dash and slash, or where a
+#: path part begins with a dash.
+_BELT = re.compile(r"[A-Za-z0-9._/-]+")
+
+
+def _belted(record: str) -> bool:
+    """Whether a record's state-relative path can stand inside a command
+    (the ruling (S1)(b) of co-final-product-101-r4): every character
+    among letters, digits, dot, underscore, dash and slash, and no path
+    part that begins with a dash. A path that fails is written into no
+    command and shown nowhere in the line (the ruling (K1))."""
+    return bool(_BELT.fullmatch(record)) and not any(
+        part.startswith("-") for part in record.split("/"))
+
+
+def baseline_line(root, exc: BaseException) -> str:
+    """The whole typed line at every seat (co-final-product-101-C2-2; the
+    rulings (L1) to (L5) of co-final-product-101-r3): the beginning, then
+    the error cut — with the mark — to what the clause leaves, then the
+    clause whole. The line is never longer than 600 characters, so no
+    workflow script's plain cut ever cuts it. Where the clause alone does
+    not fit what the beginning leaves, the error keeps its first 60
+    characters and the clause is shortened by whole files — the checkout
+    names the first that fit whole and the clause ends with the count of
+    the rest, for the next run (the rulings (L4), (L5)): never a command
+    cut inside a word, never a folder or a pattern after the two dashes,
+    never a file named for two commands. The floor is kept where the
+    clause alone does not fit; where the whole clause fits the error is
+    cut under the floor too (co-final-product-101-r2-2-C1-2). Where ONE
+    record's own clause cannot fit, no step is named: the error's
+    beginning stands cut, with the mark, to the room the no-step words
+    leave, and the words are '; no step is named: the record's name is too
+    long for a command inside this line: …' — the record's path the error
+    names standing in the line while it fits (the ruling (S4) of
+    co-final-product-101-r4). Where no checkout is named,
+    the count of the files left promises the next run's naming only once
+    the named files are repaired (co-final-product-101-r3-C1-3)."""
+    return _typed_line(str(exc), _remedy_parts(root, exc))
+
+
+def _typed_line(text: str, parts: tuple) -> str:
+    """The line for an error's text and the clause's parts alone — no
+    project, no git (the ruling (L7): the table test of the shortening
+    drives this). ``parts`` is what :func:`_remedy_parts` judged: the
+    whole clause of one record, the agreement world's changed files, or
+    the record's damaged files as one checkout and the whole clauses of
+    the files it cannot serve. A ``"whole"`` part is never handed to the
+    shortening — its cuts suppose a list of files, and one record's clause
+    is named whole or not at all (the rulings (L4), (L5);
+    co-final-product-101-r3-C1-1)."""
+    kind, first, second = parts
+    clause = _full_clause(kind, first, second)
+    room = _LINE_CUT - len(_LINE_BEGIN)
+    if len(clause) <= room:
+        budget = room - len(clause)
+        if len(text) > budget:
+            text = (text[:budget - 1] + _CUT_MARK) if budget >= 1 else ""
+        return f"{_LINE_BEGIN}{text}{clause}"
+    if kind != "many":
+        # one record's own clause: there is no file list to shorten — the
+        # line is built as the first branch builds it, the no-step words
+        # as the clause and the error cut, with the mark, to the room
+        # they leave, so the error's beginning, which names the record,
+        # stands in the line (the ruling (S4) of co-final-product-101-r4;
+        # the rulings (L4), (L5); co-final-product-101-r3-C1-1)
+        clause = _UNNAMABLE
+        budget = room - len(clause)
+        if len(text) > budget:
+            text = (text[:budget - 1] + _CUT_MARK) if budget >= 1 else ""
+        return f"{_LINE_BEGIN}{text}{clause}"
+    if len(text) > _ERROR_KEEP:
+        text = text[:_ERROR_KEEP - 1] + _CUT_MARK
+    clause = _spared(room - len(text), first, second)
+    return f"{_LINE_BEGIN}{text}{clause}"
+
+
+def _full_clause(kind: str, first, second) -> str:
+    """The clause with every file named, as the record's order spells
+    them — the clause the line carries where it fits the bound."""
+    if kind == "agree":
+        return _agreement_clause(first)
+    if kind == "many":
+        if not first:
+            # no file a checkout can serve: no checkout is named
+            return "".join(second)
+        return _checkout_of(first) + "".join(second)
+    return first
+
+
+def _checkout_of(files: list[str]) -> str:
+    """The clause's one checkout: the files named once, in the command,
+    spelled out — never a glob, which would restore sound uncommitted
+    pages too (the ruling (L3)); the words are the
+    :data:`_CHECKOUT_FORM`'s, which the shortening's arithmetic reads.
+    The belt (the ruling (S1)(b) of co-final-product-101-r4): a file
+    whose path no command can carry is never written into the command —
+    the no-step words stand in its place."""
+    good = [one for one in files if _belted(one)]
+    if len(good) != len(files):
+        if not good:
+            return _NO_COMMAND
+        return f"{_CHECKOUT_FORM}{' '.join(good)}" + _NO_COMMAND
+    return f"{_CHECKOUT_FORM}{' '.join(files)}"
+
+
+def _overflow(left: int) -> str:
+    """The count of the files a line leaves for the next run, where a
+    checkout IS named: carried out, the next refusal names the rest (the
+    ruling (L4))."""
+    return (f"; {left} more files of the record cannot serve: "
+            "the next run names them")
+
+
+#: The count's words where NO checkout is named — the listings and the
+#: no-copy clauses stand alone (co-final-product-101-r3-C1-3): a line,
+#: asked again with nothing changed, answers the same words, so it
+#: promises no naming of its own; the next run names the rest once the
+#: named files are repaired.
+_AWAIT_REPAIR = ("; the next run names the rest once the named files "
+                 "are repaired")
+
+
+def _leavings(left: int) -> str:
+    """The count of the files the line leaves where no checkout is named
+    (co-final-product-101-r3-C1-3): the files cannot serve, and no
+    unconditional naming is promised."""
+    return f"; {left} more files of the record cannot serve{_AWAIT_REPAIR}"
+
+
+#: The agreement world's own count's words, and the room the count takes
+#: at its longest — the reserve is the count's words alone, the clause it
+#: ends carrying no await-repair sentence, so the clause the agreement
+#: clause returns always fits the bound beside the error's floor (the
+#: rulings (L2), (L4); the ruling (S3) of co-final-product-101-r4,
+#: co-final-product-101-r3-C1-3).
+_MORE_DIFFER = "; {} more files differ from the last flush"
+_AGREEMENT_RESERVE = len(_MORE_DIFFER.format(999))
+
+
+def _spared(budget: int, restorable: list[str], others: list[str]) -> str:
+    """The clause where the whole of it does not fit the bound (the
+    rulings (L4), (L5)): the one checkout lists the first files that fit
+    WHOLE, in the record's order; the whole clauses of the files a
+    checkout cannot stand while they fit; where files are left the clause
+    ends with the count of them. Whole clauses only: never a command cut
+    inside a word, never a folder or a pattern after the two dashes, never
+    a file named for two commands. Greedy and linear
+    (co-final-product-101-r3-C1-4): pass one takes the largest keep_r
+    whose checkout, with the count of everything it leaves, fits — the
+    shortest clause at a keep_r drops every other clause — by running
+    sums; pass two takes the largest keep_o that still fits. The answers
+    are the pairwise scan's, at a linear step count. A checkout of no
+    files is never built: where no restorable file fits, the count of the
+    whole rest stands (co-final-product-101-r3-C1-1). ONE branch keeps a
+    checkout of no files out (the ruling (S2) of co-final-product-101-r4):
+    the guard below, which the early return the r3-C1-1 fix added repeated
+    word for word."""
+    others = list(others or [])
+    total = len(restorable) + len(others)
+    keep_r = 0
+    running = 0
+    for k in range(1, len(restorable) + 1):
+        # the running sum advances whatever the feasibility says: the
+        # check at k judges the checkout of the FIRST k files
+        running += len(restorable[k - 1]) + (1 if k > 1 else 0)
+        left = total - k
+        span = len(_overflow(left)) if left else 0
+        if len(_CHECKOUT_FORM) + running + span <= budget:
+            keep_r = k
+    left = total - keep_r
+    # the guard: a checkout of no files is never built — where no
+    # restorable file fits, the others stand and the count says the rest
+    head = _checkout_of(restorable[:keep_r]) if keep_r else ""
+    count_of = _overflow if keep_r else _leavings
+    kept = ""
+    best: str | None = None
+    for j in range(len(others) + 1):
+        clause = head + kept + (count_of(left) if left else "")
+        if len(clause) <= budget:
+            best = clause
+        if j < len(others):
+            kept += others[j]
+            left -= 1
+    if best is not None:
+        return best
+    return _leavings(total) if not keep_r else _overflow(total - keep_r)
+
+
+def _agreement_clause(changed: list[str]) -> str:
+    """The no-step clause: every file passes its own check and the files
+    do not agree — a page changed on purpose and not yet flushed is a
+    person's work. The files that differ from the last flush are named,
+    the first that fit whole, the rest counted as files that differ from
+    the last flush — the count ends there, no sentence about a next run
+    and no naming promised of a line that names no step (the ruling (S3)
+    of co-final-product-101-r4); with one kept name the verb is
+    ``differs``, and where not even the first name fits no name list is
+    begun. A name that fails the belt is shown nowhere and counted among
+    the rest (the ruling (K1))."""
+    if not changed:
+        return "; the baseline summary and its pages do not agree"
+    named = [one for one in changed if _belted(one)]
+    head = "; the baseline summary and its pages do not agree: "
+    if len(named) == len(changed) == 1:
+        return f"{head}{named[0]} differs from the last flush"
+    if not named:
+        return ("; the baseline summary and its pages do not agree"
+                f"{_MORE_DIFFER.format(len(changed))}")
+    room = _AGREEMENT_ROOM - _AGREEMENT_RESERVE
+    kept: list[str] = []
+    for one in named:
+        if (len(head) + len(", ".join([*kept, one]))
+                + len(" differ from the last flush") > room):
+            break
+        kept.append(one)
+    if not kept:
+        # where not even the first name fits, no name list is begun — the
+        # count alone stands beside the head (the ruling (S3) of
+        # co-final-product-101-r4)
+        return ("; the baseline summary and its pages do not agree"
+                f"{_MORE_DIFFER.format(len(changed))}")
+    left = len(changed) - len(kept)
+    tail = (" differs from the last flush" if len(kept) == 1
+            else " differ from the last flush")
+    clause = f"{head}{', '.join(kept)}{tail}"
+    if left:
+        clause += _MORE_DIFFER.format(left)
+    return clause
+
+
+def _remedy_parts(root, exc: BaseException) -> tuple:
+    """The clause's parts for the error: ``("whole", clause, None)`` —
+    the clause stands as it is; ``("agree", changed, None)`` — the
+    agreement world's files that differ from the last flush; or
+    ``("many", restorable, others)`` — the damaged files whose index copy
+    judges sound, in the record's order, and the whole clauses of the
+    files a checkout cannot serve."""
+    from ..gates.baseline import BaselineError
+
+    if isinstance(exc, BaselineError):
+        name = _failing_standing(root)
+        if not name:
+            return ("whole", _NO_RECORD, None)
+        files = _record_files(root, name)
+        damaged = [record for record in files if not _working_sound(root, record)]
+        if not damaged:
+            return ("agree", _changed_files(root, files), None)
+        if len(damaged) == 1:
+            return ("whole", _remedy_clause(root, damaged[0]), None)
+        restorable, others = _remedy_clauses(root, damaged)
+        return ("many", restorable, others)
+    record = _damaged_record(root, exc)
+    if not record:
+        return ("whole", _NO_RECORD, None)
+    return ("whole", _remedy_clause(root, record), None)
+
+
+def _remedy_clauses(root, damaged: list[str]) -> tuple[list[str], list[str]]:
+    """The clause's parts for the record's damaged files
+    (co-final-product-101-r2-C2-1): ONE checkout names every damaged file
+    whose index copy judges sound — the files spelled out once, in the
+    command, never a glob, which would restore sound uncommitted pages
+    too — and a file that checkout cannot serve has the whole clause of
+    :func:`_remedy_clause`, the listing or the no-copy words. The
+    checkout is shortened whole-file by :func:`baseline_line` where the
+    command does not fit the bound."""
+    held: dict[str, bool] = {}
+    restorable: list[str] = []
+    others: list[str] = []
+    for record in damaged:
+        held[record] = _history_holds(root, record)
+        # the belt (the ruling (S1)(b) of co-final-product-101-r4): a
+        # path no command can carry is never written into one — its
+        # clause is the no-step words, the file counted among the others
+        if held[record] and _belted(record) and _index_sound(root, record):
+            restorable.append(record)
+        else:
+            others.append(_remedy_clause(root, record, held[record]))
+    return restorable, others
+
+
+def _remedy_clause(root, record: str, held: bool | None = None) -> str:
+    """The clause for one record file: the checkout from the index only
+    where the index's copy judges sound (N1 ii) — the step is judged by
+    what it would do, and it puts back the file's last flushed copy: a
+    sound change made in THAT file before the damage and not flushed goes
+    with it (the ruling (L6)) — the history's listing where it does not,
+    and the no-copy words where the history never held the file or the
+    state folder is no repository. Several files at one checkout are
+    built by :func:`_remedy_clauses`. The belt (the ruling (S1)(b) of
+    co-final-product-101-r4): a path no command can carry — a character
+    outside letters, digits, dot, underscore, dash and slash, or a path
+    part that begins with a dash — has the no-step words, its name shown
+    nowhere in the line."""
+    if not _belted(record):
+        return _NO_COMMAND
+    if held is None:
+        held = _history_holds(root, record)
+    if not held:
+        return (f"; the state folder's history holds no copy of {record}: "
+                "repair the record's file where it stands")
+    if _index_sound(root, record):
+        return (f"; restore {record} to its last flushed copy: "
+                f"{_FROM_ROOT}git -C .factory checkout -- {record}")
+    return (f"; the newest copy of {record} in the state folder's history "
+            "is the damaged one: repair the record's file where it stands"
+            f"; {_FROM_ROOT}git -C .factory log --oneline -- {record}")
+
+
+def _damaged_record(root, exc: BaseException) -> str:
+    """The record's file under the state folder that ``exc`` is about,
+    relative to ``.factory``: the store names the path first in its own
+    message, read against the project's own state folder. A
+    ``BaselineError`` of the baseline gate carries no path; the record's
+    files are the standing walk's (:func:`_remedy_parts`)."""
+    return _state_relative(root, str(exc))
+
+
+def _state_relative(root, text: str) -> str:
+    """The path under this project's own state folder that ``text`` names,
+    relative to it (ORCH-1004): the state folder's absolute path —
+    resolved, beside the spelling the caller gave — is looked up in the
+    text as it stands, and what follows it to the record's own end is the
+    path. A path outside that folder names no record; a root whose own
+    path holds a folder named ``.factory`` reads the state folder that is
+    its own, never the first ``.factory/`` of the text."""
+    state = (root_of(root) / _STATE_FOLDER).resolve()
+    named = ""
+    for needle in dict.fromkeys((str(state),
+                                 str(root_of(root) / _STATE_FOLDER))):
+        if not needle:
+            continue
+        start = text.find(needle)
+        while start != -1:
+            rest = text[start + len(needle):]
+            match = re.match(r"/[^\s:;'\"']*\.json", rest)
+            if match:
+                candidate = match.group(0).lstrip("/")
+                if len(candidate) > len(named):
+                    named = candidate
+            start = text.find(needle, start + 1)
+    return named
+
+
+def _failing_standing(root) -> str:
+    """The standing closure a ``BaselineError`` is about: the first closed
+    standing closure carrying a baseline record whose read cannot serve —
+    the same walk ``state/surveys/feature.py::_standing_baseline`` makes.
+    Never raises: a record that cannot be read here leaves the clause to
+    the next name or to the no-record words."""
+    from ..gates.baseline import BaselineError, read as _bl_read
+    from .cycles import STANDING, closure_read
+    from .store import StoreError
+
+    for name in _STANDING_NAMES:
+        try:
+            closure = closure_read(root, STANDING, name, "") or {}
+            if not closure or str(closure.get("state", "")) != "closed":
+                continue
+            if not closure.get("baseline"):
+                continue
+            _bl_read(root, name)
+        except BaselineError:
+            return name
+        except StoreError:
+            continue
+    return ""
+
+
+def _record_files(root, name: str) -> list[str]:
+    """The record's files as ``gates/baseline.read`` reads them: the
+    standing closure's summary and every page of it — the pages on disk
+    beside the pages the state folder's index holds, one of the record's
+    pages being missing (co-final-product-101-C1-1). No name is built
+    from the working summary's counts: the index is asked once, and a
+    listed page counts only where its number is at most the summary's
+    count for its part — the clause's cost is bounded by what the index
+    and the disk hold, never by a number written in the damaged file
+    (co-final-product-101-r2-C1-2). A file of the folder, on disk or in
+    the index, is a page of the record only where its name is the one
+    the baseline's writer builds (the ruling (S1)(a) of
+    co-final-product-101-r4): every other file is not judged, not named
+    and not counted as damage."""
+    from .cycles import STANDING
+
+    directory = root / _STATE_FOLDER / "cycles" / STANDING / "units"
+    stem = f"baseline-page.{name}-"
+    on_disk: set[str] = set()
+    if directory.is_dir():
+        units = directory.relative_to(root / _STATE_FOLDER).as_posix()
+        for path in directory.glob(f"{stem}*.json"):
+            on_disk.add(f"{units}/{path.name}")
+    counted = _within_the_counts(root, name, _tracked(root, stem))
+    summary = f"cycles/{STANDING}/units/{name}.json"
+    pages = sorted(on_disk | counted)
+    return [summary, *(one for one in pages
+                       if _of_the_writer(one.rsplit("/", 1)[-1], name))]
+
+
+def _of_the_writer(file_name: str, name: str) -> bool:
+    """Whether a page file's name is the one the baseline's writer builds
+    for the standing name (the ruling (S1)(a) of co-final-product-101-r4):
+    ``baseline-page.<name>-<part>-<three digits>.json``, <part> one of
+    the gate's own parts or ``contracts`` — the form asked of the
+    writer's own code (:func:`vsdd.gates.baseline.page_subject`, the one
+    home the ruling (K2) names), never a second pattern typed here."""
+    from ..gates.baseline import PARTS, page_subject
+
+    prefix = f"baseline-page.{name}-"
+    if not file_name.startswith(prefix) or not file_name.endswith(".json"):
+        return False
+    part, _, digits = file_name[len(prefix):-len(".json")].rpartition("-")
+    if not part or not digits or not (digits.isascii() and digits.isdigit()):
+        return False
+    if part != "contracts" and all(row.name != part for row in PARTS):
+        return False
+    return (f"baseline-page.{page_subject(name, part, int(digits))}.json"
+            == file_name)
+
+
+def _tracked(root, stem: str) -> set[str]:
+    """The record's page files the state folder's index holds, ONE
+    ``ls-files`` ask with the literal pathspec — one argument whatever
+    the count, never a process a page
+    (co-final-product-101-r2-C1-2). The pathspec names the standing
+    name's own pages: ``cycles/_standing/units/baseline-page.<name>-*``
+    — the dash after the standing name keeps a hub member's own record
+    (``baseline-page.ingest.<repo>-...``, whose fourth name part holds a
+    dot) out of the listing, and a listed name is held beside by the
+    same test."""
+    from .cycles import STANDING
+    from .gitrun import GitError, git as _git
+
+    prefix = f"cycles/{STANDING}/units/{stem}"
+    try:
+        listed = _git(root / _STATE_FOLDER, "ls-files", "--", f"{prefix}*",
+                      check=True)
+    except (GitError, OSError):
+        return set()
+    return {line for line in listed.splitlines() if line.startswith(prefix)}
+
+
+def _within_the_counts(root, name: str, listed: set[str]) -> set[str]:
+    """The listed pages the working summary counts: a listed page counts
+    only where its number is at most the summary's count for its part,
+    the contracts pages counted whether or not ``parts`` is a dict
+    (co-final-product-101-r2-C1-2). A summary that cannot be read here
+    counts no pages; the pages on disk stand beside it. The work is
+    bounded by what the index listed, never by a number in the file."""
+    from .cycles import STANDING, closure_read
+    from .store import StoreError
+
+    try:
+        closure = closure_read(root, STANDING, name, "") or {}
+        baseline = closure.get("baseline")
+        if not isinstance(baseline, dict):
+            return set()
+        parts = baseline.get("parts")
+        contracts = baseline.get("contracts")
+    except (StoreError, TypeError, ValueError):
+        return set()
+    kept: set[str] = set()
+    for one in listed:
+        base = one.rsplit("/", 1)[-1]
+        base = base[len(f"baseline-page.{name}-"):-len(".json")]
+        part, _, number = base.rpartition("-")
+        try:
+            if int(number) > _count_of_part(parts, contracts, part):
+                continue
+        except (TypeError, ValueError):
+            continue
+        kept.add(one)
+    return kept
+
+
+def _count_of_part(parts, contracts, part: str) -> int:
+    """The count the working summary holds for one part: the contracts
+    row read beside a ``parts`` that is no dict; a part the summary does
+    not name counts none."""
+    row = contracts if part == "contracts" else (
+        parts.get(part) if isinstance(parts, dict) else None)
+    if not isinstance(row, dict):
+        return -1
+    return max(int(row.get("pages", 0) or 0), 0)
+
+
+def _working_sound(root, record: str) -> bool:
+    """Whether the working copy passes its own check (N1): the store's
+    reader, then the check of its kind — the file's own bytes, so a page
+    whose copy was changed by hand is judged by the page's shape."""
+    try:
+        raw = (root / _STATE_FOLDER / record).read_bytes()
+    except OSError:
+        return False
+    return _payload_sound(record, raw)
+
+
+def _index_sound(root, record: str) -> bool:
+    """Whether the index's copy passes the check of its kind (N1 ii) —
+    ``git show :<file>`` read through the same check as the working copy."""
+    from .gitrun import GitError, git_bytes as _git_bytes
+
+    try:
+        raw = _git_bytes(root / _STATE_FOLDER, "show", f":{record}")
+    except (GitError, OSError):
+        return False
+    return _payload_sound(record, raw)
+
+
+def _payload_sound(record: str, raw: bytes) -> bool:
+    """The record's payload through the check of its kind (N1 ii): a page
+    through the page's shape, a standing closure through the gate's own
+    summary shape — a closure whose ``baseline`` is absent or empty is no
+    record, and that is sound, as ``gates/baseline.read`` reads it
+    (co-final-product-101-r2-C1-1) —, a decision and a cycle record
+    through the schema the store reads them by
+    (co-final-product-101-r2-C2-2), any other record through the store's
+    plain reader. The gate's checks are called, never copied. A PAGE's
+    record passes the store's own schema of the record first, as
+    ``read_record`` reads it, and a summary is asked for the part rows
+    the reader asks of it (the ruling (S5) of co-final-product-101-r4). A
+    record of another kind is judged by its parse alone — the limit is
+    this docstring's: the store reads no other record of the line's seats
+    by its schema on the read."""
+    import json
+
+    try:
+        payload = json.loads(raw)
+    except ValueError:
+        return False
+    if not isinstance(payload, dict):
+        return False
+    from ..gates.baseline import (BaselineError, _check_part_rows,
+                                  _check_summary_shape, _PAGE_ITEM_RE,
+                                  _validate_against_schema)
+    from ..schema import validate as _validate
+    from .cycles import STANDING
+    from .store import schema_of
+
+    try:
+        file_name = record.rsplit("/", 1)[-1]
+        if file_name.startswith("baseline-page."):
+            # the store's own check of the record — read_record's
+            # closure-record ask, the conjunct of
+            # co-final-product-101-r2-2-C1-1 the report measured (the
+            # ruling (S5) of co-final-product-101-r4)
+            if _validate(payload, schema_of("closure-record")):
+                return False
+            page = payload.get("baseline")
+            if (payload.get("state") != "baseline-page"
+                    or not isinstance(page, dict) or page.get("kind") != "page"):
+                return False
+            if not _page_part_agrees(file_name, page):
+                return False
+            _validate_against_schema(page, record)
+            # the page's items through the reader's own law
+            # (gates/baseline._read_part_items): a string of 1 to 24
+            # characters, sorted — where the schema alone is looser, the
+            # differential of co-final-product-101-r2-2-C1-1 measured the
+            # difference and the judging follows the readers.
+            items = page.get("items")
+            if not (isinstance(items, list) and all(
+                    isinstance(one, str) and _PAGE_ITEM_RE.fullmatch(one)
+                    for one in items) and items == sorted(items)):
+                return False
+            return True
+        if "/decisions/" in record:
+            return not _validate(payload, schema_of("decision-record"))
+        if "/units/" in record:
+            if _validate(payload, schema_of("closure-record")):
+                return False
+            if record.startswith(f"cycles/{STANDING}/"):
+                baseline = payload.get("baseline")
+                if not baseline:
+                    return True
+                _check_summary_shape(baseline)
+                # the part rows the reader asks of a summary: the reader's
+                # own check called, never copied (the ruling (S5) of
+                # co-final-product-101-r4) — a row gone raising 'the
+                # baseline summary's <part> part is missing', a row the
+                # record may predate filled as none
+                _check_part_rows(baseline.get("parts"))
+            return True
+        if record.startswith("cycles/") and record.endswith("/cycle.json"):
+            return not _validate(payload, schema_of("cycle-record"))
+    except BaselineError:
+        return False
+    return True
+
+
+def _page_part_agrees(file_name: str, page: dict) -> bool:
+    """The page's ``part`` is the one its own file's name names — the
+    conjunct of ``gates/baseline.read`` the differential of
+    co-final-product-101-r2-2-C1-1 measured ('not a <part> page'; the
+    page's part changed under its name was judged sound by the clause
+    and unfaithfully said to differ from the last flush). The standing
+    name holds no dot, so the part is the middle of the name."""
+    match = re.fullmatch(r"baseline-page\.([^.]+)-([^-]+)-(\d+)\.json",
+                         file_name)
+    if not match:
+        return True
+    return page.get("part") == match.group(2)
+
+
+def _changed_files(root, records: list[str]) -> list[str]:
+    """The record's files whose working copy differs from the index or is
+    gone (N1 i), one ``ls-files`` ask for the set."""
+    from .gitrun import GitError, git as _git
+
+    try:
+        changed = _git(root / _STATE_FOLDER, "ls-files", "-m", "-d", "--",
+                       *records, check=True)
+    except (GitError, OSError):
+        return []
+    named = set(changed.splitlines())
+    return [record for record in records if record in named]
+
+
+def _history_holds(root, record: str) -> bool:
+    """True when the state folder's own history can give the record's file
+    back: ``git checkout -- <file>`` restores from the index, so the one
+    ask is ``ls-files --error-unmatch``. A folder that is no repository
+    holds no copy either."""
+    from .gitrun import GitError, git as _git
+
+    try:
+        _git(root / _STATE_FOLDER, "ls-files", "--error-unmatch", record,
+             check=True)
+    except (GitError, OSError):
+        return False
+    return True
 
 
 def _row_cycle_open(root, cycle: str, subject: str) -> tuple[bool, str]:
@@ -123,7 +828,7 @@ def _row_baseline_exists(root, cycle: str, subject: str) -> tuple[bool, str]:
 
         name = baseline_of(root)
     except Exception as exc:
-        return False, f"the baseline cannot be judged: {exc}"
+        return False, baseline_line(root, exc)
     return bool(name), "" if name else "no baseline exists (a release, an ingest, or an import)"
 
 

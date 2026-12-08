@@ -284,10 +284,20 @@ def _page_name(name: str, repo: str) -> str:
     return f"{name}.{repo}" if repo else name
 
 
+def page_subject(full: str, part: str, number: int) -> str:
+    """The subject of one baseline page record, as :func:`_write_pages_of`
+    builds it — the store makes the file ``baseline-page.<subject>.json``
+    of it. This is the one home of a page file's name's form: the filter
+    of ``state/preconditions.py`` asks this same function when it judges
+    which files of the standing folder are pages of the record
+    (co-final-product-101-r4, the ruling (K2))."""
+    return f"{full}-{part}-{number:03d}"
+
+
 def _write_pages_of(project, full: str, part: str, items: list[str]) -> int:
     total = _paged_count(len(items))
     for number in range(1, total + 1):
-        subject = f"{full}-{part}-{number:03d}"
+        subject = page_subject(full, part, number)
 
         def mutate(record, _chunk=items[(number - 1) * PAGE_ITEMS : number * PAGE_ITEMS],
                    _number=number, _part=part):
@@ -330,8 +340,10 @@ def _drop_pages_beyond(project, name: str, counts: dict, *, repo: str = "") -> N
     if not directory.is_dir():
         return
     for part, keep in counts.items():
+        # [0-9], never \d, as _pages_of's pattern: the reader and the drop
+        # take the same page names (co-final-product-101-r4-C1-5)
         pattern = re.compile(
-            rf"^baseline-page\.{re.escape(name)}-{re.escape(part)}-(\d+)\.json$"
+            rf"^baseline-page\.{re.escape(name)}-{re.escape(part)}-([0-9]+)\.json$"
         )
         for path in sorted(directory.iterdir()):
             match = pattern.fullmatch(path.name)
@@ -470,6 +482,31 @@ def _check_summary_shape(baseline) -> None:
         raise BaselineError("corrupt", "the baseline summary's head is not a commit id")
 
 
+def _check_part_rows(stored_parts) -> None:
+    """The part rows the reader asks of a summary (the review's finding
+    C1-1): every row a story gate takes must be a dict, a row gone raising
+    ``the baseline summary's <part> part is missing``; a part the record
+    predates — a row no story gate takes (the mutation part, RG3 Q11) —
+    is filled as none in place: the next take measures it, the record is
+    not corrupt (the review's finding 12). The one home of the walk, called
+    by :func:`read` and by the clause's own judge of a stored payload
+    (``state/preconditions._payload_sound``): the reader's own check
+    called, never copied (the ruling (S5) of co-final-product-101-r4)."""
+    if not isinstance(stored_parts, dict):
+        raise BaselineError("corrupt", "the baseline summary's parts are misshaped")
+    for row in PARTS:
+        if not isinstance(stored_parts.get(row.name), dict):
+            if getattr(row, "story_gate", True):
+                raise BaselineError(
+                    "corrupt", f"the baseline summary's {row.name} part is missing"
+                )
+            stored_parts[row.name] = {
+                "mode": "none", "at": "", "exit": None, "count": 0,
+                "pages": 0, "digest": digest_of([]), "sample": [],
+                "reason": "the part is newer than this record",
+            }
+
+
 def read(project, name: str, *, repo: str = "") -> Baseline | None:
     """The record's :class:`Baseline`, or ``None`` when there is no closure,
     or its ``baseline`` is absent or ``{}``. A summary that fails its shape,
@@ -486,26 +523,7 @@ def read(project, name: str, *, repo: str = "") -> Baseline | None:
     if not baseline:
         return None
     _check_summary_shape(baseline)
-    stored_parts = baseline.get("parts")
-    if not isinstance(stored_parts, dict):
-        raise BaselineError("corrupt", "the baseline summary's parts are misshaped")
-    for row in PARTS:
-        # A record without a part row cannot serve: the gate would drop the
-        # lines of a check it cannot measure, and a check may not pass for
-        # that (the review's finding C1-1). A part the record predates — a
-        # row no story gate takes (the mutation part, RG3 Q11) — reads as
-        # none: the next take measures it, the record is not corrupt (the
-        # review's finding 12).
-        if not isinstance(stored_parts.get(row.name), dict):
-            if getattr(row, "story_gate", True):
-                raise BaselineError(
-                    "corrupt", f"the baseline summary's {row.name} part is missing"
-                )
-            stored_parts[row.name] = {
-                "mode": "none", "at": "", "exit": None, "count": 0,
-                "pages": 0, "digest": digest_of([]), "sample": [],
-                "reason": "the part is newer than this record",
-            }
+    _check_part_rows(baseline.get("parts"))
     parts: dict[str, Part] = {}
     for part_name, row in baseline["parts"].items():
         items = _read_part_items(root, name, part_name, row, repo=repo)
@@ -538,8 +556,13 @@ def _pages_of(root, name: str, part: str, repo: str = "") -> list[dict]:
     found: dict[int, dict] = {}
     if directory.is_dir():
         for path in sorted(directory.iterdir()):
+            # [0-9], never \d: the digits are the writer's own ASCII form,
+            # so the reader and the record's filter
+            # (state/preconditions._of_the_writer) take the same names — a
+            # page a person named with non-ASCII digits is no page of the
+            # record (co-final-product-101-r4-C1-5)
             match = re.fullmatch(
-                rf"baseline-page\.{re.escape(name)}-{re.escape(part)}-(\d{{3}})\.json",
+                rf"baseline-page\.{re.escape(name)}-{re.escape(part)}-([0-9]{{3}})\.json",
                 path.name,
             )
             if not match:

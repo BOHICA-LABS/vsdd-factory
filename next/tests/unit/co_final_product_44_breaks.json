@@ -1,53 +1,672 @@
 [
-  {
-    "id": "cfp44-brief-opener-drops-the-baseline",
-    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/brief.py",
-    "old": "                id=cycle_next_id(root, \"product\"),\n                baseline=baseline,",
-    "new": "                id=cycle_next_id(root, \"product\"),",
-    "tests": [
-      "tests/unit/test_co_final_product_44_round.py::test_the_openers_store_the_standing_baseline",
-      "tests/unit/test_co_final_product_44_round.py::test_a_brief_opened_product_cycle_on_a_standing_ingest_verifies_delta"
-    ],
-    "why": "the brief-opened product cycle stores no baseline again: the record holds '' and BL.load answers None, and the real verify survey answers scope full and first_release true exactly when the cycle's own evolve has left spec@_standing stale (fix-feature-baseline-C2-1)"
-  },
-  {
-    "id": "cfp44-brief-baseline-refusal-dropped",
-    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/brief.py",
-    "old": "        try:\n            baseline = baseline_of(root)\n        except BaselineError as exc:\n            return result(False, \"\", False, f\"the baseline cannot be judged: {exc}\")",
-    "new": "        baseline = baseline_of(root)",
-    "tests": [
-      "tests/unit/test_co_final_product_44_round.py::test_a_corrupt_standing_record_refuses_the_brief_with_a_typed_line"
-    ],
-    "why": "the typed refusal is gone and the crash is back: the BaselineError of a standing record that cannot serve leaves open_brief and the command answers the exit-2 internal error instead of exit 1 with the typed line (co-final-product-44-C1-1)"
-  },
-  {
-    "id": "cfp44-maintain-fresh-baseline-dropped",
-    "file": "next/plugins/vsdd-factory/py/vsdd/delivery/newfix.py",
-    "old": "    _point(\"request\")\n    record = cycles.cycle_open(root, kind=\"maintenance\", title=title,\n                               request=str(request.get(\"id\", \"\")),\n                               baseline=baseline)\n",
-    "new": "    _point(\"request\")\n    record = cycles.cycle_open(root, kind=\"maintenance\", title=title,\n                               request=str(request.get(\"id\", \"\")))\n",
-    "tests": [
-      "tests/unit/test_co_final_product_44_round.py::test_the_openers_store_the_standing_baseline"
-    ],
-    "why": "the fresh-request maintenance cycle stores no baseline again: the record holds '' and BL.load answers None, so the cycle's green and wave gates run strict on a standing ingest (fix-feature-baseline-C2-1)"
-  },
-  {
-    "id": "cfp44-maintain-found-again-baseline-dropped",
-    "file": "next/plugins/vsdd-factory/py/vsdd/delivery/newfix.py",
-    "old": "            record = cycles.cycle_open(root, kind=\"maintenance\", title=title,\n                                       request=str(request.get(\"id\", \"\")),\n                                       baseline=baseline)\n",
-    "new": "            record = cycles.cycle_open(root, kind=\"maintenance\", title=title,\n                                       request=str(request.get(\"id\", \"\")))\n",
-    "tests": [
-      "tests/unit/test_co_final_product_44_round.py::test_the_found_again_request_stores_the_baseline"
-    ],
-    "why": "the maintenance cycle opened on the request found again by its title stores no baseline: after a kill between the request and the cycle the reopened cycle runs its gates strict (fix-feature-baseline-C2-1)"
-  },
-  {
-    "id": "cfp44-maintain-refusal-dropped",
-    "file": "next/plugins/vsdd-factory/py/vsdd/delivery/newfix.py",
-    "old": "    try:\n        baseline = baseline_of(root)\n    except BaselineError as exc:\n        return \"\", f\"the baseline cannot be judged: {exc}\"\n",
-    "new": "    baseline = baseline_of(root)\n",
-    "tests": [
-      "tests/unit/test_co_final_product_44_round.py::test_a_corrupt_standing_record_refuses_the_maintain_command"
-    ],
-    "why": "the typed refusal is gone and the crash is back: the BaselineError of a standing record that cannot serve leaves _maintain_cycle and the command answers the exit-2 internal error instead of exit 1 with the typed line, and a request file or a cycle directory can land before the crash (fix-feature-baseline-C2-1)"
-  }
+ {
+  "id": "cfp44-brief-opener-drops-the-baseline",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/brief.py",
+  "old": "                id=cycle_next_id(root, \"product\"),\n                baseline=baseline,",
+  "new": "                id=cycle_next_id(root, \"product\"),",
+  "tests": [
+   "tests/unit/test_co_final_product_44_round.py::test_the_openers_store_the_standing_baseline",
+   "tests/unit/test_co_final_product_44_round.py::test_a_brief_opened_product_cycle_on_a_standing_ingest_verifies_delta"
+  ],
+  "why": "the brief-opened product cycle stores no baseline again: the record holds '' and BL.load answers None, and the real verify survey answers scope full and first_release true exactly when the cycle's own evolve has left spec@_standing stale (fix-feature-baseline-C2-1)"
+ },
+ {
+  "id": "cfp44-brief-baseline-refusal-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/brief.py",
+  "old": "        try:\n            baseline = baseline_of(root)\n        except (BaselineError, StoreError) as exc:\n            return result(False, \"\", False, baseline_line(root, exc))",
+  "new": "        baseline = baseline_of(root)",
+  "tests": [
+   "tests/unit/test_co_final_product_44_round.py::test_a_corrupt_standing_record_refuses_the_brief_with_a_typed_line"
+  ],
+  "why": "the typed refusal is gone and the crash is back: the BaselineError of a standing record that cannot serve leaves open_brief and the command answers the exit-2 internal error instead of exit 1 with the typed line (co-final-product-44-C1-1)"
+ },
+ {
+  "id": "cfp44-maintain-fresh-baseline-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/delivery/newfix.py",
+  "old": "    _point(\"request\")\n    record = cycles.cycle_open(root, kind=\"maintenance\", title=title,\n                               request=str(request.get(\"id\", \"\")),\n                               baseline=baseline)\n",
+  "new": "    _point(\"request\")\n    record = cycles.cycle_open(root, kind=\"maintenance\", title=title,\n                               request=str(request.get(\"id\", \"\")))\n",
+  "tests": [
+   "tests/unit/test_co_final_product_44_round.py::test_the_openers_store_the_standing_baseline"
+  ],
+  "why": "the fresh-request maintenance cycle stores no baseline again: the record holds '' and BL.load answers None, so the cycle's green and wave gates run strict on a standing ingest (fix-feature-baseline-C2-1)"
+ },
+ {
+  "id": "cfp44-maintain-found-again-baseline-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/delivery/newfix.py",
+  "old": "            record = cycles.cycle_open(root, kind=\"maintenance\", title=title,\n                                       request=str(request.get(\"id\", \"\")),\n                                       baseline=baseline)\n",
+  "new": "            record = cycles.cycle_open(root, kind=\"maintenance\", title=title,\n                                       request=str(request.get(\"id\", \"\")))\n",
+  "tests": [
+   "tests/unit/test_co_final_product_44_round.py::test_the_found_again_request_stores_the_baseline"
+  ],
+  "why": "the maintenance cycle opened on the request found again by its title stores no baseline: after a kill between the request and the cycle the reopened cycle runs its gates strict (fix-feature-baseline-C2-1)"
+ },
+ {
+  "id": "cfp44-maintain-refusal-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/delivery/newfix.py",
+  "old": "    try:\n        baseline = baseline_of(root)\n    except (BaselineError, StoreError) as exc:\n        return \"\", baseline_line(root, exc)",
+  "new": "    baseline = baseline_of(root)",
+  "tests": [
+   "tests/unit/test_co_final_product_44_round.py::test_a_corrupt_standing_record_refuses_the_maintain_command"
+  ],
+  "why": "the typed refusal is gone and the crash is back: the BaselineError of a standing record that cannot serve leaves _maintain_cycle and the command answers the exit-2 internal error instead of exit 1 with the typed line, and a request file or a cycle directory can land before the crash (fix-feature-baseline-C2-1)"
+ },
+ {
+  "id": "cfp101-brief-catch-narrowed-back-to-baselineerror",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/brief.py",
+  "old": "        except (BaselineError, StoreError) as exc:",
+  "new": "        except BaselineError as exc:",
+  "tests": [
+   "tests/unit/test_co_final_product_44_round.py::test_a_standing_record_the_store_cannot_read_refuses_the_brief"
+  ],
+  "why": "the catch narrowed back to BaselineError: a standing record the store cannot read — it does not parse, is empty, cannot be read, is a folder — crashes the brief opener with the exit-2 internal error instead of the typed line (ORCH-934)"
+ },
+ {
+  "id": "cfp101-maintain-catch-narrowed-back-to-baselineerror",
+  "file": "next/plugins/vsdd-factory/py/vsdd/delivery/newfix.py",
+  "old": "    except (BaselineError, StoreError) as exc:",
+  "new": "    except BaselineError as exc:",
+  "tests": [
+   "tests/unit/test_co_final_product_44_round.py::test_a_standing_record_the_store_cannot_read_refuses_the_maintain"
+  ],
+  "why": "the catch narrowed back to BaselineError: a standing record the store cannot read crashes the maintain opener with the exit-2 internal error instead of the typed line (ORCH-934)"
+ },
+ {
+  "id": "cfp101-baseline-line-names-no-remedy",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/preconditions.py",
+  "old": "        return False, baseline_line(root, exc)",
+  "new": "        return False, f\"the baseline cannot be judged: {exc}\"",
+  "tests": [
+   "tests/unit/test_co_final_product_44_round.py::test_the_survey_rows_line_names_a_remedy_that_works"
+  ],
+  "why": "the typed line's closing clause is gone at the feature survey's row: the line names no next step, and the row test's detail carries no remedy to carry out (ORCH-935)"
+ },
+ {
+  "id": "cfp101-remedy-is-status-fix",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/preconditions.py",
+  "old": "        return (f\"; restore {record} to its last flushed copy: \"\n                f\"{_FROM_ROOT}git -C .factory checkout -- {record}\")",
+  "new": "        return \"; run vsdd status --fix\"",
+  "tests": [
+   "tests/unit/test_co_final_product_44_round.py::test_the_brief_openers_line_names_a_remedy_that_works",
+   "tests/unit/test_co_final_product_44_round.py::test_the_maintain_openers_line_names_a_remedy_that_works",
+   "tests/unit/test_co_final_product_44_round.py::test_the_survey_rows_line_names_a_remedy_that_works"
+  ],
+  "why": "the remedy is a step that does not restore the record: the tests carry out the line's own words — the command taken from the line itself — and a line that names no command after 'from the project's root: ' plays nothing, so the same command never opens the cycle (ORCH-935 part 3)"
+ },
+ {
+  "id": "cfp101-remedy-folder-put-back",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/preconditions.py",
+  "old": "        return (f\"; restore {record} to its last flushed copy: \"\n                f\"{_FROM_ROOT}git -C .factory checkout -- {record}\")",
+  "new": "        return (\"; restore the record's file from the state folder's \"\n                \"history: from the project's root: git -C .factory \"\n                \"checkout -- cycles/_standing/units\")",
+  "tests": [
+   "tests/unit/test_co_final_product_44_round.py::test_the_brief_openers_clause_names_the_damaged_spec_decision",
+   "tests/unit/test_co_final_product_44_round.py::test_the_named_step_leaves_another_standing_records_change_alone"
+  ],
+  "why": "the clause names the fixed folder again instead of the record's own file: a record the error is about outside cycles/_standing/units (the standing spec decision) is not restored and the opener refuses again after the named step, and a folder-wide checkout throws away every uncommitted change to every tracked record under cycles/_standing/units (co-final-product-101-C1-1)"
+ },
+ {
+  "id": "cfp101-remedy-names-checkout-without-the-history-ask",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/preconditions.py",
+  "old": "    if held is None:\n        held = _history_holds(root, record)\n    if not held:",
+  "new": "    if held is None:\n        held = _history_holds(root, record)\n    if False:",
+  "tests": [
+   "tests/unit/test_co_final_product_44_round.py::test_where_the_history_holds_no_copy_the_line_names_no_checkout"
+  ],
+  "why": "the checkout is named where the state folder's history holds no copy of the record — no flush after it was written — and there it answers \"pathspec ... did not match any file(s) known to git\" and the opener refuses again (ORCH-935 part 2)"
+ },
+ {
+  "id": "cfp101-verify-request-answers-no-clause",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py",
+  "old": "            raise Stop(baseline_line(root, exc)) from exc",
+  "new": "            raise Stop(f\"the baseline cannot be judged: {exc}\") from exc",
+  "tests": [
+   "tests/unit/test_co_final_product_44_round.py::test_the_verify_surveys_line_names_the_remedy"
+  ],
+  "why": "the verify survey's request step answers the typed line without the clause: the real vsdd survey verify --json names no next step (ORCH-935 part 1)"
+ },
+ {
+  "id": "cfp101-verify-scope-rereads",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py",
+  "old": "    return \"delta\" if not ctx.texts[\"first_release\"] else \"full\"",
+  "new": "    return \"delta\" if _cycle_baseline(ctx.root, ctx.cycle) else \"full\"",
+  "tests": [
+   "tests/unit/test_co_final_product_44_round.py::test_the_verify_seat_reads_the_standing_record_once"
+  ],
+  "why": "scope reads the standing record again instead of the request step's kept reading: the record is judged twice for one survey, and the fallback read the fixer took away (co-final-product-101-C2-1 part 2, ruling N6) is back"
+ },
+ {
+  "id": "cfp101-r2-checkpoint-wrapper-catch-taken-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py",
+  "old": "        try:\n            return _baseline_of(project)\n        except (BaselineError, StoreError) as exc:\n            raise Stop(baseline_line(root, exc)) from exc",
+  "new": "        return _baseline_of(project)",
+  "tests": [
+   "tests/unit/test_co_final_product_44_round.py::test_the_verify_checkpoint_answers_the_typed_line"
+  ],
+  "why": "the wrapper's catch at the fifth reader is out: a standing record made unparsable after the survey leaves the verify checkpoint answering 'the verify checkpoint could not finish' instead of the typed line with its clause and the run's lock released (the r2 ruling N0)"
+ },
+ {
+  "id": "cfp101-r2-remedy-names-checkout-where-the-index-fails",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/preconditions.py",
+  "old": "    if _index_sound(root, record):",
+  "new": "    if True:",
+  "tests": [
+   "tests/unit/test_co_final_product_44_round.py::test_the_line_names_the_listing_when_the_flush_held_the_damage",
+   "tests/unit/test_co_final_product_44_round.py::test_the_line_names_the_listing_after_a_status_fix"
+  ],
+  "why": "the index's copy is no longer judged (the r2 ruling N1 ii dropped): where the flush or vsdd status --fix committed the damage the line names a checkout of the damaged copy again, and the opener refuses again after the named step"
+ },
+ {
+  "id": "cfp101-r2-page-fault-names-the-summary",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/preconditions.py",
+  "old": "    pages = sorted(on_disk | counted)\n    return [summary, *(one for one in pages\n                       if _of_the_writer(one.rsplit(\"/\", 1)[-1], name))]",
+  "new": "    return [summary]",
+  "tests": [
+   "tests/unit/test_co_final_product_44_round.py::test_a_removed_page_is_named_and_restored",
+   "tests/unit/test_co_final_product_44_round.py::test_a_changed_pages_items_name_no_step"
+  ],
+  "why": "the record's files are the summary alone again: a page's fault names the summary's file for a checkout, throwing away the summary's uncommitted change, and where the summary was sound the named step restores nothing and the opener refuses again (co-final-product-101-C1-1, the r2 ruling N2)"
+ },
+ {
+  "id": "cfp101-r2-agreement-world-names-the-differing-pages",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/preconditions.py",
+  "old": "        if not damaged:\n            return (\"agree\", _changed_files(root, files), None)",
+  "new": "        if not damaged:\n            return (\"many\", _changed_files(root, files), [])",
+  "tests": [
+   "tests/unit/test_co_final_product_44_round.py::test_a_changed_pages_items_name_no_step"
+  ],
+  "why": "where the summary and its pages each pass their own check and do not agree, the line names the differing pages for a checkout: a page changed on purpose and not yet flushed is a person's work, and the step puts it back (the r2 ruling N2 at the strict reading of the round's notes)"
+ },
+ {
+  "id": "cfp101-r2-damaged-record-reads-the-first-factory",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/preconditions.py",
+  "old": "    return _state_relative(root, str(exc))",
+  "new": "    match = re.search(r\"\\.factory/([^\\s:]+)\", str(exc))\n    return match.group(1) if match else \"\"",
+  "tests": [
+   "tests/unit/test_co_final_product_44_round.py::test_a_project_under_a_dot_factory_folder_names_the_step"
+  ],
+  "why": "the path the error names is read by the first '.factory/' of the text again: a project whose own path holds a folder named .factory above its state folder hears a clause whose file does not exist and whose history holds no copy (ORCH-1004, the r2 ruling N3)"
+ },
+ {
+  "id": "cfp101-r2-remedy-drops-where-it-runs",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/preconditions.py",
+  "old": "        return (f\"; restore {record} to its last flushed copy: \"\n                f\"{_FROM_ROOT}git -C .factory checkout -- {record}\")",
+  "new": "        return (f\"; restore {record} to its last flushed copy: \"\n                f\"git -C .factory checkout -- {record}\")",
+  "tests": [
+   "tests/unit/test_co_final_product_44_round.py::test_the_line_says_where_the_step_is_run",
+   "tests/unit/test_co_final_product_44_round.py::test_the_brief_openers_line_names_a_remedy_that_works"
+  ],
+  "why": "the line no longer says where the step is run: the named command answers \"fatal: cannot change to '.factory': No such file or directory\" from a folder below the project's root (ORCH-1005, the r2 ruling N4)"
+ },
+ {
+  "id": "cfp101-r2-line-cut-taken-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/preconditions.py",
+  "old": "    if len(clause) <= room:\n        budget = room - len(clause)\n        if len(text) > budget:",
+  "new": "    if len(clause) <= room:\n        budget = room - len(clause)\n        if False:",
+  "tests": [
+   "tests/unit/test_co_final_product_44_round.py::test_the_line_stays_within_600_characters_with_a_long_root"
+  ],
+  "why": "the helper's cut is taken out: the line grows with the project root's own length — the store's error names the record's absolute path twice for the folder and mode-000 forms — and the workflow scripts' cut at 600 characters falls inside the clause, so the named command reaches the reader cut short (co-final-product-101-C2-2, the r2 ruling N5)"
+ },
+ {
+  "id": "cfp101-r2-2-no-baseline-judged-unsound",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/preconditions.py",
+  "old": "            if record.startswith(f\"cycles/{STANDING}/\"):\n                baseline = payload.get(\"baseline\")\n                if not baseline:\n                    return True\n                _check_summary_shape(baseline)",
+  "new": "            if record.startswith(f\"cycles/{STANDING}/\"):\n                baseline = payload.get(\"baseline\")\n                if not isinstance(baseline, dict):\n                    return False\n                _check_summary_shape(baseline)",
+  "tests": [
+   "tests/unit/test_co_final_product_44_round.py::test_a_closure_without_a_baseline_judges_sound_in_the_index"
+  ],
+  "why": "a standing closure whose baseline is absent or empty is judged by the summary's shape again, where gates/baseline.read answers None — sound: the index's copy of the flushed closure is sound and the line says, untruly, that the newest copy in the history is the damaged one (co-final-product-101-r2-C1-1)"
+ },
+ {
+  "id": "cfp101-r2-2-counted-pages-not-filtered-by-the-index",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/preconditions.py",
+  "old": "    counted = _within_the_counts(root, name, _tracked(root, stem))",
+  "new": "    counted = _tracked(root, stem)\n    try:\n        from .cycles import STANDING as _standing, closure_read as _rd\n        _closure = _rd(root, _standing, name, \"\") or {}\n        for _number in range(1, int(_closure[\"baseline\"][\"parts\"]\n                                      [\"format\"][\"pages\"]) + 1):\n            counted |= {f\"cycles/_standing/units/\"\n                        f\"{stem}format-{_number:03d}.json\"}\n    except (KeyError, TypeError, ValueError):\n        pass",
+  "tests": [
+   "tests/unit/test_co_final_product_44_round.py::test_a_raised_count_names_the_summary_alone"
+  ],
+  "why": "every page the working summary counts is the record's again, tracked or not: a count raised and not flushed names thousands of missing pages, a git process a page, and a line the 600-character cut takes the summary out of — where one ls-files ask drops the pages the index never held and the agreement world names the summary (co-final-product-101-r2-C1-2 part 1)"
+ },
+ {
+  "id": "cfp101-r2-2-contracts-count-behind-parts",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/preconditions.py",
+  "old": "    kept: set[str] = set()\n    for one in listed:",
+  "new": "    if not isinstance(parts, dict):\n        return set()\n    kept: set[str] = set()\n    for one in listed:",
+  "tests": [
+   "tests/unit/test_co_final_product_44_round.py::test_a_removed_page_and_misshaped_parts_name_both_files"
+  ],
+  "why": "the contracts pages are counted again only behind the parts check: with parts misshaped and a contracts page removed, the first line names the summary alone and the page is named only in a second refusal (co-final-product-101-r2-C1-2 part 2)"
+ },
+ {
+  "id": "cfp101-r2-2-page-shape-not-judged",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/preconditions.py",
+  "old": "            page = payload.get(\"baseline\")\n            if (payload.get(\"state\") != \"baseline-page\"\n                    or not isinstance(page, dict) or page.get(\"kind\") != \"page\"):\n                return False",
+  "new": "            page = payload.get(\"baseline\")\n            return True",
+  "tests": [
+   "tests/unit/test_co_final_product_44_round.py::test_a_pages_kind_changed_names_the_pages_checkout",
+   "tests/unit/test_co_final_product_44_round.py::test_a_pages_kind_committed_by_hand_names_the_listing"
+  ],
+  "why": "the page's shape is not judged: a page whose working copy fails the page's shape hears no checkout for it, and a page whose index copy fails it hears the checkout that restores the damaged copy and refuses again (co-final-product-101-r2-C1-3 part 1)"
+ },
+ {
+  "id": "cfp101-r2-2-decision-shape-not-judged",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/preconditions.py",
+  "old": "        if \"/decisions/\" in record:\n            return not _validate(payload, schema_of(\"decision-record\"))",
+  "new": "        if \"/decisions/\" in record:\n            return True",
+  "tests": [
+   "tests/unit/test_co_final_product_44_round.py::test_a_spec_decision_failing_its_schema_names_the_listing"
+  ],
+  "why": "the decision record is judged by its parse alone: an index copy that fails decision-record hears the checkout that restores the damaged copy, and the opener refuses again after it (co-final-product-101-r2-C1-3 part 2)"
+ },
+ {
+  "id": "cfp101-r2-2-closure-shape-not-judged",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/preconditions.py",
+  "old": "        if \"/units/\" in record:\n            if _validate(payload, schema_of(\"closure-record\")):\n                return False",
+  "new": "        if \"/units/\" in record:\n            if False:",
+  "tests": [
+   "tests/unit/test_co_final_product_44_round.py::test_the_ingest_summary_failing_its_schema_names_the_listing"
+  ],
+  "why": "the units record is judged by its parse alone past the closure-record check: an index copy that fails closure-record hears the checkout that restores the damaged copy, and the opener refuses again after it (co-final-product-101-r2-C1-3 part 3)"
+ },
+ {
+  "id": "cfp101-r2-2-remedy-names-one-command-again",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/preconditions.py",
+  "old": "    if kind == \"many\":\n        if not first:\n            # no file a checkout can serve: no checkout is named\n            return \"\".join(second)\n        return _checkout_of(first) + \"\".join(second)",
+  "new": "    if kind == \"many\":\n        return \"\".join(\n            f\"; restore {one} from the state folder's history: \"\n            f\"{_FROM_ROOT}git -C .factory checkout -- {one}\"\n            for one in first) + \"\".join(second)",
+  "tests": [
+   "tests/unit/test_co_final_product_44_round.py::test_ten_pages_removed_are_one_checkout",
+   "tests/unit/test_co_final_product_44_round.py::test_a_removed_page_and_misshaped_parts_name_both_files"
+  ],
+  "why": "the damaged files are named one clause each again: ten pages removed name ten commands, carrying out only the last restores one page, and the opener refuses again (co-final-product-101-r2-C2-1)"
+ },
+ {
+  "id": "cfp101-r2-2-cycle-record-not-judged",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/preconditions.py",
+  "old": "        if record.startswith(\"cycles/\") and record.endswith(\"/cycle.json\"):\n            return not _validate(payload, schema_of(\"cycle-record\"))",
+  "new": "        if False:\n            return not _validate(payload, schema_of(\"cycle-record\"))",
+  "tests": [
+   "tests/unit/test_co_final_product_44_round.py::test_a_cycle_record_failing_its_schema_names_the_listing"
+  ],
+  "why": "a cycle record is judged by its parse alone: an index copy that fails cycle-record — a commit made by hand, the flush rejecting it — hears the checkout that restores the damaged copy, and the same line stands after it (co-final-product-101-r2-C2-2)"
+ },
+ {
+  "id": "cfp101-r3-guard-skips-the-index-check",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/preconditions.py",
+  "old": "        if held[record] and _belted(record) and _index_sound(root, record):",
+  "new": "        if held[record]:",
+  "tests": [
+   "tests/unit/test_co_final_product_44_round.py::test_the_remedys_table_of_damaged_files"
+  ],
+  "why": "the checkout is named for a file whose index copy is the damaged one: the step exits 0, puts the misshaped page back from the index, and the opener refuses again (the r2-2-C1-1 break 1)"
+ },
+ {
+  "id": "cfp101-r3-floor-raises-budget",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/preconditions.py",
+  "old": "    if len(clause) <= room:\n        budget = room - len(clause)",
+  "new": "    if len(clause) <= room:\n        budget = max(room - len(clause), 120)",
+  "tests": [
+   "tests/unit/test_co_final_product_44_round.py::test_the_floor_never_pushes_the_line_past_600",
+   "tests/unit/test_co_final_product_44_round.py::test_the_shortening_table"
+  ],
+  "why": "the error's floor is raised whenever the budget is below 120, as co-final-product-101-r2-C2-1 left it: the line passes 600 characters and the workflow scripts' cut falls inside the clause (co-final-product-101-r2-2-C1-2)"
+ },
+ {
+  "id": "cfp101-r3-files-named-twice",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/preconditions.py",
+  "old": "        else:\n            others.append(_remedy_clause(root, record, held[record]))\n    return restorable, others",
+  "new": "        else:\n            others.append(_remedy_clause(root, record, held[record]))\n            restorable.append(record)\n    return restorable, others",
+  "tests": [
+   "tests/unit/test_co_final_product_44_round.py::test_the_remedys_table_of_damaged_files"
+  ],
+  "why": "a file a checkout cannot serve is named again in the checkout: the command restores a copy the line itself calls damaged, and the same file answers for two steps"
+ },
+ {
+  "id": "cfp101-r3-last-name-cut",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/preconditions.py",
+  "old": "    return f\"{_CHECKOUT_FORM}{' '.join(files)}\"",
+  "new": "    return f\"{_CHECKOUT_FORM}{' '.join(files)[:-5]}\"",
+  "tests": [
+   "tests/unit/test_co_final_product_44_round.py::test_the_shortening_table",
+   "tests/unit/test_co_final_product_44_round.py::test_the_line_survives_the_scripts_cut_with_pages_gone"
+  ],
+  "why": "the last file's name is cut before the line is returned: the workflow scripts' plain cut is imitated inside the helper and git refuses the pathspec, the world ORCH-1090 measured (the ruling (L5))"
+ },
+ {
+  "id": "cfp101-r3-folder-appended",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/preconditions.py",
+  "old": "    return f\"{_CHECKOUT_FORM}{' '.join(files)}\"",
+  "new": "    return f\"{_CHECKOUT_FORM}{' '.join(files)} cycles/_standing\"",
+  "tests": [
+   "tests/unit/test_co_final_product_44_round.py::test_the_shortening_table",
+   "tests/unit/test_co_final_product_44_round.py::test_the_line_survives_the_scripts_cut_with_pages_gone"
+  ],
+  "why": "a folder stands after the two dashes: carried out, the checkout puts back every tracked file under it and a person's sound uncommitted work under the folder goes with it, the destruction ORCH-1090 played (the ruling (L5))"
+ },
+ {
+  "id": "cfp101-r3-count-words-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/preconditions.py",
+  "old": "    return (f\"; {left} more files of the record cannot serve: \"\n            \"the next run names them\")",
+  "new": "    return \"\"",
+  "tests": [
+   "tests/unit/test_co_final_product_44_round.py::test_the_shortening_table",
+   "tests/unit/test_co_final_product_44_round.py::test_the_line_survives_the_scripts_cut_with_pages_gone"
+  ],
+  "why": "the count of the files a line leaves for the next run is dropped: the line names the first files that fit and says nothing of the rest, and the person is told no next run (the ruling (L4))"
+ },
+ {
+  "id": "cfp101-r3-empty-restorable-checkout",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/preconditions.py",
+  "old": "    head = _checkout_of(restorable[:keep_r]) if keep_r else \"\"\n    count_of = _overflow if keep_r else _leavings",
+  "new": "    head = _checkout_of(restorable[:keep_r])\n    count_of = _overflow",
+  "tests": [
+   "tests/unit/test_co_final_product_44_round.py::test_the_shortening_table"
+  ],
+  "why": "the branch that keeps the checkout out of a clause whose files a checkout cannot serve is gone: a world of listings alone hears an empty checkout, '; restore from the state folder's history, ... checkout -- ;' (the r2-2-C1-1 break 5)"
+ },
+ {
+  "id": "cfp101-r3-one-ask-a-page",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/preconditions.py",
+  "old": "    counted = _within_the_counts(root, name, _tracked(root, stem))",
+  "new": "    counted = set()\n    for _one in sorted(_tracked(root, stem)):\n        if _history_holds(root, _one) and _index_sound(root, _one):\n            counted |= {_one}",
+  "tests": [
+   "tests/unit/test_co_final_product_44_round.py::test_never_a_process_a_page"
+  ],
+  "why": "the one ask of the index is made one ask a page again: the clause's git processes grow with the record's pages, which at 3,000 counted pages is thousands of processes (co-final-product-101-r2-C1-2)"
+ },
+ {
+  "id": "cfp101-r3-count-loop-back",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/preconditions.py",
+  "old": "    counted = _within_the_counts(root, name, _tracked(root, stem))",
+  "new": "    counted = set()\n    for _number in range(1, 10 ** 9 + 1):\n        counted |= {f\"cycles/_standing/units/{stem}{_number:09d}.json\"}\n    counted = _within_the_counts(root, name, counted)",
+  "tests": [
+   "tests/unit/test_co_final_product_44_round.py::test_a_nine_digit_count_stays_bounded"
+  ],
+  "why": "the page names are built from the working summary's count again: a count of 10**9 builds 10**9 names and the clause's cost grows with a number written in the damaged file (co-final-product-101-r2-C1-2)"
+ },
+ {
+  "id": "cfp101-r3-page-items-not-judged",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/preconditions.py",
+  "old": "            items = page.get(\"items\")\n            if not (isinstance(items, list) and all(\n                    isinstance(one, str) and _PAGE_ITEM_RE.fullmatch(one)\n                    for one in items) and items == sorted(items)):\n                return False\n            return True",
+  "new": "            return True",
+  "tests": [
+   "tests/unit/test_co_final_product_44_round.py::test_payload_sound_judges_as_the_readers_do"
+  ],
+  "why": "a page's items are judged by their parse alone: the reader demands strings of 1 to 24 characters, sorted, where the schema alone is looser, and the differential's rows 'items law' and 'items sorted' hear the difference (co-final-product-101-r2-2-C1-1, the judging follows the readers)"
+ },
+ {
+  "id": "cfp101-r3-2-page-schema-not-judged",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/preconditions.py",
+  "old": "            if not _page_part_agrees(file_name, page):\n                return False\n            _validate_against_schema(page, record)",
+  "new": "            if not _page_part_agrees(file_name, page):\n                return False",
+  "tests": [
+   "tests/unit/test_co_final_product_44_round.py::test_payload_sound_judges_as_the_readers_do"
+  ],
+  "why": "the page is judged by no schema: a page whose v is 2, whose page is 0 or absent, whose part is no string or whose items are 401 are judged sound while gates/baseline.read raises, and a page the reader refuses hears the checkout of its damaged copy (co-final-product-101-r2-2-C1-1 part 3, the differential's rows that only the schema conjunct checks)"
+ },
+ {
+  "id": "cfp101-r3-2-page-kind-not-judged",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/preconditions.py",
+  "old": "            if (payload.get(\"state\") != \"baseline-page\"\n                    or not isinstance(page, dict) or page.get(\"kind\") != \"page\"):\n                return False",
+  "new": "            if (payload.get(\"state\") != \"baseline-page\"\n                    or not isinstance(page, dict)):\n                return False",
+  "tests": [
+   "tests/unit/test_co_final_product_44_round.py::test_payload_sound_judges_as_the_readers_do"
+  ],
+  "why": "the page's kind is no conjunct of its own: a record of the kind 'summary' with the summary's required fields beside its part and items passes the schema, the part's agreement and the items' law alike, and the clause judges it sound where the reader refuses it (co-final-product-101-r2-2-C1-1 part 3, the kind row the schema alone passes)"
+ },
+ {
+  "id": "cfp101-r3-2-whole-clause-handed-to-the-shortening",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/preconditions.py",
+  "old": "    if kind != \"many\":\n        # one record's own clause: there is no file list to shorten — the\n        # line is built as the first branch builds it, the no-step words\n        # as the clause and the error cut, with the mark, to the room\n        # they leave, so the error's beginning, which names the record,\n        # stands in the line (the ruling (S4) of co-final-product-101-r4;\n        # the rulings (L4), (L5); co-final-product-101-r3-C1-1)\n        clause = _UNNAMABLE\n        budget = room - len(clause)\n        if len(text) > budget:\n            text = (text[:budget - 1] + _CUT_MARK) if budget >= 1 else \"\"\n        return f\"{_LINE_BEGIN}{text}{clause}\"\n    if len(text) > _ERROR_KEEP:\n        text = text[:_ERROR_KEEP - 1] + _CUT_MARK\n    clause = _spared(room - len(text), first, second)\n    return f\"{_LINE_BEGIN}{text}{clause}\"",
+  "new": "    if len(text) > _ERROR_KEEP:\n        text = text[:_ERROR_KEEP - 1] + _CUT_MARK\n    clause = _spared(room - len(text), first, second)\n    return f\"{_LINE_BEGIN}{text}{clause}\"",
+  "tests": [
+   "tests/unit/test_co_final_product_44_round.py::test_a_single_clause_too_long_names_no_step",
+   "tests/unit/test_co_final_product_44_round.py::test_a_hand_cycle_folders_long_record_names_no_step"
+  ],
+  "why": "one record's own clause is handed to the file-wise shortening: a whole part's clause STRING is sliced character by character as if it were a list of files, the line names git checkout of a run of single characters, and no step works (co-final-product-101-r3-C1-1)"
+ },
+ {
+  "id": "cfp101-r3-2-empty-checkout-guard-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/preconditions.py",
+  "old": "    head = _checkout_of(restorable[:keep_r]) if keep_r else \"\"",
+  "new": "    head = _checkout_of(restorable[:keep_r])",
+  "tests": [
+   "tests/unit/test_co_final_product_44_round.py::test_a_single_clause_too_long_names_no_step"
+  ],
+  "why": "the guard is out and the shortening builds a checkout of no files where no restorable file fits: the line names 'git -C .factory checkout -- ' with nothing after the dashes, a step that exits 0 and restores nothing (co-final-product-101-r3-C1-1)"
+ },
+ {
+  "id": "cfp101-r3-2-floor-at-120",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/preconditions.py",
+  "old": "_ERROR_KEEP = 60",
+  "new": "_ERROR_KEEP = 120",
+  "tests": [
+   "tests/unit/test_co_final_product_44_round.py::test_the_shortening_matches_the_rulings_oracle",
+   "tests/unit/test_co_final_product_44_round.py::test_the_line_survives_the_scripts_cut_with_pages_gone"
+  ],
+  "why": "the floor is raised to 120 whatever the clause leaves: where the clause alone fits the line passes 600 characters and the workflow scripts' cut falls inside the clause, and where it does not the rounds name fewer files (co-final-product-101-r2-2-C1-2; the rulings (L2))"
+ },
+ {
+  "id": "cfp101-r3-2-second-cut-taken-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/preconditions.py",
+  "old": "    if len(text) > _ERROR_KEEP:\n        text = text[:_ERROR_KEEP - 1] + _CUT_MARK",
+  "new": "    if False:\n        text = text[:_ERROR_KEEP - 1] + _CUT_MARK",
+  "tests": [
+   "tests/unit/test_co_final_product_44_round.py::test_the_shortening_matches_the_rulings_oracle"
+  ],
+  "why": "the error is no longer cut in the second branch: a long error stands whole and the clause is shortened in its place, so the line passes 600 characters (co-final-product-101-r3-C1-2 part 2; the ruling (L2) cuts the error first)"
+ },
+ {
+  "id": "cfp101-r3-2-last-files-named",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/preconditions.py",
+  "old": "    head = _checkout_of(restorable[:keep_r]) if keep_r else \"\"",
+  "new": "    head = _checkout_of(restorable[len(restorable) - keep_r:]) if keep_r else \"\"",
+  "tests": [
+   "tests/unit/test_co_final_product_44_round.py::test_the_shortening_matches_the_rulings_oracle"
+  ],
+  "why": "the checkout names the LAST files instead of the first, against the record's order of the ruling (L4): the next run names files the run before already named, and the oracle of the rulings holds it (co-final-product-101-r3-C1-2 part 3)"
+ },
+ {
+  "id": "cfp101-r3-2-several-form-words",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/preconditions.py",
+  "old": "_CHECKOUT_FORM = (f\"; restore from the state folder's history, {_FROM_ROOT}\"\n                  f\"git -C .factory checkout -- \")",
+  "new": "_CHECKOUT_FORM = (f\"; restore the files to their last flushed copies from \"\n                  f\"the state folder's history, {_FROM_ROOT}\"\n                  f\"git -C .factory checkout -- \")",
+  "tests": [
+   "tests/unit/test_co_final_product_44_round.py::test_the_shortening_matches_the_rulings_oracle"
+  ],
+  "why": "the ruling (L6)'s words are put into the several-files form, which the ruling (L3) spells once and the ruling says gets no word added: the oracle holds the exact words of each form (co-final-product-101-r3-C1-2 part 4)"
+ },
+ {
+  "id": "cfp101-r3-2-count-filter-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/preconditions.py",
+  "old": "            if int(number) > _count_of_part(parts, contracts, part):\n                continue",
+  "new": "            if False:\n                continue",
+  "tests": [
+   "tests/unit/test_co_final_product_44_round.py::test_a_lowered_count_leaves_the_page_beyond_it_out"
+  ],
+  "why": "a listed page is counted whatever the working summary's count for its part: a page beyond a count lowered by hand is named for a checkout though the record holds no such page, where the gate itself reads pages beyond the count by none (co-final-product-101-r3-C1-2 part 5; the ruling of co-final-product-101-r2-C1-2)"
+ },
+ {
+  "id": "cfp101-r3-2-pairwise-back",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/preconditions.py",
+  "old": "    total = len(restorable) + len(others)\n    keep_r = 0\n    running = 0\n    for k in range(1, len(restorable) + 1):\n        # the running sum advances whatever the feasibility says: the\n        # check at k judges the checkout of the FIRST k files\n        running += len(restorable[k - 1]) + (1 if k > 1 else 0)\n        left = total - k\n        span = len(_overflow(left)) if left else 0\n        if len(_CHECKOUT_FORM) + running + span <= budget:\n            keep_r = k",
+  "new": "    total = len(restorable) + len(others)\n    for keep_r in range(len(restorable), -1, -1):\n        for keep_o in range(len(others), -1, -1):\n            left = len(restorable) - keep_r + len(others) - keep_o\n            clause = (_checkout_of(restorable[:keep_r])\n                      + \"\".join(others[:keep_o])\n                      + (_overflow(left) if left else \"\"))\n            if len(clause) <= budget:\n                return clause\n    return _leavings(total)",
+  "tests": [
+   "tests/unit/test_co_final_product_44_round.py::test_the_spared_scan_is_linear"
+  ],
+  "why": "the pairwise scan of every (keep_r, keep_o) pair is back, each candidate rebuilt whole: O(R x O x (R + O)) steps, 46.6 s at R = O = 1,000 on the mark, where the linear scan is thousandths (co-final-product-101-r3-C1-4)"
+ },
+ {
+  "id": "cfp101-r3-2-old-promise-back",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/preconditions.py",
+  "old": "    clause = f\"{head}{', '.join(kept)}{tail}\"\n    if left:\n        clause += _MORE_DIFFER.format(left)\n    return clause",
+  "new": "    return (f\"{head}{', '.join(kept)}{tail}\"\n            f\"{_MORE_DIFFER.format(len(changed) - len(kept))}\"\n            f\"{_AWAIT_REPAIR}\")",
+  "tests": [
+   "tests/unit/test_co_final_product_44_round.py::test_the_eight_changed_pages_hear_no_false_promise"
+  ],
+  "why": "the count of a line that names no step promises the next run's naming again, untruly: asked again with nothing changed it answers the same words, and the promise is never kept (co-final-product-101-r3-C1-3)"
+ },
+ {
+  "id": "cfp101-r4-record-filter-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/preconditions.py",
+  "old": "    pages = sorted(on_disk | counted)\n    return [summary, *(one for one in pages\n                       if _of_the_writer(one.rsplit(\"/\", 1)[-1], name))]",
+  "new": "    return [summary, *sorted(on_disk | counted)]",
+  "tests": [
+   "tests/unit/test_co_final_product_44_round.py::test_a_hostile_page_name_is_neither_judged_nor_shown"
+  ],
+  "why": "the record's files are every file of the standing folder the glob and the index hold again: a page a person named by hand is judged, and its name stands raw in the command the line names — carried out as printed, the shell runs the words the name holds and nothing is cured in twelve rounds (ORCH-1272, the ruling (S1)(a) of co-final-product-101-r4)"
+ },
+ {
+  "id": "cfp101-r4-belt-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/preconditions.py",
+  "old": "    if not _belted(record):\n        return _NO_COMMAND\n    if held is None:",
+  "new": "    if held is None:",
+  "tests": [
+   "tests/unit/test_co_final_product_44_round.py::test_the_belt_shows_no_name_a_command_cannot_carry"
+  ],
+  "why": "the belt is gone: a record whose path holds a character no command can carry — shell words, a control character, a line feed, a dash-headed part — is written into the command and stands in the line's words, where the ruling (S1)(b) of co-final-product-101-r4 has the no-step words and the name nowhere shown"
+ },
+ {
+  "id": "cfp101-r4-unnamable-floor-back",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/preconditions.py",
+  "old": "        clause = _UNNAMABLE\n        budget = room - len(clause)\n        if len(text) > budget:\n            text = (text[:budget - 1] + _CUT_MARK) if budget >= 1 else \"\"\n",
+  "new": "        clause = _UNNAMABLE\n        if len(text) > _ERROR_KEEP:\n            text = text[:_ERROR_KEEP - 1] + _CUT_MARK\n",
+  "tests": [
+   "tests/unit/test_co_final_product_44_round.py::test_a_hand_cycle_folders_long_record_names_no_step"
+  ],
+  "why": "the error is cut to the floor of 60 characters in the no-step branch again: the store's error names the record's path first, the cut takes it away, and the line stands at 185 of 600 characters with no file and no folder of the record readable from it (the ruling (S4) of co-final-product-101-r4)"
+ },
+ {
+  "id": "cfp101-r4-agreement-kept-list-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/preconditions.py",
+  "old": "    if not kept:\n        # where not even the first name fits, no name list is begun — the\n        # count alone stands beside the head (the ruling (S3) of\n        # co-final-product-101-r4)\n        return (\"; the baseline summary and its pages do not agree\"\n                f\"{_MORE_DIFFER.format(len(changed))}\")\n",
+  "new": "",
+  "tests": [
+   "tests/unit/test_co_final_product_44_round.py::test_an_agreement_list_that_keeps_no_name_begins_no_list",
+   "tests/unit/test_co_final_product_44_round.py::test_the_shortening_matches_the_rulings_oracle"
+  ],
+  "why": "the branch that begins no name list where not even the first name fits is out: the clause reads ':  differ from the last flush', a colon and a list with no name in it, where the ruling (S3) of co-final-product-101-r4 has the head and the count alone (co-final-product-101-r3-C1-3)"
+ },
+ {
+  "id": "cfp101-r4-agreement-singular-tail-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/preconditions.py",
+  "old": "    tail = (\" differs from the last flush\" if len(kept) == 1\n            else \" differ from the last flush\")\n",
+  "new": "    tail = \" differ from the last flush\"\n",
+  "tests": [
+   "tests/unit/test_co_final_product_44_round.py::test_one_kept_name_differs_beside_the_count",
+   "tests/unit/test_co_final_product_44_round.py::test_the_shortening_matches_the_rulings_oracle"
+  ],
+  "why": "the singular verb is gone: one kept name beside a counted rest reads 'differ', where the ruling (S3) of co-final-product-101-r4 keeps 'differs' for the one kept name (co-final-product-101-r3-C1-3)"
+ },
+ {
+  "id": "cfp101-r4-writer-part-check-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/preconditions.py",
+  "old": "    if part != \"contracts\" and all(row.name != part for row in PARTS):\n        return False\n",
+  "new": "",
+  "tests": [
+   "tests/unit/test_co_final_product_44_round.py::test_the_writers_form_is_the_only_form_counted"
+  ],
+  "why": "the part check of the writer's form is out: a page named for a part the gate does not measure (baseline-page.ingest-foo-001.json) counts as a file of the record, where the ruling (S1)(a) of co-final-product-101-r4 has the gate's own parts or contracts alone (co-final-product-101-r4-C1-2)"
+ },
+ {
+  "id": "cfp101-r4-writer-roundtrip-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/preconditions.py",
+  "old": "    return (f\"baseline-page.{page_subject(name, part, int(digits))}.json\"\n            == file_name)\n",
+  "new": "    return True\n",
+  "tests": [
+   "tests/unit/test_co_final_product_44_round.py::test_the_writers_form_is_the_only_form_counted",
+   "tests/unit/test_co_final_product_44_round.py::test_a_page_off_the_writers_form_is_not_of_the_record"
+  ],
+  "why": "the round trip through the writer's own function (the ruling (K2) of co-final-product-101-r4) is out: a name of one or four digits (baseline-page.ingest-contracts-01.json, -0001.json) counts as a file of the record and stands in the line's command, where the world without it answers differently (co-final-product-101-r4-C1-2)"
+ },
+ {
+  "id": "cfp101-r4-remedy-belt-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/preconditions.py",
+  "old": "        if held[record] and _belted(record) and _index_sound(root, record):",
+  "new": "        if held[record] and _index_sound(root, record):",
+  "tests": [
+   "tests/unit/test_co_final_product_44_round.py::test_the_remedys_table_belts_an_odd_record"
+  ],
+  "why": "the table's own belt conjunct is out: a record whose path no command can carry lands among the restorable files beside a sound index copy, where the ruling (S1)(b) of co-final-product-101-r4 has it among the others with the no-step words (co-final-product-101-r4-C1-2)"
+ },
+ {
+  "id": "cfp101-r4-agreement-belt-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/preconditions.py",
+  "old": "    named = [one for one in changed if _belted(one)]",
+  "new": "    named = list(changed)",
+  "tests": [
+   "tests/unit/test_co_final_product_44_round.py::test_the_agreement_clause_shows_no_odd_name"
+  ],
+  "why": "the agreement clause's belt is out: a name no command can carry stands in the list of the files that differ, where the ruling (K1) of co-final-product-101-r4 has it shown nowhere and counted (co-final-product-101-r4-C1-2)"
+ },
+ {
+  "id": "cfp101-r4-part-rows-story-gate-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/baseline.py",
+  "old": "        if not isinstance(stored_parts.get(row.name), dict):\n            if getattr(row, \"story_gate\", True):",
+  "new": "        if not isinstance(stored_parts.get(row.name), dict):\n            if True:",
+  "tests": [
+   "tests/unit/test_co_final_product_44_round.py::test_payload_sound_judges_as_the_readers_do",
+   "tests/unit/test_baseline_record.py::test_mutation_part_is_legacy"
+  ],
+  "why": "the reader's tolerance for a part the record predates is out of the one walk: a summary whose mutation part's row is gone is refused where gates/baseline.read fills it as none, and the clause calls a record the reader reads damaged (the ruling (S5) of co-final-product-101-r4, co-final-product-101-r4-C1-4)"
+ },
+ {
+  "id": "cfp101-r4-page-digits-unicode-back",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/baseline.py",
+  "old": "                rf\"baseline-page\\.{re.escape(name)}-{re.escape(part)}-([0-9]{{3}})\\.json\",",
+  "new": "                rf\"baseline-page\\.{re.escape(name)}-{re.escape(part)}-(\\d{{3}})\\.json\",",
+  "tests": [
+   "tests/unit/test_co_final_product_44_round.py::test_a_page_name_of_non_ascii_digits_is_no_page_of_the_record"
+  ],
+  "why": "the reader's pattern takes \\d again and reads Unicode digits: a damaged page a person named with Arabic-Indic digits is read as a page of the record and the real brief refuses where the world without it answers exit 0, the reader and the record's filter taking different names (co-final-product-101-r4-C1-5)"
+ },
+ {
+  "id": "cfp101-r4-repair-reader-other-digits-back",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/baseline.py",
+  "old": "                rf\"baseline-page\\.{re.escape(name)}-{re.escape(part)}-([0-9]{{3}})\\.json\",",
+  "new": "                rf\"baseline-page\\.{re.escape(name)}-{re.escape(part)}-([0-9０-９]{{3}})\\.json\",",
+  "tests": [
+   "tests/unit/test_co_final_product_44_round.py::test_a_stray_page_of_other_digits_leaves_the_record_readable",
+   "tests/unit/test_co_final_product_44_round.py::test_a_stray_page_never_stands_in_for_a_real_page"
+  ],
+  "why": "the reader's pattern takes the fullwidth digits beside the ASCII ones (one other script alone; the row cfp101-r4-page-digits-unicode-back puts \\d back for every script): a damaged file named like a page with fullwidth digits makes the record unreadable and the opener refuses, and such a file standing in the place of a real page that is gone is read as that page (the word of 21:28 on 2026-12-07, cells (1) and (2); co-final-product-101-r4-C2-1)"
+ },
+ {
+  "id": "cfp101-r4-repair-drop-other-digits-back",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/baseline.py",
+  "old": "            rf\"^baseline-page\\.{re.escape(name)}-{re.escape(part)}-([0-9]+)\\.json$\"",
+  "new": "            rf\"^baseline-page\\.{re.escape(name)}-{re.escape(part)}-(\\d+)\\.json$\"",
+  "tests": [
+   "tests/unit/test_co_final_product_44_round.py::test_a_replace_drops_its_own_stale_pages_and_leaves_stray_ones"
+  ],
+  "why": "the drop's pattern takes any decimal digit again: a replace beside a stale file named like a page with the digits of another script asks the store for a subject it refuses and raises after the new summary and pages are written (the word of 21:28 on 2026-12-07, cell (3); co-final-product-101-r4-C1-2 case 4)"
+ },
+ {
+  "id": "cfp101-r4-repair-filter-ascii-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/preconditions.py",
+  "old": "    if not part or not digits or not (digits.isascii() and digits.isdigit()):",
+  "new": "    if not part or not digits or not digits.isdigit():",
+  "tests": [
+   "tests/unit/test_co_final_product_44_round.py::test_the_filter_reads_no_number_from_other_digits"
+  ],
+  "why": "the filter asks isdigit alone: superscript digits pass it and int raises ValueError on them, so the line's clause ends in an error of the interpreter where a file of such a name stands in the folder (co-final-product-101-r4-C1-2 case 2)"
+ },
+ {
+  "id": "cfp101-r4-repair-reader-match-not-whole",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/baseline.py",
+  "old": "            match = re.fullmatch(",
+  "new": "            match = re.match(",
+  "tests": [
+   "tests/unit/test_co_final_product_44_round.py::test_an_editors_backup_of_a_page_is_no_page"
+  ],
+  "why": "the reader's pattern is matched at a name's beginning and no longer whole: a damaged copy an editor left as <page>.json~ beside the real page is read as that page, the record is refused and the opener exits 1 (the reviewer's first look at the repair)"
+ },
+ {
+  "id": "cfp101-r4-repair-drop-class-narrowed",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/baseline.py",
+  "old": "            rf\"^baseline-page\\.{re.escape(name)}-{re.escape(part)}-([0-9]+)\\.json$\"",
+  "new": "            rf\"^baseline-page\\.{re.escape(name)}-{re.escape(part)}-([0-8]+)\\.json$\"",
+  "tests": [
+   "tests/unit/test_co_final_product_44_round.py::test_ninety_one_pages_are_read_and_a_replace_to_one_leaves_one"
+  ],
+  "why": "the drop's class loses a digit: a replace from 91 pages to one leaves every stale page whose number holds a 9 standing, and the record measured again reads corrupt at once (the reviewer's first look at the repair)"
+ }
 ]

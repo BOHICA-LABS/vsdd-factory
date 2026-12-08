@@ -193,7 +193,11 @@ def survey_request(ctx) -> None:
     the route, whether it is a first release — no earlier release, no
     ingest and no import: the picked cycle's stored baseline when it holds
     one, else the project's standing reading (3.7; WR-survey-build-11: no
-    cycle record carries the key; ORCH-198) — and the required checks."""
+    cycle record carries the key; ORCH-198) — and the required checks. The
+    read answers the typed line where a record cannot be judged (ORCH-935
+    part 1: without it the survey stopped at this step with no way on) and
+    is kept in ``ctx.texts``, where :func:`scope` reuses it and does not
+    read the standing record again."""
     from ..cycles import cycle_read
     from . import pick_cycle
 
@@ -214,8 +218,25 @@ def _cycle_baseline(root, cycle: str) -> str:
     Empty then is a first release: no earlier release, no ingest and no
     import. A standing decision the cycle's own evolve left stale is no
     first release (ORCH-198), and a cycle opened before its opener stored
-    the baseline holds none of its own."""
-    from .feature import baseline_of
+    the baseline holds none of its own. The standing reading is judged:
+    a record that cannot be judged raises the survey's Stop with the typed
+    line and its remedy — the request step answers it, and the verify
+    checkpoint reaches the same read (co-final-product-101-C2-1: the
+    line's fifth reader)."""
+    from ..preconditions import baseline_line
+    from ...gates.baseline import BaselineError
+    from .feature import baseline_of as _baseline_of
+
+    def baseline_of(project) -> str:
+        """The feature survey's reading, judged: the store's fault of a
+        record it cannot read answers the line's own words, never the bare
+        error (ORCH-935 part 1) — the line built by the one helper, so the
+        checkpoint, its fifth reader (co-final-product-101-C2-1), hears the
+        clause the other four seats hear."""
+        try:
+            return _baseline_of(project)
+        except (BaselineError, StoreError) as exc:
+            raise Stop(baseline_line(root, exc)) from exc
 
     if not cycle:
         return baseline_of(root)
@@ -229,11 +250,14 @@ def scope(ctx) -> str:
     """Delta when the project has a baseline, full when it has none — the
     verify survey measures the difference against it (3.1's path A); in
     the picked open cycle the cycle's stored baseline decides, and the
-    standing reading when the cycle stored none."""
-    try:
-        return "delta" if _cycle_baseline(ctx.root, ctx.cycle) else "full"
-    except StoreError as exc:
-        raise Stop(f"the baseline cannot be judged: {exc}") from exc
+    standing reading when the cycle stored none. The request step's
+    reading is reused — ``first_release`` is its negation — so the
+    standing record is read once (ORCH-935 part 1). Scope's own read of
+    the standing record is gone (co-final-product-101-C2-1 part 2): the
+    request step always runs before the answer step that calls here, so
+    the fallback was reached by no path of the product, and a second,
+    silent read behind the request's back is not kept."""
+    return "delta" if not ctx.texts["first_release"] else "full"
 
 
 def frame_config(ctx) -> dict:

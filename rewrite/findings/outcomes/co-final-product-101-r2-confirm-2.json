@@ -1,0 +1,8 @@
+[
+  {
+    "id": "co-final-product-101-r2-C1-2",
+    "outcome": "not-fixed",
+    "what_was_done": "Part (2) holds: the contracts pages are counted whether or not 'parts' is a dict, and the break row cfp101-r2-2-contracts-count-behind-parts turns test_a_removed_page_and_misshaped_parts_name_both_files. Part (1) holds for the line: at 3,000 counted pages not flushed the brief answers 187 characters naming the summary as differing, no step, two git calls (the one ls-files ask, then ls-files -m -d), 0.015 s (the pass before: 9.29 s, 443,032 characters). What is still wrong: (a) the time and memory still grow with the number in the damaged file: ::_counted_pages builds a name for every counted page and ::_tracked passes them all to one ls-files. Measured in process on the mark b45ef7ad, baseline_line after gates/baseline.read raised for the format part's pages raised and not flushed: 100,000 -> 0.159 s; 1,000,000 -> 2.17 s; 10,000,000 -> 25.7 s with a peak resident set of 3.5 GB (the argument list passes ARG_MAX from about a million pages and the ask falls to the OSError fallback). (b) No test pins 'never a process a page', which the finding's proposed test asked and the test's docstring claims: the break that makes ::_tracked ask one ls-files a page passes all 41 tests of test_co_final_product_44_round.py.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/preconditions.py"
+  }
+]

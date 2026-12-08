@@ -1,0 +1,22 @@
+[
+  {
+    "id": "co-final-product-101-C2-1",
+    "origin": "co-final-product-101, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py",
+    "problem": "Caused by the fix. The guard inside _cycle_baseline reaches two callers beyond the request step, and neither is reported or tested. (1) The verify checkpoint's answer moved. close_rule calls _facts, which calls _cycle_baseline, which now raises the typed Stop. Measured with the real `vsdd checkpoint verify --run <id> --json` after a sound survey, with the standing ingest record made unparsable. On the base a085928a: exit 1, 'the verify checkpoint could not finish: <path>/.factory/cycles/_standing/units/ingest.json: does not parse: ...'. On the mark cf69bafd: exit 1, 'the baseline cannot be judged: <same error>; restore cycles/_standing/units/ingest.json from the state folder's history: git -C .factory checkout -- cycles/_standing/units/ingest.json'. That is a fifth reader of the line. The ruling names four seats and says 'never wider than its ruling', and the account does not mention it. No test pins the checkpoint's answer. (2) scope's fallback read (`return \"delta\" if _cycle_baseline(ctx.root, ctx.cycle) else \"full\"` when 'first_release' is not in ctx.texts) is reached by no path of the product. The verify frame's survey_request hook always runs at the request step, before the answer step that calls scope. No test reaches it either: no test calls scope directly.",
+    "proposed_resolution": "(1) Name the verify checkpoint in the outcome as a fifth reader of the line, for the orchestrating session's ruling, and pin it. Add a test in next/tests/unit/test_co_final_product_44_round.py through the real `vsdd checkpoint verify --run <id> --json` on a standing record made unparsable after the survey: exit 1, the typed line with the clause, the run's lock released. Add a break row in next/tests/unit/co_final_product_44_breaks.json that takes the wrapper's catch out, so the checkpoint answers 'could not finish'. If the ruling keeps the base's words, let _facts read through feature.baseline_of unguarded. (2) Remove the fallback, so that scope reads ctx.texts['first_release'] alone, or test it with a break row.",
+    "packages": ["S3", "G4b"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-101-C2-2",
+    "origin": "co-final-product-101, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/preconditions.py",
+    "problem": "Caused by the fix. baseline_remedy's docstring says without condition that 'the clause stands inside the cut' of 600 characters. The outcome gives 337 characters as the longest line measured. But the store's error names the record's absolute path twice for the folder and mode-000 forms ('<path>: cannot be read: [Errno 21] Is a directory: '<path>''). Measured through `vsdd checkpoint brief --json` in a clone of the mark: 528 characters at a project root of 111 characters (folder form), and 527 for mode 000. From a root of about 147 characters the line passes 600, and the workflow scripts' cut falls inside the clause, so the named command reaches the reader cut short. Off the path of ordinary use: a damaged record under a long root.",
+    "proposed_resolution": "At the four seats, keep the clause whole inside 600 characters whatever the root's length. Build the line as the beginning, then {exc} cut to 600 minus the length of the beginning and of the clause (with a cut mark), then the clause, in one helper beside baseline_remedy in state/preconditions.py. Add a test in next/tests/unit/test_co_final_product_44_round.py with a project root of 200 characters and the folder form: the line is at most 600 characters and ends with the clause. Add a break row that takes the cut out.",
+    "packages": ["S3", "G4b"],
+    "on_slice_path": false
+  }
+]

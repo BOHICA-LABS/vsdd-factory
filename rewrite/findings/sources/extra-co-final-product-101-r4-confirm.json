@@ -1,0 +1,52 @@
+[
+ {
+  "id": "co-final-product-101-r4-C1-1",
+  "origin": "co-final-product-101-r4, confirmation",
+  "severity": "major",
+  "where": "next/tests/unit/co_final_product_44_breaks.json (row cfp101-r4-unnamable-floor-back)",
+  "problem": "Caused by the fix of co-final-product-101-r3-C2-1. Off the path of ordinary use. The unit's table is not held whole at the pass's end, where the account says 52 of 52. run_breaks.py over the worktree's table (TMPDIR unset) read {\"breaks\": 52, \"held\": 51, \"not_held\": 1, ...}, exit 1: 'cfp101-r4-unnamable-floor-back NOT HELD: every named test passes on the break'. The row's why says the break cuts the error back to the 60-character floor, but its new text takes out the cut altogether: the error stands whole. So the named test test_a_hand_cycle_folders_long_record_names_no_step fails only where the temp root is long enough to push the uncut line past 600 characters. Measured by hand in a clone of the mark: under /tmp/pytest-of-<user> the test passes on the break (1 passed); under TMPDIR=/tmp/co-final-product-101.XXXXXX/tmp it fails with AssertionError: (622, ...). Whether the row holds depends on the temp root's length. The part 'the table whole: every row held' of co-final-product-101-r3-C2-2's proposed fix is unmet because of this row alone.",
+  "proposed_resolution": "Write the row's new as its why says, keeping its id, old, tests and why: new = \"        clause = _UNNAMABLE\\n        if len(text) > _ERROR_KEEP:\\n            text = text[:_ERROR_KEEP - 1] + _CUT_MARK\\n\". Measured by the confirmer: on that break, both test_a_hand_cycle_folders_long_record_names_no_step and test_a_single_clause_too_long_names_no_step fail at any temp root, because the record's path is cut away and 'e'*80 no longer stands. Then run the table whole once with TMPDIR unset and once with a long TMPDIR: 52 held both times.",
+  "packages": ["S3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-101-r4-C1-2",
+  "origin": "co-final-product-101-r4, confirmation",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/preconditions.py::_of_the_writer, ::_remedy_clauses, ::_agreement_clause; next/tests/unit/test_co_final_product_44_round.py",
+  "problem": "Caused by the fix of ORCH-1272. Off the path of ordinary use. Several conditions the fix added have no test that fails when they are broken. Each break was applied by the confirmer in a clone of the mark, and the round file was run whole (73 passed each time). No other test file names these helpers. (1) ::_of_the_writer's part check: 'if part != \"contracts\" and all(row.name != part for row in PARTS): return False' taken out. A file named baseline-page.ingest-foo-001.json would then count as a page of the record. (2) ::_of_the_writer's round trip through gates/baseline.page_subject, which is the ask of the writer's own function that the ruling (K2) requires: replaced by 'return True'. Names such as baseline-page.ingest-contracts-01.json or -0001.json, which the writer never builds, would then count. The six hostile worlds are refused by the ASCII-digit check alone, so neither the part check nor the writer's function is ever exercised. (3) ::_remedy_clauses's '_belted(record) and' conjunct taken out: nothing fails, because ::_checkout_of belts the file again. The branch is redundant and untested. (4) ::_agreement_clause's belt 'named = [one for one in changed if _belted(one)]', replaced by list(changed), and its 'if not named:' branch, taken out: nothing fails. test_the_belt_shows_no_name_a_command_cannot_carry never hands the agreement clause an odd name.",
+  "proposed_resolution": "In test_co_final_product_44_round.py add an in-process table for ::_of_the_writer. It must answer True for baseline-page.ingest-contracts-001.json, -tests-002.json and -mutation-001.json, and False for -foo-001.json, -contracts-01.json, -contracts-0001.json and baseline-page.ingest.repo-contracts-001.json. Add one real-command world: a record-shaped file with belted characters but off the writer's form (baseline-page.ingest-contracts-01.json), committed by hand with a sound copy, then damaged, beside one real page removed. The answer must equal the world without that file, which turns breaks (1) and (2). For (3), either remove the redundant conjunct (::_checkout_of already holds the belt) or test ::_remedy_clauses with stand-ins for ::_history_holds and ::_index_sound, so that an odd record lands among the others with _NO_COMMAND. For (4), hand ::_agreement_clause a list with one odd name and one page: the odd name is shown nowhere and is counted, and an all-odd list gives the count alone. Add one break row for each condition, held.",
+  "packages": ["S3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-101-r4-C1-3",
+  "origin": "co-final-product-101-r4, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/preconditions.py::baseline_line (docstring), the comment above _MORE_DIFFER/_AGREEMENT_RESERVE",
+  "problem": "Caused by the fixes of co-final-product-101-r3-C2-1 and co-final-product-101-r3-C1-3. Two texts are stale. The docstring of ::baseline_line still says 'Where ONE record's own clause cannot fit, no step is named: the line says the record's file cannot be named inside it'. The words of (S4) now say the record's name is too long for a command, and the line keeps the error's beginning, which names the record. The comment above _MORE_DIFFER still says the reserve holds 'the room they and the await-repair sentence take at their longest', while _AGREEMENT_RESERVE = len(_MORE_DIFFER.format(999)) alone.",
+  "proposed_resolution": "Reword the docstring sentence of ::baseline_line to say what (S4) builds: no step is named, the error's beginning stands cut to the room the no-step words leave, and the words are '; no step is named: the record's name is too long for a command ...'. Reword the comment above _MORE_DIFFER so that the reserve is the count's words alone, with no await-repair sentence. No test needed: these are text only.",
+  "packages": ["S3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-101-r4-C1-4",
+  "origin": "co-final-product-101-r4, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/preconditions.py::_payload_sound (the summary's part-row walk); next/plugins/vsdd-factory/py/vsdd/gates/baseline.py::read",
+  "problem": "Caused by the fix of ORCH-1273. The ruling (S5) asks of a summary 'the part rows the reader asks for (the reader's own check called, never copied)'. ::_payload_sound instead copies the reader's walk from gates/baseline.py::read (the loop over PARTS with the story_gate tolerance): 'any(not isinstance(parts_of.get(row.name), dict) and getattr(row, \"story_gate\", True) for row in PARTS)'. The reader has no function to call, and this pass could not move a line of gates/baseline.py beyond page_subject. The copy agrees with the reader today: diff_probe.py reads 1559/1499/60, with no row where the reader reads and the clause says damaged. The account does not report the departure: it says the readers' own checks are called.",
+  "proposed_resolution": "When gates/baseline.py may move (the close-out), extract the reader's part-row walk into one function there, for example _check_part_rows(stored_parts) that raises BaselineError('corrupt', \"the baseline summary's <part> part is missing\") and fills a part the record predates. Both read() and preconditions.py::_payload_sound then call it, and the copy is deleted. The differential's rows 'a part's row gone' and 'the mutation part's row gone' stand. Break row: the story_gate conjunct taken out of the new function turns both the reader's own tests and test_payload_sound_judges_as_the_readers_do.",
+  "packages": ["S3", "G2"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-101-r4-C1-5",
+  "origin": "co-final-product-101-r4, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/baseline.py::_pages_of (the page pattern's \\d{3}); next/plugins/vsdd-factory/py/vsdd/state/preconditions.py::_of_the_writer",
+  "problem": "Off the path of ordinary use: the name is one no tool writes. The filter and the store's reader do not take the same page names. The reader's pattern rf\"baseline-page\\.{name}-{part}-(\\d{{3}})\\.json\" matches Unicode digits, so it reads a file a person named baseline-page.ingest-contracts-٠٠٢.json (Arabic-Indic digits) as page 2. The filter ::_of_the_writer (ASCII digits) does not count that file. Played through the real `vsdd checkpoint brief --json` (two flushed contracts pages; the odd file damaged on disk, never committed): exit 1, 'the baseline cannot be judged: baseline-page.ingest-contracts-٠٠٢.json: <the project's path>/.factory/cycles/_standing/units/baseline-page.ingest-contracts-٠٠٢.json: does not parse: Expecting property name enclosed in double quotes: line 1 column 3 (char 2); the baseline summary and its pages do not agree'. The same world without the odd file answers exit 0. No command is named and no control character stands. But the error's own text shows a name that fails the belt (the case the ruling (K1) leaves to the store's reader, named and left), and the clause's words 'do not agree' are untrue: the summary and its pages agree, and the reader refuses the odd file. Before the filter the clause would have named the file's no-copy words.",
+  "proposed_resolution": "Give the reader the writer's form: in gates/baseline.py::_pages_of (and the sibling pattern in ::_drop_pages_beyond), read the page number with [0-9]{3} or re.ASCII, so that a file with non-ASCII digits is no page to the reader, as it is none to the filter. Test: the play world above answers exit 0, equal to the world without the odd file. Break: \\d back in the pattern turns it.",
+  "packages": ["G2"],
+  "on_slice_path": false
+ }
+]

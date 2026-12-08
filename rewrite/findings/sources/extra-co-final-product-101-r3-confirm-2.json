@@ -1,0 +1,22 @@
+[
+ {
+  "id": "co-final-product-101-r3-C2-1",
+  "origin": "co-final-product-101-r3, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/preconditions.py::_typed_line, ::_UNNAMABLE; next/tests/unit/test_co_final_product_44_round.py::_rule_line, ::test_a_hand_cycle_folders_long_record_names_no_step",
+  "problem": "Caused by the r3-C1-1 fix. Off the path of ordinary use (a cycle folder named by hand). Where one record's own clause cannot fit, ::_typed_line cuts the error to the 60-character floor and then writes _UNNAMABLE ('; the record's file cannot be named inside this line: repair the record's file where it stands', 89 characters), though the line then has about 480 characters free. The store's error names the record's path first, so the cut takes away the only place the record's name stood, and the words 'cannot be named inside this line' are made true by that cut. Measured through the real `vsdd survey feature --json` (baseline_exists row) on the mark b2b9eb2b: a 240-character cycle folder, its sound cycle.json committed and then made unparsable, answers a 185-character line 'the baseline cannot be judged: /tmp/<root>/pyte…; the record's file cannot be named inside this line: repair the record's file where it stands': no file and no folder of the record can be read from it. The same for index-damaged folders of 200 and 220 characters (185 characters each).",
+  "proposed_resolution": "In ::_typed_line, where the kind is not 'many' and the whole clause does not fit, build the line as the first branch does with the unnamable words as the clause: the error cut, with the mark, to room - len(_UNNAMABLE), so the record's path the error begins with stands in the line where it fits. Reword _UNNAMABLE so it does not say the file cannot be named (for example '; no step is named: the record's name is too long for a command inside this line: repair the file the error names where it stands'), subject to the orchestrating session's word on the form. The oracle's _rule_line follows. Test: the 240-character folder world through the real `vsdd survey feature --json`: the line is at most 600 characters, names no command, and holds 'cycles/<240 c>/cycle.json'. Break row: the error cut back to the floor in that branch.",
+  "packages": ["S3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-101-r3-C2-2",
+  "origin": "co-final-product-101-r3, confirmation",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/preconditions.py::_spared, ::_only_others; next/tests/unit/co_final_product_44_breaks.json (row cfp101-r3-empty-restorable-checkout)",
+  "problem": "Caused by the r3-C1-1 fix (the empty-checkout guard in ::_spared). Off the path of ordinary use. The break row cfp101-r3-empty-restorable-checkout, added by the round r3-1 and held on its mark 1ec9cb3d (measured: test_the_shortening_table fails there), is NOT HELD on the mark b2b9eb2b. The guard `head = _checkout_of(restorable[:keep_r]) if keep_r else \"\"` with the _leavings count now does the same thing as ::_spared's early return `if not restorable: return _only_others(budget, others)`, so taking the early return out changes no answer: the row's named test passes, and the whole round file passes too (65 passed, measured in a clone of the mark). The table run reads {\"breaks\": 49, \"held\": 48, \"not_held\": 1} and exits 1. The fixer's account says nothing of this row.",
+  "proposed_resolution": "Leave exactly one branch that keeps a checkout of no files out. Either remove the early return, which the guard now repeats (and remove ::_only_others if nothing else calls it), or send keep_r == 0 through ::_only_others and drop the guard's second spelling. Then re-anchor cfp101-r3-empty-restorable-checkout by its old and new alone at that one branch, keeping its id, tests and why, so that its break makes test_the_shortening_table's listings-alone world name 'checkout -- ;' again. Delete no row. Run the whole table with run_breaks.py: 49 held, 0 not held.",
+  "packages": ["S3"],
+  "on_slice_path": false
+ }
+]

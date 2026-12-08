@@ -1,0 +1,8 @@
+[
+ {
+  "id": "co-final-product-101-r3-C1-3",
+  "outcome": "not-fixed",
+  "what_was_done": "Off the path of ordinary use. The count's end and the narrowed reserve are built and held (test_the_eight_changed_pages_hear_no_false_promise; row cfp101-r3-2-old-promise-back held). One part of the ruling (S3) that the account calls fixed is not in the product: where not even the first name fits, ::_agreement_clause still begins a name list with no name. Measured in process on the mark 05ea7481: _agreement_clause(['cycles/_standing/units/' + 'x'*420 + '.json', 'cycles/_standing/units/baseline-page.ingest-contracts-002.json']) returns '; the baseline summary and its pages do not agree:  differ from the last flush; 2 more files differ from the last flush' (the product handles only 'not named', never 'not kept' after the loop). The oracle _rule_agreement has the 'if not kept' branch, but no oracle world reaches it, so test_the_shortening_matches_the_rulings_oracle passes. The second word of (S3), the verb 'differs' with one kept name and a count behind it, has no test: replacing the tail with ' differ from the last flush' leaves the round file green (73 passed).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/preconditions.py::_agreement_clause; next/tests/unit/test_co_final_product_44_round.py::_rule_agreement, ::test_the_shortening_matches_the_rulings_oracle"
+ }
+]
