@@ -1,0 +1,80 @@
+[
+ {
+  "id": "ORCH-996",
+  "outcome": "fixed",
+  "what_was_done": "A [paths] value that is `./` alone (or `././`) is refused at the load as the empty value: config.py::path_class_fault reads the value through read_dot_slash_away at its head and asks every kind of the value after that reading. Before, such a value was read away to the empty text and loaded. Measured at the report on 1,064 cases of the loader, base against mark: no file the base refuses loads on the mark; 34 cells of `./` and `././` are refused on the mark alone. THE WHOLE SUITE OF THE JOINED TREE 544c7284d0e856ff188e6fa73dcbdb083ac1b797 (co-final-product-136-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 20326, 'skipped': 53, 'xfailed': 6} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/config.py::path_class_fault; next/tests/unit/test_co_final_product_71_round.py (test_the_loader_refuses_a_dot_slash_empty_after_the_reading and the kinds of the reading); next/tests/unit/co_final_product_71_breaks.json (cfp996-dot-slash-emptiness-after-the-reading, cfp136-kinds-of-the-reading); rewrite/spec/config/paths.md"
+ },
+ {
+  "id": "ORCH-997",
+  "outcome": "fixed",
+  "what_was_done": "`vsdd status` says when the toolchain plan holds the [paths].source line back: a row readiness_source_waits in the readiness part carries the plan's own sentence, where the project's [paths].ci holds a glob as where it is empty (the first pass left the reader's early return, for a project whose ci class holds a glob, with no test: the first confirmer kept the entry open as major; the second pass made the test run over both shapes and added the row cfp136-status-carries-the-waited-row). status_readiness.py::checks returns the waited row (helper _waited) and then the rows of the standing body, kept verbatim in the helper _readiness. Measured at the report through the real launcher: 10 worlds, plain and --json: 14 cells equal to the base, 6 differ by the new row alone; four fault worlds (a refused factory.toml, a toolchain file that cannot be parsed or read, an absolute value) equal with exit 0. THE WHOLE SUITE OF THE JOINED TREE 544c7284d0e856ff188e6fa73dcbdb083ac1b797 (co-final-product-136-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 20326, 'skipped': 53, 'xfailed': 6} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/status_readiness.py::checks, ::_waited, ::_readiness; next/tests/unit/test_co_final_product_71_round.py; next/tests/unit/co_final_product_71_breaks.json (cfp136-status-carries-the-waited-row); rewrite/spec/commands/status.md"
+ },
+ {
+  "id": "ORCH-998",
+  "outcome": "fixed",
+  "what_was_done": "The hold-back asks the precedence once: in a single project the globs of the classes above source are read from one home (vsdd.project.compiled_class_globs) and compiled once, and each file a source glob matches is judged against those alone; at a hub the per-file judgment by path_class stands. Measured at the report: 5,001 claimed files, five plans: 4,401 ms a plan on the base, 30 ms on the mark, the same answer; 20,000 claimed files: 18.46 s against 0.10 s. File for file: 640 configurations by 243 files (155,520 judgments a tree): the walk and a file's class differ in none. THE WHOLE SUITE OF THE JOINED TREE 544c7284d0e856ff188e6fa73dcbdb083ac1b797 (co-final-product-136-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 20326, 'skipped': 53, 'xfailed': 6} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/toolchain.py::_classes_a_file; next/plugins/vsdd-factory/py/vsdd/project.py::compiled_class_globs; next/tests/unit/test_co_final_product_71_round.py; next/tests/unit/co_final_product_71_breaks.json"
+ },
+ {
+  "id": "ORCH-999",
+  "outcome": "fixed",
+  "what_was_done": "The loader's refusal of a [paths] table names every key at fault in one sentence, each with its kind, in the tables' own order, with the remedy and never the value (config.py::_settle_path_classes gathers them; one kind to a key, pinned in the second pass by cfp136-one-kind-to-a-key). Before, the sentence named the first key alone. Measured at the report: of 469 cases refused on both trees the words differ in 20 (the two-keys file now names both keys; a value that begins `./~` is now named as beginning with a tilde); no sentence carries a tried value. THE WHOLE SUITE OF THE JOINED TREE 544c7284d0e856ff188e6fa73dcbdb083ac1b797 (co-final-product-136-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 20326, 'skipped': 53, 'xfailed': 6} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/config.py::_settle_path_classes, ::path_class_fault; next/tests/unit/test_co_final_product_71_round.py; next/tests/unit/co_final_product_71_breaks.json (cfp136-one-kind-to-a-key); rewrite/spec/config/paths.md"
+ },
+ {
+  "id": "ORCH-1000",
+  "outcome": "fixed",
+  "what_was_done": "The round's test that runs `vsdd doctor` runs it on the doctor support's PATH (the helper's refusing claude stand-in first, then uv alone, then /usr/bin and /bin), so it no longer reaches the claude of the machine's PATH. Measured at the report: the test file under the queue, under Python 3.11 and 3.15 and with a linked temp root, each with refusing stand-ins named claude and claude-code first on the PATH: the stand-ins logged no call. THE WHOLE SUITE OF THE JOINED TREE 544c7284d0e856ff188e6fa73dcbdb083ac1b797 (co-final-product-136-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 20326, 'skipped': 53, 'xfailed': 6} failed 0.",
+  "where": "next/tests/unit/test_co_final_product_71_round.py (the doctor leg)"
+ },
+ {
+  "id": "ORCH-1071",
+  "outcome": "fixed",
+  "what_was_done": "By the ruling of 01:41 on 2026-12-07: the hold-back passes every symbolic link over, whatever it names, never asking and never following one; a start that is a link, a start whose path passes through a link (_linked_start, the second pass) and a start inside git's folder, inside the state directory or inside a nested work tree (_pruned_start) class nothing, so a class whose only entries are links classes no file and its line waits. The pre-filters stand. Measured at the report through toolchain plan, toolchain apply and the real hook on 61 worlds, base against mark: no world where the base holds the line back and the mark applies it; ten worlds where the base applies and the mark holds back, each named by the ruling (seven of links, two of git's folder, one of a state folder below the root). THE WHOLE SUITE OF THE JOINED TREE 544c7284d0e856ff188e6fa73dcbdb083ac1b797 (co-final-product-136-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 20326, 'skipped': 53, 'xfailed': 6} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/toolchain.py::_classes_a_file, ::_pruned_start, ::_linked_start; next/tests/unit/test_co_final_product_71_round.py; next/tests/unit/co_final_product_71_breaks.json; rewrite/spec/artifacts/toolchain.md"
+ },
+ {
+  "id": "co-final-product-127-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "The conditions of the hold-back are held as a class: a differential of cases against an oracle and world lines through the plan, with the rows of breaks the rider named, each measured red; the table stands at 37 rows, 37 held by the breaks tool at the mark. Three landed rows are gone with the rewrite of the walk: two are dead by the report's measure (cfp71-starts-not-collapsed-to-the-root, cfp71-literal-judged-against-its-own-folder: under each break 0 of 46 worlds and 0 of 150 file-for-file cases differ) and the third stands under a new id with the same break (cfp71-literal-prefilter-out, now cfp71-hub-literal-prefilter-out). The further look's 34 breaks brought level with the mark: 28 of 37 rows held; of the nine not held five are equivalent and four are gaps, a finding of the report with a rider. THE WHOLE SUITE OF THE JOINED TREE 544c7284d0e856ff188e6fa73dcbdb083ac1b797 (co-final-product-136-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 20326, 'skipped': 53, 'xfailed': 6} failed 0.",
+  "where": "next/tests/unit/test_co_final_product_71_round.py; next/tests/unit/co_final_product_71_breaks.json; U/.check/co-final-product-136-report/tools/look-breaks-leveled-on-the-mark.json"
+ },
+ {
+  "id": "co-final-product-136-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "The first confirmer's entry (major): the first pass had rewritten the landed table fix_property_method_commands_breaks.json, off its lines (three rows brought level, every list wrapped again), and rows of it were then held by a NameError and not by their assertions: a check that passes when it cannot measure. The second pass restored that table byte for byte from the base (the file has no difference from f897b410) and reshaped status_readiness.py so that the rows' anchors stand: the standing body verbatim in the helper _readiness. The breaks tool over the landed table: 30 of 30 held, B15 and B21 red at their own assertions. THE WHOLE SUITE OF THE JOINED TREE 544c7284d0e856ff188e6fa73dcbdb083ac1b797 (co-final-product-136-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 20326, 'skipped': 53, 'xfailed': 6} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/status_readiness.py; next/tests/unit/fix_property_method_commands_breaks.json (as at the base); next/tests/unit/test_fix_property_method_commands.py (not changed)"
+ },
+ {
+  "id": "co-final-product-136-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "The first confirmer's entry: the sentence that names every key at fault was not pinned on one kind to a key. A loader test pins it and the row cfp136-one-kind-to-a-key holds it. THE WHOLE SUITE OF THE JOINED TREE 544c7284d0e856ff188e6fa73dcbdb083ac1b797 (co-final-product-136-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 20326, 'skipped': 53, 'xfailed': 6} failed 0.",
+  "where": "next/tests/unit/test_co_final_product_71_round.py; next/tests/unit/co_final_product_71_breaks.json (cfp136-one-kind-to-a-key)"
+ },
+ {
+  "id": "co-final-product-136-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "The first confirmer's entry: the kinds were asked of the value as typed, so a value whose fault shows only after the leading `./` is read away loaded. config.py::path_class_fault now reads the value through read_dot_slash_away at its head, and such spellings are refused with the kinds of their plain forms. THIS WIDENS THE LOADER'S REFUSALS BEYOND ORCH-996'S `./` ALONE: by the report's measure ten spellings in 160 cells (`.//etc/**`, `./C:x`, `./\\\\srv\\x`, `./\\x`, `./ x/**`, `./<tab>x`, `.//`, `.//x`, `.//` before `/x`, `././/etc`), each refused when typed without the `./`; the page's new sentence says it (\"every kind is asked of the value after that reading\"). It was built on the confirmer's proposal without a ruling: the orchestrating session ratifies it or not at the seal. THE WHOLE SUITE OF THE JOINED TREE 544c7284d0e856ff188e6fa73dcbdb083ac1b797 (co-final-product-136-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 20326, 'skipped': 53, 'xfailed': 6} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/config.py::path_class_fault; next/tests/unit/test_co_final_product_71_round.py; next/tests/unit/co_final_product_71_breaks.json (cfp136-kinds-of-the-reading); rewrite/spec/config/paths.md"
+ },
+ {
+  "id": "co-final-product-136-C1-4",
+  "outcome": "fixed",
+  "what_was_done": "The first confirmer's entry: the pages did not say what the round changed. One sentence each in rewrite/spec/config/paths.md (every key at fault named; the kinds asked after the reading of `./`), rewrite/spec/commands/status.md (the row readiness_source_waits) and rewrite/spec/artifacts/toolchain.md (links passed over; the starts that class nothing). The toolchain page's words \"a regular file\" are not kept by the product for a FIFO or a socket: a finding of the report with a rider. THE WHOLE SUITE OF THE JOINED TREE 544c7284d0e856ff188e6fa73dcbdb083ac1b797 (co-final-product-136-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 20326, 'skipped': 53, 'xfailed': 6} failed 0.",
+  "where": "rewrite/spec/config/paths.md; rewrite/spec/commands/status.md; rewrite/spec/artifacts/toolchain.md"
+ },
+ {
+  "id": "co-final-product-136-C1-5",
+  "outcome": "fixed",
+  "what_was_done": "The first confirmer's entry: the precedence was read in two homes. One home, vsdd.project.compiled_class_globs, is read by path_class and by the hold-back's fast path; the row cfp71-walk-judged-under-loaded-config is re-anchored and the row cfp71-shared-precedence-home is new, both held. Measured at the report on the walls' reader: 216 hub cells and 39 single cells equal to the base; 2 of 22 odd-shape cells raise where the base answered (a later class that is no list, which the loader refuses): a finding of the report with a rider. THE WHOLE SUITE OF THE JOINED TREE 544c7284d0e856ff188e6fa73dcbdb083ac1b797 (co-final-product-136-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 20326, 'skipped': 53, 'xfailed': 6} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/project.py::compiled_class_globs, ::path_class; next/plugins/vsdd-factory/py/vsdd/state/toolchain.py::_classes_a_file; next/tests/unit/co_final_product_71_breaks.json"
+ },
+ {
+  "id": "co-final-product-136-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "The second confirmer's one open entry (minor; three texts the round wrote say what the code does not: a comment at test_co_final_product_71_round.py:1340, a stray line \"A\" in the docstring of config.py::path_class_fault, the break and the why of the row cfp996-dot-slash-emptiness-after-the-reading and a test missing from a row's list). It reached no fixer: the round had two passes. Nothing of it changes an answer; the table holds 37 of 37 as it stands. Its rider: for-leftovers/rider-co-final-product-136-c2-1-three-texts-of-the-round-say-what-the-code-does-not.txt. THE WHOLE SUITE OF THE JOINED TREE 544c7284d0e856ff188e6fa73dcbdb083ac1b797 (co-final-product-136-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 20326, 'skipped': 53, 'xfailed': 6} failed 0.",
+  "where": "next/tests/unit/test_co_final_product_71_round.py:1340; next/plugins/vsdd-factory/py/vsdd/config.py:1019; next/tests/unit/co_final_product_71_breaks.json (cfp996-dot-slash-emptiness-after-the-reading, cfp136-kinds-of-the-reading)"
+ }
+]
