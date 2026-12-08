@@ -9371,3 +9371,12 @@ co-final-product-304  hunk next/tests/unit/co_final_product_42_breaks.json
 co-final-product-304  hunk next/tests/hooks/test_fix_wave_read_permits.py
 co-final-product-304  hunk next/plugins/vsdd-factory/py/vsdd/project.py
 co-final-product-304  hunk next/plugins/vsdd-factory/py/vsdd/hooks/paths.py
+
+# OWED, NOT ADDED (written at 16:27 on 2026-12-08 by the fork that took the report of co-final-product-342; the orchestrating session adds path lines, the fork does not): three files the round changed outside its lines (scope says OUTSIDE for each) and one more for the second pass; each is held by nobody (U/.orch/sweeps/holders_of.py at 16:06 on 2026-12-08: changed in no other worktree, on the path lines of no unit that stands or is to be cut).
+# 1. the landed table's row fwtr-clean-added anchors on the log row's flags line, which the ruling widens: its old and new alone were written again (co-final-product-342-C1-2); held by the breaks tool on the worktree and by hand on the mark's export.
+# 2. and 3. the rule's page states the HEAD forms; its Limit paragraph moved whole to the topic page that already holds the rule's relocated readings (co-final-product-342-C1-1, -C2-3, -C2-4); the second pass writes both again under these lines.
+co-final-product-342  hunk next/tests/hooks/fix_git_write_rows_breaks.json
+co-final-product-342  hunk rewrite/spec/rules/auto-allow.md
+co-final-product-342  hunk rewrite/spec/topics/tool-call-approval.md
+# 4. FOR THE SECOND PASS: the git wall's landed table pins `none` in twelve cells for four HEAD-form reads that the widening approves (forms k11, k12, h54, b11; the callers imp and main; the scopes core and extended): red on the lay over the stack's top (U/.check/co-final-product-342-report/out/the-walls-landed-cells-that-fail-on-the-lay.txt); the pass writes their `after` by name ((prop R8)). The round on the wall (the rider of ORCH-1843) adds cells to the same table: read the holders at the cut.
+co-final-product-342  hunk next/tests/hooks/fix_holdout_git_wall_cases.json

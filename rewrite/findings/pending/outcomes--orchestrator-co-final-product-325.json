@@ -1,0 +1,80 @@
+[
+ {
+  "id": "co-final-product-285-C1-4",
+  "outcome": "fixed",
+  "what_was_done": "IN A SINGLE PROJECT, in a standard-route cycle, a run that holds the amendment stores the change analysis it is given with --delta-file as the feature closure's delta, in the place of the first request's, and leaves cycle.json untouched; the call's answer does not move. Measured through the shipped launcher on one export of the base 841177c3 and one of the unit's last mark 40a82107: 25 worlds of a single project: every answer of the call and every cycle.json equal; the stored analysis and the spec packet's analysis lines moved in five worlds, all of a standard-route cycle (the amendment run over a feature cycle and over the cycle a brief opened; the opener's own second call), byte for byte as the round's first report read them. AT A HUB THE CALL ANSWERS AS THE BASE AND STORES NOTHING (the second pass, by the ruling of 11:08 on 2026-12-08, way (b)): the hub's half is backlog words for after 1.0 (for-leftovers/, moved by hand into U/.orch/leftovers/after-1-0/). THE WHOLE SUITE OF THE JOINED TREE 70882fc3c985bdadeec4fdbde628317b2586f12e (co-final-product-325-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 28056, 'skipped': 53, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/feature_route.py; rewrite/spec/commands/feature-route.md; next/tests/unit/test_co_final_product_325_round.py"
+ },
+ {
+  "id": "co-final-product-325-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "The store is a standard-route cycle's alone: on a fast route, in a cycle whose route was never written and in a maintenance cycle the closure stands byte for byte under the amendment's file and the plan gate's missing needs answer as on the base (the 13 worlds of those three kinds are among the 20 of the kept play that equal the base in everything on the pass's last mark); the landed pin tests/unit/test_fix_fast_route_story_contracts.py::test_a_run_that_holds_the_amendment_answers_as_the_base is green and untouched. THE WHOLE SUITE OF THE JOINED TREE 70882fc3c985bdadeec4fdbde628317b2586f12e (co-final-product-325-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 28056, 'skipped': 53, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/feature_route.py; next/tests/unit/test_co_final_product_325_round.py; next/tests/unit/co_final_product_325_breaks.json"
+ },
+ {
+  "id": "co-final-product-325-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "The replacement is held against a join of the whole analysis by a test and a row (the stored run, modules and contracts_changed are the amendment's); what that test left unheld was ORCH-1721, closed by the second pass. THE WHOLE SUITE OF THE JOINED TREE 70882fc3c985bdadeec4fdbde628317b2586f12e (co-final-product-325-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 28056, 'skipped': 53, 'xfailed': 12} failed 0.",
+  "where": "next/tests/unit/test_co_final_product_325_round.py; next/tests/unit/co_final_product_325_breaks.json"
+ },
+ {
+  "id": "ORCH-1720",
+  "outcome": "fixed",
+  "what_was_done": "BY WAY (b) OF THE SECOND PASS'S RULING: NO STORE AT A HUB: the amendment branch stores only where hub.is_hub of the configuration the call has loaded answers no; at a hub the call answers as before and the closure stands. Measured by the pass's report through the shipped launcher on the base and the last mark: the four worlds of the kept hub play equal the base (4 of 4), the feature checkpoint's cross-repo hold among them (h1: the stored cross_repo stays [web] and the hold's line is printed; h2: [] and no hold; h3: an amendment run's call moves nothing); five more hub worlds of the report equal the base (one member; a member added after the cycle opened and then named; a member with no folder; asked from a member's checkout; the layout spelled otherwise, which the loader refuses); a single project inside a hub's folder answers as a single project. Two tests of the round's file through the shipped launcher and the row cfp325-at-a-hub-the-amendments-store-is-not-asked hold it; five of the report's eight mutants of the guard are red (two of the three green ones are ORCH-1825; the third is without effect). WHAT IS NOT HELD OR NOT CLOSED IS TWO ROWS OF THEIR OWN, TAKEN BY ONE ROUND BEHIND THE UNIT: ORCH-1825 (two breaks green: a hub of one member; the closure byte for byte) and ORCH-1827 (one hand-made world: a hub rewritten by hand as a single project). THE WHOLE SUITE OF THE JOINED TREE 70882fc3c985bdadeec4fdbde628317b2586f12e (co-final-product-325-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 28056, 'skipped': 53, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/feature_route.py (::_measure, the amendment branch's guard: `if (delta_file and not is_hub(config) and str(cycle_record.get(\"route\", \"\")) == \"standard\")`); next/tests/unit/test_co_final_product_325_round.py; next/tests/unit/co_final_product_325_breaks.json"
+ },
+ {
+  "id": "ORCH-1721",
+  "outcome": "fixed",
+  "what_was_done": "TESTS ALONE: five tests beside the round's three (the amendment of the cycle a brief opened, with the packet's lines read through the packet's own reader; a file that changes a contract and adds none; an unrouted and a maintenance cycle; a file that differs key for key over a seed whose contracts_added and critical_modules are not empty; the opener's own second call) and seven rows; the round's three rows anchored again on the guard as the pass leaves it (old and new alone). The first report's seven breaks, brought level with that guard and each keeping the hub's condition, are each red by the round's file on the last mark (7 of 7); the table whole by the breaks tool: 11 of 11 held. THE WHOLE SUITE OF THE JOINED TREE 70882fc3c985bdadeec4fdbde628317b2586f12e (co-final-product-325-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 28056, 'skipped': 53, 'xfailed': 12} failed 0.",
+  "where": "next/tests/unit/test_co_final_product_325_round.py; next/tests/unit/co_final_product_325_breaks.json"
+ },
+ {
+  "id": "ORCH-1722",
+  "outcome": "fixed",
+  "what_was_done": "WORDS: the page names what reads the stored analysis as built (`the run's later stages, each handed the closure's file, and the spec packet's analysis lines`: workflows/feature.js tells each later stage where the change analysis is; surveys/packet.py reads it for the spec packet) and says the store is a single project's (`at a hub the call answers as before and stores nothing`); the product file's docstring and comment and the test file's docstring follow; the spec lint 0 problems; the page 8,739 bytes. No changed text says what is delivered at a hub. ONE SENTENCE OF THE OLD WORDING STANDS, by the pass's ruling on the rows: the why of the table's row cfp325-the-amendments-analysis-not-stored still names the plan in delta scope and the story-writer: it rides the rider of ORCH-1825 (no row of the table moved at the levelling of the words). THE WHOLE SUITE OF THE JOINED TREE 70882fc3c985bdadeec4fdbde628317b2586f12e (co-final-product-325-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 28056, 'skipped': 53, 'xfailed': 12} failed 0.",
+  "where": "rewrite/spec/commands/feature-route.md (the paragraph before the table and the row `The run holds the amendment`); next/plugins/vsdd-factory/py/vsdd/gates/feature_route.py (the module docstring and the branch's comment); next/tests/unit/test_co_final_product_325_round.py (the docstring and a comment)"
+ },
+ {
+  "id": "co-final-product-325-r2-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "TESTS ALONE (the pass's second round): the key-for-key test's seed also names critical_modules, and a row holds a join of critical_modules with the stored ones (cfp325-critical-modules-joined-with-the-stored): held by the breaks tool on the last mark. THE WHOLE SUITE OF THE JOINED TREE 70882fc3c985bdadeec4fdbde628317b2586f12e (co-final-product-325-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 28056, 'skipped': 53, 'xfailed': 12} failed 0.",
+  "where": "next/tests/unit/test_co_final_product_325_round.py; next/tests/unit/co_final_product_325_breaks.json"
+ },
+ {
+  "id": "co-final-product-325-r2-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "WORDS ALONE on the page: the hub's aside is closed before the paragraph's colon (`(at a hub the call answers as before and stores nothing):`); the spec lint 0 problems. THE WHOLE SUITE OF THE JOINED TREE 70882fc3c985bdadeec4fdbde628317b2586f12e (co-final-product-325-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 28056, 'skipped': 53, 'xfailed': 12} failed 0.",
+  "where": "rewrite/spec/commands/feature-route.md"
+ },
+ {
+  "id": "co-final-product-325-r2-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "FIXED IN WORDS ALONE BEFORE THE SEAL, by the report's fork on the orchestrating session's word of 16:01 on 2026-12-08 (the mark co-final-product-325-words, 32c1be2597910d72b6e7f085927addaedb3a408a; the record rewrite/findings/outcomes/co-final-product-325-words.json): the docstring and the comment say exactly what the test holds of cross_repo: a join shows on every list key a single project allows to be non-empty; keeping or joining any key but cross_repo answers red; of cross_repo the test holds only that the stored value is the file's empty list (dropping the key answers red; keeping the opener's or joining the two shows nothing). MEASURED on an export of the unit's commit, each break laid by hand and the one test run through the queue: cross_repo kept: passes; joined: passes; dropped: red by the test's own assertion; each of the eight other keys kept and each of the four other list keys joined: 12 of 12 red. NO CODE LINE, NO ASSERTION AND NO ROW MOVED: the file's syntax tree with every docstring taken out is the same before and after, and every differing line stands in that one docstring or is a comment line (U/.check/co-final-product-325-r2-report/out/words-alone-shown-by-the-syntax-tree.txt). What the test does not hold of a hub stays ORCH-1825's. THE WHOLE SUITE OF THE JOINED TREE 70882fc3c985bdadeec4fdbde628317b2586f12e (co-final-product-325-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 28056, 'skipped': 53, 'xfailed': 12} failed 0.",
+  "where": "next/tests/unit/test_co_final_product_325_round.py::test_the_stored_analysis_is_the_amendments_own_key_for_key (its docstring and the comment above the differential assertion)"
+ },
+ {
+  "id": "ORCH-1825",
+  "outcome": "left-for-builder",
+  "what_was_done": "NOT BUILT (the second pass's report; minor; tests alone): two breaks of the hub's condition leave the round's file, the landed pin's file and tests/unit/test_hub_gates.py green: the hub told by two or more [[repo]] entries (a hub of one member read as a single project) and a store at a hub that keeps the stored cross_repo (the closure not the base's byte for byte). The product on the unit's commit answers rightly in both (the report's worlds g1, g2, g5). ITS RIDER: for-leftovers/rider-orch-1825-the-hubs-condition-is-held-for-a-hub-of-two-members-and-for-cross-repo-alone.txt. BY THE ORCHESTRATING SESSION'S WORD OF 16:01 ON 2026-12-08, ONE ROUND OF THE CLOSE-OUT TAKES IT WITH ORCH-1827, cut at the unit's stacking (the same four files; the two riders name each other); one row's why (words) rides with it. THE WHOLE SUITE OF THE JOINED TREE 70882fc3c985bdadeec4fdbde628317b2586f12e (co-final-product-325-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 28056, 'skipped': 53, 'xfailed': 12} failed 0.",
+  "where": "next/tests/unit/test_co_final_product_325_round.py; next/tests/unit/co_final_product_325_breaks.json"
+ },
+ {
+  "id": "ORCH-1827",
+  "outcome": "left-for-builder",
+  "what_was_done": "NOT BUILT; GRADED MINOR BY THE ORCHESTRATING SESSION'S WORD ON (Q2) OF THE REPORT (the owner's to overturn): by the rule a hold-back that answers weaker than on its base is a major; this one is graded down because no command of the product and no agent's call makes the world, and the hold that goes names a member the project no longer declares; IT IS TAKEN INTO THE CLOSE-OUT ALL THE SAME UNDER USER ROW 86 (a route weaker than its ruling). THE WORLD, measured by the second pass's report through the shipped launcher on the base and on the pass's last mark: a hub whose configuration a person rewrites by hand as a single project's (the layout turned and every [[repo]] entry taken out, committed) after the opener's call stored a member's name: the next amendment call stores, the stored list is empty and the feature checkpoint's cross-repo hold line, which the base prints, is no longer printed. The loader refuses `single` beside [[repo]] entries and any other spelling of the layout; nothing in the plugin takes an entry out. BY THE WORD ON (Q1), WAY (a): the unit joins as it stands and ONE ROUND OF THE CLOSE-OUT, cut at the unit's stacking, takes this entry with ORCH-1825: the store is asked only where the stored analysis names no repository, red first through the shipped launcher in that world. ITS RIDER: for-leftovers/rider-orch-1827-a-hub-rewritten-by-hand-as-a-single-project-loses-its-cross-repo-hold-at-the-next-amendment-call.txt; the limit's words at the rider's end are entered only if that round is not stacked by the cut. THE WHOLE SUITE OF THE JOINED TREE 70882fc3c985bdadeec4fdbde628317b2586f12e (co-final-product-325-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 28056, 'skipped': 53, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/feature_route.py::_measure (the amendment branch's guard); the hold: next/plugins/vsdd-factory/py/vsdd/state/surveys/row_hub.py::hub_cross_hold"
+ },
+ {
+  "id": "ORCH-1723",
+  "outcome": "left-for-builder",
+  "what_was_done": "The topic page amendments.md owes its sentence on the amendment run's change analysis (in a single project). ITS RIDER: for-leftovers/rider-orch-1723-the-amendments-page-owes-the-sentence-on-the-amendment-runs-change-analysis.txt (a spec round; the page is held by co-final-product-285, whose third pass is at work). THE WHOLE SUITE OF THE JOINED TREE 70882fc3c985bdadeec4fdbde628317b2586f12e (co-final-product-325-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 28056, 'skipped': 53, 'xfailed': 12} failed 0.",
+  "where": "rewrite/spec/topics/amendments.md"
+ },
+ {
+  "id": "ORCH-1724",
+  "outcome": "left-for-builder",
+  "what_was_done": "Three landed sentences say of every run that holds the amendment that its route command stores no analysis: since this unit that is true everywhere but in a standard-route cycle of a single project (a fast route, a cycle with no route, a maintenance cycle and a hub store nothing); words. ITS RIDER: for-leftovers/rider-orch-1724-three-landed-sentences-say-an-amendment-runs-route-command-stores-no-analysis.txt (brought level at the second pass's report). THE WHOLE SUITE OF THE JOINED TREE 70882fc3c985bdadeec4fdbde628317b2586f12e (co-final-product-325-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 28056, 'skipped': 53, 'xfailed': 12} failed 0.",
+  "where": "rewrite/spec/commands/gate-plan.md; next/plugins/vsdd-factory/py/vsdd/gates/gate_plan.py; next/tests/unit/test_fix_fast_route_story_contracts.py"
+ }
+]
