@@ -1,0 +1,92 @@
+[
+ {
+  "id": "ORCH-1516",
+  "outcome": "fixed",
+  "what_was_done": "The route names an open blocked decision of a frame of the open cycle before any row's workflow answer stands: state/route.py::_held_by_decision gains a second hold (the new ::_open_blocked_frames: kind blocked, the cycle the survey reads, a frame whose unit is the frame's own name, status open) and answers the person's line `the decisions: <ids>` with the ids in args.decisions; `vsdd status` and every checkpoint's `next` ask the route, so no second copy composes it. Measured by the report through the real commands on exports of the base and of the round's last mark (617 worlds a tree): no cell goes from a person's line to a workflow; 594 reads move from a workflow to the person's line, each naming only open blocked decisions of unit frames on the cycle the route reads; a settled decision, a decision of the standing cycle, of a closed cycle or of another open cycle, and a story's, a wave's or a spike's own decision move nothing; each choice the packet lists (retry, direct, descope) settles it and the route goes on. The table's head and its last row carry the rule in a comment. THE WHOLE SUITE OF THE JOINED TREE c33195e062d53b5bdf10d37a84cdca5d19734f3b (co-final-product-294-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 23617, 'skipped': 53, 'xfailed': 14} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/route.py; rewrite/spec/tables/routes.toml; next/tests/unit/test_co_final_product_294_round.py; next/tests/unit/co_final_product_294_breaks.json"
+ },
+ {
+  "id": "co-final-product-294-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "The first form held the wave, the story and the spike among the frames and turned two landed tests of next/tests/unit/test_route_blocked_waiting.py red; the second pass keeps the hold to the frames whose unit is the frame's own name (blocked.wave holds nothing again: the landed test_blocked_wave_still_answers_the_wave_workflow is green and the row orch1516-wave-hold-back guards it) and re-pinned ONE landed assertion, test_g_a_decision_of_another_unit_does_not_hold, from {workflow spec} to the person's line naming blocked.plan: that landed test pinned the answer ORCH-1516 calls the defect. The file stood off the unit's lines and no grant of the orchestrating session stood: the path line and the word are asked by the report. THE WHOLE SUITE OF THE JOINED TREE c33195e062d53b5bdf10d37a84cdca5d19734f3b (co-final-product-294-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 23617, 'skipped': 53, 'xfailed': 14} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/route.py; next/tests/unit/test_route_blocked_waiting.py"
+ },
+ {
+  "id": "co-final-product-294-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "The rule's kind bound has its test and its row (an open spec-gap.plan or finding.plan of the open cycle holds nothing: orch1516-kind-filter-off), and the two cells the first outcome named (the ingest close's standing spec, the discover close's ideas) are played. THE WHOLE SUITE OF THE JOINED TREE c33195e062d53b5bdf10d37a84cdca5d19734f3b (co-final-product-294-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 23617, 'skipped': 53, 'xfailed': 14} failed 0.",
+  "where": "next/tests/unit/test_co_final_product_294_round.py; next/tests/unit/co_final_product_294_breaks.json"
+ },
+ {
+  "id": "co-final-product-294-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "The routes table carries the hold at its last row as well as in its head (comment lines of their own; no line that speaks of a hub or of the ingest moved). THE WHOLE SUITE OF THE JOINED TREE c33195e062d53b5bdf10d37a84cdca5d19734f3b (co-final-product-294-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 23617, 'skipped': 53, 'xfailed': 14} failed 0.",
+  "where": "rewrite/spec/tables/routes.toml"
+ },
+ {
+  "id": "co-final-product-294-X1",
+  "outcome": "fixed",
+  "what_was_done": "Tests alone (the repair's first form): the hold's status bound had no test: one test (a blocked.plan settled direct or descope lets the route go on) and the row orch1516-status-bound-off. The independent reviewer's first look measured: the gap was real (the break left the round's files green) and is closed (the test red at its own assertion under the break). THE WHOLE SUITE OF THE JOINED TREE c33195e062d53b5bdf10d37a84cdca5d19734f3b (co-final-product-294-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 23617, 'skipped': 53, 'xfailed': 14} failed 0.",
+  "where": "next/tests/unit/test_co_final_product_294_round.py; next/tests/unit/co_final_product_294_breaks.json"
+ },
+ {
+  "id": "co-final-product-294-X2",
+  "outcome": "fixed",
+  "what_was_done": "Tests alone (the repair's first form): the guard for a cycle that cannot be told had no test: one test (no cycle open, and two open with no cycle named: the wrap leaves the answer) and the row orch1516-empty-cycle-guard-off. The independent reviewer's first look measured: the gap was real and is closed. THE WHOLE SUITE OF THE JOINED TREE c33195e062d53b5bdf10d37a84cdca5d19734f3b (co-final-product-294-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 23617, 'skipped': 53, 'xfailed': 14} failed 0.",
+  "where": "next/tests/unit/test_co_final_product_294_round.py; next/tests/unit/co_final_product_294_breaks.json"
+ },
+ {
+  "id": "co-final-product-294-X3",
+  "outcome": "fixed",
+  "what_was_done": "Tests alone (the repair's second form): the first look's three additions: the person's line asserted through the route and the real status in the worlds where the walk answers the wave, feature, plan and maintain workflows; blocked.story, blocked.spike and blocked.wave each alone leaving the workflow answer; blocked.plan of either cycle leaving the spec, plan and feature answers while two cycles are open. A row a break. The reviewer's second look measured: the second form closes all seven of the first look's refusing mutants, each addition being what turns its mutant red. THE WHOLE SUITE OF THE JOINED TREE c33195e062d53b5bdf10d37a84cdca5d19734f3b (co-final-product-294-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 23617, 'skipped': 53, 'xfailed': 14} failed 0.",
+  "where": "next/tests/unit/test_co_final_product_294_round.py; next/tests/unit/co_final_product_294_breaks.json"
+ },
+ {
+  "id": "co-final-product-294-X4",
+  "outcome": "fixed",
+  "what_was_done": "Tests alone (the repair's second form): cases beyond the first look's three: the spec, verify and release worlds, the amendment's feature answer, the answer that names its cycle, a hub's wave; each of the nine frame names that hold and the frames table's twelve; the line naming every open frame; no cycle open; an unnamed wave, verify or release with two cycles open; a hub's multi where the walk names no workflow. The reviewer's second look measured: every new row held (32 of 32), nothing that stood weakened; it then found three more mutants green (N23, N09, N32), which the third form took. THE WHOLE SUITE OF THE JOINED TREE c33195e062d53b5bdf10d37a84cdca5d19734f3b (co-final-product-294-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 23617, 'skipped': 53, 'xfailed': 14} failed 0.",
+  "where": "next/tests/unit/test_co_final_product_294_round.py; next/tests/unit/co_final_product_294_breaks.json"
+ },
+ {
+  "id": "co-final-product-294-X5",
+  "outcome": "fixed",
+  "what_was_done": "Tests alone (the repair's third form): the second look's three cures as the reviewer wrote them: the world where the route answers release and names a hotfix cycle; the hotfix cycle's blocked.verify settled retry beside the product cycle's open one; skip and open-spike among the settled words. Four rows. The reviewer's third look measured: N23, N09 and N32 are each red at their own assertion, and taking a cure out makes its mutant green. THE WHOLE SUITE OF THE JOINED TREE c33195e062d53b5bdf10d37a84cdca5d19734f3b (co-final-product-294-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 23617, 'skipped': 53, 'xfailed': 14} failed 0.",
+  "where": "next/tests/unit/test_co_final_product_294_round.py; next/tests/unit/co_final_product_294_breaks.json"
+ },
+ {
+  "id": "co-final-product-294-X6",
+  "outcome": "fixed",
+  "what_was_done": "Tests alone (the repair's third form): a walk of sixteen worlds through the states of a decision of the answer's cycle and of the cycle beside, and five person's lines of the walk kept over an open blocked frame; one row. The reviewer's third look measured: the form is tests alone and weakens nothing; the table's 37 rows are held; the walk passes each decision's states and not every pair of two decisions' states, knows no standing decision of another id and holds no maintenance or fast-route verify among its rows: seven mutants stay green there. THAT GAP IS ORCH-1707's ROW, left for a builder; this row says only that these tests were added and are held. The walk's docstring says what it leaves out (the mark f413503f83f37218514fdeae6dc32e5108cece61). THE WHOLE SUITE OF THE JOINED TREE c33195e062d53b5bdf10d37a84cdca5d19734f3b (co-final-product-294-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 23617, 'skipped': 53, 'xfailed': 14} failed 0.",
+  "where": "next/tests/unit/test_co_final_product_294_round.py; next/tests/unit/co_final_product_294_breaks.json"
+ },
+ {
+  "id": "co-final-product-294-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "Left open by the round's second confirmer (minor, words alone): the table's head, the comment of route.py::_held_by_decision and the round test file's docstring still say `blocked.<frame>, whatever frame the route is at`, where the hold keeps to the frames whose unit is the frame's own name (not wave, story or spike). Measured again by the report. Its rider stands in for-leftovers/ with ORCH-1617's sentence on the same paragraph. THE WHOLE SUITE OF THE JOINED TREE c33195e062d53b5bdf10d37a84cdca5d19734f3b (co-final-product-294-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 23617, 'skipped': 53, 'xfailed': 14} failed 0.",
+  "where": "rewrite/spec/tables/routes.toml; next/plugins/vsdd-factory/py/vsdd/state/route.py; next/tests/unit/test_co_final_product_294_round.py"
+ },
+ {
+  "id": "ORCH-1617",
+  "outcome": "left-for-builder",
+  "what_was_done": "Found by the report (minor, words): the table's new sentence says `no workflow runs past it`; the hold is the route's alone: a survey of another frame typed by hand over an open blocked.plan runs, on the base and on the mark alike (`vsdd survey verify` and `vsdd survey spec`: exit 0, a run opened). It rides the rider of co-final-product-294-C2-1. THE WHOLE SUITE OF THE JOINED TREE c33195e062d53b5bdf10d37a84cdca5d19734f3b (co-final-product-294-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 23617, 'skipped': 53, 'xfailed': 14} failed 0.",
+  "where": "rewrite/spec/tables/routes.toml"
+ },
+ {
+  "id": "ORCH-1618",
+  "outcome": "left-for-builder",
+  "what_was_done": "The checkpoint's page owes D7 one sentence (what `next` names beside `blocked` since ORCH-1516), the first fixer's words, narrowed as the second pass narrowed the rule; the page stood off the round's lines and is free now. Its rider stands in for-leftovers/. THE WHOLE SUITE OF THE JOINED TREE c33195e062d53b5bdf10d37a84cdca5d19734f3b (co-final-product-294-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 23617, 'skipped': 53, 'xfailed': 14} failed 0.",
+  "where": "rewrite/spec/commands/checkpoint.md"
+ },
+ {
+  "id": "ORCH-1652",
+  "outcome": "left-for-builder",
+  "what_was_done": "RULED IN BY THE ORCHESTRATING SESSION (word-on-the-report.txt, (A-f), (A-g)): at a hub where a stage is due and the cycle's own walk answers a workflow, an open blocked frame of the hub's cycle answers the person's line ahead of the stage's `multi` (the base answered multi); the settle leads on to the stage. Ruled in as the one rule in a hub's cycle; the routes table's head gains its sentence and the round's test file one case, by the rider in for-leftovers/. THE WHOLE SUITE OF THE JOINED TREE c33195e062d53b5bdf10d37a84cdca5d19734f3b (co-final-product-294-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 23617, 'skipped': 53, 'xfailed': 14} failed 0.",
+  "where": "rewrite/spec/tables/routes.toml; next/tests/unit/test_co_final_product_294_round.py"
+ },
+ {
+  "id": "ORCH-1707",
+  "outcome": "left-for-builder",
+  "what_was_done": "THE TEST GAP OF THE ROUTE'S HOLD, NOT FIXED: the unit's tests do not pass every pair of the states two decisions can stand in, a standing decision of another id, or the cycle's kind and route: seven mutants of state/route.py's hold stay green in the round's test file and in tests/unit/test_route_blocked_waiting.py while each moves a real answer (the independent reviewer's third and last look: P1, P3, P3b, P6, P7, Q1, Q2). No fault of the product is measured: the route answers rightly on the mark in every world the three looks built and in the seven worlds named. By the orchestrating session's ruling a tests round is cut on the stack at this unit's stacking, tests alone, from the reviewer's cure as its rider (for-leftovers/ of the join folder); it does not hold the unit. THE WHOLE SUITE OF THE JOINED TREE c33195e062d53b5bdf10d37a84cdca5d19734f3b (co-final-product-294-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 23617, 'skipped': 53, 'xfailed': 14} failed 0.",
+  "where": "next/tests/unit/test_co_final_product_294_round.py; next/tests/unit/co_final_product_294_breaks.json"
+ }
+]

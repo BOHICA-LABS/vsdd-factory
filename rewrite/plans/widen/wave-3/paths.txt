@@ -8960,3 +8960,19 @@ co-final-product-314  hunk rewrite/spec/records/evidence.md
 # NOT OWED TODAY: two lines that are owed ONLY IF (prop T4) of r2/entry-r2-proposed-by-the-report.txt is ruled (the further pass brings the `checks` description of the evidence record's schema level with the failed green record, in the shipped copy and in its design copy; the second pass undid that change because the files are off the unit's lines). No unit at work holds either file (wave-3/paths.txt: flags-story, co-spec-riders and co-final-product-235, all landed or stacked). In add_paths.py's form: python3 -B U/.orch/add_paths.py 3 U/.orch/co-final-product-314-join/paths-owed-only-under-prop-T4.txt
 co-final-product-314  hunk next/plugins/vsdd-factory/schemas/evidence-record.schema.json
 co-final-product-314  hunk rewrite/spec/schemas/evidence-record.schema.json
+
+# The round co-final-product-339 (2026-12-08; a last round of the close-out, cut from the stack's top): what the record left to the close-out in product files and their tests: two method texts on the path of a real ingest and of a project with flags on, the copy reader of the launch record, the lint of the test plugins, and the entries their holders have freed.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+co-final-product-339  own  rewrite/findings/outcomes/co-final-product-339*.json
+co-final-product-339  own  next/tests/unit/test_co_final_product_339_round.py
+co-final-product-339  own  next/tests/unit/co_final_product_339_breaks.json
+co-final-product-339  hunk next/tests/unit/test_co_final_product_294_round.py
+co-final-product-339  hunk next/tests/unit/co_final_product_294_breaks.json
+
+# The round co-final-product-342 (2026-12-08; a last round of the close-out, cut from the stack's top): what the record left to the close-out in product files and their tests: two method texts on the path of a real ingest and of a project with flags on, the copy reader of the launch record, the lint of the test plugins, and the entries their holders have freed.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+co-final-product-342  own  rewrite/findings/outcomes/co-final-product-342*.json
+co-final-product-342  own  next/tests/unit/test_co_final_product_342_round.py
+co-final-product-342  own  next/tests/unit/co_final_product_342_breaks.json
+co-final-product-342  hunk next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py
+co-final-product-342  hunk next/tests/hooks/test_release_notes_method_reads.py

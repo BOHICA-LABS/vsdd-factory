@@ -1,0 +1,44 @@
+[
+ {
+  "id": "ORCH-1537",
+  "outcome": "fixed",
+  "what_was_done": "The release-notes method reads the range a story names in HEAD's own history and in HEAD forms: step 2 names the decorated first-parent listing and the count that turns a line into `HEAD~<k>`, the plain listing with each commit's parents, a merge's side listing, the read on past a listing's count, and the range read as `HEAD~<k>..HEAD` or `HEAD~<a>..HEAD~<b>`; no span names a tag, an id or a branch. Measured through the shipped launcher with the whole registry, as the technical writer, the implementer and the main session, on a lay of the unit over the git wall's sealed commit: of 32 forms of the method's seven spans with a writer's numbers none is refused (4 approved without asking, each the plain listing with a count; 28 asked); the six spellings by a tag, an id or a branch are refused there and stand in no span of the method. The unit's test reads a refusal as refused (::_World.fire answers the hook entry's exit code beside the decision): on that lay, with one played form made `--all`, the forms test is red by its own assertion. THE WHOLE SUITE OF THE JOINED TREE a5bc8c052cbfe616673eaeb42c1a7d4d0dcc46a1 (co-final-product-295-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 23617, 'skipped': 53, 'xfailed': 14} failed 0.",
+  "where": "next/plugins/vsdd-factory/methods/release-notes.md; next/tests/hooks/test_release_notes_method_reads.py; next/tests/hooks/release_notes_method_reads_breaks.json"
+ },
+ {
+  "id": "co-final-product-295-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "The blocked case is written on HEAD's own history: a range one of whose ends stands neither in the first-parent listing nor in the plain listing, each read to the history's first commit, is not in the worktree's history. Step 2 says how a name the first-parent listing does not show is found (the plain listing's two parent ids tell a merge; `<a>` and `<b>` are counted in the first-parent listing and in the merge's side listing; a name deeper than one merge is read by the step taken again) and how a listing is read on past its count. Followed by its letter with real git in a world of the report's own, apart from the test's walker: a tag past the first count and its first read on, a tag on a merge's second parent, one commit further down that side branch, a tag past the side listing's first count, a tag on an older merged side branch and a tag two merges deep are each reached; a tag on a branch that was never merged is answered blocked and is no ancestor of HEAD. THE WHOLE SUITE OF THE JOINED TREE a5bc8c052cbfe616673eaeb42c1a7d4d0dcc46a1 (co-final-product-295-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 23617, 'skipped': 53, 'xfailed': 14} failed 0.",
+  "where": "next/plugins/vsdd-factory/methods/release-notes.md; next/tests/hooks/test_release_notes_method_reads.py"
+ },
+ {
+  "id": "co-final-product-295-r2-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "The two counting clauses step 2 gained are held by the text tests, each with a break row: the read-on count (a line's `<k>` being its number of lines above it plus `<n>`) and the side listing's count (`<b>` the number of lines above the name). The breaks tool read 10 of 10 rows held on the pass's last mark. THE WHOLE SUITE OF THE JOINED TREE a5bc8c052cbfe616673eaeb42c1a7d4d0dcc46a1 (co-final-product-295-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 23617, 'skipped': 53, 'xfailed': 14} failed 0.",
+  "where": "next/tests/hooks/test_release_notes_method_reads.py; next/tests/hooks/release_notes_method_reads_breaks.json"
+ },
+ {
+  "id": "co-final-product-295-r2-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "Every played answer is judged by one function (the hook entry ended 0 and the answer neither denies nor refuses), the control holds the judge over the answer a blinded reader gives, a refused form among the played forms turns the forms test red (a break row), and the walk asserts the shape of every form it builds, so a world whose release or whose deeper branch is merged with a fast-forward reads red (two break rows). THE WHOLE SUITE OF THE JOINED TREE a5bc8c052cbfe616673eaeb42c1a7d4d0dcc46a1 (co-final-product-295-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 23617, 'skipped': 53, 'xfailed': 14} failed 0.",
+  "where": "next/tests/hooks/test_release_notes_method_reads.py; next/tests/hooks/release_notes_method_reads_breaks.json"
+ },
+ {
+  "id": "co-final-product-295-r2-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "Reached no fixer: raised by the pass's last confirmer. Minor by its rule, tests alone, not on the path of ordinary use, today's effect nil: the judge's two decision clauses (`deny`, `refused`) are held by no test of their own, since a refusal comes back with a nonzero exit, which the judge's first clause already rejects, and the hook entry never answers `deny`; the forms test's call of the judge is held by the table's row alone. Its rider carries the confirmer's entry and proposed fix whole. THE WHOLE SUITE OF THE JOINED TREE a5bc8c052cbfe616673eaeb42c1a7d4d0dcc46a1 (co-final-product-295-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 23617, 'skipped': 53, 'xfailed': 14} failed 0.",
+  "where": "next/tests/hooks/test_release_notes_method_reads.py; next/tests/hooks/release_notes_method_reads_breaks.json"
+ },
+ {
+  "id": "co-final-product-295-r2-C2-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "Reached no fixer: raised by the pass's last confirmer. Minor by its rule, tests alone, not on the path of ordinary use, today's effect nil: an edit of the test's own world that moves the tag v0.3.0 or v0.3.1 by one commit leaves a case of the walk unmeasured and no test fails; the cases are measured on the mark as built. Its rider carries the confirmer's entry and proposed fix whole (one pattern over every built form, each case's shape asserted). THE WHOLE SUITE OF THE JOINED TREE a5bc8c052cbfe616673eaeb42c1a7d4d0dcc46a1 (co-final-product-295-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 23617, 'skipped': 53, 'xfailed': 14} failed 0.",
+  "where": "next/tests/hooks/test_release_notes_method_reads.py; next/tests/hooks/release_notes_method_reads_breaks.json"
+ },
+ {
+  "id": "ORCH-1579",
+  "outcome": "left-for-builder",
+  "what_was_done": "The words' half is done in this unit (way (i) of the ruling's (F3)): the method's plain listing is spelled `git -C <worktree> log --format='%h %p%d %s' -<n>`, which is approved without asking. The permit's half is not this unit's: 28 of the 32 played forms of the method's spans still ask the person (the first-parent listing, every read on, a merge's side listing, every range in HEAD forms), on the lay over the git wall, on the lay over the stack's top and on the unit's own tree alike; none is refused. In a session with nobody to ask a call that would ask is not made (read from the proof launcher's text and the first greenfield leg's kept evidence). Its rider, a permit's widening with a bound of its own, is placed only by the orchestrating session's word. THE WHOLE SUITE OF THE JOINED TREE a5bc8c052cbfe616673eaeb42c1a7d4d0dcc46a1 (co-final-product-295-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 23617, 'skipped': 53, 'xfailed': 14} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py; next/plugins/vsdd-factory/methods/release-notes.md"
+ }
+]
