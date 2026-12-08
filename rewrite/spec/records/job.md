@@ -20,7 +20,18 @@ signalled. `<key>.settle.lock` is held by an `env start` call, from before the c
 lock until it answers, and is never passed to the product: held, a `starting` record belongs to a live
 start call; free, it is stale. `prune` leaves a key whose settle lock is held.
 A record also carries `command_pgid` and `command_started` while a command of a job runs; a worker that
-could not take the cmd lock records neither.
+could not take the cmd lock records neither. It also carries `leader_start`, the start mark of the
+recorded group's leader as the system gives it - on Linux `/proc/<pid>/stat` field 22, clock ticks
+after the boot - written beside the `pid` at a product's start and beside `command_pgid` while a
+command of a job runs, and absent or null where the system cannot tell. A stop signals the recorded
+group only where a process with the recorded id is still the one born at that mark, or, that process
+gone, where a living member of the recorded group holds the record's lock file open; in every other
+case nothing is signalled, the record stays and the product is not reported stopped, so a group id
+come round since is never taken for the product's (ORCH-1310). On a system that keeps no `/proc`
+(macOS) the mark is read from the process table (`ps -o lstart=`, epoch seconds), the same source
+writing and comparing it, and the member read of the second clause is told there by the system's
+own `lsof`: the holders of the lock file are asked of it, where the tool does not answer nothing
+is admitted, and a product whose run command left its group is ended by hand on every system.
 
 A detached gate or delivery job, or a started product, keyed by command, subject and commit. Every long
 command (`vsdd gate ...`, `vsdd story deliver`, `vsdd release`) runs its work detached, and the command

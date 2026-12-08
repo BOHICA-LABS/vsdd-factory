@@ -1,0 +1,23 @@
+[
+ {
+  "id": "co-final-product-229-r2-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "A tests-only repair by the fork that took the pass's report (no product line). THE CAUSE, measured before anything was written, in an export of the pass's last mark e959028f: with `and current is not None` taken out of the reader's f-line branch (gates/jobs.py::_lsof_holders), the round file's tool cases read 16 passed: no case fed a descriptor line before the first holder line. THE REPAIR: one shape more, `floating-f`, in test_the_tool_not_answering_admits_nothing: the stand-in answers a descriptor line, then a living holder of the recorded group; expected as for every shape there: nothing signalled, the sentence, exit 1, the record stays. RED FIRST with the break laid by hand in the export: the case fails (the group is admitted and the stop answers the base's words); green without it. One break row, co-final-product-229-r2-C2-1-floating-f.",
+  "where": "next/tests/unit/test_co_final_product_229_round.py (the shape floating-f of test_the_tool_not_answering_admits_nothing); next/tests/unit/co_final_product_229_breaks.json (row co-final-product-229-r2-C2-1-floating-f)",
+  "test": "tests/unit/test_co_final_product_229_round.py::test_the_tool_not_answering_admits_nothing[floating-f]"
+ },
+ {
+  "id": "co-final-product-229-r2-C2-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "ITS SECOND PART ALONE, tests only, by the same repair: no test reached the seconds bound asked between two chunks (`if left <= 0: proc.kill(); return None`). THE CAUSE, measured in the export of e959028f: with that branch made idle the round file's tool cases read 16 passed. THE REPAIR: one shape more, `endless` (a stand-in whose pipe always holds an unread byte, so the reader's select is ready at every turn, and whose every read gives one more descriptor line; the bytes bound is put out of reach for the case): only the seconds bound between chunks ends the read; the stop runs in a thread joined with a timeout, as the shape `partial` does, and a reader still at it is let go by a line the reader refuses, so that nothing is admitted and the stop is over before the recorder leaves. RED FIRST with the break laid by hand: `the stop waited on the tool past its bound`; green without it. One break row, co-final-product-229-r2-C2-2-seconds-between-chunks. ITS FIRST PART IS THE PRODUCT'S AND IS NOT TOUCHED: after the end of the answer the wait for the tool's end has no bound (measured by the report: a stand-in tool that says its answer, closes its output and sleeps three seconds is waited for 3.03 s against a bound of 1.0 s); it rides to the close-out with its rider.",
+  "where": "next/tests/unit/test_co_final_product_229_round.py (_EndlessLsofAnswer, _lsof_endless, the shape endless of test_the_tool_not_answering_admits_nothing); next/tests/unit/co_final_product_229_breaks.json (row co-final-product-229-r2-C2-2-seconds-between-chunks)",
+  "test": "tests/unit/test_co_final_product_229_round.py::test_the_tool_not_answering_admits_nothing[endless]"
+ },
+ {
+  "id": "ORCH-1310",
+  "outcome": "fixed",
+  "what_was_done": "THE THIRD PIECE OF THE SAME TESTS-ONLY REPAIR: A LANDED TEST THE UNIT'S ROUNDS, THEIR REPORTS AND THE PASS MISSED. THE CAUSE, measured before anything was written: next/tests/unit/test_env_head_cli.py::test_story_unchanged pins the product record's key set by a literal of the base's seventeen keys and by the count 17; since the unit's first round every start writes an eighteenth key, leader_start (the start mark of the product's first process, the ruling's (K1)), and the test is red on the unit's worktree, on its last mark and on a lay over the stack's top (`Extra items in the left set: 'leader_start'`), green on the base. No line of the round, of the pass or of their reports named the file. THE REPAIR: the literal holds the eighteen keys and says where the eighteenth comes from; the count is 18; the test's other assertions stand (the answer's six keys in their order; the home not entered: `head` is never added for a story). The assertion is not weakened: it is exact equality still, moved by exactly the key the ruling added. One break row, co-final-product-229-ORCH-1310-record-keys (a start that writes no mark: the test turns red).",
+  "where": "next/tests/unit/test_env_head_cli.py (PRODUCT_KEYS and its comment; the count in test_story_unchanged); next/tests/unit/co_final_product_229_breaks.json (row co-final-product-229-ORCH-1310-record-keys)",
+  "test": "tests/unit/test_env_head_cli.py::test_story_unchanged"
+ }
+]

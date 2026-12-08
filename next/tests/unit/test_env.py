@@ -698,6 +698,10 @@ def test_stop_polls_for_the_teardown_after_the_kill(root, monkeypatch):
 
     killed = []
     monkeypatch.setattr(jobs, "_lock_held", still_tearing_down)
+    # The pid is a dead stand-in (nothing real is signalled here), so the
+    # one rule of ORCH-1310 is stood in as admitting, as round 208's tests
+    # stand _leader_start_now in: this test measures the post-KILL poll.
+    monkeypatch.setattr(jobs, "_products_group", lambda *args, **kwargs: True)
     monkeypatch.setattr(jobs.os, "killpg", lambda *args, **kwargs: killed.append(args))
 
     stopped = stop_products(root, subject="demo-1", grace=0.0)
@@ -743,11 +747,15 @@ def test_stop_products_by_subject_session_and_ports(root: Path, tmp_path: Path):
 def test_stop_products_leave_a_starting_record_and_a_held_lock_alone(root: Path):
     import fcntl
 
+    from vsdd.gates import jobs
+
     store = root / ".factory" / "local" / "jobs"
     store.mkdir(parents=True, exist_ok=True)
     key = job_key("env", "demo-1", "")
 
     def record(state: str, pid: int | None) -> dict:
+        # a live pid's start mark, as a real start writes it (ORCH-1310)
+        leader_start = jobs._leader_start_now(pid) if isinstance(pid, int) else None
         return {
             "v": 1,
             "key": key,
@@ -760,6 +768,7 @@ def test_stop_products_leave_a_starting_record_and_a_held_lock_alone(root: Path)
             "started": None,
             "finished": None,
             "pid": pid,
+            "leader_start": leader_start,
             "nonce": "b" * 16,
             "session_id": "sess-A",
             "agent_id": "agent-A",
@@ -815,6 +824,8 @@ def test_stop_products_leave_a_starting_record_and_a_held_lock_alone(root: Path)
 
 
 def test_stop_products_stops_a_stale_starting_record(root: Path):
+    from vsdd.gates import jobs
+
     store = root / ".factory" / "local" / "jobs"
     store.mkdir(parents=True, exist_ok=True)
     key = job_key("env", "demo-1", "")
@@ -829,7 +840,8 @@ def test_stop_products_stops_a_stale_starting_record(root: Path):
         wait_for_lock(lock_path)
         # A starting record whose settle lock is free: the start call died
         # mid-settle, so the record is stale and the product is stopped by
-        # the pid it wrote (S3R-jobs-C1-2).
+        # the pid it wrote (S3R-jobs-C1-2). The start mark is written as a
+        # real start writes it, read after the fork (ORCH-1310).
         stale = {
             "v": 1,
             "key": key,
@@ -842,6 +854,7 @@ def test_stop_products_stops_a_stale_starting_record(root: Path):
             "started": None,
             "finished": None,
             "pid": holder.pid,
+            "leader_start": jobs._leader_start_now(holder.pid),
             "nonce": "b" * 16,
             "session_id": "sess-A",
             "agent_id": "agent-A",

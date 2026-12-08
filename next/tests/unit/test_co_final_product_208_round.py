@@ -60,7 +60,11 @@ from vsdd.gates.jobs import (
 )
 
 SOUND_ID = 214_748_000  # taken from nothing real: the recorder never passes it on
-BY_HAND = "no product was stopped"  # the words the stop already has (gates/env.py)
+BY_HAND = "no product was stopped"  # the words the stop already have (gates/env.py)
+#: The leader start mark a record of this round carries (ORCH-1310): a plain
+#: stand-in value, read back by the patched ``_leader_start_now``, never by a
+#: real ``/proc`` walk.
+MARK_208 = 42_000_000
 
 
 # ---------------------------------------------------------------------------
@@ -90,6 +94,15 @@ class SignalRecorder:
 
     def nothing_for(self, pid: object) -> bool:
         return not self.calls_for(pid)
+
+    def signals(self) -> list[tuple[str, object, int]]:
+        """What was SENT, to any id: a probe (signal 0) asks whether an id
+        lives and sends nothing, so it is passed over, on every system
+        (ORCH-1389)."""
+        return [call for call in self.calls if call[2] != 0]
+
+    def signals_for(self, pid: object) -> list[tuple[str, object, int]]:
+        return [call for call in self.signals() if call[1] == pid]
 
 
 @pytest.fixture(autouse=True)
@@ -154,6 +167,10 @@ def _product_record(store: Path, stem: str, pid: object) -> tuple[str, Path]:
         "pid": pid,
         "state": "running",
         "agent_id": "recorder-208",
+        # The stop's held-to-be-the-product's rule (ORCH-1310) reads this
+        # mark beside the pid; the tests that must signal patch the mark
+        # reader to answer it.
+        "leader_start": MARK_208,
     }
     path = store / f"{key}.json"
     path.write_text(json.dumps(record), encoding="utf-8")
@@ -242,10 +259,11 @@ def test_stop_products_removes_a_free_locked_record_that_names_no_product(
 
 
 def test_stop_products_asks_the_sound_pid_as_the_base_does(
-    tmp_path: Path, signal_recorder
+    tmp_path: Path, signal_recorder, monkeypatch: pytest.MonkeyPatch
 ):
     """A sound recorded pid is TERMed and KILLed as a group, exactly as the
     base asked it: one comparison is all the rule costs."""
+    monkeypatch.setattr(jobs, "_leader_start_now", lambda pid: MARK_208)
     store = _make_store(tmp_path)
     key, _record_path = _product_record(store, "sp-sound", SOUND_ID)
     with _hold(store / f"{key}.lock"):
@@ -304,6 +322,7 @@ def _loss_world(tmp_path: Path, stem: str, command_pgid: object):
         "state": "running",
         "command_pgid": command_pgid,
         "command_started": "2026-12-07T00:00:00Z",
+        "leader_start": MARK_208,
         "starts": 1,
         "nonce": "nonce-208",
         "pid": SOUND_ID,
@@ -333,6 +352,7 @@ def test_attach_asks_the_sound_group_as_the_base_does(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, signal_recorder
 ):
     monkeypatch.setattr(jobs, "_leader_begun_near", lambda *a, **k: True)
+    monkeypatch.setattr(jobs, "_leader_start_now", lambda pid: MARK_208)
     monkeypatch.setattr(jobs, "_spawn_worker", lambda *a, **k: None)
     store, spec, _key, cmd_lock = _loss_world(tmp_path, "sound", SOUND_ID)
     with _hold(cmd_lock):
@@ -364,12 +384,16 @@ def test_terminate_refuses_a_record_that_names_no_product(
     assert signal_recorder.nothing_for(pid_value), signal_recorder.calls_for(pid_value)
 
 
-def test_terminate_asks_the_sound_pid_as_the_base_does(tmp_path: Path, signal_recorder):
+def test_terminate_asks_the_sound_pid_as_the_base_does(
+    tmp_path: Path, signal_recorder, monkeypatch: pytest.MonkeyPatch
+):
+    monkeypatch.setattr(jobs, "_leader_start_now", lambda pid: MARK_208)
     store = _make_store(tmp_path)
     key, _record_path = _product_record(store, "term-sound", SOUND_ID)
     lock_path = store / f"{key}.lock"
     with _hold(lock_path):
-        _terminate(SOUND_ID, 0.0, lock_path)
+        # the caller carries the record's leader start mark (ORCH-1310)
+        _terminate(SOUND_ID, 0.0, lock_path, MARK_208)
     assert signal_recorder.calls_for(SOUND_ID) == [
         ("killpg", SOUND_ID, signal.SIGTERM),
         ("killpg", SOUND_ID, signal.SIGKILL),
@@ -388,12 +412,90 @@ def test_stop_group_signals_nothing_for_a_record_that_names_no_product(
     assert signal_recorder.nothing_for(pid_value), signal_recorder.calls_for(pid_value)
 
 
+#: What the engine's stop sends to a sound id, in order, and nothing else.
+THE_TWO = [
+    ("killpg", SOUND_ID, signal.SIGTERM),
+    ("killpg", SOUND_ID, signal.SIGKILL),
+]
+
+
 def test_stop_group_asks_the_sound_pid_as_the_base_does(signal_recorder):
+    """A TERM and then a KILL to the sound id's group, and no signal other
+    than the two to any id. Between them the engine may ask whether the
+    leader is still its own: where ``os.waitid`` is missing (macOS CPython
+    before 3.13) ``_still_ours`` asks ``os.kill(pid, 0)``, a probe that
+    sends nothing and is passed over here on every system (ORCH-1389: the
+    hosted macOS leg under Python 3.11 saw the probe between the two)."""
     engine.stop_group(SOUND_ID)
-    assert signal_recorder.calls_for(SOUND_ID) == [
-        ("killpg", SOUND_ID, signal.SIGTERM),
-        ("killpg", SOUND_ID, signal.SIGKILL),
-    ]
+    assert signal_recorder.signals_for(SOUND_ID) == THE_TWO
+    assert signal_recorder.signals() == THE_TWO
+
+
+class _FakeClock:
+    """The engine's clock, made the test's own: time moves only through sleep.
+
+    The grace is read from this clock, whose ``now`` stands still however
+    long the process is descheduled between two lines: a loaded runner
+    cannot stall the wait past its deadline before its first check, so the
+    probe assertion cannot read falsely red (the reviewer's point on the
+    repair of ORCH-1389). No wall time is spent: the loop's sleeps only move
+    the fake counter."""
+
+    def __init__(self) -> None:
+        self.now = 0.0
+
+    def monotonic(self) -> float:
+        return self.now
+
+    def sleep(self, seconds: float) -> None:
+        self.now += seconds
+
+
+def test_stop_group_sends_the_same_two_where_waitid_is_missing(
+    signal_recorder, monkeypatch
+):
+    """The path macOS takes under Python 3.11, played on every system
+    (ORCH-1389): with ``os.waitid`` taken away the wait probes the id with
+    signal 0 between the TERM and the KILL; what is SENT is still the two,
+    in their order, and nothing else to any id. The grace is the test's own
+    (a stand-in for the engine's clock): the deadline is judged against a
+    counter that only the loop's own sleeps move, so no stall of the runner
+    between the deadline's making and the loop's first check can turn the
+    probe assertion falsely red."""
+    monkeypatch.delattr(os, "waitid", raising=False)
+    clock = _FakeClock()
+    monkeypatch.setattr(engine, "time", clock)
+    monkeypatch.setattr(engine, "STOP_GRACE_SECONDS", 0.5)
+    engine.stop_group(SOUND_ID)
+    asked = signal_recorder.calls_for(SOUND_ID)
+    assert ("kill", SOUND_ID, 0) in asked, asked  # the probe was really asked
+    assert asked[0] == THE_TWO[0] and asked[-1] == THE_TWO[1], asked
+    assert set(asked[1:-1]) == {("kill", SOUND_ID, 0)}, asked
+    assert signal_recorder.signals() == THE_TWO
+
+
+def test_stop_group_still_kills_when_the_probe_says_the_leader_gone(
+    signal_recorder, monkeypatch
+):
+    """The probe's answer must not gate the KILL (the repair's second point).
+
+    With ``os.waitid`` taken away the recorder's liveness probe raises for a
+    leader that is gone - ``_still_ours`` answers False, as the system would -
+    and the KILL is still sent to the group, as the base sends it: what is
+    sent is the two and nothing else. A KILL gated on the probe turns this
+    red (the break row co-final-product-208-ORCH-1389-probe)."""
+    monkeypatch.delattr(os, "waitid", raising=False)
+
+    def raising_probe(pid, sig, *args):
+        signal_recorder.calls.append(("kill", pid, sig))
+        raise ProcessLookupError
+
+    monkeypatch.setattr(os, "kill", raising_probe)
+    engine.stop_group(SOUND_ID)
+    asked = signal_recorder.calls_for(SOUND_ID)
+    assert ("kill", SOUND_ID, 0) in asked, asked  # the probe raised for the gone leader
+    assert asked[0] == THE_TWO[0] and asked[-1] == THE_TWO[1], asked
+    assert signal_recorder.signals() == THE_TWO
 
 
 # ---------------------------------------------------------------------------

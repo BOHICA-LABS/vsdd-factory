@@ -1,0 +1,22 @@
+[
+  {
+    "id": "co-final-product-229-C2-1",
+    "origin": "co-final-product-229, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_co_final_product_229_round.py::test_the_process_table_answers_where_proc_does_not (code: next/plugins/vsdd-factory/py/vsdd/gates/jobs.py::_ps_start, ::_held_message)",
+    "problem": "Caused by the fix; tests only, the code is right. Two parts of this pass's new code have no test that fails when they break. (1) The stand-in for subprocess.run in the macOS-shape test ignores its arguments, so _ps_start's argv (/bin/ps -o lstart= -p <pid>) and its locale pin (LC_ALL=C, which ORCH-1310's proposed_fix names) are not measured. Measured in an export of the mark 5e9d8785: with env={**os.environ, \"LC_ALL\": \"de_DE.UTF-8\"} in _ps_start, test_co_final_product_229_round.py and test_jobs.py -k 'process_table or ps or lstart or leader' answered 14 passed, 4 skipped. On a macOS with a non-English locale, losing the pin would bring part (1)'s regression back: ps prints localised day and month names, strptime fails, the mark reads None and no live product is stopped. (2) The plural head of _held_message ('<n> products were stopped: ...', n >= 2) is a branch no test reaches. Only the singular and the nothing-stopped heads are tested.",
+    "proposed_resolution": "In test_the_process_table_answers_where_proc_does_not, have the subprocess.run stand-in record (args, kwargs). Assert args[0] == [\"/bin/ps\", \"-o\", \"lstart=\", \"-p\", str(SOUND_ID)] and kwargs[\"env\"][\"LC_ALL\"] == \"C\". Add a break row to next/tests/unit/co_final_product_229_breaks.json with old `            timeout=_PS_TIMEOUT,\\n            env={**os.environ, \"LC_ALL\": \"C\"},` (it stands once in jobs.py) and new `            timeout=_PS_TIMEOUT,\\n            env=dict(os.environ),`, naming that test. For (2), add a three-record mixed stop under the recorder: two records admitted, their locks freed inside the TERM grace by the test's timer, and one impostor. Expect exit 1 and an error that equals '2 products were stopped: ' + SENTENCE_BODY.format(lock=<the kept lock>). Add a break row that turns the plural head into the singular one. Run the table whole with the breaks tool.",
+    "packages": ["E1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-229-C2-2",
+    "origin": "co-final-product-229, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/commands/env-stop.md; next/plugins/vsdd-factory/schemas/job-record.schema.json (leader_start, both branches) with its copy rewrite/spec/schemas/job-record.schema.json",
+    "problem": "Caused by the fix; spec wording only. (1) env-stop.md says 'The next start of the same subject refuses with the base's words and the same sentence'. 'The base's words' is the round's own jargon: a reader of the page cannot tell which words are meant. The code gives 'the product lock stays held: ' followed by the sentence. (2) The page's 'Output and failure cases' section lists only {ok, stopped} and {ok: false, stopped: [], error}. It lacks the third form this pass added, {ok: false, stopped: [<the ones stopped>], error}, exit 1, which only the paragraph above it states. (3) The leader_start descriptions in job-record.schema.json give only the Linux source ('/proc/<pid>/stat field 22, clock ticks after boot, on Linux; null or absent where the system cannot tell'). With this pass the mark on macOS is epoch seconds from ps -o lstart=, as records/job.md now says, so the schema text is stale.",
+    "proposed_resolution": "In rewrite/spec/commands/env-stop.md, replace 'refuses with the base's words and the same sentence' with 'refuses with `the product lock stays held: ` followed by the same sentence'. Add the mixed form to 'Output and failure cases': '{ok: false, stopped: [<the ones stopped>], error: <the sentence>}, exit 1, where a product was kept'. In next/plugins/vsdd-factory/schemas/job-record.schema.json, extend both leader_start descriptions with 'on a system without /proc (macOS) epoch seconds from `ps -o lstart=` under LC_ALL=C'. Then run tools/build.py so that the copy under rewrite/spec/schemas follows, and build --check. In test_co_final_product_229_round.py::test_the_stop_page_carries_the_sentence, assert that 'the product lock stays held' stands in the page's normalised text.",
+    "packages": ["E1"],
+    "on_slice_path": false
+  }
+]

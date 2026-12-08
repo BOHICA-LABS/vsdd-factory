@@ -15,6 +15,7 @@ from pathlib import Path
 from tests.hooks import runner_helpers as helpers
 from tests.hooks.test_runner import base_env
 from tests.unit._repo import make_project as repo_make_project
+from vsdd.gates.jobs import _leader_start_now
 from vsdd.hooks import registry
 from vsdd.hooks.model import RuleEntry
 from vsdd.rules import lifecycle_log
@@ -116,6 +117,8 @@ def _product(project: Path, key: str, agent: str, command: str) -> subprocess.Po
         "subject": "preview",
         "port": 8100,
         "pid": child.pid,
+        # the start mark, as a real start writes it: read after the fork
+        "leader_start": _leader_start_now(child.pid),
         "state": "running",
         "session_id": SESSION,
         "agent_id": agent,

@@ -14,6 +14,7 @@ import sys
 from pathlib import Path
 
 from tests.unit import _jobs_rest
+from vsdd.gates import jobs
 from vsdd.gates.jobs import job_key, product_ports, stop_products
 
 CALLER = """
@@ -115,6 +116,12 @@ def test_one_product_behind_a_dead_settlers_orphan(tmp_path):
     the rest answer the product the storm starts."""
     root = _jobs_rest.project(tmp_path, "echo {port} > started.txt; echo $VSDD_PORT >> started.txt; sleep 30")
     store = root / ".factory" / "local" / "jobs"
+    # The store folder stands before the holder starts: the holder opens
+    # <store>/<key>.lock with O_CREAT as soon as its interpreter is up, and
+    # where the read the record's mark makes is slow (the process table on a
+    # system without /proc) the folder is not there yet and the holder dies
+    # unheld (ORCH-1402).
+    store.mkdir(parents=True, exist_ok=True)
     holder = subprocess.Popen(
         [sys.executable, "-c", HOLDER, str(store / f"{job_key('env', 'demo-1', '')}.lock")],
         start_new_session=True,
@@ -133,6 +140,7 @@ def test_one_product_behind_a_dead_settlers_orphan(tmp_path):
             "started": None,
             "finished": None,
             "pid": holder.pid,
+            "leader_start": jobs._leader_start_now(holder.pid),
             "nonce": "c" * 16,
             "session_id": None,
             "agent_id": None,
@@ -140,7 +148,6 @@ def test_one_product_behind_a_dead_settlers_orphan(tmp_path):
             "url": "http://127.0.0.1:28100",
             "cwd": str(root / ".worktrees" / "_integration"),
         }
-        store.mkdir(parents=True, exist_ok=True)
         (store / f"{key}.json").write_text(json.dumps(record), encoding="utf-8")
         from vsdd.gates.jobs import _lock_held
 

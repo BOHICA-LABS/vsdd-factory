@@ -33,7 +33,11 @@
         "error_shape": {"type": "object"},
         "limit_seconds": {"type": "integer", "minimum": 1},
         "command_pgid": {"type": ["integer", "null"]},
-        "command_started": {"type": ["string", "null"]}
+        "command_started": {"type": ["string", "null"]},
+        "leader_start": {
+          "type": ["integer", "null"],
+          "description": "The recorded group's leader start mark, as the system gives it (ORCH-1310): /proc/<pid>/stat field 22, clock ticks after boot, on Linux; epoch seconds from `ps -o lstart=` under LC_ALL=C; null or absent where the system cannot tell. Written by the worker beside command_pgid and compared before any signal. Not required: a record written before this round reads without it."
+        }
       }
     },
     {
@@ -61,6 +65,10 @@
         "port": {"type": "integer", "minimum": 28100, "maximum": 28199},
         "url": {"type": "string", "minLength": 1},
         "cwd": {"type": "string", "minLength": 1},
+        "leader_start": {
+          "type": ["integer", "null"],
+          "description": "The product's leader start mark, as the system gives it (ORCH-1310): /proc/<pid>/stat field 22, clock ticks after boot, on Linux; epoch seconds from `ps -o lstart=` under LC_ALL=C; null or absent where the system cannot tell. Written by env start beside the pid and compared by the stop before each signal. Not required: a record written before this round reads without it."
+        },
         "flags": {
           "type": "object",
           "description": "Written by env start while flags are on: the flags the override variable turned on (F-KEY)",

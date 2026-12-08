@@ -1,0 +1,8 @@
+[
+  {
+    "id": "ORCH-1401",
+    "outcome": "not-fixed",
+    "what_was_done": "The lsof branch is built as the ruling's grammar says (argv ['/usr/sbin/lsof', '-F', 'pg', '-f', '--', <lock>], LC_ALL=C, no shell, 1,048,576 bytes / 5.0 s, group equal and holder alive), but the reader refuses every line that is not p<digits> or g<digits>, and the lsof that macOS ships (revision 4.91, /usr/sbin/lsof, still 4.91 on macOS 26.6.1) always prints the file descriptor field: its manual lists 'f file descriptor (always selected)', the worker's own 4.95 manual says 'version from 4.88 to 4.93.2 always produced one more field, the file descriptor (f) field', and a macOS 4.91 user's `lsof -F pc` printed f17/f18 lines. So the real macOS answer is p<pid>/g<pgid>/f<fd>, which the reader reads as a line it does not know: clause (b) still admits nothing on macOS, the surviving group is still not stopped, and tests/unit/test_env.py::test_start_replaces_a_leaders_surviving_group_at_another_commit stays red on the hosted macOS legs. Measured in an export of the mark a34576d3 under a no-/proc stand-in with a stand-in tool: 'p<holder>\\ng<recorded>\\n' admitted=True; 'p<holder>\\ng<recorded>\\nf3\\n' (the 4.91 shape) admitted=False; two holders with f lines admitted=False. The round file's _MAC_ANSWER is the 4.95 shape, not the macOS one.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/jobs.py"
+  }
+]

@@ -52,11 +52,16 @@ from .jobs import (
     _append_line,
     _emit,
     _group_alive,
+    _held_message,
+    _held_sentence,
+    _leader_start_now,
     _load_config_or_none,
     _lock_held,
+    _may_signal,
     _minimal_record,
     _new_nonce,
     _now,
+    _products_group,
     _read_json,
     _truncate,
     _write_record,
@@ -640,8 +645,11 @@ def _launch_locked(
         # The pid is written as a whole record before settling, so a start
         # call killed mid-settle leaves a record its product can be stopped
         # by (S3R-jobs-C1-2), and an unlink that lands after the first write
-        # is healed by this second write of the whole record (JR-3).
-        record.update({"pid": process.pid})
+        # is healed by this second write of the whole record (JR-3). Beside
+        # the pid, the leader's start mark as the system gives it (ORCH-1310):
+        # the stop compares it before any signal. Absent where the system
+        # does not tell, so an older record reads the same.
+        record.update({"pid": process.pid, "leader_start": _leader_start_now(process.pid)})
         try:
             _write_record(store, key, record)
         except ValueError:
@@ -847,8 +855,24 @@ def start(root: object, subject: str, caller, head: str | None = None,
                     )
                     continue
             # Row 5: a holder the record cannot resolve. Waited on; a stop
-            # buys another five seconds; then the refusal (D2, 5.2).
+            # buys another five seconds; then the refusal (D2, 5.2). Where
+            # the record's own group could not be held to be the product's,
+            # the refusal begins with the base's words and carries the
+            # sentence that says what a person does (ORCH-1310); the words
+            # for a record that names no holder stay the base's.
             if time.monotonic() - reference > _STARTING_WAIT:
+                if (
+                    record is not None
+                    and _may_signal(record.get("pid"))
+                    and not _products_group(
+                        record.get("pid"), record.get("leader_start"), lock_path
+                    )
+                ):
+                    return _refusal(
+                        "the product lock stays held: "
+                        + _held_sentence([str(lock_path)]),
+                        log_path,
+                    )
                 return _refusal(
                     "the product lock stays held: "
                     f"{lock_path} is held by a process the tool did not record",
@@ -864,9 +888,14 @@ def stop(root: object, caller, *, terminal: bool) -> tuple[dict, int]:
 
     With a caller marker it stops that caller's products. Without one it stops
     every product only from a terminal; from a tool call it stops nothing and
-    exits 1, naming the single-segment form that works (D16).
+    exits 1, naming the single-segment form that works (D16). A product whose
+    recorded group could not be held to be the product's is not signalled and
+    the answer says so in one sentence (ORCH-1310) - where other products were
+    stopped too, the answer lists them and the exit status still says the stop
+    did not finish; every other answer and exit is the base's.
     """
     root = root_of(root)
+    held: list[str] = []
     if caller is None:
         if not terminal:
             return {
@@ -875,13 +904,24 @@ def stop(root: object, caller, *, terminal: bool) -> tuple[dict, int]:
                 "error": "no caller marker: only a terminal stops every product; "
                 "run `vsdd -C <dir> env stop` as the whole command",
             }, 1
-        stopped = stop_products(root)
+        stopped = stop_products(root, held=held)
     else:
         stopped = stop_products(
             root,
             agent_id=caller.get("agent_id"),
             session_id=caller.get("session_id"),
+            held=held,
         )
+    if held:
+        # The mixed stop too (ORCH-1310): where a product was kept, the exit
+        # status says the stop did not finish and the answer carries the
+        # sentence beside whatever else was stopped.
+        answer = {
+            "ok": False,
+            "stopped": stopped,
+            "error": _held_message(held, len(stopped)),
+        }
+        return answer, 1
     if not stopped:
         return {"ok": False, "stopped": [], "error": "no product was stopped"}, 1
     return {"ok": True, "stopped": stopped}, 0

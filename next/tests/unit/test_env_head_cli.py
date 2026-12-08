@@ -43,11 +43,13 @@ SHIPPED_SCHEMA = ROOT / "plugins" / "vsdd-factory" / "schemas" / "env-result.sch
 
 requires_uv = pytest.mark.skipif(shutil.which("uv") is None, reason="uv is not installed")
 
-#: The seventeen keys of ``_product_record``, a literal.
+#: The eighteen keys of ``_product_record``, a literal: the base's seventeen
+#: and ``leader_start``, the start mark of the product's first process, which
+#: every start writes into the record since ORCH-1310 (co-final-product-229).
 PRODUCT_KEYS = {
     "v", "key", "kind", "command", "subject", "commit", "state", "created",
     "started", "finished", "pid", "nonce", "session_id", "agent_id", "port",
-    "url", "cwd",
+    "url", "cwd", "leader_start",
 }
 
 
@@ -79,7 +81,7 @@ def test_story_unchanged(tmp_path, patches, finish, home_calls_of):
     )
     record = json.loads(record_path.read_text(encoding="utf-8"))
     assert set(record) == PRODUCT_KEYS
-    assert len(record) == 17
+    assert len(record) == 18
     assert home_calls_of == []
 
 

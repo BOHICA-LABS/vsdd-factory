@@ -1,0 +1,192 @@
+[
+  {
+    "id": "co-final-product-229-ORCH-1310-K1a",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/jobs.py",
+    "old": "        return not isinstance(born, bool) and isinstance(born, int) and seen == born",
+    "new": "        return seen is not None",
+    "tests": [
+      "tests/unit/test_co_final_product_229_round.py::test_a_living_impostor_is_not_signalled"
+    ],
+    "why": "ORCH-1310: clause (a)'s mark comparison taken out of the one helper - a living process born at another time is admitted as the product's, and the impostor test's recorder records the TERM and KILL meant for the recorded group, turning it red"
+  },
+  {
+    "id": "co-final-product-229-ORCH-1310-K1a-ps",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/jobs.py",
+    "old": "        if not _PROC_ROOT.is_dir():\n            return _ps_start(pid)",
+    "new": "        if not _PROC_ROOT.is_dir():\n            return None",
+    "tests": [
+      "tests/unit/test_co_final_product_229_round.py::test_the_process_table_answers_where_proc_does_not"
+    ],
+    "why": "ORCH-1310: the process table's answer taken out of the start mark's read - where /proc itself is absent the mark reads as gone, clause (a) admits no live product, and the macOS-shape test's record born at the ps mark is no longer signalled, turning it red"
+  },
+  {
+    "id": "co-final-product-229-ORCH-1310-mixed",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/env.py",
+    "old": "    if held:\n        # The mixed stop too (ORCH-1310): where a product was kept, the exit\n        # status says the stop did not finish and the answer carries the\n        # sentence beside whatever else was stopped.\n        answer = {\n            \"ok\": False,\n            \"stopped\": stopped,\n            \"error\": _held_message(held, len(stopped)),\n        }\n        return answer, 1",
+    "new": "    if held and not stopped:\n        # The mixed stop too (ORCH-1310): where a product was kept, the exit\n        # status says the stop did not finish and the answer carries the\n        # sentence beside whatever else was stopped.\n        answer = {\n            \"ok\": False,\n            \"stopped\": stopped,\n            \"error\": _held_message(held, len(stopped)),\n        }\n        return answer, 1",
+    "tests": [
+      "tests/unit/test_co_final_product_229_round.py::test_a_stop_that_stops_one_and_leaves_one_carries_the_sentence"
+    ],
+    "why": "ORCH-1310: the sentence kept only where nothing was stopped - a stop that stopped one product and kept another answers ok true at exit 0 with no sentence, and the mixed-stop test's answer and exit turn red"
+  },
+  {
+    "id": "co-final-product-229-ORCH-1401-lsof",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/jobs.py",
+    "old": "        return _lsof_tells_the_group(pgid, lock_path)",
+    "new": "        return False",
+    "tests": [
+      "tests/unit/test_co_final_product_229_round.py::test_the_tool_tells_a_living_holder_of_the_recorded_group"
+    ],
+    "why": "ORCH-1401: clause (b)'s second source taken out where /proc itself does not exist - the tool's answer is no longer asked, a surviving group holding the lock admits nothing again, and the macOS-shape test's recorder records no TERM and no KILL, turning it red"
+  },
+  {
+    "id": "co-final-product-229-ORCH-1403-held-note",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/jobs.py",
+    "old": "        refused = _may_signal(pid) and not _terminate(\n            pid, grace, lock_path, record.get(\"leader_start\")\n        )\n        if _lock_held(lock_path):\n            if refused and held is not None:\n                held.append(str(lock_path))",
+    "new": "        if _may_signal(pid) and not _terminate(\n            pid, grace, lock_path, record.get(\"leader_start\")\n        ):\n            if held is not None:\n                held.append(str(lock_path))\n        if _lock_held(lock_path):",
+    "tests": [
+      "tests/unit/test_co_final_product_229_round.py::test_a_holder_that_frees_the_lock_inside_the_refusal_answers_exit_0"
+    ],
+    "why": "ORCH-1403: the lock's path noted before the look again - a holder that frees the lock inside _terminate's refusal leaves `held' naming a lock nothing holds, and the free-lock test's stop answers the sentence at exit 1 instead of exit 0, turning it red"
+  },
+  {
+    "id": "co-final-product-229-C2-1-locale-pin",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/jobs.py",
+    "old": "            timeout=_PS_TIMEOUT,\n            env={**os.environ, \"LC_ALL\": \"C\"},",
+    "new": "            timeout=_PS_TIMEOUT,\n            env=dict(os.environ),",
+    "tests": [
+      "tests/unit/test_co_final_product_229_round.py::test_the_process_table_answers_where_proc_does_not"
+    ],
+    "why": "C2-1: the process table's locale pin taken out of _ps_start - on a system whose locale names days and months otherwise the mark reads None, and the macOS-shape test's recorded env no longer carries LC_ALL=C, turning it red"
+  },
+  {
+    "id": "co-final-product-229-C2-1-plural-head",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/jobs.py",
+    "old": "        head = f\"{stopped} products were stopped\"",
+    "new": "        head = f\"{stopped} product was stopped\"",
+    "tests": [
+      "tests/unit/test_co_final_product_229_round.py::test_a_three_product_stop_reaches_the_plural_head"
+    ],
+    "why": "C2-1: the plural head of the mixed answer singularised - a stop that stopped two products and kept one answers '2 product was stopped', and the three-record test's error comparison turns red"
+  },
+  {
+    "id": "co-final-product-229-C2-1-mark-type",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/jobs.py",
+    "old": "        return not isinstance(born, bool) and isinstance(born, int) and seen == born",
+    "new": "        return seen == born",
+    "tests": [
+      "tests/unit/test_co_final_product_229_round.py::test_a_mark_of_another_type_is_not_admitted"
+    ],
+    "why": "C2-1: the mark's type clause taken out of clause (a) - a mark that holds the true value as a float or as a text is compared by equality alone and the float case is admitted, so the recorder records the TERM and KILL meant for the recorded group, turning the test red"
+  },
+  {
+    "id": "co-final-product-229-ORCH-1401-fd-field",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/jobs.py",
+    "old": "        elif line.startswith(\"f\") and current is not None:\n            pass  # one open descriptor of the holder above; its value unread\n",
+    "new": "        elif line.startswith(\"f\") and current is not None and False:\n            pass  # one open descriptor of the holder above; its value unread\n",
+    "tests": [
+      "tests/unit/test_co_final_product_229_round.py::test_the_tool_tells_a_living_holder_of_the_recorded_group"
+    ],
+    "why": "ORCH-1401's amendment: the reader refuses the fd field again - the answer the lsof macOS ships (4.91) always carries an f line, which then lands in the 'line the reader does not know' branch and refuses the whole answer, so the macOS-shape test's recorder records no TERM and no KILL, turning it red"
+  },
+  {
+    "id": "co-final-product-229-r2-C1-1-bounded-read",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/jobs.py",
+    "old": "                chunk = proc.stdout.read1(4096)\n",
+    "new": "                chunk = proc.stdout.read(4096)\n",
+    "tests": [
+      "tests/unit/test_co_final_product_229_round.py::test_the_tool_not_answering_admits_nothing"
+    ],
+    "why": "C1-1: the bounded read waits for the tool's end again - read(4096) blocks until the bound's worth of bytes or EOF, so the 'partial' shape's tool, which says one holder's lines and keeps its write end open, is waited on past its bound and the test's joined thread is still alive at the timeout, turning it red"
+  },
+  {
+    "id": "co-final-product-229-r2-C1-2-holder-lives",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/jobs.py",
+    "old": "    for holder, group in holders.items():\n        if group == pgid and _leader_start_now(holder) is not None:\n            return True\n",
+    "new": "    for holder, group in holders.items():\n        if group == pgid:\n            return True\n",
+    "tests": [
+      "tests/unit/test_co_final_product_229_round.py::test_the_tool_not_answering_admits_nothing"
+    ],
+    "why": "C1-2: the holder-lives question out of clause (b)'s second source - the tool's holder is taken for alive without the process table's answer, the 'nobody' shape (the tool names a holder of the recorded group that the table does not know) is admitted, and its recorder records the TERM and KILL, turning it red"
+  },
+  {
+    "id": "co-final-product-229-r2-C1-2-exit-status",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/jobs.py",
+    "old": "            if proc.wait() != 0:\n                return None\n",
+    "new": "            proc.wait()\n",
+    "tests": [
+      "tests/unit/test_co_final_product_229_round.py::test_the_tool_not_answering_admits_nothing"
+    ],
+    "why": "C1-2: the tool's exit status ignored - the 'fails-alive' shape answers a living holder's p, g and f lines behind a status of 1 and the holder is admitted, so its recorder records the TERM and KILL, turning it red"
+  },
+  {
+    "id": "co-final-product-229-r2-C1-2-unknown-line",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/jobs.py",
+    "old": "        else:\n            return None  # a line the reader does not know\n",
+    "new": "        else:\n            continue\n",
+    "tests": [
+      "tests/unit/test_co_final_product_229_round.py::test_the_tool_not_answering_admits_nothing"
+    ],
+    "why": "C1-2: an unknown line skipped instead of refused - the 'unknown' shape carries a living holder's lines spoiled by 'x1', the spoiler is passed over and the holder admitted, so its recorder records the TERM and KILL, turning it red"
+  },
+  {
+    "id": "co-final-product-229-r2-C1-2-g-without-p",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/jobs.py",
+    "old": "        elif line.startswith(\"g\") and line[1:].isdigit() and current is not None:\n",
+    "new": "        elif line.startswith(\"g\") and line[1:].isdigit():\n",
+    "tests": [
+      "tests/unit/test_co_final_product_229_round.py::test_the_tool_not_answering_admits_nothing"
+    ],
+    "why": "C1-2: a `g' line with no `p' line above it accepted - the 'floating-g' shape opens with g<recorded> and no holder above it, which is stored under a placeholder and then paired with the living holder's pid, so the recorded group is admitted and the recorder records the TERM and KILL, turning it red"
+  },
+  {
+    "id": "co-final-product-229-r2-C1-2-regular-file",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/jobs.py",
+    "old": "        if not S_ISREG(found.st_mode):\n            return False\n",
+    "new": "        if False and not S_ISREG(found.st_mode):\n            return False\n",
+    "tests": [
+      "tests/unit/test_co_final_product_229_round.py::test_a_lock_that_is_no_regular_file_never_starts_the_tool"
+    ],
+    "why": "C1-2: the regular-file test out of _members_holding - a lock path that is a directory reaches the tool, whose stand-in records the call and whose holder of the recorded group is admitted, so the recorder records the TERM and KILL, turning the test red"
+  },
+  {
+    "id": "co-final-product-229-r2-C1-2-p-digits",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/jobs.py",
+    "old": "        if line.startswith(\"p\") and line[1:].isdigit():\n",
+    "new": "        if line.startswith(\"p\"):\n",
+    "tests": [
+      "tests/unit/test_co_final_product_229_round.py::test_the_tool_not_answering_admits_nothing"
+    ],
+    "why": "C1-2: the p-digits test out of the reader - the 'letters' shape's 'pabc' line reaches int('abc') and the ValueError raises out of the stop, so the test errors instead of answering the sentence at exit 1, turning it red"
+  },
+  {
+    "id": "co-final-product-229-r2-C2-1-floating-f",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/jobs.py",
+    "old": "        elif line.startswith(\"f\") and current is not None:\n",
+    "new": "        elif line.startswith(\"f\"):\n",
+    "tests": [
+      "tests/unit/test_co_final_product_229_round.py::test_the_tool_not_answering_admits_nothing[floating-f]"
+    ],
+    "why": "co-final-product-229-r2-C2-1: a descriptor line with no holder above it is a line the reader does not know - taken anywhere, the answer behind it names a living holder of the recorded group, the group is admitted and the recorder records the TERM and the KILL"
+  },
+  {
+    "id": "co-final-product-229-r2-C2-2-seconds-between-chunks",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/jobs.py",
+    "old": "                if left <= 0:\n                    proc.kill()  # past the seconds bound: not a known answer\n                    return None\n",
+    "new": "                if left <= 0:\n                    left = 0.0\n",
+    "tests": [
+      "tests/unit/test_co_final_product_229_round.py::test_the_tool_not_answering_admits_nothing[endless]"
+    ],
+    "why": "co-final-product-229-r2-C2-2, its second part: the seconds bound asked between two chunks - without it an answer that never falls silent is read for ever (the select is always ready and never times out), and the stop waits on the tool past its bound"
+  },
+  {
+    "id": "co-final-product-229-ORCH-1310-record-keys",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/env.py",
+    "old": "        record.update({\"pid\": process.pid, \"leader_start\": _leader_start_now(process.pid)})\n",
+    "new": "        record.update({\"pid\": process.pid})\n",
+    "tests": [
+      "tests/unit/test_env_head_cli.py::test_story_unchanged"
+    ],
+    "why": "ORCH-1310, a landed test the unit's rounds missed: the row-1 test of the env start pins the product record's keys - eighteen with the start mark a start writes; a start that writes no mark leaves the base's seventeen and the test's key set and count turn red"
+  }
+]

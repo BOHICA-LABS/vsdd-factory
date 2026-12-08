@@ -41,6 +41,7 @@ import importlib
 import json
 import os
 import re
+import selectors
 import shutil
 import signal
 import subprocess
@@ -51,6 +52,7 @@ import traceback
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
+from stat import S_ISREG
 
 from ..config import Config, ConfigError
 from ..config import load as _load_config
@@ -497,6 +499,292 @@ def _may_signal(pid: object) -> bool:
     return True
 
 
+#: Where the process table lives. Absent on macOS, where the start mark is
+#: read from the process table instead (``_ps_start``).
+_PROC_ROOT = Path("/proc")
+#: The process table's start line, the mark's macOS source: the same read
+#: ``_leader_begun_near`` makes of it already.
+_PS_BIN = "/bin/ps"
+_PS_TIMEOUT = 5.0
+#: The base system's own tool that tells who holds a file open, named by its
+#: absolute path: clause (b)'s second source, asked only where ``/proc``
+#: itself does not exist (macOS) and never on a system with ``/proc``
+#: (ORCH-1401).
+_LSOF_BIN = "/usr/sbin/lsof"
+#: The tool's two bounds (ORCH-1401): its standard output is read within
+#: 5 seconds and no further than 1 MiB. Past either bound, or where the tool
+#: is absent, fails or prints a line the reader does not know, clause (b)
+#: admits nothing.
+_LSOF_TIMEOUT = 5.0
+_LSOF_MAX_BYTES = 1_048_576
+
+
+def _ps_start(pid: int) -> int | None:
+    """The start mark of a live process from the process table, epoch seconds.
+
+    The mark's source where ``/proc`` itself does not exist (macOS): the
+    ``/bin/ps -o lstart=`` line under ``LC_ALL=C``, taken as local time and
+    returned as integer epoch seconds - the very source the record's mark
+    was written from on such a system, so one system writes and compares
+    with one source (ORCH-1310). ``None`` where the process is gone or the
+    table does not tell.
+    """
+    try:
+        run = subprocess.run(
+            [_PS_BIN, "-o", "lstart=", "-p", str(pid)],
+            capture_output=True,
+            text=True,
+            timeout=_PS_TIMEOUT,
+            env={**os.environ, "LC_ALL": "C"},
+            check=False,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return None
+    text = (run.stdout or "").strip()
+    if not text:
+        return None
+    try:
+        return int(time.mktime(time.strptime(text, "%a %b %d %H:%M:%S %Y")))
+    except ValueError:
+        return None
+
+
+def _leader_start_now(pid: int) -> int | None:
+    """The start mark of a live process, as the system gives it (ORCH-1310).
+
+    Linux reads ``/proc/<pid>/stat`` field 22: clock ticks after the boot,
+    fixed when the process was born and never rewritten while it lives -
+    steady across a leader that daemonizes, and exact where the ``ps``/
+    wall-clock pair of ``_leader_begun_near`` holds a five-second window.
+    Where ``/proc`` itself does not exist (macOS; not where only the pid is
+    gone), the process table answers through ``_ps_start``, epoch seconds -
+    the source the record's mark was written from there. ``None`` where the
+    system does not tell: no process with the id, or the table silent, in
+    which case clause (a) of ``_products_group`` admits nothing.
+    """
+    try:
+        stat = _PROC_ROOT.joinpath(str(pid), "stat").read_text(
+            encoding="utf-8", errors="replace"
+        )
+    except OSError:
+        if not _PROC_ROOT.is_dir():
+            return _ps_start(pid)  # no /proc at all: the process table answers
+        return None
+    after = stat.rpartition(")")[2].split()
+    if len(after) < 20:
+        return None
+    try:
+        return int(after[19])
+    except ValueError:
+        return None
+
+
+def _members_holding(pgid: int, lock_path: Path) -> bool:
+    """True when a living member of the recorded group holds the lock open.
+
+    The group's members are read from ``/proc/<pid>/stat`` field 5 and each
+    member's open descriptors from ``/proc/<pid>/fd``, matched against the
+    lock file by device and inode - the steady read for a lock taken on an
+    inherited descriptor, which ``/proc/locks`` credits only to the process
+    that made the ``flock`` call (measured 2026-12-07: a child holding its
+    parent's lock descriptor shows in the child's ``fd`` list while
+    ``/proc/locks`` names the parent alone). Where ``/proc`` itself does not
+    exist (macOS) the read is told by the system's own ``lsof`` instead
+    (``_lsof_tells_the_group``, ORCH-1401). False where the system does not
+    tell - the lock gone, a member unreadable, the tool silent - so clause
+    (b) of ``_products_group`` admits nothing there.
+    """
+    try:
+        found = os.stat(lock_path)
+    except OSError:
+        return False
+    if not _PROC_ROOT.is_dir():
+        # No /proc at all (macOS): clause (b) is told by the system's own
+        # lsof, and only for a regular file - the tool is asked for a path,
+        # never a pattern (ORCH-1401).
+        if not S_ISREG(found.st_mode):
+            return False
+        return _lsof_tells_the_group(pgid, lock_path)
+    wanted = (found.st_dev, found.st_ino)
+    try:
+        names = os.listdir(_PROC_ROOT)
+    except OSError:
+        return False
+    for name in names:
+        if not name.isdigit():
+            continue
+        try:
+            after = (
+                Path(f"/proc/{name}/stat").read_text(encoding="utf-8", errors="replace")
+                .rpartition(")")[2]
+                .split()
+            )
+            if len(after) < 3 or int(after[2]) != pgid:
+                continue
+        except (OSError, ValueError):
+            continue
+        descriptors = Path(f"/proc/{name}/fd")
+        try:
+            entries = os.listdir(descriptors)
+        except OSError:
+            continue
+        for entry in entries:
+            try:
+                open_stat = os.stat(descriptors / entry)
+            except OSError:
+                continue
+            if (open_stat.st_dev, open_stat.st_ino) == wanted:
+                return True
+    return False
+
+
+def _lsof_holders(lock_path: Path) -> dict[int, int] | None:
+    """The lock file's holders as the system's own ``lsof`` tells them.
+
+    Started with no shell, by its absolute path, under ``LC_ALL=C``, with the
+    lock's path as the ONE argument behind ``--`` (never a pattern) and
+    ``-f`` before it, so the name is taken as a simple file; the machine
+    form ``-F pgf`` asks the file descriptor field as well, which the
+    ``lsof`` macOS ships (4.91) always prints, so that asking it makes old
+    and new revisions answer alike: one ``p<pid>`` line per holder, the
+    holder's ``g<pgid>`` line under it, then one ``f<fd>`` line per open
+    descriptor of that holder, whose value the reader does not read.
+    Read through a bounded reader: at most ``_LSOF_MAX_BYTES`` bytes of
+    standard output within ``_LSOF_TIMEOUT`` seconds - each chunk taken
+    with ``read1``, so the seconds bound is checked between chunks and a
+    tool that says part of its answer and then holds its peace is still
+    refused at the bound - standard output alone. ``None`` wherever the
+    answer is not exactly that - the tool absent, failed (a non-zero
+    status), timed out, past the byte bound, or a line the reader does not
+    know (an ``f`` line with no holder above it among them) - and clause
+    (b) then admits nothing (ORCH-1401).
+    """
+    try:
+        proc = subprocess.Popen(
+            [_LSOF_BIN, "-F", "pgf", "-f", "--", str(lock_path)],
+            stdout=subprocess.PIPE,
+            stderr=subprocess.DEVNULL,
+            env={**os.environ, "LC_ALL": "C"},
+        )
+    except OSError:
+        return None
+    out = bytearray()
+    with proc:
+        try:
+            watcher = selectors.DefaultSelector()
+            watcher.register(proc.stdout, selectors.EVENT_READ)
+        except OSError:
+            return None
+        try:
+            end = time.monotonic() + _LSOF_TIMEOUT
+            while True:
+                left = end - time.monotonic()
+                if left <= 0:
+                    proc.kill()  # past the seconds bound: not a known answer
+                    return None
+                if not watcher.select(left):
+                    proc.kill()
+                    return None
+                chunk = proc.stdout.read1(4096)
+                if not chunk:
+                    break
+                out.extend(chunk)
+                if len(out) > _LSOF_MAX_BYTES:
+                    proc.kill()  # past the bytes bound: not a known answer
+                    return None
+            if proc.wait() != 0:
+                return None
+        finally:
+            watcher.close()
+    holders: dict[int, int] = {}
+    current: int | None = None
+    for line in bytes(out).decode("ascii", errors="replace").splitlines():
+        if line.startswith("p") and line[1:].isdigit():
+            current = int(line[1:])
+        elif line.startswith("g") and line[1:].isdigit() and current is not None:
+            holders[current] = int(line[1:])
+        elif line.startswith("f") and current is not None:
+            pass  # one open descriptor of the holder above; its value unread
+        else:
+            return None  # a line the reader does not know
+    return holders
+
+
+def _lsof_tells_the_group(pgid: int, lock_path: Path) -> bool:
+    """Clause (b)'s second source where ``/proc`` itself does not exist.
+
+    The lock file's holders are asked of the system's own ``lsof``
+    (``_lsof_holders``): the recorded group is held to be the product's
+    where one holder's process group is the recorded id and that holder
+    still lives, asked of the process table as clause (a) asks. Wherever the
+    tool does not answer, nothing is admitted (ORCH-1401). Never started on
+    a system with ``/proc``.
+    """
+    holders = _lsof_holders(lock_path)
+    if not holders:
+        return False  # absent, failed, timed out or unclear: nothing admitted
+    for holder, group in holders.items():
+        if group == pgid and _leader_start_now(holder) is not None:
+            return True
+    return False
+
+
+def _products_group(pid: object, born: object, lock_path: Path) -> bool:
+    """True when a recorded group id is held to be the product's (ORCH-1310).
+
+    One rule with one home, beside ORCH-1138's ``_may_signal``, asked by
+    every signal this module delivers to an id read from a record:
+    ``stop_products`` with ``_terminate`` (which asks again between its TERM
+    and its KILL) and the worker-gone branch's stop of a recorded orphan in
+    ``attach``; the start loop's answer asks it only to speak, never to
+    signal. Held to be the product's where (a) a process with the recorded
+    id lives and its start mark, as the system gives it, equals the mark the
+    record holds - written at the product's start - or where (b) no process
+    with the recorded id lives and a living member of the recorded group
+    holds the product's lock file open, where the system tells it. A record
+    without a mark is admitted by (b) alone. In every other case - a living
+    impostor, an escaped holder, an empty group, a mark the system cannot
+    read - False: nothing is signalled, the record stays and the product is
+    not reported stopped.
+    """
+    if not _may_signal(pid):
+        return False
+    seen = _leader_start_now(pid)
+    if seen is not None:
+        return not isinstance(born, bool) and isinstance(born, int) and seen == born
+    return _members_holding(pid, lock_path)
+
+
+def _held_sentence(locks: list[str]) -> str:
+    """The sentence owed when a kept product's group could not be told.
+
+    Says that a process of the product still holds its lock, that its group
+    could not be told from the record, and what a person does (ends it by
+    hand), with the lock's path (ORCH-1310)."""
+    shown = ", ".join(sorted(set(locks)))
+    return (
+        "a process of the product still holds its lock "
+        f"at {shown} but its process group could not be told from the record; "
+        "end it by hand"
+    )
+
+
+def _held_message(locks: list[str], stopped: int = 0) -> str:
+    """The sentence with its head: what was stopped, then the sentence.
+
+    Where nothing at all was stopped the head is the base's ``no product was
+    stopped``; where other products were stopped and one was kept, the head
+    says how many, and the caller's exit status says the stop did not finish
+    (ORCH-1310's mixed stop)."""
+    if not stopped:
+        head = "no product was stopped"
+    elif stopped == 1:
+        head = "1 product was stopped"
+    else:
+        head = f"{stopped} products were stopped"
+    return f"{head}: {_held_sentence(locks)}"
+
+
 def _emit(root: Path, session_id: str | None, type_: str, **fields) -> None:
     """Write one event when a session id is known; the writer requires one (D21)."""
     if not session_id:
@@ -857,7 +1145,15 @@ def worker_main(payload: dict) -> None:
         """Record the running command's process group and when it began, so a
         lost worker's orphaned group can be identified at the next attach."""
         current = _read_json(record_path) or {}
-        current.update({"command_pgid": pgid, "command_started": _now()})
+        current.update(
+            {
+                "command_pgid": pgid,
+                "command_started": _now(),
+                # The leader's start mark, as the system gives it (ORCH-1310):
+                # the stop of the recorded orphan asks it of _products_group.
+                "leader_start": _leader_start_now(pgid),
+            }
+        )
         try:
             _write_record(store, key, current)
         except (OSError, ValueError):
@@ -1213,9 +1509,16 @@ def attach(root: object, spec: JobSpec, *, wait: int | None = None, retry: str) 
                         # the group number itself honest: a number reused after
                         # the old group exited or a reboot names a leader born
                         # far from the record's time and is not signalled
-                        # (S3R-jobs-C1-1).
+                        # (S3R-jobs-C1-1). The same orphan kill is then held to
+                        # the one rule of ORCH-1310: the recorded group id is
+                        # signalled only where _products_group holds the group
+                        # to be this record's - the leader born at the mark the
+                        # record carries, or, the leader gone, a living member
+                        # of the group holding this cmd lock open.
                         begun = record.get("command_started") or record.get("started")
-                        if _leader_begun_near(orphan, begun):
+                        if _leader_begun_near(orphan, begun) and _products_group(
+                            orphan, record.get("leader_start"), store / f"{key}.cmd.lock"
+                        ):
                             try:
                                 os.killpg(orphan, signal.SIGKILL)
                             except OSError:
@@ -1523,6 +1826,7 @@ def stop_products(
     nonce: str | None = None,
     grace: float = 5.0,
     own_settle: bool = False,
+    held: list[str] | None = None,
 ) -> list[dict]:
     """Stop matching products; return ``{subject, port, pid}`` for each one stopped.
 
@@ -1538,6 +1842,11 @@ def stop_products(
     after the KILL keeps its record and is not reported, so its port stays
     taken. The lock file is removed only after it has been taken, so a live
     holder is never made invisible. Never raises for a process that is gone.
+
+    A matching record whose recorded group could not be held to be the
+    product's is left wholly alone (ORCH-1310): nothing is signalled and the
+    record stays; when ``held`` is given, the lock's path is appended there
+    so the caller's answer can say what a person does.
     """
     root = root_of(root)
     store = store_of(root)
@@ -1566,12 +1875,18 @@ def stop_products(
             if _lock_held(store / f"{key}.settle.lock"):
                 continue
         pid = record.get("pid")
-        if _may_signal(pid):
-            # A record whose pid names no product (1 or less, a bool, a str,
-            # a float, None, the caller's own group or pid) is left as it is:
-            # the lock read below keeps it and nothing is reported stopped.
-            _terminate(pid, grace, lock_path)
+        # _terminate answers False where the record holds nothing that says
+        # the group is the product's (ORCH-1310): nothing was signalled. The
+        # lock is asked again just below; its path is noted in ``held`` only
+        # where that look still finds it held (ORCH-1403) - a holder that
+        # let the lock go inside the refusal was ending by itself, and the
+        # stop reports it stopped instead of keeping a sentence about it.
+        refused = _may_signal(pid) and not _terminate(
+            pid, grace, lock_path, record.get("leader_start")
+        )
         if _lock_held(lock_path):
+            if refused and held is not None:
+                held.append(str(lock_path))
             # Something in the product's chain outlived the KILL (it escaped
             # its process group): its record stays and it is not reported
             # stopped, or its port would be handed out while it listens.
@@ -1591,14 +1906,20 @@ def stop_products(
     return stopped
 
 
-def _terminate(pid: int, grace: float, lock_path: Path) -> None:
+def _terminate(pid: int, grace: float, lock_path: Path, born: object = None) -> bool:
     """TERM the process group, wait up to ``grace`` for the lock, then KILL,
     and poll a bounded while longer for the teardown the KILL began
     (WR-observe-F2-2): a group not yet torn down when the one fixed look ran
     went unreported and kept its record, which the next stop then deleted
-    unreported."""
+    unreported. The recorded group is signalled only where
+    ``_products_group`` holds it to be the product's, asked at the TERM and
+    again directly before the KILL (ORCH-1310). False when nothing was sent
+    because the record holds nothing that says the group is the product's;
+    True otherwise."""
     if not _may_signal(pid):
-        return  # a record that names no product: never signalled (ORCH-1138)
+        return True  # a record that names no product: never signalled (ORCH-1138)
+    if not _products_group(pid, born, lock_path):
+        return False  # the record does not say the group is the product's (ORCH-1310)
     try:
         os.killpg(pid, signal.SIGTERM)
     except (OSError, ProcessLookupError):
@@ -1606,8 +1927,13 @@ def _terminate(pid: int, grace: float, lock_path: Path) -> None:
     deadline = time.monotonic() + max(grace, 0.0)
     while time.monotonic() < deadline:
         if not _lock_held(lock_path):
-            return
+            return True
         time.sleep(min(0.1, max(deadline - time.monotonic(), 0.01)))
+    if not _products_group(pid, born, lock_path):
+        # The TERM stood and the id changed hands before the KILL: the record's
+        # mark no longer names the process that lives now, so nothing more is
+        # sent (ORCH-1310).
+        return True
     try:
         os.killpg(pid, signal.SIGKILL)
     except (OSError, ProcessLookupError):
@@ -1615,8 +1941,9 @@ def _terminate(pid: int, grace: float, lock_path: Path) -> None:
     deadline = time.monotonic() + AFTER_KILL_WAIT
     while time.monotonic() < deadline:
         if not _lock_held(lock_path):
-            return
+            return True
         time.sleep(min(0.1, max(deadline - time.monotonic(), 0.01)))
+    return True
 
 
 def _delete_key(store: Path, key: str) -> None:

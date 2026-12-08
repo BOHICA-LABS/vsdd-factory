@@ -1,0 +1,32 @@
+[
+  {
+    "id": "co-final-product-229-r2-C1-1",
+    "origin": "co-final-product-229-r2, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/jobs.py",
+    "problem": "Caused by the fix of ORCH-1401. The seconds bound of gates/jobs.py::_lsof_holders does not hold once the tool has printed part of its answer. The loop selects on proc.stdout and then calls proc.stdout.read(4096), and proc.stdout is a BufferedReader, which keeps reading until it has 4096 bytes or reaches EOF. A tool that prints a few lines and then stalls holds the stop until the tool itself ends. Measured in an export of the mark a34576d3 (no-/proc stand-in, stand-in tool): a tool that prints nothing and sleeps 9 s is refused at 5.01 s, as bounded. A tool that prints 'p<holder>\\ng<recorded>\\n' and then sleeps 9 s is refused only at 9.00 s, its own end. The test's 'hangs' shape prints nothing, so it never reaches this case.",
+    "proposed_resolution": "In _lsof_holders, read what select says is there: os.read(proc.stdout.fileno(), 4096), or proc.stdout.read1(4096), in place of proc.stdout.read(4096), so the time left is checked between chunks. In test_the_tool_not_answering_admits_nothing, add a shape whose stand-in writes one holder line and keeps its write end open. With _LSOF_TIMEOUT at 0.2, the stop must answer the refusal with nothing signalled, and must do so within a bound the test measures: run the stop in a thread and join it with a timeout, so a regression reads red and does not hang. Add a break row that puts back .read(4096); its test is the new shape.",
+    "packages": ["E1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-229-r2-C1-2",
+    "origin": "co-final-product-229-r2, confirmation",
+    "severity": "major",
+    "where": "next/tests/unit/test_co_final_product_229_round.py",
+    "problem": "Caused by the fix of ORCH-1401. Several of the reader's ruled refusals are guards that no test fails for. Each break below was laid into an export of the mark a34576d3 and the round file's tool tests (-k tool) were run through the queue; each still read '9 passed'. (1) The holder-lives question taken out of _lsof_tells_the_group ('if group == pgid:'): the 'gone' case of test_the_tool_not_answering_admits_nothing makes the process table answer for the RECORDED LEADER (_ps_answers_only_for(monkeypatch, SOUND_ID)), so clause (a) sees a living leader with a record mark of None and refuses before the lsof branch is reached. The case passes for a reason that is not the one it names. (2) The exit status ignored ('proc.wait()' in place of 'if proc.wait() != 0: return None'): the 'fails' shape prints nothing, so an empty holder map refuses anyway. (3) An unknown line skipped ('continue' in place of 'return None'). (4) A g line with no p line above it accepted (the 'current is not None' test taken out): the 'nonsense' answer 'g7\\np9' refuses either way, because 7 is not the recorded id. (5) The regular-file test taken out of _members_holding: the whole round file still passes (32 passed). (6) The p line's digit test taken out: no case feeds a p line with letters, and under that break such a line would raise ValueError out of the stop.",
+    "proposed_resolution": "Tests and table alone, in test_co_final_product_229_round.py and co_final_product_229_breaks.json, under the recorder with the no-/proc stand-in. (1) A 'gone' case where the process table answers for nobody (the leader gone, the tool naming a holder of the recorded group that ps does not know): nothing signalled, the sentence, exit 1. (2) Exit status 1 with a living holder's p and g lines on standard output: nothing. (3) A living holder's lines followed by an unknown line (for example 'x1'): nothing. (4) 'g<recorded>' before any p line, followed by a living holder of another group: nothing. (5) A lock path that is a FIFO or a directory: the tool stand-in records no call. (6) 'pabc' followed by 'g<recorded>': nothing, and no exception. Add one break row for each guard: each of the six breaks above, its test the new case. Build these cases on the reader as it stands after the fix of ORCH-1401, so they hold the f-line grammar too.",
+    "packages": ["E1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-229-r2-C1-3",
+    "origin": "co-final-product-229-r2, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/co_final_product_208_breaks.json",
+    "problem": "Caused by this pass (the reviewer's second point on the repair of ORCH-1389). The 'why' of the new row co-final-product-208-ORCH-1389-probe says that 'the repair's own two tests stay green under it'. That is not so. Measured in an export of the mark a34576d3, with the row laid in by hand: tests/unit/test_co_final_product_208_round.py::test_stop_group_asks_the_sound_pid_as_the_base_does FAILS. Where os.waitid exists, _still_ours answers False for an id that is not this process's child, so the gated KILL is skipped. The row is held by its own named test, test_stop_group_still_kills_when_the_probe_says_the_leader_gone. Only the sentence of the record is wrong.",
+    "proposed_resolution": "Words alone. Change the row's 'why' to say what was measured: under the gate, the new case and test_stop_group_asks_the_sound_pid_as_the_base_does (the waitid path) turn red, and test_stop_group_sends_the_same_two_where_waitid_is_missing stays green. Its 'old', 'new' and 'tests' stay as they are. Run the 208 table whole (7 held).",
+    "packages": ["E1"],
+    "on_slice_path": false
+  }
+]

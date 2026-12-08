@@ -1,0 +1,32 @@
+[
+  {
+    "id": "co-final-product-229-C1-1",
+    "origin": "co-final-product-229, confirmation",
+    "severity": "major",
+    "where": "next/tests/unit/test_env.py, next/tests/unit/test_jobs_rest_loop.py, next/tests/unit/test_jobs_rest_stress.py, next/tests/hooks/test_session_rules_lifecycle.py (turned red by next/plugins/vsdd-factory/py/vsdd/gates/jobs.py::_products_group under K2 and the start loop's new row-5 sentence)",
+    "problem": "CAUSED BY THE FIX: eight landed tests are red at the mark dc8e5990, each run alone through the queue, and green at the base b7163bf9. tests/unit/test_env.py::test_stop_polls_for_the_teardown_after_the_kill, ::test_stop_products_leave_a_starting_record_and_a_held_lock_alone, ::test_stop_products_stops_a_stale_starting_record; tests/unit/test_jobs_rest_loop.py::test_lock_stays_held, ::test_unusable_holder, ::test_stop_matches_nonce; tests/unit/test_jobs_rest_stress.py::test_one_product_behind_a_dead_settlers_orphan; tests/hooks/test_session_rules_lifecycle.py::test_product_stop. Causes: (i) six tests hand-write a product record without leader_start whose pid is a live child of the test, so K2 refuses a live leader with no mark (stopped [] where the test expects the product, or 'product lock stays held' replaced by the sentence); (ii) test_stop_polls_for_the_teardown_after_the_kill gives a dead pid (999999) with _lock_held stood in, so clause (b) finds no member and nothing is sent where the test expects TERM and KILL; (iii) the shape 'group-gone' of test_unusable_holder (state running, pid 999999, the lock held by an unrecorded holder) now answers the ruling's sentence where the test asserts 'product lock stays held'. The fixer's account names none of them. Its pytest line holds none of these files, and K5's bound ('every stop of a product ... started by the tests' own harness answers as on the base') was not measured against them. The files are not on the round's lines. The unit is not done while they are red (checklist, Done: every check passes in its tree), and the full check of the landing commit is red on them. Others may sit in files the confirmer did not run.",
+    "proposed_resolution": "The orchestrating session gives the next pass hunks in the four files. Each record whose pid is a live child gains \"leader_start\": jobs._leader_start_now(<child>.pid), read after the child is spawned: the record a real start writes. Measured in an export of the mark with that one key added: test_product_stop, test_one_product_behind_a_dead_settlers_orphan, test_lock_stays_held and test_stop_matches_nonce pass with every assertion whole. test_env.py's two live-holder tests take the same key. test_stop_polls_for_the_teardown_after_the_kill stands jobs._products_group in as admitting, as round 208's tests stand _leader_start_now in. For test_unusable_holder, either the start's held refusal in gates/env.py::start begins with the base's words 'the product lock stays held: ' before the ruling's sentence, so that the landed assertion holds unchanged, or the orchestrating session rules that assertion wrong for that one shape. Then run the four files whole and the full check before the seal.",
+    "packages": ["E1"],
+    "on_slice_path": true
+  },
+  {
+    "id": "co-final-product-229-C1-2",
+    "origin": "co-final-product-229, confirmation",
+    "severity": "major",
+    "where": "next/tests/unit/co_final_product_208_breaks.json",
+    "problem": "CAUSED BY THE FIX: the re-anchored row co-final-product-208-B2 holds only by a crash. Its `new` drops the line `begun = record.get(\"command_started\") or record.get(\"started\")` that its `old` carries, so the broken attach raises NameError: name 'begun' is not defined (jobs.py:1344) on the four ids that pass the stripped shield (1, True, the caller's group, the caller's pid). Applied in a clone of the last mark: 4 failed, all `NameError: name 'begun' is not defined`, none on the test's assertion. A row that turns its test red by a NameError measures nothing about the guard. Round 208's B2 held by the assertion at the base, so this is the regression of a row an earlier pass confirmed. The fixer's account says the tool holds all five.",
+    "proposed_resolution": "In row co-final-product-208-B2, keep the line `                        begun = record.get(\"command_started\") or record.get(\"started\")\\n` in `new` before `if _leader_begun_near(orphan, begun):`, with id, why and tests unchanged. Measured in an export of the mark with that line kept: test_attach_kills_nothing_for_a_recorded_group_that_names_no_product is red on 4 ids by its own assertion (AssertionError: [('killpg', 1, SIGKILL)] and so on). Then run the table whole with the breaks tool.",
+    "packages": ["E1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-229-C1-3",
+    "origin": "co-final-product-229, confirmation",
+    "severity": "minor",
+    "where": "rewrite/findings/outcomes/co-final-product-229.json",
+    "problem": "CAUSED BY THE FIX: the outcome record misstates the tree in two places. Of the orphan stop it says that in cell (i), 'leader gone, a member of the group holds the cmd lock', 'the helper admits through (b), KILL sent'. But attach sends the KILL only where `_leader_begun_near(orphan, begun) and _products_group(...)`, and _leader_begun_near answers False for a gone leader, so nothing is sent in that cell, as the rider's K5 asks. It also says round 208's table 'holds all five', where B2 holds by a NameError (co-final-product-229-C1-2). A fork takes this round's report from that record.",
+    "proposed_resolution": "The next outcome record of co-final-product-229 states cell (i) as 'nothing is sent: the base's check refuses a gone leader, and the stop asks both checks'. It states B2's hold only after its row is corrected and run whole.",
+    "packages": ["E1"],
+    "on_slice_path": false
+  }
+]
