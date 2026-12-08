@@ -8879,3 +8879,42 @@ co-final-product-321  own  next/tests/unit/co_final_product_321_breaks.json
 co-final-product-321  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/outcome.py
 co-final-product-321  hunk next/tests/unit/test_co_final_product_105_round.py
 co-final-product-321  hunk next/tests/unit/co_final_product_105_breaks.json
+
+# Path lines owed by co-final-product-299 (the report's fork, 2026-12-08), in add_paths.py's form: python3 -B U/.orch/add_paths.py 3 U/.orch/co-final-product-299-join/paths-owed-at-the-report.txt
+# TWENTY FILES STAND OUTSIDE THE UNIT'S LINES (unit.sh scope). They are of three kinds; the lines below are owed only under way (a) of (Q1) of the proposed entry (the claim's third value `open` kept); under way (b) the first two kinds go back to the base and only the third kind's two lines are owed.
+# KIND 1, THE CLAIM'S THIRD VALUE AND ITS GENERATED COPIES (the second pass, for co-final-product-299-C1-2): the shipped schema gained `open`; tools/build.py stamps it as S_CLAIM into the shared prelude, the twelve scripts and the three toys (one line each); the adversary's agent file names the value; one fixture. co-final-product-270 (third pass at work) holds the prelude and the scripts in other lines: the joins settle the stamped line by tools/build.py.
+co-final-product-299  hunk next/plugins/vsdd-factory/schemas/claim.schema.json
+co-final-product-299  hunk next/workflow-lib/prelude.js
+co-final-product-299  hunk next/plugins/vsdd-factory/workflows/discover.js
+co-final-product-299  hunk next/plugins/vsdd-factory/workflows/feature.js
+co-final-product-299  hunk next/plugins/vsdd-factory/workflows/ingest.js
+co-final-product-299  hunk next/plugins/vsdd-factory/workflows/maintain.js
+co-final-product-299  hunk next/plugins/vsdd-factory/workflows/multi.js
+co-final-product-299  hunk next/plugins/vsdd-factory/workflows/plan.js
+co-final-product-299  hunk next/plugins/vsdd-factory/workflows/release.js
+co-final-product-299  hunk next/plugins/vsdd-factory/workflows/spec.js
+co-final-product-299  hunk next/plugins/vsdd-factory/workflows/spike.js
+co-final-product-299  hunk next/plugins/vsdd-factory/workflows/story.js
+co-final-product-299  hunk next/plugins/vsdd-factory/workflows/wave.js
+co-final-product-299  hunk next/tests/workflows/toys/toy-build.js
+co-final-product-299  hunk next/tests/workflows/toys/toy-story.js
+co-final-product-299  hunk next/tests/workflows/toys/toy-verdict.js
+co-final-product-299  hunk next/plugins/vsdd-factory/agents/adversary.md
+co-final-product-299  own  next/tests/unit/fixtures/schemas/claim/valid_open.json
+# KIND 2 (the pass, for co-final-product-299-C2-3): the spec's whole example of the adversary's file.
+co-final-product-299  hunk rewrite/spec/topics/agent-file.md
+# KIND 3, OWED UNDER EITHER WAY (the first pass): the landed node case v11's one-of-two assertion, which pinned the defect (R1) removes, and three landed rows anchored again, `old` and `new` alone (nobody else holds either file).
+co-final-product-299  hunk next/tests/workflows/verify.test.mjs
+co-final-product-299  hunk next/tests/unit/wf_verify_breaks.json
+# KIND 4, OWED ONLY UNDER WAY (a) OF (Q5) (the pass): the landed pin of ORCH-626's second round, which the unit's new verify.py::units turns red (nobody holds the file).
+co-final-product-299  hunk next/tests/unit/test_hand_commits_items.py
+
+# The round co-final-product-161 (2026-12-08; a last round of the close-out, cut from the stack's top): what the record left to the close-out in product files and their tests: two method texts on the path of a real ingest and of a project with flags on, the copy reader of the launch record, the lint of the test plugins, and the entries their holders have freed.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+# BUT, RULED BESIDE A UNIT AT WORK (CLL_BESIDE): co-final-product-285: this round changes next/plugins/vsdd-factory/py/vsdd/state/decisions.py in the lines its notes name and no other; whichever is joined second is replayed over the other.
+co-final-product-161  own  rewrite/findings/outcomes/co-final-product-161*.json
+co-final-product-161  own  next/tests/unit/test_co_final_product_161_round.py
+co-final-product-161  own  next/tests/unit/co_final_product_161_breaks.json
+co-final-product-161  hunk next/plugins/vsdd-factory/py/vsdd/state/decisions.py
+co-final-product-161  hunk rewrite/spec/topics/decisions.md
+co-final-product-161  hunk rewrite/spec/topics/verdicts.md
