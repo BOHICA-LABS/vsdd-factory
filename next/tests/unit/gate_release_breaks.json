@@ -145,5 +145,15 @@
       "tests/unit/test_fix_gate_release_shapes.py::test_sources_name_the_shared_home"
     ],
     "why": "The duplicate 'thresholds' entry back in the module's __all__ is the leftover the shape test watches (fix-gate-release-C1-2)."
+  },
+  {
+    "id": "wr-hub-gates-2-part-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py",
+    "old": "    return hand_stamp(hand, _finish(root, cycle, route, run, head, base,\n                                    output, selected, only, site,\n                                    part=cycle_for_subject))",
+    "new": "    return hand_stamp(hand, _finish(root, cycle, route, run, head, base,\n                                    output, selected, only, site))",
+    "tests": [
+      "tests/unit/test_hub_gates.py::test_release_q4_sub_record_under_the_member"
+    ],
+    "why": "the part argument of the command's _finish dropped: _ensure_q4 reads the record under the bare cycle's name, finds none, and a member's --only call writes no Q4 sub-record under the member's own subject (widen-hand-commits-r3-C1-2, the widening's WR-hub-gates-2)"
   }
 ]

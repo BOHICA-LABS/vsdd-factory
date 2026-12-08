@@ -10,15 +10,18 @@ failure lines word for word.
 Measured on the base c669c2943b2c927aebaf2655ae4e79d1dcf617e4 on
 2026-12-05: L1 to L6 failed with ``commands.lint failed (exit 1)``; S1 to
 S6 with the exit line and the failing cases; the corrupt-record case and
-the hotfix case passed. Counted today: 16 worker cases here. The second
+the hotfix case passed. The round's table counted 16 worker cases; its fix
+passes added seven (XS1, XS1b, XS1c, XL1, XL2, the store-fault case, the
+member case): 23 at the seal 584e20cbc. The second
 round (2026-12-05, the four entries of fix-release-gate-baseline-r2 on the
 sealed commit 584e20cbccdf38a997357aa8bb3d1c958bd050a9) adds ten functions
 and thirteen cases: h0 to h4 (a lint the lane's signal ended), the suite's
 did-not-run hold, P4, E6, the judge pin's four exits and W18; its
 confirmation's pass adds O7 and O7s beside them (a lane's signal while the
 report names only what the record lists). Counted on the tree of
-2026-12-05: 38 worker cases here, each holding the failures' text word
-for word.
+2026-12-05: 38 worker cases here; counted on this tree, 2026-12-07, on the
+base c64fe477 with the judge pin's fifth (signal) world and O7n beside
+them: 40 — each holding the failures' text word for word.
 """
 
 import json
@@ -229,13 +232,14 @@ def test_page_sentence():
     assert "a part no take has measured is judged without the baseline" in page
     assert ("a served record that cannot be applied fails the suite row loud "
             "and leaves the lint row judged as without the baseline") in page
-    assert ("Where nothing in a command's report accounts for its non-zero "
-            "exit (the suite's report names no failed case, the lint part "
-            "is in mode ids and its report names no finding, or the part "
-            "is in mode ids and its run ended by a signal), the row keeps "
-            "the command's own exit line, as without the baseline") in page
-    assert ("a lint part in mode exit is judged by the wave gate's judge "
-            "alone") in page
+    assert ("Where the wave gate's judge passes the row and nothing in a "
+            "command's report accounts for its non-zero exit (the suite's "
+            "report names no failed case, the lint part is in mode ids and "
+            "its report names no finding, or the part is in mode ids and "
+            "its run ended by a signal), the row keeps the command's own "
+            "exit line, as without the baseline") in page
+    assert ("a lint part in mode exit that ran is judged by the wave gate's "
+            "judge alone") in page
     assert "a lint that did not run fails the row with its own line" in page
     assert ("a part that failed at the baseline and has no report excuses "
             "the suite's exit only while the command exits with the status "
@@ -874,7 +878,10 @@ def test_e6_exit_two_at_the_record_of_one_fails(tmp_path):
 
 
 _PIN_JOBS = {1: "job00031work000", 3: "job00032work000",
-             127: "job00033work000", 126: "job00034work000"}
+             127: "job00033work000", 126: "job00034work000",
+             -15: "job00038work000"}
+
+_TERM_TAIL = "EXEC-TERM-SENTINEL"
 
 
 @pytest.mark.parametrize("code,tail", [
@@ -882,7 +889,8 @@ _PIN_JOBS = {1: "job00031work000", 3: "job00032work000",
     (3, "exit 3"),
     (127, "eq-no-such-lint-tool"),
     (126, "./nonexec.sh"),
-], ids=["one", "three", "cannot-start", "not-executable"])
+    (-15, _TERM_TAIL),
+], ids=["one", "three", "cannot-start", "not-executable", "signal"])
 def test_lint_row_answers_as_the_wave_judge(tmp_path, code, tail):
     """The lint row pinned to the wave gate's judge (ORCH-682's second
     part): on a lint part in mode exit with 1 at the baseline and no report
@@ -896,7 +904,17 @@ def test_lint_row_answers_as_the_wave_judge(tmp_path, code, tail):
     the status cannot be told from the judge's own. The break
     a-second-lint-rule therefore adds a second definition where the judge
     passes, at the record's own status: this case turns red on the exit-1
-    world."""
+    world. The fifth world (the 'signal' one, code -15, the rider of
+    fix-release-gate-baseline-r2-C2-2) ends the lint's lane by SIGTERM
+    through the TERM helper: the worker and the judge answer that world
+    alike on every tree it is read on. It does not guard the break
+    signal-rule-reaches-mode-exit: on this tree the wave judge refuses a
+    mode-exit part at a signal, so that world answers False on both sides
+    of the pin and passes under that break — the guard of the rule's mode
+    condition is test_signal_rule_reaches_mode_ids_only in
+    test_co_final_product_236_round.py."""
+    if tail == _TERM_TAIL:
+        tail = f"exec {sys.executable} {_term_script(tmp_path, 'eq-term')}"
     ns = _lint_world(tmp_path, f"eq{code}", [], tail, report=False)
     if tail == "./nonexec.sh":
         (ns.root / "nonexec.sh").write_text("#!/bin/sh\nexit 0\n",
@@ -968,3 +986,22 @@ def test_o7s_signal_tests_ids_listed_failing_fails(tmp_path):
     out = _work(ns, "job00037work000")
     assert out["passed"] is False
     assert out["failures"] == ["commands.test failed (exit -15)"]
+
+
+def test_o7n_signal_ids_new_finding_keeps_judge_line(tmp_path):
+    """O7n (fix-release-gate-baseline-r2-C2-1, its (a)): the lint part in
+    mode ids listing OLD1, the SARIF names OLD1 and NEW1, the lane ended by
+    SIGTERM — the wave gate's judge has already failed the row (one new
+    finding), and the row keeps the JUDGE's line: the exit-line rule
+    restores nothing where the judge has failed, as the record page's clause
+    now reads it (the page is rewritten in the code's own order)."""
+    term = _term_script(tmp_path, "o7n")
+    ns = _lint_world(tmp_path, "o7n", ["OLD1", "NEW1"],
+                     f"exec {sys.executable} {term}", report=True)
+    rp.baseline_with(ns, "ingest", parts={
+        "lint": {"mode": "ids", "items": [_identity(tmp_path, "OLD1")]}})
+    rp.set_cycle_baseline(ns, "ingest")
+    out = _work(ns, "job00039work000")
+    assert out["passed"] is False
+    assert out["failures"] == [
+        "lint fails on what the baseline does not list: 1 new, False failed"]

@@ -1,0 +1,63 @@
+[
+ {
+  "id": "stamp-record-line-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py",
+  "old": "        lines.append(_baseline_stamp_line(scope))",
+  "new": "        pass  # the served record's line dropped",
+  "tests": [
+   "tests/unit/test_co_final_product_236_round.py::test_served_repeat_after_the_record_changed"
+  ],
+  "why": "the served baseline record's line dropped from D4's stamp: a check recorded as passed under one record is served after the record changes at the same head — the second worker call answers the stale pass (fix-release-gate-baseline-C1-5)"
+ },
+ {
+  "id": "stamp-unreadable-read-as-none",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py",
+  "old": "    if state == \"unreadable\":\n        return \"baseline\\tunreadable\"",
+  "new": "    if state == \"unreadable\":\n        return \"baseline\\tnone\"",
+  "tests": [
+   "tests/unit/test_co_final_product_236_round.py::test_second_call_remeasures_when_the_closure_stops_parsing"
+  ],
+  "why": "the stamp's unreadable token read as none: a pass recorded while no record stands is served after the record's closure stops parsing at the same head, where the wave gate's judge answers loud (C1-1, the store-fault arm)"
+ },
+ {
+  "id": "stamp-corrupt-read-as-none",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py",
+  "old": "    if state == \"corrupt\":\n        return \"baseline\\tcorrupt\"",
+  "new": "    if state == \"corrupt\":\n        return \"baseline\\tnone\"",
+  "tests": [
+   "tests/unit/test_co_final_product_236_round.py::test_second_call_remeasures_when_the_summary_fails_its_shape"
+  ],
+  "why": "the stamp's corrupt token read as none: a pass recorded while no record stands is served after a record stands whose summary fails its shape (C1-1, the corrupt arm)"
+ },
+ {
+  "id": "stamp-line-digest-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py",
+  "old": "                     f\"{bl.digest_of(sorted(part.ids.elements()))}\")",
+  "new": "                     f\"\")",
+  "tests": [
+   "tests/unit/test_co_final_product_236_round.py::test_the_line_carries_the_parts_digest",
+   "tests/unit/test_co_final_product_236_round.py::test_the_line_carries_the_lint_part"
+  ],
+  "why": "the parts' digests dropped from the record's line of D4's stamp: a pass recorded under one list of a part is served after the list changes at the same head while its mode and exit stand (the report's repair of co-final-product-236, tests alone)"
+ },
+ {
+  "id": "stamp-line-exit-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py",
+  "old": "        lines.append(f\"{part_name}\\t{part.mode}\\t{part.exit}\\t\"",
+  "new": "        lines.append(f\"{part_name}\\t{part.mode}\\t\"",
+  "tests": [
+   "tests/unit/test_co_final_product_236_round.py::test_the_line_carries_the_parts_exit"
+  ],
+  "why": "the parts' recorded exits dropped from the record's line of D4's stamp: a suite excused at the record's own status is served as passed after the recorded status changes at the same head (the report's repair of co-final-product-236, tests alone)"
+ },
+ {
+  "id": "stamp-line-lint-part-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py",
+  "old": "    for part_name in sorted(_BASELINE_PARTS.values()):",
+  "new": "    for part_name in (\"tests\",):",
+  "tests": [
+   "tests/unit/test_co_final_product_236_round.py::test_the_line_carries_the_lint_part"
+  ],
+  "why": "the lint part left out of the record's line of D4's stamp: a lint row passed on an inherited finding is served after the record's lint list changes at the same head (the report's repair of co-final-product-236, tests alone)"
+ }
+]

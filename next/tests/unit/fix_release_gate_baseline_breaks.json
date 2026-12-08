@@ -112,8 +112,8 @@
   {
     "id": "store-fault-read-as-nothing",
     "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py",
-    "old": "    except (StoreError, OSError):",
-    "new": "    except ():",
+    "old": "    except (StoreError, OSError) as exc:\n        return None, \"unreadable\", str(exc)",
+    "new": "    except (StoreError, OSError) as exc:\n        return None, \"none\", str(exc)",
     "tests": [
       "tests/unit/test_fix_release_gate_baseline.py::test_storecorrupt_in_the_standing_record_answers_loud"
     ],
@@ -142,8 +142,8 @@
   {
     "id": "page-clauses-weakened",
     "file": "rewrite/spec/commands/gate-release.md",
-    "old": "the row keeps the command's own exit line, as\nwithout the baseline",
-    "new": "the row keeps no command's exit line",
+    "old": "the row keeps the command's own exit line, as without the baseline; a lint part in mode exit\nthat ran is judged by the wave gate's judge alone",
+    "new": "the row keeps no command's exit line; a lint part in mode exit is judged by the wave gate's judge alone",
     "tests": [
       "tests/unit/test_fix_release_gate_baseline.py::test_page_sentence"
     ],
@@ -152,7 +152,7 @@
   {
     "id": "page-parenthetical-dropped",
     "file": "rewrite/spec/commands/gate-release.md",
-    "old": "non-zero exit\n(the suite's report names no failed case, the lint part is in mode ids and its report names no finding,\nor the part is in mode ids and its run ended by a signal), the row keeps",
+    "old": "non-zero exit (the suite's report names no failed case, the lint part\nis in mode ids and its report names no finding, or the part is in mode ids and its run ended by a\nsignal), the row keeps",
     "new": "non-zero exit, the row keeps",
     "tests": [
       "tests/unit/test_fix_release_gate_baseline.py::test_page_sentence"
@@ -182,5 +182,15 @@
       "tests/unit/test_fix_release_gate_baseline.py::test_h4_signal_exit_zero_at_base"
     ],
     "why": "the not-run branch out (the new branch alone, exit-line-not-restored's text aside): the lint whose run is absent or ended at the did-not-run sentinel -1 no longer answers the base's own line, and h1 to h4 pass again"
+  },
+  {
+    "id": "signal-rule-reaches-mode-exit",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py",
+    "old": "    if part is not None and part.mode == \"ids\" and run.code < 0:",
+    "new": "    if part is not None and part.mode != \"none\" and run.code < 0:",
+    "tests": [
+      "tests/unit/test_co_final_product_236_round.py::test_signal_rule_reaches_mode_ids_only"
+    ],
+    "why": "the signal rule's condition on mode ids widened to every measured mode: the rule becomes a second lint rule beside the wave gate's judge — where the judge has passed the row (its failures empty) and the part stands in mode exit, the gate answers the command's own exit line the judge did not name. On this tree the wave judge itself refuses a mode-exit part at a signal, so the judge pin's fifth world answers False on both sides and passes under this break; the guard of the mode condition is test_signal_rule_reaches_mode_ids_only (fix-release-gate-baseline-r2-C2-2)"
   }
 ]

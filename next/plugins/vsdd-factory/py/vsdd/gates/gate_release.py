@@ -623,12 +623,74 @@ def _selected(route: str, only: str) -> tuple:
 
 def _stamp(dues: dict, route: str, check: str, scope: Scope | None = None) -> str:
     """D4's stamp: 16 hex of the SHA-256 of ``<row>\\t<due answer>`` over the
-    check's rows and, for ``formal``, ``<id>\\t<method>`` of the D12 set."""
+    check's rows, for ``formal`` ``<id>\\t<method>`` of the D12 set, and for
+    ``baseline`` the served record's line of :func:`_baseline_stamp_line` —
+    since ORCH-596 the suite and lint rows' verdict depends on the baseline
+    record, so a check recorded as passed under one record is not served
+    after the record changes at the same head
+    (fix-release-gate-baseline-C1-5)."""
     lines = [f"{row}\t{dues.get(row, '')}" for row in CHECKS_TABLE.get(check, ())]
     if check == "formal" and scope is not None:
         for ident, method, _rel in _formal_set(scope):
             lines.append(f"{ident}\t{method}")
+    if check == "baseline" and scope is not None:
+        lines.append(_baseline_stamp_line(scope))
     return hashlib.sha256("\n".join(lines).encode("utf-8")).hexdigest()[:16]
+
+
+def _served_baseline(scope) -> tuple:
+    """The cycle's baseline record as the release gate reads it, one read
+    for both callers (C1-1): the wave judge's priming
+    (:func:`_prime_cycle_baseline`) and the stamp's line
+    (:func:`_baseline_stamp_line`). The reader answers the record served, or
+    ``None`` beside the state nothing is served in — ``none`` where the
+    cycle names no baseline or the registry answers ``no_record``,
+    ``unreadable`` on a store fault, ``corrupt`` on any other
+    :class:`BaselineError` — and the registry's sentence for that state,
+    ``''`` where the record stands."""
+    from ..state.store import StoreError
+    from . import baseline as bl
+
+    try:
+        record = (bl.load(scope.root, scope.cycle, repo=scope.repo) if scope.repo
+                  else bl.load(scope.root, scope.cycle))
+    except bl.BaselineError as exc:
+        if exc.code == "no_record":
+            return None, "none", str(exc)
+        return None, "corrupt", str(exc)
+    except (StoreError, OSError) as exc:
+        return None, "unreadable", str(exc)
+    if record is None:
+        return None, "none", ""
+    return record, "", ""
+
+
+def _baseline_stamp_line(scope: Scope) -> str:
+    """The served baseline record's line of D4's stamp (the rider of
+    fix-release-gate-baseline-C1-5): the record's name, and each wave part's
+    mode, exit and digest from the summary, read through the one reader
+    :func:`_served_baseline`, as the release gate reads it. A record that
+    changed at one head then stales the check's recorded pass and the row is
+    measured again. Every state the wave gate's judge tells apart carries
+    its own token (C1-1): ``none`` where nothing is served (the cycle names
+    no baseline, ``no_record``), ``unreadable`` where the store cannot read
+    the record at all, ``corrupt`` where the record stands and does not
+    parse — a pass is never served across those boundaries."""
+    from . import baseline as bl
+
+    record, state, _refused = _served_baseline(scope)
+    if state == "none":
+        return "baseline\tnone"
+    if state == "unreadable":
+        return "baseline\tunreadable"
+    if state == "corrupt":
+        return "baseline\tcorrupt"
+    lines = ["baseline\t" + record.name]
+    for part_name in sorted(_BASELINE_PARTS.values()):
+        part = record.parts[part_name]
+        lines.append(f"{part_name}\t{part.mode}\t{part.exit}\t"
+                     f"{bl.digest_of(sorted(part.ids.elements()))}")
+    return "\n".join(lines)
 
 
 def _formal_set(scope):
@@ -1100,27 +1162,22 @@ def _prime_cycle_baseline(ctx, scope) -> None:
     reader and no second one (ORCH-596): the name from the cycle, the
     reference at the cycle's base, ``own`` the union of the cycle's
     delivered stories' red tests. A part no take has measured is judged as
-    the row judges today; a baseline the registry serves nothing of
-    (``no_record``) leaves the rows judged as today, its sentence kept for
-    the rows' metrics; a record that is served and cannot be applied is the
-    wave gate's judge's to answer, loud."""
-    from ..state.store import StoreError
-    from . import baseline as bl
+    the row judges today; a baseline nothing is served of (the state
+    ``none`` of :func:`_served_baseline`) leaves the rows judged as today,
+    its sentence kept for the rows' metrics; a record the store cannot read
+    at all, or one that is served and cannot be applied, is the wave gate's
+    judge's to answer, loud."""
     from . import gate_wave
 
     scope.baseline_as_today = frozenset()
     scope.baseline_refused = ""
     scope.baseline_parts = {}
-    record = None
-    try:
-        record = (bl.load(scope.root, scope.cycle, repo=scope.repo) if scope.repo
-                  else bl.load(scope.root, scope.cycle))
-    except bl.BaselineError as exc:
-        if exc.code == "no_record":
-            scope.baseline_name = ""  # nothing is served: judged as today
-            scope.baseline_refused = str(exc)
-            return
-    except (StoreError, OSError):
+    record, state, refused = _served_baseline(scope)
+    if state == "none":
+        scope.baseline_name = ""  # nothing is served: judged as today
+        scope.baseline_refused = refused
+        return
+    if state:
         # a record that cannot be read at all (a closure that does not
         # parse, a file that is gone) is not 'no baseline': the wave gate's
         # reader keeps the fault and answers it loud (R4), the suite with

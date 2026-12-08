@@ -1186,6 +1186,36 @@ def test_release(tmp_path):
     assert pending.get("retry"), pending
 
 
+def test_release_q4_sub_record_under_the_member(tmp_path):
+    """The Q4 sub-record of a member's ``--only`` call stands under the
+    member's own subject (widen-hand-commits-r3-C1-2, tests alone:
+    ``_measure_one``'s ``part=cycle_for_subject``, the widening's
+    WR-hub-gates-2): after the joined measure, the named member's baseline
+    call writes it under ``c-1.api.baseline`` — and nothing stands under the
+    bare cycle's name. Without the ``part=`` argument the command's
+    ``_ensure_q4`` reads the record under the bare cycle, finds none, and
+    writes no sub-record (the break row wr-hub-gates-2-part-dropped)."""
+    from vsdd.gates import gate_release
+    from vsdd.state.gate_evidence import evidence_read
+
+    hub = make_hub(tmp_path)
+    run = _admitted_pair(hub, tmp_path)
+    _deliver(hub, "S-1.01", "api")
+    _deliver(hub, "S-2.01", "web")
+    joined = gate_release.measure(hub, "", run, wait=180)
+    assert joined["state"] == "joined", joined
+    head = _member_head(hub, "api")
+    # the joined call wrote no Q4 sub-record (the worker's sub-record write
+    # is an --only call's)
+    assert evidence_read(hub, "c-1.api.baseline", "release", head) is None
+    part = gate_release.measure(hub, "", run, repo="api", only="baseline",
+                                wait=180)
+    assert part["passed"] is True, part.get("failures")
+    assert evidence_read(hub, "c-1.api.baseline", "release", head) is not None
+    assert evidence_read(hub, "c-1.baseline", "release", head) is None
+    assert evidence_read(hub, "c-1", "release", head) is None
+
+
 def test_cross_hold(tmp_path):
     """Row 5 through the real commands (the widening's WR-hub-gates-10):
     ``gate plan --story`` judges the named story — no finding names the
