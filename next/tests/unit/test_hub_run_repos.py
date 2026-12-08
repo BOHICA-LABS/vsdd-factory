@@ -410,7 +410,11 @@ def _play_flow(hub, tmp_path, name: str, flow: str) -> None:
     answer = json.loads(out)
     assert answer.get("ok") is True, (name, out)
     assert ingest_frame.FRAME.decision == "spec", name
-    assert ingest_frame.decision_kind(SimpleNamespace(subject="")) == "spec", name
+    # the stand-in context carries the root every real context carries: the
+    # decision's kind is the frame's mode, read from the project's own
+    # configuration (ORCH-903, way (A)), never the bare subject
+    assert ingest_frame.decision_kind(
+        SimpleNamespace(root=hub, subject="")) == "spec", name
     assert spec_frame.FRAME.decision == "spec", name
     # the close's packet reads the survey's own run's findings, and the
     # tool's verdict of the frame's own review loops (ORCH-686): the stand-in

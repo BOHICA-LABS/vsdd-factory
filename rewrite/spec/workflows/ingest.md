@@ -28,8 +28,16 @@ source stops the run `blocked` before any step.
 
 At a hub the prompts cite each source file as `<member path>/<file>` — the member's directory under the
 project root, then the file's path inside it — and the architecture step's toolchain prompt asks one
-`[[repo]]` table a member in `.factory/specs/architecture/toolchain.toml`. Nothing else of the script
-changes.
+`[[repo]]` table a member in `.factory/specs/architecture/toolchain.toml`. The script's only other
+change at a hub is the subject of a member's own run: a step record of a run framed with a member
+carries the member's name, as the next paragraph says.
+
+A member's own ingest is a run opened by `--repo <member>`, for a member that is not yet baselined: the
+survey frames it as that member's project run, and the script stamps the member's name on every step
+record of the run. It runs the project pipeline and closes by the project rule at the hub's one `spec`
+decision, never by the two reference stages. With the specification approved the run holds the
+amendment: the ingest gate measures it, the decision opens again, and the next approval approves the
+amended set ([[command:gate-ingest]]).
 
 ## Stages in order
 

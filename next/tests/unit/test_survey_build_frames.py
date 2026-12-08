@@ -1082,15 +1082,20 @@ def test_the_wave_units_read_the_story_merge_decisions(tmp_path, monkeypatch):
                                    "open": True}, units[0]["blocked"]
 
 
-def test_reference_close_needs_the_disposition_too():
+def test_reference_close_needs_the_disposition_too(tmp_path):
     """WR-wf-ingest-C1-1: a reference ingest closes only when done holds
     both ``port-analysis`` and ``disposition`` — port-analysis alone
-    answers partial (break: the rule on port-analysis alone)."""
+    answers partial (break: the rule on port-analysis alone). The context
+    carries a real single project's root, as every real close's context
+    does: the close asks the frame's mode, which reads the project's own
+    configuration (ORCH-903, way (A)), and there a subject names a
+    reference."""
     from vsdd.state.surveys import Ctx, tables
     from vsdd.state.surveys.ingest import close_rule
 
     frame = tables()[0]["ingest"]
-    ctx = Ctx(root=None, frame=frame, cycle=CYCLE, subject="acme", run_id="r-x")
+    ctx = Ctx(root=spp.make(tmp_path), frame=frame, cycle=CYCLE,
+              subject="acme", run_id="r-x")
     ctx.measured = {"done": ["port-analysis"]}
     assert close_rule(ctx) is False  # the disposition is owed
     ctx.measured = {"done": ["port-analysis", "disposition"]}

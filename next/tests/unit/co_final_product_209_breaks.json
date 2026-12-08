@@ -1,0 +1,133 @@
+[
+ {
+  "id": "cfp209-close-rule-mode",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/ingest.py",
+  "old": "    if _is_reference(ctx):\n        done = set(ctx.measured.get(\"done\", []))",
+  "new": "    if ctx.subject:\n        done = set(ctx.measured.get(\"done\", []))",
+  "tests": [
+   "tests/unit/test_co_final_product_209_round.py::test_close_rule_closes_a_member_run_by_the_project_rule"
+  ],
+  "why": "ORCH-903 way (A): the close rule reads the frame's mode, not the bare subject; put back to `the run has a subject`, a member's project run closes by the reference rule and the test's project-rule close turns false."
+ },
+ {
+  "id": "cfp209-decision-kind-mode",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/ingest.py",
+  "old": "    return \"\" if _is_reference(ctx) else \"spec\"",
+  "new": "    return \"\" if ctx.subject else \"spec\"",
+  "tests": [
+   "tests/unit/test_co_final_product_209_round.py::test_decision_kind_opens_the_spec_decision_for_a_member_run"
+  ],
+  "why": "ORCH-903 (1a): the member's run ends at the hub's one spec decision; read by the bare subject, the kind answers '' for a member's run and no decision opens."
+ },
+ {
+  "id": "cfp209-close-detail-mode",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/ingest.py",
+  "old": "    if not _is_reference(ctx):",
+  "new": "    if not ctx.subject:",
+  "tests": [
+   "tests/unit/test_co_final_product_209_round.py::test_close_detail_carries_the_digest_for_a_member_run"
+  ],
+  "why": "ORCH-903 way (A): the spec packet \u2014 digest, files, accepted \u2014 is the member's close detail; read by the bare subject, the member's packet loses the digest."
+ },
+ {
+  "id": "cfp209-runs-no-review-mode",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_stages.py",
+  "old": "    from .ingest import reference_run\n\n    return ctx.frame.workflow == \"ingest\" and reference_run(ctx.root,\n                                                            ctx.subject)",
+  "new": "    return ctx.frame.workflow == \"ingest\" and bool(ctx.subject)",
+  "tests": [
+   "tests/unit/test_co_final_product_209_round.py::test_the_review_verdict_row_judges_a_member_run"
+  ],
+  "why": "ORCH-903 way (A): the review verdict row judges a member's project run; read by the bare subject, the row declines to judge it and the close is held for ever."
+ },
+ {
+  "id": "cfp209-script-subject-member",
+  "file": "next/plugins/vsdd-factory/workflows/ingest.js",
+  "old": "SUBJ = MODE === 'reference' ? REF : (a.repo ? String(a.repo) : '')",
+  "new": "SUBJ = MODE === 'reference' ? REF : ''",
+  "tests": [
+   "tests/unit/test_co_final_product_209_round.py::test_the_scripts_steps_carry_the_member_name"
+  ],
+  "why": "ORCH-903 (2a): the member's run's records carry the member's name; put back to the blank project subject, the judge reads no counted pass where the run's records stand and the checkpoint answers the failed verdict for ever.",
+  "build": false
+ },
+ {
+  "id": "cfp209-gate-amendment-condition",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_ingest.py",
+  "old": "        repository = str(record.get(\"repository\", \"\") or \"\")\n        if (record.get(\"amendment\") is not True\n                or repository not in (names(config) if is_hub(config) else ())\n                or str(record.get(\"subject\", \"\") or \"\") != repository\n                or (repo and repo != repository)):\n            _refuse_approved(root)",
+  "new": "        _refuse_approved(root)",
+  "tests": [
+   "tests/unit/test_co_final_product_209_round.py::test_a_later_member_on_an_approved_hub_measures_and_reopens_the_decision"
+  ],
+  "why": "ORCH-903 (3a) with ORCH-1377: the gate measures a member's own project run that holds the amendment; the whole condition taken out, the later member on an approved hub is refused every measurement and the plan's way in by --repo closes."
+ },
+ {
+  "id": "cfp209-gate-exempt-member",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_ingest.py",
+  "old": "        repository = str(record.get(\"repository\", \"\") or \"\")\n        if (record.get(\"amendment\") is not True\n                or repository not in (names(config) if is_hub(config) else ())\n                or str(record.get(\"subject\", \"\") or \"\") != repository\n                or (repo and repo != repository)):\n            _refuse_approved(root)",
+  "new": "        repository = str(record.get(\"repository\", \"\") or \"\")\n        if (repository not in (names(config) if is_hub(config) else ())\n                or str(record.get(\"subject\", \"\") or \"\") != repository\n                or (repo and repo != repository)):\n            _refuse_approved(root)",
+  "tests": [
+   "tests/unit/test_co_final_product_209_round.py::test_the_amendment_is_read_as_the_survey_wrote_it"
+  ],
+  "why": "ORCH-903 (3a) 'and of no other' with (K1), ORCH-1377: the exemption asks all three clauses; the amendment's clause taken out, the store's own false in the member's own record measures where the K1 test holds the refusal."
+ },
+ {
+  "id": "cfp209-gate-exempt-all",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_ingest.py",
+  "old": "        repository = str(record.get(\"repository\", \"\") or \"\")\n        if (record.get(\"amendment\") is not True\n                or repository not in (names(config) if is_hub(config) else ())\n                or str(record.get(\"subject\", \"\") or \"\") != repository\n                or (repo and repo != repository)):\n            _refuse_approved(root)",
+  "new": "        if False:\n            _refuse_approved(root)",
+  "tests": [
+   "tests/unit/test_co_final_product_209_round.py::test_the_hub_level_run_after_the_approval_is_refused"
+  ],
+  "why": "ORCH-903 (3a) 'and of no other' with (K1): a run that holds no amendment is refused as on the base; the condition answered false always, the hub-level run on an approved hub measures where its checkpoint must answer the approval words."
+ },
+ {
+  "id": "cfp209-repair-remedy-context-root",
+  "file": "next/tests/unit/test_hub_run_repos.py",
+  "old": "    assert ingest_frame.decision_kind(\n        SimpleNamespace(root=hub, subject=\"\")) == \"spec\", name\n",
+  "new": "    assert ingest_frame.decision_kind(\n        SimpleNamespace(subject=\"\")) == \"spec\", name\n",
+  "tests": [
+   "tests/unit/test_hub_run_repos.py::test_remedies"
+  ],
+  "why": "the report's repair (ORCH-903, way (A)): the decision's kind asks the frame's mode, which reads the project's root; the hub's landed remedy test handed it a stand-in context with no root and was red on the round's own tree (AttributeError), in a file no line of the round ran; with the root taken out again the test is red."
+ },
+ {
+  "id": "cfp209-repair-reference-close-context-root",
+  "file": "next/tests/unit/test_survey_build_frames.py",
+  "old": "    ctx = Ctx(root=spp.make(tmp_path), frame=frame, cycle=CYCLE,\n              subject=\"acme\", run_id=\"r-x\")\n",
+  "new": "    ctx = Ctx(root=None, frame=frame, cycle=CYCLE,\n              subject=\"acme\", run_id=\"r-x\")\n",
+  "tests": [
+   "tests/unit/test_survey_build_frames.py::test_reference_close_needs_the_disposition_too"
+  ],
+  "why": "the report's repair (ORCH-903, way (A)): the close rule asks the frame's mode, which reads the project's own configuration at the context's root; the landed test of the reference close built its context with no root and was red on the round's own tree (TypeError), in a file no line of the round ran; with the root taken out again the test is red."
+ },
+ {
+  "id": "cfp209-gate-subject-clause",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_ingest.py",
+  "old": "        repository = str(record.get(\"repository\", \"\") or \"\")\n        if (record.get(\"amendment\") is not True\n                or repository not in (names(config) if is_hub(config) else ())\n                or str(record.get(\"subject\", \"\") or \"\") != repository\n                or (repo and repo != repository)):\n            _refuse_approved(root)",
+  "new": "        repository = str(record.get(\"repository\", \"\") or \"\")\n        if (record.get(\"amendment\") is not True\n                or repository not in (names(config) if is_hub(config) else ())\n                or (repo and repo != repository)):\n            _refuse_approved(root)",
+  "tests": [
+   "tests/unit/test_co_final_product_209_round.py::test_a_reference_run_beside_a_members_repo_is_refused"
+  ],
+  "why": "ORCH-1377 (G2): the gate measures a member's own project run alone; the subject's clause taken out, a reference run opened beside --repo \u2014 its record names the member as its repository and the clone as its subject \u2014 measures where the test holds the base's refusal, and no baseline-less closure stays unclosed."
+ },
+ {
+  "id": "cfp209-gate-repository-clause",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_ingest.py",
+  "old": "        repository = str(record.get(\"repository\", \"\") or \"\")\n        if (record.get(\"amendment\") is not True\n                or repository not in (names(config) if is_hub(config) else ())\n                or str(record.get(\"subject\", \"\") or \"\") != repository\n                or (repo and repo != repository)):\n            _refuse_approved(root)",
+  "new": "        repository = str(record.get(\"repository\", \"\") or \"\")\n        if (record.get(\"amendment\") is not True\n                or str(record.get(\"subject\", \"\") or \"\") != repository\n                or (repo and repo != repository)):\n            _refuse_approved(root)",
+  "tests": [
+   "tests/unit/test_co_final_product_63_round.py::test_removed_member_run_on_an_approved_hub_answers_its_gate"
+  ],
+  "why": "ORCH-1377 (G2) with (G3): the repository's clause taken out, the removed member's record \u2014 repository and subject a name the hub's file no longer holds \u2014 is exempt where the test holds the base's approval words; the row turns on the removed member's test, not the reference world, which the subject's clause refuses whatever the repository's clause says."
+ },
+ {
+  "id": "cfp209-gate-repo-clause",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_ingest.py",
+  "old": "        repository = str(record.get(\"repository\", \"\") or \"\")\n        if (record.get(\"amendment\") is not True\n                or repository not in (names(config) if is_hub(config) else ())\n                or str(record.get(\"subject\", \"\") or \"\") != repository\n                or (repo and repo != repository)):\n            _refuse_approved(root)",
+  "new": "        repository = str(record.get(\"repository\", \"\") or \"\")\n        if (record.get(\"amendment\") is not True\n                or repository not in (names(config) if is_hub(config) else ())\n                or str(record.get(\"subject\", \"\") or \"\") != repository):\n            _refuse_approved(root)",
+  "tests": [
+   "tests/unit/test_co_final_product_209_round.py::test_the_members_own_run_measures_at_that_member_alone"
+  ],
+  "why": "co-final-product-209-r2-C1-1: the gate measures a member's own run at that member alone; the caller's-repo clause taken out, the gate typed for the amendment's run with another member's --repo measures that member and answers ok where the test holds the approval words and a closure it left as it found it."
+ }
+]

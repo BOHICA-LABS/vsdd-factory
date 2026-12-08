@@ -1,0 +1,12 @@
+[
+  {
+    "id": "co-final-product-209-C2-1",
+    "origin": "co-final-product-209, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_stages.py",
+    "problem": "A stale docstring the round left, made visible by its second pass. rewrite/spec/topics/verdicts.md (the waivers bullet, edited by this pass) now says that at a hub a member's own ingest is read under the member's name with its waivers on finding.<member>, and cites row_stages._judge_subject for it. The code agrees: _judge_subject returns (ctx.subject, ctx.subject or ctx.frame.workflow), which is ('api', 'api') for a member's run. But the docstring of _judge_subject (lines 127-132 at the mark 21559706) still says the verdict is read at \"``ctx.subject``, ``''`` for a project run\" and that the waivers are \"what the person settles on ``finding.<workflow>``\". Since this round, a member's project run is judged (the review verdict row no longer skips it) and its records carry the member's name (ingest.js SUBJ), so for that run both statements are wrong. No behaviour is wrong. Only the comment misleads, and it is the place the spec page now points a reader to.",
+    "proposed_resolution": "In row_stages.py::_judge_subject change the docstring only, no line of code (the ruling (2a) leaves the function's behaviour as it is): say that the verdict is read at ctx.subject, which is '' for a hub-level or single project's run and the member's name for a member's own run (ORCH-903), and that the waivers are settled on finding.<subject or workflow>. This needs no test. Check it by reading the docstring against topics/verdicts.md's waivers bullet. spec_lint must still answer 0 problems.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  }
+]

@@ -90,7 +90,10 @@ replays `converge()` ([[topic:prelude-converge]]) over each loop with these inpu
   widen/wave-3/survey-build.md 3.8) — is a project run under subject `''`: the tool reads its verdict and
   its counter at the subject the run's own records carry, and the waivers that count are the ones the
   person settles on `finding.<workflow>` (WR-wf-ingest-C2-3); the stages row, the review verdict and the
-  counters row take both from the one subject rule.
+  counters row take both from the one subject rule. At a hub a member's own ingest is a project run
+  under the member's name (ORCH-903): the tool reads its verdict and its counter there, and its waivers
+  are the ones settled on `finding.<member>` (`row_stages._judge_subject`); the hub-level run keeps the
+  subject `''` and `finding.<workflow>`.
 - **The cap** is `convergence.passes` (rounds, for a wave or a release; 2 at plan and ingest) for a loop 1
   and 2 for a later loop. `used` is the number of loop-1 passes recorded for the unit in earlier runs;
   when the loop has an arbitration record at pass `p` it is `max(0, cap - p)`, the figure the script was

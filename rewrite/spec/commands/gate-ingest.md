@@ -64,7 +64,11 @@ The baseline record for `ingest` — the closure record in
 Usage errors, `ok false`, exit 2: `--repo` in a single project (M1); `--repo` of no `[[repo]]` entry
 (M6); no `--repo` at a hub and no member of the run (`repo_needed`). Not attempted, `ok false`, exit
 1: an invalid configuration; a member not cloned; no local integration branch; an approved
-specification; a run that is unknown, ended or not an `ingest` run.
+specification — not asked of a member's own ingest that holds the amendment: a run opened by `--repo`
+for a member the hub's file names, whose record names that member as its repository and as its
+subject, measured at that member alone — the caller's `--repo`, when one is typed, must name that
+same member, and any other is refused (ORCH-903; ORCH-1377) —; a run that is unknown, ended or not an
+`ingest` run.
 
 ## Output and failure cases
 

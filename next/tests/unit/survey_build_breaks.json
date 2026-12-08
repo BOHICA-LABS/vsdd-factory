@@ -524,12 +524,12 @@
  {
   "id": "orch-173-reference-unjudged",
   "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_stages.py",
-  "old": "    return ctx.frame.workflow == \"ingest\" and bool(ctx.subject)",
+  "old": "    from .ingest import reference_run\n\n    return ctx.frame.workflow == \"ingest\" and reference_run(ctx.root,\n                                                            ctx.subject)",
   "new": "    return False",
   "tests": [
    "tests/unit/test_survey_build_frames.py::test_reference_run_with_both_stages_closes"
   ],
-  "why": "The predicate answering False always puts the reference ingest back under the review verdict: the run is held with 'the review verdict is failed (no_result)' for a review it never runs, and the both-stages close fails (ORCH-173)."
+  "why": "The predicate answering False always puts the reference ingest back under the review verdict: the run is held with 'the review verdict is failed (no_result)' for a review it never runs, and the both-stages close fails (ORCH-173); anchored anew on 2026-12-07 on the whole arm ORCH-903 way (A) put in its place — the reference_run reader and its wrapped return — the bare-subject form standing nowhere in the file any more (ORCH-554)."
  },
  {
   "id": "orch-193-stand-in-out-of-close",

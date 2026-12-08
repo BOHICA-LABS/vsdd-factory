@@ -342,8 +342,11 @@ def _source(ctx) -> str:
 
 
 def decision_kind(ctx) -> str:
-    """A reference ingest closes with no decision (D8)."""
-    return "" if ctx.subject else "spec"
+    """A reference ingest closes with no decision (D8); a member's project
+    run ends at the hub's one ``spec`` decision as the hub-level run does
+    (ORCH-903, the round co-final-product-209's ruling (1a)) — the kind is
+    the frame's mode, never the bare subject."""
+    return "" if _is_reference(ctx) else "spec"
 
 
 def gate_hold_note(ctx, measured) -> str:
@@ -375,8 +378,11 @@ def close_rule(ctx) -> bool:
     ``port-analysis`` is done and its ``disposition`` with it — since the
     WR-5 reorder a run whose disposition blocks or fails closes done
     without the disposition owed and routes to spec, so port-analysis alone
-    closes early (WR-wf-ingest-C1-1)."""
-    if ctx.subject:
+    closes early (WR-wf-ingest-C1-1). A member's project run — a subject
+    naming a hub's entry — is a project run here as the frame's mode says
+    (ORCH-903, way (A)): it closes by the project rule, never by the two
+    reference stages."""
+    if _is_reference(ctx):
         done = set(ctx.measured.get("done", []))
         return "port-analysis" in done and "disposition" in done
     done = set(ctx.measured.get("done", []))
@@ -393,7 +399,10 @@ def close_detail(ctx) -> dict:
     recovered specification set, the accepted ADR ids, and the tool's own
     verdict of the unit's review — a review stopped at its cap of 2 names
     the cap and the count in the summary, and each open finding in the
-    review section (ORCH-686). The hub's ``multi`` close borrows this
+    review section (ORCH-686). A member's project run is given the same
+    packet, the digest and files of the hub's specification set and the
+    accepted ADR ids (ORCH-903, the ruling's (1a)); a reference run's
+    detail holds the review alone. The hub's ``multi`` close borrows this
     detail: its frame runs no review loop, so its review section is empty
     and prints the packet's line for an empty section, never a verdict of
     another perimeter (fix-spec-close-packet-C1-1)."""
@@ -403,7 +412,7 @@ def close_detail(ctx) -> dict:
 
     summary, review = close_review(ctx, "the recovered baseline")
     detail: dict = {"summary": summary, "review": review}
-    if not ctx.subject:
+    if not _is_reference(ctx):
         from ..store import StoreError
 
         try:

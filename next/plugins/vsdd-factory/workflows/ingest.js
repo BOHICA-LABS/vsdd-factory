@@ -4664,7 +4664,12 @@ if (usage) {
 }
 const REF = MODE === 'reference' ? String(a.source) : ''
 const SCOPE = MODE === 'reference' ? REF : 'codebase'
-SUBJ = MODE === 'reference' ? REF : ''
+// The records' subject (ORCH-903, the ruling's (2a)): a reference run's steps carry
+// the clone's name, a member's project run (the run the survey frames with a member
+// by --repo, which is the frame's repo) carries the member's name, and a hub-level
+// run and a single project's run carry '' (a single project refuses --repo at the
+// survey's door, so its runs arrive with none).
+SUBJ = MODE === 'reference' ? REF : (a.repo ? String(a.repo) : '')
 
 // ----------------------------------------------------------------- the survey and the close
 const guidance = () => String((CONFIG && CONFIG.guidance) || a.guidance || '')

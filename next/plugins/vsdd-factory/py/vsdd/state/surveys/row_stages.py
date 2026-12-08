@@ -127,9 +127,12 @@ def _judge_subject(ctx) -> tuple[str, str]:
     """The one subject rule of the judged frames' project runs
     (WR-wf-ingest-C2-3, one function so a fourth reader cannot choose its
     own): the verdict is read at the subject the run's own records carry —
-    ``ctx.subject``, ``''`` for a project run — and the waivers are the
-    decision unit's, what the person settles on ``finding.<workflow>``
-    (topics/verdicts.md). Answers ``(read at, waivers at)``."""
+    ``ctx.subject``, the member's name for a member's own run (ORCH-903)
+    and ``''`` for a hub-level or single project's run — and the waivers
+    are the decision unit's, what the person settles on
+    ``finding.<subject or workflow>``: ``finding.<member>`` for a member's
+    own run, ``finding.<workflow>`` for a hub-level run and a single
+    project (topics/verdicts.md). Answers ``(read at, waivers at)``."""
     return ctx.subject, ctx.subject or ctx.frame.workflow
 
 
@@ -273,13 +276,19 @@ def _intake_covers(root, run_id: str) -> list:
 
 def _runs_no_review(ctx) -> bool:
     """Whether the review verdict row must not judge this run: a reference
-    ingest — the frame ``ingest`` with a subject — runs no review (the
-    workflow's ``review`` row has modes ``['project']`` only) and closes
-    with no decision (D8, ``decision_kind``), so no counted pass can ever
-    stand and the row would hold the close for ever (ORCH-173; the
-    orchestrating session's ruling of 2026-12-02: the review verdict judges
-    a run that has a review)."""
-    return ctx.frame.workflow == "ingest" and bool(ctx.subject)
+    ingest — the frame ``ingest`` whose subject is no member's name, the
+    frame's own mode (``state/surveys/ingest.py::reference_run``, ORCH-903
+    way (A)) — runs no review (the workflow's ``review`` row has modes
+    ``['project']`` only) and closes with no decision (D8,
+    ``decision_kind``), so no counted pass can ever stand and the row
+    would hold the close for ever (ORCH-173; the orchestrating session's
+    ruling of 2026-12-02: the review verdict judges a run that has a
+    review). A member's project run has a review, and its records carry
+    the member's name: the row judges it."""
+    from .ingest import reference_run
+
+    return ctx.frame.workflow == "ingest" and reference_run(ctx.root,
+                                                            ctx.subject)
 
 
 def _review_verdict(ctx) -> None:

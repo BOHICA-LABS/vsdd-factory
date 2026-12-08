@@ -294,12 +294,13 @@ def test_hub_member_run_with_a_config_gone_invalid_answers_its_gate(
 
 def test_hub_member_run_on_an_approved_hub_answers_its_gate(
         tmp_path: Path) -> None:
-    """On a hub whose specification is approved, a member's project run
-    keeps the gate's own refusal at its checkpoint (ORCH-902): with the
-    default wait, ``checkpoint ingest --run <id> --json`` answers exit 1,
-    ``ok: false`` and the gate's refusal — the base's answer, which the
-    round's own mark lost (there the checkpoint answered exit 0, ``ok:
-    true``, an empty error)."""
+    """On a hub whose specification is approved, a member's own run by
+    ``--repo`` holds the amendment (ORCH-903, the ruling's (3a)): the gate
+    measures it where the base refused every measurement, and its
+    checkpoint answers exit 1 and ``ok: false`` with the review verdict's
+    hold — no counted pass stands where the judge reads — and no longer
+    with the gate's approval refusal."""
+    from vsdd.state.runs import run_read
     from tests.unit.hub_project import caller as hub_caller, vsdd as hub_vsdd
     from tests.unit.test_hub_state_misc import _approve_spec
 
@@ -314,13 +315,17 @@ def test_hub_member_run_on_an_approved_hub_answers_its_gate(
     assert opened["config"]["frame"]["mode"] == "project", opened
     run_id = opened["run_id"]
     assert run_id, opened
+    record_run = run_read(hub, run_id)
+    assert record_run is not None
+    assert record_run.get("amendment") is True, record_run
 
     code, out, err = hub_vsdd(hub, "checkpoint", "ingest", "--run", run_id,
                               "--json", key=key, tmp=tmp_path)
     assert code != 0, out
     held_ = json.loads(out)
     assert held_["ok"] is False, held_
-    assert _APPROVED_WORDS in held_["error"], held_
+    assert "the review verdict is failed (no_result)" in held_["error"], held_
+    assert _APPROVED_WORDS not in held_["error"], held_
 
 
 def test_hub_reference_run_closes_without_the_gate(tmp_path: Path) -> None:
@@ -517,9 +522,18 @@ def test_removed_member_run_by_repo_answers_its_gate(tmp_path: Path) -> None:
 
 def test_removed_member_run_on_an_approved_hub_answers_its_gate(
         tmp_path: Path) -> None:
-    """The same run on a hub whose specification is approved keeps the
-    gate's own refusal at its checkpoint (ORCH-967), with ``--wait 0`` and
-    with the default wait."""
+    """A member's run by ``--repo`` whose entry leaves the hub's file after
+    it opened, on a hub whose specification is approved, answers the
+    approval words at its checkpoint with ``--wait 0`` and with the
+    default wait: the gate measures a member's own project run that holds
+    the amendment only while the hub's file names its repository
+    (ORCH-903, (3a) as narrowed by ORCH-1377), so with the entry gone the
+    run's record names no member and the base's refusal stands (the
+    approval words, not the ``[[repo]]`` refusal of a member the file
+    names); the amendment its survey took stays on the record, and no
+    closure closes."""
+    from vsdd.state.cycles import STANDING, closure_read
+    from vsdd.state.runs import run_read
     from tests.unit.hub_project import caller as hub_caller, vsdd as hub_vsdd
     from tests.unit.test_hub_state_misc import _approve_spec
 
@@ -528,6 +542,9 @@ def test_removed_member_run_on_an_approved_hub_answers_its_gate(
         _approve_spec(hub)
         key = hub_caller(hub, session="co-final-product-63-approved-gone")
         run_id = _open_member_run(tmp_path, hub, key, "--repo", "api")
+        record_run = run_read(hub, run_id)
+        assert record_run is not None
+        assert record_run.get("amendment") is True, record_run
         _drop_entry(hub, "api")
 
         code, out, err = hub_vsdd(hub, "checkpoint", "ingest", "--run", run_id,
@@ -536,6 +553,8 @@ def test_removed_member_run_on_an_approved_hub_answers_its_gate(
         held_ = json.loads(out)
         assert held_["ok"] is False, held_
         assert _APPROVED_WORDS in held_["error"], held_
+        closure = closure_read(hub, STANDING, "ingest", "api")
+        assert closure is None or closure.get("state", "") != "closed", closure
 
 
 def test_removed_member_run_by_subject_answers_its_gate(tmp_path: Path) -> None:

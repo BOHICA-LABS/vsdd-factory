@@ -24,7 +24,9 @@ frame whose run admits stories — `story`, `wave`, `maintain`, `feature` on a f
 `review_verdict` row holds a close by `ctx.hold` (RS P15). The tool's verdict judges `review` in
 the frames with a perimeter — the `review_verdict` and `stages` rows read it by
 `unit_outcome.verdict_closes` in `spec`, `plan`, `ingest` and `feature` (`row_stages.JUDGED`;
-a reference ingest, which runs no review and closes with no decision, is not judged),
+a reference ingest, which runs no review and closes with no decision, is not judged — the frame's
+own mode, a subject that names no member of a hub; a member's project run has a review, and its
+records carry the member's name, so the row judges it),
 never by a step's name; a reference ingest's survey and checkpoint measure no gate — at a hub, a
 reference whose clone stands under the hub's own `.reference/`, or outside the hub and its
 members reached from there, and in no member's folder, while an entry under `.reference/` that

@@ -43,9 +43,17 @@ def measure(project, subject: str, run: str, *, wait: int | None = None, retry: 
     is ignored — the gate answers and records under ``ingest`` (D11).
     At a hub (the widening's hub-gates) one run measures every member with
     the joined answer, or the member ``repo`` names alone; a member's
-    baseline is D4's ``ingest.<repo>``. ``wait=0`` answers pending at once;
-    ``None`` is the default 100 seconds."""
-    from ..hub import HubError
+    baseline is D4's ``ingest.<repo>``. The refusal on an approved
+    specification is not asked of a member's own project run that holds
+    the amendment — its record reads the store's own ``amendment`` true,
+    its repository names a member of the hub's file, its subject is
+    that member's name, and no other member is named at the call — and of
+    no other run (ORCH-903, (3a) as narrowed by ORCH-1377;
+    commands/gate-ingest.md): the amendment's run is measured at that
+    member alone, and a caller's ``repo`` that names another member is the
+    base's refusal. ``wait=0`` answers pending at once; ``None`` is the
+    default 100 seconds."""
+    from ..hub import HubError, is_hub, names
     from ..state import runs
     from ..state.store import StoreRefused, root_of as _root
 
@@ -58,7 +66,28 @@ def measure(project, subject: str, run: str, *, wait: int | None = None, retry: 
                 f"run {run!r} is a {record.get('workflow') or '?'} run, not an ingest run"
             )
         config = _project_config(root)
-        _refuse_approved(root)
+        # The amendment's run (ORCH-903, the ruling's (3a) as narrowed by
+        # ORCH-1377): the refusal on an approved specification is asked of
+        # every run but a member's own project run that holds the
+        # amendment, and of that run only where all four hold: the run's
+        # own record, read through the store's own reader as today, holds
+        # the amendment as the store's own true; its repository names a
+        # member of the hub's file as the configuration read here holds
+        # it; its subject is that member's name; and the caller's repo, if
+        # one is typed, names that member too. Every other run — a
+        # reference run opened beside --repo, a hub-level run, a run
+        # opened by --subject, a run whose member has left the hub's file,
+        # a run whose record was forged, a single project's run, the
+        # amendment's run typed beside another member's --repo — answers
+        # the refusal exactly as on the base, before any site is built
+        # (K1: no argument, no environment variable and no file a caller
+        # names makes a run an amendment's). Measured at that member alone.
+        repository = str(record.get("repository", "") or "")
+        if (record.get("amendment") is not True
+                or repository not in (names(config) if is_hub(config) else ())
+                or str(record.get("subject", "") or "") != repository
+                or (repo and repo != repository)):
+            _refuse_approved(root)
         sites = _sites(root, config, repo,
                        repository=str(record.get("repository", "") or ""))
     except Refused as exc:
