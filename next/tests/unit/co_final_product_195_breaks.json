@@ -1,0 +1,23 @@
+[
+ {
+  "id": "c1-5-report-only-reads-the-root",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/maintain.py",
+  "old": "    member_config = getattr(site, \"config\", None) if name else None\n    try:\n        config = load(ctx.root / \".factory\" / \"factory.toml\")\n    except (ConfigError, UnicodeDecodeError):\n        return False, \"\", \"\"\n    root_config = config\n    if member_config is not None:\n        config = member_config\n    lines = missing_commands_line(config, ctx.root, supply=supply)\n    if lines:\n        reason = \"[commands] holds no test or no test_report command\"\n        if member_config is not None:\n            from ...hub import member_entry\n\n            entry = member_entry(root_config, name)\n            if entry is not None and \"commands\" in entry:\n                clause = (f\" (in the [[repo]] entry {name}: its commands\"\n                          f\" table replaces [commands] for this member)\")\n                reason += clause\n                lines += clause\n        return True, reason, lines\n",
+  "new": "    lines = missing_commands_line(\n        load(ctx.root / \".factory\" / \"factory.toml\"), ctx.root, supply=supply)\n    if lines:\n        return True, \"[commands] holds no test or no test_report command\", lines\n",
+  "tests": [
+   "tests/unit/test_co_final_product_195_round.py::test_hub_report_only_false_when_the_members_commands_stand",
+   "tests/unit/test_co_final_product_195_round.py::test_hub_report_only_true_when_the_members_override_holds_no_test"
+  ],
+  "why": "The report-only guard put back on the root's configuration weighs the hub root's [commands] where the run reads the member's view: with the member's commands set the survey turns report-only and writes no fix story, and with the member's override without a test it hands a fix story that cannot pass its green gate (fix-upkeep-riders-C1-5)."
+ },
+ {
+  "id": "c1-5-member-naming-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/maintain.py",
+  "old": "        if member_config is not None:\n            from ...hub import member_entry\n\n            entry = member_entry(root_config, name)\n            if entry is not None and \"commands\" in entry:\n                clause = (f\" (in the [[repo]] entry {name}: its commands\"\n                          f\" table replaces [commands] for this member)\")\n                reason += clause\n                lines += clause\n",
+  "new": "        if member_config is not None:\n            pass  # the member naming dropped\n",
+  "tests": [
+   "tests/unit/test_co_final_product_195_round.py::test_hub_report_only_true_when_the_members_override_holds_no_test"
+  ],
+  "why": "The member naming dropped, the lines and the reason point at the hub root's [commands] alone — the table that already holds both keys — where the member's own commands table is the one that lacks them and the one hub.view puts in their place; adding keys at the root would change nothing (round 2 of fix-upkeep-riders-C1-5)."
+ }
+]

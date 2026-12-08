@@ -79,13 +79,248 @@ def test_readmit_into_a_new_run(tmp_path):
     code, out, err = sbp.vsdd(root, "survey", "wave", "--json",
                               key=caller_key(root))
     assert code == 0, err
-    # the admitted, undelivered story is the new run's unit — and a second
-    # survey (the kill's rerun) reads the same again: re-admission
-    assert [unit["id"] for unit in json.loads(out)["units"]] == [STORY]
+    data = json.loads(out)
+    # the admitted, undelivered story is the new run's unit — and it stands
+    # in the new run's stories (P3REQ-07: the child's gates and
+    # `story deliver` read the story in the run it is given)
+    assert [unit["id"] for unit in data["units"]] == [STORY]
+    from vsdd.state.runs import run_read
+
+    assert run_read(root, data["run_id"]).get("stories") == [STORY]
+    # a second survey (the kill's rerun) reads the same again: re-admission
     code, out, err = sbp.vsdd(root, "survey", "wave", "--json",
                               key=caller_key(root))
     assert code == 0, err
     assert [unit["id"] for unit in json.loads(out)["units"]] == [STORY]
+
+
+def test_the_maintain_survey_admits_its_unit_into_the_new_run(
+        tmp_path, monkeypatch):
+    """P3OPS-07, P3REQ-07 at the maintain survey: a maintenance story an
+    earlier run admitted and did not deliver is a unit of the new run and
+    stands in the new run's stories, so the child's gate answers past the
+    admission and `story deliver` reads the story in the run it is given;
+    a survey of the same run again admits nothing twice."""
+    from tests.unit import wf_maintain_project as wfmp
+    from vsdd.state.admission import admit
+    from vsdd.state.cycles import STANDING
+    from vsdd.state.runs import run_end, run_read
+    from tests.unit.story_ready import run_vsdd as _run_vsdd
+
+    root = wfmp.make(tmp_path, product_cycle=False)
+    key_one = caller_key(root, session="c195-m-one")
+    key_two = caller_key(root, session="c195-m-two")
+    code, out, err = sbp.vsdd(root, "survey", "maintain", "--json", key=key_one)
+    assert code == 0, err
+    first = json.loads(out)
+    run_one = first["run_id"]
+    admit(root, cycle=STANDING, story=STORY, run=run_one,
+          admitted_by=run_one)
+    run_end(root, run_one)
+    # the person releases the dead run's lock; no caller marker: a person
+    _run_vsdd(root, "lock", "release", "--force", "--json",
+              environ={"HOME": str(root.parent)})
+    # ORCH-1394, the break row r2-closure-admitted-by-forced-plan: the
+    # closure already carries admitted_by, and admit() writes the key only
+    # onto a closure that is None or lacks it — so the keeping is visible
+    # nowhere but in what the units step HANDS the admission. The wrapper
+    # records the admitted_by of every call and then calls the real admit
+    # (it works because _admit_into_run imports admit inside the function
+    # at each call, and sbp.vsdd runs the dispatcher in process).
+    import vsdd.state.admission as admission_module
+    from vsdd.state.admission import admit as real_admit
+
+    handed_by: dict = {}
+
+    def recording(*args, **kwargs):
+        if kwargs.get("story"):
+            handed_by[str(kwargs["story"])] = kwargs.get("admitted_by")
+        return real_admit(*args, **kwargs)
+
+    monkeypatch.setattr(admission_module, "admit", recording)
+    code, out, err = sbp.vsdd(root, "survey", "maintain", "--json", key=key_two)
+    assert code == 0, err
+    second = json.loads(out)
+    run_two = second["run_id"]
+    assert run_two != run_one
+    assert [unit["id"] for unit in second["units"]] == [STORY]
+    assert run_read(root, run_two).get("stories") == [STORY]
+    # the units step hands the admission the closure's own admitted_by
+    # (ORCH-1394): this turns red when the line is made `by = "plan"`
+    assert handed_by.get(STORY) == run_one, handed_by
+    # the closure's admitted_by is kept by the admission (ORCH-1394: the
+    # wave survey's unit rule reads it — a closure whose admitted_by is not
+    # plan joins the wave that runs again)
+    from vsdd.state.cycles import closure_read
+
+    assert closure_read(root, STANDING, "story", STORY).get(
+        "admitted_by") == run_one
+    # the child's gate reads the story in the run it is given: no
+    # admission refusal (P3OPS-07)
+    code, out, err = sbp.vsdd(root, "gate", "red", "--story", STORY,
+                              "--run", run_two, "--json", key=key_two)
+    gate = json.loads(out)
+    assert "admission refused" not in str(gate.get("error", "")) + str(
+        gate.get("failures", [])), (gate, err)
+    # `story deliver` reads the story in the run it is given: not
+    # story_not_in_run (P3REQ-07)
+    code, out, err = sbp.vsdd(root, "story", "deliver", "--story", STORY,
+                              "--run", run_two, "--json", key=key_two)
+    delivered = json.loads(out)
+    assert "story_not_in_run" not in str(delivered.get("error", "")), delivered
+    # a survey of the same run again admits nothing twice
+    code, out, err = sbp.vsdd(root, "survey", "maintain", "--json", key=key_two)
+    assert code == 0, err
+    third = json.loads(out)
+    assert third["run_id"] == run_two
+    assert [unit["id"] for unit in third["units"]] == [STORY]
+    assert run_read(root, run_two).get("stories") == [STORY]
+    # kept after the third survey too
+    assert closure_read(root, STANDING, "story", STORY).get(
+        "admitted_by") == run_one
+
+
+def test_nothing_is_admitted_into_a_run_whose_answer_says_report_only(
+        tmp_path, monkeypatch):
+    """ORCH-1392: a pending toolchain plan supplies both command keys at
+    the run's begin and its application is refused at the settle, laid over
+    a standing-cycle fix story an ended run admitted. The world is the
+    landed test_a_refused_application_answers_report_only_at_the_frame's
+    (tests/unit/test_fix_route_toolchain.py), and its stand-in for the
+    refused application — the toolchain's measurement made to raise — is
+    built again below as a stand-in; no line of that file moves. The
+    answer's frame reads the keys without the supply and says report-only,
+    so the new run's stories hold no story: nothing is admitted where the
+    answer says report-only (on `since` the story stands in them)."""
+    from tests.unit import wf_maintain_project as wfmp
+    from tests.unit._repo import set_keys
+    from tests.unit.state_fixtures import spec_file
+    from tests.unit.story_ready import run_vsdd as _run_vsdd
+    from tests.unit.survey_plan_project import approve_spec
+    from tests.unit.test_fix_route_toolchain import VALID
+    from vsdd.state import toolchain
+    from vsdd.state.admission import admit
+    from vsdd.state.cycles import STANDING
+    from vsdd.state.runs import run_end, run_read
+
+    root = wfmp.make(tmp_path, product_cycle=False)
+    key_one = caller_key(root, session="c195-ro-one")
+    key_two = caller_key(root, session="c195-ro-two")
+    set_keys(root, "commands", test="", test_report="")
+    spec_file(root, "specs/architecture/toolchain.toml", VALID)
+    approve_spec(root, standing=True)
+    assert toolchain.toolchain_plan(root)["state"] == "pending"
+
+    def refused(*args, **kwargs):
+        raise toolchain._Refused("the measurement refused")
+
+    monkeypatch.setattr(toolchain, "_measure", refused)  # the stand-in
+    code, out, err = sbp.vsdd(root, "survey", "maintain", "--json", key=key_one)
+    assert code == 0, err
+    run_one = json.loads(out)["run_id"]
+    admit(root, cycle=STANDING, story=STORY, run=run_one, admitted_by=run_one)
+    run_end(root, run_one)
+    # the person releases the dead run's lock; no caller marker: a person
+    _run_vsdd(root, "lock", "release", "--force", "--json",
+              environ={"HOME": str(root.parent)})
+    code, out, err = sbp.vsdd(root, "survey", "maintain", "--json", key=key_two)
+    assert code == 0, err
+    second = json.loads(out)
+    run_two = second["run_id"]
+    assert run_two != run_one
+    frame = second["config"]["frame"]
+    assert frame["report_only"] is True, frame
+    # the stories are handed as they came, and none is admitted
+    assert [unit["id"] for unit in second["units"]] == [STORY]
+    assert run_read(root, run_two).get("stories") == []
+
+
+def test_the_story_stands_when_the_plans_application_applies(tmp_path):
+    """ORCH-1392's twin: the same world with the plan applying at the
+    settle — the keys are written, the answer's frame reads them and says
+    not report-only, and the standing-cycle fix story stands in the new
+    run's stories. Green without the pass and with it."""
+    from tests.unit import wf_maintain_project as wfmp
+    from tests.unit._repo import set_keys
+    from tests.unit.state_fixtures import spec_file
+    from tests.unit.story_ready import run_vsdd as _run_vsdd
+    from tests.unit.survey_plan_project import approve_spec
+    from tests.unit.test_fix_route_toolchain import VALID
+    from vsdd.state import toolchain
+    from vsdd.state.admission import admit
+    from vsdd.state.cycles import STANDING
+    from vsdd.state.runs import run_end, run_read
+
+    root = wfmp.make(tmp_path, product_cycle=False)
+    key_one = caller_key(root, session="c195-ap-one")
+    key_two = caller_key(root, session="c195-ap-two")
+    set_keys(root, "commands", test="", test_report="")
+    spec_file(root, "specs/architecture/toolchain.toml", VALID)
+    approve_spec(root, standing=True)
+    assert toolchain.toolchain_plan(root)["state"] == "pending"
+    code, out, err = sbp.vsdd(root, "survey", "maintain", "--json", key=key_one)
+    assert code == 0, err
+    run_one = json.loads(out)["run_id"]
+    admit(root, cycle=STANDING, story=STORY, run=run_one, admitted_by=run_one)
+    run_end(root, run_one)
+    # the person releases the dead run's lock; no caller marker: a person
+    _run_vsdd(root, "lock", "release", "--force", "--json",
+              environ={"HOME": str(root.parent)})
+    code, out, err = sbp.vsdd(root, "survey", "maintain", "--json", key=key_two)
+    assert code == 0, err
+    second = json.loads(out)
+    run_two = second["run_id"]
+    assert run_two != run_one
+    frame = second["config"]["frame"]
+    assert frame["report_only"] is False, frame
+    assert [unit["id"] for unit in second["units"]] == [STORY]
+    assert run_read(root, run_two).get("stories") == [STORY]
+
+
+def test_the_second_survey_leaves_a_refused_story_out_with_its_note(tmp_path):
+    """co-final-product-195-C1-1: a standing-cycle fix story an earlier
+    run admitted, whose file has since been set to ``dropped`` — the
+    second real maintain survey answers exit 0 with the story in no unit,
+    its 'could not be admitted' line in config.notes, and the new run's
+    stories []: the refusal branch of ``_admit_into_run`` names the story
+    and hands it to no run (the round's refusal path, reached by a test
+    at last; the break row c1-1-refused-story-handed turns red on it)."""
+    from tests.unit import wf_maintain_project as wfmp
+    from tests.unit.story_ready import run_vsdd as _run_vsdd
+    from vsdd.state.admission import admit
+    from vsdd.state.artifacts import path_for
+    from vsdd.state.cycles import STANDING
+    from vsdd.state.runs import run_end, run_read
+
+    root = wfmp.make(tmp_path, product_cycle=False)
+    key_one = caller_key(root, session="c195-drop-one")
+    key_two = caller_key(root, session="c195-drop-two")
+    code, out, err = sbp.vsdd(root, "survey", "maintain", "--json", key=key_one)
+    assert code == 0, err
+    run_one = json.loads(out)["run_id"]
+    admit(root, cycle=STANDING, story=STORY, run=run_one,
+          admitted_by=run_one)
+    run_end(root, run_one)
+    # the person releases the dead run's lock; no caller marker: a person
+    _run_vsdd(root, "lock", "release", "--force", "--json",
+              environ={"HOME": str(root.parent)})
+    # the story's file is set to dropped after the admission and the run
+    kind, rel = path_for(STORY)
+    path = root / rel
+    text = path.read_text(encoding="utf-8")
+    assert "status: draft" in text
+    path.write_text(text.replace("status: draft", "status: dropped", 1),
+                    encoding="utf-8")
+    code, out, err = sbp.vsdd(root, "survey", "maintain", "--json", key=key_two)
+    assert code == 0, err
+    second = json.loads(out)
+    assert second["ok"] is True
+    assert second["run_id"] != run_one
+    assert [unit["id"] for unit in second["units"]] == []
+    notes = second["config"]["notes"]
+    assert any(f"story {STORY} could not be admitted" in note
+               for note in notes), notes
+    assert run_read(root, second["run_id"]).get("stories") == []
 
 
 def test_spikes_used_counts_the_units_entries(tmp_path, monkeypatch):

@@ -540,5 +540,45 @@
    "tests/unit/test_fix_spec_files_spec_open.py::test_the_spec_checkpoint_over_100_files_opens"
   ],
   "why": "The stand-in taken out of the close test, the run's bare review records count for no pass and the close of a frame is the tool verdict's (WR-survey-build-4): the checkpoint answers exit 1, 'the review verdict is failed (no_result)', and the close test fails (ORCH-193)."
+ },
+ {
+  "id": "p3ops-07-maintain-admit-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/maintain.py",
+  "old": "        try:\n            admit(ctx.root, cycle=ctx.cycle, story=story, run=ctx.run_id,\n                  admitted_by=by)\n",
+  "new": "        try:\n            pass  # the admission dropped\n",
+  "tests": [
+   "tests/unit/test_survey_build_units.py::test_the_maintain_survey_admits_its_unit_into_the_new_run"
+  ],
+  "why": "Without the admission the story stands in no new run's stories: the child's gate answers the admission refusal and `story deliver` answers story_not_in_run for ever (P3OPS-07, P3REQ-07)."
+ },
+ {
+  "id": "c1-1-refused-story-handed",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/maintain.py",
+  "old": "        except (AdmissionError, _WorktreeError, _StoreError) as exc:\n            ctx.errors.append(f\"story {story} could not be admitted: {exc}\")\n            continue\n",
+  "new": "        except (AdmissionError, _WorktreeError, _StoreError) as exc:\n            ctx.errors.append(f\"story {story} could not be admitted: {exc}\")\n",
+  "tests": [
+   "tests/unit/test_survey_build_units.py::test_the_second_survey_leaves_a_refused_story_out_with_its_note"
+  ],
+  "why": "Without the `continue` the story the admission refuses falls through to the handed list: the second survey hands a dropped story as a unit, so the answer is no longer exit 0 with the story in no unit, its 'could not be admitted' line in config.notes and the new run's stories [] (co-final-product-195-C1-1)."
+ },
+ {
+  "id": "r2-admit-under-answer-report-only",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/maintain.py",
+  "old": "    if (not stories or ctx.texts.get(\"report_only\")\n            or _report_only_state(ctx, supply=False)[0]):\n        return list(stories)\n",
+  "new": "    if not stories or ctx.texts.get(\"report_only\"):\n        return list(stories)\n",
+  "tests": [
+   "tests/unit/test_survey_build_units.py::test_nothing_is_admitted_into_a_run_whose_answer_says_report_only"
+  ],
+  "why": "Without the answer-time read the survey admits a story into a run whose own answer says report-only: a pending toolchain plan supplies both command keys at the begin and its application is refused at the settle, so the begin's stored text clears the guard while the frame reads the keys without the supply and says report-only (ORCH-1392)."
+ },
+ {
+  "id": "r2-closure-admitted-by-forced-plan",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/maintain.py",
+  "old": "        by = str(closure.get(\"admitted_by\", \"\") or \"plan\")\n",
+  "new": "        by = \"plan\"\n",
+  "tests": [
+   "tests/unit/test_survey_build_units.py::test_the_maintain_survey_admits_its_unit_into_the_new_run"
+  ],
+  "why": "With the admitted_by forced to plan the units step no longer hands the admission the closure's own value: admit writes the key only onto a closure that is None or lacks it, so the stored value does not move and the hand-over is what the test's wrapper around state.admission.admit records — its assertion turns red (ORCH-1394)."
  }
 ]

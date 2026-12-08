@@ -1,0 +1,26 @@
+[
+ {
+  "id": "ORCH-1392",
+  "outcome": "fixed",
+  "what_was_done": "Ruling (U1): one condition in one place, next/plugins/vsdd-factory/py/vsdd/state/surveys/maintain.py::_admit_into_run, where its guard stands today. Beside the begin's stored text the guard asks the answer-time read _report_only_state(ctx, supply=False)[0] (the keys read without the pending plan's supply, as ::frame_config reads them), and where it says report-only the stories are handed as they came and none is admitted; the unit is still handed, and no line of ::_report_only_state, of the refusal branch or of test_fix_route_toolchain.py moved. Measured first on `since` with the report's own tools unedited (setup.sh export, run_play.sh, judge195.py): '(U5) DOES NOT HOLD: 1 cell(s)', the named cell b_pending_plan_application_refused/second_stories ([] on the base, [\"S-9.01\"] on `since` and on the played tree). Red first through the real survey: tests/unit/test_survey_build_units.py::test_nothing_is_admitted_into_a_run_whose_answer_says_report_only (the landed world of test_a_refused_application_answers_report_only_at_the_frame with its stand-in for the refused application said as one in the docstring, laid over a standing-cycle fix story an ended run admitted) failed on the unfixed tree with ['S-9.01'] == [] and passes with the fix; its twin test_the_story_stands_when_the_plans_application_applies is green before and after. One break row r2-admit-under-answer-report-only appended to survey_build_breaks.json takes the condition out.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/maintain.py::_admit_into_run; tests: next/tests/unit/test_survey_build_units.py::test_nothing_is_admitted_into_a_run_whose_answer_says_report_only and ::test_the_story_stands_when_the_plans_application_applies; row r2-admit-under-answer-report-only in next/tests/unit/survey_build_breaks.json"
+ },
+ {
+  "id": "ORCH-1394",
+  "outcome": "fixed",
+  "what_was_done": "Ruling (U2), tests alone, no product line moved: in next/tests/unit/test_survey_build_units.py::test_the_maintain_survey_admits_its_unit_into_the_new_run the story's closure is read after the second and after the third survey and asserted admitted_by == the first run's id (the wave survey's unit rule reads that key); the assertions hold on `since` (green before) and after. One break row r2-closure-admitted-by-forced-plan appended to survey_build_breaks.json makes the line by = \"plan\" exactly as the ruling words it. MEASURED NOT HELD by run_breaks.py and twice by hand: with that break the ruled test still passes, because state.admission.admit writes admitted_by only onto a closure that lacks it (admission.py 143: `if closure is None or not closure.get(\"admitted_by\")`) and the ruled by-expression evaluates to \"plan\" in every case where admit writes it, so no assertion on the closure can distinguish the break; the keep lives in admit()'s no-rewrite of an existing value. The row stands as ruled for the orchestrating session's word; the assertions are the guard the finding asks for.",
+  "where": "next/tests/unit/test_survey_build_units.py::test_the_maintain_survey_admits_its_unit_into_the_new_run (two assertions added; none of the standing assertions moved); row r2-closure-admitted-by-forced-plan in next/tests/unit/survey_build_breaks.json"
+ },
+ {
+  "id": "ORCH-1393",
+  "outcome": "fixed",
+  "what_was_done": "Ruling (U3), way (i): nothing of the refusal branch moves — no line of ::_admit_into_run's except branch, no test of it and no row of it. The page rewrite/spec/workflows/maintain.md gains the one sentence of (N4)'s third, standing behind the (U1) sentence: 'A story the admission refuses is left out of the hand-over with a note, and the survey goes on.'",
+  "where": "rewrite/spec/workflows/maintain.md (one sentence; no code, no test)"
+ },
+ {
+  "id": "co-final-product-195-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "Ruling (U4): the page rewrite/spec/workflows/maintain.md gains the one sentence of the entry's rider, standing behind the sentence that ends '...that cannot pass its green gate.', saying the three things: at a hub member (repo) the configuration is the member's view, in which the [[repo]] entry's own commands table replaces [commands] whole; where that entry carries its own commands the reason and the lines end with ' (in the [[repo]] entry <name>: its commands table replaces [commands] for this member)'; at a hub's root without repo, and on a plain project, they stay in the route's words alone. Words alone; no line of code and no assertion moved; python3 -B rewrite/tools/spec_lint.py reads 0 problems. The page's three sentences of (N4) are the only ones it gained.",
+  "where": "rewrite/spec/workflows/maintain.md (one sentence behind '...that cannot pass its green gate.')"
+ }
+]

@@ -1,0 +1,12 @@
+[
+ {
+  "id": "co-final-product-195-C1-1",
+  "origin": "co-final-product-195, confirmation",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/maintain.py::_admit_into_run",
+  "problem": "The fix added a refusal path that no test reaches: when the admission refuses a story (AdmissionError, WorktreeError or StoreError), _admit_into_run appends 'story <id> could not be admitted: <reason>' to ctx.errors and leaves the story out of the units. In a clone of the mark, that branch's body was replaced by a raise and the maintain set still passed: test_co_final_product_195_round.py, test_fix_upkeep_riders.py, test_survey_build_units.py, test_wf_maintain_batch/done/rows/seam.py and test_hand_commits_items.py gave 106 passed. Played on the mark through the real `vsdd survey maintain --json`: a standing-cycle fix story S-9.01 is admitted by an ended run, then its file is set to status: dropped. The survey exits 0 with ok true, units [], config.notes [\"story S-9.01 could not be admitted: story S-9.01 is 'dropped', not draft\"] and new-run stories []. On the base the same story was handed as a unit. The path is reasonable (the wave's admit_units does the same), but no test pins it. The admitted-into-run path and the report-only guard are pinned (the guard's removal turns test_hand_commits_items.py::test_unrecorded_bound_a_report_only_maintain_run_writes_nothing red).",
+  "proposed_resolution": "Add a test in next/tests/unit/test_survey_build_units.py, beside test_the_maintain_survey_admits_its_unit_into_the_new_run, with the same world. After the first run admitted the story and ended, and the lock was released, set the story file's status to dropped (or make its admission refuse another way). The second real survey must answer exit 0 with the story in no unit, its 'could not be admitted' line in config.notes and the new run's stories []. Add a break row to next/tests/unit/survey_build_breaks.json that turns the refusal into a raise, or removes the `continue` so the refused story is still handed. Measure the row red before keeping it.",
+  "packages": ["B7"],
+  "on_slice_path": false
+ }
+]

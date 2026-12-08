@@ -29,6 +29,14 @@ def _report_only_state(ctx, *, supply: bool = True) -> tuple[bool, str, str]:
     ``test`` or no ``test_report`` — the lines to add to factory.toml
     riding in the route row's own words, from the one home
     :func:`state.route.missing_commands_line` keeps (ORCH-305). The
+    configuration the run reads is the member's view when the run's site
+    names a member, and the root's otherwise — as
+    :func:`state.surveys.row_maintain.frame_row` reads it (hub-state 3.6;
+    fix-upkeep-riders-C1-5). At a member whose ``[[repo]]`` entry carries
+    its own ``commands``, the reason and the lines name that entry: its
+    commands table replaces ``[commands]`` whole in the member's view, so
+    the keys are owed there and not in the root's table (round 2 of
+    fix-upkeep-riders-C1-5). The
     project's root rides with the call, without the route's plan-row
     bound: a maintain run that is not report-only takes its own lock, and
     its settle step applies the approved toolchain file (ORCH-357). An
@@ -54,21 +62,42 @@ def _report_only_state(ctx, *, supply: bool = True) -> tuple[bool, str, str]:
     from ...config import ConfigError, load
     from ..route import missing_commands_line
 
+    site = getattr(ctx, "site", None)
+    name = getattr(site, "name", "") if site is not None else ""
+    # The configuration the run reads: the member's view when the run's
+    # site names a member — ``ctx.site`` is then the member's ``Site``,
+    # read as ``row_maintain.frame_row`` reads it (hub-state 3.6) — and
+    # the root's otherwise (fix-upkeep-riders-C1-5).
+    member_config = getattr(site, "config", None) if name else None
     try:
         config = load(ctx.root / ".factory" / "factory.toml")
     except (ConfigError, UnicodeDecodeError):
         return False, "", ""
+    root_config = config
+    if member_config is not None:
+        config = member_config
     lines = missing_commands_line(config, ctx.root, supply=supply)
     if lines:
-        return True, "[commands] holds no test or no test_report command", lines
+        reason = "[commands] holds no test or no test_report command"
+        if member_config is not None:
+            from ...hub import member_entry
+
+            entry = member_entry(root_config, name)
+            if entry is not None and "commands" in entry:
+                clause = (f" (in the [[repo]] entry {name}: its commands"
+                          f" table replaces [commands] for this member)")
+                reason += clause
+                lines += clause
+        return True, reason, lines
     return False, "", ""
 
 
 def report_only(ctx) -> bool:
     """Asked with ``--report-only``, implied while a cycle of another kind
     than ``maintenance`` is open, or true while ``[commands]`` of the
-    configuration the run reads holds no ``test`` or no ``test_report``
-    (ORCH-305). The reason is :func:`_report_only_state`'s."""
+    configuration the run reads — the member's view at a member run, the
+    root's otherwise (fix-upkeep-riders-C1-5) — holds no ``test`` or no
+    ``test_report`` (ORCH-305). The reason is :func:`_report_only_state`'s."""
     asked, _reason, _lines = _report_only_state(ctx)
     return asked
 
@@ -132,13 +161,55 @@ def _begin(ctx) -> None:
 
 def units(ctx) -> list:
     """3.3's units: the cycle's open story units (WR-survey-build-13). At a
-    hub with ``--repo`` the run's member's stories only (hub-state 3.6)."""
+    hub with ``--repo`` the run's member's stories only (hub-state 3.6).
+    Each story handed is admitted into the run it hands with — the wave
+    survey's own admission call, the closure's ``admitted_by`` kept
+    (P3OPS-07, P3REQ-07: the child's gates and ``story deliver`` read the
+    story in the run it is given); never under report-only, where the run
+    takes no lock and hands no child. Admitting again changes nothing, so
+    a survey of the same run admits nothing twice."""
     from ..story_unit import build
     from .units import cycle_units
 
     repo = str(getattr(getattr(ctx, "site", None), "name", "") or "")
+    stories = _admit_into_run(ctx, cycle_units(ctx.root, ctx.cycle, "maintain",
+                                               "", repo=repo))
     return [build(ctx.root, ctx.cycle, story, note_unrecorded="" if ctx.texts.get("report_only") else ctx.run_id)
-            for story in cycle_units(ctx.root, ctx.cycle, "maintain", "", repo=repo)]
+            for story in stories]
+
+
+def _admit_into_run(ctx, stories: list) -> list:
+    """The units' admission into the run the survey opened (P3OPS-07,
+    P3REQ-07), before the unit is built: the same :func:`state.admission.
+    admit` the wave survey's admission makes, with the closure's own
+    ``admitted_by`` kept, so the story stands in the new run's stories.
+    Not under report-only — that run takes no lock and admits nothing
+    (ORCH-1392): beside the begin's stored text, which a pending plan's
+    supply may have cleared, the guard asks the answer-time read
+    :func:`_report_only_state` makes for the frame, without the supply, and
+    admits nothing where the run's own answer says report-only. A story the
+    admission refuses is named in the notes and handed to no run; the rest
+    keep the cycle-units order."""
+    if (not stories or ctx.texts.get("report_only")
+            or _report_only_state(ctx, supply=False)[0]):
+        return list(stories)
+    from ..admission import AdmissionError, admit
+    from ..cycles import closure_read
+    from ..store import StoreError as _StoreError
+    from ..worktrees import WorktreeError as _WorktreeError
+
+    handed: list = []
+    for story in stories:
+        closure = closure_read(ctx.root, ctx.cycle, "story", story) or {}
+        by = str(closure.get("admitted_by", "") or "plan")
+        try:
+            admit(ctx.root, cycle=ctx.cycle, story=story, run=ctx.run_id,
+                  admitted_by=by)
+        except (AdmissionError, _WorktreeError, _StoreError) as exc:
+            ctx.errors.append(f"story {story} could not be admitted: {exc}")
+            continue
+        handed.append(story)
+    return handed
 
 
 def _sweep_records(ctx) -> list:

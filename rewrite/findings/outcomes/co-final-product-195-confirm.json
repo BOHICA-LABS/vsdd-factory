@@ -1,0 +1,8 @@
+[
+ {
+  "id": "fix-upkeep-riders-C1-5",
+  "outcome": "not-fixed",
+  "what_was_done": "The guard's decision is repaired and confirmed: _report_only_state reads ctx.site.config when the site names a member and the root's factory.toml otherwise; both hub worlds go red under the row c1-5-report-only-reads-the-root in a clone of the mark (2 failed) and under a break of the confirmer's own (the member's view used only when the root lacks commands: world B red); the breaks tool holds the table 1/1. NOT MADE: the clause of the round's ruling (c) for the reverse world, 'true, and the lines to add name the member's table'. Measured through the real `vsdd survey maintain --repo api --json` on the mark, the hub's [commands] holding test = \"true\" and test_report = \"junit:report.xml\" and the member api's [[repo]] entry holding commands = { test = \"\", test_report = \"\" }: report_only true, reason '[commands] holds no test or no test_report command', lines \"the lines to add to factory.toml: [commands] test = <the project's test command> and test_report = <the project's test_report command>\". The lines name the hub root's [commands] table, which already holds both keys; the member's own commands table, which hub.view puts in place of [commands] whole, is the one that lacks them, so the remedy as written changes nothing. The round's test test_hub_report_only_true_when_the_members_override_holds_no_test pins only that root-table wording (lines.startswith('the lines to add to factory.toml: [commands] ')).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/maintain.py::_report_only_state; next/tests/unit/test_co_final_product_195_round.py::test_hub_report_only_true_when_the_members_override_holds_no_test"
+ }
+]

@@ -1,0 +1,8 @@
+[
+ {
+  "id": "ORCH-1394",
+  "outcome": "not-fixed",
+  "what_was_done": "The two assertions are in and hold the fact: test_the_maintain_survey_admits_its_unit_into_the_new_run reads the closure's admitted_by == the first run's id after the second and after the third survey, and a confirmer's break that writes admitted_by = 'plan' onto the closure after the admission turns it red ('plan' == 'r-...'). The ruled part, one break row red by that assertion, is NOT met: the row r2-closure-admitted-by-forced-plan (by = \"plan\") is an equivalent mutant, because state/admission.py::admit writes admitted_by only onto a closure that lacks it, and there the line reads \"plan\" already. Applied by hand in an export of the mark, test_survey_build_units.py read 13 passed. run_breaks.py on the worktree's survey_build_breaks.json read 56 of 57 held, with that row NOT HELD and exit 1. On `since` the table read 55 of 55. So the table now fails where it passed, and the outcome 'fixed' is not true in this part.",
+  "where": "next/tests/unit/survey_build_breaks.json (row r2-closure-admitted-by-forced-plan); next/tests/unit/test_survey_build_units.py::test_the_maintain_survey_admits_its_unit_into_the_new_run"
+ }
+]

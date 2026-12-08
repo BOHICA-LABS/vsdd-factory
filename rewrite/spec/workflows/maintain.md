@@ -16,6 +16,11 @@ It runs report-only too while the configuration's `[commands]` holds no `test` o
 that the approved toolchain file's pending lines do not supply (the run's settle step writes
 those), the frame then carrying the reason and the lines to add to factory.toml in the route's
 words ([[table:routes]]), so that no fix story is written that cannot pass its green gate.
+At a hub member (`repo`), the configuration is the member's view, in which the `[[repo]]`
+entry's own commands table replaces `[commands]` whole, so where that entry carries its own
+commands, the reason and the lines end with ` (in the [[repo]] entry <name>: its commands
+table replaces [commands] for this member)`; at a hub's root without `repo`, and on a plain
+project, they stay in the route's words alone.
 Sweeps run in parallel. A name asked for that is none of the headings is refused with the list of
 them, before any call.
 
@@ -38,7 +43,10 @@ failed, and when its `collect` check passed with files. The three sweeps that ru
 dictates the start line `vsdd -C <dir> env start --subject maintain --head <sha> --json`, the
 measured job's head, and the integration worktree stands at that head before anything is
 launched. A follower whose check is not due is named in the result's `skipped`, with the reason.
-Stories admitted in an earlier run are delivered before the sweeps. A sweep that does not finish
+Stories admitted in an earlier run are delivered before the sweeps. The run that hands a story
+like that admits it into itself, and nothing is admitted into a run whose own answer says
+report-only. A story the admission refuses is left out of the hand-over with a note, and the
+survey goes on. A sweep that does not finish
 does not stop the others; the result names it.
 
 ## Sweeps in order

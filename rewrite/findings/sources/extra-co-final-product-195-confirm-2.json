@@ -1,0 +1,12 @@
+[
+ {
+  "id": "co-final-product-195-C2-1",
+  "origin": "co-final-product-195, confirmation",
+  "severity": "minor",
+  "where": "rewrite/spec/workflows/maintain.md",
+  "problem": "The spec page that owns the report-only fact does not say what the code now does at a hub member. Lines 15 to 18 say maintain runs report-only while \"the configuration's [commands]\" holds no test or no test_report, \"the frame then carrying the reason and the lines to add to factory.toml in the route's words ([[table:routes]])\". Both rounds of fix-upkeep-riders-C1-5 changed this at a member run (--repo <member>). Round 1: the guard reads the member's view, in which the [[repo]] entry's own commands table replaces [commands] whole. Round 2: when that entry carries its own commands, the reason and the lines also carry a clause that is not in the route's words. Measured on the mark through the real bin/vsdd survey maintain --repo api --json, with the hub's [commands] holding test = \"true\" and test_report = \"junit:report.xml\" and the member api holding commands = { test = \"\", test_report = \"\" }: reason \"[commands] holds no test or no test_report command (in the [[repo]] entry api: its commands table replaces [commands] for this member)\", and lines \"the lines to add to factory.toml: [commands] test = <the project's test command> and test_report = <the project's test_report command> (in the [[repo]] entry api: its commands table replaces [commands] for this member)\". The page says nothing of the member's view or of the clause. The fix made the sentence incomplete; no finding marked fixed was about the spec, so this is minor.",
+  "proposed_resolution": "In rewrite/spec/workflows/maintain.md, after the sentence that ends \"...that cannot pass its green gate.\", add one sentence. At a hub member (repo), the configuration is the member's view, in which the [[repo]] entry's own commands table replaces [commands] whole. When that entry carries its own commands, the reason and the lines end with \" (in the [[repo]] entry <name>: its commands table replaces [commands] for this member)\". At a hub's root without repo, and on a plain project, they stay in the route's words alone. Then python3 -B rewrite/tools/spec_lint.py must report 0 problems. It needs no product change. The tests that pin the behaviour stand: tests/unit/test_co_final_product_195_round.py::test_hub_report_only_true_when_the_members_override_holds_no_test and ::test_hub_member_without_its_own_commands_answers_the_base_lines.",
+  "packages": ["S3"],
+  "on_slice_path": false
+ }
+]
