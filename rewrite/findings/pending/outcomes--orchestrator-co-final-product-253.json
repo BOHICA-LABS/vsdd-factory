@@ -1,0 +1,38 @@
+[
+ {
+  "id": "ORCH-762",
+  "outcome": "fixed",
+  "what_was_done": "A story whose own cycle's closure carries the descope mark and no recorded merge is computed `descoped`: one story row (frozenset({'story'}), 'descoped', a late-bound call of the landed reader catalogue._story_descoped) in catalogue._status_rows, after the story `done` row and before the `in-progress` row; no line of the reader moved. `vsdd list story` (plain and --json) and the target row of `vsdd refs` read `descoped` there, where the base read `in-progress` for ever. The two pages that list a story's computed statuses say it. MEASURED BY THE REPORT through each tree's own bin/vsdd on exports of the base 67243256, of the pass's since 48be94d1 and of the last mark aef6868e: 22 worlds, 242 cells: 194 equal, 48 moved, every one of them the ruled cell (in-progress to descoped in the list plain, the list --json and the refs target row, for a story with the mark and no recorded merge: the product's three mark forms, a hub member's story, a fast-route child); no merged or delivered story reads `descoped`, no story reads `done` that did not, no contract's status, coverage, status report, wave survey, plan gate or change-log lister moves; a closure that cannot be read answers as on the base. THE WHOLE SUITE OF THE JOINED TREE 4fe0e16c48af5dde234f86ec3ffc3385e867448d (co-final-product-253-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 21953, 'skipped': 53, 'xfailed': 14} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/catalogue.py::_status_rows; next/tests/unit/test_orch_762_descoped_story_in_the_list.py (three worlds, the table's own test, the hotfix-merge world); next/tests/unit/co_final_product_253_breaks.json (B1 to B3, 3 of 3 held); rewrite/spec/commands/list.md; rewrite/spec/topics/computed-status.md; U/.check/co-final-product-253-r2-report/compare-base-since-mark.txt"
+ },
+ {
+  "id": "co-final-product-253-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "The reading round's confirmer's entry: in both helpers of the unit's test file the --json call's own exit code is asserted (it was read into a name and thrown away while the plain call's code was asserted twice). THE WHOLE SUITE OF THE JOINED TREE 4fe0e16c48af5dde234f86ec3ffc3385e867448d (co-final-product-253-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 21953, 'skipped': 53, 'xfailed': 14} failed 0.",
+  "where": "next/tests/unit/test_orch_762_descoped_story_in_the_list.py::_story_rows, ::_contract_status"
+ },
+ {
+  "id": "co-final-product-253-r2-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "The pass's first confirmer's major (made by the pass, off the path of ordinary use): the new row's place after the story `done` row and its kinds were held by no test. Tests alone: a test of the status table itself (exactly one `descoped` row, of the story kind alone, between the story `done` and `in-progress` rows) and a fourth world (the descoped story's delivery recorded in a hotfix cycle reads `done`); break rows B2 (the row above `done`) and B3 (the kinds widened). The report laid B1 to B3 by the breaks tool on the worktree and on the lay: 3 of 3 held on each. THE WHOLE SUITE OF THE JOINED TREE 4fe0e16c48af5dde234f86ec3ffc3385e867448d (co-final-product-253-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 21953, 'skipped': 53, 'xfailed': 14} failed 0.",
+  "where": "next/tests/unit/test_orch_762_descoped_story_in_the_list.py::test_the_descoped_row_of_the_status_table_kinds_and_place, ::test_w1_descoped_then_hotfix_merge_recorded_the_list_says_done; next/tests/unit/co_final_product_253_breaks.json"
+ },
+ {
+  "id": "co-final-product-253-r2-C1-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "Named and left, as the ruling's (L3) says of a page beyond the two: two sentences of the specification still say a story is in progress whenever its wave is open and it is not done (rewrite/spec/topics/stored-and-derived.md lines 26 to 27; rewrite/spec/topics/waves.md line 34); neither page is on the unit's lines. The sentence each gains stands in the rider (for-leftovers/rider-co-final-product-253-r2-c1-2-...txt). The [story] lifecycle string of policy/artifacts.toml is named and left with the comment the ruling leaves. THE WHOLE SUITE OF THE JOINED TREE 4fe0e16c48af5dde234f86ec3ffc3385e867448d (co-final-product-253-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 21953, 'skipped': 53, 'xfailed': 14} failed 0.",
+  "where": "rewrite/spec/topics/stored-and-derived.md; rewrite/spec/topics/waves.md"
+ },
+ {
+  "id": "co-final-product-253-r2-C1-3",
+  "outcome": "rejected",
+  "what_was_done": "A DUPLICATE OF ORCH-1282, NOT THIS UNIT'S: the first confirmer read four rows (the first fixer seven) of the landed table fix_descoped_contract_readers_breaks.json as not held. The report ran the table whole by the breaks tool: on the unit's worktree 23 of 30 held, the seven not held being B12, B13, B15, B19, B23, B24 and B30; on an export of the unit's base the same seven; they are ORCH-1282's seven rows, which stand so on every tree cut before co-final-product-226 (77f8521f7: the rows anchored again on the store's reader, each with a witness). On the lay of this unit over the stack's top the table (33 rows there) reads 33 of 33 held. THE WHOLE SUITE OF THE JOINED TREE 4fe0e16c48af5dde234f86ec3ffc3385e867448d (co-final-product-253-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 21953, 'skipped': 53, 'xfailed': 14} failed 0.",
+  "where": "next/tests/unit/fix_descoped_contract_readers_breaks.json; U/.check/co-final-product-253-r2-report/breaks/"
+ },
+ {
+  "id": "ORCH-1526",
+  "outcome": "left-for-builder",
+  "what_was_done": "Found by the pass's fixer under the ruling's (N2) and measured by the report, the base's own, equal on the base and on the mark: `vsdd status` says `ready` of a descoped story in a cycle with a plan closure (and the Build line counts it as neither delivered nor blocked) where the list now says `descoped`. state/status_report.py is held by co-final-product-144, whose second pass is at work: its rider (for-leftovers/) waits for the round on that file behind it. THE WHOLE SUITE OF THE JOINED TREE 4fe0e16c48af5dde234f86ec3ffc3385e867448d (co-final-product-253-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 21953, 'skipped': 53, 'xfailed': 14} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/status_report.py (the Stories block of a cycle with a plan closure; the Build line)"
+ }
+]
