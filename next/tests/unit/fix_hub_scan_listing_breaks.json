@@ -108,5 +108,15 @@
    "tests/unit/test_fix_hub_scan_listing.py::test_git_transients_leave_the_listing"
   ],
   "why": "The hook's event log is walked as the project's own tree again: writing events/2026-12-08.jsonl between two listings adds the keys 'events' and 'events/2026-12-08.jsonl' and the hook-event-log-written case of the equal cases turns red (co-final-product-328-C1-1)."
+ },
+ {
+  "id": "hs-listing-skips-an-outside-log",
+  "file": "next/tests/unit/test_skills_control_commands.py",
+  "old": "        events_rel = \"\"  # the event log lies outside the project: nothing to skip",
+  "new": "        events_rel = \"events\"  # hs-listing-skips-an-outside-log",
+  "tests": [
+   "tests/unit/test_fix_hub_scan_listing.py::test_an_event_log_outside_the_project_skips_nothing"
+  ],
+  "why": "With the outside-log branch's answer pinned to the inner form, the filter skips events/ even when base_env points VSDD_EVENTS_DIR outside the project: the new test's write under events/ moves no listing and test_an_event_log_outside_the_project_skips_nothing turns red (co-final-product-328-C2-1)."
  }
 ]

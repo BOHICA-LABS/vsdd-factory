@@ -7,8 +7,10 @@ under ``refs/`` or packed in ``packed-refs`` — git's own repacking of a ref
 (``gc``, ``pack-refs``) moves no listing. Here the helper stands alone, on
 scratch git repositories: git's own transient files (``objects/`` with the
 maintenance lock, ``gc.pid``, ``index.lock``, logs, ``ORIG_HEAD``) move no
-listing, the project's own tree and every ref move do, and
-``.factory/local/`` stays out as it is in the test the helper serves."""
+listing, the project's own tree and every ref move do, and ``.factory/local/``
+and the hook's own event log (``VSDD_EVENTS_DIR``, ``<project>/events`` by
+``tests/hooks/test_runner.py::base_env``) stay out as they are in the test the
+helper serves."""
 
 from __future__ import annotations
 
@@ -194,9 +196,10 @@ def test_every_removal_case_is_played_with_git_taking_it_first():
     assert removed - {"removed-a-log-line"} == {one[0] for one in GIT_TOOK_IT_CASES}
 
 
-# the project's own tree, outside `.git` and outside `.factory/local/`: every
-# move of it shows, files and directories alike — below the top level as well
-# as on it, and beside the names of .git's own siblings (.gitignore, .github).
+# the project's own tree, outside `.git`, `.factory/local/` and the hook's
+# event log: every move of it shows, files and directories alike — below the
+# top level as well as on it, and beside the names of .git's own siblings
+# (.gitignore, .github).
 TREE_CASES = [
     ("a-file-at-the-root-added", None, lambda r: _write(r, "new.txt", "new\n")),
     ("a-file-in-a-new-directory-added", None,
@@ -266,3 +269,21 @@ def test_factory_local_stays_out(tmp_path):
     before = _project_files(root)
     _write(root, ".factory/local/store.json", "{}\n")
     assert _project_files(root) == before
+
+
+def test_an_event_log_outside_the_project_skips_nothing(tmp_path, monkeypatch):
+    """A base_env that points VSDD_EVENTS_DIR outside the project takes the
+    helper's other branch (``except ValueError: events_rel = ""``): nothing is
+    skipped, so a file written under ``events/`` moves the listing as any move
+    of the tree does. The test environment's own ``base_env`` never leaves the
+    project, so no other test reaches this branch (co-final-product-328-C2-1)."""
+    import tests.unit.test_skills_control_commands as helper
+
+    monkeypatch.setattr(
+        helper, "base_env",
+        lambda root: {"VSDD_EVENTS_DIR": str(tmp_path / "elsewhere" / "events")},
+    )
+    root = _scratch_repo(tmp_path)
+    before = _project_files(root)
+    _write(root, "events/2026-12-08.jsonl", "{}\n")
+    assert _project_files(root) != before
