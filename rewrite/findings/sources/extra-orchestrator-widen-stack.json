@@ -21445,5 +21445,89 @@
   "where": "next/plugins/vsdd-factory/py/vsdd/state/toolchain.py::_member_folders (`except (HubError, RuntimeError, OSError, ValueError): continue`), with next/tests/unit/test_co_final_product_283_round.py",
   "problem": "THREE OF THE FOUR ERROR ARMS BY WHICH THE HOLD-BACK PASSES OVER AN ENTRY THE HUB CANNOT READ ARE ENTERED BY NO TEST (tests alone; no planned line is applied by it). With the arm narrowed to `except HubError:` the unit's four test files read 346 passed on the repair's mark 6ca144b7 (U/.check/co-final-product-283-r3-report/repair/seven-more-breaks-with-the-repair.txt, e1). The arm RuntimeError is live under the floor interpreters: pathlib's resolve raises RuntimeError for a link loop under Python 3.11.17 and not under 3.14.10 or 3.15.0rc3 (measured by the report in a folder of its own), so under 3.11 an entry whose path runs through a link loop would end the walk's reading of the members in that error where the mark passes the entry over; whether another reader of the hub's entries fails before the hold-back in that world was not played. The arm HubError is held by the report's repair (test_an_entry_the_hubs_own_reading_refuses_names_no_member).",
   "proposed_resolution": "One test in the round's file: vsdd.hub.member_dir stood in to raise RuntimeError, OSError and ValueError in turn for the recipe hub's entries, and ::_member_folders answers no member each time (the hold-back then waits as at a hub with no member that is a repository); one row of the unit's table that narrows the arm and turns that test red. Tests alone; state/toolchain.py is free once co-final-product-283 is stacked."
+ },
+ {
+  "id": "ORCH-1720",
+  "origin": "the report of round co-final-product-325 (task welguqu65, run wf_1c3ff67e-63f), taken by a fork of the orchestrating session on 2026-12-08; the measures and the tools: U/.check/co-final-product-325-report/ (tools/play325.sh, test_zz325_play.py, test_zz325_hub.py, compare325.py, breaks325.py)",
+  "severity": "major",
+  "on_slice_path": false,
+  "packages": [
+   "G5"
+  ],
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/feature_route.py::_measure (the amendment branch's store, the round's own line) read by next/plugins/vsdd-factory/py/vsdd/state/surveys/row_hub.py::hub_cross_hold (the checkpoint's row after `assess`; byte for byte the base's)",
+  "problem": "AT A HUB THE CROSS-REPO HOLD OF THE FEATURE CHECKPOINT FOLLOWS THE ANALYSIS THE ROUND'S STORE REPLACES, AND NO RULING NAMES IT: RELEASED WHERE THE BASE HOLDS. The hold reads the feature closure's delta.cross_repo: `checkpoint feature` is held with `the cross-repo story of <member> is not admitted` while a named member has no admitted story. The round's ruling names three readers of the stored analysis (the plan's delta scope, the story-writer, the spec packet); this fourth one is a hold-back. Measured through the shipped launcher on one export of the base 841177c3 and one of the last mark 1d5b0101, in the world of the landed tests/unit/test_hub_gates.py::test_cross_hold made a standard route (U/.check/co-final-product-325-report/out/hub-base-against-mark.txt, 4 worlds): (h1) the run that opened the cycle calls `vsdd feature route --delta-file` with a file that names web (route standard: the run is marked as holding the amendment), then calls it again with a file that names no member: on the base the closure keeps cross_repo [web] and `checkpoint feature` prints the hold for web; ON THE MARK THE CLOSURE READS [] AND THE HOLD'S LINE IS GONE (both exit 1 in this world, by the review verdict; a world whose review converged was not played). (h2) the reverse (the first file names none, the second names web): the mark holds for web where the base prints no hold. (h3) a second run of the cycle that holds the amendment: the stored list moves [web] to [] on the mark; its checkpoint answers blocked with no hold on both trees. (h0) one call that names web: equal. In a single project the delta's cross_repo is refused, so no single-project cell moves. Not on the path of ordinary use in 1.0 (a hub; a second call of the route in one run, or an amendment run, and, by the report of co-final-product-299, delivery at a hub is not built in this release: not measured here).",
+  "proposed_resolution": "THE ORCHESTRATING SESSION'S WAY, three measured: (a) the hold is kept: in the amendment branch the stored cross_repo is never made smaller (the members the stored analysis names stay named beside those the given file names; the eight other keys are replaced); (b) no store at a hub: the store is asked only where the project is no hub, so every hub cell is the base's, and the page says the store is a single project's; (c) as built, said on the page: the hold follows the stored analysis. Under (a) or (b): red first through the real commands in the worlds h1 and h2 of the report's hub play, one break row for the condition. Under each way the page commands/feature-route.md says it."
+ },
+ {
+  "id": "ORCH-1721",
+  "origin": "the report of round co-final-product-325 (task welguqu65, run wf_1c3ff67e-63f), taken by a fork of the orchestrating session on 2026-12-08; the measures and the tools: U/.check/co-final-product-325-report/ (tools/play325.sh, test_zz325_play.py, test_zz325_hub.py, compare325.py, breaks325.py)",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "G5"
+  ],
+  "where": "next/tests/unit/test_co_final_product_325_round.py and next/tests/unit/co_final_product_325_breaks.json (the round's own; tests alone)",
+  "problem": "FIVE BREAKS OF THE AMENDMENT BRANCH'S STORE LEAVE THE ROUND'S THREE TESTS AND THE LANDED PIN GREEN (laid by hand in an export of the last mark, the four tests run by name, the file put back and its hash compared: U/.check/co-final-product-325-report/out/my-breaks-of-the-amendment-branch.txt). K7: THE STORE NARROWED TO A FEATURE-KIND CYCLE: an amendment run in the cycle a brief opened (kind product, route standard from the opening: the wave's shape of 1.0, the report's world k-product) stores nothing again, the entry's own defect, with every test green: NO TEST PLAYS A PRODUCT CYCLE. K5: the store narrowed to a file that adds a contract: an amendment that changes a contract and adds none is not stored. K6: the store widened to a cycle whose route was never written: the closure then names a standard route beside a cycle.json that names none. K1: the stored analysis keeps the opener's intent, severity, ui, files_estimate, critical_modules and cross_repo: the packet's why line stays the opener's; the test's file equals the seed in those six keys, and its docstring's sentence `Every list key of the file differs from the seed's` is not true of critical_modules and cross_repo. K2: contracts_added joined with the stored ones: the seed's list is empty. HELD: the stored run kept as the opener's (K3) and modules joined (K4) are red; the round's three rows are held by the breaks tool (3 of 3).",
+  "proposed_resolution": "Tests alone, in the round's own file and table: (i) the amendment run in a product cycle a brief opened stores its analysis (the closure held none before); (ii) a file that changes a contract and adds none is stored; (iii) in a cycle whose route was never written and in a maintenance cycle the closure stands byte for byte; (iv) a file whose every key differs from the seed's as far as a single project allows (intent, severity, ui, files_estimate, critical_modules inside modules; a seed whose contracts_added is not empty) is stored as given, key for key; the docstring's sentence made true. One break row for each of K1, K2, K5, K6 and K7, each red first by its test's own assertion."
+ },
+ {
+  "id": "ORCH-1722",
+  "origin": "the report of round co-final-product-325 (task welguqu65, run wf_1c3ff67e-63f), taken by a fork of the orchestrating session on 2026-12-08; the measures and the tools: U/.check/co-final-product-325-report/ (tools/play325.sh, test_zz325_play.py, test_zz325_hub.py, compare325.py, breaks325.py)",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "spec"
+  ],
+  "where": "rewrite/spec/commands/feature-route.md (the paragraph before the table, as the round wrote it: `and the plan in delta scope, the story-writer and the spec packet read it`); the same clause in next/plugins/vsdd-factory/py/vsdd/gates/feature_route.py's comment and in next/tests/unit/test_co_final_product_325_round.py's docstring",
+  "problem": "THE PAGE NAMES TWO READERS THAT NO CODE HANDS THE STORED ANALYSIS TO, AND LEAVES OUT THE ONES THAT READ IT. Read on the last mark: next/plugins/vsdd-factory/workflows/plan.js names no analysis (0 lines hold the word); the plan gate's module check (gate_plan._analysis_modules) is a fast route's and is not asked in a run that holds the amendment; its readiness row (gate_plan._missing) reads a fast route's needs. WHAT READS THE STORED ANALYSIS OF A STANDARD-ROUTE CYCLE: the feature run's own later stages (workflows/feature.js hands every stage's agent `The change analysis is at <the cycle's units/feature.json>`: thirteen task lines), the spec packet's analysis lines (state/surveys/packet.py::_delta_analysis: measured, the report's worlds a-standard-other-file and k-product), `vsdd feature route` itself without a file, and at a hub the cross-repo hold (ORCH-NNN1). The clause is the rider's words taken over; that the plan's story-writer reads the analysis was not played with a real agent.",
+  "proposed_resolution": "The page's clause says what is built: the run's later stages, each handed the closure's file, and the spec packet's analysis lines read it (and what the way of ORCH-NNN1 makes of the hub's hold); the comment and the docstring follow. Words alone."
+ },
+ {
+  "id": "ORCH-1723",
+  "origin": "the report of round co-final-product-325 (task welguqu65, run wf_1c3ff67e-63f), taken by a fork of the orchestrating session on 2026-12-08; the measures and the tools: U/.check/co-final-product-325-report/ (tools/play325.sh, test_zz325_play.py, test_zz325_hub.py, compare325.py, breaks325.py)",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "spec"
+  ],
+  "where": "rewrite/spec/topics/amendments.md (held by co-final-product-285, whose third pass is at work)",
+  "problem": "THE TOPIC PAGE OWES THE SENTENCE OF co-final-product-285-C1-4. The page says of the amendment run that it `holds the amendment that unlocks the specification set for the planners, and ends at decision spec` and says nothing of its change analysis; the command's page now says the analysis given with --delta-file replaces the first request's stored analysis in a standard-route cycle. The round's fixer gave the sentence word for word and could not write it (the page is off its lines).",
+  "proposed_resolution": "One sentence on rewrite/spec/topics/amendments.md, behind `ends at decision spec`: `The change analysis the amendment run gives vsdd feature route with --delta-file replaces the first request's stored analysis ([[command:feature-route]]): the run's later stages and the spec decision's packet read the amendment's.` (brought level with the way of ORCH-NNN1 and with ORCH-NNN3's clause before it is written). A spec round's, or the next round that holds the page."
+ },
+ {
+  "id": "ORCH-1724",
+  "origin": "the report of round co-final-product-325 (task welguqu65, run wf_1c3ff67e-63f), taken by a fork of the orchestrating session on 2026-12-08; the measures and the tools: U/.check/co-final-product-325-report/ (tools/play325.sh, test_zz325_play.py, test_zz325_hub.py, compare325.py, breaks325.py)",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "spec"
+  ],
+  "where": "rewrite/spec/commands/gate-plan.md (line 62 on the last mark: `nor a story measured in a run that holds the amendment, whose route command stores no analysis`); next/plugins/vsdd-factory/py/vsdd/gates/gate_plan.py::_route_modules (its docstring: `its route command answers standard and stores no analysis (CL-R1)`) and the comment at its context's `amendment` key; next/tests/unit/test_fix_fast_route_story_contracts.py::test_a_run_that_holds_the_amendment_answers_as_the_base (its docstring). Held by co-final-product-270 and fix-plan-cover-claim (path lines); the test file by nobody.",
+  "problem": "THREE LANDED SENTENCES SAY OF EVERY RUN THAT HOLDS THE AMENDMENT THAT ITS ROUTE COMMAND STORES NO ANALYSIS; WITH THIS ROUND THAT IS TRUE ON A FAST ROUTE ALONE. Where they are said (the fast route's module check, which is asked in a fast-route cycle only) they hold on the last mark: the report's nine fast-route worlds equal the base and the landed pin is green. As sentences about the route command they no longer hold: in a standard-route cycle the command stores the analysis it is given.",
+  "proposed_resolution": "Words alone, by the round that next holds each file: `whose route command stores no analysis on a fast route` (the page), the same clause in the two comments and in the landed test's docstring. No assertion moves."
+ },
+ {
+  "id": "ORCH-1725",
+  "origin": "the report of round co-final-product-325 (task welguqu65, run wf_1c3ff67e-63f), taken by a fork of the orchestrating session on 2026-12-08; the measures and the tools: U/.check/co-final-product-325-report/ (tools/play325.sh, test_zz325_play.py, test_zz325_hub.py, compare325.py, breaks325.py)",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "process"
+  ],
+  "where": "the run wf_1c3ff67e-63f (task welguqu65) of round co-final-product-325: two passes, four agents, 210 Bash commands counted from the agents' transcripts by command lines alone (U/.check/co-final-product-325-report/out/process-read.txt)",
+  "problem": "PROCESS, COUNTED BY COMMAND LINES ALONE: bare grep or find at the head of a command or of a pipe stage in 35 commands of the four agents (the rule names /usr/bin/grep and /usr/bin/find). Two waits written as `sleep 60` before a look. NOT FOUND (0 each): a pytest command outside the queue, a clone made with --local, a copy of a tree, a removal fed by a pattern, git config without --file, git remote, branch -D, update-ref, gc or pack-refs, a kill, a start of the real claude program, uv's own folder on a PATH, tmux, docker.",
+  "proposed_resolution": "No round and no row."
+ },
+ {
+  "id": "ORCH-1726",
+  "origin": "the report of fix-selftest-fail-form-shape-r2, taken by a fork of the orchestrating session on 2026-12-08",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "process"
+  ],
+  "where": "the run wf_ce8e5e04-0ba (task w61n1qixr) of the pass fix-selftest-fail-form-shape-r2: two passes, four agents, four transcripts, 420 Bash commands (145 and 82 the fixers, 96 and 97 the confirmers), read by command lines and last result lines alone (U/.check/fix-selftest-fail-form-shape-r2-report/process-read.txt; the readers: tools/process_read.py and tools/process_look.py of that folder)",
+  "problem": "PROCESS, COUNTED FROM THE RUN'S TRANSCRIPTS BY COMMAND LINES ALONE. (1) THE FIRST CONFIRMER WROTE FOUR FILES UNDER FIXED NAMES INTO THE SESSION'S SCRATCHPAD (the launch file's notes as notes.txt and notes-folded.txt; pytest-set.out and pytest-set.pid of the round's line, which it started there under nohup through the queue before it had a temp root), and fifty seconds later SENT A SIGNAL TO THAT LINE BY ITS NUMBER ALONE (`kill 488251`: the number its own start had printed; no start time read, no handle), moved the two notes under its temp root and removed the two other files by their names; the line was started again under its own root. The second confirmer wrote one file into the scratchpad as well (notes2.txt, a part of the launch file's notes), and it still stands there. (2) Seven waits of the first confirmer ask `kill -0` of a number read from a file of its own. (3) Bare grep or find in 35 commands (1, 21, 11, 2), where the rule names /usr/bin/grep and /usr/bin/find. (4) Bare sleeps as waits in 23 commands (8, 7, 5, 3). (5) The first fixer copied the package folder next/plugins/vsdd-factory/py/vsdd OUT OF THE UNIT'S WORKTREE with cp -a, twice, into a probe folder under its temp root (a folder below the worktree's root: it holds no git pointer; the rule names an export by git archive). (6) The second fixer left one file outside its temp root, /tmp/fix-selftest-fail-form-shape.current-root.txt (the path of its root; 42 bytes; removed by the report by its exact path). NOT FOUND: a pytest line of a file or more outside the queue (23 lines, every one through the queue; ten single named tests direct), a clone made with --local, a copy of a worktree's root, a forbidden git verb in the worktree, a check tree or the main checkout (three scratch repositories made by git init under own temp roots, each read by rev-parse --absolute-git-dir), a real claude program (the stand-ins were made by every agent), uv's own folder on a built PATH, a pane tool, docker, an interpreter installed, --help given to a tool, a removal fed by a pattern (fifteen rm -rf of own temp folders by their exact paths); the four temp roots were queued for the bounded remover and are gone.",
+  "proposed_resolution": "No round and no row. Whether the confirm step's text gains a sentence (nothing is written into the session's scratchpad: the temp root comes first; a line started in the background is ended only through its own handle) is the orchestrating session's."
  }
 ]
