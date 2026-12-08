@@ -19,7 +19,10 @@ the state `HEAD` while the record is not committed; the empty tree when the reco
 state branch's first commit — plus the untracked;
 a part is one class's files, and its findings' owner is the planner row whose `write` holds it.
 A finding under `.factory/holdout/` is printed only to a caller rule R1 admits (D4); the others
-are counted in `metrics.walled`, one failure line names who sees them, and the gate fails.
+are counted in `metrics.walled`, one failure line names who sees them, and the gate fails. At
+the close (`vsdd checkpoint spec`) a refusal of the measure is folded the same way: the close
+names the holdout folder alone to every caller, and an admitted caller reads the scenario
+file's name from `vsdd gate spec --only scenarios`.
 Several open cycles need `--cycle`; an unknown part or cycle is a usage error (exit 2).
 
 ## What it does
@@ -42,7 +45,13 @@ in `metrics.warnings` and does not fail the gate. With no file in scope the gate
 "nothing to check" and writes no record. A folder of the scope that exists and cannot be
 listed or entered is an S-ITEMS error naming the folder's path and nothing inside it, the flag part
 and the parts it cannot hide excluded, and the spec gate's item list then answers that it
-cannot be read.
+cannot be read. A symbolic link in the place of `.factory/specs`, of one of the three spec
+folders or of `.factory/holdout` is the same error, named by that folder's path, and its remedy
+is to put the folder itself in the link's place; the link's target is not followed, and
+`.factory` itself is followed. A link inside one of those folders is read as a link — a link to
+a file where it points, a link to a folder never entered — so the files behind a folder link are
+no part of the specification set and a scenario behind one gets no review (a limit of 1.0).
+A scope that holds no link answers as before.
 
 ## Who may call it
 

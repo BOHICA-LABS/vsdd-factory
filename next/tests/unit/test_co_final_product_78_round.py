@@ -788,12 +788,15 @@ def test_a_scenario_file_of_mode_zero_leaks_nothing_walled(tmp_path):
         os.chmod(place, 0o644)
 
 
-def test_a_scenario_file_of_mode_zero_admitted_caller_reads_the_line_of_today(tmp_path):
+def test_a_scenario_file_of_mode_zero_admitted_caller_reads_the_line_of_today_the_close_names_the_holdout_folder_alone(tmp_path):
     """C1-4, ruling (G3), the other half: a caller the wall ADMITS reads the
     line of today — the gate's answer carries the scenario's file name. The
     close is asked in a world of its own, so its assertion is about the
     FIRST close of the run and not about a second close (whose ``partial``
-    any caller reads)."""
+    any caller reads). The close names the holdout folder alone to every
+    caller — minor (b) of C1-4 as the close-out's last pass ruled it, and
+    the page says so (commands/gate-spec.md): the admitted person reads the
+    file's name from ``vsdd gate spec --only scenarios``."""
     _skip_if_root()
     from tests.unit.caller_markers import write
 

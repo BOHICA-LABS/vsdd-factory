@@ -110,7 +110,36 @@ def _refusal_line(exc, keywords) -> str:
     return f"{type(exc).__name__}: {folder}: a file inside the holdout cannot be read"
 
 
-def _unreadable_folders(root: Path, config) -> dict[str, list[str]]:
+class _Judged(dict):
+    """The judged folders of the scope, {project-relative folder: [the
+    parts it can hide]}: the listing's refusals (ORCH-832) and, since
+    ORCH-961, the places where a link stands in the place of a folder of
+    the scope, in one mapping — every reader of the refusal set reads the
+    two kinds alike, and a world whose scope holds no link answers as on
+    the base. ``links`` names the link places alone, by which
+    :func:`_folder_findings` gives the fault its own words."""
+
+    links: dict
+
+
+def _link_parts(rel: str, stems: dict[str, list[str]]) -> list[str]:
+    """The parts a link hides when it stands IN the place of a folder of
+    the scope (ORCH-961): at a class glob's literal stem or above one,
+    where a folder that can hold a file of the part would stand. A link
+    inside one of the judged folders is read as a link — a link to a file
+    where it points, a link to a folder never entered — so the files
+    behind a folder link are no part of the set the walk reads (a limit
+    of 1.0, the page's own words), and no fault of the gate's."""
+    out: list[str] = []
+    for part, part_stems in stems.items():
+        for stem in part_stems:
+            if rel == stem or stem.startswith(rel + "/"):
+                out.append(part)
+                break
+    return out
+
+
+def _unreadable_folders(root: Path, config) -> _Judged:
     """The folders of the scope that exist and cannot be listed (ORCH-832):
     the walk of :func:`vsdd.state.artifacts.tree_rels` passes them over in
     silence, so a scope folder the process cannot list would read as an
@@ -125,9 +154,16 @@ def _unreadable_folders(root: Path, config) -> dict[str, list[str]]:
     nothing, an absent folder being not a fault but an empty one; the
     judgement is by the exception the listing raises, never by the folder's
     presence afterwards — a folder whose entries cannot all be enumerated
-    and asked what they are is a fault on every interpreter."""
+    and asked what they are is a fault on every interpreter.
+
+    Since ORCH-961 the same walk judges a link that stands in the place of
+    a folder of the scope: the walk never follows a link, so such a place
+    reads as an absent folder and the part behind it as an empty one, while
+    the folder itself is elsewhere. It is named a fault like a refusal, the
+    parts named by :func:`_link_parts`."""
     stems = _scope_stems(config)
     judged: dict[str, list[str]] = {}
+    links: dict[str, list[str]] = {}
     seen: set[str] = set()
 
     def refuse(rel: str) -> None:
@@ -165,16 +201,34 @@ def _unreadable_folders(root: Path, config) -> dict[str, list[str]]:
                     except OSError:
                         refuse(rel)  # listable, not enterable
                         return
+                    child = f"{rel}/{entry.name}" if rel else entry.name
+                    # is_symlink reads the lstat the check above cached: it
+                    # cannot raise here.
+                    linked = entry.is_symlink()
+                    if linked:
+                        # ORCH-961: a link in the place of a folder of the
+                        # scope is named a fault — the place is judged, the
+                        # link's target is never read and nothing of it is
+                        # named. A link inside one of the judged folders is
+                        # read as a link — a link to a file where it points,
+                        # a link to a folder never entered — so the files
+                        # behind a folder link stay outside the set the walk
+                        # reads (the page's limit of 1.0), no fault here.
+                        hidden = _link_parts(child, stems)
+                        if hidden:
+                            links[child] = hidden
                     if not entry.is_dir(follow_symlinks=False):
                         continue
-                    child = f"{rel}/{entry.name}" if rel else entry.name
                     if _hidden_parts(child, stems):
                         listed(abs_dir / entry.name, child)
         except OSError:
             refuse(rel)  # the enumeration broke midway: what the folder holds is unknown
 
     listed(root / ".factory", ".factory")
-    return {rel: judged[rel] for rel in sorted(judged)}
+    every = {**judged, **links}
+    answer = _Judged({rel: every[rel] for rel in sorted(every)})
+    answer.links = {rel: links[rel] for rel in sorted(links)}
+    return answer
 
 
 def _folder_findings(root, config, only: str, unreadable: dict | None = None) -> list[dict]:
@@ -183,21 +237,32 @@ def _folder_findings(root, config, only: str, unreadable: dict | None = None) ->
     the whole gate every folder of the scope. One finding a folder, owned
     by the first part the folder can hide, and naming the folder's path and
     nothing inside it. The judged folders may be handed in (the measure
-    asks the refusal set once and decides the catch on it whole)."""
+    asks the refusal set once and decides the catch on it whole). A link
+    place carried by the judged folders (ORCH-961, see :class:`_Judged`)
+    takes its own fault, with the remedy a person carries out: the folder
+    itself is put back in the link's place."""
     if only == "flags":
         return []
     out: list[dict] = []
     if unreadable is None:
         unreadable = _unreadable_folders(root, config)
+    links = getattr(unreadable, "links", {}) or {}
     for rel, hidden in unreadable.items():
         parts = [one for one in hidden if not only or one == only or only == "flags"]
         if not parts:
             continue
         named = _named_folder(rel)
-        out.append(PL.finding(
-            named, "S-ITEMS:scope_folder_unreadable",
-            f"the folder {named} cannot be listed; the scope's file set is "
-            f"not whole", PL.owner_of(PARTS[parts[0]])))
+        if rel in links:
+            out.append(PL.finding(
+                named, "S-ITEMS:scope_folder_is_link",
+                f"the folder {named} is a symbolic link where a folder of the "
+                f"scope stands; put the folder itself in the link's place",
+                PL.owner_of(PARTS[parts[0]])))
+        else:
+            out.append(PL.finding(
+                named, "S-ITEMS:scope_folder_unreadable",
+                f"the folder {named} cannot be listed; the scope's file set is "
+                f"not whole", PL.owner_of(PARTS[parts[0]])))
     return out
 
 
@@ -569,6 +634,9 @@ def _measure(project, subject: str, run: str, *, wait=None, retry="", full=False
     # of the unit's r2); the part the refused folder CAN hide answers the
     # folder lines alone, through ::_split_walled as now, never with the
     # exception's text.
+    # The judged set carries ORCH-961's link places too: a link where a
+    # folder of the scope stands names its own fault with them, and a world
+    # whose scope holds no link answers as before.
     unreadable = _unreadable_folders(root, config)
     folder_findings = _folder_findings(root, config, only, unreadable)
     sha = ""
@@ -782,7 +850,10 @@ def items(project, workflow, subject) -> list[str] | None:
         # folder can hide a file of the asked part — the list cannot be
         # read, and the close's own fault holds — and the parts it cannot
         # hide it answers as on the readable base: the set is read past the
-        # refused folder, whose paths the finding stands in for.
+        # refused folder, whose paths the finding stands in for. A link in
+        # the place of a folder of the scope hides the part the same way
+        # (ORCH-961): the walk never follows a link, and the fault the gate
+        # names is the reader's answer here.
         unreadable = _unreadable_folders(root, config)
         wanted = [subject] if subject in PARTS else ["product", "architecture", "ux"]
         if any(set(hidden) & set(wanted) for hidden in unreadable.values()):

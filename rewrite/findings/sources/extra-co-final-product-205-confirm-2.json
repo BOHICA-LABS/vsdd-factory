@@ -1,0 +1,12 @@
+[
+ {
+  "id": "co-final-product-205-C2-1",
+  "origin": "co-final-product-205, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/co_final_product_205_breaks.json (row orch-961-link-place-detection-out)",
+  "problem": "CAUSED BY THE FIX (the re-anchor of C1-2 part (4)): the row's break no longer takes out the link detection alone, so it holds without measuring the guard it names. The re-anchored `old` begins with the line `child = f\"{rel}/{entry.name}\" if rel else entry.name`, and its `new` keeps only `if not entry.is_dir(follow_symlinks=False):`. Applied, the walk's next line `if _hidden_parts(child, stems):` raises NameError. The anchor at the previous mark 287806d1 began at `try:` and kept the child line. Measured in a scratch clone of the mark ab23513c with the row applied: tests/unit/test_co_final_product_205_round.py gives 6 failed, 1 passed. Every failure is the survey's crash ('the spec survey could not finish: name 'child' is not defined'), and test_a_link_inside_a_folder_of_the_scope_answers_as_the_base, which the row does not name, fails too. None fails on the fault's line, the reader's None or the gate's pass that the row's why describes. With the detection alone taken out (the child line kept), the five named tests fail on their own assertions, and the inside-link test and the page test pass. So the tests hold the guard, but the table row is hollow. The outcome co-final-product-205-2.json says of C1-2 that the row was re-anchored with 'its id, why and tests kept' and that 'every row held (4/4)'. Its why is now false of its break.",
+  "proposed_resolution": "In next/tests/unit/co_final_product_205_breaks.json, row orch-961-link-place-detection-out: take the child line out of `old`, so that the anchor starts at `                    # is_symlink reads the lstat the check above cached: it`. Or keep the child line in both `old` and `new`, with `new` being the child line and then the is_dir line. Keep the id, why and tests. Then run the row with the breaks tool. Its five named tests must be red on their own assertions with no NameError in any answer, and test_a_link_inside_a_folder_of_the_scope_answers_as_the_base and test_the_page_says_the_link_fault_and_the_folded_close must stay green under the break. Then the whole table must hold. Correct the C1-2 sentence of the round's outcome record to match. No product code moves.",
+  "packages": ["G5"],
+  "on_slice_path": false
+ }
+]

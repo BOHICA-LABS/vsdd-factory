@@ -1,0 +1,52 @@
+[
+ {
+  "id": "orch-961-link-place-detection-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_spec.py",
+  "old": "                    child = f\"{rel}/{entry.name}\" if rel else entry.name\n                    # is_symlink reads the lstat the check above cached: it\n                    # cannot raise here.\n                    linked = entry.is_symlink()\n                    if linked:\n                        # ORCH-961: a link in the place of a folder of the\n                        # scope is named a fault — the place is judged, the\n                        # link's target is never read and nothing of it is\n                        # named. A link inside one of the judged folders is\n                        # read as a link — a link to a file where it points,\n                        # a link to a folder never entered — so the files\n                        # behind a folder link stay outside the set the walk\n                        # reads (the page's limit of 1.0), no fault here.\n                        hidden = _link_parts(child, stems)\n                        if hidden:\n                            links[child] = hidden\n                    if not entry.is_dir(follow_symlinks=False):\n",
+  "new": "                    if not entry.is_dir(follow_symlinks=False):\n",
+  "tests": [
+   "tests/unit/test_co_final_product_205_round.py::test_a_holdout_that_is_a_symbolic_link_names_the_fault",
+   "tests/unit/test_co_final_product_205_round.py::test_a_product_folder_that_is_a_symbolic_link_names_its_path",
+   "tests/unit/test_co_final_product_205_round.py::test_a_dangling_link_in_a_folder_s_place_names_the_fault",
+   "tests/unit/test_co_final_product_205_round.py::test_a_link_to_a_file_in_a_folder_s_place_names_the_fault",
+   "tests/unit/test_co_final_product_205_round.py::test_the_remedy_carried_out_measures_the_scenarios"
+  ],
+  "why": "The walk's link detection taken out (ORCH-961): a link in the place of a folder of the scope reads as an absent folder again — the gate passes, the reader answers [] and the close does not hold, on the base the finding measured — and every link test of the round turns red on the fault's line, on the reader's None or on the gate's pass."
+ },
+ {
+  "id": "orch-961-at-or-above-a-stem-clause-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_spec.py",
+  "old": "            if rel == stem or stem.startswith(rel + \"/\"):",
+  "new": "            if stem.startswith(rel + \"/\"):",
+  "tests": [
+   "tests/unit/test_co_final_product_205_round.py::test_a_holdout_that_is_a_symbolic_link_names_the_fault",
+   "tests/unit/test_co_final_product_205_round.py::test_a_product_folder_that_is_a_symbolic_link_names_its_path",
+   "tests/unit/test_co_final_product_205_round.py::test_a_dangling_link_in_a_folder_s_place_names_the_fault",
+   "tests/unit/test_co_final_product_205_round.py::test_a_link_to_a_file_in_a_folder_s_place_names_the_fault"
+  ],
+  "why": "The at-a-stem clause of the link's hidden parts taken out: a link standing at a class glob's literal stem (the holdout's, the product folder's own) hides nothing the walk judges, the four link worlds of the round answer as on the base again, and each test turns red on the fault's line in its gate answer."
+ },
+ {
+  "id": "orch-961-fold-to-the-links-own-fault-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_spec.py",
+  "old": "        if rel in links:\n            out.append(PL.finding(\n                named, \"S-ITEMS:scope_folder_is_link\",\n                f\"the folder {named} is a symbolic link where a folder of the \"\n                f\"scope stands; put the folder itself in the link's place\",\n                PL.owner_of(PARTS[parts[0]])))\n        else:\n            out.append(PL.finding(\n                named, \"S-ITEMS:scope_folder_unreadable\",\n                f\"the folder {named} cannot be listed; the scope's file set is \"\n                f\"not whole\", PL.owner_of(PARTS[parts[0]])))",
+  "new": "        out.append(PL.finding(\n            named, \"S-ITEMS:scope_folder_unreadable\",\n            f\"the folder {named} cannot be listed; the scope's file set is \"\n            f\"not whole\", PL.owner_of(PARTS[parts[0]])))",
+  "tests": [
+   "tests/unit/test_co_final_product_205_round.py::test_a_holdout_that_is_a_symbolic_link_names_the_fault",
+   "tests/unit/test_co_final_product_205_round.py::test_a_product_folder_that_is_a_symbolic_link_names_its_path",
+   "tests/unit/test_co_final_product_205_round.py::test_a_dangling_link_in_a_folder_s_place_names_the_fault",
+   "tests/unit/test_co_final_product_205_round.py::test_a_link_to_a_file_in_a_folder_s_place_names_the_fault"
+  ],
+  "why": "The link's own fault folded back to the refusal's words: a place where a link stands is named 'cannot be listed' — a sentence that is false of it — with no remedy a person can carry out, and every link test of the round turns red on its 'symbolic link' line assertion."
+ },
+ {
+  "id": "orch-961-page-limit-clause-out",
+  "file": "rewrite/spec/commands/gate-spec.md",
+  "old": "`.factory` itself is followed. A link inside one of those folders is read as a link — a link to\na file where it points, a link to a folder never entered — so the files behind a folder link are\nno part of the specification set and a scenario behind one gets no review (a limit of 1.0).\nA scope that holds no link answers as before.",
+  "new": "`.factory` itself is followed. A scope that holds no link answers as before.",
+  "tests": [
+   "tests/unit/test_co_final_product_205_round.py::test_the_page_says_the_link_fault_and_the_folded_close"
+  ],
+  "why": "The page's limit clause dropped (C1-1): the page no longer says that a link inside one of the judged folders is read as a link and the files behind a folder link are no part of the specification set, so the page test turns red on the limit's words."
+ }
+]
