@@ -8993,3 +8993,10 @@ co-final-product-344  hunk next/plugins/vsdd-factory/py/vsdd/state/gitrun.py
 
 # Path line owed by co-final-product-290 AT THE REPORT OF ITS SECOND PASS (11:27 on 2026-12-08): the pass's second fixer changed step 5 of this page for co-final-product-290-r2-C1-1 and the pass's path lines (r2/paths-added-for-the-pass.txt) do not name it; nobody holds the page (python3 -B U/.orch/sweeps/holders_of.py, read by the report). The form is add_paths.py's: python3 -B U/.orch/add_paths.py 3 <this file>, then mv it to r2/paths-added-at-the-report.txt.
 co-final-product-290  hunk rewrite/spec/rules/decisions.md
+
+# The round co-final-product-341 (2026-12-08; a last round of the close-out, cut from the stack's top): what the record left to the close-out in product files and their tests: two method texts on the path of a real ingest and of a project with flags on, the copy reader of the launch record, the lint of the test plugins, and the entries their holders have freed.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+co-final-product-341  own  rewrite/findings/outcomes/co-final-product-341*.json
+co-final-product-341  own  next/tests/unit/test_co_final_product_341_round.py
+co-final-product-341  own  next/tests/unit/co_final_product_341_breaks.json
+co-final-product-341  hunk next/tests/unit/test_co_final_product_35_round.py
