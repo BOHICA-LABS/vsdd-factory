@@ -1,0 +1,12 @@
+[
+ {
+  "id": "co-final-product-277-r4-C2-1",
+  "origin": "co-final-product-277-r4, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/co_final_product_277_breaks.json",
+  "problem": "Caused by this round's fix of co-final-product-277-r4-C1-3. The new break row co-final-product-277-r4-c1-3-a-program-of-the-path-by-its-absolute-path does not make the break its `why` names. Its `new` keeps the trailing ` &&`: `return [\"/usr/bin/env \" + \" \".join(\"-u \" + shlex.quote(name) for name in names) + \" &&\"]`. The command line is then `/usr/bin/env -u A -u B && git ...`. env runs on its own and prints the environment into the job's output, and git then starts with the caller's whole git environment. That is the strip taken out, not a program standing between the shell and git. Measured in a scratch export of the mark 224f3e93, through the queue, against tests/unit/test_co_final_product_277_round.py whole: under the row's own `new`, 22 failed and 54 passed. The tests that turned include the graft-base, GIT_WORK_TREE, injected hooksPath, inherited repository variable, [commands.env] graft and newline-name worlds. That is the class the row orch-1553-hook-git-takes-the-callers-git-environment-back already holds. The row's `why` ('a program stands between the shell and git by its absolute path') is false of its `new`. The faithful spelling is `return [\"/usr/bin/env\", *(part for name in names for part in (\"-u\", shlex.quote(name)))]`, which gives the line `/usr/bin/env -u A -u B git ...`. Under it exactly one test turned, tests/unit/test_co_final_product_277_round.py::test_hook_git_hands_the_shell_the_ruled_strip_line (1 failed, 75 passed). So the pin holds the break; only the table's row measures something else. Off the path of ordinary use.",
+  "proposed_resolution": "In next/tests/unit/co_final_product_277_breaks.json, change the `new` of row co-final-product-277-r4-c1-3-a-program-of-the-path-by-its-absolute-path to the faithful spelling with no `&&`: `    return [\"/usr/bin/env\", *(part for name in names for part in (\"-u\", shlex.quote(name)))]  # the break: a program of the PATH back between the shell and git, by its absolute path`. Keep its `old`, its `why` and its one test. Measure it red by hand in a scratch export of the mark: only test_hook_git_hands_the_shell_the_ruled_strip_line should turn. Then run the table whole with run_breaks.py (34 of 34 held).",
+  "packages": ["E3"],
+  "on_slice_path": false
+ }
+]

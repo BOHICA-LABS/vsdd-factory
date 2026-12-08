@@ -526,16 +526,13 @@ def _at_revision(tree, revision: str, path: str) -> tuple[str, str]:
 def _show(tree, spec: str) -> bytes:
     """``git show`` in bytes, one subprocess call: the store's reader is
     text, and a manifest is capped and decoded by this module (5.1). The
-    environment is :func:`gitrun.git`'s, and a timeout or a git that cannot
-    start leaves as a :class:`gitrun.GitError`, the unread manifest the
-    story waits for (3.3, 3.4; WR-delivery-governed-C1-1)."""
-    import os
+    environment is :func:`gitrun._environment`'s — the one home, none built
+    here (ORCH-1429, ruling (P0) of 2026-12-07) — and a timeout or a git
+    that cannot start leaves as a :class:`gitrun.GitError`, the unread
+    manifest the story waits for (3.3, 3.4; WR-delivery-governed-C1-1)."""
     import subprocess
 
-    full = {key: value for key, value in os.environ.items()
-            if key not in gitrun._REPO_LOCATING_KEYS}
-    full["LC_ALL"] = "C"
-    full["GIT_TERMINAL_PROMPT"] = "0"
+    full = gitrun._environment()
     try:
         done = subprocess.run(
             ["git", "show", spec], cwd=str(tree), capture_output=True, check=False,

@@ -111,14 +111,14 @@ def _prune_worktrees(root: Path) -> list[str]:
     the entries it removed as the observation: the admin entry of a removal
     killed halfway is gone after this, and the directory it left behind is
     finished by the repair that names it. The ``Removing`` lines ride on
-    stderr, not stdout (git 2.50), so both streams are read."""
-    import os
+    stderr, not stdout (git 2.50), so both streams are read. The child's
+    environment is :func:`state.gitrun._environment`'s — the one home
+    (ORCH-1429, ruling (P0) of 2026-12-07); none is built here."""
     import subprocess as sp
 
-    from .gitrun import _REPO_LOCATING_KEYS
+    from .gitrun import _environment
 
-    environment = {key: value for key, value in os.environ.items() if key not in _REPO_LOCATING_KEYS}
-    environment["LC_ALL"] = "C"
+    environment = _environment()
     try:
         proc = sp.run(
             ["git", "worktree", "prune", "--verbose"],

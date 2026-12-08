@@ -78,6 +78,12 @@ log: <log>`; M-FILE, `<path>: <why>: set release.version_files` — a version fi
 change log's, name `set release.version_files`; the tag format's own faults name
 `set release.tag_format`. Before any part is written, the
 release files, the tag format and the change log's path are checked, and M-FILE is answered.
+Beside the seven, the staging, the release commit, the tag and the landing can be refused by the
+delivery's git environment strip — a dropped git variable whose name no shell can unset, so that no
+git child was started (co-final-product-277-r4-C1-1). That sentence is built in one place and is
+interpolated unframed: `… unset it in the shell the factory was started from, then deliver again;
+log: <log>` stands inside the refusal beside the release's own remedy, and the line still ends
+`; then run /vsdd-factory:release again`.
 
 ## Who may call it
 

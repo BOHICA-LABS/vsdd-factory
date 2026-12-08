@@ -44,8 +44,19 @@ caller who names a base in ``env`` wins over the strip: both are guarded
 here as the bound of the ruling.
 
 Breaks are applied to a scratch copy of the tree; the break of the table
-next to this file takes the two names out of ``_REPO_LOCATING_KEYS`` and
-every ``test_the_callers`` and ``test_a_replace`` test here fails on it.
+next to this file takes the two names out of ``_REPO_LOCATING_KEYS``.
+Named here so the sentence says what the row now measures: with the
+runner's ``GIT_NO_REPLACE_OBJECTS=1`` standing (ORCH-1429, ruling (P0)),
+a caller's replacement base moves no object read even when it reaches the
+child, so not every ``test_the_callers`` and ``test_a_replace`` test
+fails on the break any more — the two that still do are
+``test_the_runners_environment_strips_the_callers_two_beside_the_six``
+(the strip's own listing) and
+``test_the_callers_namespace_appears_in_no_child_of_the_runner`` (the
+namespace keeps a place in the built environment); the other seven of
+the nine listed pass on the mark they are run against, the reads now
+covered by the setting (measured on the mark a8036245 of
+co-final-product-277, 2026-12-08: 2 failed, 7 passed).
 """
 
 from __future__ import annotations
@@ -227,10 +238,14 @@ def test_with_neither_variable_set_the_runners_answers_equal_the_bases(tmp_path)
 
 def test_a_caller_who_names_a_base_wins_over_the_strip(tmp_path):
     """The strip is never wider than its ruling: a caller that really wants
-    a replacement base passes it in ``env`` and it wins."""
+    a replacement base passes it in ``env`` and it wins. The runner also
+    sets ``GIT_NO_REPLACE_OBJECTS=1`` of its own (ORCH-1429, ruling (P0)),
+    so the caller that names a base hands ``GIT_NO_REPLACE_OBJECTS: "0"``
+    too, by ruling (P2) of 2026-12-07; the assertion stands word for word."""
     proj = _world(tmp_path)
     answer = gitrun.git(
-        proj, "show", "-s", "--format=%s", "HEAD", env={"GIT_REPLACE_REF_BASE": "refs/evil/"}
+        proj, "show", "-s", "--format=%s", "HEAD",
+        env={"GIT_REPLACE_REF_BASE": "refs/evil/", "GIT_NO_REPLACE_OBJECTS": "0"},
     )
     assert answer == "alternate"
 

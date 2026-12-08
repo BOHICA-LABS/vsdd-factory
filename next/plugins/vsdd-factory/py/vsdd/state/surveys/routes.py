@@ -354,12 +354,16 @@ def _baseline_of(root) -> str:
 
 def _source_exists(root) -> bool:
     """Any tracked file outside the state: ``git ls-files`` answers, so a
-    git fault is no "no source" answer and rises to the boundary (5.1)."""
+    git fault is no "no source" answer and rises to the boundary (5.1).
+    The child's environment is :func:`state.gitrun._environment`'s, so the
+    caller's ``GIT_DIR`` moves no answer (ORCH-1415, ruling (P4))."""
     import subprocess
+
+    from ..gitrun import _environment
 
     done = subprocess.run(
         ["git", "ls-files", "-z"],
-        cwd=str(root), check=True, capture_output=True, timeout=30,
+        cwd=str(root), check=True, capture_output=True, timeout=30, env=_environment(),
     )
     names = [name for name in done.stdout.decode("utf-8", "replace").split("\0") if name]
     return any(not name.startswith(".factory/") for name in names)

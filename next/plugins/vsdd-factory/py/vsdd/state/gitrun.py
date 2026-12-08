@@ -12,12 +12,49 @@ inherited environment, so ``cwd`` decides the repository even under a hook
 or script that exports ``GIT_DIR``; the caller's ``GIT_NAMESPACE`` and
 ``GIT_REPLACE_REF_BASE`` go with them, so a replacement base or a
 namespace of the caller's shell moves no answer of the tool's git children
-(ORCH-1104).
+(ORCH-1104). Beside them the runner drops the caller's history- and
+configuration-shaping variables — a graft or shallow file, a
+``GIT_CONFIG_COUNT``/``KEY``/``VALUE`` trio, ``GIT_CONFIG_PARAMETERS``,
+an external diff and ceiling directories (ORCH-1415, ruling (P3)) — and
+sets ``GIT_NO_REPLACE_OBJECTS=1``: every git child of the runner, and
+the children outside it that the next paragraph names, reads commits,
+trees and blobs as the objects hold them, however a replacement
+ref that stands in the repository was made (ORCH-1429, ruling (P0) of
+2026-12-07); a caller that names one of the variables on purpose in
+``env`` still wins.
+
+The setting is named once here, :data:`OBJECTS_AS_HELD`, and the git
+children that start outside this module carry it, and the strip, beside
+the runner's: :func:`vsdd.delivery.local.hook_git` hands it to
+``ctx.run`` beside ``LC_ALL`` and ``GIT_TERMINAL_PROMPT`` and takes the
+caller's git environment back out with the command's own ``unset -v``
+prefix, its names read from :func:`dropped_names` — the merge, the
+commit and the fast-forward a hook may run — and the raw readers of
+``vsdd.gates.env`` (the ``rev-parse HEAD`` of ``_head``, the
+``cat-file -e`` and ``for-each-ref --contains`` of ``_head_refused``)
+build their environment from :func:`_environment`
+(co-final-product-277-C1-1). The children that start outside this
+module without the setting and the strip, yet: the three git children
+of ``vsdd.state.surveys.settle`` (two in ``_changed_since``, one in
+``_record_commits``), ``vsdd.state.surveys.ingest``::``_inventory`` and
+``vsdd.doctor.checks_sandbox``::``_git_plain`` — beside the
+``git commit-tree -S`` child of the same module's ``_sign_probe`` —
+each held by its own
+unit, and ``vsdd.hooks.gitfs``::``git``, left to the hooks' own reading
+(ruling (P4)).
+
+The owner's entry (ORCH-1415, ruling (P5)): the tool reads history and
+files as the repository's objects hold them. Replacement refs a person
+keeps on purpose (``git replace``, a converted graft) are not followed by
+the tool, though git itself still follows them. What a person does:
+nothing — or makes the replacement real (``git filter-repo``, or a merge)
+if the tool should see it.
 """
 
 from __future__ import annotations
 
 import os
+import re
 import signal
 import subprocess
 
@@ -32,6 +69,17 @@ NETWORK_COMMANDS = ("ls-remote", "fetch", "push")
 #: runs, no credential helper may interact, and ssh is told never to ask.
 _NETWORK_ARGS = ("-c", "core.askPass=", "-c", "credential.interactive=false")
 _NETWORK_ENV = {"GIT_ASKPASS": "", "SSH_ASKPASS_REQUIRE": "never"}
+
+#: The one home of the objects-as-held setting (ORCH-1429, ruling (P0);
+#: named once by co-final-product-277-C1-1): :func:`_environment` applies
+#: it, beside the strip of the caller's git variables
+#: (:func:`dropped_names`), to every child it builds, and the git children
+#: that start outside this module — :func:`vsdd.delivery.local.hook_git`
+#: through ``ctx.run`` and the raw readers of ``vsdd.gates.env`` — carry
+#: it beside the runner's environment, so every git child of the runner,
+#: and the children outside it that the module docstring's paragraph
+#: names, reads commits, trees and blobs as the objects hold them.
+OBJECTS_AS_HELD = {"GIT_NO_REPLACE_OBJECTS": "1"}
 
 #: The four global pathspec settings that make git read a pathspec
 #: literally, with the other three modes forced off (git reads ``0`` as
@@ -99,16 +147,91 @@ _REPO_LOCATING_KEYS = (
 )
 
 
+#: The caller's history- and configuration-shaping variables the runner
+#: drops beside the repository-locating keys (ORCH-1415, ruling (P3) of
+#: 2026-12-07; measured by the report of co-final-product-254, e1 to e9):
+#: a graft or shallow file cuts the history a reader walks, a
+#: ``GIT_CONFIG_COUNT``/``KEY``/``VALUE`` trio or ``GIT_CONFIG_PARAMETERS``
+#: injects configuration, an external diff runs the caller's program in the
+#: product's ``git diff``, and ceiling directories can make a child asked
+#: from a subfolder answer "not a git repository". A caller that names one
+#: on purpose in ``env`` still wins — ``extra`` is applied after the strip.
+_CALLER_GIT_KEYS = (
+    "GIT_GRAFT_FILE",
+    "GIT_SHALLOW_FILE",
+    "GIT_CONFIG_COUNT",
+    "GIT_CONFIG_PARAMETERS",
+    "GIT_EXTERNAL_DIFF",
+    "GIT_CEILING_DIRECTORIES",
+)
+
+#: The numbered pairs that ride ``GIT_CONFIG_COUNT``: any
+#: ``GIT_CONFIG_KEY_<n>`` and ``GIT_CONFIG_VALUE_<n>`` is dropped with the
+#: count that sizes them (ORCH-1415, ruling (P3)). The digits are ASCII,
+#: ``[0-9]`` and never ``\d`` — in Python ``\d`` answers Unicode digits
+#: too, a name neither git reads nor a shell can unset — so every name the
+#: matcher answers is a shell identifier by construction and the delivery's
+#: guard in :func:`vsdd.delivery.local._strip_prefix` is reached by no
+#: environment (co-final-product-277-r4-C1-1). The end is ``\Z`` and
+#: not ``$``: ``$`` also matches before a final line feed, so a name that
+#: ends in one would be taken for a counted pair — a name no shell can
+#: export or unset (co-final-product-277-r4, ruling (S5)).
+_CONFIG_PAIR = re.compile(r"^GIT_CONFIG_(?:KEY|VALUE)_[0-9]+\Z")
+
+
+def dropped_names(environment: dict | None = None) -> list[str]:
+    """The names of ``environment`` the runner's strip takes out: the
+    repository-locating and shaping tuples and the counted-pair matcher
+    exactly as they stand, answered as one sorted list. The one reading of
+    the strip beside :func:`_environment` itself
+    (co-final-product-277-r3, ruling (R2)):
+    :func:`vsdd.delivery.local.hook_git` builds its ``unset -v`` prefix
+    from this answer, so the children it starts owe the caller's git
+    environment nothing the runner's children do not; :func:`_environment`'s
+    own answer does not move by a byte for any environment. Without an
+    argument, the names of this process's environment."""
+    env = os.environ if environment is None else environment
+    return sorted(
+        key
+        for key in env
+        if key in _REPO_LOCATING_KEYS
+        or key in _CALLER_GIT_KEYS
+        or _CONFIG_PAIR.match(key) is not None
+    )
+
+
 def _environment(extra: dict | None = None) -> dict:
     """The git environment (WR-flags-core-11, one home): the stripped
-    repository-locating variables, ``LC_ALL=C``, ``GIT_TERMINAL_PROMPT=0``;
-    ``extra`` wins over them. :func:`git` and :func:`git_bytes` both run
-    under it."""
-    full = {key: value for key, value in os.environ.items() if key not in _REPO_LOCATING_KEYS}
+    repository-locating variables, the caller's shaping variables dropped
+    (ORCH-1415 (P3)), ``LC_ALL=C``, ``GIT_TERMINAL_PROMPT=0`` and
+    ``GIT_NO_REPLACE_OBJECTS=1`` — every child reads commits, trees and
+    blobs as the objects hold them (ORCH-1429, ruling (P0), the variable
+    set after the strip and before ``extra``); ``extra`` wins over them
+    all. :func:`git` and :func:`git_bytes` both run under it."""
+    full = {
+        key: value
+        for key, value in os.environ.items()
+        if key not in _REPO_LOCATING_KEYS
+        and key not in _CALLER_GIT_KEYS
+        and _CONFIG_PAIR.match(key) is None
+    }
     full["LC_ALL"] = "C"
     full["GIT_TERMINAL_PROMPT"] = "0"
+    # Every child reads commits, trees and blobs as the objects hold them:
+    # a replacement ref that stands in the repository is not followed
+    # (ORCH-1429, ruling (P0) of 2026-12-07), set after the strip and
+    # before the caller's ``extra``, from the one named home. A caller's
+    # ``extra`` wins; a caller's ``"0"`` suppresses the default outright,
+    # for this machine's git (2.43.0, measured 2026-12-07) honours no
+    # *value* of the variable but its absence — 0, false and 1 all stand
+    # the replacements aside — so the only spelling that makes a caller's
+    # opt-out read through replacements is the key's omission from the
+    # child (ruling (P2)).
+    full.update(OBJECTS_AS_HELD)
     if extra:
         full.update(extra)
+        if str(full.get("GIT_NO_REPLACE_OBJECTS", "1")).strip() in ("", "0"):
+            del full["GIT_NO_REPLACE_OBJECTS"]
     return full
 
 

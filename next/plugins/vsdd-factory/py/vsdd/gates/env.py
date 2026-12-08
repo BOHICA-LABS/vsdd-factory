@@ -44,6 +44,7 @@ from ..project import classify_worktree
 # The subject pattern's one public home (the refusal message's module; the
 # survey's _checked_subject reads it too, finding WR-origin-refusals-9):
 # fullmatched at both of this module's uses.
+from ..state import gitrun
 from ..state.origin_refusal import SUBJECT_RE as _SUBJECT_RE
 from .jobs import (
     RECORD_CAP,
@@ -224,6 +225,17 @@ def require_head(subject: str, head: str | None) -> None:
         )
 
 
+def _git_env() -> dict:
+    """The environment of this module's raw git readers (the ``cat-file
+    -e`` and ``for-each-ref --contains`` of :func:`_head_refused`, the
+    ``rev-parse HEAD`` of :func:`_head`): the runner's one home,
+    :func:`vsdd.state.gitrun._environment`, so these children carry
+    ``GIT_NO_REPLACE_OBJECTS=1`` like every git child of the product
+    (co-final-product-277-C1-1) and a caller's ``GIT_DIR`` moves no
+    answer of theirs."""
+    return gitrun._environment(None)
+
+
 def _head_refused(root: Path, head: str, site=None) -> str:
     """The refusal line of a head this clone cannot launch at, else ``""``.
 
@@ -246,6 +258,7 @@ def _head_refused(root: Path, head: str, site=None) -> str:
             text=True,
             timeout=10,
             check=False,
+            env=_git_env(),
         )
     except (OSError, subprocess.TimeoutExpired):
         return f"--head {head} is not a commit of this repository"
@@ -271,6 +284,7 @@ def _head_refused(root: Path, head: str, site=None) -> str:
             text=True,
             timeout=10,
             check=False,
+            env=_git_env(),
         )
     except (OSError, subprocess.TimeoutExpired):
         return (
@@ -344,6 +358,7 @@ def _head(worktree: Path) -> str:
             text=True,
             timeout=10,
             check=False,
+            env=_git_env(),
         )
     except (OSError, subprocess.TimeoutExpired):
         return ""

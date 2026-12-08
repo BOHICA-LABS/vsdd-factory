@@ -1,0 +1,472 @@
+[
+ {
+  "id": "orch-1429-runner-sets-no-replace-objects",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/gitrun.py",
+  "old": "    full.update(OBJECTS_AS_HELD)",
+  "new": "    # the break takes the setting of GIT_NO_REPLACE_OBJECTS out",
+  "tests": [
+   "tests/unit/test_co_final_product_277_round.py::test_a_replacement_ref_standing_moves_no_show_of_the_runner",
+   "tests/unit/test_co_final_product_277_round.py::test_a_replacement_ref_standing_hides_no_staged_change",
+   "tests/unit/test_co_final_product_277_round.py::test_the_wave_gate_fails_on_the_true_tree_when_the_commit_is_replaced",
+   "tests/unit/test_co_final_product_277_round.py::test_the_wave_gate_fails_on_the_true_tree_when_the_tree_is_replaced",
+   "tests/unit/test_co_final_product_277_round.py::test_the_wave_gate_fails_on_the_true_tree_when_the_blob_is_replaced",
+   "tests/unit/test_co_final_product_277_round.py::test_the_delivery_refuses_a_late_replacement_and_reset[squash]",
+   "tests/unit/test_co_final_product_277_round.py::test_the_delivery_refuses_a_late_replacement_and_reset[merge]",
+   "tests/unit/test_co_final_product_277_round.py::test_changed_paths_name_the_staged_files_over_a_replaced_state_head",
+   "tests/unit/test_co_final_product_277_round.py::test_vsdd_status_names_the_problem_over_a_replaced_state_head",
+   "tests/unit/test_co_final_product_277_round.py::test_dependencies_show_takes_the_runners_environment"
+  ],
+  "why": "with the setting out of the runner's environment every git child follows a replacement ref standing in the repository - the wave gate passes on a replaced head whose true tree fails, the late-replaced delivery merges words no gate and no review saw, and the state reads go blind - ORCH-1429, ruling (P0)"
+ },
+ {
+  "id": "orch-1429-hook-git-carries-the-setting",
+  "file": "next/plugins/vsdd-factory/py/vsdd/delivery/local.py",
+  "old": "    env = {\"LC_ALL\": \"C\", \"GIT_TERMINAL_PROMPT\": \"0\", **gitrun.OBJECTS_AS_HELD}",
+  "new": "    env = {\"LC_ALL\": \"C\", \"GIT_TERMINAL_PROMPT\": \"0\"}",
+  "tests": [
+   "tests/unit/test_co_final_product_277_round.py::test_the_delivery_merges_the_true_head_when_only_the_ref_is_replaced[squash]",
+   "tests/unit/test_co_final_product_277_round.py::test_the_delivery_merges_the_true_head_when_only_the_ref_is_replaced[merge]",
+   "tests/unit/test_co_final_product_277_round.py::test_every_git_child_of_a_real_delivery_carries_the_setting"
+  ],
+  "why": "with the setting out of hook_git's env the dirty check reads the true objects while the merge follows the replacement: the delivery merges content no gate and no review saw, a cell where the base refused and the mark passes - ORCH-1429 through the delivery's hook path, co-final-product-277-C1-1"
+ },
+ {
+  "id": "orch-1429-env-readers-take-the-runners-environment",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/env.py",
+  "old": "    return gitrun._environment(None)",
+  "new": "    return None  # the break: no environment of the runner's",
+  "tests": [
+   "tests/unit/test_co_final_product_277_round.py::test_the_env_readers_git_children_carry_the_setting",
+   "tests/unit/test_co_final_product_277_round.py::test_the_head_refusal_reads_the_integration_branch_as_the_objects_hold_it"
+  ],
+  "why": "with the environment out the raw git readers of gates/env.py inherit the caller's shell wholesale: the rev-parse, cat-file and for-each-ref children carry no GIT_NO_REPLACE_OBJECTS and no strip - co-final-product-277-C1-1, the differential"
+ },
+ {
+  "id": "orch-1415-runner-drops-the-callers-git-shaping-variables",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/gitrun.py",
+  "old": "_CALLER_GIT_KEYS = (\n    \"GIT_GRAFT_FILE\",\n    \"GIT_SHALLOW_FILE\",\n    \"GIT_CONFIG_COUNT\",\n    \"GIT_CONFIG_PARAMETERS\",\n    \"GIT_EXTERNAL_DIFF\",\n    \"GIT_CEILING_DIRECTORIES\",\n)",
+  "new": "_CALLER_GIT_KEYS = ()",
+  "tests": [
+   "tests/unit/test_co_final_product_277_round.py::test_the_runner_drops_the_callers_git_shaping_variables",
+   "tests/unit/test_co_final_product_277_round.py::test_an_inherited_graft_file_moves_no_history_the_runner_walks",
+   "tests/unit/test_co_final_product_277_round.py::test_an_inherited_shallow_file_moves_no_history_the_runner_walks",
+   "tests/unit/test_co_final_product_277_round.py::test_an_injected_configuration_reaches_no_child_of_the_runner[count]",
+   "tests/unit/test_co_final_product_277_round.py::test_an_injected_configuration_reaches_no_child_of_the_runner[parameters]",
+   "tests/unit/test_co_final_product_277_round.py::test_an_inherited_external_diff_runs_no_caller_program",
+   "tests/unit/test_co_final_product_277_round.py::test_an_inherited_ceiling_directory_moves_no_subfolder_read"
+  ],
+  "why": "with the strip emptied the caller's shaping variables reach every child again - the graft file cuts the history a reader walks, the shallow file bounds it, an injected core.bare moves the worktree listing, the external diff runs the caller's program in the product's git diff, the ceiling directory refuses the subfolder read - ORCH-1415, ruling (P3)"
+ },
+ {
+  "id": "orch-1415-routes-source-exists-takes-the-runners-environment",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/routes.py",
+  "old": "    done = subprocess.run(\n        [\"git\", \"ls-files\", \"-z\"],\n        cwd=str(root), check=True, capture_output=True, timeout=30, env=_environment(),\n    )",
+  "new": "    done = subprocess.run(\n        [\"git\", \"ls-files\", \"-z\"],\n        cwd=str(root), check=True, capture_output=True, timeout=30,\n    )",
+  "tests": [
+   "tests/unit/test_co_final_product_277_round.py::test_source_exists_reads_the_cwd_repository_under_a_callers_git_dir"
+  ],
+  "why": "with the environment out the child inherits the caller's GIT_DIR and the route's source reading fails or reads a stranger's repository - ORCH-1415, ruling (P4)"
+ },
+ {
+  "id": "orch-1415-status-readiness-tracked-locally-takes-the-runners-environment",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/status_readiness.py",
+  "old": "        raw = subprocess.run(\n            [\"git\", \"ls-tree\", \"-r\", \"--name-only\", \"-z\", ref],\n            cwd=str(root), check=True, capture_output=True, text=True,\n            env=_environment(),\n        ).stdout",
+  "new": "        raw = subprocess.run(\n            [\"git\", \"ls-tree\", \"-r\", \"--name-only\", \"-z\", ref],\n            cwd=str(root), check=True, capture_output=True, text=True,\n        ).stdout",
+  "tests": [
+   "tests/unit/test_co_final_product_277_round.py::test_tracked_locally_reads_the_cwd_repository_under_a_callers_git_dir"
+  ],
+  "why": "with the environment out the child inherits the caller's GIT_DIR and the readiness answers None where the files stand - ORCH-1415, ruling (P4)"
+ },
+ {
+  "id": "orch-1415-planlib-head-files-takes-the-runners-environment",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/planlib.py",
+  "old": "        raw = subprocess.run(\n            [\"git\", \"ls-tree\", \"-r\", \"--name-only\", \"-z\", head],\n            cwd=str(root), check=True, capture_output=True, text=True,\n            env=_environment(),\n        ).stdout",
+  "new": "        raw = subprocess.run(\n            [\"git\", \"ls-tree\", \"-r\", \"--name-only\", \"-z\", head],\n            cwd=str(root), check=True, capture_output=True, text=True,\n        ).stdout",
+  "tests": [
+   "tests/unit/test_co_final_product_277_round.py::test_head_files_reads_the_cwd_repository_under_a_callers_git_dir"
+  ],
+  "why": "with the environment out the child inherits the caller's GIT_DIR and the plan's head reading refuses - ORCH-1415, ruling (P4)"
+ },
+ {
+  "id": "orch-1415-planlib-has-remote-takes-the-runners-environment",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/planlib.py",
+  "old": "        raw = subprocess.run(\n            [\"git\", \"remote\"], cwd=str(root), check=True, capture_output=True,\n            text=True, env=_environment(),\n        ).stdout",
+  "new": "        raw = subprocess.run(\n            [\"git\", \"remote\"], cwd=str(root), check=True, capture_output=True,\n            text=True,\n        ).stdout",
+  "tests": [
+   "tests/unit/test_co_final_product_277_round.py::test_has_remote_reads_the_cwd_repository_under_a_callers_git_dir"
+  ],
+  "why": "with the environment out the child inherits the caller's GIT_DIR and the readiness answers no remote where one stands - ORCH-1415, ruling (P4)"
+ },
+ {
+  "id": "orch-1415-pr-patch-id-takes-the-runners-environment",
+  "file": "next/plugins/vsdd-factory/py/vsdd/delivery/pr.py",
+  "old": "                          capture_output=True, text=True, env=gitrun._environment())",
+  "new": "                          capture_output=True, text=True)",
+  "tests": [
+   "tests/unit/test_co_final_product_277_round.py::test_subprocess_patch_id_takes_the_runners_environment"
+  ],
+  "why": "with the environment out the patch-id child is the one child outside the runner's one home - the spy says the home was not consulted - ORCH-1415, ruling (P4), the environment for form's sake"
+ },
+ {
+  "id": "orch-1429-status-fix-prune-takes-the-runners-environment",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/status_fix.py",
+  "old": "    environment = _environment()",
+  "new": "    environment = None  # the break: no environment of the runner's",
+  "tests": [
+   "tests/unit/test_co_final_product_277_round.py::test_prune_worktrees_takes_the_runners_environment"
+  ],
+  "why": "with the break the worktree prune builds its child's environment from nothing again, the second place that can drift from the runner's one home - ORCH-1429, ruling (P0)"
+ },
+ {
+  "id": "orch-1429-dependencies-show-takes-the-runners-environment",
+  "file": "next/plugins/vsdd-factory/py/vsdd/delivery/dependencies.py",
+  "old": "    full = gitrun._environment()",
+  "new": "    full = None  # the break: no environment of the runner's",
+  "tests": [
+   "tests/unit/test_co_final_product_277_round.py::test_dependencies_show_takes_the_runners_environment"
+  ],
+  "why": "with the break the manifest's git show builds its environment from nothing again, the third place that can drift from the runner's one home - ORCH-1429, ruling (P0)"
+ },
+ {
+  "id": "orch-1429-head-refusal-for-each-ref-takes-the-runners-environment",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/env.py",
+  "old": "             f\"refs/heads/{prefix}*\", f\"refs/remotes/*/{prefix}*\"],\n            capture_output=True,\n            text=True,\n            timeout=10,\n            check=False,\n            env=_git_env(),\n",
+  "new": "             f\"refs/heads/{prefix}*\", f\"refs/remotes/*/{prefix}*\"],\n            capture_output=True,\n            text=True,\n            timeout=10,\n            check=False,\n",
+  "tests": [
+   "tests/unit/test_co_final_product_277_round.py::test_the_head_refusal_reads_the_integration_branch_as_the_objects_hold_it",
+   "tests/unit/test_co_final_product_277_round.py::test_the_env_readers_git_children_carry_the_setting"
+  ],
+  "why": "with the environment out of the for-each-ref child alone the R10 refusal follows a replacement ref: a head beside the integration branch is read as on its history where the branch's tip is replaced by a commit that descends from it, and the start is let through - co-final-product-277-C1-1, part (1) of the second confirmation"
+ },
+ {
+  "id": "orch-1415-env-readers-keep-the-runners-strip",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/env.py",
+  "old": "    return gitrun._environment(None)",
+  "new": "    return {**os.environ, **gitrun.OBJECTS_AS_HELD}",
+  "tests": [
+   "tests/unit/test_co_final_product_277_round.py::test_the_env_readers_read_the_cwd_repository_under_a_callers_git_dir"
+  ],
+  "why": "with the setting laid over the caller's own environment the raw readers of gates/env.py carry GIT_NO_REPLACE_OBJECTS and lose the runner's strip: under a caller's GIT_DIR the head read and the head refusal answer for another repository or refuse a head that stands - ORCH-1415 for the three readers, the second half of _git_env's own word"
+ },
+ {
+  "id": "orch-1553-hook-git-takes-the-callers-git-environment-back",
+  "file": "next/plugins/vsdd-factory/py/vsdd/delivery/local.py",
+  "old": "        \" \".join([*prefix, \"git\", *(shlex.quote(str(one)) for one in args)]),",
+  "new": "        \" \".join([\"git\", *(shlex.quote(str(one)) for one in args)]),  # the break: the caller's git environment back",
+  "tests": [
+   "tests/unit/test_co_final_product_277_round.py::test_the_delivery_merges_the_true_tree_under_an_inherited_graft_base[squash]",
+   "tests/unit/test_co_final_product_277_round.py::test_the_delivery_merges_the_true_tree_under_an_inherited_graft_base[merge]",
+   "tests/unit/test_co_final_product_277_round.py::test_the_delivery_writes_nothing_into_another_repository_named_by_git_work_tree",
+   "tests/unit/test_co_final_product_277_round.py::test_an_injected_hooks_path_names_no_hook_of_the_callers_folder"
+  ],
+  "why": "with the command's own unset -v prefix out, hook_git's children take the caller's git environment again: under a grafted base the delivery merges half of the story instead of the true head's tree, under a caller's GIT_WORK_TREE it writes the story's src/ folder into another repository's, under an injected core.hooksPath the caller's hooks run inside the delivery - ORCH-1553, rulings (R2) and (R3)"
+ },
+ {
+  "id": "orch-1415-env-readers-keep-the-shaping-strip",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/env.py",
+  "old": "    return gitrun._environment(None)",
+  "new": "    return {**{k: v for k, v in os.environ.items() if k not in gitrun._REPO_LOCATING_KEYS}, \"LC_ALL\": \"C\", \"GIT_TERMINAL_PROMPT\": \"0\", **gitrun.OBJECTS_AS_HELD}  # the break: the locating half of the strip alone",
+  "tests": [
+   "tests/unit/test_co_final_product_277_round.py::test_the_head_refusal_reads_the_integration_branch_under_a_callers_graft_file",
+   "tests/unit/test_co_final_product_277_round.py::test_the_head_refusal_lets_a_head_of_the_branch_through_under_a_callers_shallow_file"
+  ],
+  "why": "with the readers' environment built as the caller's own without the repository-locating names alone, the setting laid over it, the raw readers of gates/env.py keep the GIT_DIR strip and hand the caller's graft and shallow files on: under a graft file that gives the integration branch's tip a parent beside it the head refusal lets a head beside the branch through, and under a shallow file at the tip it refuses a head that is on the branch - the reviewer's first look at the repair, gap (A): the shaping half of _git_env's own word"
+ },
+ {
+  "id": "orch-1415-head-refusal-for-each-ref-keeps-the-shaping-strip",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/env.py",
+  "old": "             f\"refs/heads/{prefix}*\", f\"refs/remotes/*/{prefix}*\"],\n            capture_output=True,\n            text=True,\n            timeout=10,\n            check=False,\n            env=_git_env(),\n",
+  "new": "             f\"refs/heads/{prefix}*\", f\"refs/remotes/*/{prefix}*\"],\n            capture_output=True,\n            text=True,\n            timeout=10,\n            check=False,\n            env={**{k: v for k, v in os.environ.items() if k not in gitrun._REPO_LOCATING_KEYS}, \"LC_ALL\": \"C\", \"GIT_TERMINAL_PROMPT\": \"0\", **gitrun.OBJECTS_AS_HELD},\n",
+  "tests": [
+   "tests/unit/test_co_final_product_277_round.py::test_the_head_refusal_reads_the_integration_branch_under_a_callers_graft_file",
+   "tests/unit/test_co_final_product_277_round.py::test_the_head_refusal_lets_a_head_of_the_branch_through_under_a_callers_shallow_file"
+  ],
+  "why": "the same partial environment in the for-each-ref child alone: the R10 reading follows the caller's graft file and shallow file while every other reader of the module strips them - the reviewer's first look at the repair, gap (A), its second spelling"
+ },
+ {
+  "id": "orch-1415-routes-source-exists-hands-one-name-back",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/routes.py",
+  "old": "    done = subprocess.run(\n        [\"git\", \"ls-files\", \"-z\"],\n        cwd=str(root), check=True, capture_output=True, timeout=30, env=_environment(),\n    )",
+  "new": "    done = subprocess.run(\n        [\"git\", \"ls-files\", \"-z\"],\n        cwd=str(root), check=True, capture_output=True, timeout=30, env={**_environment(), **{k: v for k, v in __import__(\"os\").environ.items() if k == \"GIT_INDEX_FILE\"}},\n    )",
+  "tests": [
+   "tests/unit/test_co_final_product_277_round.py::test_no_dropped_name_reaches_a_git_child_of_a_raw_reader[routes-source-exists]"
+  ],
+  "why": "with the caller's GIT_INDEX_FILE handed back to this one child beside the runner's environment the child reads under a name the runner drops: the class of the reviewer's gap (A), one name at one reader; the differential sets every dropped name and reads the environment each git child is handed"
+ },
+ {
+  "id": "orch-1415-status-readiness-tracked-locally-hands-one-name-back",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/status_readiness.py",
+  "old": "        raw = subprocess.run(\n            [\"git\", \"ls-tree\", \"-r\", \"--name-only\", \"-z\", ref],\n            cwd=str(root), check=True, capture_output=True, text=True,\n            env=_environment(),\n        ).stdout",
+  "new": "        raw = subprocess.run(\n            [\"git\", \"ls-tree\", \"-r\", \"--name-only\", \"-z\", ref],\n            cwd=str(root), check=True, capture_output=True, text=True,\n            env={**_environment(), **{k: v for k, v in __import__(\"os\").environ.items() if k == \"GIT_GRAFT_FILE\"}},\n        ).stdout",
+  "tests": [
+   "tests/unit/test_co_final_product_277_round.py::test_no_dropped_name_reaches_a_git_child_of_a_raw_reader[status-readiness-tracked-locally]"
+  ],
+  "why": "with the caller's GIT_GRAFT_FILE handed back to this one child beside the runner's environment the child reads under a name the runner drops: the class of the reviewer's gap (A), one name at one reader; the differential sets every dropped name and reads the environment each git child is handed"
+ },
+ {
+  "id": "orch-1415-planlib-head-files-hands-one-name-back",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/planlib.py",
+  "old": "        raw = subprocess.run(\n            [\"git\", \"ls-tree\", \"-r\", \"--name-only\", \"-z\", head],\n            cwd=str(root), check=True, capture_output=True, text=True,\n            env=_environment(),\n        ).stdout",
+  "new": "        raw = subprocess.run(\n            [\"git\", \"ls-tree\", \"-r\", \"--name-only\", \"-z\", head],\n            cwd=str(root), check=True, capture_output=True, text=True,\n            env={**_environment(), **{k: v for k, v in __import__(\"os\").environ.items() if k == \"GIT_SHALLOW_FILE\"}},\n        ).stdout",
+  "tests": [
+   "tests/unit/test_co_final_product_277_round.py::test_no_dropped_name_reaches_a_git_child_of_a_raw_reader[planlib-head-files]"
+  ],
+  "why": "with the caller's GIT_SHALLOW_FILE handed back to this one child beside the runner's environment the child reads under a name the runner drops: the class of the reviewer's gap (A), one name at one reader; the differential sets every dropped name and reads the environment each git child is handed"
+ },
+ {
+  "id": "orch-1415-planlib-has-remote-hands-one-name-back",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/planlib.py",
+  "old": "        raw = subprocess.run(\n            [\"git\", \"remote\"], cwd=str(root), check=True, capture_output=True,\n            text=True, env=_environment(),\n        ).stdout",
+  "new": "        raw = subprocess.run(\n            [\"git\", \"remote\"], cwd=str(root), check=True, capture_output=True,\n            text=True, env={**_environment(), **{k: v for k, v in __import__(\"os\").environ.items() if k == \"GIT_CONFIG_PARAMETERS\"}},\n        ).stdout",
+  "tests": [
+   "tests/unit/test_co_final_product_277_round.py::test_no_dropped_name_reaches_a_git_child_of_a_raw_reader[planlib-has-remote]"
+  ],
+  "why": "with the caller's GIT_CONFIG_PARAMETERS handed back to this one child beside the runner's environment the child reads under a name the runner drops: the class of the reviewer's gap (A), one name at one reader; the differential sets every dropped name and reads the environment each git child is handed"
+ },
+ {
+  "id": "orch-1415-pr-patch-id-hands-one-name-back",
+  "file": "next/plugins/vsdd-factory/py/vsdd/delivery/pr.py",
+  "old": "                          capture_output=True, text=True, env=gitrun._environment())",
+  "new": "                          capture_output=True, text=True, env={**gitrun._environment(), **{k: v for k, v in __import__(\"os\").environ.items() if k == \"GIT_EXTERNAL_DIFF\"}})",
+  "tests": [
+   "tests/unit/test_co_final_product_277_round.py::test_no_dropped_name_reaches_a_git_child_of_a_raw_reader[pr-patch-id]"
+  ],
+  "why": "with the caller's GIT_EXTERNAL_DIFF handed back to this one child beside the runner's environment the child reads under a name the runner drops: the class of the reviewer's gap (A), one name at one reader; the differential sets every dropped name and reads the environment each git child is handed"
+ },
+ {
+  "id": "orch-1429-status-fix-prune-hands-one-name-back",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/status_fix.py",
+  "old": "    environment = _environment()",
+  "new": "    environment = {**_environment(), **{k: v for k, v in __import__(\"os\").environ.items() if k == \"GIT_COMMON_DIR\"}}",
+  "tests": [
+   "tests/unit/test_co_final_product_277_round.py::test_no_dropped_name_reaches_a_git_child_of_a_raw_reader[status-fix-prune]"
+  ],
+  "why": "with the caller's GIT_COMMON_DIR handed back to this one child beside the runner's environment the child reads under a name the runner drops: the class of the reviewer's gap (A), one name at one reader; the differential sets every dropped name and reads the environment each git child is handed"
+ },
+ {
+  "id": "orch-1429-dependencies-show-hands-one-name-back",
+  "file": "next/plugins/vsdd-factory/py/vsdd/delivery/dependencies.py",
+  "old": "    full = gitrun._environment()",
+  "new": "    full = {**gitrun._environment(), **{k: v for k, v in __import__(\"os\").environ.items() if k == \"GIT_ALTERNATE_OBJECT_DIRECTORIES\"}}",
+  "tests": [
+   "tests/unit/test_co_final_product_277_round.py::test_no_dropped_name_reaches_a_git_child_of_a_raw_reader[dependencies-show]"
+  ],
+  "why": "with the caller's GIT_ALTERNATE_OBJECT_DIRECTORIES handed back to this one child beside the runner's environment the child reads under a name the runner drops: the class of the reviewer's gap (A), one name at one reader; the differential sets every dropped name and reads the environment each git child is handed"
+ },
+ {
+  "id": "orch-1415-env-readers-hand-one-name-back",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/env.py",
+  "old": "    return gitrun._environment(None)",
+  "new": "    return {**gitrun._environment(None), **{k: v for k, v in __import__(\"os\").environ.items() if k == \"GIT_NAMESPACE\"}}",
+  "tests": [
+   "tests/unit/test_co_final_product_277_round.py::test_no_dropped_name_reaches_a_git_child_of_a_raw_reader[env-head]",
+   "tests/unit/test_co_final_product_277_round.py::test_no_dropped_name_reaches_a_git_child_of_a_raw_reader[env-head-refused-cat-file]",
+   "tests/unit/test_co_final_product_277_round.py::test_no_dropped_name_reaches_a_git_child_of_a_raw_reader[env-head-refused-for-each-ref]"
+  ],
+  "why": "with one dropped name handed back through _git_env the three raw readers of gates/env.py start their children under it: the class of the reviewer's gap (A) for the gate readers, a name no behaviour test of the file moves"
+ },
+ {
+  "id": "orch-1553-strip-leaves-config-parameters-through",
+  "file": "next/plugins/vsdd-factory/py/vsdd/delivery/local.py",
+  "old": "    names = gitrun.dropped_names(child)",
+  "new": "    names = [name for name in gitrun.dropped_names(child) if not name.endswith(\"_PARAMETERS\")]  # the break: one name left through",
+  "tests": [
+   "tests/unit/test_co_final_product_277_round.py::test_a_hooks_path_injected_through_config_parameters_names_no_hook_of_the_callers_folder",
+   "tests/unit/test_co_final_product_277_round.py::test_no_dropped_name_reaches_a_hook_of_the_delivery[squash]",
+   "tests/unit/test_co_final_product_277_round.py::test_no_dropped_name_reaches_a_hook_of_the_delivery[merge]"
+  ],
+  "why": "with GIT_CONFIG_PARAMETERS left out of the delivery's strip a core.hooksPath injected through it runs the caller's hooks inside the delivery, and the caller's value reaches every hook - co-final-product-277-r3-C1-2, ruling (R3)(c) by its second spelling"
+ },
+ {
+  "id": "orch-1553-a-second-list-typed-in-the-delivery",
+  "file": "next/plugins/vsdd-factory/py/vsdd/delivery/local.py",
+  "old": "    names = gitrun.dropped_names(child)",
+  "new": "    names = sorted(key for key in child if key in (\"GIT_DIR\", \"GIT_WORK_TREE\", \"GIT_INDEX_FILE\", \"GIT_OBJECT_DIRECTORY\", \"GIT_ALTERNATE_OBJECT_DIRECTORIES\", \"GIT_COMMON_DIR\", \"GIT_NAMESPACE\", \"GIT_REPLACE_REF_BASE\", \"GIT_GRAFT_FILE\", \"GIT_SHALLOW_FILE\", \"GIT_CONFIG_COUNT\", \"GIT_CONFIG_PARAMETERS\", \"GIT_EXTERNAL_DIFF\", \"GIT_CEILING_DIRECTORIES\"))  # the break: a second list",
+  "tests": [
+   "tests/unit/test_co_final_product_277_round.py::test_the_delivery_types_no_name_of_the_runners_lists",
+   "tests/unit/test_co_final_product_277_round.py::test_no_dropped_name_reaches_a_hook_of_the_delivery[squash]"
+  ],
+  "why": "a list of the names typed in delivery/local.py is the second home ruling (R2) forbids: it drifts from the runner's, and it already loses the counted pairs - co-final-product-277-r3-C1-2"
+ },
+ {
+  "id": "orch-1415-the-one-home-loses-a-name",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/gitrun.py",
+  "old": "    \"GIT_ALTERNATE_OBJECT_DIRECTORIES\",\n",
+  "new": "",
+  "tests": [
+   "tests/unit/test_co_final_product_277_round.py::test_the_one_home_drops_every_name_of_the_pin",
+   "tests/unit/test_co_final_product_277_round.py::test_no_dropped_name_reaches_a_git_child_of_a_raw_reader[dependencies-show]",
+   "tests/unit/test_co_final_product_277_round.py::test_no_dropped_name_reaches_a_hook_of_the_delivery[squash]"
+  ],
+  "why": "a name taken out of the runner's tuples reaches every child of the runner, every runner-less reader and every hook of a delivery: the tests' own pin of the fourteen names holds the one home - co-final-product-277-r3-C1-2, the names no test of hook_git set"
+ },
+ {
+  "id": "orch-1621-a-program-of-the-path-back-between-the-shell-and-git",
+  "file": "next/plugins/vsdd-factory/py/vsdd/delivery/local.py",
+  "old": "    return [\"unset -v \" + \" \".join(shlex.quote(name) for name in names) + \" &&\"]",
+  "new": "    return [\"env\", *(part for name in names for part in (\"-u\", shlex.quote(name)))]  # the break: a program of the PATH back between the shell and git",
+  "tests": [
+   "tests/unit/test_co_final_product_277_round.py::test_the_delivery_merges_the_true_tree_where_an_env_of_the_path_passes_on[squash]",
+   "tests/unit/test_co_final_product_277_round.py::test_the_delivery_merges_the_true_tree_where_an_env_of_the_path_passes_on[merge]"
+  ],
+  "why": "with the names taken out by a program of the PATH again, the first program named env stands between the shell and git, and one that drops its -u words and passes the variables on delivers a tree that is not the true head's under a grafted base, where the delivery refused before the strip stood - ORCH-1621, co-final-product-277-r4 ruling (S1)"
+ },
+ {
+  "id": "co-final-product-277-r3-c1-1-a-name-no-shell-can-unset-through-to-a-child",
+  "file": "next/plugins/vsdd-factory/py/vsdd/delivery/local.py",
+  "old": "    strange = [name for name in names if not _SHELL_NAME.fullmatch(name)]\n    if strange:",
+  "new": "    strange = []  # the break: the guard is out, a name no shell can unset reaches the child\n    if strange:",
+  "tests": [
+   "tests/unit/test_co_final_product_277_round.py::test_hook_git_refuses_a_dropped_name_no_shell_can_unset",
+   "tests/unit/test_co_final_product_277_round.py::test_the_delivery_refuses_a_dropped_name_no_shell_can_unset"
+  ],
+  "why": "with the guard out a dropped name that is no shell identifier goes into the line, the shell's unset cannot take it out, and the shell's own refusal is framed as git's while the strip's own sentence is lost: no git child was started - co-final-product-277-r3-C1-1, co-final-product-277-r4 rulings (S2) and (S4)"
+ },
+ {
+  "id": "orch-1621-the-matchers-dollar-back",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/gitrun.py",
+  "old": "_CONFIG_PAIR = re.compile(r\"^GIT_CONFIG_(?:KEY|VALUE)_[0-9]+\\Z\")",
+  "new": "_CONFIG_PAIR = re.compile(r\"^GIT_CONFIG_(?:KEY|VALUE)_[0-9]+$\")  # the break: $ back, a name that ends in a line feed is a counted pair again",
+  "tests": [
+   "tests/unit/test_co_final_product_277_round.py::test_a_pair_name_ending_in_a_line_feed_merges_the_true_tree[squash]",
+   "tests/unit/test_co_final_product_277_round.py::test_a_pair_name_ending_in_a_line_feed_merges_the_true_tree[merge]",
+   "tests/unit/test_co_final_product_277_round.py::test_the_one_home_answers_no_name_beyond_a_shell_identifier"
+  ],
+  "why": "with $ in the place of \\Z the matcher admits a pair name that ends in a line feed, a name no shell can export or unset: the guard refuses the delivery where the ruled outcome merges the true head's tree, and the differential answers a name beyond a shell identifier - ORCH-1621, co-final-product-277-r4 ruling (S5)"
+ },
+ {
+  "id": "co-final-product-277-r4-c1-1-the-matchers-unicode-digits-back",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/gitrun.py",
+  "old": "_CONFIG_PAIR = re.compile(r\"^GIT_CONFIG_(?:KEY|VALUE)_[0-9]+\\Z\")",
+  "new": "_CONFIG_PAIR = re.compile(r\"^GIT_CONFIG_(?:KEY|VALUE)_\\d+\\Z\")  # the break: \\d back, Unicode digits answered",
+  "tests": [
+   "tests/unit/test_co_final_product_277_round.py::test_a_unicode_digit_pair_name_merges_the_true_tree[squash]",
+   "tests/unit/test_co_final_product_277_round.py::test_a_unicode_digit_pair_name_merges_the_true_tree[merge]",
+   "tests/unit/test_co_final_product_277_round.py::test_the_one_home_answers_no_name_beyond_a_shell_identifier"
+  ],
+  "why": "with \\d in the place of [0-9] the matcher answers a counted-pair name whose digits are Unicode, a name neither git reads nor a shell can unset: the guard refuses the delivery where the true head's tree merges, and the differential answers a name beyond a shell identifier - co-final-product-277-r4-C1-1"
+ },
+ {
+  "id": "co-final-product-277-r4-c1-2-the-names-read-from-the-processs-environment",
+  "file": "next/plugins/vsdd-factory/py/vsdd/delivery/local.py",
+  "old": "    names = gitrun.dropped_names(child)",
+  "new": "    names = gitrun.dropped_names()  # the break: the process's environment, not the child's",
+  "tests": [
+   "tests/unit/test_co_final_product_277_round.py::test_the_delivery_strips_a_graft_named_in_the_commands_env[squash]",
+   "tests/unit/test_co_final_product_277_round.py::test_the_delivery_strips_a_graft_named_in_the_commands_env[merge]"
+  ],
+  "why": "with the strip's names read from the process's environment, a dropped name the job's [commands.env] of factory.toml holds is no longer taken out: the caller's graft file reaches the merge and half of the story is merged - co-final-product-277-r4-C1-2"
+ },
+ {
+  "id": "co-final-product-277-r4-c1-3-a-semicolon-for-the-ampersand",
+  "file": "next/plugins/vsdd-factory/py/vsdd/delivery/local.py",
+  "old": "    return [\"unset -v \" + \" \".join(shlex.quote(name) for name in names) + \" &&\"]",
+  "new": "    return [\"unset -v \" + \" \".join(shlex.quote(name) for name in names) + \";\"]  # the break: a ; in the place of the &&",
+  "tests": [
+   "tests/unit/test_co_final_product_277_round.py::test_hook_git_hands_the_shell_the_ruled_strip_line"
+  ],
+  "why": "with a ; in the place of the && the ruled shape of the command line is gone - one word of the pin, equivalent while the guard stands but no longer the ruled form the confirmations measure - co-final-product-277-r4-C1-3"
+ },
+ {
+  "id": "co-final-product-277-r4-c1-3-a-program-of-the-path-by-its-absolute-path",
+  "file": "next/plugins/vsdd-factory/py/vsdd/delivery/local.py",
+  "old": "    return [\"unset -v \" + \" \".join(shlex.quote(name) for name in names) + \" &&\"]",
+  "new": "    return [\"/usr/bin/env\", *(part for name in names for part in (\"-u\", shlex.quote(name)))]  # the break: a program of the PATH back between the shell and git",
+  "tests": [
+   "tests/unit/test_co_final_product_277_round.py::test_hook_git_hands_the_shell_the_ruled_strip_line"
+  ],
+  "why": "with /usr/bin/env taking the names out, a program stands between the shell and git by its absolute path - way (b) of the ruling, refused: the word of the line the shell itself speaks is gone - co-final-product-277-r4-C1-3, co-final-product-277-r4 ruling (S1)"
+ },
+ {
+  "id": "co-final-product-277-x1-the-no-commit-merge-keeps-the-callers-shallow-file",
+  "file": "next/plugins/vsdd-factory/py/vsdd/delivery/local.py",
+  "old": "        prefix = _strip_prefix(ctx, env)",
+  "new": "        prefix = [one.replace(\" GIT_SHALLOW_FILE\", \"\") for one in _strip_prefix(ctx, env)] if args[:3] == (\"merge\", \"--no-ff\", \"--no-commit\") else _strip_prefix(ctx, env)  # the break: the no-commit merge keeps the caller's shallow file",
+  "tests": [
+   "tests/unit/test_co_final_product_277_round.py::test_no_dropped_name_reaches_a_git_child_of_the_delivery[merge]",
+   "tests/unit/test_co_final_product_277_round.py::test_hook_git_starts_no_child_with_a_dropped_name_whatever_its_arguments[no-commit-merge]",
+   "tests/unit/test_co_final_product_277_round.py::test_no_dropped_name_reaches_the_merge_in_or_its_abort",
+   "tests/unit/test_co_final_product_277_round.py::test_the_delivery_answers_as_unset_under_an_inherited_repository_variable[SHALLOW-merge]"
+  ],
+  "why": "the reviewer's mutant of the second look: the merge --no-ff --no-commit child keeps the caller's GIT_SHALLOW_FILE; that child runs no hook, so the hooks' dump cannot see it, and git takes the name in silence: with a shallow file that names the head the merge strategy's delivery refuses `unrelated histories` where, unbroken, it merges the true head's tree - co-final-product-277-r3-C1-2, the repair's further form"
+ },
+ {
+  "id": "co-final-product-277-x2-the-squash-merge-is-started-unstripped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/delivery/local.py",
+  "old": "        prefix = _strip_prefix(ctx, env)",
+  "new": "        prefix = [] if args[:2] == (\"merge\", \"--squash\") else _strip_prefix(ctx, env)  # the break: the squash merge is started unstripped",
+  "tests": [
+   "tests/unit/test_co_final_product_277_round.py::test_no_dropped_name_reaches_a_git_child_of_the_delivery[squash]",
+   "tests/unit/test_co_final_product_277_round.py::test_hook_git_starts_no_child_with_a_dropped_name_whatever_its_arguments[squash-merge]"
+  ],
+  "why": "the merge --squash child of hook_git is started with the caller's whole git environment: every dropped name reaches it - the strip must not turn on the arguments (the repair's further form: one row a kind of child)"
+ },
+ {
+  "id": "co-final-product-277-x3-the-no-commit-merge-is-started-unstripped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/delivery/local.py",
+  "old": "        prefix = _strip_prefix(ctx, env)",
+  "new": "        prefix = [] if args[:3] == (\"merge\", \"--no-ff\", \"--no-commit\") else _strip_prefix(ctx, env)  # the break: the no-commit merge is started unstripped",
+  "tests": [
+   "tests/unit/test_co_final_product_277_round.py::test_no_dropped_name_reaches_a_git_child_of_the_delivery[merge]",
+   "tests/unit/test_co_final_product_277_round.py::test_hook_git_starts_no_child_with_a_dropped_name_whatever_its_arguments[no-commit-merge]",
+   "tests/unit/test_co_final_product_277_round.py::test_no_dropped_name_reaches_the_merge_in_or_its_abort"
+  ],
+  "why": "the merge --no-ff --no-commit child - the merge strategy's merge and the conflict merge-in - is started with the caller's whole git environment; it runs no hook, so only a git that writes down its own environment sees it"
+ },
+ {
+  "id": "co-final-product-277-x4-the-commit-is-started-unstripped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/delivery/local.py",
+  "old": "        prefix = _strip_prefix(ctx, env)",
+  "new": "        prefix = [] if args[:1] == (\"commit\",) else _strip_prefix(ctx, env)  # the break: the commit is started unstripped",
+  "tests": [
+   "tests/unit/test_co_final_product_277_round.py::test_no_dropped_name_reaches_a_git_child_of_the_delivery[squash]",
+   "tests/unit/test_co_final_product_277_round.py::test_no_dropped_name_reaches_a_git_child_of_the_delivery[merge]",
+   "tests/unit/test_co_final_product_277_round.py::test_hook_git_starts_no_child_with_a_dropped_name_whatever_its_arguments[commit]",
+   "tests/unit/test_co_final_product_277_round.py::test_no_dropped_name_reaches_the_merge_in_or_its_abort"
+  ],
+  "why": "the commit -F child of the delivery and of the merge-in is started with the caller's whole git environment"
+ },
+ {
+  "id": "co-final-product-277-x5-the-fast-forward-is-started-unstripped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/delivery/local.py",
+  "old": "        prefix = _strip_prefix(ctx, env)",
+  "new": "        prefix = [] if args[:2] == (\"merge\", \"--ff-only\") else _strip_prefix(ctx, env)  # the break: the fast-forward is started unstripped",
+  "tests": [
+   "tests/unit/test_co_final_product_277_round.py::test_no_dropped_name_reaches_a_git_child_of_the_delivery[squash]",
+   "tests/unit/test_co_final_product_277_round.py::test_no_dropped_name_reaches_a_git_child_of_the_delivery[merge]",
+   "tests/unit/test_co_final_product_277_round.py::test_hook_git_starts_no_child_with_a_dropped_name_whatever_its_arguments[fast-forward]"
+  ],
+  "why": "the merge --ff-only child that moves the target branch is started with the caller's whole git environment"
+ },
+ {
+  "id": "co-final-product-277-x6-the-abort-is-started-unstripped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/delivery/local.py",
+  "old": "        prefix = _strip_prefix(ctx, env)",
+  "new": "        prefix = [] if args[:2] == (\"merge\", \"--abort\") else _strip_prefix(ctx, env)  # the break: the abort is started unstripped",
+  "tests": [
+   "tests/unit/test_co_final_product_277_round.py::test_no_dropped_name_reaches_the_merge_in_or_its_abort",
+   "tests/unit/test_co_final_product_277_round.py::test_hook_git_starts_no_child_with_a_dropped_name_whatever_its_arguments[abort]"
+  ],
+  "why": "the merge --abort child behind a refused merge-in commit is started with the caller's whole git environment (the reviewer's rider: no test played that child)"
+ },
+ {
+  "id": "co-final-product-277-x7-the-releases-staging-is-started-unstripped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/delivery/local.py",
+  "old": "        prefix = _strip_prefix(ctx, env)",
+  "new": "        prefix = [] if args[:1] == (\"add\",) else _strip_prefix(ctx, env)  # the break: the release's staging is started unstripped",
+  "tests": [
+   "tests/unit/test_co_final_product_277_round.py::test_hook_git_starts_no_child_with_a_dropped_name_whatever_its_arguments[staging]"
+  ],
+  "why": "the add -- child the release hands hook_git is started with the caller's whole git environment: the strip is hook_git's own and does not turn on who calls it"
+ },
+ {
+  "id": "co-final-product-277-x8-the-releases-tag-is-started-unstripped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/delivery/local.py",
+  "old": "        prefix = _strip_prefix(ctx, env)",
+  "new": "        prefix = [] if args[:1] == (\"tag\",) else _strip_prefix(ctx, env)  # the break: the release's tag is started unstripped",
+  "tests": [
+   "tests/unit/test_co_final_product_277_round.py::test_hook_git_starts_no_child_with_a_dropped_name_whatever_its_arguments[tag]"
+  ],
+  "why": "the tag -a child the release hands hook_git is started with the caller's whole git environment"
+ }
+]

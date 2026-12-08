@@ -401,7 +401,10 @@ def _head_files(root: Path, config) -> set[str]:
     The configuration in force is the caller's: at a hub the measure runs
     once a ``[[repo]]`` entry, over the member's view and its own head,
     where no ``.factory/factory.toml`` of the member's own is there to load
-    (fix-scaffold-lack-C1-3, the widening's ORCH-428)."""
+    (fix-scaffold-lack-C1-3, the widening's ORCH-428). The child's
+    environment is :func:`state.gitrun._environment`'s, so the caller's
+    ``GIT_DIR`` moves no answer (ORCH-1415, ruling (P4))."""
+    from ..state.gitrun import _environment
     from ..state.worktrees import WorktreeError, target_head
 
     try:
@@ -412,6 +415,7 @@ def _head_files(root: Path, config) -> set[str]:
         raw = subprocess.run(
             ["git", "ls-tree", "-r", "--name-only", "-z", head],
             cwd=str(root), check=True, capture_output=True, text=True,
+            env=_environment(),
         ).stdout
     except (subprocess.SubprocessError, OSError) as exc:
         raise PlanRefused("no_integration_head", f"{_CANNOT_TELL_EMPTY}: {exc}") from exc
@@ -666,9 +670,12 @@ def _report_relative(config) -> str:
 
 
 def _has_remote(root: Path) -> bool:
+    from ..state.gitrun import _environment
+
     try:
         raw = subprocess.run(
-            ["git", "remote"], cwd=str(root), check=True, capture_output=True, text=True
+            ["git", "remote"], cwd=str(root), check=True, capture_output=True,
+            text=True, env=_environment(),
         ).stdout
     except (subprocess.SubprocessError, OSError):
         return False

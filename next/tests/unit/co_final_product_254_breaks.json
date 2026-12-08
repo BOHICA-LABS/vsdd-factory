@@ -11,7 +11,8 @@
    "tests/unit/test_co_final_product_254_round.py::test_a_replace_ref_base_without_a_trailing_slash_aborts_no_child",
    "tests/unit/test_co_final_product_254_round.py::test_the_callers_namespace_appears_in_no_child_of_the_runner",
    "tests/unit/test_co_final_product_254_round.py::test_the_two_variables_change_no_answer_when_set",
-   "tests/unit/test_co_final_product_254_round.py::test_the_two_variables_change_no_answer_when_set[GIT_REPLACE_REF_BASE-]"
+   "tests/unit/test_co_final_product_254_round.py::test_the_two_variables_change_no_answer_when_set[GIT_REPLACE_REF_BASE-]",
+   "tests/unit/test_co_final_product_254_round.py::test_a_caller_who_names_a_base_wins_over_the_strip"
   ],
   "why": "with the two names out of the stripped keys the caller's GIT_REPLACE_REF_BASE moves what the product's git children read - show and the changed_paths status answer the replacement's view under the caller's base, and the runner's environment keeps GIT_NAMESPACE and GIT_REPLACE_REF_BASE - ORCH-1104 part (2)"
  }

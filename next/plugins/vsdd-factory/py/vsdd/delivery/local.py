@@ -163,18 +163,111 @@ def checkout_message(root, story: str, checkout: Path) -> str:
 # -------------------------------------------------------- git through hooks ---
 
 
+#: A name the shell's own ``unset -v`` takes: letters, digits and the
+#: underscore, no digit first (co-final-product-277-r4, ruling (S1)).
+_SHELL_NAME = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
+
+#: The first words of the git environment strip's own refusal. The strip
+#: names no git and no hook, because no git child was started
+#: (co-final-product-277-r4, ruling (S4); :func:`merge_refused` reads it).
+_STRIP_REFUSAL = "the delivery's git environment strip"
+
+
+class _StripError(RuntimeError):
+    """The git environment strip of :func:`hook_git` cannot take a dropped
+    name out of the child's environment: the name is no shell identifier,
+    so the shell's own ``unset -v`` cannot take it out and no shell is
+    started — the delivery refuses instead of starting a child that takes
+    the caller's git environment (fails closed, co-final-product-277-r4,
+    ruling (S1))."""
+
+
+def _strip_prefix(ctx, env: dict[str, str]) -> list[str]:
+    """The ``unset -v <name>`` words that take the caller's git environment
+    back out of the child ``ctx.run`` starts, the shell's own builtin in
+    the one command line (co-final-product-277-r3, ruling (R2): the two
+    halves of one delivery read one history and one repository;
+    co-final-product-277-r4, ruling (S1): no program of the child's
+    ``PATH`` stands between the shell and git, and ``env`` is asked of no
+    ``PATH``). The names are the one home's —
+    :func:`vsdd.state.gitrun.dropped_names`, the runner's two tuples and
+    its matcher as they stand — read from the environment the child would
+    hold, the job's environment under this call's overlay; no name of the
+    runner's lists is typed here. A dropped name that is no shell
+    identifier raises :class:`_StripError`: the line stops before
+    ``git`` runs. The one home's matcher is an ASCII grammar (``[0-9]``,
+    and the two tuples hold fixed identifiers), so every name it answers
+    is a shell identifier by construction and no environment reaches this
+    branch — the guard stands to fail closed, and its tests reach it
+    through a stand-in of :func:`vsdd.state.gitrun.dropped_names`
+    (co-final-product-277-r4-C1-1). The three
+    settings of the call (:data:`gitrun.OBJECTS_AS_HELD`, ``LC_ALL``,
+    ``GIT_TERMINAL_PROMPT``) and every other variable of the person's
+    environment — the identity, the editor, ``PATH`` — reach the child as
+    before (D6)."""
+    from ..gates.jobs import command_env
+
+    child = command_env(ctx.root, getattr(ctx, "config", None))
+    child.update(env)
+    names = gitrun.dropped_names(child)
+    if not names:
+        return []
+    strange = [name for name in names if not _SHELL_NAME.fullmatch(name)]
+    if strange:
+        raise _StripError(
+            f"{_STRIP_REFUSAL} cannot take "
+            + ", ".join(repr(one) for one in strange)
+            + " out of the child's environment: the name is not one a shell"
+            " can unset"
+        )
+    return ["unset -v " + " ".join(shlex.quote(name) for name in names) + " &&"]
+
+
 def hook_git(ctx, cwd, *args: str) -> tuple[int, str]:
     """Run one git command where a project's hook may run (D6): ``ctx.run``
     with shell-quoted arguments and a pinned locale, in the product
-    environment, under the job's time limit. Returns the exit code and the
-    last output line. What git and its hooks printed is appended to the job
-    log (S4R-delivery-7): row 13 names that log, and ``ctx.run`` sends the
-    output to its own truncated file, so the log would otherwise hold only
-    the command line and the exit code."""
-    command = " ".join(["git", *(shlex.quote(str(one)) for one in args)])
+    environment, under the job's time limit. The environment carries
+    ``GIT_NO_REPLACE_OBJECTS=1`` from :data:`gitrun.OBJECTS_AS_HELD`
+    beside ``LC_ALL`` and ``GIT_TERMINAL_PROMPT``
+    (co-final-product-277-C1-1): the merge, the commit and the
+    fast-forward read the objects as held, like every child of the
+    runner, however a replacement ref that stands in the repository was
+    made. The command line begins with the shell's own
+    ``unset -v <name> ... &&`` for every repository-locating and shaping
+    git variable the runner drops that the child's environment would hold,
+    read from the one home (:func:`vsdd.state.gitrun.dropped_names`): the
+    shell itself takes the names out before git runs and no program of the
+    child's ``PATH`` stands between the shell and git; the two halves of
+    one delivery — its checks and its merge, its commit and its
+    fast-forward — read one history and one repository
+    (co-final-product-277-r3, ruling (R2); the shell's own builtin by
+    co-final-product-277-r4, ruling (S1)), and a hook the repository's own
+    configuration names runs as before (D6). The strip fails closed: a
+    dropped name the shell cannot unset stops the line before git runs,
+    the answer is a refusal of the strip's own that names the variable and
+    says what a person does (co-final-product-277-r4, ruling (S4)), and
+    nothing is merged — never a child that takes the caller's git
+    environment. Returns the exit code and the last output line. What
+    git and its hooks printed is appended to the job log (S4R-delivery-7):
+    row 13 names that log, and ``ctx.run`` sends the output to its own
+    truncated file, so the log would otherwise hold only the command line
+    and the exit code."""
+    env = {"LC_ALL": "C", "GIT_TERMINAL_PROMPT": "0", **gitrun.OBJECTS_AS_HELD}
     output = Path(ctx.root) / ".factory" / "local" / "tmp" / f"{ctx.key}.git.out"
-    result = ctx.run(command, cwd=Path(cwd), env={"LC_ALL": "C", "GIT_TERMINAL_PROMPT": "0"},
-                     output=output)
+    try:
+        prefix = _strip_prefix(ctx, env)
+    except _StripError as exc:
+        return 127, (
+            f"{exc}; no git child was started and nothing was merged; "
+            "unset it in the shell the factory was started from, "
+            f"then deliver again; log: {relative(Path(ctx.root), ctx.log)}"
+        )
+    result = ctx.run(
+        " ".join([*prefix, "git", *(shlex.quote(str(one)) for one in args)]),
+        cwd=Path(cwd),
+        env=env,
+        output=output,
+    )
     text = output_text(ctx)
     if text.strip():
         _log_lines(ctx.log, text)
@@ -331,7 +424,13 @@ def sandbox_refusal(ctx, line: str, tree) -> str:
 
 def merge_refused(ctx, who: str, tree, line: str) -> str:
     """The row-13 refusal: ``<git hook <names> or git> refused the merge
-    commit in <path>: <last line>; log: <job log>``."""
+    commit in <path>: <last line>; log: <job log>``. A refusal of the
+    delivery's git environment strip is answered as the strip's own
+    sentence, unframed: no git child was started, the variable that could
+    not be taken out is named, and the sentence carries the person's step
+    (ORCH-1622, co-final-product-277-r4, ruling (S4))."""
+    if line.startswith(_STRIP_REFUSAL):
+        return line
     return (
         f"{who} refused the merge commit in {relative(Path(ctx.root), tree)}: {line}; "
         f"log: {relative(Path(ctx.root), ctx.log)}"

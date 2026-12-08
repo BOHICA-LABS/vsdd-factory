@@ -197,7 +197,10 @@ def _tracked_locally(root, config) -> set[str] | None:
     resolves (the row says nothing) or where git itself fails. The rule
     this copies is :func:`state.worktrees.target_head`, the integration
     target's other definition, until that module's owner gives the reading
-    one home (r3-C1-3)."""
+    one home (r3-C1-3). The child's environment is
+    :func:`state.gitrun._environment`'s, so the caller's ``GIT_DIR`` moves
+    no answer (ORCH-1415, ruling (P4))."""
+    from .gitrun import _environment
     from .remotes import branch_remote
 
     data = getattr(config, "data", config)
@@ -217,6 +220,7 @@ def _tracked_locally(root, config) -> set[str] | None:
         raw = subprocess.run(
             ["git", "ls-tree", "-r", "--name-only", "-z", ref],
             cwd=str(root), check=True, capture_output=True, text=True,
+            env=_environment(),
         ).stdout
     except (subprocess.SubprocessError, OSError):
         return None

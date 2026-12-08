@@ -1,0 +1,22 @@
+[
+ {
+  "id": "co-final-product-277-C2-1",
+  "origin": "co-final-product-277, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/test_co_final_product_254_round.py (module docstring); next/tests/unit/co_final_product_277_breaks.json (row orch-1429-runner-sets-no-replace-objects)",
+  "problem": "CAUSED BY THIS ROUND'S FIX: two records say a little more than they measure. (1) The rewritten 254 docstring says 'the other seven of the nine listed pass' and then '(... 2 failed, 8 passed)'. Measured on the mark cc0cd429 in a scratch export with the row orch-1104-runner-strips-namespace-and-replace-ref-base applied, through the queue: 2 failed, 7 passed (9 collected). The two that fail are the two the docstring names. (2) The outcome of C1-2 says that parts (1) and (2) were both proven red on the runner row's break by the breaks tool. test_dependencies_show_takes_the_runners_environment is not in that row's tests list, so the tool never ran it under that row. The fact holds: under that break, measured by hand, the test fails at 'assert shown == b'{\"v\":2}\\n'' with b'{\"v\":2, \"dirty\":true}\\n'.",
+  "proposed_resolution": "(1) Make the parenthesis '(2 failed, 7 passed)', or drop the count and keep the two names. (2) Add tests/unit/test_co_final_product_277_round.py::test_dependencies_show_takes_the_runners_environment to the tests of row orch-1429-runner-sets-no-replace-objects. Its id, why and old/new stand. Run the table whole with the breaks tool.",
+  "packages": ["E3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-277-C2-2",
+  "origin": "co-final-product-277, confirmation",
+  "severity": "minor",
+  "where": "rewrite/spec/commands/gate-red.md (line 74, the sentence on a history cut with a replace ref or a grafts file)",
+  "problem": "CAUSED BY THIS ROUND'S CHANGE (ORCH-1429, ruling (P0), at the mark): a spec sentence is stale. It says 'A history a person cut with a replace ref or with a grafts file is read as git shows it: the line may name the commit at the cut as the writer'. The red gate's writer read (gates/delivered.py: git blame, rev-list, cat-file through gitrun) now runs under GIT_NO_REPLACE_OBJECTS=1, so a cut made with a replace ref is no longer read as git shows it. Measured on raw git 2.43.0 in a world of three commits: with a replace ref that orphans HEAD~1, 'rev-list --count HEAD' answers 2 plainly and 3 under GIT_NO_REPLACE_OBJECTS=1. With .git/info/grafts orphaning HEAD~1, it answers 2 both ways. The grafts half of the sentence still holds, for the repository's own grafts file; an inherited GIT_GRAFT_FILE is dropped by the strip (ORCH-1415). The outcome of ORCH-1415 (P5) says that no page needed a sentence; it grepped for GIT_DIR only.",
+  "proposed_resolution": "In rewrite/spec/commands/gate-red.md, rewrite the sentence: a history a person cut with the repository's grafts file is read as git shows it (the line may name the commit at the cut as the writer, and its story as the delivery); a replace ref is not followed, because the tool reads history as the objects hold it (state/gitrun.py, ORCH-1429), so the true writer is named. Optional guard: a test in next/tests/unit/test_co_final_product_277_round.py of gates/delivered.py's writer line in a world where a replace ref cuts the history at the writer's commit, asserting that the true writer is named, with the test added to row orch-1429-runner-sets-no-replace-objects. Run spec_lint after the edit.",
+  "packages": ["E3"],
+  "on_slice_path": false
+ }
+]

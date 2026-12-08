@@ -1010,13 +1010,18 @@ def _patch_id_of(tree, commit: str) -> str:
 
 
 def subprocess_patch_id(diff: str) -> str:
-    """``git patch-id --stable`` of one diff text, by a pipe."""
+    """``git patch-id --stable`` of one diff text, by a pipe. The child's
+    environment is :func:`state.gitrun._environment`'s, the one home, though
+    the command reads its input alone and no repository (ORCH-1415, ruling
+    (P4))."""
     import subprocess
+
+    from ..state import gitrun
 
     if not diff:
         return ""
     done = subprocess.run(["git", "patch-id", "--stable"], input=diff,
-                          capture_output=True, text=True)
+                          capture_output=True, text=True, env=gitrun._environment())
     return done.stdout.strip().split(" ")[0] if done.returncode == 0 else ""
 
 
