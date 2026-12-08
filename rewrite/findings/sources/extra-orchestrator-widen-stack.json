@@ -18149,5 +18149,29 @@
   "where": "the run wf_7eebab21-abb (task w183jbgz7) of the pass co-final-product-108-r4: two passes, four agents, four transcripts; the scan: the report's own count of the Bash commands in the run's transcripts",
   "problem": "PROCESS, NO LINE OF THE PRODUCT. The run's agents gave 368 shell commands (101, 93, 90 and 84 a transcript). Four pytest lines stood outside the test queue (three of the first fixer, one of the second fixer; none of a confirmer). The first fixer removed a __pycache__ folder inside the unit's worktree by rm -rf (the leftover of a build.py call without -B that turned one test red: ORCH-234's class) and each agent removed small folders of its own temp root directly; the two larger temp roots were queued for the bounded remover as the notes ask. NOT FOUND: a clone with --local, a copied worktree, a kill of any process, a real claude program, docker, tmux, a removal by pattern. The second confirmer's scratch tree was git init with a fetch of the mark under its own temp root.",
   "proposed_resolution": "No round. The confirm step's task text was corrected by the orchestrating session at about 21:40 on 2026-12-07 (rewrite/workflows/widen-fix-open.js: an export, every test through the queue); the fixers' single test lines outside the queue are the same class: the fix step's text may say it once more."
+ },
+ {
+  "id": "ORCH-1447",
+  "origin": "the report of the round co-final-product-264 (task wmaqcf70r, run wf_028dff4e-40b), taken by a fork of the orchestrating session on 2026-12-07",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "process"
+  ],
+  "where": "the run wf_028dff4e-40b (task wmaqcf70r) of the round co-final-product-264: two passes, four agents, four transcripts; the scan: U/.check/co-final-product-264-report/scan264.txt",
+  "problem": "PROCESS. 244 Bash commands in four transcripts (58, 53, 65 and 68). Found: the first fixer removed its own temp root by `rm -rf` of its exact path with its size unsaid (the rule of 07:26 queues a folder over about 200 MiB for the bounded remover; the second fixer and the confirmers queued or removed small roots); twelve until-loops waited on a process number typed from an earlier answer (`ps -p <number>`: a read, no signal); the first fixer ran its mark once without the leading cd (it said so; the mark holds the unit's files and no checkout's HEAD moved: read again by the report: refs/widen/co-final-product-264/co-final-product-264-1 is 112e35c9149d7fa1f108cd8ddb8619d1704da7e2 on the base). NOT FOUND: a pytest line outside the queue (the scan's ten hits are reads of output files named pytest.out), a clone with --local (three clones, each with --no-hardlinks), a copied worktree, a signal, a removal by pattern, a real claude program, docker, tmux, uv's own folder on a built PATH.",
+  "proposed_resolution": "No change of the product. The removal rule's sentence stands in the launch notes already; nothing to add beyond this count for the record."
+ },
+ {
+  "id": "ORCH-1448",
+  "origin": "the report of the round co-final-product-264 (task wmaqcf70r, run wf_028dff4e-40b), taken by a fork of the orchestrating session on 2026-12-07",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "M3"
+  ],
+  "where": "rewrite/spec/commands/spike-open.md: the closed list of refusal reasons ('one reason of the closed list: ... busy') beside the section 'Team use' ('A failed mint refuses `not_minted`')",
+  "problem": "WORDS OF A PAGE, THE BASE'S OWN, equal on the base 579abd1b and on the round's mark: the page's list of refusal reasons calls itself closed and does not hold `not_minted`, which the same page's section 'Team use' names as the refusal of a failed mint and which next/plugins/vsdd-factory/py/vsdd/state/spikes.py::_open_minted raises (SpikeRefused('not_minted', ...)). A reader of the list alone meets a reason the list does not hold. Seen by the report while it read the page for co-final-product-264-C1-2; not played (no failed mint was made by the report).",
+  "proposed_resolution": "One word in the closed list, in the hunk of the rider of co-final-product-264-C1-2 (the same page, the spec part); the builder first greps spikes.py and the dispatcher for every reason the three spike commands can answer and brings the list level with all of them, then spec_lint reads 0 problems."
  }
 ]
