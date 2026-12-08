@@ -8346,3 +8346,12 @@ co-final-product-275  hunk next/plugins/vsdd-factory/py/vsdd/state/spikes.py
 co-final-product-276  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/row_leftovers.py
 co-final-product-276  hunk next/tests/unit/test_orch_1278_linked_root.py
 co-final-product-276  hunk next/tests/unit/run_leftovers_breaks.json
+
+# The report of fix-holdout-git-wall-r5 (2026-12-08): TWO lines more for the unit's key, OWED ONLY IF THE ORCHESTRATING
+# SESSION TAKES THE REPORT'S TESTS-ONLY REPAIRS (RA) AND (RD) (r5/repairs-proposed-tests-only.txt): landed tests that the
+# wall turns red on the joined tree are re-ruled by name. test_fix_shell_interior_quoting.py is the landed unit
+# fix-shell-interior-quoting's own (wave-3/paths.txt line 3892), changed by no worktree; test_fix_session_link_attribution.py
+# is the landed unit fix-session-link-attribution's own (line 4551) and co-final-product-245's by a hunk line (line 7784;
+# stacked). U/.orch/sweeps/holders_of.py, read by the report between 00:21 and 01:20.
+fix-holdout-git-wall  hunk next/tests/hooks/test_fix_shell_interior_quoting.py
+fix-holdout-git-wall  hunk next/tests/hooks/test_fix_session_link_attribution.py
