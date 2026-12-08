@@ -1,0 +1,134 @@
+[
+ {
+  "id": "fix-feature-dead-end-C2-3",
+  "outcome": "fixed",
+  "what_was_done": "In the window between a person's `descope` and the next feature survey (a cycle of kind feature or hotfix, its route fast or unwritten, blocked.feature@<cycle> stored rejected, no story of the cycle merged, the cycle record naming a change request's id, the project holding a baseline, a single project whose configuration loads) `vsdd cycle close` with no version refuses at exit 2 with '<id> is open; the descope is settled; the feature survey takes the stories out and closes the cycle, or names what still stands in its way: /vsdd-factory:feature <request>', the request the cycle record names, where the base named the released version, which cannot work there. One predicate, state/cycles.py::feature_survey_pending, which answers the request or the empty string; state/cmd_cycle.py prints the sentence. THREE FORMS; the third (co-final-product-273-r3) made the sentence name the cycle's own request. MEASURED BY THE THIRD REPORT on one export of the base and one of the pass's last mark through the real bin/vsdd: the kept grid of 21 worlds, 209 cells: 187 equal, 22 moved as ruled (each a refusal's sentence at exit 2), 0 forbidden, no exit status and no JSON key set moved; 20 worlds of the reports' own, 139 cells: 119 equal, 20 the window's sentence (13 in single-project worlds, 7 in worlds of a hotfix cycle beside another open cycle); AND IN EVERY WORLD WHERE THE CLOSE NAMES THE COMMAND IT WAS TYPED AS NAMED: it closes the cycle with no version in thirteen worlds (the three fast routes, an unwritten route, two stories, a hotfix-kind cycle unrouted and routed, a standing worktree, an ingest baseline on two routes, the hotfix beside the product cycle, the hotfix beside a feature cycle, the feature cycle beside a hotfix) and names the tree that stands in the way in the two kept-worktree worlds, closing once the tree is put right. THE WHOLE SUITE OF THE JOINED TREE 22eef16f642425f5e359a4260b1364083340c5dc (co-final-product-273-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 27717, 'skipped': 53, 'xfailed': 14} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/cycles.py (feature_survey_pending, _hub_reading); next/plugins/vsdd-factory/py/vsdd/state/cmd_cycle.py (_run, _SURVEY_REMEDY); rewrite/spec/commands/cycle-close.md; next/tests/unit/test_co_final_product_273_round.py; next/tests/unit/co_final_product_273_breaks.json; U/.check/co-final-product-273-r3-report/grid-base-against-mark.txt, own-worlds-base-beside-mark.txt, typed-as-named-on-the-mark.txt"
+ },
+ {
+  "id": "co-final-product-273-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "The landed row ORCH-504-cycle-close-page-sentence-reverted of next/tests/unit/fix_feature_dead_end_breaks.json stands again on the page's sentence: the first report's tests-only repair cut its old on the sentence of the round's mark, and the further pass, which moved the sentence once more by (W3), cut it again by (W8) (no reviewer of its own: (N1) of the ruling). Against the base the table moved in that one row's old alone (16 rows on both trees; id, new, why and tests equal); the old stands once on the page; the landed table whole by the breaks tool reads 16 of 16 held; the rows lint is green on the lay. One wart is open under its own id (co-final-product-273-r2-C2-3: the old ends with a line feed the new lacks). The third pass cut the row's old once more where (X1) moved the page's sentence ((X6)); the landed table is whole by the breaks tool, 16 of 16 (U/.check/co-final-product-273-r3-report/breaks-the-landed-table.txt). THE WHOLE SUITE OF THE JOINED TREE 22eef16f642425f5e359a4260b1364083340c5dc (co-final-product-273-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 27717, 'skipped': 53, 'xfailed': 14} failed 0.",
+  "where": "next/tests/unit/fix_feature_dead_end_breaks.json (the row's old alone); U/.check/co-final-product-273-r2-report/breaks-the-landed-table.txt"
+ },
+ {
+  "id": "co-final-product-273-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "The two guards of ::feature_survey_pending that no test held are held through the real command, each with a row of the round's table (the table stands at 13 rows after the third pass and its report's repair, 13 held by the breaks tool): the route guard (a standard route whose blocked.feature is stored rejected answers the version remedy) and the kind guard from its hotfix side (a cycle of kind hotfix in the window answers the survey remedy; the other side is reached by no world of the product, as the fixer measured and the ruling's taken sentence allows). The report's own worlds answer the same: o-standard-rejected equal to the base in every cell; w-kind-hotfix-unrouted and w-kind-hotfix-route-hotfix name the survey, which then closes the cycle. THE WHOLE SUITE OF THE JOINED TREE 22eef16f642425f5e359a4260b1364083340c5dc (co-final-product-273-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 27717, 'skipped': 53, 'xfailed': 14} failed 0.",
+  "where": "next/tests/unit/test_co_final_product_273_round.py; next/tests/unit/co_final_product_273_breaks.json; U/.check/co-final-product-273-r2-report/breaks-the-rounds-table.txt"
+ },
+ {
+  "id": "co-final-product-273-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "The last paragraph of rewrite/spec/commands/cycle-close.md names the third remedy ('Three refusals carry a remedy') with the single-project condition and the command with its request, as the window's own sentence of the page does; one test of the round's file reads the paragraph (co-final-product-273-r3-C1-5). THE WHOLE SUITE OF THE JOINED TREE 22eef16f642425f5e359a4260b1364083340c5dc (co-final-product-273-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 27717, 'skipped': 53, 'xfailed': 14} failed 0.",
+  "where": "rewrite/spec/commands/cycle-close.md"
+ },
+ {
+  "id": "ORCH-1484",
+  "outcome": "fixed",
+  "what_was_done": "Taken by the further pass within (W8)'s measure, one assertion of the row's named test: next/tests/unit/test_fix_feature_dead_end.py::test_the_pages_state_the_dead_end_rule now asserts a phrase of the ORCH-504 paragraph of rewrite/spec/topics/cycles.md that stands nowhere else on that page ('the feature survey closes the cycle itself'), so the landed row ORCH-504-cycles-page-sentence-reverted holds (the landed table whole by the breaks tool: 16 of 16 held, where the first report measured that row not held on the base and on the round's mark alike). IT IS FIXED ONLY WHERE THIS UNIT LANDS: if the unit is left out of 1.0 the entry stands open again with its rider (for-leftovers/rider-orch-1484-...). THE WHOLE SUITE OF THE JOINED TREE 22eef16f642425f5e359a4260b1364083340c5dc (co-final-product-273-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 27717, 'skipped': 53, 'xfailed': 14} failed 0.",
+  "where": "next/tests/unit/test_fix_feature_dead_end.py::test_the_pages_state_the_dead_end_rule; U/.check/co-final-product-273-r2-report/breaks-the-landed-table.txt"
+ },
+ {
+  "id": "co-final-product-273-r2-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "The merged condition is held over every story of the cycle, not the first alone: the second pass added a case through the real command in which the first story by path is open and the second is merged (the close names the version) and a row whose break reads the first story alone. The report's own worlds x-first-open-second-merged and x-first-merged-second-open answer the base's bytes in every cell (8 and 8). THE WHOLE SUITE OF THE JOINED TREE 22eef16f642425f5e359a4260b1364083340c5dc (co-final-product-273-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 27717, 'skipped': 53, 'xfailed': 14} failed 0.",
+  "where": "next/tests/unit/test_co_final_product_273_round.py; next/tests/unit/co_final_product_273_breaks.json"
+ },
+ {
+  "id": "co-final-product-273-r2-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "The comment above the window's branch in state/cmd_cycle.py::_run says what the code reads after the pass (the window holds only where no story of the cycle is merged; the sentence's second half); no code line moved with it and the row anchored below it stands once. THE WHOLE SUITE OF THE JOINED TREE 22eef16f642425f5e359a4260b1364083340c5dc (co-final-product-273-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 27717, 'skipped': 53, 'xfailed': 14} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/cmd_cycle.py (_run, the comment)"
+ },
+ {
+  "id": "ORCH-1592",
+  "outcome": "fixed",
+  "what_was_done": "The sentence names the cycle's own change request ((X1) to (X3) of r3/ruling-r3.txt), read from the cycle record by the predicate itself, so the step it names is the step that works where a hotfix cycle stands open beside another open cycle: the command taken from the refusal and typed as the workflow types it (`vsdd survey feature --request-uri <the request, percent-encoded> --json`, a session) takes the story out and closes the hotfix cycle with no version; the other cycle stays open. Held only where the project holds a baseline (the second pass of the form): in the helper-built world of a hotfix cycle beside an open, unreleased product cycle the close answers the base's version sentence, and the report measured that no route of the product makes that world (a critical request beside an unreleased open cycle answers 'no released version to cut a hotfix from; <request> is queued'; a request in a project with no baseline answers `baseline_exists`: U/.check/co-final-product-273-r3-report/typed-as-named-on-the-mark.txt, the three worlds c-*). Red first through the real commands in the product-made world; the tests take the command from the refusal they have just read. THE WHOLE SUITE OF THE JOINED TREE 22eef16f642425f5e359a4260b1364083340c5dc (co-final-product-273-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 27717, 'skipped': 53, 'xfailed': 14} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/cycles.py; next/plugins/vsdd-factory/py/vsdd/state/cmd_cycle.py; next/tests/unit/test_co_final_product_273_round.py (test_the_command_the_close_names_closes_the_two_cycle_world, test_in_every_window_world_the_command_does_what_the_sentence_promises, test_a_hotfix_beside_an_unreleased_cycle_answers_the_base)"
+ },
+ {
+  "id": "co-final-product-273-r2-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "A configuration that does not load answers the base's sentence: the hub guard is asked last, only where the window would otherwise hold (state/cycles.py::_hub_reading: True, False, or None where the configuration does not load), so the close with no version answers the version sentence inside the window and outside it; the report's two worlds x-broken-config-window and x-broken-config-outside equal the base in every cell. THE WHOLE SUITE OF THE JOINED TREE 22eef16f642425f5e359a4260b1364083340c5dc (co-final-product-273-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 27717, 'skipped': 53, 'xfailed': 14} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/cycles.py (_hub_reading, feature_survey_pending); U/.check/co-final-product-273-r3-report/own-worlds-base-beside-mark.txt"
+ },
+ {
+  "id": "co-final-product-273-r2-C2-2",
+  "outcome": "fixed",
+  "what_was_done": "The page's last paragraph says the single-project condition and carries the command with its request ((X5)). THE WHOLE SUITE OF THE JOINED TREE 22eef16f642425f5e359a4260b1364083340c5dc (co-final-product-273-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 27717, 'skipped': 53, 'xfailed': 14} failed 0.",
+  "where": "rewrite/spec/commands/cycle-close.md (its last paragraph)"
+ },
+ {
+  "id": "co-final-product-273-r2-C2-3",
+  "outcome": "fixed",
+  "what_was_done": "The landed row ORCH-504-cycle-close-page-sentence-reverted: its old ends as its new does, without the trailing line feed, cut again on the page's sentence as the third form left it ((X6)); 16 of 16 held. THE WHOLE SUITE OF THE JOINED TREE 22eef16f642425f5e359a4260b1364083340c5dc (co-final-product-273-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 27717, 'skipped': 53, 'xfailed': 14} failed 0.",
+  "where": "next/tests/unit/fix_feature_dead_end_breaks.json (the row's old alone)"
+ },
+ {
+  "id": "co-final-product-273-r3-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "The request is read from the cycle record: a case with two active change requests (feature-1 with CR-001, the hotfix with CR-002) asserts that the close names the hotfix record's request and that the typed command closes the hotfix cycle while feature-1 stays open; one row. THE WHOLE SUITE OF THE JOINED TREE 22eef16f642425f5e359a4260b1364083340c5dc (co-final-product-273-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 27717, 'skipped': 53, 'xfailed': 14} failed 0.",
+  "where": "next/tests/unit/test_co_final_product_273_round.py::test_the_request_is_read_from_the_cycle_record; the row cofp273-request-read-from-the-store"
+ },
+ {
+  "id": "co-final-product-273-r3-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "The id guard is reached: a record whose `request` is a text and no id answers the base's version sentence; one row. THE WHOLE SUITE OF THE JOINED TREE 22eef16f642425f5e359a4260b1364083340c5dc (co-final-product-273-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 27717, 'skipped': 53, 'xfailed': 14} failed 0.",
+  "where": "next/tests/unit/test_co_final_product_273_round.py::test_a_record_whose_request_is_no_id_answers_the_base; the row cofp273-request-id-guard-taken-out"
+ },
+ {
+  "id": "co-final-product-273-r3-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "The order is held: an in-process case outside the window with the hub reading set to raise asserts the version sentence; one row; the why of the row cofp273-config-catch-taken-out names the inside case alone. THE WHOLE SUITE OF THE JOINED TREE 22eef16f642425f5e359a4260b1364083340c5dc (co-final-product-273-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 27717, 'skipped': 53, 'xfailed': 14} failed 0.",
+  "where": "next/tests/unit/test_co_final_product_273_round.py::test_outside_the_window_the_configuration_is_never_read; the row cofp273-hub-guard-asked-first"
+ },
+ {
+  "id": "co-final-product-273-r3-C1-4",
+  "outcome": "fixed",
+  "what_was_done": "The dead state/cycles.py::_at_hub is removed and its sentence stands in ::_hub_reading's docstring. THE WHOLE SUITE OF THE JOINED TREE 22eef16f642425f5e359a4260b1364083340c5dc (co-final-product-273-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 27717, 'skipped': 53, 'xfailed': 14} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/cycles.py"
+ },
+ {
+  "id": "co-final-product-273-r3-C1-5",
+  "outcome": "fixed",
+  "what_was_done": "One test reads the page's last paragraph through design_path (the single-project condition and the command with its request). THE WHOLE SUITE OF THE JOINED TREE 22eef16f642425f5e359a4260b1364083340c5dc (co-final-product-273-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 27717, 'skipped': 53, 'xfailed': 14} failed 0.",
+  "where": "next/tests/unit/test_co_final_product_273_round.py::test_the_pages_last_paragraph_carries_the_single_project_condition"
+ },
+ {
+  "id": "co-final-product-273-r3-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "A tests-only repair in two forms by forks of the orchestrating session; no product line and no page moved. THE FIRST FORM (the fork that took the third pass's report): the window on an ingest baseline (one cycle closed with no version beside it) names the survey with the request and the command taken from the refusal closes the cycle; one row whose break makes the condition read the last release alone. The independent reviewer's first look refused it: two breaks of its own left the round's four files green while the close answered the version sentence, whose typed command is refused, in a world the product makes. THE FURTHER FORM, nothing of the first changed: the window held through the real command on every kind of baseline baseline_of answers that is not the newest closed cycle's own version (a standing import and a standing ingest in a project that never held a product cycle; a release between two cycles closed with no version, the window held twice), each asserting baseline_of's answer, the refusal with the request plain and --json at exit 2 and that the typed command closes the cycle with no version; and, from the class walked (57 breaks, one a branch or more of the refusal, of the predicate's guards and of what baseline_of reads, each laid by hand and followed by the round's four files), three more cases for guards no test held from one side (the bugfix route; a cycle with no blocked.feature decision; a decision settled retry or direct). Six tests and nine rows; the round's table whole: 22 of 22 held, each new row red by its test's own assertion on the mark's product. THE WHOLE SUITE OF THE JOINED TREE 22eef16f642425f5e359a4260b1364083340c5dc (co-final-product-273-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 27717, 'skipped': 53, 'xfailed': 14} failed 0.",
+  "where": "next/tests/unit/test_co_final_product_273_round.py (test_the_window_holds_on_an_ingest_baseline; the six tests behind it); next/tests/unit/co_final_product_273_breaks.json (rows 13 to 22); U/.check/co-final-product-273-r3-repair-2/ (class-table.txt, red-first-the-nine-rows.txt, breaks-the-rounds-table-22-rows.txt)"
+ },
+ {
+  "id": "co-final-product-273-r3-C2-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "Open, words and one clause of a page (the third pass's last confirmer; minor; no answer moves): the docstring and the comment of the baseline condition say more than is exact (the condition is the project's baseline as baseline_of reads it, wider than the survey's own precondition for its own open feature cycle; baseline_of also reads the standing spec decision and the baseline gate's record), and rewrite/spec/commands/cycle-close.md does not state the baseline condition. A product file's words and a page: no tests-only repair reaches them. Its rider: r3/for-leftovers/rider-co-final-product-273-r3-c2-2-the-baseline-conditions-words-and-the-pages-clause.txt. THE WHOLE SUITE OF THE JOINED TREE 22eef16f642425f5e359a4260b1364083340c5dc (co-final-product-273-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 27717, 'skipped': 53, 'xfailed': 14} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/cycles.py (feature_survey_pending: the docstring and the comment above the baseline condition); rewrite/spec/commands/cycle-close.md"
+ },
+ {
+  "id": "co-final-product-273-r2-C1-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "Not this unit's, and it reached no fixer of the pass: the checkpoint of a second feature survey answers 'blocked' in some plays and 'done' in others for the same world on the same tree (ORCH-1493's class; state/surveys/outcome.py, which the unit does not touch). The report saw it again on trees that do not differ there: base blocked in 4 of 8 plays, the mark in 2 of 8, the middle export in 0 of 8. Laid as an addition for the report of round co-final-product-286 (r2/addition-for-round-286-the-stuck-count-moves-with-the-clock-seen-again.txt), for the orchestrating session's hand. SEEN AGAIN BY THE THIRD REPORT: two cells of the kept grid flipped between 'blocked' and 'done' on the base and on the mark alike over five plays a tree; where both trees gave the same answer every cell is equal (U/.check/co-final-product-273-r3-report/the-two-flipping-checkpoint-cells-replayed.txt). THE WHOLE SUITE OF THE JOINED TREE 22eef16f642425f5e359a4260b1364083340c5dc (co-final-product-273-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 27717, 'skipped': 53, 'xfailed': 14} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/outcome.py; U/.check/co-final-product-273-r2-report/the-four-odd-cells-replayed.txt"
+ },
+ {
+  "id": "ORCH-1711",
+  "outcome": "left-for-builder",
+  "what_was_done": "Open, caused by the third pass's baseline condition (minor; a damaged store): in the window a record of another cycle that does not parse turns the close's refusal into the store's internal error where the base gives the version sentence; exit 2 and the key set unmoved. BY THE ORCHESTRATING SESSION'S WORD (M-2) of r3/word-on-the-r3-report.txt it is not ruled as built: a catch in the predicate, in the round that next holds state/cycles.py; its rider stands in r3/for-leftovers/. THE WHOLE SUITE OF THE JOINED TREE 22eef16f642425f5e359a4260b1364083340c5dc (co-final-product-273-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 27717, 'skipped': 53, 'xfailed': 14} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/cycles.py (feature_survey_pending: the baseline_of call); U/.check/co-final-product-273-r3-report/typed-as-named-on-the-mark.txt (t-corrupt-other-cycle); r3/for-leftovers/rider-orch-1711-..."
+ },
+ {
+  "id": "ORCH-1712",
+  "outcome": "left-for-builder",
+  "what_was_done": "Open, a store changed by hand (minor; no route of the product makes it): where the request the cycle record names was removed from the store or is no longer active, the close names a survey that answers 'queued: <request> starts when cycle <the same cycle> closes' and closes nothing. BY THE ORCHESTRATING SESSION'S WORD (M-1) of r3/word-on-the-r3-report.txt it is no cell of (M3) and the unit is not left out for it: where the request does not stand or stands dropped, the close names a step that works; its rider stands in r3/for-leftovers/. THE WHOLE SUITE OF THE JOINED TREE 22eef16f642425f5e359a4260b1364083340c5dc (co-final-product-273-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 27717, 'skipped': 53, 'xfailed': 14} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/cycles.py (feature_survey_pending); U/.check/co-final-product-273-r3-report/typed-as-named-on-the-mark.txt (t-request-file-removed, t-request-dropped-by-hand, the two -twice worlds); r3/for-leftovers/rider-orch-1712-..."
+ },
+ {
+  "id": "ORCH-1753",
+  "outcome": "left-for-builder",
+  "what_was_done": "Open, found by the independent reviewer's first look at the repair and measured on the round's base, on the pass's `since` and on the repair's first mark by the fork that made the further form (minor by the fork's reading; by row 86 the close-out's): on an ingest or import baseline whose standing spec decision reads stale (a contract a person edited after the standing approval) the close with no version, in the window, names the version, whose typed command is refused, while the survey typed with the cycle's own request closes the cycle. The base answers the same three sentences there, byte for byte, so the pass made nothing weaker; the unit's cure does not reach that world. A person's own edit of a contract makes it; the product's agents cannot edit a contract inside the window (the set lock stands) and no cycle opens after the edit (the survey refuses baseline_exists); one link of a chain of the product's own is measured in process (a second run of the same request writes a fast route over a standard one), the chain not played end to end. Its rider: r3/for-leftovers/rider-orch-1753-in-the-window-on-a-standing-baseline-whose-spec-reads-stale-the-close-names-the-version-and-the-survey-would-close-the-cycle.txt. THE WHOLE SUITE OF THE JOINED TREE 22eef16f642425f5e359a4260b1364083340c5dc (co-final-product-273-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 27717, 'skipped': 53, 'xfailed': 14} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/cycles.py (feature_survey_pending: the baseline condition); U/.check/co-final-product-273-r3-repair-2/step1/ (the cells on the three trees; the two flows)"
+ }
+]
