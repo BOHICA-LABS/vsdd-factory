@@ -8788,3 +8788,14 @@ co-final-product-327  own  next/tests/unit/test_co_final_product_327_round.py
 co-final-product-327  own  next/tests/unit/co_final_product_327_breaks.json
 co-final-product-327  hunk next/plugins/vsdd-factory/skills/preview/app/lib/install.mjs
 co-final-product-327  hunk next/tests/unit/test_preview_cli.py
+
+# The round co-final-product-328 (2026-12-08; a last round of the close-out, cut from the stack's top): what the record left to the close-out in product files and their tests: two method texts on the path of a real ingest and of a project with flags on, the copy reader of the launch record, the lint of the test plugins, and the entries their holders have freed.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+# BUT, RULED BESIDE A UNIT AT WORK (CLL_BESIDE): proof-team-3: this round changes next/tests/unit/test_skills_control_commands.py in the lines its notes name and no other; whichever is joined second is replayed over the other.
+co-final-product-328  own  rewrite/findings/outcomes/co-final-product-328*.json
+co-final-product-328  own  next/tests/unit/test_co_final_product_328_round.py
+co-final-product-328  own  next/tests/unit/co_final_product_328_breaks.json
+co-final-product-328  hunk next/tests/unit/test_skills_control_commands.py
+co-final-product-328  hunk next/tests/unit/test_fix_hub_scan_listing.py
+co-final-product-328  hunk next/tests/unit/fix_hub_scan_listing_breaks.json
+co-final-product-328  hunk next/tests/unit/ci2_tests_breaks.json
