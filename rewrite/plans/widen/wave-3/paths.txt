@@ -8570,3 +8570,8 @@ co-final-product-309  own  next/tests/unit/test_co_final_product_309_round.py
 co-final-product-309  own  next/tests/unit/co_final_product_309_breaks.json
 co-final-product-309  hunk next/tests/hooks/test_fix_gate_guard_blocks.py
 co-final-product-309  hunk next/tests/hooks/fix_gate_guard_blocks_breaks.json
+
+# co-final-product-281, PATH LINES OWED BEFORE THE CUT OF co-final-product-281-r3 (written by co_final_product_281_r3.py at its run; add them with add_paths.py 3, then rename this file paths-added-r3.txt): the rule's file ((Z6): beside co-final-product-300 and lint-close), the new page of (S5) (topic:grounding) and the unit's registration file.
+co-final-product-281  hunk next/plugins/vsdd-factory/py/vsdd/rules/step_results.py
+co-final-product-281  own  rewrite/spec/topics/grounding.md
+co-final-product-281  own  rewrite/spec/registry.d/co-final-product-281.toml
