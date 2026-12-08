@@ -8918,3 +8918,7 @@ co-final-product-161  own  next/tests/unit/co_final_product_161_breaks.json
 co-final-product-161  hunk next/plugins/vsdd-factory/py/vsdd/state/decisions.py
 co-final-product-161  hunk rewrite/spec/topics/decisions.md
 co-final-product-161  hunk rewrite/spec/topics/verdicts.md
+
+# One path line owed by co-final-product-303 (the report's fork, 2026-12-08), in add_paths.py's form: python3 -B U/.orch/add_paths.py 1 U/.orch/co-final-product-303-join/paths-owed-at-the-report.txt
+# OWED UNDER EVERY WAY OF THE REPORT'S POINT 1: the landed file reads four reds on the unit's mark (two strict markers that waited for ORCH-879 now pass; two tests pin the one-line twin of a kept pipe at exit 0 as ORCH-879's class), so the join's suite would be red. The file is held by nobody (python3 -B U/.orch/sweeps/holders_of.py, run at 10:03 on 2026-12-08). NOTHING IS LAID IN THE WORKTREE YET: the hunk waits as repair/hunk-for-the-landed-108-file-PROPOSED-needs-the-path-line.diff.
+co-final-product-303  hunk next/tests/unit/test_co_final_product_108_round.py
