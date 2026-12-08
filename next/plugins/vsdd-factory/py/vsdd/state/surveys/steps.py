@@ -979,29 +979,40 @@ def accepted(root) -> set[str]:
 def run_findings(root, run_id: str) -> tuple[list[str], list[str]]:
     """The run's feasibility issues and recommendations, from the step
     records' ``data`` (the packet's ``issues`` and ``recommended`` rows,
-    plan 3.4). Each step counts once — the data of its final record, the
-    highest attempt with the retry suffix cut (co-final-product-80-C1-2) —
-    and the steps stand in the records' path order, the walk
-    ``steps_list`` makes, so a run with no retry answers as before (the
-    order the packet shows does not follow the records' file times,
-    co-final-product-169-C1-3); two different steps' items both stand. A
+    plan 3.4). Each step counts once — the data of its final record
+    (co-final-product-80-C1-2) — and among a step and its retries the
+    final record is told by what the names and the attempts say: the cut
+    name, then the retry's number, then the attempt, one record a
+    (subject, cut name) pair, never by the records' file times
+    (ORCH-1187); a run with no retry, and each step name under one
+    subject, answers as before. The steps stand in
+    the records' path order, the walk ``steps_list`` makes, so the order
+    the packet shows does not follow the records' file times either
+    (co-final-product-169-C1-3); two different steps' items both stand. A
     corrupt record read rises (5.1); nothing is swallowed."""
-    from ..steps import cut_retry, final_records, steps_list
+    from ..steps import cut_retry, retry_number, steps_list
 
-    finals: dict = {}
-    for name, record in final_records(root, run_id):
-        finals[cut_retry(name)] = record
+    records = steps_list(root, run_id)
+    ranks: dict = {}
+    for record in records:
+        step = record.get("step") or {}
+        name = str(step.get("name", "") or "")
+        if not name:
+            continue
+        key = (str(step.get("subject", "") or ""), cut_retry(name))
+        rank = (retry_number(name), step.get("attempt", 0))
+        held = ranks.get(key)
+        if held is None or rank >= held[0]:
+            ranks[key] = (rank, name, step.get("attempt", 0))
     issues: list[str] = []
     recommended: list[str] = []
     for record in steps_list(root, run_id):
         step = record.get("step") or {}
-        final = finals.get(cut_retry(str(step.get("name", ""))))
-        if final is None:
-            continue
-        taken = final.get("step") or {}
-        if (str(taken.get("name", "")), taken.get("attempt")) != (
-                str(step.get("name", "")), step.get("attempt")):
-            continue  # an attempt its retry superseded
+        held = ranks.get((str(step.get("subject", "") or ""),
+                          cut_retry(str(step.get("name", "")))))
+        if held is None or (held[1], held[2]) != (str(step.get("name", "")),
+                                                  step.get("attempt", 0)):
+            continue  # an attempt its retry superseded (ORCH-1187)
         data = record.get("data") or {}
         if not isinstance(data, dict):
             continue

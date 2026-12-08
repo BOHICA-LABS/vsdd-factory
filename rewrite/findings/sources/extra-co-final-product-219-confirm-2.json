@@ -1,0 +1,22 @@
+[
+ {
+  "id": "co-final-product-219-C2-1",
+  "origin": "co-final-product-219, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/co_final_product_169_breaks.json (rows cfp169-findings-sum-over-every-record-back and cfp169-findings-work-order-back); the grant belongs in rewrite/plans/widen/wave-3/paths.txt",
+  "problem": "THE FIX FOR co-final-product-219-C1-1 CHANGED A FILE OUTSIDE THE ROUND'S LINES [K6]. wave-3/paths.txt grants next/tests/unit/co_final_product_169_breaks.json to co-final-product-169 alone (line 6711, 'co-final-product-169  own next/tests/unit/co_final_product_169_breaks.json'). The lines of co-final-product-219 (7471-7478) do not name it, and C1-1's own proposed fix made that grant its first step. The change itself is right and needed. It changes 'old' and 'new' of the two rows alone; id, why and tests stand (git diff e8c5f5a8 shows no 'why' line of the table changed). Measured on the mark 382a98eb: run_breaks.py over the table gives {\"breaks\": 6, \"held\": 6, \"cannot_apply\": 0}. In a scratch clone the re-anchored sum break fails test_run_findings_answer_the_final_record_once with ['the queue blocks', 'the queue blocks', 'distinct trouble']. The order break fails test_run_findings_order_is_the_steps_paths with ['from review', 'from architecture'], with no NameError. Without the change, tests/lint/test_breaks_rows_stand.py and tools/check.py static are red. The fixer's outcome (co-final-product-219-2.json) reports the change. But it says that the orchestrating session put the rows into extra-co-final-product-219-confirm.json, and that file's entries carry the origin 'co-final-product-219, confirmation': the first confirmer wrote them.",
+  "proposed_resolution": "No fixer changes a file for this. The orchestrating session adds the line 'co-final-product-219  hunk next/tests/unit/co_final_product_169_breaks.json' to rewrite/plans/widen/wave-3/paths.txt before the join, or records the grant there (the holder co-final-product-169 is landed). It keeps the two rows as they stand on the mark 382a98eb. Do not revert them: a revert turns tests/lint/test_breaks_rows_stand.py::test_every_row_of_every_table_stands_once and tools/check.py static red again.",
+  "packages": ["S3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-219-C2-2",
+  "origin": "co-final-product-219, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/verdicts.py::_retry_rank (lines 65-70, called at line 336) beside next/plugins/vsdd-factory/py/vsdd/state/steps.py::retry_number (lines 54-61)",
+  "problem": "THE REMAINDER OF co-final-product-219-C1-3 PART (1). C1-3's own proposed fix gave this part to G3, and until now it stood only in the prose of that entry and of the fixer's outcome. This round's first pass added state/steps.py::retry_number, 'int(found.group(0)[len(\"-retry\"):]) if found else 0' over RETRY_SUFFIX. That is a second definition of state/verdicts.py::_retry_rank, 'int(matched.group().removeprefix(\"-retry\")) if matched else 0' over the same pattern. The two agree today [K8]. The round's own part is made: retry_number's docstring now names the twin. Measured in a scratch clone: with the old docstring back, test_co_final_product_219_round.py::test_retry_number_docstring_names_its_twin fails. The union is not made, because verdicts.py is off the round's lines. The fixer's outcome marks C1-3 'fixed' and names G3 in its text alone. Without an entry of its own, the remainder has no owner in the ledger.",
+  "proposed_resolution": "G3's next round, in next/plugins/vsdd-factory/py/vsdd/state/verdicts.py: import retry_number from .steps beside RETRY_SUFFIX. Then set '_retry_rank = retry_number', or call retry_number at line 336, and delete the second body. In the same round, retry_number's docstring says that the verdicts' rank reads it, in place of 'its twin is :func:`state.verdicts._retry_rank` ...'. next/tests/unit/test_co_final_product_219_round.py::test_retry_number_docstring_names_its_twin is brought level with that change (it pins the words 'state.verdicts._retry_rank' and 'twin'), its assertions named before and after, and that file goes on G3's lines. Break row: retry_number's return line becomes 'return 0'. A verdicts rank test that ranks '<name>-retry1' above '<name>' must then fail (the round adds one if none fails), and so must tests/unit/test_survey_plan_close.py::test_run_findings_rank_retries_above_the_file_times.",
+  "packages": ["G3"],
+  "on_slice_path": false
+ }
+]

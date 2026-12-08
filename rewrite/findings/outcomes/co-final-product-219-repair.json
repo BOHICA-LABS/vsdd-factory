@@ -1,0 +1,8 @@
+[
+ {
+  "id": "ORCH-1360",
+  "outcome": "fixed",
+  "what_was_done": "Tests only, no product line moved (a repair by the fork of the orchestrating session that took the round's report, after its own break of the rank in an export of the last mark 382a98eb: with the attempt taken out of the rank, 'rank = (retry_number(name), 0)', every test of run_findings and the round's own file stayed green, because for attempts 1 and 2 the records' path order equals their attempts' order). One test added to next/tests/unit/test_survey_plan_close.py, test_run_findings_rank_the_attempt_within_one_name: attempts 9 and 10 of one step name under one subject, asserted to answer the tenth's item alone; the tenth's path sorts before the ninth's, so under the break the two tie and the ninth, the walk's last record, answers and the test fails at its one assertion. One row added to next/tests/unit/co_final_product_219_breaks.json, cfp219-attempt-out-of-the-rank (the same `old` as the four landed rows of the rank line; the rows lint counts each row's `old` in its file). No assertion that stood was changed.",
+  "where": "next/tests/unit/test_survey_plan_close.py::test_run_findings_rank_the_attempt_within_one_name (new); next/tests/unit/co_final_product_219_breaks.json (row cfp219-attempt-out-of-the-rank, new: 9 rows)"
+ }
+]

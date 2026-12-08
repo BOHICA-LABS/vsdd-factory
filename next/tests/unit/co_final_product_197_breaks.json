@@ -7,6 +7,6 @@
   "tests": [
    "tests/unit/test_co_final_product_197_round.py::test_runs_of_different_start_read_by_start"
   ],
-  "why": "ORCH-993's coin toss put back in runs_list: the record file's write time in nanoseconds leaves the tie of equal `start`, and two runs of one workflow and subject opened in one whole-second stamp order by the id's random suffix again, so a reader that keeps the latest record of a step name (surveys/packet.py::_last_pass_findings) answers differently from play to play. Under the round's arm (b) the row anchors the order runs_list keeps: runs of different `start` read by `start`, and no record of a tie of equal `start` dropped (the row is re-anchored on the restored sort line; its test is the round test that goes red under it)"
+  "why": "the whole order of runs_list reversed: runs of different `start` no longer read oldest first (ORCH-993, arm (b): the order by `start` is what the store keeps; a tie of equal `start` has no defined order and no row pins one)"
  }
 ]

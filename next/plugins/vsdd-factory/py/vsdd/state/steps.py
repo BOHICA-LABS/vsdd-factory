@@ -51,6 +51,16 @@ def cut_retry(name: str) -> str:
     return RETRY_SUFFIX.sub("", str(name))
 
 
+def retry_number(name: str) -> int:
+    """The number of the step name's ``-retry<n>`` suffix — 0 for the plain
+    name, 1 for ``-retry1`` (the prelude's second attempt), and so on
+    (ORCH-1187). Read from the one pattern beside :func:`cut_retry`; its
+    twin is :func:`state.verdicts._retry_rank`, which parses the same
+    suffix the same way for the verdicts' rank."""
+    found = RETRY_SUFFIX.search(str(name))
+    return int(found.group(0)[len("-retry"):]) if found else 0
+
+
 def final_records(project, run_id: str) -> list:
     """The run's final records, one per step name — the highest attempt
     wins — as ``(name, record)`` pairs in the records' stored order, their
@@ -294,7 +304,13 @@ def run_has_steps(project, run_id: str) -> bool:
 
 def steps_list(project, run_id: str | None = None, *, workflow=None, subject=None) -> list[dict]:
     """One run's records or every run's, by run start then path; a corrupt
-    record raises (nothing is silently dropped)."""
+    record raises (nothing is silently dropped). Two runs whose ``start``
+    is equal — one whole-second stamp sees both (ORCH-993;
+    rewrite/spec/records/run.md) — have no defined order: the stamp is
+    whole seconds and the id's last two characters are random, so within
+    one second the id's random suffix decides, and a reader that keeps the
+    last record of a step name answers from it differently from play to
+    play."""
     from .runs import runs_list as _runs_list
 
     if run_id is not None:

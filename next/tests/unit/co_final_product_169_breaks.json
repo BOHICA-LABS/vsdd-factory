@@ -2,8 +2,8 @@
   {
     "id": "cfp169-findings-sum-over-every-record-back",
     "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/steps.py",
-    "old": "    from ..steps import cut_retry, final_records, steps_list\n\n    finals: dict = {}\n    for name, record in final_records(root, run_id):\n        finals[cut_retry(name)] = record\n    issues: list[str] = []\n    recommended: list[str] = []\n    for record in steps_list(root, run_id):\n        step = record.get(\"step\") or {}\n        final = finals.get(cut_retry(str(step.get(\"name\", \"\"))))\n        if final is None:\n            continue\n        taken = final.get(\"step\") or {}\n        if (str(taken.get(\"name\", \"\")), taken.get(\"attempt\")) != (\n                str(step.get(\"name\", \"\")), step.get(\"attempt\")):\n            continue  # an attempt its retry superseded",
-    "new": "    from ..steps import steps_list\n\n    issues: list[str] = []\n    recommended: list[str] = []\n    for record in steps_list(root, run_id):",
+    "old": "        if held is None or (held[1], held[2]) != (str(step.get(\"name\", \"\")),\n                                                  step.get(\"attempt\", 0)):\n",
+    "new": "        if held is None:\n",
     "tests": [
       "tests/unit/test_survey_plan_close.py::test_run_findings_answer_the_final_record_once"
     ],
@@ -33,7 +33,7 @@
     "id": "cfp169-findings-work-order-back",
     "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/steps.py",
     "old": "    for record in steps_list(root, run_id):\n        step = record.get(\"step\") or {}",
-    "new": "    for record in [pair for _name, pair in final_records(root, run_id)]:\n        step = record.get(\"step\") or {}",
+    "new": "    from ..steps import final_records\n    for record in [pair for _name, pair in final_records(root, run_id)]:\n        step = record.get(\"step\") or {}",
     "tests": [
       "tests/unit/test_survey_plan_close.py::test_run_findings_order_is_the_steps_paths",
       "tests/unit/test_survey_plan_close.py::test_run_findings_answer_the_final_record_once"

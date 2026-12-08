@@ -875,3 +875,141 @@ def test_run_findings_order_is_the_steps_paths(tmp_path):
                     data={"recommended": ["from architecture"]})
     _issues, recommended = run_findings(root, run_id)
     assert recommended == ["from architecture", "from review"], recommended
+
+
+def _give_one_file_time(root, run_id):
+    """Every record file of the run one file time, the kept play's
+    ``same_time`` (the report of co-final-product-169)."""
+    import os
+    from vsdd.state.steps import steps_dir
+
+    stamp = time.time_ns()
+    for path in steps_dir(root, run_id).rglob("*.json"):
+        os.utime(path, ns=(stamp, stamp))
+
+
+def test_run_findings_rank_retries_above_the_file_times(tmp_path):
+    """ORCH-1187: among a step and its retries the final record is told by
+    what the names and the attempts say — the cut name, then the retry's
+    number, then the attempt — never by the records' file times. The
+    worlds are the kept play's cells c09, c10, c29 and c30 (the report of
+    co-final-product-169): the retry's file written before the plain
+    step's, every record file given one file time, the same with a later
+    third step, and retry2 before the plain step before retry1; each
+    answers the highest retry's items. Beside them the kept play's cell
+    c14 — a first judgement that asked for a spike is stored at attempt 2
+    and its retry at attempt 1 (spec.js names 'feasibility' and
+    'feasibility-retry1'; the prelude raises the attempt once per spike) —
+    and a run of more retries than nine (limits.step_attempts sets no
+    cap): the retry's number is a number, not the name's text, so
+    'checks-retry9' does not rank above 'checks-retry10'."""
+    from vsdd.state.surveys.steps import run_findings
+
+    # c09: the retry's file written before the plain step's
+    root, run_id, _key = _spec_run(tmp_path, "retries-reverse")
+    spp.step_record(root, run_id, "checks-retry1", workflow="spec", subject="",
+                    data={"recommended": ["second"]})
+    spp.step_record(root, run_id, "checks", workflow="spec", subject="",
+                    data={"recommended": ["first"]})
+    _issues, recommended = run_findings(root, run_id)
+    assert recommended == ["second"], recommended
+
+    # c10: 'checks' written, then 'checks-retry1', then every record file
+    # given one file time — with equal times the path decided before
+    # ('-' sorts before '.')
+    root, run_id, _key = _spec_run(tmp_path, "retries-same-time")
+    spp.step_record(root, run_id, "checks", workflow="spec", subject="",
+                    data={"recommended": ["first"]})
+    spp.step_record(root, run_id, "checks-retry1", workflow="spec", subject="",
+                    data={"recommended": ["second"]})
+    _give_one_file_time(root, run_id)
+    _issues, recommended = run_findings(root, run_id)
+    assert recommended == ["second"], recommended
+
+    # c29: the same, with a later third step after the equalising
+    root, run_id, _key = _spec_run(tmp_path, "retries-and-a-later-step")
+    spp.step_record(root, run_id, "checks", workflow="spec", subject="",
+                    data={"recommended": ["first"]})
+    spp.step_record(root, run_id, "checks-retry1", workflow="spec", subject="",
+                    data={"recommended": ["second"]})
+    _give_one_file_time(root, run_id)
+    time.sleep(0.05)
+    spp.step_record(root, run_id, "zeta", workflow="spec", subject="",
+                    data={"recommended": ["later"]})
+    _issues, recommended = run_findings(root, run_id)
+    assert recommended == ["second", "later"], recommended
+
+    # c30: retry2 before the plain step before retry1
+    root, run_id, _key = _spec_run(tmp_path, "retries-three")
+    spp.step_record(root, run_id, "checks-retry2", workflow="spec", subject="",
+                    data={"recommended": ["third"]})
+    spp.step_record(root, run_id, "checks", workflow="spec", subject="",
+                    data={"recommended": ["first"]})
+    spp.step_record(root, run_id, "checks-retry1", workflow="spec", subject="",
+                    data={"recommended": ["second"]})
+    _issues, recommended = run_findings(root, run_id)
+    assert recommended == ["third"], recommended
+
+    # c14: the first attempt asked for a spike — stored at attempt 2 —
+    # and the retry stands at attempt 1; the retry's number decides
+    # before the attempt
+    root, run_id, _key = _spec_run(tmp_path, "retries-spike-attempts")
+    spp.step_record(root, run_id, "checks", workflow="spec", subject="",
+                    attempt=1, data={"recommended": ["plain a1"]})
+    spp.step_record(root, run_id, "checks", workflow="spec", subject="",
+                    attempt=2, data={"recommended": ["plain a2"]})
+    spp.step_record(root, run_id, "checks-retry1", workflow="spec", subject="",
+                    attempt=1, data={"recommended": ["retry1 a1"]})
+    _issues, recommended = run_findings(root, run_id)
+    assert recommended == ["retry1 a1"], recommended
+
+    # more retries than nine: the number is read as a number, not as the
+    # name's text ('checks-retry9' must not rank above 'checks-retry10')
+    root, run_id, _key = _spec_run(tmp_path, "retries-past-nine")
+    spp.step_record(root, run_id, "checks", workflow="spec", subject="",
+                    attempt=1, data={"recommended": ["plain"]})
+    for number in range(1, 11):
+        spp.step_record(root, run_id, "checks-retry%d" % number,
+                        workflow="spec", subject="", attempt=1,
+                        data={"recommended": ["r%d" % number]})
+    _issues, recommended = run_findings(root, run_id)
+    assert recommended == ["r10"], recommended
+
+
+def test_run_findings_count_one_record_a_subject_and_cut_pair(tmp_path):
+    """ORCH-1187: one record a (subject, cut name) pair — the same step
+    name under two subjects of one run answers each subject's final record
+    (the kept play's cell c15), not the one record the subject-blind map
+    kept."""
+    from vsdd.state.surveys.steps import run_findings
+
+    root, run_id, _key = _spec_run(tmp_path, "retries-subjects")
+    spp.step_record(root, run_id, "architecture", workflow="spec", subject="",
+                    data={"recommended": ["subject empty a1"]})
+    spp.step_record(root, run_id, "architecture", workflow="spec", subject="other",
+                    data={"recommended": ["subject other a1"]})
+    spp.step_record(root, run_id, "architecture", workflow="spec", subject="other",
+                    attempt=2, data={"recommended": ["subject other a2"]})
+    _issues, recommended = run_findings(root, run_id)
+    assert recommended == ["subject empty a1", "subject other a2"], recommended
+
+
+
+def test_run_findings_rank_the_attempt_within_one_name(tmp_path):
+    """co-final-product-219, the report's tests-only repair: within one
+    (subject, cut name) pair and one retry's number THE ATTEMPT DECIDES,
+    read as a number. Attempts 9 and 10 of one step: the tenth is the final
+    record, and its path sorts BEFORE the ninth's (``architecture.10.json``
+    before ``architecture.9.json``), so the walk's path order does not
+    stand in for the attempt — with the attempt taken out of the rank the
+    two tie and the walk's last record, the ninth, answers. (Attempts 1
+    and 2 do not show it: their paths sort as their numbers do.)"""
+    from vsdd.state.surveys.steps import run_findings
+
+    root, run_id, _key = _spec_run(tmp_path, "attempts-past-nine")
+    for attempt in (9, 10):
+        spp.step_record(root, run_id, "architecture", workflow="spec",
+                        subject="", attempt=attempt,
+                        data={"recommended": ["of attempt %d" % attempt]})
+    _issues, recommended = run_findings(root, run_id)
+    assert recommended == ["of attempt 10"], recommended
