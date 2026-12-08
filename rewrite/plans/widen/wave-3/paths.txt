@@ -8418,3 +8418,26 @@ co-final-product-300  hunk next/tests/hooks/cases/step-results.toml
 # gates/env.py: the other holder, co-final-product-229, is AT WORK (its second pass): its lines 54 to 64, 643 to 648 and 850 to 915; this unit's lines 46 to 47, 221 to 233, 256, 282 and 356; a three-way merge by git merge-file on copies is clean in both orders, the two results byte-equal, the merged file parses. A line beside a unit at work needs the orchestrating session's ruling.
 co-final-product-277  hunk next/plugins/vsdd-factory/py/vsdd/delivery/local.py
 co-final-product-277  hunk next/plugins/vsdd-factory/py/vsdd/gates/env.py
+
+# The round co-final-product-238 (2026-12-08; a last round of the close-out, cut from the stack's top): what the record left to the close-out in product files and their tests: two method texts on the path of a real ingest and of a project with flags on, the copy reader of the launch record, the lint of the test plugins, and the entries their holders have freed.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+co-final-product-238  own  rewrite/findings/outcomes/co-final-product-238*.json
+co-final-product-238  own  next/tests/unit/test_co_final_product_238_round.py
+co-final-product-238  own  next/tests/unit/co_final_product_238_breaks.json
+co-final-product-238  hunk next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py
+co-final-product-238  hunk next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py
+co-final-product-238  hunk next/plugins/vsdd-factory/py/vsdd/gates/baseline.py
+co-final-product-238  hunk next/tests/unit/test_fix_baseline_exit.py
+co-final-product-238  hunk next/tests/unit/fix_baseline_exit_breaks.json
+co-final-product-238  hunk rewrite/spec/records/baseline.md
+
+# The round co-final-product-301 (2026-12-08; a last round of the close-out, cut from the stack's top): what the record left to the close-out in product files and their tests: two method texts on the path of a real ingest and of a project with flags on, the copy reader of the launch record, the lint of the test plugins, and the entries their holders have freed.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+# BUT, RULED BESIDE A UNIT AT WORK (CLL_BESIDE): co-final-product-238: this round changes next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py in the lines its notes name and no other; whichever is joined second is replayed over the other.
+co-final-product-301  own  rewrite/findings/outcomes/co-final-product-301*.json
+co-final-product-301  own  next/tests/unit/test_co_final_product_301_round.py
+co-final-product-301  own  next/tests/unit/co_final_product_301_breaks.json
+co-final-product-301  hunk next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py
+co-final-product-301  hunk next/tests/unit/test_fix_red_by_removal.py
+co-final-product-301  hunk next/tests/unit/fix_red_by_removal_breaks.json
+co-final-product-301  hunk rewrite/spec/commands/gate-red.md
