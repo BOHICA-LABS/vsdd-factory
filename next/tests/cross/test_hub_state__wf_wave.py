@@ -15,6 +15,7 @@ clerk step ran and no other. Standard library only.
 
 import json
 import os
+import re
 import shutil
 import subprocess
 from pathlib import Path
@@ -230,3 +231,98 @@ def test_wave_gate_at_a_member_gates_with_the_frames_wave(tmp_path) -> None:
     assert data.get("subject") == "W-01.api", data
     assert [u.get("id") for u in data.get("stories") or []] == ["S-1.01"], data
     assert (data.get("worktree") or "").endswith("_integration/api"), data
+
+_START_LINE = re.compile(r"`(vsdd -C \S+ env start [^`]*)`")
+
+
+def _dictated_start_line(answer: dict, head: str, tmp: Path) -> list[str]:
+    """The env start command the script dictates for a real member survey's ``answer``, read off
+    the harness (the dump form, the prompt of a review step that holds it) and returned as argv
+    words after the leading ``vsdd``: its own ``-C`` stands first. The gate answer the scenario
+    is laid with carries the real ``head``, so the dictated line holds a commit the tool takes
+    (the harness's own heads are canned words) and is played as dictated."""
+    # The survey's config keeps the harness's holdout floors beside the answer's own keys: the
+    # reviews (whose prompts hold the start line) measure nothing without them (D8).
+    survey = {**answer, "config": {**(answer.get("config") or {}),
+                                   "holdout": {"mean_min": 0.9, "must_pass_min": 0.7, "stddev_max": 0.2}}}
+    gate = {"sha": head, "needs": {"security": True, "ui": True},
+            "holdout_batches": [["HS-1", "HS-2"], ["HS-3"]]}
+    overlay = tmp / "start-line-overlay.json"
+    overlay.write_text(json.dumps({"survey": survey, "gate": [gate]}), encoding="utf-8")
+    proc = subprocess.run(
+        [_node(), str(SCENARIO), "dump", "clean", str(overlay)],
+        cwd=NEXT, capture_output=True, text=True, timeout=300, stdin=subprocess.DEVNULL,
+    )
+    assert proc.returncode == 0, proc.stderr
+    dumped = json.loads(proc.stdout)
+    lines = []
+    for call in dumped["calls"]:
+        for match in _START_LINE.finditer(call.get("prompt", "")):
+            line = match.group(1)
+            if line not in lines:
+                lines.append(line)
+    assert lines, [c.get("prompt", "")[:200] for c in dumped["calls"]]
+    return lines[0].split()[1:]
+
+
+def test_wave_start_at_a_member_names_the_member(tmp_path) -> None:
+    """The start line the script dictates for the real member survey's answer names the member
+    (``--repo api``), and played as dictated through the real tool, its own ``-C`` first, in a
+    hub whose member has no run command it answers the launch's own empty-command refusal and
+    not the usage error that a memberless start meets (ORCH-1292). No product process is
+    started or stopped: the world's run command is empty."""
+    if not HUB_PROJECT.exists():
+        pytest.skip(MISSING)
+    from tests.unit import hub_project
+    from tests.unit._fresh_repo import launcher
+    from tests.unit.survey_plan_project import caller_key
+    from vsdd.state import locks
+    from vsdd.state.cycles import closure_update
+
+    root = hub_project.make(tmp_path)
+    env = {"VSDD_CALLER": caller_key(root), "HOME": str(Path(root).parent)}
+
+    # The sighting's world (see test_wave_gate_at_a_member_gates_with_the_frames_wave), with
+    # commands.run left unset: the member answers a start with the empty-command refusal.
+    hub_project.admitted_story(root, tmp_path, story="S-1.01", repo="api")
+    hub_project.admitted_story(root, tmp_path, story="S-2.01", repo="web")
+    closure_update(root, "c-1", "plan", "",
+                   lambda r: r.setdefault("waves", {}).update({"W-01": ["S-1.01", "S-2.01"]}))
+    for entry in [e for e in locks.lock_entries(root)
+                  if e.get("workflow") == "story" and e.get("subject") == "S-1.01"]:
+        locks.lock_release(root, run=entry["run"], reason="the story's run ended at its delivery")
+    head = subprocess.run(
+        ["git", "-C", str(root / "repos" / "api"), "rev-parse", "HEAD"],
+        capture_output=True, text=True, check=True,
+    ).stdout.strip()
+    closure_update(root, "c-1", "story", "S-1.01",
+                   lambda r: r.setdefault("delivery", {}).update(merged_sha=head))
+
+    # The real survey at the member, the answer whose shape dictates the start line.
+    accepted_proc = launcher(root, "survey", "wave", "--repo", "api", "--json", env=env)
+    assert accepted_proc.returncode == 0, (accepted_proc.stdout, accepted_proc.stderr)
+    accepted = json.loads(accepted_proc.stdout)
+    assert accepted.get("ok") is True
+    frame = (accepted.get("config") or {}).get("frame") or {}
+    assert frame.get("wave") == "W-01" and frame.get("repo") == "api", accepted.get("config")
+    assert accepted.get("subject") == "W-01.api", accepted.get("subject")
+
+    start_words = _dictated_start_line(accepted, head, tmp_path)
+    assert start_words[0] == "-C", start_words
+    assert Path(start_words[1]).resolve() == Path(accepted["project_dir"]).resolve(), start_words
+    assert "--repo" in start_words, start_words
+    assert start_words[start_words.index("--repo") + 1] == "api", start_words
+    assert start_words[start_words.index("--subject") + 1] == "W-01.api", start_words
+
+    # Played as dictated: the tool answers the launch's own refusal (exit 1), not the usage
+    # error of a memberless start at a hub (exit 2).
+    played = subprocess.run(
+        [str(NEXT / "plugins" / "vsdd-factory" / "bin" / "vsdd"), *start_words],
+        capture_output=True, text=True,
+        env={"PATH": os.environ.get("PATH", ""), "HOME": str(Path(root).parent),
+             "VSDD_CALLER": caller_key(root)},
+    )
+    assert played.returncode == 1, (played.stdout, played.stderr)
+    data = json.loads(played.stdout) if played.stdout.strip() else {}
+    assert data.get("ok") is False, data
+    assert data.get("error", "").startswith("commands.run is empty"), data

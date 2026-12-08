@@ -1,0 +1,22 @@
+[
+  {
+    "id": "fix-wave-start-repo-C1-1",
+    "origin": "fix-wave-start-repo, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/workflows/wave.js::lostFrameKeys",
+    "problem": "Caused by the fix: the guard branch `else if (!composed) { lost.push('config.frame.wave', 'config.frame.repo') }` (the case where the frame's wave is a prefix of the subject and its repo a suffix, yet the two do not compose) is reached by no test. It can be reached only by a subject of two dots. Measured on the mark through the harness: subject W-1.x.api with frame W-1/api is asked for again and named 'lost config.frame.wave and config.frame.repo'. With the branch taken out in a scratch clone of the mark (old `lost.push('config.frame.wave', 'config.frame.repo') // words the subject does not spell`, new `// (removed)`), node --test tests/workflows/wave.test.mjs stays green (exit 0, 42 of 42), so the frame W-1/api would be taken for the subject W-1.x.api and the start line would name the member api. The checklist's 'no test that fails for a guard'. It is not on the path of ordinary use: the real survey's frame always composes to its subject.",
+    "proposed_resolution": "Either fold the branch into ORCH-1293's naming by (T8b) (a key missing or refused by safe() is named alone; two words safe() takes that do not compose name both keys), which takes the branch away, or keep it and add a node case to wave.test.mjs::hd::start_repo with subject W-1.x.api and frame {wave: 'W-1', repo: 'api'}: asked twice, both keys named, no gate line and no start line. Add a row to next/tests/unit/fix_wave_start_repo_breaks.json that takes the both-keys push out and turns that case red.",
+    "packages": ["W12"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-wave-start-repo-C1-2",
+    "origin": "fix-wave-start-repo, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/topics/wave-script.md",
+    "problem": "Made stale by the fix (T8a). The Gate sentence still reads 'the gate's --wave is the wave id config.frame.wave names (through safe()), the run's subject where the frame names none'. Since the round, a subject with no part gates with the subject even where the frame names another wave: wave.js `const GW = atMember && frameWave ? frameWave : W`. Measured on the mark: a single project's frame naming W-2 gives `gate wave --wave W-1`. The same page's Survey sentence states the new rule, so the page contradicts itself.",
+    "proposed_resolution": "Rewrite the Gate sentence of rewrite/spec/topics/wave-script.md to say what the code does: the gate's --wave is the frame's wave where the subject carries a part and the frame composes to it, and the run's subject everywhere else. spec_lint must give 0 problems.",
+    "packages": ["W12"],
+    "on_slice_path": false
+  }
+]

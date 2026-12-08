@@ -1,0 +1,12 @@
+[
+  {
+    "id": "fix-wave-start-repo-C2-1",
+    "origin": "fix-wave-start-repo, confirmation",
+    "severity": "minor",
+    "where": "next/tests/workflows/wave.test.mjs (hd::start_repo), beside next/plugins/vsdd-factory/workflows/wave.js (const atMember, used by GW and startLine)",
+    "problem": "The round's own line `const atMember = String(s.subject || '').includes('.')` decides whether the gate takes the frame's wave and whether the start line names the frame's repo. No test checks that this is read from the answer's subject. Break of the confirmer's own, in a scratch clone of the mark 84d23627: `const atMember = Boolean(a.repo)`. node --test tests/workflows/wave.test.mjs stays green (42 of 42). Under that break, a member's run (args 'W-1 repo=api') whose answer's subject has lost its part ('W-1') and whose frame names {wave: 'W-2', repo: 'web'} dictates `vsdd -C /proj gate wave --wave W-2 ...` and a start line `env start --subject W-1 --head gw1 --repo web --json`. That is the ORCH-1293 class: a word the subject does not spell reaches a gate line and a start line. The shipped code dictates `--wave W-1` and no --repo there, as (T8a) rules. The same predicate also lives in two places: `sub.includes('.')` in lostFrameKeys and atMember. This is a gap in the tests, not in the behaviour, and it is not on the path of ordinary use: the real survey answers W-NN.<repo> when given --repo and refuses --repo in a single project.",
+    "proposed_resolution": "In hd::start_repo of next/tests/workflows/wave.test.mjs add one case: runWave({ ...SCENARIOS.clean, args: 'W-1 repo=api', surveyOverride: (s) => ({ ...s, subject: 'W-1', config: { ...(s.config || {}), frame: { fix_stories: s.config.frame.fix_stories, wave: 'W-2', repo: 'web' } } }) }). Assert one survey line; every gate line starts with 'vsdd -C /proj gate wave --wave W-1 --run r1'; the UI review's prompt includes plainStart and does not include '--repo'. Add a break row to next/tests/unit/fix_wave_start_repo_breaks.json with old \"const atMember = String(s.subject || '').includes('.')\", new \"const atMember = Boolean(a.repo)\", tests [\"tests/workflows/wave.test.mjs\"] and runner node, and check that it turns the new case red. Optionally have lostFrameKeys and atMember read one predicate.",
+    "packages": ["W12"],
+    "on_slice_path": false
+  }
+]

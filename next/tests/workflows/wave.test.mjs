@@ -311,9 +311,11 @@ test('hd::keys: a member answer that lost the frame\'s wave is asked once more, 
   // subject carries a part owes config.frame.wave. A relay that dropped the key is asked for
   // once more — one second ask serves a lost fix_stories beside it — and lost twice the run
   // fails by name and no gate is asked.
+  // Each canned answer below carries the repo a member's subject owes (ORCH-1293): the case
+  // lays the one key it is about losing, and the frame answers the subject with the rest.
   const lostWave = (s) => ({
     ...s, subject: 'W-1.api',
-    config: { ...(s.config || {}), frame: { fix_stories: s.config.frame.fix_stories } },
+    config: { ...(s.config || {}), frame: { fix_stories: s.config.frame.fix_stories, repo: 'api' } },
   })
   const once = await runWave({ surveyOverride: lostWave, close: CLOSED('failed') })
   relaysPassTheirSchemas(once)
@@ -325,7 +327,7 @@ test('hd::keys: a member answer that lost the frame\'s wave is asked once more, 
 
   // Both frame keys lost: still one second ask, and the failure names both.
   const both = await runWave({
-    surveyOverride: (s) => ({ ...s, subject: 'W-1.api', config: { ...(s.config || {}), frame: {} } }),
+    surveyOverride: (s) => ({ ...s, subject: 'W-1.api', config: { ...(s.config || {}), frame: { repo: 'api' } } }),
     close: CLOSED('failed'),
   })
   relaysPassTheirSchemas(both)
@@ -340,7 +342,7 @@ test('hd::keys: a member answer that lost the frame\'s wave is asked once more, 
   // part in its place.
   const unsafeWave = (s) => ({
     ...s, subject: 'W-1.api',
-    config: { ...(s.config || {}), frame: { fix_stories: s.config.frame.fix_stories, wave: 'W 1' } },
+    config: { ...(s.config || {}), frame: { fix_stories: s.config.frame.fix_stories, wave: 'W 1', repo: 'api' } },
   })
   const unsafe = await runWave({ surveyOverride: unsafeWave, close: CLOSED('failed') })
   relaysPassTheirSchemas(unsafe)
@@ -357,6 +359,132 @@ test('hd::keys: a member answer that lost the frame\'s wave is asked once more, 
   relaysPassTheirSchemas(single)
   assert.equal(single.result.status, 'done')
   assert.equal(clerkLines(single).filter((l) => /gate wave --wave W-1 /.test(l)).length, 1)
+})
+
+test('hd::start_repo: the start line names the member, and no frame word but the subject\'s own reaches a line', async () => {
+  // ORCH-1292: at a hub member the tool refuses `env start` for a subject that is no story's
+  // unless the member is named (gates/env.py::_site_of), so the start line the UI review and the
+  // evaluators dictate names the frame's repo beside the subject; in a single project the line
+  // is byte for byte the line without a member. ORCH-1293: the frame's keys are taken only
+  // where they compose to the run's subject — asked for in the survey's one second ask, named
+  // when wrong twice; in a single project nothing is asked and the subject stands (T8a).
+  const member = await runWave({ ...SCENARIOS.clean, args: 'W-1 repo=api' })
+  relaysPassTheirSchemas(member)
+  assert.equal(member.error, null, String(member.error))
+  assert.equal(member.result.status, 'done')
+  const memberStart = '`vsdd -C /proj env start --subject W-1.api --head gw1 --repo api --json`'
+  const memberUi = member.calls.find((c) => (c.label || '').includes('review-ui-reviewer')).prompt
+  assert.ok(memberUi.includes(memberStart), memberUi)
+  const memberEval = member.calls.find((c) => (c.label || '').includes('review-holdout-b1')).prompt
+  assert.ok(memberEval.includes(memberStart), memberEval)
+  const plain = await runWave({ ...SCENARIOS.clean })
+  relaysPassTheirSchemas(plain)
+  const plainStart = '`vsdd -C /proj env start --subject W-1 --head gw1 --json`'
+  const plainUi = plain.calls.find((c) => (c.label || '').includes('review-ui-reviewer')).prompt
+  assert.ok(plainUi.includes(plainStart), plainUi)
+  assert.ok(!plainUi.includes('--repo'), plainUi)
+
+  // The frame's repo lost at a member: asked for in the survey's one second ask, named when it
+  // is lost twice, and no gate is asked.
+  const lostRepo = (s) => ({
+    ...s, subject: 'W-1.api',
+    config: { ...(s.config || {}), frame: { fix_stories: s.config.frame.fix_stories, wave: 'W-1' } },
+  })
+  const repoGone = await runWave({ surveyOverride: lostRepo, close: CLOSED('failed') })
+  relaysPassTheirSchemas(repoGone)
+  assert.equal(repoGone.result.status, 'failed')
+  assert.equal(repoGone.result.summary, 'The clerk\'s relay lost config.frame.repo.')
+  assert.equal(clerkLines(repoGone).filter((l) => /survey wave/.test(l)).length, 2)
+  assert.equal(clerkLines(repoGone).filter((l) => /gate wave/.test(l)).length, 0)
+
+  // A member's repo that is another member's: both keys are words the grammar takes that do
+  // not compose to the subject, so both are named (T8b) — not one by prefix or suffix.
+  const wrongRepo = await runWave({
+    surveyOverride: (s) => ({ ...s, subject: 'W-1.api',
+      config: { ...(s.config || {}), frame: { fix_stories: s.config.frame.fix_stories, wave: 'W-1', repo: 'web' } } }),
+    close: CLOSED('failed'),
+  })
+  relaysPassTheirSchemas(wrongRepo)
+  assert.equal(wrongRepo.result.status, 'failed')
+  assert.equal(wrongRepo.result.summary, 'The clerk\'s relay lost config.frame.wave and config.frame.repo.')
+
+  // The seven frame values that move a single project's gate line on the unit as joined
+  // (ORCH-1293): at a member each is asked for once more and named when it disagrees twice, and
+  // no gate line and no start line carries the word; in a single project nothing is asked, the
+  // subject stands, and every line is the subject's own.
+  const SEVEN = ['W-2', 'W-1.web', 'W-1.api', 'a/../../etc/passwd', 'x'.repeat(300), 7, true]
+  for (const value of SEVEN) {
+    const atMember = await runWave({
+      surveyOverride: (s) => ({ ...s, subject: 'W-1.api',
+        config: { ...(s.config || {}), frame: { fix_stories: s.config.frame.fix_stories, wave: value, repo: 'api' } } }),
+      close: CLOSED('failed'),
+    })
+    assert.equal(atMember.result.status, 'failed', `member, ${String(value)}: ${atMember.result.summary}`)
+    assert.equal(atMember.result.summary, 'The clerk\'s relay lost config.frame.wave and config.frame.repo.', String(value))
+    assert.equal(clerkLines(atMember).filter((l) => /gate wave/.test(l)).length, 0, String(value))
+
+    const atSingle = await runWave({
+      ...SCENARIOS.clean,
+      surveyOverride: (s) => ({ ...s,
+        config: { ...(s.config || {}), frame: { fix_stories: s.config.frame.fix_stories, wave: value, repo: 'api' } } }),
+    })
+    assert.equal(atSingle.result.status, 'done', `single, ${String(value)}: ${atSingle.result.summary}`)
+    for (const line of clerkLines(atSingle).filter((l) => /gate wave/.test(l))) {
+      assert.ok(line.startsWith('vsdd -C /proj gate wave --wave W-1 --run r1'), `${String(value)}: ${line}`)
+    }
+    const ui = atSingle.calls.find((c) => (c.label || '').includes('review-ui-reviewer')).prompt
+    assert.ok(ui.includes(plainStart) && !ui.includes('--repo'), `${String(value)}: ${ui}`)
+  }
+
+  // A subject whose part holds two dots and a frame whose words each pass safe() yet do not
+  // compose to it (C1-1): both keys are named, the run asks twice, and no gate line and no
+  // start line carries the frame's words.
+  const twoDots = await runWave({
+    surveyOverride: (s) => ({ ...s, subject: 'W-1.x.api',
+      config: { ...(s.config || {}), frame: { fix_stories: s.config.frame.fix_stories, wave: 'W-1', repo: 'api' } } }),
+    close: CLOSED('failed'),
+  })
+  relaysPassTheirSchemas(twoDots)
+  assert.equal(twoDots.result.status, 'failed')
+  assert.equal(twoDots.result.summary, 'The clerk\'s relay lost config.frame.wave and config.frame.repo.')
+  assert.equal(clerkLines(twoDots).filter((l) => /survey wave/.test(l)).length, 2)
+  assert.equal(clerkLines(twoDots).filter((l) => /gate wave/.test(l)).length, 0)
+  for (const call of twoDots.calls) assert.ok(!call.prompt.includes('env start'), call.prompt)
+})
+
+test('hd::member_by_subject: whether a run is a member\'s is read from the answer\'s subject, not from its arguments', async () => {
+  // fix-wave-start-repo-C2-1: the script asks the answer's subject, and nothing else, whether the
+  // run is a member's (T8a, T8b). A run started with repo=api whose answer's subject carries no
+  // part is no member's: nothing is asked again, the frame is not taken, the gate's word is the
+  // subject and the start line names no member, whatever wave and member the frame names. And a
+  // run started with no repo whose answer's subject is a part is a member's: its frame composes,
+  // the gate's word is the frame's wave and the start line names the member.
+  const startLines = (run) => [...new Set(run.calls.flatMap((c) =>
+    [...String(c.prompt || '').matchAll(/Start the product with: `(vsdd[^`]*)`/g)].map((m) => m[1])))]
+  const noPart = await runWave({
+    ...SCENARIOS.clean, args: 'W-1 repo=api',
+    surveyOverride: (s) => ({ ...s, subject: 'W-1',
+      config: { ...(s.config || {}), frame: { fix_stories: s.config.frame.fix_stories, wave: 'W-2', repo: 'web' } } }),
+  })
+  assert.equal(noPart.error, null, String(noPart.error))
+  assert.equal(clerkLines(noPart).filter((l) => /survey wave/.test(l)).length, 1)
+  const noPartGates = clerkLines(noPart).filter((l) => /gate wave/.test(l))
+  assert.ok(noPartGates.length >= 1, clerkLines(noPart).join('\n'))
+  for (const line of noPartGates) assert.ok(line.startsWith('vsdd -C /proj gate wave --wave W-1 --run r1'), line)
+  assert.deepEqual(startLines(noPart), ['vsdd -C /proj env start --subject W-1 --head gw1 --json'])
+  for (const call of noPart.calls) assert.ok(!/--wave W-2|--repo web/.test(call.prompt), call.prompt)
+
+  const part = await runWave({
+    ...SCENARIOS.clean, args: 'W-1',
+    surveyOverride: (s) => ({ ...s, subject: 'W-1.api',
+      config: { ...(s.config || {}), frame: { fix_stories: s.config.frame.fix_stories, wave: 'W-1', repo: 'api' } } }),
+  })
+  assert.equal(part.error, null, String(part.error))
+  assert.equal(clerkLines(part).filter((l) => /survey wave/.test(l)).length, 1)
+  const partGates = clerkLines(part).filter((l) => /gate wave/.test(l))
+  assert.ok(partGates.length >= 1, clerkLines(part).join('\n'))
+  for (const line of partGates) assert.ok(line.startsWith('vsdd -C /proj gate wave --wave W-1 --run r1'), line)
+  assert.deepEqual(startLines(part), ['vsdd -C /proj env start --subject W-1.api --head gw1 --repo api --json'])
 })
 
 test('hd::bad_arg: a wave id or repo that is no identifier fails before any step', async () => {

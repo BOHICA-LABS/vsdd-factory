@@ -51,9 +51,14 @@ const again = () => ` Run /vsdd-factory:wave ${out.subject || 'the wave'} again.
 // <wave id> is not usable: give it as the plan names it."
 // Survey: asked once more when the answer names no workflow, unless the tool was missing; a yes
 // answer whose config.frame.fix_stories is no array is asked for once more; and a yes answer
-// whose subject carries a part (W-NN.<repo>) and whose config.frame.wave is empty — or names no
-// word safe() speaks — is asked for in the same one second ask; a key lost twice ends the run
-// failed: "The clerk's relay lost <key>." (both keys, joined by "and", when both are); the
+// whose subject carries a part (W-NN.<repo>) owes the frame's wave and repo as the subject's
+// own — the wave, a dot and the repo composed, equal to the subject, compared and never cut
+// from it; a key that is missing, or that no word safe() speaks, is asked for in the same one
+// second ask and named alone; where both keys are words safe() speaks yet the wave, a dot and
+// the repo do not compose to the subject, both keys are named; a key lost twice ends the run
+// failed: "The clerk's relay lost <key>." (both keys, joined by "and", where both are named);
+// where the subject carries no part the frame is not taken at all and the subject stands, so nothing
+// is asked and no line moves; the
 // answer is classified before anything is adopted; the relay's schema holds `config.tier_override`
 // to null or {model, effort}, and the script adopts it; applyLimits(s.limits) as everywhere.
 // Stories: the units to start are those not `delivered` whose blocked.open is not true, in survey
@@ -69,8 +74,12 @@ const again = () => ` Run /vsdd-factory:wave ${out.subject || 'the wave'} again.
 // end('blocked', 'Wave <W> measured nothing: the fix story <id> waits on <decision>.'), blocked
 // stands over the checkpoint's partial there, and every such decision joins decisions beside the
 // checkpoint's own, the lot capped at eight.
-// Gate: the gate's --wave is the wave id config.frame.wave names (through safe()), the run's
-// subject where the frame names none; every other line carries the subject. `integration-r1`
+// Gate: the gate's --wave is the frame's wave where the subject carries a part and the frame
+// composes to it (taken through safe()), and the run's subject everywhere else; every other line
+// carries the subject, and the start line
+// the UI review and the evaluators dictate names the member beside it at a hub
+// (`env start … --subject <subject> --head <commit> --repo <config.frame.repo>` — the tool's
+// rule for a start that is no story's) and names none in a single project. `integration-r1`
 // with --settle, then converge({ perimeter: 'wave', subject: W, cap:
 // RUN.limits.rounds, used: s.rounds_used, waived: s.waived, holder: true,
 // direct: <a revise note stands>, review, fix, arbitrate }).

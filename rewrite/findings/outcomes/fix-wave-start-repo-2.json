@@ -1,0 +1,20 @@
+[
+  {
+    "id": "ORCH-1293",
+    "outcome": "fixed",
+    "what_was_done": "lostFrameKeys in wave.js now names the keys as (T8b) of the 15:18 ruling gives: at a subject with a part, a key that is missing or that safe() refuses is named alone, and where both keys are words safe() takes yet wave + '.' + repo is not the subject, both keys are pushed ('The clerk's relay lost config.frame.wave and config.frame.repo.'). The naming by prefix and suffix is gone, and with it the untested else branch (which folds into the both-keys push, covering C1-1's branch). Measured on the new code at subject W-1.api: frame W-2/api, W-1/web, W-1./api, W-1/W-1.api, W-1/true and each of the seven safe-taking values name both keys; a missing or refused key still names itself alone (repoGone: 'lost config.frame.repo.'). hd::start_repo's wrongRepo case and the SEVEN loop at a member were changed to expect the both-keys wording and were witnessed red on the mark first (node --test wave.test.mjs: exit 1, one failing test) and green after. The head comment at the former lines 4759-4760 now states the rule it once only promised, and the spec's Survey sentence (rewrite/spec/topics/wave-script.md) states the per-key rule. New break row B5 in next/tests/unit/fix_wave_start_repo_breaks.json brings back naming by prefix and suffix and turns the SEVEN case red; the re-anchored rows stood: own table 6/6 held, fix_hub_wave_gate_id_breaks.json 4/4 held (B4 of that table re-anchored by its old/new alone, from the wavePart line to the const fw = safe(frame.wave) line, id, tests and why standing).",
+    "where": "next/plugins/vsdd-factory/workflows/wave.js (lostFrameKeys and its head comment); next/tests/workflows/wave.test.mjs (hd::start_repo wrongRepo, SEVEN at member); rewrite/spec/topics/wave-script.md (Survey sentence); next/tests/unit/fix_wave_start_repo_breaks.json B5"
+  },
+  {
+    "id": "fix-wave-start-repo-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "The guard branch's work was folded into ORCH-1293's naming by (T8b): two words safe() takes that do not compose to the subject name both keys, so the former else-if (!composed) branch no longer exists as a separate untrodden path — the both-keys push it contained is the one the SEVEN loop, wrongRepo and the new case exercise. The new node case twoDots in hd::start_repo lays subject W-1.x.api with frame {wave: 'W-1', repo: 'api', fix_stories: [...]}: asked twice, both keys named, two survey lines, no gate line and no prompt carries 'env start'. Break row B6 in next/tests/unit/fix_wave_start_repo_breaks.json takes the both-keys push out (if (false)) and turns the two-dots case red; held.",
+    "where": "next/plugins/vsdd-factory/workflows/wave.js (lostFrameKeys); next/tests/workflows/wave.test.mjs (hd::start_repo twoDots case); next/tests/unit/fix_wave_start_repo_breaks.json B6"
+  },
+  {
+    "id": "fix-wave-start-repo-C1-2",
+    "outcome": "fixed",
+    "what_was_done": "The Gate sentence of rewrite/spec/topics/wave-script.md now reads: 'the gate's --wave is the frame's wave where the subject carries a part and the frame composes to it (taken through safe()), and the run's subject everywhere else' — the page no longer contradicts its own Survey sentence about a subject with no part whose frame names another wave. The Survey sentence was also brought level with (T8b)'s per-key rule in the same pass. spec_lint: 0 problems.",
+    "where": "rewrite/spec/topics/wave-script.md (Gate sentence, Survey sentence)"
+  }
+]

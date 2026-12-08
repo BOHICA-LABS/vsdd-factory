@@ -1,0 +1,65 @@
+[
+  {
+    "id": "B1",
+    "file": "next/plugins/vsdd-factory/workflows/wave.js",
+    "old": "${atMember && frameRepo ? ` --repo ${frameRepo}` : ''} --json\\`, ` +",
+    "new": " --json\\`, ` +",
+    "tests": ["tests/workflows/wave.test.mjs"],
+    "runner": "node",
+    "why": "the start line the UI review and the evaluators dictate names the member where the run is a member's (ORCH-1292); without the word, the member run's pin misses and the tool refuses the dictated command at a hub"
+  },
+  {
+    "id": "B2",
+    "file": "next/plugins/vsdd-factory/workflows/wave.js",
+    "old": "${atMember && frameRepo ? ` --repo ${frameRepo}` : ''} --json\\`, ` +",
+    "new": " --json\\`, ` +",
+    "tests": ["tests/cross/test_hub_state__wf_wave.py::test_wave_start_at_a_member_names_the_member"],
+    "runner": "pytest",
+    "why": "the same break measured on the seam row through the real tool: the dictated line of the real member answer is played as dictated and answers the usage error (exit 2, needs --repo) instead of the launch's own empty-command answer"
+  },
+  {
+    "id": "B3",
+    "file": "next/plugins/vsdd-factory/workflows/wave.js",
+    "old": "if (repoLost) lost.push('config.frame.repo')",
+    "new": "if (false) lost.push('config.frame.repo')",
+    "tests": ["tests/workflows/wave.test.mjs"],
+    "runner": "node",
+    "why": "a member answer whose frame lost config.frame.repo is asked for once more and, lost twice, named (ORCH-1292's (T2)); with the demand out, the run proceeds to a start line that names no member and a gate no member's survey answers"
+  },
+  {
+    "id": "B4",
+    "file": "next/plugins/vsdd-factory/workflows/wave.js",
+    "old": "const GW = atMember && frameWave ? frameWave : W",
+    "new": "const GW = frameWave || W",
+    "tests": ["tests/workflows/wave.test.mjs"],
+    "runner": "node",
+    "why": "the frame's keys are taken only where they agree with the run's subject (ORCH-1293's (T8a)); back on the frame's word alone, a single project's gate line carries a wave the run's subject does not spell, and the seven values move the line again"
+  },
+  {
+    "id": "B5",
+    "file": "next/plugins/vsdd-factory/workflows/wave.js",
+    "old": "const waveLost = !fw\n      const repoLost = !fr\n      const composed = fw && fr && sub === `${fw}.${fr}`\n      if (waveLost) lost.push('config.frame.wave')\n      if (repoLost) lost.push('config.frame.repo')\n      if (!waveLost && !repoLost && !composed) lost.push('config.frame.wave', 'config.frame.repo')",
+    "new": "const wavePart = fw && sub.startsWith(`${fw}.`)\n      const repoPart = fr && sub.endsWith(`.${fr}`)\n      const composed = fw && fr && sub === `${fw}.${fr}`\n      if (!composed) {\n        if (!wavePart) lost.push('config.frame.wave')\n        if (!repoPart) lost.push('config.frame.repo')\n      }",
+    "tests": ["tests/workflows/wave.test.mjs"],
+    "runner": "node",
+    "why": "where the frame's wave and repo are both words safe() takes yet do not compose to the subject, both keys are named (ORCH-1293's (T8b)); back on naming by prefix and suffix, a member pair that shares one part with the subject names that key alone, and the wrongRepo and SEVEN cases miss the both-keys wording"
+  },
+  {
+    "id": "B6",
+    "file": "next/plugins/vsdd-factory/workflows/wave.js",
+    "old": "if (!waveLost && !repoLost && !composed) lost.push('config.frame.wave', 'config.frame.repo')",
+    "new": "if (false) lost.push('config.frame.wave', 'config.frame.repo')",
+    "tests": ["tests/workflows/wave.test.mjs"],
+    "runner": "node",
+    "why": "the both-keys naming of two words safe() takes that do not compose to the subject (T8b, C1-1); with the push out, a subject of two dots whose frame shares its prefix and suffix is taken for the subject's own, and the two-dots case is red"
+  },
+  {
+    "id": "B7",
+    "file": "next/plugins/vsdd-factory/workflows/wave.js",
+    "old": "const atMember = String(s.subject || '').includes('.')",
+    "new": "const atMember = Boolean(a.repo)",
+    "tests": ["tests/workflows/wave.test.mjs"],
+    "runner": "node",
+    "why": "whether a run is a member's is read from the answer's subject, never from the run's arguments (fix-wave-start-repo-C2-1; T8a, T8b); asked of the arguments, a run started with repo=api whose answer's subject carries no part takes its frame's words, and another wave stands behind the gate's --wave and another member behind the start line's --repo; the case hd::member_by_subject is red at the gate's line"
+  }
+]

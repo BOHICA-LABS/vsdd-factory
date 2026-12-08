@@ -4,7 +4,9 @@
     "file": "next/plugins/vsdd-factory/workflows/wave.js",
     "old": "vsdd gate wave --wave ${GW} --run ${RUN.id}",
     "new": "vsdd gate wave --wave ${W} --run ${RUN.id}",
-    "tests": ["tests/workflows/wave.test.mjs"],
+    "tests": [
+      "tests/workflows/wave.test.mjs"
+    ],
     "runner": "node",
     "why": "the gate's --wave is the wave id the survey's frame names (ORCH-1231); back on the run's subject, a member's gate lines read W-1.api and cmd::forms' whole-line pins miss"
   },
@@ -13,26 +15,32 @@
     "file": "next/plugins/vsdd-factory/workflows/wave.js",
     "old": "vsdd gate wave --wave ${GW} --run ${RUN.id}",
     "new": "vsdd gate wave --wave ${W} --run ${RUN.id}",
-    "tests": ["tests/cross/test_hub_state__wf_wave.py::test_wave_gate_at_a_member_gates_with_the_frames_wave"],
+    "tests": [
+      "tests/cross/test_hub_state__wf_wave.py::test_wave_gate_at_a_member_gates_with_the_frames_wave"
+    ],
     "runner": "pytest",
     "why": "the same break measured on the seam row through the real tool: the gate handed the part W-01.api is refused with the plan-closure words where the frame's W-01 passes"
   },
   {
     "id": "B3",
     "file": "next/plugins/vsdd-factory/workflows/wave.js",
-    "old": "if (String(ans.subject || '').includes('.') && !safe(frame.wave)) lost.push('config.frame.wave')",
-    "new": "if (false) lost.push('config.frame.wave')",
-    "tests": ["tests/workflows/wave.test.mjs"],
+    "old": "if (sub.includes('.')) {",
+    "new": "if (false) {",
+    "tests": [
+      "tests/workflows/wave.test.mjs"
+    ],
     "runner": "node",
     "why": "a member answer whose frame lost config.frame.wave is asked for once more and, lost twice, fails by name (ORCH-1231's (P2)); with the demand out, the run proceeds to a gate line no hub member's survey answers"
   },
   {
     "id": "B4",
     "file": "next/plugins/vsdd-factory/workflows/wave.js",
-    "old": "if (String(ans.subject || '').includes('.') && !safe(frame.wave)) lost.push('config.frame.wave')",
-    "new": "if (String(ans.subject || '').includes('.') && !(typeof frame.wave === 'string' && frame.wave)) lost.push('config.frame.wave')",
-    "tests": ["tests/workflows/wave.test.mjs"],
+    "old": "const fw = safe(frame.wave)",
+    "new": "const fw = typeof frame.wave === 'string' && frame.wave",
+    "tests": [
+      "tests/workflows/wave.test.mjs"
+    ],
     "runner": "node",
-    "why": "the lost wave is judged by the same safe() the gate's --wave passes through (C1-1); back on typeof-and-truthy, a member wave no identifier ('W 1') is neither asked for nor named and the gate is handed the part"
+    "why": "the lost wave is judged by the same safe() the gate's --wave passes through (C1-1); back on typeof-and-truthy, a member wave no identifier ('W 1') is named beside the repo's key instead of alone, the part's own word no longer compared against the subject"
   }
 ]

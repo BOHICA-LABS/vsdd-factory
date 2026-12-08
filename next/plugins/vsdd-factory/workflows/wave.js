@@ -4750,16 +4750,34 @@ try {
     return end('failed', s.error || unmet.map((p) => `${p.name}: ${p.detail}`).join('; '))
   }
   // A yes answer must carry the frame's fix_stories (ORCH-597), and — when its subject carries
-  // a part, a hub member's — the frame's wave (ORCH-1231): the gate measures the wave the frame
-  // names. A relay that dropped a key — or named the wave with a word safe() refuses, no
-  // identifier the gate line could carry — is asked for once more, one second ask for both keys,
-  // and when one is lost twice the run fails and names it (both, if both are). A refusal prints
-  // config.frame {} and ends on its own error, so the keys are asked of a yes answer only.
+  // a part, a hub member's — the frame's wave and repo as the subject's own (ORCH-1231,
+  // ORCH-1293): the gate measures the wave the frame names, and a start that is no story's is
+  // refused by the tool unless it names the member (gates/env.py::_site_of). A relay that
+  // dropped a key — or named one with a word safe() refuses, or with words that do not compose
+  // to the subject, the wave, a dot and the repo, compared and never cut from the subject — is
+  // asked for once more, one second ask for all the keys, and when one is lost twice the run
+  // fails and names it: a key that is missing, or that no word safe() speaks, is named alone;
+  // where the two are words that each pass safe() yet do not compose, both are named (T8b). A
+  // refusal prints config.frame {} and ends on its own error,
+  // so the keys are asked of a yes answer only.
   const lostFrameKeys = (ans) => {
     const frame = (ans.config || {}).frame || {}
+    const sub = String(ans.subject || '')
     const lost = []
     if (!Array.isArray(frame.fix_stories)) lost.push('config.frame.fix_stories')
-    if (String(ans.subject || '').includes('.') && !safe(frame.wave)) lost.push('config.frame.wave')
+    if (sub.includes('.')) {
+      const fw = safe(frame.wave)
+      const fr = safe(frame.repo)
+      // A key that is missing, or that no word safe() speaks, is named alone; two words the
+      // grammar takes that do not compose to the subject — the wave, a dot, the repo —
+      // name both (T8b).
+      const waveLost = !fw
+      const repoLost = !fr
+      const composed = fw && fr && sub === `${fw}.${fr}`
+      if (waveLost) lost.push('config.frame.wave')
+      if (repoLost) lost.push('config.frame.repo')
+      if (!waveLost && !repoLost && !composed) lost.push('config.frame.wave', 'config.frame.repo')
+    }
     return lost
   }
   if (lostFrameKeys(s).length) {
@@ -4780,9 +4798,15 @@ try {
   // The gate measures the wave id the survey's frame names (ORCH-1231): at a hub member the
   // subject is the part W-NN.<repo>, and the wave gate refuses a part before it measures, so
   // the gate's --wave is the frame's plain wave id, W where the frame names none (a single
-  // project's subject). No other line moves: the relay labels, story new-fix, env start, the
-  // close and the summaries carry the run's subject.
-  const GW = safe(((s.config || {}).frame || {}).wave) || W
+  // project's subject). The frame's keys are taken only where they agree with the run's
+  // subject (ORCH-1293): a member's frame composes to it — lostFrameKeys held it — and where
+  // the subject carries no part the subject stands and the frame is not taken at all, so no
+  // word but the run's own wave reaches a gate line or a start line. No other line moves: the
+  // relay labels, story new-fix, the close and the summaries carry the run's subject.
+  const atMember = String(s.subject || '').includes('.')
+  const frameWave = safe(((s.config || {}).frame || {}).wave) || ''
+  const frameRepo = safe(((s.config || {}).frame || {}).repo) || ''
+  const GW = atMember && frameWave ? frameWave : W
   surveyNext = s.next || { kind: '' }
   // A person's direction on the frame's finding decision rides into every review (D6); a revise
   // that is no object carries no note (5.1).
@@ -4896,9 +4920,13 @@ try {
   let roundCause = ''
   const unmeasured = (cause) => { roundCause = cause; return { ok: false } }
   // The line the UI review and the evaluators dictate for starting the product (WM-4 as ruled):
-  // the method's start command with the commit the round's gate measured.
+  // the method's start command with the commit the round's gate measured. At a hub member the
+  // line names the member (ORCH-1292) — the tool's rule for a start that is no story's asks the
+  // named member (gates/env.py::_site_of) — so the frame's repo stands beside the subject; in a
+  // single project no word is added and the line is the single project's own.
   const startLine = (sha) =>
-    `Start the product with: \`vsdd -C ${shellWord(RUN.dir)} env start --subject ${W} --head ${sha} --json\`, ` +
+    `Start the product with: \`vsdd -C ${shellWord(RUN.dir)} env start --subject ${W} --head ${sha}` +
+    `${atMember && frameRepo ? ` --repo ${frameRepo}` : ''} --json\`, ` +
     "the method's start command with the commit to run, as the whole command of its own Bash call with a Bash timeout of 600000."
 
   const v = await converge({
