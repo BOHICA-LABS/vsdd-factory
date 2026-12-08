@@ -7930,3 +7930,23 @@ co-final-product-209 hunk next/tests/unit/test_hub_run_repos.py
 # co-final-product-190, whose last pass is at work and whose worktree has not changed the file.
 co-final-product-196  hunk rewrite/spec/topics/human-stops.md
 co-final-product-196  hunk rewrite/spec/tables/decision-kinds.toml
+
+# The round co-final-product-266 (2026-12-07; a last round of the close-out, cut from the stack's top): what the record left to the close-out in product files and their tests: two method texts on the path of a real ingest and of a project with flags on, the copy reader of the launch record, the lint of the test plugins, and the entries their holders have freed.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+co-final-product-266  own  rewrite/findings/outcomes/co-final-product-266*.json
+co-final-product-266  own  next/tests/unit/test_co_final_product_266_round.py
+co-final-product-266  own  next/tests/unit/co_final_product_266_breaks.json
+co-final-product-266  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/steps.py
+
+# The round co-final-product-272 (2026-12-07; a last round of the close-out, cut from the stack's top): what the record left to the close-out in product files and their tests: two method texts on the path of a real ingest and of a project with flags on, the copy reader of the launch record, the lint of the test plugins, and the entries their holders have freed.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+co-final-product-272  own  rewrite/findings/outcomes/co-final-product-272*.json
+co-final-product-272  own  next/tests/unit/test_co_final_product_272_round.py
+co-final-product-272  own  next/tests/unit/co_final_product_272_breaks.json
+co-final-product-272  own  next/tests/unit/test_orch_1370_flags_row_scrub.py
+co-final-product-272  own  next/tests/unit/orch_1370_flags_row_scrub_breaks.json
+co-final-product-272  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/spec.py
+co-final-product-272  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/row_ingest_packet.py
+co-final-product-272  hunk next/tests/unit/test_co_final_product_65_round.py
+co-final-product-272  hunk next/tests/unit/co_final_product_65_breaks.json
+co-final-product-272  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/row_flags_life.py

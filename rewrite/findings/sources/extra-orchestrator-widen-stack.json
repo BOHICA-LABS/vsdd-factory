@@ -17493,5 +17493,77 @@
   "where": "next/tests/unit/test_co_final_product_140_round.py: ::test_the_unreadable_remedy_ends_in_a_split, ::test_a_member_folder_without_search_permission_is_refused (two cases), ::test_a_member_folder_that_cannot_be_listed_is_refused (the four that stand on the trunk since co-final-product-140), and of round co-final-product-227 ::test_a_first_commit_place_linked_to_an_unsearchable_folder_is_refused (four cases) and ::test_the_unreadable_remedy_as_written_ends_in_a_split (the cases mode0600-own-repository and repos-no-search)",
   "problem": "Ten tests of the guard's file build their world with a folder of mode 0, 0300 or 0600 and are RED, not skipped, where the tests run as uid 0, because a permission bit does not bind root: measured by the report under `unshare -r` through the queue, on an export of the round's last mark (10 failed, 154 passed, 2 skipped) and of its base (4 failed, 102 passed, 2 skipped: the four of co-final-product-140). No leg of the hosted workflow runs tests/unit as root today (the unit job's legs run as an ordinary user; the team job's floor leg, which runs as root, runs tests/team alone), so nothing is red anywhere now; a container leg or a person's run as root would show ten failures that say nothing of the guard. Tests alone; the base's own for four, the round's for six.",
   "proposed_resolution": "Tests alone, in the round that next holds the file: each of the ten says first whether the mode binds in this process (the folder closed, then one os.stat of a name inside it: where it answers, the process is not bound by the mode) and skips there with a reason that says so; no assertion moves; the round shows 0 failed under `unshare -r` and the same counts as before as an ordinary user, and that the hosted shape (an ordinary user) skips none of them."
+ },
+ {
+  "id": "ORCH-1392",
+  "origin": "the fork of the orchestrating session that took the report of co-final-product-195 (task wku5uy7j5, run wf_0cf903be-e91), on 2026-12-07; the play and its answers: U/.check/co-final-product-195-report/",
+  "severity": "major",
+  "on_slice_path": false,
+  "packages": [
+   "S3"
+  ],
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/maintain.py::_admit_into_run (its guard `if ctx.texts.get(\"report_only\") or not stories`, read from the text survey_request stored WITH the pending plan's supply) against ::frame_config (the answer-time read, WITHOUT the supply)",
+  "problem": "THE MAINTAIN SURVEY ADMITS A STORY INTO A RUN WHOSE OWN ANSWER SAYS REPORT-ONLY. The round's ruling says the admission is made 'NEVER under report-only'. The units step asks the text the request step stored, which reads the keys with the pending toolchain plan's supply; the answer's frame reads them without it. In the world where a pending plan supplies both command keys at the begin and its application is refused at the settle (played with the landed test's own stand-in, toolchain._measure made to raise: tests/unit/test_fix_route_toolchain.py::test_a_refused_application_answers_report_only_at_the_frame, laid over a standing-cycle fix story that an ended run admitted), the survey answers report_only true with the reason '[commands] holds no test or no test_report command' on the base and on the round's last mark alike; the run holds its lock on both (the base's own: the begin decides with the supply). ON THE BASE the new run's stories are []; ON THE MARK they are ['S-9.01']: the story is admitted into a run that says it writes no fix story and hands no child. Nothing else of that world moves (the closure, the lock, the files written are equal). Major by its class (the guard that decides whether a maintain run may write); off the path of ordinary use (the application must be refused at the settle after the plan supplied at the begin). Made by the round co-final-product-195.",
+  "proposed_resolution": "One condition in ::_admit_into_run: nothing is admitted where the answer-time read says report-only (`_report_only_state(ctx, supply=False)[0]`), beside the stored text. MEASURED BY A STAND-IN laid into a third tree of the report's own (U/.check/co-final-product-195-report/out/the-stand-in-of-way-a.diff; never the code to copy): every one of the play's 68 worlds answers as on the mark in 5,494 of 5,497 cells; the three that differ are this world's stories (as on the base: []) and one world's own commit id; where the pending plan applies, the story is admitted as on the mark (the units step runs behind the settle). Red first: the landed world of test_a_refused_application_answers_report_only_at_the_frame with the ended run's story: the new run's stories are [] and the answer says report-only; one break row takes the condition out."
+ },
+ {
+  "id": "ORCH-1393",
+  "origin": "the fork of the orchestrating session that took the report of co-final-product-195 (task wku5uy7j5, run wf_0cf903be-e91), on 2026-12-07; the play and its answers: U/.check/co-final-product-195-report/",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "S3"
+  ],
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/maintain.py::_admit_into_run (the branch `except (AdmissionError, _WorktreeError, _StoreError)`: the story is named in the notes and handed to no run)",
+  "problem": "WHERE THE ADMISSION REFUSES A STORY THE SURVEY WOULD HAND, THE MARK LEAVES THE STORY OUT WITH A NOTE; NO RULING NAMES THAT WAY, AND IN ONE WORLD A SURVEY THAT COULD NOT FINISH ON THE BASE FINISHES ON THE MARK. Played through the real `vsdd survey maintain` on a standing-cycle fix story an ended run admitted: (1) the story's file set to status dropped: the base hands the story as the run's unit (its child would meet the refusal at its gate); the mark answers exit 0, units [], config.notes [\"story S-9.01 could not be admitted: story S-9.01 is 'dropped', not draft\"], the run's stories []. (2) a plain folder at the story's worktree place: the base hands the unit; the mark: units [], the note 'story S-9.01 could not be admitted: .worktrees/S-9.01 exists and is not a worktree; remove it and run again'. (3) THE STORY'S FILE GONE: THE BASE ANSWERS EXIT 1, 'the maintain survey could not finish: story unit fails story-unit.schema.json: ...', takes no lock; THE MARK ANSWERS EXIT 0, ok true, units [], the note 'story S-9.01 could not be admitted: cannot read .factory/stories/E-9/S-9.01.md: ...', and the run holds its lock and goes on with its sweeps. Equal on both trees (exit 1 at the flush, before the units): a closure that does not parse, a story file whose id or kind is changed. The fixer chose the way; the first confirmer asked for its test, which the second pass wrote; nobody ruled it. Not played: a story admitted in another cycle; a story another open run holds. Off the path of ordinary use.",
+  "proposed_resolution": "For the orchestrating session's word: (i) the way stands: a story the admission refuses is named in the notes and handed to no run, in all three worlds: the survey's own sentence replaces a child that could only fail, and the third world's base answer was a schema fault of the unit builder that named no cause; the owner's entry says it; or (ii) the third world keeps the base's stop: a story whose file cannot be read ends the survey with exit 1 and a sentence that names the story and the file (one more clause of the branch, a test, a break row). The report leans to (i)."
+ },
+ {
+  "id": "ORCH-1394",
+  "origin": "the fork of the orchestrating session that took the report of co-final-product-195 (task wku5uy7j5, run wf_0cf903be-e91), on 2026-12-07; the play and its answers: U/.check/co-final-product-195-report/",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "S3"
+  ],
+  "where": "next/tests/unit/test_survey_build_units.py (the tests of the maintain survey's admission) and next/tests/unit/survey_build_breaks.json; the line `by = str(closure.get(\"admitted_by\", \"\") or \"plan\")` of state/surveys/maintain.py::_admit_into_run",
+  "problem": "TESTS ALONE: 'the closure's admitted_by kept' is held by no test. With the line made `by = \"plan\"` in a copy of the mark's export, the round's file, test_survey_build_units.py, test_fix_upkeep_riders.py and test_hand_commits_items.py stay green (77 passed). The product is right as it stands: in the play the closure's admitted_by reads the admitting run's id before and after the second survey on both trees. The wave survey's unit rule reads that key (a closure whose admitted_by is not plan joins the wave that runs again), so the kept value is a fact a later change could lose in silence.",
+  "proposed_resolution": "In test_the_maintain_survey_admits_its_unit_into_the_new_run: after the second and after the third survey the story's closure reads admitted_by == the first run's id; one break row in survey_build_breaks.json that makes the line `by = \"plan\"`, red by that assertion."
+ },
+ {
+  "id": "ORCH-1395",
+  "origin": "the fork of the orchestrating session that took the report of co-final-product-195 (task wku5uy7j5, run wf_0cf903be-e91), on 2026-12-07; the play and its answers: U/.check/co-final-product-195-report/",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "S3"
+  ],
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py (it defines no units step) with next/plugins/vsdd-factory/workflows/verify.js (it delivers s.units)",
+  "problem": "THE VERIFY HALF OF P3OPS-07 AND P3REQ-07, RULED MEASURED AND SAID, NOT BUILT (the round's ruling (b)): the same admission is not made by the verify survey. As the round's two fixers measured it through the real commands: `vsdd survey verify` answers no units; a fix story an earlier verify run admitted is not handed by a new verify run, so no child meets the admission refusal on the script's own path; the fix round's real `vsdd story new-fix --verify --round 1` re-admits the fix stories it finds by their source (gates/fixstories.py); with a clean verdict the earlier story stands out of the new run. Verify was not found stuck. What stays is a story an ended verify run admitted and did not deliver, which no later verify run takes up until a fix round finds it by its source.",
+  "proposed_resolution": "A measure first, in the round that next holds state/surveys/verify.py: a fix story admitted by an ended verify run and not delivered, a new verify run with a clean verdict: say whether the story can be delivered by any command a person or the script types, or stays open for ever; only if it stays, the admission before the units are handed, in the shape of maintain.py::_admit_into_run (with ORCH-NNN1's condition), a test through the real survey and a break row."
+ },
+ {
+  "id": "ORCH-1396",
+  "origin": "the fork of the orchestrating session that took the report of co-final-product-195 (task wku5uy7j5, run wf_0cf903be-e91), on 2026-12-07; the play and its answers: U/.check/co-final-product-195-report/",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "process"
+  ],
+  "where": "the run wf_0cf903be-e91 (task wku5uy7j5) of the round co-final-product-195: two passes, four agents, four transcripts; the search: the report's own count over the agents' Bash commands",
+  "problem": "382 commands in four transcripts (154, 89, 73 and 66). 28 lines that start pytest stand outside the queue (7, 14, 1 and 6): most are single named tests or one file; ONE IS THE ROUND'S WHOLE LINE, started by the second confirmer at 19:21 with nohup and its output in a folder c195 of the orchestrating session's scratchpad, and ended by the same agent eleven seconds later with `pkill -P 232235; kill 232235`: a signal to a process number it had typed, its own child of that minute, with no start time compared. Eighteen until-loops. The second confirmer's clone was made with `--local --no-hardlinks`. Not found: a real claude program, docker, tmux, a copy of the worktree, a removal by pattern (the scratchpad folder was removed by its exact path).",
+  "proposed_resolution": "The standing notes of a round say it already: every pytest line of a file or more through the queue; a process is ended through its own handle, never by a typed number. For the next sweep of the notes: nothing new; the count is for the record."
+ },
+ {
+  "id": "ORCH-1397",
+  "origin": "the fork of the orchestrating session that took the report of co-final-product-244 at 20:27 on 2026-12-07",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "process"
+  ],
+  "where": "the run wf_54ede3f4-a9c (task wg913x453) of the round co-final-product-244: two passes, four agents, four transcripts; the scan: U/.check/co-final-product-244-report/scan244.txt (scan244.py, the scan of co-final-product-155's report unedited)",
+  "problem": "The process of the round, read from its four transcripts (183 Bash commands: 47 and 43 the fixers, 57 and 36 the confirmers). FOUND: the second fixer ran the round's line (tests/unit/test_fix_green_judge_request_effect.py with tests/lint whole: 1,810 tests, about seven and a half minutes) OUTSIDE THE QUEUE three times, by `uv run --no-sync python -B -m pytest` in the unit's worktree with no test_slot.py before it (once behind `&` at about 19:33, twice at about 19:41, one of the two an accidental second start that it stopped by its harness task id; none of its 43 commands names the queue); the two fixers removed their temp roots directly by `rm -rf` of the exact path with the size unsaid (the confirmers measured theirs, 642 MiB and 1,143 MiB, and queued them); the waits of three agents are loops on `ps -p` of a process id typed or read back from the agent's own file (reads alone: no signal was sent). NOT FOUND: a real claude program, docker, tmux, a kill or a signal to a process id, a `git clone --local` or a copied worktree (the second confirmer cloned with --no-hardlinks --no-checkout, the first made its tree by git init and a fetch), a removal by pattern, a git command that writes in the unit's worktree (the commits the scan's eye meets are in a scratch repository under the first fixer's temp root), a pytest line of a file or more outside the queue by the three other agents (their hits are waits that name a pytest log).",
+  "proposed_resolution": "For the machine paragraph's next reading and the fixers' notes: the fixer's own closing line (the round's line) is named in the round's text WITH the queue's call in front of it, as the confirmers' is, so that a fixer copies a line that already holds it; a temp root is queued for the bounded remover unless its size was measured under about 200 MiB in the same command; a wait on a line of one's own is on its exit file. Nothing of the unit moves: the line's figure (1797 passed, 13 skipped) was read again through the queue by the report."
  }
 ]

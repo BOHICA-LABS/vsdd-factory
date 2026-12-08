@@ -1,0 +1,74 @@
+[
+ {
+  "id": "ORCH-960",
+  "outcome": "fixed",
+  "what_was_done": "The remainder of ORCH-960, way (a), in next/plugins/vsdd-factory/py/vsdd/state/artifacts.py: tree_rels reads past an entry that cannot be asked whether it is a file (the answer Python 3.14 gives), and since the second pass it records a folder whose entries it read past; a whole-tree caller names that folder (vsdd validate exits 1 with one unreadable error, the folder alone); the reference probe answers absent; the allocator raises naming the folder. MEASURED BY THE REPORT through the real bin/vsdd under 3.11.17 and 3.14.10 (165 cells a tree an interpreter): the gate's part --only architecture with the holdout refused answers passed under 3.11 as under 3.14 (the ruling's own); every readable world and world B equal to the base under each interpreter. IT STANDS ONLY WITH THE FURTHER PASS: in three cells validate turns from exit 2 to exit 0 under 3.11 (co-final-product-202-C1-1 part (1)). THE FURTHER PASS co-final-product-202-r2 (two passes; reported by a fork on 2026-12-07): the whole tree is judged by what it holds and not by an order (validate names a refused folder whatever stands beside it, on every interpreter); a folder that cannot be LISTED (mode 0o000 or 0o111) is named once, alone, by the walk's own os.scandir loop; the allocator refuses only beside a refused folder under the kind's own folder; the report's plays found no cell in which a folder cannot be entered or listed and validate answers ok true, and no cell where the base's exit is not 0 and the unit's is 0 but the architecture part of the spec gate with a folder outside its own files refused, which answers under Python 3.11 to 3.13 what it answers under 3.14. THE WHOLE SUITE OF THE JOINED TREE 7c3b2e054e2ae09c8ef27e1ec6851514594b8c40 (co-final-product-202-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 20473, 'skipped': 53, 'xfailed': 6} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py::tree_rels, ::tree_problems, ::check_paths, ::next_id, ::_item_ids, ::_check_references; next/tests/unit/test_co_final_product_202_round.py; next/tests/unit/test_co_final_product_78_round.py"
+ },
+ {
+  "id": "co-final-product-202-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "Fixed by the further pass. Part (1): ::tree_problems compares sets (`set(rels) >= set(tree)`), so the whole tree is judged whatever the order of the walk; red first through the real bin/vsdd in the world with auth beside auth-service and the holdout at 0o444 (exit 0, ok true on the sealed unit under 3.11; exit 1 naming .factory/holdout after). Part (2), ruling (K1): no line of state/commits.py; a test pins the close's answer under the launcher's interpreter and the flush's page gained one sentence. THE REPORT MEASURED that the sentence holds under Python 3.11 to 3.13 only where no changed file stands in the refused folder: ORCH-1382, a row of its own. THE WHOLE SUITE OF THE JOINED TREE 7c3b2e054e2ae09c8ef27e1ec6851514594b8c40 (co-final-product-202-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 20473, 'skipped': 53, 'xfailed': 6} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py::tree_problems; rewrite/spec/topics/state-commits.md; next/tests/unit/test_co_final_product_202_round.py"
+ },
+ {
+  "id": "co-final-product-202-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "Fixed by the further pass (ruling (R5)): the docstring of test_a_walk_that_raises_with_no_folder_refused_rises_as_on_the_base says what was measured; no assertion moved. THE WHOLE SUITE OF THE JOINED TREE 7c3b2e054e2ae09c8ef27e1ec6851514594b8c40 (co-final-product-202-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 20473, 'skipped': 53, 'xfailed': 6} failed 0.",
+  "where": "next/tests/unit/test_co_final_product_78_round.py"
+ },
+ {
+  "id": "co-final-product-202-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "Fixed by the further pass (ruling (K2), way (i)): ::tree_rels walks with its own os.scandir loop and records once, named alone, a folder whose listing raises (any OSError but 'no such file' and 'not a directory'); validate exits 1 naming the folder at 0o000 and 0o111 under Python 3.11 and 3.14, for the main session and four walled callers (the report's walls play); the list in a readable tree is the base's (the report's play with links, a dangling link and a link loop: equal on the base, the sealed unit and the mark under both interpreters). THE WHOLE SUITE OF THE JOINED TREE 7c3b2e054e2ae09c8ef27e1ec6851514594b8c40 (co-final-product-202-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 20473, 'skipped': 53, 'xfailed': 6} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py::tree_rels"
+ },
+ {
+  "id": "co-final-product-202-C2-2",
+  "outcome": "fixed",
+  "what_was_done": "Fixed by the further pass as ruling (R3) reads to the letter: ::next_id and ::_item_ids refuse only for a refused folder that is an ancestor of, or lies inside, a fixed stem of the kind's glob (::_kind_stems, ::_refused_places): the holdout at 0o444 beside a readable contracts/1.01 answers BC-1.01.002 under both interpreters; contracts/1.01 at 0o444 refuses naming the folder. What the letter leaves wider than (R3)'s sense is co-final-product-202-r2-C2-1, a row of its own. THE WHOLE SUITE OF THE JOINED TREE 7c3b2e054e2ae09c8ef27e1ec6851514594b8c40 (co-final-product-202-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 20473, 'skipped': 53, 'xfailed': 6} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py::next_id, ::_item_ids, ::_kind_stems, ::_refused_places"
+ },
+ {
+  "id": "co-final-product-202-r2-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "Fixed by the further pass's second pass: ::_kind_stems cuts a glob's alternative at the last '/' before its first wildcard, never mid-segment; a refused .factory/stories/E-3 refuses story and epic again (red first; the report's grid: every cell in which a file of the kind could stand in the refused folder refuses, 249 of 249 under Python 3.14). THE WHOLE SUITE OF THE JOINED TREE 7c3b2e054e2ae09c8ef27e1ec6851514594b8c40 (co-final-product-202-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 20473, 'skipped': 53, 'xfailed': 6} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py::_kind_stems"
+ },
+ {
+  "id": "co-final-product-202-r2-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "Fixed by the further pass's second pass: a subfolder of a parent that can be listed and not entered is not recorded (its own stat is asked; the parent's entry stands for it): no name inside a refused folder is recorded. The report's walls play (nine worlds, five callers, validate, status, the gate and the close, both interpreters): validate's unreadable line names the refused folder alone in every cell. THE WHOLE SUITE OF THE JOINED TREE 7c3b2e054e2ae09c8ef27e1ec6851514594b8c40 (co-final-product-202-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 20473, 'skipped': 53, 'xfailed': 6} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py::tree_rels"
+ },
+ {
+  "id": "co-final-product-202-r2-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "Parts (1), (2) and (4) by the further pass's second pass (tests and rows for the listing's not-there clause, the guard around the entry's own ask, and the row for the listing error swallowed again). PART (3) BY A TESTS-ONLY REPAIR OF THE REPORT'S FORK: test_tree_rels_sorts_a_listing_before_it_walks_on (a listing stood in in reverse name order; no mode changed) and the row co-final-product-202-r2-listing-sort-out: red with the sort out, where every test stayed green before. THE WHOLE SUITE OF THE JOINED TREE 7c3b2e054e2ae09c8ef27e1ec6851514594b8c40 (co-final-product-202-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 20473, 'skipped': 53, 'xfailed': 6} failed 0.",
+  "where": "next/tests/unit/test_co_final_product_202_round.py; next/tests/unit/co_final_product_202_breaks.json"
+ },
+ {
+  "id": "co-final-product-202-r2-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "UNDER WAY (B) OF THE REPORT (the orchestrating session's to choose): left for the close-out with its rider and entered as a named limit at the unit's stacking. The second confirmer's entry, major by its label, off the path of ordinary use: the allocator refuses beside an unreadable folder under the kind's own folder even where no file of the kind can stand in it (the report's grid: 66 cells in 22 places of 2,898 under Python 3.14, 44 under 3.11; the base answered the right id there). It mints nothing over an unread file. Its resolution is measured with a stand-in (0 cells of the class; the unit's 51 tests green on it). Under way (A) this row is the third pass's. THE WHOLE SUITE OF THE JOINED TREE 7c3b2e054e2ae09c8ef27e1ec6851514594b8c40 (co-final-product-202-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 20473, 'skipped': 53, 'xfailed': 6} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py::_refused_places, ::_kind_stems"
+ },
+ {
+  "id": "ORCH-1291",
+  "outcome": "left-for-builder",
+  "what_was_done": "The base's own, found by the report: vsdd validate and vsdd status print a holdout file's path (validate its problems) to every caller. Not this unit's; a rider in for-leftovers/; a ruling first. THE WHOLE SUITE OF THE JOINED TREE 7c3b2e054e2ae09c8ef27e1ec6851514594b8c40 (co-final-product-202-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 20473, 'skipped': 53, 'xfailed': 6} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/cmd_validate.py; state/status_checks.py"
+ },
+ {
+  "id": "ORCH-1382",
+  "outcome": "left-for-builder",
+  "what_was_done": "Found by the report of the further pass (minor; the trunk's own in state/commits.py, the page's sentence the unit's): under Python 3.11 to 3.13 a close whose changed file stands in a state folder that can be listed and not entered answers 'flush failed unexpectedly: PermissionError' and commits nothing, base and unit alike; the page's new sentence says the checkpoint's record is committed. A rider for the round after co-final-product-154; a named limit under way (B). THE WHOLE SUITE OF THE JOINED TREE 7c3b2e054e2ae09c8ef27e1ec6851514594b8c40 (co-final-product-202-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 20473, 'skipped': 53, 'xfailed': 6} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/commits.py line 240; rewrite/spec/topics/state-commits.md"
+ },
+ {
+  "id": "ORCH-1383",
+  "outcome": "left-for-builder",
+  "what_was_done": "Found by the report of the further pass (minor; the trunk's own, equal on the base and the unit): under Python 3.11 to 3.13 vsdd status carries the spikes reader's PermissionError as two problems where the holdout, or holdout/evaluations, cannot be entered. A rider for the close-out. THE WHOLE SUITE OF THE JOINED TREE 7c3b2e054e2ae09c8ef27e1ec6851514594b8c40 (co-final-product-202-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 20473, 'skipped': 53, 'xfailed': 6} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/status_checks.py; next/plugins/vsdd-factory/py/vsdd/state/spikes.py"
+ }
+]
