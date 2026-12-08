@@ -8211,3 +8211,16 @@ co-final-product-284  hunk rewrite/spec/workflows/feature.md
 co-final-product-144  hunk next/tests/unit/co_final_product_15_breaks.json
 # B31 stands on status_origin.py::collect's call of origin_report (ORCH-1287 hands it the status object):
 co-final-product-144  hunk next/tests/unit/origin_report_breaks.json
+
+# The round co-final-product-285 (2026-12-07; a last round of the close-out, cut from the stack's top): what the record left to the close-out in product files and their tests: two method texts on the path of a real ingest and of a project with flags on, the copy reader of the launch record, the lint of the test plugins, and the entries their holders have freed.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+# BUT, RULED BESIDE A UNIT AT WORK (CLL_BESIDE): co-final-product-270: this round changes next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py in the lines its notes name and no other; whichever is joined second is replayed over the other. RULED BESIDE A UNIT AT WORK (CLL_BESIDE): co-final-product-284: this round changes next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py in the lines its notes name and no other; whichever is joined second is replayed over the other.
+co-final-product-285  own  rewrite/findings/outcomes/co-final-product-285*.json
+co-final-product-285  own  next/tests/workflows/feature_amendment.test.mjs
+co-final-product-285  own  next/tests/unit/test_co_final_product_285_round.py
+co-final-product-285  own  next/tests/unit/co_final_product_285_breaks.json
+co-final-product-285  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/done.py
+co-final-product-285  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py
+co-final-product-285  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/settle.py
+co-final-product-285  hunk next/plugins/vsdd-factory/py/vsdd/state/requests.py
+co-final-product-285  hunk next/plugins/vsdd-factory/py/vsdd/state/decisions.py

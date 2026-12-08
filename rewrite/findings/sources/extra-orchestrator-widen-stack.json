@@ -18745,5 +18745,15 @@
   "where": "the run wf_144c5516-e7a (task w49orvoju) of the pass co-final-product-233-r2: one pass, two agents, two transcripts (the scan: U/.check/co-final-product-233-r2-report/run-conduct/*.cmds.txt, 138 Bash commands: the fixer 61, the confirmer 77)",
   "problem": "THE RUN'S PROCESS, READ BY THE REPORT. Kept, by both agents: every pytest line of a file or more through the queue; every scratch tree an export by git archive under the agent's own temp root (the confirmer gave its export a git directory of its own there and checked it before each writing git command); no clone at all, no copy of a worktree, no signal, no docker, no tmux, no real claude (refusing stand-ins stood first on each PATH), no removal by pattern and no rm -rf (both temp roots were queued for the bounded remover); the three files that go back to the base were written back from the base's blobs by git show, as the ruling's added sentence says, and never edited. ONE SLIP: the confirmer wrote its first two notes files into the orchestrating session's scratchpad (a folder c233r2 there) before it made its temp root, then moved both under the root and removed the folder with rmdir: an agent's files belong under its own temp root from its first command. Nothing of the unit moved by it.",
   "proposed_resolution": "For the process record; nothing to build. The confirm step's text may say in its first line that the agent's temp root is made before anything is written."
+ },
+ {
+  "id": "ORCH-1497",
+  "origin": "the orchestrating session's ruling (U1-8) on the ingest scout's findings; left by the sweep's cut of round co-final-product-285 in its narrow form",
+  "severity": "minor",
+  "on_slice_path": true,
+  "packages": [],
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py (the packet of the `spec` decision an amendment run opens)",
+  "problem": "THE REMAINDER OF ORCH-1492, LEFT BY ROUND co-final-product-285 BECAUSE co-final-product-241 HOLDS THE PACKET'S FILE: by (U1-4) and (U1-8) of the orchestrating session's ruling of 23:48 on 2026-12-07, the packet of an amendment run says what the amendment changed, or, where the stages ran and the specification set is byte for byte what it was, its first line for the person says that the amendment changed nothing; and it says no `converged (clean)` over a specification nobody reviewed again (ORCH-1458's neighbour). Round 285 cures the run; the packet's words still read as for a first run.",
+  "proposed_resolution": "The packet's words of an amendment run, in the one round on state/surveys/packet.py behind co-final-product-241's stacking (with ORCH-1456, ORCH-1458 and ORCH-1461), on a base that holds round co-final-product-285; red first through the real checkpoint; a fork's report."
  }
 ]
