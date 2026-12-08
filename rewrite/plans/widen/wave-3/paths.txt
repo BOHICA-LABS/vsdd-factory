@@ -8093,3 +8093,26 @@ co-final-product-256  hunk rewrite/spec/rules/bash-git.md
 
 # co-final-product-267, one path line owed at the report (2026-12-07, written at 22:20 by the fork that took the round's report): the round's second pass re-anchored one more landed pin that ORCH-771's ruling moves, in next/tests/unit/test_fix_fast_route_child_stories.py (test_a_real_legs_closure_closes_and_reaches_the_changelog: its two assertions `named == []` before the frame's checkpoint now read `named == ["- Sample story (S-9.01)"]`, with seven docstring lines; a merged child takes its line before its frame closes; the after-checkpoint assertions stand); nobody else holds the file (holders_of.py at 22:18); unit.sh scope answers OUTSIDE for it until this line stands.
 co-final-product-267  hunk next/tests/unit/test_fix_fast_route_child_stories.py
+
+# The round co-final-product-278 (2026-12-07; a last round of the close-out, cut from the stack's top): what the record left to the close-out in product files and their tests: two method texts on the path of a real ingest and of a project with flags on, the copy reader of the launch record, the lint of the test plugins, and the entries their holders have freed.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+# BUT, RULED BESIDE A UNIT AT WORK (CLL_BESIDE): co-final-product-209: this round changes next/plugins/vsdd-factory/py/vsdd/state/surveys/ingest.py in the lines its notes name and no other; whichever is joined second is replayed over the other.
+co-final-product-278  own  rewrite/findings/outcomes/co-final-product-278*.json
+co-final-product-278  own  next/tests/unit/test_co_final_product_278_round.py
+co-final-product-278  own  next/tests/unit/co_final_product_278_breaks.json
+co-final-product-278  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/ingest.py
+co-final-product-278  hunk next/tests/unit/test_hub_state_route.py
+co-final-product-278  hunk rewrite/spec/topics/survey-at-a-hub.md
+co-final-product-278  hunk rewrite/spec/tables/routes.toml
+co-final-product-278  hunk next/plugins/vsdd-factory/skills/drive/SKILL.md
+
+# The round co-final-product-279 (2026-12-07; a last round of the close-out, cut from the stack's top): what the record left to the close-out in product files and their tests: two method texts on the path of a real ingest and of a project with flags on, the copy reader of the launch record, the lint of the test plugins, and the entries their holders have freed.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+co-final-product-279  own  rewrite/findings/outcomes/co-final-product-279*.json
+co-final-product-279  own  test
+co-final-product-279  own  next/tests/unit/test_co_final_product_279_round.py
+co-final-product-279  own  next/tests/unit/co_final_product_279_breaks.json
+co-final-product-279  hunk next/plugins/vsdd-factory/py/vsdd/hooks/shell.py
+co-final-product-279  hunk next/tests/hooks/test_shell.py
+co-final-product-279  hunk next/tests/unit/test_co_final_product_108_round.py
+co-final-product-279  hunk next/tests/unit/co_final_product_108_breaks.json
