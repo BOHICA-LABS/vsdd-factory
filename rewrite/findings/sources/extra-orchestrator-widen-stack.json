@@ -18779,5 +18779,41 @@
   "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/outcome.py::assess (the stuck branch: the decision's detail) and next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py (the packet of a blocked decision of the reason stuck)",
   "problem": "THE REMAINDER OF ORCH-1493, LEFT BY ROUND co-final-product-286 BECAUSE co-final-product-241 HOLDS THE VERY LINES: by (U2) of the orchestrating session's ruling of 23:48 on 2026-12-07 the net stays (two runs of one frame in a row with nothing owed in either and nothing between them open the frame's blocked decision) and its packet says in plain words what happened (the route named the frame twice and nothing was owed), not that the unit failed. Round 286 makes the count right; the packet of the net's decision still reads as for a unit that failed.",
   "proposed_resolution": "The plain sentence in the net's packet, behind co-final-product-241's stacking and round 286's: in the one round on state/surveys/packet.py if the sentence stands there, else in the frame's stuck branch; red first through the real survey and checkpoint; every other stuck packet byte for byte the base's."
+ },
+ {
+  "id": "ORCH-1500",
+  "origin": "the report of co-final-product-152-r3 by a fork of the orchestrating session, 2026-12-07 (its own plays on one export of the base 82a5a5f7 and one of the pass's last mark bcbd72e7: U/.check/co-final-product-152-r3-report/)",
+  "severity": "major",
+  "on_slice_path": false,
+  "packages": [
+   "S3"
+  ],
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/admission.py::_open_member_part (the guard around the question of the open wave and of the member's place: `except (ArtifactError, HubError)`); reached through state/hub.py::member_placed -> ::_story_repo -> state/artifacts.py::load_artifact (`path.read_text(encoding=\"utf-8\")` inside `except OSError` alone)",
+  "problem": "THE CLASS OF ORCH-1350 IS NOT CLOSED IN ONE MORE FORM, AND IT IS OF (N1)'s KIND (major by its class; off the path of ordinary use: no shipped writer writes a story file that is not UTF-8; a person's editor can). At a hub whose plan's open wave lists a story whose FILE HOLDS BYTES THAT ARE NOT UTF-8 (played in two forms: a byte 0xff in the frontmatter; the whole file written as UTF-16), every admission through state.admission.admit RAISES UnicodeDecodeError out of the admission on the pass's last mark, after the story's closure is written and before record_base and the worktree (no delivery.base, no delivery.branch, no worktree), where THE BASE ADMITS (admitted, delivery base and branch written, the worktree stands): three direct admissions a world (a story of a member the plan does not place, a story of the other member, the planned story admitted by plan): 12 cells a world, 24 in the two worlds, of 1,605 cells of the report's two plays (the other differing cells are the unit's own ruled answers in a control world and six cells of the plan record's own fault, where the base refuses too). The artifact reader hands a decode fault on as the interpreter raises it (ORCH-NNN2), the guard of the pass catches ArtifactError and HubError, and the fault is neither. The story survey of another story and the wave gate's fix stories answer alike on both trees in those worlds (the survey refuses `story_admitted: the story cannot be judged: 'utf-8' codec can't decode ...`; fix_units raises the same fault raw on both). By the ruling's (N1) this is a cell in which the base admitted and the mark raises and no ruling names it.",
+  "proposed_resolution": "The orchestrating session's word: (A) a further word for one short pass (r4/entry-r4-proposed-by-the-report.txt): the guard's classes are ruled as they stand (ArtifactError and HubError: the second pass's cure of co-final-product-152-r3-C1-1, where (N2) said ArtifactError alone) and gain the reader's decode fault (UnicodeDecodeError, by name, no wider class); red first through the real admission in the two forms; one row; or (C) the unit left out of 1.0 as (N1) says, with the named limit of ORCH-884 in the report's words (r3/named-limit-words-if-the-unit-is-left-out.txt) and round 141 cut on the trunk."
+ },
+ {
+  "id": "ORCH-1501",
+  "origin": "the report of co-final-product-152-r3 by a fork of the orchestrating session, 2026-12-07 (its own plays on one export of the base 82a5a5f7 and one of the pass's last mark bcbd72e7: U/.check/co-final-product-152-r3-report/)",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "S3"
+  ],
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py::load_artifact (lines 781 to 784 on the stack's top: `text = path.read_text(encoding=\"utf-8\")` under `except OSError`); the trunk's own, equal on the unit's base and mark",
+  "problem": "THE ARTIFACT READER LETS A DECODE FAULT OUT RAW (the trunk's own; minor: a person is told less than the reader's own sentence would tell). An artifact file that is not UTF-8 raises UnicodeDecodeError out of load_artifact, where a file that cannot be opened is said as `cannot read <path>: <cause>` (ArtifactError) and a frontmatter fault as `<path>: <cause>`. Every caller that guards ArtifactError therefore misses it. Measured on both trees at a hub: gates/fixstories.py::fix_units raises the fault raw out of the wave gate's fix-story step; the story survey refuses with `story_admitted: the story cannot be judged: 'utf-8' codec can't decode byte 0xff in position 22: invalid start byte`, which names no file. Not played: the validators, the route and the status over such a file.",
+  "proposed_resolution": "One clause in the reader: a decode fault is an ArtifactError that names the file (`cannot read <rel>: not UTF-8: <cause>`), so that every caller's guard and sentence serve it; red first through the reader and through one caller that prints the sentence (the story survey: the refusal names the file); a fork's report is not needed unless a wall's or a gate's answer moves (the report's taker of that round reads which callers print the sentence). Close-out; state/artifacts.py is co-final-product-202's hunk, stacked."
+ },
+ {
+  "id": "ORCH-1502",
+  "origin": "the report of co-final-product-152-r3 by a fork of the orchestrating session, 2026-12-07 (its own plays on one export of the base 82a5a5f7 and one of the pass's last mark bcbd72e7: U/.check/co-final-product-152-r3-report/)",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "process"
+  ],
+  "where": "the run wf_d3925bc8-16b (task w3kzjkrfu) of the pass co-final-product-152-r3: two passes, four agents, four transcripts (the scan: U/.check/co-final-product-152-r3-report/scan-run.txt)",
+  "problem": "PROCESS (minor; no unit file moved by it). 325 Bash commands (the first fixer 90, the first confirmer 93, the second fixer 67, the second confirmer 75). (1) THREE PYTEST LINES OF THE UNIT'S WHOLE TEST FILE OUTSIDE THE QUEUE, against the ruling's (N4): the first confirmer once (with nohup), the second confirmer twice; the run was launched at 18:35, before the confirm step's text was corrected. (2) The first fixer removed two environment folders under its own temp root with rm -rf, their size unsaid. (3) Thirteen until-loops waited on a process by a typed number or a number read from a file with `ps -p` (a read; no signal was sent). (4) THE SECOND FIXER RE-SERIALIZED THE UNIT'S TABLE OF BREAKS: thirteen em dashes of landed rows became \\u2014 escapes (39 bytes of 13 rows that are not the pass's): every such row is equal as JSON and the rows lint is green, but the bytes of rows the pass does not own moved. Not found: a real claude, docker, tmux, a clone with --local, a copied worktree, a signal, a removal by pattern.",
+  "proposed_resolution": "No row and no round. The fixer's and the confirmer's notes of the round workflow are cured since 22:22 for the queue and for typed numbers; one sentence may be added there: a table of breaks is written back with the escapes it had (ensure_ascii as the file stood), so that rows a pass does not own keep their bytes."
  }
 ]
