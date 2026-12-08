@@ -45,6 +45,7 @@ no sha.
 
 from __future__ import annotations
 
+import os
 from pathlib import Path
 
 #: The tree's own root: ``next/``, the folder that holds plugins/ and tests/.
@@ -138,3 +139,99 @@ def test_the_met_commit_is_read_from_the_git_head() -> None:
     assert "a `Read` of the project's `.git/HEAD`" in step, step
     assert "the ref it points at" in step, step
     assert SENTENCE in step, step
+
+
+def test_the_met_commit_names_the_packed_refs_and_worktree_fallbacks() -> None:
+    """The step names where ``<commit>`` stands when the ref the HEAD names
+    has no file of its own -- the ref's line in ``.git/packed-refs`` -- and
+    grounds the ``.git`` it reads in the product: the project directory's
+    ``.git`` is a folder (``vsdd init`` refuses a linked worktree), and where
+    ``.git`` is a file the step ends ``blocked``, kind ``environment``,
+    naming it. The step names no ``Read`` outside the project directory.
+
+    Measured under git 2.43.0 on 2026-12-07, in a scratch repository with its
+    own ``GIT_CONFIG_GLOBAL``: after a commit and ``git gc``,
+    ``.git/refs/heads/`` is empty and the sha stands only in
+    ``.git/packed-refs`` (``<sha> refs/heads/main``); a repository's
+    automatic gc packs refs the same way.
+
+    The former ``gitdir:`` routing is out on purpose (the check of
+    co-final-product-187-C2-1, 2026-12-07): it sent the architect to Reads
+    its own wall refuses -- the main checkout's ``.git`` paths classify
+    ``outside``, which walls.toml's architect row denies
+    (test_the_architects_read_across_the_pointer_meets_the_wall)."""
+    lines = _method().split("\n")
+    at = _line_starting_with(lines, "3. Read the base for what the request asks:")
+    step = lines[at]
+    assert "a `Read` of the project's `.git/HEAD`" in step, step
+    assert "the ref it points at" in step, step
+    assert "`.git/packed-refs`" in step, step
+    assert "`vsdd init` refuses a linked worktree" in step, step
+    assert "where `.git` is a file, end `blocked`, kind `environment`, naming it" in step, step
+    assert "gitdir" not in step, step
+    assert "the main repository's `.git`" not in step, step
+    assert SENTENCE in step, step
+
+
+def test_the_architects_read_across_the_pointer_meets_the_wall(tmp_path) -> None:
+    """The read-walls play of co-final-product-187-C2-1, so a later wording
+    cannot route the delta step outside the project directory again.
+
+    Fired in process on the base (2026-12-07, the read-walls rule alone) and
+    held here: at a project whose ``.git`` is a pointer file naming a main
+    checkout outside the project -- the state ``vsdd init`` refuses, a
+    ``.factory`` placed in a linked worktree by hand -- the architect's
+    ``Read`` of the named worktree's ``HEAD``, of the branch's ref file and
+    of ``packed-refs`` in the main checkout answers exit 10
+    ``read-walls/class_denied`` (the class is ``outside``, which walls.toml's
+    architect row denies); the main session reads the same paths (exit 0);
+    and the architect's read of the pointer file itself, inside the project,
+    answers exit 0. A path under /tmp classifies ``tmp``, not ``outside``,
+    so the played main checkout is a lexical spelling a real project's
+    pointer names, never made on disk."""
+    from tests.hooks import runner_helpers as helpers
+    from vsdd.hooks import registry
+
+    project = tmp_path / "factory-project"
+    (project / ".factory").mkdir(parents=True)
+    (project / ".factory" / "factory.toml").write_text("schema = 1\n", encoding="utf-8")
+    main = "/srv/cfp187-not-made"
+    pointer = main + "/.git/worktrees/factory-project"
+    (project / ".git").write_text(f"gitdir: {pointer}\n", encoding="utf-8")
+    row = next(entry for entry in registry.RULES if entry.id == "read-walls")
+
+    def read(path: str, agent: str | None) -> tuple[int, str, str]:
+        payload = {
+            "hook_event_name": "PreToolUse",
+            "tool_name": "Read",
+            "tool_input": {"file_path": path},
+            "agent_id": "agent-187",
+            "permission_mode": "default",
+            "session_id": "sess_cfp187",
+            "cwd": str(project),
+        }
+        if agent is None:
+            payload.pop("agent_id")
+        else:
+            payload["agent_type"] = agent
+        env = {
+            "VSDD_FACTORY_ROOT": str(project),
+            "VSDD_EVENTS_DIR": str(project / "events"),
+            "CLAUDE_PLUGIN_ROOT": str(helpers.PLUGIN),
+            "HOME": os.environ.get("HOME", str(tmp_path)),
+        }
+        return helpers.run_hook(payload, "gate", entries=(row,), env=env)
+
+    architect = "vsdd-factory:architect"
+    for path in (
+        f"{pointer}/HEAD",
+        f"{main}/.git/refs/heads/feat",
+        f"{main}/.git/packed-refs",
+    ):
+        code, _out, err = read(path, architect)
+        assert code == 10, err
+        assert "read-walls/class_denied" in err, err
+        code, _out, err = read(path, None)
+        assert code == 0, err
+    code, _out, err = read(str(project / ".git"), architect)
+    assert code == 0, err

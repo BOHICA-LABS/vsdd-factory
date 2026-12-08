@@ -61,9 +61,18 @@ UI_STEP3 = "3. Take one failing test"
 DATA_MIGRATION_STEP4 = "4. Take one failing test"
 PORT_TRANSLATION_STEP2 = "2. Translate the reference"
 #: The Do-not bullet of failing-tests.md that names where the interfaces
-#: supplement stands -- the form the repo-setup clause carries, read out of
-#: that line, never retyped (co-final-product-175-C1-1).
-FAILING_TESTS_DO_NOT = "- A red test asserts"
+#: supplement stands -- the registry's own path from the project directory,
+#: read out of that line, never retyped (co-final-product-175-C1-1;
+#: ORCH-1151 moved the landed assertion's `under the product directory`
+#: form here, the red-asserts bullet beside it staying byte for byte as the
+#: rows of lint/fix_method_riders_breaks.json anchor it).
+FAILING_TESTS_SUPPLEMENT_BULLET = "- The interfaces supplement stands at"
+
+#: The interfaces supplement's path from the project directory, as the
+#: supplements row of the registry gives it (measured on
+#: py/vsdd/policy/artifacts.toml on 2026-12-07: the row's glob is
+#: `.factory/specs/product/supplements/nfr.md, errors.md, interfaces.md`).
+REGISTRY_INTERFACES_PATH = ".factory/specs/product/supplements/interfaces.md"
 
 #: ORCH-723 part (2)'s sentence, byte for byte as tdd.md step 2 carries it
 #: in the ruled form (co-final-product-175 r2, ORCH-1149: the stub is not
@@ -85,13 +94,15 @@ MARKER_SENTENCE = "Drop the `VSDD-STUB` marker as a stub becomes real."
 
 #: ORCH-724 part (1)'s sentence, byte for byte as repo-setup.md step 2
 #: carries it (the supplement's path added in the close-out's follow-up
-#: round co-final-product-175-2, in failing-tests.md's own form).
+#: round co-final-product-175-2 in failing-tests.md's own form, named from
+#: the project directory as the registry's supplements row does since
+#: ORCH-1151: `.factory/specs/product/supplements/interfaces.md`).
 FIRST_SOURCE_SENTENCE = (
     "The first source file holds no behaviour: the package's own file with "
     "its docstring, or exactly the file the story's criterion names, with "
     "no module, function or behaviour that a contract states and no public "
-    "name the interfaces supplement (`supplements/interfaces.md` under the "
-    "product directory) does not give; the first test imports the package "
+    "name the interfaces supplement (`.factory/specs/product/supplements/"
+    "interfaces.md`) does not give; the first test imports the package "
     "and asserts nothing of its behaviour."
 )
 
@@ -205,14 +216,52 @@ def test_three_other_implement_methods_hold_the_ruled_sentence():
 
 def test_repo_setup_names_where_the_interfaces_supplement_stands():
     """The clause that bounds the public names gives the path of the
-    interfaces supplement, in failing-tests.md's own form: read out of that
-    file's Do-not bullet (never retyped here) and carried by repo-setup.md's
-    step-2 line (co-final-product-175-C1-1)."""
-    bullet = _folded_line(FAILING_TESTS_MD, FAILING_TESTS_DO_NOT)
-    found = re.search(r"`([^`]+)` under the product directory", bullet)
+    interfaces supplement from the project directory, as the registry's
+    supplements row does: read out of failing-tests.md's Do-not bullet
+    (never retyped here) and carried by repo-setup.md's step-2 line
+    (co-final-product-175-C1-1; ORCH-1151 moved the landed assertion's
+    former reading -- a pattern ending in 'under the product directory' --
+    to this project-directory form, the anchored red-asserts bullet beside
+    the new bullet staying byte for byte)."""
+    bullet = _folded_line(FAILING_TESTS_MD, FAILING_TESTS_SUPPLEMENT_BULLET)
+    found = re.search(r"stands at `([^`]+)`, from the project directory", bullet)
     assert found, bullet
+    assert found.group(1) == REGISTRY_INTERFACES_PATH, bullet
     folded = _folded_line(REPO_SETUP_MD, REPO_STEP2)
-    assert f"(`{found.group(1)}` under the product directory)" in folded, folded
+    assert f"(`{found.group(1)}`)" in folded, folded
+
+
+#: The Do-not bullet of the four implement methods after ORCH-1248: the
+#: base's bullet says its own bound and names the step that holds the ruled
+#: sentence (the step's number is the method's own: 2, 3, 4, 2).
+STUB_BULLET = (
+    "- Leave a `VSDD-STUB` marker behind, but for a stub of another "
+    "story's behaviour: step {n} stops there."
+)
+
+
+def test_the_marker_do_not_bullet_names_the_ruled_step():
+    """Each implement method's `Do not` bullet on the `VSDD-STUB` marker
+    says its own bound: for a stub of another story's behaviour, the step
+    that holds the ruled sentence stops there (ORCH-1248), so the bullet no
+    longer says both 'do not take out its marker' (the step's ruled
+    sentence) and an unbounded 'leave a marker behind'. The number the
+    bullet names is the number of the very step line that carries the ruled
+    sentence, read from the file, never assumed."""
+    for path, step_marker, ruled_step in (
+        (TDD_MD, TDD_STEP2, 2),
+        (UI_IMPLEMENTATION_MD, UI_STEP3, 3),
+        (DATA_MIGRATION_MD, DATA_MIGRATION_STEP4, 4),
+        (PORT_TRANSLATION_MD, PORT_TRANSLATION_STEP2, 2),
+    ):
+        step_line = _folded_line(path, step_marker)
+        assert STUB_SENTENCE in step_line, (path.name, ruled_step)
+        bullets = [
+            line
+            for line in path.read_text(encoding="utf-8").splitlines()
+            if line.startswith("- Leave a `VSDD-STUB` marker behind")
+        ]
+        assert bullets == [STUB_BULLET.format(n=ruled_step)], (path.name, bullets)
 
 
 #: The red commit the play starts from -- the tests step's own stub, this

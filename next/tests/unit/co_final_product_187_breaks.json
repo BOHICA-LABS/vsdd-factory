@@ -2,7 +2,7 @@
   {
     "id": "orch678-met-request-step-taken-out",
     "file": "next/plugins/vsdd-factory/methods/delta-analysis.md",
-    "old": "3. Read the base for what the request asks: when the tree already holds what the request asks, write no delta and end `blocked`, kind `environment`, with the reason, and the summary's first line, `nothing to change: the request is met at <commit>: <where>`, and the labelled way-out line after it in the summary: `vsdd decide blocked.feature descope`, then `vsdd cycle close`. `<commit>` comes from a `Read` of the project's `.git/HEAD` and of the ref it points at; `<where>` is the file and line that hold it.\n4. `Write` the fields as one JSON object to a new file under `/tmp`:",
+    "old": "3. Read the base for what the request asks: when the tree already holds what the request asks, write no delta and end `blocked`, kind `environment`, with the reason, and the summary's first line, `nothing to change: the request is met at <commit>: <where>`, and the labelled way-out line after it in the summary: `vsdd decide blocked.feature descope`, then `vsdd cycle close`. `<commit>` comes from a `Read` of the project's `.git/HEAD` and of the ref it points at; where that ref has no file of its own, its line in `.git/packed-refs`. The project directory's `.git` is a folder (`vsdd init` refuses a linked worktree); where `.git` is a file, end `blocked`, kind `environment`, naming it. `<where>` is the file and line that hold it.\n4. `Write` the fields as one JSON object to a new file under `/tmp`:",
     "new": "3. `Write` the fields as one JSON object to a new file under `/tmp`:",
     "tests": [
       "tests/unit/test_co_final_product_187_round.py::test_method_ends_blocked_when_the_request_is_already_met",
@@ -23,11 +23,32 @@
   {
     "id": "orch678-met-commit-source-taken-out",
     "file": "next/plugins/vsdd-factory/methods/delta-analysis.md",
-    "old": "`<commit>` comes from a `Read` of the project's `.git/HEAD` and of the ref it points at; `<where>` is the file and line that hold it.",
+    "old": "`<commit>` comes from a `Read` of the project's `.git/HEAD` and of the ref it points at; where that ref has no file of its own, its line in `.git/packed-refs`. The project directory's `.git` is a folder (`vsdd init` refuses a linked worktree); where `.git` is a file, end `blocked`, kind `environment`, naming it. `<where>` is the file and line that hold it.",
     "new": "`<commit>` the commit; `<where>` the file and line that hold it.",
     "tests": [
-      "tests/unit/test_co_final_product_187_round.py::test_the_met_commit_is_read_from_the_git_head"
+      "tests/unit/test_co_final_product_187_round.py::test_the_met_commit_is_read_from_the_git_head",
+      "tests/unit/test_co_final_product_187_round.py::test_the_met_commit_names_the_packed_refs_and_worktree_fallbacks"
     ],
     "why": "the commit's source leaves the method (ORCH-678, the check of 2026-12-07): the architect is sent to learn the base commit from vsdd read commands that print no sha, and its shell runs one vsdd call at a time"
+  },
+  {
+    "id": "orch187c2-commit-fallback-clauses-taken-out",
+    "file": "next/plugins/vsdd-factory/methods/delta-analysis.md",
+    "old": "; where that ref has no file of its own, its line in `.git/packed-refs`",
+    "new": "",
+    "tests": [
+      "tests/unit/test_co_final_product_187_round.py::test_the_met_commit_names_the_packed_refs_and_worktree_fallbacks"
+    ],
+    "why": "the packed-refs and linked-worktree fallbacks are taken out of delta-analysis.md step 3 (co-final-product-187-C2-1): the method names a Read of the ref file alone, which after a gc holds no file (the sha stands only in .git/packed-refs) and in a linked worktree the .git the method names is a file, so in either state the architect is left with no commit for the ruled sentence"
+  },
+  {
+    "id": "orch187c2-gitdir-routing-put-back",
+    "file": "next/plugins/vsdd-factory/methods/delta-analysis.md",
+    "old": "The project directory's `.git` is a folder (`vsdd init` refuses a linked worktree); where `.git` is a file, end `blocked`, kind `environment`, naming it.",
+    "new": "where `.git` is a file, the folder its `gitdir:` line names holds HEAD, and the refs stand in the main repository's `.git`",
+    "tests": [
+      "tests/unit/test_co_final_product_187_round.py::test_the_met_commit_names_the_packed_refs_and_worktree_fallbacks"
+    ],
+    "why": "the gitdir routing is put back into delta-analysis.md step 3 (co-final-product-187-C2-1, the check of 2026-12-07): the clause sends the architect to Reads its own wall refuses -- the main checkout's .git/worktrees/<n>/HEAD, the branch ref and packed-refs classify `outside`, which walls.toml's architect row denies, played in process (test_the_architects_read_across_the_pointer_meets_the_wall) -- so in the one state the clause is for the architect is left with no commit, and the lint holding the product's ground and the blocked stop goes red"
   }
 ]

@@ -13,7 +13,7 @@
   {
     "id": "cfp175-repo-setup-first-source-sentence-out",
     "file": "next/plugins/vsdd-factory/methods/repo-setup.md",
-    "old": " The first source file holds no behaviour: the package's own file with its docstring, or exactly the file the story's criterion names, with no module, function or behaviour that a contract states and no public name the interfaces supplement (`supplements/interfaces.md` under the product directory) does not give; the first test imports the package and asserts nothing of its behaviour.",
+    "old": " The first source file holds no behaviour: the package's own file with its docstring, or exactly the file the story's criterion names, with no module, function or behaviour that a contract states and no public name the interfaces supplement (`.factory/specs/product/supplements/interfaces.md`) does not give; the first test imports the package and asserts nothing of its behaviour.",
     "new": "",
     "tests": [
       "tests/unit/test_co_final_product_175_round.py::test_repo_setup_bounds_the_first_source_file",
@@ -35,7 +35,7 @@
   {
     "id": "cfp175-repo-setup-supplement-path-out",
     "file": "next/plugins/vsdd-factory/methods/repo-setup.md",
-    "old": " (`supplements/interfaces.md` under the product directory)",
+    "old": " (`.factory/specs/product/supplements/interfaces.md`)",
     "new": "",
     "tests": [
       "tests/unit/test_co_final_product_175_round.py::test_repo_setup_names_where_the_interfaces_supplement_stands",
@@ -102,5 +102,55 @@
       "tests/unit/test_co_final_product_175_round.py::test_tdd_says_another_storys_stub_stays_a_stub"
     ],
     "why": "The marker sentence and the ruled sentence are swapped in tdd.md step 2: the ruled sentence no longer stands directly behind the marker sentence, and the order assertion of the whole-sentence test goes red (co-final-product-175-r2-C1-1)"
+  },
+  {
+    "id": "cfp217-failing-tests-supplement-bullet-out",
+    "file": "next/plugins/vsdd-factory/methods/failing-tests.md",
+    "old": "- The interfaces supplement stands at `.factory/specs/product/supplements/interfaces.md`, from the project directory.",
+    "new": "",
+    "tests": [
+      "tests/unit/test_co_final_product_175_round.py::test_repo_setup_names_where_the_interfaces_supplement_stands"
+    ],
+    "why": "The Do-not bullet that names the interfaces supplement from the project directory is taken out of failing-tests.md (ORCH-1151): the path lint, which reads the registry's path out of that bullet, finds nothing and goes red, and the test-writer at a tests step is left to find the file by a search of its own"
+  },
+  {
+    "id": "cfp217-stub-bullet-bound-out-tdd",
+    "file": "next/plugins/vsdd-factory/methods/tdd.md",
+    "old": "- Leave a `VSDD-STUB` marker behind, but for a stub of another story's behaviour: step 2 stops there.",
+    "new": "- Leave a `VSDD-STUB` marker behind.",
+    "tests": [
+      "tests/unit/test_co_final_product_175_round.py::test_the_marker_do_not_bullet_names_the_ruled_step"
+    ],
+    "why": "The marker bullet's own bound is taken out of tdd.md (ORCH-1248): the bullet says an unbounded 'leave a marker behind' where the ruled sentence of its step 2 says of another story's stub that the marker is not taken out, so an implementer that weighs the bullet over the sentence takes the marker out and passes the green gate with the not-implemented body kept"
+  },
+  {
+    "id": "cfp217-stub-bullet-bound-out-ui-implementation",
+    "file": "next/plugins/vsdd-factory/methods/ui-implementation.md",
+    "old": "- Leave a `VSDD-STUB` marker behind, but for a stub of another story's behaviour: step 3 stops there.",
+    "new": "- Leave a `VSDD-STUB` marker behind.",
+    "tests": [
+      "tests/unit/test_co_final_product_175_round.py::test_the_marker_do_not_bullet_names_the_ruled_step"
+    ],
+    "why": "The marker bullet's own bound is taken out of ui-implementation.md (ORCH-1248): the bullet disagrees with the ruled sentence of its step 3, which says the marker is not taken out while the green gate does not pass"
+  },
+  {
+    "id": "cfp217-stub-bullet-bound-out-data-migration",
+    "file": "next/plugins/vsdd-factory/methods/data-migration.md",
+    "old": "- Leave a `VSDD-STUB` marker behind, but for a stub of another story's behaviour: step 4 stops there.",
+    "new": "- Leave a `VSDD-STUB` marker behind.",
+    "tests": [
+      "tests/unit/test_co_final_product_175_round.py::test_the_marker_do_not_bullet_names_the_ruled_step"
+    ],
+    "why": "The marker bullet's own bound is taken out of data-migration.md (ORCH-1248): the bullet disagrees with the ruled sentence of its step 4, which says the marker is not taken out while the green gate does not pass"
+  },
+  {
+    "id": "cfp217-stub-bullet-bound-out-port-translation",
+    "file": "next/plugins/vsdd-factory/methods/port-translation.md",
+    "old": "- Leave a `VSDD-STUB` marker behind, but for a stub of another story's behaviour: step 2 stops there.",
+    "new": "- Leave a `VSDD-STUB` marker behind.",
+    "tests": [
+      "tests/unit/test_co_final_product_175_round.py::test_the_marker_do_not_bullet_names_the_ruled_step"
+    ],
+    "why": "The marker bullet's own bound is taken out of port-translation.md (ORCH-1248): the bullet disagrees with the ruled sentence of its step 2, which says the marker is not taken out while the green gate does not pass"
   }
 ]

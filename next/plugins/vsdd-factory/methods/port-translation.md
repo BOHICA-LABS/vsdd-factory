@@ -21,7 +21,7 @@ Where a bypass pattern matches a line that is not a flag read, mark it `VSDD-NOT
 - Edit, skip, delete or re-freeze a test (enforced).
 - Change the reference or its fixtures.
 - Improve on the reference: the port equals it, nothing more.
-- Leave a `VSDD-STUB` marker behind.
+- Leave a `VSDD-STUB` marker behind, but for a stub of another story's behaviour: step 2 stops there.
 - Make a folder with `mkdir`, check something with an interpreter one-liner (`python -c`, `node -e`), or leave a scratch file in the worktree: a folder is made by writing a file into it, a quick check is a test run by the configured command, and a scratch file goes under the temporary directory.
 
 ## Finish

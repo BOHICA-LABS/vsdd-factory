@@ -4,7 +4,7 @@
 The `evolve` step of a `feature` run, for the product specification half of the change.
 
 ## Inputs
-The change request path; the delta it carries: the contracts changed and added, the modules. Use paths as given. An id becomes a path with `vsdd -C <project dir> path <id>`, which prints the path alone; run it as the whole command of its own Bash call, a path with a space in single quotes; a double-quoted argument is refused. A required input that is missing means `blocked`, not a substitute.
+The change request path; the delta it carries: the contracts changed and added, the modules. Use paths as given. An id becomes a path with `vsdd -C <project dir> path <id>`, which prints the path alone; run it as the whole command of its own Bash call, a path with a space in single quotes; a double-quoted argument is refused. A required input that is missing means `blocked`, not a substitute. A vsdd call that exits 2, or prints `ok: false` with an `error`, could not run: `blocked`, kind `environment`, with its output. It is never a pass. The plain `refs` call of step 1 that prints `refs: a record of the project's state cannot be read` is such a call.
 
 On an on-demand task the change request path is none; the change request is the task's words; the delta it carries is the contracts changed and added and the modules the task's words name, found by Glob under the Product spec directory line, else none.
 

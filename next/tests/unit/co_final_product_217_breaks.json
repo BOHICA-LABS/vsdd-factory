@@ -1,0 +1,42 @@
+[
+  {
+    "id": "orch738-contract-wins-out-tdd",
+    "file": "next/plugins/vsdd-factory/methods/tdd.md",
+    "old": " run the suite and see the frozen tests fail. Where a domain file and a contract disagree, the contract is what you follow.",
+    "new": " run the suite and see the frozen tests fail.",
+    "tests": [
+      "tests/unit/test_co_final_product_217_round.py::test_step_one_says_the_contract_is_what_you_follow"
+    ],
+    "why": "ORCH-738's sentence is taken out of tdd.md step 1: the implementer is handed the story and its contracts and never a domain file, and no line says which wins where a domain file and a contract disagree, so the reading is left to each implementer"
+  },
+  {
+    "id": "orch738-contract-wins-out-failing-tests",
+    "file": "next/plugins/vsdd-factory/methods/failing-tests.md",
+    "old": "1. Read the story, each `AC-<N>`, and its contract. Where a domain file and a contract disagree, the contract is what you follow.",
+    "new": "1. Read the story, each `AC-<N>`, and its contract.",
+    "tests": [
+      "tests/unit/test_co_final_product_217_round.py::test_step_one_says_the_contract_is_what_you_follow"
+    ],
+    "why": "ORCH-738's sentence is taken out of failing-tests.md step 1: the test-writer reads the story, each criterion and its contract, and no line says which wins where a domain file and a contract disagree"
+  },
+  {
+    "id": "orch738-contract-wins-out-decompose",
+    "file": "next/plugins/vsdd-factory/methods/decompose.md",
+    "old": " No contract in scope: `blocked`, kind `spec_gap`. Where a domain file and a contract disagree, the contract is what you follow.",
+    "new": " No contract in scope: `blocked`, kind `spec_gap`.",
+    "tests": [
+      "tests/unit/test_co_final_product_217_round.py::test_step_one_says_the_contract_is_what_you_follow"
+    ],
+    "why": "ORCH-738's sentence is taken out of decompose.md step 1: the planner is handed the specification's paths, the domain files among them, and no line says which wins where a domain file and a contract disagree"
+  },
+  {
+    "id": "orch1141-refs-call-could-not-run-out",
+    "file": "next/plugins/vsdd-factory/methods/spec-delta.md",
+    "old": "A required input that is missing means `blocked`, not a substitute. A vsdd call that exits 2, or prints `ok: false` with an `error`, could not run: `blocked`, kind `environment`, with its output. It is never a pass. The plain `refs` call of step 1 that prints `refs: a record of the project's state cannot be read` is such a call.",
+    "new": "A required input that is missing means `blocked`, not a substitute.",
+    "tests": [
+      "tests/unit/test_co_final_product_217_round.py::test_spec_delta_inputs_name_a_call_that_could_not_run"
+    ],
+    "why": "The sentence for a vsdd call that could not run leaves spec-delta.md's Inputs (ORCH-1141): the method runs `vsdd refs` first and says nothing of a call that exits 2 or prints ok:false with an error, so a damaged record that makes step 1 print 'a record of the project's state cannot be read' meets an agent whose method names no stop"
+  }
+]

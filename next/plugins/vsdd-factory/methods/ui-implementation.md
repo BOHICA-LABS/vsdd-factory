@@ -19,7 +19,7 @@ A command or glob missing from `factory.toml`: `blocked`, kind `environment`, na
 - Write outside `paths.source` and `paths.manifests` (enforced).
 - Add a component the project has.
 - Edit, skip, delete or re-freeze a test (enforced).
-- Leave a `VSDD-STUB` marker behind.
+- Leave a `VSDD-STUB` marker behind, but for a stub of another story's behaviour: step 3 stops there.
 - Change existing behaviour a test already pins.
 - Make a folder with `mkdir`, check something with an interpreter one-liner (`python -c`, `node -e`), or leave a scratch file in the worktree: a folder is made by writing a file into it, a quick check is a test run by the configured command, and a scratch file goes under the temporary directory.
 A frozen test that is wrong: stop, `blocked`, kind `other`, and list it in `test_defects` (`path`, `test`, `reason`); when none, `test_defects` is `[]`. A contract no code can satisfy: `blocked`, kind `spec_gap`.
