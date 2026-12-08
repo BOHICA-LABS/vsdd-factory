@@ -293,7 +293,7 @@ def runs_list(project, *, live: bool | None = None, workflow=None, subject=None)
         if subject is not None and record.get("subject", "") != subject:
             continue
         records.append(record)
-    records.sort(key=lambda record: (record.get("start", ""), record.get("id", "")))
+    records.sort(key=lambda record: (str(record.get("start", "") or ""), str(record.get("id", "") or "")))
     return records
 
 

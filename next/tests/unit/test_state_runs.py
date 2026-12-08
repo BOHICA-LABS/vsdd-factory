@@ -3,6 +3,8 @@ once; ended, unknown and foreign story refuse; the first end time stays."""
 
 from __future__ import annotations
 
+import json
+
 import pytest
 
 from .state_fixtures import make_project
@@ -71,6 +73,33 @@ def test_run_life_and_amendment(tmp_path):
     child = runs.run_open(root, workflow="story", cycle="product-1", session="s", parent=run["id"])
     assert child["parent"] == run["id"]
     assert runs.runs_list(root, subject="S-9.01") == []
+
+
+def test_runs_list_orders_a_start_that_is_no_string(tmp_path):
+    """A run record whose ``start`` a hand has damaged to a number or a
+    boolean is no run of any window (ORCH-974), but the store's own
+    listing still returns it: runs_list sorts on the stamps as text
+    (co-final-product-145-C1-1; the raw ``(record.get("start", ""),
+    record.get("id", ""))`` key raised TypeError beside such a record,
+    measured on the base c64fe477, 2026-12-07). The canonical records'
+    order is the one the base's sort gave them; where the damaged values
+    land as their text is str's own accident and is not pinned here.
+    """
+    root = make_project(tmp_path)
+    first = runs.run_open(root, workflow="survey", cycle="product-1", session="s1", now="2026-11-24T09:00:00Z")
+    second = runs.run_open(root, workflow="survey", cycle="product-1", session="s2", now="2026-11-24T10:00:00Z")
+    damaged_int = runs.run_open(root, workflow="survey", cycle="product-1", session="s3", now="2026-11-24T11:00:00Z")
+    damaged_bool = runs.run_open(root, workflow="survey", cycle="product-1", session="s4", now="2026-11-24T12:00:00Z")
+    for run_id, value in ((damaged_int["id"], 1), (damaged_bool["id"], True)):
+        path = runs.run_path(root, run_id)
+        record = json.loads(path.read_text(encoding="utf-8"))
+        record["start"] = value
+        path.write_text(json.dumps(record), encoding="utf-8")
+
+    listed = runs.runs_list(root)
+    ids = [record["id"] for record in listed]
+    assert set(ids) == {first["id"], second["id"], damaged_int["id"], damaged_bool["id"]}
+    assert ids.index(first["id"]) < ids.index(second["id"])
 
 
 def test_concurrent_admits_from_real_processes(tmp_path):

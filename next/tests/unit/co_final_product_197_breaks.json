@@ -2,8 +2,8 @@
  {
   "id": "co-final-product-197-run-order-random-suffix",
   "file": "next/plugins/vsdd-factory/py/vsdd/state/runs.py",
-  "old": "    records.sort(key=lambda record: (record.get(\"start\", \"\"), record.get(\"id\", \"\")))",
-  "new": "    records.sort(key=lambda record: (record.get(\"start\", \"\"), record.get(\"id\", \"\")), reverse=True)",
+  "old": "    records.sort(key=lambda record: (str(record.get(\"start\", \"\") or \"\"), str(record.get(\"id\", \"\") or \"\")))",
+  "new": "    records.sort(key=lambda record: (str(record.get(\"start\", \"\") or \"\"), str(record.get(\"id\", \"\") or \"\")), reverse=True)",
   "tests": [
    "tests/unit/test_co_final_product_197_round.py::test_runs_of_different_start_read_by_start"
   ],

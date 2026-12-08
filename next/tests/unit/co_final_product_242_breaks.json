@@ -1,0 +1,12 @@
+[
+ {
+  "id": "c242-145c1-1-raw-start-key-back",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/runs.py",
+  "old": "    records.sort(key=lambda record: (str(record.get(\"start\", \"\") or \"\"), str(record.get(\"id\", \"\") or \"\")))",
+  "new": "    records.sort(key=lambda record: (record.get(\"start\", \"\"), record.get(\"id\", \"\")))",
+  "tests": [
+   "tests/unit/test_state_runs.py::test_runs_list_orders_a_start_that_is_no_string"
+  ],
+  "why": "the raw key put back mixes a hand-damaged `start` (1, true) with the other records' string stamps and the listing raises TypeError again, so the test that asks runs_list for every record turns red"
+ }
+]
