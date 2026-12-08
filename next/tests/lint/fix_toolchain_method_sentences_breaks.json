@@ -91,5 +91,35 @@
    "tests/lint/test_fix_toolchain_method_sentences.py::TestWalkerTeachingSpan::test_placeholders_that_are_not_the_teaching_span_are_still_named"
   ],
   "why": "the whole-span comparison widened to a prefix of the teaching span: the lint fails, a span that carries the sentence's span as its prefix (`... && git push`, `... --force`, the trailing blank) passes for the teaching form (ORCH-674)"
+ },
+ {
+  "id": "cfp289-first-test-sentence-out",
+  "file": "next/plugins/vsdd-factory/methods/toolchain.md",
+  "old": " The first test shows only that the runner runs and reports: it imports the package and asserts no value a function returns; what the product must answer is the test-writer's, from a contract.",
+  "new": "",
+  "tests": [
+   "tests/lint/test_fix_toolchain_method_sentences.py::TestTheScoutsThreeSentences::test_step_3_the_first_test_pins_no_return_value"
+  ],
+  "why": "the first-test sentence taken out of step 3: the lint fails, the method again says nothing of what a first test may assert and the scout's stop can happen again (ORCH-1457)"
+ },
+ {
+  "id": "cfp289-red-gate-sentence-out",
+  "file": "next/plugins/vsdd-factory/methods/toolchain.md",
+  "old": "- A failed gate over the story's own file is the story's to cure: the builder lists the files its branch made (the names its branch changed against its base, by the git reads the Inputs grant) and rewrites its own failing test; product source is never changed to fit a test.\n",
+  "new": "",
+  "tests": [
+   "tests/lint/test_fix_toolchain_method_sentences.py::TestTheScoutsThreeSentences::test_finish_the_red_gate_over_the_story_s_own_file"
+  ],
+  "why": "the red-gate sentence taken out of ## Finish: the lint fails, a retried builder meets the story's own failing file unknown again and reaches for the product's source (ORCH-1457)"
+ },
+ {
+  "id": "cfp289-report-sentence-out",
+  "file": "next/plugins/vsdd-factory/methods/toolchain.md",
+  "old": " The report lists every test the command ran before the gate is run.",
+  "new": "",
+  "tests": [
+   "tests/lint/test_fix_toolchain_method_sentences.py::TestTheScoutsThreeSentences::test_step_4_the_report_lists_every_test_before_the_gate"
+  ],
+  "why": "the report sentence taken out of step 4: the lint fails, a gate can be handed a report that lists none of the tests that ran (ORCH-1457)"
  }
 ]

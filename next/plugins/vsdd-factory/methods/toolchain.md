@@ -9,8 +9,8 @@ The story path; the worktree path; the commands the story must make run and repo
 ## Steps
 1. Read the story and the commands it targets.
 2. Run each configured command and note which fails and why.
-3. Write the configuration in files of `paths.repo_config` and `paths.manifests`. Where the configured test command names a runner that does not exist, create it; where the project has no test file, create a first test; each a new file.
-4. Run the test command and read the report at the path `commands.test_report` names.
+3. Write the configuration in files of `paths.repo_config` and `paths.manifests`. Where the configured test command names a runner that does not exist, create it; where the project has no test file, create a first test; each a new file. The first test shows only that the runner runs and reports: it imports the package and asserts no value a function returns; what the product must answer is the test-writer's, from a contract.
+4. Run the test command and read the report at the path `commands.test_report` names. The report lists every test the command ran before the gate is run.
 5. Run the configured build, test, lint and format commands; they pass. Commit.
 A new dependency is named in `summary`.
 Never make a command pass by weakening it, unless the story says so.
@@ -27,6 +27,7 @@ A command or glob missing from `factory.toml`: `blocked`, kind `environment`, na
 - Run the closing command as given (`gate green`); again while it prints state `pending`.
 - If the call is moved to the background, run the same command again: it re-attaches to the job already running and is not a second copy; do not wait for or read the background task.
 - On `passed: false` act on `failures`, commit and run again, twice at most; return the last output.
+- A failed gate over the story's own file is the story's to cure: the builder lists the files its branch made (the names its branch changed against its base, by the git reads the Inputs grant) and rewrites its own failing test; product source is never changed to fit a test.
 
 ## Result
 `step` unchanged. `head` is the closing gate's `sha`; with no gate run, the worktree's commit. `gates` holds the last output of each gate command, unchanged, one entry a gate. `data` holds `test_defects`, `[]`. `files` goes in `summary`, at most 600 characters. A stop is `needs_spike` with `spike_request`, or `blocked` with a reason and a kind: `spec_gap` (the spec is wrong or silent), `environment` (a person must supply an input or a tool), `conflict`, else `other`.

@@ -47,6 +47,24 @@ SENTENCES = COMMAND_SENTENCE + " " + GIT_SENTENCE
 #: subcommand slot holds a placeholder, byte for byte as the home spells it.
 TEACHING_SPAN = "`git -C <worktree> <verb> ...`"
 
+#: co-final-product-289 (ORCH-1457): the three sentences the bare leg's
+#: scout stop bought, byte for byte as the method carries them. Each has
+#: a row of its own in the breaks table.
+FIRST_TEST_SENTENCE = (
+    "The first test shows only that the runner runs and reports: it imports"
+    " the package and asserts no value a function returns; what the product"
+    " must answer is the test-writer's, from a contract."
+)
+RED_GATE_SENTENCE = (
+    "A failed gate over the story's own file is the story's to cure: the"
+    " builder lists the files its branch made (the names its branch changed"
+    " against its base, by the git reads the Inputs grant) and rewrites its"
+    " own failing test; product source is never changed to fit a test."
+)
+REPORT_SENTENCE = (
+    "The report lists every test the command ran before the gate is run."
+)
+
 
 def _method_text(name: str = "toolchain") -> str:
     return (METHODS / f"{name}.md").read_text(encoding="utf-8")
@@ -271,6 +289,57 @@ class TestLintsPass(unittest.TestCase):
                 self.assertEqual(text.count(BULLET), 1, name)
                 bullets = do_not_bullets(text)
                 self.assertEqual(bullets[-1], BULLET, name)
+
+
+class TestTheScoutsThreeSentences(unittest.TestCase):
+    """co-final-product-289 (ORCH-1457): the method's three sentences. The
+    first test shows only that the runner runs and reports -- a first test
+    that pins what the code answers today freezes an inherited defect into
+    the suite, and a later bug fix then meets a base test that asserts the
+    opposite; a red gate over the story's own file is the story's to cure
+    (the retried builder writes its own failing test again; the product's
+    source is never changed to fit a test); the report lists every test the
+    command ran, before the gate is run. Each sentence stands where the
+    method speaks of its thing: the first test at step 3, the report at
+    step 4, the red gate in `## Finish` beside the failed-gate bullet."""
+
+    def test_step_3_the_first_test_pins_no_return_value(self):
+        step3 = next(
+            line
+            for line in _method_text().splitlines()
+            if line.startswith("3. ")
+        )
+        self.assertIn("create a first test", step3)
+        self.assertIn(FIRST_TEST_SENTENCE, step3)
+
+    def test_step_4_the_report_lists_every_test_before_the_gate(self):
+        step4 = next(
+            line
+            for line in _method_text().splitlines()
+            if line.startswith("4. ")
+        )
+        self.assertIn("`commands.test_report`", step4)
+        self.assertIn(REPORT_SENTENCE, step4)
+
+    def test_finish_the_red_gate_over_the_story_s_own_file(self):
+        finish = _method_text().split("## Finish", 1)[1].split("## Result", 1)[0]
+        seen_failed_gate = False
+        for line in finish.splitlines():
+            if "passed: false" in line:
+                seen_failed_gate = True
+            if RED_GATE_SENTENCE in line:
+                self.assertTrue(
+                    seen_failed_gate,
+                    "the red-gate sentence stands before the failed-gate bullet",
+                )
+        self.assertIn(RED_GATE_SENTENCE, finish)
+        self.assertTrue(seen_failed_gate)
+
+    def test_each_sentence_stands_exactly_once(self):
+        text = _method_text()
+        for sentence in (FIRST_TEST_SENTENCE, RED_GATE_SENTENCE, REPORT_SENTENCE):
+            with self.subTest(sentence=sentence[:40]):
+                self.assertEqual(text.count(sentence), 1)
 
 
 class TestTheRoundBreaksTable(unittest.TestCase):

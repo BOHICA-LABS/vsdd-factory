@@ -1,0 +1,8 @@
+[
+ {
+  "id": "co-final-product-289-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "Under the ruling of 01:31 on 2026-12-08 ((Z1),(Z2)): the ## Finish bullet's clause 'a failing test of the base is named in `test_defects`;' is struck, with its one blank and its semicolon, so the bullet is '- ' and the sentence (T1) quotes, word for word with 'failed' ratified. The test's constant RED_GATE_SENTENCE was brought level with the sentence as it then stands (first changed, so the named test and the once-count test read red on the method as it stood; then the clause was struck and both read green), and row cfp289-red-gate-sentence-out had its `old` re-anchored to the bullet's line as it then stands, with its line feed; its id, `new`, `why` and `tests` stand. Nothing else moved: ## Result byte for byte, no other sentence, no other constant, test or row, story.js untouched, no page of rewrite/spec moved.",
+  "where": "next/plugins/vsdd-factory/methods/toolchain.md (## Finish bullet); test next/tests/lint/test_fix_toolchain_method_sentences.py::TestTheScoutsThreeSentences::test_finish_the_red_gate_over_the_story_s_own_file and ::test_each_sentence_stands_exactly_once (constant RED_GATE_SENTENCE); row next/tests/lint/fix_toolchain_method_sentences_breaks.json cfp289-red-gate-sentence-out (breaks tool: 12/12 held)"
+ }
+]
