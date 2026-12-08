@@ -19,7 +19,10 @@ def test_delivered_holds_the_descoped_guard():
     story as delivered and a hub releases the member that shipped nothing.
     A recorded merge wins — the sha beside the mark is delivered, by the
     one definition of ORCH-1450 — and a closure without the mark is
-    delivered as on the base."""
+    delivered as on the base. Each of the fourteen keys a shipped writer
+    leaves in a delivery that was not merged (ORCH-1576), alone beside the
+    mark, is no recorded merge either, and beside ``merged_sha`` each is
+    delivered."""
     from vsdd.gates.release import _delivered
 
     # the base's arms, without the mark
@@ -38,3 +41,27 @@ def test_delivered_holds_the_descoped_guard():
                        "delivery": {"merged_sha": SHA}})
     # an open, undelivered closure is no delivered story, as on the base
     assert not _delivered({"state": "open", "position": "ready"})
+    # ORCH-1576: the fourteen keys of a delivery whose pull request stood
+    # open (test_co_final_product_267_round's whole shape), each alone beside
+    # the mark, hold no recorded merge
+    link = "https://example.invalid/acme/tally/pull/12"
+    whole = {"state": "awaiting_merge", "pr": link, "head": "e" * 40,
+             "pushed": "e" * 40, "patch_id": "f" * 40,
+             "dependencies": ["pyproject.toml: requests==2.32.0"],
+             "detail": "the pull request waits for its checks",
+             "needs_person": "configured", "run": "run-1",
+             "at": "2026-12-08T01:00:00Z", "branch": "vsdd/c-1/S-1.01",
+             "base": "0abc123",
+             "rebased": {"from": "d" * 40, "to": "e" * 40, "built": True},
+             "hand_commits": [{"commit": "c" * 40, "author": "A Person"}]}
+    assert len(whole) == 14 and all(whole.values())
+    mark = "blocked.S-1.01@c-1"
+    for key, value in whole.items():
+        assert not _delivered({"descoped": mark, "state": "closed",
+                               "delivery": {key: value}}), key
+        assert _delivered({"descoped": mark, "state": "closed",
+                           "delivery": {key: value, "merged_sha": SHA}}), key
+    # each of the mark's shipped forms with the whole delivery: no merge
+    for mark in ("blocked.S-1.01@c-1", "merge.S-1.01@c-1"):
+        assert not _delivered({"state": "closed", "descoped": mark,
+                               "delivery": dict(whole)}), mark

@@ -792,8 +792,13 @@ def _is_hub(rel: Rel) -> bool:
 
 def hub_members(root, cycle: str) -> list[str]:
     """The members a hub release releases (P4): those with a delivered story
-    in the cycle, in the order the stories' ``depends_on`` gives — a member
-    enters at its first story, after the members its stories depend on."""
+    in the cycle. A member waits on another where one of its delivered
+    stories depends on a delivered story of that other member, and members
+    that wait on each other, directly or through other members, are one
+    ring: the first member in the closures' order whose ring waits on no
+    unlaid member outside it is taken, its whole ring is laid at once, in
+    the closures' order, and the reading starts again from the front
+    (ORCH-1577)."""
     from ..hub import is_hub, names
     from ..state.artifacts import ArtifactError, load_artifact
     from ..state.cycles import closures_list
@@ -812,6 +817,7 @@ def hub_members(root, cycle: str) -> list[str]:
     known = set(names(config))
     order: list[str] = []
     deps: dict[str, list[str]] = {}
+    story_members: dict[str, str] = {}
     for closure in closures_list(root_of(root), cycle):
         if str(closure.get("workflow", "")) != "story" or not _delivered(closure):
             continue
@@ -823,29 +829,64 @@ def hub_members(root, cycle: str) -> list[str]:
         except (ArtifactError, OSError, ValueError):
             continue
         name = str(meta.get("repo", "") or "")
-        if name not in known or name in deps:
+        if name not in known:
             continue
-        deps[name] = []
+        if name not in deps:
+            deps[name] = []
+            order.append(name)
+        # every delivered story of a member is read for its dependencies,
+        # each id mapped to the member its own repo names (ORCH-1577)
+        story_members[story] = name
         for dep in PL.depend_ids(dict(meta)):
             deps[name].append(str(dep))
-        order.append(name)
-    # the members in dependency order: a member whose stories are depended on
-    # by none still follows the members its own stories depend on
-    placed: list[str] = []
-    remaining = list(order)
-    story_members: dict[str, str] = {}
+    # The order, stated once (ORCH-1577's ruling): a member waits on another
+    # member where one of its delivered stories depends on a delivered story
+    # of that other member — a story of the member itself, a story not
+    # delivered in the cycle, a story whose ``repo`` names no member and an
+    # unknown id are no waiting. Members that wait on each other, directly
+    # or through other members, are one ring; a member in no ring is a ring
+    # of its own. The first member in the closures' order that is not yet
+    # laid and whose ring waits on no unlaid member outside it is taken, its
+    # whole ring is laid at once, in the closures' order, and the reading
+    # starts again from the front, until every member is laid.
+    waiting: dict[str, set[str]] = {}
     for name in order:
-        story_members[name] = name
-    while remaining:
-        progressed = False
-        for name in list(remaining):
-            waiting = [story_members.get(dep, dep) for dep in deps.get(name, [])]
-            if all(dep in placed or dep not in order for dep in waiting):
-                placed.append(name)
-                remaining.remove(name)
-                progressed = True
-        if not progressed:  # a dependency cycle: the file order stands
-            placed.extend(remaining)
+        holder: set[str] = set()
+        for dep in deps.get(name, []):
+            other = story_members.get(dep, "")
+            if other and other != name:
+                holder.add(other)
+        waiting[name] = holder
+    reach: dict[str, set[str]] = {}
+    for name in order:
+        seen: set[str] = set()
+        frontier = [name]
+        while frontier:
+            for nxt in waiting[frontier.pop()]:
+                if nxt not in seen:
+                    seen.add(nxt)
+                    frontier.append(nxt)
+        reach[name] = seen
+    rings: dict[str, set[str]] = {}
+    for name in order:
+        ring = {name}
+        ring.update(other for other in order
+                    if other in reach[name] and name in reach[other])
+        rings[name] = ring
+    placed: list[str] = []
+    laid: set[str] = set()
+    # each pass lays at least one ring (the rings' waiting has no cycle of
+    # its own), so len(order) passes are enough and the reading ends by its
+    # own making (co-final-product-308-r3-C1-3)
+    for _ in order:
+        for name in order:
+            if name in laid:
+                continue
+            ring = rings[name]
+            if any(waiting[m] - ring - laid for m in ring):
+                continue
+            placed.extend(m for m in order if m in ring)
+            laid.update(ring)
             break
     return placed
 

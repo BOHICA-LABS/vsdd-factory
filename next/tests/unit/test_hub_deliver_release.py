@@ -20,10 +20,11 @@ def _release(hub, run_id, tmp):
                 tmp=tmp, key="release")
 
 
-def _prepared(tmp_path, *, broken: str = ""):
+def _prepared(tmp_path, *, broken: str = "", members=None, extra_stories=()):
     """The hub of ``release_hub``, with a run of its cycle opened beside it
     by the caller (the pair of RESOLUTIONS-hub.md P11, WR-hub-deliver-9)."""
-    hub, cycle = release_hub(tmp_path, broken=broken)
+    hub, cycle = release_hub(tmp_path, broken=broken, members=members,
+                             extra_stories=extra_stories)
     return hub, cycle, _release_run(hub, cycle)
 
 
@@ -50,6 +51,10 @@ def test_hub_releases_the_members_in_order(tmp_path):
     # the words: each member's, `<name>-<value>` joined by one space (P3)
     assert "api-" in answer["version"] and "web-" in answer["version"]
     assert answer["version"].count(" ") == 1
+    # the order a dependency gives (ORCH-1577): web's delivered story names
+    # api's in its ``depends_on``, so api's word stands first
+    assert answer["version"].split("-", 1)[0] == "api", answer
+    assert answer["tag"].split("-", 1)[0] == "api", answer
     closure = _closure(hub, "c-1")
     release = closure.get("release") or {}
     # each member's keys under release.repos.<name>, done written by its
@@ -69,6 +74,104 @@ def test_hub_releases_the_members_in_order(tmp_path):
     assert code == 0, (out, err)
     again = json.loads(out)
     assert again["ok"] is True and again["state"] == "published", again
+
+
+def test_the_members_are_released_in_the_order_their_stories_depend_on(tmp_path):
+    """ORCH-1577, through a real hub release: the members' order follows the
+    ``depends_on`` of their delivered stories, not the order of the story
+    closures. api's delivered story is closed first and is made to depend on
+    web's (web's own dependency on api's, the fixture's, is lifted, so the
+    order the release gives is that dependency's alone): web is released
+    first — the answer's ``version`` and ``tag`` words and the members'
+    ``done`` under ``release.repos`` give the second member first. The
+    released members are the base's: only their order moved."""
+    hub, cycle, run_id = _prepared(tmp_path)
+    from vsdd.gates import release as RL
+    from vsdd.state.artifacts import path_for
+
+    for story, member, added in (("S-1.01", "api", "depends_on: [S-2.01]"),
+                                 ("S-2.01", "web", "")):
+        hit = path_for(story)
+        assert hit is not None, story
+        path = hub / hit[1]
+        text = path.read_text(encoding="utf-8")
+        if added:
+            text = text.replace(f"repo: {member}", f"repo: {member}\n{added}", 1)
+        else:
+            text = text.replace("depends_on: [S-1.01]\n", "", 1)
+        path.write_text(text, encoding="utf-8")
+    assert RL.hub_members(hub, cycle) == ["web", "api"], RL.hub_members(hub, cycle)
+    code, out, err = _release(hub, run_id, tmp_path)
+    assert code == 0, (out, err)
+    answer = json.loads(out)
+    assert answer["ok"] is True and answer["state"] == "published", answer
+    # the second member first: web's word, then api's
+    words = answer["version"].split()
+    assert [word.split("-", 1)[0] for word in words] == ["web", "api"], answer
+    words = answer["tag"].split()
+    assert [word.split("-", 1)[0] for word in words] == ["web", "api"], answer
+    release = _closure(hub, cycle).get("release") or {}
+    repos = release.get("repos") or {}
+    # the set of the members released is the base's, both done: only the
+    # order moved
+    assert set(repos) == {"api", "web"}, release
+    assert list(repos) == ["web", "api"], release
+    for name in ("api", "web"):
+        done = repos[name].get("done") or {}
+        assert done.get("version") and done.get("tag"), (name, repos)
+
+
+def test_a_hub_of_three_releases_the_ring_together_and_the_member_behind_it_last(tmp_path):
+    """ORCH-1577's ruling, a real hub release of three members: api's second
+    delivered story stands on api's own first (a story of the member itself
+    is no waiting), api's first stands on docs's, and web and docs stand on
+    each other — one ring of web and docs. The ring is released together, in
+    the closures' order, and api, whose story waits on docs's, follows it:
+    web, docs, api in the answer's ``version`` and ``tag`` words and in the
+    ``done`` stamps under ``release.repos``, where the mark e3dcfacd and the
+    base release api first."""
+    hub, cycle, run_id = _prepared(
+        tmp_path,
+        members=((1, "api"), (2, "web"), (3, "docs")),
+        extra_stories=(("S-1.02", "api", ["S-1.01"]),))
+    from vsdd.state.artifacts import path_for
+
+    # the world's ties: api's first story on docs's, web's on docs's, docs's
+    # on web's (web's dependency on api's, the fixture's, is lifted)
+    for story, member_name, added, lifted in (
+            ("S-1.01", "api", "depends_on: [S-3.01]", ""),
+            ("S-2.01", "web", "depends_on: [S-3.01]", "depends_on: [S-1.01]\n"),
+            ("S-3.01", "docs", "depends_on: [S-2.01]", "")):
+        hit = path_for(story)
+        assert hit is not None, story
+        path = hub / hit[1]
+        text = path.read_text(encoding="utf-8")
+        if lifted:
+            text = text.replace(lifted, "", 1)
+        if added:
+            text = text.replace(f"repo: {member_name}",
+                                f"repo: {member_name}\n{added}", 1)
+        path.write_text(text, encoding="utf-8")
+    from vsdd.gates import release as RL
+
+    assert RL.hub_members(hub, cycle) == ["web", "docs", "api"], \
+        RL.hub_members(hub, cycle)
+    code, out, err = _release(hub, run_id, tmp_path)
+    assert code == 0, (out, err)
+    answer = json.loads(out)
+    assert answer["ok"] is True and answer["state"] == "published", answer
+    words = answer["version"].split()
+    assert [word.split("-", 1)[0] for word in words] == ["web", "docs", "api"], \
+        answer
+    words = answer["tag"].split()
+    assert [word.split("-", 1)[0] for word in words] == ["web", "docs", "api"], \
+        answer
+    release = _closure(hub, cycle).get("release") or {}
+    repos = release.get("repos") or {}
+    assert list(repos) == ["web", "docs", "api"], release
+    for name in ("api", "web", "docs"):
+        done = repos[name].get("done") or {}
+        assert done.get("version") and done.get("tag"), (name, repos)
 
 
 def test_a_failing_member_ends_the_call_top_level_absent(tmp_path):
@@ -452,6 +555,80 @@ def test_a_member_whose_only_story_was_descoped_is_not_released(tmp_path):
     assert api_log.exists(), api_log
     assert "- The delivered story (S-1.01)" in api_log.read_text(encoding="utf-8")
     assert "S-2.01" not in api_log.read_text(encoding="utf-8")
+
+
+def test_a_member_descoped_with_a_whole_unmerged_delivery_is_not_released(tmp_path):
+    """ORCH-1576, beside ``test_a_member_whose_only_story_was_descoped_``:
+    web's only story is descoped the way the survey's descope leaves a story
+    whose pull request stood open — the closure closed with the mark, its
+    delivery holding every key a shipped writer leaves but ``merged_sha``
+    (the fourteen of ``test_co_final_product_267_round``'s
+    ``test_a_descoped_story_whose_pull_request_stood_open_``, each of the
+    shipped states ``awaiting_merge`` and ``merged``, the mark as
+    ``blocked.<story>@<cycle>`` and as ``merge.<story>@<cycle>``). A guard
+    that reads any of those keys as a recorded merge releases, tags and
+    gives a change log to a member that shipped nothing; the release answers
+    api alone, as on the base."""
+    from tests.unit.hub_run_project import _git
+    from vsdd.delivery import checks, governed
+    from vsdd.gates import release as RL
+    from vsdd.state.cycles import closure_update
+    from vsdd.state.hub import site
+
+    link = "https://example.invalid/acme/tally/pull/13"
+    states = (governed.AWAITING_MERGE, checks.MERGED)
+    assert len(set(states)) == 2
+    for state in states:
+        for mark_kind in ("blocked", "merge"):
+            world = tmp_path / f"{state}-{mark_kind}"
+            hub, cycle = release_hub(world)
+            run_id = _release_run(hub, cycle)
+            # the whole shape the shipped writers leave in a delivery that
+            # was not merged: fourteen keys, all truthy, no merged_sha
+            whole = {"state": state, "pr": link, "head": "e" * 40,
+                     "pushed": "e" * 40, "patch_id": "f" * 40,
+                     "dependencies": ["pyproject.toml: requests==2.32.0"],
+                     "detail": "the pull request waits for its checks",
+                     "needs_person": "configured", "run": "run-1",
+                     "at": "2026-12-08T01:00:00Z", "branch": "vsdd/c-1/S-2.01",
+                     "base": "0abc123",
+                     "rebased": {"from": "d" * 40, "to": "e" * 40, "built": True},
+                     "hand_commits": [{"commit": "c" * 40, "author": "A Person"}]}
+            assert len(whole) == 14 and all(whole.values())
+            assert "merged_sha" not in whole
+            mark = f"{mark_kind}.S-2.01@{cycle}"
+
+            def descope(record, _keys=whole, _mark=mark):
+                # the delivery record replaced, not updated: the fixture's
+                # merge (its merged_sha) is gone — the record is exactly the
+                # fourteen keys the shipped writers leave without a merge
+                record["delivery"] = dict(_keys)
+                record["state"] = "closed"
+                record["closed"] = "2026-12-08T01:00:00Z"
+                record["descoped"] = _mark
+
+            closure_update(hub, cycle, "story", "S-2.01", descope)
+            assert RL.hub_members(hub, cycle) == ["api"], (
+                state, mark_kind, RL.hub_members(hub, cycle))
+            code, out, err = _release(hub, run_id, tmp_path)
+            assert code == 0, (state, mark_kind, out, err)
+            answer = json.loads(out)
+            assert answer["ok"] is True and answer["state"] == "published", (
+                state, mark_kind, answer)
+            assert "web-" not in answer["version"], (state, mark_kind, answer)
+            assert "web-" not in answer["tag"], (state, mark_kind, answer)
+            release = _closure(hub, cycle).get("release") or {}
+            assert set(release.get("repos") or {}) == {"api"}, (
+                state, mark_kind, release)
+            web = site(hub, "web")
+            assert _git(web.git, "tag").stdout.strip() == ""
+            assert not (web.git / "CHANGELOG.md").exists()
+            # the member with a delivered story is released as on the base
+            api_log = site(hub, "api").git / "CHANGELOG.md"
+            assert api_log.exists(), api_log
+            assert "- The delivered story (S-1.01)" in api_log.read_text(
+                encoding="utf-8")
+            assert "S-2.01" not in api_log.read_text(encoding="utf-8")
 
 
 def test_with_every_members_story_descoped_the_remedy_is_answered(tmp_path):

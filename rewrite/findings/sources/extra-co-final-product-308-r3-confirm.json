@@ -1,0 +1,42 @@
+[
+  {
+    "id": "co-final-product-308-r3-C1-1",
+    "origin": "co-final-product-308-r3, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/commands/release.md",
+    "problem": "Made by this pass, in the words (R4) ruled. The hub paragraph's last clause, 'So the members stand in the closures' order (the order of the closure records' names) wherever that order keeps every dependency between groups', is false where a group does not stand together in the closures' order. World: members a, b, c in the closures' order, a's story on c's, c's on a's, b on nothing. The closures' order a, b, c keeps every dependency between groups (there is none), but the release order is a, c, b. Over every graph of one to four members, the clause's condition holds in 2,372 of 4,165 graphs, and in 264 of them the answer is not the closures' order. Read against two more worlds of the confirmer's own, every other clause of the new sentence and of the sentence before it holds: a on b gives b, a; a and b on each other with c on a gives a, b, c; a member with three stories, each on the one before, holds nothing back.",
+    "proposed_resolution": "In rewrite/spec/commands/release.md, the hub paragraph, change the clause to: 'So the members stand in the closures' order (the order of the closure records' names) wherever that order keeps every dependency between groups and holds every group together.' Measured with the same count: 0 of the 2,108 graphs where both hold differ. Then the spec lint must read 0 problems, and the page grows by about 30 bytes from 13,051 (the limit is 16,384). Words alone; no test reads the sentence.",
+    "packages": ["G2"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-308-r3-C1-2",
+    "origin": "co-final-product-308-r3, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_co_final_product_308_round.py",
+    "problem": "Tests alone. Where nothing else decides, the order is the closures' order, and no named world holds that. Every test world gives the hub's member list (names(config)) in the closures' order: the stubbed worlds, the real hubs of release_hub, and the property's m1..m4, which are named, listed and closed in one order. Measured by breaking the export of the mark and running the round file and the hub file's three order tests through the queue. (1) The ring's members laid in the manifest's order (`placed.extend(m for m in names(config) if m in ring and m not in laid)`): 20 passed. The confirmer's play has it differ in 69,500 of 98,304 graphs whose manifest is reversed against the closures. (2) The reading in the manifest's order (`for name in [m for m in names(config) if m in order]:`): 20 passed. It differs in 9,337 of those graphs, worlds with no dependency between members among them: there the base's order moves, which (R7) forbids. (3) The ready ring chosen by its LAST member in place of its first (`if name != max(ring, key=order.index): continue` before the readiness question): only test_the_order_over_every_graph_of_one_to_four_members turns red, no named world does.",
+    "proposed_resolution": "In next/tests/unit/test_co_final_product_308_round.py, add three worlds through _stub_hub, each with its answer said. (a) The manifest is [web, api], the closures are api's S-1.01 then web's S-2.01, and there is no dependency: the answer is api, web; under break (2) it is web, api. (b) The same manifest and closures, with api's and web's stories each on the other: api, web; under break (1) web, api. (c) Members a, b, c in the closures' order, a's story on c's, c's on a's, b on nothing: a, c, b; under break (3) b, a, c. All three were measured in the confirmer's play. Also give the property the manifest reversed against the closures for one of its passes. Add rows B10 to B12 to next/tests/unit/co_final_product_308_breaks.json with the three breaks above, each red by its world's own assertion.",
+    "packages": ["tests", "G2"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-308-r3-C1-3",
+    "origin": "co-final-product-308-r3, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/release.py",
+    "problem": "Made by this pass. The new walk's last loop, `while len(laid) < len(order):`, ends only because the rings are the strongly connected parts. Nothing in the loop's own shape ends it. So four breaks of the ring computation make hub_members, and with it the release, never return, and no test turns red by assertion; the tests hang. Measured per test under a 30 s bound (120 s for the hub tests), through the queue, in an export of the mark: a ring found by one step of waiting (`reach[name] = set(waiting[name])`): 2 hung, 0 red. The laid member not skipped (the `if name in laid: continue` lines taken out): 6 hung, among them the real release test_hub_releases_the_members_in_order; 0 red. The ring started empty (`ring = set()`): 16 hung, 0 red. Laid members outside a ring still blocking it (`waiting[m] - ring`): 16 hung, 0 red. The walk as built always ends: 0 spins in all 564,370 graphs the confirmer played.",
+    "proposed_resolution": "In gates/release.py::hub_members, write the loop as `for _ in order:` in place of `while len(laid) < len(order):`. Each pass lays at least one ring, so len(order) passes lay every member, and the loop ends by its own shape without a branch. Measured in the play: unbroken it differs from the oracle in 0 of 66,066 graphs and 0 of 17 named worlds. Under the four breaks above, 29,824, 29,872, 38,734 and 38,872 of 66,066 graphs answer wrong instead of spinning, and the property and the named worlds turn red by assertion. Then add the four breaks as rows of next/tests/unit/co_final_product_308_breaks.json, each red by a named world and the property.",
+    "packages": ["G2"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-308-r3-C1-4",
+    "origin": "co-final-product-308-r3, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/release.py",
+    "problem": "Made by this pass. In hub_members, the clause `and m not in laid` of `placed.extend(m for m in order if m in ring and m not in laid)` is never false. A ring is laid whole, so no member of a ring not yet laid is in `laid`. Dropping the clause changes 0 of 66,066 graphs, 0 of 98,304, 0 of 50,000 random worlds and 0 of 17 named worlds, and the round file and the hub order tests stay green (20 passed). (R1) asks for no branch that no world reaches. The other inert clause, `other != name`, is B2's, which the ruling let leave the table with its measure: 0 of 66,066 here too, all tests green.",
+    "proposed_resolution": "In gates/release.py::hub_members, write `placed.extend(m for m in order if m in ring)` and leave the walk otherwise as it is. Then the property and the named worlds must stay green. No row is owed, because no break of a clause that is never false can turn a test.",
+    "packages": ["G2"],
+    "on_slice_path": false
+  }
+]

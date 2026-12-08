@@ -1,0 +1,12 @@
+[
+  {
+    "id": "co-final-product-308-C2-1",
+    "origin": "co-final-product-308, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/release.py",
+    "problem": "Caused by the fix of co-final-product-308-C1-1. A cycle of three or more members is no longer released in the closures' order. The page's hub paragraph as this round wrote it says 'the closures' order stands among the members of the cycle alone' (rewrite/spec/commands/release.md). The function's docstring says 'keeps the closures' order among its own members', the stall's comment says 'the cycle's own members keep the closures' order', and ORCH-1577's rider rules 'a cycle among members keeps the file order'. But the stall places only the first member of the cycle and lets the walk order the rest by their dependencies. Measured on the mark's export with hub_members' readers stubbed. Members and closures in order api, web, docs: api S-1.01 on [S-2.01], web S-2.01 on [S-0.01], docs S-0.01 on [S-1.01]. The answer is ['api', 'docs', 'web']. With row B5 applied (the first pass's fallback) it is ['api', 'web', 'docs'], the closures' order. No test has a cycle of more than two members. This is a computed rule that answers otherwise than the page's sentence and the ruling, and a regression made by a fix. It is not on the path of ordinary use: it needs a dependency cycle through three members.",
+    "proposed_resolution": "Make the same change of approach as co-final-product-308-C1-1, in gates/release.py::hub_members, the stall branch. The stall places the whole cycle together, in the closures' order, then walks on. It does not place the cycle's first member alone. Test in next/tests/unit/test_co_final_product_308_round.py, with the stubs of test_the_stall_places_one_member_of_the_cycle_and_walks_on, using the three-member cycle above: the answer must be ['api', 'web', 'docs']; the mark answers ['api', 'docs', 'web']. Break row in next/tests/unit/co_final_product_308_breaks.json: the stall places the found member alone again (the loop that lays every member of its cycle replaced by `placed.append(name)` and `remaining.remove(name)`). A prototype in a scratch export of the mark gave ['api', 'web', 'docs'] here. Keep the page's sentence 'the closures' order stands among the members of the cycle', and drop its dash clause 'the first of them is placed and the walk goes on'. Change the docstring and the comment to match.",
+    "packages": ["G2"],
+    "on_slice_path": false
+  }
+]

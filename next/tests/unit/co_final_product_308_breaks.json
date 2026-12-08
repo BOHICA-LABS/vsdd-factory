@@ -1,0 +1,176 @@
+[
+  {
+    "id": "B1-the-member-order-compares-story-ids-with-member-names",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/release.py",
+    "old": "        story_members[story] = name",
+    "new": "        story_members[name] = name",
+    "tests": [
+      "tests/unit/test_hub_deliver_release.py::test_the_members_are_released_in_the_order_their_stories_depend_on",
+      "tests/unit/test_co_final_product_308_round.py::test_hub_members_places_a_member_after_the_member_of_the_story_its_story_depends_on"
+    ],
+    "why": "With the map holding member names alone a delivered story's id is never found in it, no dependency holds a member back, and the members are released in the story closures' order (ORCH-1577)."
+  },
+  {
+    "id": "B3-a-dependency-on-an-undelivered-or-unknown-story-holds-the-member-back",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/release.py",
+    "old": "            other = story_members.get(dep, \"\")",
+    "new": "            other = story_members.get(dep, order[0])",
+    "tests": [
+      "tests/unit/test_co_final_product_308_round.py::test_a_dependency_on_an_unknown_story_holds_no_member_back",
+      "tests/unit/test_co_final_product_308_round.py::test_a_dependency_on_an_undelivered_story_holds_no_member_back"
+    ],
+    "why": "A dependency on a story not delivered in the cycle or on an unknown id is no waiting; read as the first member of the closures' order it holds the member behind a member its stories never depended on (ORCH-1577's bound)."
+  },
+  {
+    "id": "B4-only-the-first-delivered-story-of-a-member-is-read",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/release.py",
+    "old": "        if name not in deps:\n            deps[name] = []\n            order.append(name)\n",
+    "new": "        if name in deps:\n            continue\n        deps[name] = []\n        order.append(name)\n",
+    "tests": [
+      "tests/unit/test_co_final_product_308_round.py::test_a_dependency_of_a_second_delivered_story_holds_the_member_back"
+    ],
+    "why": "Reading the first delivered story of a member alone drops the dependencies of its later delivered stories (ORCH-1577: every delivered story is read)."
+  },
+  {
+    "id": "B5-a-ring-is-laid-though-it-waits-on-an-unlaid-member-outside-it",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/release.py",
+    "old": "            if any(waiting[m] - ring - laid for m in ring):\n                continue",
+    "new": "            if False:\n                continue",
+    "tests": [
+      "tests/unit/test_co_final_product_308_round.py::test_a_ring_is_laid_whole_in_the_closures_order_and_the_reading_walks_on",
+      "tests/unit/test_co_final_product_308_round.py::test_a_ring_that_waits_on_a_ring_is_released_behind_it",
+      "tests/unit/test_co_final_product_308_round.py::test_the_order_over_every_graph_of_one_to_four_members"
+    ],
+    "why": "Without the readiness question a ring is laid although it waits on an unlaid member outside it, and a member outside the ring is released before the member its story depends on (co-final-product-308-C1-1)."
+  },
+  {
+    "id": "B6-the-ring-taken-for-the-member-alone",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/release.py",
+    "old": "            placed.extend(m for m in order if m in ring)\n            laid.update(ring)\n            break",
+    "new": "            placed.append(name)\n            laid.add(name)\n            break",
+    "tests": [
+      "tests/unit/test_co_final_product_308_round.py::test_two_rings_the_ready_one_going_first",
+      "tests/unit/test_co_final_product_308_round.py::test_the_order_over_every_graph_of_one_to_four_members"
+    ],
+    "why": "The first member of a ready ring laid alone lets the reading run on to a member of another ring that stands between the ring's members in the closures' order, and the ring ceases to stand together (ORCH-1577's ruling)."
+  },
+  {
+    "id": "B7-the-reading-not-started-again-after-a-ring-is-laid",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/release.py",
+    "old": "            placed.extend(m for m in order if m in ring)\n            laid.update(ring)\n            break",
+    "new": "            placed.extend(m for m in order if m in ring)\n            laid.update(ring)\n            continue",
+    "tests": [
+      "tests/unit/test_co_final_product_308_round.py::test_the_reading_starts_again_from_the_front_after_a_ring_is_laid",
+      "tests/unit/test_co_final_product_308_round.py::test_the_order_over_every_graph_of_one_to_four_members"
+    ],
+    "why": "With the reading carried on where it stopped instead of started again from the front, a member that waits on nothing is laid ahead of a member the closures' order stands before it (ORCH-1577's ruling)."
+  },
+  {
+    "id": "B8-the-rings-members-laid-in-another-order-than-the-closures",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/release.py",
+    "old": "            placed.extend(m for m in order if m in ring)",
+    "new": "            placed.extend(m for m in reversed(order)\n                          if m in ring)",
+    "tests": [
+      "tests/unit/test_co_final_product_308_round.py::test_a_ring_of_three_keeps_the_closures_order",
+      "tests/unit/test_co_final_product_308_round.py::test_the_order_over_every_graph_of_one_to_four_members"
+    ],
+    "why": "A ring's members laid against the closures' order release a member before another member of its own ring whose closure record stands before it (co-final-product-308-C2-1)."
+  },
+  {
+    "id": "B9-a-story-whose-repo-names-no-member-is-counted-for-its-repo",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/release.py",
+    "old": "        if name not in known:\n            continue\n",
+    "new": "",
+    "tests": [
+      "tests/unit/test_co_final_product_308_round.py::test_a_delivered_story_whose_repo_names_no_member_holds_no_member_back"
+    ],
+    "why": "With the member check taken out a delivered story whose ``repo`` names no member of the hub puts that name into the members, and the member whose story depends on it is held behind a member the hub does not have (ORCH-1667)."
+  },
+  {
+    "id": "B10-only-a-members-first-delivered-story-is-mapped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/release.py",
+    "old": "        if name not in deps:\n            deps[name] = []\n            order.append(name)\n        # every delivered story of a member is read for its dependencies,\n        # each id mapped to the member its own repo names (ORCH-1577)\n        story_members[story] = name",
+    "new": "        if name not in deps:\n            deps[name] = []\n            order.append(name)\n            story_members[story] = name\n        # every delivered story of a member is read for its dependencies,\n        # each id mapped to the member its own repo names (ORCH-1577)",
+    "tests": [
+      "tests/unit/test_co_final_product_308_round.py::test_a_dependency_on_a_second_delivered_story_holds_the_member_back_through_its_member"
+    ],
+    "why": "Only a member's first delivered story's id is mapped to its member, so a dependency on its second delivered story holds nothing back and the member is released before the member of the story its own depends on (ORCH-1577)."
+  },
+  {
+    "id": "B11-the-rings-members-laid-in-the-manifests-order",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/release.py",
+    "old": "            placed.extend(m for m in order if m in ring)\n            laid.update(ring)",
+    "new": "            placed.extend(m for m in names(config) if m in ring)\n            laid.update(ring)",
+    "tests": [
+      "tests/unit/test_co_final_product_308_round.py::test_a_ring_is_laid_in_the_closures_order_against_the_manifest",
+      "tests/unit/test_co_final_product_308_round.py::test_the_order_over_every_graph_of_one_to_four_members"
+    ],
+    "why": "A ring's members laid in the hub manifest's order leave the closures' order wherever the manifest stands against it, which no named world of the closures' order alone notices (co-final-product-308-r3-C1-2)."
+  },
+  {
+    "id": "B12-the-reading-done-in-the-manifests-order",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/release.py",
+    "old": "        for name in order:\n            if name in laid:",
+    "new": "        for name in names(config):\n            if name in laid:",
+    "tests": [
+      "tests/unit/test_co_final_product_308_round.py::test_the_reading_keeps_the_closures_order_against_the_manifest",
+      "tests/unit/test_co_final_product_308_round.py::test_the_order_over_every_graph_of_one_to_four_members"
+    ],
+    "why": "The reading taken in the hub manifest's order moves the members in every world with no dependency between them, where the closures' order is the answer and (R7) forbids the movement (co-final-product-308-r3-C1-2)."
+  },
+  {
+    "id": "B13-the-ready-ring-chosen-by-its-last-member",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/release.py",
+    "old": "        for name in order:\n            if name in laid:",
+    "new": "        for name in sorted(order,\n                           key=lambda n: max(order.index(m)\n                                              for m in rings[n])):\n            if name in laid:",
+    "tests": [
+      "tests/unit/test_co_final_product_308_round.py::test_the_ready_ring_goes_by_its_first_member",
+      "tests/unit/test_co_final_product_308_round.py::test_the_order_over_every_graph_of_one_to_four_members"
+    ],
+    "why": "The ready ring taken by its last member sends the ring whose first member stands earliest in the closures' order behind a member that waits on nothing (co-final-product-308-r3-C1-2)."
+  },
+  {
+    "id": "B14-a-ring-read-from-one-step-of-waiting-alone",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/release.py",
+    "old": "        ring.update(other for other in order\n                    if other in reach[name] and name in reach[other])",
+    "new": "        ring.update(other for other in order\n                    if other in waiting[name] and name in waiting[other])",
+    "tests": [
+      "tests/unit/test_co_final_product_308_round.py::test_a_ring_of_three_keeps_the_closures_order",
+      "tests/unit/test_co_final_product_308_round.py::test_the_order_over_every_graph_of_one_to_four_members"
+    ],
+    "why": "Members that wait on each other only through other members are read as rings of their own, the reading of a ring of three lays nobody and its members are lost from the answer (ORCH-1577: directly or through other members)."
+  },
+  {
+    "id": "B15-a-laid-member-is-not-skipped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/release.py",
+    "old": "            if name in laid:\n                continue",
+    "new": "            if False:\n                continue",
+    "tests": [
+      "tests/unit/test_co_final_product_308_round.py::test_a_ring_of_three_keeps_the_closures_order",
+      "tests/unit/test_co_final_product_308_round.py::test_the_order_over_every_graph_of_one_to_four_members"
+    ],
+    "why": "A member already laid stands in the reading again and its ring is laid a second time: the answer holds a member twice where the reading takes the first member not yet laid (ORCH-1577's ruling)."
+  },
+  {
+    "id": "B16-a-ring-starts-empty",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/release.py",
+    "old": "        ring = {name}",
+    "new": "        ring = set()",
+    "tests": [
+      "tests/unit/test_co_final_product_308_round.py::test_the_reading_starts_again_from_the_front_after_a_ring_is_laid",
+      "tests/unit/test_co_final_product_308_round.py::test_the_order_over_every_graph_of_one_to_four_members"
+    ],
+    "why": "A ring that starts without its own member stands empty for a member in no ring, the empty ring is ready and lays nothing, and the member is lost from the answer (ORCH-1577: a member in no ring is a ring of its own)."
+  },
+  {
+    "id": "B17-laid-members-outside-a-ring-still-block-it",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/release.py",
+    "old": "            if any(waiting[m] - ring - laid for m in ring):",
+    "new": "            if any(waiting[m] - ring for m in ring):",
+    "tests": [
+      "tests/unit/test_co_final_product_308_round.py::test_the_reading_starts_again_from_the_front_after_a_ring_is_laid",
+      "tests/unit/test_co_final_product_308_round.py::test_the_order_over_every_graph_of_one_to_four_members"
+    ],
+    "why": "A ring is asked whether it waits on a member outside it with the laid members not taken off, a ring whose waiting member is laid already is never ready and its members are lost from the answer (ORCH-1577: whose ring waits on no unlaid member outside it)."
+  }
+]

@@ -9,5 +9,27 @@
       "tests/unit/test_hub_deliver_release.py::test_a_member_whose_only_story_was_descoped_is_not_released"
     ],
     "why": "Without the descoped guard the closed descope counts as delivered (state closed), hub_members counts the member whose every story was descoped, and the hub release writes its version files, tag and change log for a member that shipped nothing (co-final-product-267-C2-2)."
+  },
+  {
+    "id": "B2-the-descoped-guard-counts-a-pull-requests-link-as-a-recorded-merge",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/release.py",
+    "old": "    if closure.get(\"descoped\") and not (closure.get(\"delivery\") or {}).get(\"merged_sha\"):\n        return False",
+    "new": "    if closure.get(\"descoped\") and not ((closure.get(\"delivery\") or {}).get(\"merged_sha\")\n                                        or (closure.get(\"delivery\") or {}).get(\"pr\")):\n        return False",
+    "tests": [
+      "tests/unit/test_hub_deliver_release.py::test_a_member_descoped_with_a_whole_unmerged_delivery_is_not_released",
+      "tests/unit/test_co_final_product_291_round.py::test_delivered_holds_the_descoped_guard"
+    ],
+    "why": "With a pull request's link read as a recorded merge (ORCH-1576) a descoped story whose pull request stood open counts as delivered: hub_members counts its member and the hub releases, tags and gives a change log to a member that shipped nothing."
+  },
+  {
+    "id": "B3-the-descoped-guard-counts-the-pushed-head-as-a-recorded-merge",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/release.py",
+    "old": "    if closure.get(\"descoped\") and not (closure.get(\"delivery\") or {}).get(\"merged_sha\"):\n        return False",
+    "new": "    if closure.get(\"descoped\") and not ((closure.get(\"delivery\") or {}).get(\"merged_sha\")\n                                        or (closure.get(\"delivery\") or {}).get(\"pushed\")):\n        return False",
+    "tests": [
+      "tests/unit/test_hub_deliver_release.py::test_a_member_descoped_with_a_whole_unmerged_delivery_is_not_released",
+      "tests/unit/test_co_final_product_291_round.py::test_delivered_holds_the_descoped_guard"
+    ],
+    "why": "With the delivery's pushed head read as a recorded merge (ORCH-1576) a descoped story whose push was recorded but whose merge never stood counts as delivered, and the hub releases a member that shipped nothing."
   }
 ]

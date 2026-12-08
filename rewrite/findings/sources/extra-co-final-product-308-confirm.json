@@ -1,0 +1,12 @@
+[
+  {
+    "id": "co-final-product-308-C1-1",
+    "origin": "co-final-product-308, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/release.py",
+    "problem": "hub_members: when a pass of the walk places no member, `placed.extend(remaining); break` appends every member still waiting, in the closures' order. So a member outside a member-level cycle can be released before a member whose story it depends on, which the page forbids ('a member is placed after the members of the stories its delivered stories depend on'; only 'a cycle among members keeps the closures' order'). On the base no dependency ever held a member back (ORCH-1577), so this branch was never reached. This round's fix makes it reachable, and reading every delivered story makes cycles between members more likely. Measured on the mark's export by calling hub_members with its readers stubbed (config load, is_hub, names, closures_list, load_artifact). The closures in file order: docs's S-0.01 depends on web's S-2.01, api's S-1.01 depends on S-2.01, web's S-2.01 depends on S-1.01 (api and web form a cycle). The answer is ['docs', 'api', 'web']: docs is released before web. The page gives ['api', 'web', 'docs']. The same three members with the cycle taken away (api's story depends on nothing) answer ['api', 'web', 'docs'], so the misplacement comes from the fallback alone.",
+    "proposed_resolution": "In gates/release.py::hub_members, on a pass that places nothing, place only the first remaining member, in the closures' order, that lies on a dependency cycle (its chain of waiting members leads back to it), then go on with the walk. Members outside the cycle then still follow the members they depend on, and the cycle's members keep the closures' order. Test, in next/tests/unit/test_co_final_product_308_round.py: the three-member world above answers ['api', 'web', 'docs'] (a hub of three members from hub_run_project, or the readers stubbed as in the play). Break row in co_final_product_308_breaks.json: the fallback put back to `placed.extend(remaining)` followed by `break`. Narrow the page's clause in rewrite/spec/commands/release.md (the hub paragraph) to the members of the cycle.",
+    "packages": ["G2"],
+    "on_slice_path": false
+  }
+]

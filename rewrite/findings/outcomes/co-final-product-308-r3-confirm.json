@@ -1,0 +1,14 @@
+[
+  {
+    "id": "ORCH-1577",
+    "outcome": "not-fixed",
+    "what_was_done": "The order is right: (R1)'s rule stands in hub_members, and the confirmer's own oracle (Warshall's closure for the rings, a brute force over the orders of the rings as blocks) differs from it in 0 of 66,066 graphs of one to four members with every set of second stories, 0 of 98,304 graphs of four members under every closures' order with the manifest reversed, 0 of 400,000 random worlds (up to five members, three stories each, a repo that names no member, undelivered closures, unknown ids) and 0 of 17 named worlds; on since the same oracle reads 88 of 512 and 24,304 of 65,536. The test of (R3) stands and is red under the break O1 alone (1 failed, 19 passed). What is still owed is (R3)'s row: co_final_product_308_breaks.json holds B1 and B3 to B9 and no row of the break O1 (`story_members[story] = name` moved under `if name not in deps:`); the fixer's return does not say the row was left out. Tests alone.",
+    "where": "next/tests/unit/co_final_product_308_breaks.json"
+  },
+  {
+    "id": "ORCH-1666",
+    "outcome": "not-fixed",
+    "what_was_done": "The loop's two closures got \"state\": \"closed\" INSIDE their `delivery` mapping (`{\"descoped\": mark, \"delivery\": {key: value, \"state\": \"closed\"}}`), and gates/release.py::_delivered reads `state` at the closure's top level, so the loop's first assertion still answers false by the function's last line whatever the guard reads. Measured in an export of the mark with the report's fourteen guard breaks compiled into the module in process: every one is red at line 67 (the whole shape) and none at the loop's line 60; with `\"state\": \"closed\"` at the closure's top level instead, all fourteen are red at line 60 and the unbroken function is green. The fixer's '14 of 14 at the loop's own line' does not hold.",
+    "where": "next/tests/unit/test_co_final_product_291_round.py"
+  }
+]

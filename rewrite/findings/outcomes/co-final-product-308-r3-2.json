@@ -1,0 +1,38 @@
+[
+  {
+    "id": "ORCH-1577",
+    "outcome": "fixed",
+    "what_was_done": "Added the (R3) row of the break O1 to the unit's table: B10-only-a-members-first-delivered-story-is-mapped. Its old is the five lines of the collecting loop from `if name not in deps:` through `story_members[story] = name`; its new moves `story_members[story] = name` up under `order.append(name)` and takes the last line off, so only a member's first delivered story's id is mapped. The named test turns red under the break: run_breaks.py on the table reads the row held and the whole table 16 of 16 held (8 rows stood before this round, 8 added by the other findings of this round). No product line moved for this entry.",
+    "where": "next/tests/unit/co_final_product_308_breaks.json row B10; test tests/unit/test_co_final_product_308_round.py::test_a_dependency_on_a_second_delivered_story_holds_the_member_back_through_its_member"
+  },
+  {
+    "id": "ORCH-1666",
+    "outcome": "fixed",
+    "what_was_done": "In test_delivered_holds_the_descoped_guard the loop's two closures now carry `\"state\": \"closed\"` at the closure's top level (the first with the key alone beside the mark, the second beside `merged_sha`), where the old text held it inside the delivery mapping where _delivered never reads it. Measured with the fourteen guard breaks (each reading one key of an unmerged delivery as a recorded merge, compiled into the module in process): the unbroken test is green and all fourteen keys - state, pr, head, pushed, patch_id, dependencies, detail, needs_person, run, at, branch, base, rebased, hand_commits - turn red at the loop's own first assertion (line 60). No product line moved and no row is owed; the 291 table reads 3 of 3 held as before.",
+    "where": "next/tests/unit/test_co_final_product_291_round.py::test_delivered_holds_the_descoped_guard (the loop at lines 59-64)"
+  },
+  {
+    "id": "co-final-product-308-r3-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "The hub paragraph's last clause now reads 'wherever that order keeps every dependency between groups and holds every group together', so the sentence is true where a group does not stand together in the closures' order (a, b, c with a and c on each other and b free: the answer is a, c, b though the closures' order keeps every dependency between groups). Spec lint reads 0 problems; the page stands at 13,082 bytes, under the 16,384-byte limit (13,051 before).",
+    "where": "rewrite/spec/commands/release.md, the hub paragraph (## At a hub)"
+  },
+  {
+    "id": "co-final-product-308-r3-C1-2",
+    "outcome": "fixed",
+    "what_was_done": "Three worlds added through _stub_hub, each with the manifest stood against the closures' order: (a) manifest [web, api] with the closures api's S-1.01 first and no dependency answers api, web; (b) the same with api and web on each other answers api, web; (c) a and c on each other with b free answers a, c, b. The property test now answers every graph a second time with the hub's manifest reversed against the closures. Rows B11 (the ring's members laid in the manifest's order), B12 (the reading done in the manifest's order) and B13 (the ready ring chosen by its last member) added; the breaks tool reads each row held, red by its world and by the property, and the table 16 of 16 held.",
+    "where": "next/tests/unit/test_co_final_product_308_round.py (test_the_reading_keeps_the_closures_order_against_the_manifest, test_a_ring_is_laid_in_the_closures_order_against_the_manifest, test_the_ready_ring_goes_by_its_first_member, the property's reversed pass) and next/tests/unit/co_final_product_308_breaks.json rows B11 to B13"
+  },
+  {
+    "id": "co-final-product-308-r3-C1-3",
+    "outcome": "fixed",
+    "what_was_done": "hub_members' last loop written as `for _ in order:` in the place of `while len(laid) < len(order):`, which ended only because the rings are the strongly connected parts: each pass lays at least one ring (the rings' waiting has no cycle of its own), so len(order) passes are enough and the loop ends by its own making. Measured unbroken: the round's files answer 21 passed and the property holds every graph. The four breaks that made the while-form never return are rows of the table, each expressing its break on the for-form so it answers wrong instead of spinning, and each held by the breaks tool: B14-a-ring-read-from-one-step-of-waiting-alone, B15-a-laid-member-is-not-skipped, B16-a-ring-starts-empty, B17-laid-members-outside-a-ring-still-block-it.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/release.py::hub_members (the last loop) and next/tests/unit/co_final_product_308_breaks.json rows B14 to B17"
+  },
+  {
+    "id": "co-final-product-308-r3-C1-4",
+    "outcome": "fixed",
+    "what_was_done": "The dead clause `and m not in laid` dropped from `placed.extend(m for m in order if m in ring ...)` in hub_members: a ring is laid whole, so a ring member is never laid already when the extend runs. The round's files answer green (21 passed; the full line 1774 passed, 13 skipped, 1 xfailed), and the rows B6, B7 and B8 whose old anchored on the moved line were re-anchored on the new text (`old` and `new` alone), the breaks tool reading them held with the rest.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/release.py::hub_members; re-anchored rows in next/tests/unit/co_final_product_308_breaks.json"
+  }
+]

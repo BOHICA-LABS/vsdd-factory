@@ -140,7 +140,17 @@ with the remedy of running the release again. In `local` mode no page is made.
 
 At a hub the command releases every member with a delivered story in the cycle, in dependency order,
 as one job; each member's release is the single project's, run in the member's home with the hub's
-approval (decision D6). The approval binds the one hub head, `SH.head_of(SH.hub_heads(...))`, which
+approval (decision D6). The order reads the `depends_on` of every delivered story of the cycle, each
+id mapped to the member its story's `repo` names: a member is placed after the members of the stories
+its delivered stories depend on; a dependency on a story of the member itself, on a story not
+delivered in the cycle, on a story whose `repo` names no member, or on an unknown id holds nothing
+back; members that wait on each other, directly or through other members, are released together as
+one group, in the closures' order, since no order inside such a group keeps every dependency; of the
+groups that wait on no member still to be released, the one whose first member stands earliest in
+the closures' order goes next. So the members stand in the closures' order (the order of the closure
+records' names) wherever that order keeps every dependency between groups and holds every group
+together. The approval binds the one
+hub head, `SH.head_of(SH.hub_heads(...))`, which
 the `verify` close wrote as `release@<c>`'s digest; a member's approved commit comes from the heads
 read with the digest (`release.heads`), and a member whose branch has moved since reads `stale`
 (M-APPROVE). Every member's refusals are answered before any part is written — the approval, each

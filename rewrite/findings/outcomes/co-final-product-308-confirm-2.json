@@ -1,0 +1,14 @@
+[
+  {
+    "id": "ORCH-1577",
+    "outcome": "not-fixed",
+    "what_was_done": "The three bounds and the reading of every delivered story's dependencies are now held: in a git-archive export of refs/widen/co-final-product-308/last, each row through the queue against test_co_final_product_308_round.py whole and test_hub_deliver_release.py's two order tests, B2 is red on test_a_second_delivered_story_on_the_member_itself_holds_nothing_back, B3 on the unknown and undelivered tests, B4 on test_a_dependency_of_a_second_delivered_story_holds_the_member_back, each by its assertion (['api', 'web'] == ['web', 'api']). The breaks tool gives 5 breaks, 5 held, 0 control_failed. One part of the same rule still has no test: that every delivered story's id is mapped to its member, not the first alone. With `story_members[story] = name` moved under `if name not in deps:` (only a member's first delivered story mapped), all nine tests of the round's file and both hub order tests pass (9 passed). A scratch test in the export is green on the mark (['web', 'api']) and red under that break (['api', 'web']): api's S-1.01 depends_on [S-2.02], web's S-2.01 on nothing, and web's second delivered story S-2.02, written with _write_story_file, on nothing.",
+    "where": "next/tests/unit/test_co_final_product_308_round.py"
+  },
+  {
+    "id": "co-final-product-308-C1-1",
+    "outcome": "not-fixed",
+    "what_was_done": "Class not closed. The fix covered the finding's world: ['api', 'web', 'docs'] on the mark, ['docs', 'api', 'web'] with row B5 applied. But the same rule still breaks in two worlds, measured on the mark's export with hub_members' readers stubbed as the round's stall test stubs them. (1) A self-edge counts as a cycle. The stall's chain walk does not skip an edge from a member to itself, which the walk's own `dep == name` skips. Closures in order: docs S-0.01 on [S-2.01], docs S-0.02 on [S-0.01], api S-1.01 on [S-2.01], web S-2.01 on [S-1.01]. The answer is ['docs', 'api', 'web']: docs is released before web, whose story it depends on. The page gives ['api', 'web', 'docs']. The fixer saw this behaviour and grew world (c) around it rather than treating it as a defect. (2) A cycle member is placed before a member of another cycle it depends on. Members a, b, c, d: a S-1.01 on [S-2.01, S-3.01], b S-2.01 on [S-1.01], c S-3.01 on [S-4.01], d S-4.01 on [S-3.01]. The answer is ['a', 'b', 'c', 'd'], where the page's 'the closures' order stands among the members of the cycle alone' puts a after c: ['c', 'd', 'a', 'b']. Both answers are the same with row B5 applied, so the fix did not cause them and did not close them.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/release.py"
+  }
+]

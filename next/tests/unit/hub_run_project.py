@@ -53,6 +53,13 @@ def git_identity(monkeypatch):
 IDENTITY_EMAIL = "factory@example.test"
 IDENTITY_NAME = "Factory Test"
 
+#: The path of each member a hub of this file may hold: the base's two of
+#: ``hub_project.MEMBERS`` and the third member's of the unit's real-release
+#: world of three (ORCH-1577's ruling), ``make_hub`` taking the pairs as
+#: ``members``.
+_MEMBER_PATH = {"api": "repos/api", "web": "repos/web é",
+                "docs": "elsewhere/documentation"}
+
 
 def _git(root: Path, *args: str, check: bool = True) -> subprocess.CompletedProcess:
     return subprocess.run(
@@ -89,10 +96,14 @@ def vsdd(root, *args: str, key: str = "", session: str = SESSION,
     return run_vsdd(root, *args, environ=environ)
 
 
-def make(tmp_path, *, cycles: bool = True) -> Path:
+def make(tmp_path, *, cycles: bool = True, members=None) -> Path:
     """The hub of ``hub_project.make_hub``, with the product cycle ``c-1``
-    open when ``cycles`` holds."""
-    hub = make_hub(tmp_path)
+    open when ``cycles`` holds. ``members`` is ``make_hub``'s own
+    ``(name, path)`` pairs, the base's two when it is left out."""
+    if members is None:
+        hub = make_hub(tmp_path)
+    else:
+        hub = make_hub(tmp_path, members=members)
     write_caller(hub, session_id=SESSION)
     if not cycles:
         return hub
@@ -335,23 +346,35 @@ def _commit_specs(hub: Path) -> None:
                    cwd=str(hub), check=False, capture_output=True, text=True)
 
 
-def release_hub(tmp_path, *, broken: str = "") -> tuple[Path, str]:
+def release_hub(tmp_path, *, broken: str = "", members=None,
+                extra_stories: tuple = ()) -> tuple[Path, str]:
     """The hub of ``api`` and ``web``, a delivered story each — ``web``'s
     depending on ``api``'s — and ``release@<cycle>`` approved at the hub
-    head (RESOLUTIONS-hub.md P11). ``broken="web"`` gives ``web``'s view a
-    ``release.publish`` command that exits 1. Answers ``(root, cycle)`` and
-    opens no run: the caller opens its own (RESOLUTIONS-hub.md P11,
-    WR-hub-deliver-9)."""
-    hub = make(tmp_path)
+    head (RESOLUTIONS-hub.md P11). ``members`` is the hub's
+    ``((number, name), ...)`` pairs in the manifest's order, api and web as
+    on the base when it is left out; a further member brings its own story
+    ``S-<number>.01`` with no dependency. ``extra_stories`` is
+    ``((story, name, depends_on), ...)``: a further delivered story merged
+    into a member before the approval, as the world of three's second story
+    of api is. ``broken="web"`` gives ``web``'s view a ``release.publish``
+    command that exits 1. Answers ``(root, cycle)`` and opens no run: the
+    caller opens its own (RESOLUTIONS-hub.md P11, WR-hub-deliver-9)."""
     from vsdd.state.cycles import closure_update
     from vsdd.state.decisions import decision_open, settle_decision
     from vsdd.state.hub import head_of, hub_heads, site
 
-    _configure_release_world(hub)
     cycle = "c-1"
-    for number, name in ((1, "api"), (2, "web")):
+    if members is None:
+        members = ((1, "api"), (2, "web"))
+    hub = make(tmp_path, members=[(name, _MEMBER_PATH[name])
+                                  for _, name in members])
+    _configure_release_world(hub)
+    for number, name in members:
         story = f"S-{number}.01"
         member = site(hub, name)
+        # web's story carries the dependency on api's its docstring names
+        # (ORCH-1577): the landed order test holds an order a dependency gives
+        depends = ["S-1.01"] if (number, name) == (2, "web") else None
         # a local git identity of the member's own: the release commits in
         # the member's repositories under a bare global configuration
         # (WR-hub-deliver-16)
@@ -363,7 +386,22 @@ def release_hub(tmp_path, *, broken: str = "") -> tuple[Path, str]:
         _git(member.git, "add", "delivered.txt")
         _git(member.git, "commit", "-qm", f"{story}: the delivered work")
         head = _git(member.git, "rev-parse", "HEAD").stdout.strip()
-        _write_story_file(hub, story, name, cycle)
+        _write_story_file(hub, story, name, cycle, depends_on=depends)
+        def mutate(record, _head=head):
+            delivery = record.setdefault("delivery", {})
+            delivery.update({"state": "merged", "merged_sha": _head,
+                             "head": _head})
+            record["state"] = "closed"
+
+        closure_update(hub, cycle, "story", story, mutate)
+    for story, name, depends in extra_stories:
+        member = site(hub, name)
+        target = member.git / f"delivered-{story}.txt"
+        target.write_text(f"the delivered work of {story}\n", encoding="utf-8")
+        _git(member.git, "add", target.name)
+        _git(member.git, "commit", "-qm", f"{story}: the delivered work")
+        head = _git(member.git, "rev-parse", "HEAD").stdout.strip()
+        _write_story_file(hub, story, name, cycle, depends_on=depends)
         def mutate(record, _head=head):
             delivery = record.setdefault("delivery", {})
             delivery.update({"state": "merged", "merged_sha": _head,
@@ -394,16 +432,18 @@ def _configure_release_world(hub: Path) -> None:
     config.write_text(text, encoding="utf-8")
 
 
-def _write_story_file(hub: Path, story: str, name: str, cycle: str) -> None:
+def _write_story_file(hub: Path, story: str, name: str, cycle: str,
+                      depends_on: list[str] | None = None) -> None:
     """The story file of one delivered story: its ``repo`` frontmatter names
-    the member the closure's work was merged into."""
+    the member the closure's work was merged into; ``depends_on`` names the
+    delivered stories it was built upon."""
     from vsdd.state.artifacts import path_for
 
     hit = path_for(story)
     assert hit is not None, story
     rel = hub / hit[1]
     rel.parent.mkdir(parents=True, exist_ok=True)
-    rel.write_text("\n".join([
+    front = [
         "---",
         f"id: {story}",
         'title: "The delivered story"',
@@ -411,6 +451,10 @@ def _write_story_file(hub: Path, story: str, name: str, cycle: str) -> None:
         f"cycle: {cycle}",
         "kind: feature",
         f"repo: {name}",
+    ]
+    if depends_on:
+        front.append(f"depends_on: [{', '.join(depends_on)}]")
+    front += [
         "priority: P1",
         "criticality: medium",
         "contracts: []",
@@ -421,7 +465,8 @@ def _write_story_file(hub: Path, story: str, name: str, cycle: str) -> None:
         "",
         "- holds.",
         "",
-    ]), encoding="utf-8")
+    ]
+    rel.write_text("\n".join(front), encoding="utf-8")
 
 
 def _break_member_publish(hub: Path, name: str) -> None:
