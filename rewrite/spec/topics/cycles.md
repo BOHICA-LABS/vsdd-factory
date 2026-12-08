@@ -40,7 +40,10 @@ belongs to the open cycle and runs inside it ([[topic:amendments]]). A second cy
 critical fix only ([[topic:hotfix-cycle]]): the `feature` survey opens it, on a single project,
 when a `--severity critical` request stands beside an open cycle of another kind (at a hub the
 request is queued: [[topic:hotfix-cycle]]) — `hotfix-<version>`, the version the newest release's
-with its last dot-separated part, all digits, raised by one, the `baseline` the release tag's name.
+with its last dot-separated part, all digits, raised by one; a version whose cycle id stands closed
+with no version (a hotfix cycle descoped, which releases nothing) is passed over and the next is
+reserved, its branch `hotfix/<that version>` (ORCH-747, ruled (A)); an id is still never reused —
+the `baseline` the release tag's name.
 
 ## The standing cycle
 

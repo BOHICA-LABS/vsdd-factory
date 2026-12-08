@@ -1,0 +1,12 @@
+[
+ {
+  "id": "co-final-product-41-C2-1",
+  "origin": "co-final-product-41, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/co_final_product_41_breaks.json (row cfp41-hotfix-pass-over-unbound-closed, its `why`)",
+  "problem": "Caused by the fix of co-final-product-41-C1-1. The `why` of the new break row cfp41-hotfix-pass-over-unbound-closed says that without the clause `not record.get(\"closed\")` 'the second critical request opens hotfix-1.2.2 with its branch hotfix/1.2.2 instead of answering ...'. That is not what the break does. Measured in a scratch clone of refs/widen/co-final-product-41/last (4f87354e) with the row's `new` applied, through the real survey (sup.make; a first critical request opens hotfix-1.2.1; a second critical request): exit 1, error 'queued: CR-002 starts when cycle c-1 closes: /vsdd-factory:feature CR-002', cycle '', no record hotfix-1.2.2, no branch hotfix/1.2.2. The walk reserves 1.2.2, the opening is refused beside the open hotfix, and the answer names the wrong cycle (c-1). Nothing is opened. The finding C1-1 part (2) had already measured this. The guard holds: the named test fails under the break, at its answer's assert. Only the record's account of the failure is wrong. Off the path of ordinary use.",
+  "proposed_resolution": "In next/tests/unit/co_final_product_41_breaks.json, change the `why` of cfp41-hotfix-pass-over-unbound-closed to: 'The bound `not record.get(\"closed\")`: an open cycle at the reserved id is not passed over (the ruled bound: with no closed versionless hotfix cycle every answer is byte for byte the base's). Without it the walk passes the survey's open hotfix-1.2.1 over and reserves hotfix-1.2.2. The opening is refused beside the open hotfix, and the second critical request is answered with the wrong cycle, 'queued: CR-002 starts when cycle c-1 closes: /vsdd-factory:feature CR-002', in place of '... when cycle hotfix-1.2.1 closes ...'. Nothing is opened, and the named test fails at its answer's assert.' Optionally add 'and the answer then names c-1' to the last sentence of the docstring of test_open_hotfix_at_the_id_is_not_passed_over. Leave the row's `old`, `new` and `tests` as they are. Then run run_breaks over the whole table: 3 held, 0 not held. No new test is needed.",
+  "packages": ["W6"],
+  "on_slice_path": false
+ }
+]

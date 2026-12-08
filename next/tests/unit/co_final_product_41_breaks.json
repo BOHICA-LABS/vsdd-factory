@@ -1,0 +1,36 @@
+[
+ {
+  "id": "cfp41-hotfix-pass-over-disabled",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py",
+  "old": "                if not record or not record.get(\"closed\") \\\n                        or record.get(\"version\"):",
+  "new": "                if True:",
+  "tests": [
+   "tests/unit/test_co_final_product_41_round.py::test_descoped_hotfix_cycle_passes_over_its_version",
+   "tests/unit/test_co_final_product_41_round.py::test_third_request_after_a_release_reserves_as_today"
+  ],
+  "runner": "pytest",
+  "why": "ORCH-747 ruled (A): with the pass-over taken out, the hotfix opening reserves the closed descoped cycle's id again, the second critical request is answered 'queued: ... starts when cycle c-1 closes' at the refused cycle_open (cycle_exists) and neither hotfix-1.2.2 nor its branch is opened, so both named tests fail."
+ },
+ {
+  "id": "cfp41-hotfix-pass-over-unbound-closed",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py",
+  "old": "                if not record or not record.get(\"closed\") \\\n                        or record.get(\"version\"):",
+  "new": "                if not record or record.get(\"version\"):",
+  "tests": [
+   "tests/unit/test_co_final_product_41_round.py::test_open_hotfix_at_the_id_is_not_passed_over"
+  ],
+  "runner": "pytest",
+  "why": "The bound `not record.get(\"closed\")`: an open cycle at the reserved id is not passed over (the ruled bound: with no closed versionless hotfix cycle every answer is byte for byte the base's). Without it the walk passes the survey's open hotfix-1.2.1 over and reserves hotfix-1.2.2, whose opening is refused beside the open hotfix cycle: the second critical request is answered exit 1 'queued: CR-002 starts when cycle c-1 closes: /vsdd-factory:feature CR-002', the wrong cycle named, with no record hotfix-1.2.2 and no branch hotfix/1.2.2, instead of 'queued: CR-002 starts when cycle hotfix-1.2.1 closes: /vsdd-factory:feature CR-002', and the named test fails at its answer's assertion (measured through the real survey with the clause taken out)."
+ },
+ {
+  "id": "cfp41-hotfix-pass-over-unbound-version",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py",
+  "old": "                if not record or not record.get(\"closed\") \\\n                        or record.get(\"version\"):",
+  "new": "                if not record or not record.get(\"closed\"):",
+  "tests": [
+   "tests/unit/test_co_final_product_41_round.py::test_released_cycle_at_the_id_is_not_passed_over"
+  ],
+  "runner": "pytest",
+  "why": "The bound `or record.get(\"version\")`: a cycle closed with a version — a released hotfix — is not passed over; the reading never widens past the ruling. Without it the walk passes the released hotfix-1.2.1 over and reserves hotfix-1.2.2, so the critical request opens hotfix-1.2.2 with its branch hotfix/1.2.2 instead of answering 'queued: CR-001 starts when cycle c-1 closes: /vsdd-factory:feature CR-001', and the named test fails."
+ }
+]

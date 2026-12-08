@@ -1,0 +1,8 @@
+[
+ {
+  "id": "co-final-product-41-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "Words of one break row alone; no product line, no test and no other row moved. The `why` of the row cfp41-hotfix-pass-over-unbound-closed said that without the clause `not record.get(\"closed\")` the second critical request 'opens hotfix-1.2.2 with its branch hotfix/1.2.2'. Measured by the report's fork through the real survey on an export of the round's last mark 4f87354e with the row's `new` laid in by hand: the walk passes the open hotfix-1.2.1 over and reserves hotfix-1.2.2, the opening is refused beside the open hotfix cycle, and the answer is exit 1 'queued: CR-002 starts when cycle c-1 closes: /vsdd-factory:feature CR-002' (the wrong cycle named), no record hotfix-1.2.2, no branch hotfix/1.2.2; the named test fails at its answer's assertion. The `why` now says that. The row's id, file, old, new, tests and runner stand byte for byte; the two other rows stand byte for byte (the third row's why was measured the same way and is right: the released hotfix-1.2.1 is passed over and hotfix-1.2.2 is opened with its branch).",
+  "where": "next/tests/unit/co_final_product_41_breaks.json (the row cfp41-hotfix-pass-over-unbound-closed: its why)"
+ }
+]

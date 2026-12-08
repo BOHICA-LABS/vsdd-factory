@@ -253,14 +253,31 @@ def _hotfix_intent(ctx, ident: str) -> None:
     """The hotfix opening's intent (3.1): the cycle id ``hotfix-<v>`` is
     reserved from the newest released version, the baseline is its tag, and
     the run opens in the hotfix's scope. No released version, or one that
-    spells no number: M9, nothing opened, the request stays queued."""
+    spells no number: M9, nothing opened, the request stays queued.
+
+    A version whose cycle id stands closed with no version — a hotfix
+    cycle descoped out of its release, which releases nothing — is passed
+    over and the next is reserved, the branch ``hotfix/<that version>``
+    with it (ORCH-747, ruled (A)): ``ids are never reused`` stays whole
+    and a critical request against the release still gets its cycle. Any
+    other record at the reserved id — an open cycle, one closed with a
+    version — is not passed over: the opening meets it at the begin step,
+    as before."""
+    from ..cycles import cycle_read
     from ..surveys import Stop
 
     version, tag = _last_release(ctx.root)
     cycle_id = ""
     if version:
         try:
-            cycle_id = f"hotfix-{hotfix_version(version)}"
+            candidate = hotfix_version(version)
+            while candidate:
+                record = cycle_read(ctx.root, f"hotfix-{candidate}")
+                if not record or not record.get("closed") \
+                        or record.get("version"):
+                    cycle_id = f"hotfix-{candidate}"
+                    break
+                candidate = hotfix_version(candidate)
         except ValueError:
             cycle_id = ""
     if not cycle_id:
