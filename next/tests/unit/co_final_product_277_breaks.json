@@ -468,5 +468,20 @@
    "tests/unit/test_co_final_product_277_round.py::test_hook_git_starts_no_child_with_a_dropped_name_whatever_its_arguments[tag]"
   ],
   "why": "the tag -a child the release hands hook_git is started with the caller's whole git environment"
+ },
+ {
+  "id": "co-final-product-361-a-name-held-at-the-empty-string-is-left-through",
+  "file": "next/plugins/vsdd-factory/py/vsdd/delivery/local.py",
+  "old": "    names = gitrun.dropped_names(child)",
+  "new": "    names = gitrun.dropped_names(child)\n    names = [n for n in names if n not in child or child[n] != \"\"]  # the break: a name set to the empty string is left through",
+  "tests": [
+   "tests/unit/test_co_final_product_277_round.py::test_no_dropped_name_reaches_a_git_child_of_the_delivery[squash-empty]",
+   "tests/unit/test_co_final_product_277_round.py::test_no_dropped_name_reaches_a_git_child_of_the_delivery[merge-empty]",
+   "tests/unit/test_co_final_product_277_round.py::test_hook_git_starts_no_child_with_a_dropped_name_whatever_its_arguments[commit-empty]",
+   "tests/unit/test_co_final_product_277_round.py::test_hook_git_starts_no_child_with_a_dropped_name_whatever_its_arguments[no-commit-merge-empty]",
+   "tests/unit/test_co_final_product_277_round.py::test_probe_no_empty_dropped_name_reaches_a_hook[squash]",
+   "tests/unit/test_co_final_product_277_round.py::test_probe_no_empty_dropped_name_reaches_a_hook[merge]"
+  ],
+  "why": "the reviewer's mutant of the third look, word for word: with the strip held for values that are not empty a name the caller holds at the empty string is left through - under a caller's GIT_DIR=\"\" the delivery refuses (fatal: not a git repository: ''), a caller's GIT_NAMESPACE=\"\" reaches the merge, the commit and the fast-forward children, and the eight names git does not set for a commit hook reach the hooks of the repository's own configuration - co-final-product-361, ORCH-1794; the markers' cases stand as they are"
  }
 ]

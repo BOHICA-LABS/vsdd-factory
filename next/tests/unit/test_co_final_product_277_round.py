@@ -59,6 +59,12 @@ no hook was judged by no test) adds eight rows: one lets the
 ``GIT_SHALLOW_FILE``, and one apiece starts one kind of ``hook_git``'s
 children unstripped — the squash merge, the no-commit merge, the
 commit, the fast-forward, the abort, the release's staging and its tag.
+The tests round of co-final-product-361 adds the value shapes: the
+delivery's two class tests are parametrized over the markers and the
+empty string — under the empty shape no git child the delivery starts
+holds a name the test set at all — the reviewer's hook probe stands
+beside the hooks' half of the class, and one row more lays the mutant
+that leaves a caller's name set to the empty string through the strip.
 """
 
 from __future__ import annotations
@@ -1239,13 +1245,18 @@ _DROPPED_FOURTEEN = (
 _DROPPED_PAIR = ("GIT_CONFIG_KEY_0", "GIT_CONFIG_VALUE_0")
 
 
-def _set_every_dropped_name(monkeypatch, tmp_path):
+def _set_every_dropped_name(monkeypatch, tmp_path, value_shape="markers"):
     """Every name of the pin and one counted pair, each set to a marker
-    value of its own in this process alone; the markers by name."""
+    value of its own in this process alone; the markers by name. Under the
+    empty shape (the second value shape the delivery's two tests are
+    parametrized over, the reviewer's third look) every name is set to the
+    empty string instead."""
     markers = {
         name: str(tmp_path / f"marker-of-{name}")
         for name in (*_DROPPED_FOURTEEN, *_DROPPED_PAIR)
     }
+    if value_shape == "empty":
+        markers = dict.fromkeys(markers, "")
     for name, value in markers.items():
         monkeypatch.setenv(name, value)
     return markers
@@ -1415,6 +1426,42 @@ def test_no_dropped_name_reaches_a_hook_of_the_delivery(
         assert reached == [], (hook, reached)
         assert env.get("GIT_NO_REPLACE_OBJECTS") == "1", hook
         assert env.get("LC_ALL") == "C" and env.get("GIT_TERMINAL_PROMPT") == "0", hook
+    target = gitrun.git(ns.root, "rev-parse", "refs/heads/develop")
+    assert _true_tree(ns.root, target) == _true_tree(ns.root, ns.head)
+
+
+#: The probe's eight: the dropped names beside the two git itself sets for
+#: a commit hook (``GIT_DIR`` and ``GIT_INDEX_FILE`` — the reviewer's
+#: second look measured that), each of them held at the empty string.
+_PROBE_EMPTY_EIGHT = (
+    "GIT_NAMESPACE", "GIT_CEILING_DIRECTORIES", "GIT_EXTERNAL_DIFF",
+    "GIT_REPLACE_REF_BASE", "GIT_GRAFT_FILE", "GIT_SHALLOW_FILE",
+    "GIT_ALTERNATE_OBJECT_DIRECTORIES", "GIT_CONFIG_PARAMETERS",
+)
+
+
+@pytest.mark.parametrize("strategy", ["squash", "merge"])
+def test_probe_no_empty_dropped_name_reaches_a_hook(monkeypatch, tmp_path, strategy):
+    """The reviewer's probe (the third look), beside the hooks' half of the
+    class: with the eight dropped names beside the two git itself sets for
+    a commit hook held at the empty string in the delivery's own process,
+    the delivery merges the true head's tree, the hooks the repository's
+    own configuration names still run (D6) and dump their environment, and
+    no hook's environment holds one of the eight at all — under a strip
+    held for values that are not empty, each of the eight reaches the
+    hooks of the repository's own configuration."""
+    ns = fx.deliverable(tmp_path, strategy=strategy)
+    hooks = _hooks_that_dump(tmp_path)
+    _git(ns.root, "config", "core.hooksPath", str(hooks))
+    for name in _PROBE_EMPTY_EIGHT:
+        monkeypatch.setenv(name, "")
+    answer = fx.work(ns.root, run=ns.run)
+    assert answer.get("state") == "merged", answer
+    seen = _dumped_environments(tmp_path)
+    assert len(seen) >= 2, sorted(seen)
+    for hook, env in seen.items():
+        held = sorted(name for name in _PROBE_EMPTY_EIGHT if name in env)
+        assert held == [], (hook, held)
     target = gitrun.git(ns.root, "rev-parse", "refs/heads/develop")
     assert _true_tree(ns.root, target) == _true_tree(ns.root, ns.head)
 
@@ -1650,11 +1697,15 @@ def _git_children(world):
     return seen
 
 
-def _no_marker_reached(children, markers):
-    """No git child holds a dropped name at the caller's value, and each
-    carries the three settings of the product's git children."""
+def _no_marker_reached(children, markers, value_shape="markers"):
+    """No git child holds a dropped name at the caller's value — under the
+    empty shape, no git child holds a dropped name the test set at all —
+    and each carries the three settings of the product's git children."""
     for args, env in children:
-        reached = sorted(name for name, value in markers.items() if env.get(name) == value)
+        if value_shape == "empty":
+            reached = sorted(name for name in markers if name in env)
+        else:
+            reached = sorted(name for name, value in markers.items() if env.get(name) == value)
         assert reached == [], (args, reached)
         assert env.get("GIT_NO_REPLACE_OBJECTS") == "1", args
         assert env.get("LC_ALL") == "C" and env.get("GIT_TERMINAL_PROMPT") == "0", args
@@ -1668,17 +1719,27 @@ _DELIVERY_CHILDREN = {
 }
 
 
-@pytest.mark.parametrize("strategy", ["squash", "merge"])
+@pytest.mark.parametrize(
+    ("strategy", "value_shape"),
+    [("squash", "markers"), ("squash", "empty"),
+     ("merge", "markers"), ("merge", "empty")],
+    ids=["squash", "squash-empty", "merge", "merge-empty"],
+)
 def test_no_dropped_name_reaches_a_git_child_of_the_delivery(
-        monkeypatch, tmp_path, strategy):
+        monkeypatch, tmp_path, strategy, value_shape):
     """The delivery's half of the class, hook or not: with EVERY name the
     runner drops set to a marker in the delivery's own process, no git
     child the delivery starts — the runner's readers and the three children
     of ``hook_git``: the merge, the commit and the fast-forward — holds a
     marker, each carries ``GIT_NO_REPLACE_OBJECTS=1``, ``LC_ALL=C`` and
-    ``GIT_TERMINAL_PROMPT=0``, and the true head's tree is merged."""
+    ``GIT_TERMINAL_PROMPT=0``, and the true head's tree is merged. Under
+    the empty shape every name is set to the empty string in the place of
+    its marker, and no git child the delivery starts holds one of the
+    names at all — a strip held for values that are not empty would leave
+    a caller's name set to ``""`` through (the reviewer's third look:
+    under a caller's ``GIT_DIR=""`` the delivery refuses outright)."""
     ns = fx.deliverable(tmp_path, strategy=strategy)
-    markers = _set_every_dropped_name(monkeypatch, tmp_path)
+    markers = _set_every_dropped_name(monkeypatch, tmp_path, value_shape)
     _git_that_dumps(tmp_path, monkeypatch)
     answer = fx.work(ns.root, run=ns.run)
     assert answer.get("state") == "merged", answer
@@ -1686,7 +1747,7 @@ def test_no_dropped_name_reaches_a_git_child_of_the_delivery(
     for begins in _DELIVERY_CHILDREN[strategy]:
         assert [args for args, _env in children if args.startswith(begins)], (
             begins, sorted({args.split(" ")[0] for args, _env in children}))
-    _no_marker_reached(children, markers)
+    _no_marker_reached(children, markers, value_shape)
     target = gitrun.git(ns.root, "rev-parse", "refs/heads/develop")
     assert _true_tree(ns.root, target) == _true_tree(ns.root, ns.head)
 
@@ -1706,26 +1767,38 @@ _HOOK_GIT_SHAPES = {
 }
 
 
-@pytest.mark.parametrize("shape", sorted(_HOOK_GIT_SHAPES))
+_ARG_SHAPES = sorted(_HOOK_GIT_SHAPES)
+_VALUE_SHAPES = ("markers", "empty")
+
+
+@pytest.mark.parametrize(
+    ("shape", "value_shape"),
+    [(one, value) for one in _ARG_SHAPES for value in _VALUE_SHAPES],
+    ids=[one if value == "markers" else f"{one}-{value}"
+         for one in _ARG_SHAPES for value in _VALUE_SHAPES],
+)
 def test_hook_git_starts_no_child_with_a_dropped_name_whatever_its_arguments(
-        monkeypatch, tmp_path, shape):
+        monkeypatch, tmp_path, shape, value_shape):
     """The strip does not turn on the arguments: for every shape the product
     hands ``hook_git``, and for one it hands nowhere, the one git child the
     real shell starts holds no marker of the caller's and carries the three
     settings. What git then answers is not asked (an abort with no merge
-    going on and a commit with no message file refuse)."""
+    going on and a commit with no message file refuse). Under the empty
+    shape every name is set to the empty string in the place of its marker,
+    and the child holds none of the names at all — a strip held for values
+    that are not empty leaves them through (the reviewer's third look)."""
     from vsdd.delivery import local as local_delivery
 
     ns = fx.deliverable(tmp_path, strategy="squash")
     ctx = fx.job_context(ns.root, STORY, ns.run)
     words = _HOOK_GIT_SHAPES[shape]
-    markers = _set_every_dropped_name(monkeypatch, tmp_path)
+    markers = _set_every_dropped_name(monkeypatch, tmp_path, value_shape)
     _git_that_dumps(tmp_path, monkeypatch)
     local_delivery.hook_git(ctx, ns.tree, *words)
     children = _git_children(tmp_path)
     own = [args for args, _env in children if args.startswith(" ".join(words[:2]))]
     assert len(own) == 1, (words, [args for args, _env in children])
-    _no_marker_reached(children, markers)
+    _no_marker_reached(children, markers, value_shape)
 
 
 def test_no_dropped_name_reaches_the_merge_in_or_its_abort(monkeypatch, tmp_path):
