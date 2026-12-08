@@ -8048,3 +8048,7 @@ co-final-product-276  own  next/tests/unit/test_orch_1382_round.py
 co-final-product-276  own  next/tests/unit/orch_1382_breaks.json
 co-final-product-276  hunk next/plugins/vsdd-factory/py/vsdd/state/commits.py
 co-final-product-276  hunk rewrite/spec/topics/state-commits.md
+
+# co-final-product-235, two path lines owed at its report (2026-12-07; the fork that took the report): the round's second pass added the key `moved` to the evidence record's schema and to its shipped copy for the first confirmer's entry co-final-product-235-C1-3 (the wave record the round's ORCH-581 fix writes carries the key). Nobody else holds either file (python3 -B U/.orch/sweeps/holders_of.py at 20:49 on 2026-12-07: 'path line of a unit that stands or is to be cut: none' for both).
+co-final-product-235  hunk next/plugins/vsdd-factory/schemas/evidence-record.schema.json
+co-final-product-235  hunk rewrite/spec/schemas/evidence-record.schema.json
