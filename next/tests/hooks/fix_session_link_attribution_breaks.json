@@ -773,5 +773,16 @@
    "tests/hooks/test_fix_session_link_attribution.py::test_the_reading_answers_as_the_oracle_answers"
   ],
   "why": "the quote set of the cut behind the word's white space made the single quote alone, so a double-quoted word there ends nothing and the reading loses the cut, which the differential against the oracle turns (the finding fix-session-link-attribution-r5-C1-1, break (7))"
+ },
+ {
+  "id": "r5-comment-searched",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "    comment = re.compile(r\"[ \\t]+#\").match\n",
+  "new": "    comment = re.compile(r\"[ \\t]+#\").search\n",
+  "tests": [
+   "tests/hooks/test_fix_session_link_attribution.py::test_the_comment_is_asked_at_the_quotes_own_place_through_the_hook",
+   "tests/hooks/test_fix_session_link_attribution.py::test_the_reading_answers_as_the_oracle_answers"
+  ],
+  "why": "the comment asked anywhere behind the quote mark instead of at its place, a link line whose quote a further word and then a blank and a hash follow is cut and refused, where only a comment that begins at the quote's own blanks ends the word (the finding fix-session-link-attribution-r5-C2-1)"
  }
 ]

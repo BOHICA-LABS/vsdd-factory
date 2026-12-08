@@ -242,7 +242,7 @@ def _family_fix(row) -> str:
         # the read forms and the listing forms the family's sentence holds
         # (the finding WR-rules-bash-20)
         for verb in ("branch", "tag", "remote", "stash", "worktree",
-                     *FM.READ_FORMS, *FM.WHOLE_READ_VERBS):
+                     *FM.READ_FORMS, *FM.WHOLE_READ_VERBS_ORDER):
             if verb not in verbs:
                 verbs.append(verb)
     if not verbs:
@@ -742,15 +742,17 @@ def _session_line(text: str, kind: str = "plain"):
 def _quoted_word_end(line: str):
     """The cuts of the command text's line that can read as a link form,
     left to right: at each quote mark inside the line's head word at or
-    behind the link's end, and at the first character behind that word's
-    white space, that the line's end follows, or that none or more blanks
+    behind the link's end, and at the quote mark that is the first
+    character behind that word's white space, that the line's end follows,
+    or that none or more blanks
     and a control operator of the shell (``|``, ``||``, ``&&``, ``|&``,
     ``;``, ``;;``, ``&``, a closing parenthesis) or a redirection operator
     with its optional descriptor number (``2>``, ``2>>``, ``>&``, ``<<-``
     and their like) follow, or that a backslash that ends the line, after
     blanks or none, follows (the shell joins the next line, which begins
     with the operator or ends the substitution), or that at least one
-    blank and a ``#`` follow (a comment where a word would begin) — a
+    blank and a ``#`` follow (a comment where a word would begin) (the
+    ruling of fix-session-link-attribution-r2-C2-1) — a
     printf or echo format ends its word there and carries the rest of the
     command after it, and a redirection adds no text to what printf, echo
     or the here-string hands git. A quote that a further word follows ends

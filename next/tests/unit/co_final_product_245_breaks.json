@@ -1,0 +1,12 @@
+[
+ {
+  "id": "orch-858-the-verb-order-of-the-hash-seed",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "        for verb in (\"branch\", \"tag\", \"remote\", \"stash\", \"worktree\",\n                     *FM.READ_FORMS, *FM.WHOLE_READ_VERBS_ORDER):",
+  "new": "        for verb in (\"branch\", \"tag\", \"remote\", \"stash\", \"worktree\",\n                     *FM.READ_FORMS, *FM.WHOLE_READ_VERBS):",
+  "tests": [
+   "tests/unit/test_co_final_product_245_round.py::test_the_remedy_sentences_verb_order_is_one_from_process_to_process"
+  ],
+  "why": "the remedy sentence of bash-git/family_not_granted reads the whole-read verbs in the frozenset's own order, which follows the process's hash seed, so the sentence under PYTHONHASHSEED=1 and the sentence under PYTHONHASHSEED=2 are two texts and no test can pin the sentence whole (the finding ORCH-858)"
+ }
+]

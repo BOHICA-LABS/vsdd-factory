@@ -22,7 +22,7 @@ from . import shell
 __all__ = [
     "FAMILIES", "VERBS", "LISTING", "LISTING_OPTIONS", "family", "granted",
     "argv_match", "host", "value_segments",
-    "READ_FORMS", "WHOLE_READ_VERBS",
+    "READ_FORMS", "WHOLE_READ_VERBS", "WHOLE_READ_VERBS_ORDER",
 ]
 
 #: The seven names of [[table:command-families]], kept as the spec table
@@ -160,12 +160,17 @@ READ_FORMS: dict[str, object] = {
 
 #: The verbs whose every form is a read (the finding WR-rules-bash-4, the
 #: list the orchestrating session confirmed): git reports, computes, walks
-#: the graph or the index.
-WHOLE_READ_VERBS = frozenset({
-    "for-each-ref", "show-ref", "name-rev", "check-ignore", "check-attr",
-    "diff-tree", "diff-index", "diff-files", "count-objects", "cherry",
-    "whatchanged", "var", "help",
-})
+#: the graph or the index. ``WHOLE_READ_VERBS_ORDER`` is the one fixed order
+#: a reader of the family's remedy sentence sees them in, the same from
+#: process to process: a frozenset's own order follows the process's hash
+#: seed, so a sentence built from the set alone changed its words from run
+#: to run (the finding ORCH-858).
+WHOLE_READ_VERBS_ORDER = (
+    "check-attr", "check-ignore", "cherry", "count-objects", "diff-files",
+    "diff-index", "diff-tree", "for-each-ref", "help", "name-rev",
+    "show-ref", "var", "whatchanged",
+)
+WHOLE_READ_VERBS = frozenset(WHOLE_READ_VERBS_ORDER)
 
 
 def _operands(words):

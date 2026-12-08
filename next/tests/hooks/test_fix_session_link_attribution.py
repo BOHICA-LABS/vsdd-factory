@@ -1627,7 +1627,8 @@ _GRID_SYMBOLS = (
     " ", "\t", "\r", "\x0b", "\x0c", "\xa0", "'", '"', "|", ")", ">", "2",
     "#", "\\", "x", LINK, "https://claude.ai/code/session_Z",
 )
-_GRID_HEADS = ("", "Refs: ", "Refs:\t", " Refs :", "x-y:\r")
+_GRID_HEADS = ("", "Refs: ", "Refs:\t", " Refs :", "x-y:\r",
+               "Refs: " + LINK + "'", LINK + "'")
 _GRID_KINDS = ("command", "plain", "escapes")
 
 
@@ -1679,15 +1680,47 @@ def test_the_reading_answers_as_the_oracle_answers():
     """The session reading answers as its oracle answers — the verdict and,
     where a line is answered, the line answered — over every text of up to
     four symbols of the white spaces, both quote marks, the operators, the
-    comment, the escape, a word and the two links, behind five heads, for
+    comment, the escape, a word and the two links, behind seven heads, for
     the command, plain and escapes kinds: a condition of the cut that the
     grid turns when broken is closed (the finding
-    fix-session-link-attribution-r5-C1-1)."""
+    fix-session-link-attribution-r5-C1-1; the heads that end in the link
+    and a quote mark, the finding fix-session-link-attribution-r5-C2-1)."""
     for text in _grid_texts():
         for kind in _GRID_KINDS:
             answered = _bash_git._session_line(text, kind)
             expected = _oracle_session_line(text, kind)
             assert answered == expected, (text, kind, answered, expected)
+
+
+# --- the comment condition through the real hook (r5-C2-1) --------------------
+
+# the rider's world (fix-session-link-attribution-r5-C2-1): the message's
+# last line is the link behind "Refs: ", ended by the quote mark that the
+# word "x" follows, and a blank and a "#" follow behind that word — the
+# shell reads the two quoted pieces as one word of the printf format, so
+# the judged command is one git commit that reads its message from the pipe
+_RIDERS_WORLD = ("printf 'fix: x\\n\\nRefs: " + LINK
+                 + "'\"x # more\" | git commit -F -")
+
+
+@pytest.mark.parametrize("caller", CALLERS)
+def test_the_comment_is_asked_at_the_quotes_own_place_through_the_hook(
+        tmp_path, caller):
+    """Through the real hook, for the main session and the implementer
+    alike: a commit message whose last line holds the link behind
+    ``Refs: `` and ends at the quote mark that a further word follows while
+    a blank and a ``#`` follow behind it, is no session line — the comment
+    condition of ::_quoted_word_end is asked at the quote's own place, so
+    the line is not cut and the commit answers no session code; read with
+    the comment searched anywhere behind the quote mark (the break row
+    ``r5-comment-searched``) the line is cut at the quote and refused, so
+    this test turns under that break (the finding
+    fix-session-link-attribution-r5-C2-1, measured on the mark: code 0
+    with no session code unbroken, code 10 with
+    ``bash-git/ai_attribution_session`` under the break)."""
+    code, verdict = _judge(tmp_path, _RIDERS_WORLD, agent=caller)
+    assert code == 0, verdict
+    assert NEW not in verdict, verdict
 
 
 # --- every row of the table of breaks leaves the rule running (r4-C2-1) --------
