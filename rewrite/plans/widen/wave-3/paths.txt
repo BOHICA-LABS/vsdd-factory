@@ -8031,3 +8031,12 @@ co-final-product-205  hunk next/plugins/vsdd-factory/py/vsdd/gates/gate_spec.py
 co-final-spec-19  own  rewrite/findings/outcomes/co-final-spec-19*.json
 co-final-spec-19  hunk rewrite/spec/decisions-later-2.md
 co-final-spec-19  hunk rewrite/spec/commands/repos-split.md
+
+# The report of co-final-product-229 (20:42 on 2026-12-07): FOUR path lines owed. The second pass's fix of co-final-product-229-C1-1
+# (eight landed tests red at the first mark: hand-written records whose pid is a live child now carry the mark a real start writes,
+# and one test stands the helper in) changed four landed test files off the unit's lines. Nobody holds any of them (holders_of.py
+# between 20:31 and 20:41 for each: changed in the worktree of co-final-product-229 alone; no path line of a unit that stands or is to be cut).
+co-final-product-229 hunk next/tests/unit/test_env.py
+co-final-product-229 hunk next/tests/unit/test_jobs_rest_loop.py
+co-final-product-229 hunk next/tests/unit/test_jobs_rest_stress.py
+co-final-product-229 hunk next/tests/hooks/test_session_rules_lifecycle.py
