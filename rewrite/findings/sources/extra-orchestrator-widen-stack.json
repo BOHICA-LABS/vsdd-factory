@@ -18043,5 +18043,17 @@
   "where": "the run wf_ef10baee-16a (task wwptrkr7c) of the round co-final-product-241: two passes, four agents, four transcripts; the scan: U/.check/co-final-product-241-report/transcripts-scan.json",
   "problem": "PROCESS, FOR THE RECORD: 230 Bash commands in four transcripts (48, 70, 49 and 63). All 26 lines that start pytest went through the queue; none ran outside it. Found: the first fixer kept its temp root's name in a file of a fixed name directly under /tmp (/tmp/co-final-product-241-root.txt) and removed that root at its end by rm -rf of its exact path with its size unsaid; the second fixer worked in a folder of a fixed name (/tmp/co-final-product-241-r2.tmp), not one of mktemp's making, and removed its two files and the folder by their exact paths; three agents waited on `ps -p <a process number>` or on pgrep of a command line (reads; no signal was sent). Not found: a real claude program, docker, tmux, a container leg, git clone --local, a copy of a worktree, a removal by pattern, a signal, git remote, config, update-ref, gc or pack-refs in a worktree.",
   "proposed_resolution": "No row and no rider: the rules stand in the launch notes; said for the count."
+ },
+ {
+  "id": "ORCH-1438",
+  "origin": "the hosted run 47971947562 of the push of 20:34 on 2026-12-07, read by the orchestrating session at 21:57 (the job 147159932642's log); found by the orchestrating session",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "S3"
+  ],
+  "where": "next/tests/unit/test_fix_stuck_packet_wall.py::test_the_verify_frame_prints_the_walled_key_alone (its loop of nine runs that waits for the decision blocked.verify to open)",
+  "problem": "A LANDED TEST IS NOT THE SAME FROM RUN TO RUN. In the hosted run 47971947562 of the pushed trunk 5ea4ac367c9a2e1be89f1e2d6f73e6c3ea1c72fc (2026-12-08 UTC) the job unit (ubuntu-latest, py3.15, unit-6) ended 1 failed, 2214 passed, 4 skipped: this test, by 'AssertionError: blocked.verify never opened in nine runs'. The same tree's tests were green in that leg of the run 47954937486 of check/11 some hours before, and green in every whole suite on the worker (Python 3.14) all day. The report of co-final-product-241 measured, by the way, that a verify packet's loop count in a landed test varies from run to run on one tree (4, 4, 4 and 4, 3, 4, run alone). So the number of verify runs until the stuck rule opens the decision is not fixed by the test's world, and nine runs are sometimes not enough. No line of the product is shown wrong by it; a hosted check that reads red by chance hides a real red.",
+  "proposed_resolution": "Tests alone, a measure first: find what varies between runs of that world (the order of a set or of a directory listing, a hash seed, a clock's second, the review's stand-in) by playing the test a hundred times under two hash seeds and under Python 3.11, 3.14 and 3.15 through the queue; then fix the test's world so that the stuck rule opens at a count the test names (the stand-in's answers made one order; the loop's bound said from the rule's own constant), never by a longer loop alone and never by a retry mark. If what varies is the product's own answer for one world (a verdict that depends on a set's order), that is a second finding of the product and is said first."
  }
 ]
