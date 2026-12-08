@@ -1,0 +1,74 @@
+[
+ {
+  "id": "co-final-product-73-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "THE CODE PART, by the ruling (W2): the checkout's scan of the flag checks (flags/story_checks.py::_files_of_class without a commit, through ::_gatelib_tracked) lists the tracked entries whose mode is a regular file's or a symbolic link's and no gitlink, so a submodule that is not checked out under a source glob is neither read nor called unreadable and the stories of such a project are judged: the worlds W8 and W9 of the report of co-final-product-73 answer no cannot-measure line, the real green gate of a story that adds such a gitlink passes, and the flags row of the wave gate, the release gate and the sweep judges the tree; a regular file or a symbolic link that cannot be read stays a refusal; finished() and the removal's static half keep the library's listing. Measured by the report on one export of the base and one of the mark: 56 of 734 cells moved, each in a world whose index holds a gitlink. THE PAGE'S SENTENCE (W2) asks is ORCH-1693 (a rider of ROUND: spec). THE WHOLE SUITE OF THE JOINED TREE e136d6ae7344e09b813b54663b9bb5313e7ffeb2 (co-final-product-238-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 23827, 'xfailed': 14, 'skipped': 53} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py::_gatelib_tracked, ::_ENTRY_TEXT_MODES, ::_files_of_class; next/tests/unit/test_co_final_product_238_round.py; next/tests/unit/test_co_final_product_73_round.py (four pins moved as ruled); U/.check/co-final-product-238-report/my-worlds-base-against-mark.txt"
+ },
+ {
+  "id": "fix-baseline-exit-r3-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "The flags' judge of the on-run (gates/gatelib.py::_flag_judge_of) is handed the on-run's exit status (Gate.suite keeps it on the gate) at both calls of baseline.judge_tests, so the three rules of ORCH-683 hold at F-ON's comparison: against a tests part recorded in mode exit with a positive status the on-run is excused only where it exits with that status; another status, or 126 or 127, holds every failing case. The report's grid of 672 cells through Gate.suite: 0 cells quieter than the base, 72 louder (all with a part recorded 1, 2 or 5), none moved where the part is none, ids or exit 0. THE WHOLE SUITE OF THE JOINED TREE e136d6ae7344e09b813b54663b9bb5313e7ffeb2 (co-final-product-238-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 23827, 'xfailed': 14, 'skipped': 53} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py::_flag_judge_of; next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py::Gate.suite; next/tests/unit/test_fix_baseline_exit.py::test_flag_judge_hands_the_on_run_status; U/.check/co-final-product-238-report/judge-grid-base-against-mark.txt"
+ },
+ {
+  "id": "ORCH-1178",
+  "outcome": "fixed",
+  "what_was_done": "The flags' judge names itself a story's green gate (story_green at its two calls), so the F-ON row's refusal ends with the green gate's remedy sentence and not the wave gate's; no verdict moves by the keyword (48 cells of the report's grid, each a record that holds a negative value, move from the wave gate's sentence to the green gate's and in nothing else). THE WHOLE SUITE OF THE JOINED TREE e136d6ae7344e09b813b54663b9bb5313e7ffeb2 (co-final-product-238-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 23827, 'xfailed': 14, 'skipped': 53} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py::_flag_judge_of; next/tests/unit/test_co_final_product_238_round.py::test_f_on_line_ends_with_the_green_sentence"
+ },
+ {
+  "id": "fix-baseline-exit-r5-C2-2",
+  "outcome": "fixed",
+  "what_was_done": "Words: the wave gate's sentence states the green gate's timing as built (`the wave gate measures no part again: a story's green gate does, once it has kept a readable report of the suite at that story's base (the run that first keeps it measures the part at the next run)`), the page's wave clause says the same, the test constant and the row fbe-52 are brought level; the table whole: 56 of 56 held. THE WHOLE SUITE OF THE JOINED TREE e136d6ae7344e09b813b54663b9bb5313e7ffeb2 (co-final-product-238-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 23827, 'xfailed': 14, 'skipped': 53} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/baseline.py::_tests_remedy; rewrite/spec/records/baseline.md; next/tests/unit/test_fix_baseline_exit.py; next/tests/unit/fix_baseline_exit_breaks.json"
+ },
+ {
+  "id": "ORCH-793",
+  "outcome": "fixed",
+  "what_was_done": "Played first, then cured: at a hub the green gate of a member's story that adds a flag definitions file answered `the job crashed: WorktreeError: delivery at a hub is not built in this release` on the base; the flags gate's base tree now names the member (worktrees.detached is handed spec's repo, as the two calls above it are) and the flags row is judged. A project that is no hub hands the empty string, which is the helper's default: the call is the base's. THE WHOLE SUITE OF THE JOINED TREE e136d6ae7344e09b813b54663b9bb5313e7ffeb2 (co-final-product-238-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 23827, 'xfailed': 14, 'skipped': 53} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py::_flag_gate; next/tests/unit/test_co_final_product_238_round.py::test_hub_flags_gate_hands_the_member_to_its_base_tree"
+ },
+ {
+  "id": "co-final-product-238-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "The second pass confined the new listing to the scan's own branch: finished() (the D8 rule of `vsdd env start`) and Gate._removal_static call gates/gatelib.py::tracked_of_class by name again, the listing keeps a symbolic link's mode and is de-duplicated and sorted. Measured by the report through product_env in eight worlds and through the static half in seven: every cell equal on the base and on the mark on a tree without uncommitted changes. THE WHOLE SUITE OF THE JOINED TREE e136d6ae7344e09b813b54663b9bb5313e7ffeb2 (co-final-product-238-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 23827, 'xfailed': 14, 'skipped': 53} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py::finished, ::Gate._removal_static, ::_gatelib_tracked; U/.check/co-final-product-238-report/cells-base/d8_and_removal.json and cells-mark/d8_and_removal.json"
+ },
+ {
+  "id": "co-final-product-238-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "The file of co-final-product-73 whose four gitlink pins the round moved as (W2) rules is on the round's lines by the path line the orchestrating session added by its word (G-1) on the report (`co-final-product-238  hunk next/tests/unit/test_co_final_product_73_round.py`); the link test of the file stands at the base's two assertions. THE WHOLE SUITE OF THE JOINED TREE e136d6ae7344e09b813b54663b9bb5313e7ffeb2 (co-final-product-238-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 23827, 'xfailed': 14, 'skipped': 53} failed 0.",
+  "where": "rewrite/plans/widen/wave-3/paths.txt; next/tests/unit/test_co_final_product_73_round.py"
+ },
+ {
+  "id": "ORCH-1691",
+  "outcome": "fixed",
+  "what_was_done": "Tests only, by the report's repair (its second form refs/widen/co-final-product-238/co-final-product-238-repair-2 = 8ee94e59e7472d7d9cfb65733607e8164883fe72; its words brought level by the third, co-final-product-238-repair-3 = 1730e325cf4852f3cdd4c857bf62a628e00d5378, which moved a docstring and the why of two rows and no code line): the checkout's new listing was held by tests on the gitlink's side alone. The first form held the regular file's second mode and a path with the three stages and no merged entry (three tests, two rows); its independent reviewer refused it on five breaks of its own that made the listing quieter with every test green (the name split from the right; the merged entry kept with one stage, three ways; the ancestor stage passed over). The second form adds two tests and nine rows: four source files whose names hold a tab, a line feed, a blank at either end, quotes and a backslash are each listed once, as the commit's scan lists them, and Gate.static names a bypass in the file whose name holds the tab; each of the seven sets of the stages 1, 2 and 3 with no merged entry, and two paths that are a regular file at one stage and a gitlink at the other, are each listed once. The class was walked with 58 mutants of the row's split and of the choice among the stages, each laid alone: 49 are red by an assertion of the round's file, 9 leave every listing equal. MEASURED BY THE SAME INDEPENDENT REVIEWER AT ITS SECOND AND LAST LOOK (task a6f3922b707c400f1; repair/reviewer-second-look-verdict.txt): each of its five breaks is red by a test's own assertion, the nine new rows are held, the table whole 17 of 17, the first form's three tests and eight rows stand byte for byte, and the nine green mutants change no listing in any world it built, SHA-1 or SHA-256. THAT LOOK ANSWERED NOT CONFIRMED, on eight further breaks of its own outside the walk: they are ORCH-1733's row, a round of tests alone; by the orchestrating session's call of 11:05 on 2026-12-08 (the second look is the last look at a form of a tests-only repair) the unit is sealed with these tests as they stand. THE WHOLE SUITE OF THE JOINED TREE e136d6ae7344e09b813b54663b9bb5313e7ffeb2 (co-final-product-238-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 23827, 'xfailed': 14, 'skipped': 53} failed 0.",
+  "where": "next/tests/unit/test_co_final_product_238_round.py (five tests); next/tests/unit/co_final_product_238_breaks.json (eleven rows); U/.check/co-final-product-238-report/repair-2/walk/the-class-walked.txt; U/.orch/co-final-product-238-join/repair/reviewer-second-look-verdict.txt; U/.check/co-final-product-238-report/last-look/"
+ },
+ {
+  "id": "ORCH-1733",
+  "outcome": "left-for-builder",
+  "what_was_done": "Not made by this unit: found by the independent reviewer's second and last look at the repair (task a6f3922b707c400f1). Eight breaks of the checkout's listing make it quieter with the three files green (38 passed under each): the row read by the columns of a 40-character object id, two ways (in a SHA-256 repository the listing is then empty; every test world is a SHA-1 repository); two names folded into one, five ways (by case, by Unicode form, by the trimmed name); the mode filter applied to merged entries alone (a gitlink in conflict with no text stage is listed again, in process alone). The product is right on the unit's mark in each of these cells. By the orchestrating session's call of 11:05 on 2026-12-08 the class goes to a round of tests alone, cut on the stack at this unit's stacking; it rides: for-leftovers/rider-orch-1733-the-checkouts-listing-is-held-in-sha-1-worlds-and-for-names-no-key-folds.txt. THE WHOLE SUITE OF THE JOINED TREE e136d6ae7344e09b813b54663b9bb5313e7ffeb2 (co-final-product-238-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 23827, 'xfailed': 14, 'skipped': 53} failed 0.",
+  "where": "next/tests/unit/test_co_final_product_238_round.py; next/tests/unit/co_final_product_238_breaks.json; U/.check/co-final-product-238-repair-confirm/second-look/ (the reviewer's mutants, runs and sketch)"
+ },
+ {
+  "id": "ORCH-1732",
+  "outcome": "left-for-builder",
+  "what_was_done": "Not made and not moved by this unit (the base answers the same; measured on one export of the unit's base and one of its mark): the reader of git's output (state/gitrun.py::git) hands a carriage return as a line feed, so a tracked file whose name holds one is listed by the checkout's listing and by the library's listing under a name that is no file's, and Gate.static answers `F-REGISTERED: cannot measure: <that name> cannot be read` and `F-INTERFACE: cannot measure: <that name> cannot be read`; the commit's listing names the file as git tracks it. Nothing is quieter (the gate refuses), but a person whose project tracks such a file is stopped at every gate that measures the interface by a sentence that names a file that does not exist. Found by the independent reviewer's last look at the repair; the docstring of the unit's names test says that such a name is not among its names. A product round of its own, formed at once by USER row 86; it rides: for-leftovers/rider-orch-1732-a-name-that-holds-a-carriage-return-is-listed-with-a-line-feed-in-its-place.txt. THE WHOLE SUITE OF THE JOINED TREE e136d6ae7344e09b813b54663b9bb5313e7ffeb2 (co-final-product-238-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 23827, 'xfailed': 14, 'skipped': 53} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/gitrun.py::git; next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py::_gatelib_tracked; next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py::tracked_of_class; U/.check/co-final-product-238-report/last-look/probe-the-base.json and probe-the-mark-unbroken.json"
+ },
+ {
+  "id": "co-final-product-238-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "Not made by the round (its second confirmer's entry, a minor that reached no fixer): flags/story_checks.py::_ENTRY_TEXT_MODES names the scanner's text modes a second time. The report's repair holds the two tables equal by a test; the uniting is a product line and rides: for-leftovers/rider-co-final-product-238-c2-1-the-checkouts-listing-names-its-entry-modes-in-a-second-table.txt. THE WHOLE SUITE OF THE JOINED TREE e136d6ae7344e09b813b54663b9bb5313e7ffeb2 (co-final-product-238-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 23827, 'xfailed': 14, 'skipped': 53} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py::_ENTRY_TEXT_MODES"
+ },
+ {
+  "id": "ORCH-1693",
+  "outcome": "left-for-builder",
+  "what_was_done": "The sentence of the page that (W2) asks was not written (the page is on nobody's lines and the sentence the round gave is false in its opening clause): the true sentence and its place ride to the next spec round: for-leftovers/rider-orch-1693-the-flags-page-owes-the-sentence-on-what-a-scan-lists.txt. THE WHOLE SUITE OF THE JOINED TREE e136d6ae7344e09b813b54663b9bb5313e7ffeb2 (co-final-product-238-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 23827, 'xfailed': 14, 'skipped': 53} failed 0.",
+  "where": "rewrite/spec/config/flags.md, section Patterns, the bullet Where."
+ }
+]
