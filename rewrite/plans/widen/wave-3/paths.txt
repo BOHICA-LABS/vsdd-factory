@@ -9307,3 +9307,8 @@ co-final-product-326  hunk next/tests/unit/test_co_final_product_78_round.py
 
 # A path line owed by co-final-product-326 under (Y3) of the ruling of its second pass (the orchestrating session, 2026-12-08): the plan gate's items read takes the judged cycle; the function ::items and no other line; beside co-final-product-270 (stacked, level 20) and fix-plan-cover-claim.
 co-final-product-326  hunk next/plugins/vsdd-factory/py/vsdd/gates/gate_plan.py
+
+# Two path lines owed by co-final-product-161 (the report's fork, 2026-12-08), in add_paths.py's form: python3 -B U/.orch/add_paths.py 3 U/.orch/co-final-product-161-join/paths-owed.txt
+# TWO LANDED TEST FILES IN WHICH ONE PINNED SENTENCE MOVED WITH ORCH-561 (co-final-product-161-C1-1): the packet's line under `direct` of a blocked decision, word for word the new effect line; nothing else in either file moved and no assertion was weakened. Nobody holds either file (holders_of.py at 14:16 on 2026-12-08: changed in no other worktree; no path line of a unit that stands or is to be cut).
+co-final-product-161  hunk next/tests/unit/test_fix_persons_word.py
+co-final-product-161  hunk next/tests/unit/test_packet_sections_units.py
