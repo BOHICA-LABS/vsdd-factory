@@ -1,0 +1,164 @@
+[
+ {
+  "id": "ORCH-712",
+  "outcome": "fixed",
+  "what_was_done": "The approval's gate is built and holds at every close the three reports played: the settle check vsdd.state.decisions:_cap_note_settle_check refuses a bare approve of a spec or plan decision whose close's review stopped at its cap with one or more blocking findings open (note_required; the person's waived findings aside), an approve with a sentence settles and the record keeps the sentence and the count (open_findings), and the command answers 'approved with <n> findings open'; the close behind a decision is the run of the decision's cycle that was live when the decision opened (ORCH-1153); a note that is no sentence is no note (ORCH-1154); where the read cannot measure the approval is asked for the sentence and writes no count (co-final-product-190-r2-C2-1). Measured through the real launcher on exports of the base, of each pass's mark and of the last mark 114aee3031f7d4fe84708bc6a708c385e8ad69a2: 278 kept cells, 65 of the second report, 36 of the third; no cell where a bare approve settles that an earlier mark refused or asked. WHAT STANDS BESIDE IT, each with its own row: the gate asks only on the machine the review ran on (ORCH-1300, a named limit of 1.0); the status's line and the packet's choice line (ORCH-1466); with a second cycle open the review is not read in the decision's own cycle (the rider of form (a)). THE WHOLE SUITE OF THE JOINED TREE 2103ec136a1a19bfe97a1c5d16778c2883cf1708 (co-final-product-190-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 20703, 'skipped': 53, 'xfailed': 14} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/decisions.py (SETTLE_CHECKS, _cap_opening_runs, _cap_review_state, _cap_verdict_state, _cap_note_settle_check); state/cmd_decide.py::_answer; the two schema files; rewrite/spec/commands/decide.md, rewrite/spec/records/decision.md; next/tests/unit/test_co_final_product_190_round.py; next/tests/unit/co_final_product_190_breaks.json (27 rows held)"
+ },
+ {
+  "id": "co-final-product-190-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "The class is closed by the further pass: the close behind a decision is read from the run and decision records (the run of the decision's cycle live when the decision opened), never from the cycle's kind; a multi amendment's close reads no ingest cap (test_the_multi_amendment_close_reads_no_ingest_cap), and the six cells x-amend-* and the cells x-standing-* of the kept play answer as ruling (N1) of the further pass asks, equal on the last mark. THE WHOLE SUITE OF THE JOINED TREE 2103ec136a1a19bfe97a1c5d16778c2883cf1708 (co-final-product-190-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 20703, 'skipped': 53, 'xfailed': 14} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/decisions.py::_cap_opening_runs, ::_cap_verdict_state; the kept cells U/.check/co-final-product-190-r2-report/cells/mark-r2/x-amend-*.json"
+ },
+ {
+  "id": "co-final-product-190-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "Both guards are reached and held: the team pair's unpublished refusal keeps its own words though the record carries the count, and the published approval answers 'approved with 1 finding open' (two tests on the landed team-records pair through the real bin/vsdd). THE WHOLE SUITE OF THE JOINED TREE 2103ec136a1a19bfe97a1c5d16778c2883cf1708 (co-final-product-190-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 20703, 'skipped': 53, 'xfailed': 14} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/cmd_decide.py::_answer; next/plugins/vsdd-factory/py/vsdd/state/decisions.py::_cap_note_settle_check; next/tests/unit/test_co_final_product_190_round.py"
+ },
+ {
+  "id": "co-final-product-190-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "The answer counts the noun as the refusal does ('approved with 1 finding open'), the page says the singular, the ingest test asserts the message, and settle_decision's docstring places the capped close's note_required among the settle checks. THE WHOLE SUITE OF THE JOINED TREE 2103ec136a1a19bfe97a1c5d16778c2883cf1708 (co-final-product-190-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 20703, 'skipped': 53, 'xfailed': 14} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/cmd_decide.py::_answer; next/plugins/vsdd-factory/py/vsdd/state/decisions.py::settle_decision (docstring); rewrite/spec/commands/decide.md"
+ },
+ {
+  "id": "co-final-product-190-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "The table by the cycle's kind is gone with the further pass's way (a): the close is the run live when the decision opened, so no row of a hotfix or a maintenance cycle is left without a test; the kept cells c-hotfix-* and c-maintenance-* (a decision in such a cycle, no review record) answer as on the base on the last mark. THE WHOLE SUITE OF THE JOINED TREE 2103ec136a1a19bfe97a1c5d16778c2883cf1708 (co-final-product-190-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 20703, 'skipped': 53, 'xfailed': 14} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/decisions.py::_cap_opening_runs"
+ },
+ {
+  "id": "ORCH-1153",
+  "outcome": "fixed",
+  "what_was_done": "The gate names the close behind a decision by the run that was live when the decision opened, an amendment's close in a product cycle among them: asked with the amendment's own count where the amendment stopped at its cap, bare where it converged behind a capped first specification; a cycle record that is gone answers unknown_cycle as the store tells it; the re-approval behind the reopen packet is not asked (the packet's head sentence has one name, the builder's). The 19 named cells of the further pass moved as ruled and are equal on the last mark. THE WHOLE SUITE OF THE JOINED TREE 2103ec136a1a19bfe97a1c5d16778c2883cf1708 (co-final-product-190-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 20703, 'skipped': 53, 'xfailed': 14} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/decisions.py::_cap_opening_runs, ::_cap_verdict_state, ::_cap_packet_reopened; next/plugins/vsdd-factory/py/vsdd/state/surveys/settle.py::REOPEN_PACKET_HEAD"
+ },
+ {
+  "id": "ORCH-1154",
+  "outcome": "fixed",
+  "what_was_done": "A note of blanks, controls or invisible characters alone is no sentence, by the one class vsdd.state.convergence.SENTENCE_CHARACTER (the prelude's class, held equal over every code point by the landed test): the nine b-* cells answer note_required; a full stop is a sentence by the class and settles (b-dot). The same class is asked in the branch of a read that cannot measure (test_an_unmeasured_approve_with_a_note_of_no_sentence_is_asked; row c190-cannot-measure-blank-note). THE WHOLE SUITE OF THE JOINED TREE 2103ec136a1a19bfe97a1c5d16778c2883cf1708 (co-final-product-190-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 20703, 'skipped': 53, 'xfailed': 14} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/decisions.py::_cap_note_settle_check; next/plugins/vsdd-factory/py/vsdd/state/convergence.py::SENTENCE_CHARACTER"
+ },
+ {
+  "id": "ORCH-1155",
+  "outcome": "fixed",
+  "what_was_done": "The refusal's line carries the id as the person typed it and no door ('<id as typed> approve -- <why the open findings are accepted>'), so the line is right at the terminal and in a session; typed back with a sentence it settles and moves the decision's record alone (the cells m-line-* and q-back-*). At the session's door the id printed is the qualified one where the person typed the bare one: ORCH-1301's row. THE WHOLE SUITE OF THE JOINED TREE 2103ec136a1a19bfe97a1c5d16778c2883cf1708 (co-final-product-190-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 20703, 'skipped': 53, 'xfailed': 14} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/decisions.py::_cap_note_settle_check (the refusal's text)"
+ },
+ {
+  "id": "ORCH-1157",
+  "outcome": "fixed",
+  "what_was_done": "The landed cross test's stand-in of verdicts.verdict takes waivers_from and hands it to the real verdict: the test passes on the unit's tree and on the lay (tests/cross whole: green). THE WHOLE SUITE OF THE JOINED TREE 2103ec136a1a19bfe97a1c5d16778c2883cf1708 (co-final-product-190-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 20703, 'skipped': 53, 'xfailed': 14} failed 0.",
+  "where": "next/tests/cross/test_gate_release__survey_build.py::test_verify_checkpoint_consumes_the_real_standing"
+ },
+ {
+  "id": "co-final-product-190-r2-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "A read that cannot measure is never a pass: a cycle record that cannot be read is the store's own error and a gone one unknown_cycle; where a loop's verdict answers failed/no_result while its own review records stand, the approval is asked for the sentence (the third pass's form (b)) and never settled bare. Hand breaks of this report that let the bare approve through, or drop the unmeasured read in either branch, each turn the round's file red. THE WHOLE SUITE OF THE JOINED TREE 2103ec136a1a19bfe97a1c5d16778c2883cf1708 (co-final-product-190-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 20703, 'skipped': 53, 'xfailed': 14} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/decisions.py::_cap_review_state, ::_cap_verdict_state, ::_cap_note_settle_check"
+ },
+ {
+  "id": "co-final-product-190-r2-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "The record's keys stand in the base's order again (the two transients ride the record and are taken back; a test pins the order on a converged approve, a revise and a drop); measured again here: in every cell of the third report where the base and the mark both settle, keys and values are equal but the stamps, and open_findings stands only where a count was read. THE WHOLE SUITE OF THE JOINED TREE 2103ec136a1a19bfe97a1c5d16778c2883cf1708 (co-final-product-190-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 20703, 'skipped': 53, 'xfailed': 14} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/decisions.py::settle_decision; next/tests/unit/test_co_final_product_190_round.py"
+ },
+ {
+  "id": "co-final-product-190-r2-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "Four tests with four rows hold the four conditions the first confirmer of the further pass named; the unit's table reads 27 of 27 held, every control green. THE WHOLE SUITE OF THE JOINED TREE 2103ec136a1a19bfe97a1c5d16778c2883cf1708 (co-final-product-190-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 20703, 'skipped': 53, 'xfailed': 14} failed 0.",
+  "where": "next/tests/unit/test_co_final_product_190_round.py; next/tests/unit/co_final_product_190_breaks.json"
+ },
+ {
+  "id": "co-final-product-190-r2-C1-4",
+  "outcome": "fixed",
+  "what_was_done": "The two other units' tables are written back in their own encodings with the four re-anchored rows alone (ids, whys and tests untouched): fix_spec_severity_reading_breaks.json 32 of 32 held, flags_approve_breaks.json 18 of 18 held, by the breaks tool with every control. THE WHOLE SUITE OF THE JOINED TREE 2103ec136a1a19bfe97a1c5d16778c2883cf1708 (co-final-product-190-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 20703, 'skipped': 53, 'xfailed': 14} failed 0.",
+  "where": "next/tests/unit/fix_spec_severity_reading_breaks.json; next/tests/unit/flags_approve_breaks.json"
+ },
+ {
+  "id": "co-final-product-190-r2-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "The ruling's form (b), inside state/decisions.py alone: where a loop's verdict answers failed/no_result while its own review records stand (two cycles open among them: a hotfix beside the main cycle), a bare approve, or one with a note that is no sentence, is refused note_required with the sentence that the close could not be told and no count; an approve with a sentence settles and the record carries no open_findings; never settle_check_broken there. Measured through the real launcher and at the session's door on the base, on 66a9c732 and on the last mark: the six cells m-hot-* as ruled, the two kept cells f-remove-all-steps-* as ruled, the line typed back taken, revise and drop as on the base, and with the hotfix closed again the gate measures as before. THE PRICE, RULED AND ON THE PAGE: while a second cycle is open a converged review's bare approve is asked for a sentence. Form (a), the read in the decision's own cycle, is a rider (for-leftovers/rider-co-final-product-190-r3-the-gate-reads-the-review-in-the-decisions-own-cycle.txt). THE WHOLE SUITE OF THE JOINED TREE 2103ec136a1a19bfe97a1c5d16778c2883cf1708 (co-final-product-190-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 20703, 'skipped': 53, 'xfailed': 14} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/decisions.py::_cap_review_state, ::_cap_verdict_state, ::_cap_note_settle_check; rewrite/spec/commands/decide.md; next/tests/unit/test_co_final_product_190_round.py::test_a_hotfix_beside_the_main_cycle_the_approve_is_the_untold_ask, ::test_a_second_open_cycle_bare_is_the_untold_ask_and_a_sentence_settles; next/tests/unit/co_final_product_190_breaks.json (c190-cannot-measure-passes, -refuses, -blank-note)"
+ },
+ {
+  "id": "co-final-product-190-r2-C2-2",
+  "outcome": "fixed",
+  "what_was_done": "One sentence true in three places: the description of open_findings in the specification's schema and in the shipped schema (equal, compared as data) and the sentence of rewrite/spec/records/decision.md say what the code does for a plan record and that a settlement asked because the review could not be read holds no count. Between 66a9c732 and the last mark exactly that one description moved in each schema file. THE WHOLE SUITE OF THE JOINED TREE 2103ec136a1a19bfe97a1c5d16778c2883cf1708 (co-final-product-190-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 20703, 'skipped': 53, 'xfailed': 14} failed 0.",
+  "where": "rewrite/spec/schemas/decision-record.schema.json; next/plugins/vsdd-factory/schemas/decision-record.schema.json; rewrite/spec/records/decision.md"
+ },
+ {
+  "id": "co-final-product-190-r2-C2-3",
+  "outcome": "fixed",
+  "what_was_done": "The reopen packet's head sentence has one name, in the file that builds it (state/surveys/settle.py::REOPEN_PACKET_HEAD); decisions.py imports it inside _cap_packet_reopened and holds no second copy; each module loads in a fresh interpreter in either order; the packet the real reopen builds carries the head and the re-approval settles bare (test_the_reopen_packet_s_head_is_the_builder_s_sentence; row c190-reopen-head-drifts, a real drift). THE WHOLE SUITE OF THE JOINED TREE 2103ec136a1a19bfe97a1c5d16778c2883cf1708 (co-final-product-190-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 20703, 'skipped': 53, 'xfailed': 14} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/settle.py; next/plugins/vsdd-factory/py/vsdd/state/decisions.py::_cap_packet_reopened; next/tests/unit/test_co_final_product_190_round.py; next/tests/unit/co_final_product_190_breaks.json"
+ },
+ {
+  "id": "ORCH-1299",
+  "outcome": "fixed",
+  "what_was_done": "Tests only: the landed code-point test reads the mirror's class from its name (vsdd.state.convergence.SENTENCE_CHARACTER.pattern), no longer from the module's source text; its comparison over every code point stands; 24 passed on the unit's tree, under Python 3.11 and 3.15, and on the lay; the row rule-break-blank-2028-dropped-mirror is held with its control green (the table whole: 32 of 32). THE WHOLE SUITE OF THE JOINED TREE 2103ec136a1a19bfe97a1c5d16778c2883cf1708 (co-final-product-190-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 20703, 'skipped': 53, 'xfailed': 14} failed 0.",
+  "where": "next/tests/unit/test_fix_spec_severity_reading.py::test_the_blank_classes_agree_over_every_code_point"
+ },
+ {
+  "id": "co-final-product-190-r3-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "The sentence check of the branch for a read that cannot measure has its test and its row: three notes of no sentence are each refused note_required with the untold words, the record open and unchanged (test_an_unmeasured_approve_with_a_note_of_no_sentence_is_asked; row c190-cannot-measure-blank-note held). Played again by this report through the real launcher: zero-width space, blank and tab, hangul filler and soft hyphen are asked; one letter, digits and a full stop settle. THE WHOLE SUITE OF THE JOINED TREE 2103ec136a1a19bfe97a1c5d16778c2883cf1708 (co-final-product-190-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 20703, 'skipped': 53, 'xfailed': 14} failed 0.",
+  "where": "next/tests/unit/test_co_final_product_190_round.py; next/tests/unit/co_final_product_190_breaks.json"
+ },
+ {
+  "id": "co-final-product-190-r3-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "The fresh-interpreter load of the reopen-head test starts its child by the interpreter's own path, bounds its time by subprocess's timeout and its memory by resource.setrlimit under Linux alone: no prlimit, no timeout program. Measured by this report with neither program on the PATH: 1 passed. The hosted macOS leg is the check branch's. THE WHOLE SUITE OF THE JOINED TREE 2103ec136a1a19bfe97a1c5d16778c2883cf1708 (co-final-product-190-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 20703, 'skipped': 53, 'xfailed': 14} failed 0.",
+  "where": "next/tests/unit/test_co_final_product_190_round.py::test_the_reopen_packet_s_head_is_the_builder_s_sentence"
+ },
+ {
+  "id": "co-final-product-190-r3-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "The row c190-reopen-head-drifts names a real drift (the builder's head as a plain literal of another sentence) and its why says what the break does; both its tests turn red under it; held by the breaks tool with its control. THE WHOLE SUITE OF THE JOINED TREE 2103ec136a1a19bfe97a1c5d16778c2883cf1708 (co-final-product-190-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 20703, 'skipped': 53, 'xfailed': 14} failed 0.",
+  "where": "next/tests/unit/co_final_product_190_breaks.json"
+ },
+ {
+  "id": "co-final-product-190-r3-C1-4",
+  "outcome": "fixed",
+  "what_was_done": "The page's sentence reads 'A converged review's approval with one cycle open — and `revise` and `drop` in every world — answers as without the rule', true while a second cycle is open; spec_lint 0 problems. THE WHOLE SUITE OF THE JOINED TREE 2103ec136a1a19bfe97a1c5d16778c2883cf1708 (co-final-product-190-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 20703, 'skipped': 53, 'xfailed': 14} failed 0.",
+  "where": "rewrite/spec/commands/decide.md"
+ },
+ {
+  "id": "ORCH-1300",
+  "outcome": "left-for-builder",
+  "what_was_done": "THE GATE ASKS ONLY ON THE MACHINE THE REVIEW RAN ON: a named limit of 1.0 at this unit's stacking (r3/named-limit-words.txt) and the cure in round co-final-product-159, with the addition r2/addition-for-the-rider-of-round-159.txt (the close writes onto the decision record that its review stopped at its cap and the count; the gate reads the record first). Equal on the last mark: the cells m-team-review-on-other-machine-* and m-run-no-run-at-all settle bare. THE WHOLE SUITE OF THE JOINED TREE 2103ec136a1a19bfe97a1c5d16778c2883cf1708 (co-final-product-190-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 20703, 'skipped': 53, 'xfailed': 14} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/decisions.py::_cap_verdict_state, ::_cap_opening_runs, ::_cap_review_state"
+ },
+ {
+  "id": "ORCH-1301",
+  "outcome": "left-for-builder",
+  "what_was_done": "At the session's door the refusal's line carries the qualified id where the person typed the bare one; seen again by this report in the world of a hotfix beside the main cycle (the cells q-door-*: typed `spec approve`, printed 'spec@product-1 approve -- <...>'); the line typed back is taken. Its rider: for-leftovers/rider-orch-1301-at-the-sessions-door-the-refusals-line-carries-the-qualified-id.txt. THE WHOLE SUITE OF THE JOINED TREE 2103ec136a1a19bfe97a1c5d16778c2883cf1708 (co-final-product-190-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 20703, 'skipped': 53, 'xfailed': 14} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/decisions.py; rewrite/spec/commands/decide.md"
+ },
+ {
+  "id": "ORCH-1302",
+  "outcome": "left-for-builder",
+  "what_was_done": "An id longer than a file name can be answers corrupt: the base's own, equal on the last mark (the cells m-line-chars-300 and m-line-qualified-300). Its rider: for-leftovers/rider-orch-1302-an-id-longer-than-a-file-name-answers-corrupt.txt. THE WHOLE SUITE OF THE JOINED TREE 2103ec136a1a19bfe97a1c5d16778c2883cf1708 (co-final-product-190-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 20703, 'skipped': 53, 'xfailed': 14} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/decisions.py::resolve_decision"
+ },
+ {
+  "id": "ORCH-1466",
+  "outcome": "left-for-builder",
+  "what_was_done": "TWO PLACES OF ORCH-712 THE UNIT DOES NOT HOLD (the preparation's finding of 2026-12-06, which still waits for its number: waits-for-number-two-places-the-round-leaves.json): `vsdd status` does not say that a specification was approved with findings open, and the decision's packet shows the note as optional. Its rider names its round's order: for-leftovers/rider-orch-1466-two-places-of-orch-712-the-status-line-and-the-packets-choice-line.txt. THE WHOLE SUITE OF THE JOINED TREE 2103ec136a1a19bfe97a1c5d16778c2883cf1708 (co-final-product-190-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 20703, 'skipped': 53, 'xfailed': 14} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/status_report.py (no line of the status names a settled decision) and next/plugins/vsdd-factory/py/vsdd/state/packets.py (the choice line of a decision's packet: ' [-- note]' for approve)"
+ },
+ {
+  "id": "ORCH-1463",
+  "outcome": "left-for-builder",
+  "what_was_done": "The words of the ask where the read cannot measure name 'the open findings' where none was counted and do not say why the read cannot measure; the page's sentence of (K3) holds where a review's records stand behind the decision. Words only; the answers are as ruled. Its rider rides the round that takes form (a). THE WHOLE SUITE OF THE JOINED TREE 2103ec136a1a19bfe97a1c5d16778c2883cf1708 (co-final-product-190-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 20703, 'skipped': 53, 'xfailed': 14} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/decisions.py::_cap_note_settle_check (the branch `if not measured:`); rewrite/spec/commands/decide.md"
+ },
+ {
+  "id": "ORCH-1465",
+  "outcome": "left-for-builder",
+  "what_was_done": "The specification's schema of the decision record lags the shipped one (the property `ref`, `required`, three properties' forms, eleven descriptions): the trunk's own, equal on the unit's base; a reading first. Its rider: for-leftovers/rider-orch-1465-the-specifications-schema-of-the-decision-record-lags-the-shipped-one.txt. THE WHOLE SUITE OF THE JOINED TREE 2103ec136a1a19bfe97a1c5d16778c2883cf1708 (co-final-product-190-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 20703, 'skipped': 53, 'xfailed': 14} failed 0.",
+  "where": "rewrite/spec/schemas/decision-record.schema.json; next/plugins/vsdd-factory/schemas/decision-record.schema.json"
+ }
+]
