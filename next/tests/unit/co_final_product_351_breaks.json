@@ -1,0 +1,12 @@
+[
+ {
+  "id": "B1-row7-guard",
+  "file": "next/plugins/vsdd-factory/py/vsdd/delivery/branch.py",
+  "old": "    if _contains(git_at, head, fetched):\n        # Row 7: arrived, R holds L: forward, under the ids that arrived.",
+  "new": "    if False and _contains(git_at, head, fetched):\n        # Row 7: arrived, R holds L: forward, under the ids that arrived.",
+  "tests": [
+   "tests/unit/test_co_final_product_351_round.py::test_orch_1762_the_holder_survey_bring_in"
+  ],
+  "why": "ORCH-1762: row 7 is the row that brings a hand commit in by a fast-forward when the remote holds the holder's branch; with row 7 off, row 8 records C's commit in delivery.hand_commits and brings it in by a --no-ff merge commit, and the round's world test turns red at the worktree-head assertion"
+ }
+]
