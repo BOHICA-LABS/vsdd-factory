@@ -708,6 +708,103 @@ def test_a_folder_in_the_refs_place_is_the_absent_branch(tmp_path):
 # --quiet`` exit 1 there.)
 
 
+def _stat_standing_in(real_stat, suffix, answer):
+    """``Path.stat``'s stand-in for the guards below: a path that ends in
+    ``suffix`` gets ``answer()`` (which may raise), whatever else the
+    caller hands; every other path goes to the real ``Path.stat`` with
+    the caller's own arguments. It takes what the method takes: on
+    Python 3.11 to 3.13 pathlib's own ``lstat`` and ``is_symlink`` hand
+    ``Path.stat`` ``follow_symlinks=False`` (measured), and a stand-in of
+    ``self`` alone ended three tests in a TypeError before any assertion
+    once the state tree's walk asked ``is_symlink`` (ORCH-1608)."""
+
+    def fake_stat(self, *args, **kwargs):
+        if str(self).endswith(suffix):
+            return answer()
+        return real_stat(self, *args, **kwargs)
+
+    return fake_stat
+
+
+def test_the_stand_in_takes_what_path_stat_takes(tmp_path, monkeypatch):
+    """ORCH-1608, held on every Python: laid over ``Path.stat``, the
+    stand-in is asked as 3.11's pathlib asks it. A link asked with
+    ``follow_symlinks=False`` answers the link itself, asked plainly the
+    file it points to, and the named path answers the planted answer
+    either way. With the stand-in narrowed to ``self`` alone the keyword
+    is refused; with the arguments dropped the link reads as its file.
+    And this file's syntax tree is walked: the method's name stands as a
+    string (the bare name, or a dotted one that ends in it) only as the
+    argument a call of the helper follows, no keyword argument and no
+    assigned attribute bears it, and every call of the helper is handed
+    ``Path.stat`` first. Not seen by the walk, each measured to fail a
+    guard on Python 3.11 by the TypeError while this file passes on
+    3.14: a name made at run time and a stand-in laid from another
+    file, which a walk of this file's source cannot see in general; and
+    three forms a walk could see and this one does not: the helper's
+    name bound anew inside a guard, ``Path`` shadowed inside a guard by
+    a narrower class so that the helper is handed that class's ``stat``
+    under the spelling ``Path.stat``, and a ``setattr`` over an
+    attribute of ``Path.stat`` such as its ``__code__``."""
+    import ast
+    import stat
+    import types
+
+    plain = tmp_path / "plain.txt"
+    plain.write_text("x", encoding="utf-8")
+    link = tmp_path / "link"
+    link.symlink_to(plain)
+    named = tmp_path / "named" / "nothing-stands-here"
+    planted = types.SimpleNamespace(st_mode=0o100644)
+    itself, pointed = os.lstat(link), os.stat(plain)
+    monkeypatch.setattr(Path, "stat", _stat_standing_in(
+        Path.stat, "/named/nothing-stands-here", lambda: planted))
+    asks = {"link, not followed": (link, {"follow_symlinks": False}),
+            "link, plainly": (link, {}),
+            "named, not followed": (named, {"follow_symlinks": False}),
+            "named, plainly": (named, {})}
+    got = {}
+    for name, (path, keywords) in asks.items():
+        try:
+            got[name] = path.stat(**keywords)
+        except (TypeError, OSError) as error:
+            got[name] = f"refused: {error!r}"
+    monkeypatch.undo()
+    assert [name for name in got if isinstance(got[name], str)] == [], got
+    assert stat.S_ISLNK(got["link, not followed"].st_mode), got
+    assert got["link, not followed"].st_ino == itself.st_ino, got
+    assert got["link, plainly"].st_ino == pointed.st_ino != itself.st_ino, got
+    assert got["named, not followed"] is planted, got
+    assert got["named, plainly"] is planted, got
+    # the method's name is read off the object: as a string here it is astray
+    method, helper = os.stat.__name__, _stat_standing_in.__name__
+
+    def made(node):
+        return isinstance(node, ast.Call) and \
+            getattr(node.func, "id", "") == helper
+
+    nodes = list(ast.walk(ast.parse(
+        Path(__file__).read_text(encoding="utf-8"))))
+    followed = {id(before) for node in nodes if isinstance(node, ast.Call)
+                for before, arg in zip(node.args, node.args[1:]) if made(arg)}
+    astray = []
+    for node in nodes:
+        if isinstance(node, ast.Constant) and isinstance(node.value, str):
+            found = id(node) not in followed and (
+                node.value == method or node.value.endswith("." + method))
+        elif isinstance(node, ast.Attribute):
+            found = node.attr == method and not isinstance(node.ctx, ast.Load)
+        elif isinstance(node, ast.keyword):
+            found = node.arg == method
+        else:
+            found = made(node) and [ast.unparse(arg) for arg
+                                    in node.args[:1]] != ["Path." + method]
+        if found:
+            astray.append(node.lineno)
+    assert astray == [], \
+        f"Path.stat laid over by other than {helper}(Path.stat, ...): {astray}"
+
+
 def test_a_chain_ending_in_a_packed_line_with_no_id_is_unmeasured(tmp_path):
     """A symbolic ref whose target stands only in packed-refs, in a line
     that holds no id: ``refs/heads/<branch>`` reads ``ref:
@@ -755,14 +852,9 @@ def test_a_regular_ref_file_makes_the_ref_stand(tmp_path, monkeypatch):
     root = project(tmp_path)
     branch = SH.site(root).branch
     _drop_branch(root, branch)
-    real_stat = Path.stat
-
-    def fake_stat(self):
-        if str(self).endswith(f"refs/heads/{branch}"):
-            return types.SimpleNamespace(st_mode=0o100644)
-        return real_stat(self)
-
-    monkeypatch.setattr(Path, "stat", fake_stat)
+    monkeypatch.setattr(Path, "stat", _stat_standing_in(
+        Path.stat, f"refs/heads/{branch}",
+        lambda: types.SimpleNamespace(st_mode=0o100644)))
     outcome = PC.choice(root)
     _is_the_unmeasured_head(outcome, "a regular ref file")
     assert "reads no commit id" in outcome.metrics["unmeasured"][0], \
@@ -784,14 +876,12 @@ def test_an_erroring_stat_does_not_read_the_ref_absent(tmp_path,
     root = project(tmp_path)
     branch = SH.site(root).branch
     _drop_branch(root, branch)
-    real_stat = Path.stat
 
-    def fake_stat(self):
-        if str(self).endswith(f"refs/heads/{branch}"):
-            raise PermissionError(13, "stat barred")
-        return real_stat(self)
+    def barred():
+        raise PermissionError(13, "stat barred")
 
-    monkeypatch.setattr(Path, "stat", fake_stat)
+    monkeypatch.setattr(Path, "stat", _stat_standing_in(
+        Path.stat, f"refs/heads/{branch}", barred))
     outcome = PC.choice(root)
     _is_the_unmeasured_head(outcome, "an erroring stat")
     assert "reads no commit id" in outcome.metrics["unmeasured"][0], \
@@ -989,14 +1079,9 @@ def test_a_short_target_whose_path_stands_is_unmeasured(tmp_path,
     _git(root, "checkout", "-q", "--detach")
     _git(root, "symbolic-ref", f"refs/heads/{branch}", "cfp122-short")
     assert not (Path(root) / ".git" / "cfp122-short").exists()
-    real_stat = Path.stat
-
-    def fake_stat(self):
-        if str(self).endswith("/.git/cfp122-short"):
-            return types.SimpleNamespace(st_mode=0o100644)
-        return real_stat(self)
-
-    monkeypatch.setattr(Path, "stat", fake_stat)
+    monkeypatch.setattr(Path, "stat", _stat_standing_in(
+        Path.stat, "/.git/cfp122-short",
+        lambda: types.SimpleNamespace(st_mode=0o100644)))
     outcome = PC.choice(root)
     _is_the_unmeasured_head(outcome, "a short target whose path stands")
     assert "cfp122-short" in outcome.metrics["unmeasured"][0], outcome.metrics

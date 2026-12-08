@@ -212,5 +212,65 @@
    "tests/unit/test_co_final_product_85_round.py::test_a_full_name_target_is_judged_by_the_same_steps[refs/remotes/origin/cfp122-late]"
   ],
   "why": "co-final-product-223-C1-1, the narrow side of ruling (Y1)'s guard: a printed end under refs/tags/ or refs/remotes/ is a full ref name and is judged by the same steps, the follow's own verify; with the guard narrowed to refs/heads/ such a target is read by _ref_stands instead, which answers the absent branch where the follow's verify is asked once."
+ },
+ {
+  "id": "orch-1608-the-stand-in-takes-self-alone",
+  "file": "next/tests/unit/test_co_final_product_85_round.py",
+  "old": "    def fake_stat(self, *args, **kwargs):\n        if str(self).endswith(suffix):\n            return answer()\n        return real_stat(self, *args, **kwargs)\n",
+  "new": "    def fake_stat(self):\n        if str(self).endswith(suffix):\n            return answer()\n        return real_stat(self)\n",
+  "tests": [
+   "tests/unit/test_co_final_product_85_round.py::test_the_stand_in_takes_what_path_stat_takes"
+  ],
+  "why": "ORCH-1608: the stand-in laid over Path.stat takes what the method takes; narrowed to self alone it refuses the follow_symlinks keyword that pathlib's own lstat and is_symlink hand Path.stat on Python 3.11 to 3.13, and the three guards of the standing question end in a TypeError before any assertion there. The named test asks the stand-in with the keyword on every Python, so the row turns it red on the worker's Python too, by its first assertion."
+ },
+{
+  "id": "orch-1608-the-stand-in-drops-the-callers-arguments",
+  "file": "next/tests/unit/test_co_final_product_85_round.py",
+  "old": "        return real_stat(self, *args, **kwargs)\n",
+  "new": "        return real_stat(self)\n",
+  "tests": [
+   "tests/unit/test_co_final_product_85_round.py::test_the_stand_in_takes_what_path_stat_takes"
+  ],
+  "why": "ORCH-1608: a path the stand-in does not name goes to the real Path.stat with the caller's own arguments; with the arguments dropped a link asked with follow_symlinks=False answers the file it points to, so on Python 3.11 to 3.13 the state tree's walk would read a link as a plain entry under the stand-in. The named test asks a link both ways and compares the answers with os.lstat and os.stat."
+ },
+ {
+  "id": "orch-1608-a-guard-lays-a-stand-in-of-its-own",
+  "file": "next/tests/unit/test_co_final_product_85_round.py",
+  "old": "    monkeypatch.setattr(Path, \"stat\", _stat_standing_in(\n        Path.stat, \"/.git/cfp122-short\",\n        lambda: types.SimpleNamespace(st_mode=0o100644)))\n",
+  "new": "    real_stat = Path.stat\n\n    def fake_stat(self):\n        if str(self).endswith(\"/.git/cfp122-short\"):\n            return types.SimpleNamespace(st_mode=0o100644)\n        return real_stat(self)\n\n    monkeypatch.setattr(Path, \"stat\", fake_stat)\n",
+  "tests": [
+   "tests/unit/test_co_final_product_85_round.py::test_the_stand_in_takes_what_path_stat_takes"
+  ],
+  "why": "ORCH-1608: with one guard back to a stand-in of its own that takes self alone, laid as the three guards laid theirs, that guard fails on Python 3.11 by the TypeError and passes on the worker's Python. The named test walks the file's syntax tree and finds the method's name as a string that no call of the helper follows: red on the worker's Python too."
+ },
+ {
+  "id": "orch-1608-the-helper-is-handed-a-narrowed-stat",
+  "file": "next/tests/unit/test_co_final_product_85_round.py",
+  "old": "    monkeypatch.setattr(Path, \"stat\", _stat_standing_in(\n        Path.stat, \"/.git/cfp122-short\",\n        lambda: types.SimpleNamespace(st_mode=0o100644)))\n",
+  "new": "    real_stat = Path.stat\n\n    def narrowed(self):\n        return real_stat(self)\n\n    monkeypatch.setattr(Path, \"stat\", _stat_standing_in(\n        narrowed, \"/.git/cfp122-short\",\n        lambda: types.SimpleNamespace(st_mode=0o100644)))\n",
+  "tests": [
+   "tests/unit/test_co_final_product_85_round.py::test_the_stand_in_takes_what_path_stat_takes"
+  ],
+  "why": "ORCH-1608: every call of the helper is handed Path.stat first. With a guard handing the helper a real stat of its own that takes self alone, in the very spelling the three guards lay the helper by, that guard fails on Python 3.11 by the TypeError and passes on the worker's Python; the named test's walk finds the helper's call whose first argument is not Path.stat: red on the worker's Python too."
+ },
+ {
+  "id": "orch-1608-a-guard-assigns-its-own-stand-in",
+  "file": "next/tests/unit/test_co_final_product_85_round.py",
+  "old": "    monkeypatch.setattr(Path, \"stat\", _stat_standing_in(\n        Path.stat, \"/.git/cfp122-short\",\n        lambda: types.SimpleNamespace(st_mode=0o100644)))\n",
+  "new": "    real_stat = Path.stat\n\n    def fake_stat(self):\n        if str(self).endswith(\"/.git/cfp122-short\"):\n            return types.SimpleNamespace(st_mode=0o100644)\n        return real_stat(self)\n\n    Path.stat = fake_stat\n",
+  "tests": [
+   "tests/unit/test_co_final_product_85_round.py::test_the_stand_in_takes_what_path_stat_takes"
+  ],
+  "why": "ORCH-1608: no attribute of the method's name is assigned in the file. With a guard laying a stand-in of its own that takes self alone by a plain assignment to Path.stat (which also outlives the test), the run ends on Python 3.11 in the TypeError and the file passes on the worker's Python in file order; the named test's walk finds the assigned attribute: red on the worker's Python too."
+ },
+ {
+  "id": "orch-1608-a-guard-lays-its-own-by-a-keyword",
+  "file": "next/tests/unit/test_co_final_product_85_round.py",
+  "old": "    monkeypatch.setattr(Path, \"stat\", _stat_standing_in(\n        Path.stat, \"/.git/cfp122-short\",\n        lambda: types.SimpleNamespace(st_mode=0o100644)))\n    outcome = PC.choice(root)\n    _is_the_unmeasured_head(outcome, \"a short target whose path stands\")\n",
+  "new": "    real_stat = Path.stat\n\n    def fake_stat(self):\n        if str(self).endswith(\"/.git/cfp122-short\"):\n            return types.SimpleNamespace(st_mode=0o100644)\n        return real_stat(self)\n\n    from unittest import mock\n    with mock.patch.multiple(Path, stat=fake_stat):\n        outcome = PC.choice(root)\n    _is_the_unmeasured_head(outcome, \"a short target whose path stands\")\n",
+  "tests": [
+   "tests/unit/test_co_final_product_85_round.py::test_the_stand_in_takes_what_path_stat_takes"
+  ],
+  "why": "ORCH-1608: no keyword argument bears the method's name in the file. With a guard laying a stand-in of its own that takes self alone through mock.patch.multiple(Path, stat=...), that guard fails on Python 3.11 by the TypeError and passes on the worker's Python; the named test's walk finds the keyword: red on the worker's Python too."
  }
 ]
