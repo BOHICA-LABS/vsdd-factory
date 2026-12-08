@@ -1,0 +1,22 @@
+[
+ {
+  "id": "co-final-product-214-C1-1",
+  "origin": "co-final-product-214, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/test_proof_drivers_cmd.py",
+  "problem": "Made by the fix of co-final-product-160-C2-2. _call_problems carries `ride_nested = True` and an `if not ride_nested:` branch that judges nested calls by themselves. No test reaches the branch. Both stand only so that the break row cmd-nested-calls-scored-again can flip one word (True to False). The row therefore measures a branch written for the break, not a change of the scan, and the guard keeps dead code.",
+  "proposed_resolution": "In next/tests/unit/test_proof_drivers_cmd.py::_call_problems, remove the `ride_nested` name and the `if not ride_nested:` block. Rewrite the row cmd-nested-calls-scored-again in next/tests/unit/proof_drivers_breaks.json so that its `new` adds the nested judgment itself: after `ridden.update(...)`, a loop that notes every nested ast.Call that holds the command and spells no --claude/--claude-home pair. The row stays held by the nested case of test_the_reading_guard_scores_every_shape_of_the_command; lay the break in by hand and py_compile the file.",
+  "packages": ["E3", "E4"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-214-C1-2",
+  "origin": "co-final-product-214, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/proof_drivers_world.py",
+  "problem": "Made by the fix of ORCH-1123. ChildEnvironmentJudge.judge names the call with `\" \".join(str(word) for word in args)`. For a shell string (shell=True, where args is a str) this joins the string's characters with blanks. Played through the queue on the mark, shape n15's teardown reads 'the test handed a child a PATH that answers <tmp>/other/claude outside its stand-ins: u v   r u n   - - n o - s y n c   p y t h o n ...'. The program is named correctly; the call is garbled.",
+  "proposed_resolution": "In next/tests/unit/proof_drivers_world.py::ChildEnvironmentJudge.judge, name the call as `str(args)` when args is a str, bytes or os.PathLike, and as the blank-joined words otherwise. Assert the named call for a shell=True child in the test that ORCH-1123's remaining part (1) adds for the teardown's judgment, and add one break row that restores the join and is held by that test.",
+  "packages": ["E3", "E4"],
+  "on_slice_path": false
+ }
+]

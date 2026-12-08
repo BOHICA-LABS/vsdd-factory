@@ -1,0 +1,8 @@
+[
+  {
+    "id": "co-final-product-214-r2-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "Text only, both numbered places of the finding in next/tests/unit/proof_drivers_world.py, so the file no longer contradicts its corrected class docstring. (1) The comment in ChildEnvironmentJudge.judge (four lines spanning what was lines 470-474, above limit = self.boundary if env.get(\"PYTEST_CURRENT_TEST\") ...) now reads 'ORCH-1123, the second look: a dict handed as env= is read, the test variable's live or not; one that keeps a live PYTEST_CURRENT_TEST is judged against the test's own temp folder, one without it against the stand-in folder.' -- the ruled sentence word for word, in the place of 'every environment a child is handed is read, the test variable's live or not'. (2) The claude_stand_ins_on_path docstring now reads 'ORCH-1123 adds the measure at run time: the dict environments the test hands to ``subprocess.Popen`` as ``env=`` are read by the judge below, ...' in the place of 'the environments the test hands to its children are read by the judge below' (backticks as the file's own convention spells the names; the rest of the sentence and the docstring stand unchanged). ORCH-1297's cure has not landed (judge() still returns early for a non-dict at `if not isinstance(env, dict): return`), so the sentences were brought level with what the judge reads rather than left. No code change, so no test or break row was added, as the finding's resolution rules; no other file touched.",
+    "where": "next/tests/unit/proof_drivers_world.py::ChildEnvironmentJudge.judge (comment) and next/tests/unit/proof_drivers_world.py::claude_stand_ins_on_path (docstring); no test to change -- text-only by the finding"
+  }
+]

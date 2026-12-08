@@ -1,0 +1,12 @@
+[
+ {
+  "id": "co-final-product-214-r2-C1-1",
+  "origin": "co-final-product-214-r2, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/proof_drivers_world.py",
+  "problem": "The pass corrected the overclaim of ORCH-1123 in the docstring of ChildEnvironmentJudge, which now says only a dict handed as env= to subprocess.Popen is read. The same claim still stands in two other places in the same file, so the file now contradicts itself. (1) The comment in ChildEnvironmentJudge.judge (lines 470-474 on the mark 4178db93) says 'every environment a child is handed is read, the test variable's live or not', four lines below `if not isinstance(env, dict): return`. (2) The docstring of the claude_stand_ins_on_path fixture (lines 516-518) says 'the environments the test hands to its children are read by the judge below'. Neither was changed by the pass: both stand as they did on `since` 0dadaeb5. The judge's code does not read env=None, env=os.environ or a MappingProxyType (ORCH-1123 part (3) cases a to c, now ORCH-1297's), so a reader who trusts either sentence believes those children are judged. No behaviour is wrong; only the text is.",
+  "proposed_resolution": "In next/tests/unit/proof_drivers_world.py, change only the text, in two places, so that both match the class docstring. The comment in ChildEnvironmentJudge.judge becomes: 'a dict handed as env= is read, the test variable's live or not; one that keeps a live PYTEST_CURRENT_TEST is judged against the test's own temp folder, one without it against the stand-in folder'. The fixture docstring becomes: 'the dict environments the test hands to subprocess.Popen as env= are read by the judge below'. No code changes, so no test or break row is needed. The cmd file and the table of breaks must still read as they do now (52 passed; 121 of 121 held). Leave it alone if ORCH-1297's cure, which widens what the judge reads, lands first and makes the two sentences true.",
+  "packages": ["E3", "E4"],
+  "on_slice_path": false
+ }
+]

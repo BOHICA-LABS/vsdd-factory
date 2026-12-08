@@ -24,7 +24,8 @@ from tests.e2e.proofs import run as run_module
 # widen-proof-drivers-r2-C2-2: the PATH stand-ins around every test here
 from tests.unit import proof_drivers_world
 from tests.unit.proof_drivers_world import (claude_stand_ins_on_path,  # noqa: F401
-                                            write_logging_stand_ins)
+                                            write_logging_stand_ins,
+                                            write_wrapper)
 
 CMD = ["uv", "run", "--no-sync", "python", "-B", "tests/e2e/proofs/run.py"]
 
@@ -157,12 +158,25 @@ def _call_problems(source: str, filename: str) -> list[str]:
     ``--claude``/``--claude-home`` pair: the reading guard's scan, a
     module-level function of the source text so a synthetic source is
     scored too (widen-proof-drivers-r2-C2-2). The shapes are read equally:
+    the calls that hand a child an environment without ``subprocess``
+    (``os.execve``, ``os.execvpe``, ``os.execle``, ``os.execlpe``, an
+    ``os.spawn*e`` spelling, ``os.posix_spawn``, ``os.posix_spawnp``)
+    beside them, each flagged wherever it stands: no layer of the
+    fixture reads the environment such a call hands over (ORCH-1123),
     the calls by name (``_run``, ``_parse``, ``run_module.main``), a
     ``CMD + [...]`` join, a ``sh -c`` resume line, and -- carried by
     shape, not by the name it is typed through -- any use of the ``CMD``
     name or of the runner script's own path, outside the ``_run`` helper
     whose callers are read as ``_run`` calls."""
     import ast
+    # the one rule beside the base's scan (ORCH-1123's ruling): the
+    # calls that hand a child an environment without subprocess
+    handed_without_subprocess = {"execve", "execvpe", "execle", "execlpe",
+                                 "posix_spawn", "posix_spawnp"} | {
+        "spawnv", "spawnve", "spawnvp", "spawnvpe",
+        "spawnl", "spawnle", "spawnlp", "spawnlpe",
+    }
+
 
     tree = ast.parse(source)
     found: dict[int, str] = {}
@@ -254,6 +268,14 @@ def _call_problems(source: str, filename: str) -> list[str]:
     for node in ast.walk(tree):
         if not isinstance(node, ast.Call):
             continue
+        # the os rule is judged for every call that hands an environment,
+        # wherever the call stands (ORCH-1123, part 3)
+        if (isinstance(node.func, ast.Attribute)
+                and isinstance(node.func.value, ast.Name)
+                and node.func.value.id == "os"
+                and node.func.attr in handed_without_subprocess):
+            _note(node, f"os.{node.func.attr}() hands a child an "
+                        "environment the fixture does not read")
         name = node.func.attr if isinstance(node.func, ast.Attribute) \
             else getattr(node.func, "id", "")
         words: set[str] = set()
@@ -2186,7 +2208,12 @@ def test_the_reading_guard_scores_every_shape_of_the_command():
     so a synthetic file scores it -- six flagless calls, six problems,
     whatever the spelling around the command: a join either side, a
     starred splat, the runner string, the bare name, and a join wrapped
-    in ``list()``."""
+    in ``list()``. Beside the base's shapes the one rule of this pass
+    (ORCH-1123's ruling) reads the calls that hand a child an
+    environment without ``subprocess``, wherever they stand, and the
+    expressions that run nothing -- an assert that compares the runner's
+    path, a loop over the words of ``CMD``, a comparison of its first
+    word -- score nothing, as on the base."""
     source = '''
 CMD = ["uv", "run", "--no-sync", "python", "-B", "tests/e2e/proofs/run.py"]
 
@@ -2206,6 +2233,299 @@ def test_one():
     # every shape falls to the carried-by-shape branch: a ``CMD + argv``
     # whose right side spells no constant is read there too
     assert sum("carries the command" in one for one in found) == 6, found
+
+    # the ruled rule (ORCH-1123) reads every call that hands an
+    # environment without subprocess: os.execve, os.execle, os.execlpe
+    # and os.posix_spawnp are named wherever they stand
+    spawned = '''
+CMD = ["uv", "run", "--no-sync", "python", "-B", "tests/e2e/proofs/run.py"]
+
+
+def test_eight():
+    os.execve("/bin/sh", ["sh"], {"PATH": "/bin"})
+    os.execle("/bin/sh", "sh", {"PATH": "/bin"})
+    os.execlpe("/bin/sh", "sh", {"PATH": "/bin"})
+    os.posix_spawnp("/bin/sh", ["sh"], {"PATH": "/bin"})
+'''
+    spawned_found = _call_problems(spawned, "spawned.py")
+    assert len(spawned_found) == 4, spawned_found
+    assert all("hands a child" in one for one in spawned_found), spawned_found
+
+    # an os call that itself spells both flags is named by the ruled rule
+    # all the same: the environment it hands over is read by no layer of
+    # the fixture
+    shaded = '''
+CMD = ["uv", "run", "--no-sync", "python", "-B", "tests/e2e/proofs/run.py"]
+
+
+def test_nine():
+    os.execve("/usr/bin/env", ["env", *CMD, "x", "--claude", "w",
+                               "--claude-home", "h"], {"PATH": "/bin"})
+    os.posix_spawn("/usr/bin/env", ["env", *CMD, "x", "--claude", "w",
+                                    "--claude-home", "h"], {"PATH": "/bin"})
+'''
+    shaded_found = _call_problems(shaded, "shaded.py")
+    assert len(shaded_found) == 2, shaded_found
+    assert all("hands a child" in one for one in shaded_found), shaded_found
+
+    # a call in an assert, a with, an if, a for or a walrus if is walked
+    # like any other: six problems, four of the ``CMD + ...`` branch and
+    # two carried by shape
+    shaped = '''
+CMD = ["uv", "run", "--no-sync", "python", "-B", "tests/e2e/proofs/run.py"]
+
+
+def test_six(tmp_path):
+    assert subprocess.run(CMD + ["x", "--dir", "d"]).returncode == 0
+    with subprocess.Popen(CMD + ["x", "--dir", "d"]) as handle:
+        pass
+    if subprocess.run(CMD + ["x", "--dir", "d"]).returncode:
+        pass
+    for line in subprocess.run(CMD + ["x"], capture_output=True).stdout:
+        pass
+    assert subprocess.run(["uv", "run", "python",
+                           "tests/e2e/proofs/run.py", "x"]).returncode == 0
+    if (done := subprocess.run([*CMD, "x"])).returncode:
+        pass
+'''
+    shaped_found = _call_problems(shaped, "shaped.py")
+    assert len(shaped_found) == 6, shaped_found
+    assert sum("(CMD + ...) names no" in one
+               for one in shaped_found) == 4, shaped_found
+    assert sum("carries the command" in one
+               for one in shaped_found) == 2, shaped_found
+
+    # three expressions that run nothing score nothing, as on the base:
+    # an assert that compares the runner's path
+    inert_path = '''
+CMD = ["uv", "run", "--no-sync", "python", "-B", "tests/e2e/proofs/run.py"]
+
+
+def test_ten(done):
+    assert "tests/e2e/proofs/run.py" in done.stdout
+'''
+    assert _call_problems(inert_path, "inert.py") == []
+
+    # a loop over the words of CMD
+    inert_loop = '''
+CMD = ["uv", "run", "--no-sync", "python", "-B", "tests/e2e/proofs/run.py"]
+
+
+def test_eleven():
+    for word in CMD:
+        pass
+'''
+    assert _call_problems(inert_loop, "inert.py") == []
+
+    # a comparison of CMD's first word
+    inert_word = '''
+CMD = ["uv", "run", "--no-sync", "python", "-B", "tests/e2e/proofs/run.py"]
+
+
+def test_twelve():
+    assert CMD[0] == "uv"
+'''
+    assert _call_problems(inert_word, "inert.py") == []
+
+
+def test_the_wrapper_runs_from_a_blank_apostrophe_folder(tmp_path, monkeypatch):
+    """ORCH-1124: ``write_wrapper`` quotes the interpreter and the world's
+    own path, so the wrapper runs from a folder whose name holds a blank
+    and an apostrophe even when the interpreter it execs stands under
+    such a folder too -- and the argument the world answers comes back.
+    (macOS was not played.)"""
+    folder = tmp_path / "a b'c"
+    home_of_python = tmp_path / "py tho'n"
+    home_of_python.mkdir()
+    link = home_of_python / "py tho'n"
+    link.symlink_to(Path(sys.executable).resolve())
+    monkeypatch.setattr(sys, "executable", str(link))
+    wrapper = write_wrapper(folder)
+    done = subprocess.run([str(wrapper), "--version"], capture_output=True,
+                          text=True, timeout=120,
+                          env={"PATH": "/usr/bin:/bin",
+                               "PYTHONDONTWRITEBYTECODE": "1"})
+    assert done.returncode == 0, done.stdout + done.stderr
+    assert "proof-world 2.1.332" in done.stdout, done.stdout + done.stderr
+
+
+def test_the_fixture_judges_the_path_a_child_is_handed(tmp_path):
+    """ORCH-1123, the measure at run time: the fixture's wrapper reads the
+    environment each child is handed -- a PATH of the test's own making
+    that resolves ``claude`` outside the fixture's stand-ins is recorded,
+    and the teardown names the program and the call. The test's own
+    stand-in pair stands in a folder beside ``tmp_path`` and is removed
+    again; its logs stay empty: the child was a ``sh`` that exits, and
+    no ``claude`` was asked."""
+    import shutil
+    import tempfile
+
+    from tests.unit import proof_drivers_world as world
+
+    judge = world.CHILD_ENVIRONMENT_JUDGES[str(tmp_path)]
+    outside = tempfile.mkdtemp(prefix="beside-", dir=tmp_path.parent)
+    try:
+        logs = world.write_logging_stand_ins(Path(outside), Path(outside))
+        subprocess.run(["sh", "-c", "exit 0"], capture_output=True,
+                       env={"PATH": f"{outside}{os.pathsep}/usr/bin:/bin"},
+                       timeout=60)
+        assert sorted(program for program, _call in judge.spoken) == [
+            str(Path(outside) / name) for name in ("claude", "claude-code")
+        ], judge.spoken
+        # the demonstration is the test's own: the teardown of the
+        # fixture is not to fail on the call this test asserts on
+        judge.spoken.clear()
+        for log in logs:
+            assert _log_lines(log) == [], _log_lines(log)
+    finally:
+        shutil.rmtree(outside)
+
+
+def test_the_teardown_judgement_names_the_program_and_the_call(tmp_path):
+    """ORCH-1123, parts 1 and 2, and co-final-product-214-C1-2: the
+    teardown's judgment stands in its own function of the world module,
+    and its message names the program and the call. The judge here is the
+    fixture's own class: a PATH whose ``claude`` answers outside the
+    test's temp folder is recorded by ``judge.judge`` -- an environment
+    that keeps a live ``PYTEST_CURRENT_TEST`` included (part 2: the
+    exemption is gone) -- and named by ``_teardown_problems``; a child
+    typed as a shell string is named as the string it is, its characters
+    not joined with blanks (C1-2). The stand-ins are the world's own
+    refusing pair, never a program of the machine; the folder beside
+    ``tmp_path`` is removed again."""
+    import shutil
+    import tempfile
+
+    from tests.unit import proof_drivers_world as world
+
+    outside = tempfile.mkdtemp(prefix="beside-", dir=tmp_path.parent)
+    try:
+        logs = world.write_logging_stand_ins(Path(outside), Path(outside))
+        judge = world.ChildEnvironmentJudge(tmp_path / "stand-in-path",
+                                           tmp_path)
+        # an environment that keeps the test variable: judged like any
+        # other, against the test's own temp folder (ORCH-1123 part 2)
+        judge.judge({"PATH": f"{outside}{os.pathsep}/usr/bin:/bin",
+                     "PYTEST_CURRENT_TEST": "tests/unit/x.py::test_y"},
+                    ["sh", "-c", "claude --version"])
+        assert sorted(program for program, _call in judge.spoken) == [
+            str(Path(outside) / name) for name in ("claude", "claude-code")
+        ], judge.spoken
+        # a shell=True child: its call reads as the sentence it is (C1-2)
+        shell_line = ("uv run --no-sync python -B tests/e2e/proofs/run.py x"
+                      " --claude w --claude-home h")
+        stringy = world.ChildEnvironmentJudge(tmp_path / "stand-in-path",
+                                              tmp_path)
+        stringy.judge({"PATH": f"{outside}{os.pathsep}/usr/bin:/bin"},
+                      shell_line)
+        assert stringy.spoken, "the shell string's claude went unrecorded"
+        assert all(call == shell_line
+                   for _program, call in stringy.spoken), stringy.spoken
+        # (R5)(b) of the ruling: the limit for an environment WITHOUT the
+        # test variable is the stand-in folder -- a claude inside the
+        # test's temp folder but outside it is recorded; the same PATH
+        # with a live test variable is not. The table's row
+        # ``cmd-limit-boundary-for-every-env`` takes the limit from the
+        # boundary for every environment, and the first assertion turns
+        # red under it.
+        others = tmp_path / "other"
+        world.write_logging_stand_ins(others, others)
+        limited = world.ChildEnvironmentJudge(tmp_path / "stand-in-path",
+                                              tmp_path)
+        limited.judge({"PATH": f"{others}{os.pathsep}/usr/bin:/bin"},
+                      ["sh", "-c", "claude --version"])
+        assert sorted(program for program, _call in limited.spoken) == [
+            str(others / name) for name in ("claude", "claude-code")
+        ], limited.spoken
+        limited_problems = world._teardown_problems([], limited)
+        assert any(str(others / "claude") in one
+                   for one in limited_problems), limited_problems
+        exempt = world.ChildEnvironmentJudge(tmp_path / "stand-in-path",
+                                             tmp_path)
+        exempt.judge({"PATH": f"{others}{os.pathsep}/usr/bin:/bin",
+                      "PYTEST_CURRENT_TEST": "tests/unit/x.py::test_y"},
+                     ["sh", "-c", "claude --version"])
+        assert exempt.spoken == [], exempt.spoken
+        # the teardown names the program and the call (ORCH-1123 part 1)
+        problems = world._teardown_problems([], judge)
+        assert any(str(Path(outside) / "claude") in one for one in problems), (
+            problems)
+        assert any("claude --version" in one for one in problems), problems
+        for log in logs:
+            assert _log_lines(log) == [], _log_lines(log)
+    finally:
+        shutil.rmtree(outside)
+
+
+def test_the_fixture_teardown_raises_on_what_was_played(tmp_path):
+    """(R5)(a) of the ruling on the unit's report: the fixture's raise is
+    held by a test. The fixture's generator is driven in process, on
+    folders of its own: a stand-in asked, its finalizer raises and names
+    the call; a record of the judge, it raises and names the program and
+    the call; neither, it ends clean. The table's row
+    ``cmd-teardown-raises-nothing`` lays ``if problems and False:`` over
+    the fixture's raise, and this test turns red under it. The stand-ins
+    are the world's own refusing pair, never a program of the machine."""
+    import shutil
+    import tempfile
+
+    from tests.unit import proof_drivers_world as world
+
+    drive = world.claude_stand_ins_on_path.__wrapped__
+
+    # a stand-in asked: the finalizer raises and names the call
+    first = drive(tmp_path / "first")
+    next(first)
+    folder = tmp_path / "first" / "stand-in-path"
+    subprocess.run([str(folder / "claude"), "--version"],
+                   capture_output=True, timeout=60)
+    with pytest.raises(AssertionError) as raised:
+        next(first, None)
+    assert "the test reached a PATH stand-in" in str(raised.value), (
+        raised.value)
+    assert "--version" in str(raised.value), raised.value
+
+    # a record of the judge: it raises and names the program and the call
+    outside = tempfile.mkdtemp(prefix="beside-", dir=tmp_path.parent)
+    try:
+        world.write_logging_stand_ins(Path(outside), Path(outside))
+        second = drive(tmp_path / "second")
+        next(second)
+        judge = world.CHILD_ENVIRONMENT_JUDGES[str(tmp_path / "second")]
+        judge.judge({"PATH": f"{outside}{os.pathsep}/usr/bin:/bin",
+                     "PYTEST_CURRENT_TEST": "tests/unit/x.py::test_y"},
+                    ["sh", "-c", "claude --version"])
+        with pytest.raises(AssertionError) as raised:
+            next(second, None)
+        assert "outside its stand-ins" in str(raised.value), raised.value
+        assert "claude --version" in str(raised.value), raised.value
+    finally:
+        shutil.rmtree(outside)
+
+    # neither: it ends clean
+    third = drive(tmp_path / "third")
+    next(third)
+    assert next(third, None) is None
+
+
+
+def test_the_wrapper_quotes_the_worlds_own_path(tmp_path, monkeypatch):
+    """ORCH-1124, the second half: the world's own path stands quoted in
+    the wrapper as the interpreter does -- ``shlex.split`` reads the exec
+    line as one word for the interpreter and one for the world file, also
+    when the world's path holds a blank and an apostrophe. The line is
+    read, not played: the world file stands nowhere. (macOS was not
+    played.)"""
+    import shlex
+
+    world_file = tmp_path / "w o'rld" / "proof_drivers_world.py"
+    monkeypatch.setattr(proof_drivers_world, "__file__", str(world_file))
+    wrapper = write_wrapper(tmp_path / "bin")
+    line = wrapper.read_text(encoding="utf-8").splitlines()[1]
+    words = shlex.split(line)
+    assert words[0] == "exec", line
+    assert sys.executable in words, line
+    assert str(world_file) in words, line
 
 
 def test_the_stand_in_log_path_is_quoted(tmp_path):
@@ -2242,8 +2562,14 @@ def test_the_refusing_path_logs_where_it_says(tmp_path):
     characters and leaves the rest bare) each leave these logs empty:
     under each, a temp folder named with a character that quoting
     leaves to the shell makes the empty logs a test of the refusal
-    holds against a dropped refusal no measure."""
-    odd = "a b'c$d\"e`f\\$g\nh\ti;j&k|l<m>n(o)p*q?r[s]t#u~v!w{x}y^z"
+    holds against a dropped refusal no measure. The name ends with a
+    euro sign and the character 0x7f, and its braces read {x,y}
+    (co-final-product-160-IC-1: a quoting that folds the name to ASCII
+    or drops its unprintable characters drops the stand-ins' calls;
+    brace expansion under bash as /bin/sh is not measured -- macOS was
+    not played)."""
+    odd = ("a b'c$d\"e`f\\$g\nh\ti;j&k|l<m>n(o)p*q?r[s]t#u~v!w{x,y}y^z"
+           "\u20ac\x7f")
     root = tmp_path / odd
     root.mkdir()
     folder, logs = _refusing_path(root)

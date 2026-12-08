@@ -357,13 +357,16 @@ def _await(value) -> None:
 def write_wrapper(directory: Path) -> Path:
     """The ``sh`` wrapper a test passes as ``--claude``: it execs this world
     with the interpreter and ``-B``, so no ``__pycache__`` appears under the
-    plugin copy however the suite was started."""
+    plugin copy however the suite was started. The interpreter and this
+    file's own path stand quoted (ORCH-1124): a checkout whose path holds
+    a blank cannot split the wrapper's one exec line."""
     directory = Path(directory)
     directory.mkdir(parents=True, exist_ok=True)
     wrapper = directory / "proof-world.sh"
     wrapper.write_text(
         "#!/bin/sh\n"
-        f"exec {sys.executable} -B {Path(__file__).resolve()} \"$@\"\n",
+        f"exec {shlex.quote(sys.executable)} -B "
+        f"{shlex.quote(str(Path(__file__).resolve()))} \"$@\"\n",
         encoding="utf-8",
     )
     wrapper.chmod(0o755)
@@ -408,6 +411,95 @@ def write_logging_stand_ins(folder: Path, log_dir: Path) -> list[Path]:
 # and the autouse fixture stand behind this gate.
 if __name__ != "__main__":
     import pytest
+    import shutil
+    import subprocess
+
+    #: ORCH-1123: the judge of the environments a test hands to its
+    #: children, keyed by the test's own temp folder, so the test that
+    #: asserts on its judge can find it.
+    CHILD_ENVIRONMENT_JUDGES: dict = {}
+
+    class ChildEnvironmentJudge:
+        """ORCH-1123, the measure at run time: a wrapper around
+        ``subprocess.Popen`` the fixture installs for the length of each
+        test and takes off at its teardown, a failing test's too. Every
+        environment that is a ``dict`` handed as ``env=`` to
+        ``subprocess.Popen`` is read, whatever ``PYTEST_CURRENT_TEST``
+        holds in it: where it names a ``PATH`` on
+        which ``claude`` or ``claude-code`` resolves (``shutil.which``) to
+        a program outside the limit, the program and the call are
+        recorded, and the test fails at teardown naming both. The limit is
+        the test's own temp folder for an environment that keeps a live
+        ``PYTEST_CURRENT_TEST``, and the fixture's stand-in folder for one
+        that does not. A PATH on which neither name resolves, or whose
+        first resolution stands under the limit, is held. What no wrapper
+        around ``subprocess.Popen`` reads is promised by no layer here:
+        ``os.system``, ``os.popen``, ``pty.spawn`` and the
+        ``os.exec*``/``os.spawn*`` calls start no ``subprocess.Popen``, so
+        the environment such a call hands a child is read by no layer of
+        this fixture."""
+
+        def __init__(self, home: Path, boundary: Path):
+            self.home = Path(home)
+            self.boundary = Path(boundary)
+            self.spoken: list[tuple[str, str]] = []
+            self._original = None
+
+        def install(self) -> None:
+            judge, original = self, subprocess.Popen
+            self._original = original
+
+            class _Watched(original):
+                def __init__(self, args, *rest, **kwargs):
+                    judge.judge(kwargs.get("env"), args)
+                    super().__init__(args, *rest, **kwargs)
+
+            subprocess.Popen = _Watched
+
+        def remove(self) -> None:
+            if self._original is not None:
+                subprocess.Popen = self._original
+                self._original = None
+
+        def judge(self, env, args) -> None:
+            if not isinstance(env, dict):
+                return
+            path = env.get("PATH")
+            if not path:
+                return
+            # ORCH-1123, the second look: a dict handed as env= is read,
+            # the test variable's live or not; one that keeps a live
+            # PYTEST_CURRENT_TEST is judged against the test's own temp
+            # folder, one without it against the stand-in folder.
+            limit = self.boundary if env.get("PYTEST_CURRENT_TEST") \
+                else self.home
+            limit = limit.resolve()
+            for name in ("claude", "claude-code"):
+                found = shutil.which(name, path=path)
+                if found and limit not in Path(found).resolve().parents:
+                    # co-final-product-214-C1-2: a shell=True child's args
+                    # are one string -- named as the string it is, its
+                    # characters not joined with blanks
+                    if isinstance(args, (str, bytes, os.PathLike)):
+                        named = str(args)
+                    else:
+                        named = " ".join(str(word) for word in args)
+                    self.spoken.append((found, named))
+
+    def _teardown_problems(logs, judge) -> list[str]:
+        """The fixture's teardown judgment (ORCH-1123, part 1): the calls
+        the PATH stand-ins recorded and the environments a child was
+        handed whose ``claude`` answered outside, in one list of messages
+        -- empty when the test stayed inside its stand-ins. Every message
+        names the program and the call."""
+        spoken = [line for log in logs for line in _logged_calls(log)]
+        outside = [f"the test handed a child a PATH that answers "
+                   f"{program} outside its stand-ins: {call}"
+                   for program, call in judge.spoken]
+        if spoken or outside:
+            return ([f"the test reached a PATH stand-in: {line}"
+                     for line in spoken] + outside)
+        return []
 
     @pytest.fixture(autouse=True)
     def claude_stand_ins_on_path(tmp_path):
@@ -420,21 +512,32 @@ if __name__ != "__main__":
         asked for anything, whatever the spelling of the call that reached for
         it: a test that names its ``--claude`` never consults the folder, and
         a test that hands the PATH to its own refusing folder holds it first.
-        The reading guard of ``test_proof_drivers_cmd.py`` stays the second
-        layer. The files pull this fixture in by import, one line each -- a
-        conftest is not theirs to hold."""
+        ORCH-1123 adds the measure at run time: the dict environments the
+        test hands to ``subprocess.Popen`` as ``env=`` are read by the
+        judge below, and a handed PATH
+        whose ``claude`` answers from outside -- the test's own temp folder
+        when the child keeps the test variable, the stand-in folder when it
+        does not -- fails the test at teardown naming the program and the
+        call, through ``_teardown_problems`` above. The reading guard
+        of ``test_proof_drivers_cmd.py`` stays the second layer. The files
+        pull this fixture in by import, one line each -- a conftest is not
+        theirs to hold."""
         folder = tmp_path / "stand-in-path"
         logs = write_logging_stand_ins(folder, tmp_path)
+        judge = ChildEnvironmentJudge(folder, tmp_path)
+        judge.install()
+        CHILD_ENVIRONMENT_JUDGES[str(tmp_path)] = judge
         keeper = os.environ.get("PATH", "")
         os.environ["PATH"] = f"{folder}{os.pathsep}{keeper}"
         try:
             yield logs
         finally:
+            judge.remove()
+            CHILD_ENVIRONMENT_JUDGES.pop(str(tmp_path), None)
             os.environ["PATH"] = keeper
-            spoken = [line for log in logs for line in _logged_calls(log)]
-            if spoken:
-                raise AssertionError("the test reached a PATH stand-in: "
-                                     + "; ".join(spoken))
+            problems = _teardown_problems(logs, judge)
+            if problems:
+                raise AssertionError("; ".join(problems))
 
 
 if __name__ == "__main__":

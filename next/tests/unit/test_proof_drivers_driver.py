@@ -756,7 +756,8 @@ def test_the_commit_act_runs_its_git_steps_clean(tmp_path, monkeypatch):
     git("config", "user.email", "t@example.invalid")
     git("config", "commit.gpgsign", "false")
     hook = project / ".git" / "hooks" / "pre-commit"
-    hook.write_text(f"#!/bin/sh\nenv > {tmp_path / 'hook.env'}\nexit 0\n",
+    hook.write_text(f"#!/bin/sh\nenv > {shlex.quote(str(tmp_path / 'hook.env'))}\n"
+                    "exit 0\n",
                     encoding="utf-8")
     hook.chmod(0o755)
     monkeypatch.setenv("VSDD_PROBE", "1")
@@ -956,10 +957,16 @@ def test_the_refusing_path_logs_where_it_says(tmp_path):
     that knows six characters and leaves the rest bare) each leave
     these logs empty: under each, a temp folder named with a character
     that quoting leaves to the shell makes the empty logs the tests of
-    the refusal hold against a dropped refusal no measure."""
+    the refusal hold against a dropped refusal no measure. The name
+    ends with a euro sign and the character 0x7f, and its braces read
+    {x,y} (co-final-product-160-IC-1: a quoting that folds the name
+    to ASCII or drops its unprintable characters drops the stand-ins'
+    calls; brace expansion under bash as /bin/sh is not measured --
+    macOS was not played)."""
     import subprocess
 
-    odd = "a b'c$d\"e`f\\$g\nh\ti;j&k|l<m>n(o)p*q?r[s]t#u~v!w{x}y^z"
+    odd = ("a b'c$d\"e`f\\$g\nh\ti;j&k|l<m>n(o)p*q?r[s]t#u~v!w{x,y}y^z"
+           "\u20ac\x7f")
     root = tmp_path / odd
     root.mkdir()
     folder, logs = _refusing_path(root)
