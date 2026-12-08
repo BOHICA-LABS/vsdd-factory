@@ -925,7 +925,11 @@ def _remove_a_room(folder: object, path: object) -> None:
     temp folder; every other path fails the test with a sentence that
     names it, and nothing is removed: an empty line is the working
     folder, and a played stub can write any line. A line no path is
-    made of (a NUL in it, a number) raises its own error first."""
+    made of (a NUL in it, a number) raises its own error first. The ask
+    of the kind is os.path.isdir, whose False swallows every error of
+    the ask: the pathlib ask raised under 3.11 where a name past the
+    file system's own limit was handed over ((ORCH-1337)), and the
+    helper's own sentence was not given."""
     written = os.fspath(path)
     home = Path(os.fspath(folder)).resolve()
     place = Path(written).resolve()
@@ -934,7 +938,7 @@ def _remove_a_room(folder: object, path: object) -> None:
             and not os.path.islink(written)
             and place.parent == home
             and place.name.startswith("effect-reader-")
-            and place.is_dir()):
+            and os.path.isdir(place)):
         raise AssertionError("not removed: %r is no reader's room in %s"
                              % (written, home))
     shutil.rmtree(place, ignore_errors=True)
@@ -2772,7 +2776,12 @@ def test_only_a_reader_s_room_in_the_temp_folder_is_removed(tmp_path):
     deeper in it (the place), a link to another room (the link), a
     regular file and a missing name with the prefix (the real folder),
     and a room's bare name with the working folder at the temp folder
-    (the absolute path)."""
+    (the absolute path). Two names with the room's prefix past the file
+    system's own limit -- the 264 and the 5,000 characters the rider of
+    (ORCH-1337) names -- are refused with the sentence too, where the
+    pathlib ask of the kind raised under 3.11 and gave no sentence;
+    every call stands under the recorder, and nothing is handed to a
+    remover."""
     home = tmp_path / "temp"
     room = home / "effect-reader-abc"
     (room / "inner").mkdir(parents=True)
@@ -2791,6 +2800,14 @@ def test_only_a_reader_s_room_in_the_temp_folder_is_removed(tmp_path):
                str(home / "effect-reader-twin"),
                str(home / "effect-reader-file"),
                str(home / "effect-reader-ghost"))
+    # ((ORCH-1337)): the two lengths the rider names, 264 and 5,000
+    # characters with the room's prefix -- over the file system's own
+    # name limit on every interpreter this file is read under. No such
+    # folder is made: the helper is asked the path alone, under the
+    # recorder, and it is the sentence or nothing.
+    hostile = hostile + tuple(
+        str(home / ("effect-reader-" + "g" * (bound - len("effect-reader-"))))
+        for bound in (264, 5000))
     asked = []
     before = os.getcwd()
     with pytest.MonkeyPatch.context() as patch:
@@ -3004,12 +3021,46 @@ def test_every_row_s_break_keeps_the_file_and_its_sources_compiling():
     under the body-less one. The row r3-sources-check-out, which takes
     the helper's comparison out, is held by this test and by its teeth:
     the body-less form is answered True under it, and the teeth's assert
-    is red."""
+    is red. The teeth run before the walk ((co-final-product-184-r2), the
+    rider of the close-out): under that row the helper's break removes
+    the row's own old from the file, and a walk run first would be red
+    on its count of the row's old, the row counted held while it holds
+    neither the teeth nor the comparison -- here the first red under the
+    row is the teeth's assert, measured on 2026-12-07 in an export of
+    this round's worktree. The body-less form's parsing is asked again
+    by the teeth themselves ((co-final-product-184-r2-C2-1)), so the
+    helper's False is the comparison's and not its refusal's; the
+    second tooth hands the helper a row whose new does not parse, which
+    the helper's own branch alone refuses -- and the row
+    r3-parse-refusal-out, which makes that branch answer True, is red at
+    that tooth, where the first tooth, whose break leaves the file
+    parsing, still holds."""
     here = Path(__file__).resolve()
     table = json.loads((here.parent
                         / "fix_proof_request_effects_breaks.json")
                        .read_text(encoding="utf-8"))
     source = here.read_text(encoding="utf-8")
+    # The teeth, before the walk ((co-final-product-184-r2), the rider
+    # of the close-out; see the docstring): the one row's body-less form
+    # -- the while line without the body the landed row carries --
+    # leaves the file parsing and trips the helper's comparison alone;
+    # a row whose new does not parse is refused by the helper's own
+    # branch, where no comparison is reached.
+    landed = next(row for row in table
+                  if row["id"] == "r3-fifo-writer-holds-the-path")
+    body_less = landed["old"].split("\n")[0]
+    assert source.count(body_less) == 1, body_less
+    bent = {"id": "r3-fifo-writer-holds-the-path body-less",
+            "old": body_less, "new": landed["new"]}
+    ast.parse(source.replace(body_less, landed["new"]))
+    assert _a_row_keeps_its_sources(source, bent) is False, \
+        "the body-less form is caught by no check of this test"
+    plain = "def _sources_that_compile(source: str) -> list:\n"
+    assert source.count(plain) == 1, plain
+    bent_parse = {"id": "a new that does not parse",
+                  "old": plain, "new": "def ("}
+    assert _a_row_keeps_its_sources(source, bent_parse) is False, \
+        "a new that does not parse is caught by no branch of the helper"
     laid = 0
     for row in table:
         if not row["file"].endswith(".py"):
@@ -3022,17 +3073,6 @@ def test_every_row_s_break_keeps_the_file_and_its_sources_compiling():
             row["id"], "a source held in a string no longer compiles")
         laid += 1
     assert laid > 0, "the table holds no row of a Python file"
-    # The teeth: the one row's body-less form -- the while line without
-    # the body the landed row carries -- leaves the file parsing and
-    # trips the helper's comparison alone.
-    landed = next(row for row in table
-                  if row["id"] == "r3-fifo-writer-holds-the-path")
-    body_less = landed["old"].split("\n")[0]
-    assert source.count(body_less) == 1, body_less
-    bent = {"id": "r3-fifo-writer-holds-the-path body-less",
-            "old": body_less, "new": landed["new"]}
-    assert _a_row_keeps_its_sources(source, bent) is False, \
-        "the body-less form is caught by no check of this test"
 
 
 def test_the_alarm_put_the_handler_it_found_back():

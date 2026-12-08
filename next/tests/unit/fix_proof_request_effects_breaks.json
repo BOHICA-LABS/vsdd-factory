@@ -912,11 +912,21 @@
   {
     "id": "repair-room-rule-out",
     "file": "next/tests/unit/test_fix_proof_request_effects.py",
-    "old": "    if not (os.path.isabs(written)\n            and \"..\" not in Path(written).parts\n            and not os.path.islink(written)\n            and place.parent == home\n            and place.name.startswith(\"effect-reader-\")\n            and place.is_dir()):",
+    "old": "    if not (os.path.isabs(written)\n            and \"..\" not in Path(written).parts\n            and not os.path.islink(written)\n            and place.parent == home\n            and place.name.startswith(\"effect-reader-\")\n            and os.path.isdir(place)):",
     "new": "    if False:",
     "tests": [
       "tests/unit/test_fix_proof_request_effects.py::test_only_a_reader_s_room_in_the_temp_folder_is_removed"
     ],
     "why": "The rule of the one remover of a path read from a record taken out ((co-final-product-184-r2-C2-2), ruled at the pass's report): the helper hands every path to the remover, and its own case, played under its recorder alone, is red on the first hostile path -- no other case plays a removal with the rule down."
+  },
+  {
+    "id": "r3-parse-refusal-out",
+    "file": "next/tests/unit/test_fix_proof_request_effects.py",
+    "old": "    except SyntaxError:\n        return False",
+    "new": "    except SyntaxError:\n        return True",
+    "tests": [
+      "tests/unit/test_fix_proof_request_effects.py::test_every_row_s_break_keeps_the_file_and_its_sources_compiling"
+    ],
+    "why": "The helper's refusal of a break that does not parse taken out ((co-final-product-184-r2-C2-1), the rider of the close-out): the second tooth's row, whose new does not parse, is answered True by the branch alone -- the comparison is never reached -- and the test is red at that tooth; the first tooth's break leaves the file parsing, and still holds."
   }
 ]
