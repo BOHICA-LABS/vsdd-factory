@@ -8447,3 +8447,9 @@ co-final-product-301  hunk rewrite/spec/commands/gate-red.md
 # (worktree, mark and lay; green on the base). The report's tests-only repair brings the literal and the count level (python3 -B U/.orch/sweeps/holders_of.py at 02:44
 # on 2026-12-08: changed in no worktree but this unit's; no path line of a unit that stands or is to be cut).
 co-final-product-229 hunk next/tests/unit/test_env_head_cli.py
+
+# The round co-final-spec-22 (2026-12-08; a last round of the close-out, cut from the stack's top): sentences of rewrite/spec that say what 1.0 is: the read walls' named limits, the latency bound said once, and what the riders of this hour give; no product line and no test.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+co-final-spec-22  own  rewrite/findings/outcomes/co-final-spec-22*.json
+co-final-spec-22  hunk rewrite/spec/commands/list.md
+co-final-spec-22  hunk rewrite/spec/rules/bash-destructive.md
