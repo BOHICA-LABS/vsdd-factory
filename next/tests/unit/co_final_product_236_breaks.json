@@ -53,11 +53,61 @@
  {
   "id": "stamp-line-lint-part-dropped",
   "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py",
-  "old": "    for part_name in sorted(_BASELINE_PARTS.values()):",
-  "new": "    for part_name in (\"tests\",):",
+  "old": "    for part_name in sorted(record.parts):",
+  "new": "    for part_name in sorted(k for k in record.parts if k != \"lint\"):",
   "tests": [
    "tests/unit/test_co_final_product_236_round.py::test_the_line_carries_the_lint_part"
   ],
   "why": "the lint part left out of the record's line of D4's stamp: a lint row passed on an inherited finding is served after the record's lint list changes at the same head (the report's repair of co-final-product-236, tests alone)"
+ },
+ {
+  "id": "stamp-line-scan-part-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py",
+  "old": "    for part_name in sorted(record.parts):",
+  "new": "    for part_name in sorted(k for k in record.parts if k != \"scan\"):",
+  "tests": [
+   "tests/unit/test_co_final_product_236_round.py::test_served_repeat_after_the_scan_part_changed"
+  ],
+  "why": "the record's scan part dropped from the line of D4's stamp (ORCH-1440): a pass recorded while the scan part lists the severe result is served after the part's list is emptied at the same head, where the scan row fails on the fresh measure (t18)"
+ },
+ {
+  "id": "stamp-line-mutation-part-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py",
+  "old": "    for part_name in sorted(record.parts):",
+  "new": "    for part_name in sorted(k for k in record.parts if k != \"mutation\"):",
+  "tests": [
+   "tests/unit/test_co_final_product_236_round.py::test_served_repeat_after_the_mutation_part_changed"
+  ],
+  "why": "the record's mutation part dropped from the line of D4's stamp (ORCH-1440): a pass recorded under one mutation part is served after the part changes at the same head, where checks/release_rows.py::_mutation_judge reads the part afresh"
+ },
+ {
+  "id": "stamp-line-own-digest-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py",
+  "old": "    own = gate_wave.own_of(scope)\n    lines.append(f\"own\\t{bl.digest_of(sorted(own))}\")",
+  "new": "    pass  # the cycle's own red tests' digest dropped",
+  "tests": [
+   "tests/unit/test_co_final_product_236_round.py::test_served_repeat_after_own_red_record_written"
+  ],
+  "why": "the cycle's own red tests' digest dropped from the line of D4's stamp (ORCH-1440): a pass recorded while no red record names the failing test is served after a red record of the delivered story is written at the same head, where the suite fails on the cycle's own test (t12)"
+ },
+ {
+  "id": "stamp-line-record-name-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py",
+  "old": "    lines = [\"baseline\\t\" + record.name]",
+  "new": "    lines = [\"baseline\\t\"]",
+  "tests": [
+   "tests/unit/test_co_final_product_236_round.py::test_served_repeat_after_the_records_name_changed"
+  ],
+  "why": "the record's name left out of the line of D4's stamp (C1-4): a pass recorded under the record's name is served after the cycle names an equal record at the same head — tests alone: green on the base's product code, red on the break"
+ },
+ {
+  "id": "stamp-read-without-the-members-repo",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py",
+  "old": "    record, state, _refused = _served_baseline(scope)",
+  "new": "    import dataclasses\n    record, state, _refused = _served_baseline(\n        dataclasses.replace(scope, repo=\"\") if scope.repo else scope)",
+  "tests": [
+   "tests/unit/test_co_final_product_236_round.py::test_member_served_repeat_after_the_members_record_changed"
+  ],
+  "why": "the stamp read without the member's repo (C1-4): a hub member's scope reads the root's record, so the member's own record change at the same head is not seen and the stale pass is served — tests alone: green on the base's product code, red on the break"
  }
 ]

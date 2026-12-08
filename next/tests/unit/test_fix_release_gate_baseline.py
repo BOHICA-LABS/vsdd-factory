@@ -222,22 +222,26 @@ def test_prime_baseline_public_name():
 def test_page_sentence():
     """The record page of the command says the judgement in one sentence,
     read through the design's single reader, and the exit-line clauses of
-    the second round (fix-release-gate-baseline-C2-2) stand beside it."""
+    the second round (fix-release-gate-baseline-C2-2) stand beside it —
+    since co-final-product-249 (W1, way (a)) as the wave gate's own rule,
+    the one rule both gates' pages say."""
     from tests.design import design_path
 
     page = " ".join(Path(design_path("commands/gate-release.md"))
+                    .read_text(encoding="utf-8").split())
+    wave = " ".join(Path(design_path("commands/gate-wave.md"))
                     .read_text(encoding="utf-8").split())
     assert ("judged against the cycle's baseline by the wave gate's own "
             "reader ([[command:gate-wave]])") in page
     assert "a part no take has measured is judged without the baseline" in page
     assert ("a served record that cannot be applied fails the suite row loud "
             "and leaves the lint row judged as without the baseline") in page
-    assert ("Where the wave gate's judge passes the row and nothing in a "
-            "command's report accounts for its non-zero exit (the suite's "
-            "report names no failed case, the lint part is in mode ids and "
-            "its report names no finding, or the part is in mode ids and "
-            "its run ended by a signal), the row keeps the command's own "
-            "exit line, as without the baseline") in page
+    assert ("The wave gate's judge keeps the command's own exit line where "
+            "nothing in the command's report accounts for its non-zero exit "
+            "(the suite's report names no failed case, the lint part is in "
+            "mode ids and its report names no finding, or the part is in "
+            "mode ids and its run ended by a signal), as without the "
+            "baseline") in page
     assert ("a lint part in mode exit that ran is judged by the wave gate's "
             "judge alone") in page
     assert "a lint that did not run fails the row with its own line" in page
@@ -246,6 +250,20 @@ def test_page_sentence():
             "the record holds") in page
     assert ("a lint part in mode ids whose report cannot be read does not "
             "pass") in page
+    assert ("The release gate adds no rule of its own to the judge's "
+            "answer") in page
+    assert ("for `baseline` the served baseline record's line — its name, "
+            "every part's mode, exit and digest from the summary (the "
+            "record's parts the check's rows read among them), and the "
+            "digest of the cycle's own red tests") in page
+    assert ("Under a baseline the suite and lint rows keep the command's "
+            "own exit line where nothing in the command's report accounts "
+            "for a non-zero exit") in wave
+    assert ("the suite's report names no failed case, the lint part is in "
+            "mode ids and its report names no finding, or the part is in "
+            "mode ids and its run ended by a signal") in wave
+    assert ("a lint that did not run fails the lint row with its own line, "
+            "`lint did not run`") in wave
 
 
 # -------------------------------------------------------------------------
@@ -1005,3 +1023,86 @@ def test_o7n_signal_ids_new_finding_keeps_judge_line(tmp_path):
     assert out["passed"] is False
     assert out["failures"] == [
         "lint fails on what the baseline does not list: 1 new, False failed"]
+
+
+# -------------------------------------------------------------------------
+# The wave gate's own cells (the round of co-final-product-249, W1 way (a)):
+# the exit-line rule stands in the wave gate's two judges, so the WAVE gate's
+# answer moves where the record's sentences account for a command's nonzero
+# exit by nothing — the cells the finding named, XS1 and XL1, through the
+# wave gate's real worker.
+
+
+def _wave_work(ns, key):
+    """The wave gate's worker in process, the wave's schedule stood in (the
+    landed cross test's shape, tests/cross/test_baseline__gate_wave): the
+    sample holds no scenario artifacts, so the schedule answers an empty
+    wave while the suite and lint rows are judged by the worker's own
+    judges."""
+    import time
+    import types
+
+    from vsdd.config import load
+    from vsdd.gates import gate_wave
+    from vsdd.gates.jobs import JobContext
+
+    log = ns.root / ".factory" / "local" / "jobs" / f"{key}.log"
+    log.parent.mkdir(parents=True, exist_ok=True)
+    log.touch()
+    ctx = JobContext(
+        root=ns.root, key=key,
+        args={"wave": ns.wave, "cycle": ns.cycle, "run": ns.run,
+              "head": ns.head, "base": ns.base, "branch": "develop",
+              "moved": []},
+        config=load(ns.root / ".factory" / "factory.toml"),
+        log=log, deadline=time.monotonic() + 3600.0, guard={"pgid": None},
+        limit_seconds=3600,
+    )
+    schedule = types.ModuleType("vsdd.gates.schedule")
+    schedule.wave_scenarios = lambda *a, **k: []
+    schedule.move_stories = lambda *a, **k: "W-02"
+    saved = sys.modules.get("vsdd.gates.schedule")
+    sys.modules["vsdd.gates.schedule"] = schedule
+    try:
+        return gate_wave.work(ctx)
+    finally:
+        if saved is not None:
+            sys.modules["vsdd.gates.schedule"] = saved
+        else:
+            sys.modules.pop("vsdd.gates.schedule", None)
+
+
+def test_xs1_through_the_wave_worker(tmp_path):
+    """XS1 through the wave gate's worker: the tests part in mode ids lists
+    the base's old failure, which the head has fixed; every JUnit case
+    passes and the command exits 1 — the wave gate fails the row with
+    exactly the base's one line, where it passed before the rule (the cell
+    the finding names). RED FIRST: on the tree before the rule the worker
+    answers passed True."""
+    ns, ids = _head_fixes_the_old_failure(tmp_path, "xs1w")
+    rp.baseline_with(ns, "ingest", parts={
+        "tests": {"mode": "ids", "items": list(ids)}})
+    rp.set_cycle_baseline(ns, "ingest")
+    out = _wave_work(ns, "wave000249xs1000")
+    assert out["passed"] is False, out["failures"]
+    assert out["failures"] == ["commands.test failed (exit 1)"]
+
+
+def test_xl1_through_the_wave_worker(tmp_path):
+    """XL1 through the wave gate's worker: the lint part in mode ids, and
+    the command exits 1 with a SARIF that lists nothing — the wave gate
+    fails the row with exactly the base's one line, where it passed before
+    the rule (the cell the finding names). RED FIRST on the tree before the
+    rule."""
+    ns = _suite_project(tmp_path, "xl1w", old_at_base=False)
+    script = ns.root.parent / "xl1w-lint.py"
+    script.write_text(LINT_CODE, encoding="utf-8")
+    wave_project.set_keys(
+        ns.root, "commands",
+        lint=f"{sys.executable} {script} 1",
+        lint_report="sarif:build/lint.sarif")
+    rp.baseline_with(ns, "ingest", parts={"lint": {"mode": "ids", "items": []}})
+    rp.set_cycle_baseline(ns, "ingest")
+    out = _wave_work(ns, "wave000249xl1000")
+    assert out["passed"] is False, out["failures"]
+    assert out["failures"] == ["commands.lint failed (exit 1)"]

@@ -97,7 +97,15 @@ commands fails that check until component commands are built.
 ## Output and failure cases
 
 "Gate result; wave gate data for `wave`" ([[schema:gate-result]]). Measured gates fail only on what the
-baseline does not list ([[record:baseline]]). Where the registry serves nothing of the baseline the cycle
+baseline does not list ([[record:baseline]]). Under a baseline the suite and lint rows keep the command's own
+exit line where nothing in the command's report accounts for a non-zero exit (the suite's report names no
+failed case, the lint part is in mode ids and its report names no finding, or the part is in mode ids and
+its run ended by a signal), as without the baseline; a lint part in mode exit that ran is judged by the
+judge alone; a lint that did not run fails the lint row with its own line, `lint did not run`; a part that
+failed at the baseline and has no report excuses the suite's exit only while the command exits with the
+status the record holds — a record that holds a negative value excusing nothing
+([[record:baseline]]) — and a lint part in mode ids whose report cannot be read does not pass. Where the
+registry serves nothing of the baseline the cycle
 names (`no_record` in [[record:baseline]]), the rows are judged strict without it, `metrics.baseline`
 reading `not applied` and `metrics.baseline_error` the registry's sentence, and no failure line of the
 baseline's own is added; a record that is served and cannot be applied still fails the suite row with

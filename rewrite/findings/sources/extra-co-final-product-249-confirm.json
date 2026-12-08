@@ -1,0 +1,72 @@
+[
+  {
+    "id": "co-final-product-249-C1-1",
+    "origin": "co-final-product-249, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py",
+    "problem": "CAUSED BY THE FIX OF fix-release-gate-baseline-C2-3. gate_wave._suite_baseline now returns four values (state, failures, flaky, part) where landed tests pin three. Four landed tests outside the round's pytest line now fail. They pass on the base's product code, run in a scratch tree under the mark's tests. (1) tests/unit/test_fix_wave_gate_no_record.py::test_suite_baseline_serves_no_record_without_its_own_line fails with 'ValueError: too many values to unpack (expected 3, got 4)'. (2) The same file's ::test_suite_baseline_own_load_answers_no_record fails the same way. (3) The same file's ::test_a_record_spoiled_between_the_two_loads_stays_loud fails 'assert (\"error\", [...], [], None) == (\"error\", [...], [])'. (4) tests/unit/test_baseline_compare.py::test_wave_suite_baseline_terms fails with the same ValueError. Measured through the queue: 4 failed, 16 passed. The account does not report this. The rows of fix_wave_gate_no_record_breaks.json that name tests (1) and (2) would now 'hold' on a test that is red unbroken.",
+    "proposed_resolution": "Keep gate_wave._suite_baseline answering (state, failures, flaky), as the landed tests pin it. Move its body into one private helper that also answers the record's tests part, for example _suite_terms(scope, ran, cases, metrics) -> (state, failures, flaky, part). _suite_baseline returns the helper's first three values. _suite_judge's applied branch calls the helper, so there is still one load and one rule. Change no assertion of the two landed files. Check that every row of every next/tests/**/*_breaks.json anchored on gate_wave.py still applies exactly once. Add tests/unit/test_fix_wave_gate_no_record.py and tests/unit/test_baseline_compare.py to the round's pytest line, and see them green through the queue.",
+    "packages": ["G6a"],
+    "on_slice_path": true
+  },
+  {
+    "id": "co-final-product-249-C1-2",
+    "origin": "co-final-product-249, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py",
+    "problem": "CAUSED BY THE FIX OF fix-release-gate-baseline-C2-3. The new exit-line rule in _suite_judge's applied branch reads tests_part.mode first. It does so in every world where the judge found nothing and the suite exited non-zero, including a report that names inherited failed cases. The landed stand-in of the baseline module (tests/unit/wave_project.py::baseline_stub, whose _Part has only a name) has no mode. So three landed tests of tests/unit/test_gate_wave_job.py now fail with \"check suite crashed: AttributeError: '_Part' object has no attribute 'mode'\": ::test_baseline_stand_in, ::test_baseline_reference and ::test_rerun_report. All three pass on the base's product code. They are outside the round's pytest line, and the account does not report them.",
+    "proposed_resolution": "In gate_wave._suite_judge's applied branch, evaluate the conditions that need no part first. The signal arm becomes 'outcome.code < 0 and tests_part.mode == \"ids\"'. The no-failed-case arm reads int(metrics.get('failed', -1)) == 0 before it touches tests_part. Then a report that names failed cases never reads the part (the stand-in's worlds). Order _lint_judge's arm the same way: code < 0 before part.mode. The verdict in every world of test_fix_release_gate_baseline.py stays unchanged, and every row of fix_release_gate_baseline_breaks.json is re-anchored and held. Add tests/unit/test_gate_wave_job.py to the round's pytest line.",
+    "packages": ["G6a"],
+    "on_slice_path": true
+  },
+  {
+    "id": "co-final-product-249-C1-3",
+    "origin": "co-final-product-249, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py",
+    "problem": "CAUSED BY THE FIX OF ORCH-1440. gate_release._baseline_stamp_line calls gate_wave._own_of(scope), a private name of another module. The landed test tests/unit/test_fix_gate_release_publics.py::test_release_names_no_underscore_name_of_gate_wave (WR-gate-release-F1-1) now fails with \"AssertionError: ['gate_wave._own_of(scope)'] == []\". It passes on the base's product code, is outside the round's pytest line, and the account does not report it.",
+    "proposed_resolution": "Give the reader a public name in gate_wave.py, as prime_baseline = _prime_baseline does: own_of = _own_of, beside it. Call gate_wave.own_of(scope) in _baseline_stamp_line. Re-anchor the row stamp-line-own-digest-dropped of next/tests/unit/co_final_product_236_breaks.json on the new text, measured held. Add tests/unit/test_fix_gate_release_publics.py to the round's pytest line.",
+    "packages": ["G6b"],
+    "on_slice_path": true
+  },
+  {
+    "id": "co-final-product-249-C1-4",
+    "origin": "co-final-product-249, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/co_final_product_236_breaks.json",
+    "problem": "ORCH-1440's rider asks for one break row for each part of the stamp's line, and its proposed_fix asks for one for each world, h00 among them. No table holds a row for the record's name in the line, and none for the member's read. The tests exist, and the confirmer's own breaks show they fail. (1) In _baseline_stamp_line, 'lines = [\"baseline\\t\" + record.name]' replaced by 'lines = [\"baseline\\t\"]' makes ::test_served_repeat_after_the_records_name_changed fail: measured [] != ['baseline']. (2) The stamp's read made through '_served_baseline(dataclasses.replace(scope, repo=\"\") if scope.repo else scope)' makes ::test_member_served_repeat_after_the_members_record_changed fail: 'assert 0 == 1', the second call served.",
+    "proposed_resolution": "Add the two rows above (their old and new texts as given) to next/tests/unit/co_final_product_236_breaks.json. Each names its test in tests/unit/test_co_final_product_236_round.py, and each is measured held by the breaks tool with the table run whole.",
+    "packages": ["G6b"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-249-C1-5",
+    "origin": "co-final-product-249, confirmation",
+    "severity": "minor",
+    "where": "rewrite/findings/outcomes/co-final-product-249.json",
+    "problem": "The round's outcome record says things the tree does not show, and leaves out cells that move. (1) ORCH-1440's entry says that every world in test_co_final_product_236_round.py is 'red on the base (served there)'. Measured on the base's product code under the mark's tests: the scan, mutation and own worlds and the two wave-worker cells are red (5 failed). But ::test_served_repeat_after_the_records_name_changed and ::test_member_served_repeat_after_the_members_record_changed pass on the base, as the rider said they would (tests alone). (2) C2-3's entry names XS1, XS1b, XS1c and XL1 as the wave gate's cells that move. Played through gate_wave.work, O7 (a lint part in mode ids whose report names only what the record lists, the lane ended by SIGTERM) and O7s (a tests part in mode ids, the same signal) also move. On the base both answer passed True []. On the mark they answer False ['commands.lint failed (exit -15)'] and False ['commands.test failed (exit -15)']. The did-not-run lint under a baseline also changes its line, from the judge's 'lint fails on what the baseline does not list: 0 new, True failed' to 'lint did not run'. W1 asks that every cell that moves be named with its count. (3) The owner's entry lacks the sentence the ORCH-1440 rider asks for: every project with a standing record meets one more re-measurement of the check baseline, once, because the line gains the format, scan, mutation and own lines.",
+    "proposed_resolution": "Correct the two entries of rewrite/findings/outcomes/co-final-product-249.json. Mark the name and member worlds as tests alone, green on the base and red on their breaks. Name the O7 and O7s cells and the did-not-run line among the wave gate's moves, with the count of cells. Add the owner's-entry sentence on the one re-measurement of every standing record's pass.",
+    "packages": ["G6a", "G6b"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-249-C1-6",
+    "origin": "co-final-product-249, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py",
+    "problem": "CAUSED BY THE FIX OF fix-release-gate-baseline-C2-3 (dead code). _prime_cycle_baseline still assigns scope.baseline_parts, as {} and as {row: record.parts[part] ...}. Its only reader, _restore_exit_line, is gone, and nothing under next/ reads the attribute (searched). In the new applied branches of gate_wave, the guards 'part is None' and 'tests_part is not None' can never take the other side: both helpers hand the record's part with 'applied'.",
+    "proposed_resolution": "Drop the two scope.baseline_parts assignments from gate_release._prime_cycle_baseline. Keep baseline_as_today and _BASELINE_PARTS, which still have readers. Drop the unreachable None guards in the two applied branches, or say in one comment why they stand. Then re-anchor any break row that names that text and hold it.",
+    "packages": ["G6b"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-249-C1-7",
+    "origin": "co-final-product-249, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py",
+    "problem": "NOT CAUSED BY THE FIX. It was equal on the base at both gates, and the round moved the rule into this unit's hunk. The suite's excuse at the record's own status in _suite_judge's applied branch is '(tests_part.exit or 0) != 0 and outcome.code == tests_part.exit'. That excuses a record whose tests part holds a negative value. [[record:baseline]] says 'a record that holds a negative value excuses nothing at any gate, handed a status or not', and baseline.judge_tests itself excuses only when recorded > 0. This is a computed rule that gives another answer than the page's sentence, and it is off the path of ordinary use. Played in a scratch tree: the tests part in mode exit with exit -15; at the head every JUnit case passes and the lane ends by SIGTERM (-15). The release gate answers passed True [] and the wave gate answers passed True []. The base's product code gives the same answers, because the removed _restore_exit_line held the same condition.",
+    "proposed_resolution": "In gate_wave._suite_judge's applied branch, make the excuse '(tests_part.exit or 0) > 0 and outcome.code == tests_part.exit', the same as judge_tests's 'recorded > 0'. This is the careful direction: one cell moves from passed to failed at both gates and is named. Add a test through gate_release.work and gate_wave.work for the world above, red first, and one break row. The orchestrating session's word is needed first, since W1 bounds the round's moves.",
+    "packages": ["G6a"],
+    "on_slice_path": false
+  }
+]

@@ -1807,12 +1807,41 @@ def _lint_judge(scope, ran) -> treejob.Outcome:
     outcome = _command_judge("lint", ran)
     failures.extend(outcome.failures)
     metrics = dict(outcome.metrics)
+    code = _lint_exit(ran)
     flaky: list[str] = []
     named = getattr(scope, "baseline_name", "")
     if named:
-        state, baseline_failures = _lint_baseline(scope, ran, metrics)
+        state, baseline_failures, part, now = _lint_baseline(scope, ran, metrics)
         if state == "applied":
-            return treejob.Outcome(failures=baseline_failures, flaky=flaky, metrics=metrics)
+            # W1 (way (a), the round of co-final-product-249): the row keeps
+            # the command's own exit line under a baseline too, in the order
+            # of the release gate's page's clause. A lint whose run is
+            # absent or ended at the did-not-run sentinel has compared
+            # nothing: its row's failures are exactly the base's own line,
+            # `lint did not run`, in every mode of the part — this stands
+            # before the judge's own sentences, which speak of a comparison
+            # nothing measured (h4). Then the row the judge passes keeps
+            # the exit line where the report accounts for the exit by
+            # nothing: a death by signal (a status no report can name) in
+            # mode ids, and a lint part in mode ids whose report names no
+            # finding at all. A part in mode exit that ran is the judge's
+            # alone; what the judge failed, the judge's line stands.
+            if code == -1:
+                return treejob.Outcome(
+                    failures=["lint did not run"], flaky=flaky, metrics=metrics)
+            if not baseline_failures and code != 0:
+                if code < 0 and part.mode == "ids":
+                    return treejob.Outcome(
+                        failures=[f"commands.lint failed (exit {code})"],
+                        flaky=flaky, metrics=metrics)
+                if part.mode != "ids" or now:
+                    return treejob.Outcome(
+                        failures=baseline_failures, flaky=flaky, metrics=metrics)
+                return treejob.Outcome(
+                    failures=[f"commands.lint failed (exit {code})"],
+                    flaky=flaky, metrics=metrics)
+            return treejob.Outcome(
+                failures=baseline_failures, flaky=flaky, metrics=metrics)
         if state == "absent":
             failures.extend(baseline_failures)  # the not-built line rides too
         metrics["baseline"] = "not applied"
@@ -1875,13 +1904,36 @@ def _suite_judge(scope, ran) -> treejob.Outcome:
     flaky: list[str] = []
     named = getattr(scope, "baseline_name", "")
     if named:
-        state, baseline_failures, baseline_flaky = _suite_baseline(
+        state, baseline_failures, baseline_flaky, tests_part = _suite_terms(
             scope, ran, cases or {}, metrics)
         if state == "applied":
             # P3: with the baseline, only the verdict's new and failed stand;
             # what it inherited or marked flaky does not fail the check, and
-            # an inherited failure's nonzero exit does not either.
+            # an inherited failure's nonzero exit does not either — and, W1
+            # (way (a), the round of co-final-product-249), the row keeps
+            # the command's own exit line where the report accounts for the
+            # exit by nothing, in the order of the release gate's page's
+            # clause: a death by signal (a status no report can name) in
+            # mode ids first, then the suite whose report names no failed
+            # case, its excuse at the record's own status (R3's, P4 and S4)
+            # beside it. What the judge failed, the judge's line stands.
+            #
+            # The applied record's part is never None here — the judge read
+            # it out of the record a moment ago (judge_tests, and
+            # judge_findings for the lint row) — so the arms read the part
+            # directly, each arm's part-free conditions first (the round's
+            # C1-2, C1-6), and the record's own status excuses only where it
+            # is positive: a record that holds a negative value excuses
+            # nothing at any gate ([[record:baseline]], R3's Y1) (C1-7).
             failures.extend(baseline_failures)
+            if not failures and outcome.code not in (0, -1):
+                if outcome.code < 0 and tests_part.mode == "ids":
+                    failures.append(f"commands.test failed (exit {outcome.code})")
+                elif int(metrics.get("failed", -1)) == 0 and not (
+                        tests_part.mode == "exit"
+                        and (tests_part.exit or 0) > 0
+                        and outcome.code == tests_part.exit):
+                    failures.append(f"commands.test failed (exit {outcome.code})")
             return treejob.Outcome(failures=failures, flaky=baseline_flaky, metrics=metrics)
         failures.extend(exit_failures)
         failures.extend(case_failures)
@@ -1986,16 +2038,17 @@ def _baseline_errors(bl) -> tuple:
     return (candidate,) if isinstance(candidate, type) and issubclass(candidate, BaseException) else ()
 
 
-def _suite_baseline(scope, ran, cases: dict, metrics: dict) -> tuple:
+def _suite_terms(scope, ran, cases: dict, metrics: dict) -> tuple:
     """P3's terms of a wave for the suite. Answers ``(state, failures,
-    flaky)``: ``applied``, ``absent`` (N2 is not built), ``no-record`` or
-    ``error``."""
+    flaky, part)``: ``applied``, ``absent`` (N2 is not built), ``no-record``
+    or ``error``; the part is the record's tests part, for the judge's
+    exit-line rule."""
     try:
         from . import baseline as bl
     except ImportError:
         return "absent", [
             "the cycle has a baseline, and the comparison is not built: every failure counts"
-        ], []
+        ], [], None
     reference_error = getattr(scope, "reference_error", "")
     if reference_error:
         metrics["baseline_error"] = reference_error
@@ -2003,14 +2056,14 @@ def _suite_baseline(scope, ran, cases: dict, metrics: dict) -> tuple:
             # the registry serves nothing of the baseline (ORCH-605): the
             # row is judged strict without it and adds no failure line of
             # its own — the lint row's and the green gate's answer
-            return "error", [], []
-        return "error", [f"the baseline could not be applied: {reference_error}"], []
+            return "error", [], [], None
+        return "error", [f"the baseline could not be applied: {reference_error}"], [], None
     try:
         record = (bl.load(scope.root, scope.cycle, repo=getattr(scope, "repo", ""))
                   if getattr(scope, "repo", "")
                   else bl.load(scope.root, scope.cycle))  # the base shape (WR-hub-gates-8)
         if record is None:
-            return "no-record", [], []
+            return "no-record", [], [], None
         # P3's terms: judge_tests takes the identities of the failing cases
         # (plan 3.3's examples), and the reference is a read_report dict —
         # None when the base wrote no report (D4, widen-baseline-r3-C1-1),
@@ -2055,30 +2108,40 @@ def _suite_baseline(scope, ran, cases: dict, metrics: dict) -> tuple:
         metrics["baseline"] = "applied"
         metrics["inherited"] = len(verdict.inherited)
         metrics["baseline_note"] = str(verdict.note or "")
-        return "applied", failures, [str(one) for one in verdict.flaky]
+        return "applied", failures, [str(one) for one in verdict.flaky], record.parts["tests"]
     except _baseline_errors(bl) as exc:  # a BaselineError is strict (P3)
         metrics["baseline_error"] = str(exc)
         if isinstance(exc, bl.BaselineError) and getattr(exc, "code", "") == "no_record":
             # ORCH-605: strict, no own line (C1-1: a BaselineError's code)
-            return "error", [], []
-        return "error", [f"the baseline could not be applied: {exc}"], []
+            return "error", [], [], None
+        return "error", [f"the baseline could not be applied: {exc}"], [], None
+
+
+def _suite_baseline(scope, ran, cases: dict, metrics: dict) -> tuple:
+    """The suite's terms without the record's tests part, as the landed
+    readers of the terms read them: ``(state, failures, flaky)``, the
+    states ``applied``, ``absent``, ``no-record`` and ``error``. The judge's
+    exit-line rule reads the part through :func:`_suite_terms`."""
+    return _suite_terms(scope, ran, cases, metrics)[:3]
 
 
 def _lint_baseline(scope, ran, metrics: dict) -> tuple:
-    """Answers ``(state, failures)``: ``applied``, ``absent``, ``no-record``
-    or ``error``. With the baseline, only its new and failed findings stand."""
+    """Answers ``(state, failures, part, now)``: ``applied``, ``absent``,
+    ``no-record`` or ``error``; the part and the report's identities are the
+    judge's exit-line rule's inputs. With the baseline, only its new and
+    failed findings stand."""
     try:
         from . import baseline as bl
     except ImportError:
         return "absent", [
             "the cycle has a baseline, and the comparison is not built: every failure counts"
-        ]
+        ], None, None
     try:
         record = (bl.load(scope.root, scope.cycle, repo=getattr(scope, "repo", ""))
                   if getattr(scope, "repo", "")
                   else bl.load(scope.root, scope.cycle))  # the base shape (WR-hub-gates-8)
         if record is None:
-            return "no-record", []
+            return "no-record", [], None, None
         now = _lint_identities(scope)
         verdict = bl.judge_findings(record.parts["lint"], exit_code=_lint_exit(ran), now=now)
         failures: list[str] = []
@@ -2089,10 +2152,10 @@ def _lint_baseline(scope, ran, metrics: dict) -> tuple:
             )
         metrics["baseline"] = "applied"
         metrics["baseline_note"] = str(verdict.note or "")
-        return "applied", failures
+        return "applied", failures, record.parts["lint"], now
     except _baseline_errors(bl) as exc:  # a BaselineError is strict (P3)
         metrics["baseline_error"] = str(exc)
-        return "error", [f"the baseline could not be applied: {exc}"]
+        return "error", [f"the baseline could not be applied: {exc}"], None, None
 
 
 def _lint_exit(ran: dict) -> int:
@@ -2163,5 +2226,7 @@ Refused = _Refused
 trim_rounds = _trim_rounds
 kept_repro = _kept_repro
 prime_baseline = _prime_baseline
+own_of = _own_of
 
-__all__ += ["rotation", "Refused", "trim_rounds", "kept_repro", "prime_baseline"]
+__all__ += ["rotation", "Refused", "trim_rounds", "kept_repro", "prime_baseline",
+            "own_of"]

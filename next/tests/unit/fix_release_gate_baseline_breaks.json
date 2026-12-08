@@ -1,196 +1,213 @@
 [
-  {
-    "id": "priming-call-dropped",
-    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py",
-    "old": "    if \"baseline\" in to_measure:\n        _prime_cycle_baseline(ctx, scope)\n        answer = _phase(ctx, scope, table, \"baseline\", None)",
-    "new": "    if \"baseline\" in to_measure:\n        pass  # the priming call dropped\n        answer = _phase(ctx, scope, table, \"baseline\", None)",
-    "tests": [
-      "tests/unit/test_fix_release_gate_baseline.py::test_l1_inherited_lint_finding_passes",
-      "tests/unit/test_fix_release_gate_baseline.py::test_s1_inherited_failing_test_passes"
-    ],
-    "why": "the priming call dropped: the release scope is never primed, an inherited lint finding and an inherited failing test fail the baseline phase again (L1, S1)"
-  },
-  {
-    "id": "none-part-left-in-view",
-    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py",
-    "old": "            view.baseline_name = \"\"",
-    "new": "            view.baseline_name = view.baseline_name",
-    "tests": [
-      "tests/unit/test_fix_release_gate_baseline.py::test_s3_part_none_base_failure_fails",
-      "tests/unit/test_fix_release_gate_baseline.py::test_s3b_part_none_new_failure_fails"
-    ],
-    "why": "the baseline left in view for a row whose part no take has measured: the row is judged with the baseline's own-tests rule instead of word for word as today, so a test outside the cycle's red records passes the gate that closes the cycle (S3, S3b)"
-  },
-  {
-    "id": "ids-part-taken-out-of-view",
-    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py",
-    "old": "            if record.parts[part].mode == \"none\")",
-    "new": "            if record.parts[part].mode != \"none\")",
-    "tests": [
-      "tests/unit/test_fix_release_gate_baseline.py::test_l1_inherited_lint_finding_passes",
-      "tests/unit/test_fix_release_gate_baseline.py::test_s1_inherited_failing_test_passes"
-    ],
-    "why": "the baseline taken out of view for a part the record lists in mode ids: what the record lists fails the row again (L1, S1)"
-  },
-  {
-    "id": "no-record-left-to-wave-judge",
-    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py",
-    "old": "        if exc.code == \"no_record\":",
-    "new": "        if False and exc.code == \"no_record\":",
-    "tests": [
-      "tests/unit/test_fix_release_gate_baseline.py::test_s7_hotfix_without_record_passes"
-    ],
-    "why": "a no_record answer left to the wave gate's judge: the judge answers its loud application failure, a hotfix with no standing release record fails where it passes today (S7)"
-  },
-  {
-    "id": "no-record-read-as-pass",
-    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py",
-    "old": "        if refused:\n            outcome = dataclasses.replace(outcome, metrics={",
-    "new": "        if refused:\n            return dataclasses.replace(outcome, failures=[], metrics={",
-    "tests": [
-      "tests/unit/test_fix_release_gate_baseline.py::test_s6_no_record_strict_with_metrics"
-    ],
-    "why": "a no_record answer read as a pass of a failing row: the refused row's failures are dropped, and the failing test of S6 passes the gate that closes the cycle"
-  },
-  {
-    "id": "refused-metrics-dropped",
-    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py",
-    "old": "            outcome = dataclasses.replace(outcome, metrics={\n                **dict(outcome.metrics), \"baseline\": \"not applied\",\n                \"baseline_error\": refused})",
-    "new": "            outcome = dataclasses.replace(outcome, metrics=dict(outcome.metrics))",
-    "tests": [
-      "tests/unit/test_fix_release_gate_baseline.py::test_s6_no_record_strict_with_metrics"
-    ],
-    "why": "the two metrics dropped where nothing is served: the row no longer says why it is judged as today (`baseline` not applied, `baseline_error` the registry's sentence)"
-  },
-  {
-    "id": "exit-line-not-restored",
-    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py",
-    "old": "    if check.name == \"lint\" and applied and (run is None or run.code == -1):\n        return dataclasses.replace(outcome, failures=[\"lint did not run\"])\n    if not applied or outcome.failures:\n        return outcome",
-    "new": "    if True:\n        return outcome",
-    "tests": [
-      "tests/unit/test_fix_release_gate_baseline.py::test_xs1_record_lists_a_failure_the_head_has_fixed",
-      "tests/unit/test_fix_release_gate_baseline.py::test_xs1b_empty_ids_same_line",
-      "tests/unit/test_fix_release_gate_baseline.py::test_xs1c_exit_zero_at_base_all_cases_pass",
-      "tests/unit/test_fix_release_gate_baseline.py::test_xl1_empty_sarif_with_nonzero_exit",
-      "tests/unit/test_fix_release_gate_baseline.py::test_h1_signal_ids_empty",
-      "tests/unit/test_fix_release_gate_baseline.py::test_h2_signal_ids_listing",
-      "tests/unit/test_fix_release_gate_baseline.py::test_h3_signal_exit_one_at_base",
-      "tests/unit/test_fix_release_gate_baseline.py::test_h4_signal_exit_zero_at_base"
-    ],
-    "why": "the restored exit line dropped (the second round's not-run rule with it): a command whose nonzero exit nothing in its report accounts for, and a lint the lane's signal ended, pass the row on the mark that failed on the base (XS1, XS1b, XS1c, XL1, h1, h2, h3, h4)"
-  },
-  {
-    "id": "excuse-at-any-status",
-    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py",
-    "old": "        if (part is not None and part.mode == \"exit\" and (part.exit or 0) != 0\n                and run.code == part.exit):\n            return outcome  # R3's excuse, at the record's own status (P4, S4)",
-    "new": "        if part is not None and part.mode == \"exit\" and (part.exit or 0) != 0:\n            return outcome",
-    "tests": [
-      "tests/unit/test_fix_release_gate_baseline.py::test_e6_exit_two_at_the_record_of_one_fails"
-    ],
-    "why": "the record's own status out of the excuse: a suite whose command exits with another status than the record holds passes the row again on the mark (E6)"
-  },
-  {
-    "id": "r3-excuse-dropped",
-    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py",
-    "old": "        if (part is not None and part.mode == \"exit\" and (part.exit or 0) != 0\n                and run.code == part.exit):\n            return outcome  # R3's excuse, at the record's own status (P4, S4)",
-    "new": "        pass  # the excuse dropped",
-    "tests": [
-      "tests/unit/test_fix_release_gate_baseline.py::test_p4_exit_one_at_base_no_failed_case_passes"
-    ],
-    "why": "R3's excuse dropped outright: a part that failed at the baseline and has no report fails the row again at the record's own status (P4)"
-  },
-  {
-    "id": "a-second-lint-rule",
-    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py",
-    "old": "    if check.name == \"lint\":\n        part = getattr(scope, \"baseline_parts\", {}).get(\"lint\")",
-    "new": "    if check.name == \"lint\":\n        part = getattr(scope, \"baseline_parts\", {}).get(\"lint\")\n        if part is not None and part.mode == \"exit\" and (part.exit or 0) != 0:\n            return dataclasses.replace(outcome, failures=[\n                f\"commands.lint failed (exit {run.code})\"])",
-    "tests": [
-      "tests/unit/test_fix_release_gate_baseline.py::test_lint_row_answers_as_the_wave_judge[one]"
-    ],
-    "why": "a second definition in the release gate judges a lint part in mode exit what the wave gate's judge does not: at the record's own status the judge passes the row and the gate would fail it with the command's exit line: the pin's exit-1 world turns red (re-cut at the join above fix-baseline-exit: there the judge itself fails the three worlds at another status, and the former break, a rule on another status alone, changed no answer in any world)"
-  },
-  {
-    "id": "store-fault-read-as-nothing",
-    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py",
-    "old": "    except (StoreError, OSError) as exc:\n        return None, \"unreadable\", str(exc)",
-    "new": "    except (StoreError, OSError) as exc:\n        return None, \"none\", str(exc)",
-    "tests": [
-      "tests/unit/test_fix_release_gate_baseline.py::test_storecorrupt_in_the_standing_record_answers_loud"
-    ],
-    "why": "the store's own faults read as nothing: a standing record whose closure does not parse leaves the worker crashing (StoreCorrupt out of work) instead of the wave judge answering loud (C1-1)"
-  },
-  {
-    "id": "member-repo-dropped",
-    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py",
-    "old": "        record = (bl.load(scope.root, scope.cycle, repo=scope.repo) if scope.repo\n                  else bl.load(scope.root, scope.cycle))",
-    "new": "        record = bl.load(scope.root, scope.cycle)",
-    "tests": [
-      "tests/unit/test_fix_release_gate_baseline.py::test_member_served_record_drives_the_lint_row"
-    ],
-    "why": "the member's repo dropped from the registry read: at a member the break reads the hub-level record and gets no_record, so the member's baseline is never applied and its lint row fails again (C1-2)"
-  },
-  {
-    "id": "page-sentence-weakened",
-    "file": "rewrite/spec/commands/gate-release.md",
-    "old": "that cannot be applied fails the suite row loud",
-    "new": "that cannot be applied fails no row",
-    "tests": [
-      "tests/unit/test_fix_release_gate_baseline.py::test_page_sentence"
-    ],
-    "why": "the record page's sentence undone: the page no longer says a served record that cannot be applied fails the suite row loud (C1-3)"
-  },
-  {
-    "id": "page-clauses-weakened",
-    "file": "rewrite/spec/commands/gate-release.md",
-    "old": "the row keeps the command's own exit line, as without the baseline; a lint part in mode exit\nthat ran is judged by the wave gate's judge alone",
-    "new": "the row keeps no command's exit line; a lint part in mode exit is judged by the wave gate's judge alone",
-    "tests": [
-      "tests/unit/test_fix_release_gate_baseline.py::test_page_sentence"
-    ],
-    "why": "the record page's exit-line clause undone: the page no longer says where nothing in a command's report accounts for its non-zero exit the row keeps the command's own exit line (C2-2; the old text follows the C1-1 parenthetical)"
-  },
-  {
-    "id": "page-parenthetical-dropped",
-    "file": "rewrite/spec/commands/gate-release.md",
-    "old": "non-zero exit (the suite's report names no failed case, the lint part\nis in mode ids and its report names no finding, or the part is in mode ids and its run ended by a\nsignal), the row keeps",
-    "new": "non-zero exit, the row keeps",
-    "tests": [
-      "tests/unit/test_fix_release_gate_baseline.py::test_page_sentence"
-    ],
-    "why": "the scope of the page's exit-line clause dropped: the page's parenthetical no longer names the worlds the code restores the exit line in, and the clause reads wider than the code (C1-1)"
-  },
-  {
-    "id": "signal-line-dropped",
-    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py",
-    "old": "    # A death by signal (O7, O7k, O7s; the confirmation's ruling (b)): a\n    # negative code is no status a report can name, so the report accounts\n    # for the command's ending by nothing and the base's own line returns.\n    # R2's indifference to the exit in mode ids holds for the statuses a\n    # report can carry (W12, W13); a part in mode exit keeps its branch\n    # below (the lint's judge is gates/baseline.py's, the suite's excuse is\n    # R3's, at the record's own status).\n    part = getattr(scope, \"baseline_parts\", {}).get(check.name)\n    if part is not None and part.mode == \"ids\" and run.code < 0:\n        noun = \"test\" if check.name == \"suite\" else \"lint\"\n        return dataclasses.replace(outcome, failures=[\n            f\"commands.{noun} failed (exit {run.code})\"])",
-    "new": "",
-    "tests": [
-      "tests/unit/test_fix_release_gate_baseline.py::test_o7_signal_ids_listing_term_fails",
-      "tests/unit/test_fix_release_gate_baseline.py::test_o7s_signal_tests_ids_listed_failing_fails"
-    ],
-    "why": "the signal rule dropped: a part in mode ids whose report names only what the record lists passes the row again when a signal other than the did-not-run sentinel ends the command (O7, O7s)"
-  },
-  {
-    "id": "not-run-line-dropped",
-    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py",
-    "old": "    if check.name == \"lint\" and applied and (run is None or run.code == -1):\n        return dataclasses.replace(outcome, failures=[\"lint did not run\"])",
-    "new": "",
-    "tests": [
-      "tests/unit/test_fix_release_gate_baseline.py::test_h1_signal_ids_empty",
-      "tests/unit/test_fix_release_gate_baseline.py::test_h2_signal_ids_listing",
-      "tests/unit/test_fix_release_gate_baseline.py::test_h3_signal_exit_one_at_base",
-      "tests/unit/test_fix_release_gate_baseline.py::test_h4_signal_exit_zero_at_base"
-    ],
-    "why": "the not-run branch out (the new branch alone, exit-line-not-restored's text aside): the lint whose run is absent or ended at the did-not-run sentinel -1 no longer answers the base's own line, and h1 to h4 pass again"
-  },
-  {
-    "id": "signal-rule-reaches-mode-exit",
-    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py",
-    "old": "    if part is not None and part.mode == \"ids\" and run.code < 0:",
-    "new": "    if part is not None and part.mode != \"none\" and run.code < 0:",
-    "tests": [
-      "tests/unit/test_co_final_product_236_round.py::test_signal_rule_reaches_mode_ids_only"
-    ],
-    "why": "the signal rule's condition on mode ids widened to every measured mode: the rule becomes a second lint rule beside the wave gate's judge — where the judge has passed the row (its failures empty) and the part stands in mode exit, the gate answers the command's own exit line the judge did not name. On this tree the wave judge itself refuses a mode-exit part at a signal, so the judge pin's fifth world answers False on both sides and passes under this break; the guard of the mode condition is test_signal_rule_reaches_mode_ids_only (fix-release-gate-baseline-r2-C2-2)"
-  }
+ {
+  "id": "priming-call-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py",
+  "old": "    if \"baseline\" in to_measure:\n        _prime_cycle_baseline(ctx, scope)\n        answer = _phase(ctx, scope, table, \"baseline\", None)",
+  "new": "    if \"baseline\" in to_measure:\n        pass  # the priming call dropped\n        answer = _phase(ctx, scope, table, \"baseline\", None)",
+  "tests": [
+   "tests/unit/test_fix_release_gate_baseline.py::test_l1_inherited_lint_finding_passes",
+   "tests/unit/test_fix_release_gate_baseline.py::test_s1_inherited_failing_test_passes"
+  ],
+  "why": "the priming call dropped: the release scope is never primed, an inherited lint finding and an inherited failing test fail the baseline phase again (L1, S1)"
+ },
+ {
+  "id": "none-part-left-in-view",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py",
+  "old": "            view.baseline_name = \"\"",
+  "new": "            view.baseline_name = view.baseline_name",
+  "tests": [
+   "tests/unit/test_fix_release_gate_baseline.py::test_s3_part_none_base_failure_fails",
+   "tests/unit/test_fix_release_gate_baseline.py::test_s3b_part_none_new_failure_fails"
+  ],
+  "why": "the baseline left in view for a row whose part no take has measured: the row is judged with the baseline's own-tests rule instead of word for word as today, so a test outside the cycle's red records passes the gate that closes the cycle (S3, S3b)"
+ },
+ {
+  "id": "ids-part-taken-out-of-view",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py",
+  "old": "            if record.parts[part].mode == \"none\")",
+  "new": "            if record.parts[part].mode != \"none\")",
+  "tests": [
+   "tests/unit/test_fix_release_gate_baseline.py::test_l1_inherited_lint_finding_passes",
+   "tests/unit/test_fix_release_gate_baseline.py::test_s1_inherited_failing_test_passes"
+  ],
+  "why": "the baseline taken out of view for a part the record lists in mode ids: what the record lists fails the row again (L1, S1)"
+ },
+ {
+  "id": "no-record-left-to-wave-judge",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py",
+  "old": "        if exc.code == \"no_record\":",
+  "new": "        if False and exc.code == \"no_record\":",
+  "tests": [
+   "tests/unit/test_co_final_product_236_round.py::test_second_call_remeasures_when_the_summary_fails_its_shape",
+   "tests/unit/test_fix_wave_gate_no_record.py::test_three_gates_answer_w1_side_by_side"
+  ],
+  "why": "a no_record answer read as a record that does not parse: the release gate's one reader answers `corrupt` where nothing is served, so the stamp's line is the same before and after a record whose summary fails its shape appears at one head, and the pass recorded while no record stood is served again, not measured (test_second_call_remeasures_when_the_summary_fails_its_shape); and the priming leaves the name with the wave gate's judge, where the release gate judges as today and keeps the registry's sentence (test_three_gates_answer_w1_side_by_side). The row's first form named S7, which passes under this break since the judge's strict no_record arm (ORCH-605) answers a hotfix without a record as today; the round of co-final-product-249 took the row out for that, and its report's repair puts it back on the two tests that hold it"
+ },
+ {
+  "id": "no-record-read-as-pass",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py",
+  "old": "        if refused:\n            outcome = dataclasses.replace(outcome, metrics={",
+  "new": "        if refused:\n            return dataclasses.replace(outcome, failures=[], metrics={",
+  "tests": [
+   "tests/unit/test_fix_release_gate_baseline.py::test_s6_no_record_strict_with_metrics"
+  ],
+  "why": "a no_record answer read as a pass of a failing row: the refused row's failures are dropped, and the failing test of S6 passes the gate that closes the cycle"
+ },
+ {
+  "id": "refused-metrics-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py",
+  "old": "            outcome = dataclasses.replace(outcome, metrics={\n                **dict(outcome.metrics), \"baseline\": \"not applied\",\n                \"baseline_error\": refused})",
+  "new": "            outcome = dataclasses.replace(outcome, metrics=dict(outcome.metrics))",
+  "tests": [
+   "tests/unit/test_fix_release_gate_baseline.py::test_s6_no_record_strict_with_metrics"
+  ],
+  "why": "the two metrics dropped where nothing is served: the row no longer says why it is judged as today (`baseline` not applied, `baseline_error` the registry's sentence)"
+ },
+ {
+  "id": "exit-line-not-restored",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py",
+  "old": "            failures.extend(baseline_failures)\n            if not failures and outcome.code not in (0, -1):\n                if outcome.code < 0 and tests_part.mode == \"ids\":\n                    failures.append(f\"commands.test failed (exit {outcome.code})\")\n                elif int(metrics.get(\"failed\", -1)) == 0 and not (\n                        tests_part.mode == \"exit\"\n                        and (tests_part.exit or 0) > 0\n                        and outcome.code == tests_part.exit):\n                    failures.append(f\"commands.test failed (exit {outcome.code})\")\n            return treejob.Outcome(failures=failures, flaky=baseline_flaky, metrics=metrics)",
+  "new": "            failures.extend(baseline_failures)\n            return treejob.Outcome(failures=failures, flaky=baseline_flaky, metrics=metrics)",
+  "tests": [
+   "tests/unit/test_fix_release_gate_baseline.py::test_xs1_record_lists_a_failure_the_head_has_fixed",
+   "tests/unit/test_fix_release_gate_baseline.py::test_xs1b_empty_ids_same_line",
+   "tests/unit/test_fix_release_gate_baseline.py::test_xs1c_exit_zero_at_base_all_cases_pass",
+   "tests/unit/test_fix_release_gate_baseline.py::test_xs1_through_the_wave_worker"
+  ],
+  "why": "the suite's exit-line rule dropped from the wave gate's applied branch (W1, way (a)): a suite whose every case passes and whose command exits non-zero, or exits at a status no report names, passes the wave gate again (XS1, XS1b, XS1c, the wave worker's cell)"
+ },
+ {
+  "id": "excuse-at-any-status",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py",
+  "old": "                elif int(metrics.get(\"failed\", -1)) == 0 and not (\n                        tests_part.mode == \"exit\"\n                        and (tests_part.exit or 0) > 0\n                        and outcome.code == tests_part.exit):",
+  "new": "                elif int(metrics.get(\"failed\", -1)) == 0 and not (\n                        tests_part.mode == \"exit\"\n                        and (tests_part.exit or 0) > 0):",
+  "tests": [
+   "tests/unit/test_fix_release_gate_baseline.py::test_e6_exit_two_at_the_record_of_one_fails"
+  ],
+  "why": "the record's own status out of the excuse: a suite whose command exits with another status than the record holds passes the row again on the mark (E6)"
+ },
+ {
+  "id": "r3-excuse-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py",
+  "old": "                elif int(metrics.get(\"failed\", -1)) == 0 and not (\n                        tests_part.mode == \"exit\"\n                        and (tests_part.exit or 0) > 0\n                        and outcome.code == tests_part.exit):",
+  "new": "                elif int(metrics.get(\"failed\", -1)) == 0:",
+  "tests": [
+   "tests/unit/test_fix_release_gate_baseline.py::test_p4_exit_one_at_base_no_failed_case_passes"
+  ],
+  "why": "R3's excuse dropped outright: a part that failed at the baseline and has no report fails the row again at the record's own status (P4)"
+ },
+ {
+  "id": "a-second-lint-rule",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py",
+  "old": "                if part.mode != \"ids\" or now:",
+  "new": "                if part is None or (part.mode != \"ids\" and not (\n                        part.mode == \"exit\" and (part.exit or 0) != 0\n                        and outcome.code == part.exit)) or now:",
+  "tests": [
+   "tests/unit/test_fix_release_gate_baseline.py::test_lint_row_answers_as_the_wave_judge[one]"
+  ],
+  "why": "a second definition beside the wave gate's own judge: at the record's own status the judge passes the row and the second rule fails it with the command's own line (the judge is called by its public name, the part positional)"
+ },
+ {
+  "id": "store-fault-read-as-nothing",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py",
+  "old": "    except (StoreError, OSError) as exc:\n        return None, \"unreadable\", str(exc)",
+  "new": "    except (StoreError, OSError) as exc:\n        return None, \"none\", str(exc)",
+  "tests": [
+   "tests/unit/test_fix_release_gate_baseline.py::test_storecorrupt_in_the_standing_record_answers_loud"
+  ],
+  "why": "the store's own faults read as nothing: a standing record whose closure does not parse leaves the worker crashing (StoreCorrupt out of work) instead of the wave judge answering loud (C1-1)"
+ },
+ {
+  "id": "member-repo-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py",
+  "old": "        record = (bl.load(scope.root, scope.cycle, repo=scope.repo) if scope.repo\n                  else bl.load(scope.root, scope.cycle))",
+  "new": "        record = bl.load(scope.root, scope.cycle)",
+  "tests": [
+   "tests/unit/test_fix_release_gate_baseline.py::test_member_served_record_drives_the_lint_row"
+  ],
+  "why": "the member's repo dropped from the registry read: at a member the break reads the hub-level record and gets no_record, so the member's baseline is never applied and its lint row fails again (C1-2)"
+ },
+ {
+  "id": "page-sentence-weakened",
+  "file": "rewrite/spec/commands/gate-release.md",
+  "old": "that cannot be applied fails the suite row loud",
+  "new": "that cannot be applied fails no row",
+  "tests": [
+   "tests/unit/test_fix_release_gate_baseline.py::test_page_sentence"
+  ],
+  "why": "the record page's sentence undone: the page no longer says a served record that cannot be applied fails the suite row loud (C1-3)"
+ },
+ {
+  "id": "page-clauses-weakened",
+  "file": "rewrite/spec/commands/gate-release.md",
+  "old": "The release gate adds\nno rule of its own to the judge's answer.",
+  "new": "The release gate keeps its own exit-line rule beside the judge's answer.",
+  "tests": [
+   "tests/unit/test_fix_release_gate_baseline.py::test_page_sentence"
+  ],
+  "why": "the record page's sentence undone: the page no longer says the release gate adds no rule of its own to the judge's answer (W1, way (a); the old text followed the restore the round took out)"
+ },
+ {
+  "id": "page-parenthetical-dropped",
+  "file": "rewrite/spec/commands/gate-release.md",
+  "old": "(the suite's report names no failed case, the lint part\nis in mode ids and its report names no finding, or the part is in mode ids and its run ended by a\nsignal), as without the baseline;",
+  "new": "(the report accounts for the exit by nothing), as without the baseline;",
+  "tests": [
+   "tests/unit/test_fix_release_gate_baseline.py::test_page_sentence"
+  ],
+  "why": "the scope of the page's exit-line clause dropped: the page's parenthetical no longer names the worlds the judge keeps the exit line in, and the clause reads wider than the code (C1-1; the clause now lives in the wave gate's judge, the page names it)"
+ },
+ {
+  "id": "signal-line-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py",
+  "old": "                if code < 0 and part.mode == \"ids\":\n                    return treejob.Outcome(\n                        failures=[f\"commands.lint failed (exit {code})\"],\n                        flaky=flaky, metrics=metrics)",
+  "new": "                if code < 0 and part.mode == \"ids\" and False:\n                    return treejob.Outcome(\n                        failures=[f\"commands.lint failed (exit {code})\"],\n                        flaky=flaky, metrics=metrics)",
+  "tests": [
+   "tests/unit/test_fix_release_gate_baseline.py::test_o7_signal_ids_listing_term_fails"
+  ],
+  "why": "the signal rule dropped from the wave gate's lint judge: a part in mode ids whose report names only what the record lists passes the row again when a signal other than the did-not-run sentinel ends the command (O7)"
+ },
+ {
+  "id": "not-run-line-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py",
+  "old": "            if code == -1:\n                return treejob.Outcome(\n                    failures=[\"lint did not run\"], flaky=flaky, metrics=metrics)",
+  "new": "            if code == -1 and False:\n                return treejob.Outcome(\n                    failures=[\"lint did not run\"], flaky=flaky, metrics=metrics)",
+  "tests": [
+   "tests/unit/test_fix_release_gate_baseline.py::test_h1_signal_ids_empty",
+   "tests/unit/test_fix_release_gate_baseline.py::test_h2_signal_ids_listing",
+   "tests/unit/test_fix_release_gate_baseline.py::test_h3_signal_exit_one_at_base",
+   "tests/unit/test_fix_release_gate_baseline.py::test_h4_signal_exit_zero_at_base"
+  ],
+  "why": "the not-run branch out of the wave gate's lint judge: the lint whose run is absent or ended at the did-not-run sentinel -1 no longer answers the base's own line, and h1 to h4 pass or answer the judge's comparison sentence (h4)"
+ },
+ {
+  "id": "lint-exit-line-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py",
+  "old": "            if not baseline_failures and code != 0:\n                if code < 0 and part.mode == \"ids\":\n                    return treejob.Outcome(\n                        failures=[f\"commands.lint failed (exit {code})\"],\n                        flaky=flaky, metrics=metrics)\n                if part.mode != \"ids\" or now:\n                    return treejob.Outcome(\n                        failures=baseline_failures, flaky=flaky, metrics=metrics)\n                return treejob.Outcome(\n                    failures=[f\"commands.lint failed (exit {code})\"],\n                    flaky=flaky, metrics=metrics)",
+  "new": "            if not baseline_failures and code != 0:\n                pass",
+  "tests": [
+   "tests/unit/test_fix_release_gate_baseline.py::test_xl1_empty_sarif_with_nonzero_exit",
+   "tests/unit/test_fix_release_gate_baseline.py::test_xl1_through_the_wave_worker"
+  ],
+  "why": "the lint's exit-line rule dropped from the wave gate's applied branch (W1, way (a)): a lint part in mode ids whose report names no finding passes the wave gate again while the command exits non-zero (XL1, the wave worker's cell)"
+ },
+ {
+  "id": "signal-line-suite-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py",
+  "old": "                if outcome.code < 0 and tests_part.mode == \"ids\":\n                    failures.append(f\"commands.test failed (exit {outcome.code})\")",
+  "new": "                if False and outcome.code < 0 and tests_part.mode == \"ids\":\n                    failures.append(f\"commands.test failed (exit {outcome.code})\")",
+  "tests": [
+   "tests/unit/test_fix_release_gate_baseline.py::test_o7s_signal_tests_ids_listed_failing_fails"
+  ],
+  "why": "the signal rule dropped from the wave gate's suite judge: a tests part in mode ids whose report names the inherited failing case passes the row again when the lane ends by signal (O7s)"
+ },
+ {
+  "id": "wave-page-clause",
+  "file": "rewrite/spec/commands/gate-wave.md",
+  "old": "Under a baseline the suite and lint rows keep the command's own\nexit line where nothing in the command's report accounts for a non-zero exit",
+  "new": "Under a baseline the suite and lint rows are judged by the baseline's new and failed alone",
+  "tests": [
+   "tests/unit/test_fix_release_gate_baseline.py::test_page_sentence"
+  ],
+  "why": "the wave page's exit-line clause undone: the page no longer says where nothing in a command's report accounts for a non-zero exit the rows keep the command's own exit line (W1, way (a))"
+ }
 ]

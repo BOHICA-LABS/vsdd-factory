@@ -667,15 +667,21 @@ def _served_baseline(scope) -> tuple:
 
 def _baseline_stamp_line(scope: Scope) -> str:
     """The served baseline record's line of D4's stamp (the rider of
-    fix-release-gate-baseline-C1-5): the record's name, and each wave part's
-    mode, exit and digest from the summary, read through the one reader
-    :func:`_served_baseline`, as the release gate reads it. A record that
-    changed at one head then stales the check's recorded pass and the row is
-    measured again. Every state the wave gate's judge tells apart carries
-    its own token (C1-1): ``none`` where nothing is served (the cycle names
-    no baseline, ``no_record``), ``unreadable`` where the store cannot read
-    the record at all, ``corrupt`` where the record stands and does not
-    parse — a pass is never served across those boundaries."""
+    fix-release-gate-baseline-C1-5): the record's name, and each part's
+    mode, exit and digest from the summary — one line per part the record
+    holds, the parts the check's rows read (tests, lint, scan, mutation)
+    among them, read through the one reader :func:`_served_baseline`, as
+    the release gate reads it — and the digest of the cycle's own red tests
+    as the suite's judge is handed it (ORCH-1440: the served pass stood for
+    three inputs of the check's verdict the line did not carry, and the
+    digest is the multiset's, that two records differing only in how often
+    an identity stands tell apart). A record that changed at one head then
+    stales the check's recorded pass and the row is measured again. Every
+    state the wave gate's judge tells apart carries its own token (C1-1):
+    ``none`` where nothing is served (the cycle names no baseline,
+    ``no_record``), ``unreadable`` where the store cannot read the record
+    at all, ``corrupt`` where the record stands and does not parse — a pass
+    is never served across those boundaries."""
     from . import baseline as bl
 
     record, state, _refused = _served_baseline(scope)
@@ -686,10 +692,14 @@ def _baseline_stamp_line(scope: Scope) -> str:
     if state == "corrupt":
         return "baseline\tcorrupt"
     lines = ["baseline\t" + record.name]
-    for part_name in sorted(_BASELINE_PARTS.values()):
+    for part_name in sorted(record.parts):
         part = record.parts[part_name]
         lines.append(f"{part_name}\t{part.mode}\t{part.exit}\t"
                      f"{bl.digest_of(sorted(part.ids.elements()))}")
+    from . import gate_wave
+
+    own = gate_wave.own_of(scope)
+    lines.append(f"own\t{bl.digest_of(sorted(own))}")
     return "\n".join(lines)
 
 
@@ -1171,7 +1181,6 @@ def _prime_cycle_baseline(ctx, scope) -> None:
 
     scope.baseline_as_today = frozenset()
     scope.baseline_refused = ""
-    scope.baseline_parts = {}
     record, state, refused = _served_baseline(scope)
     if state == "none":
         scope.baseline_name = ""  # nothing is served: judged as today
@@ -1185,8 +1194,6 @@ def _prime_cycle_baseline(ctx, scope) -> None:
         record = None
     gate_wave.prime_baseline(ctx, scope)
     if record is not None:
-        scope.baseline_parts = {
-            row: record.parts[part] for row, part in _BASELINE_PARTS.items()}
         scope.baseline_as_today = frozenset(
             row for row, part in _BASELINE_PARTS.items()
             if record.parts[part].mode == "none")
@@ -1196,10 +1203,9 @@ def _as_today(check):
     """The wave gate's own judge, wrapped: for a row whose part no take has
     measured the judge sees the baseline out of view (a scope of its own
     whose ``baseline_name`` is empty); where the registry served nothing the
-    row's metrics say why; and where the judge answered ``applied`` while
-    the command's nonzero exit is accounted for by nothing in its report,
-    the base's own exit line is restored (ORCH-596's second measure). The
-    judge judges in every branch."""
+    row's metrics say why. The command's own exit line is the judge's to
+    keep since the round of co-final-product-249 (W1, way (a)): the gate
+    asks the judge alone and adds no rule of its own."""
     import copy
     import dataclasses
 
@@ -1209,7 +1215,6 @@ def _as_today(check):
             view.baseline_name = ""
             return check.judge(view, ran)
         outcome = check.judge(scope, ran)
-        outcome = _restore_exit_line(check, scope, ran, outcome)
         refused = getattr(scope, "baseline_refused", "")
         if refused:
             outcome = dataclasses.replace(outcome, metrics={
@@ -1218,89 +1223,6 @@ def _as_today(check):
         return outcome
 
     return dataclasses.replace(check, judge=judged)
-
-
-def _restore_exit_line(check, scope, ran, outcome):
-    """The base's own line, restored where the wave judge's applied answer
-    accounts for the command's ending by nothing in its report (ORCH-596:
-    projects measured that failed on the base and passed the mark). First
-    the lint whose run is absent or ended at code -1: it has measured
-    nothing, so the row's failures are exactly the base's own line,
-    ``lint did not run``, in every mode of the part — this rule stands
-    before the early return on the judge's failures, for it must also
-    replace a sentence that speaks of a comparison (h4), and nowhere else
-    does it move a failing answer. The suite's did-not-run needs no line:
-    the wave gate's suite judge answers ``suite did not run`` before it
-    reads the baseline. Then a death by signal (a negative code other than
-    the did-not-run sentinel, O7, O7k, O7s): for a part in mode ids no
-    report can name the status, so the base's own exit line returns for
-    either row, while the statuses a report can carry stay R2's (W12, W13)
-    and a part in mode exit keeps its branch below. Then the exit line:
-    the suite whose report names no
-    failed case keeps the base's own exit line unless the tests part failed
-    at the baseline AT THE RECORD'S OWN STATUS (R3's excuse, ``run.code ==
-    part.exit``: P4 passes, E6, another status, fails); the lint in mode
-    ids while the SARIF names no finding at all. What the report does
-    name — an inherited finding, an inherited failing case — accounts for
-    the exit, and L1 and S1 pass as the entry ruled. A lint part in mode
-    exit is the wave gate's judge's alone (gates/baseline.py::
-    judge_findings): no second rule here."""
-    import dataclasses
-
-    metrics = getattr(outcome, "metrics", {}) or {}
-    applied = metrics.get("baseline") == "applied"
-    run = ran.get(check.name)
-    if check.name == "lint" and applied and (run is None or run.code == -1):
-        return dataclasses.replace(outcome, failures=["lint did not run"])
-    if not applied or outcome.failures:
-        return outcome
-    if run is None or run.code in (0, -1):
-        return outcome
-    # A death by signal (O7, O7k, O7s; the confirmation's ruling (b)): a
-    # negative code is no status a report can name, so the report accounts
-    # for the command's ending by nothing and the base's own line returns.
-    # R2's indifference to the exit in mode ids holds for the statuses a
-    # report can carry (W12, W13); a part in mode exit keeps its branch
-    # below (the lint's judge is gates/baseline.py's, the suite's excuse is
-    # R3's, at the record's own status).
-    part = getattr(scope, "baseline_parts", {}).get(check.name)
-    if part is not None and part.mode == "ids" and run.code < 0:
-        noun = "test" if check.name == "suite" else "lint"
-        return dataclasses.replace(outcome, failures=[
-            f"commands.{noun} failed (exit {run.code})"])
-    if check.name == "suite":
-        if int(metrics.get("failed", -1)) != 0:
-            return outcome
-        part = getattr(scope, "baseline_parts", {}).get("suite")
-        if (part is not None and part.mode == "exit" and (part.exit or 0) != 0
-                and run.code == part.exit):
-            return outcome  # R3's excuse, at the record's own status (P4, S4)
-        return dataclasses.replace(outcome, failures=[
-            f"commands.test failed (exit {run.code})"])
-    if check.name == "lint":
-        part = getattr(scope, "baseline_parts", {}).get("lint")
-        if part is None or part.mode != "ids" or _sarif_now(scope):
-            return outcome
-        return dataclasses.replace(outcome, failures=[
-            f"commands.lint failed (exit {run.code})"])
-    return outcome
-
-
-def _sarif_now(scope) -> list:
-    """The identities of the SARIF ``commands.lint_report`` names, read in
-    the measured tree by the registry's own public readers; ``None`` without
-    a configured or readable report — there the judge has answered in the
-    report's place ('lint fails on what the baseline does not list')."""
-    from . import baseline as bl
-
-    relative = bl.sarif_relative(scope.config, "lint_report")
-    if not relative:
-        return None
-    try:
-        findings = bl.read_sarif(Path(scope.tree) / relative, scope.tree)
-    except bl.ReportError:
-        return None
-    return [one.identity for one in findings]
 
 
 def _phase(ctx, scope, table, check: str | None, leave=None):

@@ -26,14 +26,15 @@ reader ([[command:gate-wave]]): the reference is the report at the cycle's base,
 delivered stories' red tests, a part no take has measured is judged without the baseline, a baseline the
 registry serves nothing of leaves the rows judged as before with `metrics.baseline_error`, and a served record
 that cannot be applied fails the suite row loud and leaves the lint row judged as without the baseline,
-`metrics.baseline_error` naming it. Where the wave gate's judge passes the row and nothing in a
-command's report accounts for its non-zero exit (the suite's report names no failed case, the lint part
+`metrics.baseline_error` naming it. The wave gate's judge keeps the command's own exit line where nothing in
+the command's report accounts for its non-zero exit (the suite's report names no failed case, the lint part
 is in mode ids and its report names no finding, or the part is in mode ids and its run ended by a
-signal), the row keeps the command's own exit line, as without the baseline; a lint part in mode exit
-that ran is judged by the wave gate's judge alone; a lint that did not run fails the row with its own
-line, `lint did not run`; a part that failed at the baseline and has no report excuses the suite's exit
-only while the command exits with the status the record holds; and a lint part in mode ids whose report
-cannot be read does not pass.
+signal), as without the baseline; a lint part in mode exit that ran is judged by the wave gate's judge
+alone; a lint that did not run fails the row with its own line, `lint did not run`; a part that failed at
+the baseline and has no report excuses the suite's exit only while the command exits with the status the
+record holds, a record that holds a negative value excusing nothing ([[record:baseline]]); and a lint part
+in mode ids whose report cannot be read does not pass. The release gate adds
+no rule of its own to the judge's answer.
 
 The measured job "runs every measured check that is due as one job: `formal` (for every verification
 property in scope whose module changed), `perf` (when budgets are configured), `ui` (UI products). The
@@ -61,8 +62,9 @@ check (decision D8) under `gate-release.lock`.
 
 A check *stands* at the head when the record there holds it passed with today's stamp (decision D4): 16
 hex digits of the SHA-256 of `<row>⇥<due answer>` over the check's rows, for `formal`, `<id>⇥<method>`
-of the formal set, and for `baseline` the served baseline record's line — its name and the two wave
-parts' modes, exits and digests from the summary. A pass is served while the commit, what is due and the
+of the formal set, and for `baseline` the served baseline record's line — its name, every part's
+mode, exit and digest from the summary (the record's parts the check's rows read among them), and the
+digest of the cycle's own red tests. A pass is served while the commit, what is due and the
 baseline record are unchanged; a failure never (decision D5). The carry of a pass across a fix round is by commit, never by patch id, though
 the record stores the subject's patch id. A full call's `passed` is `standing`'s complete; an `--only` call answers
 and records under `<subject>.<check>` and merges into the record the full call reads (RG3 Q4).
