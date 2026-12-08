@@ -8386,3 +8386,20 @@ co-final-product-296  hunk next/tests/hooks/test_fix_create_own_file.py
 co-final-product-296  hunk next/tests/hooks/test_fix_git_write_rows.py
 co-final-product-296  hunk next/tests/hooks/test_fix_worktree_by_place.py
 co-final-product-296  hunk rewrite/spec/rules/write-scopes.md
+
+# The round co-final-product-299 (2026-12-08; a last round of the close-out, cut from the stack's top): what the record left to the close-out in product files and their tests: two method texts on the path of a real ingest and of a project with flags on, the copy reader of the launch record, the lint of the test plugins, and the entries their holders have freed.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+# BUT, RULED BESIDE A UNIT AT WORK (CLL_BESIDE): co-final-product-270: this round changes next/plugins/vsdd-factory/workflows/verify.js in the lines its notes name and no other; whichever is joined second is replayed over the other. RULED BESIDE A UNIT AT WORK (CLL_BESIDE): co-final-product-249: this round changes next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py, rewrite/spec/commands/gate-release.md in the lines its notes name and no other; whichever is joined second is replayed over the other.
+co-final-product-299  own  rewrite/findings/outcomes/co-final-product-299*.json
+co-final-product-299  own  next/tests/unit/test_co_final_product_299_round.py
+co-final-product-299  own  next/tests/unit/co_final_product_299_breaks.json
+co-final-product-299  own  next/tests/workflows/verify_open_fix_story.test.mjs
+co-final-product-299  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py
+co-final-product-299  hunk next/plugins/vsdd-factory/workflows/verify.js
+co-final-product-299  hunk next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py
+co-final-product-299  hunk next/plugins/vsdd-factory/py/vsdd/gates/checks/release_rows.py
+co-final-product-299  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/row_release.py
+co-final-product-299  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/release.py
+co-final-product-299  hunk rewrite/spec/workflows/verify.md
+co-final-product-299  hunk rewrite/spec/commands/gate-release.md
+co-final-product-299  hunk rewrite/spec/topics/convergence.md
