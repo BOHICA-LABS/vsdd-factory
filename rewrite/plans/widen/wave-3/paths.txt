@@ -9239,3 +9239,14 @@ co-final-product-356  hunk rewrite/spec/commands/decide.md
 co-final-product-356  hunk rewrite/spec/rules/decisions.md
 co-final-product-356  hunk next/tests/hooks/test_rules_order_decisions.py
 co-final-product-356  hunk next/tests/unit/team_records_breaks.json
+
+# A path line owed by co-final-product-332 only if its further pass is ruled with (Q1)(a) (the report's fork, 2026-12-08), in add_paths.py's form: python3 -B U/.orch/add_paths.py 3 U/.orch/co-final-product-332-join/r2/paths-owed-only-under-q1-a.txt
+# THE PULL-REQUEST DELIVERY'S ROWS BEFORE THE PUSH (::_built_rows alone). Changed today in the worktrees of co-final-product-277 (sealed, waiting for its join) and co-final-product-239 (left out of 1.0): holders_of.py at 14:17 on 2026-12-08.
+co-final-product-332  hunk next/plugins/vsdd-factory/py/vsdd/delivery/pr.py
+
+# Three path lines owed by co-final-product-319 (the report's fork, 2026-12-08), in add_paths.py's form: python3 -B U/.orch/add_paths.py 3 U/.orch/co-final-product-319-join/paths-owed-at-the-report.txt
+# THREE FILES STAND OUTSIDE THE UNIT'S LINES (unit.sh scope names gate-release.md; the two test files are landed files of fix-release-gate-baseline, sealed and stacked): the round's second pass changed them for its first confirmer's entries co-final-product-319-C1-1 and -C1-2, and its second confirmer named the lines as owed (co-final-product-319-C2-1). READ BY THE REPORT LINE BY LINE: the table: three rows anchored again (exit-line-not-restored and page-parenthetical-dropped by their old alone, signal-line-suite-dropped by its old and its new, the break's own text following the line; every id, why and tests list stands); the test file: the two pinned sentences of ::test_page_sentence brought level word for word with the two pages, no assertion removed or weakened; the page: the one parenthesis that describes the wave gate's judge made true (the release gate itself moved in no cell: 516 of 516 worlds at its worker, 36 of 36 through the command line and the real launcher).
+# WHO HOLDS THEM AT 14:10 (U/.orch/sweeps/holders_of.py): the two test files: no unit at work (co-final-product-249's worktree stands, stacked). rewrite/spec/commands/gate-release.md: co-final-product-299 holds a hunk line and has changed the page in its worktree (seventeen lines inserted behind line 79; this unit's hunk is lines 31 and 32): the lines are apart; whichever of the two is joined second is replayed over the other.
+co-final-product-319  hunk next/tests/unit/test_fix_release_gate_baseline.py
+co-final-product-319  hunk next/tests/unit/fix_release_gate_baseline_breaks.json
+co-final-product-319  hunk rewrite/spec/commands/gate-release.md
