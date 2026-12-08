@@ -1,0 +1,22 @@
+[
+ {
+  "id": "co-final-product-234-C1-1",
+  "origin": "co-final-product-234, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/test_co_final_product_52_round.py::test_the_leg_answers_as_its_base_or_opens (the pair-stamp loop, lines 1561-1575, and the last sentence of its docstring, lines 1511-1513)",
+  "problem": "Caused by this round's fix of co-final-product-145-r2-C2-1. The pair-stamp cells added to the differential (a start '19700101T000000Z' or '2026-12-06T05:59:00-01:00' beside an ended at the decision's own second '2026-12-06T06:00:00Z') stand only in the canonical one-run world. There the window is empty whether or not the bail-out's ended guard takes the run, so _limited_question answers '' either way. The docstring calls them 'the boundary cell of the bail-out's own guard', but no break of that boundary turns them red. Measured in a clone of the mark d8d1e956: with the row wb52-base-ended-boundary applied (>= made >), test_the_leg_answers_as_its_base_or_opens and test_two_window_runs_with_one_damaged_still_open read '2 passed in 15.46s'. A play of the same two pairs in the one-run world passes under the row. The same pairs in the differential's world of two live runs (the story run damaged, asker story/S-9.01/implement.1) go red: AssertionError ('Question M?', ''). So the finding's sentence 'the differential damages one stamp at a time and never sets an ended at the opening's own second beside a damaged start' still holds in the world where it matters. The boundary itself is held by test_the_bail_outs_own_conditions_hold (a), measured red under the row at America/Chicago, UTC and Asia/Tokyo. Off the path of ordinary use; tests only.",
+  "proposed_resolution": "Tests alone; no product line moves. In test_the_leg_answers_as_its_base_or_opens, play the pair stamps in the world of two live runs as well: for each of the two damaged starts and for hurt in ('story', 'wave'), damage that run's start, set its ended to '2026-12-06T06:00:00Z', then answers(root). Add 'tests/unit/test_co_final_product_52_round.py::test_the_leg_answers_as_its_base_or_opens' to the tests of the row wb52-base-ended-boundary in next/tests/unit/co_final_product_52_breaks.json, and hold the row with run_breaks.py at the worker's zone and at TZ=UTC. If the one-run pair cells stay, say in the docstring that they hold the bail-out's answer '' and not the guard's boundary.",
+  "packages": ["close-out"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-234-C1-2",
+  "origin": "co-final-product-234, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/test_co_final_product_52_round.py, module docstring lines 102-104",
+  "problem": "Not caused by this round's fix: the sentence was already on the base c64fe477. It is the class of co-final-product-145-r2-C1-2, not closed. The module docstring still says 'and the number 20261207 measured in the ended-stamp loop so the ended gate is held east of UTC-6 too'. That is the claim co-final-product-145-r2-C1-2 found wrong in the docstring of test_an_ended_that_is_no_stamp_is_no_window_run. This round corrected that docstring: lines 1170-1174 now say the 20261206 cell holds the gate by TypeError in every zone, as the why of wb52-ended-stamp-gate-out says. Measured in a clone of the mark d8d1e956 with wb52-ended-stamp-gate-out applied: the test fails with \"TypeError: '<=' not supported between instances of 'str' and 'int'\" at spikes.py:1171, from the test's line 1193. That held under TZ America/Chicago, UTC, Asia/Tokyo, Pacific/Kiritimati and Etc/GMT+12. The 20261207 cell is never reached, so it holds the gate in no zone. The file now says both things, a dozen lines apart from the module-docstring lines this round edited. Off the path of ordinary use; the test's words alone.",
+  "proposed_resolution": "Test docstring alone. In the module docstring of next/tests/unit/test_co_final_product_52_round.py, replace 'and the number 20261207 measured in the ended-stamp loop so the ended gate is held east of UTC-6 too' with 'and the number 20261207 kept in the ended-stamp loop as a cell the gate keeps out (the gate itself is held by the TypeError the number 20261206 raises in every zone with the gate's isinstance taken out)'. Then run the round file and tests/lint/test_breaks_rows_stand.py. No other sentence of the file or of co_final_product_52_breaks.json gives 20261207 the hold: searched, lines 1163, 1172 and 1179 and the row's why agree.",
+  "packages": ["close-out"],
+  "on_slice_path": false
+ }
+]

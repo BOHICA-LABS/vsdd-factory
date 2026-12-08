@@ -100,15 +100,22 @@ round's own world and in the world of a later run
 ``test_a_stamp_the_store_never_writes_stays_out_in_the_second_world``), a
 ``start`` that is no string at all doing the same in every zone
 (``test_a_start_that_is_no_string_is_no_window_run``), and the number
-20261207 measured in the ended-stamp loop so the ended gate is held east
-of UTC-6 too. The pass's second entry takes the base's own reading of the
-two stamps beside the window: where the base takes a run the window does
-not, and that run holds a step record of the asker's unit, the leg
-answers ``""`` at once — two runs live across the opening with one stamp
-of one run damaged by hand answer as the base
+20261207 kept in the ended-stamp loop as a cell the gate keeps out (the
+gate itself is held by the TypeError the number 20261206 raises in every
+zone with the gate's isinstance taken out). The pass's second entry takes
+the base's own reading of the two stamps beside the window: where the
+base — 51ab7404, the unit's base,
+the tree that holds the named leg, not the round's cut f2ccd35e — takes a
+run the window does not, and that run holds a step record of the asker's
+unit, the leg answers ``""`` at once — two runs live across the opening
+with one stamp of one run damaged by hand answer as the base
 (``test_two_window_runs_with_one_damaged_still_open``), and the
 differential ``test_the_leg_answers_as_its_base_or_opens`` holds every
-answer of the leg to the base's answer or ``""``.
+answer of the leg to the answer of the base 51ab7404 or ``""``. The
+close-out's round co-final-product-234 holds the bail-out's own four
+conditions — the boundary of its ended guard, its steps condition, its
+non-empty start check and the boundary of its start guard — each by a
+world of its own (``test_the_bail_outs_own_conditions_hold``).
 
 The runs and the decisions of a world carry explicit stamps (the second is
 the finest stamp the records carry): the run that met the limit began a
@@ -137,6 +144,7 @@ from vsdd.state import unit_outcome
 from vsdd.state.cycles import cycle_open
 from vsdd.state.decisions import decision_open, settle_decision
 from vsdd.state.steps import steps_list
+from vsdd.state.store import parse_time
 
 pytest_plugins = ["tests.unit.team_mint_fixtures"]
 
@@ -1161,11 +1169,11 @@ def test_an_ended_that_is_no_stamp_is_no_window_run(tmp_path):
     sorts after every dashed stamp, so the epochs decide: 05:50 is before
     the decision's 06:00, and the day 2026-12-05 is before it a day earlier
     — each stands outside the window where a string compare stood it in.
-    The number 20261207 is measured beside them so the gate is held in
-    every zone: read as a basic date it is local midnight of 2026-12-07,
-    which lies after the decision's opening in every zone from UTC-12 to
-    UTC+14 — the epochs of 20261206 read before the opening east of UTC-6
-    and kept that cell out by themselves, measuring nothing there.
+    With the gate's ``isinstance`` taken out the number 20261206 passes
+    parse_time and raises TypeError at the window's text compare in every
+    zone, so that cell holds the gate; 20261207, local midnight of
+    2026-12-07 and after the opening in every zone from UTC-12 to UTC+14,
+    stays in the loop as a cell the gate keeps out.
     The limited question's own re-ask then opens, as on the base. (An
     ``ended`` far in the future still parses: the window takes it, as the
     grid's cell keeps answering.)"""
@@ -1351,7 +1359,11 @@ def _damage_run_record(root, run_id: str, field: str, value) -> None:
 def _base_limited_question_oracle(project, records, opened, workflow, subject):
     """The base's own ``_limited_question`` (51ab7404): the six loop lines
     and the walk that follows them, copied word for word — the oracle the
-    differential test below holds the leg against."""
+    differential test below holds the leg against. Beside the answer it
+    says whether the base takes a run the window keeps out while that run
+    holds a step record of the asker's unit — the bail-out the pass of
+    co-final-product-145-r2 added beside the window: where it does, the
+    leg's own answer must be ``""``, not the base's answer."""
     begun = []
     for record in records:
         start = str(record.get("start", "") or "")
@@ -1361,13 +1373,38 @@ def _base_limited_question_oracle(project, records, opened, workflow, subject):
         if ended == "" or ended < opened:
             continue
         begun.append((start, str(record.get("id", "") or "")))
+    opened_epoch = parse_time(opened)
+    bail = False
+    for record in records:
+        raw_start = record.get("start", "")
+        raw_ended = record.get("ended", "")
+        in_window = False
+        if (
+            isinstance(raw_start, str) and parse_time(raw_start)
+            and isinstance(raw_ended, str) and parse_time(raw_ended)
+        ):
+            if (
+                raw_start < opened <= raw_ended
+                and parse_time(raw_start) < opened_epoch <= parse_time(raw_ended)
+            ):
+                in_window = True
+        if in_window:
+            continue
+        base_start, base_ended = str(raw_start or ""), str(raw_ended or "")
+        if (
+            base_start and base_start < opened
+            and base_ended != "" and base_ended >= opened
+        ):
+            if steps_list(project, str(record.get("id", "") or ""),
+                          workflow=workflow, subject=subject):
+                bail = True
     holding = []
     for _start, run_id in sorted(begun, reverse=True):
         found = steps_list(project, run_id, workflow=workflow, subject=subject)
         if found:
             holding.append(found)
     if len(holding) != 1:
-        return ""
+        return "", bail
     records = holding[0]
     finals: dict[str, dict] = {}
     for record in records:
@@ -1384,8 +1421,8 @@ def _base_limited_question_oracle(project, records, opened, workflow, subject):
     for record in final:
         if str(record.get("status", "")) == "needs_spike":
             request = record.get("spike_request") or {}
-            return str(request.get("question", "") or "")
-    return ""
+            return str(request.get("question", "") or ""), bail
+    return "", bail
 
 
 def test_two_window_runs_with_one_damaged_still_open(tmp_path):
@@ -1462,13 +1499,23 @@ def test_two_window_runs_with_one_damaged_still_open(tmp_path):
 def test_the_leg_answers_as_its_base_or_opens(tmp_path):
     """co-final-product-145-r2-C1-1, the differential bound: over the
     round's two worlds and the world of two live runs, a control cell
-    beside every damaged stamp, the leg's answer to the re-ask equals the
-    answer of the base's own leg — the base's six loop lines and its walk,
-    copied into the oracle — or it is ``""``, the answer that opens a
-    spike. The stamps span the forms the gates and the two halves keep
-    out: numbers, ``true``, blanks, a lower-case form, an ordinal date,
-    the basic form, offsets, a fraction of a second, a blank for the
-    ``T``, a date alone, a naive stamp, and the string ``1999``."""
+    beside every damaged stamp, the leg's answer — the read of
+    ``_limited_question``, the read the command's ask is answered from —
+    equals the answer of the base's own leg (51ab7404: the base's six loop
+    lines and its walk, copied into the oracle), and where the base takes a
+    run the window keeps out while that run holds a step record of the
+    asker's unit — the bail-out beside the window, which the oracle reports
+    — it is exactly ``""``, the answer that opens a spike; every control
+    cell holds ``actual == expected``. The stamps span the forms the gates
+    and the two halves keep out: numbers, ``true``, blanks, a lower-case
+    form, an ordinal date, the basic form, offsets, a fraction of a second,
+    a blank for the ``T``, a date alone, a naive stamp, and the string
+    ``1999``; the pair stamps damage a ``start`` beside an ``ended`` at the
+    decision's own second — in the canonical one-run world they hold the
+    bail-out's answer ``""``, the window there being empty whether or not
+    its ended guard takes the run, and not the guard's boundary; the
+    boundary is held where the pair stamps are played in the world of two
+    live runs too, the damaged run beside an undamaged one."""
     from vsdd.state.runs import runs_list
 
     opened = "2026-12-06T06:00:00Z"
@@ -1489,9 +1536,12 @@ def test_the_leg_answers_as_its_base_or_opens(tmp_path):
 
     def answers(root):
         actual = spikes_state._limited_question(root, key, opened)
-        expected = _base_limited_question_oracle(
+        expected, bail = _base_limited_question_oracle(
             root, runs_list(root), opened, "story", "S-9.01")
-        assert actual == expected or actual == "", (actual, expected)
+        if bail:
+            assert actual == "", (actual, expected)
+        else:
+            assert actual == expected, (actual, expected)
 
     # the round's canonical world, the limited run's own stamp damaged
     for number, (field, stamp) in enumerate(stamps):
@@ -1513,6 +1563,21 @@ def test_the_leg_answers_as_its_base_or_opens(tmp_path):
     _settled_open_spike(root, "fold")
     _named_spike_closed(root, tmp_path, "fold")
     answers(root)
+    # the pair stamps: a damaged start beside an ended at the decision's
+    # own second — the window keeps the run out and the base takes it, the
+    # run holds the asker unit's records, so the leg's answer is ""
+    for number, damaged_start in enumerate((
+            "19700101T000000Z", "2026-12-06T05:59:00-01:00")):
+        root = _repo.make_project(tmp_path / f"diff-pair-{number}")
+        _project(root)
+        only = _blocked_step(root, key, question="Question zero?",
+                             start="2026-12-06T05:00:00Z")
+        _end_run(root, only, when="2026-12-06T06:05:00Z")
+        _settled_open_spike(root, "fold")
+        _named_spike_closed(root, tmp_path, "fold")
+        _damage_run_record(root, only, "start", damaged_start)
+        _damage_run_record(root, only, "ended", opened)
+        answers(root)
     # the round's second world: the limited run never ended, and a later
     # run of the unit, 06:30 to 06:40, asks Question one?
     for number, (field, stamp) in enumerate((
@@ -1569,6 +1634,42 @@ def test_the_leg_answers_as_its_base_or_opens(tmp_path):
             _damage_run_record(
                 root, story if hurt == "story" else wave, field, stamp)
             answers(root)
+    # the pair stamps in this world too: a damaged start beside an ended at
+    # the decision's own second, on each of the two runs in turn — the
+    # window keeps the damaged run out and the base takes it while the
+    # other run stands live in the window, so these are the cells that stand
+    # on the bail-out's ended boundary: under the row
+    # wb52-base-ended-boundary (>= made >) the damaged run escapes the
+    # bail-out and the leg answers the other run's question from the window
+    for number, damaged_start in enumerate((
+            "19700101T000000Z", "2026-12-06T05:59:00-01:00")):
+        for hurt in ("story", "wave"):
+            root = _repo.make_project(
+                tmp_path / f"diff-three-pair-{number}-{hurt}")
+            _project(root)
+            story = runs_store.run_open(
+                root, workflow="story", cycle="",
+                session=story_ready.SESSION,
+                request="the story runs", now="2026-12-06T05:00:00Z",
+            )["id"]
+            sup.needs_spike_step(root, story, "story/S-9.01/implement.1",
+                                 "Question zero?")
+            wave = runs_store.run_open(
+                root, workflow="wave", cycle="",
+                session=story_ready.SESSION,
+                request="the wave runs", stories=["S-9.01"],
+                now="2026-12-06T05:30:00Z",
+            )["id"]
+            sup.needs_spike_step(root, wave, "story/S-9.01/verify.1",
+                                 "Question M?")
+            _settled_open_spike(root, "fold")
+            _named_spike_closed(root, tmp_path, "fold")
+            _end_run(root, story, when="2026-12-06T06:05:00Z")
+            _end_run(root, wave, when="2026-12-06T06:10:00Z")
+            hurt_run = story if hurt == "story" else wave
+            _damage_run_record(root, hurt_run, "start", damaged_start)
+            _damage_run_record(root, hurt_run, "ended", opened)
+            answers(root)
     root = _repo.make_project(tmp_path / "diff-three-control")
     _project(root)
     story = runs_store.run_open(
@@ -1588,6 +1689,214 @@ def test_the_leg_answers_as_its_base_or_opens(tmp_path):
     _end_run(root, story, when="2026-12-06T06:05:00Z")
     _end_run(root, wave, when="2026-12-06T06:10:00Z")
     answers(root)
+
+
+def test_the_bail_outs_own_conditions_hold(tmp_path):
+    """co-final-product-145-r2-C2-1: four conditions of the bail-out beside
+    the window — the base's own reading of the two stamps — each held by a
+    world of its own, the leg's answer read directly from
+    ``_limited_question`` and the re-ask played through the real command, a
+    control cell beside every damaged world. No product line moves here:
+    the code answers in every cell as the worlds below assert — each
+    assertion is what the condition's break row (``wb52-base-ended-boundary``,
+    ``wb52-bail-steps-check-out``, ``wb52-base-start-nonempty-out``,
+    ``wb52-base-start-boundary``) makes fail.
+
+    (a) the boundary of the ended guard: a run whose ``ended`` is the
+    decision's own second and whose ``start`` the window's gate refuses
+    (the epoch 0 of ``19700101T000000Z``) is taken by the base and bailed
+    — the leg answers ``""`` and the re-ask of the other run's question
+    opens; with the wave's ``start`` damaged to ``" 2026-12-06T05:30:00Z"``
+    beside the same ended, the wave run is the bailed one. (b) the steps
+    condition: the canonical limited run beside a run of ANOTHER unit
+    (story/S-9.02) whose ``ended`` is the JSON number 20261206 — the
+    other unit's run holds no step record of the asker's unit, the walk
+    answers ``Question zero?`` and the re-ask is served from the cache.
+    (c) the non-empty start check: with a run's ``start`` the empty string
+    the base keeps the ``and`` out, the other run answers, and the re-ask
+    is served from the cache; the twin damages the wave's ``start``. (d)
+    the boundary of the start guard: a wave run of the unit begun at the
+    decision's stamp exactly is no run the base takes, so the limited
+    question answers and the re-ask is served from the cache."""
+    from vsdd.state import runs as runs_store
+
+    opened = "2026-12-06T06:00:00Z"
+    key_i = "story/S-9.01/implement.1"
+    key_v = "story/S-9.01/verify.1"
+
+    def two_run_world(name):
+        root = _repo.make_project(tmp_path / name)
+        _project(root)
+        story = runs_store.run_open(
+            root, workflow="story", cycle="", session=story_ready.SESSION,
+            request="the story runs", now="2026-12-06T05:00:00Z",
+        )["id"]
+        sup.needs_spike_step(root, story, key_i, "Question zero?")
+        wave = runs_store.run_open(
+            root, workflow="wave", cycle="", session=story_ready.SESSION,
+            request="the wave runs", stories=["S-9.01"],
+            now="2026-12-06T05:30:00Z",
+        )["id"]
+        sup.needs_spike_step(root, wave, key_v, "Question M?")
+        _settled_open_spike(root, "fold")
+        _named_spike_closed(root, tmp_path, "fold")
+        _end_run(root, story, when="2026-12-06T06:05:00Z")
+        _end_run(root, wave, when="2026-12-06T06:10:00Z")
+        return root, story, wave
+
+    # (a) the ended boundary: the story run's start refuses the window's
+    # gate and its ended is the decision's own second — the base takes it
+    root, story, wave = two_run_world("bail-ended-boundary")
+    _damage_run_record(root, story, "start", "19700101T000000Z")
+    _damage_run_record(root, story, "ended", opened)
+    assert spikes_state._limited_question(root, key_v, opened) == ""
+    code, answered = _later_reask(root, key=key_v, question="Question M?",
+                                  start="2026-12-06T07:00:00Z")
+    assert code == 0 and answered["state"] == "opened", answered
+    assert answered["entry"]["name"] == ""
+    # (a) the wave's twin
+    root, story, wave = two_run_world("bail-ended-boundary-wave")
+    _damage_run_record(root, wave, "start", " 2026-12-06T05:30:00Z")
+    _damage_run_record(root, wave, "ended", opened)
+    assert spikes_state._limited_question(root, key_i, opened) == ""
+    code, answered = _later_reask(root, key=key_i, question="Question zero?",
+                                  start="2026-12-06T07:00:00Z")
+    assert code == 0 and answered["state"] == "opened", answered
+    assert answered["entry"]["name"] == ""
+    # (a) the control: the canonical two-run world answers "" as the count
+    # guard does, and the re-asks open
+    root, story, wave = two_run_world("bail-ended-boundary-control")
+    assert spikes_state._limited_question(root, key_v, opened) == ""
+    code, answered = _later_reask(root, key=key_v, question="Question M?",
+                                  start="2026-12-06T07:00:00Z")
+    assert code == 0 and answered["state"] == "opened", answered
+    assert answered["entry"]["name"] == ""
+
+    # (b) the steps condition: a run of another unit whose ended is the
+    # number 20261206 holds no record of the asker's unit
+    root = _repo.make_project(tmp_path / "bail-steps-check")
+    _project(root)
+    only = _blocked_step(root, key_i, question="Question zero?",
+                         start="2026-12-06T05:00:00Z")
+    _end_run(root, only, when="2026-12-06T06:05:00Z")
+    other = _blocked_step(root, "story/S-9.02/implement.1",
+                          question="Question X?",
+                          start="2026-12-06T05:10:00Z")
+    _end_run(root, other, when="2026-12-06T06:20:00Z")
+    _damage_run_record(root, other, "ended", 20261206)
+    _settled_open_spike(root, "fold")
+    _named_spike_closed(root, tmp_path, "fold")
+    assert spikes_state._limited_question(
+        root, key_i, opened) == "Question zero?"
+    code, answered = _later_reask(root, question="Question zero?",
+                                  start="2026-12-06T07:00:00Z")
+    assert code == 0 and answered["state"] == "cached", answered
+    assert answered["finding"]["answer"] == "the answer of fold"
+    # (b) the control: the other run's ended canonical — its run stands in
+    # the window and holds no record of the asker's unit besides
+    root = _repo.make_project(tmp_path / "bail-steps-check-control")
+    _project(root)
+    only = _blocked_step(root, key_i, question="Question zero?",
+                         start="2026-12-06T05:00:00Z")
+    _end_run(root, only, when="2026-12-06T06:05:00Z")
+    other = _blocked_step(root, "story/S-9.02/implement.1",
+                          question="Question X?",
+                          start="2026-12-06T05:10:00Z")
+    _end_run(root, other, when="2026-12-06T06:20:00Z")
+    _settled_open_spike(root, "fold")
+    _named_spike_closed(root, tmp_path, "fold")
+    assert spikes_state._limited_question(
+        root, key_i, opened) == "Question zero?"
+    code, answered = _later_reask(root, question="Question zero?",
+                                  start="2026-12-06T07:00:00Z")
+    assert code == 0 and answered["state"] == "cached", answered
+    assert answered["finding"]["answer"] == "the answer of fold"
+
+    # (c) the non-empty start check: the story run's start is ""
+    root, story, wave = two_run_world("bail-start-nonempty")
+    _damage_run_record(root, story, "start", "")
+    assert spikes_state._limited_question(root, key_v, opened) == "Question M?"
+    code, answered = _later_reask(root, key=key_v, question="Question M?",
+                                  start="2026-12-06T07:00:00Z")
+    assert code == 0 and answered["state"] == "cached", answered
+    assert answered["finding"]["answer"] == "the answer of fold"
+    # (c) the twin: the wave run's start is ""
+    root, story, wave = two_run_world("bail-start-nonempty-wave")
+    _damage_run_record(root, wave, "start", "")
+    assert spikes_state._limited_question(
+        root, key_i, opened) == "Question zero?"
+    code, answered = _later_reask(root, key=key_i, question="Question zero?",
+                                  start="2026-12-06T07:00:00Z")
+    assert code == 0 and answered["state"] == "cached", answered
+    assert answered["finding"]["answer"] == "the answer of fold"
+    # (c) the control: the damaged start on a run that holds no step record
+    # of the asker's unit — the bail-out's own steps condition keeps the
+    # guard out and the walk answers the wave run's question
+    root = _repo.make_project(tmp_path / "bail-start-nonempty-control")
+    _project(root)
+    bare = runs_store.run_open(
+        root, workflow="story", cycle="", session=story_ready.SESSION,
+        request="the story runs", now="2026-12-06T05:00:00Z",
+    )["id"]
+    _end_run(root, bare, when="2026-12-06T06:05:00Z")
+    _damage_run_record(root, bare, "start", "")
+    wave = runs_store.run_open(
+        root, workflow="wave", cycle="", session=story_ready.SESSION,
+        request="the wave runs", stories=["S-9.01"],
+        now="2026-12-06T05:30:00Z",
+    )["id"]
+    sup.needs_spike_step(root, wave, key_v, "Question M?")
+    _settled_open_spike(root, "fold")
+    _named_spike_closed(root, tmp_path, "fold")
+    _end_run(root, wave, when="2026-12-06T06:10:00Z")
+    assert spikes_state._limited_question(root, key_v, opened) == "Question M?"
+    code, answered = _later_reask(root, key=key_v, question="Question M?",
+                                  start="2026-12-06T07:00:00Z")
+    assert code == 0 and answered["state"] == "cached", answered
+    assert answered["finding"]["answer"] == "the answer of fold"
+
+    # (d) the start boundary: a wave run of the unit begun at the
+    # decision's stamp exactly, canonical stamps
+    root = _repo.make_project(tmp_path / "bail-start-boundary")
+    _project(root)
+    only = _blocked_step(root, key_i, question="Question zero?",
+                         start="2026-12-06T05:00:00Z")
+    _end_run(root, only, when="2026-12-06T06:05:00Z")
+    wave = runs_store.run_open(
+        root, workflow="wave", cycle="", session=story_ready.SESSION,
+        request="the wave runs", stories=["S-9.01"], now=opened,
+    )["id"]
+    sup.needs_spike_step(root, wave, key_v, "Question M?")
+    _settled_open_spike(root, "fold")
+    _named_spike_closed(root, tmp_path, "fold")
+    _end_run(root, wave, when="2026-12-06T06:10:00Z")
+    assert spikes_state._limited_question(
+        root, key_i, opened) == "Question zero?"
+    code, answered = _later_reask(root, question="Question zero?",
+                                  start="2026-12-06T07:00:00Z")
+    assert code == 0 and answered["state"] == "cached", answered
+    assert answered["finding"]["answer"] == "the answer of fold"
+    # (d) the control: the same wave run whose step is another unit's — the
+    # bail-out's steps condition holds nothing to bail on
+    root = _repo.make_project(tmp_path / "bail-start-boundary-control")
+    _project(root)
+    only = _blocked_step(root, key_i, question="Question zero?",
+                         start="2026-12-06T05:00:00Z")
+    _end_run(root, only, when="2026-12-06T06:05:00Z")
+    wave = runs_store.run_open(
+        root, workflow="wave", cycle="", session=story_ready.SESSION,
+        request="the wave runs", stories=["S-9.01"], now=opened,
+    )["id"]
+    sup.needs_spike_step(root, wave, "story/S-9.02/verify.1", "Question X?")
+    _settled_open_spike(root, "fold")
+    _named_spike_closed(root, tmp_path, "fold")
+    _end_run(root, wave, when="2026-12-06T06:10:00Z")
+    assert spikes_state._limited_question(
+        root, key_i, opened) == "Question zero?"
+    code, answered = _later_reask(root, question="Question zero?",
+                                  start="2026-12-06T07:00:00Z")
+    assert code == 0 and answered["state"] == "cached", answered
+    assert answered["finding"]["answer"] == "the answer of fold"
 
 
 def test_the_legs_own_empty_pick_guard_answers_nothing(tmp_path):

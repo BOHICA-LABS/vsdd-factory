@@ -357,5 +357,46 @@
    "tests/unit/test_co_final_product_52_round.py::test_the_leg_answers_as_its_base_or_opens"
   ],
   "why": "the base's own reading taken out of the leg's walk — the bail-out answers nothing no more and the leg goes on: with one of the two runs live across the decision's opening damaged by hand, the other stands alone in the window, the count guard sees one run, and a question the base opened a spike for is answered from the named spike's cache (the 22 cells of test_two_window_runs_with_one_damaged_still_open, and the differential's damaged cells, cached where the pass opens)"
+ },
+ {
+  "id": "wb52-base-ended-boundary",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/spikes.py",
+  "old": "            and base_ended != \"\" and base_ended >= opened\n",
+  "new": "            and base_ended != \"\" and base_ended > opened\n",
+  "tests": [
+   "tests/unit/test_co_final_product_52_round.py::test_the_bail_outs_own_conditions_hold",
+   "tests/unit/test_co_final_product_52_round.py::test_the_leg_answers_as_its_base_or_opens"
+  ],
+  "why": "the bail-out's ended guard shut at the decision's own second: a run whose ended is the opening's second and whose start the window's gate refuses — the epoch 0 of '19700101T000000Z', the stamp that parses to a falsy epoch — is taken by the base and kept out of the window, the bail-out steps past it, the walk reads the other run of the unit alone, and the other run's question is answered from the named spike's cache where the leg answers \"\" and the re-ask opens (the direction the unit's ruling forbids: a re-ask the base opened is answered from the cache)"
+ },
+ {
+  "id": "wb52-bail-steps-check-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/spikes.py",
+  "old": "            if steps_list(project, run_id, workflow=workflow, subject=subject):\n                return \"\"\n",
+  "new": "            return \"\"\n",
+  "tests": [
+   "tests/unit/test_co_final_product_52_round.py::test_the_bail_outs_own_conditions_hold"
+  ],
+  "why": "the bail-out's steps condition taken out: every run the base takes and the window keeps out answers \"\" — among them a run of another unit (story/S-9.02) whose ended is the number 20261206 the store never writes, which holds no step record of the asker's unit, keeps the walk from the unit's own run, and answers nothing where the limited question is 'Question zero?' and the re-ask is served from the cache"
+ },
+ {
+  "id": "wb52-base-start-nonempty-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/spikes.py",
+  "old": "            base_start and base_start < opened\n",
+  "new": "            base_start < opened\n",
+  "tests": [
+   "tests/unit/test_co_final_product_52_round.py::test_the_bail_outs_own_conditions_hold"
+  ],
+  "why": "the bail-out's non-empty start check taken out: a run whose start is the empty string sorts before every dashed stamp as text, is taken by the base and kept out of the window, and — the run holding a step record of the asker's unit — answers \"\" past the guard where the leg reads the other run and the re-ask is served from the cache"
+ },
+ {
+  "id": "wb52-base-start-boundary",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/spikes.py",
+  "old": "            base_start and base_start < opened\n",
+  "new": "            base_start and base_start <= opened\n",
+  "tests": [
+   "tests/unit/test_co_final_product_52_round.py::test_the_bail_outs_own_conditions_hold"
+  ],
+  "why": "the bail-out's start guard widened to the opening's own second: a wave run of the unit begun exactly at the decision's stamp is no run the base takes (the base compares <), yet past the widened guard it answers \"\" while it holds a step record of the asker's unit, and the limited question's re-ask opens where the cache serves it"
  }
 ]
