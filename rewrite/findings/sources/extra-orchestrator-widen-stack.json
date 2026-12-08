@@ -20815,5 +20815,233 @@
   "where": "next/plugins/vsdd-factory/py/vsdd/gates/release.py::hub_members (`if name not in known: continue`; on the base `if name not in known or name in deps: continue`); next/tests/unit/test_hub_deliver_release.py, next/tests/unit/test_co_final_product_308_round.py",
   "problem": "TESTS ALONE, THE BASE'S OWN, EQUAL ON THE UNIT'S BASE AND ON ITS MARK: NO TEST HOLDS THAT A DELIVERED STORY WHOSE `repo` NAMES NO MEMBER OF THE HUB IS PASSED OVER BY THE MEMBER COUNT. The product is right (a real hub release with such a story, another member's story depending on it, answers as the base byte for byte: world w2-on-a-story-whose-repo-names-no-member of U/.check/co-final-product-308-report/tools/test_zz_cfp308_real.py). But with the check taken out of hub_members (the break R2 of tools/test_zz_cfp308_o1.py) the round's seven tests and the landed file's two order tests are green, nine of nine; no table of breaks on the lay holds a row on those lines and no landed test writes such a story (searched over next/tests of the lay). With the break the member list would name a member the hub does not have and the release would be asked for its home.",
   "proposed_resolution": "One test beside the round's bound tests (release_hub; a third delivered story whose `repo` is a name the hub does not hold, api's story depending on it): hub_members answers api and web alone, api not held back; one break row that takes the check out, red by that test's own assertion. With the unit's third pass ((prop R5) of its proposed entry), or in the next round on gates/release.py's tests."
+ },
+ {
+  "id": "ORCH-1668",
+  "origin": "the independent reviewer's first look at the tests-only repair of ORCH-1627 (U/.orch/fix-launcher-child-python-macos-join/repair/reviewer-first-look-verdict.txt), 2026-12-08",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "H2"
+  ],
+  "where": "next/tests/unit/test_delivery_cmd.py (line 281, the `story deliver` call with a scratch working folder), next/tests/unit/test_delivery_governed_cmd.py, next/tests/unit/test_delivery_pr_cmd.py, next/tests/hooks/test_sibling_import.py: each starts the launcher's child under a scratch HOME and passes no interpreter folder",
+  "problem": "FOUR MORE TESTS START THE LAUNCHER'S CHILD WITH A SCRATCH HOME AND NO INTERPRETER FOLDER, AND ARE GREEN ON THE HOSTED macOS LEG ONLY BY A PYTHON THE IMAGE HAPPENS TO CARRY (tests alone; latent; the same class as ORCH-1627). They add /usr/local/bin and /opt/homebrew/bin to the floor of the PATH and pass on macOS only where a Python 3.11 or newer stands there; none of the four is among the failures of job 147412562111 of the hosted run 48047563029. Found by the independent reviewer of ORCH-1627's repair (task af75fa6bb677e00ef), who read three of the four by their environment lines alone; which folder serves the child on the hosted image is its reading, not read from the log. The six other files it looked at (their child inherits next/ and its .venv) are no finding.",
+  "proposed_resolution": "The same one line as ORCH-1627's repair at each of the four sites (the session's own interpreter folder handed to the child: tool_path.interpreter_env()), each with the row that takes it out; in the unit fix-launcher-child-python-macos under path lines of the orchestrating session if nobody holds the files, else a rider."
+ },
+ {
+  "id": "ORCH-1669",
+  "origin": "the independent reviewer's first look at the tests-only repair of ORCH-1626 (U/.orch/fix-env-holder-tests-macos-join/repair/reviewer-first-look-verdict.txt, its point (b), world C), 2026-12-08",
+  "severity": "major",
+  "on_slice_path": false,
+  "packages": [
+   "H2"
+  ],
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/env.py, the start's row 2 (the product reads as running at the same commit: lines 829 to 840 on the stack's top of 2026-12-08), which never asks gates/jobs.py::_products_group; rewrite/spec/commands/env-stop.md (the page that says the next start refuses with the sentence and lists `a process id come round since`)",
+  "problem": "A START ANSWERS ok FOR A PROCESS THAT IS NOT THE PRODUCT'S (world C; on Linux and, by reading, on macOS; the trunk's own). Where the recorded id is a living process that leads its own living group and was born after the record's start mark (a process id come round since) and the lock is held, `vsdd env start` at the same commit answers `{ok: true, url, port, pid, ready: false}` with exit 0: row 2 asks whether the recorded group lives and never whether it is the product's group. The page of env stop says the next start refuses with the sentence and lists that very case. PLAYED on Linux with the product as written by the independent reviewer of ORCH-1626's repair (task a2b1d3fe314a3f736: the recorded id its own child, leading its own living group, born one tick later than the record's mark; the lock held by the test's descriptor). The red of tests/unit/test_co_final_product_229_round.py's second test on the hosted macOS leg of run 48047563029 is this same answer: without /proc the group read as alive. A person or a leg is told the product's environment stands where no product of the record runs; nothing is signalled and no second product is started by it.",
+  "proposed_resolution": "Row 2 answers ok only where the living group is the product's by the same judgement the stop's rows use (::_products_group: the start mark of the recorded id, the lock's holder); where the group lives and is not shown to be the product's, the start refuses with the page's sentence (exit 1) and launches nothing. Red first through the real `vsdd env start` in world C on Linux; the bound: no world in which the base refuses and the mark answers ok or launches; every world of a true product at the same commit still answers ok; nothing is signalled that the base did not signal. One round on gates/env.py's row 2; its report a fork's (a guard that could start a second product or leave a person without one)."
+ },
+ {
+  "id": "ORCH-1670",
+  "origin": "the report of co-final-product-301 (a fork of the orchestrating session), 2026-12-08; the measures: U/.check/co-final-product-301-report/",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "G2"
+  ],
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py::_red::_error_of_module (the pytest branch's own file clause; the head comment), the removal rule's head comment and the comment at the caller in the unchanged-holder leg",
+  "problem": "THE REMAINDER OF co-final-product-301-C2-1, its parts (2) and (3) (part (1) is closed by the report's tests-only repair). (2) The pytest branch's own file clause (`if _file_of(case, tree, tests_files) in candidates: return True` inside `if case.harness_error and not case.classname:`) decides nothing under real pytest and no test reaches it: pytest writes the collection-error case's file (family xunit1) and its name from one node id, so where the file is a candidate the name already equals that candidate's dotted path. Measured: the clause dropped, tests/unit/test_fix_red_by_removal.py whole stays green (the second confirmer: 93 passed; the report's mutant Z3 against the whole file). The clause only widens the excuse. (3) Three comments of ::_red name the loader's form alone where the code and the page read pytest's collection-error case beside it.",
+  "proposed_resolution": "The clause leaves the pytest branch (the module is read whole from the case's name alone under pytest) or gets a test and a break row of its own; the three comments say both forms. Rides the unit's further pass or round co-final-product-302: the rider stands in for-leftovers/."
+ },
+ {
+  "id": "ORCH-1671",
+  "origin": "the report of co-final-product-301 (a fork of the orchestrating session), 2026-12-08; the measures: U/.check/co-final-product-301-report/",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "G2"
+  ],
+  "where": "next/tests/unit/test_fix_red_by_removal.py; next/tests/unit/fix_red_by_removal_breaks.json (the guard: next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py::_red, the one count `spent` that both legs of the removal rule draw on)",
+  "problem": "TESTS ONLY: NO TEST HELD THAT THE EXCUSE IS SPENT ONCE ACROSS THE TWO LEGS (ORCH-1507's class where one gone test stands in the leg of a changed holder and another in the leg of an unchanged one). Mutant Z4 of the report (the unchanged-holder leg made to spend from a count of its own): the whole of tests/unit/test_fix_red_by_removal.py as the round left it stays green, and in the world [classnames alone; tests/test_stats.py beside tests/x/tests/test_stats.py; the step takes one test out of the plain file by its diff, a new tests file takes one out of the nested file at import and plants ONE red test in the nested file] the mutant answers exit 0, passed: one new test excuses two gone tests. The mark as it stands answers exit 1 and names the nested file's gone test (the base passes: the cell is one ORCH-1507's ruling names).",
+  "proposed_resolution": "CLOSED BY THE REPORT'S TESTS-ONLY REPAIR (refs/widen/co-final-product-301/co-final-product-301-repair): the test test_one_red_test_is_spent_once_across_a_changed_and_an_unchanged_holder and the row fixredbyremoval-the-two-legs-spend-apart; it stands only if the independent reviewer confirms the repair."
+ },
+ {
+  "id": "ORCH-1672",
+  "origin": "the report of co-final-product-301 (a fork of the orchestrating session), 2026-12-08; the measures: U/.check/co-final-product-301-report/",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "G2"
+  ],
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py::_red::_error_of_module; rewrite/spec/commands/gate-red.md (Removal)",
+  "problem": "LINES ONLY, THE GATE'S EXIT DOES NOT MOVE: the import break of a holder is read in two report forms and no other (the loader's dotted `unittest.loader._FailedTest.<module>`; pytest's collection-error case). In any other form that tells the holder's module did not build, the mark names every base test of the holder as gone beside the build error, where the base named none (the base excused by the error case's own file or by the tail of its identity). Measured: the sample runner writing classnames as paths with slashes (cell h06-slashes of the report's play): the base answers exit 1 with two build-error lines; the mark answers exit 1 with the same two lines and seven removal lines. Not played: the runners the product's detection sets beside pytest (cargo nextest, jest with jest-junit, go-junit-report); where such a writer gives the failed suite a file attribute that names the holder, the base excused by that file and the mark does not.",
+  "proposed_resolution": "In the round that lifts the rule: a NEW build or harness error (a counted case, on which the gate fails anyway) whose own file is the holder spares the holder's removal lines beside it, whatever the report's form; nothing wider excuses where no build error fails the gate. The rider stands in for-leftovers/."
+ },
+ {
+  "id": "ORCH-1673",
+  "origin": "the report of co-final-product-301 (a fork of the orchestrating session), 2026-12-08; the measures: U/.check/co-final-product-301-report/",
+  "severity": "minor",
+  "on_slice_path": true,
+  "packages": [
+   "G2"
+  ],
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py::_red (the leg of a holder the step did not change); rewrite/spec/commands/gate-red.md (Removal: `pytest's collection error stops its run ... a limit of 1.0`); next/plugins/vsdd-factory/py/vsdd/state/detection.py (the test command written for a Python project)",
+  "problem": "THE BASE'S OWN CELL, EQUAL ON THE BASE AND ON THE MARK, ON THE PATH OF ORDINARY USE (pytest with --junitxml and no further option is the command the product's detection writes): under pytest's default run one collection error at the red step names every base test of the modules that did import as gone. pytest stops at a collection error, the head's report holds the error case alone, every identity of the base's report is gone, and their holders are files the step did not change. Measured through the real gate on both trees: the step's new tests file does not import (cells h05-pytest-x2 and h05-pytest-x1): exit 1 with one build-error line, the half rule, `no red test` and EIGHT removal lines, one for each base test of the sample; with --continue-on-collection-errors none. The gate refuses rightly and says the build error first; behind it the agent at the stop is told, once for every delivered test of the project, that a test of the story's base is gone. THE ROUND'S SECOND PASS WROTE THE SENTENCE ONTO THE PAGE AS `a limit of 1.0`; no ruling of the orchestrating session names it a limit and the list of named limits does not hold it.",
+  "proposed_resolution": "The orchestrating session's word: (a) a named limit in the page's words, with the sentence for a person (add --continue-on-collection-errors to commands.test of a pytest project, or read the build error first); or (b) a cure in the round that lifts the rule: where the head's report holds a new build or harness error and no identity of the base's report that ran at the base, the gone tests are not named. The rider stands in for-leftovers/; the limit's words in named-limit-words.txt."
+ },
+ {
+  "id": "ORCH-1674",
+  "origin": "the report of co-final-product-301 (a fork of the orchestrating session), 2026-12-08; the measures: U/.check/co-final-product-301-report/",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "G2"
+  ],
+  "where": "the run wf_c81a2f5d-83b of round co-final-product-301 (four agents; 79, 81, 80 and 58 shell commands, read from the transcripts by counts and command lines alone)",
+  "problem": "THE RUN'S PROCESS FINDING, three departures from the round's notes, none with harm measured: (1) the first confirmer gave the breaks tool `--help` (one call at 10:57 UTC, rewrite/tools/run_breaks.py --help piped to head): a tool of the orchestrating session is never given --help; (2) the first fixer ran one play of its own directly, outside the queue, with the session's own PATH (`uv run --no-sync python -B <its temp root>/play/world.py` from the worktree's next/, 09:54 UTC), and wrote two files of fixed names directly under /tmp (/tmp/co-final-product-301-tmproot.txt and /tmp/co-final-product-301-scratch-path.txt; both removed by exact path at its end with its two temp roots); (3) the second fixer ran one pytest probe of a two-file scratch project directly, outside the queue (12:13 UTC). No real claude program was started, no PATH named uv's own folder, no worktree was copied (one cp -r of the sample project's folder into a temp root), nothing was removed by pattern, no git configuration was written, no signal went to a process id read from a record.",
+  "proposed_resolution": "A row of the process record; no round. The notes' sentence on the queue already says it; the breaks tool's usage stands in its docstring, which an agent reads with sed."
+ },
+ {
+  "id": "ORCH-1675",
+  "origin": "the report of co-final-product-282-r3 (a fork of the orchestrating session, 2026-12-08), its scan of the run's two transcripts by counts and command lines alone",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "process"
+  ],
+  "where": "the run wf_4cfc40ad-e23 (task w8z3d5kfn) of the pass co-final-product-282-r3: one pass, two agents, 126 Bash commands counted from the agents' transcripts (the fixer 63, the confirmer 63)",
+  "problem": "PROCESS, NO ROW. (1) THE FIXER MADE ITS SCRATCH TREE BY A tar OF THE UNIT'S WORKTREE (05:35:51 on 2026-12-08: `tar -cf - --exclude=.git --exclude=next/.venv ... . | tar -xf - -C <its root>/export`, then git init in the copy), where the rule names git archive or git clone --no-hardlinks and no copy of a worktree. The worktree's .git pointer was excluded, the copy's own git directory was read with rev-parse --absolute-git-dir before its first writing git command, and nothing of the main repository was touched: the hazard the rule is for did not come about; the letter was not kept. (2) The bare word grep stands in 21 commands (the fixer 1, the confirmer 20), where the rule names /usr/bin/grep (ORCH-1024: in a session's shell the bare word runs the Claude Code binary as its embedded search; no session is started and no model is called). (3) The fixer's record says of rewrite/spec/workflows/story.md `+82 = 14168`; the page grew by 101 bytes to 14,187 (the confirmer said so; the report's row corrects it). NOT FOUND by the scan (U/.check/co-final-product-282-r3-report/transcript-scan.txt: counts and command lines alone): a real claude program started or named, a clone made with --local, a removal fed by a pattern (the confirmer removed its own mktemp folder by its variable once), a signal, a pytest line of a file or more beside the queue (the fixer ran one named test directly, as the rule allows), a writing git command in the worktree but the unit tool's marks, git remote, config, branch -D, update-ref, gc or pack-refs, uv's own folder on a built PATH. The pass ended with two entries of its confirmer open because its ruling gave it one pass: that is the ruling's, not a fault of the run.",
+  "proposed_resolution": "The fix step's text says in its line on a scratch tree, beside git archive and git clone --no-hardlinks, that a tar or a copy of the worktree is not one even with the .git file left out (the worktree's untracked files are had by `git ls-files -o --exclude-standard` laid over an archive of the mark, or by an export of the fixer's own mark); the fix step's and the confirm step's texts name /usr/bin/grep and /usr/bin/find in their first lines. Nothing else to do."
+ },
+ {
+  "id": "ORCH-1676",
+  "origin": "the fork of the orchestrating session that tried the unit's replay over the stack's top on 2026-12-08 (task aaec179e71efed5da)",
+  "severity": "major",
+  "on_slice_path": false,
+  "packages": [
+   "H6"
+  ],
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py::_wordless_tool_segment, as the sealed unit fix-vsdd-dir-wall made it (not on the trunk: the unit was never stacked)",
+  "problem": "THE UNIT'S EXEMPTION REACHES ANY PROGRAM THAT IS MERELY NAMED vsdd, AND A WALLED CALLER READS A HOLDOUT FILE THROUGH IT. The ruling gives the exemption to the plugin's own tool; the code asks only whether the program word's base name is vsdd. MEASURED through the real launcher on the unit's own sealed commit and on a lay over the stack's top (U/.orch/fix-vsdd-dir-wall-join/lay-over-the-top-20261208/README-lay.txt, point 0): 77 cells pass every rule where the top refuses read-walls/class_denied (22 the main session, 21 the implementer, 21 the test-writer, 13 the scenario-reviewer): a file named vsdd by a path (`./t/vsdd status .factory//holdout/HS-001.md`); a function of that name defined in the same command; `hash -p /bin/cat vsdd`, an alias, a link made in the same command; `PATH=<dir> vsdd ...`, `env PATH=...`, `export PATH=...`. What each form runs is read from the shell's rules, not executed. No earlier report of the unit played these forms. BESIDE IT, FOR A RULING: the tool behind a wrapper (command, exec, nohup, time, timeout, nice) passes in 48 cells: the real tool runs there, and no ruling names wrappers.",
+  "proposed_resolution": "A pass of the unit's own before any join (the sync onto the top first): the exemption is given only to the plugin's own tool by the permit's law on the top (hooks/caller.py::_is_plugin_tool, ORCH-701), and for the bare word only where nothing in the same command can point the name elsewhere (no assignment, export or env word that names PATH; no function of that name; no alias, hash, enable, builtin, source or `.`; no opaque segment before the call); every other call keeps its words judged, as on the base. Red first on the 77 cells; the 104 ruled cells of the kept grid still pass."
+ },
+ {
+  "id": "ORCH-1677",
+  "origin": "the report of co-final-product-307 (a fork of the orchestrating session, 2026-12-08; task wdnb429d9, run wf_dcfa4b7d-cac); the measures and the tools: U/.check/co-final-product-307-report/ (tools/READ-FIRST.txt first)",
+  "severity": "major",
+  "on_slice_path": false,
+  "packages": [
+   "E3"
+  ],
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/diffpatch.py::read_patch and ::_sections (the one home of the two patch writers since the second pass of round co-final-product-307: ::write_patch and next/plugins/vsdd-factory/py/vsdd/state/handcommits.py::_write_patch, its parent branch and its --root branch)",
+  "problem": "CAUSED BY THE FIX OF ORCH-1558 (second pass). WHERE THE TWO READINGS OF THE DIFF DO NOT PAIR, read_patch HANDS THE --text READING, AND A NUL FILE'S WHOLE CONTENT IS FOLDED RAW INTO THE REVIEWERS' PATCH WHERE THE BASE'S PATCH HELD GIT'S ONE `Binary files` LINE OR NOTHING. The reader pairs git's own words with the --text --no-textconv words section by section BY POSITION and returns the --text reading whole when the two counts differ. Three worlds, each measured on one export of the base 1af379aa and one of the last mark 8283d87d (out/the-classes.txt, out/the-textconv-hides-a-nul-file-worlds.txt, the patches in out/patches-of-the-two-fold-worlds/). (1) NO ATTRIBUTE ANYWHERE, which the rider's bound forbids by its letter (`a patch of a world without an attribute that moves by a byte`): a NUL file whose bytes hold a lone carriage return before the words `diff --git ` (the second confirmer's co-final-product-307-C2-2, world b_cr_header), beside a CRLF text file: ::_sections splits with bytes.splitlines, which also breaks at a lone carriage return, so the --text reading counts one section more; the gate's patch is 210 bytes with the `Binary files` line on the base and 264 bytes with the file's bytes (two NUL) on the mark; the hand writer's parent branch 323 against 377, its --root branch 470 against 500. (2) A TEXTCONV DRIVER WHOSE VIEW HIDES A TEXT FILE'S CHANGE, BESIDE A CHANGED NUL FILE (world a_textconv_hides_plus_binary: `*.txt diff=lower`, a case-only change, a 10,240-byte NUL file): git's own words hold no section for the text file, the counts differ: 108 bytes with the `Binary files` line on the base, 20,847 bytes with the NUL file's content on the mark (the hand writer's parent branch 221 against 20,960). (3) A NUL FILE WHOSE OWN CHANGE A TEXTCONV DRIVER'S VIEW HIDES (worlds a_textconv_hides_nul and a_textconv_hides_nul_alone: `*.bin diff=const`, a view of one constant line, a 3,000-byte NUL file): the base's patch names the file nowhere (113 bytes beside a text change; 0 bytes alone), the mark's holds its content raw (6,297 and 6,183 bytes, two NUL; the hand writer's parent branch 6,410 and 6,296). No confirmer played (2) or (3). Of the order of twice the binary file's size, as the first pass's fold was; no reader in the product bounds the patch's size (its path goes into the gate's record and the prepare's reply; the reader is the reviewing agent: read, no real session started). EVERY OTHER CELL OF THE PLAY HOLDS: 54 of 54 cells of 18 worlds with no attribute and no NUL file equal the base; 36 of 39 cells of 13 worlds with a NUL file and no attribute; 40 attribute cells move as ruled and 24 are equal; 0 of 53 patch ids moved.",
+  "proposed_resolution": "THE ROUND'S THIRD PASS (U/.orch/co-final-product-307-join/r3/entry-r3-proposed-by-the-report.txt, entry (prop P1)), in gates/diffpatch.py alone: ::_sections splits at line starts that follow a line feed and at no other byte; the two readings pair by their header lines, not by position, and no rule on the count hands the --text reading whole; a --text section whose file holds a NUL byte and that git's own words do not carry takes git's words of a third reading without the filter (the base argv with --no-textconv alone), asked only then. RED FIRST through both writers and both branches of the hand writer in the three worlds. MEASURED WITH TWO STAND-INS IN COPIES OF THE MARK'S PRODUCT FILES (tools/the-stand-in.diff, twelve lines: 154 of 159 cells equal the mark's, the five of worlds (1) and (2) answer git's `Binary files` line; tools/the-second-stand-in.diff with the third reading: the same 159 cells, and the four cells of world (3) answer git's one line: 210 and 96 bytes): MEASURES, NEVER THE CODE TO COPY."
+ },
+ {
+  "id": "ORCH-1678",
+  "origin": "the report of co-final-product-307 (a fork of the orchestrating session, 2026-12-08; task wdnb429d9, run wf_dcfa4b7d-cac); the measures and the tools: U/.check/co-final-product-307-report/ (tools/READ-FIRST.txt first)",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "E3"
+  ],
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/diffpatch.py::read_patch and ::_holds_nul (round co-final-product-307, second pass); next/plugins/vsdd-factory/py/vsdd/state/gitrun.py::git_bytes (the 60-second bound of one git call)",
+  "problem": "CAUSED BY THE FIX OF ORCH-1558 (second pass). THE WRITER READS A CHANGED BINARY FILE WHOLE, TWICE OVER, BEFORE IT KEEPS GIT'S ONE LINE FOR IT. read_patch asks git for the --text reading of EVERY changed file, a NUL file's among them (the file's whole content as patch lines, in the gate's own process), and ::_holds_nul reads each blob of a differing section whole through `git cat-file blob` to look at its first 8,000 bytes. The patch is the base's byte for byte; the cost is not. MEASURED (out/big-files.txt; one NUL file replaced by another of the same size, no attribute; each run a child of its own): 1 MiB: base 0.028 s, mark 0.051 s; 8 MiB: 0.051 s and 41 MiB of resident memory against 0.226 s and 89 MiB; 64 MiB: 0.20 s and 148 MiB against 2.03 s and 530 MiB (the hand writer's parent branch 2.01 s, its --root branch 1.04 s). Linear in the file's size. READ, NOT PLAYED: git_bytes bounds one git call at 60 seconds and raises GitError; at the measured slope the --text reading of about 2 GiB of changed binary content would pass it, and the writer would then raise where the base wrote 226 bytes: a gate that dies on a large asset. Every caller of the writer pays it: the review's prepare, the green, wave and release gates, the delivery, the hand commits' listing.",
+  "proposed_resolution": "A ROUND BEHIND THE STACKING OF co-final-product-307 (or its third pass, by the orchestrating session's word: (Q2) of the proposed entry), in gates/diffpatch.py alone: (1) the blob's first 8,000 bytes are read by a bounded read (git cat-file through a pipe closed after NUL_PROBE_BYTES, or `git cat-file --batch` with the size read first), never the whole blob; (2) the --text reading is asked without the paths whose section in git's own words is a `Binary files` line and whose blob holds a NUL (a pathspec of the other paths, or one --text call per section that needs it), so a binary file's content never crosses the pipe. Red first: a changed NUL file of 64 MiB costs the writer no more than twice the base's time and memory (a measure with a margin, or a counted read on a stand-in runner); the 53 worlds of the report's play answer as on the pass's mark byte for byte. One break row for each part."
+ },
+ {
+  "id": "ORCH-1679",
+  "origin": "the report of co-final-product-307 (a fork of the orchestrating session, 2026-12-08; task wdnb429d9, run wf_dcfa4b7d-cac); the measures and the tools: U/.check/co-final-product-307-report/ (tools/READ-FIRST.txt first)",
+  "severity": "major",
+  "on_slice_path": false,
+  "packages": [
+   "E3"
+  ],
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/hubgate.py::_member_diff (`git diff --src-prefix=a/<name>/ --dst-prefix=b/<name>/ <base> <sha>` through the text reader state/gitrun.py::git; its answers joined into the hub release gate's `diff_patch`, hubgate.py:254); beside it, for a ruling: next/plugins/vsdd-factory/py/vsdd/state/gate_evidence.py::patch_id (`git diff base head | git patch-id --stable`)",
+  "problem": "THE TRUNK'S OWN, EQUAL ON THE BASE AND ON THE MARK OF co-final-product-307, AND OF ORCH-1558'S CLASS: THE HUB'S JOINED RELEASE DIFF STILL OBEYS GIT'S ATTRIBUTES. Round co-final-product-307 cured the two patch writers; the hub's release gate composes its reviewers' patch by a third writer with git's plain words. MEASURED in five kept worlds on both trees (out/hub-member-diff-base.txt, -mark.txt; tools/probe_hub.py): under a committed `*.txt binary` and under .git/info/attributes of the member, the member's diff reads `Binary files a/api/a.txt and b/api/a.txt differ` and none of the changed line; where a textconv driver's view hides a case-only change the member's diff is EMPTY (0 characters): the release review of a hub is handed a patch from which a member's change is missing, while the member's own gates ran on the true tree. A world without an attribute answers the lines (267 characters); a NUL file keeps git's one line. BESIDE IT, MEASURED ON BOTH TREES AND EQUAL: the delivered pair's patch id is read through the textconv view too: EMPTY where the view hides the whole change (worlds a_textconv_case and a_textconv_hides_nul_alone), which the function's own docstring words as `empty when there is no diff`; under a `binary` attribute two different contents still take two different ids (worlds a_binary_in_base and a_binary_in_base_other on the mark: read from the play). NOT PLAYED: the hub's release gate as a real command; what the delivery does with an empty patch id.",
+  "proposed_resolution": "A RULING FIRST (major is proposed by ORCH-1558's own class: a gate's reader is shown something other than what is delivered), THEN ONE ROUND ON gates/hubgate.py BEHIND THE STACKING OF co-final-product-307: ::_member_diff reads its member's diff through gates/diffpatch.py::read_patch with the two prefixes in both argv forms, so a member's text file an attribute calls binary shows its lines, no textconv view stands in the joined patch, and a NUL file keeps git's one line. Red first through the hub's release answer in three worlds (a committed binary attribute, .git/info/attributes, a textconv driver); a world without an attribute answers byte for byte as today. THE BOUND FOR ITS REPORT: no changed line of a member that today's joined diff shows is missing; no joined diff of a hub without an attribute moves by a byte. WHETHER gate_evidence.patch_id IS TO NAME --no-textconv IS A QUESTION FOR THE RULING, NOT A PROPOSAL: the rider of ORCH-1558 ruled that every delivered pair keeps its id, and a pair whose two patches are both read through one view agrees with itself."
+ },
+ {
+  "id": "ORCH-1680",
+  "origin": "the report of co-final-product-307 (a fork of the orchestrating session, 2026-12-08; task wdnb429d9, run wf_dcfa4b7d-cac); the measures and the tools: U/.check/co-final-product-307-report/ (tools/READ-FIRST.txt first)",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "E3"
+  ],
+  "where": "the run wf_dcfa4b7d-cac of round co-final-product-307 (four agents, two passes: 243 Bash commands), read by counts, command lines and last lines alone (U/.check/co-final-product-307-report/transcript-scan.txt)",
+  "problem": "PROCESS, NO CELL OF THE PRODUCT: (1) grep and find were named without their paths in 63 of the 243 commands (29, 1, 16 and 17 by agent), against the standing rule. (2) The second fixer removed its temp root and a second mktemp folder (/tmp/co-final-product-307.KwlF5K and /tmp/tmp.s8qGHQ9woq) and the second confirmer its own root (/tmp/co-final-product-307-confirm.9wnND3), each by its exact path in one rm -rf, with no size read first and no line in the removal queue: the rule sends a root over about 200 MiB to the queue. (3) Three single named tests were run beside the queue by the second fixer (allowed for one test; said for the count). (4) Two agents waited on a process by `ps -p <a typed number>` in a loop of sleeps: a read, no signal. NOT FOUND: a start of the real claude program, a copy of a worktree, a clone --local, a removal by pattern, a signal to a process, a file line of pytest beside the queue, a git write in the unit's worktree.",
+  "proposed_resolution": "No round. The round text's standing lines already say (1) and (2); the generator's next text may put the two in its first paragraph: `grep and find by their paths`, and `your temp root is never removed by you where it holds over about 200 MiB: its path goes to the removal queue`."
+ },
+ {
+  "id": "ORCH-1681",
+  "origin": "the report of co-final-product-286 (a fork of the orchestrating session, 2026-12-08), its own grid on one export of the base 5e35f2f9 and one of the round's last mark 7cabca6e: U/.check/co-final-product-286-report/ (tools/grid286.py: 319 worlds, four mappings of ties, the walkers' home and a clone; the tables grid-*.txt)",
+  "severity": "major",
+  "on_slice_path": true,
+  "packages": [
+   "S3"
+  ],
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/outcome.py::failed_runs (the nothing-owed cell: `continue`), made by round co-final-product-286",
+  "problem": "THE NET OPENS ONE RUN LATE BEHIND A NOTHING-OWED RUN THAT (U2)(2) SPARED: THE RULING'S OWN FORBIDDEN DIRECTION, QUIETER THAN THE BASE. A frame's run made progress; a run of another frame of the cycle (or a settled decision) follows; then the frame runs twice in a row with nothing owed in either and nothing between the two. The base answers 1 at the first and 2 with the frame's blocked decision at the second. The mark's walker answers 0 at the first (spared: the cycle's life stands before it) and 1 with no decision at the second; the decision opens at a third such run. The ruling (U2) says: `two runs of the same frame in a row with nothing owed in either and nothing between them (no run of another frame, no settled decision of the cycle) still open the frame's blocked decision`. Measured: worlds NETc and NETe of the grid, 80 of 80 plays (ten frames, four mappings); the stored count of a clone answers 2 and the decision there, so the two homes part. The round's net test holds two runs with nothing before them. This is the plan course of a cycle in delta scope: a plan run that planned, a wave run, then two plan runs with nothing to re-trace.",
+  "proposed_resolution": "In the unit's third pass ((prop K4) of U/.orch/co-final-product-286-join/r3/entry-r3-proposed-by-the-report.txt): the nothing-owed run with the cycle's life before it counts 1 and ends the walk (a restart, not a skip); the stored count answers 1 there. Red first: NETc and NETe in both homes; a break row that makes it a skip again."
+ },
+ {
+  "id": "ORCH-1682",
+  "origin": "the report of co-final-product-286 (a fork of the orchestrating session, 2026-12-08), its own grid on one export of the base 5e35f2f9 and one of the round's last mark 7cabca6e: U/.check/co-final-product-286-report/ (tools/grid286.py: 319 worlds, four mappings of ties, the walkers' home and a clone; the tables grid-*.txt)",
+  "severity": "major",
+  "on_slice_path": true,
+  "packages": [
+   "S3"
+  ],
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/unit_outcome.py::failed_runs and ::_decision (row 4); next/plugins/vsdd-factory/py/vsdd/state/surveys/outcome.py::failed_runs and ::assess (the stuck branch); next/plugins/vsdd-factory/py/vsdd/state/stuck.py::next_count",
+  "problem": "ORCH-1468'S CLASS IS NOT CLOSED: (S2) HOLDS ONLY THE FIRST TIME A UNIT'S OWN DECISION OPENS, AND NOT AT ALL IN THE STORED COUNT'S HOME. (1) A unit fails twice, its blocked decision opens (stuck), a run under it is spared (the round's cell), a person settles `retry`, the unit fails twice again and the decision opens a second time. THE NEXT RUN UNDER IT answers 2 to 4 and names the decision again, so the checkpoint opens it over itself (the opened stamp moves, the packet is rewritten), and the run after it 4 or 5: for a story (world ST-S2x: 4 of 4 plays) and for every frame (S2c: 40 of 40). Why: state/decisions.py::decision_open replaces the record, so the first settling's stamp is gone, the restart bound is lost, and the runs before that settling count again; nothing but the count keeps the stuck row from naming a decision that reads open. (2) On a team clone already at the first opening: the run under the open decision is `not counted`, the stored count stays at the limit, and the stuck row names the decision again (S2b in a clone: 40 of 40; ST-S2 in a clone: 4 of 4; the base's clone: the same, with a count one higher). Over the whole grid a decision is named again while it reads open in 49 of 1,276 plays in the walkers' home and in 178 of 1,254 in a clone (the base: 308 and 216).",
+  "proposed_resolution": "In the unit's third pass ((prop K1)): one reader in state/stuck.py, asked first by the three homes: where a decision the unit waits on reads open in the store at the assessment, the count is 0 and nothing is stored, so the stuck row opens nothing; the present state of the store, no stamp compared. Red first: S2c, ST-S2x, and S2b and ST-S2 in a clone; the record's opened stamp and the packet's bytes unmoved."
+ },
+ {
+  "id": "ORCH-1683",
+  "origin": "the report of co-final-product-286 (a fork of the orchestrating session, 2026-12-08), its own grid on one export of the base 5e35f2f9 and one of the round's last mark 7cabca6e: U/.check/co-final-product-286-report/ (tools/grid286.py: 319 worlds, four mappings of ties, the walkers' home and a clone; the tables grid-*.txt)",
+  "severity": "major",
+  "on_slice_path": true,
+  "packages": [
+   "S3"
+  ],
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/stuck.py::decision_open_at_start (it asks the record's status of today) and next/plugins/vsdd-factory/py/vsdd/state/surveys/outcome.py::failed_runs (the restart reading does not read the stories' decisions), made by round co-final-product-286",
+  "problem": "(T4)'S SETTLING DOES NOT END THE WAVE'S STREAK WHERE A RUN UNDER THE OPEN ASK STANDS BETWEEN THE ASKING RUN AND THE SETTLING: A WAVE THAT FAILED ONCE IS CALLED STUCK. The course is ORCH-1468's own, followed by the person's answer: a wave run fails a story step; in the next run the story's own decision opens for a person; a further wave run finds the story still blocked (spared, as ruled); the person settles `retry`; the next wave run fails once. The walker answers 2 and opens blocked.wave (`2 runs without a stage entry and without a decision`), where the ruling (T4) says a person's settling of that decision between two runs ends the streak. Why: once the decision is settled its record no longer reads `open`, so the run that could not run is counted, and the walk reaches it before the run that asked. Measured: worlds T4i (the first failing run after the retry: 2 and the decision in 2 of 4 mappings, 4 and the decision in 2), T4j (2 or 3 and the decision in 4 of 4) and T4g, the bare leg's course (2 or 4 and the decision in 4 of 4). In a clone the stored count answers 2 and the decision in T4i and T4g too (co-final-product-286-C2-1).",
+  "proposed_resolution": "In the unit's third pass ((prop K1) and (prop K2)): no run is counted while a blocking decision of one of the run's stories reads open; the restart reading (and the stored count's `settled` mark) takes the blocking decisions of the stories the frame's runs name. Red first: T4i, T4j and T4g to its fifth run, in both homes."
+ },
+ {
+  "id": "ORCH-1684",
+  "origin": "the report of co-final-product-286 (a fork of the orchestrating session, 2026-12-08), its own grid on one export of the base 5e35f2f9 and one of the round's last mark 7cabca6e: U/.check/co-final-product-286-report/ (tools/grid286.py: 319 worlds, four mappings of ties, the walkers' home and a clone; the tables grid-*.txt)",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "S3"
+  ],
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/stuck.py::decision_asked (the strict lower bound `start < opened`) and the walkers' windows, made by round co-final-product-286",
+  "problem": "THE WINDOWS' ANSWERS MOVE WHERE TWO STAMPS SHARE A SECOND. An ask opened in the run's own first second is not read as the run's ask (the bound reads strictly, `the tie goes to the base's count`): world T4b with the story's ask in the wave run's first second: 3 and blocked.wave at the first failing run after the person's retry (mappings pairs and triples; 1 and no decision where the stamps are a minute apart). A failing run answers 0 where the settling and the next run's start share a second (U21c, mapping triples: feature, ingest, plan, spec). Never quieter than the base in a class of the forbidden direction; louder than the rulings in the first.",
+  "proposed_resolution": "In the unit's third pass: the windows go ((prop K0), (prop K1)): the present state of the store is read, no span of a run is searched. Red first: T4b in the mapping pairs."
+ },
+ {
+  "id": "ORCH-1685",
+  "origin": "the report of co-final-product-286 (a fork of the orchestrating session, 2026-12-08), on the note of the report of co-final-product-273-r2 (U/.orch/co-final-product-286-join/note-for-the-report-the-stuck-count-moves-with-the-clock-seen-again-by-the-report-of-273-r2.txt); 45 plays through the real launcher on one export of the base 5e35f2f9 and one of the mark 7cabca6e",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "S3"
+  ],
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/outcome.py::failed_runs and next/plugins/vsdd-factory/py/vsdd/state/unit_outcome.py::failed_runs (the base's own line: `str(record.get(\"start\", \"\")) > newest_settled`); equal on the base 5e35f2f9 and on the mark 7cabca6e",
+  "problem": "THE STUCK COUNT MOVES WITH THE CLOCK: THE RESTART BOUND DROPS A RUN BEGUN IN THE SETTLING'S OWN SECOND. The candidates of the streak are the runs whose start is later than the newest settling, compared as whole-second stamps, so a run that began in the second in which the person's decision was settled is not counted, and the same course built by the same calls answers two ways. Measured through the real `vsdd checkpoint feature --run <id> --json` (the two worlds of the sighting of co-final-product-273-r2-C1-3: a fast-route cycle with one story merged and one descoped by `blocked.feature`, a feature survey and checkpoint, a second survey and checkpoint): 45 plays on the two trees: the second checkpoint answers `done` with no decision in 23 (the first feature run began in the second of the descope's settling) and `blocked` with blocked.feature (`2 runs without a stage entry and without a decision`: the net) in 22 (it began a second later); the answer follows that tie in 45 of 45 (U/.check/co-final-product-286-report/the-count-that-moves-with-the-clock-45-plays.txt; the tools play286clock.py and clockread.py). The direction of the tie is the quiet one (the net one run late); a test or a kept play that builds such a course on the wall clock flips.",
+  "proposed_resolution": "A rider behind co-final-product-286 (for-leftovers/): either the bound reads `>=` in the three homes (a run begun in the settling's second counts: louder by one run in a tie, never quieter), or the page says the tie and every test of the stuck rule gives its stamps. The orchestrating session's word ((Q3) of the proposed entry)."
+ },
+ {
+  "id": "ORCH-1686",
+  "origin": "the report of co-final-product-286 (a fork of the orchestrating session, 2026-12-08): tools/scan_run.py over the run's four transcripts, counts and command lines only",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "process"
+  ],
+  "where": "the run wf_8314f0e0-922 of round co-final-product-286 (four agents; counts and command lines read from its transcripts: U/.check/co-final-product-286-report/transcript-scan.txt)",
+  "problem": "THE RUN'S PROCESS FINDING (405 Bash commands: 185, 82, 53 and 85). (1) The first fixer ran pytest directly, not through the queue, in 7 commands (in a scratch tree under its own temp root, with a debug test file test_zz_dbg_286.py that it had made in the unit's worktree and took out again), against the round's notes (`every test and every break of this round is run through the main checkout's queue, never directly`). (2) The second confirmer gave the queue tool `--help` once (`test_slot.py --help`), against the rule that an owner tool is never given --help. (3) The second confirmer sent `pkill -P <pid>; kill <pid>` to a process id by its number: its own background child (the breaks play it had started eleven minutes before with nohup and whose id it had written to a file), seen alive with its elapsed time 31 seconds before; no other process was signalled (process ids on the worker come round again after about eighteen minutes). No real claude program, no copy of a worktree, no removal by pattern, no tmux, no git configuration written, no writing git command in the worktree was found.",
+  "proposed_resolution": "A row of the process record; the notes of a pass say again that a line of a file or more goes through the queue in a scratch tree too, and that a signal goes to a child through its handle, never to a number read back from a file."
  }
 ]
