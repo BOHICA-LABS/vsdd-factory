@@ -8441,3 +8441,9 @@ co-final-product-301  hunk next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py
 co-final-product-301  hunk next/tests/unit/test_fix_red_by_removal.py
 co-final-product-301  hunk next/tests/unit/fix_red_by_removal_breaks.json
 co-final-product-301  hunk rewrite/spec/commands/gate-red.md
+
+# The report of the pass co-final-product-229-r2 (02:46 on 2026-12-08): ONE path line owed. A landed test, next/tests/unit/test_env_head_cli.py::test_story_unchanged,
+# pins the product record's key set at the base's seventeen keys; the unit's record carries an eighteenth, leader_start (ORCH-1310), and the test is red on the unit
+# (worktree, mark and lay; green on the base). The report's tests-only repair brings the literal and the count level (python3 -B U/.orch/sweeps/holders_of.py at 02:44
+# on 2026-12-08: changed in no worktree but this unit's; no path line of a unit that stands or is to be cut).
+co-final-product-229 hunk next/tests/unit/test_env_head_cli.py
