@@ -8237,3 +8237,26 @@ co-final-product-286  hunk next/tests/unit/test_unit_outcome.py
 co-final-product-286  hunk next/tests/unit/fix_blocked_step_opens_breaks.json
 co-final-product-286  hunk rewrite/spec/topics/human-stops.md
 co-final-product-286  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/outcome.py
+
+# The round co-final-product-288 (2026-12-08; a last round of the close-out, cut from the stack's top): what the record left to the close-out in product files and their tests: two method texts on the path of a real ingest and of a project with flags on, the copy reader of the launch record, the lint of the test plugins, and the entries their holders have freed.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+co-final-product-288  own  rewrite/findings/outcomes/co-final-product-288*.json
+co-final-product-288  own  next/tests/unit/test_co_final_product_288_round.py
+co-final-product-288  own  next/tests/unit/co_final_product_288_breaks.json
+co-final-product-288  hunk next/tests/e2e/proofs/scripts/brown-import.toml
+co-final-product-288  hunk next/tests/e2e/proofs/brown_checks.py
+co-final-product-288  hunk next/tests/unit/test_proof_brown_checks.py
+co-final-product-288  hunk rewrite/spec/packaging/proof-brownfield.md
+co-final-product-288  hunk next/tests/unit/proof_brown_breaks.json
+co-final-product-288  hunk next/tests/e2e/fixtures/brownfield/audit.txt
+co-final-product-288  hunk next/tests/e2e/fixtures/legacy-tally/BC-mean.txt
+co-final-product-288  hunk next/tests/e2e/fixtures/legacy-tally/BC-variance.txt
+
+# The round co-final-product-289 (2026-12-08; a last round of the close-out, cut from the stack's top): what the record left to the close-out in product files and their tests: two method texts on the path of a real ingest and of a project with flags on, the copy reader of the launch record, the lint of the test plugins, and the entries their holders have freed.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+co-final-product-289  own  rewrite/findings/outcomes/co-final-product-289*.json
+co-final-product-289  own  next/tests/unit/test_co_final_product_289_round.py
+co-final-product-289  own  next/tests/unit/co_final_product_289_breaks.json
+co-final-product-289  hunk next/plugins/vsdd-factory/methods/toolchain.md
+co-final-product-289  hunk next/tests/lint/test_fix_toolchain_method_sentences.py
+co-final-product-289  hunk next/tests/lint/fix_toolchain_method_sentences_breaks.json

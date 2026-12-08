@@ -1,0 +1,74 @@
+[
+ {
+  "id": "ORCH-1279",
+  "outcome": "fixed",
+  "what_was_done": "local.trailer_commit hands `home` on to carries_trailer, so at a hub member the trailer of a commit listed in the member's repository is read there and not at the hub's root. Measured by the report on one export of the base c64fe477cba5cd988e2ae4a4b9c22eaee8070a91 and one of the mark fc28206e26f1f97d3ece653fbdc3682be7c44c84: the hub member whose worktree stands and whose intent is lost after a kill at `moved` moves from refused 'S-5.01 has no changes against main' to merged with the commit that stands, the member's branch gaining no commit (h_kill_moved_lost_intent in both tools); the member whose intent stands, the plain delivery, the never-begun member and a trailer that stands in the OTHER member alone answer as on the base. One test and the row B1 hold it (5 of 5 rows held). MEASURED AGAIN BY THE REPORT OF THE FURTHER PASS on one export of the base and one of the pass's mark 290f003a77164ea61c6d33cd01e4bf6389fc95ff: under next/plugins and rewrite/spec the mark differs from the base in delivery/local.py alone (4 insertions, 1 deletion: the argument `home=home` and its comment); the bound's play of 73 worlds a tree by the kept tools reads `(V0) HOLDS: 73 of 73 worlds answer as the bound says (71 equal to the base; h_kill_moved_lost_intent moved as ruled, in both tools)`; and in two worlds of the report's own the remedy the gone-worktree refusal names was played at a hub member: on the mark the second admission is followed by a delivery that answers merged with the commit that stands (the member's branch gains no commit, one pr.merged event, the story branch deleted at the reviewed head, the other member untouched), where on the base it ended in the same 'S-5.01 has no changes against main'; with a later commit on the member story's branch both trees refuse 'green evidence does not cover the head <id>' and the branch keeps the commit. The table holds 2 of 2. THE WHOLE SUITE OF THE JOINED TREE 61641e392eaeac301a5fe2bdb3b3ed2b4decccb6 (co-final-product-233-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 20711, 'skipped': 53, 'xfailed': 14} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/delivery/local.py::trailer_commit; next/tests/unit/test_co_final_product_233_round.py::test_hub_member_lost_intent_adopts_the_standing_merge_by_its_trailer; next/tests/unit/co_final_product_233_breaks.json (B1); the plays: U/.check/co-final-product-233-r2-report/ (bound233-on-the-pass-mark.txt, hub-remedy/)"
+ },
+ {
+  "id": "ORCH-1280",
+  "outcome": "rejected",
+  "what_was_done": "REJECTED ON THE MEASURE, by the ruling of 21:00 on 2026-12-07 ((N2), (V4)): the entry's sentence 'a merge that stands is never recorded' is untrue of the base as played. The base refuses 'story <id>: .worktrees/<id> is gone; admit the story again to recreate it', and that remedy, done as the line says (the story survey again, then the delivery), records the merge that stands with every proof: merged with the commit that stands, the target gaining no commit, exactly one pr.merged event, the state checkout clean, the story branch deleted at the delivered head (the world b_remedy_admit_again, equal on the base and on the pass's mark; played again by the pass's report); where the story branch moved after the kill the remedy's delivery refuses 'green evidence does not cover the head <id>' and the branch keeps the later commit (b_remedy_branch_moved, equal on both trees). The route the round had built for this entry recorded a delivery by a line alone and went out whole with the pass co-final-product-233-r2 (ORCH-1405); the remedy is now held by one test and its twin through the real launcher and by one row, so it cannot be lost unseen. THE WHOLE SUITE OF THE JOINED TREE 61641e392eaeac301a5fe2bdb3b3ed2b4decccb6 (co-final-product-233-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 20711, 'skipped': 53, 'xfailed': 14} failed 0.",
+  "where": "next/tests/unit/test_co_final_product_233_round.py::test_the_gone_worktree_refusal_and_its_remedy_records_the_standing_merge and ::test_after_the_remedy_a_moved_branch_refuses_and_keeps_its_commit; next/tests/unit/co_final_product_233_breaks.json (B2-second-route-refuses-what-it-adopted); U/.orch/co-final-product-233-join/r2/ruling-r2.txt"
+ },
+ {
+  "id": "co-final-product-233-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "An entry of the route's own lines (the route asked no delivery mode): the route went out whole by the ruling of 21:00 on 2026-12-07 (way (B); the pass co-final-product-233-r2): next/plugins/vsdd-factory/py/vsdd/delivery/deliver.py and the two pages are the base's blobs again (read by the pass's report: the object ids of the base c64fe477 and of the pass's mark 290f003a are equal for all three), so the lines this entry speaks of stand nowhere. THE WHOLE SUITE OF THE JOINED TREE 61641e392eaeac301a5fe2bdb3b3ed2b4decccb6 (co-final-product-233-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 20711, 'skipped': 53, 'xfailed': 14} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/delivery/deliver.py (the base's blob); the route's test test_pr_mode_keeps_the_gone_worktree_refusal_and_the_link and its row B3 went with it"
+ },
+ {
+  "id": "co-final-product-233-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "An entry of the route's own lines (the route's fallback and its hub arm reached by no test): the route went out whole by the ruling of 21:00 on 2026-12-07 (way (B); the pass co-final-product-233-r2): next/plugins/vsdd-factory/py/vsdd/delivery/deliver.py and the two pages are the base's blobs again (read by the pass's report: the object ids of the base c64fe477 and of the pass's mark 290f003a are equal for all three), so the lines this entry speaks of stand nowhere. THE WHOLE SUITE OF THE JOINED TREE 61641e392eaeac301a5fe2bdb3b3ed2b4decccb6 (co-final-product-233-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 20711, 'skipped': 53, 'xfailed': 14} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/delivery/deliver.py (the base's blob); next/tests/unit/test_co_final_product_233_round.py (the three route tests went; the remedy's test and its twin stand in their place, each red on the label before the write-back by the pass's own measure)"
+ },
+ {
+  "id": "co-final-product-233-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "An entry of the route's own lines (the route's event and flush): the route went out whole by the ruling of 21:00 on 2026-12-07 (way (B); the pass co-final-product-233-r2): next/plugins/vsdd-factory/py/vsdd/delivery/deliver.py and the two pages are the base's blobs again (read by the pass's report: the object ids of the base c64fe477 and of the pass's mark 290f003a are equal for all three), so the lines this entry speaks of stand nowhere. THE WHOLE SUITE OF THE JOINED TREE 61641e392eaeac301a5fe2bdb3b3ed2b4decccb6 (co-final-product-233-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 20711, 'skipped': 53, 'xfailed': 14} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/delivery/deliver.py (the base's blob); the route's row B4 went with it"
+ },
+ {
+  "id": "co-final-product-233-C1-4",
+  "outcome": "fixed",
+  "what_was_done": "An entry of the page the route had changed (sentences cut from rewrite/spec/commands/story-deliver.md): the page is the base's text byte for byte again and no sentence is cut; the route went out whole by the ruling of 21:00 on 2026-12-07 (way (B); the pass co-final-product-233-r2): next/plugins/vsdd-factory/py/vsdd/delivery/deliver.py and the two pages are the base's blobs again (read by the pass's report: the object ids of the base c64fe477 and of the pass's mark 290f003a are equal for all three), so the lines this entry speaks of stand nowhere. THE WHOLE SUITE OF THE JOINED TREE 61641e392eaeac301a5fe2bdb3b3ed2b4decccb6 (co-final-product-233-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 20711, 'skipped': 53, 'xfailed': 14} failed 0.",
+  "where": "rewrite/spec/commands/story-deliver.md and rewrite/spec/topics/story-admission.md (the base's blobs)"
+ },
+ {
+  "id": "co-final-product-233-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "An entry of the route's own lines (the story branch's tip recorded as the delivered head with no proof, and the next call deleting a branch that moved): what holds a branch that moved after the kill is the twin test (the story branch still holds the later commit, asserted against the ref); the route went out whole by the ruling of 21:00 on 2026-12-07 (way (B); the pass co-final-product-233-r2): next/plugins/vsdd-factory/py/vsdd/delivery/deliver.py and the two pages are the base's blobs again (read by the pass's report: the object ids of the base c64fe477 and of the pass's mark 290f003a are equal for all three), so the lines this entry speaks of stand nowhere. THE WHOLE SUITE OF THE JOINED TREE 61641e392eaeac301a5fe2bdb3b3ed2b4decccb6 (co-final-product-233-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 20711, 'skipped': 53, 'xfailed': 14} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/delivery/deliver.py (the base's blob); next/tests/unit/test_co_final_product_233_round.py::test_after_the_remedy_a_moved_branch_refuses_and_keeps_its_commit; the route's row B5 went with it"
+ },
+ {
+  "id": "ORCH-1405",
+  "outcome": "fixed",
+  "what_was_done": "Found by the round's report, a major made by the round (the route recorded a delivery by a line alone, in eight worlds with no merge of the story on the target, and the next call deleted the story branch at an unproven head): the pass's report played the 25 worlds that differed on the label: every one answers as the base again; the route went out whole by the ruling of 21:00 on 2026-12-07 (way (B); the pass co-final-product-233-r2): next/plugins/vsdd-factory/py/vsdd/delivery/deliver.py and the two pages are the base's blobs again (read by the pass's report: the object ids of the base c64fe477 and of the pass's mark 290f003a are equal for all three), so the lines this entry speaks of stand nowhere. THE WHOLE SUITE OF THE JOINED TREE 61641e392eaeac301a5fe2bdb3b3ed2b4decccb6 (co-final-product-233-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 20711, 'skipped': 53, 'xfailed': 14} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/delivery/deliver.py (the base's blob); U/.check/co-final-product-233-r2-report/bound233-on-the-pass-mark.txt"
+ },
+ {
+  "id": "ORCH-1406",
+  "outcome": "left-for-builder",
+  "what_was_done": "The base's own, a minor, not this pass's by the ruling's (N1): the trailer's reader takes any line of a commit message equal to the trailer's text. Not built. With the route gone the reader is reached only as on the base (an intent that names the commit, or after every row passed and the merge left nothing to commit). Its rider stands in for-leftovers/ and is placed at the stacking. THE WHOLE SUITE OF THE JOINED TREE 61641e392eaeac301a5fe2bdb3b3ed2b4decccb6 (co-final-product-233-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 20711, 'skipped': 53, 'xfailed': 14} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/delivery/local.py::carries_trailer"
+ },
+ {
+  "id": "ORCH-1408",
+  "outcome": "left-for-builder",
+  "what_was_done": "The base's own, a sighting, not this pass's by the ruling's (N1): the story survey admits a descoped story again and recreates its worktree. A reading first; sorted by the sweep under row 86's measure. Its rider stands in for-leftovers/ and is placed at the stacking. THE WHOLE SUITE OF THE JOINED TREE 61641e392eaeac301a5fe2bdb3b3ed2b4decccb6 (co-final-product-233-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 20711, 'skipped': 53, 'xfailed': 14} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/admission.py"
+ },
+ {
+  "id": "co-final-product-233-r2-X1",
+  "outcome": "left-for-builder",
+  "what_was_done": "The pass's confirmer's sighting, a minor, not this unit's change and equal on both trees (the same launcher): two or more launcher starts that need the same cached environment at the same moment on a cold uv cache can fail once (one call exits 2 with no output; the next works). It reached no fixer (the pass had one pass and nothing of its own open). A measure first; its rider stands in for-leftovers/ with the confirmer's words and one question for the sort: what the hook entry answers the harness when its start fails so. THE WHOLE SUITE OF THE JOINED TREE 61641e392eaeac301a5fe2bdb3b3ed2b4decccb6 (co-final-product-233-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 20711, 'skipped': 53, 'xfailed': 14} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/launch.sh; the unit's rewrite/findings/sources/extra-co-final-product-233-r2-confirm.json"
+ },
+ {
+  "id": "ORCH-1495",
+  "outcome": "left-for-builder",
+  "what_was_done": "Found by the pass's report, a minor, the base's own, equal on both trees and on the path of ordinary use at a hub: every delivery of a member story after its first merged one answers merged with the detail 'the worktree could not be removed: delivery at a hub is not built in this release', though the worktree is gone already and hub delivery is built (played: three deliveries a tree). One more site of ORCH-794's class. Not built; its rider stands in for-leftovers/. THE WHOLE SUITE OF THE JOINED TREE 61641e392eaeac301a5fe2bdb3b3ed2b4decccb6 (co-final-product-233-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 20711, 'skipped': 53, 'xfailed': 14} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/worktrees.py (the hub refusal); next/plugins/vsdd-factory/py/vsdd/delivery/deliver.py (the cleanup); U/.check/co-final-product-233-r2-report/hub-remedy/"
+ }
+]
