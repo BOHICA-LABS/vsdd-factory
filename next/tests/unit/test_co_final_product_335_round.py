@@ -23,10 +23,12 @@ reaches an id read from a record, a file or another process's output, and no
 id of 1, 0, -1 or the caller's own group is ever signalled. The unit-shape
 tests start no child: their worlds stand on records of the test and on the
 stood-in system reads (``_leader_start_now``, ``_members_holding``,
-``_group_alive``). The one real-reads test (Linux; ``/proc`` walked) keeps
+``_group_alive``). The real-reads tests (Linux; ``/proc`` walked) keep
 only the test's own children alive, held by their ``Popen`` handles and
-ended through them, and delivers no signal - the start's refusal path makes
-no signal call, and the recorder stands behind every probe besides.
+ended through them - the leader reaped through his, the member ended at
+the closing of the test's pipe - and deliver no signal: the start's
+refusal path makes no signal call, and the recorder stands behind every
+probe besides.
 """
 
 from __future__ import annotations
@@ -413,3 +415,197 @@ def test_the_start_page_qualifies_the_row_two_answer():
         "product's, the same words followed by the sentence of "
         "[[command:env-stop]]"
     ) in text, "env-start.md's failure list does not carry the guarded refusal"
+
+
+# ---------------------------------------------------------------------------
+# The head's worlds (ORCH-1773): the guard of row 2 is asked with a head too.
+
+#: The head the starts of this section are asked at: a shape
+#: ``baseline._HEAD_RE`` takes - forty lower-case hexadecimal characters.
+#: It is a commit of no repository: the world's head reads are stood in
+#: beside the whose-group ones.
+_HEAD = "b" * 40
+
+
+def _head_world(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, *, mark: object
+) -> tuple[Path, str, Path, list, list, list, object]:
+    """One start world at a head: a record at the head, the lock held.
+
+    The world of a start with ``--head`` - the gates' own start of a
+    subject that is no story, whose product runs in the integration
+    worktree. The whose-group reads stand in as they do in ``_world``; the
+    head's own reads stand in beside them, for the world is the guard's,
+    not git's: ``_head_refused`` admits the head and ``_head`` reads it at
+    the tree. ``_launch_locked``, ``_launch_at`` and ``stop_products`` are
+    recorded, never called - row 2 answers from the record, the refusal
+    path neither launches nor stops. Returns the store, the key, the lock
+    path, the launch calls, the launch-at calls, the stop calls, and a
+    callable that runs one ``env.start`` of the subject at the head."""
+    monkeypatch.setattr(env_module, "_group_alive", lambda pid: True)
+    if mark is not None:
+        monkeypatch.setattr(jobs, "_leader_start_now", lambda pid: mark)
+    else:
+        monkeypatch.setattr(jobs, "_leader_start_now", lambda pid: None)
+    # clause (a) decides in these worlds: the member read is never asked
+    monkeypatch.setattr(jobs, "_members_holding", lambda pgid, lock: False)
+    monkeypatch.setattr(env_module, "probe_tool", lambda: None)
+    monkeypatch.setattr(env_module, "_head", lambda worktree: _HEAD)
+    monkeypatch.setattr(env_module, "_head_refused", lambda *args, **kwargs: "")
+    # the subject's product runs in the integration worktree: it must exist
+    Path(env_module._worktree_dir(root_of(tmp_path), "prod335")).mkdir(
+        parents=True, exist_ok=True
+    )
+    store = _make_store(tmp_path)
+    key, record, lock_path = _running_record(store, "prod335", 28104)
+    record["commit"] = _HEAD  # the start is asked at the head; the record says it
+    (store / f"{key}.json").write_text(json.dumps(record), encoding="utf-8")
+    launches: list = []
+    at_launches: list = []
+    stops: list = []
+    original_launch = env_module._launch_locked
+    original_stop = env_module.stop_products
+
+    def launch_spy(*args, **kwargs):
+        launches.append(args)
+        return original_launch(*args, **kwargs)
+
+    def launch_at_spy(*args, **kwargs):
+        at_launches.append(args)
+        return None  # unreachable on the mark: a record's world answers or refuses
+
+    def stop_spy(*args, **kwargs):
+        stops.append(kwargs)
+        return original_stop(*args, **kwargs)
+
+    monkeypatch.setattr(env_module, "_launch_locked", launch_spy)
+    monkeypatch.setattr(env_module, "_launch_at", launch_at_spy)
+    monkeypatch.setattr(env_module, "stop_products", stop_spy)
+
+    def run_start():
+        return env_module.start(root_of(tmp_path), "prod335", None, head=_HEAD)
+
+    return store, key, lock_path, launches, at_launches, stops, run_start
+
+
+def test_a_start_with_a_head_refuses_a_living_impostor(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, signal_recorder
+):
+    """A start with a head, a later-born process at the recorded id: exit 1.
+
+    The row-2 guard is asked where a head is given too (ORCH-1773): the
+    record says running at the head, the group of the recorded id lives,
+    the mark says another process - the start refuses at once with the
+    page's sentence; nothing is launched, nothing is stopped, nothing is
+    signalled, the record stays. Red on the break that asks the guard only
+    where no ``--head`` is given: a start with a head answered ok, exit 0,
+    over the living impostor."""
+    store, key, lock_path, launches, at_launches, stops, run_start = _head_world(
+        tmp_path, monkeypatch, mark=MARK + 1
+    )
+    with _hold(lock_path):
+        answer, code = run_start()
+    assert code == 1
+    assert answer == {
+        "ok": False,
+        "error": (
+            "the product lock stays held: " + SENTENCE_BODY.format(lock=str(lock_path))
+        ),
+        "log": str(store / f"{key}.log"),
+    }
+    assert launches == []  # nothing was launched beside the living holder
+    assert at_launches == []  # nothing was forced to the head either
+    assert stops == []  # the stop rows were never entered, the nonce unused
+    assert (store / f"{key}.json").exists()  # the record stays
+    assert signal_recorder.nothing_for(SOUND_ID), signal_recorder.calls_for(SOUND_ID)
+
+
+def test_a_true_product_at_the_head_is_answered_with_the_head(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, signal_recorder
+):
+    """A start with a head, the leader born at the mark: ok, the head named.
+
+    The same guard passed: the holder's product is the answer, exit 0, and
+    the answer names the head it was asked at (row 2's last clause). Kept
+    green on the break that asks the guard only without a head: there the
+    answer is right, for the wrong reason - the first head test is the one
+    that guard's row holds."""
+    store, key, lock_path, launches, at_launches, stops, run_start = _head_world(
+        tmp_path, monkeypatch, mark=MARK
+    )
+    with _hold(lock_path):
+        answer, code = run_start()
+    assert code == 0
+    assert answer["ok"] is True
+    assert answer["pid"] == SOUND_ID
+    assert answer["head"] == _HEAD
+    assert answer["ready"] is False  # no tool: one look, unanswered
+    assert launches == []  # answered from the record, nothing launched
+    assert at_launches == []
+    assert stops == []
+
+
+@pytest.mark.skipif(
+    not Path("/proc").is_dir(), reason="the /proc reads are Linux's (ORCH-1310)"
+)
+def test_the_real_reads_answer_a_member_holding_after_the_leader_is_gone(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, signal_recorder
+):
+    """Clause (b) with the system's own reads: the member holds - answered.
+
+    A child of the test leads its own group and leaves at once; the test
+    reaps him through his ``Popen`` handle. The member - a child of the
+    leader, of the test's group's own session - holds the product lock open
+    by a descriptor inherited at his fork, and ends when the test closes
+    the pipe she gave the leader: no signal is delivered anywhere, by id or
+    by handle (ORCH-1773, measured on the base through this world). Red on
+    the break that asks the judgement of the log in the place of the lock:
+    a true product whose member holds the lock was refused with the
+    sentence instead of answered."""
+    store = _make_store(tmp_path)
+    worktree = env_module._worktree_dir(root_of(tmp_path), "prod337")
+    Path(worktree).mkdir(parents=True, exist_ok=True)
+    key, record, lock_path = _running_record(store, "prod337", 28106)
+    lock_path.touch()  # the lock stands before the leader's fork opens it
+    # the member: he waits on the test's pipe, read through the fd it is
+    # dup'd to - a shell's background list is given /dev/null as its input
+    member_sh = tmp_path / "member.sh"
+    member_sh.write_text("read -r _ 0<&3\n", encoding="utf-8")
+    # the leader: the lock on fd 8, the member forked with it and with the
+    # pipe's read end on fd 3, then this shell leaves at once
+    leader_sh = tmp_path / "leader.sh"
+    leader_sh.write_text(
+        'exec 3<&0\nexec 8< "$1"\n/bin/sh "$2" 3<&3 8<&8 &\n', encoding="utf-8"
+    )
+    leader = subprocess.Popen(
+        ["/bin/sh", str(leader_sh), str(lock_path), str(member_sh)],
+        stdin=subprocess.PIPE,
+        start_new_session=True,
+    )
+    try:
+        # the member is up: of the leader's group, holding the lock open
+        deadline = time.monotonic() + 10.0
+        while not jobs._members_holding(leader.pid, lock_path):
+            assert time.monotonic() < deadline, "the member never showed with the lock"
+            time.sleep(0.05)
+        record["pid"] = leader.pid  # the record names the leader the start judges
+        (store / f"{key}.json").write_text(json.dumps(record), encoding="utf-8")
+        leader.wait(timeout=10)  # the leader leaves; the test reaps him
+        assert jobs._leader_start_now(leader.pid) is None  # he is gone: clause (b)
+        assert env_module._group_alive(leader.pid) is True  # the member holds the group
+        monkeypatch.setattr(env_module, "probe_tool", lambda: None)
+        with _hold(lock_path):
+            answer, code = env_module.start(root_of(tmp_path), "prod337", None)
+        assert code == 0
+        assert answer["ok"] is True
+        assert answer["pid"] == leader.pid
+        assert answer["ready"] is False  # the look is off: no tool on the PATH
+        # the signal-0 probes of _group_alive ride the recorder; no TERM, no KILL
+        assert all(sig == 0 for _w, _p, sig in signal_recorder.calls_for(leader.pid)), (
+            signal_recorder.calls_for(leader.pid)
+        )
+    finally:
+        leader.stdin.close()  # the member ends at EOF on the test's pipe
+        end = time.monotonic() + 10.0
+        while jobs._members_holding(leader.pid, lock_path) and time.monotonic() < end:
+            time.sleep(0.05)  # a bounded drain: the read end is only the member's

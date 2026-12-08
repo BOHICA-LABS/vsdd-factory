@@ -30,5 +30,25 @@
       "tests/unit/test_co_final_product_335_round.py::test_a_living_impostor_at_the_head_refuses_with_the_sentence"
     ],
     "why": "ORCH-1669: the page's sentence exchanged for the base's words in the row-2 refusal - the person is no longer told that the group could not be told from the record or to end the holder by hand, and the world-C test's equality on the sentence turns red"
+  },
+  {
+    "id": "co-final-product-335-ORCH-1773-row2-head-guard",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/env.py",
+    "old": "                    if not _products_group(",
+    "new": "                    if not given and not _products_group(",
+    "tests": [
+      "tests/unit/test_co_final_product_335_round.py::test_a_start_with_a_head_refuses_a_living_impostor"
+    ],
+    "why": "ORCH-1773: the row-2 guard asked only where no --head is given - a start with a head, the gates' own start of a subject that is no story, answers ok, exit 0, over a living impostor again, and the head world's refusal turns into the base's ok answer, turning it red"
+  },
+  {
+    "id": "co-final-product-335-ORCH-1773-row2-asks-the-log",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/env.py",
+    "old": "                    if not _products_group(\n                        record.get(\"pid\"), record.get(\"leader_start\"), lock_path\n                    ):",
+    "new": "                    if not _products_group(\n                        record.get(\"pid\"), record.get(\"leader_start\"), log_path\n                    ):",
+    "tests": [
+      "tests/unit/test_co_final_product_335_round.py::test_the_real_reads_answer_a_member_holding_after_the_leader_is_gone"
+    ],
+    "why": "ORCH-1773: the row-2 judgement asked of the log in the place of the lock - a true product whose leader is gone and whose member holds the lock by an inherited descriptor is refused with the sentence where clause (b) answers ok, and the real-reads member test turns red"
   }
 ]
