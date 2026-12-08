@@ -9,7 +9,7 @@ import test from 'node:test'
 
 import { HOLDERS, validateValue } from './harness.mjs'
 import {
-  CLOSED, ROOT, SCENARIOS, fixUnit, gate, runWave, stampedChild, waveFinding,
+  CLOSED, ROOT, SCENARIOS, fixUnit, gate, runWave as runWaveRaw, stampedChild, waveFinding,
 } from './wave_scenario.mjs'
 
 const PLUGIN = path.join(ROOT, 'plugins', 'vsdd-factory')
@@ -49,6 +49,15 @@ const relaysPassTheirSchemas = (run, refusalLabels = []) => {
     replayed++
   }
   assert.ok(replayed > 0, 'no schema-backed call recorded to replay')
+}
+// The class-closer stands over every run of this file (the rider of co-final-product-186-C1-1):
+// a run that recorded schema-backed answers is replayed through them here, so no runWave site
+// can skip the replay by omission. refusals names the deliberate refusal a leg rests on (the
+// unmeasured survey's, in the holdout-threshold legs).
+const runWave = async (sc, refusals = []) => {
+  const run = await runWaveRaw(sc)
+  if (run.calls.length) relaysPassTheirSchemas(run, refusals)
+  return run
 }
 // The claims array of a wave review prompt, read past the nested objects a naive regex loses.
 const claimsOf = (prompt) => {
@@ -960,7 +969,7 @@ test('gl::unmeasured: a holdout threshold missing fails the run, the cause named
     ...SCENARIOS.holdoutFixed,
     surveyOverride: (s) => ({ ...s, config: { ...s.config, holdout: { mean_min: 0.9, must_pass_min: 0.7, stddev_max: 'wide' } } }),
     close: CLOSED('failed'),
-  })
+  }, ['W-1 · survey'])
   // The survey refusal is the leg's subject: its relay is replayed excepted.
   relaysPassTheirSchemas(wide, ['W-1 · survey'])
   assert.equal(wide.error, null, String(wide.error))
@@ -973,7 +982,7 @@ test('gl::unmeasured: a holdout threshold missing fails the run, the cause named
     ...SCENARIOS.holdoutFixed,
     surveyOverride: (s) => ({ ...s, config: { ...s.config, holdout: { must_pass_min: 0.7, stddev_max: 0.2 } } }),
     close: CLOSED('failed'),
-  })
+  }, ['W-1 · survey'])
   // The survey refusal is the leg's subject: its relay is replayed excepted.
   relaysPassTheirSchemas(absent, ['W-1 · survey'])
   assert.equal(absent.error, null, String(absent.error))
