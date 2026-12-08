@@ -3383,6 +3383,70 @@ def test_opaque_shell_string_limit(tmp_path):
         "class_denied")
 
 
+def test_a_group_in_a_shell_string_is_read_as_its_bare_twin(tmp_path):
+    """Round co-final-product-108 (ORCH-946): for the two callers whose rows
+    deny the source class, a read that stands inside a brace group in a
+    shell's command string, or in a here-document fed to a shell, is judged
+    by the read walls — refused `class_denied` where the bare twin the group
+    stands beside is refused — through the whole registry. The forms the
+    round reads: the group, the group behind `true;`, the relative path, a
+    literal cd inside the group, the redirect behind the group, a group
+    inside while, if, case and until, a group in a group, two levels of
+    sh -c, the here-document with a group, quoted and unquoted delimiter.
+    The controls, which hold no read of the denied class, pass; the for
+    forms are the page's written limit and pass as they always did
+    (test_opaque_shell_string_limit); a function body's string stays unread
+    whole, as today (the round's word on the function body); a move that
+    cannot be placed keeps the whole interior unread, and the raw-text rule
+    refuses it as before. Measured through the real hook entry; nothing a
+    row names is executed. Break: the exemption out of `_own_inner` in
+    hooks/shell.py, and the fourteen forms pass for both callers."""
+    project = make(tmp_path)
+    src = str(project / "src" / "lib.rs")
+    for agent in (HOLDOUT_EVALUATOR, SCENARIO_REVIEWER):
+
+        def bash(command):
+            return tool_payload("Bash", {"command": command}, agent=agent)
+
+        for command in (
+            f"sh -c '{{ cat {src}; }}'",
+            f"sh -c '{{ cat {src}; }}; true'",
+            f"bash -c '{{ cat {src}; }}'",
+            "sh -c '{ cat src/lib.rs; }'",
+            "sh -c '{ cd src; cat lib.rs; }'",
+            "sh -c '{ true; cat src/lib.rs; }'",
+            f"sh -c '{{ cat; }} < {src}'",
+            f"sh -c 'while true; do {{ cat {src}; }}; break; done'",
+            f"sh -c 'if true; then {{ cat {src}; }}; fi'",
+            f"sh -c 'case x in x) {{ cat {src}; }};; esac'",
+            f"sh -c 'until {{ cat {src}; }}; do break; done'",
+            f"sh -c '{{ {{ cat {src}; }}; }}'",
+            f"sh -c \"sh -c '{{ cat {src}; }}'\"",
+            "bash <<'E0'\n{ cat src/lib.rs; }\nE0",
+            "sh <<E0\n{ cat src/lib.rs; }\nE0",
+        ):
+            blocks(project, bash(command), "class_denied", entries=None)
+        # the controls: no read of the denied class stands in them
+        allowed(project, bash("sh -c '{ echo hello; }'"), entries=None)
+        allowed(project, bash("bash <<'E0'\n{ echo hi; }\nE0"), entries=None)
+        # the for forms are the page's limit, inside a string and inside a
+        # group alike, and a function body's string stays unread whole
+        for command in (
+            f"sh -c 'for f in 1; do cat {src}; done'",
+            f"sh -c 'for f in 1; do for g in 2; do cat {src}; done; done'",
+            f"bash <<'E0'\nfor f in 1; do cat {src}; done\nE0",
+            f"sh -c '{{ for f in 1; do cat {src}; done; }}'",
+            f"sh -c 'f() {{ for g in 1; do cat {src}; done; }}; f'",
+            f"sh -c 'f() {{ cat {src}; }}; f'",
+            "sh -c 'f() { cat src/lib.rs; }; f'",
+        ):
+            allowed(project, bash(command), entries=None)
+        # a move that cannot be placed keeps the interior unread: refused as
+        # before, by the rule that reads a denied class's path in the text
+        blocks(project, bash("sh -c '{ D=src; cd $D; cat lib.rs; }'"),
+               "class_denied", entries=None)
+
+
 def test_device_words_are_matched_whole(tmp_path):
     """A device word is exempt only as its own name: a read below an open
     descriptor, `cat /dev/fd/3/etc/hosts`, carries its class for the row

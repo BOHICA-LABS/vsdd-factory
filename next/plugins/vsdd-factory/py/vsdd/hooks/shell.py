@@ -250,6 +250,7 @@ class Segment:
     where: str
     opaque: bool
     inner: tuple["Segment", ...] | None = None
+    compound: bool = False  # opaque only as a brace group's first command (ORCH-946)
 
 
 @dataclass(frozen=True)
@@ -1224,6 +1225,20 @@ def _parse(text: str, cwd: str, _depth: int = 0,
     current: list[object] = []
     joiner = ""
     depth = 0
+    # A `|` kept across a line feed feeds the group the line feed ends: its
+    # index is remembered, so a cd, pushd or popd that is its pipeline's
+    # last element takes its hop as a plain move's (ORCH-1225) instead of
+    # D10's last-element reading, which leaves the place unknown.
+    kept_pipe: set[int] = set()
+    fed_across = False
+    # A `&` that line continuations alone join to a neighbouring `&`, `>`
+    # or `<` is no background operator (ORCH-1313): the index of the group
+    # a joined `&` prefixes is remembered here, and the backgrounded-move
+    # clause beside D10 does not apply to a move it follows.
+    joined_amps: set[int] = set()
+    amp_pending = False
+    last_was_op = False
+    prev_op = ""
     for number, (kind, value) in enumerate(tokens):
         if kind == "op" and value == "(":
             depth += 1
@@ -1231,6 +1246,8 @@ def _parse(text: str, cwd: str, _depth: int = 0,
                 if current:
                     groups.append((joiner, current, False))
                     current = []
+                if joiner == "&" and amp_pending:
+                    joined_amps.add(len(groups))
                 groups.append((joiner, [], True))
                 opened_at = starts[number] + 1
                 opened_declined = any(
@@ -1245,6 +1262,8 @@ def _parse(text: str, cwd: str, _depth: int = 0,
             # shape keeps, when they are plain words.
             if any(token[0] == "word" and token[1].subst for token in current):
                 if current:
+                    if joiner == "&" and amp_pending:
+                        joined_amps.add(len(groups))
                     groups.append((joiner, current, False))
                 current = []
                 joiner = ""
@@ -1269,17 +1288,77 @@ def _parse(text: str, cwd: str, _depth: int = 0,
                 continue
         if kind == "op" and value in (";", "&&", "||", "|", "&", "\n") and depth == 0:
             if current:
+                if fed_across and joiner == "|":
+                    kept_pipe.add(len(groups))
+                if joiner == "&" and amp_pending:
+                    joined_amps.add(len(groups))
                 groups.append((joiner, current, False))
                 current = []
+            elif value == "\n" and joiner in ("&&", "||", "|", "&"):
+                if joiner == "|":
+                    fed_across = True
+                # POSIX continues a pipeline and an and-or list across a line
+                # feed: the operator the line feed follows stays the joiner,
+                # so the shell after the newline is read as the same list's
+                # next command (co-final-product-108-C1-1, -C2-1).
+                continue
+            amp_pending = False
+            if value == "&":
+                # The raw text holds what the tokens do not: the pairs a
+                # continuation is spelled with. Joined is the `&` where the
+                # pairs alone stand between it and a `&` or `>` behind it —
+                # read off the raw text — where the token stream shows a
+                # redirect op or another `&` before it with no word of text
+                # between (`hugged`: every `&` a paired neighbour precedes,
+                # and every `&` of a rejoined interior the pairs are
+                # already gone from), and where a `>`-family redirect op
+                # follows it with no word of text between (`& >/dev/null`
+                # rejoined; ORCH-1313). A `&` any of these describe is no
+                # background operator: dash and bash read `&&`, `&>`, `>&`,
+                # `2>&1` or `<&-` there and run the move in the shell
+                # itself.
+                ahead = starts[number] + 1
+                while cleaned[ahead:ahead + 2] == "\\\n":
+                    ahead += 2
+                hugged = last_was_op and prev_op not in (
+                    ";", "&&", "||", "|", "\n", "(", ")")
+                followed = ""
+                for later in tokens[number + 1:]:
+                    if later[0] == "word":
+                        if later[1].text == "":
+                            continue  # an emptied redirect target hides nothing
+                        break
+                    followed = later[1]
+                    break
+                amp_pending = cleaned[ahead:ahead + 1] in ("&", ">") \
+                    or hugged \
+                    or followed in (">", ">>", ">|")
+            last_was_op = True
+            prev_op = value
             joiner = "\n" if value == "\n" else value
+            fed_across = False
             continue
         current.append((kind, value))
+        if kind == "word":
+            if value.text != "":
+                # a word with text hides the op before it; an emptied
+                # redirect target's empty word hides no op
+                last_was_op = False
+                prev_op = ""
+        else:
+            # a redirect op that rides in its group's own token list
+            # (`2>`, `>&`, ...) still sits between the `&` and nothing
+            last_was_op = True
+            prev_op = value
     if current:
+        if joiner == "&" and amp_pending:
+            joined_amps.add(len(groups))
         groups.append((joiner, current, False))
 
     # Build the segments and thread `where` through them: `cd` moves the
     # later segments; `git -C` and `vsdd -C` name their own segment's spot.
     where_now = os.path.abspath(cwd) if cwd else ""
+    where_start = where_now
     segments: list[Segment] = []
     fed = ""
     for position, (joiner, group, subshell) in enumerate(groups):
@@ -1334,8 +1413,18 @@ def _parse(text: str, cwd: str, _depth: int = 0,
             )
             fed = inner_text
             continue
+        # A `{` group right behind an empty `()` is a function's body: its
+        # first command runs at the call site, not where the definition stands
+        # (the round's word on the function body, ORCH-946).
+        function_body = bool(position >= 1 and groups[position - 1][2]
+                             and not groups[position - 1][1])
+        # Behind a move in the same list the list's place is no longer the
+        # place the parse began at (ORCH-1097): the group's first command
+        # keeps the unplaced reading. A move the list never applied — a cd
+        # the `&` sent to the background — leaves the place standing.
         segment, hop, held = _build_segment(joiner, group, where_now, pending, fed,
-                                            _depth, _base)
+                                            _depth, _base, function_body,
+                                            where_now != where_start)
         # D10: a `cd` — and the directory-stack builtins with it — that is an
         # element of a pipeline moves no later segment when another element
         # follows it, and leaves the directory unknown when it is the last
@@ -1344,8 +1433,19 @@ def _parse(text: str, cwd: str, _depth: int = 0,
             following = groups[position + 1][0]
             if following == "|":
                 hop = None  # another pipeline element follows the cd
-            elif joiner == "|":
+            elif joiner == "|" and position not in kept_pipe:
                 hop = ""  # the pipeline's last element: the directory is unknown
+            elif following == "&" and position + 1 not in joined_amps:
+                # A cd that a real `&` backgrounds runs in a subshell of its
+                # own and moves no later segment (ORCH-1095): the list's
+                # place stands. The grouping loop records the joined `&` —
+                # the pairs alone between it and a `&` or `>` behind it, a
+                # redirect op or `&` before it with no word of text between,
+                # a `>`-family op after it with no word of text between —
+                # because dash and bash read `&&`, `&>`, `>&`, `2>&1` or
+                # `<&-` there, run the move in the shell itself, and the
+                # hop is taken as any move's (ORCH-1313).
+                hop = None
         segments.append(_with_config_values(segment, _depth, _base))
         if hop is not None:
             where_now = hop
@@ -1371,6 +1471,40 @@ def _inner_command(text: str, where: str, depth: int,
                 and depth + 1 < INNER_DEPTH:
             return None
     return command.segments
+
+
+def _moves_are_literal(segments) -> bool:
+    """Whether every move of ``segments``, at every depth, has a target the
+    reader can place: only then is an interior whose unread part is a brace
+    group's first command given to the segment that runs it. A cd whose
+    operand is absent, is ``-`` or holds an expansion, a tilde or a glob,
+    and every pushd and popd, keep the whole interior unread — a move inside
+    a subshell's interior or a substitution's span of the interior counts
+    like one at the top level (ORCH-946, part (b)). A cd's operand is read
+    as `_cd_target` reads it: the options (``-L``, ``-P``, ``-e``, ``-@``)
+    are skipped, ``--`` ends them, and no word left is an absent target."""
+    for seg in segments:
+        if seg.program in ("pushd", "popd"):
+            return False
+        if seg.program == "cd":
+            # the operand, read as `_cd_target` reads it — the first word
+            # past the options, `--` ending them
+            end_of_options = False
+            operand = ""
+            for word in seg.args:
+                if not end_of_options and word == "--":
+                    end_of_options = True
+                    continue
+                if not end_of_options and word.startswith("-") and len(word) > 1:
+                    continue  # an option; the operand comes later
+                operand = word
+                break
+            if not operand or operand == "-" \
+                    or any(mark in operand for mark in "$`~*?["):
+                return False
+        if seg.inner and not _moves_are_literal(seg.inner):
+            return False
+    return True
 
 
 def _with_config_values(segment: "Segment", depth: int,
@@ -1482,6 +1616,8 @@ _RESERVED_WORDS = frozenset(
 def _build_segment(joiner: str, tokens: list[object], where: str,
                    pending: list[tuple[str, str]], fed: str = "",
                    depth: int = 0, _base: bool = False,
+                   function_body: bool = False,
+                   group_after_move: bool = False,
                    ) -> tuple[Segment, str | None, str]:
     """Assignments, program, arguments and redirects of one simple command.
     Leading reserved words (``then``, ``!``) are stripped, so a compound
@@ -1493,7 +1629,11 @@ def _build_segment(joiner: str, tokens: list[object], where: str,
     carries the body in its text (step4-rules-fix-3-C1-2). A shell that reads
     what the pipe before it fed — no ``-c``, no script operand — is opaque
     and carries the fed text as its own
-    (step4-rules-fix-3-C2-2). Returns the segment, the ``where`` a ``cd`` in
+    (step4-rules-fix-3-C2-2). A brace group whose first command it builds
+    runs where it stands, unless it is a function body's — the body runs at
+    its call site — or ``group_after_move`` holds: a move came earlier in
+    the same list, and the first command keeps the unplaced reading
+    (ORCH-1097). Returns the segment, the ``where`` a ``cd`` in
     it imposes on the later segments (``None``: the segment moves nothing),
     and the here-document body it consumed."""
     text_parts: list[str] = []
@@ -1592,6 +1732,11 @@ def _build_segment(joiner: str, tokens: list[object], where: str,
         hop = _minus_c(_global_args(arg_words), where)
         if hop is not None:
             where = hop
+    # The segment's own opacity, before the compound-command folds below: a
+    # brace group's first command that is opaque of its own (a substitution,
+    # a for header, a shell's command string, an unparsed wrapper) keeps the
+    # interior of the string that holds it unread (ORCH-946, part (a)).
+    plain_opaque = opaque or _own_opacity(program, args)
     opaque = opaque or header or _own_opacity(program, args)
     held = " ".join(body for _name, body, _quoted in bodies if body)
     unquoted = " ".join(body for _name, body, quoted in bodies
@@ -1602,6 +1747,7 @@ def _build_segment(joiner: str, tokens: list[object], where: str,
         # operand, runs the text fed to it: opaque, its text carrying that
         # text (step4-rules-fix-3-C2-2).
         opaque = True
+        plain_opaque = True
         if fed:
             text_parts.append(fed)
     if opaque and held and reader:
@@ -1620,7 +1766,14 @@ def _build_segment(joiner: str, tokens: list[object], where: str,
         move = ""
     if body_group:
         opaque = True
-        where = ""  # the body runs at its call site, not here
+        if function_body or group_after_move:
+            where = ""  # the body runs at its call site, not here
+        # A plain group runs where it stands: its first command keeps the
+        # group's own place, so a writer resolves a relative target of it
+        # (ORCH-971, part (c)). Behind a move in the same list — a cd,
+        # pushd or popd the list has already run — the first command keeps
+        # the unplaced reading instead: where the move left is no guarantee
+        # (ORCH-1097).
     return (
         Segment(
             text=" ".join(text_parts),
@@ -1634,6 +1787,12 @@ def _build_segment(joiner: str, tokens: list[object], where: str,
             inner=_own_inner(program, args, assignments, redirects, held,
                              where, depth, joiner, header, body_group,
                              wrapper_unread, unquoted, _base),
+            # A brace group's first command alone (never a function body's,
+            # never a for header's, never one opaque of its own) marks the
+            # interior that holds it readable (ORCH-946, part (a)).
+            compound=bool(body_group and not function_body
+                          and not group_after_move and not header
+                          and not plain_opaque and not (held and reader)),
         ),
         move,
         held,
@@ -1675,19 +1834,24 @@ def _own_inner(program, args, assignments, redirects, held, where, depth,
     for redirect in redirects:
         texts.extend(span for span in spans(redirect.target) if span.strip())
     string = shell_command_string(args) if reader else None
+    shell_at = -1  # the place of a shell's command string or here-document among the texts
     if string:
+        shell_at = len(texts)
         texts.append(string)
     elif reader and held:
+        shell_at = len(texts)
         texts.append(held)
     elif unquoted_held:
         texts.extend(span for span in spans(unquoted_held) if span.strip())
     if not texts:
         return None
     collected: list[Segment] = []
-    for text in texts:
+    for at, text in enumerate(texts):
         command = parse(text, where, depth + 1, _base)
         for sub in command.segments:
             if sub.opaque and sub.inner is None and not _data_heredoc_only(sub) \
+                    and not (at == shell_at and sub.compound
+                             and _moves_are_literal(command.segments)) \
                     and depth + 1 < INNER_DEPTH:
                 return None
         collected.extend(command.segments)

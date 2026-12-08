@@ -12,6 +12,8 @@ import os
 import shlex
 import subprocess
 
+import pytest
+
 from tests.hooks.test_spike_walled_differential import build, git
 from tests.hooks.test_walls_read_rule import (
     HOLDOUT_EVALUATOR,
@@ -177,6 +179,44 @@ def test_unreadable_strings_that_move_or_walk_are_refused(tmp_path):
         "\"%{http_code}\\n\" http://127.0.0.1:3000$p; done' | tee /dev/stderr",
     ):
         allowed(project, run(project, command, HOLDOUT_EVALUATOR))
+
+
+def test_a_function_body_string_stays_unread_whole(tmp_path):
+    """Round co-final-product-108, the word on the function body: a shell
+    string whose unread part is a function body's first command stays unread
+    whole, as today — the write of the state directory named in it is
+    refused for the caller whose wall denies the state class, by the rule
+    that reads the raw text (the eight cells the word of 17:16 kept), and a
+    read in the bare body is judged at the body's candidate placements as
+    before (the write reader's own entry, ORCH-879). The bare function
+    definition's own write is not pinned here any more: it waits, as a
+    strict xfail row of its own below, for the round that closes ORCH-879.
+    Through the whole registry; nothing a row names is executed. Break: the
+    function body added to `compound` in hooks/shell.py beside the brace
+    group, and the two refused cells of the main session and the implementer
+    pass."""
+    project = make(tmp_path)
+    for agent in (None, IMPLEMENTER):
+        blocks(project, run(project, "sh -c 'f() { echo x > .factory/factory.toml; }; f'",
+                            agent),
+               "class_denied", entries=None)
+    # the read in the bare body is judged at its placements, as before
+    blocks(project, run(project, "f() { cat src/lib.rs; }; f",
+                        HOLDOUT_EVALUATOR), "class_denied", entries=None)
+
+
+@pytest.mark.xfail(strict=True, reason="ORCH-879")
+def test_a_bare_function_body_s_state_write_is_refused(tmp_path):
+    """ORCH-879, the function body's half of the bare relative write: a
+    state write in the first command of a bare function body passes for the
+    walled evaluator today — the body's first command runs at its call
+    site, and the write reader sees no target — where the plain redirect is
+    refused `write-scopes/shell_state_write`. Asserted here as that
+    refusal; the round that closes ORCH-879 sees an XPASS and drops the
+    marker."""
+    project = make(tmp_path)
+    blocks(project, run(project, "f() { echo x > .factory/factory.toml; }; f",
+                        HOLDOUT_EVALUATOR), "shell_state_write", entries=None)
 
 
 def test_a_recursive_search_unplaced_is_judged_at_its_candidates(tmp_path):

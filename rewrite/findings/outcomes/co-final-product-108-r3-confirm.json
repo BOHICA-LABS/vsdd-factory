@@ -1,0 +1,8 @@
+[
+  {
+    "id": "co-final-product-108-r2-C2-1",
+    "outcome": "not-fixed",
+    "what_was_done": "The q half is now true: with the build call narrowed (row cfp108-q loaded as an alternate shell.py on the mark 02417d4), sh -c 'true | cd src; { echo x > .factory/factory.toml; }' answers AARRA, as the docstring and q's why now say. The p half still undercounts. With `and not group_after_move` taken out (row cfp108-p loaded), TWO forms stay refused [10, 'read-walls/class_denied'] for the holdout-evaluator and the scenario-reviewer: sh -c 'cd src; { echo x > .factory/factory.toml; }' and sh -c 'true | cd src; { echo x > .factory/factory.toml; }'. Both answer AARRA, while every other cell of the test answers exit 0. This was measured in the test's own project world (make() with no wall switch) and in forms_child's walled world. The docstring of ::test_a_group_string_behind_a_move_stays_refused says only 'the two walled readers' cells of the `cd src` form', and the why of cfp108-p says the same, so the text names two cells where four stay refused. The fix: change only the text. Say 'the two walled readers' cells of the two `cd src` forms (sh -c 'cd src; …' and sh -c 'true | cd src; …'), which stay refused read-walls/class_denied' in that docstring and in the why of cfp108-p. No assertion, old, new, id or test list changes.",
+    "where": "next/tests/unit/test_co_final_product_108_round.py (docstring of ::test_a_group_string_behind_a_move_stays_refused); next/tests/unit/co_final_product_108_breaks.json (why of cfp108-p-compound-ignores-the-move)"
+  }
+]

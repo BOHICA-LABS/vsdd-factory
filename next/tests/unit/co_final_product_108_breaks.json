@@ -1,0 +1,276 @@
+[
+  {
+    "id": "cfp108-a-interior-unread",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py",
+    "old": "            if sub.opaque and sub.inner is None and not _data_heredoc_only(sub) \\\n                    and not (at == shell_at and sub.compound\n                             and _moves_are_literal(command.segments)) \\\n                    and depth + 1 < INNER_DEPTH:",
+    "new": "            if sub.opaque and sub.inner is None and not _data_heredoc_only(sub) \\\n                    and depth + 1 < INNER_DEPTH:",
+    "tests": [
+      "tests/unit/test_co_final_product_108_round.py::test_a_group_string_is_refused_as_its_bare_twin",
+      "tests/unit/test_co_final_product_108_round.py::test_a_write_in_a_group_string_answers_as_its_bare_twin",
+      "tests/unit/test_co_final_product_108_round.py::test_a_state_write_in_a_group_string_is_refused",
+      "tests/hooks/test_shell.py::test_a_group_in_a_shell_string_is_entered"
+    ],
+    "why": "taking the round's exemption out of _own_inner leaves the interior of a shell string that holds a brace group unread, so every read and write the walls must judge answers as the unread string does: the read forms and the write forms pass again."
+  },
+  {
+    "id": "cfp108-b-moves-guard",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py",
+    "old": "                    and not (at == shell_at and sub.compound\n                             and _moves_are_literal(command.segments)) \\",
+    "new": "                    and not (at == shell_at and sub.compound) \\",
+    "tests": [
+      "tests/unit/test_co_final_product_108_round.py::test_a_move_that_cannot_be_placed_keeps_its_refusal",
+      "tests/hooks/test_shell.py::test_a_group_in_a_shell_string_is_entered"
+    ],
+    "why": "reading the interior where a move cannot be placed widens the reader past the round's word: the variable-target cd and the minus cd inside a group lose the refusal they keep today."
+  },
+  {
+    "id": "cfp108-c-unplaced-again",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py",
+    "old": "    if body_group:\n        opaque = True\n        if function_body or group_after_move:\n            where = \"\"  # the body runs at its call site, not here",
+    "new": "    if body_group:\n        opaque = True\n        where = \"\"  # the body runs at its call site, not here",
+    "tests": [
+      "tests/unit/test_co_final_product_108_round.py::test_the_bare_group_s_write_answers_as_the_plain_redirect",
+      "tests/hooks/test_shell.py::test_a_group_in_a_shell_string_is_entered"
+    ],
+    "why": "leaving a plain group's first command unplaced again hides its relative write target from the write reader, and the bare brace group passes for every caller as ORCH-971 found."
+  },
+  {
+    "id": "cfp108-d-operand-read",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py",
+    "old": "        if seg.program == \"cd\":\n            # the operand, read as `_cd_target` reads it — the first word\n            # past the options, `--` ending them\n            end_of_options = False\n            operand = \"\"\n            for word in seg.args:\n                if not end_of_options and word == \"--\":\n                    end_of_options = True\n                    continue\n                if not end_of_options and word.startswith(\"-\") and len(word) > 1:\n                    continue  # an option; the operand comes later\n                operand = word\n                break\n            if not operand or operand == \"-\" \\\n                    or any(mark in operand for mark in \"$`~*?[\"):\n                return False",
+    "new": "        if seg.program == \"cd\":\n            word = seg.args[0] if seg.args else \"\"\n            if not word or word == \"-\" or any(mark in word for mark in \"$`~*?[\"):\n                return False",
+    "tests": [
+      "tests/unit/test_co_final_product_108_round.py::test_an_option_before_the_cd_operand_keeps_its_refusal",
+      "tests/hooks/test_shell.py::test_a_group_in_a_shell_string_is_entered"
+    ],
+    "why": "reading the cd's first word instead of its operand lets an option (-P, -L, --) stand in the guard where the operand holds an expansion or is absent, and every option spelling before a read of a denied class passes."
+  },
+  {
+    "id": "cfp108-e-depth-walk",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py",
+    "old": "        if seg.inner and not _moves_are_literal(seg.inner):\n            return False",
+    "new": "        if False and seg.inner and not _moves_are_literal(seg.inner):\n            return False",
+    "tests": [
+      "tests/unit/test_co_final_product_108_round.py::test_a_move_beyond_one_level_keeps_its_refusal",
+      "tests/hooks/test_shell.py::test_a_group_in_a_shell_string_is_entered"
+    ],
+    "why": "checking only the top-level segments of the interior misses a move inside a subshell's interior or a substitution's span, and every subshell and substitution spelling of the depth rows passes."
+  },
+  {
+    "id": "cfp108-f-stack-builtins",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py",
+    "old": "        if seg.program in (\"pushd\", \"popd\"):\n            return False",
+    "new": "        if seg.program in ():\n            return False",
+    "tests": [
+      "tests/unit/test_co_final_product_108_round.py::test_a_move_that_cannot_be_placed_keeps_its_refusal",
+      "tests/unit/test_co_final_product_108_round.py::test_a_move_beyond_one_level_keeps_its_refusal"
+    ],
+    "why": "without the directory-stack branch a pushd or popd in the interior is placed like a literal cd, and the D=src pushd and popd rows and the subshell pushd row pass where the base refuses them."
+  },
+  {
+    "id": "cfp108-g-backgrounded-cd",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py",
+    "old": "            elif following == \"&\" and position + 1 not in joined_amps:\n                # A cd that a real `&` backgrounds runs in a subshell of its\n                # own and moves no later segment (ORCH-1095): the list's\n                # place stands. The grouping loop records the joined `&` —\n                # the pairs alone between it and a `&` or `>` behind it, a\n                # redirect op or `&` before it with no word of text between,\n                # a `>`-family op after it with no word of text between —\n                # because dash and bash read `&&`, `&>`, `>&`, `2>&1` or\n                # `<&-` there, run the move in the shell itself, and the\n                # hop is taken as any move's (ORCH-1313).\n                hop = None",
+    "new": "            elif joiner == \"no-such-joiner\":\n                hop = None",
+    "tests": [
+      "tests/unit/test_co_final_product_108_round.py::test_a_backgrounded_cd_moves_no_later_segment",
+      "tests/hooks/test_shell.py::test_a_group_in_a_shell_string_is_entered",
+      "tests/unit/test_co_final_product_108_round.py::test_a_continuation_joined_amp_takes_the_base_s_hop",
+      "tests/unit/test_co_final_product_108_round.py::test_backgrounded_cd_pins_behind_a_comment_and_a_heredoc_pipe"
+    ],
+    "why": "without the `&` clause the parse hangs the group behind a backgrounded cd at the cd's target, and the cd .. & rows pass where the base refuses them."
+  },
+  {
+    "id": "cfp108-h-pending-operator",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py",
+    "old": "            elif value == \"\\n\" and joiner in (\"&&\", \"||\", \"|\", \"&\"):\n                if joiner == \"|\":\n                    fed_across = True\n                # POSIX continues a pipeline and an and-or list across a line\n                # feed: the operator the line feed follows stays the joiner,\n                # so the shell after the newline is read as the same list's\n                # next command (co-final-product-108-C1-1, -C2-1).\n                continue\n            amp_pending = False\n            if value == \"&\":\n                # The raw text holds what the tokens do not: the pairs a\n                # continuation is spelled with. Joined is the `&` where the\n                # pairs alone stand between it and a `&` or `>` behind it —\n                # read off the raw text — where the token stream shows a\n                # redirect op or another `&` before it with no word of text\n                # between (`hugged`: every `&` a paired neighbour precedes,\n                # and every `&` of a rejoined interior the pairs are\n                # already gone from), and where a `>`-family redirect op\n                # follows it with no word of text between (`& >/dev/null`\n                # rejoined; ORCH-1313). A `&` any of these describe is no\n                # background operator: dash and bash read `&&`, `&>`, `>&`,\n                # `2>&1` or `<&-` there and run the move in the shell\n                # itself.\n                ahead = starts[number] + 1\n                while cleaned[ahead:ahead + 2] == \"\\\\\\n\":\n                    ahead += 2\n                hugged = last_was_op and prev_op not in (\n                    \";\", \"&&\", \"||\", \"|\", \"\\n\", \"(\", \")\")\n                followed = \"\"\n                for later in tokens[number + 1:]:\n                    if later[0] == \"word\":\n                        if later[1].text == \"\":\n                            continue  # an emptied redirect target hides nothing\n                        break\n                    followed = later[1]\n                    break\n                amp_pending = cleaned[ahead:ahead + 1] in (\"&\", \">\") \\\n                    or hugged \\\n                    or followed in (\">\", \">>\", \">|\")\n            last_was_op = True\n            prev_op = value\n            joiner = \"\\n\" if value == \"\\n\" else value\n            fed_across = False\n            continue",
+    "new": "            joiner = \"\\n\" if value == \"\\n\" else value\n            continue",
+    "tests": [
+      "tests/unit/test_co_final_product_108_round.py::test_the_pending_operator_holds_across_a_line_feed",
+      "tests/unit/test_co_final_product_108_round.py::test_a_download_piped_across_a_line_feed_is_refused",
+      "tests/hooks/test_shell.py::test_a_pending_operator_stands_across_a_line_feed",
+      "tests/hooks/test_shell.py::test_a_group_in_a_shell_string_is_entered"
+    ],
+    "why": "overwriting a pending operator with the line feed behind it splits the list in the parser's eyes: a group behind the split is read at the cd's target and a download piped across the line feed is no pipe-fed shell, so both pass where the base refuses them."
+  },
+  {
+    "id": "cfp108-i-backgrounded-cd-places-nothing",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py",
+    "old": "            elif following == \"&\" and position + 1 not in joined_amps:\n                # A cd that a real `&` backgrounds runs in a subshell of its\n                # own and moves no later segment (ORCH-1095): the list's\n                # place stands. The grouping loop records the joined `&` —\n                # the pairs alone between it and a `&` or `>` behind it, a\n                # redirect op or `&` before it with no word of text between,\n                # a `>`-family op after it with no word of text between —\n                # because dash and bash read `&&`, `&>`, `>&`, `2>&1` or\n                # `<&-` there, run the move in the shell itself, and the\n                # hop is taken as any move's (ORCH-1313).\n                hop = None",
+    "new": "            elif following == \"&\":\n                # A cd that `&` backgrounds runs in a subshell of its own and\n                # moves no later segment (co-final-product-108-C1-1): the\n                # directory is unknown, as after a pipeline's last element.\n                hop = \"\"",
+    "tests": [
+      "tests/unit/test_co_final_product_108_round.py::test_the_write_behind_a_backgrounded_cd_is_refused",
+      "tests/unit/test_co_final_product_108_round.py::test_reads_behind_a_backgrounded_cd_answer_as_their_plain_twins",
+      "tests/hooks/test_shell.py::test_a_group_in_a_shell_string_is_entered"
+    ],
+    "why": "sending the segments behind a backgrounded cd to no place hides their writes and reads from the walls, and the state write behind the cd passes for every caller where its plain twin is refused."
+  },
+  {
+    "id": "cfp108-j-group-placed-behind-a-move",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py",
+    "old": "        if function_body or group_after_move:\n            where = \"\"  # the body runs at its call site, not here",
+    "new": "        if function_body:\n            where = \"\"  # the body runs at its call site, not here",
+    "tests": [
+      "tests/unit/test_co_final_product_108_round.py::test_a_group_behind_an_applied_move_keeps_the_unplaced_reading",
+      "tests/hooks/test_shell.py::test_a_group_in_a_shell_string_is_entered"
+    ],
+    "why": "placing a plain group's first command at the move's target reads a walled file where the base judges the group at its candidate placements and refuses it, and a cd that fails or does not run takes the walls to a place the shell never runs the group in."
+  },
+  {
+    "id": "cfp108-k-mark-tilde",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py",
+    "old": "            if not operand or operand == \"-\" \\\n                    or any(mark in operand for mark in \"$`~*?[\"):",
+    "new": "            if not operand or operand == \"-\" \\\n                    or any(mark in operand for mark in \"$`*?[\"):",
+    "tests": [
+      "tests/unit/test_co_final_product_108_round.py::test_the_guard_s_marks_hold",
+      "tests/hooks/test_shell.py::test_a_group_in_a_shell_string_is_entered"
+    ],
+    "why": "without the tilde mark the guard reads a cd to ~ or ~user as a placeable move, the string's interior is entered, and the reads and the state write behind it pass where the sealed unit refuses them."
+  },
+  {
+    "id": "cfp108-l-mark-star",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py",
+    "old": "            if not operand or operand == \"-\" \\\n                    or any(mark in operand for mark in \"$`~*?[\"):",
+    "new": "            if not operand or operand == \"-\" \\\n                    or any(mark in operand for mark in \"$`~?[\"):",
+    "tests": [
+      "tests/unit/test_co_final_product_108_round.py::test_the_guard_s_marks_hold",
+      "tests/hooks/test_shell.py::test_a_group_in_a_shell_string_is_entered"
+    ],
+    "why": "without the glob mark the guard reads a cd to a * target as placeable, and the holdout read behind it passes for the two walled readers where the sealed unit refuses them."
+  },
+  {
+    "id": "cfp108-m-mark-question",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py",
+    "old": "            if not operand or operand == \"-\" \\\n                    or any(mark in operand for mark in \"$`~*?[\"):",
+    "new": "            if not operand or operand == \"-\" \\\n                    or any(mark in operand for mark in \"$`~*[\"):",
+    "tests": [
+      "tests/unit/test_co_final_product_108_round.py::test_the_guard_s_marks_hold",
+      "tests/hooks/test_shell.py::test_a_group_in_a_shell_string_is_entered"
+    ],
+    "why": "without the ? mark the guard reads a cd to a ? target as placeable, and the holdout read behind it passes for the two walled readers where the sealed unit refuses them."
+  },
+  {
+    "id": "cfp108-n-mark-bracket",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py",
+    "old": "            if not operand or operand == \"-\" \\\n                    or any(mark in operand for mark in \"$`~*?[\"):",
+    "new": "            if not operand or operand == \"-\" \\\n                    or any(mark in operand for mark in \"$`~*?\"):",
+    "tests": [
+      "tests/unit/test_co_final_product_108_round.py::test_the_guard_s_marks_hold",
+      "tests/hooks/test_shell.py::test_a_group_in_a_shell_string_is_entered"
+    ],
+    "why": "without the [ mark the guard reads a cd to a [ character class as placeable, and the holdout read behind it passes for the two walled readers where the sealed unit refuses them."
+  },
+  {
+    "id": "cfp108-o-mark-backtick",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py",
+    "old": "            if not operand or operand == \"-\" \\\n                    or any(mark in operand for mark in \"$`~*?[\"):",
+    "new": "            if not operand or operand == \"-\" \\\n                    or any(mark in operand for mark in \"$~*?[\"):",
+    "tests": [
+      "tests/unit/test_co_final_product_108_round.py::test_the_guard_s_marks_hold",
+      "tests/hooks/test_shell.py::test_a_group_in_a_shell_string_is_entered"
+    ],
+    "why": "without the backtick mark the guard reads a cd whose target holds a substitution as placeable, and the holdout read and the state write behind it pass for every caller where the sealed unit refuses them."
+  },
+  {
+    "id": "cfp108-p-compound-ignores-the-move",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py",
+    "old": "            compound=bool(body_group and not function_body\n                          and not group_after_move and not header\n                          and not plain_opaque and not (held and reader)),",
+    "new": "            compound=bool(body_group and not function_body\n                          and not header\n                          and not plain_opaque and not (held and reader)),",
+    "tests": [
+      "tests/unit/test_co_final_product_108_round.py::test_a_group_string_behind_a_move_stays_refused",
+      "tests/hooks/test_shell.py::test_a_group_in_a_shell_string_is_entered"
+    ],
+    "why": "marking a group's first command compound even though a move went before it in the same list lets the reader enter a shell string whose interior the ruling keeps unread whole, and the state writes behind the move pass for every caller except the two walled readers' cells of the two `cd src` forms (sh -c 'cd src; …' and sh -c 'true | cd src; …'), which stay refused `read-walls/class_denied`, and the walled readers' read and write of the source with them, where the tree refuses every cell of them."
+  },
+  {
+    "id": "cfp108-q-call-needs-a-known-target",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py",
+    "old": "                                            where_now != where_start)",
+    "new": "                                            where_now != where_start\n                                            and where_now != \"\")",
+    "tests": [
+      "tests/unit/test_co_final_product_108_round.py::test_a_group_string_behind_a_move_stays_refused",
+      "tests/hooks/test_shell.py::test_a_group_in_a_shell_string_is_entered"
+    ],
+    "why": "narrowing the call's condition to a known target releases a group that follows a pipeline's last cd — whose place D10 leaves unknown — from the unplaced reading: its interior is read and the state write behind it passes for the main session, the implementer and the adversary, where the tree refuses them."
+  },
+  {
+    "id": "cfp108-r-kept-pipe-forgot",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py",
+    "old": "        if kind == \"op\" and value in (\";\", \"&&\", \"||\", \"|\", \"&\", \"\\n\") and depth == 0:\n            if current:\n                if fed_across and joiner == \"|\":\n                    kept_pipe.add(len(groups))\n                if joiner == \"&\" and amp_pending:\n                    joined_amps.add(len(groups))\n                groups.append((joiner, current, False))\n                current = []",
+    "new": "        if kind == \"op\" and value in (\";\", \"&&\", \"||\", \"|\", \"&\", \"\\n\") and depth == 0:\n            if current:\n                if joiner == \"&\" and amp_pending:\n                    joined_amps.add(len(groups))\n                groups.append((joiner, current, False))\n                current = []",
+    "tests": [
+      "tests/unit/test_co_final_product_108_round.py::test_a_write_behind_a_kept_pipe_cd_answers_as_on_the_base",
+      "tests/unit/test_co_final_product_108_round.py::test_the_kept_pipe_s_class_beyond_the_report_s_forms",
+      "tests/hooks/test_shell.py::test_a_cd_kept_after_a_line_feed_takes_its_hop",
+      "tests/hooks/test_shell.py::test_a_group_in_a_shell_string_is_entered"
+    ],
+    "why": "forgetting to record a group while a pipe is kept across a line feed leaves D10's last-element clause applied to the cd behind the line feed, the place behind it stays unknown, and the writes of the kept-pipe rows pass where the base refuses them."
+  },
+  {
+    "id": "cfp108-s-kept-pipe-mark-leaks",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py",
+    "old": "            joiner = \"\\n\" if value == \"\\n\" else value\n            fed_across = False\n            continue",
+    "new": "            joiner = \"\\n\" if value == \"\\n\" else value\n            continue",
+    "tests": [
+      "tests/hooks/test_shell.py::test_a_cd_kept_after_a_line_feed_takes_its_hop",
+      "tests/unit/test_co_final_product_108_round.py::test_a_kept_pipe_s_mark_ends_with_its_group"
+    ],
+    "why": "leaving a group's remembering of a pipe kept across a line feed uncleared lets the mark leak into a later one-line pipeline of the same command: its last cd takes the hop a kept pipe takes, the parser hangs the segment behind it at the hop instead of the unknown place, and the write behind the cd is judged at the hop and refused where the base and the tree answer exit 0 (ORCH-879's class)."
+  },
+  {
+    "id": "cfp108-t-joined-amp-takes-the-hop",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py",
+    "old": "            elif following == \"&\" and position + 1 not in joined_amps:\n                # A cd that a real `&` backgrounds runs in a subshell of its\n                # own and moves no later segment (ORCH-1095): the list's\n                # place stands. The grouping loop records the joined `&` —\n                # the pairs alone between it and a `&` or `>` behind it, a\n                # redirect op or `&` before it with no word of text between,\n                # a `>`-family op after it with no word of text between —\n                # because dash and bash read `&&`, `&>`, `>&`, `2>&1` or\n                # `<&-` there, run the move in the shell itself, and the\n                # hop is taken as any move's (ORCH-1313).\n                hop = None",
+    "new": "            elif following == \"&\":\n                # A cd that `&` backgrounds runs in a subshell of its own and\n                # moves no later segment (ORCH-1095): the list's place\n                # stands, as a pipeline's element that another follows.\n                hop = None",
+    "tests": [
+      "tests/unit/test_co_final_product_108_round.py::test_a_continuation_joined_amp_takes_the_base_s_hop",
+      "tests/hooks/test_shell.py::test_an_amp_joined_by_continuations_takes_the_move_s_hop"
+    ],
+    "why": "without the joined-`&` condition the clause reads a `&` that line continuations alone join to a neighbouring `&`, `>` or `<` as a background operator: the move's hop is dropped and every joined form passes where the base refuses it, while dash and bash take the pairs out, run the move in the shell itself, and touch the place the plain twin is refused at (ORCH-1313)"
+  },
+  {
+    "id": "cfp108-u-joined-amp-ahead-redirection",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py",
+    "old": "                followed = \"\"\n                for later in tokens[number + 1:]:\n                    if later[0] == \"word\":\n                        if later[1].text == \"\":\n                            continue  # an emptied redirect target hides nothing\n                        break\n                    followed = later[1]\n                    break\n                amp_pending = cleaned[ahead:ahead + 1] in (\"&\", \">\") \\\n                    or hugged \\\n                    or followed in (\">\", \">>\", \">|\")",
+    "new": "                amp_pending = cleaned[ahead:ahead + 1] in (\"&\", \">\") \\\n                    or hugged",
+    "tests": [
+      "tests/unit/test_co_final_product_108_round.py::test_an_amp_joined_inside_a_declined_span_answers_as_its_twin",
+      "tests/unit/test_co_final_product_108_round.py::test_a_joined_amp_shape_inside_a_declined_span_keeps_its_guard",
+      "tests/unit/test_co_final_product_108_round.py::test_the_price_of_the_ahead_token_reading_is_named"
+    ],
+    "why": "without the ahead-token reading a `&` whose next real token is a `>`-family redirect op reads as a background operator once the rejoined interior has taken the pairs out: the declined-span joined forms pass where their one-line twins are refused, the project's state file is written for every caller, and the priced cell falls back to since's allowed answer (ORCH-1313)"
+  },
+  {
+    "id": "cfp108-v-joined-amp-hugged",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py",
+    "old": "                amp_pending = cleaned[ahead:ahead + 1] in (\"&\", \">\") \\\n                    or hugged \\\n                    or followed in (\">\", \">>\", \">|\")",
+    "new": "                amp_pending = cleaned[ahead:ahead + 1] in (\"&\", \">\") \\\n                    or followed in (\">\", \">>\", \">|\")",
+    "tests": [
+      "tests/unit/test_co_final_product_108_round.py::test_a_joined_amp_shape_inside_a_declined_span_keeps_its_guard",
+      "tests/hooks/test_shell.py::test_an_amp_joined_by_continuations_takes_the_move_s_hop",
+      "tests/hooks/test_shell.py::test_a_subshell_s_last_joined_group_places_cat_like_its_twin"
+    ],
+    "why": "taking `hugged` out of the joined-`&` reading blinds the reader to every `&` a redirect op or another `&` precedes with no word of text between: the rejoined interiors and the paired spellings take the `&` for a background operator, the hop is dropped, and the joined forms pass where their twins are refused"
+  },
+  {
+    "id": "cfp108-w-end-of-text-joined-amp",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py",
+    "old": "    if current:\n        if joiner == \"&\" and amp_pending:\n            joined_amps.add(len(groups))\n        groups.append((joiner, current, False))",
+    "new": "    if current:\n        groups.append((joiner, current, False))",
+    "tests": [
+      "tests/hooks/test_shell.py::test_a_subshell_s_last_joined_group_places_cat_like_its_twin",
+      "tests/unit/test_co_final_product_108_round.py::test_a_continuation_joined_amp_takes_the_base_s_hop"
+    ],
+    "why": "without the record after the last token the last group's joined `&` is forgotten, the backgrounded-move clause drops the hop, and the joined form passes where its one-line twin is refused"
+  },
+  {
+    "id": "cfp108-x-paren-joined-amp",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py",
+    "old": "                if current:\n                    groups.append((joiner, current, False))\n                    current = []\n                if joiner == \"&\" and amp_pending:\n                    joined_amps.add(len(groups))\n                groups.append((joiner, [], True))",
+    "new": "                if current:\n                    groups.append((joiner, current, False))\n                    current = []\n                groups.append((joiner, [], True))",
+    "tests": [
+      "tests/unit/test_co_final_product_108_round.py::test_a_joined_amp_before_a_subshell_takes_the_base_s_hop"
+    ],
+    "why": "without the record at the `(` a joined `&` before a subshell drops the hop, the subshell's interior is read at the list's own place, and the state write passes where the twin `cd X && (... )` is refused"
+  }
+]

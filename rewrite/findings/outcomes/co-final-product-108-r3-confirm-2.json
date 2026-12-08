@@ -1,0 +1,8 @@
+[
+  {
+    "id": "co-final-product-108-r3-C1-1",
+    "outcome": "not-fixed",
+    "what_was_done": "The fixer's part of way (a) holds. The pin is there: ::test_a_backgrounded_cd_behind_a_kept_pipe_answers_as_its_plain_twin. It passes in the measured line. Row cfp108-g, applied by hand in a scratch clone of the mark 5448aca, turns it red, and so does a break of my own (a kept-pipe clause placed before the `&` clause, which gives the cd its hop). But the nine cells are still refused on the base and pass on the mark. I measured them through the real hook on archive exports of cf572ac6, 30bb859f and 5448aca: 'true |\\ncd .factory & echo x > factory.toml' is RRRRR / AAAAA / AAAAA; 'true |\\ncd src & echo x > lib.rs' is ARRRR / AARRA / AARRA; 'true |\\ncd /tmp & cat .factory/holdout/HS-001.md' is RRRRR / RRRRR / RRAAR. They are not among the ten (Z3) cells or the 58 cells of (M1) that the ruling counts by name (the four sets read Z3 10, K1 58, K2 0, other 0). By (M2) they stay forbidden cells until the orchestrating session takes them in by name. A fixer cannot make that ruling, and the launch notes of co-final-product-108-r3 hold none. What is left is the session's word alone: no product line and no test needs to change.",
+    "where": "next/tests/unit/test_co_final_product_108_round.py::test_a_backgrounded_cd_behind_a_kept_pipe_answers_as_its_plain_twin; next/plugins/vsdd-factory/py/vsdd/hooks/shell.py (::_parse, D10's `elif following == \"&\"` clause)"
+  }
+]

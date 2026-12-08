@@ -437,6 +437,211 @@ def test_a_function_body_is_judged_at_its_call_site():
     assert body.where == ""
 
 
+def test_a_group_in_a_shell_string_is_entered():
+    """Round co-final-product-108 (ORCH-946, ORCH-970, ORCH-971): the
+    interior of a shell's command string, and of a here-document fed to a
+    shell, is read when its only unread part is the first command of a
+    brace group — that part itself opaque as ever, marked `compound`, placed
+    where the string's shell runs — while a string whose unread part is a
+    `for` header, a function body, a substitution in the group's first
+    command or a move that cannot be placed stays unread whole. A plain
+    group's first command keeps the group's own place; a function body's
+    stays unplaced."""
+    # the group inside the string: read, opaque, unplaced-in-itself, compound
+    command = parse("sh -c '{ cat src/lib.rs; }'", "/base")
+    shell = command.segments[0]
+    assert shell.inner is not None
+    first = shell.inner[0]
+    assert (first.program, first.args) == ("cat", ("src/lib.rs",))
+    assert first.opaque and first.inner is None and first.compound
+    assert first.where == "/base"
+    # the group behind `true;`: read the same way, both commands present
+    behind = parse("sh -c '{ true; cat src/lib.rs; }; true'", "/base")
+    assert [s.program for s in behind.segments[0].inner] == ["true", "cat", "}", "true"]
+    # a group in a group, and two levels of sh -c: read to the leaf
+    nest = parse("sh -c '{ { cat src/lib.rs; }; }'", "/base")
+    assert nest.segments[0].inner[0].program == "cat"
+    assert nest.segments[0].inner[0].compound
+    levels = parse("sh -c \"sh -c '{ cat src/lib.rs; }'\"", "/base")
+    two = levels.segments[0].inner[0]
+    assert two.program == "sh" and two.inner is not None
+    assert two.inner[0].program == "cat" and two.inner[0].compound
+    # a here-document fed to a shell: read as the string is
+    fed = parse("bash <<'E0'\n{ cat src/lib.rs; }\nE0", "/base")
+    assert fed.segments[0].inner[0].program == "cat"
+    assert fed.segments[0].inner[0].compound
+    # a literal cd inside the group is threaded: the later command sits in it
+    moved = parse("sh -c '{ cd src; cat lib.rs; }'", "/base")
+    assert [s.program for s in moved.segments[0].inner] == ["cd", "cat", "}"]
+    assert moved.segments[0].inner[1].where == "/base/src"
+
+    # the page's limit stands: a for header in the string, also inside the
+    # group; a function body; a substitution in the group's first command;
+    # a move that cannot be placed — a cd whose operand holds an expansion
+    # or is an option's tail away (`-P $D`, `-- $D`), is `-` or is absent;
+    # a pushd; a popd; a move at depth, in a subshell's interior or a
+    # substitution's span of the interior — the interior stays unread whole
+    for text in (
+        "sh -c 'for f in 1; do cat src/lib.rs; done'",
+        "sh -c '{ for f in 1; do cat src/lib.rs; done; }'",
+        "sh -c 'f() { cat src/lib.rs; }; f'",
+        "sh -c '{ cat $(echo src/lib.rs); }'",
+        "sh -c '{ D=src; cd $D; cat lib.rs; }'",
+        "sh -c '{ cd -P $D; cat lib.rs; }'",
+        "sh -c '{ cd -- $D; cat lib.rs; }'",
+        "sh -c '{ cd -P; cat lib.rs; }'",
+        "sh -c '{ cd -; cat lib.rs; }'",
+        "sh -c '{ pushd src; cat lib.rs; }'",
+        "sh -c '{ popd; cat lib.rs; }'",
+        "sh -c '{ true; }; D=src; (cd $D; cat lib.rs)'",
+        "sh -c '{ true; }; D=src; x=$(cd $D; cat lib.rs)'",
+        # ORCH-946's marks, each one of the mark string held: a tilde, a
+        # glob, a ?, a [ and a backtick in the cd's operand keep the whole
+        # interior unread. The backtick row's cd is the group's second
+        # command: the first (plain_opaque) one already holds the interior,
+        # and it is the substitution in the cd's operand the mark holds —
+        # taken out, the interior is read and the row turns
+        # (co-final-product-108-r2-C1-2).
+        "sh -c '{ cd ~/x; cat lib.rs; }'",
+        "sh -c '{ cd s*; cat lib.rs; }'",
+        "sh -c '{ cd s?c; cat lib.rs; }'",
+        "sh -c '{ cd [s]rc; cat lib.rs; }'",
+        "sh -c '{ true; cd `echo src`; cat lib.rs; }'",
+    ):
+        assert parse(text, "/base").segments[0].inner is None, text
+
+    # a group behind a move in the string keeps the whole interior unread
+    # (ORCH-1097's unplaced half): the string answers as the unread one,
+    # behind a cd the list ran and behind a pipeline's last cd whose place
+    # D10 leaves unknown
+    for text in (
+        "sh -c 'cd nowhere; { cat lib.rs; }'",
+        "sh -c 'true | cd src; { cat lib.rs; }'",
+    ):
+        assert parse(text, "/base").segments[0].inner is None, text
+
+    # the bare group (no shell string at all): the first command of a plain
+    # group runs where the group stands; a function body's does not, and a
+    # group behind a move in the same list keeps the unplaced reading
+    # (ORCH-1097)
+    bare = parse("{ echo x > .factory/factory.toml; }", "/base")
+    assert bare.segments[0].program == "echo"
+    assert bare.segments[0].where == "/base"
+    assert bare.segments[0].opaque and bare.segments[0].compound
+    after = parse("cd src; { echo x > lib.rs; }", "/base")
+    assert after.segments[1].where == ""
+    # no `compound` mark on the group's first command behind the move: the
+    # mark would have the string's interior read where this pass keeps it
+    # unread (co-final-product-108-r2-C1-1)
+    assert not after.segments[1].compound
+    body = parse("f() { echo x > .factory/factory.toml; }; f", "/base")
+    assert body.segments[2].where == ""
+    assert body.segments[2].opaque and not body.segments[2].compound
+    # a cd that `&` backgrounds runs in a subshell of its own and moves no
+    # later segment (ORCH-1095): the group behind it is placed at the place
+    # the cd left — the place before the cd — where a backgrounded cd leaves
+    # every caller. Without the `&` clause in `_parse` the group is placed
+    # at the cd's target instead, and before ORCH-1095 at ''.
+    bg = parse("cd .. & { cat src/lib.rs; }", "/base")
+    assert bg.segments[1].program == "cat"
+    assert bg.segments[1].joiner == "&"
+    assert bg.segments[1].where == "/base"
+    # and the `&` stands across a line feed too: the pending operator is
+    # kept, so the group is placed at the place before the cd
+    # (co-final-product-108-C1-1) — with the line feed overwriting the
+    # operator the group lands elsewhere and this row turns
+    placed = parse("cd .. &\n{ cat src/lib.rs; }", "/base")
+    assert placed.segments[1].where == "/base"
+
+
+def test_a_pending_operator_stands_across_a_line_feed():
+    """co-final-product-108-C1-1, -C2-1: a `&&`, `||`, `|` or `&` the
+    parser meets before a line feed is still the joiner of the command the
+    line feed follows — POSIX continues the list across the newline —
+    while `;` keeps the line feed's own reading, as do a line feed with no
+    operator before it and the one that ends the text."""
+    for operator in ("&&", "||", "|", "&"):
+        command = parse("a %s\nb" % operator, "/base")
+        assert [s.joiner for s in command.segments] == ["", operator], operator
+        assert command.segments[1].program == "b"
+    doubled = parse("a &\n\nb", "/base")
+    assert doubled.segments[1].joiner == "&"
+    commented = parse("a | # c\nb", "/base")
+    assert commented.segments[1].joiner == "|"
+    spaced = parse("a ||\n  b", "/base")
+    assert spaced.segments[1].joiner == "||"
+    kept = parse("a ;\nb", "/base")
+    assert [s.joiner for s in kept.segments] == ["", "\n"]
+    leading = parse("\na", "/base")
+    assert [s.joiner for s in leading.segments] == ["\n"]
+    placed = parse("cd .. &\n{ cat src/lib.rs; }", "/base")
+    assert placed.segments[1].joiner == "&"
+
+
+def test_a_cd_kept_after_a_line_feed_takes_its_hop():
+    """co-final-product-108-r3 (ORCH-1225): where the `|` that makes a cd a
+    pipeline's last element stood before a line feed, the cd's hop is taken
+    as a plain cd's, and the command after the list runs at the hop. Typed
+    on one line the same shapes keep D10's last-element reading: the place
+    behind a pipeline's last cd is unknown on every tree."""
+    crossed = parse("a |\ncd d; b", "/base")
+    assert [(s.joiner, s.program, s.where) for s in crossed.segments] == [
+        ("", "a", "/base"), ("|", "cd", "/base"), (";", "b", "/base/d")]
+    oneline = parse("a | cd d; b", "/base")
+    assert [(s.joiner, s.program, s.where) for s in oneline.segments] == [
+        ("", "a", "/base"), ("|", "cd", "/base"), (";", "b", "")]
+    # The remembering ends with the group the line feed ends: a one-line
+    # pipeline later in the same command is no kept pipe, and its last cd
+    # takes D10's last-element reading, which leaves the place behind it
+    # unknown (co-final-product-108-r3-C1-2).
+    cleared = parse("a |\nb; c | cd d; e", "/base")
+    assert [(s.joiner, s.program, s.where) for s in cleared.segments] == [
+        ("", "a", "/base"), ("|", "b", "/base"), (";", "c", "/base"),
+        ("|", "cd", "/base"), (";", "e", "")]
+    cleared_once_more = parse("a |\nb | cd d; e", "/base")
+    assert [(s.joiner, s.program, s.where)
+            for s in cleared_once_more.segments] == [
+        ("", "a", "/base"), ("|", "b", "/base"), ("|", "cd", "/base"),
+        (";", "e", "")]
+
+
+def test_an_amp_joined_by_continuations_takes_the_move_s_hop():
+    """ORCH-1313: where a line continuation (a backslash and a line feed)
+    stands between the two characters of `&&`, the move the `&` follows is
+    no backgrounded move — dash and bash join the lines and run the cd in
+    the shell itself — so `b` stands where the one-line twin `cd d && b`
+    stands it, at d's folder. The lexer's reading is unchanged: the empty
+    segment joined by `&` stands as the reader gives it on since
+    (23019da1); what moves is the hop the cd leaves."""
+    crossed = parse("cd d &\\\n& b", "/base")
+    assert [s.joiner for s in crossed.segments] == ["", "&", "&"]
+    assert crossed.segments[-1].program == "b"
+    oneline = parse("cd d && b", "/base")
+    assert oneline.segments[-1].where == "/base/d"
+    assert crossed.segments[-1].where == "/base/d"
+
+
+def test_a_subshell_s_last_joined_group_places_cat_like_its_twin():
+    """co-final-product-108-r4-C1-1, the end-of-text record: the last
+    group of a subshell, whose joiner is a `&` joined to `&` by a line
+    continuation, stands where the one-line twin stands it — at the move's
+    folder. Without the grouping loop's record after the last token the
+    backgrounded-move clause beside D10 drops the hop and `cat` is
+    placed at the list's own place."""
+    crossed = parse("( cd /tmp &\\\n& cat src/lib.rs )", "/base")
+    oneline = parse("( cd /tmp && cat src/lib.rs )", "/base")
+
+    def cat_where(command):
+        for segment in command.segments:
+            for sub in (segment.inner or ()):
+                if sub.program == "cat":
+                    return sub.where
+        return None
+
+    assert cat_where(oneline) == "/tmp"
+    assert cat_where(crossed) == cat_where(oneline)
+
+
 def test_minus_c_options_thread_in_order():
     """step4-rules-fix-3-C1-5: every -C is applied in order, the last one
     standing."""
