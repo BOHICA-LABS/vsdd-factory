@@ -8952,3 +8952,11 @@ co-final-product-338  own  next/tests/unit/test_co_final_product_338_round.py
 co-final-product-338  own  next/tests/unit/co_final_product_338_breaks.json
 co-final-product-338  hunk next/tests/hooks/test_fix_shell_variable_targets.py
 co-final-product-338  hunk next/tests/hooks/test_fix_session_link_attribution.py
+
+# A path line owed by co-final-product-314 (the report's fork, 2026-12-08), in add_paths.py's form: python3 -B U/.orch/add_paths.py 3 U/.orch/co-final-product-314-join/paths-owed-at-the-report.txt
+# ONE FILE STANDS OUTSIDE THE UNIT'S LINES (unit.sh scope): the page that owns the evidence record's shape gained one sentence on the failed green record's `checks` (the first pass wrote it, the second corrected its figure; the first confirmer's entry co-final-product-314-C1-3 left the page to the orchestrating session's ruling). Nobody holds the page: wave-3/paths.txt names it in no line. The line is owed if the sentence stays ((Q3) way (a) of r2/entry-r2-proposed-by-the-report.txt, the report's leaning); under way (b) the hunk goes back to the base in the pass and no line is owed.
+co-final-product-314  hunk rewrite/spec/records/evidence.md
+
+# NOT OWED TODAY: two lines that are owed ONLY IF (prop T4) of r2/entry-r2-proposed-by-the-report.txt is ruled (the further pass brings the `checks` description of the evidence record's schema level with the failed green record, in the shipped copy and in its design copy; the second pass undid that change because the files are off the unit's lines). No unit at work holds either file (wave-3/paths.txt: flags-story, co-spec-riders and co-final-product-235, all landed or stacked). In add_paths.py's form: python3 -B U/.orch/add_paths.py 3 U/.orch/co-final-product-314-join/paths-owed-only-under-prop-T4.txt
+co-final-product-314  hunk next/plugins/vsdd-factory/schemas/evidence-record.schema.json
+co-final-product-314  hunk rewrite/spec/schemas/evidence-record.schema.json
