@@ -7835,3 +7835,14 @@ co-final-product-254  hunk next/plugins/vsdd-factory/py/vsdd/state/gitrun.py
 co-final-product-253  own  rewrite/findings/outcomes/co-final-product-253*.json
 co-final-product-253  own  next/tests/unit/test_orch_762_descoped_story_in_the_list.py
 co-final-product-253  own  next/tests/unit/co_final_product_253_breaks.json
+
+# The round co-final-product-258 (2026-12-07; a last round of the close-out, cut from the stack's top): what the record left to the close-out in product files and their tests: two method texts on the path of a real ingest and of a project with flags on, the copy reader of the launch record, the lint of the test plugins, and the entries their holders have freed.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+co-final-product-258  own  rewrite/findings/outcomes/co-final-product-258*.json
+co-final-product-258  own  next/tests/unit/test_co_final_product_258_round.py
+co-final-product-258  own  next/tests/unit/co_final_product_258_breaks.json
+co-final-product-258  hunk next/tests/unit/test_fix_proof_request_effects.py
+co-final-product-258  hunk next/tests/unit/fix_proof_request_effects_breaks.json
+
+# co-final-product-219: ONE FILE THE ROUND'S SECOND PASS CHANGED OFF THE UNIT'S LINES (sh rewrite/tools/unit.sh scope co-final-product-219 names it OUTSIDE; written at 18:21 on 2026-12-07 by the fork that took the round's report). The first confirmer's entry co-final-product-219-C1-1 asked for it: the round's fix for ORCH-1187 rewrote the body of state/surveys/steps.py::run_findings, on which two rows of the landed table of co-final-product-169 were anchored (that unit is stacked and landed; holders_of.py names no other holder); the second fixer re-anchored the two rows (old and new alone; id, why and tests stand), the table holds 6 of 6 by the breaks tool, and without the change tests/lint/test_breaks_rows_stand.py is red.
+co-final-product-219  hunk next/tests/unit/co_final_product_169_breaks.json

@@ -17104,5 +17104,68 @@
   "where": "next/tests/lint/test_ci_workflow.py: the module docstring (line 7: 'required checks of the repository settings: eighteen'), the docstring of ::_expected_check_names (line 821: '3.1's eighteen names plus static, workflows and validate'), the docstring of the check-names test (line 935: 'the eighteen unit legs and the singles') and the comment (10c) (line 1221: 'the five patterns the workflow's own include rows hold')",
   "problem": "Four sentences of the landed workflow lint say counts that the workflow no longer has: since the split of 2026-12-07 (fix-hosted-17, ORCH-1256) the unit job has six unit patterns and twenty-one legs, and the page counts twenty-five check names. The lint is green in code (it reads the counts from the workflow) and untrue in words. Seen by the first fixer of fix-hosted-17, whose lines do not hold the file; named in its return and numbered by the orchestrating session at the round's taking from its journal. Not on the path of ordinary use.",
   "proposed_resolution": "Words alone, in the round that next holds next/tests/lint/test_ci_workflow.py: each of the four sentences says the count as the workflow gives it or names no number (the lint reads the number from the workflow). If that round adds --durations to the leg's pytest line (ruling (H3) of fix-hosted-17, taken back for that round), the lint's reader takes one token of the form --durations=<digits>. No assertion moves."
+ },
+ {
+  "id": "ORCH-1360",
+  "origin": "the fork of the orchestrating session that took the report of co-final-product-219 (README-report.txt in U/.orch/co-final-product-219-join/), from its own breaks in an export of the last mark (U/.check/co-final-product-219-report/out/my-breaks.txt)",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "S3"
+  ],
+  "where": "next/tests/unit/test_survey_plan_close.py (the tests of run_findings' rank) and next/tests/unit/co_final_product_219_breaks.json, guarding next/plugins/vsdd-factory/py/vsdd/state/surveys/steps.py::run_findings (`rank = (retry_number(name), step.get(\"attempt\", 0))`), on the round's last mark 382a98ebe61cba89a70a825c62d54b6e8982a396",
+  "problem": "THE ATTEMPT'S PLACE IN THE RANK WAS HELD BY NO TEST (tests alone; the remainder of co-final-product-219-C1-2, which the second confirmer confirmed for the two orders it named: the attempt put above the retry's number, and the number read as text). Laid by the report's own hand into an export of the last mark: with the attempt taken out of the rank (`rank = (retry_number(name), 0)`) the five tests of run_findings and the round's own file stay green (5 passed), because every world held attempts 1 and 2 of a name, whose record paths sort as their numbers do, so the walk's last record is the highest attempt by accident of the names. A world with attempts 9 and 10 of one step shows it: the tenth's path sorts before the ninth's. A second break of the report, `>=` to `>` in the rank's comparison, also stays green: two records of one pair tie only for a name spelled `-retry01` beside `-retry1`, which the rider of ORCH-1187 leaves as it is and no ruling orders: named, not pinned. REPAIRED BY THE REPORT'S FORK, TESTS ALONE (one test, test_run_findings_rank_the_attempt_within_one_name; one row, cfp219-attempt-out-of-the-rank; the repair's mark b121a6d45b5e08dd94a0b9759a480ecf2ce25868): red under the break by its one assertion, green unbroken, the table 9 of 9 held.",
+  "proposed_resolution": "The independent confirmation of the repair (U/.orch/co-final-product-219-join/repair/brief-for-the-independent-confirmer.txt); on CONFIRMED the row stands fixed. No further change."
+ },
+ {
+  "id": "ORCH-1361",
+  "origin": "the fork of the orchestrating session that took the report of co-final-product-219 (README-report.txt in U/.orch/co-final-product-219-join/), from the run's transcripts",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "process"
+  ],
+  "where": "the run wf_ebd6db5c-809 (task wwsvv4b9e) of the round co-final-product-219: two passes, four agents, four transcripts; the scan: U/.check/co-final-product-219-report/out/the-runs-commands-scanned.txt (the kept tools/scan_run.py of the report of co-final-product-224)",
+  "problem": "PROCESS, NO LINE OF THE PRODUCT. The run's agents gave 224 shell commands (71, 45, 43 and 65 a transcript). (1) The first fixer ran one pytest line of a whole file outside the queue (tests/unit/test_co_final_product_169_round.py in its own archive export of the base, by the worktree's interpreter directly), where the notes send every line of a file or more through rewrite/tools/test_slot.py. (2) The first fixer removed its own export of 441 MiB directly by its exact path and not through the removal queue (said in its return); the second confirmer queued its clone as the notes ask. (3) Seven waits are until-loops that read a process id from a file and ask `ps -p` for it: a read, no signal; the id can be another process by then, and the loop then waits on a stranger. NOT FOUND: a start of the real claude program, docker, tmux, a kill, a copy of a worktree, a removal fed from a pattern; every git command that writes ran in a scratch clone made with --no-hardlinks whose top level was read first.",
+  "proposed_resolution": "No change of a file by this entry. The queue rule and the removal rule stand in the notes already; the entry records that they were not kept twice."
+ },
+ {
+  "id": "ORCH-1362",
+  "origin": "the fifteenth free sweep's fifth part, at the orchestrating session's word of 18:23 on 2026-12-07: ORCH-660 (major, on the slice path; found on 2026-12-05 by the fork of the orchestrating session that read the second end of the real brownfield ingest leg rehearse-y-brown-ingest-1; whole in rewrite/findings/sources/extra-orchestrator-widen-stack.json) split by its parts, because the close-out tool takes an id once and round co-final-product-250 takes ORCH-660 for its part (4); written at 18:33 from that entry and from its three riders of U/.orch/leftovers (rider-orch-660-part-1-, -part-2-, -part-3-...); nothing was played by the sweep",
+  "severity": "major",
+  "on_slice_path": true,
+  "packages": [
+   "S3",
+   "W7"
+  ],
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/status_checks.py and next/plugins/vsdd-factory/py/vsdd/state/status_report.py (what `vsdd status` and `vsdd status --json` say while a release decision reads stale); the round's test file of fix-release-decision-ref, next/tests/unit/test_fix_release_decision_ref.py, holds the builder of a pr-mode world",
+  "problem": "PART (1) OF ORCH-660, THE STATUS (the finding's (b)): `vsdd status` and `vsdd status --json` say nothing while a release decision reads stale: it is neither a decision line nor a problem, and nothing names the ref, the commit it names or the commit that was verified. Since the round fix-release-decision-ref the staleness is real whenever it is read (the target moved after the verification) and the route names verify; a person and a driver still cannot see why. SEVERITY AND PATH AS ORCH-660's OWN (major, on the slice path), the orchestrating session's to set anew for the part.",
+  "proposed_resolution": "As the rider of part (1) asks: a release decision that reads stale is a problem line with its remedy: 'the release decision is stale: <ref> names <commit>, the cycle was verified at <digest>: run /vsdd-factory:verify' (the three values: the record's `ref`, state/digests.py::release_digest of it, the record's `digest`; in pr delivery the ref is the remote-tracking ref). Tests: a played stale decision in local and in pr delivery; a break row that drops the line. ITS ROUND: one round on the status's checks AFTER co-final-product-154 (state/status_checks.py: its third pass is at work) AND round co-final-product-144 (state/status_report.py) are stacked; a reader of what the tool tells a person and a session: a fork's report."
+ },
+ {
+  "id": "ORCH-1363",
+  "origin": "the fifteenth free sweep's fifth part, at the orchestrating session's word of 18:23 on 2026-12-07: ORCH-660 (major, on the slice path; found on 2026-12-05 by the fork of the orchestrating session that read the second end of the real brownfield ingest leg rehearse-y-brown-ingest-1; whole in rewrite/findings/sources/extra-orchestrator-widen-stack.json) split by its parts, because the close-out tool takes an id once and round co-final-product-250 takes ORCH-660 for its part (4); written at 18:33 from that entry and from its three riders of U/.orch/leftovers (rider-orch-660-part-1-, -part-2-, -part-3-...); nothing was played by the sweep",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "S3",
+   "W7"
+  ],
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/steps.py::checkpoint_answer (the frame machine composes `status` and `decisions` from what the close opened and `next` from the route)",
+  "problem": "THE REMAINDER OF PART (2) OF ORCH-660, THE ANSWER (the finding's (a)): a checkpoint's answer is composed from two readings that do not know each other: needs_human when the close opened a decision or one of the frame's kind reads open; `next` from the route. The round fix-release-decision-ref makes the verify close never open a release decision that reads stale, so the verify frame's answer no longer contradicts itself at the opening. THE GENERAL RULE IS NOT BUILT: an answer whose `next` is a workflow can still say needs_human with a decision the route does not name (any frame; a decision that goes stale between its opening and the route's read). SEVERITY PROPOSED BY THE SWEEP: minor (the one case a real leg met is closed; what is left is the general rule), the orchestrating session's to set.",
+  "proposed_resolution": "As the rider of part (2) asks: in checkpoint_answer, when route_next answers a workflow and every decision the close opened reads otherwise than open at that moment, the status is the workflow's ('done' or 'partial' by the close) and the summary says which decision was opened and how it reads; a test per frame that opens a decision at its close. ITS ROUND: one round on state/surveys/steps.py AFTER co-final-product-219 IS STACKED (it changes that file; its report is with a fork); the answer every frame's checkpoint hands a workflow script: a fork's report with every frame's answers on the base and on the mark."
+ },
+ {
+  "id": "ORCH-1364",
+  "origin": "the fifteenth free sweep's fifth part, at the orchestrating session's word of 18:23 on 2026-12-07: ORCH-660 (major, on the slice path; found on 2026-12-05 by the fork of the orchestrating session that read the second end of the real brownfield ingest leg rehearse-y-brown-ingest-1; whole in rewrite/findings/sources/extra-orchestrator-widen-stack.json) split by its parts, because the close-out tool takes an id once and round co-final-product-250 takes ORCH-660 for its part (4); written at 18:33 from that entry and from its three riders of U/.orch/leftovers (rider-orch-660-part-1-, -part-2-, -part-3-...); nothing was played by the sweep",
+  "severity": "major",
+  "on_slice_path": true,
+  "packages": [
+   "S3",
+   "W7"
+  ],
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py::review_rounds (it reads every stage `gate-r<N>` of the one verify closure), next/plugins/vsdd-factory/py/vsdd/state/verdicts.py (rounds_used against the cap of 3), next/plugins/vsdd-factory/workflows/verify.js and next/plugins/vsdd-factory/py/vsdd/state/surveys/steps.py::checkpoint_closure",
+  "problem": "PART (3) OF ORCH-660, THE LOOP AND ITS CAP (the finding's (c) and (d)): the verify loop's rounds are numbered over the whole cycle, so a second verification of the cycle begins at round 3 or 4 ('rounds used 4 of 3' in the leg) and a cycle whose target moves once after its verification has no round left, by the design's own route (commands/release.md sends a moved target back to verify). And a run on a unit that is closed already at the stored verdict's head does no work, answers 'did not converge (cap): 0 finding(s) open' and still has its checkpoint write the closure's `closed` and the decision's `opened` and `follows` again. After the round fix-release-decision-ref the second case is reached only when a person settles the release decision `revise`; the first whenever the target truly moves after a close. SEVERITY AND PATH AS ORCH-660's OWN (major, on the slice path: a target that moves after a verification is ordinary use), the orchestrating session's to set.",
+  "proposed_resolution": "THE ORCHESTRATING SESSION RULES THE FORM FIRST (the rider of part (3) says so). Its proposal: a verification after a close is a new loop: when the target's commit differs from the stored verdict's head, the verify survey starts a loop with its own rounds (the closure keeps the earlier loop's stages under their loop number, as the review steps' names already carry `l<N>`); when it equals the stored verdict's head and the unit is closed, the run does no work, writes nothing to the closure or the decision and answers in one sentence that the cycle is verified at that commit and what waits. Tests: a second verification after the target moved has three rounds; a verify run on a closed unit at the verdict's head writes no closure field and no decision field. ITS ROUND, AFTER THE RULING: one round on the release gate's round count, the verdicts and the verify script, BEHIND rounds co-final-product-249 (gates/gate_release.py), co-final-product-240 (state/verdicts.py), the round of ORCH-NNN2 (state/surveys/steps.py) and every unit at work that holds a workflow script (verify.js is stamped with the prelude); a gate's count and a frame's close: a fork's report."
  }
 ]
