@@ -46,10 +46,10 @@ jobs:
       matrix:
         os: [ubuntu-latest, macos-latest]
         python: ["3.11", "3.15"]   # the roster's floor; the newest stable CPython
-        part: [unit-1, unit-2, unit-3, unit-4, unit-5, unit-6, hooks]
+        part: [unit-1, unit-2, unit-3, unit-4, unit-5, unit-6, hooks-1, hooks-2, hooks-3, hooks-4]
         exclude:
-          # macOS runs the seven parts on the floor Python only (CI-10): a
-          # second Python there is seven more legs of about 34 to 43 minutes
+          # macOS runs the ten parts on the floor Python only (CI-10): a
+          # second Python there is ten more legs of about 34 to 43 minutes
           # (the macOS legs of check/10), and ubuntu already holds the newest
           # stable CPython.
           - os: macos-latest
@@ -74,7 +74,34 @@ jobs:
           # no part until a word is added. On the worker the two halves ran
           # 1,294 and 1,339 seconds of the part's measured time, 49.1 and
           # 50.9 per cent: the hosted 71.4 projects to about 35 and 36
-          # minutes a new macOS leg, until a hosted run measures them.
+          # minutes a new macOS leg, until a hosted run measures them. The
+          # split of the hooks part (ORCH-1634, 2026-12-08): its hosted macOS
+          # leg of run 48047563029 filled the bound of 75 minutes and was
+          # cancelled at 92 per cent, the whole part projecting to about 83
+          # minutes on that system. Four parts, the cut by the letter behind
+          # test_ and, inside the test_fix_ names, by the letter behind
+          # test_fix_: hooks-1 keeps the names before f, the test_f names
+          # with a character other than i behind test_f, the test_fi names
+          # with a character other than x behind test_fi, and the test_fix_
+          # names with a character other than s behind test_fix_; hooks-2
+          # takes test_fix_s*.py, so the part holding
+          # test_fix_session_link_attribution.py holds little else. Measured
+          # on the log of the leg's job 147412561648, read against the
+          # collection order of the tree the run built: hooks-1 about 18.8
+          # minutes of the leg (3.6 up to find_root, 5.2 for the fix_c to
+          # fix_o names, 9.9 for fix_t to fix_w, 0.1 for flags), hooks-2
+          # about 32.5 — the largest part, test_fix_session_link_attribution
+          # about 30.3 of it at about a second a case, session_hand,
+          # shell_interior_quoting, shell_variable_targets and skill_row 0.7,
+          # 0.7, 0.7 and 0.1, spike and story 0.0 — and hooks-3 22.5 for its
+          # first 3,447 of 3,817 cases; the last 370 cases of hooks-3 and all
+          # of hooks-4 come after the cancel and are not measured by this
+          # run. The parts measured end inside half the bound (37.5) on the
+          # macOS leg. A name that
+          # ends inside a cut letter — tests/hooks/test_f.py, test_fi.py,
+          # test_fix.py, or a test_fix word with no underscore such as
+          # test_fixed.py — falls in no part until a word is added, as
+          # tests/unit/test_f.py does for the unit parts.
           - part: unit-1
             tests: "tests/unit/test_[!e-z]*.py"
           - part: unit-2
@@ -87,8 +114,14 @@ jobs:
             tests: "tests/unit/test_[s-z]*.py"
           - part: unit-6
             tests: "tests/unit/test_fi*.py"
-          - part: hooks
-            tests: "tests/hooks tests/conformance tests/cross"
+          - part: hooks-1
+            tests: "tests/hooks/test_[!f-z]*.py tests/hooks/test_f[!i]*.py tests/hooks/test_fi[!x]*.py tests/hooks/test_fix_[!s]*.py"
+          - part: hooks-2
+            tests: "tests/hooks/test_fix_s*.py"
+          - part: hooks-3
+            tests: "tests/hooks/test_[g-z]*.py"
+          - part: hooks-4
+            tests: "tests/conformance tests/cross"
     steps:
       - uses: actions/checkout@v6
       - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d  # v10.4.0
