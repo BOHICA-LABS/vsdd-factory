@@ -8700,3 +8700,12 @@ co-final-product-285  hunk rewrite/spec/topics/amendments.md
 
 # The third pass of co-final-product-285 (2026-12-08, my ruling r3/ruling-r3.txt, (R1) narrowed by (N2)): the machine's built-in closure step, changed only where the entry replaced reads `reopened`. Nobody holds the file (the report's reading with U/.orch/sweeps/holders_of.py at 06:29 on 2026-12-08).
 co-final-product-285  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/steps.py
+
+# Path lines the further pass of co-final-product-304 would need, BY THE ORCHESTRATING SESSION'S CHOICES (the report's fork, 2026-12-08). NOT FOR add_paths.py AS IT STANDS: take the lines your ruling names into a file of their own.
+# under (Q1)(a): the eight rows of the write round's table, beside round co-final-product-303 (which added three other rows):
+co-final-product-304  hunk next/tests/hooks/fix_shell_variable_targets_rows.json
+# under (Q2)(b): the landed time test's bound (nobody holds the file):
+co-final-product-304  hunk next/tests/hooks/test_fix_shell_variable_targets.py
+# for (prop R4): the two case rows (nobody holds the file):
+co-final-product-304  hunk next/tests/hooks/cases/read-walls.toml
+co-final-product-304  hunk next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py
