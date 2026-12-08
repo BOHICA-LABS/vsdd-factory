@@ -1,0 +1,32 @@
+[
+ {
+  "id": "fix-hosted-17-C1-1",
+  "origin": "fix-hosted-17, confirmation",
+  "severity": "minor",
+  "where": "next/.github/workflows/ci.yml (the comment above the include rows); rewrite/spec/packaging/ci.md (the unit paragraphs); next/tests/unit/test_fix_hosted_17.py (module docstring)",
+  "problem": "THREE SENTENCES THE ROUND WROTE MISDESCRIBE ITS CUT (introduced by the fix). (1) next/.github/workflows/ci.yml, the comment above the include rows: 'unit-2 keeping the e to f names before fi'. The words tests/unit/test_f[!i]*.py keep every test_f name whose next character is not i. On the tree they expand (bash, failglob, LC_ALL=C, from next/) to 42 files, 41 test_fla*.py and 1 test_fro*.py, and every one sorts AFTER fi. (2) rewrite/spec/packaging/ci.md: 'The units still to land add files that begin with t (team) and w (workflows) to the last part and with h (hub, hand) to the third'. The round put tests/unit/test_fi*.py third in the page's own list of parts, so 'the third' there names unit-6, which takes no h file. It also put unit-6 last among the unit parts of the workflow's axis, so 'the last part' there names unit-6, which takes no t or w file. (3) The page's 'the one cut the name space allows with every pattern live' and the test docstring's 'the cut the name space allows that keeps every pattern live': other cuts with every word live exist (tests/unit/test_e*.py against tests/unit/test_f*.py; test_e*.py test_f[!l]*.py against test_fl*.py). What the round showed is narrower: a cut nearer the middle, inside test_fix_, needs bridge words that match no file today, which L2 refuses.",
+  "proposed_resolution": "(1) In next/.github/workflows/ci.yml make the comment read 'unit-2 keeping the test_e names and the test_f names whose next character is not i'. No table of breaks anchors in that comment (only ci-legs-b04 anchors in ci.yml's comments, and it uses the exclude row's). (2) In rewrite/spec/packaging/ci.md name the parts: 'to unit-5 (tests/unit/test_[s-z]*.py)' and 'to unit-3 (tests/unit/test_[g-i]*.py)'. (3) In the page and in the test's docstring write 'the cut nearest the halves that keeps every pattern live'. Checks: python3 -B rewrite/tools/spec_lint.py 0 problems; tests/lint/test_ci_legs_split.py::test_breaks_table_wellformed and tests/lint/test_breaks_rows_stand.py green; both tables of breaks held whole.",
+  "packages": ["process"],
+  "on_slice_path": false
+ },
+ {
+  "id": "fix-hosted-17-C1-2",
+  "origin": "fix-hosted-17, confirmation",
+  "severity": "minor",
+  "where": "rewrite/spec/packaging/ci.md (the table row of unit; the rule sentence 'Should a run show a leg over 30 minutes, its part splits'); next/.github/workflows/ci.yml (the comment above the exclude row)",
+  "problem": "THE MINUTES THE PAGE AND THE COMMENT EXPECT STAND BESIDE THE ROUND'S OWN FIGURES. The stale figures were there before the round, but the round's new sentences now sit next to them in the same page and the same file. (1) The page's table row of unit says 'twenty-one legs, each expected inside 30 min'. The paragraph the round added says the two new macOS legs project to about 35 and 36 minutes, and that the other macOS legs of check/10 ran 34 to 43. (2) The comment above the exclude row, which the round rewrote from six to seven, still says 'a second Python there is seven more legs of 17 to 23 minutes'. The macOS legs of check/10 ran 33.8 to 43.3 minutes, and the round projects 35 and 36. (3) The page's rule 'Should a run show a leg over 30 minutes, its part splits' is not the bar the round applied. Its ruling (H2) splits a part only when its measured time passes one and a half times the largest new part. By the page's sentence, every macOS part of check/10 would split.",
+  "proposed_resolution": "The orchestrating session rules the expectation for the macOS legs. The default is the measured one: the table row reads 'twenty-one legs; the ubuntu legs inside 30 min, the macOS legs 34 to 43 on check/10 and the two new halves projected at about 35 and 36; limit 75 (a stopgap, ORCH-325)'. The rule sentence states the bar ruled on 2026-12-07 (H2) beside the 30 minutes, or the 30-minute rule is ruled to hold and the parts over it split at the next hosted run. In next/.github/workflows/ci.yml the exclude comment reads 'seven more legs of about 34 to 43 minutes (the macOS legs of check/10)'. ci-legs-b04's old is then anchored again by its old and new alone, its id, tests and why standing. Checks: the landed table run whole by the breaks tool, 20 held; spec_lint 0 problems.",
+  "packages": ["process"],
+  "on_slice_path": false
+ },
+ {
+  "id": "fix-hosted-17-C1-3",
+  "origin": "fix-hosted-17, confirmation",
+  "severity": "minor",
+  "where": "next/tests/lint/test_ci_workflow.py (lines 7, 821, 935, 1221)",
+  "problem": "THE SPLIT MAKES FOUR SENTENCES OF THE WORKFLOW'S LINT UNTRUE IN WORDS. The fixer named them and left them by the ruling: the file is not on fix-hosted-17's lines and is byte for byte the base's, and its code stays green because it derives the counts. Line 7, 'required checks of the repository settings: eighteen'. Line 821, _expected_check_names: \"3.1's eighteen names plus static, workflows and validate\". Line 935, test_check_names: 'the eighteen unit legs and the singles'. The unit legs are twenty-one after the split. Line 1221, the (10c) comment: \"the five patterns the workflow's own include rows hold\". There are seven pattern words in six unit parts after the split, not six patterns as the fixer's account says. Also left by the ruling: _parse_pytest_line (line 373) takes no --durations token. A later round that adds one to the leg's line has to admit one token of the form --durations=<digits>.",
+  "proposed_resolution": "In next/tests/lint/test_ci_workflow.py, in the unit that next holds the file, write the four sentences without a count: 'the unit legs, the product of the matrix's axes less its exclude row' and 'the patterns the workflow's own include rows hold'. If a count is wanted, it goes into a docstring as measured, with the commit and the date. Change no assertion. Check: the file's tests green; ci-legs-b08 to b20 held.",
+  "packages": ["lint-close"],
+  "on_slice_path": false
+ }
+]

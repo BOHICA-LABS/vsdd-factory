@@ -1,0 +1,36 @@
+[
+  {
+    "id": "fix-hosted-17-b01",
+    "file": "next/.github/workflows/ci.yml",
+    "old": "            tests: \"tests/unit/test_e*.py tests/unit/test_f[!i]*.py\"",
+    "new": "            tests: \"tests/unit/test_e*.py tests/unit/test_f*.py\"",
+    "tests": [
+      "tests/unit/test_fix_hosted_17.py::test_every_test_file_is_in_exactly_one_part",
+      "tests/unit/test_fix_hosted_17.py::test_the_edge_family_of_the_cut_falls_in_one_part_each",
+      "tests/lint/test_ci_legs_split.py::test_L1_every_collected_file_in_exactly_one_part"
+    ],
+    "why": "a pattern widened up one letter: unit-2 and unit-6 both take the test_fi* files — two parts, one file, the edge family twice-covered"
+  },
+  {
+    "id": "fix-hosted-17-b02",
+    "file": "next/.github/workflows/ci.yml",
+    "old": "            tests: \"tests/unit/test_[j-r]*.py\"",
+    "new": "            tests: \"tests/unit/test_[k-r]*.py\"",
+    "tests": [
+      "tests/unit/test_fix_hosted_17.py::test_every_test_file_is_in_exactly_one_part",
+      "tests/lint/test_ci_legs_split.py::test_L1_every_collected_file_in_exactly_one_part"
+    ],
+    "why": "the letter j narrowed out of the one part that held it: every test_j*.py falls in no part, and the coverage test names it"
+  },
+  {
+    "id": "fix-hosted-17-b03",
+    "file": "next/.github/workflows/ci.yml",
+    "old": "          - os: macos-latest\n            python: \"3.15\"",
+    "new": "          - os: macos-latest\n            python: \"3.11\"",
+    "tests": [
+      "tests/unit/test_fix_hosted_17.py::test_the_legs_follow_from_the_matrix",
+      "tests/lint/test_ci_legs_split.py::test_L4_the_ruled_matrix"
+    ],
+    "why": "the exclude row moved to the floor: macOS leaves the floor Python for the newest, and the round's leg test reads which pair the row takes away"
+  }
+]

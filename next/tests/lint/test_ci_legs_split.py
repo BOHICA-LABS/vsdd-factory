@@ -22,7 +22,7 @@ round's proof that the break reddens the rule's test):
 - L6  a new file made in a scratch copy of the listing falls in exactly one
       part.
 
-No test here pins the number of the unit patterns: a fourth pattern passes
+No test here pins the number of the unit patterns: another pattern passes
 with the ranges changed and nothing else.
 """
 

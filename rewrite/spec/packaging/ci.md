@@ -15,14 +15,14 @@ plugin, the story tier at each release and weekly.
 | Job | Runner | Does | Time |
 |---|---|---|---|
 | `static` | Ubuntu | Node from `.nvmrc` (the lint suite starts it), then `uv sync --frozen` and `uv run --no-sync python tools/check.py static`; the command and what its tiers run [[packaging:check-command]] holds. | under 1 min |
-| `unit` | Ubuntu on the floor Python and newest stable CPython, macOS on the floor | six parts: five of `tests/unit/test_*.py` and `tests/hooks tests/conformance tests/cross`, each spelled with its directory under the table; a leg runs `pytest -q <the part's words>` under `failglob` and `LC_ALL=C` | eighteen legs, each expected inside 30 min, limit 75 (a stopgap, ORCH-325) |
+| `unit` | Ubuntu on the floor Python and newest stable CPython, macOS on the floor | seven parts: six of `tests/unit/test_*.py` and `tests/hooks tests/conformance tests/cross`, each spelled with its directory under the table | twenty-one legs; the ubuntu legs inside 30 min, the macOS legs 34 to 43 on check/10 and the two new halves projected at about 35 and 36; limit 75 (a stopgap, ORCH-325) |
 | `workflows` | Ubuntu, Node from `.nvmrc` | `node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs` under `failglob`: Node 24 fails on a directory argument and passes a pattern that matches nothing. | under 1 min |
 | `validate` | Ubuntu, Claude Code at the floor and at latest | the validator runs once, `claude plugin validate --strict --json plugins/vsdd-factory`, its own exit kept in a file instead of ending the job, and the roster step judges the answer's content as described below. `--profile directory` runs as a non-blocking report. | under 1 min |
 | `e2e-smoke` | Ubuntu, after the four above, only when the changed paths call for it | The smoke tier ([[packaging:tests-e2e]]). Needs the `ANTHROPIC_API_KEY` secret. On a fork, where there is no secret, it is skipped with a visible notice. In this repository a missing secret fails the job. | 5 to 10 min |
 
 The leg's command is `uv run --frozen --python <v> pytest -q <the part's words>`: frozen,
-on the leg's own interpreter. The `unit` job's pytest runs six parts (`tests/unit/test_[!e-z]*.py`, `tests/unit/test_[e-f]*.py`,
-`tests/unit/test_[g-i]*.py`, `tests/unit/test_[j-r]*.py`, `tests/unit/test_[s-z]*.py`, and
+on the leg's own interpreter. The `unit` job's pytest runs seven parts (`tests/unit/test_[!e-z]*.py`, `tests/unit/test_e*.py tests/unit/test_f[!i]*.py`,
+`tests/unit/test_fi*.py`, `tests/unit/test_[g-i]*.py`, `tests/unit/test_[j-r]*.py`, `tests/unit/test_[s-z]*.py`, and
 `tests/hooks tests/conformance tests/cross`), so the legs together run every
 directory of `testpaths` but the lint suite, and the conformance and cross tests run here. A part's words are
 testpaths directories or patterns of file names in one, never a plain file name: a new `test_*.py` under a
@@ -32,8 +32,10 @@ of `testpaths` is run by no leg until a part gains a word, and the workflow's li
 fails its leg, and `LC_ALL=C`, so a character range has the same members on every runner. A step before the
 pytest line fails the leg unless the launcher's own flags select the leg's Python. The newest stable CPython is
 written in the matrix and moved by hand; macOS runs the floor Python only, by the matrix's one exclude row.
-Should a run show a leg over 30 minutes, its part splits: one more include row, one more name in the part list
-and one changed range, nothing else. The split of 2026-12-04 (ORCH-275) answered two macOS legs over the rule's
+Should a run show a leg over 30 minutes, its part splits when its seconds pass the bar the split of
+2026-12-07 ruled, one and a half times the largest part the split lays down (read on check/10 the bar
+leaves every macOS leg of the six-part shape but unit-2's standing, over the flag and under the bar): one
+more include row, one more name in the part list and one changed range, nothing else. The split of 2026-12-04 (ORCH-275) answered two macOS legs over the rule's
 30 minutes: on the hosted runs of that day the job `unit`'s `unit-2` part (e to i then) ran 2,206 and 1,778
 seconds and its `unit-3` part (j to z) 2,202 and 2,197 seconds, of the limit of that day, 2,700, while `unit-1` and
 `hooks` stayed at 1,232 to 1,370; the cut's halves were measured on the worker, every letter's files as one
@@ -42,12 +44,23 @@ the e to i time and g to i 47, j to r 51 per cent of the j to z time and s to z 
 slower run the four new macOS legs come to about 1,160 seconds (e to f), 1,045 (g to i), 1,120 (j to r) and
 1,085 (s to z), with the first part and `hooks` at 21 to 23 minutes. No hosted run of the six-part shape has
 ended yet: those four seconds are projections from the worker's proportions, until the next hosted run's
-macOS legs measure them. The matrix grew from twelve legs to
-eighteen, macOS from four to six. The limit of 75 is the stopgap of 2026-12-04 (ORCH-325): it returns to what the six parts
-need once a hosted run has measured the six macOS legs.
+macOS legs measure them. The split of 2026-12-07 (ORCH-1256) answered the part's own leg of the
+check/10 run 47873764429: the hosted macOS leg of `unit-2` took 71.4 minutes of the 75, about twice
+every other part on that system (34 to 43), the part then holding every `test_fi*.py` — every
+`test_fix_*.py`, the fix rounds' files — of the tree. The cut stands at the letter behind `test_f`,
+the cut nearest the halves that keeps every pattern live: `unit-2` keeps `test_e*.py` and
+`test_f[!i]*.py`, the new part `unit-6` takes `test_fi*.py`, so a name with a character behind
+`test_f` falls in exactly one part. On the worker, at the stack's top, the halves ran 1,294 and
+1,339 seconds of the part's measured time, 49.1 and 50.9 per cent, whence the hosted 71.4 minutes
+project to about 35 and 36 minutes a new macOS leg, until the next hosted run measures them.
+The matrix grew from twelve legs to
+eighteen, macOS from four to six, and the split of 2026-12-07 grew it to twenty-one legs, macOS to
+seven. The limit of 75 is the stopgap of 2026-12-04 (ORCH-325): it returns to what the seven parts
+need once a hosted run has measured the seven macOS legs.
 The units still to land add files that begin with t (team) and w (workflows)
-to the last part and with h (hub, hand) to the third: the rule splits a part again when a run shows its leg over
-30 minutes.
+to unit-5 (tests/unit/test_[s-z]*.py) and with h (hub, hand) to unit-3
+(tests/unit/test_[g-i]*.py): the rule splits a part again when a run shows its leg over
+the bar.
 
 The comparison of the `validate` job runs `tests/lint/test_ci_validate.py <report> --exit <exit-file>` on what the validator says
 the plugin provides (`--json`): nothing the plugin provides is missing from the roster ([[table:roster]]);
@@ -86,7 +99,7 @@ with M5). Neither needs a secret, and each runs a directory of `tests/` that is 
 A human step at cutover: if branch protection names the old jobs as required checks, the required list must be
 changed to the check names `static`; `unit (<os>, py<v>, <part>)` for each leg of the `unit` matrix, which is each
 of its operating systems, Pythons and parts less its exclude row; `workflows`; and `validate (claude <v>)` for
-each version of the `validate` matrix — twenty-two names as the workflow stands, the count `check_names` of
+each version of the `validate` matrix — twenty-five names as the workflow stands, the count `check_names` of
 `tests/lint/test_ci_workflow.py` computes over the four jobs of the package — whose concrete values live in
 `next/.github/workflows/ci.yml` (risk 13, [[topic:risks-packaging]]).
 The job `team` adds four names to that list: `team (<leg>, py<v>)` for each leg and Python of the `team` matrix.

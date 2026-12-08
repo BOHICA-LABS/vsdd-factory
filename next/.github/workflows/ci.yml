@@ -44,11 +44,12 @@ jobs:
       matrix:
         os: [ubuntu-latest, macos-latest]
         python: ["3.11", "3.15"]   # the roster's floor; the newest stable CPython
-        part: [unit-1, unit-2, unit-3, unit-4, unit-5, hooks]
+        part: [unit-1, unit-2, unit-3, unit-4, unit-5, unit-6, hooks]
         exclude:
-          # macOS runs the six parts on the floor Python only (CI-10): a
-          # second Python there is six more legs of 17 to 23 minutes, and
-          # ubuntu already holds the newest stable CPython.
+          # macOS runs the seven parts on the floor Python only (CI-10): a
+          # second Python there is seven more legs of about 34 to 43 minutes
+          # (the macOS legs of check/10), and ubuntu already holds the newest
+          # stable CPython.
           - os: macos-latest
             python: "3.15"
         include:
@@ -58,17 +59,30 @@ jobs:
           # name, with no edit of this file. A part is a whole word list: the
           # words go on the leg's pytest line as they are written here. The
           # split of unit-2 and unit-3 (ORCH-275): the hosted macOS legs of
-          # 2026-12-04 ran e to i and j to z over 30 minutes of the 45.
+          # 2026-12-04 ran e to i and j to z over 30 minutes of the 45. The
+          # split of unit-2 (ORCH-1256, 2026-12-07): its hosted macOS leg of
+          # run 47873764429 took 71.4 minutes of the 75, about twice every
+          # other part on both systems, every test_fi*.py — every
+          # test_fix_*.py — in its words; the cut stands at the letter behind
+          # test_f, unit-2 keeping the test_e names and the test_f names whose
+          # next character is not i, the new part unit-6 taking test_fi*.py,
+          # so a name with a character behind test_f falls in exactly one
+          # part. On the worker the two halves ran
+          # 1,294 and 1,339 seconds of the part's measured time, 49.1 and
+          # 50.9 per cent: the hosted 71.4 projects to about 35 and 36
+          # minutes a new macOS leg, until a hosted run measures them.
           - part: unit-1
             tests: "tests/unit/test_[!e-z]*.py"
           - part: unit-2
-            tests: "tests/unit/test_[e-f]*.py"
+            tests: "tests/unit/test_e*.py tests/unit/test_f[!i]*.py"
           - part: unit-3
             tests: "tests/unit/test_[g-i]*.py"
           - part: unit-4
             tests: "tests/unit/test_[j-r]*.py"
           - part: unit-5
             tests: "tests/unit/test_[s-z]*.py"
+          - part: unit-6
+            tests: "tests/unit/test_fi*.py"
           - part: hooks
             tests: "tests/hooks tests/conformance tests/cross"
     steps:
