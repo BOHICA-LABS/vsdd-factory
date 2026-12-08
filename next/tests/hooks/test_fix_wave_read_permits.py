@@ -814,6 +814,65 @@ def test_the_wave_reader_directly(wrp):
     assert auto_allow._wave_believed(ctx, project, str(other_wt), str(other_wt)) is False
 
 
+def _r1_answer(wrp, text):
+    """R1's own answer for the one call of ``text`` (``{wt}`` is the probe
+    world's believed worktree), asked at the predicate: no wall is asked, so
+    the answer is the permit's alone."""
+    from vsdd.hooks.model import Ctx
+    from vsdd.rules import auto_allow
+
+    scope = "extended"
+    root = wrp["built"][scope][0]
+    marks = _marks(wrp, scope, "probe")
+    ctx = Ctx({"hook_event_name": "PreToolUse", "tool_name": "Bash",
+               "session_id": "wrp-r1-directly", "cwd": str(root),
+               "permission_mode": "default"},
+              {"VSDD_FACTORY_ROOT": str(root)}, "gate", str(root))
+    command = text.format(wt=marks["wt"])
+    calls = auto_allow.read_command(command)
+    assert calls is not None and len(calls) == 1, command
+    return auto_allow._r1_call(ctx, calls[0], set())
+
+
+def test_r1_takes_a_log_with_its_own_options_alone(wrp):
+    """R1's log shape at the predicate: ``--oneline``, ``-<digits>`` and
+    ``--format=%H`` and no operand. On a tree that holds the holdout's git
+    wall the wall refuses a log of another revision or of every ref before
+    the permit is read (the cells gl1 answer ``block`` whatever R1 says), so
+    the break ``fw-gread-log-open`` is held here, where the permit alone
+    answers."""
+    assert _r1_answer(wrp, "git -C {wt} log -1 --format=%H") is True
+    assert _r1_answer(wrp, "git -C {wt} log --oneline -5") is True
+    for text in ("git -C {wt} log -p -1 factory-artifacts",
+                 "git -C {wt} log -p --all",
+                 "git -C {wt} log -1 HEAD"):
+        assert _r1_answer(wrp, text) is False, text
+
+
+def test_r1_takes_no_revision_but_head_after_show_stat(wrp):
+    """R1's third shape at the predicate: ``show --stat HEAD`` and no other
+    revision (row 69's second term). The wall refuses a show of the state
+    branch before the permit is read (the cells gr1 answer ``block``), so the
+    break ``fw-gread-revision`` is held here, where the permit alone answers."""
+    assert _r1_answer(wrp, "git -C {wt} show --stat HEAD") is True
+    for text in ("git -C {wt} show --stat factory-artifacts",
+                 "git -C {wt} show --stat main",
+                 "git -C {wt} show --stat"):
+        assert _r1_answer(wrp, text) is False, text
+
+
+def test_r1_takes_a_call_whose_first_word_is_minus_c_alone(wrp):
+    """R1's first-word test at the predicate: the call's first word is
+    ``-C``. The wall refuses a call that names its work tree or its git
+    folder by an option before the permit is read (the cells op1, op2, ow2
+    and ow3 answer ``block``), so the break ``fw-r1-no-minus-c`` is held
+    here, where the permit alone answers."""
+    assert _r1_answer(wrp, "git -C {wt} status --short") is True
+    for text in ("git --work-tree {wt} status --short",
+                 "git --git-dir {wt} status --short"):
+        assert _r1_answer(wrp, text) is False, text
+
+
 @pytest.mark.skipif(not _HAS_TOKEN,
                     reason="on the base the look call answers none, both copies")
 def test_no_operand_the_walls_cannot_see(wrp):

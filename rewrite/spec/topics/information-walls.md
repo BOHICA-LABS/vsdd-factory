@@ -79,16 +79,26 @@ The rulings, authoritative for the roster's walls:
 - Every agent with a `read_deny` entry has only tools the runner can inspect, plus tools that cannot
   read project files; a lint test checks this against `walls.toml` (need A2).
 
+## The git wall
+
+The git wall of [[rule:read-walls]] — what a caller walled from the `holdout` class may not type,
+and what it cannot see — holds a page of its own: [[topic:git-wall]].
+
 ## Limits
 
 Stated plainly in [[topic:risks-hooks]]: the shell is not sandboxed, so the
 `Bash` checks are heuristics, and tools the runner cannot inspect are handled by keeping them off
 walled agents (need A2). A real sandbox is out of scope for 1.0.
 
-The `Bash` reading's named limits of 1.0, each a form that passes for a caller denied `holdout`
-(the process-relative one only where the judging process's descriptor is a plain file), measured
-on the shipped tree through the real hook (ORCH-30's from its filing entry, Linux having no
-`/.vol`):
+The `Bash` reading's limits of 1.0, each a form that passes for a caller denied the class the path
+holds (`holdout`, or a product class the row denies) (the process-relative one only where the
+descriptor is a plain file), measured on the tree through the real hook (ORCH-30's filing entry;
+Linux has no `/.vol`):
+
+- An import lists each file over its cap by its new path, whole, in the `[caps] waived` row of
+  `.factory/factory.toml`, which is of the `config` class: a role denied the waived file's own class
+  reads the file's name there and never its contents; the hidden scenario over its cap is listed as
+  `.factory/holdout/HS-<NNN>.md` (fix-import-unkeyed-C2-1).
 
 - A word that holds `..` after a symbolic link is classed at its lexical form, and the kernel
   resolves the link first: with a link outside the project to `.factory/holdout`,

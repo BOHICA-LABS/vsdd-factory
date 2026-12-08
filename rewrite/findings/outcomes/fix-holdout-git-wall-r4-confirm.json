@@ -1,0 +1,8 @@
+[
+  {
+    "id": "ORCH-859",
+    "outcome": "not-fixed",
+    "what_was_done": "The braces and the base columns are fixed (w03 to w60 single braces; every cell's base measured again on 9f653631 matches the base: all 3,130 cells of the table played on a clone of the base agree with their columns). Not fixed: 'every prefix cell turns when the resolver's prefix line is broken'. Measured cell by cell in a clone of the mark 28098003 with fhgw3-prefix-resolver's break (`meanings = _meanings(verb, name)` -> `meanings = (name,)`), the 240 w-cells: control 240 passed, broken 50 failed. w10, w11 and w57 turn at all four cells, w49 at its two main cells; w54 (`git -C {wt} rebase --exe='git log -p --all' HEAD~1`) and w58 (`git -C {wt} branch --set-upstream-t=factory-artifacts`) turn at none, for every cell's base is merge-guard/opaque_git (the base already blocks the form); w60 (`git -C {root} worktree add --fo {root}/.worktrees/peek`) turns at none: its main cells (base none) are refused by another rule of the wall with the resolver broken, and its implementer cells carry bash-git/family_not_granted. The row fhgw3-prefix-resolver names w49-imp, w54-imp, w58-imp and w60-imp cells at both scopes, none of which turns; the row holds by w10, w11 and w57 alone.",
+    "where": "next/tests/hooks/fix_holdout_git_wall_cases.json (w54, w58, w60); next/tests/hooks/fix_holdout_git_wall_breaks.json (fhgw3-prefix-resolver's tests)"
+  }
+]

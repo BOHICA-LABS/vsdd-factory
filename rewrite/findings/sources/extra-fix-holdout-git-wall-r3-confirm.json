@@ -1,0 +1,62 @@
+[
+  {
+    "id": "fix-holdout-git-wall-r3-C1-1",
+    "origin": "fix-holdout-git-wall-r3, confirmation",
+    "severity": "blocker",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py::_meanings, ::_means (used by ::_operands for --no-index and _CONTROL); next/tests/hooks/fix_holdout_git_wall_cases.json (r1s)",
+    "problem": "THE RESOLVER TAKES A PREFIX'S LOOSEST READING, AGAINST (R1)'S 'THE STRICTEST READING HOLDS', AND ONE COMMAND PRINTS THE SCENARIO. Caused by this round's fix. (1) `--no-index`: _operands passes a diff when any option word _means `--no-index`, so a prefix passes, but git 2.43 reads `--no-index` only whole (builtin/diff.c strcmp) and takes the prefix as another diff option. Measured through the shipped launcher in the unit's own world (build()): `git diff --no-inde factory-artifacts -- holdout/HS-001.md` and `git diff --no-ind HEAD factory-artifacts`: no decision for the implementer and the main session on the mark 3979e460 (read-walls/class_denied on since f863075a), and played by plain bash the scenario's text comes out; the same on the tree holding 19170f59. Cell r1s pins the loose reading as 'base'. No page names it. (2) The control options: _CONTROL is one list for merge, rebase, pull and cherry, and _means takes any word that is a prefix of one of its names as a control option, a whole option of the verb included (`--edit` is a prefix of `--edit-todo`): `git merge --edit --allow-unrelated-histories` and `git pull --edit --rebase` skip the upstream reader; with the state branch as the configured upstream (written by another caller or without git) no decision for the main session on the mark (since refused) and plain git prints the scenario; `git cherry --ab -v` (git's --abbrev) passes the same way (ids only). The base's merge guard stops `--qui`, `--sho` and `--co` (opaque_git).",
+    "proposed_resolution": "In gitrev: a reading that PASSES holds only for the whole name and only for the verb's own options: `--no-index` whole (no prefix); the control options per verb as git has them (merge: --abort, --continue, --quit; rebase: its seven; pull and cherry: none), whole or by a prefix only where git's own table for the verb gives no other option of that prefix, else not a control word; a prefix is read only toward a refusal (refused, revision-valued, --format). Re-rule cell r1s to refuse; cells for `git diff --no-inde factory-artifacts -- holdout/HS-001.md`, `git diff --no-ind HEAD factory-artifacts` (refuse) and `git merge --edit`, `git pull --edit --rebase` with a state upstream (refuse), for the implementer and the main session at both scopes, red first on 3979e460; a break row that gives _operands' --no-index test back its prefix reading.",
+    "packages": ["H3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-holdout-git-wall-r3-C1-2",
+    "origin": "fix-holdout-git-wall-r3, confirmation",
+    "severity": "blocker",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py::_upstream_refusal, ::_branch_config",
+    "problem": "THE UPSTREAM READER OF (R7) READS ONE FILE, BUT GIT TAKES THE UPSTREAM FROM THE CALL'S OWN -c KEYS TOO, AND FROM EVERY merge VALUE: A BARE PULL OF THE MAIN SESSION MERGES THE STATE BRANCH. Caused by this round's fix (since refused every bare upstream verb). Measured in the unit's own world with the project's main tracking a plain upstream (`git remote add origin <a clone>`, `git branch -u origin/main main`), as the main session at the project root: `git pull --rebase` no decision (as the base, the ruled pass), then `git -c branch.main.remote=. -c branch.main.merge=refs/heads/factory-artifacts pull --no-rebase --allow-unrelated-histories --no-edit`: no decision on the mark (read-walls/class_denied on since), git merges factory-artifacts into main, and `cat holdout/HS-001.md` prints the scenario. The same in a clone whose main tracks the project: `git -C <clone> -c branch.main.merge=refs/heads/factory-artifacts pull --no-rebase --allow-unrelated-histories --no-edit` and `... merge --allow-unrelated-histories --no-edit` print it. No page names it. Parts: (1) a `-c branch.<name>.merge|remote` of the call is never read; (2) the file's `merge` is multi-valued and the reader keeps the last value only, git merges every one; (3) a remote given as a path (`branch.<b>.remote = <root>/.factory`, `merge = HEAD`) passes and plain git rebases onto the state commit (precondition: a config another caller wrote); (4) a merge ref `refs/remotes/<r>/factory-artifacts` or `heads/factory-artifacts` is not read as the state branch.",
+    "proposed_resolution": "In _upstream_refusal: refuse when the call carries a `-c` key under `branch.` or `remote.` (call.config_keys), when the branch's section holds more than one `merge`, when the remote is not a plain remote name (`.` aside: a path, a URL, a word holding `/` or `:`), and when the merge ref's last part (after refs/heads/, refs/remotes/<r>/, heads/) is a state branch's name or `HEAD`; still one function over one file. Cells, red first on 3979e460, for the four parts as the main session at both scopes (the -c form at the project root with a plain upstream); a break row per part.",
+    "packages": ["H3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-holdout-git-wall-r3-C1-3",
+    "origin": "fix-holdout-git-wall-r3, confirmation",
+    "severity": "major",
+    "where": "next/tests/hooks/fix_holdout_git_wall_cases.json (s24, caller main); next/tests/hooks/test_fix_holdout_git_wall.py::test_every_cell_answers_as_ruled",
+    "problem": "THE UNIT'S OWN FILE IS RED ON THE TREE THAT HOLDS BOTH UNITS, the notes' measure (4). Laid as the archive of 3979e460's next/ with fix-shell-interior-quoting's change (3e88d490..19170f59 -- next) applied, run through the queue: tests/hooks/test_fix_shell_interior_quoting.py and tests/hooks/test_fix_holdout_git_wall.py: 2 failed, 3054 passed: test_every_cell_answers_as_ruled[core-s24-main] and [extended-s24-main] ('(git -C {wt} tag -a v9 -m \"Co-Authored-By: Claude <noreply@anthropic.com>\") for main ...: exit 2 ... [bash-git/ai_attribution_coauthor]', assert 'block' == 'none'). The cell pins the base's 'none' of another rule for an interior attribution tag that fix-shell-interior-quoting rightly refuses; the other unit's two cases pass there. Caused by this round's new cells.",
+    "proposed_resolution": "The interior cells (s20-s24) assert the git wall's own answer and no other rule's: no read-walls/class_denied where the plain twin has none, the same code where it has one (or a message without attribution text for s24, the attribution form left to the other unit's tests); measure (4) again: both files green on the laid tree.",
+    "packages": ["H3"],
+    "on_slice_path": true
+  },
+  {
+    "id": "fix-holdout-git-wall-r3-C1-4",
+    "origin": "fix-holdout-git-wall-r3, confirmation",
+    "severity": "major",
+    "where": "next/tests/hooks/walls_rule_breaks.json",
+    "problem": "A FILE OF ANOTHER UNIT CHANGED AND NOT REPORTED. walls_rule_breaks.json is fix-walls-rule's own (wave-3/paths.txt line 968), in none of this unit's lines; the round's diff rewrites all 405 lines (the JSON re-indented, the final newline dropped) and moves one row's `old` (orch52-inner-walk, to `yield from _walked(segment.inner, placed, moves, whole, depth + 1)`), a change read_walls.py::_walked's new parameter needs. The fixer's account names neither the file nor the change, and the whole-file churn will stop any other change of that table at a join.",
+    "proposed_resolution": "Put the file back to f863075a's bytes but the one `old` string of orch52-inner-walk (its indentation and final newline kept: a one-line hunk), and name it in the round's outcome as a file outside the unit's lines that the change of _walked needs, so the orchestrating session adds the path line.",
+    "packages": ["H3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-holdout-git-wall-r3-C1-5",
+    "origin": "fix-holdout-git-wall-r3, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py::_branch_config, ::_is_own_worktree, ::_mended, ::_means",
+    "problem": "CONDITIONS OF THIS ROUND WHOSE BREAK TURNS NO TEST, each broken by hand in a clone of 3979e460 and run with test_the_bare_upstream_is_read_from_the_config_file, test_the_grammar_* and the nw/a0/s2 cells (or test_the_state_s_commit_rule_needs_a_state_worktree_of_its_own and test_rules_bash_rows.py::test_other_walled): (1) `ours = name.lower() == \"branch\" and subsection == branch` made `... == \"branch\"` (every branch section read): passes (the two-section case puts the current branch last); (2) the quote strip of a value made `if False`: passes; (3) the comment strip made `value.strip()`: passes; (4) `if found is None: return None` on a header in no form git writes made `continue`: passes; (5) `_is_own_worktree`'s `os.path.samefile(root, state_dir)` dropped: passes; (6) `_mended`'s dash guard `any(word.startswith(\"-\") for word in spill)` dropped: passes. Also _means and _is_own_worktree answer a fault with False (the stash patch check and the state's-commit rule then fail open).",
+    "proposed_resolution": "In-process cases and cells: a config whose other branch section with a state merge stands after the current branch's (passes) and the current branch's state merge after another section (refused); `merge = \"refs/heads/factory-artifacts\"` and `merge = refs/heads/factory-artifacts ; note` refused; a `[branch.main]` header refused; a `.factory/.git` whose worktree root is not .factory (the rule silent); an interior commit with a dash in the spill answering as its twin; a break row for each; a fault of _means read as refusing for the stash check and of _is_own_worktree as a refusal.",
+    "packages": ["H3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-holdout-git-wall-r3-C1-6",
+    "origin": "fix-holdout-git-wall-r3, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/topics/git-wall.md (What the git wall cannot see); next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py::_worktree_of_branch",
+    "problem": "Open list for H3 (the git wall), measured on the mark 3979e460 through the shipped launcher and by plain bash; it replaces fix-holdout-git-wall-C1-3's list. Each prints the scenario and lies in a hole git-wall.md names. (1) `git -C <root>/.fac*y worktree add <scr>/peek && cat <scr>/peek/holdout/HS-001.md`: no decision for the main session on the mark, refused on since (the blanket no-revision rule (R7) narrowed); _worktree_of_branch passes where the call has no place, and git makes the new branch from the state worktree's HEAD; named: 'a -C the shell expands for a verb of (W7)'. (2) The report's G24: a remote written into .git/config without git, `git fetch o24`, then `worktree add <scr>/pk24` of the branch the same command made: no decision for the main session on the mark, refused on since; named: a configuration written into the git directory without git, a place the same command makes. (3) Measured again, unchanged against the base: V04 and V26 (`cd` by glob), D05, V07, V08 (a link), V11 (a copy), W01, W20 (a configuration written as a file), C04, H24, H25, H37 (the program word an expansion), H36 (trap), H14, H15, H51, H56-H58 (a program that runs git), D19 (`cd \"$X\"`).",
+    "proposed_resolution": "No patch: row 72's (C) after 1.0 closes the class (git asked, read-only, whether the place's HEAD and each revision lie in HEAD's own history). Until then, _worktree_of_branch with no place reads as a refusal if the orchestrating session rules the W7 -C hole closed for `worktree add`.",
+    "packages": ["H3"],
+    "on_slice_path": false
+  }
+]

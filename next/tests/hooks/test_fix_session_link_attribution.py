@@ -193,8 +193,11 @@ PASS_ROWS = [
     ("p03-a-chat-link-as-a-trailer",
      'git commit --allow-empty -m x --trailer '
      '"Refs: https://claude.ai/chat/0f1e2d3c-aaaa-bbbb-cccc-000000000000"', 0, 0),
+    # RE-RULED BY NAME with fix-holdout-git-wall (its (W8), ORCH-1536). OLD: the main
+    # session's exit 0, as on the base. NEW: 10: the git wall refuses `git notes`
+    # whole for a caller walled from the holdout; the attribution rule names nothing.
     ("p04-notes-text",
-     f'git notes add -m "Claude-Session: {LINK}"', 0, 10),
+     f'git notes add -m "Claude-Session: {LINK}"', 10, 10),
     ("p05-pull-request-body",
      'gh pr create --title "fix: x" --body "what changed\n\n'
      f'Claude-Session: {LINK}"', 0, 10),
@@ -246,7 +249,9 @@ def test_the_rows_beside_the_ruling_read_as_on_the_base(
     if caller == "main":
         assert code == main_code, verdict
         if main_code == 10:
-            assert "bash-git/rebase_trailer" in verdict, verdict
+            refused_by = ("read-walls/class_denied" if command.startswith("git notes ")
+                          else "bash-git/rebase_trailer")
+            assert refused_by in verdict, verdict
     elif impl_code == 0:
         assert code == 0, verdict
 
@@ -642,10 +647,14 @@ def test_a_notes_text_is_read_for_the_eleven_patterns_alone(tmp_path):
     """A note's text answers no session code where the session verbs do not
     reach it, as on the base (ruling 3, ORCH-759; the main session, whose
     row grants the verb): the co-author twin answers there, the session
-    line does not (w26 of the round's measure)."""
+    line does not (w26 of the round's measure). RE-RULED BY NAME with
+    fix-holdout-git-wall (ORCH-1536). OLD: exit 0. NEW: exit 10 by the git
+    wall, which refuses the call for a caller walled from the holdout
+    (read-walls/class_denied); the session code is still absent."""
     code, verdict = _judge(tmp_path, "git notes add -m $'note\\n\\nClaude-Session: "
                                     f"{LINK}'")
-    assert code == 0, verdict
+    assert code == 10, verdict
+    assert "read-walls/class_denied" in verdict, verdict
     assert NEW not in verdict, verdict
 
 

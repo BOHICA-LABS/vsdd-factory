@@ -1,0 +1,98 @@
+[
+ {
+  "id": "fix-holdout-git-wall-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "(R1): the one resolver of a long option word by prefix in hooks/gitrev.py (_meanings/_means, built on _judged_tables), used by _split, _formats, _letters and the stash, branch, tag and worktree readers; _ABBREVIATED removed. A word at three characters or more is read as each judged name it stands for, the strictest reading holding; the strictest reading of the names a prefix can mean holds; an abbreviation of an option the wall does not judge stays unjudged. _formats reads every prefix of --format at three characters or more (--f, --fo, --form), attached or with the next word. Red first: the new REFUSED rows and the two new --f chain steps answer none or pass on since. Re-ruled cells: r1n, r1o (new); the case table's n36 rides with (R5).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py; next/tests/hooks/test_fix_holdout_git_wall.py (REFUSED rows --f attached and separate, chain 'a tag of the holdout's blob' steps 2-3); next/tests/hooks/fix_holdout_git_wall_cases.json (forms r1a to r1t)"
+ },
+ {
+  "id": "ORCH-859",
+  "outcome": "fixed",
+  "what_was_done": "The class of the abbreviated long option, wider than C1-1's remainder: the same one resolver as (R1) judges --x and --x=value for every name of _REVISION_VALUED, _REFUSED_OPTIONS, --format of _FORMATTED, stash's patch options, the widening options (whose own prefix rule stays), --no-index, worktree's --force/--detach/--orphan and the control options. Cells at one letter short of whole and at a short prefix for every judged name (forms r1a to r1t, 4 callers x 2 scopes, base answers measured on the f863075a clone); a break row for the resolver (fhgw3-prefix-resolver) and one for the three-character floor (fhgw3-prefix-shortest). The plays of the entry's list: restore --sou=, restore --staged --sou= with diff --cached, grep --open-files-in-p=, for-each-ref --f=, update-index --cachei, ls-files --with-t= all refused.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py; next/tests/hooks/test_fix_holdout_git_wall.py (REFUSED rows); next/tests/hooks/fix_holdout_git_wall_cases.json"
+ },
+ {
+  "id": "ORCH-860",
+  "outcome": "fixed",
+  "what_was_done": "(R2): an unquoted *, ? or [ in a -C word is refused as an expansion for a verb of (W4) or (W5) (_glob_chdir, asked beside _unreadable_chdir); the refusal keys on the reader promising no place, so a quoted glob is a plain word. Cells for the three characters (g10, g11, g12) and the quoted form (g13, base); an in-process REFUSED row; break row fhgw3-glob-place. The cd spelled with a glob is NAMED, not closed: its example stands in the moved section's list of what the wall cannot see, beside the cd the shell expands.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py; next/tests/hooks/test_fix_holdout_git_wall.py; next/tests/hooks/fix_holdout_git_wall_cases.json; rewrite/spec/topics/git-wall.md"
+ },
+ {
+  "id": "ORCH-861",
+  "outcome": "fixed",
+  "what_was_done": "(R3): HOME and XDG_CONFIG_HOME, set before a git call or exported for the calls after it, are refused as the GIT_ names that redirect are, with the words 'HOME redirects the configuration git reads' (the _CONFIG_HOME set in gitrev.py, read in the assignment gate and in exported_names). Cells for both names and both ways of setting, for the implementer, the main session and the two callers the wall does not hold (h60 to h63, base answers measured on the f8675a clone); an in-process REFUSED row; break row fhgw3-home-config. The unit's own plays run with no GIT_CONFIG_GLOBAL in the played environment (the launcher environment of the tests sets none), in worlds under the temp root.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py; next/tests/hooks/test_fix_holdout_git_wall.py; next/tests/hooks/fix_holdout_git_wall_cases.json"
+ },
+ {
+  "id": "ORCH-862",
+  "outcome": "fixed",
+  "what_was_done": "(R4), way (a), no code: the moved section's list of what the wall cannot see names 'a configuration, a hook or an attribute file the caller writes into the git directory without git (printf ... >> .git/config && git diff HEAD~1)', with the object store, the git directory outside the walls (ORCH-730's family). One in-process pin (test_a_configuration_written_into_the_git_directory_is_not_seen) holds what the form answers today: the read of HEAD answers as on the base.",
+  "where": "rewrite/spec/topics/git-wall.md; next/tests/hooks/test_fix_holdout_git_wall.py::test_a_configuration_written_into_the_git_directory_is_not_seen"
+ },
+ {
+  "id": "ORCH-863",
+  "outcome": "fixed",
+  "what_was_done": "(R4), no code: the list of what the git wall cannot see gains the three names - the program word an expansion ($G log -p --all, $(echo git) log, git${IFS}log), a trap string beside eval, and a place the same command makes (a link, a copy) read before it stands - each once, in the words of what the code does.",
+  "where": "rewrite/spec/topics/git-wall.md"
+ },
+ {
+  "id": "fix-holdout-git-wall-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "(R4): the open list for H3 is named on the moved page with ORCH-862's and ORCH-863's names, each once, in the words of what the code does; the object-store limit and row 72's (C), after 1.0, stay written at the list's end. Nothing of it is built. The earlier list's %(contents) forms do not come back as holes: (R5) refuses the raw atoms and passes the message atoms, the hole named (branch -v prints a message already).",
+  "where": "rewrite/spec/topics/git-wall.md"
+ },
+ {
+  "id": "fix-holdout-git-wall-C2-2",
+  "outcome": "fixed",
+  "what_was_done": "(R5): _CONTENT_ATOMS refuses the atoms that print an object's bytes, raw and *raw with any : suffix (the regex %(\\s*\\*?\\s*raw(?::|\\s*\\))); the atoms that print a commit's or a tag's message pass. The case table re-ruled: n17, n18 and n19 refuse to hole, n36 refuse to base (each cell said in this file); the three commands of the entry answer as on the base and stand in the corpus of ordinary commands (git-formats-1 to -3 in next/tests/hooks/cases/ordinary-commands.toml); new cells n40 (%(raw:size) refused with the suffix) and n41 (%(*raw)); in-process PASSED rows for the three commands and for the four message-atom forms the second round refused; break row fhgw3-raw-atoms-back, which restores the round's first atom list and fails them.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py; next/tests/hooks/test_fix_holdout_git_wall.py; next/tests/hooks/fix_holdout_git_wall_cases.json; next/tests/hooks/cases/ordinary-commands.toml; rewrite/spec/topics/git-wall.md"
+ },
+ {
+  "id": "fix-holdout-git-wall-C2-3",
+  "outcome": "fixed",
+  "what_was_done": "(R6): in _branch, the source of -m/-M/-c/-C/--move/--copy is judged against the state branches (STATE_BRANCHES and their refs/heads/ spellings) and against an expansion, in place of the old HEAD-form test, so a rename of another caller's plain branch passes; in _branch and _tag an expansion is refused only from the second operand on, or in a lone operand that is one expansion whole ($X, a backtick word), which may split. The old first-operand HEAD-form test is gone. Cells: m17 (branch -m old-name new-name), m18 (tag \"v$V\"), m19 (branch \"tmp/$N\"), each as on the base; the REFUSED rows branch -m factory-artifacts peek, branch -c/-M, branch peek $X, tag -- hs factory-artifacts keep their refusals; in-process PASSED rows; break row fhgw3-lone-expansion.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py; next/tests/hooks/test_fix_holdout_git_wall.py; next/tests/hooks/fix_holdout_git_wall_cases.json"
+ },
+ {
+  "id": "ORCH-865",
+  "outcome": "fixed",
+  "what_was_done": "(R7), way (a): the reader is one small function over one file, next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py::_upstream_refusal (+ _config_text, _branch_config): bare merge, rebase, pull and cherry read the current branch's upstream from the repository's config file (branch.<name>.remote and .merge, the branch from HEAD's file; an include or includeIf is not followed and refuses), refused when the merge ref names a state branch, when the remote is '.' and the ref is not the branch HEAD names, and when either cannot be read; passed otherwise. gitfs.py untouched. worktree add <path> with no revision and no -b is refused only when the path's last part is a state branch's name or names a branch whose commit is the state's (read from the loose ref or packed-refs, _branch_commit/_worktree_of_branch); the case table's n02 re-ruled refuse to base with that ruling. fetch <remote> <a>:<b> and stash list -p stay refused; a bare show-branch keeps its own refusal. Cells: nw1 and nw2 (a plain upstream, the plainpull clone), nw3 (the otherplus clone's upstream is the state branch), nw4 (a state branch's name), a34/a35/a36/a55 unchanged (no upstream in their world, refused as unreadable); in-process test_the_bare_upstream_is_read_from_the_config_file (plain, state, none, detached, include, self-remote, two sections, quoted value); break rows fhgw3-upstream-blanket and fhgw3-worktree-any-branch.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py; next/tests/hooks/test_fix_holdout_git_wall.py; next/tests/hooks/fix_holdout_git_wall_cases.json"
+ },
+ {
+  "id": "ORCH-866",
+  "outcome": "fixed",
+  "what_was_done": "(R8), way (a): the rule 'another repository' goes (the block in _place_refusal removed); the place rules that read files stay (the state directory, the project's git directory, a worktree whose HEAD is a state branch, a place whose HEAD is the state's commit as (R15) leaves it); 'another repository whose HEAD is an earlier state commit' is named on the moved page beside the worktree of the same kind. Cells: nw5 (git -C {otherplus} log -p -2, base), with a03, a04, a05, a06, a07 still refused by the state's-commit rule their places hold; the in-process REFUSED rows for other and wtn/nested re-worded old ('another repository') to new ('state branch's commit') and the otherplus row moved to PASSED, each named old then new here. The break row fhgw-place-another-repository keeps its id with its old and new re-anchored to the state's-commit rule the ruling leaves (said in the C2-1 entry too).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py; next/tests/hooks/test_fix_holdout_git_wall.py; next/tests/hooks/fix_holdout_git_wall_cases.json; rewrite/spec/topics/git-wall.md"
+ },
+ {
+  "id": "ORCH-867",
+  "outcome": "fixed",
+  "what_was_done": "(R9): the fix line by the refusal's kind, four at most - a word in a revision's place (the line as it was, with git diff HEAD~<n>..HEAD added for a comparison with the trunk), a place, an option or a name that redirects or runs a program, a verb or a form the wall does not read. gitrev.verdict answers (why, fix) and fix_for classifies by the reason's marks; rules/read_walls.py::_git_revisions takes the pair. Every refusal's text is asserted whole in one cell of its kind: test_the_fix_line_is_by_the_refusal_s_kind asserts the four lines whole, one form each.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py; next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py; next/tests/hooks/test_fix_holdout_git_wall.py::test_the_fix_line_is_by_the_refusal_s_kind; rewrite/spec/topics/git-wall.md"
+ },
+ {
+  "id": "ORCH-868",
+  "outcome": "fixed",
+  "what_was_done": "(R10) with the rider: the Limits lead sentence of rewrite/spec/topics/information-walls.md now reads 'The `Bash` reading's limits of 1.0, each a form that passes for a caller denied the class the path holds (`holdout`, or a product class the row denies) ...'. Paid in the same paragraph by the cuts the rider asks to be named: 'named' before limits, 'judging process's' before descriptor, 'shipped' before tree, and 'from its filing entry, Linux having no' to 'filing entry; Linux has no'. No limit lost, no rule moved, no link to the importer's page.",
+  "where": "rewrite/spec/topics/information-walls.md (Limits, lead sentence)"
+ },
+ {
+  "id": "fix-holdout-git-wall-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "(R11): the cells that fail without their guards - REFUSED rows tag -ml hs factory-artifacts (the stop in _letters at a bundle's first value letter) and the PASSED rows tag -l 'v1*' 'v2*', tag -d v1 v2, tag -n hs v1, branch --list 'a*' 'b*' and branch -l 'a*' 'b*' (the listing returns of _tag and _branch); break rows fhgw3-letters-stop, fhgw3-tag-listing-return and fhgw3-branch-listing-return. _raw_rest's unreachable fallback removed and made a refusal (a raise the refusal wrapper catches). fhgw2-b-worktree-force's tests corrected to the one that fails its break (test_the_grammar_refuses_what_names_another_history, which holds the -fb row the old list named), the ruled cell git -C {root} worktree add -fb x {root}/../x standing in the in-process list. Rows whose fault this round's rulings replaced, each keeping its id, why and tests with its old and new re-anchored to the line, old row id and ruling named here: fhgw2-a-branch-copy-source (R6), fhgw2-a-branch-upstream-abbreviated (R1), fhgw2-b-worktree-force (R1's resolver reads --force), fhgw2-d-raw-words (the segment threading of (R17) and (R7)), fhgw-w6-attached-value (R1's meanings), fhgw-place-another-repository (R8 removed the other-repository rule; the row re-read to the state's-commit rule of R15).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py; next/tests/hooks/test_fix_holdout_git_wall.py; next/tests/hooks/fix_holdout_git_wall_breaks.json"
+ },
+ {
+  "id": "ORCH-869",
+  "outcome": "fixed",
+  "what_was_done": "(R14): test_walls_read_corpus.py::test_corpus_passes takes its known read-walls pairs from the corpus's own [[corpus_block]] rows (rules-order-1, -2, -6, -24, class_denied as every caller of the corpus) beside the pairs it names itself, so the two tests of test_fix_hosted_7_tables.py that run it are green unedited; no other assertion of it moved. test_fix_hosted_8.py::test_a_rebase_that_names_no_ai_passes keeps its claim and holds the moved pair, named old then new: on the base the three rebase texts (merge-flag, bare, flag-never-read) passed, under (R7) the named upstream is still refused - the texts are asked of the whole registry for the main session, expect exit 10, hold read-walls/class_denied and no attribution code; no text dropped. (R17): the git wall answers a form inside a subshell, a group or a command substitution exactly as its plain twin - the reader peels the interior's quoting before its parse, the peel cuts a free-text value's words apart, and its mark is a redirect with no target, which no command the shell would run holds; _mended folds the value's words back into one value (the repair in gitrev.py, shell.py untouched). Cells s20 to s24 for the three interior forms beside their plain twins, a tag with a message, a commit with a message and a log of HEAD, for a walled and an unwalled caller (base answers measured on the f8675a clone); in-process test_a_form_inside_a_subshell_answers_as_its_plain_twin; break row fhgw3-mend-interior. The landed tests the wall turns, named old then new: test_corpus_passes (known pairs extended), test_a_rebase_that_names_no_ai_passes (side moved), and the seven this round's order names are green - the corpus test and its two runners, the three rebase cases and test_other_walled. Mechanism, refined over the pass: the depth-threaded walk of rules/read_walls.py (a fifth yield, the interior's depth) hands each inner segment to gitrev.interior_mended, which folds the free-text value the reader's peel cut apart - by the empty-target-redirect mark, and, for a tag whose name already stands before the value, for the mark-less two-word message - so the interior answers as its plain twin and no trailing operand is swallowed.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py; next/tests/hooks/test_walls_read_corpus.py; next/tests/hooks/test_fix_hosted_8.py; next/tests/hooks/test_fix_holdout_git_wall.py; next/tests/hooks/fix_holdout_git_wall_cases.json"
+ },
+ {
+  "id": "ORCH-870",
+  "outcome": "fixed",
+  "what_was_done": "(R15): the place rule 'a place whose HEAD is the state branch's commit' holds only when the state directory is a worktree of its own - its own .git stands (os.path.lexists) and the worktree root gitfs finds for it is the state directory itself (gitfs.worktree_root, samefile); where .factory is a plain folder there is no state commit to compare and the rule is silent (_is_own_worktree in gitrev.py; gitfs.py read and not edited). In-process test_the_state_s_commit_rule_needs_a_state_worktree_of_its_own holds both sides; tests/hooks/test_rules_bash_rows.py::test_other_walled joins the round's line and is green unedited; break row fhgw3-state-plain-folder, whose break turns that landed test too. The case table's world mounts the state branch, so the plain-folder world is pinned in process and by the landed test, not in a table cell.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py; next/tests/hooks/test_fix_holdout_git_wall.py; next/tests/hooks/fix_holdout_git_wall_breaks.json"
+ }
+]

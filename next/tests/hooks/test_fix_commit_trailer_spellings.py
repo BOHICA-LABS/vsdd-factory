@@ -21,6 +21,8 @@ a story project the builders of the tests make.
 
 from __future__ import annotations
 
+import re
+
 import pytest
 
 from tests.hooks import rule_projects
@@ -53,6 +55,12 @@ def _judge(tmp_path, command: str, config: str = "", agent: str = "main",
     code, out, err = run_hook(payload, "gate", env=base_env(project.root))
     # a block lands on the runner's stderr, an advice on its stdout
     return code, err + out
+
+
+def _blocks(verdict: str) -> list[str]:
+    """The rule and code of every block a verdict text holds, in its order."""
+    return re.findall(
+        r"^vsdd-factory blocked this Bash call\. \[(\S+) \S+\]$", verdict, re.M)
 
 
 # --- the resolved keys: git's other spellings answer as the colon form ------
@@ -453,25 +461,46 @@ def test_a_config_env_set_is_unread(tmp_path):
     """A set given by ``--config-env`` is not read: the pair names an
     environment variable that holds the set, and the variable's value is not
     the value of the call's option (the finding
-    co-final-product-256-C1-2, parts 1 and 5). The value passes as it passes
-    with no set at all."""
+    co-final-product-256-C1-2, parts 1 and 5). The attribution check has no
+    word on the value, as it has none with no set at all. The call itself is
+    refused for the main session by the holdout's git wall, to which
+    ``--config-env`` redirects what git reads (ORCH-697, the round
+    fix-holdout-git-wall, its form (W2)): the wall's block is the verdict's
+    only block, the verdict holds no code of the check, and a set read from
+    the pair would put the check's block beside it."""
     code, verdict = _judge(
         tmp_path, 'git --config-env trailer.separators=SEPS commit '
                   '--allow-empty -m x --trailer "Co-authored-bySClaude '
                   '<c@example.com>"')
-    assert code == 0, verdict
+    assert code == 10, verdict
+    assert _blocks(verdict) == ["read-walls/class_denied"], verdict
+    assert "ai_attribution_" not in verdict, verdict
+    assert ("Why: --config-env redirects what git reads: a revision can name "
+            "the state branch, which holds the holdout class; the main caller "
+            "may not read it.\n") in verdict, verdict
 
 
 def test_a_dash_c_after_the_verb_is_not_read(tmp_path):
     """A ``-c`` after the verb is the verb's own option (commit's
     ``--reedit-message``), never the carrier of a separator set: the walk of
     the call's own options reads the globals alone (the finding
-    co-final-product-256-C1-2, parts 2 and 5)."""
+    co-final-product-256-C1-2, parts 2 and 5). The attribution check has no
+    word on the value. The call itself is refused for the main session by the
+    holdout's git wall, to which the value of commit's ``-c`` is a revision
+    that is no HEAD form (ORCH-697, the round fix-holdout-git-wall, its form
+    (W6)): the wall's block is the verdict's only block, the verdict holds
+    no code of the check, and a set read from the verb's option would put
+    the check's block beside it."""
     code, verdict = _judge(
         tmp_path, 'git commit -c trailer.separators=:# --allow-empty -m x '
                   '--trailer "Co-authored-by#Claude <c@example.com> '
                   '(p: day 2)"')
-    assert code == 0, verdict
+    assert code == 10, verdict
+    assert _blocks(verdict) == ["read-walls/class_denied"], verdict
+    assert "ai_attribution_" not in verdict, verdict
+    assert ("Why: `trailer.separators=:#` names a revision other than HEAD: "
+            "a revision can name the state branch, which holds the holdout "
+            "class; the main caller may not read it.\n") in verdict, verdict
 
 
 @pytest.mark.parametrize("caller", ["main", "vsdd-factory:implementer"])

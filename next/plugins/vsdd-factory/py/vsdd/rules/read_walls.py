@@ -1213,6 +1213,83 @@ def _same_or_below(inner: Path, outer: Path) -> bool:
 # --- Bash (5.4 S1) -----------------------------------------------------------------
 
 
+def _git_revisions(ctx, row, segment, candidates, unplaced, whole) -> Block | None:
+    """ORCH-697, row 72 (B): for a caller walled from the holdout (the joined
+    list of :func:`_deny_list`), a git call that names a revision other than a
+    HEAD form, widens to every branch, reads objects by id or brings another
+    history in is refused ([[topic:git-wall]], the wall's own page): the
+    state branch tracks the holdout, and the walls judge paths, never what a
+    revision prints. The grammar is :mod:`vsdd.hooks.gitrev`; every other
+    caller is not judged here. Where the shell reader arms its second reading
+    (the command as typed, the fourth round's (F1)), the wall judges that
+    reading's git calls alone; where it arms none, it judges today's, as now.
+    Whichever reading the wall judges, a git call that stands in a
+    construction the judged reading cannot read — an interior that is opaque
+    with no inner whose words hold git anywhere, and a function definition
+    whose words hold git — is refused as unread (the fifth round's (G1) and
+    (G2), fix-holdout-git-wall-r4-C1-1, r4-C1-2)."""
+    if "holdout" not in _deny_list(ctx, row):
+        return None
+    from ..hooks import gitcmd, gitrev
+
+    command = ctx.command
+    second = shell.second_reading(command) if command is not None else None
+    if second is not None and not any(one is segment for one in shell.walk(second)):
+        return None
+    project = ctx.project
+    root = _project_root(ctx)
+    state = getattr(project, "state_dir", None) if project is not None else None
+    try:
+        from ..hub import is_hub
+
+        hub = project is not None and is_hub(ctx.config)
+    except Exception:
+        hub = False
+    exported = gitrev.exported_names(command.segments if command is not None else ())
+    call = gitcmd.read(segment)
+    # (G2): the command defines a function whose words hold git, and the keyword is used or
+    # a redirecting name is assigned — the body's placements no reading follows, so the
+    # command's git calls are refused as unread (the fifth round's closed rule); a definition
+    # segment of its own is refused with the keyword's words, its body's call hiding in it
+    condemned = gitrev.function_rule(command) if command is not None else None
+    if condemned is not None and (call is not None
+                                  or getattr(segment, "program", "") == "function"):
+        return _block(
+            "class_denied",
+            f"{condemned}: a revision can name the state branch, which holds the holdout "
+            f"class; the {row.name} caller may not read it.",
+            gitrev.fix_for(condemned),
+        )
+    if call is None:
+        why = gitrev.unread_interior(segment)
+        if why is None:
+            return None
+        return _block(
+            "class_denied",
+            f"{why}: a revision can name the state branch, which holds the holdout "
+            f"class; the {row.name} caller may not read it.",
+            gitrev.fix_for(why),
+        )
+    why, fix = gitrev.verdict(
+        call,
+        segment,
+        gitrev.call_places(segment, call, candidates, unplaced, whole),
+        state_dir=str(state) if state is not None else None,
+        project_root=str(root) if root is not None else None,
+        exported=exported,
+        hub=hub,
+        enclosed=gitrev.enclosed_names(command.segments if command is not None else (), segment),
+    )
+    if why is None:
+        return None
+    return _block(
+        "class_denied",
+        f"{why}: a revision can name the state branch, which holds the holdout "
+        f"class; the {row.name} caller may not read it.",
+        fix,
+    )
+
+
 def _bash(ctx, row) -> Block | None:
     command = ctx.command
     if command is None:
@@ -1249,6 +1326,9 @@ def _bash(ctx, row) -> Block | None:
         # the recursive roots at each candidate by the judgment a placed
         # segment gets there (an absolute operand is judged once, as
         # absolute); a denial at any candidate refuses.
+        block = _git_revisions(ctx, row, segment, candidates, unplaced, whole)
+        if block is not None:
+            return block
         placements = candidates if unplaced else (segment.where,)
         walk_excludes = _walk_reads_excludes(segment)
         for where in placements:
@@ -1343,7 +1423,9 @@ def _walked(segments, placed=(), moves=(), whole=True):
     candidates are whole (R2): a move since the last placement whose target
     is not a literal — a substitution, a variable — leaves them wanting. An
     inner level is judged with the state its parent left, which is where the
-    parse read it."""
+    parse read it. (The depth the third round carried for the interior mender
+    went out again with the mender, the fourth round's (F1): the wall reads
+    the shell reader's second reading where it is armed, and no deeper state.)"""
     placed = list(placed)
     moves = list(moves)
     for segment in segments:

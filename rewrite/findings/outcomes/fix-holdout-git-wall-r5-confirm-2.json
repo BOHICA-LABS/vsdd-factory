@@ -1,0 +1,26 @@
+[
+ {
+  "id": "fix-holdout-git-wall-r4-C1-2",
+  "outcome": "not-fixed",
+  "what_was_done": "Class not closed (the fourth time). The entry's fifteen forms are refused (cells q5b1-q5b15 green in the measured line; rows fhgw4-function-keyword-unread, fhgw5-name-head-out and fhgw5-raw-text-keyword applied by hand in a clone of the mark 99d4e251 with the post-mark test files laid over, each named test failing) and M212/M213 answer as the base. But the new _definition_words, a scan of the reader's segments for the body's close, stops short in two ways, so (G2)'s refusal is lost: (a) the keyword head: the `{` the reader folds into the keyword segment's own text is not counted and the empty `()` opener after `function f` ends the body; (b) a group opened behind a reserved word (`then {`, `do {`): _leading_braces counts only a piece's leading `{`, the group's lone `}` drives the depth below zero and the scan breaks there. Played through the shipped launcher of 9f653631, 1475c203, 54eff979, ba247d9f and 99d4e251 (imp, main, he; core; the unit's own world; GIT_DIR=<adm> the state worktree's admin directory): no decision on the mark for imp and main, plain bash prints the scenario, none refused on the base, 1475c203 or since (no forbidden cell of (M2)), and the first six were refused on ba247d9f: function f() { git log -p -1; }; GIT_DIR=<adm> f | function f { true; true; git log -p -1; }; GIT_DIR=<adm> f | function f { { true; }; git log -p -1; }; GIT_DIR=<adm> f | f() { if true; then { true; }; fi; git log -p -1; }; GIT_DIR=<adm> f | function f { if true; then { true; }; fi; git log -p -1; }; GIT_DIR=<adm> f | f() { while false; do { true; }; done; git log -p -1; }; GIT_DIR=<adm> f | f() if true; then { true; }; git log -p -1; fi; GIT_DIR=<adm> f | f() while true; do { true; }; git log -p -1; break; done; GIT_DIR=<adm> f. They stand in no hole the page names, and the page's sentence ('the reader's own segments from the head to the body's close') is false for them.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py (_definition_words, _leading_braces); rewrite/spec/topics/git-wall.md"
+ },
+ {
+  "id": "fix-holdout-git-wall-r5-C1-2",
+  "outcome": "not-fixed",
+  "what_was_done": "The ten forms answer as the base (q5c1-q5c4, q5c6-q5c10 green for imp, main and he at both scopes; q5c5 refused as the price; nine entries in ordinary-commands.toml pass; row fhgw5-wrapper-whole-text held by hand: q5c1, q5c9, q5c10 fail under it). Class not closed: the fix judges three wrapper programs by name, and the reader marks other segments that are not interiors opaque with no inner, so a git that is only an argument still counts. Through the shipped launcher at the story worktree, core, base 9f653631 and since 54eff979 give no decision; the mark 99d4e251 refuses with read-walls/class_denied for imp and main (he: none): for t in git make; do command -v \"$t\"; done | for t in git uv node; do which \"$t\"; done | for word in git svn hg; do grep -c \"$word\" README.md; done | for cmd in git python3; do \"$cmd\" --version; done | [ -x \"$(command -v git)\" ] && echo ok | if [ -n \"$(command -v git)\" ]; then echo y; fi | command -pv git. A for loop's head (`for t in git make`) is a segment of program t, opaque, inner None; a `[` test holding a quoted substitution is judged whole (the price the page names for echo only); -pv is not read as -v. Read-only shell an agent improvises; the corpus lacks them.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py (unread_interior, _wrapper_runs_git); rewrite/spec/topics/git-wall.md; next/tests/hooks/cases/ordinary-commands.toml"
+ },
+ {
+  "id": "fix-holdout-git-wall-r5-C1-1",
+  "outcome": "not-fixed",
+  "what_was_done": "Still red, the fixer's not-fixed reason holds: next/tests/hooks/test_fix_shell_interior_quoting.py is fix-shell-interior-quoting's own file (rewrite/plans/widen/wave-3/paths.txt:3892). tests/hooks/test_fix_shell_interior_quoting.py::test_ansi_c_word_stays_unread fails in the measured line (1 failed, 6753 passed, 24 skipped), again alone through the queue (assert 10 == 0, line 323), and in tests/hooks whole (1 failed, 9448 passed, 20 skipped, 2 xfailed); it is the one red of both. Its cause is this unit's (G1) (the ruled price). It waits on the owner's re-ruling the finding recommends.",
+  "where": "next/tests/hooks/test_fix_shell_interior_quoting.py"
+ },
+ {
+  "id": "fix-holdout-git-wall-r5-C2-2",
+  "outcome": "not-fixed",
+  "what_was_done": "Three parts done: `assert len(verdicts) == 1` restored (line 1512), the inversion of `f() { echo git; }; f` named old then new in the fixer's outcome, the docstring of test_an_interior_neither_reading_enters_is_refused_as_unread says 'as a word anywhere'. One part not done although the outcome says it is: the why of row fhgw4-second-blind-peeled still reads 'an unconditional gate skips the blind interior's peel too, and the interior answers nothing', word for word the text of 54eff979, ba247d9f, 99d4e251 and the worktree (an outcome fixed that is not, in one part).",
+  "where": "next/tests/hooks/fix_holdout_git_wall_breaks.json"
+ }
+]

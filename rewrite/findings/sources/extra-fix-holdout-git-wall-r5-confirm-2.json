@@ -1,0 +1,32 @@
+[
+ {
+  "id": "fix-holdout-git-wall-r5-C2-3",
+  "origin": "fix-holdout-git-wall-r5, confirmation",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py (_wrapper_runs_git); rewrite/spec/topics/git-wall.md",
+  "problem": "New, caused by r5-C1-2's fix; off the path of ordinary use. The wrapper judgment reads less than the page says. (a) xargs: 'the first non-option word' is taken after dropping every word that starts with '-', so an option's separate value is read as the command: printf 'factory-artifacts\\n' | xargs -n 1 git log -p -1 | echo factory-artifacts | xargs -I {} git log -p -1 {} | echo factory-artifacts | xargs -L 1 git log -p -1 | echo factory-artifacts | xargs -P 2 -n 1 git log -p -1 | xargs -a /dev/null git log -p -1 factory-artifacts | xargs -n 1 git log -p -1 <<< factory-artifacts. (b) xargs's words are not read as a command, while eval's string is: echo factory-artifacts | xargs env git log -p -1 | echo x | xargs sh -c 'git log -p -1 factory-artifacts' | echo x | xargs -I{} sh -c 'git log -p -1 factory-artifacts'. (c) eval's nesting bound answers 'runs no git': eval eval eval git log -p -1 factory-artifacts | echo factory-artifacts | eval 'xargs -n 1 git log -p -1'. Through the shipped launcher (imp, main, he; core; story worktree): every one gives no decision on 99d4e251 and was refused on ba247d9f; none is refused on 9f653631, 1475c203 or 54eff979 (no forbidden cell of (M2)); plain bash prints the scenario in each. The page says 'for xargs the first non-option word is the command it runs' and 'eval's string is read as an interior', and keeps the hole '`xargs git ...` and `eval \"git ...\"`' beside it.",
+  "proposed_resolution": "In gitrev._wrapper_runs_git: read xargs's own options with their values (separate value: -a, -d, -E, -I, -L, -n, -P, -s and --arg-file, --delimiter, --eof, --replace, --max-lines, --max-args, --max-procs, --max-chars, --process-slot-var; -e, -i, -l take theirs attached), then read the remaining words as a command through the reader as eval's string is read (shell.parse, shell.walk, the reader's wrappers and sh -c interiors seen); at the nesting bound answer True (the string could not be read). The orchestrating session rules whether the page's hole sentence for xargs and eval stays. Tests: cells for the eleven forms for imp, main and he at both scopes, base measured on 9f653631, red first on 99d4e251; break rows: the xargs option-value table out, the bound's answer back to False, xargs's words read by their first word only.",
+  "packages": ["H3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "fix-holdout-git-wall-r5-C2-4",
+  "origin": "fix-holdout-git-wall-r5, confirmation",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py; next/tests/hooks/test_fix_holdout_git_wall.py; next/tests/hooks/fix_holdout_git_wall_breaks.json",
+  "problem": "New conditions of this pass whose break turns no test; off the path. Each break applied in a clone of the mark 99d4e251 with the post-mark test files laid over, run through the queue. (a) _wrapper_runs_git and unread_interior: the xargs leg (return False in its place), the eval leg for a git program, the eval leg for a program-'' segment's text, the nested-wrapper recursion, the fault answer True, the command leg, and unread_interior's `not _substitution_in(text)`: each alone over the selection (651 passed), all seven together over test_fix_holdout_git_wall.py, test_ordinary_commands.py, test_merge_guard.py and test_walls_read_rule.py (3,820 passed, 10 skipped). No cell asserts a refusal of xargs or eval running git whose base is not already a block (z10, z11 are base blocks). (b) _definition_words, _name_head, _empty_opener, _walked_depths: the lone-`}` close, the fi/done/esac terminator, the skip of a segment's inner pieces, the (...) body branch, _name_head's args/assignments exclusion and _empty_opener's empty-text test (six together over test_fix_holdout_git_wall.py whole and test_ordinary_commands.py: 3,717 passed), and the walk into a segment's inner (3,717 passed): no cell defines a function at depth. (c) _walked_depths swallows a fault and returns the walk so far: a command whose first segment's inner attribute raises makes function_rule answer None (measured in process), against its docstring 'a fault is the unread refusal'. (d) _GIT_WORD's new leading < and >: out, the selection passes (651); it only makes a redirection target named git (`echo x >git`) a word.",
+  "proposed_resolution": "Give each condition a test that fails on its break, or remove it: cells ruled refuse for xargs and eval running git with a base of none (echo factory-artifacts | xargs -n1 git log -p -1, eval 'git log -p -1 factory-artifacts', eval eval git log -p -1 factory-artifacts) and for a wrapper text with a substitution; cells for a definition at depth and for the close, terminator and inner-skip legs (measured, base on 9f653631); remove the command leg and the (...) branch if no form reaches them; make _walked_depths fail closed (re-raise into function_rule's handler) with a test that hands it a segment whose inner raises; drop the leading < > of _GIT_WORD or test it. A break row for each kept condition.",
+  "packages": ["H3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "fix-holdout-git-wall-r5-C2-5",
+  "origin": "fix-holdout-git-wall-r5, confirmation",
+  "severity": "minor",
+  "where": "next/tests/hooks/test_doctor_hooks.py",
+  "problem": "Not this unit's file and not caused by its change. tests/hooks/test_doctor_hooks.py starts `claude --version` from the PATH it inherits, 14 times a run: with refusing stand-ins named claude and claude-code first on the PATH, the stand-ins logged 14 calls during tests/hooks whole and 14 more when the file ran alone through the queue (9 passed). Outside the queue's cover it would start the person's real claude program (ORCH-417's class: a test gives its own stand-in on every call).",
+  "proposed_resolution": "The tests of the doctor's hooks check give the doctor a stand-in for claude on every call (a PATH whose claude is a script of the tree that answers a fixed version), never the inherited PATH; a test asserts the stand-in was the one asked. The test file's lines are co-load-tests' and co-tests-late-a's (rewrite/plans/widen/wave-3/paths.txt:1249, 2374).",
+  "packages": ["H9"],
+  "on_slice_path": false
+ }
+]

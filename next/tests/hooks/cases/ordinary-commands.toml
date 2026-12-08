@@ -1175,6 +1175,38 @@ command = "git reset --hard $(git rev-parse HEAD~1)"
 where = "worktree"
 caller = "vsdd-factory:implementer"
 
+# ORCH-697, row 72 (B), the ruling of the orchestrating session (by the letter
+# of (B): a configured branch name is a revision other than HEAD): for a
+# caller walled from the holdout the read walls refuse a git call that names a
+# revision other than a HEAD form. Each entry below names the integration
+# branch through `git merge-base HEAD develop`, a call judged as a segment of
+# its own, so the implementer's form stands refused by the read walls' git wall
+# ([[topic:information-walls]]); `git log -<n>` and `git diff HEAD~<n>` are the
+# HEAD forms that pass it.
+[[corpus_block]]
+rule = "read-walls"
+name = "rules-order-1"
+code = "class_denied"
+reason = "the substitution's own call names develop, a revision other than a HEAD form, which the git wall refuses for a caller walled from the holdout (ORCH-697)"
+
+[[corpus_block]]
+rule = "read-walls"
+name = "rules-order-2"
+code = "class_denied"
+reason = "the substitution's own call names develop, a revision other than a HEAD form, which the git wall refuses for a caller walled from the holdout (ORCH-697)"
+
+[[corpus_block]]
+rule = "read-walls"
+name = "rules-order-6"
+code = "class_denied"
+reason = "the substitution's own call names develop, a revision other than a HEAD form, which the git wall refuses for a caller walled from the holdout (ORCH-697)"
+
+[[corpus_block]]
+rule = "read-walls"
+name = "rules-order-24"
+code = "class_denied"
+reason = "the substitution's own call names develop, a revision other than a HEAD form, which the git wall refuses for a caller walled from the holdout (ORCH-697)"
+
 # WR-rules-order-C2-2: a rebase under way is continued or aborted on the
 # branch the rebase state of the git directory the place belongs to names.
 # The control-option rows live in test_merge_guard.py
@@ -2302,3 +2334,84 @@ name = "team-handoff-1"
 command = "vsdd claim release story.S-1.01"
 where = "root"
 caller = ""
+
+# fix-holdout-git-wall-C2-2, (R5): the atoms that print a commit's or a tag's
+# message pass the read walls' git wall, as `branch -v` prints one already;
+# the ordinary listing formats stand in the corpus as the read-only commands
+# an agent improvises.
+[[entry]]
+name = "git-formats-1"
+command = "git for-each-ref --sort=-committerdate --format='%(refname:short) %(subject)' refs/heads"
+where = "worktree"
+caller = ""
+
+[[entry]]
+name = "git-formats-2"
+command = "git branch --format='%(refname:short) %(contents:subject)'"
+where = "worktree"
+caller = ""
+
+[[entry]]
+name = "git-formats-3"
+command = "git tag -l --format='%(refname:short) %(subject)'"
+where = "worktree"
+caller = ""
+
+# --- the git wall's wrappers (fix-holdout-git-wall-r5-C1-2): the wall judges the command a
+# wrapper runs, git as its first word after the wrapper's own options and assignments, so a
+# git that is only the wrapped command's argument is no git call and the forms pass for a
+# walled caller. command -v and -V run nothing; xargs's first non-option word is the command
+# it runs; eval's string is read as an interior.
+[[entry]]
+name = "git-wall-wrapper-1"
+command = "command -v git"
+where = "worktree"
+caller = "vsdd-factory:implementer"
+
+[[entry]]
+name = "git-wall-wrapper-2"
+command = "command -V git"
+where = "worktree"
+caller = "vsdd-factory:implementer"
+
+[[entry]]
+name = "git-wall-wrapper-3"
+command = "command -v git >/dev/null && echo yes"
+where = "worktree"
+caller = "vsdd-factory:implementer"
+
+[[entry]]
+name = "git-wall-wrapper-4"
+command = "if command -v git >/dev/null 2>&1; then echo ok; fi"
+where = "worktree"
+caller = "vsdd-factory:implementer"
+
+[[entry]]
+name = "git-wall-wrapper-5"
+command = "git -C '{wt}' status && command -v git"
+where = "worktree"
+caller = "vsdd-factory:implementer"
+
+[[entry]]
+name = "git-wall-wrapper-6"
+command = "find '{wt}' -name '*.py' | xargs grep -l git"
+where = "worktree"
+caller = "vsdd-factory:implementer"
+
+[[entry]]
+name = "git-wall-wrapper-7"
+command = "find '{wt}' -name '*.md' -print0 | xargs -0 grep -n 'git'"
+where = "worktree"
+caller = "vsdd-factory:implementer"
+
+[[entry]]
+name = "git-wall-wrapper-8"
+command = "ls '{wt}' | xargs -n1 echo git"
+where = "worktree"
+caller = "vsdd-factory:implementer"
+
+[[entry]]
+name = "git-wall-wrapper-9"
+command = "eval \"echo git\""
+where = "worktree"
+caller = "vsdd-factory:implementer"

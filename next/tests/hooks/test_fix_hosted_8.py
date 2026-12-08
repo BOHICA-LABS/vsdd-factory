@@ -269,10 +269,17 @@ def test_the_ai_trailer_answers_both_codes(tmp_path):
     pytest.param(f'git rebase -m "{_COAUTHOR}"', id="flag-never-read"),
 ])
 def test_a_rebase_that_names_no_ai_passes(tmp_path, command):
-    """A rebase that carries no ``--trailer`` passes as before, and a
-    rebase's ``-m`` is never read as a message (fix-hosted-8-C1-1)."""
+    """A rebase that carries no ``--trailer`` holds no attribution code, and
+    a rebase's ``-m`` is never read as a message (fix-hosted-8-C1-1). The
+    read walls' git wall refuses a rebase onto the named branch — the ruled
+    cost of the holdout's wall, the pair moved to the refused side by
+    (R14) of the round fix-holdout-git-wall-r3 (ORCH-869), where the ruling
+    (R7) leaves a named upstream refused — and no attribution pattern
+    answers here."""
     code, verdict = _judge(tmp_path, command)
-    assert code == 0, verdict
+    assert code == 10, verdict
+    assert "read-walls/class_denied" in verdict, verdict
+    assert "ai_attribution" not in verdict, verdict
 
 
 def test_the_continue_under_way_stays_the_merge_guards(tmp_path):

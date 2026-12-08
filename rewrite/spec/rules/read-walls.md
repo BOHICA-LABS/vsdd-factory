@@ -76,7 +76,8 @@ How "the paths the call would read" is found:
   written out, a `vsdd` read command and, for a row denied product code, a recursive search
   (`grep -r`, `rg`, `find`, `ls -R`, `du`, `tree`) from above it. What reaches the path another way
   passes: a variable, a substitution, a script, `git show` of the state branch and, for other rows,
-  a recursive search from above the state directory. For every row a recursive search rooted in the
+  a recursive search from above the state directory; for a row denied `holdout`: [[topic:git-wall]].
+  For every row a recursive search rooted in the
   state directory or below, or at or below a kept worktree's parent, above a denied class
   with globs, is `ancestor_search`, the directory below named; a search the reader places
   nowhere is judged at its candidate placements, every directory the command has been placed
@@ -96,10 +97,9 @@ How "the paths the call would read" is found:
   scenario's included." The grammar reads, per segment at every depth: each argument word and the
   value of an `x=value` word; the target of an input redirect; a `file:` address in any of them,
   read beside the word or value that holds it, whose own path the address replaces not; the
-  command string of a shell, one level, whose own targets are read the same way — the `-c` string
-  of a code interpreter is skipped, code and no path of its own; a
-  word is dropped
-  when it is empty, begins with `-`, or holds `$` or a backtick; `~` and `~/x` take the home, a
+  command string of a shell, one level, whose own targets are read the same way — not a code
+  interpreter's `-c` string; a word is dropped when empty, begins with `-`, or holds `$` or a
+  backtick; `~` and `~/x` take the home, a
   relative word the segment's `where`, an unplaced segment's at its candidate placements, the
   directories placed in and the literal targets of its moves, the set only
   growing; a call placed in no factory project is judged likewise,

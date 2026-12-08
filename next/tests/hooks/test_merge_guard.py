@@ -662,6 +662,11 @@ def test_rebase_rewrites_the_branch_argument(tmp_path):
                                    cwd=p.worktree)
         assert code == 10, (command, err)
         assert "integrate_on_guarded" in err, (command, err)
+    # The row alone passes the rebase of the current branch. The whole
+    # registry refuses it for the main session since ORCH-697, row 72 (B): the
+    # main session is walled from the holdout, and `develop` is a revision
+    # other than a HEAD form, which the read walls' git wall refuses
+    # (read-walls/class_denied); merge-guard is not among the refusers.
     for command in (
         "git rebase develop -X theirs",
         "git rebase --onto main develop story/S-9.01 -X theirs",
@@ -670,7 +675,9 @@ def test_rebase_rewrites_the_branch_argument(tmp_path):
         assert code == 0, (command, err)
         code, err = whole_registry(p.root, command, agent_type="",
                                    cwd=p.worktree)
-        assert code == 0, (command, err)
+        assert code == 10, (command, err)
+        assert "read-walls/class_denied" in err, (command, err)
+        assert "merge-guard/" not in err, (command, err)
     # With --root the rebase's only operand, when one stands, is the branch
     # it rewrites: `git rebase [--onto <newbase>] --root [<branch>]` has no
     # upstream before it (widen-rules-bash-r6-C1-2). The row alone, and the
@@ -692,9 +699,16 @@ def test_rebase_rewrites_the_branch_argument(tmp_path):
     ):
         code, err = call(p.root, command, cwd=p.worktree)
         assert code == 0, (command, err)
-        code, err = whole_registry(p.root, command, agent_type="",
-                                   cwd=p.worktree)
-        assert code == 0, (command, err)
+    code, err = whole_registry(p.root, "git rebase --root", agent_type="",
+                               cwd=p.worktree)
+    assert code == 0, err
+    # --onto's value is a revision other than a HEAD form: the whole registry
+    # refuses it for the main session by the git wall (ORCH-697), and not by
+    # merge-guard
+    code, err = whole_registry(p.root, "git rebase --onto develop --root story/S-9.01",
+                               agent_type="", cwd=p.worktree)
+    assert code == 10, err
+    assert "read-walls/class_denied" in err and "merge-guard/" not in err, err
 
 
 def test_send_pack_and_checkout_value_options_of_the_hosted_git(tmp_path):

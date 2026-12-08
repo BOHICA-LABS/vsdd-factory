@@ -1,0 +1,32 @@
+[
+  {
+    "id": "fix-holdout-git-wall-r3-C1-3",
+    "outcome": "not-fixed",
+    "what_was_done": "Measure (4) run again on the laid tree the finding names: an archive of the mark 4f7826b1 (next/) with fix-shell-interior-quoting's own change (git diff 3e88d490..19170f59 -- next: shell.py, bash_destructive.py, its test and breaks) applied cleanly by git apply. From its next/: tests/hooks/test_fix_holdout_git_wall.py with test_fix_shell_interior_quoting.py -k test_attribution_inside_an_interior_refused_as_its_plain_twin gives 2 failed, 3032 passed: test_every_cell_answers_as_ruled[core-s24-main] and [extended-s24-main] fail exactly as before (the interior attribution tag is blocked by bash-git/ai_attribution_coauthor, the cell still pins the base's 'none' for main). The other unit's cases pass. The cell s24 and the cell test are unchanged in this pass. The fixer's lay (19170f59 plus the unit's diff, 3-way) does not apply: ordinary-commands.toml conflicts and test_fix_hosted_8.py is not in that tree.",
+    "where": "next/tests/hooks/fix_holdout_git_wall_cases.json (s24, caller main); next/tests/hooks/test_fix_holdout_git_wall.py::test_every_cell_answers_as_ruled"
+  },
+  {
+    "id": "fix-holdout-git-wall-r3-C1-4",
+    "outcome": "not-fixed",
+    "what_was_done": "The `old` of orch52-inner-walk is the only content change and the indentation is restored, but the final newline is still dropped: git diff f863075a 4f7826b1 -- next/tests/hooks/walls_rule_breaks.json holds a second hunk, `]` -> `]` with '\\ No newline at end of file' (f863075a and 7d973a1c end in `]\\n`). The account's 'indentation and final newline' is not what the tree holds.",
+    "where": "next/tests/hooks/walls_rule_breaks.json"
+  },
+  {
+    "id": "ORCH-859",
+    "outcome": "not-fixed",
+    "what_was_done": "Cells w10-w60 exist, but they are written with doubled braces ({{wt}}, {{root}}, {{blob}}), and play() formats a cell's text once, so the hook is given a literal `git -C {wt} ...`, a place that does not exist, not the story worktree. Their base column does not hold the played text's base: on 7d973a1c the played w16-w21, w29, w31, w33, w35, w37, w39, w41, w43, w48, w51 get merge-guard/opaque_git, and w12-w15, w27, w45, w46, w56 bash-git/family_not_granted for the implementer, while the cells record 'none'. w03 and w04 record the base 'block read-walls/class_denied', and the base gives bash-git/family_not_granted (implementer) and none (main). w05-w08 record 'none' for the implementer, where the base gives bash-git/family_not_granted. With _meanings' prefix line broken (`return ()`), the prefix cells w10, w11 (--ancestry-path is attached-only, so the next word is an operand), w49 (--ba, a widening prefix of --batch), w54 (--ex, a widening prefix of --exclude-hidden), w57 and w58 (_formats' own prefix) and w60 (the path's last part) still pass at all four cells each: they test another rule, not the resolver.",
+    "where": "next/tests/hooks/fix_holdout_git_wall_cases.json (w03-w60)"
+  },
+  {
+    "id": "fix-holdout-git-wall-r3-C1-5",
+    "outcome": "not-fixed",
+    "what_was_done": "The cases are there and each turns. Broken by hand in a clone of the mark: (1) `and subsection == branch` dropped, (2) the quote strip made `if False`, (3) the comment strip dropped, (4) the bad header's `return None` made `continue`: each fails test_the_config_reading_s_guards_turn_their_cases. (5) samefile dropped fails test_a_fault_of_the_state_s_own_worktree_and_the_option_reading_refuses. Part (6) is moot: the dash guard went with the verb heuristic. The faults fail closed (rows fhgw4-means-fault and fhgw4-own-worktree-fault turn their test). Left: the finding's 'a break row for each' is not built for (1) to (5). No row of fix_holdout_git_wall_breaks.json holds those conditions.",
+    "where": "next/tests/hooks/fix_holdout_git_wall_breaks.json"
+  },
+  {
+    "id": "fix-holdout-git-wall-r3-C1-6",
+    "outcome": "not-fixed",
+    "what_was_done": "Open list for H3, measured again and replacing the earlier one. (1) `git -C <root>/.fac*y worktree add <scr>/peek`: no decision for main on the mark (since refused). It lies in the named hole 'a -C the shell expands for a verb of (W7)'. (2) `cd <root>/.fac*y && git log -p -1`: no decision on the mark, since and base (named). (3) The rest of the earlier list (a link, a copy, a configuration written as a file, the program word an expansion, trap, a program that runs git, `cd \"$X\"`) is unchanged against the base by the earlier measure and is not played again here. Two forms that print the scenario and lie in no named hole are not on this list but under their own ids: fix-holdout-git-wall-r3-C2-1 and -C2-2.",
+    "where": "rewrite/spec/topics/git-wall.md; next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py::_worktree_of_branch"
+  }
+]

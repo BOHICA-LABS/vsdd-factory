@@ -1,0 +1,32 @@
+[
+  {
+    "id": "ORCH-869",
+    "outcome": "not-fixed",
+    "what_was_done": "(R14) holds: test_corpus_passes, the two runner tests of test_fix_hosted_7_tables.py, the three moved cases of test_fix_hosted_8.py and test_rules_bash_rows.py::test_other_walled are green in the confirmer's line (5391 passed, 23 skipped). (R17) does not: gitrev._mended folds every word after a tag's or a commit's value into the value whenever the verb is tag or commit, even where the interior's peel split nothing, so a tag whose name or message stands before its object answers WEAKER than its plain twin. Measured through the shipped launcher for the main session on the mark 3979e460 and again on the tree that holds fix-shell-interior-quoting's 19170f59: `(git tag -a v9 -m msg factory-artifacts)`, `(git tag -m 'release notes' v9 factory-artifacts)`, `(git tag v9 -m msg factory-artifacts)`, `(git tag v9 -F /dev/null factory-artifacts)`, `(git tag hs -m x factory-artifacts:holdout/HS-001.md)`, `echo $(git tag -m x v9 factory-artifacts)` and `sh -c 'git tag -m x v9 factory-artifacts'` get no decision (since: read-walls/class_denied for each), while each plain twin is read-walls/class_denied ('`factory-artifacts` names an object other than HEAD's'); plain git then makes the tag on the state commit or on the scenario's blob (the re-ruled refusal h37). The cells s20 to s24 hold only interior forms with no object, so no test sees it.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py::_mended; next/tests/hooks/fix_holdout_git_wall_cases.json (s20-s24)"
+  },
+  {
+    "id": "fix-holdout-git-wall-C2-1",
+    "outcome": "not-fixed",
+    "what_was_done": "Parts (1), (2), (3) and (5) hold: the rows fhgw3-letters-stop, fhgw3-tag-listing-return, fhgw3-branch-listing-return and fhgw2-b-worktree-force (now naming only test_the_grammar_refuses_what_names_another_history) each turn their test when applied by hand in a clone of 3979e460. Part (4) does not: gitrev._raw_rest still ends `return tuple(call.rest)` (line 653), unchanged against f863075a, never reached, and no test or row reaches it; the outcome's 'made a refusal' is not what the tree holds.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py::_raw_rest"
+  },
+  {
+    "id": "ORCH-859",
+    "outcome": "not-fixed",
+    "what_was_done": "The resolver refuses the finding's plays (E01, E02, E06, T01, T02, T06, T07, T08, T16, W04, W21, W22 refused for the implementer and the main session in the report's sets played again). The cells (R1) asks for are not all there: r1a to r1t give one prefix to about fourteen names, both lengths to --default alone, r1f is the whole `--ignore-rev=`, and no cell stands for log --ancestry-path, format-patch --interdiff and --range-diff, commit --reuse-message, --reedit-message and --squash, check-attr --source, archive --remote and --exec, push --all, --branches, --mirror, --receive-pack, --exec and --repo, fetch --refmap and --upload-pack, update-index --index-info; the outcome says every name at both lengths.",
+    "where": "next/tests/hooks/fix_holdout_git_wall_cases.json (r1a-r1t)"
+  },
+  {
+    "id": "fix-holdout-git-wall-C2-3",
+    "outcome": "not-fixed",
+    "what_was_done": "Parts (1) and (2) as typed hold (`git branch -m old-name new-name`, `git tag \"v$V\"` as the base: cells m17, m18). But a lone new name that is a quoted expansion whole, `git tag \"$V\"`, is read-walls/class_denied for the main session on the mark ('`$V` is an expansion') where the base gives no decision: _splittable tests the word's first character only and never the quoting, and (R6) has a lone name with a quoted expansion answer as the base; the page says only the unquoted `git tag $X` is refused.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py::_splittable, ::_tag, ::_branch"
+  },
+  {
+    "id": "ORCH-867",
+    "outcome": "not-fixed",
+    "what_was_done": "Four fix lines exist and test_the_fix_line_is_by_the_refusal_s_kind asserts each whole. fix_for chooses by substrings of the reason, and some refusals still get a line that does not fit: `git -C <root> worktree add <scr>/x/factory-artifacts` and `git -C <root> worktree move ...` get 'Run the call in the story's or the project's own tree.' though they stand in the project's own tree; `git stash list --stat` ('with a patch prints the stashes' contents') and a named stash get the HEAD-form line. The revision line lacks the `git log --stat -<n>` (R9) names.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py::fix_for, HINT"
+  }
+]

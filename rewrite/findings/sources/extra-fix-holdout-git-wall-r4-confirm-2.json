@@ -1,0 +1,22 @@
+[
+ {
+  "id": "fix-holdout-git-wall-r4-C2-1",
+  "origin": "fix-holdout-git-wall-r4, confirmation",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py::peeled_interior, ::_peeled_calls, ::_command_git_words",
+  "problem": "Caused by this round: five conditions of the new code turn no test when broken. Each break was applied in a clone of a3f393d1, and the unit's file was run with tests/hooks/test_fix_shell_interior_quoting.py; the only failures were runner_timeout cells under load, the same kind the unbroken control showed. (a) In _peeled_calls, `if getattr(segment, \"program\", \"\") in _PEEL_MOVES: return \"move\"` broken to `if False:`: 3642 passed. (b) In peeled_interior, `if why == \"move\": return False, None` broken to `if False:`: no real failure. (c) _peeled_calls' blind-inner branch `elif getattr(segment, \"opaque\", False) and getattr(segment, \"inner\", True) is None:` broken to `elif False:`: no real failure. (d) In _command_git_words, the assignment skip `while words and _ASSIGNMENT.match(words[0]):` broken to `while False:`: no real failure. (e) _peeled_calls passes `enclosed_names(command.segments, segment)` for a segment of a fresh parse that command.segments does not hold, so it always answers (); broken to `()`, no test turns. The names of an enclosing program never reach a peeled call.",
+  "proposed_resolution": "Test each condition or remove it. If the change of approach of fix-holdout-git-wall-r4-C1-1 drops the peel, (a), (b), (c) and (e) go with it. Otherwise add cells: a blind interior holding a cd into the state worktree before a HEAD-form log; one holding a blind interior of its own; one whose enclosing sh -c carries GIT_DIR. Add, for (d), `(echo ${x:-\"a b\"}; X=1 git log -p -1 factory-artifacts)` refused. Each needs a break row that names it.",
+  "packages": ["H3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "fix-holdout-git-wall-r4-C2-2",
+  "origin": "fix-holdout-git-wall-r4, confirmation",
+  "severity": "minor",
+  "where": "rewrite/spec/topics/git-wall.md (what the git wall cannot see)",
+  "problem": "Open list for H3. It replaces fix-holdout-git-wall-r4-C1-6's list, whose resolution (no patch; the page names the here-string) is made and confirmed. Measured on a3f393d1 against 1475c203 for the implementer and main at both scopes, and by plain bash. (a) The third report's two sets, played by zz_gw_r3.py in scratch clones and digested by digest.py: in R, no reveal on the mark; in Q, Q09 alone (the (R4) hole: main no decision, implementer blocked). Part (4) is empty in both: no free caller moved. Part (5) is empty in both: no refusal of 1475c203 is lost in these sets. (b) Three forms print the scenario with no decision, each in a named hole: `GIT_DIR=<adm> python3 -c ...`, `GIT_DIR=<adm> sh -c \"$(echo git log -p -1)\"` and `GIT_DIR=<adm> sh -s <<< 'git log -p -1'`. (c) `(echo ${x:-\"a b\"}; {git,log} -p -1 factory-artifacts)` and its plain twin print the scenario with no decision on the mark, since and base: a brace expansion as the program word, the named hole 'the program word an expansion'. (d) Two refusals of since are lost on forms that run nothing: `(echo x#'; git log -p -1 factory-artifacts; echo ')` and `(echo \"$(( 1 ))\"'; git log ...; echo '\"x\")`. (e) Not replayed by this confirmation: the first report's three sets (525 forms) and the probe's 940 cells. cost_mark.py: 42 refused on both a3f393d1 and 1475c203. Over the 8,952 recorded commands, no segment is refused by the unread-interior rule, no command defines a function, and no command holds an opaque segment with no inner whose text holds the word git anywhere.",
+  "proposed_resolution": "No patch: row 72's (C), after 1.0, closes the class. The report's fork replays the first report's three sets and the probe on the round's last mark. A later confirmation measures this list again and replaces it.",
+  "packages": ["H3"],
+  "on_slice_path": false
+ }
+]

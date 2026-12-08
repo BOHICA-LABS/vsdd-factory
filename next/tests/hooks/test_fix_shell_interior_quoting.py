@@ -318,9 +318,17 @@ def test_a_variable_message_stays_advised_unread(story):
 
 
 def test_ansi_c_word_stays_unread(story):
+    """An ANSI-C word inside a subshell stays unread: the attribution rule names
+    nothing there. RE-RULED BY NAME at the fifth round of fix-holdout-git-wall
+    ((G1); fix-holdout-git-wall-r5-C1-1). OLD: code 0, the commit passed unread.
+    NEW: the interior the judged reading cannot read holds git, and the git wall
+    refuses it as unread for a caller walled from the holdout (the main session
+    is one): read-walls/class_denied and no other code; the attribution rule
+    still names nothing."""
     code, tags = verdict(story, "(git commit --allow-empty -m $'feat: x' "
                                 "-m $'" + ATTRIBUTION_ARG + "')", "main")
-    assert code == 0
+    assert code != 0
+    assert tags == ["read-walls/class_denied"], tags
 
 
 def test_here_document_body_is_carried_into_the_subshell(story):

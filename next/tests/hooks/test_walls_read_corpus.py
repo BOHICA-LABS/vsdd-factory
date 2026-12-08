@@ -6,6 +6,8 @@ row only."""
 
 from __future__ import annotations
 
+from pathlib import Path
+
 from tests.hooks import runner_helpers as helpers
 from tests.hooks import rule_projects
 from tests.hooks.test_ordinary_commands import corpus
@@ -60,6 +62,17 @@ def test_corpus_passes(tmp_path):
     for name in ("fix-walls-rule-r2-c2-03-eval", "fix-walls-rule-r2-c2-03-rev"):
         for caller in callers():
             known[(name, caller)] = "class_denied"
+    # the git wall's own [[corpus_block]] rows of the corpus file (the four
+    # entries the round fix-holdout-git-wall wrote): each is refused
+    # class_denied as every caller of the corpus, the wall the round built
+    # (ORCH-869, (R14)), beside the pairs the test names itself
+    import tomllib
+
+    with (Path(__file__).parent / "cases" / "ordinary-commands.toml").open("rb") as handle:
+        for block in tomllib.load(handle).get("corpus_block", []):
+            if block["rule"] == "read-walls":
+                for caller in callers():
+                    known[(block["name"], caller)] = block["code"]
     for entry in entries:
         for caller in callers():
             payload = {

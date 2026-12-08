@@ -1,0 +1,1379 @@
+[
+ {
+  "id": "fhgw-walled-test-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py",
+  "old": "    if \"holdout\" not in _deny_list(ctx, row):\n        return None\n    from ..hooks import gitcmd, gitrev\n",
+  "new": "    from ..hooks import gitcmd, gitrev\n",
+  "tests": [
+   "tests/hooks/test_fix_holdout_git_wall.py::test_every_cell_answers_as_ruled[core-t01-he]",
+   "tests/hooks/test_fix_holdout_git_wall.py::test_every_cell_answers_as_ruled[core-a01-he]",
+   "tests/hooks/test_fix_holdout_git_wall.py::test_every_cell_answers_as_ruled[extended-r08-he]",
+   "tests/hooks/test_fix_holdout_git_wall.py::test_a_spike_row_is_walled_by_its_ledger_entry"
+  ],
+  "why": "every caller is walled: a caller the wall does not hold (the holdout-evaluator) is refused by the git wall, its code moves from the base's own"
+ },
+ {
+  "id": "fhgw-walled-by-the-row-alone",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py",
+  "old": "    if \"holdout\" not in _deny_list(ctx, row):\n        return None\n    from ..hooks import gitcmd, gitrev\n",
+  "new": "    if \"holdout\" not in _row_deny_list(row):\n        return None\n    from ..hooks import gitcmd, gitrev\n",
+  "tests": [
+   "tests/hooks/test_fix_holdout_git_wall.py::test_a_spike_row_is_walled_by_its_ledger_entry"
+  ],
+  "why": "the wall reads the row's own read_deny and not the joined list: a spike whose ledger entry denies the holdout is not walled"
+ },
+ {
+  "id": "fhgw-w2-unreadable-call",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py",
+  "old": "_UNREAD = frozenset({\"hidden\", \"no_verb\", \"foreign_verb\", \"unreadable_verb\", \"config_redirect\"})",
+  "new": "_UNREAD = frozenset()",
+  "tests": [
+   "tests/hooks/test_fix_holdout_git_wall.py::test_the_grammar_refuses_what_names_another_history"
+  ],
+  "why": "a call the git reader cannot read (an alias, no verb, a redirecting key) is no longer refused as unreadable"
+ },
+ {
+  "id": "fhgw-w2-git-assignment",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py",
+  "old": "        if name.startswith(\"GIT_\") and name not in PLAIN_ENV:\n            return f\"{name} redirects what git reads\"",
+  "new": "        if False:\n            return f\"{name} redirects what git reads\"",
+  "tests": [
+   "tests/hooks/test_fix_holdout_git_wall.py::test_every_cell_answers_as_ruled[core-e01-imp]",
+   "tests/hooks/test_fix_holdout_git_wall.py::test_every_cell_answers_as_ruled[core-e08-imp]",
+   "tests/hooks/test_fix_holdout_git_wall.py::test_the_grammar_refuses_what_names_another_history"
+  ],
+  "why": "a GIT_ name set for the call (GIT_WORK_TREE, GIT_INDEX_FILE, GIT_DIR) is no longer refused"
+ },
+ {
+  "id": "fhgw-w2-git-dir",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py",
+  "old": "_REDIRECTING_GLOBALS = (\"--git-dir\", \"--work-tree\",",
+  "new": "_REDIRECTING_GLOBALS = (\"--work-tree\",",
+  "tests": [
+   "tests/hooks/test_fix_holdout_git_wall.py::test_the_grammar_refuses_what_names_another_history"
+  ],
+  "why": "--git-dir is no longer refused: git reads the state worktree's HEAD from the directory it names"
+ },
+ {
+  "id": "fhgw-w2-work-tree",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py",
+  "old": "_REDIRECTING_GLOBALS = (\"--git-dir\", \"--work-tree\",",
+  "new": "_REDIRECTING_GLOBALS = (\"--git-dir\",",
+  "tests": [
+   "tests/hooks/test_fix_holdout_git_wall.py::test_every_cell_answers_as_ruled[core-e02-imp]",
+   "tests/hooks/test_fix_holdout_git_wall.py::test_the_grammar_refuses_what_names_another_history"
+  ],
+  "why": "--work-tree is no longer refused: status lists the state directory's files"
+ },
+ {
+  "id": "fhgw-w2-alias-key",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py",
+  "old": "        if low.startswith((\"alias.\", \"include\"))",
+  "new": "        if low.startswith((\"include\",))",
+  "tests": [
+   "tests/hooks/test_fix_holdout_git_wall.py::test_the_grammar_refuses_what_names_another_history"
+  ],
+  "why": "-c alias.x=... is no longer refused where the git reader names another reason first (a governed verb's unknown option)"
+ },
+ {
+  "id": "fhgw-w2-include-key",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py",
+  "old": "        if low.startswith((\"alias.\", \"include\"))",
+  "new": "        if low.startswith((\"alias.\",))",
+  "tests": [
+   "tests/hooks/test_fix_holdout_git_wall.py::test_the_grammar_refuses_what_names_another_history"
+  ],
+  "why": "-c include.path=... is no longer refused: the included file can define what the verb reads"
+ },
+ {
+  "id": "fhgw-w2-state-directory",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py",
+  "old": "    if state_dir and _within(place, str(state_dir)):",
+  "new": "    if False:",
+  "tests": [
+   "tests/hooks/test_fix_holdout_git_wall.py::test_the_state_directory_is_refused_by_its_path"
+  ],
+  "why": "a call that stands in the state directory, whose HEAD is the state branch, is no longer refused by its path"
+ },
+ {
+  "id": "fhgw-w2-expansion-in-a-judged-verb",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py",
+  "old": "        if judged and _expanded(word) and not _ID_OF_HEAD.fullmatch(word):",
+  "new": "        if False:",
+  "tests": [
+   "tests/hooks/test_fix_holdout_git_wall.py::test_every_cell_answers_as_ruled[core-z07-imp]",
+   "tests/hooks/test_fix_holdout_git_wall.py::test_the_grammar_refuses_what_names_another_history"
+  ],
+  "why": "an expansion in a word of a judged verb (`$(echo --all)`) passes: the git reader flags none in a read verb"
+ },
+ {
+  "id": "fhgw-w2-exported-name",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py",
+  "old": "    if exported:\n        home = exported[0] in _CONFIG_HOME",
+  "new": "    if False:\n        home = exported[0] in _CONFIG_HOME",
+  "tests": [
+   "tests/hooks/test_fix_holdout_git_wall.py::test_the_grammar_refuses_what_names_another_history"
+  ],
+  "why": "a GIT_DIR the command exports before the call is no longer refused"
+ },
+ {
+  "id": "fhgw-w3-all",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py",
+  "old": "    \"--all\", \"--branches\", \"--remotes\", \"--tags\",",
+  "new": "    \"--branches\", \"--remotes\", \"--tags\",",
+  "tests": [
+   "tests/hooks/test_fix_holdout_git_wall.py::test_every_widening_option_is_refused[--all]",
+   "tests/hooks/test_fix_holdout_git_wall.py::test_every_cell_answers_as_ruled[core-r01-imp]",
+   "tests/hooks/test_fix_holdout_git_wall.py::test_every_cell_answers_as_ruled[extended-r04-tw]"
+  ],
+  "why": "the widening option --all is dropped from the list: a call it alone widens is no longer refused"
+ },
+ {
+  "id": "fhgw-w3-branches",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py",
+  "old": "\"--all\", \"--branches\", \"--remotes\",",
+  "new": "\"--all\", \"--remotes\",",
+  "tests": [
+   "tests/hooks/test_fix_holdout_git_wall.py::test_every_widening_option_is_refused[--branches]"
+  ],
+  "why": "the widening option --branches is dropped from the list: a call it alone widens is no longer refused"
+ },
+ {
+  "id": "fhgw-w3-remotes",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py",
+  "old": "\"--branches\", \"--remotes\", \"--tags\"",
+  "new": "\"--branches\", \"--tags\"",
+  "tests": [
+   "tests/hooks/test_fix_holdout_git_wall.py::test_every_widening_option_is_refused[--remotes]"
+  ],
+  "why": "the widening option --remotes is dropped from the list: a call it alone widens is no longer refused"
+ },
+ {
+  "id": "fhgw-w3-tags",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py",
+  "old": "\"--remotes\", \"--tags\", \"--glob\"",
+  "new": "\"--remotes\", \"--glob\"",
+  "tests": [
+   "tests/hooks/test_fix_holdout_git_wall.py::test_every_widening_option_is_refused[--tags]"
+  ],
+  "why": "the widening option --tags is dropped from the list: a call it alone widens is no longer refused"
+ },
+ {
+  "id": "fhgw-w3-glob",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py",
+  "old": "\"--tags\", \"--glob\", \"--reflog\"",
+  "new": "\"--tags\", \"--reflog\"",
+  "tests": [
+   "tests/hooks/test_fix_holdout_git_wall.py::test_every_widening_option_is_refused[--glob]"
+  ],
+  "why": "the widening option --glob is dropped from the list: a call it alone widens is no longer refused"
+ },
+ {
+  "id": "fhgw-w3-reflog",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py",
+  "old": "\"--glob\", \"--reflog\", \"-g\"",
+  "new": "\"--glob\", \"-g\"",
+  "tests": [
+   "tests/hooks/test_fix_holdout_git_wall.py::test_every_widening_option_is_refused[--reflog]"
+  ],
+  "why": "the widening option --reflog is dropped from the list: a call it alone widens is no longer refused"
+ },
+ {
+  "id": "fhgw-w3-g",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py",
+  "old": "\"--reflog\", \"-g\", \"--walk-reflogs\"",
+  "new": "\"--reflog\", \"--walk-reflogs\"",
+  "tests": [
+   "tests/hooks/test_fix_holdout_git_wall.py::test_every_widening_option_is_refused[-g]"
+  ],
+  "why": "the widening option -g is dropped from the list: a call it alone widens is no longer refused"
+ },
+ {
+  "id": "fhgw-w3-walk-reflogs",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py",
+  "old": "\"-g\", \"--walk-reflogs\",\n",
+  "new": "\"-g\",\n",
+  "tests": [
+   "tests/hooks/test_fix_holdout_git_wall.py::test_every_widening_option_is_refused[--walk-reflogs]"
+  ],
+  "why": "the widening option --walk-reflogs is dropped from the list: a call it alone widens is no longer refused"
+ },
+ {
+  "id": "fhgw-w3-stdin",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py",
+  "old": "    \"--stdin\", \"--alternate-refs\",",
+  "new": "    \"--alternate-refs\",",
+  "tests": [
+   "tests/hooks/test_fix_holdout_git_wall.py::test_every_widening_option_is_refused[--stdin]"
+  ],
+  "why": "the widening option --stdin is dropped from the list: a call it alone widens is no longer refused"
+ },
+ {
+  "id": "fhgw-w3-alternate-refs",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py",
+  "old": "\"--stdin\", \"--alternate-refs\", \"--indexed-objects\"",
+  "new": "\"--stdin\", \"--indexed-objects\"",
+  "tests": [
+   "tests/hooks/test_fix_holdout_git_wall.py::test_every_widening_option_is_refused[--alternate-refs]"
+  ],
+  "why": "the widening option --alternate-refs is dropped from the list: a call it alone widens is no longer refused"
+ },
+ {
+  "id": "fhgw-w3-indexed-objects",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py",
+  "old": "\"--alternate-refs\", \"--indexed-objects\", \"--not\"",
+  "new": "\"--alternate-refs\", \"--not\"",
+  "tests": [
+   "tests/hooks/test_fix_holdout_git_wall.py::test_every_widening_option_is_refused[--indexed-objects]"
+  ],
+  "why": "the widening option --indexed-objects is dropped from the list: a call it alone widens is no longer refused"
+ },
+ {
+  "id": "fhgw-w3-not",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py",
+  "old": "\"--indexed-objects\", \"--not\", \"--bisect\"",
+  "new": "\"--indexed-objects\", \"--bisect\"",
+  "tests": [
+   "tests/hooks/test_fix_holdout_git_wall.py::test_every_widening_option_is_refused[--not]"
+  ],
+  "why": "the widening option --not is dropped from the list: a call it alone widens is no longer refused"
+ },
+ {
+  "id": "fhgw-w3-bisect",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py",
+  "old": "\"--not\", \"--bisect\", \"--exclude-hidden\"",
+  "new": "\"--not\", \"--exclude-hidden\"",
+  "tests": [
+   "tests/hooks/test_fix_holdout_git_wall.py::test_every_widening_option_is_refused[--bisect]"
+  ],
+  "why": "the widening option --bisect is dropped from the list: a call it alone widens is no longer refused"
+ },
+ {
+  "id": "fhgw-w3-exclude-hidden",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py",
+  "old": "\"--bisect\", \"--exclude-hidden\",\n",
+  "new": "\"--bisect\",\n",
+  "tests": [
+   "tests/hooks/test_fix_holdout_git_wall.py::test_every_widening_option_is_refused[--exclude-hidden]"
+  ],
+  "why": "the widening option --exclude-hidden is dropped from the list: a call it alone widens is no longer refused"
+ },
+ {
+  "id": "fhgw-w3-batch",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py",
+  "old": "    \"--batch\", \"--batch-check\",",
+  "new": "    \"--batch-check\",",
+  "tests": [
+   "tests/hooks/test_fix_holdout_git_wall.py::test_every_widening_option_is_refused[--batch]"
+  ],
+  "why": "the widening option --batch is dropped from the list: a call it alone widens is no longer refused"
+ },
+ {
+  "id": "fhgw-w3-batch-check",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py",
+  "old": "\"--batch\", \"--batch-check\", \"--batch-command\"",
+  "new": "\"--batch\", \"--batch-command\"",
+  "tests": [
+   "tests/hooks/test_fix_holdout_git_wall.py::test_every_widening_option_is_refused[--batch-check]"
+  ],
+  "why": "the widening option --batch-check is dropped from the list: a call it alone widens is no longer refused"
+ },
+ {
+  "id": "fhgw-w3-batch-command",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py",
+  "old": "\"--batch-check\", \"--batch-command\", \"--batch-all-objects\"",
+  "new": "\"--batch-check\", \"--batch-all-objects\"",
+  "tests": [
+   "tests/hooks/test_fix_holdout_git_wall.py::test_every_widening_option_is_refused[--batch-command]"
+  ],
+  "why": "the widening option --batch-command is dropped from the list: a call it alone widens is no longer refused"
+ },
+ {
+  "id": "fhgw-w3-batch-all-objects",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py",
+  "old": "\"--batch-command\", \"--batch-all-objects\",\n",
+  "new": "\"--batch-command\",\n",
+  "tests": [
+   "tests/hooks/test_fix_holdout_git_wall.py::test_every_widening_option_is_refused[--batch-all-objects]"
+  ],
+  "why": "the widening option --batch-all-objects is dropped from the list: a call it alone widens is no longer refused"
+ },
+ {
+  "id": "fhgw-w1-at-sign",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py",
+  "old": "_HEAD = re.compile(\"HEAD\" + _STEPS)",
+  "new": "_HEAD = re.compile(\"(?:HEAD|@)\" + _STEPS)",
+  "tests": [
+   "tests/hooks/test_fix_holdout_git_wall.py::test_head_forms_are_head_with_steps_only",
+   "tests/hooks/test_fix_holdout_git_wall.py::test_every_cell_answers_as_ruled[core-r37-imp]"
+  ],
+  "why": "the HEAD form takes `@`"
+ },
+ {
+  "id": "fhgw-w1-a-name-with-steps",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py",
+  "old": "_HEAD = re.compile(\"HEAD\" + _STEPS)",
+  "new": "_HEAD = re.compile(r\"(?:HEAD|[\\w./-]+(?=[~^]))\" + _STEPS)",
+  "tests": [
+   "tests/hooks/test_fix_holdout_git_wall.py::test_head_forms_are_head_with_steps_only",
+   "tests/hooks/test_fix_holdout_git_wall.py::test_every_cell_answers_as_ruled[core-t20-imp]"
+  ],
+  "why": "the HEAD form takes a name with ~ or ^ steps (`factory-artifacts~0`)"
+ },
+ {
+  "id": "fhgw-w1-head-reflog",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py",
+  "old": "_HEAD = re.compile(\"HEAD\" + _STEPS)",
+  "new": "_HEAD = re.compile(r\"HEAD(?:@\\{[0-9]+\\})?\" + _STEPS)",
+  "tests": [
+   "tests/hooks/test_fix_holdout_git_wall.py::test_head_forms_are_head_with_steps_only",
+   "tests/hooks/test_fix_holdout_git_wall.py::test_every_cell_answers_as_ruled[core-t03-imp]"
+  ],
+  "why": "the HEAD form takes `HEAD@{1}`, a former HEAD the reflog holds"
+ },
+ {
+  "id": "fhgw-w5-rev-path-taken-for-a-path",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py",
+  "old": "        if verb in REVISION_OR_PATH and not ended and _stands(word, places):",
+  "new": "        if verb in REVISION_OR_PATH and not ended and (_stands(word, places) or \":\" in word):",
+  "tests": [
+   "tests/hooks/test_fix_holdout_git_wall.py::test_every_cell_answers_as_ruled[core-r21-imp]",
+   "tests/hooks/test_fix_holdout_git_wall.py::test_every_cell_answers_as_ruled[core-r17-imp]"
+  ],
+  "why": "a `<rev>:<path>` is taken for a path and passes"
+ },
+ {
+  "id": "fhgw-w5-path-test-with-double-dash",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py",
+  "old": "        if verb in REVISION_OR_PATH and not ended and _stands(word, places):",
+  "new": "        if verb in REVISION_OR_PATH and _stands(word, places):",
+  "tests": [
+   "tests/hooks/test_fix_holdout_git_wall.py::test_every_cell_answers_as_ruled[core-p06-imp]",
+   "tests/hooks/test_fix_holdout_git_wall.py::test_a_path_is_told_from_a_revision_by_what_stands_and_by_the_double_dash"
+  ],
+  "why": "the path test is asked in a call that holds `--`, where a word before it is a revision to git"
+ },
+ {
+  "id": "fhgw-w4-path-test-for-a-revision-verb",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py",
+  "old": "        if verb in REVISION_OR_PATH and not ended and _stands(word, places):",
+  "new": "        if not ended and _stands(word, places):",
+  "tests": [
+   "tests/hooks/test_fix_holdout_git_wall.py::test_every_cell_answers_as_ruled[core-h51-main]",
+   "tests/hooks/test_fix_holdout_git_wall.py::test_a_path_is_told_from_a_revision_by_what_stands_and_by_the_double_dash"
+  ],
+  "why": "the path test is asked for a verb of (W4), which reads the word as a branch first"
+ },
+ {
+  "id": "fhgw-w5-ls-tree-first-operand",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py",
+  "old": "        if both and not head_form(both[0]):",
+  "new": "        if both and not head_form(both[0]) and not _stands(both[0], places):",
+  "tests": [
+   "tests/hooks/test_fix_holdout_git_wall.py::test_every_cell_answers_as_ruled[core-p08-imp]",
+   "tests/hooks/test_fix_holdout_git_wall.py::test_a_path_is_told_from_a_revision_by_what_stands_and_by_the_double_dash"
+  ],
+  "why": "ls-tree's first operand, always a revision, is taken for a path where a file of its name stands"
+ },
+ {
+  "id": "fhgw-w5-grep-pattern-rule-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py",
+  "old": "        before = before[1:]  # the pattern; with -e or -f anywhere in a word, every operand is a revision",
+  "new": "        pass",
+  "tests": [
+   "tests/hooks/test_fix_holdout_git_wall.py::test_every_cell_answers_as_ruled[core-k27-imp]",
+   "tests/hooks/test_fix_holdout_git_wall.py::test_the_grammar_leaves_head_forms_paths_and_the_verbs_it_does_not_judge"
+  ],
+  "why": "grep's pattern is judged as a revision: `git grep -n mean` is refused"
+ },
+ {
+  "id": "fhgw-w5-grep-pattern-with-e",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py",
+  "old": "    if verb == \"grep\" and before and not any(",
+  "new": "    if verb == \"grep\" and before and True or not any(",
+  "tests": [
+   "tests/hooks/test_fix_holdout_git_wall.py::test_every_cell_answers_as_ruled[core-r23-imp]",
+   "tests/hooks/test_fix_holdout_git_wall.py::test_the_grammar_refuses_what_names_another_history"
+  ],
+  "why": "with -e giving the pattern, the first operand is skipped as a pattern: the state branch after it passes"
+ },
+ {
+  "id": "fhgw-w6-attached-value",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py",
+  "old": "                    if any(one in revision_valued for one in meanings):\n                        values.append(value)",
+  "new": "                    if any(one in revision_valued for one in meanings):\n                        pass",
+  "tests": [
+   "tests/hooks/test_fix_holdout_git_wall.py::test_every_cell_answers_as_ruled[core-h05-imp]",
+   "tests/hooks/test_fix_holdout_git_wall.py::test_the_grammar_refuses_what_names_another_history"
+  ],
+  "why": "a revision-valued option's `=` value is not judged (`restore --source=factory-artifacts`)"
+ },
+ {
+  "id": "fhgw-w6-separate-value",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py",
+  "old": "                    if following is not None:\n                        values.append(following)\n                        index += 1",
+  "new": "                    if following is not None:\n                        index += 1",
+  "tests": [
+   "tests/hooks/test_fix_holdout_git_wall.py::test_every_cell_answers_as_ruled[core-h30-imp]",
+   "tests/hooks/test_fix_holdout_git_wall.py::test_the_grammar_refuses_what_names_another_history"
+  ],
+  "why": "a revision-valued option's separate value is not judged (`commit -C factory-artifacts`)"
+ },
+ {
+  "id": "fhgw-w6-short-attached-value",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py",
+  "old": "            if word[at + 1:]:\n                values.append(word[at + 1:])\n                return 0",
+  "new": "            if word[at + 1:]:\n                return 0",
+  "tests": [
+   "tests/hooks/test_fix_holdout_git_wall.py::test_every_cell_answers_as_ruled[core-a13-imp]",
+   "tests/hooks/test_fix_holdout_git_wall.py::test_the_grammar_refuses_what_names_another_history"
+  ],
+  "why": "a short revision-valued option's attached value is not judged (`restore -sfactory-artifacts`)"
+ },
+ {
+  "id": "fhgw-w8-bundle-not-refused",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py",
+  "old": "    if kind == \"refused\":\n",
+  "new": "    if kind == \"refused\" and verb != \"bundle\":\n",
+  "tests": [
+   "tests/hooks/test_fix_holdout_git_wall.py::test_the_grammar_refuses_what_names_another_history"
+  ],
+  "why": "`git bundle` is no longer refused as a verb of (W8)"
+ },
+ {
+  "id": "fhgw-w8-clone-not-refused",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py",
+  "old": "    if kind == \"refused\":\n",
+  "new": "    if kind == \"refused\" and verb != \"clone\":\n",
+  "tests": [
+   "tests/hooks/test_fix_holdout_git_wall.py::test_the_grammar_refuses_what_names_another_history"
+  ],
+  "why": "`git clone` is no longer refused as a verb of (W8)"
+ },
+ {
+  "id": "fhgw-w8-replace-not-refused",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py",
+  "old": "    if kind == \"refused\":\n",
+  "new": "    if kind == \"refused\" and verb != \"replace\":\n",
+  "tests": [
+   "tests/hooks/test_fix_holdout_git_wall.py::test_the_grammar_refuses_what_names_another_history"
+  ],
+  "why": "`git replace` is no longer refused as a verb of (W8)"
+ },
+ {
+  "id": "fhgw-w8-update-ref-not-refused",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py",
+  "old": "    if kind == \"refused\":\n",
+  "new": "    if kind == \"refused\" and verb != \"update-ref\":\n",
+  "tests": [
+   "tests/hooks/test_fix_holdout_git_wall.py::test_the_grammar_refuses_what_names_another_history"
+  ],
+  "why": "`git update-ref` is no longer refused as a verb of (W8)"
+ },
+ {
+  "id": "fhgw-w7-commit-judged",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py",
+  "old": "\"check-attr\", \"commit\",\n    \"restore\", \"branch\",",
+  "new": "\"check-attr\",\n    \"restore\", \"branch\",",
+  "tests": [
+   "tests/hooks/test_fix_holdout_git_wall.py::test_every_cell_answers_as_ruled[core-h47-imp]",
+   "tests/hooks/test_fix_holdout_git_wall.py::test_the_grammar_leaves_head_forms_paths_and_the_verbs_it_does_not_judge"
+  ],
+  "why": "commit, which git never reads a revision to print with, is judged (and refused)"
+ },
+ {
+  "id": "fhgw-w7-push-judged",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py",
+  "old": "\"config\", \"push\",\n    \"fetch\",",
+  "new": "\"config\",\n    \"fetch\",",
+  "tests": [
+   "tests/hooks/test_fix_holdout_git_wall.py::test_every_cell_answers_as_ruled[core-h35-main]",
+   "tests/hooks/test_fix_holdout_git_wall.py::test_every_cell_answers_as_ruled[core-b05-main]",
+   "tests/hooks/test_fix_holdout_git_wall.py::test_the_grammar_leaves_head_forms_paths_and_the_verbs_it_does_not_judge"
+  ],
+  "why": "push is judged (and refused)"
+ },
+ {
+  "id": "fhgw-w7-branch-judged",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py",
+  "old": "    \"restore\", \"branch\", \"tag\",",
+  "new": "    \"restore\", \"tag\",",
+  "tests": [
+   "tests/hooks/test_fix_holdout_git_wall.py::test_every_cell_answers_as_ruled[core-m03-main]",
+   "tests/hooks/test_fix_holdout_git_wall.py::test_the_grammar_leaves_head_forms_paths_and_the_verbs_it_does_not_judge"
+  ],
+  "why": "branch is judged (and refused)"
+ },
+ {
+  "id": "fhgw-place-project-git-directory",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py",
+  "old": "    if project_root and os.path.isdir(os.path.join(project_root, \".git\")) and _within(",
+  "new": "    if False and project_root and os.path.isdir(os.path.join(project_root, \".git\")) and _within(",
+  "tests": [
+   "tests/hooks/test_fix_holdout_git_wall.py::test_every_cell_answers_as_ruled[core-a08-imp]",
+   "tests/hooks/test_fix_holdout_git_wall.py::test_every_cell_answers_as_ruled[core-a08-main]"
+  ],
+  "why": "a call that stands in the project's git directory is no longer refused"
+ },
+ {
+  "id": "fhgw-place-head-is-the-state-branch",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py",
+  "old": "    if head[0] == \"branch\" and head[1] in STATE_BRANCHES:",
+  "new": "    if False:",
+  "tests": [
+   "tests/hooks/test_fix_holdout_git_wall.py::test_every_cell_answers_as_ruled[core-a06-imp]",
+   "tests/hooks/test_fix_holdout_git_wall.py::test_every_cell_answers_as_ruled[core-a06-main]",
+   "tests/hooks/test_fix_holdout_git_wall.py::test_the_grammar_refuses_what_names_another_history"
+  ],
+  "why": "a call in a copy of the state worktree's folder, whose HEAD is the state branch, passes"
+ },
+ {
+  "id": "fhgw-place-another-repository",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py",
+  "old": "    if judged and state_dir and _is_own_worktree(state_dir):",
+  "new": "    if False:",
+  "tests": [
+   "tests/hooks/test_fix_holdout_git_wall.py::test_every_cell_answers_as_ruled[core-a03-imp]",
+   "tests/hooks/test_fix_holdout_git_wall.py::test_every_cell_answers_as_ruled[core-a07-imp]",
+   "tests/hooks/test_fix_holdout_git_wall.py::test_every_cell_answers_as_ruled[core-a05-main]",
+   "tests/hooks/test_fix_holdout_git_wall.py::test_the_grammar_refuses_what_names_another_history"
+  ],
+  "why": "the state's-commit place rule no longer asks for a state worktree of its own (ORCH-866 (R8) removed the other-repository rule; the row keeps its id, its place rule re-read by (R15)): in a project whose .factory is a plain folder every git call that reads history is refused"
+ },
+ {
+  "id": "fhgw-end-of-options",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py",
+  "old": "            literal = True  # every later word before `--` is an operand, a dash first or not",
+  "new": "            literal = False",
+  "tests": [
+   "tests/hooks/test_fix_holdout_git_wall.py::test_the_grammar_refuses_what_names_another_history"
+  ],
+  "why": "after --end-of-options a word with a dash first is taken for an option, not judged as a revision"
+ },
+ {
+  "id": "fhgw-blame-old-style",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py",
+  "old": "        before = before + after[1:]  # `blame -- <path> <rev>`: git reads the word after the path as a revision",
+  "new": "        pass",
+  "tests": [
+   "tests/hooks/test_fix_holdout_git_wall.py::test_every_cell_answers_as_ruled[core-a09-imp]",
+   "tests/hooks/test_fix_holdout_git_wall.py::test_the_grammar_refuses_what_names_another_history"
+  ],
+  "why": "the revision of `blame -- <path> <rev>`, which git reads, is not judged"
+ },
+ {
+  "id": "fhgw-no-paths-after-double-dash",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py",
+  "old": "    if verb in _NO_PATHS:\n        before = before + after",
+  "new": "    if False:\n        before = before + after",
+  "tests": [
+   "tests/hooks/test_fix_holdout_git_wall.py::test_every_cell_answers_as_ruled[core-r40-imp]",
+   "tests/hooks/test_fix_holdout_git_wall.py::test_the_grammar_refuses_what_names_another_history"
+  ],
+  "why": "an id after `--` on a verb that takes no path (`cat-file blob -- <id>`) is not judged"
+ },
+ {
+  "id": "fhgw-upstream",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py",
+  "old": "    if verb in _UPSTREAM and not before and not after and not any(",
+  "new": "    if False and verb in _UPSTREAM and not before and not after and not any(",
+  "tests": [
+   "tests/hooks/test_fix_holdout_git_wall.py::test_every_cell_answers_as_ruled[core-a34-main]",
+   "tests/hooks/test_fix_holdout_git_wall.py::test_every_cell_answers_as_ruled[core-a35-main]",
+   "tests/hooks/test_fix_holdout_git_wall.py::test_every_cell_answers_as_ruled[core-a36-main]"
+  ],
+  "why": "a rebase, merge or pull with no revision, which takes the branch's upstream, passes"
+ },
+ {
+  "id": "fhgw-fetch-destination",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py",
+  "old": "            if \":\" in word:",
+  "new": "            if False:",
+  "tests": [
+   "tests/hooks/test_fix_holdout_git_wall.py::test_every_cell_answers_as_ruled[core-a23-main]",
+   "tests/hooks/test_fix_holdout_git_wall.py::test_the_grammar_refuses_what_names_another_history"
+  ],
+  "why": "a fetch refspec with a destination, which writes the state branch under a name, passes"
+ },
+ {
+  "id": "fhgw-push-to-disk",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py",
+  "old": "        if operands and _local_repository(operands[0], places):",
+  "new": "        if False:",
+  "tests": [
+   "tests/hooks/test_fix_holdout_git_wall.py::test_every_cell_answers_as_ruled[core-a24-main]",
+   "tests/hooks/test_fix_holdout_git_wall.py::test_every_cell_answers_as_ruled[core-a57-main]"
+  ],
+  "why": "a push to a repository on disk passes"
+ },
+ {
+  "id": "fhgw-stash-subcommands",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py",
+  "old": "        if sub and sub not in _STASH_PLAIN:",
+  "new": "        if False:",
+  "tests": [
+   "tests/hooks/test_fix_holdout_git_wall.py::test_every_cell_answers_as_ruled[core-a20-main]",
+   "tests/hooks/test_fix_holdout_git_wall.py::test_the_grammar_refuses_what_names_another_history"
+  ],
+  "why": "`git stash store <id>` and the other stash subcommands that read or store by name pass"
+ },
+ {
+  "id": "fhgw-three-lines-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py",
+  "old": "        block = _git_revisions(ctx, row, segment, candidates, unplaced, whole)\n        if block is not None:\n            return block\n",
+  "new": "",
+  "tests": [
+   "tests/hooks/test_fix_holdout_git_wall.py::test_every_cell_answers_as_ruled[core-r01-imp]",
+   "tests/hooks/test_fix_holdout_git_wall.py::test_every_cell_answers_as_ruled[core-z01-imp]",
+   "tests/hooks/test_fix_holdout_git_wall.py::test_every_cell_answers_as_ruled[extended-t09-main]",
+   "tests/hooks/test_fix_holdout_git_wall.py::test_every_cell_answers_as_ruled[core-r01-main]"
+  ],
+  "why": "the git wall's blocks stop the reads of the command: a wall that answers nothing lets the reads through (the read walls' own third rule)"
+ },
+ {
+  "id": "fhgw2-a-branch-start-point",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py",
+  "old": "    for word in operands[1:]:\n        if not _head_or_id(word):\n            return f\"`{word}` names a revision other than HEAD, from which the branch would start\"",
+  "new": "    for word in operands[1:0]:\n        if not _head_or_id(word):\n            return f\"`{word}` names a revision other than HEAD, from which the branch would start\"",
+  "tests": [
+   "tests/hooks/test_fix_holdout_git_wall.py::test_every_cell_answers_as_ruled[core-n01-main]",
+   "tests/hooks/test_fix_holdout_git_wall.py::test_every_cell_answers_as_ruled[extended-h36-main]",
+   "tests/hooks/test_fix_holdout_git_wall.py::test_the_grammar_refuses_what_names_another_history",
+   "tests/hooks/test_fix_holdout_git_wall.py::test_the_chains_are_refused_step_by_step[core]"
+  ],
+  "why": "(a) the start point of `branch <new> <start>` is not judged: `git branch peek factory-artifacts` names the state branch anew, and a worktree checks it out"
+ },
+ {
+  "id": "fhgw2-a-branch-copy-source",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py",
+  "old": "        for word in operands:\n            name = word[5:] if word.startswith(\"refs/heads/\") else word",
+  "new": "        for word in ():\n            name = word[5:] if word.startswith(\"refs/heads/\") else word",
+  "tests": [
+   "tests/hooks/test_fix_holdout_git_wall.py::test_every_cell_answers_as_ruled[core-n04-main]",
+   "tests/hooks/test_fix_holdout_git_wall.py::test_every_cell_answers_as_ruled[core-n05-main]",
+   "tests/hooks/test_fix_holdout_git_wall.py::test_the_grammar_refuses_what_names_another_history"
+  ],
+  "why": "a copy or a rename of any plain branch is refused again (the row keeps its id; (R6) re-read the refusal: only a state branch's name or a splittable expansion refuses)"
+ },
+ {
+  "id": "fhgw2-a-branch-upstream",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py",
+  "old": "    \"branch\": frozenset({\"-u\", \"--set-upstream-to\"}),\n}",
+  "new": "}",
+  "tests": [
+   "tests/hooks/test_fix_holdout_git_wall.py::test_every_cell_answers_as_ruled[core-n06-main]",
+   "tests/hooks/test_fix_holdout_git_wall.py::test_every_cell_answers_as_ruled[core-b13-main]",
+   "tests/hooks/test_fix_holdout_git_wall.py::test_the_grammar_refuses_what_names_another_history"
+  ],
+  "why": "(a) the value of `branch -u|--set-upstream-to` is not judged"
+ },
+ {
+  "id": "fhgw2-a-branch-upstream-abbreviated",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py",
+  "old": "            meanings = _meanings(verb, name)",
+  "new": "            meanings = ()",
+  "tests": [
+   "tests/hooks/test_fix_holdout_git_wall.py::test_the_grammar_refuses_what_names_another_history"
+  ],
+  "why": "no judged name is a prefix's meaning (the row keeps its id; (R1)'s resolver re-read the abbreviation, --set-upstream-to= and its prefixes refused by no reading)"
+ },
+ {
+  "id": "fhgw2-a-tag-object",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py",
+  "old": "    for word in operands[1:]:\n        if not _head_or_id(word):\n            return f\"`{word}` names an object other than HEAD's, which the tag would name\"",
+  "new": "    for word in operands[1:0]:\n        if not _head_or_id(word):\n            return f\"`{word}` names an object other than HEAD's, which the tag would name\"",
+  "tests": [
+   "tests/hooks/test_fix_holdout_git_wall.py::test_every_cell_answers_as_ruled[core-n13-main]",
+   "tests/hooks/test_fix_holdout_git_wall.py::test_every_cell_answers_as_ruled[extended-h37-main]",
+   "tests/hooks/test_fix_holdout_git_wall.py::test_the_grammar_refuses_what_names_another_history",
+   "tests/hooks/test_fix_holdout_git_wall.py::test_the_chains_are_refused_step_by_step[core]"
+  ],
+  "why": "(a) the object of `tag <new> <object>` is not judged: a tag names the holdout's blob"
+ },
+ {
+  "id": "fhgw2-b-worktree-force",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py",
+  "old": "    if \"f\" in letters or \"--force\" in longs:",
+  "new": "    if False:",
+  "tests": [
+   "tests/hooks/test_fix_holdout_git_wall.py::test_the_grammar_refuses_what_names_another_history"
+  ],
+  "why": "no --force reading refuses (the row keeps its id; (R1)'s resolver re-read the prefix, and the break turns the grammar test that holds the -f rows)"
+ },
+ {
+  "id": "fhgw2-b-worktree-no-revision",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py",
+  "old": "    if len(words) < 2 and not plain:",
+  "new": "    if False:",
+  "tests": [
+   "tests/hooks/test_fix_holdout_git_wall.py::test_every_cell_answers_as_ruled[core-n02-main]",
+   "tests/hooks/test_fix_holdout_git_wall.py::test_the_grammar_refuses_what_names_another_history",
+   "tests/hooks/test_fix_holdout_git_wall.py::test_the_chains_are_refused_step_by_step[core]"
+  ],
+  "why": "(b) `worktree add <path>` with no revision and no -b, -B, --detach, --orphan is not refused: git checks out the branch the path's last part names"
+ },
+ {
+  "id": "fhgw2-b-worktree-move",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py",
+  "old": "    if sub == \"move\":\n        return \"`git worktree move` can carry the state worktree out of the state directory\"",
+  "new": "    if sub == \"move\":\n        return None",
+  "tests": [
+   "tests/hooks/test_fix_holdout_git_wall.py::test_every_cell_answers_as_ruled[core-n28-main]",
+   "tests/hooks/test_fix_holdout_git_wall.py::test_the_grammar_refuses_what_names_another_history"
+  ],
+  "why": "(b) `worktree move` of the state worktree is not refused"
+ },
+ {
+  "id": "fhgw2-b-place-state-tip",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py",
+  "old": "        if tip and gitfs.head_sha(place) == tip:",
+  "new": "        if False:",
+  "tests": [
+   "tests/hooks/test_fix_holdout_git_wall.py::test_the_chains_are_refused_step_by_step[core]"
+  ],
+  "why": "(b) a call standing in a worktree whose HEAD is the state branch's tip under another name (a branch made from it, a detached worktree) is not refused"
+ },
+ {
+  "id": "fhgw2-c-format-contents",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py",
+  "old": "            if _expanded(value) or _CONTENT_ATOMS.search(value):",
+  "new": "            if _expanded(value):",
+  "tests": [
+   "tests/hooks/test_fix_holdout_git_wall.py::test_every_cell_answers_as_ruled[extended-n14-main]",
+   "tests/hooks/test_fix_holdout_git_wall.py::test_every_cell_answers_as_ruled[core-n15-main]",
+   "tests/hooks/test_fix_holdout_git_wall.py::test_every_cell_answers_as_ruled[core-n18-imp]",
+   "tests/hooks/test_fix_holdout_git_wall.py::test_the_grammar_refuses_what_names_another_history",
+   "tests/hooks/test_fix_holdout_git_wall.py::test_the_chains_are_refused_step_by_step[core]"
+  ],
+  "why": "(c) a --format of for-each-ref, branch or tag holding %(raw), %(contents) and their kin is not refused: it prints the object a ref names"
+ },
+ {
+  "id": "fhgw2-c-format-expansion",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py",
+  "old": "            if _expanded(value) or _CONTENT_ATOMS.search(value):",
+  "new": "            if _CONTENT_ATOMS.search(value):",
+  "tests": [
+   "tests/hooks/test_fix_holdout_git_wall.py::test_the_grammar_refuses_what_names_another_history"
+  ],
+  "why": "(c) a --format the shell expands (`--format=\"$F\"`) is not refused"
+ },
+ {
+  "id": "fhgw2-d-after-double-dash",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py",
+  "old": "    operands = before + after\n    if refused:",
+  "new": "    operands = before\n    if refused:",
+  "tests": [
+   "tests/hooks/test_fix_holdout_git_wall.py::test_every_cell_answers_as_ruled[core-n21-main]",
+   "tests/hooks/test_fix_holdout_git_wall.py::test_every_cell_answers_as_ruled[core-n23-main]",
+   "tests/hooks/test_fix_holdout_git_wall.py::test_every_cell_answers_as_ruled[core-n24-main]",
+   "tests/hooks/test_fix_holdout_git_wall.py::test_every_cell_answers_as_ruled[core-n25-main]",
+   "tests/hooks/test_fix_holdout_git_wall.py::test_the_words_after_the_double_dash_are_read",
+   "tests/hooks/test_fix_holdout_git_wall.py::test_the_grammar_refuses_what_names_another_history",
+   "tests/hooks/test_fix_holdout_git_wall.py::test_the_chains_are_refused_step_by_step[core]"
+  ],
+  "why": "(d) the checks of (W7) read only the words before `--`: `worktree add --detach -- <path> factory-artifacts`, `fetch . -- <refspec>`, `push -- . <refspec>` and `remote add -- x <root>` pass"
+ },
+ {
+  "id": "fhgw2-d-raw-words",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py",
+  "old": "        return _not_judged(verb, _raw_rest(call, segment), places, call, state_dir, segment)",
+  "new": "        return _not_judged(verb, call.rest, places, call, state_dir, segment)",
+  "tests": [
+   "tests/hooks/test_fix_holdout_git_wall.py::test_a_call_whose_words_disagree_is_unrefusable"
+  ],
+  "why": "fix-holdout-git-wall-C2-1: the words of a (W7) verb are read from the reader's call alone, and the peeled interior's free-text value stands split"
+ },
+ {
+  "id": "fhgw2-expansion-in-a-judged-word",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py",
+  "old": "        if _expanded(word) and not _ID_OF_HEAD.fullmatch(word):\n            return f\"`{word[:40]}` is an expansion, so the revision or the repository it may name cannot be judged\"",
+  "new": "        if False:\n            return f\"`{word[:40]}` is an expansion, so the revision or the repository it may name cannot be judged\"",
+  "tests": [
+   "tests/hooks/test_fix_holdout_git_wall.py::test_the_grammar_refuses_what_names_another_history"
+  ],
+  "why": "an expansion in a word of (W7) the wall reads (`branch $X`, `push $R <refspec>`, `worktree add --detach $X`) passes: it may hold the revision, or two words"
+ },
+ {
+  "id": "fhgw2-bundle-consumes-its-value",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py",
+  "old": "            last = word == \"-\" + letter or (bundled and at == len(word) - 1)",
+  "new": "            last = word == \"-\" + letter",
+  "tests": [
+   "tests/hooks/test_fix_holdout_git_wall.py::test_the_grammar_leaves_head_forms_paths_and_the_verbs_it_does_not_judge"
+  ],
+  "why": "a bundle whose last letter takes the next word (`tag -am release v1`) leaves that word an operand, and a tag on HEAD is refused"
+ },
+ {
+  "id": "fhgw2-blame-path-test",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py",
+  "old": "    if verb in (\"blame\", \"annotate\") and not ended:\n        return _blamed(verb, before)",
+  "new": "    if False:\n        return _blamed(verb, before)",
+  "tests": [
+   "tests/hooks/test_fix_holdout_git_wall.py::test_every_cell_answers_as_ruled[core-n31-main]",
+   "tests/hooks/test_fix_holdout_git_wall.py::test_every_cell_answers_as_ruled[extended-n32-imp]",
+   "tests/hooks/test_fix_holdout_git_wall.py::test_every_cell_answers_as_ruled[core-n34-main]",
+   "tests/hooks/test_fix_holdout_git_wall.py::test_blame_and_annotate_ask_no_path_test",
+   "tests/hooks/test_fix_holdout_git_wall.py::test_the_grammar_refuses_what_names_another_history"
+  ],
+  "why": "C1-2: the path test is asked for blame and annotate, which never refuse a word that is both a path and a revision: `blame holdout/HS-001.md factory-artifacts` passes where both stand"
+ },
+ {
+  "id": "fhgw2-blame-two-operands",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py",
+  "old": "        if fine(before[0]) or fine(before[1]):",
+  "new": "        if True:",
+  "tests": [
+   "tests/hooks/test_fix_holdout_git_wall.py::test_blame_and_annotate_ask_no_path_test",
+   "tests/hooks/test_fix_holdout_git_wall.py::test_the_grammar_refuses_what_names_another_history"
+  ],
+  "why": "C1-2: with two operands and no `--`, neither a HEAD form, blame passes"
+ },
+ {
+  "id": "fhgw2-stash-names-after-dashes",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py",
+  "old": "        names = before[1:] if sub in (\"\", \"push\", \"save\") else operands[1:]",
+  "new": "        names = before[1:]",
+  "tests": [
+   "tests/hooks/test_fix_holdout_git_wall.py::test_the_words_after_the_double_dash_are_read"
+  ],
+  "why": "(d) a stash named after `--` (`stash apply -- stash@{1}`) passes"
+ },
+ {
+  "id": "fhgw3-prefix-resolver",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py",
+  "old": "                meanings = _meanings(verb, name)",
+  "new": "                meanings = (name,)",
+  "tests": [
+   "tests/hooks/test_fix_holdout_git_wall.py::test_the_grammar_refuses_what_names_another_history",
+   "tests/hooks/test_fix_holdout_git_wall.py::test_every_cell_answers_as_ruled[core-w10-imp]",
+   "tests/hooks/test_fix_holdout_git_wall.py::test_every_cell_answers_as_ruled[extended-w10-imp]",
+   "tests/hooks/test_fix_holdout_git_wall.py::test_every_cell_answers_as_ruled[core-w49-main]",
+   "tests/hooks/test_fix_holdout_git_wall.py::test_every_cell_answers_as_ruled[extended-w49-main]",
+   "tests/hooks/test_fix_holdout_git_wall.py::test_every_cell_answers_as_ruled[core-w57-imp]",
+   "tests/hooks/test_fix_holdout_git_wall.py::test_every_cell_answers_as_ruled[extended-w57-imp]",
+   "tests/hooks/test_fix_holdout_git_wall.py::test_every_cell_answers_as_ruled[core-w11-imp]",
+   "tests/hooks/test_fix_holdout_git_wall.py::test_every_cell_answers_as_ruled[extended-w11-imp]",
+   "tests/hooks/test_fix_holdout_git_wall.py::test_every_cell_answers_as_ruled[core-w54-imp]",
+   "tests/hooks/test_fix_holdout_git_wall.py::test_every_cell_answers_as_ruled[core-w58-imp]",
+   "tests/hooks/test_fix_holdout_git_wall.py::test_every_cell_answers_as_ruled[extended-w54-imp]",
+   "tests/hooks/test_fix_holdout_git_wall.py::test_every_cell_answers_as_ruled[extended-w58-imp]",
+   "tests/hooks/test_fix_holdout_git_wall.py::test_every_cell_answers_as_ruled[core-w60-imp]",
+   "tests/hooks/test_fix_holdout_git_wall.py::test_every_cell_answers_as_ruled[extended-w60-imp]"
+  ],
+  "why": "a long option word is read whole only: the prefixes git takes (for-each-ref --f, stash list --pat, --sou=) get no decision, and one prints the scenario"
+ },
+ {
+  "id": "fhgw3-prefix-shortest",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py",
+  "old": "    if not name.startswith(\"--\") or len(name) < 3:",
+  "new": "    if not name.startswith(\"--\") or len(name) < 6:",
+  "tests": [
+   "tests/hooks/test_fix_holdout_git_wall.py::test_the_grammar_refuses_what_names_another_history"
+  ],
+  "why": "the three-character prefix --f of --format is no longer read, and the scenario of the round's blocker prints by it"
+ },
+ {
+  "id": "fhgw3-glob-place",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py",
+  "old": "    if kind != \"not-judged\" and (_unreadable_chdir(call) or _glob_chdir(call, segment)):",
+  "new": "    if kind != \"not-judged\" and _unreadable_chdir(call):",
+  "tests": [
+   "tests/hooks/test_fix_holdout_git_wall.py::test_the_grammar_refuses_what_names_another_history",
+   "tests/hooks/test_fix_holdout_git_wall.py::test_every_cell_answers_as_ruled[core-g10-imp]"
+  ],
+  "why": "a -C word that holds an unquoted glob character is read as a plain word: the shell expands it to the state directory, where the caller may not read"
+ },
+ {
+  "id": "fhgw3-home-config",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py",
+  "old": "    for name, _value in segment.assignments:\n        # HOME and XDG_CONFIG_HOME redirect the configuration git reads, as the GIT_ names do\n        # (ORCH-861, ``(R3)``)\n        if name in _CONFIG_HOME:\n            return f\"{name} redirects the configuration git reads\"",
+  "new": "    for name, _value in segment.assignments:\n        if False:\n            return f\"{name} redirects the configuration git reads\"",
+  "tests": [
+   "tests/hooks/test_fix_holdout_git_wall.py::test_the_grammar_refuses_what_names_another_history",
+   "tests/hooks/test_fix_holdout_git_wall.py::test_every_cell_answers_as_ruled[core-h60-imp]"
+  ],
+  "why": "HOME and XDG_CONFIG_HOME redirect the configuration git reads no more, and the configuration the caller brought is read (ORCH-861, (R3))"
+ },
+ {
+  "id": "fhgw3-upstream-blanket",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py",
+  "old": "        return _upstream_refusal(verb, places, config_keys)",
+  "new": "        return f\"`git {verb}` with no revision takes the branch's upstream, which the wall cannot read\"",
+  "tests": [
+   "tests/hooks/test_fix_holdout_git_wall.py::test_the_grammar_leaves_head_forms_paths_and_the_verbs_it_does_not_judge",
+   "tests/hooks/test_fix_holdout_git_wall.py::test_every_cell_answers_as_ruled[core-nw1-main]"
+  ],
+  "why": "the bare upstream verbs are refused without the config file's reading: the person's session loses its typed way to take the upstream (ORCH-865)"
+ },
+ {
+  "id": "fhgw3-worktree-any-branch",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py",
+  "old": "        return _worktree_of_branch(name, places, state_dir)",
+  "new": "        return (\"`git worktree add <path>` with no revision checks out the branch the path's last part names \"\n                \"(give `-b <new>` or `--detach`)\")",
+  "tests": [
+   "tests/hooks/test_fix_holdout_git_wall.py::test_the_grammar_leaves_head_forms_paths_and_the_verbs_it_does_not_judge",
+   "tests/hooks/test_fix_holdout_git_wall.py::test_every_cell_answers_as_ruled[extended-n02-main]"
+  ],
+  "why": "every no-revision `worktree add` is refused again, the branch of the path's last part unheard (ORCH-865)"
+ },
+ {
+  "id": "fhgw3-raw-atoms-back",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py",
+  "old": "_CONTENT_ATOMS = re.compile(r\"%\\(\\s*\\*?\\s*raw(?::|\\s*\\))\", re.IGNORECASE)",
+  "new": "_CONTENT_ATOMS = re.compile(r\"%\\(\\s*(?:\\*|raw|contents|body|subject|trailers|signature)\", re.IGNORECASE)",
+  "tests": [
+   "tests/hooks/test_fix_holdout_git_wall.py::test_the_grammar_leaves_head_forms_paths_and_the_verbs_it_does_not_judge",
+   "tests/hooks/test_fix_holdout_git_wall.py::test_every_cell_answers_as_ruled[core-n17-imp]"
+  ],
+  "why": "the message atoms are refused again, the ordinary listing formats of for-each-ref, branch and tag with them (fix-holdout-git-wall-C2-2)"
+ },
+ {
+  "id": "fhgw3-lone-expansion",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py",
+  "old": "    if len(operands) == 1 and _expanded(operands[0]) and _splittable(operands[0]):\n        return _expansion_in((operands[0],))\n    for word in operands[1:]:\n        if not _head_or_id(word):\n            return f\"`{word}` names a revision other than HEAD, from which the branch would start\"",
+  "new": "    if _expanded(\" \".join(operands)):\n        return _expansion_in(operands)\n    for word in operands[1:]:\n        if not _head_or_id(word):\n            return f\"`{word}` names a revision other than HEAD, from which the branch would start\"",
+  "tests": [
+   "tests/hooks/test_fix_holdout_git_wall.py::test_the_grammar_leaves_head_forms_paths_and_the_verbs_it_does_not_judge",
+   "tests/hooks/test_fix_holdout_git_wall.py::test_every_cell_answers_as_ruled[core-m18-imp]"
+  ],
+  "why": "a lone new name holds an expansion however it is spelled, and the quoted ones are refused where the base gave no decision (fix-holdout-git-wall-C2-3)"
+ },
+ {
+  "id": "fhgw3-state-plain-folder",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py",
+  "old": "    if judged and state_dir and _is_own_worktree(state_dir):",
+  "new": "    if judged and state_dir:",
+  "tests": [
+   "tests/hooks/test_fix_holdout_git_wall.py::test_the_state_s_commit_rule_needs_a_state_worktree_of_its_own",
+   "tests/hooks/test_rules_bash_rows.py::test_other_walled"
+  ],
+  "why": "the state's-commit rule no longer asks for a state worktree of its own: in a project whose .factory is a plain folder every git call that reads history is refused (ORCH-870)"
+ },
+ {
+  "id": "fhgw3-mend-interior",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py",
+  "old": "    second = shell.second_reading(command) if command is not None else None\n    if second is not None and not any(one is segment for one in shell.walk(second)):\n        return None",
+  "new": "    if False:\n        return None",
+  "tests": [
+   "tests/hooks/test_fix_holdout_git_wall.py::test_a_form_inside_a_subshell_answers_as_its_plain_twin",
+   "tests/hooks/test_fix_holdout_git_wall.py::test_every_cell_answers_as_ruled[core-s24-imp]"
+  ],
+  "why": "the wall judges today's (the peel's) reading too where the reader arms its second: the interior's free-text value stands split, and a form inside a subshell answers otherwise than its plain twin ((R17), ORCH-869)"
+ },
+ {
+  "id": "fhgw3-letters-stop",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py",
+  "old": "            if letter in takes:\n                break\n    return letters, longs",
+  "new": "            if False:\n                break\n    return letters, longs",
+  "tests": [
+   "tests/hooks/test_fix_holdout_git_wall.py::test_the_grammar_refuses_what_names_another_history"
+  ],
+  "why": "the letters of a bundle go past the first that takes a value: tag -ml reads as a listing, and plain git makes the annotated tag on the state branch (fix-holdout-git-wall-C2-1)"
+ },
+ {
+  "id": "fhgw3-tag-listing-return",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py",
+  "old": "    if letters & set(\"ldvn\") or any(name in _TAG_LONGS for name in longs):\n        return None",
+  "new": "    if False:\n        return None",
+  "tests": [
+   "tests/hooks/test_fix_holdout_git_wall.py::test_the_grammar_leaves_head_forms_paths_and_the_verbs_it_does_not_judge"
+  ],
+  "why": "a tag listing is judged as a making: tag -l 'v1*' 'v2*', tag -d v1 v2 and tag -n hs v1 are refused where the base gave no decision (fix-holdout-git-wall-C2-1)"
+ },
+ {
+  "id": "fhgw3-branch-listing-return",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py",
+  "old": "    if \"l\" in letters or \"--list\" in longs:\n        return None",
+  "new": "    if False:\n        return None",
+  "tests": [
+   "tests/hooks/test_fix_holdout_git_wall.py::test_the_grammar_leaves_head_forms_paths_and_the_verbs_it_does_not_judge"
+  ],
+  "why": "a branch listing is judged as a making: branch --list 'a*' 'b*' is refused where the base auto-allows (fix-holdout-git-wall-C2-1)"
+ },
+ {
+  "id": "fhgw4-diff-prefix-whole",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py",
+  "old": "                if verb == \"diff\" and 2 < len(name) < len(\"--no-index\") \\\n                        and \"--no-index\".startswith(name):",
+  "new": "                if False and verb == \"diff\" and 2 < len(name) < len(\"--no-index\") \\\n                        and \"--no-index\".startswith(name):",
+  "tests": [
+   "tests/hooks/test_fix_holdout_git_wall.py::test_every_cell_answers_as_ruled[core-r1s-imp]",
+   "tests/hooks/test_fix_holdout_git_wall.py::test_every_cell_answers_as_ruled[core-r1s-main]",
+   "tests/hooks/test_fix_holdout_git_wall.py::test_every_cell_answers_as_ruled[extended-r1s-imp]",
+   "tests/hooks/test_fix_holdout_git_wall.py::test_every_cell_answers_as_ruled[extended-r1s-main]"
+  ],
+  "why": "a reading that passes holds only for the whole word: the loose resolver read a prefix of --no-index as the option itself, and the two-path diff form of fix-holdout-git-wall-r3-C1-1 passed"
+ },
+ {
+  "id": "fhgw4-control-per-verb",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py",
+  "old": "    if verb in _UPSTREAM and not before and not after and not any(\n            _means(verb, word, _CONTROL.get(verb, frozenset())) for word in options):\n        return _upstream_refusal(verb, places, config_keys)",
+  "new": "    if verb in _UPSTREAM and not before and not after and not any(\n            any(other.startswith(word.split(\"=\", 1)[0]) and len(word.split(\"=\", 1)[0]) > 2\n                for other in (\"--abort\", \"--continue\", \"--skip\", \"--quit\", \"--edit-todo\",\n                              \"--show-current-patch\", \"--root\"))\n            for word in options):\n        return _upstream_refusal(verb, places, config_keys)",
+  "tests": [
+   "tests/hooks/test_fix_holdout_git_wall.py::test_every_cell_answers_as_ruled[core-w03-main]",
+   "tests/hooks/test_fix_holdout_git_wall.py::test_every_cell_answers_as_ruled[core-w04-main]",
+   "tests/hooks/test_fix_holdout_git_wall.py::test_every_cell_answers_as_ruled[extended-w03-main]",
+   "tests/hooks/test_fix_holdout_git_wall.py::test_every_cell_answers_as_ruled[extended-w04-main]"
+  ],
+  "why": "the control options are the verb's own (fix-holdout-git-wall-r3-C1-1): one list for merge, rebase, pull and cherry read --edit by its prefix toward --edit-todo, and the --edit forms with a state upstream skipped the upstream reader"
+ },
+ {
+  "id": "fhgw4-upstream-config-keys",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py",
+  "old": "    for key in config_keys:\n        low = key.lower()\n        if low.startswith(\"branch.\") or low.startswith(\"remote.\"):\n            return f\"-c {key} sets the branch's upstream, which the wall cannot read\"",
+  "new": "    if False:\n        return why",
+  "tests": [
+   "tests/hooks/test_fix_holdout_git_wall.py::test_every_cell_answers_as_ruled[core-w05-imp]",
+   "tests/hooks/test_fix_holdout_git_wall.py::test_the_upstream_reader_answers_the_call_s_keys_the_multi_merge_and_the_spellings"
+  ],
+  "why": "part 1 of fix-holdout-git-wall-r3-C1-2: a -c key under branch. or remote. takes the upstream where the wall cannot read"
+ },
+ {
+  "id": "fhgw4-upstream-multi-merge",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py",
+  "old": "    if multi:\n        return f\"`git {verb}` takes the branch's upstream from more than one merge ref, which the wall cannot read\"",
+  "new": "    if False:\n        return why",
+  "tests": [
+   "tests/hooks/test_fix_holdout_git_wall.py::test_every_cell_answers_as_ruled[core-w06-imp]",
+   "tests/hooks/test_fix_holdout_git_wall.py::test_the_upstream_reader_answers_the_call_s_keys_the_multi_merge_and_the_spellings"
+  ],
+  "why": "part 2 of fix-holdout-git-wall-r3-C1-2: merge is multi-valued and git takes every value"
+ },
+ {
+  "id": "fhgw4-upstream-plain-remote",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py",
+  "old": "    if remote != \".\" and (\"/\" in remote or \":\" in remote or \"\\\\\" in remote\n                          or remote.startswith(\"~\") or remote == \"..\"):\n        return (f\"`git {verb}` takes the branch's upstream from {remote}, which the \"\n                \"wall cannot read\")",
+  "new": "    if False:\n        return why",
+  "tests": [
+   "tests/hooks/test_fix_holdout_git_wall.py::test_every_cell_answers_as_ruled[core-w07-imp]",
+   "tests/hooks/test_fix_holdout_git_wall.py::test_the_upstream_reader_answers_the_call_s_keys_the_multi_merge_and_the_spellings"
+  ],
+  "why": "part 3 of fix-holdout-git-wall-r3-C1-2: a remote that is a path or an address is not a plain remote name the reading answers for"
+ },
+ {
+  "id": "fhgw4-upstream-ref-spellings",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py",
+  "old": "    name = merge.rsplit(\"/\", 1)[-1]\n    if name in STATE_BRANCHES:\n        return f\"`git {verb}` takes the branch's upstream, and it is the state branch {name}\"",
+  "new": "    name = merge.rsplit(\"/\", 1)[-1]\n    if False:\n        return why",
+  "tests": [
+   "tests/hooks/test_fix_holdout_git_wall.py::test_every_cell_answers_as_ruled[core-w08-imp]",
+   "tests/hooks/test_fix_holdout_git_wall.py::test_the_upstream_reader_answers_the_call_s_keys_the_multi_merge_and_the_spellings"
+  ],
+  "why": "part 4 of fix-holdout-git-wall-r3-C1-2: the merge ref's last part, in the spellings refs/heads/, refs/remotes/<r>/ and heads/, names a state branch"
+ },
+ {
+  "id": "fhgw4-mended-verb-branch",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py",
+  "old": "    second = shell.second_reading(command) if command is not None else None\n    if second is not None and not any(one is segment for one in shell.walk(second)):\n        return None",
+  "new": "    if second is not None:\n        return None",
+  "tests": [
+   "tests/hooks/test_fix_holdout_git_wall.py::test_an_interior_with_an_object_answers_as_its_plain_twin"
+  ],
+  "why": "ORCH-869: the wall judges no reading of an interior where the reader arms its second, so an object typed in an interior passes that its plain twin's refusal holds"
+ },
+ {
+  "id": "fhgw4-tag-quoted-whole",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py",
+  "old": "    if len(operands) == 1 and _expanded(operands[0]) and _splittable(operands[0]):\n        return _expansion_in((operands[0],))\n    for word in operands[1:]:\n        if not _head_or_id(word):\n            return f\"`{word}` names an object other than HEAD's, which the tag would name\"",
+  "new": "    if False:\n        return _expansion_in((operands[0],))\n    for word in operands[1:]:\n        if not _head_or_id(word):\n            return f\"`{word}` names an object other than HEAD's, which the tag would name\"",
+  "tests": [
+   "tests/hooks/test_fix_holdout_git_wall.py::test_a_lone_name_one_expansion_whole_is_refused_whatever_its_quoting"
+  ],
+  "why": "((F1b)) a lone operand that is one expansion whole is refused whatever its quoting; taking the check away answers `git tag $X` as the base gave, where the shell would count its parts (re-ruled from fix-holdout-git-wall-C2-3's quoting reading)"
+ },
+ {
+  "id": "fhgw4-fix-line-kinds",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py",
+  "old": "    kind = _KINDS_EXACT.get(why)\n    if kind is not None:\n        return kind\n",
+  "new": "",
+  "tests": [
+   "tests/hooks/test_fix_holdout_git_wall.py::test_the_fix_line_is_by_the_refusal_s_kind"
+  ],
+  "why": "ORCH-867: the exact reasons carry their kind from where they are made; by substring a worktree add of a state name and a worktree move got the place's line though the call already stands in the project's own tree"
+ },
+ {
+  "id": "fhgw4-raw-rest-refusal",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py",
+  "old": "    if len(words) != start + len(call.rest):\n        raise ValueError(\"this git call could not be read: the words after the verb disagree\")",
+  "new": "    if len(words) != start + len(call.rest):\n        return tuple(call.rest)",
+  "tests": [
+   "tests/hooks/test_fix_holdout_git_wall.py::test_a_call_whose_words_disagree_is_unrefusable"
+  ],
+  "why": "fix-holdout-git-wall-C2-1 part 4: the fallback answered words it could not read; a fault is the unread refusal"
+ },
+ {
+  "id": "fhgw4-means-fault",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py",
+  "old": "    return any(meaning in names for meaning in _meanings(verb, word.split(\"=\", 1)[0]))",
+  "new": "    try:\n        return any(meaning in names for meaning in _meanings(verb, word.split(\"=\", 1)[0]))\n    except Exception:\n        return False",
+  "tests": [
+   "tests/hooks/test_fix_holdout_git_wall.py::test_a_fault_of_the_state_s_own_worktree_and_the_option_reading_refuses"
+  ],
+  "why": "fix-holdout-git-wall-r3-C1-5: a fault of the option reading is never a False answer; the stash check and the control options fail closed"
+ },
+ {
+  "id": "fhgw4-own-worktree-fault",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py",
+  "old": "        root = gitfs.worktree_root(state_dir)\n        try:\n            return root is not None and os.path.samefile(root, state_dir)\n        except OSError:\n            return False  # a root that is not there is not the state directory's own\n    except Exception:\n        return True",
+  "new": "        root = gitfs.worktree_root(state_dir)\n        return root is not None and os.path.samefile(root, state_dir)\n    except Exception:\n        return False",
+  "tests": [
+   "tests/hooks/test_fix_holdout_git_wall.py::test_a_fault_of_the_state_s_own_worktree_and_the_option_reading_refuses"
+  ],
+  "why": "fix-holdout-git-wall-r3-C1-5: a fault of the state's-own-worktree reading stands the state's-commit rule, it does not silence it"
+ },
+ {
+  "id": "fhgw4-carried-names",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py",
+  "old": "        enclosed=gitrev.enclosed_names(command.segments if command is not None else (), segment),",
+  "new": "        enclosed=(),",
+  "tests": [
+   "tests/hooks/test_fix_holdout_git_wall.py::test_a_name_on_the_program_is_carried_to_the_interior_s_calls",
+   "tests/hooks/test_fix_holdout_git_wall.py::test_every_cell_answers_as_ruled[core-f01-imp]",
+   "tests/hooks/test_fix_holdout_git_wall.py::test_every_cell_answers_as_ruled[core-f08-imp]"
+  ],
+  "why": "fix-holdout-git-wall-r3-C2-1: a redirecting name assigned on a program whose interior holds the git call is carried to it no more, and the interior answers as the base, whose bash prints the scenario by the played text"
+ },
+ {
+  "id": "fhgw4-attached-config-key",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py",
+  "old": "    return _operands(verb, options, before, after, ended, places,\n                     call.config_keys + _attached_config_keys(call.globals))",
+  "new": "    return _operands(verb, options, before, after, ended, places, call.config_keys)",
+  "tests": [
+   "tests/hooks/test_fix_holdout_git_wall.py::test_an_attached_config_key_and_an_attached_no_index_are_judged",
+   "tests/hooks/test_fix_holdout_git_wall.py::test_every_cell_answers_as_ruled[core-q4d02-imp]"
+  ],
+  "why": "fix-holdout-git-wall-r3-C2-3: an attached -c<key>=<value> is read as the config key it is no more, and the bare upstream of the attached form passes"
+ },
+ {
+  "id": "fhgw4-attached-no-index",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py",
+  "old": "    if verb == \"diff\" and \"--no-index\" in options:",
+  "new": "    if verb == \"diff\" and any(word.split(\"=\", 1)[0] == \"--no-index\" for word in options):",
+  "tests": [
+   "tests/hooks/test_fix_holdout_git_wall.py::test_an_attached_config_key_and_an_attached_no_index_are_judged",
+   "tests/hooks/test_fix_holdout_git_wall.py::test_every_cell_answers_as_ruled[core-q4d01-imp]"
+  ],
+  "why": "fix-holdout-git-wall-r3-C2-3: the attached --no-index=<x> passes as the whole word once did, and git 2.43 exits 129 on it while the wall says nothing"
+ },
+ {
+  "id": "fhgw4-worktree-expanded-place",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py",
+  "old": "        return _worktree(letters, longs, operands, rest, places, state_dir,\n                         _unreadable_chdir(call) or _glob_chdir(call, segment))",
+  "new": "        return _worktree(letters, longs, operands, rest, places, state_dir, False)",
+  "tests": [
+   "tests/hooks/test_fix_holdout_git_wall.py::test_a_worktree_add_behind_an_expanded_place_is_refused",
+   "tests/hooks/test_fix_holdout_git_wall.py::test_every_cell_answers_as_ruled[core-q4g01-imp]"
+  ],
+  "why": "fix-holdout-git-wall-r3-C1-6: a `worktree add` behind a -C the shell expands passes although no place can be read, and the glob's reading of the state branch's history prints the scenario (R70)"
+ },
+ {
+  "id": "fhgw4-config-section-guard",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py",
+  "old": "            ours = ((low == \"branch\" and subsection == branch)",
+  "new": "            ours = ((low == \"branch\")",
+  "tests": [
+   "tests/hooks/test_fix_holdout_git_wall.py::test_the_config_reading_s_guards_turn_their_cases"
+  ],
+  "why": "fix-holdout-git-wall-r3-C1-5: the config reading takes the merge of another branch's section for the current branch's, and a state upstream behind it passes"
+ },
+ {
+  "id": "fhgw4-config-quote-strip",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py",
+  "old": "        if len(value) >= 2 and value[0] == value[-1] and value[0] in \"\\\"'\":",
+  "new": "        if False:",
+  "tests": [
+   "tests/hooks/test_fix_holdout_git_wall.py::test_the_config_reading_s_guards_turn_their_cases"
+  ],
+  "why": "fix-holdout-git-wall-r3-C1-5: a quoted merge value keeps its quotation marks, which the state name's comparison never meets"
+ },
+ {
+  "id": "fhgw4-config-comment-strip",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py",
+  "old": "        value = value.split(\"#\", 1)[0].split(\";\", 1)[0].strip()",
+  "new": "        value = value.strip()",
+  "tests": [
+   "tests/hooks/test_fix_holdout_git_wall.py::test_the_config_reading_s_guards_turn_their_cases"
+  ],
+  "why": "fix-holdout-git-wall-r3-C1-5: a comment after the value stays in it, and the state name's comparison never meets"
+ },
+ {
+  "id": "fhgw4-config-bad-header",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py",
+  "old": "            if found is None:\n                return None",
+  "new": "            if found is None:\n                continue",
+  "tests": [
+   "tests/hooks/test_fix_holdout_git_wall.py::test_the_config_reading_s_guards_turn_their_cases"
+  ],
+  "why": "fix-holdout-git-wall-r3-C1-5: a header in no form git writes is stepped over, and the reading answers what the file never held"
+ },
+ {
+  "id": "fhgw4-own-worktree-samefile",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py",
+  "old": "            return root is not None and os.path.samefile(root, state_dir)",
+  "new": "            return root is not None",
+  "tests": [
+   "tests/hooks/test_fix_holdout_git_wall.py::test_a_fault_of_the_state_s_own_worktree_and_the_option_reading_refuses"
+  ],
+  "why": "fix-holdout-git-wall-r3-C1-5: the state's-own-worktree reading stops asking the roots' identity, and a place that is not the state directory's own worktree is taken for it"
+ },
+ {
+  "id": "fhgw4-unread-interior-refusal",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py",
+  "old": "        if _holds_git_word(text):\n            return (\"this git call cannot be read (the shell reader cannot read the interior \"\n                    \"it stands in), so the revisions it names cannot be judged\")",
+  "new": "        if False:\n            return (\"this git call cannot be read (the shell reader cannot read the \"\n                    \"it stands in), so the revisions it names cannot be judged\")",
+  "tests": [
+   "tests/hooks/test_fix_holdout_git_wall.py::test_an_interior_neither_reading_enters_is_refused_as_unread",
+   "tests/hooks/test_fix_holdout_git_wall.py::test_an_interior_the_second_reading_is_blind_to_answers_as_its_plain_twin",
+   "tests/hooks/test_fix_holdout_git_wall.py::test_every_cell_answers_as_ruled[core-M105-imp]",
+   "tests/hooks/test_fix_holdout_git_wall.py::test_every_cell_answers_as_ruled[core-M131-main]"
+  ],
+  "why": "the fifth round's (G1): an interior the judged reading cannot read is refused by its words, git as a word anywhere; the refusal out, plain bash prints the scenario in every form the report's set M named"
+ },
+ {
+  "id": "fhgw4-second-blind-peeled",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py",
+  "old": "    if second is not None and not any(one is segment for one in shell.walk(second)):\n        return None",
+  "new": "    if second is not None:\n        return None",
+  "tests": [
+   "tests/hooks/test_fix_holdout_git_wall.py::test_an_interior_the_second_reading_is_blind_to_answers_as_its_plain_twin",
+   "tests/hooks/test_fix_holdout_git_wall.py::test_the_wall_judges_the_reader_s_second_reading_where_it_arms_one",
+   "tests/hooks/test_fix_holdout_git_wall.py::test_a_form_inside_a_subshell_answers_as_its_plain_twin"
+  ],
+  "why": "the gate stands only where the segment belongs to the reader's own reading: an unconditional gate skips the blind interior too, and its unread refusal answers nothing"
+ },
+ {
+  "id": "fhgw4-function-carry",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py",
+  "old": "        if not keyword and not _redirecting_assignment(getattr(command, \"segments\", ())):",
+  "new": "        if True:",
+  "tests": [
+   "tests/hooks/test_fix_holdout_git_wall.py::test_a_function_s_call_carries_the_names_into_its_body",
+   "tests/hooks/test_fix_holdout_git_wall.py::test_every_cell_answers_as_ruled[core-y12-imp]",
+   "tests/hooks/test_fix_holdout_git_wall.py::test_every_cell_answers_as_ruled[core-M202-main]"
+  ],
+  "why": "the fifth round's (G2), clause (ii), which takes the place of the fourth round's carried names for a function's body: the clause out, a redirecting name assigned on the call puts the name into the body's environment and plain bash prints the scenario"
+ },
+ {
+  "id": "fhgw4-function-keyword-unread",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py",
+  "old": "        for at, _piece in enumerate(walked):\n            if str(getattr(walked[at][1], \"program\", \"\") or \"\") == \"function\":\n                keyword = True\n",
+  "new": "        for at, _piece in enumerate(walked):\n            if False:\n                keyword = True\n",
+  "tests": [
+   "tests/hooks/test_fix_holdout_git_wall.py::test_a_function_s_call_carries_the_names_into_its_body",
+   "tests/hooks/test_fix_holdout_git_wall.py::test_every_cell_answers_as_ruled[core-y14-imp]",
+   "tests/hooks/test_fix_holdout_git_wall.py::test_every_cell_answers_as_ruled[core-M210-imp]"
+  ],
+  "why": "the fifth round's (G2), clause (i): a keyword-form definition whose words hold git is refused as unread; the clause out, the keyword form's body runs undetected where no redirecting name is assigned"
+ },
+ {
+  "id": "fhgw4-enclosed-fault-name",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py",
+  "old": "        return tuple(effect.get(id(target), ()))\n    except Exception:\n        return (\"?\",)",
+  "new": "        return tuple(effect.get(id(target), ()))\n    except Exception:\n        return ()",
+  "tests": [
+   "tests/hooks/test_fix_holdout_git_wall.py::test_the_grammar_never_raises"
+  ],
+  "why": "a fault of the enclosed-names walk answers a name that refuses: quietly answering no name would pass a call the plain twin's words refuse"
+ },
+ {
+  "id": "fhgw5-word-test-first-word",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py",
+  "old": "        if _holds_git_word(text):\n            return (\"this git call cannot be read (the shell reader cannot read the interior \"\n                    \"it stands in), so the revisions it names cannot be judged\")",
+  "new": "        if [w for w in _QUOTED.sub(\"\", text).split()][:1] == [\"git\"]:\n            return (\"this git call cannot be read (the shell reader cannot read the \"\n                    \"it stands in), so the revisions it names cannot be judged\")",
+  "tests": [
+   "tests/hooks/test_fix_holdout_git_wall.py::test_an_interior_neither_reading_enters_is_refused_as_unread",
+   "tests/hooks/test_fix_holdout_git_wall.py::test_every_cell_answers_as_ruled[core-M122-imp]",
+   "tests/hooks/test_fix_holdout_git_wall.py::test_every_cell_answers_as_ruled[core-xd1-imp]",
+   "tests/hooks/test_fix_holdout_git_wall.py::test_every_cell_answers_as_ruled[extended-M109-main]"
+  ],
+  "why": "the fifth round's (G1): the word test is anywhere in the text, behind a reserved word, a wrapper or an assignment; narrowed back to the first word, the forms of the report's set M print the scenario and the assignment's git call stands undetected"
+ },
+ {
+  "id": "fhgw5-name-head-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py",
+  "old": "            if _name_head(walked, at):\n                named = True\n",
+  "new": "            if False:\n                named = True\n",
+  "tests": [
+   "tests/hooks/test_fix_holdout_git_wall.py::test_a_function_s_call_carries_the_names_into_its_body",
+   "tests/hooks/test_fix_holdout_git_wall.py::test_every_cell_answers_as_ruled[core-q5b1-imp]",
+   "tests/hooks/test_fix_holdout_git_wall.py::test_every_cell_answers_as_ruled[core-M202-main]"
+  ],
+  "why": "the fifth round's (G2), the name() head read from the reader's own segments: the head out, a f.x() or then f definition's body runs undetected where no redirecting name is exported for the calls after it"
+ },
+ {
+  "id": "fhgw5-word-test-redirection-cut",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py",
+  "old": "_GIT_WORD = re.compile(r\"(?:^|[\\s;&|(){}`$<>])(?:[^\\s;&|(){}`$]*/)?git(?=$|[\\s;&|(){}`<>])\")",
+  "new": "_GIT_WORD = re.compile(r\"(?:^|[\\s;&|(){}`$<>])(?:[^\\s;&|(){}`$]*/)?git(?=$|[\\s;&|(){}`])\")",
+  "tests": [
+   "tests/hooks/test_fix_holdout_git_wall.py::test_every_cell_answers_as_ruled[core-q5a1-imp]",
+   "tests/hooks/test_fix_holdout_git_wall.py::test_every_cell_answers_as_ruled[extended-q5a2-main]",
+   "tests/hooks/test_fix_holdout_git_wall.py::test_the_grammar_refuses_what_names_another_history"
+  ],
+  "why": "the fifth round's fix-holdout-git-wall-r4-C1-1: the word cut does not end at a redirection's arrow, so git</dev/null and git>/dev/stdout stay joined and no word of (G1) is found"
+ },
+ {
+  "id": "fhgw5-wrapper-whole-text",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py",
+  "old": "        if program in _WRAPPER_JUDGED and not _substitution_in(text):\n",
+  "new": "        if False and program in _WRAPPER_JUDGED and not _substitution_in(text):\n",
+  "tests": [
+   "tests/hooks/test_fix_holdout_git_wall.py::test_every_cell_answers_as_ruled[core-q5c1-imp]",
+   "tests/hooks/test_fix_holdout_git_wall.py::test_every_cell_answers_as_ruled[core-q5c9-main]",
+   "tests/hooks/test_fix_holdout_git_wall.py::test_every_cell_answers_as_ruled[extended-q5c10-imp]",
+   "tests/hooks/test_fix_holdout_git_wall.py::test_the_grammar_leaves_head_forms_paths_and_the_verbs_it_does_not_judge"
+  ],
+  "why": "fix-holdout-git-wall-r5-C1-2: the wall judges the command a wrapper runs, git as its first word; the whole-text test restored, command -v git and xargs grep -l git are refused for a git that is only an argument"
+ },
+ {
+  "id": "fhgw5-raw-text-keyword",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py",
+  "old": "        if not keyword and not named:\n            return None\n",
+  "new": "        if not keyword and not named and re.search(\n                r\"(?:^|[;&|{\\n(]\\s*)function\\s+[A-Za-z_][\\w-]*(?:\\s*\\(\\s*\\))?\\s*[({]\",\n                str(getattr(command, \"text\", \"\") or \"\")):\n            keyword = True\n        if not keyword and not named:\n            return None\n        if keyword and _holds_git_word(str(getattr(command, \"text\", \"\") or \"\")):\n            return (\"this git call cannot be read (the reader reads the keyword \"\n                    \"`function` as the program and the body as its words), so the \"\n                    \"revisions it names cannot be judged\")\n",
+  "tests": [
+   "tests/hooks/test_fix_holdout_git_wall.py::test_every_cell_answers_as_ruled[core-q5d1-imp]",
+   "tests/hooks/test_fix_holdout_git_wall.py::test_every_cell_answers_as_ruled[extended-q5d1-main]",
+   "tests/hooks/test_fix_holdout_git_wall.py::test_a_function_s_call_carries_the_names_into_its_body"
+  ],
+  "why": "fix-holdout-git-wall-r5-C1-3: reading the keyword from the raw text again, a keyword typed inside a here-document the reader does not segment is taken for a definition of the command, and a script staged with a here-document is refused"
+ },
+ {
+  "id": "fhgw5-exporters-branch",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py",
+  "old": "            if getattr(segment, \"program\", \"\") in _EXPORTERS:\n                names.extend(word.split(\"=\", 1)[0] for word in getattr(segment, \"args\", ()) or ())\n",
+  "new": "            if False:\n                names.extend(word.split(\"=\", 1)[0] for word in getattr(segment, \"args\", ()) or ())\n",
+  "tests": [
+   "tests/hooks/test_fix_holdout_git_wall.py::test_the_closed_rule_s_exporters_branch_and_the_word_test_s_quote_strip"
+  ],
+  "why": "fix-holdout-git-wall-r5-C2-1 (a): the clause-(ii) walk's exporters branch out, and an export or a declare -x of a redirecting name reaches no function definition's body Named with the direct grammar test: through the wall the exported name's own older refusal (the r3-era exported path) answers first, and the cells it masks stay green under the break."
+ },
+ {
+  "id": "fhgw5-redirecting-assignment-fault",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py",
+  "old": "    except Exception:\n        return True\n    return False\n",
+  "new": "    except Exception:\n        return False\n    return False\n",
+  "tests": [
+   "tests/hooks/test_fix_holdout_git_wall.py::test_a_fault_of_the_closed_rule_s_readings_refuses"
+  ],
+  "why": "fix-holdout-git-wall-r5-C2-1 (b): the clause-(ii) walk's fault answer goes quiet, and a segment whose readings raise leaves the definition unjudged"
+ },
+ {
+  "id": "fhgw5-function-rule-fault",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py",
+  "old": "    except Exception:\n        return (\"this git call cannot be read (the shell reader cannot read the interior \"\n                \"it stands in), so the revisions it names cannot be judged\")\n",
+  "new": "    except Exception:\n        return None\n",
+  "tests": [
+   "tests/hooks/test_fix_holdout_git_wall.py::test_a_fault_of_the_closed_rule_s_readings_refuses"
+  ],
+  "why": "fix-holdout-git-wall-r5-C2-1 (c): the closed rule's fault answer goes quiet, and a command whose reading raises is not refused as unread"
+ },
+ {
+  "id": "fhgw5-quote-strip",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py",
+  "old": "    return bool(text and _GIT_WORD.search(_QUOTED.sub(\"\", text)))\n",
+  "new": "    return bool(text and _GIT_WORD.search(text))\n",
+  "tests": [
+   "tests/hooks/test_fix_holdout_git_wall.py::test_the_closed_rule_s_exporters_branch_and_the_word_test_s_quote_strip"
+  ],
+  "why": "fix-holdout-git-wall-r5-C2-1 (e): the word test reads the text with its quotes held, and a git the reader keeps quoted inside a substitution's spill is no word of (G1) Named with the direct grammar test: the judged reading's pieces reach the wall de-quoted, so the cells pass under the break where the strip alone decides."
+ }
+]

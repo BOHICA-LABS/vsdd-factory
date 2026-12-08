@@ -617,21 +617,28 @@ def test_path_table(tmp_path):
 
 
 def test_limit_branch(tmp_path):
-    """The limit, pinned: after a commit on the kept branch, the
-    implementer's `git show <branch>:secret.md` passes — git's reading of a
-    walled spike's branch is no walled mention. Break: the branch among the
-    mention pairs."""
+    """The limit, closed by the git wall ((F4b), ORCH-1010): after a commit
+    on the kept branch, plain git prints the walled text of the kept branch,
+    and the implementer's `git show <branch>:secret.md` is refused with
+    read-walls/class_denied — a branch in a revision's place, for a caller
+    walled from the holdout: the git wall closes this limit for such a
+    caller. Named old then new in the round's outcome (old: the pass the
+    first rounds pinned). Break: the git wall's call in rules/read_walls.py::_bash dropped."""
     root, worktree, _entry_id = walled_project(tmp_path)
     git(worktree, "add", "secret.md")
     git(worktree, "-c", "commit.gpgsign=false",
         "-c", "user.email=factory@example.test", "-c", "user.name=Factory Test",
         "commit", "-q", "-m", "the walled finding, kept")
-    # the branch tip holds the walled text: sh prints it, the hook passes it
+    # the branch tip holds the walled text: plain git prints it
     printed = subprocess.run(
         ["git", "-C", str(worktree), "show", "kept/walled:secret.md"],
         capture_output=True, text=True, timeout=60)
     assert printed.returncode == 0 and "walled finding text" in printed.stdout, printed
-    passes(root, payload_for(root, "Bash", {"command": "git show kept/walled:secret.md"}))
+    # the git wall refuses the implementer's reading of the kept branch
+    code, _out, err = sup.fire(
+        root, payload_for(root, "Bash", {"command": "git show kept/walled:secret.md"}), entries=ROWS)
+    assert code == 10, (code, err[-400:])  # 10: a rule blocked, the runner's own code
+    assert "read-walls/class_denied" in err, err[:400]
 
 
 def test_cost(tmp_path, monkeypatch):

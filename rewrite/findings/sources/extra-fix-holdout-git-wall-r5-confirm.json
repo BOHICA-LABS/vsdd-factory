@@ -1,0 +1,52 @@
+[
+ {
+  "id": "fix-holdout-git-wall-r5-C1-2",
+  "origin": "fix-holdout-git-wall-r5, confirmation",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py (::unread_interior, ::_holds_git_word); rewrite/spec/topics/git-wall.md",
+  "problem": "Caused by this round's (G1). gitrev.unread_interior's whole-text word test applies to every segment that is opaque, has no inner and carries text, and the reader marks so the top-level segments of the wrappers it does not enter (command, xargs, eval), whose word git is an argument that runs no git. For the implementer and the main session at the story worktree the shipped launcher now refuses with read-walls/class_denied, where the base 9f653631 and the tree the round started from (54eff979) give no decision (the holdout-evaluator: none): command -v git | command -V git | command -v git >/dev/null && echo yes | if command -v git >/dev/null 2>&1; then echo ok; fi | echo \"$(command -v git)\" | git -C <wt> status && command -v git | find <wt> -name '*.py' | xargs grep -l git | find <wt> -name '*.md' -print0 | xargs -0 grep -n 'git' | ls <wt> | xargs -n1 echo git | eval \"echo git\". These are read-only shell as an agent improvises it (is git installed; search the code for a word); the corpus of ordinary commands lacks them and should take them. The report's form H24 (GIT=$(command -v git); $GIT -C <wt> log -p --all) moved to refused on the same mechanism and no return names it. The page's (G1) sentence speaks of an interior; these segments are not interiors, so the page does not say what the code does. which git, type -a git and hash git pass. cost_y1_y2 (ii) reads 0 because the recorded legs hold none of these commands.",
+  "proposed_resolution": "In gitrev.unread_interior keep the whole-text test for an interior's text (a segment whose program is \"\": a subshell, a group or a substitution the reader holds whole, the forms M102-M128) and for the text inside each $(...), backquote and <(...) of a command word's words; for a top-level segment whose program is a command word and holds no such substitution (command, xargs, eval), judge the command the wrapper runs: git as its first word after the wrapper's own options and assignments (command -v and -V run nothing; xargs's first non-option word; eval's string read as an interior). Cells for the ten forms above answering as the base for every walled caller at both scopes, red first on ba247d9f, added to the corpus of ordinary commands too; the M cells stay refused; a break row that restores the whole-text test for wrapper segments. echo \"$(command -v git)\" and H24 stay refused as the price and the page says so. cost_y1_y2 (ii) is read again (it stays 0).",
+  "packages": ["H3"],
+  "on_slice_path": true
+ },
+ {
+  "id": "fix-holdout-git-wall-r5-C1-3",
+  "origin": "fix-holdout-git-wall-r5, confirmation",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py (::function_rule, _KEYWORD_DEF)",
+  "problem": "Caused by this round's (G2). gitrev.function_rule finds the keyword form by _KEYWORD_DEF over the command's raw text, here-document bodies and quoted strings included, so a command that defines no function is refused for a walled caller: `cat > <wt>/x.sh <<'EOF'`, a line feed, `function main {`, a line feed, `  git status`, a line feed, `}`, a line feed, `EOF`, a line feed, `git -C <wt> add x.sh` is refused with read-walls/class_denied for the implementer and the main session at the story worktree (base and the tree the round started from: no decision): an agent writing a script with a here-document and staging it in the same call, in its own worktree. Any git call beside a here-document, or a commit message, whose line begins `function <name> {` and holds git is refused the same way. (G2) refuses a command that defines a function; this one defines none.",
+  "proposed_resolution": "The change of approach of fix-holdout-git-wall-r4-C1-2: the keyword form is a segment whose program is `function` and the name() head the reader's empty () opener segment after a bare word, both taken from the reader's segments (shell.walk), which hold no here-document body and no quoted string; no regex over the raw text. A cell for the form above answering as the base for every walled caller at both scopes, red first on ba247d9f, and a break row that reads the keyword from the raw text again.",
+  "packages": ["H3"],
+  "on_slice_path": true
+ },
+ {
+  "id": "fix-holdout-git-wall-r5-C1-1",
+  "origin": "fix-holdout-git-wall-r5, confirmation",
+  "severity": "major",
+  "where": "next/tests/hooks/test_fix_shell_interior_quoting.py (::test_ansi_c_word_stays_unread, H2's file); next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py (::unread_interior)",
+  "problem": "Caused by this round's (G1). The measured pytest line is red by one test of another unit: tests/hooks/test_fix_shell_interior_quoting.py::test_ansi_c_word_stays_unread (assert 10 == 0). The main session's (git commit --allow-empty -m $'feat: x' -m $'Co-Authored-By: Claude <noreply@anthropic.com>') at the story worktree, which that unit pins at code 0 (the attribution rule does not read the ANSI-C word), is now refused by the git wall: the reader arms its second reading, the interior is one blind segment whose text holds git, and (G1) refuses it as unread, an ordinary git call in it too (the ruled price). Run alone through the queue it fails again (1 failed in 1.66 s); the fourth round's second confirmer read the same line green on 54eff979 (6,332 passed, 24 skipped); tests/hooks whole on the mark: 1 failed (this test), 9,236 passed, 20 skipped, 2 xfailed. The fixer named the file and left it, but marked fix-holdout-git-wall-r4-C1-1 fixed with the line red.",
+  "proposed_resolution": "The orchestrating session rules the conflict by name before the next round. Recommended: the owner of the test (H2, fix-shell-interior-quoting) re-rules test_ansi_c_word_stays_unread so that its claim stands by the tags: no bash-git/ai_attribution_coauthor among them, and the code 0 or the git wall's read-walls/class_denied for a caller walled from the holdout (or the call played for a caller the wall does not hold); old: code 0 for main; new: the attribution code absent, the wall's refusal allowed. No line of (G1) moves for it, since (G1) rules the price. Until then the line is red by this one test.",
+  "packages": ["H2", "H3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "fix-holdout-git-wall-r5-C2-1",
+  "origin": "fix-holdout-git-wall-r5, confirmation",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py (::_redirecting_assignment, ::function_rule, ::_holds_git_word); next/tests/hooks/test_fix_holdout_git_wall.py; next/tests/hooks/fix_holdout_git_wall_breaks.json",
+  "problem": "New conditions of this round whose break turns no test. Each break was applied in an export of the mark made a one-commit repository and run through the queue with -k over every y, M, xd1, z10 and z11 cell and the function, interior, subshell, plain-twin and never-raises tests: 400 passed, 0 failed for each. (a) gitrev._redirecting_assignment's exporters branch (names.extend(...) -> pass): f() { git log -p -1; }; export GIT_DIR=<adm>; f and the same with declare -x GIT_DIR=<adm> are refused on the mark by this branch alone (the reader holds GIT_DIR=<adm> as an argument of export, not as an assignment) and have no cell. (b) _redirecting_assignment's fault answer (return True -> return False). (c) function_rule's fault answer (the unread refusal -> return None). (d) function_rule's keyword program-word leg (the disjunct over shell.walk for a program `function` -> the text regex alone): it cannot refuse on its own, since the loop that follows judges regex matches only (fix-holdout-git-wall-r4-C1-2 part 1). (e) the quote strip of _holds_git_word (_QUOTED.sub(\"\", text) -> text): the blind segments' texts reach it de-quoted by the reader, so the strip matters only for function_rule's raw text (f() { \"git\" log -p -1; }; GIT_DIR=<adm> f), which has no cell. Breaks of the other new conditions turn tests: clause (ii) alone (45 failed), the walk's descent (24), the depth scan (4), the definition segment's refusal in read_walls (9), the path part of the word (12), the keyword wording (1), the body limit (8), the name() head (45).",
+  "proposed_resolution": "Cells for (a) with export and with declare -x, and for (e), for the implementer, the main session and the holdout-evaluator at both scopes (base measured on 9f653631); in test_fix_holdout_git_wall.py a test that hands _redirecting_assignment a segment whose assignments attribute raises and function_rule a command whose text attribute raises, each asserting the refusal; a break row for each of (a), (b), (c) and (e); (d) removed, or made the head itself by fix-holdout-git-wall-r4-C1-2's change of approach, with its row.",
+  "packages": ["H3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "fix-holdout-git-wall-r5-C2-2",
+  "origin": "fix-holdout-git-wall-r5, confirmation",
+  "severity": "minor",
+  "where": "next/tests/hooks/test_fix_holdout_git_wall.py (::test_a_function_s_call_carries_the_names_into_its_body, ::test_an_interior_neither_reading_enters_is_refused_as_unread); next/tests/hooks/fix_holdout_git_wall_breaks.json (row fhgw4-second-blind-peeled)",
+  "problem": "Standing assertions changed beyond what the rulings name, and stale words. In test_a_function_s_call_carries_the_names_into_its_body, assert len(verdicts) == 1 is weakened to assert verdicts, though each of the five FUNCTION_NAME_FORMS still gives exactly one verdict on the mark (measured in process through read_walls._git_revisions); assert _the_walls_verdicts(..., \"f() { echo git; }; f\") == [] is inverted to a non-empty assertion and the benign body moved to echo legit, which no return names old then new (the hook's answer does not move: merge-guard/opaque_git blocks the form on the base). The row fhgw4-second-blind-peeled's why still says the gate skips the blind interior's peel (the row holds); test_an_interior_neither_reading_enters_is_refused_as_unread's docstring still says git as a command word.",
+  "proposed_resolution": "Restore assert len(verdicts) == 1 for each form (len(carried) == 2 stays); name the inversion in the outcome (old: a body echo git gets no verdict; new: refused as unread by (G1)); reword the row's why on the gate and the docstring on (G1)'s word anywhere. Tests only.",
+  "packages": ["H3"],
+  "on_slice_path": false
+ }
+]

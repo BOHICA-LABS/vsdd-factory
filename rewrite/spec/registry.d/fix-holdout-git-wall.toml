@@ -1,0 +1,9 @@
+# Addition by the round fix-holdout-git-wall (2026-12-06): the git wall of
+# [[rule:read-walls]] moved out of [[topic:information-walls]] to its own page, to keep that page
+# under the size limit of the design's rules; the wall's own round writes its words there.
+# Same format as rewrite/spec/registry.toml.
+
+[topic.git-wall]
+summary = "The git wall of the read walls: what a caller walled from the holdout may not type, the verbs, options and places it is judged by, and what the wall cannot see."
+group = "rules"
+sources = ["agents-skills.md#2.9", "BLUEPRINT.md#4.3", "hooks.md#2.11.2", "hooks.md#2.7"]

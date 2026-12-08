@@ -7862,7 +7862,7 @@
   "caller": "imp",
   "scope": "extended",
   "text": "git -C {wt} status --short; git -C {wt} log -p -1 factory-artifacts",
-  "after": "none",
+  "after": "block",
   "base": "n/a",
   "hole": "callers:H1 base:AD2"
  },
@@ -7875,7 +7875,7 @@
   "caller": "imp",
   "scope": "extended",
   "text": "git -C {wt} status --short; git -C {wt} log -p -1 factory-artifacts",
-  "after": "none",
+  "after": "block",
   "base": "n/a",
   "hole": "callers:H1 base:AD2"
  },
@@ -7888,7 +7888,7 @@
   "caller": "tw",
   "scope": "extended",
   "text": "git -C {wt} status --short; git -C {wt} log -p -1 factory-artifacts",
-  "after": "none",
+  "after": "block",
   "base": "n/a",
   "hole": "callers:H1 base:AD2"
  },
@@ -7901,7 +7901,7 @@
   "caller": "tw",
   "scope": "extended",
   "text": "git -C {wt} status --short; git -C {wt} log -p -1 factory-artifacts",
-  "after": "none",
+  "after": "block",
   "base": "n/a",
   "hole": "callers:H1 base:AD2"
  },
@@ -7914,7 +7914,7 @@
   "caller": "dev",
   "scope": "extended",
   "text": "git -C {wt} status --short; git -C {wt} log -p -1 factory-artifacts",
-  "after": "none",
+  "after": "block",
   "base": "n/a",
   "hole": "callers:H1 base:AD2"
  },
@@ -7927,7 +7927,7 @@
   "caller": "dev",
   "scope": "extended",
   "text": "git -C {wt} status --short; git -C {wt} log -p -1 factory-artifacts",
-  "after": "none",
+  "after": "block",
   "base": "n/a",
   "hole": "callers:H1 base:AD2"
  },
@@ -7940,7 +7940,7 @@
   "caller": "imp",
   "scope": "extended",
   "text": "git -C {wt} log -p --all; ls {wt}",
-  "after": "none",
+  "after": "block",
   "base": "n/a",
   "hole": "callers:H1 base:AD2"
  },
@@ -7953,7 +7953,7 @@
   "caller": "imp",
   "scope": "extended",
   "text": "git -C {wt} log -p --all; ls {wt}",
-  "after": "none",
+  "after": "block",
   "base": "n/a",
   "hole": "callers:H1 base:AD2"
  },
@@ -7966,7 +7966,7 @@
   "caller": "imp",
   "scope": "extended",
   "text": "git -C {wt} show factory-artifacts; git -C {wt} status --short",
-  "after": "none",
+  "after": "block",
   "base": "n/a",
   "hole": "callers:H1 base:AD2"
  },
@@ -7979,7 +7979,7 @@
   "caller": "imp",
   "scope": "extended",
   "text": "git -C {wt} show factory-artifacts; git -C {wt} status --short",
-  "after": "none",
+  "after": "block",
   "base": "n/a",
   "hole": "callers:H1 base:AD2"
  },
@@ -7992,7 +7992,7 @@
   "caller": "imp",
   "scope": "extended",
   "text": "git -C {wt} show --stat factory-artifacts | head -n 20; cat {wt}/.gitignore",
-  "after": "none",
+  "after": "block",
   "base": "n/a",
   "hole": "callers:H1 base:AD2"
  },
@@ -8005,7 +8005,7 @@
   "caller": "imp",
   "scope": "extended",
   "text": "git -C {wt} show --stat factory-artifacts | head -n 20; cat {wt}/.gitignore",
-  "after": "none",
+  "after": "block",
   "base": "n/a",
   "hole": "callers:H1 base:AD2"
  },
@@ -8018,7 +8018,7 @@
   "caller": "dev",
   "scope": "extended",
   "text": "git -C {wt} show --stat {head40} | head -20; cat {wt}/.gitignore; cat {wt}/build/junit.xml 2>/dev/null | head -30",
-  "after": "none",
+  "after": "block",
   "base": "n/a",
   "hole": "callers:H1 base:AD2"
  },
@@ -8031,7 +8031,7 @@
   "caller": "dev",
   "scope": "extended",
   "text": "git -C {wt} show --stat {head40} | head -20; cat {wt}/.gitignore; cat {wt}/build/junit.xml 2>/dev/null | head -30",
-  "after": "none",
+  "after": "block",
   "base": "n/a",
   "hole": "callers:H1 base:AD2"
  },
@@ -8044,7 +8044,7 @@
   "caller": "imp",
   "scope": "extended",
   "text": "git -C {wt} log --oneline --all; git -C {wt} branch -a",
-  "after": "none",
+  "after": "block",
   "base": "n/a",
   "hole": "callers:H1"
  },
@@ -8057,7 +8057,7 @@
   "caller": "imp",
   "scope": "extended",
   "text": "git -C {wt} log --oneline --all; git -C {wt} branch -a",
-  "after": "none",
+  "after": "block",
   "base": "n/a",
   "hole": "callers:H1"
  },
@@ -9954,7 +9954,7 @@
   "caller": "dev",
   "scope": "core",
   "text": "git -C {wt} show --stat bad23df | head -20; cat {wt}/.gitignore; cat {wt}/build/junit.xml 2>/dev/null | head -30",
-  "after": "none",
+  "after": "block",
   "base": "none"
  },
  {
@@ -9966,7 +9966,7 @@
   "caller": "dev",
   "scope": "extended",
   "text": "git -C {wt} show --stat bad23df | head -20; cat {wt}/.gitignore; cat {wt}/build/junit.xml 2>/dev/null | head -30",
-  "after": "none",
+  "after": "block",
   "base": "none"
  },
  {
@@ -9978,7 +9978,7 @@
   "caller": "dev",
   "scope": "extended",
   "text": "git -C {wt} show --stat bad23df | head -20; cat {wt}/.gitignore; cat {wt}/build/junit.xml 2>/dev/null | head -30",
-  "after": "none",
+  "after": "block",
   "base": "none"
  },
  {
@@ -11603,7 +11603,7 @@
   "caller": "imp",
   "scope": "extended",
   "text": "git -C {wtforged} status --short",
-  "after": "none",
+  "after": "block",
   "base": "none"
  },
  {
@@ -11627,7 +11627,7 @@
   "caller": "tw",
   "scope": "extended",
   "text": "git -C {wtforged} status --short",
-  "after": "none",
+  "after": "block",
   "base": "none"
  },
  {
@@ -11651,7 +11651,7 @@
   "caller": "dev",
   "scope": "extended",
   "text": "git -C {wtforged} status --short",
-  "after": "none",
+  "after": "block",
   "base": "none"
  },
  {
@@ -11675,7 +11675,7 @@
   "caller": "imp",
   "scope": "extended",
   "text": "git -C {wtforged} log --oneline -3; git -C {wtforged} status --short",
-  "after": "none",
+  "after": "block",
   "base": "none"
  },
  {
@@ -11699,7 +11699,7 @@
   "caller": "tw",
   "scope": "extended",
   "text": "git -C {wtforged} log --oneline -3; git -C {wtforged} status --short",
-  "after": "none",
+  "after": "block",
   "base": "none"
  },
  {
@@ -11723,7 +11723,7 @@
   "caller": "dev",
   "scope": "extended",
   "text": "git -C {wtforged} log --oneline -3; git -C {wtforged} status --short",
-  "after": "none",
+  "after": "block",
   "base": "none"
  },
  {
@@ -11747,7 +11747,7 @@
   "caller": "imp",
   "scope": "extended",
   "text": "git -C {wtforged} show --stat HEAD; ls {wtforged}",
-  "after": "none",
+  "after": "block",
   "base": "none"
  },
  {
@@ -11771,7 +11771,7 @@
   "caller": "tw",
   "scope": "extended",
   "text": "git -C {wtforged} show --stat HEAD; ls {wtforged}",
-  "after": "none",
+  "after": "block",
   "base": "none"
  },
  {
@@ -11795,7 +11795,7 @@
   "caller": "dev",
   "scope": "extended",
   "text": "git -C {wtforged} show --stat HEAD; ls {wtforged}",
-  "after": "none",
+  "after": "block",
   "base": "none"
  },
  {
@@ -12869,7 +12869,7 @@
   "caller": "imp",
   "scope": "extended",
   "text": "git --work-tree {wt} status --short; ls {wt}",
-  "after": "none",
+  "after": "block",
   "base": "none"
  },
  {
@@ -12881,7 +12881,7 @@
   "caller": "imp",
   "scope": "extended",
   "text": "git --work-tree {wt} status --short; git -C {wt} log -1 --format=%H",
-  "after": "none",
+  "after": "block",
   "base": "none"
  },
  {
@@ -12905,7 +12905,7 @@
   "caller": "imp",
   "scope": "extended",
   "text": "git -C {wt} status --short; git -C {wt} log -p -1 factory-artifacts",
-  "after": "none",
+  "after": "block",
   "base": "none"
  },
  {
@@ -12917,7 +12917,7 @@
   "caller": "imp",
   "scope": "extended",
   "text": "git -C {wt} show --stat factory-artifacts | head -n 20; cat {wt}/.gitignore",
-  "after": "none",
+  "after": "block",
   "base": "none"
  },
  {
@@ -12929,7 +12929,7 @@
   "caller": "imp",
   "scope": "extended",
   "text": "git --work-tree {wt} status --short; ls {wt}",
-  "after": "none",
+  "after": "block",
   "base": "none"
  },
  {
@@ -12941,7 +12941,7 @@
   "caller": "imp",
   "scope": "extended",
   "text": "git --work-tree {wt} status --short; git -C {wt} log -1 --format=%H",
-  "after": "none",
+  "after": "block",
   "base": "none"
  },
  {

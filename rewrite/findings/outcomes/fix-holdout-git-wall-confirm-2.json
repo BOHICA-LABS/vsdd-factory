@@ -1,0 +1,14 @@
+[
+ {
+  "id": "fix-holdout-git-wall-C1-1",
+  "outcome": "not-fixed",
+  "what_was_done": "Parts (a), (b), (d) and the place rule hold. Measured on the mark d0d1f7c3 through the shipped launcher at core and extended, then by plain sh: every first step of the finding's chains (branch peek factory-artifacts, worktree add .worktrees/peek, worktree add -f, tag hs factory-artifacts:holdout/HS-001.md, worktree add --detach -- ../peek factory-artifacts, fetch . -- <refspec>, push -- . <refspec>, remote add -- x <root>) and every git read step in a worktree they make is read-walls/class_denied for the main session and the implementer. All 18 fhgw2-* break rows fail tests in a scratch clone of the mark. Part (c) is not wholly fixed. gitrev.py::_formats reads `--fo` and longer prefixes of `--format`, but git 2.43 takes `--f` for for-each-ref, where it is unique. `git for-each-ref --f='%(raw)' refs/tags/hs` (and `--f '%(raw)'`) gets no decision for the main session and the implementer at core and extended. With the tag standing it prints 'The hidden scenario: totals over 1000 round down.' (exit 0). This is the read step of part 3 with its option shortened. A walled caller can no longer make the tag itself, so the leak needs a tag another caller made.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py::_formats"
+ },
+ {
+  "id": "fix-holdout-git-wall-C1-3",
+  "outcome": "not-fixed",
+  "what_was_done": "This is the open list. It stands by its nature, and its record is written: information-walls.md, 'What the git wall cannot see', names each case. The list was measured again on the mark and is replaced in still_open. The unit is not held open by it, and nothing in it is for a fixer of this unit. Its owner is H3 (left-for-builder): row 72's (C) closes the class, after 1.0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py; rewrite/spec/topics/information-walls.md"
+ }
+]
