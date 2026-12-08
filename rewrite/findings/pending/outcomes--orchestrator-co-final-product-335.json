@@ -1,0 +1,32 @@
+[
+ {
+  "id": "ORCH-1669",
+  "outcome": "fixed",
+  "what_was_done": "The start's row 2 asks the stop's own judgement (gates/jobs.py::_products_group, called and not changed) before it answers ok for a running record at the same commit; where the recorded group lives and is not held to be the product's, the start refuses at once with `the product lock stays held: ` and the sentence of the stop's page, exit 1, launches nothing, signals nothing and keeps the record. MEASURED by the report through the real command's dispatch on one export of the base 88546b01 and one of the last mark 8ffa1ae3, a recorder in front of every signal, 26 worlds: the impostor's world (a living process at the recorded id that leads its own group and was born after the record's mark, the lock held by another process) answers ok, exit 0, on the base and is refused at once on the mark, without --head, with --head, and staged as a system without /proc; a true product (the leader alive at the recorded mark; the leader gone and a member holding the lock; the leader a zombie; the tree's own launch and two further starts; two starts at once; with --head) answers ok on both; no world in which the base refused and the mark answers ok or launches; no signal and no launch on the mark that the base did not make; co-final-product-229's kept grid of 31 cells equal in signals and answers. FIVE WORLDS MOVE THE OTHER WAY (a record without a start mark whose leader lives; staged without /proc, a product whose leader is gone where lsof does not answer): ORCH-1772's row. THE WHOLE SUITE OF THE JOINED TREE 5c12347251ffa6f0ae54a2c49b6eafac9366fb2c (co-final-product-335-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 27627, 'skipped': 53, 'xfailed': 14} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/env.py::start (row 2: one guard of fourteen lines); next/tests/unit/test_co_final_product_335_round.py (seven tests); next/tests/unit/co_final_product_335_breaks.json (three rows, 3 of 3 held)"
+ },
+ {
+  "id": "co-final-product-335-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "The page of the start says what row 2 now asks and what it answers where the group is not held to be the product's (two sentences, by the round's second pass; one test of the round's file pins three clauses of the page). The page stood outside the unit's lines: the path line was added by the orchestrating session at the report. THE WHOLE SUITE OF THE JOINED TREE 5c12347251ffa6f0ae54a2c49b6eafac9366fb2c (co-final-product-335-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 27627, 'skipped': 53, 'xfailed': 14} failed 0.",
+  "where": "rewrite/spec/commands/env-start.md (the paragraphs `What it does` and `Output and failure cases`); next/tests/unit/test_co_final_product_335_round.py::test_the_start_page_qualifies_the_row_two_answer"
+ },
+ {
+  "id": "co-final-product-335-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "Not fixed: the page's failure list says `living group` where the same sentence also answers, after the five-second wait, a recorded group that is gone with another process holding the lock and a recorded id that leads no group; equal on the base and on the mark (played: worlds G and R). Words alone; its rider stands in for-leftovers/ with the words owed. THE WHOLE SUITE OF THE JOINED TREE 5c12347251ffa6f0ae54a2c49b6eafac9366fb2c (co-final-product-335-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 27627, 'skipped': 53, 'xfailed': 14} failed 0.",
+  "where": "rewrite/spec/commands/env-start.md (the paragraph `Output and failure cases`)"
+ },
+ {
+  "id": "ORCH-1772",
+  "outcome": "left-for-builder",
+  "what_was_done": "RULED BY THE ORCHESTRATING SESSION ON (Q1) OF THE REPORT: WAY (a), AS BUILT, NO PASS (the owner's to overturn): a running record that holds no start mark and whose leader lives is refused at once with the page's sentence where the base answered ok (played through the real command on the base and the mark: no `leader_start` key; a null mark; a zombie leader with a member holding the lock; staged as a system without /proc: a null mark, and a product whose leader is gone where lsof does not answer). It is the careful direction and the stop's own judgement, which did not move; the sentence is true there and its way out works (the lock's holder ended by hand, the next start launches); such a record is written by no released build and, on a system without /proc, only where the process table did not answer at the launch. LEFT FOR A BUILDER, ITS RIDER IN for-leftovers/: the page's sentence in a person's words (a spec round), and WAY (c) AS THE OWNER'S AT ANY TIME, a small product round on ::start's row 2 alone (a record without a mark is held to be the product's where a living member of its group, the leader among them, holds the product's lock file open). THE WHOLE SUITE OF THE JOINED TREE 5c12347251ffa6f0ae54a2c49b6eafac9366fb2c (co-final-product-335-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 27627, 'skipped': 53, 'xfailed': 14} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/env.py::start (row 2) with gates/jobs.py::_products_group; rewrite/spec/commands/env-start.md"
+ },
+ {
+  "id": "ORCH-1773",
+  "outcome": "left-for-builder",
+  "what_was_done": "Not fixed, tests alone: two breaks of the guard leave the round's file green (the guard asked only without --head; the judgement asked of another file than the lock); the product is right in both cells on the mark. Its rider stands in for-leftovers/ for a tests round behind the stacking. THE WHOLE SUITE OF THE JOINED TREE 5c12347251ffa6f0ae54a2c49b6eafac9366fb2c (co-final-product-335-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 27627, 'skipped': 53, 'xfailed': 14} failed 0.",
+  "where": "next/tests/unit/test_co_final_product_335_round.py; next/tests/unit/co_final_product_335_breaks.json"
+ }
+]

@@ -1,0 +1,110 @@
+[
+ {
+  "id": "ORCH-1467",
+  "outcome": "fixed",
+  "what_was_done": "(D1): the story survey's dependencies_delivered row (state/preconditions.py::_dependencies) answers a dependency that is a story of the row's cycle and carries the mark the wave survey's descope writes as met (the one reader catalogue.story_descoped, a merged delivery winning), in a second read behind the base's loop; a dependency that is open, blocked with its decision open or settled otherwise, failed, undelivered, absent, of another cycle, or descoped by a settled decision the survey has not applied yet holds the story back as on the base, and a story that names descoped stories and another that is still owed waits on the other alone. (D2): `vsdd decide` at a terminal answers the settle of a descope road (blocked, finding, spec-gap `descope`; merge `reject`) with one sentence that names the stories of the cycle which named the descoped one and are neither delivered nor descoped themselves, and says only that they no longer wait on it once the wave survey has taken it out (ORCH-1609); the wave survey that writes the mark repeats it in its notes (state/surveys/units.py::dependents_sentence, the one helper); the decision typed in the session answers a fixed sentence that names no story (rules/decisions.py, co-final-product-290-C1-5). NOT BUILT, by the rider of co-final-product-290-C1-6: the packet's line, the rejected-merge road's note, the page sentence of topics/human-stops.md. (S3-2): the seam played through the real commands to the wave's gate, and the release's traceability check, coverage, packet rows and change log read for a contract whose only story was descoped: the gate neither refuses nor misstates it. MEASURED BY THE TWO REPORTS on one export of the base and one of the second pass's last mark, 265 cells: 194 equal, 71 moved, none in the forbidden direction; ten cells of a mark laid by hand admit, as the one reader reads that closure on the base too (ratified by the second pass's ruling). THE WHOLE SUITE OF THE JOINED TREE 39c087a49771fb29b62cd8c2e60a2e94d4c87181 (co-final-product-290-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 27627, 'skipped': 53, 'xfailed': 14} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/preconditions.py::_dependencies; next/plugins/vsdd-factory/py/vsdd/state/cmd_decide.py::_run and ::_answer; next/plugins/vsdd-factory/py/vsdd/state/surveys/units.py::dependents_sentence, ::_settled, ::descope, ::admit_units; next/plugins/vsdd-factory/py/vsdd/rules/decisions.py::_context and ::_dependents_sentence; rewrite/spec/commands/decide.md; rewrite/spec/rules/decisions.md; rewrite/spec/tables/preconditions.toml; rewrite/spec/topics/story-admission.md; next/tests/unit/test_co_final_product_290_round.py; next/tests/unit/co_final_product_290_breaks.json"
+ },
+ {
+  "id": "co-final-product-290-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "The dependents' sentence is defined once (state/surveys/units.py::dependents_sentence) and both roads call it; the status guard stays at the decide's call site; tests for a settle that is no descope (retry, direct: an empty message) and for a story of another open cycle (named in neither answer), with a row for the status guard and one for the helper's cycle filter. By the round's second pass, confirmed. THE WHOLE SUITE OF THE JOINED TREE 39c087a49771fb29b62cd8c2e60a2e94d4c87181 (co-final-product-290-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 27627, 'skipped': 53, 'xfailed': 14} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/units.py; next/plugins/vsdd-factory/py/vsdd/state/cmd_decide.py; next/tests/unit/test_co_final_product_290_round.py; next/tests/unit/co_final_product_290_breaks.json"
+ },
+ {
+  "id": "co-final-product-290-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "The landed table next/tests/unit/co_final_product_54_breaks.json is the base's byte for byte again; (D1)'s read stands behind the base's loop, whose anchored text stands once; held 1 of 1 by the breaks tool (the report ran it again). By the round's second pass, confirmed. THE WHOLE SUITE OF THE JOINED TREE 39c087a49771fb29b62cd8c2e60a2e94d4c87181 (co-final-product-290-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 27627, 'skipped': 53, 'xfailed': 14} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/preconditions.py::_dependencies; next/tests/unit/co_final_product_54_breaks.json (unchanged from the base)"
+ },
+ {
+  "id": "co-final-product-290-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "The two page sentences say what the code does: the wave survey's unit step names the dependents (decide.md); a dependency descoped in another cycle and a descope not yet settled are unmet, a dependency delivered in any cycle is met (story-admission.md). By the round's second pass, confirmed. THE WHOLE SUITE OF THE JOINED TREE 39c087a49771fb29b62cd8c2e60a2e94d4c87181 (co-final-product-290-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 27627, 'skipped': 53, 'xfailed': 14} failed 0.",
+  "where": "rewrite/spec/commands/decide.md; rewrite/spec/topics/story-admission.md"
+ },
+ {
+  "id": "co-final-product-290-C1-4",
+  "outcome": "fixed",
+  "what_was_done": "The round's record of ORCH-1467 names what (D2) reaches (the terminal's road and the wave survey's answer) and what it does not (the typed road; the packet's line; the forwarding line; the table's words). What the unit's second pass changed is not all in that record yet (co-final-product-290-r2-C2-1). By the round's second pass, confirmed. THE WHOLE SUITE OF THE JOINED TREE 39c087a49771fb29b62cd8c2e60a2e94d4c87181 (co-final-product-290-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 27627, 'skipped': 53, 'xfailed': 14} failed 0.",
+  "where": "rewrite/findings/outcomes/co-final-product-290.json"
+ },
+ {
+  "id": "co-final-product-290-C2-3",
+  "outcome": "fixed",
+  "what_was_done": "The assertion its docstring promised stands at the end of test_a_hotfix_story_of_another_cycle_is_not_named (the hotfix cycle's story waits on its dependency as on the base), with the row ORCH-1467-D4-row-cycle-filter. AS THE INDEPENDENT REVIEWER MEASURED IT (task ac5f1e2535c3a158b, first look): under the row's break the hotfix test is red at its own assertion beside the outside-cycle test, the gap was real on the round's mark, nothing that stood is weakened. Both looks refused the repair's forms on other ground (the row of ORCH-1775); nothing either look measured stands against this assertion. THE WHOLE SUITE OF THE JOINED TREE 39c087a49771fb29b62cd8c2e60a2e94d4c87181 (co-final-product-290-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 27627, 'skipped': 53, 'xfailed': 14} failed 0.",
+  "where": "next/tests/unit/test_co_final_product_290_round.py; next/tests/unit/co_final_product_290_breaks.json"
+ },
+ {
+  "id": "co-final-product-290-X1",
+  "outcome": "fixed",
+  "what_was_done": "THE FORBIDDEN DIRECTION OF (D4) IS HELD BY TESTS AS FAR AS THE TWO LOOKS OF THE INDEPENDENT REVIEWER (task ac5f1e2535c3a158b) MEASURED IT, AND NO FURTHER. HELD: a story that names a descoped story and an open one is not admitted, in both orders (the first form: row ORCH-1467-D4-another-dependency-still-owed). In the further form every ground of the first look is red by its own assertion: the stop's pointer read as the mark (r04), two or three descoped dependencies beside one owed (m07), the reader's fault catch (r01), a dependency whose story file does not load (m08, m09), a closure closed with no mark (m11, r05); every count from one to twelve descoped dependencies beside one owed; the six new rows each red by the test they name; the file unbroken 36 passed in file order and reversed and under Python 3.11.17, 3.14.10 and 3.15.0rc3; tests only, the pass's 524 lines byte for byte, nothing weakened. NOT HELD, the row of ORCH-1775 beside this one: a reader that takes adoption, an open pull request or a wait for a person for the mark; a cap on how many unmet dependencies are judged; a count of thirteen or more. BOTH LOOKS ANSWERED NOT CONFIRMED FOR THE FORM, the second on test coverage alone; by the orchestrating session's ruling the second look was the last and the class goes to a tests round that does not hold the unit. THE PRODUCT ANSWERS RIGHTLY on the mark in every cell the reviewer built. Four sentences of the form that said more than it held are brought level in words (the unit's last mark). THE WHOLE SUITE OF THE JOINED TREE 39c087a49771fb29b62cd8c2e60a2e94d4c87181 (co-final-product-290-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 27627, 'skipped': 53, 'xfailed': 14} failed 0.",
+  "where": "next/tests/unit/test_co_final_product_290_round.py; next/tests/unit/co_final_product_290_breaks.json (eighteen rows, 18 of 18 held); rewrite/findings/outcomes/co-final-product-290-repair.json; O/co-final-product-290-join/repair/reviewer-first-look-verdict.txt and reviewer-second-look-verdict.txt"
+ },
+ {
+  "id": "ORCH-1609",
+  "outcome": "fixed",
+  "what_was_done": "The dependents' sentence says what is true in every world played: the helper names only the stories of the cycle that name the descoped one and are neither delivered nor descoped themselves, and says that they no longer wait on it, never that they are admitted: at the settle `<stories> name <story> as a dependency: once the wave survey has taken <story> out, they no longer wait on it.`, in the survey's own answer `... and no longer wait on it.` A dependent whose closure cannot be read is named and the settle stands (co-final-product-290-r2-C1-2). By the unit's second pass, confirmed inside its run; measured again by its report: 16 cells of the settle's answer and 15 of the survey's notes moved, no row, mark, unit list or exit. THE WHOLE SUITE OF THE JOINED TREE 39c087a49771fb29b62cd8c2e60a2e94d4c87181 (co-final-product-290-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 27627, 'skipped': 53, 'xfailed': 14} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/units.py::dependents_sentence and ::_settled; next/plugins/vsdd-factory/py/vsdd/state/cmd_decide.py::_run; rewrite/spec/commands/decide.md; next/tests/unit/test_co_final_product_290_round.py; next/tests/unit/co_final_product_290_breaks.json (ORCH-1609-unsettled-filter, ORCH-1609-unreadable-dependent)"
+ },
+ {
+  "id": "co-final-product-290-C1-5",
+  "outcome": "fixed",
+  "what_was_done": "The decision typed in the session answers, behind the recorded sentence, the fixed sentence `the stories that named <story> as a dependency no longer wait on it once the wave survey has taken it out; that survey names them.`, only for a settled, rejected decision of kind blocked, finding, spec-gap or merge whose unit fits the story grammar and whose cycle the typed id resolved to; the hook reads no catalogue for it (the form the ruling's measure chose). The four guards have a test each (the second pass inside the run). By the unit's second pass, confirmed. THE HOOK'S CALL ITSELF PASSES ITS DEADLINE ON A LARGE SPECIFICATION, WITH AND WITHOUT THIS UNIT: a finding of its own (ORCH-1742), no part of this row. THE WHOLE SUITE OF THE JOINED TREE 39c087a49771fb29b62cd8c2e60a2e94d4c87181 (co-final-product-290-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 27627, 'skipped': 53, 'xfailed': 14} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/decisions.py::_context and ::_dependents_sentence; next/tests/unit/test_co_final_product_290_round.py; next/tests/unit/co_final_product_290_breaks.json (ORCH-1467-D2-typed-append, -typed-status-guard, -typed-grammar-guard)"
+ },
+ {
+  "id": "co-final-product-290-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "The catch no fault reaches went out of dependents_sentence with the two imports only it used. By the unit's second pass, confirmed. THE WHOLE SUITE OF THE JOINED TREE 39c087a49771fb29b62cd8c2e60a2e94d4c87181 (co-final-product-290-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 27627, 'skipped': 53, 'xfailed': 14} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/units.py::dependents_sentence"
+ },
+ {
+  "id": "co-final-product-290-C2-2",
+  "outcome": "fixed",
+  "what_was_done": "The two sentences the finding quoted are corrected in the record of ORCH-1467 (the landed table stands unchanged from the base; the round's table and its count). By the unit's second pass, confirmed at its second pass inside the run. What else that pass changed is not in the record yet: co-final-product-290-r2-C2-1. THE WHOLE SUITE OF THE JOINED TREE 39c087a49771fb29b62cd8c2e60a2e94d4c87181 (co-final-product-290-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 27627, 'skipped': 53, 'xfailed': 14} failed 0.",
+  "where": "rewrite/findings/outcomes/co-final-product-290.json"
+ },
+ {
+  "id": "co-final-product-290-r2-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "A written settle never fails for the sentence's sake: a dependent whose closure cannot be read is treated as not delivered and named; exit 0 and the record stands. With its test and its row. By the unit's second pass, confirmed. THE WHOLE SUITE OF THE JOINED TREE 39c087a49771fb29b62cd8c2e60a2e94d4c87181 (co-final-product-290-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 27627, 'skipped': 53, 'xfailed': 14} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/units.py::_settled; next/tests/unit/test_co_final_product_290_round.py::test_an_unreadable_dependent_is_named_and_the_settle_stands; next/tests/unit/co_final_product_290_breaks.json (ORCH-1609-unreadable-dependent)"
+ },
+ {
+  "id": "co-final-product-290-r2-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "The helper is named for what it answers (_settled) and its row re-anchored; the test of the non-descope choices asserts the words the product would leak. By the unit's second pass, confirmed. THE WHOLE SUITE OF THE JOINED TREE 39c087a49771fb29b62cd8c2e60a2e94d4c87181 (co-final-product-290-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 27627, 'skipped': 53, 'xfailed': 14} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/units.py::_settled; next/tests/unit/test_co_final_product_290_round.py::test_non_descope_choices_answer_without_the_sentence"
+ },
+ {
+  "id": "co-final-product-290-C1-6",
+  "outcome": "left-for-builder",
+  "what_was_done": "PART (3) IS DONE by the unit's second pass (the story row of rewrite/spec/tables/preconditions.toml: `its dependencies are delivered, or a dependency of the cycle a person descoped`). PARTS (1), (2) AND (4) ARE NOT BUILT and ride the rider: (1) the packet's line needs a key of the story-unit schema and the story script's hand-over beside the line of state/story_unit.py (the pass's measure by the ruling: no field the script hands its agents is a free place for it; the report measured again that the unit record says nothing); (2) the rejected-merge road at a checkpoint drops the note (behind co-final-product-173); (4) the paragraph of topics/human-stops.md and one sentence of workflows/story.md (behind round co-final-product-286). THE WHOLE SUITE OF THE JOINED TREE 39c087a49771fb29b62cd8c2e60a2e94d4c87181 (co-final-product-290-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 27627, 'skipped': 53, 'xfailed': 14} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/story_unit.py::build; next/plugins/vsdd-factory/schemas/story-unit.schema.json; next/plugins/vsdd-factory/py/vsdd/state/surveys/row_units.py::child_stories; rewrite/spec/topics/human-stops.md; rewrite/spec/workflows/story.md; O/co-final-product-290-join/for-leftovers/rider-co-final-product-290-c1-6-the-packets-line-the-child-stories-note-and-two-pages.txt"
+ },
+ {
+  "id": "co-final-product-290-r2-C1-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "Open at the second pass's end (major by its confirmer; pages): rewrite/spec/commands/decide.md still opens its sentence on the typed road with `The same sentence is answered`, and step 5 of rewrite/spec/rules/decisions.md says the typed context carries the dependents' sentence, with a broken short line; the same paragraph of decide.md says `on a specification of any size`, which the report measured untrue (ORCH-1742). By its rider. THE WHOLE SUITE OF THE JOINED TREE 39c087a49771fb29b62cd8c2e60a2e94d4c87181 (co-final-product-290-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 27627, 'skipped': 53, 'xfailed': 14} failed 0.",
+  "where": "rewrite/spec/commands/decide.md; rewrite/spec/rules/decisions.md; O/co-final-product-290-join/for-leftovers/rider-co-final-product-290-r2-c1-1-two-page-sentences-still-say-the-typed-road-answers-the-dependents-sentence.txt"
+ },
+ {
+  "id": "co-final-product-290-r2-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "Open at the second pass's end (minor): the record of ORCH-1467 is not level with what that pass changed (the catch taken out, the sentence's words, the typed road, the table's row). By its rider: one pass over the record against the tree. THE WHOLE SUITE OF THE JOINED TREE 39c087a49771fb29b62cd8c2e60a2e94d4c87181 (co-final-product-290-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 27627, 'skipped': 53, 'xfailed': 14} failed 0.",
+  "where": "rewrite/findings/outcomes/co-final-product-290.json; O/co-final-product-290-join/for-leftovers/rider-co-final-product-290-r2-c2-1-the-record-of-orch-1467-is-not-level-with-the-second-pass.txt"
+ },
+ {
+  "id": "co-final-product-290-r2-C2-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "Open at the second pass's end (minor): the comment on _FIXED_SENTENCE in rules/decisions.py speaks of a fault of a read the hook does not make. By its rider. THE WHOLE SUITE OF THE JOINED TREE 39c087a49771fb29b62cd8c2e60a2e94d4c87181 (co-final-product-290-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 27627, 'skipped': 53, 'xfailed': 14} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/decisions.py; O/co-final-product-290-join/for-leftovers/rider-co-final-product-290-r2-c2-2-the-comment-on-the-fixed-sentence-speaks-of-a-read-the-hook-does-not-make.txt"
+ },
+ {
+  "id": "ORCH-1775",
+  "outcome": "left-for-builder",
+  "what_was_done": "NOT BUILT; tests alone, the product answers rightly. Found by the independent reviewer's second and last look at the repair of co-final-product-290-X1: mutants of the reader and of the row stay green against all 36 tests while the product writes their cells on its ordinary path (the reader taking adoption, an open pull request or a wait for a person for the descope's mark; a cap on how many unmet dependencies are judged; a count of thirteen or more descoped dependencies beside one owed: the reviewer's n01, n03, n04, n06 to n09 and the maker's thirteenth). By its rider: a tests round cut on the stack at the unit's stacking; the measure is the verdict's (the keys in the shapes their writers use; one case of a hundred descoped stories with the owed one first, in the middle and last; a marked closure of the same id in another cycle; rows for n01, n03, n07 and n09, each red first), and the class is every key a closure can carry and every bound on a count. THE WHOLE SUITE OF THE JOINED TREE 39c087a49771fb29b62cd8c2e60a2e94d4c87181 (co-final-product-290-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 27627, 'skipped': 53, 'xfailed': 14} failed 0.",
+  "where": "next/tests/unit/test_co_final_product_290_round.py; next/tests/unit/co_final_product_290_breaks.json; O/co-final-product-290-join/for-leftovers/rider-orch-1775-the-tests-of-the-descope-row-leave-keys-of-the-closure-and-a-cap-on-the-count-unheld.txt; O/co-final-product-290-join/repair/reviewer-second-look-verdict.txt"
+ }
+]
