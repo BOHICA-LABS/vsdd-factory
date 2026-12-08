@@ -1,0 +1,32 @@
+[
+  {
+    "id": "co-final-product-235-B1",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py",
+    "old": "        raise _Refused(_not_attempted(subject, f\"the run cannot be used: {exc}\"))\n    if refusal is not None:",
+    "new": "        raise\n    if refusal is not None:",
+    "tests": [
+      "tests/unit/test_gate_wave_cli.py::test_ended_run_at_a_hub_answers_the_run_sentence"
+    ],
+    "why": "ORCH-1294: the site resolution's store refusal rises unwrapped again - the gate answers the dispatcher's internal error on an ended run at a hub, and the command's test of the run's own sentence turns red"
+  },
+  {
+    "id": "co-final-product-235-B2",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py",
+    "old": "            \"moved\": moved_all,",
+    "new": "            \"moved\": list(moved),",
+    "tests": [
+      "tests/unit/test_co_final_product_235_round.py::test_second_settle_poll_carries_the_moved_stories"
+    ],
+    "why": "ORCH-581: path F serves a poll's own moves alone - the poll that collects the final answer reports metrics.moved empty for a job whose first call moved stories, and the round's two-poll test turns red"
+  },
+  {
+    "id": "co-final-product-235-B3",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py",
+    "old": "        \"moved\": list(args.get(\"moved\", [])),",
+    "new": "        \"moved\": [],",
+    "tests": [
+      "tests/unit/test_co_final_product_235_round.py::test_cached_answer_keeps_the_record_moved_stories"
+    ],
+    "why": "ORCH-581: the job's record stops keeping the moved stories of the call that started it, so every later poll loses them and the record's own test turns red"
+  }
+]

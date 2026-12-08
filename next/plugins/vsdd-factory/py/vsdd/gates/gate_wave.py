@@ -496,8 +496,16 @@ def _site_of(root, run: str, repo: str, subject: str, config=None):
     sweep gate's (the widening's WR-hub-gates-18)."""
     from . import hubgate
 
-    site, refusal = hubgate.site_or_refusal(root, run, repo, COMMAND_WORDS,
-                                            config=config)
+    try:
+        site, refusal = hubgate.site_or_refusal(root, run, repo, COMMAND_WORDS,
+                                                config=config)
+    except StoreRefused as exc:
+        # At a hub without --repo the site resolution reads the run itself
+        # (hubgate.sites' run_require): its refusal is the run's answer, the
+        # same sentence _run_cycle answers, not the dispatcher's internal
+        # error (ORCH-1294). The site reads nothing else of the store, so no
+        # other refusal of the store is swallowed here.
+        raise _Refused(_not_attempted(subject, f"the run cannot be used: {exc}"))
     if refusal is not None:
         message, code = refusal
         raise _Refused(hubgate.carry(_not_attempted(subject, message), code))
@@ -594,8 +602,9 @@ def _descoped(root, cycle: str, story: str) -> bool:
     """Whether the story's closure of the cycle says ``descoped`` (the
     survey's descope, D2). The read may raise StoreCorrupt for a closure
     that does not parse; _pending's position read of the same closure
-    raises it first, so the gate answers the named refusal (exit 2, nothing
-    measured) and this reader needs no answer of its own."""
+    raises it first, so the gate answers the dispatcher's internal error
+    that names the path (exit 2), nothing measured, and this reader needs
+    no answer of its own."""
     from ..state.cycles import closure_read
 
     closure = closure_read(root, cycle, "story", story)
@@ -853,6 +862,12 @@ def _cached(root, cycle: str, wave: str, run: str, head: str, base: str, moved) 
     metrics_checks = dict(record.get("checks") or {})
     stored_skipped = dict(record.get("skipped") or {})
     skipped = {**stored_skipped, **_not_built(metrics_checks, stored_skipped)}
+    # the served answer carries the moved stories of the call that started
+    # the job, kept in the record (ORCH-581), with this poll's own moves
+    # beside them; a record written without the list falls back to the
+    # poll's own
+    stored_moved = [str(one) for one in (record.get("moved") or [])]
+    moved_all = list(dict.fromkeys([*stored_moved, *(moved or [])]))
     output = result(
         wave,
         ok=True,
@@ -874,7 +889,7 @@ def _cached(root, cycle: str, wave: str, run: str, head: str, base: str, moved) 
             "round": 0,
             "seconds": 0.0,
             "baseline": "",
-            "moved": list(moved),
+            "moved": moved_all,
             "cached": True,
         },
     )
@@ -987,6 +1002,9 @@ def _measured(ctx) -> dict:
         "checks": measured.metrics["checks"],
         "skipped": dict(measured.metrics["skipped"]),
         "failed": failures,
+        # the moved stories of the call that started the job (ORCH-581):
+        # path F serves the record, whose poll moved nothing itself
+        "moved": list(args.get("moved", [])),
     }
     report = _report_of(config, tree)
     try:
@@ -1899,6 +1917,7 @@ def _prime_baseline(ctx, scope) -> None:
     scope.reference = {}
     scope.own: frozenset = frozenset()
     scope.reference_error = ""
+    scope.reference_code = ""
     if not name:
         return
     try:
@@ -1916,6 +1935,13 @@ def _prime_baseline(ctx, scope) -> None:
         scope.baseline_state = "applied"  # only when the reference is in hand (C1-2)
     except Exception as exc:  # the reference fails the suite, with the reason
         scope.reference_error = str(exc)
+        # the error's code beside its sentence (ORCH-605): no_record is
+        # judged strict without the baseline, the rest stays loud. The code
+        # kept is a BaselineError's alone (C1-1): another raiser's ``code``
+        # attribute says nothing of the registry's serving.
+        scope.reference_code = ""
+        if isinstance(exc, bl.BaselineError):
+            scope.reference_code = str(getattr(exc, "code", ""))
 
 
 def _reference_of(ctx, scope):
@@ -1973,6 +1999,11 @@ def _suite_baseline(scope, ran, cases: dict, metrics: dict) -> tuple:
     reference_error = getattr(scope, "reference_error", "")
     if reference_error:
         metrics["baseline_error"] = reference_error
+        if getattr(scope, "reference_code", "") == "no_record":
+            # the registry serves nothing of the baseline (ORCH-605): the
+            # row is judged strict without it and adds no failure line of
+            # its own — the lint row's and the green gate's answer
+            return "error", [], []
         return "error", [f"the baseline could not be applied: {reference_error}"], []
     try:
         record = (bl.load(scope.root, scope.cycle, repo=getattr(scope, "repo", ""))
@@ -2027,6 +2058,9 @@ def _suite_baseline(scope, ran, cases: dict, metrics: dict) -> tuple:
         return "applied", failures, [str(one) for one in verdict.flaky]
     except _baseline_errors(bl) as exc:  # a BaselineError is strict (P3)
         metrics["baseline_error"] = str(exc)
+        if isinstance(exc, bl.BaselineError) and getattr(exc, "code", "") == "no_record":
+            # ORCH-605: strict, no own line (C1-1: a BaselineError's code)
+            return "error", [], []
         return "error", [f"the baseline could not be applied: {exc}"], []
 
 

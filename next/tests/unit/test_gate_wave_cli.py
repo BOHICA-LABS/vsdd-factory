@@ -501,3 +501,43 @@ def test_bad_row_refuses_loud(tmp_path, monkeypatch):
     # CHECKS is the rows, not a loaded table (the break is loading at import)
     assert all(isinstance(one, tuple) for one in gate_wave.CHECKS)
     assert all(isinstance(field, str) for row in gate_wave.CHECKS for field in row)
+
+
+def test_ended_run_at_a_hub_answers_the_run_sentence(tmp_path):
+    """ORCH-1294: the gate asked on an ended run at a hub answers the run's
+    own sentence with exit 1, nothing attempted, with and without
+    --settle, at the hub level and at a member — never the dispatcher's
+    internal error."""
+    from tests.unit import hub_project, story_ready
+    from vsdd.state.runs import run_end
+
+    hub = hub_project.make_hub(tmp_path / "hub")
+    run = hub_project.admitted_story(hub, tmp_path)
+    run_end(hub, run)
+
+    def play(label, *extra):
+        import io
+
+        o, e = io.StringIO(), io.StringIO()
+        env = {"HOME": str(tmp_path), "VSDD_CALLER": story_ready.write_caller(hub)}
+        code = dispatch.main(["-C", str(hub), "gate", "wave", "--wave", "w1",
+                              "--run", run, "--json", *extra],
+                             stdout=o, stderr=e, stdin_tty=True, environ=env)
+        answer = json.loads(o.getvalue().strip()) if o.getvalue().strip() else {}
+        assert answer, (label, e.getvalue())
+        return code, answer, e.getvalue()
+
+    for extra in ([], ["--settle"]):
+        code, answer, err = play(" ".join(extra) or "plain", *extra)
+        assert code == 1, (code, answer, err)
+        assert answer["ok"] is False
+        assert answer["subject"] == "w1"
+        assert answer["error"].startswith("the run cannot be used: "), answer["error"]
+        assert "ended" in answer["error"]
+        assert "internal error" not in answer["error"], answer["error"]
+
+    # the member's own road (its part named with --repo) answers the same
+    # sentence through the run's reading
+    code, answer, err = play("--repo api", "--repo", "api")
+    assert code == 1 and answer["ok"] is False, (code, answer, err)
+    assert answer["error"].startswith("the run cannot be used: "), answer["error"]

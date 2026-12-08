@@ -1,0 +1,62 @@
+[
+  {
+    "id": "co-final-product-235-C1-1",
+    "origin": "co-final-product-235, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py::_suite_baseline (the arm `if str(getattr(exc, \"code\", \"\")) == \"no_record\":  # ORCH-605: strict, no own line` inside `except _baseline_errors(bl) as exc`)",
+    "problem": "A branch the fix added (ORCH-605) is reached by no test and has no row of breaks. The arm answers a BaselineError of the code no_record raised by _suite_baseline's own bl.load; in the worker that load only runs when _prime_baseline's load did not raise, so the arm is reached only by a registry that changes between _prime_baseline and the judge, or by a scope that was never primed. Measured in a scratch export of the mark cc0a1cc1: the arm's condition replaced by `if False:` leaves every test green in tests/unit/test_fix_wave_gate_no_record.py, test_baseline_compare.py, test_gate_wave_job.py, test_gate_wave_tree.py, test_fix_release_gate_baseline.py, test_survey_build_verdict_merge_routes.py, test_flags_jobs_g.py and test_proof_brown_checks.py (exit 0). Beside it: both arms read the code by getattr(exc, 'code', ''), so any exception carrying a code (not only BaselineError) is read; only no_record matters and no other raiser of that code was found on the reference's path.",
+    "proposed_resolution": "Either test the arm or remove it. To test: in next/tests/unit/test_fix_wave_gate_no_record.py a direct case calling gate_wave._suite_baseline with a scope of a real world whose cycle names 'ingest' with no record (root, cycle, reference_error '', reference_code '', own frozenset(), run None) asserts ('error', [], []) and metrics['baseline_error'] == 'the cycle names ingest, and no record is there'; a row in next/tests/unit/fix_wave_gate_no_record_breaks.json turns the arm's condition to `if False:` and names that test. Tighten both arms to a BaselineError's code (isinstance(exc, bl.BaselineError) in _prime_baseline before keeping reference_code), so the gate is never wider than the ruling's 'where the registry answers no_record'.",
+    "packages": ["G6a"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-235-C1-2",
+    "origin": "co-final-product-235, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/commands/gate-wave.md (Output and failure cases, the sentence the fix added: '... a record that is served and cannot be applied still fails the row with `the baseline could not be applied`.')",
+    "problem": "The new sentence speaks of 'the rows' and then says a served record that cannot be applied 'still fails the row'; only the suite row does. Measured through the dispatcher on the mark (cycle baseline 'ingest', the standing record's summary spoiled to kind 'not-a-summary', commands.lint 'true', suite green): failures ['the baseline could not be applied: the baseline summary is missing its kind'], metrics.checks.suite passed false, metrics.checks.lint passed TRUE with baseline 'not applied' and baseline_error 'the baseline summary is missing its kind' and no line of its own (_lint_judge adds the baseline's line only for the state 'absent', as on the base). A reader of the page expects the lint row to fail too.",
+    "proposed_resolution": "Reword the clause in rewrite/spec/commands/gate-wave.md: 'a record that is served and cannot be applied still fails the suite row with `the baseline could not be applied: <reason>`; the lint row is judged by its exit, its metrics naming the error.' Pin it in next/tests/unit/test_co_final_product_235_round.py beside test_page_says_a_closure_that_cannot_be_read_stops_the_gate. No behaviour changes.",
+    "packages": ["G6a"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-235-C1-3",
+    "origin": "co-final-product-235, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/schemas/evidence-record.schema.json (and its generated copy next/plugins/vsdd-factory/schemas/evidence-record.schema.json); the key is written by next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py::_measured",
+    "problem": "The fix of ORCH-581 adds the key `moved` to every wave evidence record (_measured's record: the stories the call that started the job moved; _cached serves it on path F), but the record's schema, which describes each wave record key ('Wave records: the base ...', '... the names of the wave's check table', '... the wave's failure lines', '... the checks of the table that did not run'), has no `moved` property: the record carries a key its owning spec file does not name. Validation passes only because the schema sets no additionalProperties.",
+    "proposed_resolution": "Add to rewrite/spec/schemas/evidence-record.schema.json a property `moved`: {type: array, items: string, description: 'Wave records: the stories the --settle call that started the job moved to a later wave; path F serves them on every later answer (ORCH-581).'}, run `uv run --no-sync python tools/build.py` from next/ so the plugin's copy follows, and keep schema_fixture round-trips green. If the round's lines do not take the schema file, name it for C1 (the package of the evidence record) in the return.",
+    "packages": ["G6a", "C1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-235-C1-4",
+    "origin": "co-final-product-235, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_sweep.py::_site_of (hubgate.site_or_refusal, not wrapped)",
+    "problem": "The sweep gate has ORCH-1294's hole (named, not changed, by this round's fixer as its ruling says). At a hub without --repo, hubgate.sites reads the run with run_require, and the store's refusal of an ended run escapes _site_of before _measure's own guarded run_require: measured through the dispatcher on the mark cc0a1cc1 (make_hub, admitted_story, run_end), `gate sweep --run <ended run> --json` answers exit 2 'internal error: StoreRefused: run ... ended ... This is a fault of the factory's own code ...'; with --repo api it answers exit 1 'the run cannot be used: run ... ended ...'. Off the path of ordinary use.",
+    "proposed_resolution": "In gate_sweep.py::_site_of catch StoreRefused around hubgate.site_or_refusal and raise _Refused(_not_attempted(f\"the run cannot be used: {exc}\")), as gate_wave._site_of now does; a test through the dispatcher at a hub on an ended run (exit 1, the sentence, no evidence written) and a row of breaks that re-raises.",
+    "packages": ["G7"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-235-C1-5",
+    "origin": "co-final-product-235, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py::measure (hubgate.sites(root, run, repo=repo, every=True, config=config) at the hub, caught only as HubError)",
+    "problem": "The release gate has ORCH-1294's hole, which this round's outcome record calls clean. At a hub without --repo, hubgate.sites reads the run with run_require; its StoreRefused for an ended run is not a HubError and escapes: measured through the dispatcher on the mark cc0a1cc1 (make_hub, admitted_story, run_end), `gate release --run <ended run> --json` answers exit 2 'internal error: StoreRefused: run ... ended ... This is a fault of the factory's own code ...'; with --repo api it answers exit 1 'the run cannot be used: run ... ended ...'. Off the path of ordinary use.",
+    "proposed_resolution": "In gate_release.py::measure catch StoreRefused beside HubError around hubgate.sites and raise _Refused(_not_attempted(\"\", f\"the run cannot be used: {exc}\")), the sentence _measure_one already answers; a test through the dispatcher at a hub on an ended run (exit 1, nothing stored) and a row of breaks that re-raises.",
+    "packages": ["G6b"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-235-C1-6",
+    "origin": "co-final-product-235, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_fix_wave_descoped_pending.py::test_unreadable_closure_stays_pending and ::test_descoped_reader_lets_storecorrupt_rise (their docstrings)",
+    "problem": "ORCH-580's two test docstrings, named and not changed by this round as its ruling says (the file is not on its lines), still call the gate's answer a refusal: 'a story whose closure record does not parse is named in a refusal' and 'so the gate answers the named refusal, exit 2, nothing measured'. Measured through the dispatcher on the mark: a cut closure of S-9.02 makes `gate wave` answer exit 2 'internal error: StoreCorrupt: <path>/story.S-9.02.json: does not parse: ...', with and without --settle, nothing measured; the product's docstring and commands/gate-wave.md now say so.",
+    "proposed_resolution": "At the next round that holds next/tests/unit/test_fix_wave_descoped_pending.py: both docstrings say 'the dispatcher's internal error that names the path (exit 2), nothing measured'. No assertion changes.",
+    "packages": ["G6a"],
+    "on_slice_path": false
+  }
+]

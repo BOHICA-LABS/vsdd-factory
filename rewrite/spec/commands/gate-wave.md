@@ -29,7 +29,8 @@ one; the check list is in [[topic:gates]]. The worker holds the local delivery l
 integration worktree is forced to its last write, so a delivery cannot interleave with a measurement.
 While its job runs it prints the pending output. Nothing is measured while a story of the wave is pending:
 the pending stories are named, and the measurement waits for them. A story the wave's survey has descoped is not
-pending: the gate measures the wave without it.
+pending: the gate measures the wave without it. A story closure that cannot be read stops the gate before any
+measurement: the answer is the dispatcher's internal error that names the path, exit 2.
 
 "With `--settle` it first moves stories that wait on a person to a later wave, together with their dependents,
 when no delivered story depends on them, creating a trailing wave if this is the last one; it reports any
@@ -96,7 +97,12 @@ commands fails that check until component commands are built.
 ## Output and failure cases
 
 "Gate result; wave gate data for `wave`" ([[schema:gate-result]]). Measured gates fail only on what the
-baseline does not list ([[record:baseline]]). "When everything left in the wave waits on decisions the run
+baseline does not list ([[record:baseline]]). Where the registry serves nothing of the baseline the cycle
+names (`no_record` in [[record:baseline]]), the rows are judged strict without it, `metrics.baseline`
+reading `not applied` and `metrics.baseline_error` the registry's sentence, and no failure line of the
+baseline's own is added; a record that is served and cannot be applied still fails the suite row with
+`the baseline could not be applied: <reason>`; the lint row is judged by its exit, its metrics naming
+the error. "When everything left in the wave waits on decisions the run
 returns `needs_human` and the route names them"; a wave whose own gate waits on a decision is not closed,
 and no later wave starts.
 

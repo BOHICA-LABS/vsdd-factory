@@ -1,0 +1,8 @@
+[
+  {
+    "id": "ORCH-1294",
+    "outcome": "not-fixed",
+    "what_was_done": "The wave gate's part is fixed and measured (through the real bin/vsdd at a hub, run of the member api ended: base a6f6267d exit 2 'internal error: StoreRefused: run ... ended ...' without --repo, with and without --settle; the mark cc0a1cc1 exit 1 'the run cannot be used: run ... ended ...', subject w1, nothing stored; --repo api exit 1 on both). The part 'the same read for gate sweep and gate release' is wrong for gate release: the outcome record rewrite/findings/outcomes/co-final-product-235.json says 'gates/gate_release.py was read clean - its run read is its own guarded run_require', but gate_release.py::measure at a hub calls hubgate.sites(root, run, repo=repo, every=True, config=config) (line 247), whose run_require raises StoreRefused for an ended run and is caught only as HubError: measured through the dispatcher on the mark, `gate release --run <ended run> --json` at the hub answers exit 2 'internal error: StoreRefused: run ... ended ...' (with --repo api: exit 1, the run's sentence). Gate sweep's hole is named correctly (measured: the same exit 2 without --repo).",
+    "where": "rewrite/findings/outcomes/co-final-product-235.json (the ORCH-1294 entry's sentence on gates/gate_release.py); the hole itself stands in next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py (G6b's, not this round's lines: co-final-product-235-C1-5 in rewrite/findings/sources/extra-co-final-product-235-confirm.json)"
+  }
+]

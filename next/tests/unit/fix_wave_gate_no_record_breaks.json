@@ -1,0 +1,52 @@
+[
+  {
+    "id": "fix-wave-gate-no-record-B1",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py",
+    "old": "            scope.reference_code = str(getattr(exc, \"code\", \"\"))",
+    "new": "            scope.reference_code = \"\"",
+    "tests": [
+      "tests/unit/test_fix_wave_gate_no_record.py::test_w1_green_wave_on_ingest_without_record_passes"
+    ],
+    "why": "ORCH-605: _prime_baseline drops the error's code beside its sentence, so the registry's no_record can no longer be told from the rest and the green wave on a no_record baseline fails loud again"
+  },
+  {
+    "id": "fix-wave-gate-no-record-B2",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py",
+    "old": "        if getattr(scope, \"reference_code\", \"\") == \"no_record\":",
+    "new": "        if getattr(scope, \"reference_code\", \"\") == \"never\":",
+    "tests": [
+      "tests/unit/test_fix_wave_gate_no_record.py::test_suite_baseline_serves_no_record_without_its_own_line"
+    ],
+    "why": "ORCH-605: the suite judge's no_record branch never answers, the row adds its 'the baseline could not be applied' line for a baseline the registry serves nothing of, and the direct branch test turns red"
+  },
+  {
+    "id": "fix-wave-gate-no-record-B3",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py",
+    "old": "        if isinstance(exc, bl.BaselineError) and getattr(exc, \"code\", \"\") == \"no_record\":",
+    "new": "        if False:  # the break: the judge's own arm never answers",
+    "tests": [
+      "tests/unit/test_fix_wave_gate_no_record.py::test_suite_baseline_own_load_answers_no_record"
+    ],
+    "why": "ORCH-605, C1-1: the suite judge's own BaselineError arm answers loud, the row adds its 'the baseline could not be applied' line for a baseline the registry serves nothing of, and the direct arm test turns red"
+  },
+  {
+    "id": "fix-wave-gate-no-record-B4",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py",
+    "old": "        if isinstance(exc, bl.BaselineError):",
+    "new": "        if True:  # the break: any raiser's code is kept",
+    "tests": [
+      "tests/unit/test_fix_wave_gate_no_record.py::test_another_raisers_no_record_code_stays_loud"
+    ],
+    "why": "ORCH-605, C1-1: _prime_baseline keeps the code of any raiser, so a store refusal of the code no_record that rises from the reference while a record is served is read as the registry's no_record and a green wave passes where it failed loud"
+  },
+  {
+    "id": "fix-wave-gate-no-record-B5",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py",
+    "old": "        if isinstance(exc, bl.BaselineError) and getattr(exc, \"code\", \"\") == \"no_record\":",
+    "new": "        if isinstance(exc, bl.BaselineError):  # the break: the code is not asked",
+    "tests": [
+      "tests/unit/test_fix_wave_gate_no_record.py::test_a_record_spoiled_between_the_two_loads_stays_loud"
+    ],
+    "why": "ORCH-605, C1-1: the suite judge's own arm answers strict without a line for any BaselineError's code, so a record that is whole at the prime's load and spoiled before the judge's own load is read as the registry's no_record and a green wave passes where it failed loud"
+  }
+]

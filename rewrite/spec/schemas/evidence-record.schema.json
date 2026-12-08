@@ -85,6 +85,11 @@
       "type": "object",
       "additionalProperties": { "type": "string" },
       "description": "Wave records: the checks of the table that did not run, each with the reason due() gave."
+    },
+    "moved": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Wave records: the stories the --settle call that started the job moved to a later wave; path F serves them on every later answer (ORCH-581)."
     }
   },
   "required": ["schema", "gate", "sha", "at", "passed", "seq"]

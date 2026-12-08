@@ -1,0 +1,26 @@
+[
+  {
+    "id": "ORCH-1294",
+    "outcome": "fixed",
+    "what_was_done": "Record correction only, no product change (as the finding directs). The ORCH-1294 entry of rewrite/findings/outcomes/co-final-product-235.json no longer calls gates/gate_release.py clean: it now names the hole in measure - at a hub without --repo the call hubgate.sites(root, run, repo=repo, every=True, config=config) reads the run with run_require, whose StoreRefused for an ended run is not caught there (only HubError is) - with the check's measurement (`gate release --run <ended run> --json` at a hub without --repo: exit 2, 'internal error: StoreRefused: run ... ended ...'), and leaves the fix to G6b, entry co-final-product-235-C1-5 of rewrite/findings/sources/extra-co-final-product-235-confirm.json. Verified on the tree as it stands: hubgate.sites calls run_require(root, run) at a hub without --repo, and measure's try catches HubError alone. gate_wave.py untouched by this finding.",
+    "where": "rewrite/findings/outcomes/co-final-product-235.json (ORCH-1294 entry, what_was_done); no product or test change"
+  },
+  {
+    "id": "co-final-product-235-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "The untested arm is now tested, and the reading narrowed to a BaselineError's code. (1) New direct test next/tests/unit/test_fix_wave_gate_no_record.py::test_suite_baseline_own_load_answers_no_record: it calls gate_wave._suite_baseline with a scope of a real world whose cycle names 'ingest' and has no record (root, cycle, reference_error '', reference_code '', own frozenset(), run None) and asserts ('error', [], []) with metrics['baseline_error'] == 'the cycle names ingest, and no record is there' - the judge's own bl.load raising no_record inside except _baseline_errors(bl). (2) New row fix-wave-gate-no-record-B3 in next/tests/unit/fix_wave_gate_no_record_breaks.json turns the arm's condition into `if False:` and names that test. (3) _prime_baseline keeps reference_code only for an instance of bl.BaselineError (every other exception keeps the empty string), and the second arm tests the instance too: `if isinstance(exc, bl.BaselineError) and getattr(exc, 'code', '') == 'no_record':`. Row fix-wave-gate-no-record-B1 was re-anchored on the moved text (its old now names the assignment inside the BaselineError branch; its id, why and tests stand).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py (_prime_baseline, _suite_baseline); next/tests/unit/test_fix_wave_gate_no_record.py::test_suite_baseline_own_load_answers_no_record; next/tests/unit/fix_wave_gate_no_record_breaks.json (B1 re-anchored, B3 new)"
+  },
+  {
+    "id": "co-final-product-235-C1-2",
+    "outcome": "fixed",
+    "what_was_done": "The clause of rewrite/spec/commands/gate-wave.md (Output and failure cases) now reads: 'a record that is served and cannot be applied still fails the suite row with `the baseline could not be applied: <reason>`; the lint row is judged by its exit, its metrics naming the error.' - 'the row' became 'the suite row', the reason is named, and the lint row's judging is said. No behaviour changes. The words are pinned by next/tests/unit/test_co_final_product_235_round.py::test_page_names_the_suite_row_for_a_record_that_cannot_be_applied (through design_path, beside test_page_says_a_closure_that_cannot_be_read_stops_the_gate).",
+    "where": "rewrite/spec/commands/gate-wave.md; next/tests/unit/test_co_final_product_235_round.py::test_page_names_the_suite_row_for_a_record_that_cannot_be_applied"
+  },
+  {
+    "id": "co-final-product-235-C1-3",
+    "outcome": "fixed",
+    "what_was_done": "Added the property `moved` (type array, items string, description 'Wave records: the stories the --settle call that started the job moved to a later wave; path F serves them on every later answer (ORCH-581).') to rewrite/spec/schemas/evidence-record.schema.json, beside the other wave-record keys, not required. The shipped copy next/plugins/vsdd-factory/schemas/evidence-record.schema.json carries the same property (the two are kept in step; my test pins their equality); tools/build.py ran clean afterwards ('0 file(s) regenerated': the schema ships no prelude literal, it stands in build.py's NON_PRELUDE_SCHEMAS), and the schema fixture round-trips of tests/unit/test_schemas_widen.py stay green. The declaration is pinned by next/tests/unit/test_co_final_product_235_round.py::test_evidence_schema_declares_moved.",
+    "where": "rewrite/spec/schemas/evidence-record.schema.json; next/plugins/vsdd-factory/schemas/evidence-record.schema.json; next/tests/unit/test_co_final_product_235_round.py::test_evidence_schema_declares_moved"
+  }
+]

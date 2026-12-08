@@ -1,0 +1,8 @@
+[
+  {
+    "id": "co-final-product-235-C1-1",
+    "outcome": "not-fixed",
+    "what_was_done": "Two of the three parts hold. (1) The second arm of _suite_baseline is tested: with its condition turned into `if False:` in a clone of the mark 5cdf756e, test_suite_baseline_own_load_answers_no_record fails (1 failed, 8 passed). (2) The re-anchored row B1 still holds: 6 of 9 tests fail. (3) The narrowing in _prime_baseline is built, but no test fails without it. In the clone, `scope.reference_code = \"\"` plus `if isinstance(exc, bl.BaselineError): ...` was put back to the one line `scope.reference_code = str(getattr(exc, \"code\", \"\"))`. Then all 76 tests of test_fix_wave_gate_no_record.py, test_gate_wave_job.py, test_gate_wave_tree.py, test_baseline_compare.py and test_co_final_product_235_round.py passed. That part of the finding is a guard with no test that fails on its break. It is off the path of ordinary use: no raiser of code no_record other than a BaselineError is known on the reference's path. Also, the `isinstance(exc, bl.BaselineError) and` added to the second arm can never be false: `except _baseline_errors(bl)` catches only BaselineError. No test can reach its false side.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py::_prime_baseline (the `if isinstance(exc, bl.BaselineError):` guard); next/tests/unit/test_fix_wave_gate_no_record.py; next/tests/unit/fix_wave_gate_no_record_breaks.json"
+  }
+]
