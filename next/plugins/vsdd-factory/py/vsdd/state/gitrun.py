@@ -9,7 +9,10 @@ subprocess call and of the three :class:`GitError` branches — a timeout
 and ``GIT_TERMINAL_PROMPT=0`` so a credential prompt can never hang a
 hook. The repository-locating ``GIT_*`` variables are stripped from the
 inherited environment, so ``cwd`` decides the repository even under a hook
-or script that exports ``GIT_DIR``.
+or script that exports ``GIT_DIR``; the caller's ``GIT_NAMESPACE`` and
+``GIT_REPLACE_REF_BASE`` go with them, so a replacement base or a
+namespace of the caller's shell moves no answer of the tool's git children
+(ORCH-1104).
 """
 
 from __future__ import annotations
@@ -79,7 +82,11 @@ class GitError(Exception):
 
 #: Environment variables that tell git where its repository lives. They are
 #: stripped, so ``git(cwd, ...)`` always addresses ``cwd``; a caller that
-#: really wants one passes it in ``env`` and wins over the stripping.
+#: really wants one passes it in ``env`` and wins over the stripping. The
+#: caller's ``GIT_NAMESPACE`` and ``GIT_REPLACE_REF_BASE`` are stripped
+#: beside them (ORCH-1104, ruling (V2)(2) of 2026-12-07): a replacement
+#: base or a namespace named by the caller's shell must not move what the
+#: tool's git children read.
 _REPO_LOCATING_KEYS = (
     "GIT_DIR",
     "GIT_WORK_TREE",
@@ -87,6 +94,8 @@ _REPO_LOCATING_KEYS = (
     "GIT_OBJECT_DIRECTORY",
     "GIT_ALTERNATE_OBJECT_DIRECTORIES",
     "GIT_COMMON_DIR",
+    "GIT_NAMESPACE",
+    "GIT_REPLACE_REF_BASE",
 )
 
 
