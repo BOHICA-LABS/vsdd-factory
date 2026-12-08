@@ -9328,3 +9328,19 @@ co-final-product-363  hunk next/tests/unit/test_fix_release_gate_baseline.py
 co-final-product-363  hunk next/tests/unit/fix_release_gate_baseline_breaks.json
 co-final-product-363  hunk next/plugins/vsdd-factory/py/vsdd/gates/baseline.py
 co-final-product-363  hunk next/tests/unit/fix_baseline_exit_breaks.json
+
+# The round co-final-product-366 (2026-12-08; a last round of the close-out, cut from the stack's top): what the record left to the close-out in product files and their tests: two method texts on the path of a real ingest and of a project with flags on, the copy reader of the launch record, the lint of the test plugins, and the entries their holders have freed.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+co-final-product-366  own  rewrite/findings/outcomes/co-final-product-366*.json
+co-final-product-366  own  next/tests/unit/test_co_final_product_366_round.py
+co-final-product-366  own  next/tests/unit/co_final_product_366_breaks.json
+co-final-product-366  hunk next/tests/unit/test_co_final_product_105_round.py
+co-final-product-366  hunk next/tests/unit/co_final_product_105_breaks.json
+
+# The round co-final-product-364 (2026-12-08; a last round of the close-out, cut from the stack's top): what the record left to the close-out in product files and their tests: two method texts on the path of a real ingest and of a project with flags on, the copy reader of the launch record, the lint of the test plugins, and the entries their holders have freed.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+co-final-product-364  own  rewrite/findings/outcomes/co-final-product-364*.json
+co-final-product-364  own  next/tests/unit/test_co_final_product_364_round.py
+co-final-product-364  own  next/tests/unit/co_final_product_364_breaks.json
+co-final-product-364  hunk next/plugins/vsdd-factory/py/vsdd/rules/artifacts.py
+co-final-product-364  hunk next/plugins/vsdd-factory/py/vsdd/policy/__init__.py
