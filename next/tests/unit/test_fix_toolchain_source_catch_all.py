@@ -597,6 +597,69 @@ def test_the_ingest_row_for_a_refused_file(tmp_path):
     assert "[paths] source" not in lines[0], lines
 
 
+def _whole_ingest_packet(tmp_path, name, body, *, corrupt_factory=False):
+    """The whole packet of an ingest close over a world `_ingest_world`
+    makes, built as
+    :func:`test_the_ingest_packet_prints_the_planned_paths_lines` builds
+    its: the closing steps stored, the baseline gate held, the decision
+    opened through the real packet path. `corrupt_factory` breaks
+    ``factory.toml`` before the close, world d2's fault. Returns the
+    packet's text."""
+    from vsdd.gates.baseline import create
+    from vsdd.state.surveys import ingest as ingest_frame
+    from vsdd.state.surveys.packet import open_unit_decision
+
+    root, run_id, _lines = _ingest_world(tmp_path / name, source=["**"],
+                                         body=body)
+    if corrupt_factory:
+        path = root / ".factory" / "factory.toml"
+        path.write_text(path.read_text(encoding="utf-8")
+                        + "\nthis is not toml [[[\n", encoding="utf-8")
+    step_record(root, run_id, "synthesis", workflow="ingest", status="done",
+                summary="the recovered shape")
+    step_record(root, run_id, "security", workflow="ingest", status="done",
+                data={"findings": []})
+    create(root, "ingest", head=sup.sb.head_of(root))
+    open_unit_decision(
+        root, cycle="_standing", kind="spec", unit="",
+        detail={"summary": "the recovered baseline is ready to approve"},
+        frame=ingest_frame)
+    return (root / ".factory" / "cycles" / "_standing" / "decisions"
+            / "spec.md").read_text(encoding="utf-8")
+
+
+def test_the_recovery_block_stands_down_where_the_plan_is_refused(tmp_path):
+    """co-final-product-65-C1-3, world j: a `[[repo]]` table naming no
+    entry of a project that is no hub refuses the plan at its application —
+    a fault the file's own check (`recovered_commands`) does not see. The
+    packet holds the refusal's sentence and no `vsdd config set commands.`
+    line: the base printed the set lines under "Set these before you
+    approve" beside the sentence, two rows of one packet in disagreement
+    (workflows/ingest.md, the close: "no line to set")."""
+    body = COMMANDS_ONLY.rstrip("\n") \
+        + '\n\n[paths]\nsource = ["tally/**"]\n\n[[repo]]\nname = "api"\n'
+    packet = _whole_ingest_packet(tmp_path, "j", body)
+    assert ("the recovered toolchain would be refused at its application"
+            ) in packet, packet
+    assert "vsdd config set commands." not in packet, packet
+    assert "Set these before you approve" not in packet, packet
+
+
+def test_the_recovery_block_stands_down_where_the_factory_does_not_load(
+        tmp_path):
+    """co-final-product-65-C1-3, world d2: a `factory.toml` that does not
+    load refuses the plan, while the recovered reader reads it as all-unset
+    and the base printed four `vsdd config set` lines whose typing answers
+    "factory.toml is not TOML" — a line the product then refuses. The
+    packet holds the refusal's sentence and no line to set."""
+    packet = _whole_ingest_packet(tmp_path, "d2", COMMANDS_ONLY,
+                                  corrupt_factory=True)
+    assert ("the recovered toolchain would be refused at its application"
+            ) in packet, packet
+    assert "vsdd config set commands." not in packet, packet
+    assert "Set these before you approve" not in packet, packet
+
+
 def test_the_standing_approval_applies_the_recovered_source(tmp_path):
     """Under the standing approval a recovered file's source is applied
     over the catch-all, in place (the clause fix-packet-sections built)."""

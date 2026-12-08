@@ -214,5 +214,17 @@
     ],
     "runner": "pytest",
     "why": "co-final-product-128-C1-1: TOML's date and time values are kinds in the shape check's sentence — a bare date answers `a date`, a datetime `a date and time`, a time `a time` (measured on the round's base before the fix: `got date`, `got datetime`, `got time`, `a list that holds date`, the fallback's Python type names). The date branch taken out sends a bare date and a list that holds one to the fallback, and the kind table's two date rows are red."
+  },
+  {
+    "id": "ftsc-recovery-guard-made-false",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py",
+    "old": "    plan = planned_lines(root)\n    if str(plan.get(\"state\", \"\")) == \"refused\" and plan.get(\"error\"):\n        return \"\"",
+    "new": "    plan = planned_lines(root)\n    if False and str(plan.get(\"state\", \"\")) == \"refused\" and plan.get(\"error\"):\n        return \"\"",
+    "tests": [
+      "tests/unit/test_fix_toolchain_source_catch_all.py::test_the_recovery_block_stands_down_where_the_plan_is_refused",
+      "tests/unit/test_fix_toolchain_source_catch_all.py::test_the_recovery_block_stands_down_where_the_factory_does_not_load"
+    ],
+    "runner": "pytest",
+    "why": "co-final-product-65-C1-3: the recovery block's new guard stood down where the plan is refused with an error, the toolchain row's sentence printing in the packet with no line to set; made False, the block prints the `vsdd config set commands.` lines beside the refusal's sentence again, and both world tests go red."
   }
 ]

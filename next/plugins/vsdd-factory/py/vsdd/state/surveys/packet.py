@@ -521,7 +521,14 @@ def _recovery_block(root, frame) -> str:
     approval, one `vsdd config set` line each, under the frame's sentence —
     above "## How to decide". A toolchain file that is absent, that does not
     parse, or that the apply would refuse prints nothing here (the reader
-    answers no command; a refused file is the status problem's, ORCH-199)."""
+    answers no command; a refused file is the status problem's, ORCH-199).
+    The apply's decision is the plan's whole reading, not the file check's
+    alone (co-final-product-65-C1-3): where the plan is refused for a fault
+    the file check does not see — a ``[[repo]]`` table where the project is
+    no hub, a ``factory.toml`` that does not load — the approval would
+    refuse, so the block prints nothing and the refusal's sentence the
+    toolchain row prints stands in the packet with no line to set
+    (workflows/ingest.md, the close)."""
     sentence = getattr(frame, "PACKET_RECOVERY", "") if frame is not None else ""
     if not sentence:
         return ""
@@ -529,6 +536,11 @@ def _recovery_block(root, frame) -> str:
 
     answer = recovered_commands(root)
     if str(answer.get("state", "")) != "ok" or not answer.get("commands"):
+        return ""
+    from ..toolchain import planned_lines
+
+    plan = planned_lines(root)
+    if str(plan.get("state", "")) == "refused" and plan.get("error"):
         return ""
     return sentence + "\n" + "\n".join(command_lines(answer["commands"])) + "\n\n"
 
