@@ -1,0 +1,12 @@
+[
+ {
+  "id": "co-final-product-246-C1-1",
+  "origin": "co-final-product-246, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py::_cleanup_text (the nested title_line, its lines `if err.code != \"bad_text\":` / `raise`)",
+  "problem": "Caused by this round's fix of fix-flag-cleanup-key-C1-3. The cut loop's helper title_line catches the writer home's StoreRefused and re-raises it unless its code is 'bad_text'. That re-raise is a branch no test reaches: state.registers.render_frontmatter raises StoreRefused with the code 'bad_text' alone (its line cap), so no input sends another code through keyed. Measured by the confirmer on an export of the mark b04a1efc: with the two lines `if err.code != \"bad_text\":` and `raise` taken out, tests/unit/test_fix_flag_cleanup_key.py passes whole (106 passed), and no row of fix_flag_cleanup_key_breaks.json takes the guard out. The round's ruling (5) asks for a test that fails without each product line it changes and a row of breaks; this guard has neither. Behaviour today is unaffected; the guard only matters if the home ever gains a second refusal code, which would then be read as 'still too long' without it. Off the path of ordinary use.",
+  "proposed_resolution": "In next/tests/unit/test_fix_flag_cleanup_key.py add test_title_cut_reraises_a_home_refusal_other_than_the_cap: monkeypatch vsdd.state.registers.render_frontmatter (_cleanup_text imports it at call time) to raise StoreRefused('other_code', 'x') and call _cleanup_text('S-9.01', 'c-1', 'a\"' + 'a' * 183, {'key': FINDING_KEY}, 'u/x'); assert pytest.raises(StoreRefused) with err.code == 'other_code' (the refusal goes through and the title is not cut). Add a row fix-flag-cleanup-key-title-cut-any-code to next/tests/unit/fix_flag_cleanup_key_breaks.json whose old is the two lines `            if err.code != \"bad_text\":\\n                raise\\n` and whose new is empty, naming that test; run the table whole with the breaks tool. If the package would rather not keep the narrow catch, remove the two lines and say in _cleanup_text's docstring that the home's one refusal is its cap; either way no branch is left that no test reaches.",
+  "packages": ["F3"],
+  "on_slice_path": false
+ }
+]

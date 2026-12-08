@@ -69,12 +69,35 @@
  {
   "id": "fix-flag-cleanup-key-title-uncut",
   "file": "next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py",
-  "old": "    title = f\"Remove flag {key}\"\n    while len(keyed(\"title\", title, f'title: \"{title}\"')) > _FLAT_LINE_LIMIT:\n        title = title[:-1]",
+  "old": "    title = f\"Remove flag {key}\"\n\n    def title_line(value: str, own: str) -> str:\n        \"\"\"The title's line as the writer's home writes it, without the\n        home's cap refusal: a line the home refuses for its length reads\n        as one line over the cap, so the cut loop cuts on — and the home\n        is asked again once the cut made the line short enough.\"\"\"\n        try:\n            return keyed(\"title\", value, own)\n        except StoreRefused as err:\n            if err.code != \"bad_text\":\n                raise\n            return \"x\" * (_FLAT_LINE_LIMIT + 1)\n\n    while len(title_line(title, f'title: \"{title}\"')) > _FLAT_LINE_LIMIT:\n        title = title[:-1]",
   "new": "    title = f\"Remove flag {key}\"",
   "tests": [
    "tests/unit/test_fix_flag_cleanup_key.py::test_long_key_title_is_cut_to_the_registry_line"
   ],
   "runner": "pytest",
   "why": "the title is cut to keep its rendered line inside the registry's 200 characters, the cap the base left the title over: the uncut title back turns the 185-character key's dispatcher run red with exit 1, frontmatter_invalid, the answer the base gave (C1-3)."
+ },
+ {
+  "id": "fix-flag-cleanup-key-title-cut-catch-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py",
+  "old": "        try:\n            return keyed(\"title\", value, own)\n        except StoreRefused as err:\n            if err.code != \"bad_text\":\n                raise\n            return \"x\" * (_FLAT_LINE_LIMIT + 1)",
+  "new": "        return keyed(\"title\", value, own)",
+  "tests": [
+   "tests/unit/test_fix_flag_cleanup_key.py::test_quote_and_backslash_keys_are_cut_and_written",
+   "tests/unit/test_fix_flag_cleanup_key.py::test_quoted_long_key_title_is_cut_through_the_home"
+  ],
+  "runner": "pytest",
+  "why": "the cut's catch reads the writer home's cap refusal as still too long, so a key of the rider's window that holds a double quote or a backslash is cut and written (fix-flag-cleanup-key-C1-3): the catch out leaves the base's answer, the home's StoreRefused('bad_text') out of the un-measuring loop — the in-process keys of the window and the quoted long key's dispatcher run turn red with exit 1."
+ },
+ {
+  "id": "fix-flag-cleanup-key-title-cut-any-code",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py",
+  "old": "            if err.code != \"bad_text\":\n                raise\n",
+  "new": "",
+  "tests": [
+   "tests/unit/test_fix_flag_cleanup_key.py::test_title_cut_reraises_a_home_refusal_other_than_the_cap"
+  ],
+  "runner": "pytest",
+  "why": "the catch reads the home's cap refusal as still too long and leaves every other code of the home standing, the title not cut (co-final-product-246-C1-1): the two guard lines out, every code is read as still too long, the title is cut to its plain remainder and the story drafts without a refusal — the reraise test turns red."
  }
 ]

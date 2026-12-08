@@ -861,10 +861,16 @@ def _cleanup_text(ident: str, cycle: str, key: str, finding: dict,
     ``flag`` line, as far as keeps its rendered line inside the registry's
     flat-frontmatter line cap (artifacts.``_FLAT_LINE_LIMIT``, the
     ``frontmatter_invalid`` a story record is refused for): a key of at
-    most 179 characters keeps the base's title bytes."""
+    most 179 characters keeps the base's title bytes. The cut measures the
+    line as the writer's home writes it — a double quote and a backslash
+    stand in the home's rendering longer than they stand in the key — and
+    the home's cap refusal is read as still too long, so a key the base
+    refused only for its title's length is cut and written
+    (fix-flag-cleanup-key-C1-3)."""
     from ..frontmatter import FrontmatterError, parse as parse_frontmatter
     from ..state.artifacts import _FLAT_LINE_LIMIT, ArtifactError
     from ..state.registers import render_frontmatter
+    from ..state.store import StoreRefused
 
     def keyed(name: str, value: str, own: str) -> str:
         """The line ``name: <value>``: the writer's own line while the
@@ -898,7 +904,20 @@ def _cleanup_text(ident: str, cycle: str, key: str, finding: dict,
 
     fkey = str(finding.get("key", "") or "")[:TEXT_MAX]
     title = f"Remove flag {key}"
-    while len(keyed("title", title, f'title: "{title}"')) > _FLAT_LINE_LIMIT:
+
+    def title_line(value: str, own: str) -> str:
+        """The title's line as the writer's home writes it, without the
+        home's cap refusal: a line the home refuses for its length reads
+        as one line over the cap, so the cut loop cuts on — and the home
+        is asked again once the cut made the line short enough."""
+        try:
+            return keyed("title", value, own)
+        except StoreRefused as err:
+            if err.code != "bad_text":
+                raise
+            return "x" * (_FLAT_LINE_LIMIT + 1)
+
+    while len(title_line(title, f'title: "{title}"')) > _FLAT_LINE_LIMIT:
         title = title[:-1]
     head = [
         "---",

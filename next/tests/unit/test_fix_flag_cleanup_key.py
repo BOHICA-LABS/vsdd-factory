@@ -21,6 +21,17 @@ generated set beside them. On the base (e647131d, 2026-12-07) the
 underscore, the reader's spellings and the indicator keys were refused
 bare — the entry's red (co-final-product-168-C1-3); the dash, the digit
 first, the dot and the long key drafted and stand byte for byte.
+
+The close-out's rider (fix-flag-cleanup-key-C1-3, 2026-12-07): a key of
+the confirmation's window that holds a double quote or a backslash was
+refused by the writer's home before the cut could measure — the home
+writes both longer than they stand in the key. The cut measures the line
+as the home writes it and reads the home's cap refusal as still too long,
+so such a key drafts with a cut title as its plain twin does. And
+ORCH-1329 (measured on the base 8af183e3): a key that carries a character
+at which :meth:`str.splitlines` breaks a line is refused at the flag's
+birth — the survey's fill skips it and writes no record — so the
+line-break sentence below stands behind records that cannot exist.
 """
 
 from __future__ import annotations
@@ -298,3 +309,194 @@ def test_finding_key_with_quote_or_backslash_reads_back(fkey: str):
     refuses it, the rendered line reads back as the finding's key."""
     text = _cleanup_text("S-9.01", "c-1", "checkout_v2", {"key": fkey}, "u/x")
     assert parse(text).get("source") == fkey, text
+
+
+#: The rider's window (fix-flag-cleanup-key-C1-3): keys of 178 to 185
+#: characters whose home-written title line is over the registry's
+#: flat-frontmatter cap on the base — a double quote and a backslash are
+#: written longer than they stand in the key. The base refused each with
+#: ``StoreRefused('bad_text')`` out of the home before the cut could
+#: measure (measured on the base 8af183e3, 2026-12-07).
+OVER_CAP_KEYS = [
+    'a"' + "a" * 183,
+    "a\\" + "a" * 183,
+    '"' * 10 + "a" * 170,
+    'a"' + "a" * 176,
+]
+
+
+def _home_line(name: str, value: str) -> int:
+    """The length of the line the writer's home renders for the pair: a
+    double quote and a backslash stand twice (the home's own escape)."""
+    escaped = value.replace("\\", "\\\\").replace('"', '\\"')
+    return len(f"{name}: ") + len(escaped) + 2
+
+
+@pytest.mark.parametrize("key", OVER_CAP_KEYS)
+def test_quote_and_backslash_keys_are_cut_and_written(key: str):
+    """A key of the rider's window whose title line the home writes over
+    the cap is cut and written, as its plain twin is: the story drafts,
+    the ``flag`` and ``source`` read back, and the cut title is the
+    longest prefix whose home-written line stays inside the cap — the
+    ``StoreRefused('bad_text')`` the base answered turns red without the
+    cut's catch (the round's row fix-flag-cleanup-key-title-cut-catch-out
+    takes it out)."""
+    text = _cleanup_text("S-9.01", "c-1", key, {"key": FINDING_KEY}, "u/x")
+    front = parse(text)
+    assert front.get("flag") == key, (key, text)
+    assert front.get("source") == FINDING_KEY, (key, text)
+    full_title = f"Remove flag {key}"
+    cut = front.get("title")
+    assert cut and full_title.startswith(cut), (key, text)
+    assert _home_line("title", cut) <= _FLAT_LINE_LIMIT, (key, text)
+    # maximality: the next character of the key would only fit when the
+    # whole title already fits (the 178-key of the window)
+    if cut != full_title:
+        grown = cut + full_title[len(cut)]
+        assert _home_line("title", grown) > _FLAT_LINE_LIMIT, (key, len(cut))
+
+
+def test_title_cut_reraises_a_home_refusal_other_than_the_cap(monkeypatch):
+    """The cut's catch reads the writer home's cap refusal as still too
+    long, and every other ``StoreRefused`` of the home goes through as it
+    stands, the title not cut (co-final-product-246-C1-1): the home is
+    made to refuse with another code, and the refusal is raised out of
+    ``_cleanup_text`` on the title's first measure. Without the guard —
+    the round's row fix-flag-cleanup-key-title-cut-any-code — every code
+    reads as still too long, the loop cuts the title to its plain
+    remainder, and no refusal is raised at all: this test turns red."""
+    import vsdd.state.registers as registers
+    from vsdd.state.store import StoreRefused
+
+    def refused(pairs):
+        raise StoreRefused("other_code", "x")
+
+    monkeypatch.setattr(registers, "render_frontmatter", refused)
+    with pytest.raises(StoreRefused) as excinfo:
+        _cleanup_text("S-9.01", "c-1", 'a"' + "a" * 183, {"key": FINDING_KEY},
+                      "u/x")
+    assert excinfo.value.code == "other_code"
+
+
+def test_quoted_long_key_title_is_cut_through_the_home(tmp_path):
+    """The rider's key 'a"' + 'a' * 183 through the real ``bin/vsdd``: the
+    maintain run of a removal world whose flag carries the double quote
+    drafts its cleanup story — the base answered exit 1, ``finding
+    <key>: the frontmatter line 'title' is 207 characters; at most 200``
+    (measured on the base 8af183e3) — the story validates, its ``flag``
+    reads back, and the title is cut with its home-written line exactly
+    at the registry's cap of 200."""
+    from vsdd.config import load as load_config
+    from vsdd.state.catalogue import stamp
+
+    quoted = 'a"' + "a" * 183
+    t, finding, run = FD.make_removal_world(tmp_path, removal="auto",
+                                            key="a" * 185)
+    # the world's plain record cannot ride the quoted key's definitions
+    # line, so the quoted key's record is stamped beside it and the sweep
+    # data redeposited for it: the record of a quoted key validates (the
+    # same registry), the plain key's is left standing
+    cfg = load_config(t.root / ".factory" / "factory.toml")
+    stamped = stamp(t.root, "flag", quoted, {
+        "title": quoted, "type": "boolean", "default": "false",
+        "origin": "new", "story": "S-9.01", "lifetime": "temporary",
+        "remove_when": "date:2026-01-01"}, config=cfg, tidy=False)
+    odd = dict(finding)
+    odd["key"] = "code:sweep/flags.remove-due"
+    odd["location"] = {"path": stamped["path"]}
+    FD.deposit_flags(t.root, run, odd)
+
+    code, res, err = FD.vsdd_json(t.root, "story", "new-fix", "--maintain",
+                                  "--run", run)
+    assert code == 0 and res.get("ok") is True, (code, res, err)
+    units = res.get("units") or []
+    assert len(units) == 1, res
+    hits = sorted((t.root / ".factory" / "stories").rglob(f"{units[0]['id']}.md"))
+    assert len(hits) == 1, hits
+    text = hits[0].read_text(encoding="utf-8")
+    front = parse(text)
+    assert front.get("flag") == quoted, text
+    cut_title = "Remove flag " + quoted[:178]
+    assert front.get("title") == cut_title, text
+    title_line = 'title: "Remove flag a\\"' + "a" * 176 + '"'
+    assert title_line in text, text
+    assert _home_line("title", cut_title) == _FLAT_LINE_LIMIT, text
+    vcode, val, verr = FD.vsdd_json(
+        t.root, "validate", hits[0].relative_to(t.root).as_posix())
+    assert vcode == 0 and val.get("ok") is True, (vcode, val, verr)
+    errors = [p for p in (val.get("problems") or [])
+              if p.get("severity") == "error"]
+    assert not errors, val
+    codes = {p.get("code") for p in (val.get("problems") or [])}
+    assert codes <= {"criterion_unread"}, val
+    code2, res2, err2 = FD.vsdd_json(t.root, "story", "new-fix", "--maintain",
+                                     "--run", run)
+    assert code2 == 0 and res2.get("ok") is True, (code2, res2, err2)
+    found = [u.get("id") for u in (res2.get("units") or [])]
+    assert found == [units[0]["id"]], res2
+
+
+def test_finding_key_over_the_source_cap_is_refused_one_sentence(tmp_path):
+    """A finding's key the ``source`` line cannot carry — 100 backslashes,
+    which the home writes doubled at 210 characters — is refused in the
+    home's one sentence, through the catcher and the real ``bin/vsdd``:
+    exit 1, ``ok`` false, no story written. The source is never cut; the
+    refusal is the named behaviour (fix-flag-cleanup-key-C1-3's second
+    part, measured on the base 8af183e3)."""
+    finding_key = "\\" * 100
+    t, finding, run = FD.make_removal_world(tmp_path, removal="auto",
+                                            key="checkout-v2")
+    odd = dict(finding)
+    odd["key"] = finding_key
+    FD.deposit_flags(t.root, run, odd)
+    code, res, err = FD.vsdd_json(t.root, "story", "new-fix", "--maintain",
+                                  "--run", run)
+    assert code == 1 and res.get("ok") is False, (code, res, err)
+    assert res.get("error") == (
+        f"finding {finding_key}: the frontmatter line 'source' is 210 "
+        "characters; at most 200"), res
+    kept = sorted(one for one in
+                  (t.root / ".factory" / "stories").rglob("*.md")
+                  if one.parent.name != "flags")
+    assert [one.name for one in kept] == ["S-9.01.md", "S-9.02.md"], kept
+
+
+@pytest.mark.parametrize("ch, stem, name",
+                         [(chr(0x0B), "a%0Bb", "vt"),
+                          (chr(0x2028), "a%E2%80%A8b", "u2028")])
+def test_flag_key_with_a_line_break_is_refused_at_its_birth(
+        tmp_path, ch: str, stem: str, name: str):
+    """ORCH-1329, measured on the base 8af183e3 (2026-12-07): a flag whose
+    key carries a character at which :meth:`str.splitlines` breaks a line
+    cannot be born at all. The real scan reads the key and the survey's
+    real fill stamps it — and the stamp is skipped: the record would not
+    validate (``frontmatter_invalid``, then ``id_mismatch``: the reader
+    splits the id line at the character), no record file is written, so
+    the key can never reach the cleanup. The fill's refusal is where the
+    key dies, and this test pins it there.
+
+    Measured beside it on the base and refused the same way: U+2029,
+    U+0085, the carriage return, the form feed, U+001C, U+001D and U+001E
+    (nine keys of the rule's edge, beside the plain key recorded whole)."""
+    from tests.unit import flags_plan_project as fp
+    from vsdd.flags import fill as FL
+
+    root = fp.project(tmp_path)
+    fp.proposal(root, read_patterns=['flag\\("(?P<key>[^"]+)"\\)'])
+    fp.decision_record(root)
+    fp.approve(root, flags="named")
+    fp.product(root, {f"src/flags/odd_{name}.py": f'x = flag("a{ch}b")\n'})
+
+    answer = FL.fill(root)
+    assert answer.get("state") == "filled", answer
+    skipped = {row["key"]: row["reason"] for row in answer["skipped"]}
+    assert f"a{ch}b" in skipped, answer
+    reason = skipped[f"a{ch}b"]
+    assert reason == (
+        f".factory/stories/flags/{stem}.md would not validate: "
+        "frontmatter_invalid: frontmatter line 2: unterminated or badly "
+        "escaped \"-quoted string; escape interior quotes and end the "
+        f"value with its quote; id_mismatch: .factory/stories/flags/{stem}"
+        ".md: no id in the frontmatter"), reason
+    assert not (root / ".factory" / "stories" / "flags" / f"{stem}.md").exists(), \
+        answer
