@@ -104,6 +104,17 @@ def run(
         return _run_guarded(mode, payload_text, env, entries)
 
 
+def _any_block(outcomes) -> bool:
+    """Whether any recorded outcome is a Block — the ``blocked`` flag's loop.
+
+    A function of its own so the loop stays out of _run_guarded's frame: the
+    compiler that inlines it there (CPython 3.14, 3.15) can leave the loop's
+    backward jump in a gap of the guard's exception table, where no handler
+    runs (co-final-product-203-C2-1); the guard's table is measured for it.
+    """
+    return any(isinstance(o, Block) for _, o in outcomes)
+
+
 def _run_guarded(mode, payload_text, env, entries) -> int:
     root = env.get("VSDD_FACTORY_ROOT") or None
     if not _root_usable(root, env):
@@ -173,14 +184,15 @@ def _run_guarded(mode, payload_text, env, entries) -> int:
         # gathering of the results, behind _applies, behind the logging of a
         # crash. A strike this try catches is the timeout of the rule last
         # begun (``running``); with nothing selected none is named and the
-        # strike is dropped. One point stays outside it: where the compiler
-        # inlines the any() below (CPython 3.14, 3.15) the backward jump of
-        # its loop has no handler, and a strike delivered there escapes.
+        # strike is dropped. The ``blocked`` flag is read through _any_block:
+        # inlined into this frame, the flag's loop can fall between this
+        # try's exception-table entries, where no handler runs; the static
+        # test beside the sweeps measures the guard's table.
         try:
             for entry in selected:
                 running = entry
                 ctx.git_budget_reset()
-                ctx._cache["blocked"] = any(isinstance(o, Block) for _, o in outcomes)
+                ctx._cache["blocked"] = _any_block(outcomes)
                 alarm.current = entry.id
                 try:
                     if not _applies(entry, ctx):

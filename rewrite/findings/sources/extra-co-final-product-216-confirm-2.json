@@ -1,0 +1,22 @@
+[
+  {
+    "id": "co-final-product-216-C2-1",
+    "origin": "co-final-product-216, confirmation",
+    "severity": "minor",
+    "where": "next/tests/hooks/runner_deadline_behind_the_return_breaks.json",
+    "problem": "Caused by the fix. The `why` of the new breaks row crash-handler-inlined-any says \"uncovered back-jumps at offsets 1024 and 2548 under 3.14.10, measured on the tree of this round\", and the fixer's account says the check's 2466 \"did not reproduce\". Measured in a clone of the last mark (50289be5) under the venv's 3.14.10 with that row alone applied: the static test fails with exactly [(2466, 'JUMP_BACKWARD', 213)]; 2548 (JUMP_BACKWARD, line 214, the `continue`) is covered, and 1024 is not a handler opcode of the region at all. The pair 1024 (line 195) and 2548 (line 213) is what the static test reports only when the row blocked-flag-any-inlined-into-the-guarded-frame is applied as well. Under 3.15.0rc3 the row alone leaves 2470 uncovered. Under 3.11.17 and 3.12.15 no any() is inlined, so the static test stays green under this row: the row is held only from 3.14 on. The break is held; only its record is wrong.",
+    "proposed_resolution": "Rewrite only the row's `why` with the measured numbers, e.g. \"an any() inlined into the crash-logging handler leaves its loop's backward jump outside every entry of the guard's exception table (offset 2466, line of the inlined any(), under 3.14.10; 2470 under 3.15.0rc3; 3.11 and 3.12 do not inline any(), so the row is held from 3.14 on, the venv's interpreter): the static test reads it, while the crash sweep cannot take the back-jump because the crash's Block short-circuits the any()\". Keep id, file, old, new and tests. Measure: apply the row alone in a clone of the last mark and run tests/hooks/test_runner_deadline_behind_the_return.py::test_the_guard_covers_every_delivery_point_of_its_region under the venv. Its assertion must name (2466, 'JUMP_BACKWARD', 213).",
+    "packages": ["H1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-216-C2-2",
+    "origin": "co-final-product-216, confirmation",
+    "severity": "minor",
+    "where": "next/tests/hooks/test_runner_deadline_behind_the_return.py",
+    "problem": "Not caused by the fix; the base e8c5f5a8 has it too. Under CPython 3.12 (3.12.15 and 3.12.10, both installed under uv), the first sweep that runs in a process fails at `assert points` (\"no-results: no delivery point behind the stand-in's return\"). The file gives 1 failed, 8 passed on the tree and 1 failed, 6 passed on the base. Whichever sweep runs first fails: one-block alone gives 1 failed; one-block then no-results fails one-block and passes no-results. A probe of the tracer measured it: on the first traced call, _run_guarded's frame gets line events but no opcode events (0 'opcode' events, 0 offsets); on the second call it gets 102 opcode events behind the return. Under 3.12, setting frame.f_trace_opcodes inside the trace function does not turn instruction events on until f_trace_opcodes has been set on some frame before a sys.settrace. The file passes 9/9 under 3.11.17, 3.14.10 and 3.15.0rc3. The suite's venv is 3.14.10, so the checks pass, but requires-python is >=3.11, so these tests fail falsely on a supported interpreter.",
+    "proposed_resolution": "In _BehindReturn.__enter__, before sys.settrace(self._global), set the opcode flag once on the caller's frame: `here = sys._getframe(); here.f_trace_opcodes = True; here.f_trace_opcodes = False`, with a comment naming the 3.12 behaviour. Measured in a clone of the last mark: the file gives 9 passed under 3.11.17, 3.12.15, 3.12.10, 3.14.10 and 3.15.0rc3. Break: take the two lines out, and under 3.12 the first sweep of the file fails at `assert points` again. The break can be seen only under 3.12, not under the venv's 3.14.10.",
+    "packages": ["H1"],
+    "on_slice_path": false
+  }
+]

@@ -1,0 +1,8 @@
+[
+ {
+  "id": "co-final-product-216-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "Tests only, the words of one break row; no product line, no test line, no other row moved. The why of the row crash-handler-inlined-any (next/tests/hooks/runner_deadline_behind_the_return_breaks.json) named two uncovered back-jumps, at offsets 1024 and 2548 under 3.14.10; those are what the static test names when the row blocked-flag-any-inlined-into-the-guarded-frame is laid beside it. MEASURED by the report's fork with the row alone laid on the round's last mark 50289be5094c47fd86624bc8761d2d449d730529 (a copy of the mark's package under the fork's temp root, the unit's test file run on it): the static test test_the_guard_covers_every_delivery_point_of_its_region fails naming exactly [(2466, 'JUMP_BACKWARD', 213)] under 3.14.10, the other eight tests of the file pass (the crash sweep among them); the guard's table read with the row laid under four interpreters: one uncovered handler-capable opcode at 2466 under 3.14.10 and at 2470 under 3.15.0rc3, none under 3.11.17 and 3.12.15, where any() is not inlined. The why now says that: one uncovered JUMP_BACKWARD on the inlined any()'s line, 2466 under 3.14.10 and 2470 under 3.15.0rc3, not held under 3.11.17 and 3.12.15. The row's id, file, old, new and tests stand byte for byte; the table whole by the breaks tool: 3 rows, 3 held.",
+  "where": "next/tests/hooks/runner_deadline_behind_the_return_breaks.json (the row crash-handler-inlined-any: its why alone)"
+ }
+]

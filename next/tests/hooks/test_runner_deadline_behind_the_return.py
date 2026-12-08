@@ -10,11 +10,13 @@ points, with no sleep, no large list and nothing of the machine's load in it.
 frame, watches the runner from the stand-in's return to the disarm of the
 alarm and raises ``_Deadline`` at each opcode it executes there, one call per
 opcode — where the handler of an alarm that expired while the rule's call
-unwound raises. Two opcodes are passed over, the marker of a branch not taken
-and the filler: the interpreter runs no handler there, so a strike raised
-there is one no alarm can make, and the compiler leaves some of them outside
-every handler's range (measured on 2026-12-07 under CPython 3.15.0rc3: three
-of the four sweeps escaped at such markers alone, while 3.11 and 3.14 passed).
+unwound raises. Three opcodes are passed over — the marker of a branch not
+taken, the filler, and POP_EXCEPT, which ends an ``except`` block without
+running a handler of its own: the interpreter runs no handler there, so a
+strike raised there is one no alarm can make, and the compiler leaves some of
+them outside every handler's range (measured on 2026-12-07 under CPython
+3.15.0rc3: three of the four sweeps escaped at such markers alone, while 3.11
+and 3.14 passed).
 Four cases: a rule that returns no results, a rule that
 returns one Block, ``_applies`` returning False, and a fault raised outside
 the rule while its crash is logged. Every point must answer
@@ -32,6 +34,21 @@ Beside the sweep, three tests carried from that round stand: the strike at the
 gathering raised by a stand-in results list, the alarm armed while a rule
 still runs, and no itimer left armed past the runner.
 
+The ``blocked`` line of the guard reads through the module-level helper
+``_any_block`` (co-final-product-203-C2-1): where the compiler inlines the
+flag's loop into ``_run_guarded`` (CPython 3.14, 3.15), its backward jump
+landed in the gap between the guard's exception-table entries — offset 1024
+under 3.14.10, 1028 under 3.15.0rc3, measured on the base e8c5f5a8 of
+2026-12-07 — and a deadline delivered there escaped past the try and past the
+``with`` (a traceback, ``[launch_rc_1]``, exit 2, the alarm's handler left
+installed). Two tests of that round stand here: the static test walks the
+exception table of ``_run_guarded`` on the running interpreter — every opcode
+at which the interpreter can run a handler, from the outer try's first
+instruction to the CALL of ``alarm.disarm``, must lie in an entry whose
+handler chain reaches the ``except _Deadline`` — and the two-rule sweep
+strikes at every delivery point behind an advisor's return, over the
+``blocked`` line of the next rule, down to the disarm.
+
 The median of twenty real-launcher calls of ``echo hi`` on the tree of this
 round was measured at 647.4 ms; on the base 82a5a5f7 at 626.5 ms (measured
 2026-12-07, two interleaved blocks of twenty calls on each tree; the blocks
@@ -42,6 +59,7 @@ base, so the change costs nothing the machine's own spread does not hold).
 from __future__ import annotations
 
 import dis
+import inspect
 import signal
 import sys
 
@@ -96,10 +114,25 @@ def check(ctx, cfg):
     return None
 '''
 
+ADVISOR_SOURCE = '''\
+"""The stand-in rule under the deadline: an ordinary advise, no block."""
+from vsdd.hooks.model import Advise
+
+
+def check(ctx, cfg):
+    return Advise("fixture_advice", "the fixture rule advises this call")
+'''
+
 #: The opcodes at which the interpreter runs no code of its own and never the
 #: handler of a pending signal: the marker of a branch not taken (CPython 3.14
-#: on) and the filler. The sweep neither records nor strikes at them.
-NEVER_A_DELIVERY_POINT = frozenset({"NOT_TAKEN", "NOP"})
+#: on), the filler, and POP_EXCEPT, which ends an ``except`` block without
+#: running a handler of its own and cannot raise. Its exception-table entry
+#: leads straight to the enclosing handler, past the restore of the handled
+#: exception the block just ended (measured under 3.14.10 on the crash sweep's
+#: POP_EXCEPT, entry 2408-2422 -> 2438), so a strike raised there would leave
+#: the sweep's own probe exception handled in this process. The sweep neither
+#: records nor strikes at them.
+NEVER_A_DELIVERY_POINT = frozenset({"NOT_TAKEN", "NOP", "POP_EXCEPT"})
 
 OBSERVER_SOURCE = '''\
 """Records whether the alarm is armed while the rule itself runs."""
@@ -206,8 +239,11 @@ class _BehindReturn:
         return self._opcode
 
 
-def _sweep(tmp_path, name, entries, marker_code):
-    """Walks the real delivery points of one case, one call per point."""
+def _sweep(tmp_path, name, entries, marker_code, *, expected_rules=("probe",)):
+    """Walks the real delivery points of one case, one call per point. The
+    deadline a strike takes is the rule last begun, so ``expected_rules``
+    names every rule the walk can name (one rule for the single-rule sweeps,
+    both rules of the two-rule sweep)."""
     points = []
     project = helpers.make_project(tmp_path / "collect" / name)
     with _BehindReturn(marker_code) as watcher:
@@ -225,15 +261,20 @@ def _sweep(tmp_path, name, entries, marker_code):
             code, out, err = helpers.run_hook(
                 bash_call(project, "echo hi"), "gate", entries=entries, env=base_env(project),
             )
+        # the strike left no handled exception behind in this process: a
+        # strike at POP_EXCEPT (were it swept) would slip the restore of the
+        # exception the ended block handled and soil every later traceback
+        assert sys.exc_info() == (None, None, None), (name, offset, sys.exc_info())
         assert code == 10, (name, offset, code, err)
         # the escaped deadline is the timeout it should have been:
-        assert "probe/runner_timeout" in err, (name, offset, err)
+        assert any(f"{rule}/runner_timeout" in err for rule in expected_rules), \
+            (name, offset, err)
         # no escaped alarm anywhere in the call's words:
         assert "Traceback" not in err, (name, offset, err)
         assert "_Deadline" not in err, (name, offset, err)
         timeouts = [ev for ev in read_events(project) if ev["type"] == "rule.timeout"]
         assert timeouts, (name, offset, "no rule.timeout event", err)
-        assert timeouts[0]["rule"] == "probe", (name, offset, timeouts)
+        assert timeouts[0]["rule"] in expected_rules, (name, offset, timeouts)
         assert timeouts[0]["error"] == "deadline", (name, offset, timeouts)
 
 
@@ -390,5 +431,124 @@ def test_no_alarm_is_left_armed_past_the_runner(tmp_path):
         )
         assert code == 10, err
         assert signal.getitimer(signal.ITIMER_REAL) == (0.0, 0.0)
+    finally:
+        _restore(original)
+
+
+# --- the ``blocked`` line's helper (co-final-product-203-C2-1) ------------
+
+#: The opcodes at which the interpreter's own advance can run the handler of
+#: a pending signal in ``_run_guarded``'s frame: the conditional back-jumps,
+#: the resumes and the call family. NOT_TAKEN, NOP and POP_EXCEPT run no
+#: handler and are excluded (NEVER_A_DELIVERY_POINT, above) — the strike of a
+#: real alarm is never delivered there, and the compiler may leave them
+#: outside every entry of the table.
+HANDLER_OPCODES = frozenset({
+    "JUMP_BACKWARD", "JUMP_BACKWARD_NO_INTERRUPT", "RESUME", "RESUME_CHECK",
+    "CALL", "CALL_KW", "CALL_FUNCTION", "CALL_FUNCTION_EX", "CALL_METHOD",
+})
+
+
+def test_the_guard_covers_every_delivery_point_of_its_region():
+    """The static test of the guard (co-final-product-203-C2-1, part (a)):
+    every opcode of ``_run_guarded`` at which the interpreter can run a
+    handler, from the outer try's first instruction to the CALL of
+    ``alarm.disarm``, lies in an exception-table entry whose handler chain
+    reaches the ``except _Deadline`` compare. The walk selects by the try's
+    source lines alone, so the handler blocks the compiler lays outside the
+    linear span — the body of the inner ``except Exception`` handler, from
+    3.12 on — are measured too. This is the guard the runner
+    answers to, read where the code runs — under 3.11 and 3.12 the inlined
+    ``any()`` did not exist and this passed on the base; under 3.14.10 and
+    3.15.0rc3 it failed at the inlined loop's JUMP_BACKWARD (offsets 1024
+    and 1028, line of the ``blocked`` flag) until the loop moved into
+    ``_any_block``."""
+    code = hook_main._run_guarded.__code__
+    instructions = list(dis.get_instructions(code))
+    entries = list(dis.Bytecode(code).exception_entries)
+
+    def handler_of(offset):
+        for table_entry in reversed(entries):
+            if table_entry.start <= offset < table_entry.end:
+                return table_entry.target
+        return None
+
+    # The one handler that names the deadline: its first instructions load
+    # the name ``_Deadline`` for the ``except _Deadline`` compare.
+    deadlines = {
+        table_entry.target
+        for table_entry in entries
+        if any(
+            instruction.opname in ("LOAD_GLOBAL", "LOAD_NAME")
+            and instruction.argval == "_Deadline"
+            for instruction in instructions
+            if table_entry.target
+            <= instruction.offset < table_entry.target + 4
+        )
+    }
+    assert len(deadlines) == 1, deadlines
+    the_deadline = deadlines.pop()
+
+    # The region: the outer try's first instruction to the disarm's CALL,
+    # read from the source so the anchors move with the code.
+    source = inspect.getsource(hook_main._run_guarded).splitlines()
+    first_line = code.co_firstlineno
+    try_line = first_line + next(
+        n for n, line in enumerate(source) if line.strip().startswith("try:")
+    )
+    disarm_line = first_line + next(
+        n for n, line in enumerate(source) if "alarm.disarm()" in line
+    )
+
+    # Selected by the try's source lines alone, never by an offset window:
+    # from CPython 3.12 on the body of the inner ``except Exception``
+    # handler is compiled after the disarm, out of the try's linear span,
+    # and an offset window would leave the crash-logging path's CALL of
+    # ``_rule_crashed`` and the ``continue``'s back-jump unmeasured (the
+    # CALL 2398 and JUMP_BACKWARD 2418 under 3.14.10, measured on the tree
+    # of this round).
+    unchecked = []
+    for instruction in instructions:
+        position = instruction.positions
+        line = position.lineno if position else None
+        if line is None or not (try_line <= line <= disarm_line):
+            continue
+        if instruction.opname not in HANDLER_OPCODES:
+            continue
+        seen, covered, at = set(), False, instruction.offset
+        while at is not None and at not in seen:
+            seen.add(at)
+            at = handler_of(at)
+            if at == the_deadline:
+                covered = True
+                break
+        if not covered:
+            unchecked.append((instruction.offset, instruction.opname, line))
+    assert not unchecked, (
+        "delivery points of the guard's own region outside every handler "
+        "chain that reaches the except _Deadline:", unchecked,
+    )
+
+
+def test_sweep_behind_an_advisor_then_an_allow_rule(tmp_path):
+    """The two-rule sweep (co-final-product-203-C2-1, part (b)): an advisor
+    leaves an Advise in ``outcomes``, then an allow rule begins. From the
+    first rule's return to the disarm the runner crosses the ``blocked``
+    line — whose loop CPython 3.14 and 3.15 once inlined into this frame,
+    its backward jump unhandled — and every delivery point of the walk
+    answers the timeout of the rule last begun, no traceback and no escaped
+    alarm. On the base, with the inlined any(), this sweep escaped at that
+    jump (offset 1024 under 3.14.10, 1028 under 3.15.0rc3)."""
+    original = hook_main._run_rule
+    try:
+        advisor_module = helpers.rule_module("sweep_advisor", ADVISOR_SOURCE)
+        helpers.rule_module("sweep_second", ALLOW_RULE_SOURCE)
+        advisor = entry("sweep-advisor", "vsdd.rules.sweep_advisor", kind="advisor")
+        second = entry("second-allow", "vsdd.rules.sweep_second")
+        _sweep(
+            tmp_path, "advisor-then-allow", (advisor, second),
+            advisor_module.check.__code__,
+            expected_rules=("sweep-advisor", "second-allow"),
+        )
     finally:
         _restore(original)
