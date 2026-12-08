@@ -73,9 +73,10 @@ measures these actions: commit work before a risky command. A destructive comman
 behind `xargs sh -c` is not read by this rule either, for the main session and the implementer
 alike: `eval 'rm -rf /'`, `eval rm -rf /`, `echo x | xargs sh -c 'rm -rf /'` and
 `eval ' git reset --hard HEAD~3'` pass where `rm -rf /`, `sh -c 'rm -rf /'` and
-`git reset --hard HEAD~3` block; a download run as a shell is the one form read there, in eval's
-words and in the string xargs hands `sh -c`, so `eval 'curl … | sh'` and
-`echo x | xargs sh -c 'curl … | sh'` block. An interpreter stage is judged by its grammar, not its
+`git reset --hard HEAD~3` block; a download run as a shell's or an interpreter's program is the one
+form read there, in eval's words and in the string xargs hands `sh -c`, so `eval 'curl … | sh'`,
+`eval 'curl … | python3'` and `echo x | xargs sh -c 'curl … | sh'` block. An interpreter stage is
+judged by its grammar, not its
 name alone: the grammar holds every option the reader lets pass, each with its kind
 of value — `none`, `attached` (the rest of its own word, and never the next word), `required` (the
 rest of its word, or else the next word; a required value of node's never begins with `-`),
