@@ -1,0 +1,173 @@
+[
+ {
+  "id": "cfp238-gitlink-kept-in-the-listed-files",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py",
+  "old": "        meta, separator, name = row.partition(\"\\t\")\n        if not separator or meta.split(\" \", 1)[0] not in _ENTRY_TEXT_MODES:\n            continue",
+  "new": "        meta, separator, name = row.partition(\"\\t\")\n        if False:  # the break: the gitlink is kept in the listed files\n            continue",
+  "tests": [
+   "tests/unit/test_co_final_product_238_round.py::test_gitlink_under_a_source_glob_is_not_scanned"
+  ],
+  "why": "co-final-product-73-C1-2: the checkout's scan keeps every tracked entry again, a submodule that is not checked out under a source glob among them, so the scanner cannot read it and the story is answered cannot measure instead of judged."
+ },
+ {
+  "id": "cfp238-flag-judge-exit-code-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+  "old": "            own=own, exit_code=code, story_green=True,",
+  "new": "            own=own,",
+  "tests": [
+   "tests/unit/test_fix_baseline_exit.py::test_flag_judge_hands_the_on_run_status"
+  ],
+  "why": "fix-baseline-exit-r3-C1-3: the flag judge drops the on-run's status at its first call, so a tests part recorded exit 1 is excused whatever the on-suite exits with and an on-run that exits 2 is no refusal."
+ },
+ {
+  "id": "cfp238-flag-judge-story-green-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+  "old": "        verdict = _bl.judge_tests(\n            part, failing_now, reference=reference,\n            own=own, exit_code=code, story_green=True,\n        )",
+  "new": "        verdict = _bl.judge_tests(\n            part, failing_now, reference=reference,\n            own=own, exit_code=code,\n        )",
+  "tests": [
+   "tests/unit/test_co_final_product_238_round.py::test_f_on_line_ends_with_the_green_sentence"
+  ],
+  "why": "ORCH-1178: the flags row of a story's green gate answers the wave gate's sentence again — the judge hands no story_green, so the refusal's remedy names the wave gate the person is not at."
+ },
+ {
+  "id": "cfp238-flag-gate-member-not-handed",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+  "old": "            base_tree=lambda name: _worktrees.detached(\n                ctx.root, spec[\"base\"], name, repo=str(spec.get(\"repo\", \"\"))),",
+  "new": "            base_tree=lambda name: _worktrees.detached(ctx.root, spec[\"base\"], name),",
+  "tests": [
+   "tests/unit/test_co_final_product_238_round.py::test_hub_flags_gate_hands_the_member_to_its_base_tree"
+  ],
+  "why": "ORCH-793: the flags gate's base tree is asked without the member, so at a hub the green gate's job crashes with WorktreeError: delivery at a hub is not built in this release."
+ },
+ {
+  "id": "cfp238-finished-through-the-regular-listing",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py",
+  "old": "        for path in tracked_of_class(tree, config, \"tests\"):",
+  "new": "        for path in _gatelib_tracked(tree, config, \"tests\"):",
+  "tests": [
+   "tests/unit/test_co_final_product_238_round.py::test_a_gitlink_under_tests_leaves_the_flag_unmeasured"
+  ],
+  "why": "co-final-product-238-C1-1: finished() walks the checkout's text entries alone, so a gitlink under tests escapes the pending walk and the flag the base leaves unmeasured is handed to the story tail's answer instead; the link's world stands with both listings (the text listing keeps the link), the gitlink's is the cell that moves."
+ },
+ {
+  "id": "cfp238-scan-listing-keeps-every-stage",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py",
+  "old": "    return [\n        name for name in sorted(set(names))\n        if project_mod.path_class(root / name, root=root, config=config) == wanted\n    ]",
+  "new": "    return [\n        name for name in sorted(names)\n        if project_mod.path_class(root / name, root=root, config=config) == wanted\n    ]",
+  "tests": [
+   "tests/unit/test_co_final_product_238_round.py::test_an_unmerged_path_is_listed_once_by_the_scan"
+  ],
+  "why": "co-final-product-238-C1-1: the de-duplication of the checkout's listing is taken out, so an unmerged path stands once per stage of the index and the scan reads it again for every stage."
+ },
+ {
+  "id": "cfp238-executable-files-left-out-of-the-listing",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py",
+  "old": "_ENTRY_TEXT_MODES = (\"100644\", \"100755\", \"120000\")",
+  "new": "_ENTRY_TEXT_MODES = (\"100644\", \"120000\")",
+  "tests": [
+   "tests/unit/test_co_final_product_238_round.py::test_the_checkouts_listing_is_the_commits_on_a_clean_tree_of_regular_files",
+   "tests/unit/test_co_final_product_238_round.py::test_the_checkouts_entry_modes_are_the_scanners_text_modes"
+  ],
+  "why": "co-final-product-73-C1-2, the other side of its border: the checkout's listing keeps one mode of a regular file alone, so a source file of mode 100755 is no longer listed and a bypass the range adds in it is named by no clause, where the commit's scan lists it."
+ },
+ {
+  "id": "cfp238-scan-listing-keeps-the-merged-entry-alone",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py",
+  "old": "        if not separator or meta.split(\" \", 1)[0] not in _ENTRY_TEXT_MODES:",
+  "new": "        if not separator or meta.split(\" \", 1)[0] not in _ENTRY_TEXT_MODES or meta.split(\" \")[2] != \"0\":",
+  "tests": [
+   "tests/unit/test_co_final_product_238_round.py::test_a_path_with_no_merged_entry_is_listed_once_by_the_scan"
+  ],
+  "why": "co-final-product-238-C1-1: the checkout's listing keeps the merged entry of a path alone, so a path in conflict, which holds the three stages and no merged entry, is no longer listed."
+ },
+ {
+  "id": "cfp238-scan-listing-splits-the-name-from-the-right",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py",
+  "old": "        meta, separator, name = row.partition(\"\\t\")",
+  "new": "        meta, separator, name = row.rpartition(\"\\t\")",
+  "tests": [
+   "tests/unit/test_co_final_product_238_round.py::test_names_that_hold_white_space_are_listed_whole_by_the_scan"
+  ],
+  "why": "ORCH-1691: the row of the listing is split at its last tab, so a source file whose name holds a tab is listed under the tail of its name, which is no file of the class: it is no longer listed and a bypass in it is named by no clause."
+ },
+ {
+  "id": "cfp238-scan-listing-splits-the-row-by-white-space",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py",
+  "old": "        meta, separator, name = row.partition(\"\\t\")",
+  "new": "        meta, separator, name = \" \".join(row.split(None, 3)[:3]), \"\\t\", row.split(None, 3)[3]",
+  "tests": [
+   "tests/unit/test_co_final_product_238_round.py::test_names_that_hold_white_space_are_listed_whole_by_the_scan"
+  ],
+  "why": "ORCH-1691: the row of the listing is split by white space, so the tab that parts the stage from the name and a blank that begins the name are one cut: a source file whose path begins with a blank loses it; in the test's world the path without its blank is of no class, so the file is not listed at all and is no longer read."
+ },
+ {
+  "id": "cfp238-scan-listing-trims-the-name",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py",
+  "old": "        names.append(name)",
+  "new": "        names.append(name.strip())",
+  "tests": [
+   "tests/unit/test_co_final_product_238_round.py::test_names_that_hold_white_space_are_listed_whole_by_the_scan"
+  ],
+  "why": "ORCH-1691: the name of a row is trimmed of white space, so a source file whose name ends with a blank or a line feed is listed under another name, which is no file's, and the gate answers that it cannot measure; one whose path begins with a blank is, in the test's world, of no class without it and is not listed at all; none of the three is read any longer."
+ },
+ {
+  "id": "cfp238-scan-listing-keeps-the-merged-entry-or-the-ancestor",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py",
+  "old": "        if not separator or meta.split(\" \", 1)[0] not in _ENTRY_TEXT_MODES:",
+  "new": "        if not separator or meta.split(\" \", 1)[0] not in _ENTRY_TEXT_MODES or meta.split(\" \")[2] not in (\"0\", \"1\"):",
+  "tests": [
+   "tests/unit/test_co_final_product_238_round.py::test_every_set_of_stages_with_no_merged_entry_is_listed_once_by_the_scan"
+  ],
+  "why": "ORCH-1691: the listing keeps the rows of the stages 0 and 1 alone, so a path both sides added (stages 2 and 3) and a path that stands at stage 2 or 3 alone are no longer listed."
+ },
+ {
+  "id": "cfp238-scan-listing-keeps-the-merged-entry-or-ours",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py",
+  "old": "        if not separator or meta.split(\" \", 1)[0] not in _ENTRY_TEXT_MODES:",
+  "new": "        if not separator or meta.split(\" \", 1)[0] not in _ENTRY_TEXT_MODES or meta.split(\" \")[2] not in (\"0\", \"2\"):",
+  "tests": [
+   "tests/unit/test_co_final_product_238_round.py::test_every_set_of_stages_with_no_merged_entry_is_listed_once_by_the_scan"
+  ],
+  "why": "ORCH-1691: the listing keeps the rows of the stages 0 and 2 alone, so a path our side deleted (stages 1 and 3) and a path that stands at stage 1 or 3 alone are no longer listed."
+ },
+ {
+  "id": "cfp238-scan-listing-keeps-the-merged-entry-or-theirs",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py",
+  "old": "        if not separator or meta.split(\" \", 1)[0] not in _ENTRY_TEXT_MODES:",
+  "new": "        if not separator or meta.split(\" \", 1)[0] not in _ENTRY_TEXT_MODES or meta.split(\" \")[2] not in (\"0\", \"3\"):",
+  "tests": [
+   "tests/unit/test_co_final_product_238_round.py::test_every_set_of_stages_with_no_merged_entry_is_listed_once_by_the_scan"
+  ],
+  "why": "ORCH-1691: the listing keeps the rows of the stages 0 and 3 alone, so a path their side deleted (stages 1 and 2) and a path that stands at stage 1 or 2 alone are no longer listed."
+ },
+ {
+  "id": "cfp238-scan-listing-skips-the-ancestor",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py",
+  "old": "        if not separator or meta.split(\" \", 1)[0] not in _ENTRY_TEXT_MODES:",
+  "new": "        if not separator or meta.split(\" \", 1)[0] not in _ENTRY_TEXT_MODES or meta.split(\" \")[2] == \"1\":",
+  "tests": [
+   "tests/unit/test_co_final_product_238_round.py::test_every_set_of_stages_with_no_merged_entry_is_listed_once_by_the_scan"
+  ],
+  "why": "ORCH-1691: the listing passes over the rows of stage 1, so a path that stands at the ancestor stage alone is no longer listed and the scan no longer says that it cannot be read."
+ },
+ {
+  "id": "cfp238-scan-listing-reads-the-first-row-of-a-path-alone",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py",
+  "old": "    names: list[str] = []\n    for row in gitrun.git(tree, \"ls-files\", \"-s\", \"-z\").split(\"\\0\"):\n        if not row:\n            continue\n",
+  "new": "    names: list[str] = []\n    seen_: set = set()\n    for row in gitrun.git(tree, \"ls-files\", \"-s\", \"-z\").split(\"\\0\"):\n        if not row or row.partition(\"\\t\")[2] in seen_:\n            continue\n        seen_.add(row.partition(\"\\t\")[2])\n",
+  "tests": [
+   "tests/unit/test_co_final_product_238_round.py::test_every_set_of_stages_with_no_merged_entry_is_listed_once_by_the_scan"
+  ],
+  "why": "ORCH-1691: the listing reads the first row of a path alone, so a path that is a gitlink at its first stage and a regular file at a later one is no longer listed."
+ },
+ {
+  "id": "cfp238-scan-listing-drops-a-path-with-a-gitlink-stage",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py",
+  "old": "        if not separator or meta.split(\" \", 1)[0] not in _ENTRY_TEXT_MODES:",
+  "new": "        if separator and meta.split(\" \", 1)[0] not in _ENTRY_TEXT_MODES:\n            names = [one for one in names if one != name]\n            continue\n        if not separator:",
+  "tests": [
+   "tests/unit/test_co_final_product_238_round.py::test_every_set_of_stages_with_no_merged_entry_is_listed_once_by_the_scan"
+  ],
+  "why": "ORCH-1691: a row that is no text entry takes its path's earlier rows out of the listing, so a path that is a regular file at one stage and a gitlink at a later one is no longer listed."
+ }
+]

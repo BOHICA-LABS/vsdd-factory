@@ -56,8 +56,9 @@ GREEN_TEST_REMEDY = ("this gate measures the part again once it has kept a "
                      "the path commands.test_report names (the run that "
                      "first keeps it measures the part at the next run)")
 WAVE_TEST_REMEDY = ("the wave gate measures no part again: a story's green "
-                    "gate does, once the suite writes a readable report at "
-                    "that story's base")
+                    "gate does, once it has kept a readable report of the "
+                    "suite at that story's base (the run that first keeps "
+                    "it measures the part at the next run)")
 
 LINT_FLAGGER = """\
 import json, sys
@@ -2091,7 +2092,9 @@ def test_f_the_pages_say_the_rule(tmp_path):
             "names — the run that first keeps the report measures the part at the "
             "next run") in records
     assert ("the wave gate measures no part again, and a story's green gate measures "
-            "the part once the suite writes a readable report at that story's base") in records
+            "the part once it has kept a readable report of the suite at that story's "
+            "base — the run that first keeps the report measures the part at the "
+            "next run") in records
     assert ("A command of `lint`, `format` or `scan` that cannot start at the base") in records
     assert ("a suite that cannot start there is recorded in mode `exit` with its "
             "status, which the judge refuses") in records
@@ -2735,3 +2738,70 @@ def _commit_all(root, message: str) -> None:
                    capture_output=True, text=True)
     subprocess.run(["git", "commit", "-qm", message], cwd=root, check=True,
                    capture_output=True, text=True)
+
+
+def test_flag_judge_hands_the_on_run_status(tmp_path):
+    """fix-baseline-exit-r3-C1-3: the flag judge is handed the on-run's
+    status — a flag story whose baseline's tests part is recorded
+    ``{mode exit, exit 1}``: an on-run that fails a case of no one's and
+    exits 2 refuses the story, the same status excused. Red on the base:
+    ``_flag_suite`` answered the code and the caller dropped it, so the part
+    was excused whatever the on-suite exited with."""
+    import subprocess
+    from pathlib import Path
+
+    from tests.unit import flags_story_project as world
+    from vsdd.flags import story_checks as SCK
+    from vsdd.gates.gatelib import _flag_judge_of
+    from vsdd.gates.junit import Case
+
+    def head_of(tree):
+        done = subprocess.run(["git", "rev-parse", "HEAD"], cwd=tree,
+                              capture_output=True, text=True)
+        return done.stdout.strip()
+
+    def world_load(root):
+        from vsdd.config import load
+
+        return load(Path(root) / ".factory" / "factory.toml")
+
+    def flag_gate(root, suite):
+        tree = world.worktree_of(root)
+        spec = {
+            "story": world.STORY,
+            "head": head_of(tree),
+            "base": head_of(tree),
+            "cycle": "c-1",
+            "worktree": tree,
+            "config": world_load(root),
+        }
+        gate = SCK.Gate.open(
+            root, spec, since="", suite=suite, command=None,
+            base_cases=lambda: {}, base_tree=None,
+        )
+        gate.set_baseline(_recorded_tests_part(1))
+        gate.judge = _flag_judge_of(gate)
+        return gate
+
+    def _recorded_tests_part(exit_code):
+        return SimpleNamespace(parts={"tests": BL.Part(
+            name="tests", mode="exit", at="a", exit=exit_code, count=0,
+            ids=(), sample=[], reason="")})
+
+    def suite_with(code):
+        def suite(override):
+            stranger = Case(identity="tests.test_other.TestOther.test_stranger",
+                            classname="t", name="test_stranger", failed=True)
+            return {"tests.test_other.TestOther.test_stranger": stranger}, code
+        return suite
+
+    root, _run = world.make_project(tmp_path)
+    refused = flag_gate(root, suite_with(2)).suite()
+    assert any(one.startswith("F-ON: tests.test_other.TestOther.test_stranger "
+                              "fails with checkout_v2 on")
+               for one in refused), refused
+    assert any("tests exited 1 at the baseline and 2 at this gate, and another "
+               "status is not excused" in one for one in refused), refused
+    passed = flag_gate(root, suite_with(1)).suite()
+    assert not any(one.startswith("F-ON: tests.test_other.")
+                   for one in passed), passed

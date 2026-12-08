@@ -1962,7 +1962,8 @@ def _flag_gate(ctx, spec, report_rel: str, outputs: list[str]):
                 ctx, name, text, Path(spec["worktree"]), outputs
             ),
             base_cases=lambda: base_cases(ctx, spec, report_rel, outputs),
-            base_tree=lambda name: _worktrees.detached(ctx.root, spec["base"], name),
+            base_tree=lambda name: _worktrees.detached(
+                ctx.root, spec["base"], name, repo=str(spec.get("repo", ""))),
             job_key=getattr(ctx, "key", ""),
         )
     except FlagsUnmeasured as exc:
@@ -1980,9 +1981,16 @@ def _flag_judge_of(gate):
     """The judge of F-ON's comparison (D7): the gate's own, its rerun
     included — the baseline's tests verdict over the failures that are left,
     the plain run's reference beside it. Without a baseline record every
-    on-run failure stands. A rerun identity is run again (WR-flags-story-3):
-    the on-suite runs a second time and the verdict is asked with its
-    report, so a flaky identity is not held against the story."""
+    on-run failure stands. The judge is handed the on-run's exit code (the
+    status ``_flag_suite`` answered; ``Gate.suite`` keeps it on the gate as
+    ``_on_code`` and the rerun hands the second run's), so the tests part in
+    mode ``exit`` is judged by the three rules of ORCH-683 at F-ON's
+    comparison as at the green gate (finding fix-baseline-exit-r3-C1-3), and
+    it names itself a story's green gate (``story_green``, finding
+    ORCH-1178: the refusal's remedy is this gate's sentence, not the wave
+    gate's). A rerun identity is run again (WR-flags-story-3): the on-suite
+    runs a second time and the verdict is asked with its report, so a flaky
+    identity is not held against the story."""
 
     def judge(failing_now, cases):
         from . import baseline as _bl
@@ -1996,9 +2004,10 @@ def _flag_judge_of(gate):
         except (OSError,):
             reference = None
         own = _own_tests(gate.spec, None, cases)
+        code = getattr(gate, "_on_code", None)
         verdict = _bl.judge_tests(
             part, failing_now, reference=reference,
-            own=own,
+            own=own, exit_code=code, story_green=True,
         )
         if not verdict.rerun or not hasattr(gate, "_override"):
             return list(verdict.new), list(verdict.flaky), (verdict.note or "")
@@ -2009,6 +2018,7 @@ def _flag_judge_of(gate):
         ]
         verdict = _bl.judge_tests(
             part, failing_now, second=second, reference=reference, own=own,
+            exit_code=_code, story_green=True,
         )
         return list(verdict.new), list(verdict.flaky), (verdict.note or "")
 

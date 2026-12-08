@@ -333,7 +333,9 @@ def finished(project, key: str, tree, config) -> tuple[bool, str]:
         return False, state
     pending = _moved_re(RC.encoded_form(key))
     try:
-        for path in _gatelib_tracked(tree, config, "tests"):
+        from ..gates.gatelib import tracked_of_class
+
+        for path in tracked_of_class(tree, config, "tests"):
             text = (tree / path).read_text(encoding="utf-8", errors="replace")
             if pending.search(text):
                 return False, f"pending token in {path}"
@@ -396,11 +398,44 @@ def _store_corrupt() -> tuple:
     return (StoreCorrupt,)
 
 
-def _gatelib_tracked(tree, config, wanted: str) -> list[str]:
-    """The tracked files of one class (the one home is gatelib's)."""
-    from ..gates.gatelib import tracked_of_class
+#: The entry modes the checkout's scan lists (``git ls-files -s``): the
+#: regular file's two and a symbolic link's ``120000``, whose unreadable
+#: link is answered cannot measure as on the base; a gitlink's ``160000``
+#: is left out. The second table of its kind beside
+#: :data:`scanner._REGULAR_MODES` and :data:`scanner.TEXT_MODES` — named
+#: in the round's return for the owner of flags/scanner.py to unite.
+_ENTRY_TEXT_MODES = ("100644", "100755", "120000")
 
-    return tracked_of_class(tree, config, wanted)
+
+def _gatelib_tracked(tree, config, wanted: str) -> list[str]:
+    """The checkout's tracked entries of one class whose object is text,
+    de-duplicated and sorted (finding co-final-product-73-C1-2, ruling
+    (W2), confined by co-final-product-238-C1-1 to this listing, the one
+    :func:`_files_of_class` serves without a rev; every other listing
+    keeps :func:`gatelib.tracked_of_class`): a submodule that is not
+    checked out — a gitlink, mode ``160000`` — is no file of the project,
+    its files are another repository's, and it is not scanned, so a story
+    of such a project is judged instead of answered cannot measure. A
+    symbolic link is listed as on the base and answered cannot measure
+    when it cannot be read; so is a regular file."""
+    from pathlib import Path
+
+    from .. import project as project_mod
+    from ..state import gitrun
+
+    root = Path(tree)
+    names: list[str] = []
+    for row in gitrun.git(tree, "ls-files", "-s", "-z").split("\0"):
+        if not row:
+            continue
+        meta, separator, name = row.partition("\t")
+        if not separator or meta.split(" ", 1)[0] not in _ENTRY_TEXT_MODES:
+            continue
+        names.append(name)
+    return [
+        name for name in sorted(set(names))
+        if project_mod.path_class(root / name, root=root, config=config) == wanted
+    ]
 
 
 def _files_of_class(tree, config, class_name: str, rev: str) -> list[str]:
@@ -409,7 +444,10 @@ def _files_of_class(tree, config, class_name: str, rev: str) -> list[str]:
     WR-flags-plan-F1-1 — a file staged but absent at the head, or held by
     the head and untracked in the checkout, otherwise leaves the counts and
     the inherited records short); without ``rev`` the checkout's tracked
-    files."""
+    entries whose object is text, the regular files and the symbolic links
+    among them and a gitlink no file of the project (finding
+    co-final-product-73-C1-2, ruling (W2) with the confinement of
+    co-final-product-238-C1-1)."""
     if not rev:
         return _gatelib_tracked(tree, config, class_name)
     from pathlib import Path
@@ -1642,7 +1680,9 @@ class Gate:
             lines.append(
                 f"F-DEFINITION: the entry of {key} at {entry.path}:{entry.line} is still there"
             )
-        for path in _gatelib_tracked(self.tree, self.config, "tests"):
+        from ..gates.gatelib import tracked_of_class
+
+        for path in tracked_of_class(self.tree, self.config, "tests"):
             try:
                 text = (self.tree / path).read_text(encoding="utf-8", errors="replace")
             except OSError:
@@ -1675,6 +1715,7 @@ class Gate:
         self._override = {override_name: json.dumps({self.scope.key: True})}
         self._observe_head_states()
         cases, code = self._suite_run(dict(self._override))
+        self._on_code = code  # the on-run's status, the judge's to read (D7)
         self._plain_cases = cases
         k = self.scope.k
         rest: list[str] = []

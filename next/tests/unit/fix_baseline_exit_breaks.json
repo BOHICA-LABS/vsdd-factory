@@ -520,7 +520,7 @@
   {
     "id": "fbe-52-wave-remedy-constant-put-back",
     "file": "next/plugins/vsdd-factory/py/vsdd/gates/baseline.py",
-    "old": "    return (\"the wave gate measures no part again: a story's green gate does, \"\n            \"once the suite writes a readable report at that story's base\")",
+    "old": "    return (\"the wave gate measures no part again: a story's green gate does, \"\n            \"once it has kept a readable report of the suite at that story's \"\n            \"base (the run that first keeps it measures the part at the \"\n            \"next run)\")",
     "new": "    return \"make the test command write its report at the base, then measure the record again at the head it holds (the ingest's gate, taken at that head)\"",
     "tests": [
       "tests/unit/test_fix_baseline_exit.py::test_remedy_of_a_record_holding_a_negative_value"

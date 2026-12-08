@@ -84,7 +84,8 @@ refusal names both statuses and the remedy: at a story's green gate, this gate m
 once it has kept a readable report of the suite at the story's base, at the path `commands.test_report`
 names — the run that first keeps the report measures the part at the next run;
 at the wave gate the refusal names no step — the wave gate measures no part again, and a story's green
-gate measures the part once the suite writes a readable report at that story's base (a named limit of
+gate measures the part once it has kept a readable report of the suite at that story's base — the run
+that first keeps the report measures the part at the next run (a named limit of
 1.0).
 A negative value is never a status: the take leaves a finding command killed by a signal at the base
 unmeasured, records the suite a signal killed there as `exit` with the negative value, and a record

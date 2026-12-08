@@ -1,0 +1,8 @@
+[
+  {
+    "id": "co-final-product-73-C1-2",
+    "outcome": "not-fixed",
+    "what_was_done": "The code part holds. W8 and W9 are judged: the exact lists of test_co_final_product_73_round.py pass. test_gitlink_under_a_source_glob_is_not_scanned is red under the row cfp238-gitlink-kept-in-the-listed-files and under a break of the confirmer's own (modes 120000 and 160000 kept). The border pin test_regular_file_unreadable_stays_a_refusal is green. What stays open is the spec part of (W2), 'ONE SENTENCE OF THE PAGE says that a submodule's files are another repository's and are not scanned', with the notes' 'GIVE THE SENTENCE AND ITS PLACE, WORD FOR WORD, FIRST IN YOUR RETURN'. The return names candidate places and quotes the sentences that stand, but it gives no sentence. No flag page says anything about a submodule: the words 'submodule' and 'gitlink' appear in no flag page of rewrite/spec. So the page does not say what the code now does.",
+    "where": "rewrite/spec/config/flags.md (section 'Patterns', bullet 'Where.'), a page not on the round's lines; the code is in next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py::_gatelib_tracked"
+  }
+]

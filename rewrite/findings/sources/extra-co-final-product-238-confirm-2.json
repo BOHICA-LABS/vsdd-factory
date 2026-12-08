@@ -1,0 +1,12 @@
+[
+  {
+    "id": "co-final-product-238-C2-1",
+    "origin": "co-final-product-238, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py::_ENTRY_TEXT_MODES (line 407), read by ::_gatelib_tracked (line 432)",
+    "problem": "THE FIX CAUSED THIS (pass 1 added a regular pair, and pass 2 turned it into a triple of text modes). The constant _ENTRY_TEXT_MODES = ('100644', '100755', '120000') defines flags/scanner.py::TEXT_MODES = _REGULAR_MODES + (b'120000',) a second time (one home, [K8]). The two agree today. story_checks.py already reads the one table, SC.TEXT_MODES, at line 657 (marked_lines' non-blob skip). The fixer named the second table in its return 'for the owner of flags/scanner.py to unite', as co-final-product-238-C1-1 asked. Uniting them needs no line of scanner.py, though, and a name given only in a return reaches no owner in the ledger. Off the path of ordinary use: no answer differs today.",
+    "proposed_resolution": "Edit story_checks.py alone, which is on the round's lines. Remove _ENTRY_TEXT_MODES and its comment. In _gatelib_tracked, filter with `if not separator or meta.split(\" \", 1)[0].encode(\"ascii\") not in SC.TEXT_MODES: continue`. Re-anchor the 'old' of the row cfp238-gitlink-kept-in-the-listed-files in next/tests/unit/co_final_product_238_breaks.json on the new line, keeping its id, why and tests. Tests: test_co_final_product_238_round.py::test_gitlink_under_a_source_glob_is_not_scanned and test_co_final_product_73_round.py::test_a_file_that_becomes_a_link_marks_nothing stay green. Breaks: the row itself; and `SC.TEXT_MODES` replaced by `SC.TEXT_MODES + (b\"160000\",)`, which turns test_gitlink_under_a_source_glob_is_not_scanned red. Run the table whole afterwards.",
+    "packages": ["F2"],
+    "on_slice_path": false
+  }
+]

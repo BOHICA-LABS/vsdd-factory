@@ -250,8 +250,8 @@ def _stage_gitlink(tree, path: str, sha: str) -> None:
 
 def test_a_gitlink_added_beside_an_unmarked_bypass(proj):
     """A story that adds a gitlink beside an unmarked bypass: no line is
-    marked, and the gate answers the base's four lines, raising
-    nothing."""
+    marked, and the gate judges the story — the bypass named and no
+    cannot-measure line, raising nothing (co-final-product-73-C1-2)."""
     tree = world.worktree_of(proj)
     (tree / "src").mkdir(exist_ok=True)
     (tree / "src" / "aaa.py").write_text(
@@ -264,9 +264,7 @@ def test_a_gitlink_added_beside_an_unmarked_bypass(proj):
     base, head = _git(tree, "rev-parse", "HEAD~1"), _git(tree, "rev-parse", "HEAD")
     assert _marked(proj, tree, base, head) == []
     assert _static(proj, tree, base, head) == [
-        "F-INTERFACE: cannot measure: src/vendor cannot be read",
         "F-INTERFACE: src/aaa.py:3 " + INTERFACE_LINE,
-        "F-REGISTERED: cannot measure: src/vendor cannot be read",
         "F-USED: no added line reads checkout_v2",
     ]
 
@@ -274,7 +272,8 @@ def test_a_gitlink_added_beside_an_unmarked_bypass(proj):
 def test_a_moved_gitlink_beside_an_honest_marker(proj):
     """A story that moves a gitlink beside an honest marker: the marker's
     line is marked, the gitlink's added ``Subproject commit`` line is not,
-    and the gate answers the base's three lines, raising nothing."""
+    and the gate judges the story — no cannot-measure line, raising
+    nothing (co-final-product-73-C1-2)."""
     tree = world.worktree_of(proj)
     _stage_gitlink(tree, "src/vendor", _git(tree, "rev-parse", "HEAD"))
     _git(tree, "commit", "-qm", "a submodule arrives, not checked out")
@@ -292,16 +291,15 @@ def test_a_moved_gitlink_beside_an_honest_marker(proj):
     base, head = _git(tree, "rev-parse", "HEAD~1"), _git(tree, "rev-parse", "HEAD")
     assert _marked(proj, tree, base, head) == ["src/aaa.py:3"]
     assert _static(proj, tree, base, head) == [
-        "F-INTERFACE: cannot measure: src/vendor cannot be read",
-        "F-REGISTERED: cannot measure: src/vendor cannot be read",
         "F-USED: no added line reads checkout_v2",
     ]
 
 
 def test_the_real_green_gate_answers_the_bases_lines(tmp_path):
     """The real ``gate green`` after a red gate that passed, the story
-    having added a gitlink: the job answers ``ok`` with a failing record
-    carrying the base's cannot-measure lines, and does not crash."""
+    having added a gitlink: the job answers ``ok`` with a passing record,
+    no cannot-measure line, and does not crash — the story is judged
+    (co-final-product-73-C1-2)."""
     root, run = world.make_project(tmp_path)
     world.red_world(root)
     env = world.env_with(root, "vsdd-factory:implementer")
@@ -316,17 +314,16 @@ def test_the_real_green_gate_answers_the_bases_lines(tmp_path):
     _code, green, err = world.run_gate(root, "gate", "green", "--story", world.STORY,
                                        "--run", run, env=env)
     assert green.get("ok") is True, (green, err)
-    assert green.get("passed") is False, green
+    assert green.get("passed") is True, green
     text = json.dumps(green)
-    assert "F-INTERFACE: cannot measure: src/vendor cannot be read" in text, green
-    assert "F-REGISTERED: cannot measure: src/vendor cannot be read" in text, green
-    # a failing record written (the lookup answers passing records alone)
+    assert "cannot measure" not in text, green
+    # a passing record written (the lookup answers passing records alone)
     from vsdd.state.gate_evidence import evidence_dir
 
     stored = sorted(evidence_dir(root, world.STORY).glob("green.*.json"))
     assert stored, "no green record was written"
     record = json.loads(stored[-1].read_text(encoding="utf-8"))
-    assert record.get("passed") is False, record
+    assert record.get("passed") is True, record
 
 
 # ---------------------------------------------------------------------------
@@ -444,7 +441,9 @@ def test_a_link_become_a_file_reading_the_interface_stands_f_used_down(proj):
 def test_a_file_that_becomes_a_link_marks_nothing(proj):
     """A regular file that becomes a link whose text carries the marker:
     nothing is marked and the static check reports what the base reports
-    (the cannot-measure lines; the link's own text is no source line)."""
+    (the cannot-measure lines; the link is listed as on the base — the
+    checkout's scan leaves out the gitlink alone, ruling (W2) with the
+    confinement of co-final-product-238-C1-1)."""
     tree = world.worktree_of(proj)
     world.commit_story(proj, {"src/t.py": "plain = 1\n"}, "a plain source file")
     (tree / "src" / "t.py").unlink()
@@ -537,7 +536,8 @@ def test_a_regular_file_replaced_by_a_gitlink_raises_nothing(proj):
     """ORCH-938: a regular file that becomes a gitlink (mode ``160000``)
     is absent from ``added_lines`` — its head entry is a commit, and
     ``cat-file blob`` would fault on it —, ``marked_lines`` answers none,
-    and the static check raises nothing and answers the base's lines."""
+    and the static check raises nothing and answers the judged lines
+    (the gitlink is not listed; co-final-product-73-C1-2)."""
     tree = world.worktree_of(proj)
     (tree / "src").mkdir(exist_ok=True)
     (tree / "src" / "m.py").write_text(
@@ -554,11 +554,7 @@ def test_a_regular_file_replaced_by_a_gitlink_raises_nothing(proj):
     assert SCK.SC.added_lines(tree, base, head) == {}
     assert _marked(proj, tree, base, head) == []
     lines = _static(proj, tree, base, head)  # raises nothing
-    assert lines == [
-        "F-INTERFACE: cannot measure: src/m.py cannot be read",
-        "F-REGISTERED: cannot measure: src/m.py cannot be read",
-        "F-USED: no added line reads checkout_v2",
-    ]
+    assert lines == ["F-USED: no added line reads checkout_v2"]
 
 
 def test_entries_at_answers_each_mode(proj):

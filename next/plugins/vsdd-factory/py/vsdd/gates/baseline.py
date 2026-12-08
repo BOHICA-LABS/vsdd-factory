@@ -1214,8 +1214,9 @@ def judge_tests(part: Part, first, second=None, *, reference=None, own=frozenset
     the caller runs the suite again and calls again with ``second``.
     ``exit_code`` is the status the test command exited with now, handed by
     the gates that hold it (the green gate hands it, and so does the wave
-    gate's suite at both of its calls — the fourth round's ruling (Y3); the
-    flag judge hands none and is answered by the recorded status alone) —
+    gate's suite at both of its calls — the fourth round's ruling (Y3) — and
+    so does the flag judge at both of its calls, the on-run's status and the
+    rerun's second run's; fix-baseline-exit-r3-C1-3) —
     the tests part in mode ``exit`` is judged by the same three rules the
     findings part is (ORCH-683, the ruling (R3) of 2026-12-06): the excuse
     for the recorded status alone, the two cannot-start codes before the
@@ -1225,7 +1226,8 @@ def judge_tests(part: Part, first, second=None, *, reference=None, own=frozenset
     nothing, handed a status or not — a negative value is never a status
     (ORCH-811's closing rule of the third round; the fourth round's (Y1)).
     ``story_green`` says that the caller is a story's green gate (the green
-    gate's ``_with_baseline`` hands it; no other caller does): it chooses
+    gate's ``_with_baseline`` hands it, and so does the flags' judge of the
+    on-run at its two calls — ORCH-1178): it chooses
     the refusal note's remedy sentence — the green gate's ``_tests_remedy``
     at this gate, the wave gate's sentence at every other caller — and
     nothing else of what the judge answers (the fifth round's (Z1) to
@@ -1392,7 +1394,9 @@ def _tests_remedy(story_green: bool) -> str:
                 "path commands.test_report names (the run that first keeps "
                 "it measures the part at the next run)")
     return ("the wave gate measures no part again: a story's green gate does, "
-            "once the suite writes a readable report at that story's base")
+            "once it has kept a readable report of the suite at that story's "
+            "base (the run that first keeps it measures the part at the "
+            "next run)")
 
 
 def _tests_refusal_note(name: str, recorded: int, exit_code: int,
