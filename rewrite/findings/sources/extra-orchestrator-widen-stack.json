@@ -17054,5 +17054,55 @@
   "where": "the run wf_57dce05a-849 (task wbqofeyfq, the round co-final-product-155: two passes, four agents, four transcripts); the scan: U/.check/co-final-product-155-report/scan155.txt",
   "problem": "PROCESS, NO LINE OF THE PRODUCT. The run's agents gave 222 shell commands (61, 50, 59 and 52 a transcript). (1) Pytest lines were started outside the queue thirteen times in three transcripts; one of them, by the second confirmer, was the round's whole line (uv run ... pytest tests/unit/test_team_mint_spike.py tests/lint under nohup, its output in the session's shared scratchpad), which that agent then ended with `pkill -P <its own child's id>; kill <the id>` thirty seconds later, by the number alone, and whose scratchpad folder it removed with rm -f. (2) Eight `until` loops waited on a process id or a file. (3) Two temp roots of the agents' own were removed with rm -rf by their exact paths (their sizes are not known: they are gone). Not found: a real claude program, docker, tmux, a clone with --local, a copy of a worktree, a removal by pattern, git remote or git config without --file, --help to an owner tool; the two clones were git clone --no-hardlinks --no-checkout under the agents' own roots. No temp root of the run stands under /tmp.",
   "proposed_resolution": "No change of the product. For the record of the run's conduct: a pytest line of a file or more goes through the queue; a process is ended through its own handle and never by a number read back; a file in the session's shared scratchpad is not an agent's to write or remove."
+ },
+ {
+  "id": "ORCH-1356",
+  "origin": "the report of co-final-product-226 (task w01h5b2kw, run wf_95de9918-8c0), taken by a fork of the orchestrating session on 2026-12-07; the plays and their answers: U/.check/co-final-product-226-report/",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "S3",
+   "G5"
+  ],
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/catalogue.py::_story_descoped: the ValueError and the RecursionError limb of its catch (lines 830 to 831) and its regular-file guard taken out whole (lines 827 to 828); next/tests/unit/fix_descoped_contract_readers_breaks.json (since round co-final-product-226 anchored the rows B12, B13, B15 and B19 on state/store.py no row takes one of these out)",
+  "problem": "THREE LINES OF THE VIEW'S OWN DESCOPE READER ARE A SECOND LAYER THAT WORKS AND THAT NO ROW TAKES OUT. Round co-final-product-226 (ORCH-1282) found that the store's reader answers first (state/store.py::read_record wraps a plain ValueError and a RecursionError into StoreCorrupt and refuses what fstat shows to be no regular file) and anchored the four rows on the store's lines, which decide; that is right for the rows, and it leaves the catalogue's own lines with no failing test. MEASURED by the report on an export of the round's last mark 9e021f3b39b70f069be0ae6689b17756ddbc7ae0, each play a child under 4 GiB and 60 s (U/.check/co-final-product-226-report/second-layer-plays.txt and writer-world-plays.txt): (1) THE ValueError LIMB: taken out alone, the view test of the 5,000-digit integer passes (the store answers first); the store's ValueError arm lifted alone, it passes (the catalogue's limb takes the bare fault); both, it fails (`assert code == 0`: the coverage child exits 2). (2) THE RecursionError LIMB: the same three answers with the deep nesting. So each limb alone keeps the view's promise (a closure the view cannot read says nothing of a descope) once the store's wrap is gone. (3) THE REGULAR-FILE GUARD: rows B20 (stat made lstat) and B21 (the guard answers true) hold its two details; taken out whole no answer moves on the tree as it stands, nor in the round's FIFO worlds even with the store's fstat guard lifted too (no writer holds the FIFO: the read ends at once and the store answers `does not parse`); IN A WORLD OF THE REPORT'S OWN WITH A SILENT WRITER ON THE FIFO: unbroken the coverage child ends, exit 0; the store's fstat guard lifted and the catalogue's guard standing: it ends, exit 0; both lifted: IT DOES NOT END in eight seconds; the catalogue's guard out and the store standing: it ends. On the tree as it stands no world reaches any of the three: the report found none (an unsafe id is refused by closure_path before the stat; every fault of os.stat is an OSError, which the store's reader wraps the same way). Tests alone; no answer of the product is wrong by it.",
+  "proposed_resolution": "THE ORCHESTRATING SESSION'S TO RULE, TWO WAYS. WAY (A), THE REPORT'S LEANING: THE SECOND LAYER STAYS AND GETS ITS TESTS (tests and the table alone): one witness a line that lifts the store's layer by a stand-in, as the round's own witness for row B23 does for the row's catch: for the two limbs the store's read handed to the view raises the bare fault (a stand-in on vsdd.state.cycles.closure_read, or on the name the catalogue imports) and the view's function answers False; for the guard a FIFO with a silent writer held by the test and a stand-in that records whether the read is asked: never. Three rows anchored on the catalogue's lines with the old and new the rows B13, B15 and B19 held on the base e8c5f5a8 (B12's old is B17's line: one row may hold both limbs), each red by an assertion; the table whole held. WAY (B): the limbs and the guard leave by a ruling as a layer the store makes needless (a product change of state/catalogue.py, its docstring and the rows B17, B20 and B21 read again); it is not this round's and not a tests-only change."
+ },
+ {
+  "id": "ORCH-1357",
+  "origin": "the report of co-final-product-226 (task w01h5b2kw, run wf_95de9918-8c0), taken by a fork of the orchestrating session on 2026-12-07; the plays and their answers: U/.check/co-final-product-226-report/",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "S3",
+   "G5"
+  ],
+  "where": "next/tests/unit/fix_descoped_contract_readers_breaks.json: the why of B19-the-regular-file-guard-taken-out and the whys of B12, B13 and B15; next/tests/unit/test_fix_descoped_contract_readers.py::test_r2_the_gates_read_of_a_fifo_closure_refuses_without_a_wait (its docstring)",
+  "problem": "WORDS OF THE ROUND'S OWN ROWS THAT SAY OTHER THAN THE REPORT MEASURED; every row is held by the assertion its why names. (1) B19's why and the gate witness's docstring say that with the store's regular-file guard lifted `the non-blocking read returns the end of file at once`. The OPEN is non-blocking; the store makes the descriptor blocking again before the read (os.set_blocking(fd, True), state/store.py line 219), and the read ends at once BECAUSE NO WRITER HOLDS THE FIFO. With a silent writer the same read waits (the report's play w3: the coverage child did not end in eight seconds with both guards out). (2) The whys of B12, B13 and B15 say of the catalogue's limbs that the row's `limbs are dead` or its `first break was masked`: on the tree as it stands they are never reached, and with the store's arm lifted each takes the bare fault and keeps the view's answer (the report's plays p2, p3, p5, p6): a second layer, not a dead one.",
+  "proposed_resolution": "Words alone, by the close-out, with the round of ORCH-NNN1 if way (A) is ruled: B19's why and the docstring say that the read ends at once where no writer holds the FIFO and waits where one does; the three whys say `never reached while the store's arm stands` in place of `dead`. No row's old, new or tests move."
+ },
+ {
+  "id": "ORCH-1358",
+  "origin": "the report of co-final-product-226 (task w01h5b2kw, run wf_95de9918-8c0), taken by a fork of the orchestrating session on 2026-12-07; the plays and their answers: U/.check/co-final-product-226-report/",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "process"
+  ],
+  "where": "the run wf_95de9918-8c0 (task w01h5b2kw, the round co-final-product-226: two passes, four agents, four transcripts); the scan: U/.check/co-final-product-226-report/transcripts-scan.txt",
+  "problem": "PROCESS, NO LINE OF THE PRODUCT. The run's agents gave 200 shell commands (71, 52, 39 and 38 a transcript). (1) The first fixer removed a whole-tree export under its own temp root with `rm -rf` at 15:25 (a folder of about 700 MiB: its root read 775 MiB at its end with one such export in it), after the rule of 07:26 that a folder over about 200 MiB is queued for the one bounded remover; it queued the root itself at its end, as ruled. (2) The first fixer linked the worktree's .venv into its export by a symbolic link and ran its plays through it (nothing was written through the link by a play run with -B; said because a scratch tree is to hold nothing that points into a worktree). (3) Nine until-loops on `ps -p` of the agents' own background lines, each bounded by the line's end. NOT FOUND: a real claude program, docker, tmux, a signal, `git clone --local`, a copy of a worktree, a removal fed by a pattern, a pytest file outside the queue, a git command that writes in the worktree, uv's own folder on a built PATH. The two confirmers' temp roots (47 MiB and 44 MiB) and the second fixer's (1 MiB) were removed by their exact paths.",
+  "proposed_resolution": "The process record's: no row and no rider. The standing notes already hold the rule (1) names."
+ },
+ {
+  "id": "ORCH-1359",
+  "origin": "the orchestrating session, from the first fixer's return of fix-hosted-17 (task wyurunt53, run wf_c3c0da8a-5e3), at the round's taking from its journal",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "process"
+  ],
+  "where": "next/tests/lint/test_ci_workflow.py: the module docstring (line 7: 'required checks of the repository settings: eighteen'), the docstring of ::_expected_check_names (line 821: '3.1's eighteen names plus static, workflows and validate'), the docstring of the check-names test (line 935: 'the eighteen unit legs and the singles') and the comment (10c) (line 1221: 'the five patterns the workflow's own include rows hold')",
+  "problem": "Four sentences of the landed workflow lint say counts that the workflow no longer has: since the split of 2026-12-07 (fix-hosted-17, ORCH-1256) the unit job has six unit patterns and twenty-one legs, and the page counts twenty-five check names. The lint is green in code (it reads the counts from the workflow) and untrue in words. Seen by the first fixer of fix-hosted-17, whose lines do not hold the file; named in its return and numbered by the orchestrating session at the round's taking from its journal. Not on the path of ordinary use.",
+  "proposed_resolution": "Words alone, in the round that next holds next/tests/lint/test_ci_workflow.py: each of the four sentences says the count as the workflow gives it or names no number (the lint reads the number from the workflow). If that round adds --durations to the leg's pytest line (ruling (H3) of fix-hosted-17, taken back for that round), the lint's reader takes one token of the form --durations=<digits>. No assertion moves."
  }
 ]
