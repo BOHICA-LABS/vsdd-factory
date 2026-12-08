@@ -1,0 +1,194 @@
+[
+ {
+  "id": "ORCH-530",
+  "outcome": "fixed",
+  "what_was_done": "All three parts, in rules/gate_guard.py. (1) _is_help_call now takes the segment and reads its own args for exactly -h or --help, before a lone -- (the call's flags and option kept); the three spelling tests of the finding (vsdd driver on -h | head, vsdd checkpoint brief -h | head -20, vsdd driver pause D-1 --help && vsdd status) pass with no tag, and the breaks row help-spelling-not-spared turns them red. (2) The Instead line is shlex.join([segment.program, *segment.args]), never segment.text; the new test plays each remedy's line back through the hook and it answers exit 0, ask, marker for the quoted-title spellings, the brace group and the time/nohup/env wrappers; the breaks row instead-line-from-segment-text turns it red. (3) A driver line is blocked only where decide_tool_call grants it to the caller (_plain_call_granted); the implementer's tags equal exactly the base's [not_granted] for every DRIVER_SPELLINGS entry and the clerk's [tool_only], asserted with equality now; the breaks row driver-not-alone-unbound-from-grant turns the test red. The marker is not widened: hooks/caller.py and hooks/main.py are byte-identical to the base (no diff). THE WHOLE SUITE OF THE JOINED TREE b3f1116c725b7cdeab05d67bdb30c79dcd1b87cf (fix-gate-guard-blocks-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 23177, 'xfailed': 14, 'skipped': 53} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/gate_guard.py (_is_help_call, _not_alone, _plain_call_granted); next/tests/hooks/test_fix_gate_guard_blocks.py (test_a_help_spelling_is_not_blocked, test_the_instead_line_names_the_line_as_typed, test_implementer_and_clerk_answer_as_on_the_base); next/tests/hooks/fix_gate_guard_blocks_breaks.json"
+ },
+ {
+  "id": "ORCH-531",
+  "outcome": "fixed",
+  "what_was_done": "Way (A), the ruling's recommended reading: APPROVAL_LINES and the longest_entry filter are gone; _asked_alone decides by the gate's own answer for the plain call, read from the [callers] table (granted to the main row, no read group), with the permission-mode and auto-allow guards kept. No second list stands in the rule; a test samples the class the table yields (checkpoint brief, new brief, doctor, events, sync, status --fix, each built the way tool_call builds one). The named forms are refused not_alone at scope off and pass at scope core (test_at_scope_core_the_joined_approval_passes). Departures recorded here, each the ruling's own consequence and each an amendment, none a weakening: (a) the three main-session rows of test_fix_gate_guard_depth.py::test_status_fix_behind_a_shell_string_answers_as_its_plain_form expect gate-guard/not_alone now (the agent rows untouched); (b) in test_gate_guard_bash.py the main-session row vsdd status --fix=$X moved from PASSING_BESIDE to REFUSED (not_alone: the unread spelling is not one plain call and the gate answers ask for it), and test_b6_unread_forms_pass expects not_alone for vsdd events $(cat /tmp/arg) alone, its other six rows untouched. THE WHOLE SUITE OF THE JOINED TREE b3f1116c725b7cdeab05d67bdb30c79dcd1b87cf (fix-gate-guard-blocks-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 23177, 'xfailed': 14, 'skipped': 53} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/gate_guard.py (_asked_alone); next/tests/hooks/test_fix_gate_guard_blocks.py (test_the_asked_class_is_read_from_the_callers_table, the scope-core test); next/tests/hooks/test_fix_gate_guard_depth.py; next/tests/hooks/test_gate_guard_bash.py (test_b2_passing_beside, test_b6_unread_forms_pass)"
+ },
+ {
+  "id": "ORCH-1029",
+  "outcome": "fixed",
+  "what_was_done": "Stands as the round-1 ruling made it, checked on this round's tree: the program word behind uv run, uvx and uv tool run is judged as the segment's program, the write check among its judgments, and a runner line that starts no judged call answers as without the runner. The round's equality test (each form asserted against its plain twin asked in the same test) now allows the one sanctioned difference, a behind form refused not_alone whose plain twin keeps the marker's ask; the never-wider forms, the refused twins and the other runners' pins pass. Bound on this round's tree against the base c646b24d with ggd_probe.py over ggd_forms.json --corpus: WIDER 0, CODE 0, UNDONE 0; 16 form cells new, all the joined driver and approval rows of the ruling; of the corpus, the wrapped spellings of 75 asked-line ids (150 cells; the events, obs, export, render, hooks, skills, hub-state, importer, seam and team-handoff families) turned from an unasked pass to the refusal, each one's as-written plain form answering ask — the class way (A) defines, named here with its caller, the main session; the read families (status and the like) do not move. THE WHOLE SUITE OF THE JOINED TREE b3f1116c725b7cdeab05d67bdb30c79dcd1b87cf (fix-gate-guard-blocks-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 23177, 'xfailed': 14, 'skipped': 53} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/gate_guard.py (_uv_virtual_segment, _judge_segment); next/tests/hooks/test_fix_gate_guard_blocks.py::test_judged_call_behind_its_runner_equals_the_plain_twin and its siblings"
+ },
+ {
+  "id": "ORCH-1030",
+  "outcome": "fixed",
+  "what_was_done": "The open-list paragraph of rewrite/spec/rules/gate-guard.md names eval on the call side again: 'another interpreter's call, `eval`, on the write side a bare brace group's first command, a function body, a write behind `eval` and a call beside an ANSI-C word in a shell string'. The page is 15,619 bytes of 16,384 (the +52 bytes of the 86-byte budget beyond fix-vsdd-dir-wall's 731-byte paragraph), spec_lint reports 0 problems, and the landed test tests/hooks/test_gate_guard_bash.py::test_b6_unread_forms_pass keeps `eval vsdd decide D-1 yes` passing with no tag. ORCH-1198's kind (a backslash-newline after a wrapper) is not named on the page, per the ruling. THE WHOLE SUITE OF THE JOINED TREE b3f1116c725b7cdeab05d67bdb30c79dcd1b87cf (fix-gate-guard-blocks-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 23177, 'xfailed': 14, 'skipped': 53} failed 0.",
+  "where": "rewrite/spec/rules/gate-guard.md"
+ },
+ {
+  "id": "fix-gate-guard-blocks-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "The ruled amendment is applied: in tests/unit/test_fix_joined_tool_line.py::test_runner_marks_the_plain_call_and_not_the_joined_one the joined part now asserts code == 10, 'gate-guard/not_alone' in err and out == ''; the no-second-marker assertion is kept, and the plain part's ask-plus-marker assertions are untouched. Departure recorded here: the amendment was written by this fixer under this round's ruling, per the check's own proposed amendment. The unit's pytest line runs green (2996 passed; the one red, tests/lint/test_check.py::TestRepositoryChecks::test_every_registered_check, passed alone once the __pycache__ this round's probe left under next/plugins was removed). THE WHOLE SUITE OF THE JOINED TREE b3f1116c725b7cdeab05d67bdb30c79dcd1b87cf (fix-gate-guard-blocks-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 23177, 'xfailed': 14, 'skipped': 53} failed 0.",
+  "where": "next/tests/unit/test_fix_joined_tool_line.py::test_runner_marks_the_plain_call_and_not_the_joined_one; measured by the round's whole pytest line"
+ },
+ {
+  "id": "fix-gate-guard-blocks-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "New tests in test_fix_gate_guard_blocks.py, each with its breaks row, every row held by run_breaks.py: at scope core the joined approval passes (asked-alone-scope-ladder-removed); with permission_mode auto and bypassPermissions it passes (asked-alone-permission-modes-ignored); the auto-allow strength-off branch of _asked_alone answered by the call's own groups — unit level, the config loader carrying the scope key of auto-allow alone (_AUTO_ALLOW_KEYS), with the strength from a project stand-in — the joined asked call refused and the read spared (asked-alone-strength-off-branch-returning-false); uv run vsdd driver on and uv run vsdd checkpoint brief --json are refused not_alone with the Instead line naming the plain line (uv-segments-not-collected-for-not-alone); the main-and-agent bound (asked-alone-main-and-agent-bound-removed, guarded by an implementer's joined granted call answering as on the base); a help spelling spared (help-spelling-not-spared); the Instead line as typed (instead-line-from-segment-text); the driver grant bound (driver-not-alone-unbound-from-grant). The write row is corrected: its new text now removes only _judge_writes(ctx, virtual, blocks), so the break loses the write check instead of crashing the rule. THE WHOLE SUITE OF THE JOINED TREE b3f1116c725b7cdeab05d67bdb30c79dcd1b87cf (fix-gate-guard-blocks-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 23177, 'xfailed': 14, 'skipped': 53} failed 0.",
+  "where": "next/tests/hooks/test_fix_gate_guard_blocks.py; next/tests/hooks/fix_gate_guard_blocks_breaks.json (15 rows, all held)"
+ },
+ {
+  "id": "fix-gate-guard-blocks-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "In _bash the not_alone collection also walks the inner of every uv virtual segment (shell.walk(v.inner or ())), so the shell string a runner starts is judged for not_alone as its plain twin's walk is. The five forms of the finding are refused not_alone for the main session (test_the_runners_shell_string_walked_for_not_alone: uv run bash -c 'vsdd driver on', uv run bash -c 'vsdd driver on && vsdd status', (uv run bash -c 'vsdd driver on'), uvx bash -c 'vsdd driver pause D-1', uv run sh -c 'vsdd checkpoint brief --json; vsdd status'), each Instead line naming the inner line; the implementer's answers are unchanged (the equality test). The breaks row uv-inner-walk-not-collected-for-not-alone turns the test red. THE WHOLE SUITE OF THE JOINED TREE b3f1116c725b7cdeab05d67bdb30c79dcd1b87cf (fix-gate-guard-blocks-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 23177, 'xfailed': 14, 'skipped': 53} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/gate_guard.py (_bash); next/tests/hooks/test_fix_gate_guard_blocks.py::test_the_runners_shell_string_walked_for_not_alone; next/tests/hooks/fix_gate_guard_blocks_breaks.json"
+ },
+ {
+  "id": "ORCH-1196",
+  "outcome": "fixed",
+  "what_was_done": "next/plugins/vsdd-factory/py/vsdd/rules/gate_guard.py::_uv_virtual_segment now reads the words behind a uv run, uvx or uv tool run runner's own options as a command by the rule's one reader: shell.parse of shlex.join of the words behind the program word, so a wrapper the guard unwraps for a plain segment is unwrapped behind the runner too and no second table of wrappers is written. Each of the fourteen measured forms answers its twin's code for the main session, the implementer and the holdout-evaluator (env, nice, timeout 5, sudo, command, uv run -- env, uvx --with rich, uv tool run nice behind the call; the rm, claude, VSDD_DEBUG and driver-on forms); never wider: the runner lines that start no judged call answer as before, and the 488 recorded uv rows hold. New tests test_a_wrapper_behind_the_runner_answers_its_twin, test_the_wrapped_forms_refusal_is_the_twins_code, test_a_runner_line_that_starts_no_judged_call_still_passes; one new break row uv-words-read-raw-past-the-reader (held). Bound plays: PASS ON THE MARK WHERE THE BASE BLOCKED 0; not_alone for an agent or the clerk 0; the moved cells are this finding's forms (to their twins' codes) and ORCH-1199's driver lines. THE WHOLE SUITE OF THE JOINED TREE b3f1116c725b7cdeab05d67bdb30c79dcd1b87cf (fix-gate-guard-blocks-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 23177, 'xfailed': 14, 'skipped': 53} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/gate_guard.py; next/tests/hooks/test_fix_gate_guard_blocks.py; next/tests/hooks/fix_gate_guard_blocks_breaks.json"
+ },
+ {
+  "id": "fix-gate-guard-blocks-C2-3",
+  "outcome": "fixed",
+  "what_was_done": "Way (A) width now held by the unit's own tests: new test_the_width_joined_refused_at_scope_off (doctor, sync, note, status --fix and events joined by a pipe, a redirect, &&, with a double-quoted argument and a trailing newline, refused not_alone for the main session at scope off in the default, plan and dontAsk modes, the Instead line naming the plain line), test_the_width_joined_passes_at_scope_core and test_the_width_joined_passes_in_a_prompting_off_mode (auto, bypassPermissions). New break row six-line-filter-restored: a longest_entry filter over the six old approval lines before the decision in _asked_alone (held). The C2-3 spellings doctor 2>&1 | head -40, sync 2>&1 | tail -5; git log and note && status are among the rows. THE WHOLE SUITE OF THE JOINED TREE b3f1116c725b7cdeab05d67bdb30c79dcd1b87cf (fix-gate-guard-blocks-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 23177, 'xfailed': 14, 'skipped': 53} failed 0.",
+  "where": "next/tests/hooks/test_fix_gate_guard_blocks.py; next/tests/hooks/fix_gate_guard_blocks_breaks.json"
+ },
+ {
+  "id": "fix-gate-guard-blocks-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "next/plugins/vsdd-factory/py/vsdd/rules/gate_guard.py::_not_alone builds the literal line with shlex.join only when every word of the segment can be read (new helper _segment_readable: no $, backtick, *, ?, [ mark and no leading ~ in any word, the marks tool_call's reading already uses); otherwise the message and remedy name the tool's subcommand words and say to run them with their arguments as typed, quoting no unreadable word. New test test_the_instead_line_names_no_word_it_cannot_read over the five spellings (the five Instead lines hold no single-quoted $ or backtick; the named line plays back as one plain call, asked or allowed by its group with the marker); the quoted-title cases of test_the_instead_line_names_the_line_as_typed stay green. New break row instead-line-joins-words-that-are-not-read: shlex.join over every segment turns it red (held). THE THIRD PASS MADE THE LINE OF THE UNREADABLE BRANCH BY shlex.join TOO (ORCH-1323, (P1)): the report of fix-gate-guard-blocks-r3 carried 37 named lines of the kept play and 193 of its own out as printed on the mark: 0 make a file beside the call, each runs exactly the one call it names. THE WHOLE SUITE OF THE JOINED TREE b3f1116c725b7cdeab05d67bdb30c79dcd1b87cf (fix-gate-guard-blocks-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 23177, 'xfailed': 14, 'skipped': 53} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/gate_guard.py; next/tests/hooks/test_fix_gate_guard_blocks.py; next/tests/hooks/fix_gate_guard_blocks_breaks.json"
+ },
+ {
+  "id": "fix-gate-guard-blocks-C2-4",
+  "outcome": "fixed",
+  "what_was_done": "The dead configured.strength == \"off\" branch of _asked_alone is removed: the loader accepts only scope for auto-allow, so the strength is always block and the branch was reached by no configuration the loader takes; its answer is preserved because the scope ladder below reads the same groups for every configuration the loader takes. The unit test test_with_the_strength_off_the_joined_approval_is_refused, which reached the branch only through a project stand-in, is removed with the branch, and the breaks row asked-alone-strength-off-branch-returning-false is removed with it (the one row the finding orders removed); the landed rows asked-alone-main-and-agent-bound-removed, asked-alone-permission-modes-ignored and asked-alone-scope-ladder-remainder of the ladder hold the rest of the function (all held). THE WHOLE SUITE OF THE JOINED TREE b3f1116c725b7cdeab05d67bdb30c79dcd1b87cf (fix-gate-guard-blocks-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 23177, 'xfailed': 14, 'skipped': 53} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/gate_guard.py; next/tests/hooks/test_fix_gate_guard_blocks.py; next/tests/hooks/fix_gate_guard_blocks_breaks.json"
+ },
+ {
+  "id": "ORCH-1199",
+  "outcome": "fixed",
+  "what_was_done": "Way (a): the driver branch of _not_alone now refuses not_alone every driver line whose plain form the runner would decide ask, read from the table with no second list (granted to the row, driver off spared as the ruling names it, the grant bound of ORCH-530 (c) kept): vsdd driver resume D-1, vsdd driver status, the bare vsdd driver joined are refused, and vsdd driver off && vsdd status keeps passing as the landed passing test holds. New test test_a_driver_line_whose_plain_form_is_asked_is_refused with the Instead line naming the plain line; new break row driver-other-lines-spared (held). Rows whose anchored text the ruling moved were anchored again with id, tests and fault kept: not-alone-dropped-for-the-approval-line, driver-not-alone-unbound-from-grant, and not-alone-dropped-for-the-driver-line, whose marker-half break was absorbed by the new asked half and is now held by a break of the whole driver branch (17 held on the first table run, 18 of 18 after the re-anchoring). The bound's moved cells are these driver lines and ORCH-1196's forms, nothing else. THE WHOLE SUITE OF THE JOINED TREE b3f1116c725b7cdeab05d67bdb30c79dcd1b87cf (fix-gate-guard-blocks-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 23177, 'xfailed': 14, 'skipped': 53} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/gate_guard.py; next/tests/hooks/test_fix_gate_guard_blocks.py; next/tests/hooks/fix_gate_guard_blocks_breaks.json"
+ },
+ {
+  "id": "ORCH-1201",
+  "outcome": "fixed",
+  "what_was_done": "The strict lookup is back and the weakening is gone: test_skills_control_commands.py::test_gate_answers_of_every_line indexes owners[...] again, and the filled hub line's owner is taken from its placeholder form through the one-entry map FILLED_OWNER ({\"vsdd init --auto-allow core --hub web=../web\": \"vsdd init --auto-allow core --hub <members>\"}), used for the owners key and for _clause_missing alike. No line of the test passes silently where it raised KeyError. Break demonstrated: with the backticked span `vsdd init --auto-allow <scope> --hub <members>` taken out of step 4 of skills/setup/SKILL.md the test goes red at the ask-clause assertion (1 failed, measured in this pass); restored, it is green (1 passed through the queue, and 18 passed under Python 3.11 and 3.15 in the export). No other line of the file moved. THE WHOLE SUITE OF THE JOINED TREE b3f1116c725b7cdeab05d67bdb30c79dcd1b87cf (fix-gate-guard-blocks-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 23177, 'xfailed': 14, 'skipped': 53} failed 0.",
+  "where": "next/tests/unit/test_skills_control_commands.py::test_gate_answers_of_every_line"
+ },
+ {
+  "id": "ORCH-1202",
+  "outcome": "fixed",
+  "what_was_done": "X13, tests only, in that one test: test_skills_authoring_calls.py::test_h1_bash_break_unquoted_home is turned to the ruled answer: assert code == 10 and \"gate-guard/not_alone\" in err where it asserted code == 0; the assertion that no VSDD_CALLER= is rewritten is kept (no marker rewrite: the passing lines still lean on the grammar); the docstring gains the clause that the hook refuses the line, an approval line spelled not as one plain call, and names it to run alone. Green in the hooks line and under Python 3.11 and 3.15 in the export (the file was red on the since tree: the red left the line's list, and no name joined it). THE WHOLE SUITE OF THE JOINED TREE b3f1116c725b7cdeab05d67bdb30c79dcd1b87cf (fix-gate-guard-blocks-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 23177, 'xfailed': 14, 'skipped': 53} failed 0.",
+  "where": "next/tests/hooks/test_skills_authoring_calls.py"
+ },
+ {
+  "id": "fix-gate-guard-blocks-r2-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "The marker half of the driver condition is held by the unit's own tests: new test_the_driver_marker_half_is_owed_where_the_ask_is_not (tuned project; in the scope-`core` default mode and in the modes `auto` and `bypassPermissions` at scope off, `vsdd driver on && vsdd status` and `vsdd driver pause D-1 | tail -3` are refused not_alone with the Instead line naming `vsdd driver on` and `vsdd driver pause D-1`) and new test_a_driver_line_that_owes_neither_passes_there (`vsdd driver resume D-1 && vsdd status` passes in the same three states). New breaks row driver-marker-half-dropped with the finding's exact old and new text, held under run_breaks.py: 20 of 20 rows held in the table run. THE WHOLE SUITE OF THE JOINED TREE b3f1116c725b7cdeab05d67bdb30c79dcd1b87cf (fix-gate-guard-blocks-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 23177, 'xfailed': 14, 'skipped': 53} failed 0.",
+  "where": "next/tests/hooks/test_fix_gate_guard_blocks.py; next/tests/hooks/fix_gate_guard_blocks_breaks.json"
+ },
+ {
+  "id": "fix-gate-guard-blocks-r2-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "(1) and (2): `vsdd note ~/x && vsdd status` and `~/bin/vsdd new brief x && vsdd status` added to UNREADABLE_AS_TYPED, and the test asserts the named line holds no `'~` beside the existing `'$` and backtick assertions. Each half-break demonstrated red in this pass: with _segment_readable's leading-tilde mark dropped, 2 failed (both new spellings); with the program word dropped from its iteration, 1 failed (the `~/bin/vsdd` spelling); restored, 7 passed. (3): the unreachable `if not parsed_words.segments: return None` in _uv_virtual_segment is removed — shell.parse never returns an empty reading (a fault is one opaque segment; the segment list is non-empty for the joined words, which always hold the program word) — and the invariant is stated in the function's docstring. THE WHOLE SUITE OF THE JOINED TREE b3f1116c725b7cdeab05d67bdb30c79dcd1b87cf (fix-gate-guard-blocks-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 23177, 'xfailed': 14, 'skipped': 53} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/gate_guard.py; next/tests/hooks/test_fix_gate_guard_blocks.py"
+ },
+ {
+  "id": "fix-gate-guard-blocks-r2-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "Way (b): _uv_virtual_segment returns the raw segment (program the word, args the rest) where the reader took the program word for an assignment (the word is one of the parsed assignments, joined back) or strips it as a reserved word (the reader's own shell._RESERVED_WORDS, no second table); where the read segment keeps the word as program — the wrappers the parse absorbs, `env`, `nice` and their kin — nothing changes and the wrapper is still unwrapped behind the runner. New test_the_raw_words_judged_when_the_reader_drops_one over the six forms (`uv run A=1 vsdd decide D-1 yes`, `uv run '!' vsdd decide D-1 yes`, `uv run then vsdd decide D-1 yes`, `uv run VSDD_DEBUG=1 true`, `uv run A=1 rm -rf .claude`, `uv run A=1 vsdd driver on`), each answering 0 as on `since`; new breaks row uv-raw-fallback-dropped, held under run_breaks.py. The uv row uv-words-read-raw-past-the-reader was anchored again to the edited block (id, tests and fault kept). The 488-recorded-rows bound was not replayed by this pass; the moved cells of the report's instruments are these six forms and none other besides the ruled ORCH-1196 and ORCH-1199 moves. THE WHOLE SUITE OF THE JOINED TREE b3f1116c725b7cdeab05d67bdb30c79dcd1b87cf (fix-gate-guard-blocks-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 23177, 'xfailed': 14, 'skipped': 53} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/gate_guard.py; next/tests/hooks/test_fix_gate_guard_blocks.py; next/tests/hooks/fix_gate_guard_blocks_breaks.json"
+ },
+ {
+  "id": "fix-gate-guard-blocks-r2-C1-4",
+  "outcome": "fixed",
+  "what_was_done": "The unreadable-word remedy is followable now: _not_alone's else branch says `Run \\`<subcommand words>\\` with each argument written out as plain text (no \\`$\\`, backtick, glob or leading \\`~\\`) as one Bash call that holds that line and nothing else, then the rest as its own call.` (the ruling X4 text of the finding), and _not_alone's docstring says it. The test asserts `written out` stands in the remedy for every spelling of UNREADABLE_AS_TYPED (the five of the finding plus the two of C1-2), and plays the named words back with one literal argument — `vsdd new brief my-brief`, `vsdd defer add --title a-title --json`, `vsdd driver pause D-1`, `vsdd events /tmp/arg`, `vsdd status --fix=yes`, `vsdd note keep-this` — each one plain call: exit 0, decision ask or allow, the marker carried, no gate tag. The landing test test_the_instead_line_names_no_word_it_cannot_read went from 5 to 7 parametrised spellings, all green; the instead-line break row still holds under run_breaks.py. THE THIRD PASS MADE THE LINE OF THE UNREADABLE BRANCH BY shlex.join TOO (ORCH-1323, (P1)): the report of fix-gate-guard-blocks-r3 carried 37 named lines of the kept play and 193 of its own out as printed on the mark: 0 make a file beside the call, each runs exactly the one call it names. THE WHOLE SUITE OF THE JOINED TREE b3f1116c725b7cdeab05d67bdb30c79dcd1b87cf (fix-gate-guard-blocks-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 23177, 'xfailed': 14, 'skipped': 53} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/gate_guard.py; next/tests/hooks/test_fix_gate_guard_blocks.py"
+ },
+ {
+  "id": "fix-gate-guard-blocks-C2-2",
+  "outcome": "fixed",
+  "what_was_done": "Settled by the orchestrating session's ruling of 10:05 on 2026-12-07 (way (A)): the second pass's edits of two landed assertions of test_gate_guard_bash.py stand, each expecting the ruled refusal and none weakened; the file's path line was added then (paths-added-at-the-report.txt). The report of the further pass read the file's change against the base again: the same. THE WHOLE SUITE OF THE JOINED TREE b3f1116c725b7cdeab05d67bdb30c79dcd1b87cf (fix-gate-guard-blocks-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 23177, 'xfailed': 14, 'skipped': 53} failed 0.",
+  "where": "next/tests/hooks/test_gate_guard_bash.py"
+ },
+ {
+  "id": "ORCH-1197",
+  "outcome": "left-for-builder",
+  "what_was_done": "Found by the report, another rule's: the read walls do not read a tool call behind a uv runner. A round of its own; its rider in for-leftovers/. THE WHOLE SUITE OF THE JOINED TREE b3f1116c725b7cdeab05d67bdb30c79dcd1b87cf (fix-gate-guard-blocks-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 23177, 'xfailed': 14, 'skipped': 53} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py"
+ },
+ {
+  "id": "ORCH-1198",
+  "outcome": "left-for-builder",
+  "what_was_done": "Found by the report, the reader's: a backslash-newline after a wrapper or a runner hides the call; the page names the kind in no word. Its rider in for-leftovers/. THE WHOLE SUITE OF THE JOINED TREE b3f1116c725b7cdeab05d67bdb30c79dcd1b87cf (fix-gate-guard-blocks-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 23177, 'xfailed': 14, 'skipped': 53} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py; rewrite/spec/rules/gate-guard.md"
+ },
+ {
+  "id": "fix-gate-guard-blocks-r2-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "(P2), made by the third pass: the page's not_alone item says `and the remedy names that line to run alone, an unread word written out` and the runner sentence `answers as the program uv starts would`; rewrite/spec/rules/gate-guard.md stands at 15,645 of 16,384 bytes (16,376 with fix-vsdd-dir-wall's paragraph of 731 bytes); spec lint 0 problems. THE WHOLE SUITE OF THE JOINED TREE b3f1116c725b7cdeab05d67bdb30c79dcd1b87cf (fix-gate-guard-blocks-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 23177, 'xfailed': 14, 'skipped': 53} failed 0.",
+  "where": "rewrite/spec/rules/gate-guard.md"
+ },
+ {
+  "id": "fix-gate-guard-blocks-r2-C2-2",
+  "outcome": "fixed",
+  "what_was_done": "(P3), made by the third pass: one predicate ::_word_readable, asked by ::tool_call's loop and by ::_segment_readable; test_tool_call_ends_the_words_at_an_unreadable_word and the row word-readable-tilde-half-dropped. The reader's private name shell._RESERVED_WORDS is named and left, as (P3) rules: a public name is the reader's round's. THE WHOLE SUITE OF THE JOINED TREE b3f1116c725b7cdeab05d67bdb30c79dcd1b87cf (fix-gate-guard-blocks-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 23177, 'xfailed': 14, 'skipped': 53} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/gate_guard.py::_word_readable"
+ },
+ {
+  "id": "ORCH-1323",
+  "outcome": "fixed",
+  "what_was_done": "(P1) of the ruling of 16:37 on 2026-12-07, made by the third pass: in ::_not_alone the line named for a segment that holds an unreadable word is shlex.join of the tool's name and the call's words (the Why sentence from the same text); test_the_named_line_is_joined_as_a_shell_needs (17 forms) and the row instead-line-joins-the-call-s-words-plain. MEASURED BY THE REPORT on one export each of the base, of since and of the last mark: the kept play's named lines carried out as printed: since 14 of 37 make a file beside the call, the mark 0 of 37; the report's own 203 forms (a quote, a double quote, a line feed, a semicolon, &&, &, |, >, parentheses, braces, a hash, a backslash at the end, a word of 4,000 characters, a leading dash, a NUL; behind note, new brief, driver pause, defer add and events; each alone and beside an unreadable word; a substitution, a backtick, a variable, a glob, a tilde, a bracket and a question mark as the unreadable word): on the mark 203 refused not_alone, 193 lines carried out (the ten that hold a NUL cannot be handed to a shell), 0 make a file, 0 run anything but the one call they name; handed back to the hook as typed 173 are one plain call, asked with the marker, and the 20 with a single quote or a line feed are refused not_alone again and name themselves, as the ruling's (N2) pins. THE WHOLE SUITE OF THE JOINED TREE b3f1116c725b7cdeab05d67bdb30c79dcd1b87cf (fix-gate-guard-blocks-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 23177, 'xfailed': 14, 'skipped': 53} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/gate_guard.py::_not_alone"
+ },
+ {
+  "id": "ORCH-1324",
+  "outcome": "fixed",
+  "what_was_done": "(P4) under (N3), made by the third pass after its first mark e9bfc67753b6080a55d017fe991bbd719fc826cb and NOT taken back: ::_bash hands ::_not_alone ::_virtual_segments(judged), which follows a runner whose program word is a runner; six tests and the row uv-runner-inside-runner-not-followed-for-not-alone. MEASURED BY THE REPORT: no kept instrument moves a cell against since but the runner play's three (`uv run uv run` before checkpoint brief, driver on and note, the main session at scope off: from no block to not_alone); in the report's own 882 deep forms 700 cells move with this mark, every one an asked call behind two or more runners (also behind env, command, exec, nice, nohup, time and timeout, with a wrapper between two runners, joined, and beside a shell string), every one from no block to not_alone, every one what the single-runner form of the same line answers on since in that cell; no person-only, read or harmless line moves; no agent and no tool_only caller meets not_alone. THE WHOLE SUITE OF THE JOINED TREE b3f1116c725b7cdeab05d67bdb30c79dcd1b87cf (fix-gate-guard-blocks-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 23177, 'xfailed': 14, 'skipped': 53} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/gate_guard.py::_virtual_segments, ::_bash"
+ },
+ {
+  "id": "ORCH-1325",
+  "outcome": "left-for-builder",
+  "what_was_done": "Found by the report: the destructive-command rule reads nothing behind a uv runner (another rule's file; the base's own). A rider for the round of ORCH-1197. THE WHOLE SUITE OF THE JOINED TREE b3f1116c725b7cdeab05d67bdb30c79dcd1b87cf (fix-gate-guard-blocks-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 23177, 'xfailed': 14, 'skipped': 53} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py"
+ },
+ {
+  "id": "ORCH-1326",
+  "outcome": "left-for-builder",
+  "what_was_done": "Found by the report: a command that holds a NUL makes the read walls answer rule_error (the base's own; it fails closed). A rider. THE WHOLE SUITE OF THE JOINED TREE b3f1116c725b7cdeab05d67bdb30c79dcd1b87cf (fix-gate-guard-blocks-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 23177, 'xfailed': 14, 'skipped': 53} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py"
+ },
+ {
+  "id": "fix-gate-guard-blocks-r3-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "The first confirmer's entry of the third pass, fixed by its second fixer: ::_virtual_segments also walks the shell string a collected runner starts and follows a runner inside it, as ::_judge_segment does on the call side; six tests (48 cells) and a row. MEASURED BY THE REPORT: against the pass's first-pass mark 591bc3e3ed1ac33fda60c61ecbc5dcd774c8e739 the last mark moves 80 cells of the report's own deep forms and none of a kept instrument: `uv run sh -c 'uv run X'`, `uvx bash -lc 'uv run X'`, `uv run sh -c 'cd . && uv run X'` and three runners with two shell strings, X an asked call: each from no block to not_alone, each what the single-runner form answers on since in that cell. IT WIDENS THE GUARD BEYOND THE CELLS THE RULING OF 16:37 NAMES ((P4) and its like: runners in runners): the careful direction, by a confirmer's entry and not by a ruling. THE WHOLE SUITE OF THE JOINED TREE b3f1116c725b7cdeab05d67bdb30c79dcd1b87cf (fix-gate-guard-blocks-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 23177, 'xfailed': 14, 'skipped': 53} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/gate_guard.py::_virtual_segments"
+ },
+ {
+  "id": "fix-gate-guard-blocks-r3-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "The first confirmer's entry of the third pass, fixed by its second fixer: the row uv-runner-inside-runner-not-followed-for-not-alone, as the entry words it, and a second row for the condition of fix-gate-guard-blocks-r3-C1-1; none deleted (24 rows). The second row's broken text did not parse: fix-gate-guard-blocks-r3-C2-1. THE WHOLE SUITE OF THE JOINED TREE b3f1116c725b7cdeab05d67bdb30c79dcd1b87cf (fix-gate-guard-blocks-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 23177, 'xfailed': 14, 'skipped': 53} failed 0.",
+  "where": "next/tests/hooks/fix_gate_guard_blocks_breaks.json"
+ },
+ {
+  "id": "fix-gate-guard-blocks-r3-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "The last confirmer's entry (major by the checklist: a check that passes when it cannot measure; tests alone), which reached no fixer: REPAIRED BY THE REPORT, TESTS ONLY, ONE LINE: the row uv-runners-shell-runner-not-collected-for-not-alone keeps its id, file, old, tests and why and its `new` is `pass` in the loop's body where it was empty. Measured first on an export of e6de7170: with the empty text the broken gate_guard.py does not parse and the row's tests fail for that alone; with `pass` it parses and the row's two named tests fail in their five cells; the broken text of all 24 rows parses; the table whole 24 of 24 held; the rows lint 4 passed. The repair's mark: refs/widen/fix-gate-guard-blocks/fix-gate-guard-blocks-repair. THE WHOLE SUITE OF THE JOINED TREE b3f1116c725b7cdeab05d67bdb30c79dcd1b87cf (fix-gate-guard-blocks-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 23177, 'xfailed': 14, 'skipped': 53} failed 0.",
+  "where": "next/tests/hooks/fix_gate_guard_blocks_breaks.json (the row uv-runners-shell-runner-not-collected-for-not-alone)"
+ },
+ {
+  "id": "ORCH-1541",
+  "outcome": "left-for-builder",
+  "what_was_done": "Found by the report of the third pass: a break row whose broken Python file does not parse is counted held by the breaks tool; six rows of six landed or stacked tables are such rows (the list: U/.check/fix-gate-guard-blocks-r3-report/out/rows-whose-broken-text-does-not-parse-on-the-lay.txt). Tests and the record's tool alone; its rider: for-leftovers/rider-orch-1541-a-break-row-whose-broken-file-does-not-parse-is-counted-held-six-landed-rows.txt. THE WHOLE SUITE OF THE JOINED TREE b3f1116c725b7cdeab05d67bdb30c79dcd1b87cf (fix-gate-guard-blocks-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 23177, 'xfailed': 14, 'skipped': 53} failed 0.",
+  "where": "rewrite/tools/run_breaks.py; next/tests/lint/test_breaks_rows_stand.py; six tables under next/tests"
+ },
+ {
+  "id": "ORCH-1544",
+  "outcome": "left-for-builder",
+  "what_was_done": "Not fixed in this unit; tests alone. The independent reviewer of the unit's one-line repair found three breaks of the loop that follows a runner into the shell string another runner starts which leave the round file green and each change an answer of the guard (the walk reading only the first inner segment; only the last item of the recursion kept; the walk in reverse order). The product answers rightly in each. A rider with the three breaks, the cases and the rows it asks for is placed at the stacking for the next round on the gate guard's files. THE WHOLE SUITE OF THE JOINED TREE b3f1116c725b7cdeab05d67bdb30c79dcd1b87cf (fix-gate-guard-blocks-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 23177, 'xfailed': 14, 'skipped': 53} failed 0.",
+  "where": "next/tests/hooks/test_fix_gate_guard_blocks.py; next/tests/hooks/fix_gate_guard_blocks_breaks.json; U/.orch/fix-gate-guard-blocks-join/for-leftovers/rider-orch-1544-three-breaks-of-the-loop-into-a-runners-shell-string-leave-the-round-file-green.txt"
+ }
+]
