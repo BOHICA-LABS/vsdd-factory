@@ -242,8 +242,52 @@
   "new": "                pass\n",
   "tests": [
    "tests/hooks/test_fix_gate_guard_blocks.py::test_an_asked_call_behind_a_runner_in_the_runners_shell_is_refused",
-   "tests/hooks/test_fix_gate_guard_blocks.py::test_the_runners_shell_runner_driver_line_is_refused_at_scope_core"
+   "tests/hooks/test_fix_gate_guard_blocks.py::test_the_runners_shell_runner_driver_line_is_refused_at_scope_core",
+   "tests/hooks/test_fix_gate_guard_blocks.py::test_the_runners_shell_walk_differential_matches_the_call_side",
+   "tests/hooks/test_fix_gate_guard_blocks.py::test_the_wrapped_shell_runner_refusal_matches_the_decide_twin"
   ],
   "why": "a runner inside the shell string the collected virtual runs is no longer followed for not_alone, and the asked call behind it passes unasked (fix-gate-guard-blocks-r3-C1-1)"
+ },
+ {
+  "id": "runners-shell-walk-reads-only-the-first-inner-segment",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/gate_guard.py",
+  "old": "            for child in shell.walk(virtual.inner or ()):\n                out.extend(_virtual_segments([child]))",
+  "new": "            for child in shell.walk(list(virtual.inner or ())[:1]):\n                out.extend(_virtual_segments([child]))",
+  "tests": [
+   "tests/hooks/test_fix_gate_guard_blocks.py::test_an_asked_call_behind_a_runner_in_the_runners_shell_is_refused",
+   "tests/hooks/test_fix_gate_guard_blocks.py::test_the_runners_shell_walk_differential_matches_the_call_side"
+  ],
+  "why": "the walk reading only the first inner segment loses a runner that stands behind another segment of the runner's shell string, and the asked call behind it passes unasked (ORCH-1544, B6)"
+ },
+ {
+  "id": "runners-shell-recursion-result-cut-to-its-near-item",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/gate_guard.py",
+  "old": "            for child in shell.walk(virtual.inner or ()):\n                out.extend(_virtual_segments([child]))",
+  "new": "            for child in shell.walk(virtual.inner or ()):\n                out.extend(_virtual_segments([child])[:1])",
+   "tests": [
+   "tests/hooks/test_fix_gate_guard_blocks.py::test_several_segments_in_a_shell_nested_three_deep_refused",
+   "tests/hooks/test_fix_gate_guard_blocks.py::test_the_runners_shell_walk_differential_matches_the_call_side"
+  ],
+  "why": "the recursion's deeper findings cut where the child loop extends, the cut to the first item of what the recursion returns (ORCH-1544, B4)"
+ },
+ {
+  "id": "runners-shell-recursion-result-cut-to-its-last-item",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/gate_guard.py",
+  "old": "            for child in shell.walk(virtual.inner or ()):\n                out.extend(_virtual_segments([child]))",
+  "new": "            for child in shell.walk(virtual.inner or ()):\n                out.extend(_virtual_segments([child])[-1:])",
+  "tests": [
+   "tests/hooks/test_fix_gate_guard_blocks.py::test_several_segments_in_a_shell_nested_three_deep_refused"
+  ],
+  "why": "only the last item the recursion returns is kept, and an asked call behind a runner in a shell nested three deep passes unasked (ORCH-1544, B5)"
+ },
+ {
+  "id": "runners-shell-walk-in-reverse-order",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/gate_guard.py",
+  "old": "            for child in shell.walk(virtual.inner or ()):\n                out.extend(_virtual_segments([child]))",
+  "new": "            for child in reversed(list(shell.walk(virtual.inner or ()))):\n                out.extend(_virtual_segments([child]))",
+  "tests": [
+   "tests/hooks/test_fix_gate_guard_blocks.py::test_two_asked_calls_in_one_shell_string_the_first_is_named"
+  ],
+  "why": "the walk in reverse order names the second asked call's line in the remedy where the walk's order names the first (ORCH-1544, B9)"
  }
 ]

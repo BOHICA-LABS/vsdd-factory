@@ -1,0 +1,12 @@
+[
+ {
+  "id": "co-final-product-309-C1-1",
+  "origin": "co-final-product-309, confirmation",
+  "severity": "minor",
+  "where": "next/tests/hooks/test_fix_gate_guard_blocks.py",
+  "problem": "Caused by this round's fix. The comment above RUNNERS_SHELL_DIFFERENTIAL says the differential 'is what catches a walk without shell.walk, a result cut to its first item, and a walk of one level - defects the pinned spellings above cannot separate from them'. The fixer's outcome repeats the claim. It is false for the first of the three. I laid `for child in (virtual.inner or ()):` in place of `for child in shell.walk(virtual.inner or ()):` in rules/gate_guard.py::_virtual_segments on a git archive export of the mark 1f5df186. All four cells of test_the_runners_shell_walk_differential_matches_the_call_side stay green, and only test_the_wrapped_shell_runner_refusal_matches_the_decide_twin[subshell] goes red: ('subshell', (0, []), (10, ['gate-guard/person_only'])). None of the four shapes holds the asked call in a subshell, group or substitution inside the runner's shell string. The cut to the first item ([:1]) and a walk of one level do turn its three-deep cell red.",
+  "proposed_resolution": "In next/tests/hooks/test_fix_gate_guard_blocks.py, add to RUNNERS_SHELL_DIFFERENTIAL a shape with the asked call in a subshell of the runner's shell string, `uv run sh -c '(X)'` (with its id in the parametrize ids). On the unbroken tree it is refused not_alone for the note form and person_only for the decide form, and under the walk without shell.walk the note form answers (0, []): both measured through the sandwich's [subshell] cell, which is the same command. Alternatively, correct the comment so it names only what the differential catches, and name test_the_wrapped_shell_runner_refusal_matches_the_decide_twin as the test that catches a walk without shell.walk. Either way, name test_the_wrapped_shell_runner_refusal_matches_the_decide_twin in the row uv-runners-shell-runner-not-collected-for-not-alone of next/tests/hooks/fix_gate_guard_blocks_breaks.json (ORCH-1544 part 2), and run the table whole with the breaks tool.",
+  "packages": ["H2"],
+  "on_slice_path": false
+ }
+]

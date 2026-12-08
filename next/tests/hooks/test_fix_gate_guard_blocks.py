@@ -610,6 +610,9 @@ RUNNER_IN_RUNNERS_SHELL_ASKED = [
     "uv run bash -c 'uv run vsdd checkpoint brief --json'",
     "uv run sh -c 'uv run vsdd driver on'",
     "uvx bash -lc 'uv run vsdd note keepthis'",
+    # the runner behind another segment of the shell string (ORCH-1544, B6)
+    "uv run sh -c 'echo hi; uv run vsdd note keepthis'",
+    "uv run sh -c 'cd /tmp && uv run vsdd driver on'",
 ]
 
 
@@ -670,6 +673,69 @@ def test_the_clerks_runner_shell_form_is_tool_only_alone(bare):
         agent=CLERK[0])
     assert tags == [f"{_TAG}/tool_only"], tags
     assert code == 10, tags
+
+
+def test_several_segments_in_a_shell_nested_three_deep_refused(bare):
+    """An asked call behind a runner in a shell nested three deep, another
+    segment beside it in the innermost shell string, is refused not_alone
+    (ORCH-1544, B5): the walk of the runner's shell string collects the
+    runner at every depth and every segment of the innermost shell."""
+    code, tags, _decision, reason = answer(
+        bare, bare,
+        "uv run sh -c \"uv run sh -c 'uv run vsdd note keepthis; "
+        "uv run vsdd status'\"")
+    assert code == 10, tags
+    assert f"{_TAG}/not_alone" in tags, (tags, reason)
+
+
+def test_two_asked_calls_in_one_shell_string_the_first_is_named(bare):
+    """Where two asked calls stand in one shell string the remedy names the
+    first of them in the walk's order (ORCH-1544, B9): for the joined form
+    below the unbroken tree names `vsdd note keepthis`, not the driver line
+    that stands behind it."""
+    code, tags, _decision, reason = answer(
+        bare, bare,
+        "uv run sh -c 'uv run vsdd note keepthis; uv run vsdd driver on'")
+    assert code == 10, tags
+    assert f"{_TAG}/not_alone" in tags, (tags, reason)
+    found = _INSTEAD_RE.search(reason)
+    assert found is not None, reason
+    assert found.group(1) == "vsdd note keepthis", (found.group(1), reason)
+
+
+#: The differential the standing row
+#: uv-runners-shell-runner-not-collected-for-not-alone names (ORCH-1544):
+#: each shape of the runner's shell string, composed behind the runner, with
+#: the asked call at the place the shape puts it. Not_alone must follow the
+#: call-side walk shape for shape: the subshell cell is what catches a walk
+#: without shell.walk (the asked call inside a group of the runner's shell
+#: string, co-final-product-309-C1-1), and the three-deep cell what catches
+#: a result cut to its first item and a walk of one level — defects the
+#: pinned spellings above cannot separate from them.
+RUNNERS_SHELL_DIFFERENTIAL = [
+    "uv run sh -c 'X'",
+    "uv run sh -c 'echo hi; X'",
+    "uv run sh -c 'cd /tmp && X'",
+    "uv run sh -c \"uv run sh -c 'X; vsdd status'\"",
+    "uv run sh -c '(X)'",
+]
+
+
+@pytest.mark.parametrize("shape", RUNNERS_SHELL_DIFFERENTIAL,
+                         ids=["one", "behind-segment", "behind-cd",
+                              "three-deep", "subshell"])
+def test_the_runners_shell_walk_differential_matches_the_call_side(
+        bare, shape):
+    """The asked call behind the runner in the runner's shell string is
+    refused not_alone exactly where the same shape's `vsdd decide D-1 yes`
+    form is refused person_only (ORCH-1544): the segments not_alone judges
+    are the segments the call-side walk judges."""
+    note = answer(bare, bare, shape.replace("X", "uv run vsdd note keepthis"))
+    decide = answer(bare, bare, shape.replace("X", "uv run vsdd decide D-1 yes"))
+    not_alone = f"{_TAG}/not_alone" in note[1]
+    person_only = f"{_TAG}/person_only" in decide[1]
+    assert not_alone == person_only, (shape, note[:2], decide[:2])
+    assert person_only, (shape, decide[:2])
 
 
 #: The wrappers of the report's play (r2_play.py, the list WRAP), each
