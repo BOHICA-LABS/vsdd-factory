@@ -1,0 +1,14 @@
+[
+ {
+  "id": "ORCH-1375",
+  "outcome": "fixed",
+  "what_was_done": "Spec round only, per the rider. Decision D41's answer-table row 2 ('A hotfix's version') in rewrite/spec/decisions-later-2.md gained one clause in its 'Decided' cell, in the form co-final-product-65 gave D39's answer 2, verbatim: 'amended on 2026-12-06: a version whose hotfix cycle was closed with no release is passed over and the next is reserved: [[topic:cycles]]'. The row and rewrite/spec/topics/cycles.md now say the one rule (cycles.md lines 43-45: the pass-over of a closed version-less cycle id and the reservation of the next, ORCH-747 ruled (A)). Checked against topics/cycles.md on the tree (id: cycles, link valid — spec_lint 0 problems). No product line, no test, page within its cap: 15,122 -> 15,260 bytes of 16,384. THE WHOLE SUITE OF THE JOINED TREE 52adde6423b0d168b821e31386f1bed8b42fad6e (co-final-spec-19-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 20570, 'skipped': 53, 'xfailed': 6} failed 0.",
+  "where": "rewrite/spec/decisions-later-2.md, decision D41, the table of answers, row 2 (was line 114)"
+ },
+ {
+  "id": "ORCH-803",
+  "outcome": "fixed",
+  "what_was_done": "Spec round only, per the ruling of 2026-12-06 03:48 (way (a): a named limit of 1.0, no lock built). One sentence was added on rewrite/spec/commands/repos-split.md directly after the sentence on a .git directory that is no repository (the one ending ORCH-767), and it joins the named limits of 1.0: 'Two `repos split` commands run at the same moment may leave a new member with two empty first commits: both read the member as holding no commit — the head's read and the first commit are held by no lock, `flush.lock` by the append alone — the configuration holds one entry, and nothing else differs. That is a named limit of 1.0 (ORCH-803).' Checked against the code on the tree: next/plugins/vsdd-factory/py/vsdd/gates/repos.py::_make_member lines 489-522 (head read once at 506 with nothing holding the window, empty commit at 515-520), _append_entries lines 1225-1240 (flush.lock held by the append alone), the call at lines 93-94. No product code changes, no test; page within its cap: 9,573 -> 9,919 bytes of 16,384. THE WHOLE SUITE OF THE JOINED TREE 52adde6423b0d168b821e31386f1bed8b42fad6e (co-final-spec-19-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 20570, 'skipped': 53, 'xfailed': 6} failed 0.",
+  "where": "rewrite/spec/commands/repos-split.md, section 'What it does', third paragraph (after the ORCH-767 sentence, before 'What the could-not-be-read refusal answers')"
+ }
+]
