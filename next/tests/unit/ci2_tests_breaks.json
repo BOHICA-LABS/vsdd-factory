@@ -68,5 +68,15 @@
       "tests/unit/test_ci2_tests_round.py::test_latency_launches_leave_the_bytecode_cache_written"
     ],
     "why": "the launch never reaches the runner: hook.py answers before `runner.main` runs, and the cache then holds no bytecode of the runner's rules package -- measured on this tree (2026-12-04): 73 cache .pyc files with vsdd/rules/__init__.*.pyc absent, against 116 with the runner reached -- so the round test's cache assertion fails."
+  },
+  {
+    "id": "one-second-clock-set-by-the-stores-name",
+    "file": "next/tests/unit/test_ci2_tests_round.py",
+    "old": "    monkeypatch.setattr(store_module, \"datetime\", OneSecond)",
+    "new": "    monkeypatch.setattr(store_module, \"now\", lambda: \"2030-01-01T00:00:00Z\")",
+    "tests": [
+      "tests/unit/test_ci2_tests_round.py::test_the_one_second_clock_leaves_no_copy_behind"
+    ],
+    "why": "The one-second clock set by the store's NAME again, as the file did before: a module first imported under the patch binds the constant for good, monkeypatch's undo puts the store's name back and not that copy, and the test fails on the copy's identity (co-final-product-280-C2-2)."
   }
 ]

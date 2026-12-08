@@ -58,6 +58,30 @@ def test_git_refusal_check_holds_the_recorded_wordings():
         assert_fatal_refusal(128, "")
 
 
+def _one_second_clock(monkeypatch) -> None:
+    """The fast leg's one-second window: the store's clock answers the one
+    second 2030-01-01T00:00:00Z, set at the clock's one source, the store's
+    ``datetime`` global, which ``store.now`` reads at every call. Every
+    copy of that clock answers the second while the patch stands and reads
+    the wall clock once it is undone. Set by the NAME ``store.now``, as
+    this file did before, the constant stayed for good in every module
+    first imported under the patch (co-final-product-280-C2-2)."""
+    import vsdd.state.store as store_module
+    from datetime import datetime, timezone
+
+    class OneSecond(datetime):
+        """The store's clock, standing at one second."""
+
+        @classmethod
+        def now(cls, tz=None):
+            second = datetime(2030, 1, 1, tzinfo=timezone.utc)
+            if tz is None:
+                return second.replace(tzinfo=None)
+            return second.astimezone(tz)
+
+    monkeypatch.setattr(store_module, "datetime", OneSecond)
+
+
 def test_flush_first_when_both_approvals_share_one_second(tmp_path, monkeypatch):
     """ORCH-146: with both approvals under one stamp the record's ``opened``
     and ``settled`` stamps no longer lift the uncommitted record off its
@@ -66,13 +90,38 @@ def test_flush_first_when_both_approvals_share_one_second(tmp_path, monkeypatch)
     whole under a clock that answers one second only: on the base, where
     the zeros are written again, its second half does not raise and this
     test fails; with the repair it raises."""
-    import vsdd.state.store as store_module
-
-    monkeypatch.setattr(store_module, "now", lambda: "2030-01-01T00:00:00Z")
+    _one_second_clock(monkeypatch)
     from tests.unit import test_survey_plan_settle
 
     test_survey_plan_settle.test_t16_stale_spec_reopened_once_with_the_files(
         tmp_path)
+
+
+def test_the_one_second_clock_leaves_no_copy_behind(tmp_path, monkeypatch):
+    """co-final-product-280-C2-2: a module first imported while the
+    one-second clock stands keeps the store's ``now`` itself: inside the
+    window its copy answers the one second, and after the undo it reads
+    the wall clock, so no later test of the process meets a stopped
+    clock."""
+    import importlib.util
+    import vsdd.state.store as store_module
+    from datetime import datetime, timedelta, timezone
+
+    _one_second_clock(monkeypatch)
+    helper = tmp_path / "one_second_clock_copy.py"
+    helper.write_text("from vsdd.state.store import now as copied_now\n",
+                      encoding="utf-8")
+    spec = importlib.util.spec_from_file_location(
+        f"one_second_clock_copy_{tmp_path.name}", helper)
+    clock_copy = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(clock_copy)
+    assert clock_copy.copied_now() == "2030-01-01T00:00:00Z"
+    assert store_module.now() == "2030-01-01T00:00:00Z"
+    monkeypatch.undo()
+    assert clock_copy.copied_now is store_module.now, clock_copy.copied_now
+    seen = datetime.strptime(clock_copy.copied_now(),
+                             "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
+    assert abs(datetime.now(timezone.utc) - seen) <= timedelta(seconds=2), seen
 
 
 def test_a_spec_tie_inside_one_second_reads_the_approved_one(tmp_path):

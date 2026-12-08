@@ -26,6 +26,7 @@ from __future__ import annotations
 
 import json
 import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -877,12 +878,64 @@ def _end_run(root, run: str) -> None:
         pass
 
 
-def test_the_verify_frame_prints_the_walled_key_alone(tmp_path, monkeypatch):
-    """The verify frame through the real survey and checkpoint: the hold of a
-    tag named as the branch, the walled finding in every run's review pass —
-    when the stuck rule opens blocked.verify, its packet holds the walled key
-    and neither the key, the title nor the path; the record and the
-    checkpoint's answer hold neither."""
+#: The names under which a vsdd module keeps a module-level copy of the
+#: store's ``now`` (co-final-product-280-C2-1).
+CLOCK_NAMES = ("now", "now_stamp", "store_now")
+
+
+def _clock_copies(names=CLOCK_NAMES, source=False) -> dict:
+    """Each loaded vsdd module's own bindings under ``names``: as asked
+    without arguments, its copies of the store's clock (the store itself,
+    their source, left out unless ``source``)."""
+    return {(name, attribute): vars(module)[attribute]
+            for name, module in sorted(sys.modules.items())
+            if name.startswith("vsdd.") and module is not None
+            and (source or name != "vsdd.state.store")
+            for attribute in names if attribute in vars(module)}
+
+
+@pytest.fixture(autouse=True)
+def _the_clock_stands_as_the_test_found_it():
+    """co-final-product-280-C2-1, the second form: at the end of every test
+    of this file, after its monkeypatch is undone, each clock binding of a
+    vsdd module — a name of ``CLOCK_NAMES`` or its ``datetime``, the
+    store's own among them — is the object it was before the test, and a
+    binding of a module first imported meanwhile is the store's ``now``
+    (and no ``datetime`` subclass). A world of this file that leaves a
+    stepped clock behind, or does not put back a stand-in it found, fails
+    at its own end, whatever ran before it and in whatever order."""
+    names = CLOCK_NAMES + ("datetime",)
+    before = _clock_copies(names, source=True)
+    yield
+    import vsdd.state.store as store_module
+    from datetime import datetime
+
+    def stands(key, value) -> bool:
+        if key in before:
+            return value is before[key]
+        if key[1] == "datetime":
+            return not (isinstance(value, type) and value is not datetime
+                        and issubclass(value, datetime))
+        return value is store_module.now
+
+    moved = [".".join(key)
+             for key, value in _clock_copies(names, source=True).items()
+             if not stands(key, value)]
+    assert moved == [], moved
+
+
+def _verify_frame_world(tmp_path, monkeypatch):
+    """The verify frame's world: the project set up, the tag named as the
+    branch, and the loop of real survey runs until the stuck rule opens
+    blocked.verify, at a count said from the rule's own constant. The
+    world's clock is stepped — one whole second per ``now`` call, at its
+    one source, the store's ``datetime`` global, which ``store.now`` reads
+    at every call — so every copy of that clock steps while the patch
+    stands and reads the real clock once it is undone, and no name of
+    another module is given a stand-in of this world (ORCH-1438, C1-1).
+    A module first imported while the patch stands binds the store's
+    ``now`` as the patch leaves it, so the world imports one of its own —
+    ``clock_copy`` — whose ``copied_now`` binding witnesses it."""
     root = sbp.make(tmp_path)
     sbp.plan_waves(root, {"w1": [story_progress.STORY]})
     sbp.admit(root, story_progress.CYCLE, story_progress.STORY)
@@ -891,8 +944,58 @@ def test_the_verify_frame_prints_the_walled_key_alone(tmp_path, monkeypatch):
     _git(root, "-c", "user.email=t@example.invalid", "-c", "user.name=T",
          "commit", "-q", "--allow-empty", "-m", "one more on the branch")
     _git(root, "tag", "develop", older)
+    # ORCH-1438: the world's clock stepped, one whole second per ``now``
+    # call, so every stamp of a run — its start, its end, the stage entry
+    # the review pass stores — falls inside that run's window and no
+    # other's, and the walk's streak is no coin toss of the wall clock's
+    # second (on the wall clock the whole loop could sit in one second,
+    # every window holding the stage stamp, and blocked.verify never
+    # opened; or open at 3 or at 4 as the seconds rolled). The base is the
+    # real now, so the setup's own stamps stay before the loop's. One
+    # binding feeds the stamps: the store's ``datetime`` global — the
+    # module-level ``now`` and ``now_stamp`` of the runs, the locks, the
+    # registers, the spikes are all the store's one ``now`` — so the name
+    # of no other module holds this world's stand-in: one first imported in
+    # the loop keeps the store's ``now`` itself and, with it, the wall
+    # clock once the patch is undone (co-final-product-280-C1-1).
+    import importlib.util
+    import vsdd.state.store as store_module
+    from datetime import datetime, timedelta, timezone
+    from vsdd.state.unit_outcome import stuck_limit
+
+    step = [datetime.now(timezone.utc)]
+
+    class SteppedDatetime(datetime):
+        """The real clock, one whole second on at every ``now`` call."""
+
+        @classmethod
+        def now(cls, tz=None):
+            step[0] += timedelta(seconds=1)
+            if tz is None:
+                return step[0].replace(tzinfo=None)
+            return step[0].astimezone(tz)
+
+    monkeypatch.setattr(store_module, "datetime", SteppedDatetime)
+    # co-final-product-280-C2-1: a copy that already holds another test's
+    # stand-in (its module was first imported while that test's patch of
+    # the store's ``now`` stood) would not step, and the streak came out
+    # one run short: for the window such a copy holds the store's ``now``;
+    # the undo puts back what stood there, that stand-in included.
+    for (name, attribute), value in _clock_copies().items():
+        if value is not store_module.now:
+            monkeypatch.setattr(sys.modules[name], attribute,
+                                store_module.now)
+    helper = tmp_path / "walled_key_clock_copy.py"
+    helper.write_text("from vsdd.state.store import now as copied_now\n",
+                      encoding="utf-8")
+    spec = importlib.util.spec_from_file_location(
+        f"walled_key_clock_copy_{tmp_path.name}", helper)
+    clock_copy = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(clock_copy)
+    limit = stuck_limit(root)
+    opened_at = limit + 1  # run 1 marks the stage; the next limit runs are the streak
     data: dict = {}
-    for _n in range(1, 10):
+    for _n in range(1, opened_at + 1):
         run, data = _verify_close(root, monkeypatch, older)
         if run:
             _end_run(root, run)
@@ -900,7 +1003,22 @@ def test_the_verify_frame_prints_the_walled_key_alone(tmp_path, monkeypatch):
         if any(str(one).startswith("blocked") for one in ids):
             break
     else:
-        raise AssertionError("blocked.verify never opened in nine runs")
+        raise AssertionError(
+            f"blocked.verify never opened in {opened_at} runs")
+    assert _n == opened_at, (ids, limit)
+    return {"root": root, "data": data, "clock_copy": clock_copy,
+            "limit": limit, "opened_at": opened_at}
+
+
+def test_the_verify_frame_prints_the_walled_key_alone(tmp_path, monkeypatch):
+    """The verify frame through the real survey and checkpoint: the hold of a
+    tag named as the branch, the walled finding in every run's review pass —
+    when the stuck rule opens blocked.verify, its packet holds the walled key
+    and neither the key, the title nor the path; the record and the
+    checkpoint's answer hold neither."""
+    world = _verify_frame_world(tmp_path, monkeypatch)
+    root = world["root"]
+    data = world["data"]
     packet = _blocked_packet(root, story_progress.CYCLE, "blocked.verify.md")
     _assert_walled_only(packet)
     record = _blocked_packet(root, story_progress.CYCLE, "blocked.verify.json")
@@ -909,6 +1027,108 @@ def test_the_verify_frame_prints_the_walled_key_alone(tmp_path, monkeypatch):
     answer = json.dumps(data, default=str)
     assert KEY not in answer and "HS-005" not in answer
     assert "quokka" not in answer and PATH not in answer, answer
+
+
+def test_the_verify_world_leaves_the_wall_clock_standing(
+        tmp_path, monkeypatch):
+    """co-final-product-280-C1-1: the verify frame's stepped clock stands at
+    its one source — the store's ``datetime`` global — and is undone there.
+    The module the world imported while the patch stood (a first import
+    inside the window, the shape that once bound the world's stand-in for
+    good under the three-name patch) holds the store's ``now`` itself, and
+    fifty stamps of it afterwards read the real wall clock; no ``now`` or
+    ``now_stamp`` name of any vsdd module holds a stand-in of this file's
+    worlds, and the module-level copies of the store's clock — the
+    registers' ``now``, the spikes' ``now_stamp`` among them — are the
+    store's ``now`` itself, or the stand-in another test had left there
+    before this world, which stands as it stood (C2-1)."""
+    before = _clock_copies()
+    world = _verify_frame_world(tmp_path, monkeypatch)
+    monkeypatch.undo()
+
+    import sys
+    import vsdd.state.registers as registers_module
+    import vsdd.state.spikes as spikes_module
+    import vsdd.state.store as store_module
+    from datetime import datetime, timedelta, timezone
+
+    copied = world["clock_copy"].copied_now
+    assert copied is store_module.now, copied
+    stamp = ""
+    for _ in range(50):
+        stamp = copied()
+    seen = datetime.strptime(stamp, "%Y-%m-%dT%H:%M:%SZ").replace(
+        tzinfo=timezone.utc)
+    assert datetime.now(timezone.utc) - seen <= timedelta(seconds=2), stamp
+    leaked = []
+    for name, module in sorted(sys.modules.items()):
+        if not name.startswith("vsdd.") or module is None:
+            continue
+        for attribute, value in vars(module).items():
+            if (attribute in CLOCK_NAMES and callable(value)
+                    and value is not before.get((name, attribute),
+                                                store_module.now)):
+                leaked.append(f"{name}.{attribute}")
+            elif (attribute == "datetime" and isinstance(value, type)
+                    and issubclass(value, datetime)
+                    and value is not datetime):
+                leaked.append(f"{name}.{attribute}")
+    assert leaked == [], leaked
+    assert registers_module.now is before.get(
+        ("vsdd.state.registers", "now"), store_module.now), (
+        registers_module.now)
+    assert spikes_module.now_stamp is before.get(
+        ("vsdd.state.spikes", "now_stamp"), store_module.now)
+    # The second form: the list of names is the product's own. Every
+    # module-level name of a loaded vsdd module that IS the store's
+    # ``now`` goes by a name of CLOCK_NAMES (one module of each name is
+    # loaded here: the registers, the spikes, the hooks' admissions).
+    import vsdd.hooks.admissions  # noqa: F401
+    named = {attribute for name, module in sorted(sys.modules.items())
+             if name.startswith("vsdd.") and module is not None
+             and name != store_module.__name__
+             for attribute, value in list(vars(module).items())
+             if value is store_module.now}
+    assert named <= set(CLOCK_NAMES), (
+        "a copy of the store's now under a name CLOCK_NAMES lacks", named)
+
+
+def test_the_verify_world_steps_a_copy_that_holds_another_tests_stand_in(
+        tmp_path, monkeypatch):
+    """co-final-product-280-C2-1: a test that sets the store's ``now``
+    leaves its stand-in for good in every module first imported while its
+    patch stood (tests/unit/test_ci2_tests_round.py does). Behind such a
+    test the verify world still opens blocked.verify at the rule's own
+    count (the world asserts it), the test above finds nothing moved, and
+    each copy holds that stand-in again: this file repairs nobody's leak
+    and hides none. The stand-in is planted on EVERY copy the finder
+    returns, the four that landed test leaves among them (the clone's and
+    the sync's ``now``, the locks' and the runs' ``now_stamp``), so a walk
+    that steps the first copy alone, or all but one, fails here."""
+    import vsdd.state.clone  # noqa: F401
+    import vsdd.state.locks  # noqa: F401
+    import vsdd.state.runs  # noqa: F401
+    import vsdd.state.sync  # noqa: F401
+
+    def left_behind() -> str:
+        return "2030-01-01T00:00:00Z"
+
+    kept = _clock_copies()
+    assert {("vsdd.state.clone", "now"), ("vsdd.state.sync", "now"),
+            ("vsdd.state.locks", "now_stamp"),
+            ("vsdd.state.runs", "now_stamp")} <= set(kept), sorted(kept)
+    for name, attribute in kept:
+        setattr(sys.modules[name], attribute, left_behind)
+    try:
+        test_the_verify_world_leaves_the_wall_clock_standing(
+            tmp_path, monkeypatch)
+        gone = [".".join(key) for key in kept
+                if vars(sys.modules[key[0]])[key[1]] is not left_behind]
+        assert gone == [], gone
+    finally:
+        monkeypatch.undo()  # first: an undo after this would plant again
+        for (name, attribute), value in kept.items():
+            setattr(sys.modules[name], attribute, value)
 
 
 # ------------------------------- the feature, plan and wave frames' worlds ---

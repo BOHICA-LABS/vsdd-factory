@@ -165,5 +165,45 @@
    "tests/unit/test_fix_stuck_packet_wall.py::test_a_corrupt_record_beside_an_intact_scenario_pass_takes_both_lines_out"
   ],
   "why": "The catch around the scenario review's own walk narrowed to a KeyError: since ORCH-992 that walk reads every subject of the workflow, so a record of the run's own subject or of a third subject that does not parse or fails its schema raises there too, and with the catch narrowed the store's fault rises out of the line maker in all ten cases of the test (the third round's C1-2, the class; the standing test of the scenario loop's own corrupt record passes under this break: that loop then counts no pass and its part returns before the catch)."
+ },
+ {
+  "id": "c280-c1-1-three-names-patched",
+  "file": "next/tests/unit/test_fix_stuck_packet_wall.py",
+  "old": "    monkeypatch.setattr(store_module, \"datetime\", SteppedDatetime)",
+  "new": "    def stepped_now() -> str:\n        step[0] += timedelta(seconds=1)\n        return step[0].strftime(\"%Y-%m-%dT%H:%M:%SZ\")\n\n    monkeypatch.setattr(store_module, \"now\", stepped_now)\n    import vsdd.state.locks as locks_module\n    import vsdd.state.runs as runs_module\n    monkeypatch.setattr(runs_module, \"now_stamp\", stepped_now)\n    monkeypatch.setattr(locks_module, \"now_stamp\", stepped_now)",
+  "tests": [
+   "tests/unit/test_fix_stuck_packet_wall.py::test_the_verify_world_leaves_the_wall_clock_standing"
+  ],
+  "why": "The clock stepped at three names instead of its one source: the store's ``now`` and the two module ``now_stamp`` names each set to the world's own function, so a module first imported while the patch stands — here the world's own clock-copy module, imported inside the window on purpose — binds the stand-in for good, reads a clock that keeps stepping one second per call after the undo, and the standing test fails on the copy's identity and drift (co-final-product-280-C1-1)."
+ },
+ {
+  "id": "c280-c2-1-stray-copies-not-stepped",
+  "file": "next/tests/unit/test_fix_stuck_packet_wall.py",
+  "old": "    for (name, attribute), value in _clock_copies().items():\n        if value is not store_module.now:\n            monkeypatch.setattr(sys.modules[name], attribute,\n                                store_module.now)",
+  "new": "    pass",
+  "tests": [
+   "tests/unit/test_fix_stuck_packet_wall.py::test_the_verify_world_steps_a_copy_that_holds_another_tests_stand_in"
+  ],
+  "why": "The walk that points a copy holding another test's stand-in at the store's ``now`` for the window is taken out: the locks' and the runs' ``now_stamp`` then answer the planted constant while the store's clock steps, the streak comes out one run short, and the world's own count fails (blocked.verify opens at the second run where the rule's count is limit + 1: `assert 2 == 3`) (co-final-product-280-C2-1)."
+ },
+ {
+  "id": "c280-c2-1-the-walk-stops-at-its-first-copy",
+  "file": "next/tests/unit/test_fix_stuck_packet_wall.py",
+  "old": "    for (name, attribute), value in _clock_copies().items():\n        if value is not store_module.now:\n            monkeypatch.setattr(sys.modules[name], attribute,\n                                store_module.now)",
+  "new": "    for (name, attribute), value in _clock_copies().items():\n        if value is not store_module.now:\n            monkeypatch.setattr(sys.modules[name], attribute,\n                                store_module.now)\n            break",
+  "tests": [
+   "tests/unit/test_fix_stuck_packet_wall.py::test_the_verify_world_steps_a_copy_that_holds_another_tests_stand_in"
+  ],
+  "why": "The walk of the copies stops behind the first copy it sets (the reviewer's m06): with the stand-in planted on every copy the finder returns, the first set is a copy that sorts before the locks' (the clone's ``now`` or an earlier one), the locks' ``now_stamp`` keeps the planted constant while the store's clock steps, the streak comes out one run short, and the world's own count fails (`assert 2 == 3`); under the first form, which planted on the locks and the runs alone, this break left the file green (co-final-product-280-C2-1, the second form)."
+ },
+ {
+  "id": "c280-c2-1-a-world-leaves-a-stepped-clock-behind",
+  "file": "next/tests/unit/test_fix_stuck_packet_wall.py",
+  "old": "    helper = tmp_path / \"walled_key_clock_copy.py\"",
+  "new": "    import vsdd.state.locks as leaking_module\n    leaking_module.now_stamp = lambda: SteppedDatetime.now(\n        timezone.utc).strftime(\"%Y-%m-%dT%H:%M:%SZ\")\n    helper = tmp_path / \"walled_key_clock_copy.py\"",
+  "tests": [
+   "tests/unit/test_fix_stuck_packet_wall.py::test_the_verify_frame_prints_the_walled_key_alone"
+  ],
+  "why": "The verify world leaves a stepped clock on the locks' ``now_stamp`` by a plain assignment that no undo reaches (the reviewer's m24): the world's count and the packet's assertions pass, and the file's own check at the test's end fails with the name of the copy (the assertion of the fixture _the_clock_stands_as_the_test_found_it, an error at the test's teardown and no error of import or syntax); under the first form this break left the file green in its own order, the standing test taking its `before` after the leak (co-final-product-280-C2-1, the second form)."
  }
 ]
