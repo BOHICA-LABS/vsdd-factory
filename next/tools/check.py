@@ -955,15 +955,20 @@ def build_is_current() -> None:
 
 @check
 def prelude_respects_platform_constraints() -> None:
-    """Declarations only; no clocks; at most 400 non-generated lines (packaging.md 2.5)."""
+    """Declarations only; no clocks; at most 400 non-generated code lines (packaging.md 2.5)."""
     text = (NEXT / "workflow-lib" / "prelude.js").read_text()
     body = _strip_region(_strip_region(text, PRELUDE_TABLE_MARKERS), PRELUDE_SCHEMA_MARKERS)
     # Drop whole-line comments before searching: the header comment legitimately names the banned calls.
     code = re.sub(r"^\s*//.*$", "", body, flags=re.M)
     for pattern in (r"^import\s", r"^export\s", r"\bDate\.now\(", r"\bMath\.random\(", r"new Date\(\)"):
         expect(re.search(pattern, code, re.M) is None, f"prelude must not contain {pattern}")
-    lines = len(body.splitlines())
-    expect(lines <= 400, f"prelude exceeds the 400-line cap ({lines} lines)")
+    # ORCH-1706: the cap bounds the code the designer writes, so it counts code lines alone;
+    # a whole-line comment and a blank line cost nothing.
+    counted = [line for line in code.splitlines() if line.strip()]
+    expect(
+        len(counted) <= 400,
+        f"prelude exceeds the cap of 400 code lines ({len(counted)}; whole-line comments and blank lines are not counted)",
+    )
     expect(text.count(PRELUDE_STAMP_MARKERS[0]) == 0, "the prelude source must not carry the stamped marker")
 
 

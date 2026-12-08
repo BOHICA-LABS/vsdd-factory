@@ -8,7 +8,7 @@ import os from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-import { runWorkflowFile, stampedTempWorkflow, minimal, surveyConfig } from './harness.mjs'
+import { runWorkflowFile, stampedTempWorkflow, minimal, surveyConfig, DeadAgentError } from './harness.mjs'
 
 const HERE = path.dirname(fileURLToPath(import.meta.url))
 const ROOT = path.resolve(HERE, '..', '..')
@@ -660,6 +660,74 @@ test('p15. step: a result with a pass echoes the loop and pass its brief gave it
   assert.equal(unasked.result.agents, 1, 'loop and pass carried unasked are not refused')
 })
 
+// p15 (ORCH-1552): a step whose agent ended without a recorded result is never passed over in
+// silence. The next attempt's task carries the last refusal's sentence, the identity of that
+// attempt carries `attempt`, and the loss record carries the attempt and the refusal's sentence,
+// so the story's end can name the step and the cause.
+test('p15. step: the lost step starts again with the refusal\'s sentence, the attempt in its identity, and the cause on its record', async (t) => {
+  const body = `const r = await step('code-reviewer', 'review-1', 'S-1.01', 'Do it.', { method: 'tdd' })\n` +
+    `return { status: r.status, summary: r.summary, step: r.step, refused: r.refused }\n`
+  // (a) a dead agent, twice: the second attempt's task carries the refusal's sentence, and the
+  // loss record carries the attempt and the cause.
+  const dead = await run(t, 'p15f', body, { agents: { '*': () => { throw new DeadAgentError('the agent died') } } })
+  assert.equal(dead.error, null, String(dead.error))
+  assert.equal(dead.result.status, 'failed')
+  assert.equal(dead.result.step.attempt, 2, JSON.stringify(dead.result.step))
+  assert.equal(dead.result.refused, 'the agent ended without a recorded result', String(dead.result.refused))
+  assert.equal(dead.calls.length, 2, 'RUN.limits.attempts is 2')
+  assert.ok(dead.calls[0].prompt.includes('The step\'s last attempt was refused:') === false, dead.calls[0].prompt)
+  assert.ok(dead.calls[1].prompt.includes('The step\'s last attempt was refused: the agent ended without a recorded result'), dead.calls[1].prompt)
+  // the sentence the second attempt starts with is one sentence of its own: the refusal's sentence
+  // carries its full stop before the run-again word (co-final-product-336-C1-1).
+  assert.ok(dead.calls[1].prompt.includes('The step\'s last attempt was refused: the agent ended without a recorded result. Start the step again; the store holds every result to its limits.'), dead.calls[1].prompt)
+  // (b) a result that does not name this step is refused in so many words: the record carries the
+  // sentence, the next attempt's task says it. (The platform never sends a result carrying an error
+  // key: the store's refusal is a hook block the agent reads, and an ended agent arrives as null.)
+  let calls = 0
+  const refusedEcho = (prompt, opts) => {
+    const v = minimal(opts.schema)
+    v.step = JSON.parse(/Return step = ({.*?}) unchanged\./.exec(prompt)[1])
+    if (++calls === 1) v.step.name = 'someone-else'
+    v.status = 'done'
+    v.summary = ''
+    return v
+  }
+  const said = await run(t, 'p15g', body, { agents: { '*': refusedEcho } })
+  assert.equal(said.error, null, String(said.error))
+  assert.equal(said.result.status, 'done')
+  assert.equal(said.calls.length, 2, 'the refused result counts against the attempts')
+  assert.ok(said.calls[1].prompt.includes('The step\'s last attempt was refused: the result the agent returned does not name this step. Start the step again'), said.calls[1].prompt)
+  // (c) the retry's identity carries the attempt: the brief asks for it back, unchanged.
+  assert.ok(dead.calls[1].prompt.includes('"attempt":2'), dead.calls[1].prompt.slice(0, 400))
+  // (d) an unusable answer, then a usable needs_spike answer: the attempt after the spike is not
+  // told of the refusal again (co-final-product-336-C1-1).
+  let tries = 0
+  const spikeThenDone = (prompt, opts) => {
+    const v = minimal(opts.schema)
+    v.step = JSON.parse(/Return step = ({.*?}) unchanged\./.exec(prompt)[1])
+    tries++
+    if (tries === 1) { v.step.name = 'someone-else'; return v } // an unusable answer: the identity names another step
+    if (tries === 2) {
+      v.status = 'needs_spike'
+      v.spike_request = { question: 'which format?', why_blocking: 'undocumented', kind: 'experiment' }
+      return v
+    }
+    v.status = 'done'
+    v.summary = ''
+    return v
+  }
+  const spiked = await run(t, 'p15h',
+    `RUN.wf = 'p15'\n` +
+    `const r = await step('code-reviewer', 'review-1', 'S-1.01', 'Do it.', { method: 'tdd' })\n` +
+    `return { status: r.status }\n`,
+    { agents: { '*': spikeThenDone, 'vsdd-factory:spike-runner': () => ({ ledger_id: '', question: 'which format?', verdict: 'confirmed', answer: 'a', method: '', evidence: [], confidence: 0, cached: false }) } })
+  assert.equal(spiked.error, null, String(spiked.error))
+  assert.equal(spiked.result.status, 'done', String(spiked.error))
+  const thirdPrompt = spiked.calls.filter((c) => c.prompt.includes('Return step = '))[2]
+  assert.ok(thirdPrompt, 'the step ran a third attempt after the spike')
+  assert.ok(thirdPrompt.prompt.includes('The step\'s last attempt was refused:') === false, thirdPrompt.prompt)
+})
+
 // p16: brief names the limits the store holds, with the summary cap stamped from the step-record
 // schema (ORCH-44). The number is read back from the brief and held to the schema's own, so a cap
 // typed as another (instead of the stamped literal) fails here.
@@ -905,6 +973,93 @@ test('p17. withStoppedWords: a 600-character summary that ends with the script\'
   const head = out.slice(0, markAt)
   assert.ok(!head.endsWith(' '), out)
   assert.ok(out.startsWith(' [...]', markAt), out)
+})
+
+// p17 (co-final-product-270-r3-C1-2): the branch keeps the summary's LAST own run-again sentence
+// and nothing before it — an earlier sentence that begins 'Run /vsdd-factory:<command>' stays the
+// summary's own text — the result never passes 600 by one exit, and the mark stands only where
+// something was cut. Every length from 574 to 600 that ends with the own sentence, and every bare
+// length to 600, comes back within the cap.
+test('p17. withStoppedWords: the kept words are the last own sentence alone, and every length up to 600 stays within 600', async (t) => {
+  const res = await run(t, 'p17last',
+    `RUN.wf = 'wave'\n` +
+    `const own = 'Run /vsdd-factory:wave W-2 again.'\n` +
+    `const twoOwn = 'Run /vsdd-factory:wave prep. Then more work. '\n` +
+    `const wide = (twoOwn + 'x').padEnd(600 - own.length - 2, 'x') + '. ' + own\n` +
+    `const last = withStoppedWords('partial', twoOwn + own, { kind: 'workflow', command: 'wave' })\n` +
+    `const cut = withStoppedWords('partial', wide, { kind: 'workflow', command: 'wave' })\n` +
+    `const sweep = []\n` +
+    `for (let n = 574; n <= 600; n++) {\n` +
+    `  let pad = 'abcdefgh. '\n` +
+    `  while (pad.length < n - own.length) pad += 'abcdefgh. '\n` +
+    `  pad = pad.slice(0, n - own.length)\n` +
+    `  sweep.push(withStoppedWords('partial', pad + own, { kind: 'workflow', command: 'wave' }).length)\n` +
+    `}\n` +
+    `const bare = []\n` +
+    `for (let n = 1; n <= 600; n++) bare.push(withStoppedWords('partial', 'z'.repeat(n), { kind: 'workflow', command: 'wave' }).length)\n` +
+    `return { last, cut, sweep, bare }\n`)
+  assert.equal(res.error, null, String(res.error))
+  // the whole two-sentence summary comes back with the remark, and nothing cut
+  assert.equal(res.result.last, 'Run /vsdd-factory:wave prep. Then more work. Run /vsdd-factory:wave W-2 again. Read no record of the run.', res.result.last)
+  // where the text is cut, the own sentence stands whole after the mark, alone, remark last
+  const markAt = res.result.cut.indexOf(' [...]')
+  assert.ok(markAt > 0, res.result.cut)
+  assert.equal(res.result.cut.slice(markAt + 6), ' Run /vsdd-factory:wave W-2 again. Read no record of the run.', res.result.cut)
+  assert.ok(res.result.cut.includes('Run /vsdd-factory:wave prep.'), 'the earlier own sentence stays the summary\'s own text')
+  // every length holds
+  assert.ok(res.result.sweep.every((n) => n <= 600), String(Math.max(...res.result.sweep)))
+  assert.ok(res.result.bare.every((n) => n <= 600), String(Math.max(...res.result.bare)))
+})
+
+// p17 (co-final-product-270-r3-C1-2, red first): the kept span is one sentence — from the last
+// sentence start to the final again. no sentence end is crossed — and where the kept sentence and
+// the remark leave no room the plain sentence is said and the summary cut as elsewhere. Measured
+// here on the three inputs the check played: a 588-character summary whose last sentence is not a
+// run-again sentence, a 600-character summary that is one run-again span, and a summary whose
+// last sentence starts with the command but is not one.
+test('p17. withStoppedWords: the kept span is one sentence and the plain sentence is said where it leaves no room', async (t) => {
+  const res = await run(t, 'p17own',
+    `RUN.wf = 'wave'\n` +
+    `const one = withStoppedWords('partial', 'Run /vsdd-factory:wave W-2 after the fix lands. ' + 'x'.repeat(520) + '. Then try it again.', { kind: 'workflow', command: 'wave' })\n` +
+    `const span = 'Run /vsdd-factory:wave ' + 'x'.repeat(570) + ' again.'\n` +
+    `const two = withStoppedWords('partial', span, { kind: 'workflow', command: 'wave' })\n` +
+    `const three = withStoppedWords('partial', 'Run /vsdd-factory:wave prep. Then more work again.', { kind: 'workflow', command: 'wave' })\n` +
+    `return { one, two, three, spanLength: span.length, lens: [one.length, two.length, three.length] }\n`)
+  assert.equal(res.error, null, String(res.error))
+  assert.ok(Math.max(...res.result.lens) <= 600, String(res.result.lens))
+  // no result is led by the cut's mark: the mark stands only where something was cut
+  for (const key of ['one', 'two', 'three']) assert.ok(!res.result[key].startsWith(' [...]'), res.result[key])
+  // the first: the last sentence is not a run-again sentence, so the plain sentence is said
+  assert.ok(res.result.one.endsWith('The run stopped before its end: run /vsdd-factory:wave again; read no record of the run.'), res.result.one)
+  // the second: a 600-character summary that is one run-again span leaves no room for a cut
+  assert.equal(res.result.spanLength, 600, String(res.result.spanLength))
+  assert.ok(res.result.two.endsWith('The run stopped before its end: run /vsdd-factory:wave again; read no record of the run.'), res.result.two)
+  // the third: the kept words are the plain words, not the summary's last two sentences
+  assert.equal(res.result.three, 'Run /vsdd-factory:wave prep. Then more work again. The run stopped before its end: run /vsdd-factory:wave again; read no record of the run.', res.result.three)
+})
+
+// p17 (co-final-product-270-r3-C2-1): three conditions of the stopped words no case held: a
+// blocked end whose next is done says nothing new; the words applied twice give what they give
+// once, on the kept form and on the plain form; a blankless 600-character summary is cut within
+// the cap and carries the mark.
+test('p17. withStoppedWords: a done next says nothing new, the words are idempotent, a blankless 600 stays within 600', async (t) => {
+  const res = await run(t, 'p17r3c2',
+    `RUN.wf = 'wave'\n` +
+    `const done = withStoppedWords('blocked', 'A paragraph.', { kind: 'done', command: '', args: {} })\n` +
+    `const keptOnce = withStoppedWords('partial', 'Left. Run /vsdd-factory:wave W-2 again.', { kind: 'workflow', command: 'wave' })\n` +
+    `const keptTwice = withStoppedWords('partial', keptOnce, { kind: 'workflow', command: 'wave' })\n` +
+    `const plainOnce = withStoppedWords('partial', 'Left; read no record of the run.', { kind: 'workflow', command: 'wave' })\n` +
+    `const plainTwice = withStoppedWords('partial', plainOnce, { kind: 'workflow', command: 'wave' })\n` +
+    `const blankless = withStoppedWords('partial', 'S'.repeat(600), { kind: 'workflow', command: 'wave' })\n` +
+    `return { done, keptOnce, keptTwice, plainOnce, plainTwice, blankless }\n`)
+  assert.equal(res.error, null, String(res.error))
+  assert.equal(res.result.done, 'A paragraph.', JSON.stringify(res.result.done))
+  assert.equal(res.result.keptTwice, res.result.keptOnce, res.result.keptTwice)
+  // a summary already ending with the remark is handed on unchanged, once and twice
+  assert.equal(res.result.plainOnce, 'Left; read no record of the run.', res.result.plainOnce)
+  assert.equal(res.result.plainTwice, res.result.plainOnce, res.result.plainTwice)
+  assert.ok(res.result.blankless.length <= 600, String(res.result.blankless.length))
+  assert.ok(res.result.blankless.includes(' [...]'), res.result.blankless)
 })
 
 // p18 (co-final-product-270-r3-C1-2, red first): for every next shape the route builds,

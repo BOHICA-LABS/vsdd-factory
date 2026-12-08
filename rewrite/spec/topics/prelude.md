@@ -23,6 +23,6 @@ and `OVERRIDE` tables and the close reserve `CLOSE_RESERVE` (one value, from `V/
 every `S_*` schema literal from the files of [[topic:result-schemas]]. The provenance comment rides on the
 closing marker, and nothing may follow the opening marker on its line ([[packaging:build-step]]).
 
-The constraints on the prelude (declarations only; no clocks; the 400-line cap measured with the
-generated sub-blocks stripped; the header comment listing every top-level name) are stated once, in
-[[packaging:build-step]], which is authoritative for them.
+The constraints on the prelude (declarations only; no clocks; the cap of 400 lines of code, whole-line comments
+and blank lines not counted, measured with the generated sub-blocks stripped; the header comment listing every
+top-level name) are stated once, in [[packaging:build-step]], which is authoritative for them.

@@ -919,6 +919,43 @@ export const SCENARIOS = {
     close: CLOSED('failed'),
     steps: { tests: () => { throw new DeadAgentError('the agent died') } },
   },
+  deadImplement: {
+    close: CLOSED('failed'),
+    steps: { implement: () => { throw new DeadAgentError('the agent died') } },
+  },
+  deadTestDefects: {
+    close: CLOSED('failed'),
+    steps: {
+      implement: (r) => ({ ...r, status: 'blocked', summary: 'the frozen test asserts the old behaviour', gates: [], head: '', data: { test_defects: [{ path: 'tests/test_stats.py', test: 'test_median', reason: 'asserts the old behaviour' }] } }),
+      'test-defects': () => { throw new DeadAgentError('the agent died') },
+    },
+  },
+  deadEvidence: {
+    close: CLOSED('failed'),
+    unit: unit({ demo_required: true }),
+    steps: { evidence: () => { throw new DeadAgentError('the agent died') } },
+  },
+  deadRepair: {
+    close: CLOSED('failed'),
+    deliveries: [DELIVERY({ state: 'conflict', detail: 'behind', reviewed_sha: 'rv1' })],
+    steps: { 'repair-1': () => { throw new DeadAgentError('the agent died') } },
+  },
+  deadRepairTestDefects: {
+    close: CLOSED('failed'),
+    deliveries: [DELIVERY({ state: 'conflict', detail: 'behind', reviewed_sha: 'rv1' })],
+    steps: {
+      'repair-1': (r) => ({ ...r, status: 'blocked', summary: 'the frozen test asserts the old behaviour', gates: [], head: '', data: { test_defects: [{ path: 'tests/test_blade.py', test: 'test_median', reason: 'asserts the old behaviour' }] } }),
+      'test-defects-r1': () => { throw new DeadAgentError('the agent died') },
+    },
+  },
+  deadSecondEvidence: {
+    close: CLOSED('failed'),
+    unit: unit({ demo_required: true }),
+    deliveries: [DELIVERY({ state: 'conflict', detail: 'the branch is behind', reviewed_sha: 'h2' }), DELIVERY({})],
+    findings: { 'review-adversary-l2-p1': [finding({ key: 'code:f9', owner: 'implementer' })] },
+    files: ['tally/merge.py', 'tally/stats.py'],
+    steps: { 'evidence-2': () => { throw new DeadAgentError('the agent died') } },
+  },
   throwingStep: {
     close: CLOSED('failed'),
     steps: { implement: () => { throw new Error('the step exploded') } },

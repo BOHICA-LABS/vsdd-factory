@@ -12,7 +12,15 @@ parser and schemas around them are [[topic:prelude]]; the spike wrapper is
 [[topic:prelude-run-spike]]. A result is usable when it comes back at all and its `step` echoes the
 identity's `name`, `subject` and `method` and, where the step was given a `pass`, the identity's
 `loop` and `pass` besides (ORCH-33); an unusable result is retried within `RUN.limits.attempts`, and
-the step ends `failed` with 'The step returned no usable result.' when they are spent.
+the step ends `failed` with 'The step returned no usable result.' when they are spent. A step whose
+agent ended without a recorded result is never passed over in silence (ORCH-1552): the next attempt's
+task carries a sentence the script can know of why the last attempt was lost, its full stop repaired;
+a usable result clears it; and the loss record carries the attempt and that sentence, so the story's
+end names the step and the cause. It is not the store's own refusal sentence: a store refusal is a
+hook block the agent itself reads, and an agent the platform ended arrives as `null`, so the script
+says that the agent ended without a recorded result (or that the result it returned does not name
+this step), in the task and on the record. A result that carries an `error` key is a form the
+platform does not send; where one arrives, the step is started again and that text is the sentence.
 
 ```js
 // What every step is told. o.closing is a vsdd command without "vsdd"; with o.each the command
@@ -41,21 +49,33 @@ async function step(type, name, subject, task, o = {}) {
   if (!tier) throw new Error(`Agent "${type}" is not in the roster, and no tier override covers ${RUN.wf}/${o.stage || name}.`)
   const id = { run: RUN.id, workflow: RUN.wf, name, subject, method: o.method, ...(o.pass ? { loop: o.loop || 1, pass: o.pass } : {}) }
   const spikes = o.spikes || []
-  let bad = 0
+  let bad = 0, refused = ''
   for (let n = 1; ; n++) {
     if (RUN.agents >= RUN.limits.agents)
       return made(id, 'blocked', 'agent_budget', 'The agent budget for this run is spent.')
     if (typeof budget !== 'undefined' && budget.total && budget.remaining() < TOKEN_FLOOR)
       return made(id, 'blocked', 'agent_budget', 'The token budget for this run is nearly spent.')
     RUN.agents++
-    const r = await agent(brief(id, n, task, spikes, o), {
+    // ORCH-1552: the step's next attempt starts with the last refusal's sentence in its task, its full stop repaired.
+    // The identity's attempt is brief's own stamp (the base's Return-step line carried it first).
+    const said = refused && !refused.endsWith('.') ? `${refused}.` : refused
+    const retryTask = said ? `${task}\nThe step's last attempt was refused: ${said} Start the step again; the store holds every result to its limits.` : task
+    const r = await agent(brief(id, n, retryTask, spikes, o), {
       agentType: 'vsdd-factory:' + type, model: tier.model, effort: tier.effort, schema: stepSchema(o.data),
       phase: o.phase, label: `${subject} · ${name} #${n}`,
     })
     if (!r || !r.step || r.step.name !== name || r.step.subject !== subject || r.step.method !== o.method || (o.pass && (r.step.loop !== (o.loop || 1) || r.step.pass !== o.pass))) { // ORCH-33: a review, fix or arbitrate result names the loop and pass its brief gave it
-      if (++bad >= RUN.limits.attempts) return made(id, 'failed', 'other', 'The step returned no usable result.')
+      // The platform never sends a result carrying an error key: the store's refusal is a hook block
+      // the agent itself reads, and an agent the platform ended arrives as null (workflow-shape.md). The
+      // error-key arm is the seam where a store-recorded sentence could ride when one is built.
+      refused = !r ? 'the agent ended without a recorded result'
+        : typeof r.error === 'string' && r.error.trim() ? r.error.trim()
+          : 'the result the agent returned does not name this step'
+      if (++bad >= RUN.limits.attempts)
+        return { ...made(id, 'failed', 'other', 'The step returned no usable result.'), step: { ...id, attempt: n }, refused }
       continue
     }
+    refused = '' // a usable result answers the refusal: the attempt after a spike is not told of it again
     if (r.status !== 'needs_spike') return r
     const q = r.spike_request
     if (!q || !q.question) return made(id, 'failed', 'other', 'The step asked for a spike without a question.')

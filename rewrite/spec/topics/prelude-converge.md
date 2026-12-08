@@ -151,6 +151,7 @@ loop reads in this order:
 called and nothing is dismissed — one more fix and one more round run, and the verdict is `converged`
 or `blocked, cap` as the findings go. `c.holder` says the loop's fixer and arbiter may read `holdout`
 (RW P3): without it a finding that is `walled()` — the category `holdout`, or a location under a
-`.factory/holdout/` tree, read the way a path is — is withheld from both, the claim of a walled
+`.factory/holdout/` tree, read the way a path is (backslashes are slashes, `..` collapses, an
+absolute path too, and the reading never throws) — is withheld from both, the claim of a walled
 finding is `{key, resolution: 'held', commit: ''}`, and the walled finding stays open and never
 enters `disputed`. The verdict's keys, outcomes and reasons do not change.

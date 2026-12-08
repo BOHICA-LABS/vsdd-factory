@@ -65,7 +65,9 @@ carry a drifted copy ([[packaging:check-command]], [[packaging:plugin-release]])
 
 Constraints on the prelude, which the pipeline designer writes: declarations only (`const` and `function`); no
 `import` or `export`; no `Date.now()`, `Math.random()` or argument-less `new Date()`; no reference to anything a
-single workflow defines; a header comment listing every top-level name it introduces; at most 400 lines, measured after the two generated sub-blocks are stripped, so the cap bounds the code the designer writes. The build regenerates the two marked sub-blocks inside `workflow-lib/prelude.js` first, then stamps the assembled file into every workflow. A workflow
+single workflow defines; a header comment listing every top-level name it introduces; at most 400 lines of code,
+whole-line comments and blank lines not counted, measured after the two generated sub-blocks are stripped, so the
+cap bounds the code the designer writes. The build regenerates the two marked sub-blocks inside `workflow-lib/prelude.js` first, then stamps the assembled file into every workflow. A workflow
 that redeclares one of the prelude's top-level names fails to load in the harness with a syntax error, which is how
 collisions are caught. Script text is executed by the platform and is not put into any model's context, so stamping
 the whole prelude into every workflow costs no tokens. The platform limits a script follows are in

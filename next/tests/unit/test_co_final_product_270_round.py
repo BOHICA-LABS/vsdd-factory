@@ -147,9 +147,10 @@ def test_cf270_r3_a_hotfix_beside_another_cycle_is_named_with_its_cycle(tmp_path
     beside another open cycle is the cycle second_cycle picks, and the route
     answers its next with the hotfix's id in args.cycle — through
     `vsdd status --json`, as the driver reads it. Measured beside this pass: the
-    amendment shapes, 'hub: multi at a stage' and 'hub: a member named beside a
-    cycle' stood outside the states the landed builders make without the settle
-    machinery's held stories and the hub's ready-condition keys; the node table
+    amendment shapes and 'hub: a member named beside a cycle' stood outside the
+    states the landed builders make without the settle machinery's held stories
+    and the hub's ready-condition keys ('hub: multi at a stage' is built in
+    test_cf270_c2_hub_multi_at_a_stage_is_named_with_its_stage); the node table
     holds their sentence shapes (prelude.test.mjs p18) and the round's record
     names what was measured."""
     from tests.e2e.fixtures.load import make_ready
@@ -203,9 +204,9 @@ def test_cf270_r3_the_amendment_names_the_driver_route_half(tmp_path):
     route — a bare hotfix record answers the guard's line — so the named
     amendment and the hotfix shapes for spec, plan, verify and release
     stand in the node table (prelude.test.mjs p18) without a builder-made
-    state here; the hub's multi-at-a-stage and member-beside-a-cycle shapes
-    lean on the hub's due-stage keys, which the landed hub builder does not
-    write."""
+    state here, and the hub's member-beside-a-cycle shape leans on the
+    hub's due-stage keys ('hub: multi at a stage' is built in
+    test_cf270_c2_hub_multi_at_a_stage_is_named_with_its_stage)."""
     from tests.unit import story_ready
     from vsdd.state.decisions import decision_open, settle_decision
 
@@ -246,16 +247,20 @@ def test_cf270_r3_a_member_is_named_with_its_repo_route_half(tmp_path):
 
 
 def test_cf270_r3_the_typed_sentence_takes_the_request_not_a_new_one(tmp_path):
-    """co-final-product-270-r3-C1-2, the ruled survey case: a request queued
-    beside an open cycle, and the stopped sentence's line as a session
-    types it. A stopped feature end runs through the node harness
-    (tests/workflows/feature_scenario.mjs), its line's tail goes through
-    feature.js's own parseArgs form, and the survey is asked the way the
-    line directs: the driver's command hands the route's next whole, so the
-    queued request is taken and no second change request is written. (On
-    the round's mark the line wrote `request=<id>` behind the command; that
-    parse gave the request text 'request=<id>' and a second change request
-    was written — the red the report measured.)"""
+    """co-final-product-270-r3-C1-2, the ruled survey case: a fresh change
+    request beside no open cycle, and the stopped sentence's line as a
+    session types it. The case reads the driver's step 2 (`vsdd status
+    --json`, its `next`), hands that next to the stopped feature end through
+    the node harness (tests/workflows/feature_scenario.mjs) and hands the
+    survey what the line names: where the line names a command, what
+    feature.js's own form parses it to (the base's else branch); where it
+    names the driver, the route's next's own request — and it asserts the
+    request ids BEFORE it asserts the line's words, so on the round's mark
+    6182439f the test is red at the ids assertion by CR-002 and says so.
+    (On the round's mark the line wrote `request=<id>` behind the command;
+    the form's parse gave the request text 'request=<id>', the survey took
+    it, and a second change request was written — the red the report
+    measured.)"""
     import os
     import shutil
     import subprocess
@@ -264,9 +269,14 @@ def test_cf270_r3_the_typed_sentence_takes_the_request_not_a_new_one(tmp_path):
     node = shutil.which("node")
     if not node:
         raise AssertionError("node is not on PATH; the node harness cannot run")
-    root = spp.make(tmp_path)
+    root = spp.make(tmp_path, with_cycle=False)
+    spp.release_baseline(root)
     key = spp.caller_key(root)
     ident = request_new(root, title="the next wish", body="A change request\n")["id"]
+    # the driver's step 2: the route, read as the driver reads it
+    answer = _status_next(root, tmp_path)
+    assert answer == {"kind": "workflow", "command": "feature",
+                      "args": {"request": ident}}, answer
 
     tree = Path(__file__).resolve().parents[2]
     script = tmp_path / "typed_sentence.mjs"
@@ -277,11 +287,11 @@ def test_cf270_r3_the_typed_sentence_takes_the_request_not_a_new_one(tmp_path):
         "import { pathToFileURL } from 'node:url'\n"
         "const NEXT = '__TREE__'\n"
         "const TMP = '__TMP__'\n"
-        "const IDENT = '__IDENT__'\n"
+        "const ANSWER = __ANSWER__\n"
         "const scenario = await import(pathToFileURL(NEXT + '/tests/workflows/feature_scenario.mjs').href)\n"
         "const run = await scenario.runFeature({ ...scenario.SCENARIOS.batchSkipped,\n"
         "  close: [{ ok: true, error: '', status: 'partial', progress: true, decisions: [],\n"
-        "    next: { kind: 'workflow', command: 'feature', args: { request: IDENT } } }] })\n"
+        "    next: ANSWER }] })\n"
         "const src = fs.readFileSync(NEXT + '/plugins/vsdd-factory/workflows/feature.js', 'utf8')\n"
         "const form = /parseArgs\\(args, '([a-z_]+)', (\\[[^\\]]*\\])\\)/.exec(src)\n"
         "const m = /run \\/vsdd-factory:([a-z-]+)([^;]*); read no record of the run\\.$/.exec(run.result.summary)\n"
@@ -298,27 +308,59 @@ def test_cf270_r3_the_typed_sentence_takes_the_request_not_a_new_one(tmp_path):
         "  back: parsed.result.back }))\n"
         .replace("__TREE__", str(tree))
         .replace("__TMP__", str(tmp_path))
-        .replace("__IDENT__", ident),
+        .replace("__ANSWER__", json.dumps(answer)),
         encoding="utf-8")
     proc = subprocess.run([node, str(script)], cwd=tree, capture_output=True,
                           text=True, timeout=120, stdin=subprocess.DEVNULL,
                           env={**os.environ, "HOME": str(tmp_path)})
     assert proc.returncode == 0, f"the node harness failed:\n{proc.stdout}\n{proc.stderr}"
     line = json.loads(proc.stdout)
-    # the line runs nothing but what it says: no argument is written behind any command
-    assert "request=" not in line["typed"], line["summary"]
+    # the driver's step 3: the drive skill hands the route's next whole, and
+    # feature.js asks the survey the value alone. A line that names a command
+    # is parsed by feature.js's own form above: what it parses to is what the
+    # survey is given (the base's else branch). The driver's own line hands
+    # the route's next's request.
     if line["command"] == "drive":
-        # the driver's half: the drive skill hands the result next's args to the
-        # workflow whole — the queued request's own id, nothing typed behind a command
-        value = ident
+        value = answer["args"]["request"]
     else:
-        # the round's mark typed the arguments behind the command
-        assert line["back"].get("request"), line
-        value = line["back"]["request"]
+        value = line["back"].get("request")
     code, out, _err = _survey_feature(root, key, value, tmp=tmp_path)
     data = json.loads(out)
     ids = [row["id"] for row in requests_list(root)]
+    # the ids are asserted BEFORE the line's words, so a mark whose line typed
+    # an argument is red here, by the second change request it wrote (CR-002)
     assert ids == [ident], f"{ids}: a second change request was written: {data}"
+    # the line runs nothing but what it says: no argument is written behind any command
+    assert "request=" not in line["typed"], line["summary"]
+    assert line["command"] == "drive", line["summary"]
+    assert not line["back"], line["typed"]
+
+
+def test_cf270_c2_hub_multi_at_a_stage_is_named_with_its_stage(tmp_path):
+    """co-final-product-270-C1-2, the route's half of the node table's
+    'hub: multi at a stage', built by the landed builders as the second confirmer
+    measured it: a hub, two admitted stories of two members, the cycle closed, the
+    lock released, both members' standing ingest closures closed — and
+    `vsdd status --json` answers {multi, {stage: synthesize}}, through the
+    driver's step 2. Measured on this base before the test was written (the
+    closed cycle and the released lock leave the hub's due stage `synthesize`;
+    no settle machinery is needed)."""
+    from tests.unit.hub_project import admitted_story, make_hub
+    from vsdd.state.cycles import closure_update, cycle_close
+    from vsdd.state.locks import lock_release
+
+    hub = make_hub(tmp_path)
+    admitted_story(hub, tmp_path, story="S-1.01", repo="api")
+    admitted_story(hub, tmp_path, story="S-1.02", repo="web")
+    cycle_close(hub, "c-1", version="1")
+    lock_release(hub, force=True)
+    closure_update(hub, "_standing", "ingest", "api",
+                   lambda record: record.update({"state": "closed"}))
+    closure_update(hub, "_standing", "ingest", "web",
+                   lambda record: record.update({"state": "closed"}))
+    answer = _status_next(hub, tmp_path)
+    assert answer == {"kind": "workflow", "command": "multi",
+                      "args": {"stage": "synthesize"}}, answer
 
 
 def test_cf270_r3_a_member_that_owes_its_ingest_is_named_with_the_repo(tmp_path):

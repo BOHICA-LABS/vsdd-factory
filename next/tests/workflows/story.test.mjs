@@ -688,6 +688,29 @@ test('a dead step ends failed', async () => {
   assert.match(first(run, 'close').prompt, /--outcome failed/)
 })
 
+// (S3; co-final-product-336): a step whose agent ended without a recorded result is named at the
+// story's end at every stage the story starts one: the builder, the test-writer's answer, the
+// evidence recording, the delivery repair and its own test-writer answer, and the evidence after
+// the repair. Each world kills one step's agent, twice, and the end names step, attempt and cause.
+test('a dead step at any later stage ends failed with the step, the attempt and the cause named', async () => {
+  const worlds = {
+    deadImplement: 'implement',
+    deadTestDefects: 'test-defects',
+    deadEvidence: 'evidence',
+    deadRepair: 'repair-1',
+    deadRepairTestDefects: 'test-defects-r1',
+    deadSecondEvidence: 'evidence-2',
+  }
+  for (const [name, stepName] of Object.entries(worlds)) {
+    const run = await story(name)
+    assert.equal(run.error, null, String(run.error))
+    assert.equal(run.result.status, 'failed', `${name}: ${run.result.summary}`)
+    const named = new RegExp(`\\(step ${stepName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}, attempt 2: the agent ended without a recorded result\\)`)
+    assert.match(run.result.summary, named, `${name}: ${run.result.summary}`)
+    assert.match(first(run, 'close').prompt, /--outcome failed/, name)
+  }
+})
+
 test('a throwing step ends failed with --outcome failed', async () => {
   const run = await story('throwingStep')
   assert.equal(run.result.status, 'failed')

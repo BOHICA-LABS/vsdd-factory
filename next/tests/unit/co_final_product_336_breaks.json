@@ -1,0 +1,138 @@
+[
+ {
+  "id": "cfp336-orch1706-cap-counts-every-line-again",
+  "file": "next/tools/check.py",
+  "old": "    counted = [line for line in code.splitlines() if line.strip()]\n    expect(\n        len(counted) <= 400,\n        f\"prelude exceeds the cap of 400 code lines ({len(counted)}; whole-line comments and blank lines are not counted)\",\n    )",
+  "new": "    lines = len(body.splitlines())\n    expect(lines <= 400, f\"prelude exceeds the 400-line cap ({lines} lines)\")",
+  "tests": [
+   "tests/unit/test_co_final_product_336_round.py::test_orch_1706_the_cap_counts_code_lines_alone"
+  ],
+  "runner": "pytest",
+  "why": "ORCH-1706: the cap bounds the code the designer writes, so it counts code lines alone, a whole-line comment and a blank line costing nothing; the break counts every line of the stripped body again, so the shipped prelude (434 counted lines with the comments standing) and the 431-line synthetic are both refused"
+ },
+ {
+  "id": "cfp336-orch1552-second-attempt-task-bare",
+  "file": "next/workflow-lib/prelude.js",
+  "old": "    const said = refused && !refused.endsWith('.') ? `${refused}.` : refused\n    const retryTask = said ? `${task}\\nThe step's last attempt was refused: ${said} Start the step again; the store holds every result to its limits.` : task",
+  "new": "    const retryTask = task",
+  "tests": [
+   "tests/workflows/prelude.test.mjs"
+  ],
+  "runner": "node",
+  "build": true,
+  "why": "ORCH-1552 (S3): the step's next attempt starts with the last refusal's sentence in its task; the break starts it again with the same bare task, so p15's lost-step case reads no refusal sentence in the second attempt's prompt"
+ },
+ {
+  "id": "cfp336-orch1552-attempt-and-refusal-unrecorded",
+  "file": "next/workflow-lib/prelude.js",
+  "old": "        return { ...made(id, 'failed', 'other', 'The step returned no usable result.'), step: { ...id, attempt: n }, refused }",
+  "new": "        return made(id, 'failed', 'other', 'The step returned no usable result.')",
+  "tests": [
+   "tests/workflows/prelude.test.mjs"
+  ],
+  "runner": "node",
+  "build": true,
+  "why": "ORCH-1552 (S3): the loss record carries the attempt and the refusal's sentence, so the story's end can name the step and the cause; the break records neither, so p15's lost-step case reads attempt 0 and no refused field"
+ },
+ {
+  "id": "cfp336-orch1552-story-end-leaves-the-step-unnamed",
+  "file": "next/plugins/vsdd-factory/workflows/story.js",
+  "old": "const stepLost = (r) => r.refused ? `${r.summary} (step ${r.step.name}, attempt ${r.step.attempt}: ${r.refused})` : r.summary",
+  "new": "const stepLost = (r) => r.summary",
+  "tests": [
+   "tests/unit/test_co_final_product_336_round.py::test_orch_1552_the_storys_end_names_the_lost_step"
+  ],
+  "runner": "pytest",
+  "why": "ORCH-1552 (S3): the story's end names the step, the attempt that lost it and the refusal's sentence; the break ends the story with the bare record summary, and the deadStep world's summary names nothing"
+ },
+ {
+  "id": "cfp336-c11-refusal-stop-dropped",
+  "file": "next/workflow-lib/prelude.js",
+  "old": "    const said = refused && !refused.endsWith('.') ? `${refused}.` : refused",
+  "new": "    const said = refused",
+  "tests": [
+   "tests/workflows/prelude.test.mjs"
+  ],
+  "runner": "node",
+  "build": true,
+  "why": "co-final-product-336-C1-1: the refusal's sentence in the next attempt's task carries its full stop before the run-again word; the break lets a sentence that ends without one stand bare, so p15's lost-step case reads 'was refused: ... result Start the step again' and its exact-stop assertion fails"
+ },
+ {
+  "id": "cfp336-c11-refusal-reset-dropped",
+  "file": "next/workflow-lib/prelude.js",
+  "old": "    refused = '' // a usable result answers the refusal: the attempt after a spike is not told of it again\n",
+  "new": "",
+  "tests": [
+   "tests/workflows/prelude.test.mjs"
+  ],
+  "runner": "node",
+  "build": true,
+  "why": "co-final-product-336-C1-1: a usable result clears the refusal's word, so the attempt after a spike is not told of an earlier refusal again; the break keeps the stale sentence, so p15's spike case reads the refusal in its third attempt's prompt"
+ },
+ {
+  "id": "cfp336-c11-implement-end-leaves-the-step-unnamed",
+  "file": "next/plugins/vsdd-factory/workflows/story.js",
+  "old": "    if (r.status !== 'done') return end(r.status === 'failed' ? 'failed' : 'blocked', stepLost(r))\n    head = r.head\n    takeGreen(r, false)",
+  "new": "    if (r.status !== 'done') return end(r.status === 'failed' ? 'failed' : 'blocked', r.summary)\n    head = r.head\n    takeGreen(r, false)",
+  "tests": [
+   "tests/workflows/story.test.mjs"
+  ],
+  "runner": "node",
+  "why": "ORCH-1552 (S3): the implement stage's end names the step, the attempt and the cause; the break ends the story with the bare summary, and the deadImplement world's summary names no step"
+ },
+ {
+  "id": "cfp336-c11-test-defects-end-leaves-the-step-unnamed",
+  "file": "next/plugins/vsdd-factory/workflows/story.js",
+  "old": "        'red', { phase: 'Implement', method: 'test-fixes', closing: `${gate('red')} --refreeze` })\n      if (t.status !== 'done') return end(t.status === 'failed' ? 'failed' : 'blocked', stepLost(t))",
+  "new": "        'red', { phase: 'Implement', method: 'test-fixes', closing: `${gate('red')} --refreeze` })\n      if (t.status !== 'done') return end(t.status === 'failed' ? 'failed' : 'blocked', t.summary)",
+  "tests": [
+   "tests/workflows/story.test.mjs"
+  ],
+  "runner": "node",
+  "why": "ORCH-1552 (S3): the test-writer's answer in the story's frozen-test path ends with the step, the attempt and the cause named; the break ends the story with the bare summary, and the deadTestDefects world's summary names no step"
+ },
+ {
+  "id": "cfp336-c11-evidence-end-leaves-the-step-unnamed",
+  "file": "next/plugins/vsdd-factory/workflows/story.js",
+  "old": "    // The caller ends the run itself (D5): end() is returned, never awaited and judged after.\n    if (r.status !== 'done') return end(r.status === 'failed' ? 'failed' : 'blocked', stepLost(r))",
+  "new": "    // The caller ends the run itself (D5): end() is returned, never awaited and judged after.\n    if (r.status !== 'done') return end(r.status === 'failed' ? 'failed' : 'blocked', r.summary)",
+  "tests": [
+   "tests/workflows/story.test.mjs"
+  ],
+  "runner": "node",
+  "why": "ORCH-1552 (S3): the evidence recording's end names the step, the attempt and the cause; the break ends the story with the bare summary, and the deadEvidence world's summary names no step"
+ },
+ {
+  "id": "cfp336-c11-repair-test-defects-end-leaves-the-step-unnamed",
+  "file": "next/plugins/vsdd-factory/workflows/story.js",
+  "old": "        'red', { phase: 'Deliver', method: 'test-fixes', closing: `${gate('red')} --refreeze` })\n          if (t.status !== 'done') return end(t.status === 'failed' ? 'failed' : 'blocked', stepLost(t))",
+  "new": "        'red', { phase: 'Deliver', method: 'test-fixes', closing: `${gate('red')} --refreeze` })\n          if (t.status !== 'done') return end(t.status === 'failed' ? 'failed' : 'blocked', t.summary)",
+  "tests": [
+   "tests/workflows/story.test.mjs"
+  ],
+  "runner": "node",
+  "why": "ORCH-1552 (S3): the delivery repair's test-writer answer ends with the step, the attempt and the cause named; the break ends the story with the bare summary, and the deadRepairTestDefects world's summary names no step"
+ },
+ {
+  "id": "cfp336-c11-repair-end-leaves-the-step-unnamed",
+  "file": "next/plugins/vsdd-factory/workflows/story.js",
+  "old": "        if (r.status !== 'done') return end(r.status === 'failed' ? 'failed' : 'blocked', stepLost(r))\n        head = r.head\n        const g = takeGreen(r, true)",
+  "new": "        if (r.status !== 'done') return end(r.status === 'failed' ? 'failed' : 'blocked', r.summary)\n        head = r.head\n        const g = takeGreen(r, true)",
+  "tests": [
+   "tests/workflows/story.test.mjs"
+  ],
+  "runner": "node",
+  "why": "ORCH-1552 (S3): the delivery repair's end names the step, the attempt and the cause; the break ends the story with the bare summary, and the deadRepair world's summary names no step"
+ },
+ {
+  "id": "cfp336-c11-second-evidence-end-leaves-the-step-unnamed",
+  "file": "next/plugins/vsdd-factory/workflows/story.js",
+  "old": "        const ev = await evidence(round + 1)\n        dirtyLeft = false\n        if (ev.status !== 'done') return end(ev.status === 'failed' ? 'failed' : 'blocked', stepLost(ev))",
+  "new": "        const ev = await evidence(round + 1)\n        dirtyLeft = false\n        if (ev.status !== 'done') return end(ev.status === 'failed' ? 'failed' : 'blocked', ev.summary)",
+  "tests": [
+   "tests/workflows/story.test.mjs"
+  ],
+  "runner": "node",
+  "why": "ORCH-1552 (S3): the evidence recording after the repair ends with the step, the attempt and the cause named; the break ends the story with the bare summary, and the deadSecondEvidence world's summary names no step"
+ }
+]

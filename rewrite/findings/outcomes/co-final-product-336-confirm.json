@@ -1,0 +1,32 @@
+[
+  {
+    "id": "ORCH-1552",
+    "outcome": "not-fixed",
+    "what_was_done": "Built and green: the second attempt starts with a sentence in its task, the loss record carries attempt and refused, story.js's stepLost names step, attempt and cause; rows held 4/4. Still wrong: (1) per (P3) the second attempt's task should carry the store's refusal sentence. The script never receives it. agent() returns null for an agent the platform ended (rewrite/spec/topics/workflow-shape.md, Failure handling; tests/workflows/harness.mjs maps DeadAgentError to null). A store refusal is a hook block the agent reads and is recorded nowhere the script reads (rules/step_results.py logs the code only). So in the leg's world the task and the story's end say only 'the agent ended without a recorded result'. The r.error branch of step is unreachable on the platform. p15 case (b) pins an invented world: a non-null result naming another step and carrying an error key. The record does not say a file off the round's lines is needed. (2) Six of the seven stepLost call sites in story.js are reached by no test. Each was put back to the bare summary in a scratch export of the last mark (implement 4854, test-fixes answer 4851, evidence 4994, delivery repair 5051, evidence after delivery 5068). story.test.mjs, prelude.test.mjs and universal.test.mjs all stayed green. Only the tests step's end (4826, the deadStep world) is held.",
+    "where": "next/workflow-lib/prelude.js::step; next/plugins/vsdd-factory/workflows/story.js (stepLost call sites); next/tests/workflows/prelude.test.mjs (p15 case b)"
+  },
+  {
+    "id": "co-final-product-270-r3-C1-2",
+    "outcome": "not-fixed",
+    "what_was_done": "Built and held: the last-sentence lookahead, the 574-600 sweep and the bare sweep. The finding's own reproduction (572/581/591/600 with the wave sentence, next {wave,{}} and {wave,{repo:api}}) now gives 599. Still wrong: (Y3)'s 'the result never passes 600, by one exit (where the kept sentence and the remark leave no room, the plain sentence is said)' is not built. The own pattern's lazy [\\s\\S]*?again\\. crosses sentence ends, so the kept span runs from the last 'Run /vsdd-factory:<cmd>' to any final 'again.'. Played on the mark's function: 'Run /vsdd-factory:wave W-2 after the fix lands. <520 x>. Then try it again.' (588) gives 622, starting ' [...] ' though nothing was cut. A 600-character summary that is one such span gives 634. 'Run /vsdd-factory:wave prep. Then more work again.' keeps a last sentence that is not a run-again sentence and drops the plain words. The base f1be0e67 does the same.",
+    "where": "next/workflow-lib/prelude.js::withStoppedWords (ownPattern and the exit)"
+  },
+  {
+    "id": "co-final-product-270-C1-2",
+    "outcome": "not-fixed",
+    "what_was_done": "(a) Built: test_cf270_c2_hub_multi_at_a_stage_is_named_with_its_stage (it fails when hub.py drops the stage arg). But the docstrings of test_cf270_r3_a_hotfix_beside_another_cycle_is_named_with_its_cycle (lines 149-153) and test_cf270_r3_the_amendment_names_the_driver_route_half (lines 206-208) still say 'hub: multi at a stage' lies outside what the landed builders make. The new test disproves that, and (Y5)(a) asked these docstrings to say what is measured. (b) The typed case is not red by CR-002 on 6182439f. Measured in a scratch export with 6182439f's withStoppedWords stamped by build.py: ids == [ident] passes and the test fails at line 324 ('request=' not in typed). The value given to the survey is the route's request, never what the typed line parses to, so no mark can write CR-002 here. The docstring and the comment at lines 320-321 say the opposite. The docstring's first sentence ('a request queued beside an open cycle') no longer fits: the case now builds with_cycle=False.",
+    "where": "next/tests/unit/test_co_final_product_270_round.py"
+  },
+  {
+    "id": "co-final-product-270-r3-C1-4",
+    "outcome": "not-fixed",
+    "what_was_done": "Done: 'no line joined' and 'three comments compressed' are gone from both records. The test name was already correct on the base. Two new statements are not true of the tree: (1) '384 code lines of 400'. The check's own function reads 385 at the mark (tools/check.py run with the cap set to 1 prints 'prelude exceeds the cap of 400 code lines (385; ...)'). The fixer's own record repeats 384. (2) 'the fourteen whole-line comments ... stand again word for word as ... 9af177d2 holds them'. Thirteen do. The kept-branch comment was rewritten, as (Y2)(c) allows: 'stays word for word' became 'is the summary's last sentence and nothing before it'.",
+    "where": "rewrite/findings/outcomes/co-final-product-270-r3.json; rewrite/findings/outcomes/co-final-product-270-r3-2.json"
+  },
+  {
+    "id": "ORCH-1706",
+    "outcome": "not-fixed",
+    "what_was_done": "Built and held: the check counts code lines (my break '< 400' is red), the two pages, the test, and the row (4/4 held). Still wrong: the prelude's header line 3, stamped into twelve scripts and three toys, reads 'the 400-line cap counts code lines alone, and the sub-blocks beside them.' Read plainly, that counts the generated sub-blocks too. build-step.md says they are stripped, and the rider asked the header to say the same as the page.",
+    "where": "next/workflow-lib/prelude.js (header line 3)"
+  }
+]

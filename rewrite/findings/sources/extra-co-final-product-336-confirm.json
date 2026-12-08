@@ -1,0 +1,12 @@
+[
+  {
+    "id": "co-final-product-336-C1-1",
+    "origin": "co-final-product-336, confirmation",
+    "severity": "minor",
+    "where": "next/workflow-lib/prelude.js::step (the ORCH-1552 retry block)",
+    "problem": "Caused by the ORCH-1552 fix. Three defects in the new retry block of step. (1) The retry sentence has no full stop between the refusal and the next sentence: 'The step's last attempt was refused: the agent ended without a recorded result Start the step again; the store holds every result to its limits.' The same happens for an error text that ends without a period. (2) refused is never reset. After an unusable attempt followed by a usable needs_spike answer, the attempt after the spike is told its last attempt was refused, which is untrue. (3) const attempt = n > 1 ? { ...id, attempt: n } : id does nothing. brief() already writes 'Return step = ${JSON.stringify({ ...id, attempt: n })}' on the base f1be0e67, so the identity carried the attempt before the fix. p15 case (c)'s '\"attempt\":2' assertion is green on the base, and no break row can make it red.",
+    "proposed_resolution": "In prelude.js::step: end the refusal with a full stop when it has none (e.g. `${refused.replace(/[.!?]?$/, '.')}`). Set refused = '' once a usable result comes back, before the needs_spike branch. Drop the attempt constant, pass id to brief again, and say in the record that the identity's attempt stood on the base. Tests in tests/workflows/prelude.test.mjs::p15: the second prompt holds the exact sentence with its stop; an unusable answer, then needs_spike, then a third prompt with no refusal sentence. One break row each in next/tests/unit/co_final_product_336_breaks.json (the stop dropped; the reset dropped).",
+    "packages": ["S3"],
+    "on_slice_path": false
+  }
+]

@@ -1,0 +1,14 @@
+[
+ {
+  "id": "co-final-product-336-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "Words alone, by the fork that took the round's report, on the orchestrating session's word of 17:33 on 2026-12-08 ((Q5)): the three comment lines the round wrote over 160 characters stand as two lines each with their words kept (the header's line 3: 105 and 59 characters; the ORCH-1552 comment in step: 118 and 98; the kept-branch comment in withStoppedWords: 152 and 68); the sixteen generated files made again by tools/build.py alone (build --check current); the listing of step on rewrite/spec/topics/prelude-steps.md level with the code. No line the round wrote anew passes 160 characters (the longest is 157); the thirteen comments put back stand word for word as 9af177d2c44869f7ea5e10cb5ba177ec859fc633 holds them. The prelude's code lines by the cap's rule are 388 before and after (45 whole-line comments where 42 stood; 434 counted lines by the old rule where 431 stood). On the same word ((Q1), way (b)) the page's paragraph on the lost step says that the next attempt's task carries a sentence the script can know and that it is not the store's own refusal sentence (the page: 15,607 bytes before, 15,690 after).",
+  "where": "next/workflow-lib/prelude.js (lines 3 to 4, 4313 to 4314 and 4476 to 4477); the twelve shipped scripts, the three toys and hooks/workflow-scripts.toml (generated); rewrite/spec/topics/prelude-steps.md"
+ },
+ {
+  "id": "co-final-product-270-r3-C1-4",
+  "outcome": "fixed",
+  "what_was_done": "Words alone, by the fork that took the round's report, each figure measured by tools/check.py's own rule just before it was written (at 17:37 on 2026-12-08, after the comment lines were split): co-final-product-336.json says thirteen of the fourteen comments word for word with the kept-branch comment said again, 434 where `about 424` stood, and the function's longest line as measured (157; the ownPattern line is 73); co-final-product-270-r3.json and co-final-product-270-r3-2.json say 388 code lines of 400 and 45 whole-line comments, and the first says that no line the close-out wrote anew passes 160 characters; the why of the row cfp336-orch1706-cap-counts-every-line-again says 434. The figures of co-final-product-336-2.json stand as dated (`at this pass's return`: 42 comments, 431 lines).",
+  "where": "rewrite/findings/outcomes/co-final-product-336.json; rewrite/findings/outcomes/co-final-product-270-r3.json; rewrite/findings/outcomes/co-final-product-270-r3-2.json; next/tests/unit/co_final_product_336_breaks.json (one why)"
+ }
+]
