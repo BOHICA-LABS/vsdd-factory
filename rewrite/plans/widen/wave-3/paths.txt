@@ -9111,3 +9111,11 @@ co-final-product-343  own  next/tests/unit/test_co_final_product_343_round.py
 co-final-product-343  own  next/tests/unit/co_final_product_343_breaks.json
 co-final-product-343  hunk next/tests/e2e/probe.py
 co-final-product-343  hunk next/tests/unit/test_e2e_probe.py
+
+# A path line owed by co-final-product-257 (the report's fork, 2026-12-08), in add_paths.py's form: python3 -B U/.orch/add_paths.py 3 U/.orch/co-final-product-257-join/paths-owed-at-the-report.txt
+# ONE FILE STANDS OUTSIDE THE UNIT'S LINES (unit.sh scope): the page that owns the fact the round changed (`How a call's place is read`: one sentence added at lines 31 to 36 on the mark). The other holder of the page is co-final-product-170 (label-sealed, not closed, not stacked): its hunk stands at lines 78 to 90, another paragraph. The line is owed if the sentence stays ((Q2) way (a) of r2/entry-r2-proposed-by-the-report.txt, the report's leaning); under way (b) the hunk goes back to the base in the pass and no line is owed.
+co-final-product-257  hunk rewrite/spec/topics/worktrees.md
+
+# A path line owed by co-final-product-277 (the fork that took the report of its fourth pass, 2026-12-08), in add_paths.py's form: python3 -B U/.orch/add_paths.py 3 U/.orch/co-final-product-277-join/r4/path-line-owed-by-the-r4-report.txt
+# ONE FILE STANDS OUTSIDE THE UNIT'S LINES (unit.sh scope): the second round of the fourth pass added one paragraph of six lines to the release's page (after its line 80: what a release answers where the delivery's git environment strip refuses; the fix of co-final-product-277-r4-C1-1's words). THE PAGE IS HELD BY co-final-product-308, WHOSE THIRD PASS IS AT WORK (a path line and a change in its worktree: holders_of.py at 12:19 on 2026-12-08): a line beside a unit at work is the orchestrating session's word. The other way: the hunk goes back to the base (the paragraph rides the rider of ORCH-NNN1, which asks for the sentence anew) and no line is owed.
+co-final-product-277  hunk rewrite/spec/commands/release.md
