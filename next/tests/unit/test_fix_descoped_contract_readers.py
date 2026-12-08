@@ -1827,19 +1827,21 @@ def test_r4_the_rows_mark_check_counts_marks_of_the_packets_own_cycle_alone(
 
 # ------------------------------------------------------- ORCH-1052: the page
 # The page of `vsdd list` says what the doors do (ruling of 01:15 on
-# 2026-12-07, way (A), as its confirmation corrected it): an unknown kind is
-# a usage error (exit 2), and no configuration fault is an error of the
+# 2026-12-07, way (A), as its confirmation corrected it; the condition
+# widened to the code's own by co-final-product-191-C2-1): an unknown kind
+# is a usage error (exit 2), and no configuration fault is an error of the
 # kinds whose statuses read only the store and its records — `list
 # contract`, `list subsystem` and the rest — and a story that carries an
 # `admitted_by` mark is admitted before any wave is read. The in-progress
-# status of a story that the plan's waves place and no `admitted_by` mark
-# admits is another matter: state/admission.py::admissible reaches
-# state/hub.py::wave_closed, whose `_config_or_none` loads
-# .factory/factory.toml, so there `list story` answers a configuration that
-# does not load with the configuration's own error, exit 2. `vsdd status`
-# is the command that names such a configuration, and a configuration that
-# is absent is the dispatcher's refusal for every command that needs an
-# initialised project. Measured on the base 434b7bcb through the real
+# status of a story that no `admitted_by` mark admits is another matter as
+# soon as the cycle's plan holds a wave that its closure does not mark
+# closed, whether or not that wave lists the story:
+# state/admission.py::admissible reaches state/hub.py::wave_closed, whose
+# `_config_or_none` loads .factory/factory.toml, so there `list story`
+# answers a configuration that does not load with the configuration's own
+# error, exit 2. `vsdd status` is the command that names such a
+# configuration, and a configuration that is absent is the dispatcher's
+# refusal for every command that needs an initialised project. Measured on the base 434b7bcb through the real
 # launcher, bin/vsdd, on 2026-12-07: with .factory/factory.toml that is no
 # TOML ('[[[ broken'), and with one that holds an unknown section and no
 # schema key, `vsdd list contract`, `vsdd list subsystem` and
@@ -1860,11 +1862,13 @@ _PAGE_ABSENT_NEEDS_INITIALISED = "as for every command that needs an initialised
 
 
 def _world_unadmitted(tmp_path, name, contracts=(C1,)):
-    """The world of ``_world`` without any admission mark: the stories stand
-    in the plan's open wave and no closure carries `admitted_by`, so the
-    in-progress status of each goes through the admission predicate and the
-    hub's wave read, which loads .factory/factory.toml
-    (state/admission.py::admissible -> state/hub.py::wave_closed)."""
+    """The world of ``_world`` without any admission mark: no closure
+    carries `admitted_by`, so the in-progress status of each story goes
+    through the admission predicate as soon as the cycle's plan holds a
+    wave that its closure does not mark closed — whether or not that wave
+    lists the story — and the hub's wave read loads
+    .factory/factory.toml (state/admission.py::admissible ->
+    state/hub.py::wave_closed)."""
     root = sbp.make(tmp_path / name)
     ns = SimpleNamespace(root=root, cycle=CYCLE)
     for one in contracts:
@@ -1958,6 +1962,82 @@ def test_orch1052_a_story_waiting_in_the_wave_answers_the_configurations_own_err
             code, view, err = _door(root, *argv, as_json=True)
             assert code == 0, (form, argv, view, err)
             assert view == sound_rows[argv][1], (form, argv)  # the sound world's rows
+
+
+def test_orch1052_an_open_wave_that_lists_another_story_still_reads_the_configuration(
+    tmp_path,
+):
+    """The page's wider half (ORCH-1052, co-final-product-191-C2-1): the
+    configuration is read for a story no ``admitted_by`` mark admits as
+    soon as the cycle's plan holds a wave that its closure does not mark
+    closed, whether or not that wave lists the story — so a wave that
+    lists another story only (``S-9.99``, no story file behind it) still
+    puts ``list story`` on the hub's wave read, and the door answers the
+    configuration's own error, exit 2: ``invalid TOML`` for one that is no
+    TOML, ``the schema key is missing (must be 1)`` for one that holds an
+    unknown section and no schema key, while the sound world's own answer
+    is exit 0 with the story ``draft`` — the row measured ``S-9.01  draft
+    Sample story`` on the base 841177c3, 2026-12-08. The break that spares
+    every wave the story is not listed by (row B01 of
+    co_final_product_317_breaks.json) turns the two exit-2 answers exit 0
+    and is red here."""
+    folded = " ".join(
+        design_path("commands/list.md").read_text(encoding="utf-8").split())
+    assert _PAGE_ONLY_THE_STORE_KINDS in folded
+    assert _PAGE_STORY_READS_THE_HUB in folded
+    assert _PAGE_STORY_CONFIG_ERROR in folded
+    root = sbp.make(tmp_path / "cfpa")
+    ns = SimpleNamespace(root=root, cycle=CYCLE)
+    for one in (C1,):
+        rp.write_contract(ns, one)
+    sbp.plan_waves(root, {WAVE: ["S-9.99"]})
+    config = root / ".factory" / "factory.toml"
+    code, out, err = _door(root, "list", "story", as_json=False)
+    assert code == 0, (out, err)  # the sound world's own answer
+    assert STORY in out and "draft" in out, out
+    for form, text, fragment in (
+        ("no TOML", "[[[ broken", "invalid TOML"),
+        ("an unknown section and no schema key", "[stray-section]\nflag = 1\n",
+         "the schema key is missing (must be 1)"),
+    ):
+        config.write_text(text, encoding="utf-8")
+        code, out, err = _door(root, "list", "story", as_json=False)
+        assert code == 2, (form, out, err)
+        assert fragment in out + err, (form, out, err)  # the configuration's own text
+
+
+def test_orch1052_a_closed_wave_that_lists_the_story_spares_the_configuration(
+    tmp_path,
+):
+    """The page's other end (ORCH-1052, co-final-product-191-C2-1): the
+    wave's own closed closure answers the admission predicate's question
+    before the hub's wave read is reached, so a cycle whose only wave is
+    marked closed keeps ``list story`` at exit 0 with the sound world's
+    rows for every configuration that does not load, though the wave lists
+    the story — the configuration is read only while the cycle's plan
+    holds a wave that its closure does not mark closed, whether or not
+    that wave lists the story, and here none is left (measured on the base
+    841177c3, 2026-12-08: the sound row ``S-9.01  ready  Sample story``).
+    The break that drops the closure's ``closed`` check (row B02 of
+    co_final_product_317_breaks.json) sends every configuration to the hub
+    and turns both answers exit 2, red here."""
+    root = sbp.make(tmp_path / "cfpb")
+    ns = SimpleNamespace(root=root, cycle=CYCLE)
+    for one in (C1,):
+        rp.write_contract(ns, one)
+    sbp.plan_waves(root, {WAVE: [STORY]})
+    sbp.wave_closed(root, WAVE)
+    config = root / ".factory" / "factory.toml"
+    sound = _door(root, "list", "story", as_json=False)
+    assert sound[0] == 0, sound  # the sound world's own answer
+    assert STORY in sound[1] and "ready" in sound[1], sound
+    for form, text in (
+        ("no TOML", "[[[ broken"),
+        ("an unknown section and no schema key", "[stray-section]\nflag = 1\n"),
+    ):
+        config.write_text(text, encoding="utf-8")
+        code, out, err = _door(root, "list", "story", as_json=False)
+        assert (code, out, err) == sound, (form, out, err)  # the sound world's rows
 
 
 @pytest.mark.parametrize("form", ["a-5000-digit-integer", "nested-beyond-the-parser"])

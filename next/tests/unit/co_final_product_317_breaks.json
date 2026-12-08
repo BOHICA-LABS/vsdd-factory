@@ -1,0 +1,18 @@
+[
+  {
+    "id": "B01",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/admission.py",
+    "old": "        if _wave_closed(root, cycle, str(name)):\n            continue\n        stories = waves[name]",
+    "new": "        if not (isinstance(waves[name], list) and story in waves[name]):\n            continue\n        if _wave_closed(root, cycle, str(name)):\n            continue\n        stories = waves[name]",
+    "tests": ["tests/unit/test_fix_descoped_contract_readers.py::test_orch1052_an_open_wave_that_lists_another_story_still_reads_the_configuration"],
+    "why": "admissible consults _wave_closed — and so state/hub.py::wave_closed, which loads .factory/factory.toml — for a wave its closure does not mark closed whether or not that wave lists the story; sparing every wave the story is not listed by leaves the open-but-foreign wave (W-01 holding S-9.99) unread, and list story answers the broken configurations exit 0 instead of the configuration's own error, exit 2."
+  },
+  {
+    "id": "B02",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/admission.py",
+    "old": "    if closure is not None and closure.get(\"state\") == \"closed\":\n        return True\n    from . import hub as SH",
+    "new": "    from . import hub as SH",
+    "tests": ["tests/unit/test_fix_descoped_contract_readers.py::test_orch1052_a_closed_wave_that_lists_the_story_spares_the_configuration"],
+    "why": "the wave closure's own closed mark answers _wave_closed without the hub's read; dropping it sends every wave to state/hub.py::wave_closed, so the closed wave that lists the story (W-01 holding S-9.01) loads .factory/factory.toml and list story answers the broken configurations exit 2 instead of the sound world's rows."
+  }
+]

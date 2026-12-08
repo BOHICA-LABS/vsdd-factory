@@ -1,0 +1,8 @@
+[
+  {
+    "id": "co-final-product-317-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "Docstring only, as the finding proposes. In next/tests/unit/test_fix_descoped_contract_readers.py, in the docstring of test_orch1052_a_closed_wave_that_lists_the_story_spares_the_configuration (lines 2017-2019 on this worktree), the clause that repeated the narrow condition the round took out of the ORCH-1052 comment block — 'the configuration fault belongs to the story the plan's open wave still waits for, not to this one' — is replaced by the page's condition: 'the configuration is read only while the cycle's plan holds a wave that its closure does not mark closed, whether or not that wave lists the story, and here none is left'. No assertion moved, no product line moved, and rows B01 and B02 of next/tests/unit/co_final_product_317_breaks.json stand as they are. The world's own assertions already pin the behaviour the corrected text describes (exit 0 with the sound world's rows 'S-9.01  ready  Sample story' for both broken configurations once W-01 is closed); the test file was re-run whole through the queue and stayed green.",
+    "where": "next/tests/unit/test_fix_descoped_contract_readers.py::test_orch1052_a_closed_wave_that_lists_the_story_spares_the_configuration (docstring)"
+  }
+]

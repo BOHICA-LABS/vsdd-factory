@@ -1,0 +1,12 @@
+[
+  {
+    "id": "co-final-product-317-C1-1",
+    "origin": "co-final-product-317, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_fix_descoped_contract_readers.py",
+    "problem": "Caused by this round's fix. The docstring of the new world (b), test_orch1052_a_closed_wave_that_lists_the_story_spares_the_configuration (lines 2017-2018 on the mark 0cbb72d0), says 'the configuration fault belongs to the story the plan's open wave still waits for, not to this one'. That repeats the narrow condition co-final-spec-22-C1-2 took out of this file's ORCH-1052 comment block. The page (rewrite/spec/commands/list.md, read through design_path) and the code (state/admission.py::admissible -> _wave_closed -> state/hub.py::wave_closed -> _config_or_none) read the configuration for any story that no admitted_by mark admits once the cycle's plan holds a wave that its closure does not mark closed, whether or not that wave lists the story. The confirmer measured this through cli/dispatch.main on the worktree: plan_waves {W-01: [S-9.01], W-02: [S-9.99]} with W-01 marked closed gives 'list story' sound exit 0 'S-9.01  ready  Sample story', '[[[ broken' exit 2 'invalid TOML', '[stray-section]' exit 2 'the schema key is missing (must be 1)'. So the fault also reaches a story that no open wave waits for. Only the text is wrong; every assertion holds.",
+    "proposed_resolution": "In next/tests/unit/test_fix_descoped_contract_readers.py, in the docstring of test_orch1052_a_closed_wave_that_lists_the_story_spares_the_configuration, replace the clause '— the configuration fault belongs to the story the plan's open wave still waits for, not to this one' with '— the configuration is read only while the cycle's plan holds a wave that its closure does not mark closed, whether or not that wave lists the story, and here none is left'. Docstring only: no assertion and no product line moves, and rows B01 and B02 of next/tests/unit/co_final_product_317_breaks.json stay as they are.",
+    "packages": ["S1"],
+    "on_slice_path": false
+  }
+]
