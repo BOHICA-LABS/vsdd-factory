@@ -1018,21 +1018,114 @@ def test_a_joined_amp_shape_inside_a_declined_span_keeps_its_guard(project):
                 assert asked == twinned, (joined, agent, asked, twinned)
 
 
+@pytest.mark.xfail(strict=True, reason="ORCH-1096")
 def test_the_price_of_the_ahead_token_reading_is_named(project):
-    """ORCH-1096's class, the price of the fourth pass's ahead-token
-    reading: the `&` of `cd X & >/dev/null; CMD` is a real background
-    operator beside a spaced redirection — dash and bash run the cd in a
-    child and the write stands at the list's own place, allowed — while
-    the reading takes the base's hop, and the base refused the write.
-    Pinned here as the base's own answer, refused
-    `write-scopes/shell_state_write`, measured red on the fourth pass's
-    tree (allowed there) and green once the reading stands: a cell that
-    goes back to the base's refusal, never one of the forbidden kind."""
-    for agent in (MAIN, IMPLEMENTER, HOLDOUT_EVALUATOR, SCENARIO_REVIEWER,
-                  "vsdd-factory:adversary"):
+    """ORCH-1096's class, the price of the ahead-token reading, brought
+    level by co-final-product-108-r4-C2-1 (the reading kept to an interior
+    read from rejoined words). The declined-span frame is such an interior:
+    the pairs are gone from its text, `& >` cannot be told apart from `&>`,
+    and the reading takes the base's hop — the two readers of the holdout
+    are waved through to the source — while in dash and zsh the `&` there
+    is a real background operator, the cd runs in a child, and the read
+    stands at the list's own place, refused `read-walls/class_denied` as a
+    plain backgrounded cd's is. Asserted here as that refusal; the round
+    that settles the hop of a move that does not run in that shell sees an
+    XPASS and drops the marker. (The top-level form the test pinned before
+    — the base's false refusal `write-scopes/shell_state_write` of `cd
+    .factory & >/dev/null; echo x > factory.toml` — answers the base's
+    allowance since this round, and is pinned beside its twins in
+    test_a_real_background_amp_with_a_spaced_redirect_answers_as_the_base.)"""
+    framed = 'echo "$(echo "(" )" ; {0} ; echo "$(echo ")" )"'.format(
+        "cd /tmp & >/dev/null; cat src/lib.rs")
+    for agent in (HOLDOUT_EVALUATOR, SCENARIO_REVIEWER):
+        asked = _ask(project, framed, agent)
+        assert asked == [10, "read-walls/class_denied"], (agent, asked)
+
+
+def test_a_real_background_amp_with_a_spaced_redirect_answers_as_the_base(
+        project):
+    """co-final-product-108-r4-C2-1: a real background `&` with a spaced
+    `>`-family redirect behind it — after a blank, a tab, an empty word or
+    a continuation, with `>`, `>>` and `>|` — is a background operator at
+    every placement the raw text's pairs still reach: the top level, a
+    subshell, a substitution, a brace group and a shell string. Each form
+    answers as `cd /tmp & CMD` does, the base's own answer: the source read
+    stands at the list's own place, `read-walls/class_denied` for the two
+    readers of the holdout, and the state write at the list's own place is
+    the plain form's allowance. Red first on this round's base a822e17b:
+    there every cell answered AAAAA where its twin answers AARRA (the hop
+    taken), and the state form was refused `write-scopes/shell_state_write`
+    for all five callers where its twin passes."""
+    five = (MAIN, IMPLEMENTER, HOLDOUT_EVALUATOR, SCENARIO_REVIEWER,
+            "vsdd-factory:adversary")
+    forms_and_twins = (
+        ("cd /tmp & >/dev/null; cat src/lib.rs",
+         "cd /tmp & cat src/lib.rs"),
+        ("cd /tmp & >>/dev/null; cat src/lib.rs",
+         "cd /tmp & cat src/lib.rs"),
+        ("cd /tmp & >|/dev/null; cat src/lib.rs",
+         "cd /tmp & cat src/lib.rs"),
+        ("cd /tmp &\t>/dev/null; cat src/lib.rs",
+         "cd /tmp & cat src/lib.rs"),
+        ("cd /tmp & '' >/dev/null; cat src/lib.rs",
+         "cd /tmp & cat src/lib.rs"),
+        ("cd /tmp & \\\n  >/dev/null; cat src/lib.rs",
+         "cd /tmp & cat src/lib.rs"),
+        ("cd /tmp & >/dev/null; echo x > src/lib.rs",
+         "cd /tmp & echo x > src/lib.rs"),
+        ("cd .factory & >/dev/null; echo x > factory.toml",
+         "cd .factory & echo x > factory.toml"),
+        ("( cd /tmp & >/dev/null; cat src/lib.rs )",
+         "( cd /tmp & cat src/lib.rs )"),
+        ("echo $(cd /tmp & >/dev/null; cat src/lib.rs)",
+         "echo $(cd /tmp & cat src/lib.rs)"),
+        ("{ cd /tmp & >/dev/null; cat src/lib.rs; }",
+         "{ cd /tmp & cat src/lib.rs; }"),
+        ("bash -c 'cd /tmp & >/dev/null; cat src/lib.rs'",
+         "bash -c 'cd /tmp & cat src/lib.rs'"),
+    )
+    for form, twin in forms_and_twins:
+        for agent in five:
+            expected = _ask(project, twin, agent)
+            asked = _ask(project, form, agent)
+            assert asked == expected, (form, agent, asked, expected)
+    for agent in (HOLDOUT_EVALUATOR, SCENARIO_REVIEWER):
+        asked = _ask(project, "cd /tmp & >/dev/null; cat src/lib.rs", agent)
+        assert asked == [10, "read-walls/class_denied"], (agent, asked)
+    for agent in five:
         asked = _ask(project, "cd .factory & >/dev/null; echo x > factory.toml",
                      agent)
-        assert asked == [10, "write-scopes/shell_state_write"], (agent, asked)
+        assert asked == [0, ""], (agent, asked)
+
+
+def test_a_word_s_own_substitution_in_a_declined_frame_answers_as_its_twin(
+        project):
+    """co-final-product-279-C1-2: below a rejoined interior, the
+    ahead-token reading rides only the interior a subshell's own commands
+    are read from (::_inner_command), never the word's own `$(...)` span a
+    segment of that interior runs: there the text is typed — the pairs and
+    blanks stand — and a real background `&` with a spaced redirect behind
+    it answers as the plain backgrounded twin. Red on this round's first
+    mark, where the flag reached ::_build_segment and ::_with_config_values
+    and both forms inside the declined frame answered as the rejoined
+    interior's own."""
+    five = (MAIN, IMPLEMENTER, HOLDOUT_EVALUATOR, SCENARIO_REVIEWER,
+            "vsdd-factory:adversary")
+    frame = 'echo "$(echo "(" )" ; {0} ; echo "$(echo ")" )"'
+    for agent in (HOLDOUT_EVALUATOR, SCENARIO_REVIEWER):
+        asked = _ask(project, frame.format(
+            "echo $(cd /tmp & >/dev/null; cat src/lib.rs)"), agent)
+        twinned = _ask(project, frame.format(
+            "echo $(cd /tmp & cat src/lib.rs)"), agent)
+        assert asked == twinned, (agent, asked, twinned)
+        assert asked == [10, "read-walls/class_denied"], (agent, asked)
+    for agent in five:
+        asked = _ask(project, frame.format(
+            "echo $(cd .factory & >/dev/null; echo x > factory.toml)"), agent)
+        twinned = _ask(project, frame.format(
+            "echo $(cd .factory & echo x > factory.toml)"), agent)
+        assert asked == twinned, (agent, asked, twinned)
+        assert asked == [0, ""], (agent, asked)
 
 
 def test_a_joined_amp_before_a_subshell_takes_the_base_s_hop(project):

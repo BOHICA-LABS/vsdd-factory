@@ -321,6 +321,15 @@ def _lex(text: str, starts: list[int] | None = None,
         if char in " \t":
             index += 1
             continue
+        if char == "\\" and text[index + 1 : index + 2] == "\n":
+            # A line continuation where no word has begun — between words, at
+            # a command's start, behind an operator or behind a line feed:
+            # the pair is skipped like a blank, and whatever blanks or tabs
+            # follow it end no word, so no empty word stands before the
+            # command behind it and the command is read exactly as its
+            # one-line twin (co-final-product-108-r4-C1-3).
+            index += 2
+            continue
         if char == "\n":
             tokens.append(("op", "\n"))
             index += 1
@@ -1069,7 +1078,8 @@ def _heredoc_end(text: str, after: int, delimiter: str) -> int:
 # --- assembly ------------------------------------------------------------------
 
 
-def parse(text: str, cwd: str, _depth: int = 0, _base: bool = False) -> Command:
+def parse(text: str, cwd: str, _depth: int = 0, _base: bool = False,
+          _joined: bool = False) -> Command:
     """Split one command; never raises. An internal fault degrades to one
     opaque segment carrying the whole text.
 
@@ -1080,10 +1090,16 @@ def parse(text: str, cwd: str, _depth: int = 0, _base: bool = False) -> Command:
     carrier whose interior is the second reading (:func:`_united`). A
     reading made for an interior (depth over 0, or the base keyword itself)
     stays in the mode of the reading that asked for it: the union is made
-    here and nowhere else."""
+    here and nowhere else. ``_joined`` marks the text as an interior the
+    reader handed on as rejoined words, the backslash-and-line-feed pairs
+    gone from it: there a `&` before a spaced `>`-family redirect cannot be
+    told apart from the joined spelling, and the ahead-token reading of the
+    joined `&` counts (co-final-product-108-r4-C2-1)."""
     if _depth == 0 and not _base:
         return _united(text, cwd)
     try:
+        if _joined:
+            return _parse_read(text, cwd, _depth, _base, True)
         return _parse(text, cwd, _depth, _base)
     except Exception:
         return _fault(text, cwd)
@@ -1199,6 +1215,18 @@ def walk(segments):
 
 def _parse(text: str, cwd: str, _depth: int = 0,
            _base: bool = False) -> Command:
+    """The four-argument reading: the door :func:`_reading` and
+    :func:`_united` call, and the shape a test's stand-in of the reader
+    keeps (test_fix_shell_interior_quoting). The flag stays off — the text
+    here is as typed, the backslash-and-line-feed pairs in it, so a `&`
+    before a spaced `>`-family redirect is told apart from the joined
+    spelling; only an interior handed on as rejoined words reads through
+    :func:`_parse_read` (co-final-product-108-r4-C2-1)."""
+    return _parse_read(text, cwd, _depth, _base, False)
+
+
+def _parse_read(text: str, cwd: str, _depth: int, _base: bool,
+                _joined: bool) -> Command:
     cleaned, bodies = _cut_heredocs(text)
     starts: list[int] = []
     declined: list[tuple[int, int]] = []
@@ -1307,16 +1335,21 @@ def _parse(text: str, cwd: str, _depth: int = 0,
                 # The raw text holds what the tokens do not: the pairs a
                 # continuation is spelled with. Joined is the `&` where the
                 # pairs alone stand between it and a `&` or `>` behind it —
-                # read off the raw text — where the token stream shows a
+                # read off the raw text — and where the token stream shows a
                 # redirect op or another `&` before it with no word of text
                 # between (`hugged`: every `&` a paired neighbour precedes,
                 # and every `&` of a rejoined interior the pairs are
-                # already gone from), and where a `>`-family redirect op
-                # follows it with no word of text between (`& >/dev/null`
-                # rejoined; ORCH-1313). A `&` any of these describe is no
-                # background operator: dash and bash read `&&`, `&>`, `>&`,
-                # `2>&1` or `<&-` there and run the move in the shell
-                # itself.
+                # already gone from). A `&` any of these describe is no
+                # background operator: dash and bash take the pairs out and
+                # read `&&`, `&>`, `>&`, `2>&1` or `<&-` there and run the
+                # move in the shell itself. A `>`-family redirect op behind
+                # a blank, a tab or an empty word is no joined spelling
+                # there: with the pairs still in the text, the blank decides,
+                # and dash and bash run the `&`'s move in a child
+                # (co-final-product-108-r4-C2-1). Only where the text is an
+                # interior the reader handed on as rejoined words are the
+                # pairs gone from it and `& >` cannot be told apart from
+                # `&>`: the ahead token decides, empty words included.
                 ahead = starts[number] + 1
                 while cleaned[ahead:ahead + 2] == "\\\n":
                     ahead += 2
@@ -1325,14 +1358,12 @@ def _parse(text: str, cwd: str, _depth: int = 0,
                 followed = ""
                 for later in tokens[number + 1:]:
                     if later[0] == "word":
-                        if later[1].text == "":
-                            continue  # an emptied redirect target hides nothing
                         break
                     followed = later[1]
                     break
                 amp_pending = cleaned[ahead:ahead + 1] in ("&", ">") \
                     or hugged \
-                    or followed in (">", ">>", ">|")
+                    or (_joined and followed in (">", ">>", ">|"))
             last_was_op = True
             prev_op = value
             joiner = "\n" if value == "\n" else value
@@ -1396,20 +1427,24 @@ def _parse(text: str, cwd: str, _depth: int = 0,
                 # the base read it — no as-typed slice, no declined spans
                 # (fix-shell-interior-quoting-r3).
                 as_typed = inner_text
+                rejoined = True
             else:
                 as_typed = typed.get(position, inner_text)
                 if held:
                     as_typed = f"{as_typed} {held}" if as_typed else held
+                rejoined = False
                 if position in joined:
                     # The base's rejoined interior (inner_text carries the
                     # here-document bodies it consumed) — the as-typed slice
                     # would lose the commands of the word the base's reading
                     # took apart (fix-shell-interior-quoting-r2-C1-1).
                     as_typed = inner_text
+                    rejoined = True
             segments.append(
                 Segment(inner_text, joiner, (), "", (), (),
                         "" if moves else where_now, True,
-                        _inner_command(as_typed, where_now, _depth, _base))
+                        _inner_command(as_typed, where_now, _depth, _base,
+                                       _joined or rejoined))
             )
             fed = inner_text
             continue
@@ -1422,9 +1457,15 @@ def _parse(text: str, cwd: str, _depth: int = 0,
         # place the parse began at (ORCH-1097): the group's first command
         # keeps the unplaced reading. A move the list never applied — a cd
         # the `&` sent to the background — leaves the place standing.
+        # The segment's own substitutions, assignment values and redirect
+        # targets are typed text — the pairs and blanks stand in them — so
+        # the flag stops here and they read with it off
+        # (co-final-product-279-C1-2): only a subshell's own commands, the
+        # ::_inner_command branch above, ride the rejoined reading.
         segment, hop, held = _build_segment(joiner, group, where_now, pending, fed,
                                             _depth, _base, function_body,
-                                            where_now != where_start)
+                                            where_now != where_start,
+                                            False)
         # D10: a `cd` — and the directory-stack builtins with it — that is an
         # element of a pipeline moves no later segment when another element
         # follows it, and leaves the directory unknown when it is the last
@@ -1441,12 +1482,18 @@ def _parse(text: str, cwd: str, _depth: int = 0,
                 # place stands. The grouping loop records the joined `&` —
                 # the pairs alone between it and a `&` or `>` behind it, a
                 # redirect op or `&` before it with no word of text between,
-                # a `>`-family op after it with no word of text between —
-                # because dash and bash read `&&`, `&>`, `>&`, `2>&1` or
-                # `<&-` there, run the move in the shell itself, and the
-                # hop is taken as any move's (ORCH-1313).
+                # and, in an interior read from rejoined words only, a
+                # `>`-family op after it with no word of text between (there
+                # the pairs are gone from the text and `& >` cannot be told
+                # apart from `&>`; with a blank between, dash and bash run
+                # the move in a child) — because dash and bash read `&&`,
+                # `&>`, `>&`, `2>&1` or `<&-` there, run the move in the
+                # shell itself, and the hop is taken as any move's
+                # (ORCH-1313).
                 hop = None
-        segments.append(_with_config_values(segment, _depth, _base))
+        # A configuration key's value is typed text too: the flag stops
+        # here, as it stops at ::_build_segment (co-final-product-279-C1-2).
+        segments.append(_with_config_values(segment, _depth, _base, False))
         if hop is not None:
             where_now = hop
         fed = " ".join(segment.args)
@@ -1457,15 +1504,19 @@ def _parse(text: str, cwd: str, _depth: int = 0,
 
 
 def _inner_command(text: str, where: str, depth: int,
-                   _base: bool = False) -> tuple[Segment, ...] | None:
+                   _base: bool = False,
+                   _joined: bool = False) -> tuple[Segment, ...] | None:
     """The segments ``text`` runs, read as commands of their own at ``where``,
     or ``None`` when the depth is spent or something inside was not read
     (decision D2). An inner segment opaque with no ``inner`` of its own — its
     only opacity a here-document read by a program that is no shell
-    excepted — leaves the whole unread."""
+    excepted — leaves the whole unread. ``_joined`` rides beside ``text``
+    when it is an interior read from rejoined words, the
+    backslash-and-line-feed pairs gone from it
+    (co-final-product-108-r4-C2-1)."""
     if depth + 1 > INNER_DEPTH:
         return None
-    command = parse(text, where, depth + 1, _base)
+    command = parse(text, where, depth + 1, _base, _joined)
     for sub in command.segments:
         if sub.opaque and sub.inner is None and not _data_heredoc_only(sub) \
                 and depth + 1 < INNER_DEPTH:
@@ -1508,7 +1559,8 @@ def _moves_are_literal(segments) -> bool:
 
 
 def _with_config_values(segment: "Segment", depth: int,
-                        _base: bool = False) -> "Segment":
+                        _base: bool = False,
+                        _joined: bool = False) -> "Segment":
     """The segment with each command-running configuration key's value
     parsed into its ``inner`` (the finding WR-rules-bash-5): the value is
     what git runs on the call's behalf, so every rule's walk judges it, the
@@ -1530,7 +1582,7 @@ def _with_config_values(segment: "Segment", depth: int,
             return segment
         extras: list[Segment] = []
         for text in values:
-            command = parse(text, segment.where, depth + 1, _base)
+            command = parse(text, segment.where, depth + 1, _base, _joined)
             extras.extend(command.segments)
         if not extras:
             return segment
@@ -1618,6 +1670,7 @@ def _build_segment(joiner: str, tokens: list[object], where: str,
                    depth: int = 0, _base: bool = False,
                    function_body: bool = False,
                    group_after_move: bool = False,
+                   _joined: bool = False,
                    ) -> tuple[Segment, str | None, str]:
     """Assignments, program, arguments and redirects of one simple command.
     Leading reserved words (``then``, ``!``) are stripped, so a compound
@@ -1786,7 +1839,7 @@ def _build_segment(joiner: str, tokens: list[object], where: str,
             opaque=opaque,
             inner=_own_inner(program, args, assignments, redirects, held,
                              where, depth, joiner, header, body_group,
-                             wrapper_unread, unquoted, _base),
+                             wrapper_unread, unquoted, _base, _joined),
             # A brace group's first command alone (never a function body's,
             # never a for header's, never one opaque of its own) marks the
             # interior that holds it readable (ORCH-946, part (a)).
@@ -1801,7 +1854,7 @@ def _build_segment(joiner: str, tokens: list[object], where: str,
 
 def _own_inner(program, args, assignments, redirects, held, where, depth,
                joiner, header, body_group, wrapper_unread, unquoted_held="",
-               _base: bool = False):
+               _base: bool = False, _joined: bool = False):
     """What the segment runs inside itself (decision D2), or ``None``: the
     ``$(...)`` and backtick spans of its words, assignment values and
     redirect targets, and a shell interpreter's command string or
@@ -1847,7 +1900,7 @@ def _own_inner(program, args, assignments, redirects, held, where, depth,
         return None
     collected: list[Segment] = []
     for at, text in enumerate(texts):
-        command = parse(text, where, depth + 1, _base)
+        command = parse(text, where, depth + 1, _base, _joined)
         for sub in command.segments:
             if sub.opaque and sub.inner is None and not _data_heredoc_only(sub) \
                     and not (at == shell_at and sub.compound

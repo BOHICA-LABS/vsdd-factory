@@ -70,7 +70,7 @@
   {
     "id": "cfp108-g-backgrounded-cd",
     "file": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py",
-    "old": "            elif following == \"&\" and position + 1 not in joined_amps:\n                # A cd that a real `&` backgrounds runs in a subshell of its\n                # own and moves no later segment (ORCH-1095): the list's\n                # place stands. The grouping loop records the joined `&` —\n                # the pairs alone between it and a `&` or `>` behind it, a\n                # redirect op or `&` before it with no word of text between,\n                # a `>`-family op after it with no word of text between —\n                # because dash and bash read `&&`, `&>`, `>&`, `2>&1` or\n                # `<&-` there, run the move in the shell itself, and the\n                # hop is taken as any move's (ORCH-1313).\n                hop = None",
+    "old": "            elif following == \"&\" and position + 1 not in joined_amps:\n                # A cd that a real `&` backgrounds runs in a subshell of its\n                # own and moves no later segment (ORCH-1095): the list's\n                # place stands. The grouping loop records the joined `&` —\n                # the pairs alone between it and a `&` or `>` behind it, a\n                # redirect op or `&` before it with no word of text between,\n                # and, in an interior read from rejoined words only, a\n                # `>`-family op after it with no word of text between (there\n                # the pairs are gone from the text and `& >` cannot be told\n                # apart from `&>`; with a blank between, dash and bash run\n                # the move in a child) — because dash and bash read `&&`,\n                # `&>`, `>&`, `2>&1` or `<&-` there, run the move in the\n                # shell itself, and the hop is taken as any move's\n                # (ORCH-1313).\n                hop = None",
     "new": "            elif joiner == \"no-such-joiner\":\n                hop = None",
     "tests": [
       "tests/unit/test_co_final_product_108_round.py::test_a_backgrounded_cd_moves_no_later_segment",
@@ -83,7 +83,7 @@
   {
     "id": "cfp108-h-pending-operator",
     "file": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py",
-    "old": "            elif value == \"\\n\" and joiner in (\"&&\", \"||\", \"|\", \"&\"):\n                if joiner == \"|\":\n                    fed_across = True\n                # POSIX continues a pipeline and an and-or list across a line\n                # feed: the operator the line feed follows stays the joiner,\n                # so the shell after the newline is read as the same list's\n                # next command (co-final-product-108-C1-1, -C2-1).\n                continue\n            amp_pending = False\n            if value == \"&\":\n                # The raw text holds what the tokens do not: the pairs a\n                # continuation is spelled with. Joined is the `&` where the\n                # pairs alone stand between it and a `&` or `>` behind it —\n                # read off the raw text — where the token stream shows a\n                # redirect op or another `&` before it with no word of text\n                # between (`hugged`: every `&` a paired neighbour precedes,\n                # and every `&` of a rejoined interior the pairs are\n                # already gone from), and where a `>`-family redirect op\n                # follows it with no word of text between (`& >/dev/null`\n                # rejoined; ORCH-1313). A `&` any of these describe is no\n                # background operator: dash and bash read `&&`, `&>`, `>&`,\n                # `2>&1` or `<&-` there and run the move in the shell\n                # itself.\n                ahead = starts[number] + 1\n                while cleaned[ahead:ahead + 2] == \"\\\\\\n\":\n                    ahead += 2\n                hugged = last_was_op and prev_op not in (\n                    \";\", \"&&\", \"||\", \"|\", \"\\n\", \"(\", \")\")\n                followed = \"\"\n                for later in tokens[number + 1:]:\n                    if later[0] == \"word\":\n                        if later[1].text == \"\":\n                            continue  # an emptied redirect target hides nothing\n                        break\n                    followed = later[1]\n                    break\n                amp_pending = cleaned[ahead:ahead + 1] in (\"&\", \">\") \\\n                    or hugged \\\n                    or followed in (\">\", \">>\", \">|\")\n            last_was_op = True\n            prev_op = value\n            joiner = \"\\n\" if value == \"\\n\" else value\n            fed_across = False\n            continue",
+    "old": "            elif value == \"\\n\" and joiner in (\"&&\", \"||\", \"|\", \"&\"):\n                if joiner == \"|\":\n                    fed_across = True\n                # POSIX continues a pipeline and an and-or list across a line\n                # feed: the operator the line feed follows stays the joiner,\n                # so the shell after the newline is read as the same list's\n                # next command (co-final-product-108-C1-1, -C2-1).\n                continue\n            amp_pending = False\n            if value == \"&\":\n                # The raw text holds what the tokens do not: the pairs a\n                # continuation is spelled with. Joined is the `&` where the\n                # pairs alone stand between it and a `&` or `>` behind it —\n                # read off the raw text — and where the token stream shows a\n                # redirect op or another `&` before it with no word of text\n                # between (`hugged`: every `&` a paired neighbour precedes,\n                # and every `&` of a rejoined interior the pairs are\n                # already gone from). A `&` any of these describe is no\n                # background operator: dash and bash take the pairs out and\n                # read `&&`, `&>`, `>&`, `2>&1` or `<&-` there and run the\n                # move in the shell itself. A `>`-family redirect op behind\n                # a blank, a tab or an empty word is no joined spelling\n                # there: with the pairs still in the text, the blank decides,\n                # and dash and bash run the `&`'s move in a child\n                # (co-final-product-108-r4-C2-1). Only where the text is an\n                # interior the reader handed on as rejoined words are the\n                # pairs gone from it and `& >` cannot be told apart from\n                # `&>`: the ahead token decides, empty words included.\n                ahead = starts[number] + 1\n                while cleaned[ahead:ahead + 2] == \"\\\\\\n\":\n                    ahead += 2\n                hugged = last_was_op and prev_op not in (\n                    \";\", \"&&\", \"||\", \"|\", \"\\n\", \"(\", \")\")\n                followed = \"\"\n                for later in tokens[number + 1:]:\n                    if later[0] == \"word\":\n                        break\n                    followed = later[1]\n                    break\n                amp_pending = cleaned[ahead:ahead + 1] in (\"&\", \">\") \\\n                    or hugged \\\n                    or (_joined and followed in (\">\", \">>\", \">|\"))\n            last_was_op = True\n            prev_op = value\n            joiner = \"\\n\" if value == \"\\n\" else value\n            fed_across = False\n            continue",
     "new": "            joiner = \"\\n\" if value == \"\\n\" else value\n            continue",
     "tests": [
       "tests/unit/test_co_final_product_108_round.py::test_the_pending_operator_holds_across_a_line_feed",
@@ -96,7 +96,7 @@
   {
     "id": "cfp108-i-backgrounded-cd-places-nothing",
     "file": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py",
-    "old": "            elif following == \"&\" and position + 1 not in joined_amps:\n                # A cd that a real `&` backgrounds runs in a subshell of its\n                # own and moves no later segment (ORCH-1095): the list's\n                # place stands. The grouping loop records the joined `&` —\n                # the pairs alone between it and a `&` or `>` behind it, a\n                # redirect op or `&` before it with no word of text between,\n                # a `>`-family op after it with no word of text between —\n                # because dash and bash read `&&`, `&>`, `>&`, `2>&1` or\n                # `<&-` there, run the move in the shell itself, and the\n                # hop is taken as any move's (ORCH-1313).\n                hop = None",
+    "old": "            elif following == \"&\" and position + 1 not in joined_amps:\n                # A cd that a real `&` backgrounds runs in a subshell of its\n                # own and moves no later segment (ORCH-1095): the list's\n                # place stands. The grouping loop records the joined `&` —\n                # the pairs alone between it and a `&` or `>` behind it, a\n                # redirect op or `&` before it with no word of text between,\n                # and, in an interior read from rejoined words only, a\n                # `>`-family op after it with no word of text between (there\n                # the pairs are gone from the text and `& >` cannot be told\n                # apart from `&>`; with a blank between, dash and bash run\n                # the move in a child) — because dash and bash read `&&`,\n                # `&>`, `>&`, `2>&1` or `<&-` there, run the move in the\n                # shell itself, and the hop is taken as any move's\n                # (ORCH-1313).\n                hop = None",
     "new": "            elif following == \"&\":\n                # A cd that `&` backgrounds runs in a subshell of its own and\n                # moves no later segment (co-final-product-108-C1-1): the\n                # directory is unknown, as after a pipeline's last element.\n                hop = \"\"",
     "tests": [
       "tests/unit/test_co_final_product_108_round.py::test_the_write_behind_a_backgrounded_cd_is_refused",
@@ -185,8 +185,8 @@
   {
     "id": "cfp108-q-call-needs-a-known-target",
     "file": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py",
-    "old": "                                            where_now != where_start)",
-    "new": "                                            where_now != where_start\n                                            and where_now != \"\")",
+    "old": "                                            where_now != where_start,",
+    "new": "                                            where_now != where_start and where_now != \"\",",
     "tests": [
       "tests/unit/test_co_final_product_108_round.py::test_a_group_string_behind_a_move_stays_refused",
       "tests/hooks/test_shell.py::test_a_group_in_a_shell_string_is_entered"
@@ -220,7 +220,7 @@
   {
     "id": "cfp108-t-joined-amp-takes-the-hop",
     "file": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py",
-    "old": "            elif following == \"&\" and position + 1 not in joined_amps:\n                # A cd that a real `&` backgrounds runs in a subshell of its\n                # own and moves no later segment (ORCH-1095): the list's\n                # place stands. The grouping loop records the joined `&` —\n                # the pairs alone between it and a `&` or `>` behind it, a\n                # redirect op or `&` before it with no word of text between,\n                # a `>`-family op after it with no word of text between —\n                # because dash and bash read `&&`, `&>`, `>&`, `2>&1` or\n                # `<&-` there, run the move in the shell itself, and the\n                # hop is taken as any move's (ORCH-1313).\n                hop = None",
+    "old": "            elif following == \"&\" and position + 1 not in joined_amps:\n                # A cd that a real `&` backgrounds runs in a subshell of its\n                # own and moves no later segment (ORCH-1095): the list's\n                # place stands. The grouping loop records the joined `&` —\n                # the pairs alone between it and a `&` or `>` behind it, a\n                # redirect op or `&` before it with no word of text between,\n                # and, in an interior read from rejoined words only, a\n                # `>`-family op after it with no word of text between (there\n                # the pairs are gone from the text and `& >` cannot be told\n                # apart from `&>`; with a blank between, dash and bash run\n                # the move in a child) — because dash and bash read `&&`,\n                # `&>`, `>&`, `2>&1` or `<&-` there, run the move in the\n                # shell itself, and the hop is taken as any move's\n                # (ORCH-1313).\n                hop = None",
     "new": "            elif following == \"&\":\n                # A cd that `&` backgrounds runs in a subshell of its own and\n                # moves no later segment (ORCH-1095): the list's place\n                # stands, as a pipeline's element that another follows.\n                hop = None",
     "tests": [
       "tests/unit/test_co_final_product_108_round.py::test_a_continuation_joined_amp_takes_the_base_s_hop",
@@ -231,7 +231,7 @@
   {
     "id": "cfp108-u-joined-amp-ahead-redirection",
     "file": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py",
-    "old": "                followed = \"\"\n                for later in tokens[number + 1:]:\n                    if later[0] == \"word\":\n                        if later[1].text == \"\":\n                            continue  # an emptied redirect target hides nothing\n                        break\n                    followed = later[1]\n                    break\n                amp_pending = cleaned[ahead:ahead + 1] in (\"&\", \">\") \\\n                    or hugged \\\n                    or followed in (\">\", \">>\", \">|\")",
+    "old": "                followed = \"\"\n                for later in tokens[number + 1:]:\n                    if later[0] == \"word\":\n                        break\n                    followed = later[1]\n                    break\n                amp_pending = cleaned[ahead:ahead + 1] in (\"&\", \">\") \\\n                    or hugged \\\n                    or (_joined and followed in (\">\", \">>\", \">|\"))",
     "new": "                amp_pending = cleaned[ahead:ahead + 1] in (\"&\", \">\") \\\n                    or hugged",
     "tests": [
       "tests/unit/test_co_final_product_108_round.py::test_an_amp_joined_inside_a_declined_span_answers_as_its_twin",
@@ -243,8 +243,8 @@
   {
     "id": "cfp108-v-joined-amp-hugged",
     "file": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py",
-    "old": "                amp_pending = cleaned[ahead:ahead + 1] in (\"&\", \">\") \\\n                    or hugged \\\n                    or followed in (\">\", \">>\", \">|\")",
-    "new": "                amp_pending = cleaned[ahead:ahead + 1] in (\"&\", \">\") \\\n                    or followed in (\">\", \">>\", \">|\")",
+    "old": "                amp_pending = cleaned[ahead:ahead + 1] in (\"&\", \">\") \\\n                    or hugged \\\n                    or (_joined and followed in (\">\", \">>\", \">|\"))",
+    "new": "                amp_pending = cleaned[ahead:ahead + 1] in (\"&\", \">\") \\\n                    or (_joined and followed in (\">\", \">>\", \">|\"))",
     "tests": [
       "tests/unit/test_co_final_product_108_round.py::test_a_joined_amp_shape_inside_a_declined_span_keeps_its_guard",
       "tests/hooks/test_shell.py::test_an_amp_joined_by_continuations_takes_the_move_s_hop",
@@ -272,5 +272,25 @@
       "tests/unit/test_co_final_product_108_round.py::test_a_joined_amp_before_a_subshell_takes_the_base_s_hop"
     ],
     "why": "without the record at the `(` a joined `&` before a subshell drops the hop, the subshell's interior is read at the list's own place, and the state write passes where the twin `cd X && (... )` is refused"
+  },
+  {
+    "id": "cfp108-y-ahead-reading-at-every-depth",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py",
+    "old": "                amp_pending = cleaned[ahead:ahead + 1] in (\"&\", \">\") \\\n                    or hugged \\\n                    or (_joined and followed in (\">\", \">>\", \">|\"))",
+    "new": "                amp_pending = cleaned[ahead:ahead + 1] in (\"&\", \">\") \\\n                    or hugged \\\n                    or followed in (\">\", \">>\", \">|\")",
+    "tests": [
+      "tests/unit/test_co_final_product_108_round.py::test_a_real_background_amp_with_a_spaced_redirect_answers_as_the_base"
+    ],
+    "why": "applying the ahead-token reading at every depth again — the gate on an interior read from rejoined words taken out — lifts the walls' answer for a real background `&` with a spaced, tabbed, emptied or continuation-carried `>`-family redirect behind it: `cd /tmp & >/dev/null; cat src/lib.rs` passes for the two readers of the holdout where its plain twin is refused, and the state write `cd .factory & >/dev/null; echo x > factory.toml` is refused again where its twin passes (co-final-product-108-r4-C2-1)"
+  },
+  {
+    "id": "cfp108-z-joined-flag-into-build-segment",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py",
+    "old": "                                            where_now != where_start,\n                                            False)",
+    "new": "                                            where_now != where_start,\n                                            _joined)",
+    "tests": [
+      "tests/unit/test_co_final_product_108_round.py::test_a_word_s_own_substitution_in_a_declined_frame_answers_as_its_twin"
+    ],
+    "why": "passing the rejoined-reading flag into ::_build_segment again — ::_parse hands it False, so a segment's own substitutions, assignment values and redirect targets read as typed, the pairs and blanks in them — applies the ahead-token reading inside a word's own `$(...)` span under a rejoined interior: in the declined frame the state write `echo $(cd .factory & >/dev/null; echo x > factory.toml)` is refused for all five callers again, and the read `echo $(cd /tmp & >/dev/null; cat src/lib.rs)` passes for the two readers of the holdout where its plain twin is refused (co-final-product-279-C1-2)"
   }
 ]

@@ -61,3 +61,10 @@ design (the sources line above).
     holds a placeholder (`ref: refs/heads/.invalid`) the branch reader does not read, so the merge
     guard refuses every commit as on a guarded branch, and the remedy it names
     (`git switch <branch>`) does not help there.
+14. **In a top-level subshell, the base reading reads a real background `&` with a spaced
+    `>`-family redirect behind it as the joined `&>`.** The subshell's interior is read from
+    rejoined words, where the blanks between the two cannot be told apart from the joined
+    spelling, so the commands behind the move are judged at its target as well: a refusal where
+    the plain twin may pass (`( cd X & >/dev/null; echo x > f )` beside `( cd X & echo x > f )`).
+    A named limit of the walls' shell reader, recorded before cutover
+    ([[rule:read-walls]], [[rule:write-scopes]]).

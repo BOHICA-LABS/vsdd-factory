@@ -2,7 +2,7 @@
  {
   "id": "fsiq-joined-words-again",
   "file": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py",
-  "old": "                        _inner_command(as_typed, where_now, _depth, _base))",
+  "old": "                        _inner_command(as_typed, where_now, _depth, _base,\n                                       _joined or rejoined))",
   "new": "                        _inner_command(inner_text, where_now, _depth, _base))",
   "tests": [
    "tests/hooks/test_fix_shell_interior_quoting.py::test_attribution_inside_an_interior_refused_as_its_plain_twin[main-story-subshell]",

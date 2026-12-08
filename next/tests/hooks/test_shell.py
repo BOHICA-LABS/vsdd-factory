@@ -610,11 +610,14 @@ def test_an_amp_joined_by_continuations_takes_the_move_s_hop():
     stands between the two characters of `&&`, the move the `&` follows is
     no backgrounded move — dash and bash join the lines and run the cd in
     the shell itself — so `b` stands where the one-line twin `cd d && b`
-    stands it, at d's folder. The lexer's reading is unchanged: the empty
-    segment joined by `&` stands as the reader gives it on since
-    (23019da1); what moves is the hop the cd leaves."""
+    stands it, at d's folder. What moves is the hop the cd leaves. The
+    empty segment the reader gave the form on since (23019da1) is gone
+    since co-final-product-108-r4-C1-3 (co-final-product-279): the lexer
+    makes no word for a continuation where no word has begun, and the form
+    is read exactly as its one-line twin is — two segments, `b`'s behind
+    the joined `&`."""
     crossed = parse("cd d &\\\n& b", "/base")
-    assert [s.joiner for s in crossed.segments] == ["", "&", "&"]
+    assert [s.joiner for s in crossed.segments] == ["", "&"]
     assert crossed.segments[-1].program == "b"
     oneline = parse("cd d && b", "/base")
     assert oneline.segments[-1].where == "/base/d"
@@ -851,3 +854,63 @@ def test_single_quoted_runs_joined_by_an_escaped_quote_read_as_one_word():
     # the same word as a plain argument, and the -C value still threading:
     as_arg = parse("vsdd survey 'it'\\''s here' --json", "/base")
     assert as_arg.segments[0].args == ("survey", "it's here", "--json")
+
+
+def test_a_continuation_before_a_command_makes_no_word():
+    """co-final-product-108-r4-C1-3: the lexer skips a line continuation
+    wherever no word has begun — between words, at a command's start, behind
+    an operator or behind a line feed — and whatever blanks or tabs follow
+    it make no word, empty or otherwise: the program of the second line is
+    the program, exactly as its one-line twin's, and no empty word stands
+    before it. Measured on the round's base a822e17b: every form parsed an
+    empty program (`('', 'true', ())`, `('&&', '', ('rm', '-rf', '/'))`)
+    where its one-line twin read the command."""
+    indented = parse("true && \\\n  rm -rf /", "/base")
+    assert [(s.joiner, s.program, s.args) for s in indented.segments] == [
+        ("", "true", ()),
+        ("&&", "rm", ("-rf", "/")),
+    ]
+    assert indented.segments[1].program == "rm"
+
+    # the twin reads the same, pair or none, blank, two blanks or a tab
+    for spelling in ("true && \\\n  rm -rf /",
+                     "true && \\\n rm -rf /",
+                     "true && \\\n\trm -rf /",
+                     "true &&\\\n  rm -rf /",
+                     "true || \\\n  rm -rf /",
+                     "true; \\\n  rm -rf /",
+                     "true | \\\n  rm -rf /",
+                     "true\n\\\n  rm -rf /",
+                     "\\\n  rm -rf /",
+                     "true && \\\n\\\n  rm -rf /"):
+        command = parse(spelling, "/base")
+        assert command.segments[-1].program == "rm", spelling
+        assert command.segments[-1].args == ("-rf", "/"), spelling
+        assert not any(segment.program == "" and segment.args == ()
+                       for segment in command.segments), spelling
+
+    # between words: the pair makes no empty argument either
+    between = parse("a arg1 \\\n  arg2", "/base")
+    assert between.segments[0].args == ("arg1", "arg2")
+
+    # the command of the second line stands inside the constructs too
+    subshell = parse("( true && \\\n  rm -rf / )", "/base")
+    inner = subshell.segments[0].inner
+    assert inner is not None
+    assert [(s.joiner, s.program, s.args) for s in inner] == [
+        ("", "true", ()),
+        ("&&", "rm", ("-rf", "/")),
+    ]
+    brace = parse("{ true && \\\n  rm -rf /; }", "/base")
+    assert [(s.joiner, s.program, s.args) for s in brace.segments] == [
+        ("", "true", ()),
+        ("&&", "rm", ("-rf", "/")),
+        (";", "}", ()),
+    ]
+    string = parse("bash -c 'true && \\\n  rm -rf /'", "/base")
+    inner = string.segments[0].inner
+    assert inner is not None
+    assert [(s.joiner, s.program, s.args) for s in inner] == [
+        ("", "true", ()),
+        ("&&", "rm", ("-rf", "/")),
+    ]

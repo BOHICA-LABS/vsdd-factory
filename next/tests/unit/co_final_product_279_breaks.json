@@ -1,0 +1,15 @@
+[
+  {
+    "id": "cfp279-a-continuation-empty-word",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py",
+    "old": "        if char == \"\\\\\" and text[index + 1 : index + 2] == \"\\n\":\n            # A line continuation where no word has begun — between words, at\n            # a command's start, behind an operator or behind a line feed:\n            # the pair is skipped like a blank, and whatever blanks or tabs\n            # follow it end no word, so no empty word stands before the\n            # command behind it and the command is read exactly as its\n            # one-line twin (co-final-product-108-r4-C1-3).\n            index += 2\n            continue\n        if char == \"\\n\":",
+    "new": "        if char == \"\\n\":",
+    "tests": [
+      "tests/unit/test_co_final_product_279_round.py::test_a_continuation_before_an_indented_command_answers_as_its_twin",
+      "tests/unit/test_co_final_product_279_round.py::test_two_continuations_in_a_row_answer_as_their_twin",
+      "tests/unit/test_co_final_product_279_round.py::test_a_continuation_and_an_indent_inside_constructs",
+      "tests/hooks/test_shell.py::test_a_continuation_before_a_command_makes_no_word"
+    ],
+    "why": "putting the empty word back — the lexer reading a backslash-and-line-feed pair where no word has begun as a word of its own — leaves a command that begins on an indented line behind a line continuation with no program: `true && \\\n  rm -rf /` parses an empty program and passes for every caller where its one-line twin is refused, inside a subshell, a brace group, a shell string and a substitution as anywhere else (co-final-product-108-r4-C1-3)"
+  }
+]
