@@ -9358,3 +9358,16 @@ co-final-product-367  hunk next/tests/unit/test_co_final_product_307_round.py
 co-final-product-367  hunk next/tests/unit/co_final_product_307_breaks.json
 co-final-product-367  hunk next/plugins/vsdd-factory/py/vsdd/gates/hubgate.py
 co-final-product-367  hunk next/tests/unit/co_final_product_47_breaks.json
+
+# FIVE PATH LINES FOR co-final-product-304-r3, PROPOSED BY THE FORK THAT WROTE ITS GENERATOR (2026-12-08), FOR THE ORCHESTRATING SESSION'S READING; in add_paths.py's form: python3 -B U/.orch/add_paths.py 3 U/.orch/co-final-product-304-join/r3/paths-for-the-pass.PROPOSED-not-for-add-paths-before-my-reading.txt   ((N4) of r3/ruling-r3.txt: the orchestrating session adds them before the cut; the generator's real run refuses while one lacks).
+# THE HOLDERS AT 16:28 ON 2026-12-08 (U/.orch/sweeps/holders_of.py):
+#  1. next/tests/hooks/walls_rule_breaks.json (the second pass anchored rows orch45-placements and orch45-read-targets again; (T2)'s line of ::_path_block may move an anchor): changed in the worktrees of co-final-product-304 and fix-walls-paths (parked, on no stack); a path line of fix-holdout-git-wall (stacked).
+#  2. next/tests/unit/co_final_product_42_breaks.json (the second pass anchored row cfp42-stream-fault-except-restored again): changed in the worktree of co-final-product-304 alone; no path line of anybody.
+#  3. next/tests/hooks/test_fix_wave_read_permits.py ((T5), ORCH-1832: two lines of ::_patch_read_drop): changed in the worktree of fix-holdout-git-wall, which holds a path line on it (stacked).
+#  4. next/plugins/vsdd-factory/py/vsdd/project.py ((T1): ::compiled_class_globs, ::path_class and what hands them the table, AND NO OTHER LINE): changed in the worktree of co-final-product-257, which holds a path line on it (its second pass is at work in ::find_project_root alone: the ruling beside, (N4)).
+#  5. next/plugins/vsdd-factory/py/vsdd/hooks/paths.py ((T1): ::classes_of): changed in the worktree of fix-walls-paths (parked, on no stack), which holds a path line on it.
+co-final-product-304  hunk next/tests/hooks/walls_rule_breaks.json
+co-final-product-304  hunk next/tests/unit/co_final_product_42_breaks.json
+co-final-product-304  hunk next/tests/hooks/test_fix_wave_read_permits.py
+co-final-product-304  hunk next/plugins/vsdd-factory/py/vsdd/project.py
+co-final-product-304  hunk next/plugins/vsdd-factory/py/vsdd/hooks/paths.py
