@@ -1,0 +1,56 @@
+[
+ {
+  "id": "P3OPS-07",
+  "outcome": "fixed",
+  "what_was_done": "The maintain survey's units step admits each story it hands into the run it opened (state.admission.admit, the closure's admitted_by kept; never where the stored text or the run's own answer says report-only: ORCH-1392, the pass co-final-product-195-r2). Measured by the report through the real commands on one export of the base and one of the mark: the new run's stories hold the story (the base: []), the child's `vsdd gate red` answers past the admission (the base: 'admission refused: story ... is not admitted to ...'), a second and a third survey of the same run admit nothing twice. THE WHOLE SUITE OF THE JOINED TREE ee83e795eea95ffa1252bd53519a7818e6b4554b (co-final-product-195-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 20807, 'skipped': 53, 'xfailed': 14} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/maintain.py::units and ::_admit_into_run; next/tests/unit/test_survey_build_units.py; next/tests/unit/survey_build_breaks.json (p3ops-07-maintain-admit-dropped)"
+ },
+ {
+  "id": "P3REQ-07",
+  "outcome": "fixed",
+  "what_was_done": "With P3OPS-07, by the same change: `vsdd story deliver` reads the story in the run it is given (the base: 'run <run>: story_not_in_run'; the mark answers past it). THE WHOLE SUITE OF THE JOINED TREE ee83e795eea95ffa1252bd53519a7818e6b4554b (co-final-product-195-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 20807, 'skipped': 53, 'xfailed': 14} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/maintain.py::units and ::_admit_into_run; next/tests/unit/test_survey_build_units.py"
+ },
+ {
+  "id": "fix-upkeep-riders-C1-5",
+  "outcome": "fixed",
+  "what_was_done": "The report-only guard reads the member's view of the configuration where the run's site names a member, and the reason and the lines name the member's entry where it carries its own commands. Measured by the report on a grid of 50 hub worlds a tree: one world moves from report-only true to false (the hub's table empty, the member's own holding both keys), five from false to true (the hub's set, the member's own table lacking test or test_report), five gain the clause; the other member, a member with no table of its own, a name that is no entry, a table that does not load and the hub's root answer as on the base; a single project is the base's in 700 of 700 cells. THE WHOLE SUITE OF THE JOINED TREE ee83e795eea95ffa1252bd53519a7818e6b4554b (co-final-product-195-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 20807, 'skipped': 53, 'xfailed': 14} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/maintain.py::_report_only_state; next/tests/unit/test_co_final_product_195_round.py; next/tests/unit/co_final_product_195_breaks.json"
+ },
+ {
+  "id": "co-final-product-195-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "The first confirmer's entry (the refusal branch reached by no test): the second pass wrote the test of a story set to dropped and its break row; held (the report's own break, the refused story still handed, turns that test red). THE WHOLE SUITE OF THE JOINED TREE ee83e795eea95ffa1252bd53519a7818e6b4554b (co-final-product-195-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 20807, 'skipped': 53, 'xfailed': 14} failed 0.",
+  "where": "next/tests/unit/test_survey_build_units.py::test_the_second_survey_leaves_a_refused_story_out_with_its_note; next/tests/unit/survey_build_breaks.json (c1-1-refused-story-handed)"
+ },
+ {
+  "id": "co-final-product-195-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "The pass co-final-product-195-r2, (U4): the page gained the rider's one sentence behind `that cannot pass its green gate.`: at a hub member the configuration is the member's view, the [[repo]] entry's own commands table replaces [commands] whole, and the reason and the lines then end with the member's clause; spec_lint 0 problems; read word for word against ::_report_only_state on the last mark and against four hub worlds of the report (a member's own table empty under a hub that holds both keys answers report-only with the clause; a member's own table with both keys under an empty hub is not report-only). THE WHOLE SUITE OF THE JOINED TREE ee83e795eea95ffa1252bd53519a7818e6b4554b (co-final-product-195-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 20807, 'skipped': 53, 'xfailed': 14} failed 0.",
+  "where": "rewrite/spec/workflows/maintain.md (the paragraph on report-only)"
+ },
+ {
+  "id": "ORCH-1392",
+  "outcome": "fixed",
+  "what_was_done": "The pass co-final-product-195-r2, (U1): one condition in ::_admit_into_run: beside the begin's stored text it asks the answer-time read (::_report_only_state without the pending plan's supply, as ::frame_config reads) and admits nothing where that read says report-only; the stories are handed as they came. Confirmed in the pass. Measured by the pass's report with the kept tools unedited on one export of the base and one of the last mark 7b27f7c97d215b4e0d892ae11c94cbb6650a755b: (U5) HOLDS, 5497 of 5497 cells; against the label the one cell that moved is the named one (the new run's stories in the world of the refused application: [] as on the base); no answer of 88 in the 68 kept worlds and none of 38 in 15 worlds of the report's own says report-only while an admission is made (one world keeps a story the same run admitted earlier under an answer that said not report-only: the report's sighting). The break row r2-admit-under-answer-report-only is held. THE WHOLE SUITE OF THE JOINED TREE ee83e795eea95ffa1252bd53519a7818e6b4554b (co-final-product-195-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 20807, 'skipped': 53, 'xfailed': 14} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/maintain.py::_admit_into_run; next/tests/unit/test_survey_build_units.py::test_nothing_is_admitted_into_a_run_whose_answer_says_report_only and ::test_the_story_stands_when_the_plans_application_applies; next/tests/unit/survey_build_breaks.json (r2-admit-under-answer-report-only); rewrite/spec/workflows/maintain.md"
+ },
+ {
+  "id": "ORCH-1393",
+  "outcome": "fixed",
+  "what_was_done": "Ruled way (i) on 2026-12-07 at 20:28: the way the mark took stands in all three worlds (a story the admission refuses is left out of the hand-over with a note and the survey goes on); nothing of the refusal branch moved in the pass; the page says it in one sentence and the owner's entry says the three worlds. The three kept worlds (the story's file set to dropped, a plain folder at its worktree's place, its file gone) answer on the last mark as on the label. THE WHOLE SUITE OF THE JOINED TREE ee83e795eea95ffa1252bd53519a7818e6b4554b (co-final-product-195-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 20807, 'skipped': 53, 'xfailed': 14} failed 0.",
+  "where": "rewrite/spec/workflows/maintain.md (the sentence behind the admission's); next/plugins/vsdd-factory/py/vsdd/state/surveys/maintain.py::_admit_into_run (the except branch, unchanged)"
+ },
+ {
+  "id": "ORCH-1394",
+  "outcome": "fixed",
+  "what_was_done": "The pass co-final-product-195-r2, (U2), tests alone, in two passes: the closure's admitted_by is asserted equal to the first run's id after the second and after the third survey, and, because those two assertions cannot see the survey's own line (state.admission.admit writes the key only onto a closure that lacks it, and for an admitted story with its base and branch recorded it writes nothing at all), the test wraps state.admission.admit and asserts that the units step HANDS the closure's own value; the ruled row r2-closure-admitted-by-forced-plan turns red by that assertion (the breaks tool: 57 of 57; by the report's hand: 1 failed, `{'S-9.01': 'plan'}`). What keeps the stored value is the admission's own two conditions, each held by a landed row (fix_admission_first_breaks.json: FA-admitted-record-rewritten, FA-four-keys-every-time; laid by the report's hand: the landed test turns red). THE WHOLE SUITE OF THE JOINED TREE ee83e795eea95ffa1252bd53519a7818e6b4554b (co-final-product-195-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 20807, 'skipped': 53, 'xfailed': 14} failed 0.",
+  "where": "next/tests/unit/test_survey_build_units.py::test_the_maintain_survey_admits_its_unit_into_the_new_run; next/tests/unit/survey_build_breaks.json (r2-closure-admitted-by-forced-plan)"
+ },
+ {
+  "id": "ORCH-1395",
+  "outcome": "left-for-builder",
+  "what_was_done": "The verify half of P3OPS-07 and P3REQ-07, ruled measured and said and not built: the verify survey makes no such admission; as the round's fixers measured, verify is not stuck on its script's own path. A rider for the close-out, a measure first. THE WHOLE SUITE OF THE JOINED TREE ee83e795eea95ffa1252bd53519a7818e6b4554b (co-final-product-195-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 20807, 'skipped': 53, 'xfailed': 14} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py; next/plugins/vsdd-factory/workflows/verify.js"
+ }
+]
