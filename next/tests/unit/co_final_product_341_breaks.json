@@ -1,0 +1,22 @@
+[
+  {
+    "id": "B1",
+    "file": "next/tests/unit/test_co_final_product_35_round.py",
+    "old": "    _the_childs_peak_is_held(name, stderr)\n",
+    "new": "    return  # ORCH-1728's break: the peak's assertion taken out\n",
+    "tests": [
+      "tests/unit/test_co_final_product_341_round.py::test_a_child_that_holds_more_than_the_bound_fails_through_its_peak"
+    ],
+    "why": "With the peak's assertion taken out of the one reader of the children's answers, a child that holds more than the 4 GiB bound under the staged refusal is no longer caught: the fat child passes where the mark reads it red."
+  },
+  {
+    "id": "B2",
+    "file": "next/tests/unit/test_co_final_product_35_round.py",
+    "old": "    assert peak_kib * 1024 <= 4 * 1024 * 1024 * 1024, (\n",
+    "new": "    assert peak_kib * 1024 <= 8 * 1024 * 1024 * 1024, (\n",
+    "tests": [
+      "tests/unit/test_co_final_product_341_round.py::test_the_reader_holds_a_peak_that_stands_under_the_bound"
+    ],
+    "why": "With the reader's bound widened to 8 GiB, the staged answer one KiB over the 4 GiB bound (co-final-product-341-C1-1) is no longer refused: the comparison against the bound is caught by the staged answers alone, with no real fat child."
+  }
+]

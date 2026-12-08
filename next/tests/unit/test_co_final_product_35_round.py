@@ -1743,18 +1743,83 @@ def test_launch_failed_keeps_the_punctuation_around_a_masked_value():
         assert "word1" not in carried, f"{name}: a word of the value rides"
 
 
+#: The child's own peak resident set, answered by ``_CHILD_BOUND`` on
+#: standard error in kib, is read by one reader, so that no place that
+#: starts a bounded child is left without the assertion (ORCH-1728).
+_PEAK_MARK = "PEAK_RSS_KIB "
+
 #: The bounded children's address-space limit, in a form every hosted system
 #: takes (ORCH-1388): macOS refuses the limit (``ValueError: current limit
 #: exceeds maximum limit``), and the child ended before the judge ran. Where
 #: the system refuses it, the child says so on standard error and goes on
 #: under the parent's time bound alone, which is the bound that turns a slow
-#: placement red.
-_CHILD_BOUND = """
+#: placement red. The child also answers its own peak resident set, in kib
+#: and always, at its exit (ORCH-1728): where the system refused the limit,
+#: that peak is the bound that held, and the reader holds it against the
+#: same 4 GiB. The figure is read in the form of round co-final-product-
+#: 338's reader: VmHWM of ``/proc/self/status`` where that file exists
+#: (Linux); elsewhere the ru_maxrss of the child's own process, divided on
+#: macOS, where the figure is bytes.
+_CHILD_BOUND = f"""
+import atexit
+
 try:
     resource.setrlimit(resource.RLIMIT_AS, (4 * 1024 * 1024 * 1024, 4 * 1024 * 1024 * 1024))
 except (ValueError, OSError) as refused:
     sys.stderr.write("the 4 GiB bound is refused on this system (%s): the time bound alone holds\\n" % (refused,))
+
+
+def _peak_at_exit():
+    _peak = 0
+    try:
+        _lines = open("/proc/self/status").readlines()
+    except FileNotFoundError:
+        _peak = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+        if sys.platform == "darwin":
+            _peak //= 1024
+    else:
+        for _line in _lines:
+            if _line.startswith("VmHWM"):
+                _peak = int(_line.split()[1])
+                break
+    sys.stderr.write("{_PEAK_MARK}%d\\n" % (_peak,))
+
+
+atexit.register(_peak_at_exit)
 """
+
+
+def _hold_the_child_peak(name: str, stderr: str) -> None:
+    """The one reader of the children's answers (ORCH-1728): every place
+    that starts a bounded child hands the child's standard error here, and
+    the child's own peak — answered by ``_CHILD_BOUND`` in kib — is held
+    against the same 4 GiB the child set as its address-space limit. Where
+    the system refused the limit, the peak is the bound that held: a child
+    bounded in neither way — no limit taken and no peak answered — fails
+    here, loudly, and so does a child whose peak stands above the bound."""
+    _the_childs_peak_is_held(name, stderr)
+
+
+def _the_childs_peak_is_held(name: str, stderr: str) -> None:
+    """The peak's assertion itself, its own function so that a breaks table
+    can take it out whole: the answer is spoken exactly once, and the
+    figure it carries stands under the 4 GiB bound."""
+    spoken = [one for one in stderr.splitlines() if one.startswith(_PEAK_MARK)]
+    assert spoken, (
+        f"{name}: the child answered no peak of its own"
+        + (
+            " while the system refused the 4 GiB bound: it is bounded in"
+            " neither way"
+            if "the 4 GiB bound is refused on this system" in stderr
+            else ""
+        )
+    )
+    assert len(spoken) == 1, (name, spoken)
+    peak_kib = int(spoken[0][len(_PEAK_MARK):])
+    assert peak_kib * 1024 <= 4 * 1024 * 1024 * 1024, (
+        f"{name}: the child's own peak was {peak_kib} KiB, above the 4 GiB"
+        " bound the child was held to"
+    )
 
 _RECORDER_CHILD = (
     """
@@ -1809,6 +1874,7 @@ def test_launch_failed_masks_read_the_whole_carried_line(tmp_path):
         cwd=str(tmp_path),
     )
     assert run.returncode == 0, run.stderr
+    _hold_the_child_peak("the recorder child", run.stderr)
     calls = json.loads(run.stdout)
     assert len(calls) == 2, (
         f"the masking read the carried line {len(calls)} times, not twice"
@@ -2071,6 +2137,7 @@ def test_launch_failed_judges_a_hundred_thousand_character_line_in_time(tmp_path
             raise AssertionError(f"{name}: the judge ran over 20 s: {error}") from error
         elapsed = time.monotonic() - started
         assert elapsed < 5.0, f"{name}: one judged case took {elapsed:.1f} s"
+        _hold_the_child_peak(name, run.stderr)
         status, detail = json.loads(run.stdout)
         assert status == "launch_failed", (name, status, detail)
         carried = detail[len(STATUS_TEXT) + 2 :]
@@ -2087,6 +2154,7 @@ def test_launch_failed_judges_a_hundred_thousand_character_line_in_time(tmp_path
             env=environment,
             cwd=str(tmp_path),
         )
+        _hold_the_child_peak(name, run.stderr)
         _, detail = json.loads(run.stdout)
         carried = detail[len(STATUS_TEXT) + 2 :]
         assert carried == "HEAD TOKEN=<redacted> ...", (name, carried)
@@ -2112,6 +2180,7 @@ def test_launch_failed_judges_a_hundred_thousand_character_line_in_time(tmp_path
             env=environment,
             cwd=str(tmp_path),
         )
+        _hold_the_child_peak(name, run.stderr)
         status, detail = json.loads(run.stdout)
         assert status == "launch_failed", (name, status, detail)
         carried = detail[len(STATUS_TEXT) + 2 :]
@@ -2433,6 +2502,7 @@ def test_launch_failed_judges_a_hundred_thousand_assignments_in_time(tmp_path):
             raise AssertionError(f"{name}: the judge ran over 20 s: {error}") from error
         elapsed = time.monotonic() - started
         assert elapsed < 2.0, f"{name}: one judged case took {elapsed:.1f} s"
+        _hold_the_child_peak(name, run.stderr)
         status, detail = json.loads(run.stdout)
         assert status == "launch_failed", (name, status, detail)
         carried = detail[len(STATUS_TEXT) + 2 :]
@@ -2628,7 +2698,10 @@ def test_a_bounded_child_goes_on_where_the_system_refuses_its_limit(tmp_path):
     child's path makes ``resource.setrlimit`` raise the same error: each
     child still runs the judge on its line, exits 0 with its answer on
     standard output, and says on standard error that the bound is refused.
-    What a system that takes the limit prints there is not asserted."""
+    What a system that takes the limit prints there is not asserted. Since
+    ORCH-1728 each child also answers its own peak on standard error, and
+    the one reader of the children's answers holds that peak against the
+    same 4 GiB — where the limit is refused, it is the bound that held."""
     import subprocess
 
     stand_in = tmp_path / "refuses"
@@ -2657,6 +2730,7 @@ def test_a_bounded_child_goes_on_where_the_system_refuses_its_limit(tmp_path):
         assert run.returncode == 0, (name, run.stderr)
         assert "the 4 GiB bound is refused on this system" in run.stderr, (name, run.stderr)
         assert "current limit exceeds maximum limit" in run.stderr, (name, run.stderr)
+        _hold_the_child_peak(name, run.stderr)
         answer = json.loads(run.stdout)
         assert answer, (name, run.stdout)
 
@@ -2672,7 +2746,9 @@ def test_the_bounded_children_hold_the_bound_where_the_system_grants_it(tmp_path
     address-space limit the text names. Where the soft value stands above
     the hard one (the break row of the unit's own table), ``setrlimit``
     refuses the pair and the refusal sentence stands in the child's
-    standard error again."""
+    standard error again. Each child's own peak, answered on standard
+    error, is held by the reader against the same 4 GiB beside the limit
+    the child ends under (ORCH-1728)."""
     import subprocess
 
     probe_source = (
@@ -2732,6 +2808,7 @@ def test_the_bounded_children_hold_the_bound_where_the_system_grants_it(tmp_path
             name,
             run.stderr,
         )
+        _hold_the_child_peak(name, run.stderr)
         answer = json.loads(run.stdout)
         assert answer, (name, run.stdout)
         spoken = [
