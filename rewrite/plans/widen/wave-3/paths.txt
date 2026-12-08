@@ -9000,3 +9000,45 @@ co-final-product-341  own  rewrite/findings/outcomes/co-final-product-341*.json
 co-final-product-341  own  next/tests/unit/test_co_final_product_341_round.py
 co-final-product-341  own  next/tests/unit/co_final_product_341_breaks.json
 co-final-product-341  hunk next/tests/unit/test_co_final_product_35_round.py
+
+co-final-product-278  hunk rewrite/spec/workflows/multi.md
+
+# The round co-final-product-336 (2026-12-08; a last round of the close-out, cut from the stack's top): what the record left to the close-out in product files and their tests: two method texts on the path of a real ingest and of a project with flags on, the copy reader of the launch record, the lint of the test plugins, and the entries their holders have freed.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+# BUT, RULED BESIDE A UNIT AT WORK (CLL_BESIDE): co-final-product-299: this round changes next/workflow-lib/prelude.js in the lines its notes name and no other; whichever is joined second is replayed over the other. RULED BESIDE A UNIT AT WORK (CLL_BESIDE): lint-close: this round changes next/tools/check.py in the lines its notes name and no other; whichever is joined second is replayed over the other.
+co-final-product-336  own  rewrite/findings/outcomes/co-final-product-336*.json
+co-final-product-336  own  next/tests/unit/test_co_final_product_336_round.py
+co-final-product-336  own  next/tests/unit/co_final_product_336_breaks.json
+co-final-product-336  hunk next/workflow-lib/prelude.js
+co-final-product-336  hunk next/plugins/vsdd-factory/workflows/*.js
+co-final-product-336  hunk next/tests/workflows/prelude.test.mjs
+co-final-product-336  hunk next/tools/check.py
+co-final-product-336  hunk rewrite/spec/packaging/build-step.md
+co-final-product-336  hunk rewrite/spec/topics/prelude.md
+co-final-product-336  hunk rewrite/spec/topics/prelude-converge.md
+co-final-product-336  hunk next/tests/workflows/toys/*.js
+co-final-product-336  hunk next/tests/unit/test_co_final_product_270_round.py
+co-final-product-336  hunk next/tests/unit/co_final_product_270_breaks.json
+co-final-product-336  hunk rewrite/findings/outcomes/co-final-product-270-r3.json
+co-final-product-336  hunk rewrite/findings/outcomes/co-final-product-270-r3-2.json
+
+# The round co-final-product-345 (2026-12-08; a last round of the close-out, cut from the stack's top): what the record left to the close-out in product files and their tests: two method texts on the path of a real ingest and of a project with flags on, the copy reader of the launch record, the lint of the test plugins, and the entries their holders have freed.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+co-final-product-345  own  rewrite/findings/outcomes/co-final-product-345*.json
+co-final-product-345  own  next/tests/unit/test_co_final_product_345_round.py
+co-final-product-345  own  next/tests/unit/co_final_product_345_breaks.json
+co-final-product-345  hunk next/tests/unit/test_fix_hub_scan_listing.py
+co-final-product-345  hunk next/tests/unit/fix_hub_scan_listing_breaks.json
+
+# The round co-final-product-323 (2026-12-08; a last round of the close-out, cut from the stack's top): what the record left to the close-out in product files and their tests: two method texts on the path of a real ingest and of a project with flags on, the copy reader of the launch record, the lint of the test plugins, and the entries their holders have freed.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+# BUT, RULED BESIDE A UNIT AT WORK (CLL_BESIDE): co-final-product-304: this round changes next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py in the lines its notes name and no other; whichever is joined second is replayed over the other. RULED BESIDE A UNIT AT WORK (CLL_BESIDE): co-final-product-334: this round changes next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py in the lines its notes name and no other; whichever is joined second is replayed over the other. RULED BESIDE A UNIT AT WORK (CLL_BESIDE): fix-holdout-git-wall: this round changes next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py, next/tests/hooks/test_spike_walled_worktree.py in the lines its notes name and no other; whichever is joined second is replayed over the other. RULED BESIDE A UNIT AT WORK (CLL_BESIDE): fix-vsdd-dir-wall: this round changes next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py in the lines its notes name and no other; whichever is joined second is replayed over the other. RULED BESIDE A UNIT AT WORK (CLL_BESIDE): co-final-product-324: this round changes next/tests/hooks/test_walls_read_rule.py in the lines its notes name and no other; whichever is joined second is replayed over the other.
+co-final-product-323  own  rewrite/findings/outcomes/co-final-product-323*.json
+co-final-product-323  own  next/tests/unit/test_co_final_product_323_round.py
+co-final-product-323  own  next/tests/unit/co_final_product_323_breaks.json
+co-final-product-323  hunk next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py
+co-final-product-323  hunk next/tests/hooks/test_walls_read_rule.py
+co-final-product-323  hunk next/tests/hooks/test_spike_walled_worktree.py
+co-final-product-323  hunk next/tests/hooks/test_git_directory_door.py
+co-final-product-323  hunk next/tests/hooks/git_directory_door_breaks.json
+co-final-product-323  hunk rewrite/spec/rules/write-scopes.md
