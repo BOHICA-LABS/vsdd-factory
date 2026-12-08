@@ -1,0 +1,53 @@
+[
+ {
+  "id": "orch1732-cr-whole-names",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/gitrun.py",
+  "old": "    whole_names = text and \"-z\" in (str(a) for a in args)",
+  "new": "    whole_names = False",
+  "tests": [
+   "tests/unit/test_co_final_product_344_round.py::test_the_checkouts_listing_names_the_tracked_whole",
+   "tests/unit/test_co_final_product_344_round.py::test_log_range_lists_a_subject_holding_an_inner_carriage_return"
+  ],
+  "why": "The whole-name rule conditioned off: every text stream is folded again, so a tracked name that holds a carriage return is listed with a line feed in its place and the checkout's listing is not the commit's."
+ },
+ {
+  "id": "orch1732-cr-fold-preserved",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/gitrun.py",
+  "old": "        if not whole_names:\n            proc.stdout = _fold(proc.stdout)\n            proc.stderr = _fold(proc.stderr)",
+  "new": "        if False:\n            proc.stdout = _fold(proc.stdout)\n            proc.stderr = _fold(proc.stderr)",
+  "tests": [
+   "tests/unit/test_co_final_product_344_round.py::test_a_stream_without_z_keeps_the_text_rule_it_had"
+  ],
+  "why": "The fold taken off the streams that are not NUL-separated: a show of CRLF content and a CRLF commit message keep their carriage returns, an answer no caller's world moved to."
+ },
+ {
+  "id": "orch1732-cr-text-input-encoded",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/gitrun.py",
+  "old": "    input_bytes = input\n    if input is not None and not isinstance(input, bytes):\n        input_bytes = input.encode(\"utf-8\", \"surrogateescape\")",
+  "new": "    input_bytes = input",
+  "tests": [
+   "tests/unit/test_co_final_product_344_round.py::test_a_text_input_still_reaches_git"
+  ],
+  "why": "The byte run takes text input no more: a caller that feeds a command a text line (the gate's batch-check) meets a TypeError instead of the answer."
+ },
+ {
+  "id": "orch1732-cr-hook-stderr-folded",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/gitrun.py",
+  "old": "            proc.stderr = _fold(proc.stderr)",
+  "new": "            pass",
+  "tests": [
+   "tests/unit/test_co_final_product_344_round.py::test_a_refusing_hook_stderr_keeps_the_text_rule"
+  ],
+  "why": "The fold taken off stderr: a refusing hook's message keeps its carriage returns and git's own sentence moves, an answer no test held."
+ },
+ {
+  "id": "orch1732-cr-text-input-surrogateescape",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/gitrun.py",
+  "old": "        input_bytes = input.encode(\"utf-8\", \"surrogateescape\")",
+  "new": "        input_bytes = input.encode(\"utf-8\")",
+  "tests": [
+   "tests/unit/test_co_final_product_344_round.py::test_a_text_input_of_lone_bytes_still_reaches_git"
+  ],
+  "why": "The text input encoded without surrogateescape: a caller whose text holds a lone byte (gate_evidence's patch-id diff) meets UnicodeEncodeError instead of the answer."
+ }
+]

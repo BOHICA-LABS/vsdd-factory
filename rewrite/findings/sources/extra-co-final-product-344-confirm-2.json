@@ -1,0 +1,12 @@
+[
+ {
+  "id": "co-final-product-344-C2-1",
+  "origin": "co-final-product-344, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/test_co_final_product_344_round.py",
+  "problem": "The new test test_a_refusing_hook_stderr_keeps_the_text_rule covers only the CRLF part of the stderr fold. A lone carriage return in git's stderr is not covered, although the test's docstring says 'every \\r a \\n'. The confirmer made a break of its own beside row orch1732-cr-hook-stderr-folded, in an export of refs/widen/co-final-product-344/last: ::_run's `            proc.stderr = _fold(proc.stderr)` became `            proc.stderr = proc.stderr.replace(\"\\r\\n\", \"\\n\")`. The round's file stayed green through the queue: 11 passed. On the cure, a pre-commit hook that writes 'hook refuses\\r\\nprogress 50%\\rdone\\n' and exits 1 gives GitError.stderr 'hook refuses\\nprogress 50%\\ndone\\n'. Under that break it gives 'hook refuses\\nprogress 50%\\rdone\\n', and no test sees the change. The lone-CR part of _fold is held on stdout only (test_a_stream_without_z_keeps_the_text_rule_it_had). The fix did not cause this: its test is narrower than the rule it guards. Not on the path of ordinary use.",
+  "proposed_resolution": "In next/tests/unit/test_co_final_product_344_round.py::test_a_refusing_hook_stderr_keeps_the_text_rule, make the hook's printf also write a lone carriage return: 'hook refuses\\r\\nsecond line\\r\\nprogress 50%\\rdone\\n'. Assert .stderr == 'hook refuses\\nsecond line\\nprogress 50%\\ndone\\n' and no '\\r' in str(exc). Add a row to next/tests/unit/co_final_product_344_breaks.json and measure it red first: old `            proc.stderr = _fold(proc.stderr)` -> new `            proc.stderr = proc.stderr.replace(\"\\r\\n\", \"\\n\")`, tests: that test. No product line changes.",
+  "packages": ["state"],
+  "on_slice_path": false
+ }
+]

@@ -252,6 +252,17 @@ def _run(
     ``.stderr`` decoded. Answers the completed run; the caller reads the
     stdout.
 
+    A text call is run on raw bytes and decoded here (finding ORCH-1732):
+    when git separates the stream by NUL (a ``-z`` argument), the text is
+    :func:`_decode`'s alone and every carriage return git wrote survives
+    in every field of the stream — in a file's name and in the fields of a
+    ``-z`` log alike (a subject, an author, a body): :func:`vsdd.state.
+    handcommits._log_range` lists a subject holding an inner carriage
+    return where the base answered the 5.4 shape refusal. Only a stream
+    without ``-z`` is folded by :func:`_fold`, the rule a text read has
+    always had, so no answer of those streams moves where no name holds a
+    carriage return.
+
     A text call whose subcommand is in :data:`NETWORK_COMMANDS` takes the
     network form (plan team-sync 3.1): the two ``-c`` settings first, the
     askpass environment, standard input from ``/dev/null``, a session of
@@ -260,15 +271,20 @@ def _run(
     full = _environment(env)
     if text and subcommand(args) in NETWORK_COMMANDS:
         return _run_network(cwd, args, timeout=timeout, env=full, check=check)
+    # ORCH-1732: the run is on bytes; the fold below is a stream's own: a
+    # NUL-separated stream keeps every carriage return git wrote, and a
+    # stream without -z is folded as a text read always was.
+    whole_names = text and "-z" in (str(a) for a in args)
+    input_bytes = input
+    if input is not None and not isinstance(input, bytes):
+        input_bytes = input.encode("utf-8", "surrogateescape")
     try:
         proc = subprocess.run(
             ["git", *(str(a) for a in args)],
             cwd=str(cwd),
             capture_output=True,
-            text=text,
-            encoding="utf-8" if text else None,
-            errors="surrogateescape" if text else None,
-            input=input,
+            text=False,
+            input=input_bytes,
             timeout=timeout,
             env=full,
         )
@@ -287,6 +303,12 @@ def _run(
         raise GitError(
             f"git is not available: {exc}", 127, f"git is not available: {exc}"
         ) from exc
+    if text:
+        proc.stdout = _decode(proc.stdout)
+        proc.stderr = _decode(proc.stderr)
+        if not whole_names:
+            proc.stdout = _fold(proc.stdout)
+            proc.stderr = _fold(proc.stderr)
     if check and proc.returncode != 0:
         stderr = proc.stderr
         if isinstance(stderr, bytes):
@@ -303,6 +325,14 @@ def _decode(raw: bytes | str) -> str:
     if isinstance(raw, str):
         return raw
     return raw.decode("utf-8", "surrogateescape")
+
+
+def _fold(text: str) -> str:
+    """Universal newlines, the rule a text read has always applied (finding
+    ORCH-1732): every ``\\r\\n`` and every lone ``\\r`` a ``\\n``. Only a
+    stream without ``-z`` takes it; a NUL-separated stream keeps every
+    carriage return git wrote, in a name and in a field alike."""
+    return text.replace("\r\n", "\n").replace("\r", "\n")
 
 
 def _run_network(cwd, args, *, timeout: int, env: dict, check: bool):
@@ -362,6 +392,14 @@ def git(
     env: dict | None = None,
 ) -> str:
     """Run ``git <args>`` in ``cwd``; stdout without its trailing newline.
+
+    A call whose stream git separates by NUL (a ``-z`` argument) keeps
+    every carriage return git wrote, in a name and in the fields of a
+    ``-z`` log alike (a subject, an author, a body): the caller is handed
+    what git wrote (finding ORCH-1732; ``vsdd.state.handcommits.
+    _log_range`` lists a subject holding an inner carriage return where
+    the base answered the 5.4 shape refusal). Every other call folds a
+    ``\\r\\n`` and a lone ``\\r`` to a ``\\n``, as a text read always has.
 
     Raises :class:`GitError` with ``.returncode`` and ``.stderr`` on a non-zero
     exit when ``check``, on a timeout, and when ``git`` itself cannot run;
