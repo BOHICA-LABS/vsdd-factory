@@ -169,5 +169,115 @@
    "tests/unit/test_co_final_product_238_round.py::test_every_set_of_stages_with_no_merged_entry_is_listed_once_by_the_scan"
   ],
   "why": "ORCH-1691: a row that is no text entry takes its path's earlier rows out of the listing, so a path that is a regular file at one stage and a gitlink at a later one is no longer listed."
+ },
+ {
+  "id": "cfp238-listing-cuts-the-row-at-the-columns-of-a-40-character-id",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py",
+  "old": "        meta, separator, name = row.partition(\"\\t\")",
+  "new": "        meta, separator, name = row[:49], row[49:50], row[50:]",
+  "tests": [
+   "tests/unit/test_co_final_product_238_round.py::test_a_sha256_repository_lists_the_checkout_like_the_commit"
+  ],
+  "why": "ORCH-1733, the object id's length: the row of the listing is cut at the columns that a 40-character object id fixes, so in a SHA-256 repository (the test's world) no row is read at its tab and the listing is empty — an unmarked bypass in src/run.py is named by no line, where the mark names it."
+ },
+ {
+  "id": "cfp238-listing-passes-over-a-row-of-another-width",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py",
+  "old": "        if not separator or meta.split(\" \", 1)[0] not in _ENTRY_TEXT_MODES:",
+  "new": "        if not separator or meta.split(\" \", 1)[0] not in _ENTRY_TEXT_MODES or len(meta) != 49:",
+  "tests": [
+   "tests/unit/test_co_final_product_238_round.py::test_a_sha256_repository_lists_the_checkout_like_the_commit"
+  ],
+  "why": "ORCH-1733, the row's width: the listing assumes the part before the tab is 49 characters wide, so in a SHA-256 repository (the test's world) every row is passed over and the listing is empty — an unmarked bypass in src/run.py is named by no line, where the mark names it."
+ },
+ {
+  "id": "cfp238-listing-casefolds-the-name",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py",
+  "old": "        names.append(name)",
+  "new": "        names.append(name.casefold())",
+  "tests": [
+   "tests/unit/test_co_final_product_238_round.py::test_name_pairs_a_lossy_key_folds_are_listed_one_by_one"
+  ],
+  "why": "ORCH-1733, the case cell, the name itself folded: a name is case-folded before it is listed, so of the pair src/Case.py with src/case.py (the test's world) one file is no longer listed and the gate names the bypass in it by no line, where git holds both names."
+ },
+ {
+  "id": "cfp238-listing-normalizes-the-name-to-nfc",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py",
+  "old": "        names.append(name)",
+  "new": "        names.append(__import__(\"unicodedata\").normalize(\"NFC\", name))",
+  "tests": [
+   "tests/unit/test_co_final_product_238_round.py::test_name_pairs_a_lossy_key_folds_are_listed_one_by_one"
+  ],
+  "why": "ORCH-1733, the Unicode-form cell, the name itself folded: a name is normalized to its composed form before it is listed, so of the composed src/e-acute.py with the decomposed one (the test's world) the decomposed file is no longer listed and the gate names the bypass in it by no line, where git holds both forms."
+ },
+ {
+  "id": "cfp238-listing-deduplicates-by-the-casefolded-name",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py",
+  "old": "        name for name in sorted(set(names))",
+  "new": "        name for name in sorted({one.casefold(): one for one in names}.values())",
+  "tests": [
+   "tests/unit/test_co_final_product_238_round.py::test_name_pairs_a_lossy_key_folds_are_listed_one_by_one"
+  ],
+  "why": "ORCH-1733, the case cell, the key folded: the listing is made unique by the name's case-folded form, so of the pair src/Case.py with src/case.py (the test's world) one file is no longer listed, where git tells the two rows apart."
+ },
+ {
+  "id": "cfp238-listing-deduplicates-by-the-nfc-name",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py",
+  "old": "        name for name in sorted(set(names))",
+  "new": "        name for name in sorted({__import__(\"unicodedata\").normalize(\"NFC\", one): one for one in names}.values())",
+  "tests": [
+   "tests/unit/test_co_final_product_238_round.py::test_name_pairs_a_lossy_key_folds_are_listed_one_by_one"
+  ],
+  "why": "ORCH-1733, the Unicode-form cell, the key folded: the listing is made unique by the name's composed form, so of the composed src/e-acute.py with the decomposed one (the test's world) one file is no longer listed, where git tells the two rows apart."
+ },
+ {
+  "id": "cfp238-listing-deduplicates-by-the-stripped-name",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py",
+  "old": "        name for name in sorted(set(names))",
+  "new": "        name for name in sorted({one.strip(): one for one in names}.values())",
+  "tests": [
+   "tests/unit/test_co_final_product_238_round.py::test_name_pairs_a_lossy_key_folds_are_listed_one_by_one"
+  ],
+  "why": "ORCH-1733, the white-space cell, the key folded: the listing is made unique by the name trimmed of white space, so of src/end.py with src/end.py<blank> (the test's world) one file is no longer listed, where git tells the two rows apart."
+ },
+ {
+  "id": "cfp238-listing-filters-the-merged-entries-alone",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py",
+  "old": "        if not separator or meta.split(\" \", 1)[0] not in _ENTRY_TEXT_MODES:",
+  "new": "        if not separator or (meta.split(\" \")[2] == \"0\" and meta.split(\" \", 1)[0] not in _ENTRY_TEXT_MODES):",
+  "tests": [
+   "tests/unit/test_co_final_product_238_round.py::test_a_gitlink_in_conflict_with_no_text_stage_is_left_out"
+  ],
+  "why": "ORCH-1733, the mode filter's cell: the filter of the entry modes is applied to the merged entries alone, so a gitlink in conflict with no text stage — the stages 1, 2 and 3, and the stages 2 and 3 (the test's world) — is listed again, where the product keeps no name for it."
+ },
+ {
+  "id": "cfp238-listing-deduplicates-by-the-left-stripped-name",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py",
+  "old": "        name for name in sorted(set(names))",
+  "new": "        name for name in sorted({one.lstrip(): one for one in names}.values())",
+  "tests": [
+   "tests/unit/test_co_final_product_238_round.py::test_name_pairs_a_lossy_key_folds_are_listed_one_by_one"
+  ],
+  "why": "ORCH-1733, the white-space cell at the name's beginning, the key folded: the listing is made unique by the name stripped of its leading white space, so of ' lead/x.py' beside lead/x.py (the test's world) one file is no longer listed, where git tells the two rows apart."
+ },
+ {
+  "id": "cfp238-listing-sorts-by-the-casefolded-name",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py",
+  "old": "        name for name in sorted(set(names))",
+  "new": "        name for name in sorted(set(names), key=str.casefold)",
+  "tests": [
+   "tests/unit/test_co_final_product_238_round.py::test_name_pairs_a_lossy_key_folds_are_listed_one_by_one"
+  ],
+  "why": "ORCH-1733, the byte order of the sort: the listing is sorted by the case-folded name instead of byte by byte, so src/a.py stands before src/B.py (the test's world, whose byte order and case-insensitive order differ without a tie) where the commit's listing holds B first."
+ },
+ {
+  "id": "cfp238-listing-deduplicates-by-the-backslash-folded-name",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py",
+  "old": "        name for name in sorted(set(names))",
+  "new": "        name for name in sorted({one.replace(\"\\\\\", \"/\"): one for one in names}.values())",
+  "tests": [
+   "tests/unit/test_co_final_product_238_round.py::test_name_pairs_a_lossy_key_folds_are_listed_one_by_one"
+  ],
+  "why": "ORCH-1733, the backslash-against-slash cell, the key folded: the listing is made unique by the name with its backslashes turned into slashes, so of src/a\\b.py beside src/a/b.py (the test's world) one file is no longer listed, where git tells the two rows apart."
  }
 ]

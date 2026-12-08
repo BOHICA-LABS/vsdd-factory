@@ -485,3 +485,124 @@ def _member_commands(hub):
         head_part = head_part[:start]
     factory.write_text(head_part + marker + body + "\n" + text[at:],
                        encoding="utf-8")
+
+
+#: The unmarked bypass every world of the checkout's listing below lays in
+#: a file of the project: a read around the interface the F-INTERFACE row
+#: names.
+BYPASS = "from flagwire import OVERRIDES\n\ndirect = OVERRIDES[checkout_v2]\n"
+
+
+def test_a_sha256_repository_lists_the_checkout_like_the_commit(tmp_path, monkeypatch):
+    """ORCH-1733, the cell of the object id's length: a row of the
+    checkout's listing is read as its mode, its object id and its stage
+    parted by single blanks, then its one tab — by no column that the
+    40-character id of a SHA-1 repository fixes and by no width of the part
+    before the tab. In a SHA-256 repository the id is 64 characters long:
+    the listing is the commit's and ``Gate.static`` names an unmarked
+    bypass in ``src/run.py``. Where the system's git cannot make a SHA-256
+    repository the test says so and is skipped with that reason. Left out
+    of the cells: the mode's six characters and the one-digit stage — git
+    emits exactly six mode characters and a one-digit stage, so no world
+    differs — and the one tab, whose cell the rows of ORCH-1691 hold."""
+    import pytest
+
+    probe = tmp_path / "sha256-capacity"
+    probe.mkdir()
+    done = subprocess.run(
+        ["git", "init", "-q", "--object-format=sha256", str(probe)],
+        capture_output=True, text=True)
+    if done.returncode != 0:
+        pytest.skip(f"this git cannot make a SHA-256 repository: {done.stderr}")
+    monkeypatch.setenv("GIT_DEFAULT_HASH", "sha256")
+    root, _run = world.make_project(tmp_path)
+    tree = world.worktree_of(root)
+    assert _git(tree, "rev-parse", "--show-object-format") == "sha256"
+    world.commit_story(root, {"src/run.py": BYPASS}, "a bypass in a SHA-256 world")
+    head, config = _head(tree), _config_of(root)
+    listed = SCK._files_of_class(tree, config, "source", "")
+    assert "src/run.py" in listed, listed
+    assert listed == SCK._files_of_class(tree, config, "source", head)
+    lines = _gate_of(root, tree, _git(tree, "rev-parse", "HEAD~1"), head).static()
+    assert any("F-INTERFACE: src/run.py:3 reaches around the interface" in one
+               for one in lines), lines
+
+
+def test_name_pairs_a_lossy_key_folds_are_listed_one_by_one(tmp_path):
+    """ORCH-1733, the cells of the keys a listing can fold: the case of a
+    name, its Unicode form (composed beside decomposed), white space at
+    either end of it, and a backslash against a slash — five pairs, each
+    of whose files holds an unmarked bypass; every name stands once in the
+    checkout's listing, the listing is the commit's, and ``Gate.static``
+    names the bypass in each file of a pair. On a file system that cannot
+    hold both names of a pair the pair is left out by name, never the test
+    whole (the pair that begins with a blank asks for the ``?lead/**`` and
+    ``lead/**`` globs the world is given beside ``src/**``). Left out of
+    the cells: the trailing slash — git's index never ends a name with
+    one, so no fold of it changes a listing. And the byte order of the
+    sort is measured by the equality with the commit's listing against
+    src/B.py beside src/a.py, whose byte order and case-insensitive order
+    differ without a tie, so a sort by the folded name answers an order
+    the commit does not hold on every hash seed."""
+    from tests.unit._repo import set_keys
+
+    root, _run = world.make_project(tmp_path)
+    set_keys(root, "paths",
+             source=["tally/**", "tools/**", "src/**", "?lead/**", "lead/**"])
+    world._flush(root)
+    tree = world.worktree_of(root)
+    pairs = [("src/Case.py", "src/case.py"),
+             ("src/\u00e9.py", "src/e\u0301.py"),
+             ("src/end.py", "src/end.py "),
+             (" lead/x.py", "lead/x.py"),
+             ("src/a\\b.py", "src/a/b.py"),
+             ("src/B.py", "src/a.py")]
+    held = []
+    for first, second in pairs:
+        for name in (first, second):
+            (tree / name).parent.mkdir(parents=True, exist_ok=True)
+            (tree / name).write_text(BYPASS, encoding="utf-8")
+        sides = [{one.name for one in (tree / name).parent.iterdir()}
+                 for name in (first, second)]
+        if Path(first).name in sides[0] and Path(second).name in sides[1]:
+            held.append((first, second))
+        else:
+            for name in (first, second):
+                (tree / name).unlink(missing_ok=True)
+    assert held, "the file system folds every pair: no world is left to play"
+    world.commit_story(root, {name: BYPASS for pair in held for name in pair},
+                       "the name pairs")
+    head, config = _head(tree), _config_of(root)
+    listed = SCK._files_of_class(tree, config, "source", "")
+    for name in (name for pair in held for name in pair):
+        assert listed.count(name) == 1, (name, listed)
+    assert listed == SCK._files_of_class(tree, config, "source", head)
+    lines = _gate_of(root, tree, _git(tree, "rev-parse", "HEAD~1"), head).static()
+    for name in (name for pair in held for name in pair):
+        assert any(f"F-INTERFACE: {name}:3 reaches around the interface" in one
+                   for one in lines), (name, lines)
+
+
+def test_a_gitlink_in_conflict_with_no_text_stage_is_left_out(tmp_path):
+    """ORCH-1733, the cell of the choice among the stages: a path in
+    conflict whose stages are a gitlink's alone — the stages 1, 2 and 3,
+    and the stages 2 and 3 with no ancestor — has no text entry, and the
+    checkout's listing keeps no name for it. No ``Gate.static`` leg plays
+    this world: in a gate's process alone would such a tree be measured,
+    a gate refusing a tree with uncommitted changes before its scan."""
+    root, _run = world.make_project(tmp_path)
+    tree = world.worktree_of(root)
+    (tree / "src").mkdir(parents=True, exist_ok=True)
+    head = _head(tree)
+    info = "".join(f"160000 {head} {stage}\tsrc/gl-all\n" for stage in (1, 2, 3))
+    info += "".join(f"160000 {head} {stage}\tsrc/gl-23\n" for stage in (2, 3))
+    _done = subprocess.run(["git", "update-index", "--index-info"], cwd=tree,
+                           input=info, capture_output=True, text=True)
+    assert _done.returncode == 0, _done.stderr
+    for name, stages in (("src/gl-all", ["1", "2", "3"]), ("src/gl-23", ["2", "3"])):
+        rows = _git(tree, "ls-files", "-s", name).splitlines()
+        assert [row.split("\t")[0].split(" ")[2] for row in rows] == stages, name
+        assert {row.split("\t")[0].split(" ")[0] for row in rows} == {"160000"}
+    listed = SCK._files_of_class(tree, _config_of(root), "source", "")
+    assert [name for name in ("src/gl-all", "src/gl-23") if name in listed] \
+        == [], listed
