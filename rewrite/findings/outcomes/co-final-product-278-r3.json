@@ -1,0 +1,38 @@
+[
+ {
+  "id": "co-final-product-278-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "Per (R2): in next/plugins/vsdd-factory/py/vsdd/gates/hubdue.py::synthesize, behind the every-member-baselined test, the stage answers not due while the latest standing spec decision is settled revise or rejected — read by the decisions' own readers (state/decisions.py::latest_decision, ::decision_status), with a newest place two records share (D4, ::order_problem) left answering as before; no line of state/hub.py, no second closure meaning, the broad approved-spec form not taken (a synthesis stopped halfway stays due). Held by next/tests/unit/test_hub_run_due.py::test_examples (the revise and the drop cells) and by the new return branch's row du-synth-spec-revised in next/tests/unit/hub_run_breaks.json (::test_every_return_branch_of_the_due_rows_is_named_by_a_break). The spec page rewrite/spec/topics/survey-at-a-hub.md gained the sentence in its survey multi paragraph; the comment of rewrite/spec/tables/routes.toml was read and names no stage's condition — no line of it moved.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/hubdue.py (next/tests/unit/test_hub_run_due.py::test_examples, ::test_every_return_branch_of_the_due_rows_is_named_by_a_break; next/tests/unit/hub_run_breaks.json::du-synth-spec-revised)"
+ },
+ {
+  "id": "ORCH-1598",
+  "outcome": "fixed",
+  "what_was_done": "Per (R3), the six red tests rebuilt for the top. next/tests/unit/test_hub_state_route.py::test_r_rows: the baselined member is made by the member's own run as the top plays it (the co-final-product-209 road: _open_member and _close_arrangement, no hand), its close ends at the hub's one spec decision, and the base's cell stands again in a second hub — a cycle opened and closed with no ingest run, no member baselined, the route over a done walk answering ingest with args {} (co-final-product-278-C1-5). The five tests of next/tests/unit/test_co_final_product_209_round.py (test_a_later_member_on_an_approved_hub_measures_and_reopens_the_decision, test_the_amendment_is_read_as_the_survey_wrote_it, test_a_reference_run_beside_a_members_repo_is_refused, test_the_members_own_run_measures_at_that_member_alone, test_records_forged_to_the_amendment_are_refused) each open the member's own run on a member ADDED AFTER the hub-level run (_later_member: cloned, written into the hub's file), every assertion kept word for word but the member's name; no test dropped, none skipped; co_final_product_209_breaks.json untouched and run whole. The file reads green on the top alone (measured in a one-commit export of b92a40c6 rooted there: the six ORCH-1598 names failed, no other) and green with the unit.",
+  "where": "next/tests/unit/test_hub_state_route.py::test_r_rows, next/tests/unit/test_co_final_product_209_round.py (five tests and the _later_member helper)"
+ },
+ {
+  "id": "co-final-product-278-C1-5",
+  "outcome": "fixed",
+  "what_was_done": "Per (R3): the base's cell stands again in test_r_rows — a second hub (make_hub, make_ready, the two admitted stories, cycle_close) with no ingest run and no member baselined answers ingest with args {} over a done walk, a world the product reaches; and the outcome's sentence on that cell is corrected by this record: the earlier outcome's sentence described pass 1's placement, the base's cell is the fresh second hub's answer asserted in test_r_rows' last leg. The break named by the finding's confirmer (the route naming args.repo when no member is baselined) is caught by that leg.",
+  "where": "next/tests/unit/test_hub_state_route.py::test_r_rows (second hub leg)"
+ },
+ {
+  "id": "ORCH-1445",
+  "outcome": "fixed",
+  "what_was_done": "Per (R4): next/tests/unit/test_co_final_product_278_round.py::test_the_drive_skill_names_the_packets_choices_alone reads its words from the product's table — the first token of every choice's verb text in vsdd.state.decisions.KINDS, with close (the leg's word) — held by name that the walk is not empty and holds retry, direct, descope and open-spike, no count asserted; each word is matched whole, case-insensitively, over the decisions row and step 4 of skills/drive/SKILL.md with the quoted heading How to decide taken out. The skill's two sentences stand as they are. New break row drive-skill-row-example-open-spike in next/tests/unit/co_final_product_278_breaks.json writes ' (for example open-spike name=x)' into the row and is held by the test.",
+  "where": "next/tests/unit/test_co_final_product_278_round.py::test_the_drive_skill_names_the_packets_choices_alone, next/tests/unit/co_final_product_278_breaks.json::drive-skill-row-example-open-spike"
+ },
+ {
+  "id": "ORCH-1599",
+  "outcome": "fixed",
+  "what_was_done": "Per (R5): next/plugins/vsdd-factory/py/vsdd/state/surveys/ingest.py::_baseline_shortcoming catches the hub's own error (vsdd.hub.HubError, raised by state/hub.py::site) beside the git error where it asks for the member's checkout, and answers the member's sentence ('the member's checkout could not be read (...)'); the member stays open and is named, every other member is still closed, and the checkpoint's status is what the built-in step wrote (partial in the world played). No other line of the file: the hook's call and the two functions at its end are the only lines that moved. Held by the new test test_the_heal_names_the_member_whose_checkout_is_gone through the real survey, the dying child, the approval and the healing checkpoint, and by the new break row baseline-shortcoming-hub-error-escaped in next/tests/unit/co_final_product_278_breaks.json.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/ingest.py::_baseline_shortcoming, next/tests/unit/test_co_final_product_278_round.py::test_the_heal_names_the_member_whose_checkout_is_gone, next/tests/unit/co_final_product_278_breaks.json::baseline-shortcoming-hub-error-escaped"
+ },
+ {
+  "id": "ORCH-1601",
+  "outcome": "fixed",
+  "what_was_done": "Per (R6): one test on the top through the real commands — next/tests/unit/test_co_final_product_278_round.py::test_the_close_skips_a_member_closed_by_its_own_run: a member closed by its own run (the co-final-product-209 road), its head then moved by a commit, the hub-level close keeps the member's closure's own fields byte for byte (state, the one closed stamp, the decision pointer) and names no member, while the other member is closed with the hub's closed stamp and decision pointer; measured, the gate's re-take at the hub-level checkpoint refreshes the closure's baseline head, and the close's own fields are what the hook may not rewrite. Two break rows in next/tests/unit/co_final_product_278_breaks.json: ingest-close-closed-skip-dropped (the skip of a closed member taken out) and ingest-close-stamp-now (the stamp made the checkpoint's own minute), each held by the test.",
+  "where": "next/tests/unit/test_co_final_product_278_round.py::test_the_close_skips_a_member_closed_by_its_own_run, next/tests/unit/co_final_product_278_breaks.json::ingest-close-closed-skip-dropped, ::ingest-close-stamp-now"
+ }
+]

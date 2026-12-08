@@ -1,0 +1,112 @@
+[
+ {
+  "id": "ingest-close-members-call",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/ingest.py",
+  "old": "    store_review_verdict(ctx)\n    close_members_baselines(ctx)",
+  "new": "    store_review_verdict(ctx)",
+  "tests": [
+   "tests/unit/test_co_final_product_278_round.py::test_the_hub_level_close_baselines_the_members"
+  ],
+  "why": "the break of ORCH-1442's seam: without the member-close call the one hub-level ingest baselines no member, so the route answers `ingest` for ever and the hub cannot leave its ingest"
+ },
+ {
+  "id": "drive-skill-row-choices-sentence",
+  "file": "next/plugins/vsdd-factory/skills/drive/SKILL.md",
+  "old": ", where the choices are the lines under `How to decide` in that packet, named as the packet lists them and no other word; give no example choice of your own; stop |",
+  "new": "; stop |",
+  "tests": [
+   "tests/unit/test_co_final_product_278_round.py::test_the_drive_skill_names_the_packets_choices_alone"
+  ],
+  "why": "the break of ORCH-1445's rule in the decisions row: the session is told the decide line but no source for the choices, and the last leg invented `close`, a choice the decision does not have"
+ },
+ {
+  "id": "drive-skill-step4-choices-sentence",
+  "file": "next/plugins/vsdd-factory/skills/drive/SKILL.md",
+  "old": " Where a result leaves a decision for the person, its choices are the lines under `How to decide` in that decision's own packet, named as the packet lists them and no other word; give no example choice of your own.",
+  "new": "",
+  "tests": [
+   "tests/unit/test_co_final_product_278_round.py::test_the_drive_skill_names_the_packets_choices_alone"
+  ],
+  "why": "the break of ORCH-1445's rule in step 4, the stop the last leg drove: the person is shown both results with no word on where the decision's choices stand"
+ },
+ {
+  "id": "ingest-close-hub-unit-guard",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/ingest.py",
+  "old": "    if hub is None or str(hub.get(\"state\", \"\")) != \"closed\":\n        return",
+  "new": "    if hub is None:\n        return",
+  "tests": [
+   "tests/unit/test_co_final_product_278_round.py::test_the_close_is_partial_while_a_members_head_is_off_its_record"
+  ],
+  "why": "the break of the close's own guard (co-final-product-278-C1-2): without it the members are closed at a checkpoint whose close ended partial, so a member is counted baselined by a run that did not close, which (J6) forbids"
+ },
+ {
+  "id": "ingest-close-subject-guard",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/ingest.py",
+  "old": "    if str(getattr(ctx, \"subject\", \"\") or \"\"):\n        return  # the frame's subject is the hub; a member's or a reference run has one",
+  "new": "    if False:\n        return  # the frame's subject is the hub; a member's or a reference run has one",
+  "tests": [
+   "tests/unit/test_co_final_product_278_round.py::test_the_subject_guard_leaves_a_members_closure_to_the_hubs_checkpoint"
+  ],
+  "why": "the break of the hook's subject guard (co-final-product-278-C1-2): without it the hook called with a member's subject closes that member's standing closure outside the hub-level checkpoint that owns the close"
+ },
+ {
+  "id": "drive-skill-row-example-choice",
+  "file": "next/plugins/vsdd-factory/skills/drive/SKILL.md",
+  "old": "; give no example choice of your own; stop |",
+  "new": " (for example close, if the work is done); give no example choice of your own; stop |",
+  "tests": [
+   "tests/unit/test_co_final_product_278_round.py::test_the_drive_skill_names_the_packets_choices_alone"
+  ],
+  "why": "the confirmation's break of ORCH-1445's ruling: the leg's own unquoted example (for example close, if the work is done) written into the decisions row, the form the whole-word test must catch where the backticked check let it pass"
+ },
+ {
+  "id": "drive-skill-row-example-open-spike",
+  "file": "next/plugins/vsdd-factory/skills/drive/SKILL.md",
+  "old": "named as the packet lists them and no other word; give no example choice of your own; stop |",
+  "new": "named as the packet lists them and no other word (for example open-spike name=x); give no example choice of your own; stop |",
+  "tests": [
+   "tests/unit/test_co_final_product_278_round.py::test_the_drive_skill_names_the_packets_choices_alone"
+  ],
+  "why": "the confirmation's second break of ORCH-1445, the ruling's own (R4) row: a product choice the hand-typed list forgot written into the decisions row, which the KINDS-read scan must catch"
+ },
+ {
+  "id": "baseline-shortcoming-hub-error-escaped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/ingest.py",
+  "old": "    except (gitrun.GitError, vh.HubError) as exc:",
+  "new": "    except gitrun.GitError as exc:",
+  "tests": [
+   "tests/unit/test_co_final_product_278_round.py::test_the_heal_names_the_member_whose_checkout_is_gone"
+  ],
+  "why": "ORCH-1599's break: the hub's own error (the member's checkout gone) escapes the hook at the healing checkpoint, the status comes back empty where the base answers partial, and the member is named by no sentence of the hook's"
+ },
+ {
+  "id": "ingest-close-closed-skip-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/ingest.py",
+  "old": "        if record is not None and str(record.get(\"state\", \"\")) == \"closed\":\n            continue",
+  "new": "        if False:\n            continue",
+  "tests": [
+   "tests/unit/test_co_final_product_278_round.py::test_the_close_skips_a_member_closed_by_its_own_run"
+  ],
+  "why": "ORCH-1601's first break (e4): without the skip the member its own run closed is read through the shortcoming again and, its head moved since the baseline, named as staying open although its closure stands"
+ },
+ {
+  "id": "ingest-close-stamp-now",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/ingest.py",
+  "old": "    stamp = str(hub.get(\"closed\", \"\") or \"\") or now_stamp()",
+  "new": "    stamp = now_stamp()",
+  "tests": [
+   "tests/unit/test_co_final_product_278_round.py::test_the_heal_names_the_member_whose_checkout_is_gone"
+  ],
+  "why": "ORCH-1601's second break (e5): the members are stamped with the checkpoint's own minute instead of the hub's closed stamp, so the closed closure no longer reads as the one close's; caught at the healing checkpoint, whose hub stamp was written by the earlier checkpoint more than a second before"
+ },
+ {
+  "id": "du-synth-spec-revised-route",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/hubdue.py",
+  "old": "            if decisions.decision_status(root, latest[0]) in (\"revise\", \"rejected\"):\n                return False",
+  "new": "            if False:\n                return False",
+  "tests": [
+   "tests/unit/test_co_final_product_278_round.py::test_a_revise_or_a_drop_of_the_spec_returns_the_hub_to_its_ingest"
+  ],
+  "why": "co-final-product-278-C1-1's break through the real commands (the same dropped condition the due rows' table holds by test_examples): without it the hub is told `multi {stage synthesize}` after the hub-level close once the specification's decision is settled revise or rejected, where the base answers `ingest` with args {}; the five-worlds test turns red at its first world, the revise"
+ }
+]

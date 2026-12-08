@@ -12,7 +12,14 @@ required by `survey wave` and `survey maintain` at a hub (M3, the members listed
 project (M1), refused for the once frames (`verify`, `release`, `spec`, `plan`, `feature`, `discover`;
 M9), taken for `multi` at the member's site and scope, and for `ingest` accepted only for a member whose
 baseline does not stand yet — the run
-is then that member's baseline and its inventory rows are the member's, prefixed with its path. A story
+is then that member's baseline and its inventory rows are the member's, prefixed with its path. The
+hub-level run (no `--repo`) is the one ingest over every member (P3REQ-05): at each of its checkpoints
+where the hub's own `ingest` unit reads closed — by this checkpoint or by an earlier one, so a later
+checkpoint heals a death between the writes — the standing `ingest` closure of every member whose
+baseline record the run's gate took is closed, the record whole by the record's own reader and taken
+at the member's present head, and any member it leaves open is named; a member whose record does not
+stand stays open, a member added after the run is not counted baselined, and its own
+`survey ingest --repo <it>` is accepted. A story
 survey runs in the member its story file names (`repo: <name>` in the front matter, M2 when it names
 none); a `--repo` given must equal it. A refused survey is the dispatcher's usage error, exit 2, with the
 M-text in `error`; a member not cloned or a story unreadable stops after the marker, exit 1 (M2, M4). A
@@ -31,7 +38,11 @@ one string is what the gates at a hub record. The `verify` close at a hub holds 
 string as the commit it is counted at, and writes it as the digest of the release decision it opens.
 `survey multi` is the hub's own
 frame: its precondition is `layout_hub`, its answer's `config.frame` holds `{repos: [{name, state,
-stories, delivered, part}], order, due}`, and its checkpoint closes no unit.
+stories, delivered, part}], order, due}`, and its checkpoint closes no unit. Of the due stages the
+frame's answer names, `synthesize` is not due while the latest standing `spec` decision is settled
+`revise` or `rejected` — a revise or a drop of the specification sends the hub back to its `ingest`,
+the walk's own answer, as at a single project — and the members' closures keep their closed meaning
+(the single project's closure rule), so the hub's route reads them baselined from then on.
 A hotfix opening is held at a hub: a `--severity critical` request beside an open cycle of another
 kind stays queued and the survey stops with 'a hotfix cycle at a hub is not built in this release:
 <CR> is queued: /vsdd-factory:feature <CR>' (HR-8, [[command:release]]).

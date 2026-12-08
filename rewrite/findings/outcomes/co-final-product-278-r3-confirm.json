@@ -1,0 +1,8 @@
+[
+  {
+    "id": "co-final-product-278-C1-1",
+    "outcome": "not-fixed",
+    "what_was_done": "The code part holds: gates/hubdue.py::synthesize answers not due behind the baselines test while the latest spec decision reads revise or rejected (decisions.latest_decision and ::decision_status); the broad form did not creep in. Measured through the real survey, checkpoint, decide and status on a one-commit export of the mark 182398dd: after a revise or a drop status answers ingest {}; after an approval multi {stage synthesize}; after a revise, the ingest typed again, its close and the approval multi {stage synthesize}; a synthesis stopped halfway (decision stale) still multi {stage synthesize}. The kept play differs from since in exactly the four revise or drop worlds (30 cells, 2 of them run ids). What is still missing is the part the ruling (R2) and the notes ask of the round's file: no test in next/tests/unit/test_co_final_product_278_round.py plays the five worlds through the real commands, and next/tests/unit/co_final_product_278_breaks.json has no row that takes the condition out. Measured: with the condition taken out (du-synth-spec-revised laid by hand), the round file and test_hub_state_route.py stay green (26 passed); only test_hub_run_due.py::test_examples, which calls DU.synthesize directly, and the branch-naming test turn red.",
+    "where": "next/tests/unit/test_co_final_product_278_round.py, next/tests/unit/co_final_product_278_breaks.json (code in next/plugins/vsdd-factory/py/vsdd/gates/hubdue.py::synthesize)"
+  }
+]

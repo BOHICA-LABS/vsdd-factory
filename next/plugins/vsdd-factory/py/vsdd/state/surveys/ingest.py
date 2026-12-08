@@ -428,10 +428,13 @@ def close_detail(ctx) -> dict:
 def checkpoint_closure(ctx) -> None:
     """The ingest unit's closure stores the tool's verdict of its review as
     a story's does (ORCH-686), after the built-in closure write; a
-    reference ingest runs no review, and no counted pass writes nothing."""
+    reference ingest runs no review, and no counted pass writes nothing.
+    At a hub, the same close closes every member whose baseline the run's
+    gate took (P3REQ-05, ORCH-1442)."""
     from .packet import store_review_verdict
 
     store_review_verdict(ctx)
+    close_members_baselines(ctx)
 
 
 def _inventory(root) -> list[dict]:
@@ -480,3 +483,86 @@ def _inventory(root) -> list[dict]:
         merged = sum(row["files"] for row in rest)
         return head + [{"dir": "(other)", "files": merged, "languages": []}]
     return out
+
+
+def close_members_baselines(ctx) -> None:
+    """P3REQ-05's seam (ORCH-1442; the ruling of 2026-12-07, (J1) as the
+    addition narrowed it): at a checkpoint of the hub-level ingest frame at
+    a hub — the frame's subject is the hub — where the hub's own ingest
+    unit reads closed after the built-in write, by this checkpoint or by an
+    earlier one, each member's standing ingest closure that is open is
+    closed where its baseline record stands, reads whole by the record's
+    own reader, and was taken at the member's present head. What a member's
+    closed closure holds is what the member's own close writes: ``state``
+    closed, the close's ``closed`` stamp and the decision pointer — the
+    closure's readers are taught no second condition. A member whose record
+    does not stand, does not read, or is not at the member's present head
+    stays open and is named, and the route then answers as its table says;
+    no member is ever counted baselined without its record."""
+
+    if str(getattr(ctx, "subject", "") or ""):
+        return  # the frame's subject is the hub; a member's or a reference run has one
+    from ... import hub as vh
+    from ..cycles import STANDING, closure_read, closure_update
+    from ..store import now as now_stamp
+    from .steps import config_of
+
+    config = config_of(ctx.root)
+    if config is None or not vh.is_hub(config):
+        return
+    hub = closure_read(ctx.root, STANDING, "ingest", "")
+    if hub is None or str(hub.get("state", "")) != "closed":
+        return
+    stamp = str(hub.get("closed", "") or "") or now_stamp()
+    pointer = str(hub.get("decision", "") or "")
+    for name in vh.names(config):
+        record = closure_read(ctx.root, STANDING, "ingest", name)
+        if record is not None and str(record.get("state", "")) == "closed":
+            continue
+        why = _baseline_shortcoming(ctx.root, name)
+        if why:
+            ctx.errors.append(f"the member {name} stays open: {why}")
+            continue
+
+        def mutate(record: dict, _stamp: str = stamp, _pointer: str = pointer) -> None:
+            record["state"] = "closed"
+            record["closed"] = _stamp
+            if _pointer:
+                record["decision"] = _pointer
+
+        closure_update(ctx.root, STANDING, "ingest", name, mutate)
+
+
+def _baseline_shortcoming(root, name: str) -> str:
+    """Why the member's open closure may not close: ``""`` when its
+    baseline record stands, reads whole by the record's own reader and was
+    taken at the member's present head — the take's and the gate's own
+    readers (:func:`vsdd.gates.baseline.read`,
+    :func:`vsdd.gates.hubgate.member_head`), never a second reading of
+    either. The record names no run of its own: the head's equality is the
+    tie, and it says the same in every world where the member's integration
+    branch is the tree the take measured. The member's checkout is asked
+    through ``SH.site``, whose hub error (a member not cloned, a member
+    behind a link that leaves the project) is caught beside the git error
+    and answered as the member's sentence (ORCH-1599)."""
+    from ... import hub as vh
+    from ...gates import baseline as BL
+    from ...gates.hubgate import member_head
+    from .. import gitrun
+    from .. import hub as state_hub
+
+    try:
+        baseline = BL.read(root, "ingest", repo=name)
+    except BL.BaselineError as exc:
+        return f"its baseline record does not read whole ({exc}); " \
+               f"run survey ingest --repo {name}"
+    if baseline is None:
+        return f"its baseline record does not stand; run survey ingest --repo {name}"
+    try:
+        head = member_head(state_hub.site(root, name))
+    except (gitrun.GitError, vh.HubError) as exc:
+        return f"the member's checkout could not be read ({exc})"
+    if str(baseline.head) != str(head):
+        return (f"its baseline was taken at {baseline.head}, the member's "
+                f"head is {head}; the next ingest run measures it again")
+    return ""

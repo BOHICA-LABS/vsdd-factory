@@ -1,0 +1,14 @@
+[
+ {
+  "id": "ORCH-1442",
+  "outcome": "not-fixed",
+  "what_was_done": "The core cell holds: on the mark the hub-level close closes both members (state closed, the hub's closed stamp, decision spec), SH.baselined is true for each, the approved hub's vsdd status answers multi {stage synthesize}, survey ingest --repo api is refused 'its baseline stands', B11 passes; red on the base (members open), and the break row ingest-close-members-call is held. Two parts of the rider are not met. (a) (J2)'s route cell: where a member stays open, the route does not answer as its table says. vsdd status answers ingest with args {} (the hub-level run, whose gate then refuses 'the specification is approved'), not ingest --repo <member>; only SH.route fed a hand-made done walk answers {repo: web}. The round's own test pins the wrong answer as expected: test_a_member_whose_record_fails_stays_open_and_is_named asserts the status answer is ingest with args == {}. (b) The finding asked the fixer to measure what spec revise and spec drop mean for the members' closures and to say it. The return says nothing about it. Measured here: after revise or drop all three closures stay closed, as the single project's closure does, and the route moves to multi synthesize (entry co-final-product-278-C1-1).",
+  "where": "next/tests/unit/test_co_final_product_278_round.py::test_a_member_whose_record_fails_stays_open_and_is_named; next/plugins/vsdd-factory/py/vsdd/state/surveys/ingest.py::close_members_baselines; the route cell's cure lies off the round's lines (state/surveys/feature.py::_standing_baseline or state/hub.py::route)"
+ },
+ {
+  "id": "ORCH-1445",
+  "outcome": "not-fixed",
+  "what_was_done": "The skill's words are right: the decisions row and step 4 name the choices as the lines under How to decide in the packet and give no example. Both break rows of the table are held. But the test checks only choice words in backticks, and the ruling's test is to hold that no choice word stands in the row or in step 4 except as a quotation of the packet's line. Confirmer's break: writing '(for example close, if the work is done)' into the row, the leg's own unquoted form, leaves test_the_drive_skill_names_the_packets_choices_alone passing. The break is not held.",
+  "where": "next/tests/unit/test_co_final_product_278_round.py::test_the_drive_skill_names_the_packets_choices_alone"
+ }
+]

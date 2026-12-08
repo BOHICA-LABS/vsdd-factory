@@ -351,8 +351,12 @@ def test_a_later_member_on_an_approved_hub_measures_and_reopens_the_decision(
     approved, _detail = spec_approved(hub)
     assert approved is True
 
-    # A later member, by --repo: the run holds the amendment.
-    run_id, head = _open_member(tmp_path, hub, key, "api")
+    # A later member, by --repo: the run holds the amendment. The member is
+    # one ADDED AFTER the hub-level run — a member the run measured is
+    # baselined by its close (co-final-product-278) — so the world is one
+    # the product reaches.
+    _later_member(tmp_path, hub)
+    run_id, head = _open_member(tmp_path, hub, key, "db")
     record_run = run_read(hub, run_id)
     assert record_run is not None
     assert record_run.get("amendment") is True, record_run
@@ -360,12 +364,12 @@ def test_a_later_member_on_an_approved_hub_measures_and_reopens_the_decision(
     # The gate measures the amendment's run where the base refused.
     from vsdd.gates import gate_ingest
 
-    _cite(hub, ("api",))
+    _cite(hub, ("db",))
     measured = gate_ingest.measure(hub, "", run_id, wait=180)
     assert measured["ok"] is True, measured
     assert _APPROVED_WORDS not in str(measured.get("error", "")), measured
 
-    _close_arrangement(hub, run_id, head, "api", ("api",))
+    _close_arrangement(hub, run_id, head, "db", ("db",))
     code, out, err = hub_vsdd(hub, "checkpoint", "ingest", "--run", run_id,
                               "--wait", "60", "--json", key=key, tmp=tmp_path)
     assert code == 0, f"the real checkpoint failed: {out}\n{err}"
@@ -413,7 +417,8 @@ def test_the_amendment_is_read_as_the_survey_wrote_it(tmp_path: Path) -> None:
     assert code == 0, f"the real hub-level checkpoint failed: {out}\n{err}"
     settle_decision(hub, "spec@_standing", "approve", [], "", "session-209")
 
-    run_id, _head = _open_member(tmp_path, hub, key, "api")
+    _later_member(tmp_path, hub)
+    run_id, _head = _open_member(tmp_path, hub, key, "db")
     path = run_path(hub, run_id)
     original = path.read_text(encoding="utf-8")
     for shape in ("true", 1, ["true"], {"amendment": True}, None):
@@ -445,6 +450,28 @@ def test_the_amendment_is_read_as_the_survey_wrote_it(tmp_path: Path) -> None:
     path.write_text(original, encoding="utf-8")
     measured = gate_ingest.measure(hub, "", run_id, wait=0)
     assert _APPROVED_WORDS not in json.dumps(measured), measured
+
+
+def _later_member(tmp_path: Path, hub: Path, name: str = "db") -> None:
+    """A member ADDED AFTER the hub-level run (world (iii)'s way in, as
+    co-final-product-278's own later-member test makes it): the member
+    cloned and written into the hub's file. A member the hub-level run
+    measured is baselined by its close — co-final-product-278 — so the
+    member whose own run a test opens is a member added after it: a world
+    the product reaches."""
+    from tests.unit.hub_project import clone_member
+
+    clone_member(tmp_path, hub, name, f"repos/{name}")
+    config_path = hub / ".factory" / "factory.toml"
+    text = config_path.read_text(encoding="utf-8")
+    assert "[[repo]]" in text
+    text = (text.rstrip("\n")
+            + '\n\n[[repo]]\nname = "' + name + '"\npath = "repos/' + name
+            + '"\nurl = '
+            + json.dumps(str(tmp_path / f"seed-{name}.git"))
+            + "\nbranches = {integration = \"main\", protected = [\"main\"], "
+              "release = \"main\"}\n\n")
+    config_path.write_text(text, encoding="utf-8")
 
 
 def _approved_hub(tmp_path: Path, name: str, session: str) -> tuple[Path, str]:
@@ -491,13 +518,14 @@ def test_a_reference_run_beside_a_members_repo_is_refused(tmp_path: Path) -> Non
 
     hub, key = _approved_hub(tmp_path, "reference-beside-repo",
                              "co-final-product-209-r2-reference")
+    _later_member(tmp_path, hub)
     subprocess.run(
         ["git", "-C", str(hub), "worktree", "add", ".reference/libfoo", "HEAD"],
         check=True, capture_output=True, text=True, timeout=60,
         env=state_fixtures.git_env(),
     )
     code, out, err = hub_vsdd(hub, "survey", "ingest", "--subject", "libfoo",
-                              "--repo", "api", "--json", key=key, tmp=tmp_path)
+                              "--repo", "db", "--json", key=key, tmp=tmp_path)
     assert code == 0, f"the real reference survey failed: {out}\n{err}"
     opened = json.loads(out)
     assert opened["ok"] is True, opened
@@ -509,7 +537,7 @@ def test_a_reference_run_beside_a_members_repo_is_refused(tmp_path: Path) -> Non
     record_run = run_read(hub, run_id)
     assert record_run is not None
     assert record_run.get("amendment") is True, record_run
-    assert record_run.get("repository") == "api", record_run
+    assert record_run.get("repository") == "db", record_run
     assert record_run.get("subject") == "libfoo", record_run
 
     expected = ("the specification is approved: the ingest gate measures an "
@@ -517,8 +545,9 @@ def test_a_reference_run_beside_a_members_repo_is_refused(tmp_path: Path) -> Non
     # The closure the approved hub's own arrangement holds — state open,
     # its baseline the hub-level measure's — must be left whole: the
     # refusal records nothing, no baseline of its own added (the check of
-    # co-final-product-209-r2-C1-2).
-    untouched = closure_read(hub, STANDING, "ingest", "api")
+    # co-final-product-209-r2-C1-2). The later member holds no standing
+    # closure record at all: the refusal adds none.
+    untouched = closure_read(hub, STANDING, "ingest", "db")
     measured = gate_ingest.measure(hub, "", run_id, wait=0)
     assert measured["ok"] is False, measured
     assert measured["error"] == expected, measured
@@ -529,7 +558,7 @@ def test_a_reference_run_beside_a_members_repo_is_refused(tmp_path: Path) -> Non
     held = json.loads(out)
     assert held["ok"] is False, held
     assert held["error"] == expected, held
-    closure = closure_read(hub, STANDING, "ingest", "api")
+    closure = closure_read(hub, STANDING, "ingest", "db")
     assert closure == untouched, closure
 
 
@@ -548,14 +577,15 @@ def test_the_members_own_run_measures_at_that_member_alone(
 
     hub, key = _approved_hub(tmp_path, "member-alone",
                              "co-final-product-209-r2-member-alone")
-    code, out, err = hub_vsdd(hub, "survey", "ingest", "--repo", "api",
+    _later_member(tmp_path, hub)
+    code, out, err = hub_vsdd(hub, "survey", "ingest", "--repo", "db",
                               "--json", key=key, tmp=tmp_path)
     assert code == 0, f"the real member survey failed: {out}\n{err}"
     opened = json.loads(out)
     run_id = opened["run_id"]
 
     untouched = {name: closure_read(hub, STANDING, "ingest", name)
-                 for name in ("api", "web")}
+                 for name in ("api", "web", "db")}
     expected = ("the specification is approved: the ingest gate measures an "
                 "existing codebase before its specification settles, not after")
 
@@ -570,13 +600,13 @@ def test_the_members_own_run_measures_at_that_member_alone(
     held = json.loads(out)
     assert held["ok"] is False, held
     assert held["error"] == expected, held
-    for name in ("api", "web"):
+    for name in ("api", "web", "db"):
         closure = closure_read(hub, STANDING, "ingest", name)
         assert closure == untouched[name], (name, closure)
 
     # Its own member's ``--repo`` measures still: the wait-zero answer of
     # the pending baseline names no approval refusal.
-    own = gate_ingest.measure(hub, "", run_id, wait=0, repo="api")
+    own = gate_ingest.measure(hub, "", run_id, wait=0, repo="db")
     assert own["ok"] is True, own
     assert _APPROVED_WORDS not in json.dumps(own), own
 
@@ -645,14 +675,18 @@ def test_records_forged_to_the_amendment_are_refused(tmp_path: Path) -> None:
     # The control: the store's own true in the member's own record — the
     # record the script frames for a member's own ingest — measures, as
     # today: the pending answer of the wait-zero call names no refusal.
-    code, out, err = hub_vsdd(hub, "survey", "ingest", "--repo", "api",
+    # The member whose own run it opens is a member added after the
+    # hub-level run (a member the run measured is baselined by its close,
+    # co-final-product-278).
+    _later_member(tmp_path, hub)
+    code, out, err = hub_vsdd(hub, "survey", "ingest", "--repo", "db",
                               "--json", key=key, tmp=tmp_path)
     assert code == 0, f"the real member survey failed: {out}\n{err}"
     opened = json.loads(out)
     record_run = run_read(hub, opened["run_id"])
     assert record_run is not None
     assert record_run.get("amendment") is True, record_run
-    assert record_run.get("repository") == "api", record_run
+    assert record_run.get("repository") == "db", record_run
     measured = gate_ingest.measure(hub, "", opened["run_id"], wait=0)
     assert _APPROVED_WORDS not in json.dumps(measured), measured
 

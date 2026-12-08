@@ -45,9 +45,12 @@ def split(root, config) -> bool:
 
 
 def synthesize(root, config) -> bool:
-    """Due when a member exists, each member holds its baseline and one is
-    the ``repo`` of no ``active`` subsystem."""
+    """Due when a member exists, each member holds its baseline, the latest
+    standing ``spec`` decision is not settled ``revise`` or ``rejected``
+    (co-final-product-278-C1-1), and one is the ``repo`` of no ``active``
+    subsystem."""
     from .. import hub as vh
+    from ..state import decisions
     from ..state import hub as SH
     from ..state.store import root_of
     from . import repos
@@ -59,6 +62,14 @@ def synthesize(root, config) -> bool:
             return False
         if not all(SH.baselined(root, name) for name in names):
             return False
+        # a revise or a drop of the specification sends the hub back to its
+        # ingest: the walk's own answer stands then, as at a single project
+        # (co-final-product-278-C1-1). The decisions' own readers; a newest
+        # place two records share (D4) holds no settled decision to read.
+        latest = decisions.latest_decision(root, "spec")
+        if latest is not None and not decisions.order_problem(root, "spec"):
+            if decisions.decision_status(root, latest[0]) in ("revise", "rejected"):
+                return False
         owned = {
             str(row.get("repo", "") or "")
             for row in repos.active_subsystems(root)

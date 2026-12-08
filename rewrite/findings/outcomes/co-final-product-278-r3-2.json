@@ -1,0 +1,32 @@
+[
+  {
+    "id": "co-final-product-278-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "The ruling's (R2) residue: the condition's own test through the real commands. Added next/tests/unit/test_co_final_product_278_round.py::test_a_revise_or_a_drop_of_the_spec_returns_the_hub_to_its_ingest, built on the round's helpers (_survey, _analyse, _plant_review, _checkpoint, _decide, _status_next; new _closed_hub plays the hub-level close as the round's first test does) and playing the five worlds: (1) the hub-level close then decide spec revise -- <note>: status next {workflow ingest, args {}}; (2) decide spec drop: the same; (3) approve: multi {stage synthesize}; (4) after the revise the ingest typed again (the real hub-level survey, analysis, review step, checkpoint), then approve: multi {stage synthesize}; (5) a synthesis stopped halfway after an approval — one subsystem written and committed (forced add: .factory is ignored) under .factory/specs/architecture, no checkpoint, the decision reads stale: still multi {stage synthesize}. Added the round table's row du-synth-spec-revised-route, which takes the decision_status condition out of gates/hubdue.py::synthesize and names this test; measured red at world (1) — the route answers multi where the base answers ingest.",
+    "where": "next/tests/unit/test_co_final_product_278_round.py::test_a_revise_or_a_drop_of_the_spec_returns_the_hub_to_its_ingest; next/tests/unit/co_final_product_278_breaks.json::du-synth-spec-revised-route"
+  },
+  {
+    "id": "co-final-product-278-r3-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "The two cells of next/tests/unit/test_hub_run_due.py::test_examples the check found held by no test. (a) Open latest spec decision: a third decision_open after the drop world — the row answers due (the open world leg, red when 'open' is added to the condition's statuses; measured). (b) Two spec records at the same greatest follows (the D4 device: a hand-written record via the new _hand_spec_decision helper, the _hand shape of test_team_records_decisions): order_problem names both, and the row answers due — no settled decision is read — red when the ` and not decisions.order_problem(root, \"spec\")` clause is taken out. Added hub_run_breaks.json::du-synth-order-problem-ignored holding that clause's removal by test_examples (measured red at the shared-place cell); no other row moved, the row stands at the table's end. The branch-naming test's mapping needed no change: the covered condition line and its du-synth-spec-revised row are unchanged.",
+    "where": "next/tests/unit/test_hub_run_due.py::test_examples (shared-place and open-world cells, _hand_spec_decision); next/tests/unit/hub_run_breaks.json::du-synth-order-problem-ignored"
+  },
+  {
+    "id": "co-final-product-278-r3-C1-2",
+    "outcome": "fixed",
+    "what_was_done": "rewrite/spec/workflows/multi.md's synthesize 'Runs when' line now carries the clause the pass added: 'the latest standing `spec` decision is not settled `revise` or `rejected` ([[topic:survey-at-a-hub]])' between the baselines clause and the unowned-member clause, wording the page survey-at-a-hub.md already holds. spec_lint: 0 problems.",
+    "where": "rewrite/spec/workflows/multi.md (the synthesize stage's Runs-when line)"
+  },
+  {
+    "id": "co-final-product-278-r3-C1-3",
+    "outcome": "fixed",
+    "what_was_done": "In next/tests/unit/test_co_final_product_278_round.py::test_the_close_skips_a_member_closed_by_its_own_run, the hub-level checkpoint's answer is now parsed (hub_closed = json.loads(out) after the real hub-level checkpoint call) and the assertions read it: its status is needs_human and its error does not name api ('the member api stays open' absent) — the hub's own close is what is under test, where before the assertion read the member's own checkpoint's answer and checked nothing. Break measured: a hook made to name the closed member (the skip's continue preceded by an error append, closure untouched) surfaces the naming in the hub-level answer's error and turns the test red.",
+    "where": "next/tests/unit/test_co_final_product_278_round.py::test_the_close_skips_a_member_closed_by_its_own_run (the hub_closed parse and its two assertions)"
+  },
+  {
+    "id": "co-final-product-278-r3-C1-4",
+    "outcome": "fixed",
+    "what_was_done": "In next/tests/unit/test_co_final_product_278_round.py::test_the_drive_skill_names_the_packets_choices_alone, the named-walk assertion now reads for named in (retry, direct, descope, open-spike, reject, not-a-gap) — the docstring's own promise — the count still unasserted and the words still read from vsdd.state.decisions.KINDS. Break measured: '(for example reject, if the work is wrong)' written into the decisions row of skills/drive/SKILL.md turns the test red (reject is caught by the KINDS-read scan), where the check had measured 1 passed.",
+    "where": "next/tests/unit/test_co_final_product_278_round.py::test_the_drive_skill_names_the_packets_choices_alone (the named tuple)"
+  }
+]

@@ -3,25 +3,113 @@
 
 from __future__ import annotations
 
+import json
+
 import pytest
 
 from tests.unit.hub_project import make_hub
 
 
-def test_r_rows(tmp_path):
+@pytest.fixture(autouse=False)
+def plan_review_ok_local(monkeypatch):
+    """Module-local twin of survey_plan_project.plan_review_ok
+    (WR-survey-build-4): the close is the verdict's; the checkpoint here
+    stands the ingest review verdict in converged so the close mechanics are
+    what the test exercises. "scenarios" keeps the real verdict."""
+
+    import vsdd.state as state_pkg
+    from vsdd.state import verdicts as _verdicts
+
+    real = _verdicts.verdict
+    converged = {"outcome": "converged", "reason": "clean", "head": "h0",
+                 "blocking": [], "advisory": [], "deferred": [],
+                 "dismissed": [], "coverage_missing": []}
+
+    def fake(project, subject, workflow="story", **_waivers):
+        if workflow in ("plan", "spec", "ingest", "feature") and subject != "scenarios":
+            return dict(converged, subject=subject)
+        return real(project, subject, workflow=workflow)
+
+    _verdicts.verdict = fake
+    yield
+    _verdicts.verdict = real
+    # ORCH-263: a read of ``vsdd.state.verdict`` while the fake stood
+    # materialized the flat name from the module; the fake is lifted here, so
+    # the cached flat name goes with it and the next read in this process
+    # resolves the real function again — nothing of the fake outlives the
+    # test on the package.
+    state_pkg.__dict__.pop("verdict", None)
+
+
+def test_r_rows(tmp_path, plan_review_ok_local):
     """3.7 by hand (WR-hub-state-5): the walk through ``next_step`` answers
     `wave` and the hub widening names the member that owes its part — a
     member with no story in the wave is never named — and, every part
     closed, the wave answer widens nothing; with no cycle open, a member
-    without its baseline answers `ingest`."""
+    without its baseline answers `ingest` (with the member named once
+    another member's baseline stands), and a second hub whose cycle opened
+    and closed with no ingest run at all answers the base's cell, `ingest`
+    with no member named (co-final-product-278-C1-5). The baselined member
+    is made by the product (ORCH-1442, co-final-product-278-C1-5): the
+    member's own run — the real ``survey ingest --repo api``, played to its
+    close by the road the co-final-product-209 round's tests play it (the
+    gate measured, a synthesis, a security record and two clean review
+    passes, no hand) — takes api's baseline record and closes api's
+    standing closure at the hub's one ``spec`` decision."""
     hub = make_hub(tmp_path)
-    from tests.unit.story_ready import run_vsdd
+    from tests.unit.story_ready import run_vsdd, write_caller
+
+    marker = write_caller(hub, session_id="hub-route")
 
     for key, value in (("commands.test", "true"),
                        ("commands.test_report", "junit:report.xml")):
         code, out, err = run_vsdd(hub, "config", "set", key, value,
                                   environ={"HOME": str(tmp_path)})
         assert code == 0, (out, err)
+    from vsdd.state import hub as SH
+
+    # before any member's baseline stands (the hub is fresh, no cycle
+    # record is there), the walk's done answers `ingest` with no member
+    # named — the row's first cell
+    answer = SH.route(hub, _config(hub), lambda: {"kind": "done", "command": "", "args": {}})
+    assert answer["command"] == "ingest" and answer["args"] == {}
+    # api's baseline stands the product's way (ORCH-1442, C1-5): the
+    # member's own run — `survey ingest --repo api`, played to its close by
+    # co-final-product-209's road, no hand; web's record was never taken.
+    # The gate measures before any specification is approved, so the world
+    # is built before the cycle below opens.
+    from tests.unit.test_co_final_product_209_round import (
+        _close_arrangement,
+        _open_member,
+    )
+    from tests.unit.hub_project import vsdd as hub_vsdd
+
+    key = marker
+    run_id, head = _open_member(tmp_path, hub, key, "api")
+    _close_arrangement(hub, run_id, head, "api", ("api",))
+    code, out, err = hub_vsdd(hub, "checkpoint", "ingest", "--run", run_id,
+                              "--wait", "60", "--json", key=key, tmp=tmp_path)
+    assert code == 0, f"the real member checkpoint failed: {out}\n{err}"
+    closed = json.loads(out)
+    assert closed["ok"] is True, closed
+    assert closed["status"] == "needs_human", closed
+    assert [one["id"] for one in closed["decisions"]] == ["spec"], closed
+    from vsdd.state.cycles import closure_read
+
+    record = closure_read(hub, "_standing", "ingest", "api")
+    assert record is not None and record.get("state", "") == "closed", record
+    assert record.get("baseline", {}).get("head"), record
+    # the member's close ends at the hub's one `spec` decision: the pointer
+    # the close wrote stands in the closure
+    assert record.get("decision", ""), record
+    # the member's own run measured api alone: web's record was never taken
+    assert closure_read(hub, "_standing", "ingest", "web") is None
+    # a person approves the recovered specification (K2), so the standing
+    # decision does not stand open beside the cycle fixture's own
+    from vsdd.state.decisions import settle_decision
+
+    settle_decision(hub, "spec@_standing", "approve", [], "", "hub-route")
+
     from tests.e2e.fixtures.load import make_ready
 
     # the plan's wave lists only the web member's story: api owes no part
@@ -39,7 +127,6 @@ def test_r_rows(tmp_path):
     # every part closed: the wave answer widens nothing
     _register_wave_closure(hub, "c-1", "W-01", closed={"web": True, "api": True})
     from vsdd.state import hub as SH
-    from vsdd.state.cycles import closure_update
 
     wave = {"kind": "workflow", "command": "wave", "args": {"cycle": "c-1"}}
     answer = SH.route(hub, _config(hub), lambda: dict(wave))
@@ -56,11 +143,24 @@ def test_r_rows(tmp_path):
 
     cycle_close(hub, "c-1", version="1")
     answer = SH.route(hub, _config(hub), lambda: {"kind": "done", "command": "", "args": {}})
-    assert answer["command"] == "ingest" and answer["args"] == {}
-    closure_update(hub, "_standing", "ingest", "api",
-                   lambda record: record.update({"state": "closed"}))
-    answer = SH.route(hub, _config(hub), lambda: {"kind": "done", "command": "", "args": {}})
+    # api's baseline stands (the product closed it before the cycle opened),
+    # web's does not: the row names the member that owes its baseline
     assert answer["command"] == "ingest" and answer["args"]["repo"] == "web"
+
+    # the base's cell in a world the product reaches (C1-5): a second hub
+    # whose cycle is opened and closed with no ingest run — no member
+    # baselined, the route over a done walk answers `ingest` with no member
+    # named, as the base answers it
+    fresh = make_hub(tmp_path / "fresh")
+    make_ready(fresh, cycle="c-1", title="Second hub",
+               waves={"W-01": ["S-1.02"]}, session="hub-route", flush=False)
+    _member_owes(fresh, "S-1.02", "web")
+    admitted_story(fresh, tmp_path, story="S-1.01", repo="api")
+    admitted_story(fresh, tmp_path, story="S-1.02", repo="web")
+    cycle_close(fresh, "c-1", version="1")
+    answer = SH.route(fresh, _config(fresh),
+                      lambda: {"kind": "done", "command": "", "args": {}})
+    assert answer["command"] == "ingest" and answer["args"] == {}, answer
 
 
 def test_r_row3_merge_first(tmp_path):

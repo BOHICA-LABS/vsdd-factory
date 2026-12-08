@@ -70,6 +70,39 @@ def test_examples(tmp_path):
     # every member baselined, `web` still unowned: due
     _baseline(hub, {"api", "web"})
     assert DU.synthesize(hub, config) is True
+    # the stage is not due while the latest standing spec decision is
+    # settled revise or rejected (co-final-product-278-C1-1): a revise or a
+    # drop of the specification sends the hub back to its ingest, the
+    # walk's own answer, as at a single project
+    digest, files = spec_digest(hub)
+    decision_open(hub, cycle="c-1", kind="spec", packet="spec", digest=digest,
+                  files=files, reason="the revise world")
+    settle_decision(hub, "spec", "revise", {}, "do the recovery again", SESSION)
+    assert DU.synthesize(hub, config) is False
+    digest, files = spec_digest(hub)
+    decision_open(hub, cycle="c-1", kind="spec", packet="spec", digest=digest,
+                  files=files, reason="the drop world")
+    settle_decision(hub, "spec", "drop", {}, "", SESSION)
+    assert DU.synthesize(hub, config) is False
+    # the newest place two records share (D4): no settled decision is read
+    # — the row answers as it did before the pass, although the record the
+    # order reads latest is a settled revise
+    # (co-final-product-278-r3-C1-1's second cell)
+    from vsdd.state import decisions as decisions_mod
+
+    latest = decisions_mod.latest_decision(hub, "spec")
+    assert latest is not None and isinstance(latest[1].get("follows"), int), latest
+    _hand_spec_decision(hub, "c-1", ident="spec.z", follows=latest[1]["follows"],
+                        status="revise", choice="revise")
+    assert sorted(decisions_mod.order_problem(hub, "spec")) == [
+        "spec.z@c-1", "spec@c-1"]
+    assert DU.synthesize(hub, config) is True
+    # the latest spec decision open and not settled: the stage is due
+    # (co-final-product-278-r3-C1-1's first cell)
+    digest, files = spec_digest(hub)
+    decision_open(hub, cycle="c-1", kind="spec", packet="spec", digest=digest,
+                  files=files, reason="the open world")
+    assert DU.synthesize(hub, config) is True
     # integrate: no command is configured: not due
     assert DU.integrate(hub, config) is False
 
@@ -82,6 +115,34 @@ def test_split_not_due_when_no_member_is_orphaned(tmp_path):
 
     hub = make_with_split(tmp_path)
     assert DU.split(hub, _config(hub)) is False
+
+
+def _hand_spec_decision(hub: Path, cycle: str, *, ident: str, follows: int,
+                        status: str, choice: str) -> None:
+    """A ``spec`` decision record written by hand at the given place: what a
+    fetched record of an older clone holds (the D4 device of
+    test_team_records_decisions; two clones racing share the greatest
+    place)."""
+    from vsdd.state.decisions import RECORD_CAP, _decision_path
+    from vsdd.state.store import write_record
+
+    record = {
+        "id": ident,
+        "kind": "spec",
+        "status": status,
+        "choice": choice,
+        "values": {},
+        "note": "",
+        "digest": "",
+        "opened": "2026-12-01T10:00:00Z",
+        "settled": "2026-12-01T10:00:00Z",
+        "settled_by": "terminal",
+        "settled_by_session": "",
+        "follows": follows,
+    }
+    path = _decision_path(hub, cycle, ident)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    write_record(path, record, cap=RECORD_CAP, schema="decision-record")
 
 
 def _withdraw_web_repo(hub: Path) -> None:
@@ -483,6 +544,8 @@ def test_every_return_branch_of_the_due_rows_is_named_by_a_break():
             "if not names: return False": "du-synth-members-clause",
             "if not all((SH.baselined(root, name) for name in names)): return False":
                 "du-synth-baselines",
+            "if decisions.decision_status(root, latest[0]) in ('revise', 'rejected'): return False":
+                "du-synth-spec-revised",
             "return any((name not in owned for name in names))":
                 "du-synth-unowned-clause",
             "except Exception: return True": "du-synth-unmeasurable",

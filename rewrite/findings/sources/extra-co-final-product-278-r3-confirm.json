@@ -1,0 +1,52 @@
+[
+  {
+    "id": "co-final-product-278-r3-C1-1",
+    "origin": "co-final-product-278-r3, confirmation",
+    "severity": "major",
+    "where": "next/tests/unit/test_hub_run_due.py (the guard is next/plugins/vsdd-factory/py/vsdd/gates/hubdue.py::synthesize)",
+    "problem": "Caused by the fix. Two cells the ruling says answer as before the pass are held by no test of behavior. (1) The clause `and not decisions.order_problem(root, \"spec\")`, which the fixer added so that two spec decisions at the newest place leave the stage due: with it taken out (`if latest is not None:`) in a scratch export of the mark 182398dd, all 110 tests of tests/unit/test_hub_run_due.py, test_hub_run_seam.py, test_hub_run_repos.py, test_hub_run_gates.py, test_co_final_product_278_round.py, test_hub_state_route.py, test_co_final_product_209_round.py and test_hub_gates.py pass. (2) An open latest spec decision: with \"open\" added to (\"revise\", \"rejected\") the same 110 tests pass except test_every_return_branch_of_the_due_rows_is_named_by_a_break, which reads the line's source text and not its behavior. (A \"stale\" added is caught by ::test_examples, and the decision read at another kind is caught there too.)",
+    "proposed_resolution": "In next/tests/unit/test_hub_run_due.py::test_examples, with every member baselined and one member unowned, add two cells: (a) the latest spec decision open (decision_open, not settled): DU.synthesize is True; (b) two spec decisions at the same greatest `follows` (two cycles' records written at one place), the one order_key reads latest settled revise: DU.synthesize is True. Add a row to next/tests/unit/hub_run_breaks.json that takes ` and not decisions.order_problem(root, \"spec\")` out, held by cell (b). Break of (a): add \"open\" to the statuses and ::test_examples turns red.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-278-r3-C1-2",
+    "origin": "co-final-product-278-r3, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/workflows/multi.md",
+    "problem": "Caused by the fix: a spec sentence went stale. The synthesize stage's line 'Runs when: a member repository exists, every member holds its baseline, and one member is the `repo` of no `active` subsystem (the synthesis is owed).' gives the due condition without the clause the pass added. Only rewrite/spec/topics/survey-at-a-hub.md got the sentence. So the page that owns the stage's condition says the stage is due after a revise or a drop, and the code says it is not.",
+    "proposed_resolution": "Add the clause to that line: '..., every member holds its baseline, the latest standing `spec` decision is not settled `revise` or `rejected` ([[topic:survey-at-a-hub]]), and one member is ...'. Run python3 -B rewrite/tools/spec_lint.py and check that it reports 0 problems.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-278-r3-C1-3",
+    "origin": "co-final-product-278-r3, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_co_final_product_278_round.py::test_the_close_skips_a_member_closed_by_its_own_run",
+    "problem": "Caused by the fix (a new test). The assertion `assert \"the member api stays open\" not in closed[\"error\"], closed` (line 693) reads `closed`, which line 650 parsed from the member's own checkpoint. The hub-level checkpoint's answer (line 676) is never parsed, so the assertion checks nothing. Today the property 'named by no error' is held only by `assert code == 0`. Measured: a hook that appends 'the member api stays open: ...' for a member that is already closed turns the test red at line 679 (the exit code) and not at line 693.",
+    "proposed_resolution": "After the hub-level checkpoint, parse its answer (`hub_closed = json.loads(out)`) and assert `\"the member api stays open\" not in hub_closed[\"error\"]` and `hub_closed[\"status\"] == \"needs_human\"` on it. Leave line 650's `closed` to the member's own close. Break: the hook naming a closed member turns the new assertion red.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-278-r3-C1-4",
+    "origin": "co-final-product-278-r3, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_co_final_product_278_round.py::test_the_drive_skill_names_the_packets_choices_alone",
+    "problem": "Caused by the fix. The test's docstring says the scan catches 'a product choice a hand-typed list would forget (`reject`, `open-spike`, `not-a-gap`)'. The walk is held by name only for retry, direct, descope and open-spike. So a scan that loses `reject` or `not-a-gap` stays green. Measured in a scratch export of the mark: the scan made to skip `reject`, with ' (for example reject, if the work is wrong)' written into the decisions row of skills/drive/SKILL.md: 1 passed. Dropping open-spike or the second choice of each group is caught by the names held.",
+    "proposed_resolution": "Add `reject` and `not-a-gap` (the docstring's own two words) to the names the walk is held by: `for named in (\"retry\", \"direct\", \"descope\", \"open-spike\", \"reject\", \"not-a-gap\")`. No count. Break: drop `reject` from the scan and the test turns red.",
+    "packages": ["B7"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-278-r3-X1",
+    "origin": "co-final-product-278-r3, confirmation",
+    "severity": "minor",
+    "where": "next/tests/e2e/proofs/brown_checks.py::_hub_level_ingest",
+    "problem": "Not this unit's file and not caused by it. Met while playing the report's kept play. B11's count treats an earlier parentless ingest run as taken over when its `ended` stamp equals the next run's `start`, and both stamps have one-second resolution. A run that closed on its own in the same second as the next run began is then counted out. The world `w01 close, approve` of test_zz_fork278_play.py (the hub-level close, the approval, a second hub-level survey) answers check_hub_ingested_both both ways from run to run on the same tree: on the mark 182398dd, 'ok False: 2 ingest runs without a parent stand, exactly one is owed' once and 'ok True: one ingest run baselined 2 members: api, web' once; the report's own play-lay3.jsonl holds both answers too.",
+    "proposed_resolution": "In _hub_level_ingest, tell a takeover by what locks._take_over writes on the run it ends (its end reason or a link to its successor), not by equal second-resolution stamps. Test: two parentless runs, the first closed by its own checkpoint in the second the second run began, answer '2 ingest runs without a parent stand'.",
+    "packages": ["E4"],
+    "on_slice_path": false
+  }
+]

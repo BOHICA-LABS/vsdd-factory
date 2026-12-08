@@ -1,0 +1,12 @@
+[
+  {
+    "id": "co-final-product-278-r3-C2-1",
+    "origin": "co-final-product-278-r3, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_hub_run_due.py::test_examples (the comment over the shared-place cell, lines 87-90)",
+    "problem": "Caused by the fix of co-final-product-278-r3-C1-1. The comment says that at the shared place 'the record the order reads latest is a settled revise'. That is not true of the world the test builds. The hand record is spec.z@c-1, and the earlier record is spec@c-1. Both stand at the same follows, and order_key breaks the tie by the qualified id. '.' (0x2e) sorts before '@' (0x40), so latest_decision reads spec@c-1, which is the settled drop. Measured in a scratch export of the mark 8bbcc626 with a probe assertion after the cell: latest_decision(hub, 'spec') answers ('spec@c-1', status 'rejected', choice 'drop'). The guard is still held, because both records hold a settled status that holds the row down: the row du-synth-order-problem-ignored turns test_examples red at line 99. Only the comment misleads.",
+    "proposed_resolution": "In next/tests/unit/test_hub_run_due.py::test_examples, reword the comment. It should say that the record the order reads latest is the settled drop (spec@c-1, `rejected`), that the hand record spec.z@c-1 is a settled revise, and that the stage is due anyway because the place is shared. Hold the sentence with an assertion after _hand_spec_decision: `latest = decisions_mod.latest_decision(hub, \"spec\"); assert latest[0] == \"spec@c-1\" and latest[1][\"status\"] == \"rejected\"`. Break: write the hand record at follows + 1. It is then the one latest record, and the new assertion turns red. The row du-synth-order-problem-ignored must still turn test_examples red at the shared-place cell.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  }
+]

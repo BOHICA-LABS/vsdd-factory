@@ -20,12 +20,12 @@ vsdd driver off
 | `next` | Do |
 |---|---|
 | `kind` is `workflow` | Call the Workflow tool with exactly two keys: `name`, which is `vsdd-factory:` followed by the workflow's name, and `args`, which is `next.args`. Never pass `script` or `scriptPath`. The name is `next.command` less a leading `/vsdd-factory:`, in lower-case letters, digits and hyphens, or this row does not fit. At the run's end take `next` and `progress` from its result, do step 4, come back here |
-| `kind` is `human`; `next.args.decisions` lists ids | `vsdd driver pause <decision id>` with the first — it asks for the person's approval unless the scope allows it; `vsdd status --json` again; tell the person each open decision, its packet (`decisions` of that reply) and `/vsdd-factory:decide <id> <choice>`; stop |
+| `kind` is `human`; `next.args.decisions` lists ids | `vsdd driver pause <decision id>` with the first — it asks for the person's approval unless the scope allows it; `vsdd status --json` again; tell the person each open decision, its packet (`decisions` of that reply) and `/vsdd-factory:decide <id> <choice>`, where the choices are the lines under `How to decide` in that packet, named as the packet lists them and no other word; give no example choice of your own; stop |
 | `kind` is `human`; no ids | `vsdd driver off` — it asks for the person's approval unless the scope allows it; tell `next.args.reason`, and `next.command` if it holds one; stop |
 | `kind` is `done` | `vsdd driver off` — it asks for the person's approval unless the scope allows it; say that nothing is left to do; stop |
 | Anything else: no `next`, another `kind`, a Workflow call that was refused or gave no result | `vsdd driver off` — it asks for the person's approval unless the scope allows it; show what came back; stop |
 
-4. Count the runs in a row whose result does not say `progress: true`. At two, run `vsdd driver off` — it asks for the person's approval unless the scope allows it — show the person both results and stop.
+4. Count the runs in a row whose result does not say `progress: true`. At two, run `vsdd driver off` — it asks for the person's approval unless the scope allows it — show the person both results and stop. Where a result leaves a decision for the person, its choices are the lines under `How to decide` in that decision's own packet, named as the packet lists them and no other word; give no example choice of your own.
 5. A result that lists `decisions` while `next` is a workflow: tell the person each in a line and carry on.
 6. Start nothing that `next` did not name.
 7. After a compaction, follow the briefing's driver line.

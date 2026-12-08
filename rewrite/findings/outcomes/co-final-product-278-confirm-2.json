@@ -1,0 +1,20 @@
+[
+ {
+  "id": "co-final-product-278-C1-1",
+  "outcome": "not-fixed",
+  "what_was_done": "Measured again on an export of the mark (refs/widen/co-final-product-278/last = 37a060c4), through the real survey, checkpoint, decide and status, one hub world for each choice. After the hub-level close: decide spec revise -- redo gives vsdd status next {workflow multi, args {stage synthesize}}; decide spec drop gives the same; decide spec approve gives the same, which is the designed answer there. In all three worlds the hub's, api's and web's standing ingest closures stay closed and SH.baselined is true for both members. So a person who chooses revise or drop is sent on to a synthesis over a baseline they did not approve. The fixer's account of the cells is true, and its reason for not fixing holds: the cure's home (state/hub.py::route ahead of the DUE loop, or gates/hubdue.py::synthesize) is off this round's lines. The defect stays open. It is on the path of ordinary use: the person meets it after a spec decision. It needs a round that holds state/hub.py.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/hub.py::route (ahead of the DUE loop) or next/plugins/vsdd-factory/py/vsdd/gates/hubdue.py::synthesize; the cell moved by next/plugins/vsdd-factory/py/vsdd/state/surveys/ingest.py::close_members_baselines"
+ },
+ {
+  "id": "co-final-product-278-C1-5",
+  "outcome": "not-fixed",
+  "what_was_done": "Two of the three parts are done. test_r_rows now builds api's baseline through the member's own real survey ingest --repo api and its checkpoint; the unlink hand is gone; the docstrings are corrected. The third part is not done: the finding asked to keep the base's cell (with no member baselined, after cycle_close, the route answers ingest {}) where it stood. On the mark, test_r_rows still asserts ingest {} only on a fresh hub before any cycle exists, and after cycle_close it asserts only {repo: web}. The outcome's sentence 'the fresh-hub ingest {} cell and the post-cycle_close ingest {repo: web} cell keep their places' describes pass 1's placement, not the base's. The base's cell can be built without a hand. Measured on the mark: a second hub with make_ready, _member_owes, admitted_story for api and web, cycle_close and no ingest run, then SH.route(done walk), answers {workflow ingest, args {}}. This is a test's world only, not the path of ordinary use.",
+  "where": "next/tests/unit/test_hub_state_route.py::test_r_rows"
+ },
+ {
+  "id": "ORCH-1445",
+  "outcome": "not-fixed",
+  "what_was_done": "The class is not closed. The skill's words are right. The whole-word, case-insensitive scan holds for its twelve words: the row break drive-skill-row-example-choice and a confirmer's step-4 break '(Descope, if the unit is out of reach)' are both red. But the word list is typed by hand, and it lacks product choice verbs from vsdd.state.decisions.KINDS: reject (merge, the ideas key), open-spike (blocked, the very kind of the finding) and not-a-gap (spec-gap). Confirmer's breaks on an export of the mark: '(for example reject, if the work is wrong)' written into the decisions row leaves test_the_drive_skill_names_the_packets_choices_alone green, and so does '(for example open-spike name=x)'. This is the second case of the same class: first only backticked words were caught, now only listed words are.",
+  "where": "next/tests/unit/test_co_final_product_278_round.py::test_the_drive_skill_names_the_packets_choices_alone"
+ }
+]

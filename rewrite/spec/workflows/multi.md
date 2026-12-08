@@ -48,7 +48,8 @@ dependencies.
 ### synthesize
 
 - Step and agent: architect (method `multi-repo-synthesis`) and product-owner (planner).
-- Runs when: a member repository exists, every member holds its baseline, and one member is the
+- Runs when: a member repository exists, every member holds its baseline, the latest standing `spec`
+  decision is not settled `revise` or `rejected` ([[topic:survey-at-a-hub]]), and one member is the
   `repo` of no `active` subsystem (the synthesis is owed).
 
 ### contracts

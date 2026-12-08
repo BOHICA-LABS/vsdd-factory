@@ -493,5 +493,25 @@
       "tests/unit/test_hub_run_repos.py::test_a_cycle_record_the_store_cannot_read_is_named"
     ],
     "why": "WR-hub-run-r2-C1-1: a cycle record the store cannot read is named, no flow after it; the break swallows the fault into the brief remedy and the naming leg fails."
+  },
+  {
+    "id": "du-synth-spec-revised",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/hubdue.py",
+    "old": "            if decisions.decision_status(root, latest[0]) in (\"revise\", \"rejected\"):\n                return False",
+    "new": "            if False:\n                return False",
+    "tests": [
+      "tests/unit/test_hub_run_due.py::test_examples"
+    ],
+    "why": "the revise or drop condition is dropped (co-final-product-278-C1-1): the hub is told the synthesis while the latest standing spec decision is settled revise or rejected, where the base and a single project answer the ingest"
+  },
+  {
+    "id": "du-synth-order-problem-ignored",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/hubdue.py",
+    "old": "        if latest is not None and not decisions.order_problem(root, \"spec\"):",
+    "new": "        if latest is not None:",
+    "tests": [
+      "tests/unit/test_hub_run_due.py::test_examples"
+    ],
+    "why": "the newest place two records share (D4) is read as a settled decision (co-final-product-278-r3-C1-1): with two spec records at the same greatest place the row is held down although no settled decision is read — the order problem is no settle, the stage answers as it did before the pass"
   }
 ]
