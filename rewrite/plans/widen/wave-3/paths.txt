@@ -8192,3 +8192,22 @@ co-final-product-283  hunk rewrite/spec/artifacts/toolchain.md
 co-final-product-283  hunk next/tests/unit/test_orch_1345_hub_planned_tests_class.py
 co-final-product-283  hunk next/tests/unit/test_co_final_product_71_round.py
 co-final-product-283  hunk next/tests/unit/co_final_product_71_breaks.json
+
+# The round co-final-product-284 (2026-12-07; a last round of the close-out, cut from the stack's top): what the record left to the close-out in product files and their tests: two method texts on the path of a real ingest and of a project with flags on, the copy reader of the launch record, the lint of the test plugins, and the entries their holders have freed.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+# BUT, RULED BESIDE A UNIT AT WORK (CLL_BESIDE): co-final-product-278: this round changes next/tests/unit/test_hub_state_route.py, rewrite/spec/topics/survey-at-a-hub.md in the lines its notes name and no other; whichever is joined second is replayed over the other. RULED BESIDE A UNIT AT WORK (CLL_BESIDE): co-final-product-270: this round changes next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py, rewrite/spec/workflows/feature.md in the lines its notes name and no other; whichever is joined second is replayed over the other.
+co-final-product-284  own  rewrite/findings/outcomes/co-final-product-284*.json
+co-final-product-284  own  next/tests/unit/test_co_final_product_284_round.py
+co-final-product-284  own  next/tests/unit/co_final_product_284_breaks.json
+co-final-product-284  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py
+co-final-product-284  hunk next/tests/unit/test_hub_state_route.py
+co-final-product-284  hunk rewrite/spec/topics/survey-at-a-hub.md
+co-final-product-284  hunk rewrite/spec/workflows/feature.md
+
+# co-final-product-144, at the report of its round (2026-12-07, the fork that took it): TWO TABLES OF BREAKS OF OTHER UNITS whose rows the
+# round anchored again because its change moved the lines they stand on (unit.sh scope names these two and no other; holders_of.py: no
+# unit that stands or is to be cut holds either; against the base each differs by its moved rows' old and new alone: 3 and 3 lines, 2 and 2).
+# cofp15-wave-delivered-admissions-left-out and cofp15-c2-1-absent-run-record-counted-again stand on status_report.py::_wave_stories (ORCH-925):
+co-final-product-144  hunk next/tests/unit/co_final_product_15_breaks.json
+# B31 stands on status_origin.py::collect's call of origin_report (ORCH-1287 hands it the status object):
+co-final-product-144  hunk next/tests/unit/origin_report_breaks.json
