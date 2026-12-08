@@ -60,8 +60,13 @@ product lock and holds it to the return, so the wait for another start is up to 
 with `--head` up to 170: the wait for the delivery lock is added. Under the
 settle lock each round probes the product lock and then reads the record: the product lock taken — a
 stale record and result are cleared, and the product is launched; the lock held over a `running` record
-whose process group lives at this commit — answered; the lock held over a `running` record whose group
-lives at another commit, or over a `starting` record whose group lives — the product is stopped by the
+whose process group lives at this commit and is held to be the product's by the judgement of
+[[command:env-stop]] (a process with the recorded id born at the recorded mark, or, that process gone,
+a living member of the group holding the lock) — answered; where that group lives and is not held to be
+the product's — refused at once with `the product lock stays held: ` followed by the sentence of
+[[command:env-stop]], nothing launched, nothing signalled, the record kept; the lock held over a
+`running` record whose group lives at another commit, or over a `starting` record whose group lives —
+the product is stopped by the
 nonce the read carried, once per nonce, and the round runs again; anything else — a record that fails
 [[schema:job-record]], a record of another key, a `starting` record without a pid, a group that is gone,
 or a nonce stopped once already — is waited on, and five seconds after the start or the last stop the
@@ -89,7 +94,9 @@ worktree for the subject does not exist), `commands.run` is empty, no
 port is free in 28100 to 28199, the run command exits on three ports, `ports.lock` stays held while another
 start is choosing a port, the product record would exceed the job record's 4,000-byte cap less the 128 bytes
 kept for later writes, another start of the subject is still settling after the wait for the settle lock, or
-the product lock stays held: the lock's path is held by a process the tool did not record; and, on a start
+the product lock stays held: the lock's path is held by a process the tool did not record, or, where
+the record's living group could not be told to be the product's, the same words followed by the
+sentence of [[command:env-stop]]; and, on a start
 with `--head`, the commit is not a commit of this repository,
 is on the history of neither the integration branch nor a hotfix branch,
 or the integration worktree could not be set. A subject outside

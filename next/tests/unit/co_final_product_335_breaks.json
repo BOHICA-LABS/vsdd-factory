@@ -1,0 +1,34 @@
+[
+  {
+    "id": "co-final-product-335-ORCH-1669-row2-guard",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/env.py",
+    "old": "                if state == \"running\" and alive and at_head:\n                    if not _products_group(\n                        record.get(\"pid\"), record.get(\"leader_start\"), lock_path\n                    ):",
+    "new": "                if state == \"running\" and alive and at_head:\n                    if False:",
+    "tests": [
+      "tests/unit/test_co_final_product_335_round.py::test_a_living_impostor_at_the_head_refuses_with_the_sentence",
+      "tests/unit/test_co_final_product_335_round.py::test_the_real_reads_ground_the_start_refusal"
+    ],
+    "why": "ORCH-1669: the whose-group judgement taken out of the start's row 2 - a record whose id a later-born process wears at the head answers ok, exit 0, again, and the world-C tests' refusal turns into the base's ok answer, turning them red"
+  },
+  {
+    "id": "co-final-product-335-ORCH-1669-row2-inverted",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/env.py",
+    "old": "                    if not _products_group(",
+    "new": "                    if _products_group(",
+    "tests": [
+      "tests/unit/test_co_final_product_335_round.py::test_the_product_born_at_the_mark_is_answered",
+      "tests/unit/test_co_final_product_335_round.py::test_the_leader_gone_a_member_holding_the_lock_is_answered"
+    ],
+    "why": "ORCH-1669: the row-2 guard inverted - a true product at the same commit, its leader born at the mark or its group holding the lock after the leader is gone, is refused with the sentence instead of answered, and the kept-world tests turn red"
+  },
+  {
+    "id": "co-final-product-335-ORCH-1669-row2-sentence",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/env.py",
+    "old": "                        return _refusal(\n                            \"the product lock stays held: \"\n                            + _held_sentence([str(lock_path)]),\n                            log_path,\n                        )",
+    "new": "                        return _refusal(\n                            \"the product lock stays held: \"\n                            f\"{lock_path} is held by a process the tool did not record\",\n                            log_path,\n                        )",
+    "tests": [
+      "tests/unit/test_co_final_product_335_round.py::test_a_living_impostor_at_the_head_refuses_with_the_sentence"
+    ],
+    "why": "ORCH-1669: the page's sentence exchanged for the base's words in the row-2 refusal - the person is no longer told that the group could not be told from the record or to end the holder by hand, and the world-C test's equality on the sentence turns red"
+  }
+]

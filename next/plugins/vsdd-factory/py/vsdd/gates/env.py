@@ -827,6 +827,20 @@ def start(root: object, subject: str, caller, head: str | None = None,
                 alive = _group_alive(record.get("pid"))
                 at_head = record.get("commit") == head and (not given or _head(worktree) == head)  # noqa: E501
                 if state == "running" and alive and at_head:
+                    if not _products_group(
+                        record.get("pid"), record.get("leader_start"), lock_path
+                    ):
+                        # The group lives, but the judgement the stop's rows
+                        # signal by holds it not to be the product's (a
+                        # process id come round since, ORCH-1669): the page's
+                        # sentence is owed. Nothing is launched, nothing is
+                        # signalled, and the record stays; a person ends the
+                        # holder by hand.
+                        return _refusal(
+                            "the product lock stays held: "
+                            + _held_sentence([str(lock_path)]),
+                            log_path,
+                        )
                     # Row 2: the holder's product is the answer. Readiness is
                     # not stored - one look now (D3). With a head, the
                     # tree's head is read in this round, never the home's;
