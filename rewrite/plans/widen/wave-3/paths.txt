@@ -7903,3 +7903,9 @@ co-final-product-267  own  next/tests/unit/co_final_product_267_breaks.json
 co-final-product-267  hunk next/plugins/vsdd-factory/py/vsdd/gates/release_files.py
 co-final-product-267  hunk rewrite/spec/commands/release.md
 co-final-product-267  hunk next/tests/unit/test_release_files.py
+
+# The taking of co-final-product-242 from its journal (19:25 on 2026-12-07): ONE path line owed: the round's one changed product line
+# (state/runs.py::runs_list's sort key) is the exact line the landed row co-final-product-197-run-order-random-suffix anchors on, so
+# the row's old and new were brought level (id, why and tests stand); without it the rows lint is red (ORCH-554). co-final-product-219,
+# stacked at 19:08, changed the same row's why alone: the two changes merge with no conflict (read by 219's report in both orders).
+co-final-product-242  hunk next/tests/unit/co_final_product_197_breaks.json
