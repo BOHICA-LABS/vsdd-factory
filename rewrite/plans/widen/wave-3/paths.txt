@@ -9067,3 +9067,47 @@ co-final-product-348  own  next/tests/unit/test_co_final_product_348_round.py
 co-final-product-348  own  next/tests/unit/co_final_product_348_breaks.json
 co-final-product-348  hunk next/tests/unit/test_co_final_product_238_round.py
 co-final-product-348  hunk next/tests/unit/co_final_product_238_breaks.json
+
+# The round co-final-product-298 (2026-12-08; a last round of the close-out, cut from the stack's top): what the record left to the close-out in product files and their tests: two method texts on the path of a real ingest and of a project with flags on, the copy reader of the launch record, the lint of the test plugins, and the entries their holders have freed.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+# BUT, RULED BESIDE A UNIT AT WORK (CLL_BESIDE): co-final-product-141: this round changes next/plugins/vsdd-factory/py/vsdd/state/hub.py in the lines its notes name and no other; whichever is joined second is replayed over the other. RULED BESIDE A UNIT AT WORK (CLL_BESIDE): co-final-product-277: this round changes next/plugins/vsdd-factory/py/vsdd/state/surveys/routes.py in the lines its notes name and no other; whichever is joined second is replayed over the other. RULED BESIDE A UNIT AT WORK (CLL_BESIDE): co-final-product-284: this round changes next/tests/unit/test_hub_state_route.py, rewrite/spec/topics/survey-at-a-hub.md in the lines its notes name and no other; whichever is joined second is replayed over the other. RULED BESIDE A UNIT AT WORK (CLL_BESIDE): co-final-product-299: this round changes next/plugins/vsdd-factory/workflows/ingest.js in the lines its notes name and no other; whichever is joined second is replayed over the other. RULED BESIDE A UNIT AT WORK (CLL_BESIDE): co-final-product-333: this round changes rewrite/spec/workflows/ingest.md, next/plugins/vsdd-factory/workflows/ingest.js in the lines its notes name and no other; whichever is joined second is replayed over the other. RULED BESIDE A UNIT AT WORK (CLL_BESIDE): co-final-product-336: this round changes next/plugins/vsdd-factory/workflows/ingest.js in the lines its notes name and no other; whichever is joined second is replayed over the other.
+co-final-product-298  own  rewrite/findings/outcomes/co-final-product-298*.json
+co-final-product-298  own  next/tests/unit/test_co_final_product_298_round.py
+co-final-product-298  own  next/tests/unit/co_final_product_298_breaks.json
+co-final-product-298  own  next/tests/workflows/ingest_member_run.test.mjs
+co-final-product-298  hunk next/tests/unit/test_hub_gates.py
+co-final-product-298  hunk rewrite/spec/workflows/ingest.md
+co-final-product-298  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/ingest.py
+co-final-product-298  hunk next/tests/unit/test_hub_state_frames.py
+co-final-product-298  hunk next/plugins/vsdd-factory/workflows/ingest.js
+co-final-product-298  hunk next/plugins/vsdd-factory/py/vsdd/state/hub.py
+co-final-product-298  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/routes.py
+co-final-product-298  hunk next/tests/unit/test_hub_state_route.py
+co-final-product-298  hunk rewrite/spec/topics/survey-at-a-hub.md
+co-final-product-298  hunk rewrite/spec/tables/routes.toml
+co-final-product-298  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/row_hub.py
+
+# The round co-final-product-349 (2026-12-08; a last round of the close-out, cut from the stack's top): what the record left to the close-out in product files and their tests: two method texts on the path of a real ingest and of a project with flags on, the copy reader of the launch record, the lint of the test plugins, and the entries their holders have freed.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+co-final-product-349  own  rewrite/findings/outcomes/co-final-product-349*.json
+co-final-product-349  own  next/tests/unit/test_co_final_product_349_round.py
+co-final-product-349  own  next/tests/unit/co_final_product_349_breaks.json
+co-final-product-349  hunk next/tests/unit/test_hub_run_due.py
+co-final-product-349  hunk next/tests/unit/hub_run_breaks.json
+co-final-product-349  hunk next/tests/unit/test_co_final_product_278_round.py
+co-final-product-349  hunk next/tests/unit/co_final_product_278_breaks.json
+
+# Path lines owed by co-final-product-324 ONLY IF the second pass is ruled with (prop Z7), the ANSI-C word (the report's fork, 2026-12-08), in add_paths.py's form: python3 -B U/.orch/add_paths.py 3 U/.orch/co-final-product-324-join/paths-owed-only-under-the-ruling-of-the-second-pass.txt
+# WHO ELSE HOLDS THEM (holders_of.py at the report): co-final-product-292 holds a path line on the last two (it gets a further pass of its own); fix-holdout-git-wall (sealed, not stacked) changed one test of test_fix_shell_interior_quoting.py; nobody at work holds the first two.
+co-final-product-324  hunk next/tests/hooks/test_fix_gate_guard_depth.py
+co-final-product-324  hunk next/tests/hooks/fix_gate_guard_depth_breaks.json
+co-final-product-324  hunk next/tests/hooks/test_fix_shell_interior_quoting.py
+co-final-product-324  hunk next/tests/hooks/fix_shell_interior_quoting_breaks.json
+
+# The round co-final-product-343 (2026-12-08; a last round of the close-out, cut from the stack's top): what the record left to the close-out in product files and their tests: two method texts on the path of a real ingest and of a project with flags on, the copy reader of the launch record, the lint of the test plugins, and the entries their holders have freed.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+co-final-product-343  own  rewrite/findings/outcomes/co-final-product-343*.json
+co-final-product-343  own  next/tests/unit/test_co_final_product_343_round.py
+co-final-product-343  own  next/tests/unit/co_final_product_343_breaks.json
+co-final-product-343  hunk next/tests/e2e/probe.py
+co-final-product-343  hunk next/tests/unit/test_e2e_probe.py

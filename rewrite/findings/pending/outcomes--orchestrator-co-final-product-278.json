@@ -1,0 +1,116 @@
+[
+ {
+  "id": "ORCH-1442",
+  "outcome": "fixed",
+  "what_was_done": "The checkpoint of the hub-level ingest at a hub closes, through the ingest survey's own closure hook, the standing ingest closure of every member whose baseline record stands, reads whole by the record's own reader and was taken at the member's present head, with the hub's `closed` stamp and decision pointer, where the hub's own ingest unit reads closed by this checkpoint or by an earlier one (the heal of a death between the writes); a member whose record fails stays open and is named. No line of the machine's built-in step. Measured by the report through the real survey, checkpoint, decide and status on one export of the base and one of the last mark, thirty-one worlds: no member is counted baselined without a whole record at its present head; no cell of a single project moves (38 of 38); a member's own run closes as on the tree under it; a later member is never counted; after the close and the approval the route answers `multi {stage synthesize}` where the base answered `ingest` for ever; `vsdd survey ingest --repo <a baselined member>` is refused ('its baseline stands'); the judge's check B11 passes on the world the product alone built; the whole path plays to a feature's admission on a lay over the stack's top with co-final-product-284's tree. MEASURED AGAIN AT THE REPORT OF THE THIRD PASS on one export of the stack's top the unit was replayed onto (3b8234641cd8f915f649f08a6f36ff5825c29e17) and one of its last mark, the same thirty-one worlds, 1,598 cells: no member counted baselined without a whole record at its present head (a head moved between the take and the close: 0 of 41 cells differ); no cell of a single project moves; a member's own run first: 0 of 84 cells differ; a later member is asked as on the top. Left to round co-final-product-298: the hand in tests/unit/test_hub_gates.py::test_ingest and (J7)'s sentence on rewrite/spec/workflows/ingest.md (ORCH-1454). THE WHOLE SUITE OF THE JOINED TREE aa9ff25ec4cfc555dd0c7b0e8ec33506610c53de (co-final-product-278-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 23837, 'xfailed': 14, 'skipped': 53} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/ingest.py (::checkpoint_closure, ::close_members_baselines, ::_baseline_shortcoming); tests next/tests/unit/test_co_final_product_278_round.py, next/tests/unit/test_hub_state_route.py::test_r_rows; table next/tests/unit/co_final_product_278_breaks.json; page rewrite/spec/topics/survey-at-a-hub.md"
+ },
+ {
+  "id": "ORCH-1445",
+  "outcome": "fixed",
+  "what_was_done": "The skill's words (the round's first two passes): where the next step is a person's decision the drive skill names the decision's own choices as its packet lists them and gives no example choice (the decisions row and step 4). The test's word list (the third pass, (R4)): the scan's words are read from the product's own table, the first token of every choice's verb text in vsdd.state.decisions.KINDS with `close`, matched whole and without regard to case over the row and step 4 with the quoted heading taken out; the walk is held by name (retry, direct, descope, open-spike, reject, not-a-gap) and by no count. Three break rows are held (the table whole: 11 of 11 at the report). THE WHOLE SUITE OF THE JOINED TREE aa9ff25ec4cfc555dd0c7b0e8ec33506610c53de (co-final-product-278-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 23837, 'xfailed': 14, 'skipped': 53} failed 0.",
+  "where": "next/plugins/vsdd-factory/skills/drive/SKILL.md; next/tests/unit/test_co_final_product_278_round.py::test_the_drive_skill_names_the_packets_choices_alone; next/tests/unit/co_final_product_278_breaks.json"
+ },
+ {
+  "id": "co-final-product-278-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "By (R2) of the third pass: at a hub the stage `synthesize` of `multi` is not due while the latest standing `spec` decision is settled `revise` or `rejected`; one condition in gates/hubdue.py::synthesize behind its test that every member is baselined, by the decisions' own readers; with no spec decision, with one that is open, approved or stale, and with two records at the newest place the stage answers as before. MEASURED BY THE REPORT through the real survey, checkpoint, decide and status on one export of the pass's `since` and one of its last mark (31 worlds, 1,586 cells): the 28 route cells of the four worlds of a revise or a drop after the hub-level close move from `multi {stage synthesize}` to `ingest` with args {}, each to the answer of the stack's top without the unit; the approval's road, the second decision answered approve, revise or drop, a synthesis stopped halfway and the whole path to the feature's admission (with co-final-product-284's product change laid in) do not move but in runs' ids. Held by tests/unit/test_hub_run_due.py::test_examples, by the five worlds of tests/unit/test_co_final_product_278_round.py::test_a_revise_or_a_drop_of_the_spec_returns_the_hub_to_its_ingest and by three break rows (du-synth-spec-revised, du-synth-order-problem-ignored, du-synth-spec-revised-route); seven mutants of the report's own are each red. THE WHOLE SUITE OF THE JOINED TREE aa9ff25ec4cfc555dd0c7b0e8ec33506610c53de (co-final-product-278-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 23837, 'xfailed': 14, 'skipped': 53} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/hubdue.py::synthesize; next/tests/unit/test_hub_run_due.py; next/tests/unit/hub_run_breaks.json; next/tests/unit/test_co_final_product_278_round.py; rewrite/spec/topics/survey-at-a-hub.md; rewrite/spec/workflows/multi.md"
+ },
+ {
+  "id": "co-final-product-278-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "Tests alone, by the round's second pass: the hook's guards are held by tests through the real commands (a member's head moved between the gate's take and the close: the checkpoint ends partial, no member closes, the route does not answer multi; a frame with a member as its subject leaves a member's open closure alone) and by two break rows, each red. The report's own breaks agree (the head's tie, a member without a record, a damaged record, an unnamed open member: each red); the two lines the round's tests did not hold then (ORCH-1601) are held since the third pass. THE WHOLE SUITE OF THE JOINED TREE aa9ff25ec4cfc555dd0c7b0e8ec33506610c53de (co-final-product-278-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 23837, 'xfailed': 14, 'skipped': 53} failed 0.",
+  "where": "next/tests/unit/test_co_final_product_278_round.py; next/tests/unit/co_final_product_278_breaks.json"
+ },
+ {
+  "id": "co-final-product-278-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "The page's sentence says what is measured: the checkpoint closes the members where the hub's own ingest unit reads closed, by this checkpoint or by an earlier one, so a later checkpoint heals a death between the writes; a member added later is not counted baselined and its own run is accepted. THE WHOLE SUITE OF THE JOINED TREE aa9ff25ec4cfc555dd0c7b0e8ec33506610c53de (co-final-product-278-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 23837, 'xfailed': 14, 'skipped': 53} failed 0.",
+  "where": "rewrite/spec/topics/survey-at-a-hub.md"
+ },
+ {
+  "id": "co-final-product-278-C1-4",
+  "outcome": "rejected",
+  "what_was_done": "A duplicate of ORCH-1472 (at a hub the feature's reader asked the hub-level record that no take writes): taken and fixed by round co-final-product-284. It stood in the first confirmer's sources file and not in its still-open list, so it reached no fixer of this round; nothing is lost by it. THE WHOLE SUITE OF THE JOINED TREE aa9ff25ec4cfc555dd0c7b0e8ec33506610c53de (co-final-product-278-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 23837, 'xfailed': 14, 'skipped': 53} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py (co-final-product-284's change)"
+ },
+ {
+  "id": "co-final-product-278-C1-5",
+  "outcome": "fixed",
+  "what_was_done": "The row's baselined member is built by the member's own run as the stack's top plays it (co-final-product-209's road, no hand), and the base's cell stands again in a world the product reaches: a second hub whose cycle was opened and closed with no ingest run and no member baselined answers `ingest` with args {} over a done walk; the outcome's sentence on that cell is corrected (the third pass, (R3)). THE WHOLE SUITE OF THE JOINED TREE aa9ff25ec4cfc555dd0c7b0e8ec33506610c53de (co-final-product-278-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 23837, 'xfailed': 14, 'skipped': 53} failed 0.",
+  "where": "next/tests/unit/test_hub_state_route.py::test_r_rows"
+ },
+ {
+  "id": "ORCH-1598",
+  "outcome": "fixed",
+  "what_was_done": "The six landed tests that were red with the unit on the stack's top are green on the replayed tree and on the report's lay over today's top: tests/unit/test_hub_state_route.py::test_r_rows is rebuilt for the top (the member's own run closes at the hub's one spec decision, which the test then approves by the store's own function), and five tests of co-final-product-209's round file open the member's own run on a member added after the hub-level run; in those five every assertion is kept word for word but the member's name, none is dropped or skipped, and co-final-product-209's table is unedited and held 13 of 13. THE WHOLE SUITE OF THE JOINED TREE aa9ff25ec4cfc555dd0c7b0e8ec33506610c53de (co-final-product-278-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 23837, 'xfailed': 14, 'skipped': 53} failed 0.",
+  "where": "next/tests/unit/test_hub_state_route.py::test_r_rows; next/tests/unit/test_co_final_product_209_round.py (five tests and one helper, _later_member)"
+ },
+ {
+  "id": "ORCH-1599",
+  "outcome": "fixed",
+  "what_was_done": "By (R5) of the third pass: state/surveys/ingest.py::_baseline_shortcoming catches the hub's own error beside the git error where it asks for the member's checkout and answers the member's sentence. MEASURED BY THE REPORT at the healing checkpoint of a dead run with the member's checkout gone, and with its folder no checkout: exit 1 and status `partial` as on the stack's top without the unit (before the pass: an empty status and 'the ingest checkpoint could not finish'), the member open and named ('the member web stays open: the member's checkout could not be read (...)') beside the built-in step's sentence, the other member healed. One test through the real checkpoint and one break row hold the hub's error; the git half of the catch is held by no test (ORCH-1745). THE WHOLE SUITE OF THE JOINED TREE aa9ff25ec4cfc555dd0c7b0e8ec33506610c53de (co-final-product-278-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 23837, 'xfailed': 14, 'skipped': 53} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/ingest.py::_baseline_shortcoming; next/tests/unit/test_co_final_product_278_round.py::test_the_heal_names_the_member_whose_checkout_is_gone; next/tests/unit/co_final_product_278_breaks.json"
+ },
+ {
+  "id": "ORCH-1600",
+  "outcome": "left-for-builder",
+  "what_was_done": "Found by the report's play of the heal: the checkpoint that heals reads as a failed run and nobody is told to run it by name; ORCH-1567's rule cuts its road after an approval: with ORCH-1567 in the round of ORCH-1473 (its rider in for-leftovers/). THE WHOLE SUITE OF THE JOINED TREE aa9ff25ec4cfc555dd0c7b0e8ec33506610c53de (co-final-product-278-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 23837, 'xfailed': 14, 'skipped': 53} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/ingest.py (the survey's refusal and ::close_members_baselines)"
+ },
+ {
+  "id": "ORCH-1601",
+  "outcome": "fixed",
+  "what_was_done": "By (R6) of the third pass: one test through the real commands on the top (a member closed by its own run, its head then moved by a commit, the hub-level close: the member keeps its state, its `closed` stamp and its decision pointer and is named by no error of the hub-level checkpoint's answer; the other member is closed with the hub's stamp and pointer) and two break rows (the skip of a closed member taken out; the stamp made the checkpoint's own minute), both held. THE WHOLE SUITE OF THE JOINED TREE aa9ff25ec4cfc555dd0c7b0e8ec33506610c53de (co-final-product-278-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 23837, 'xfailed': 14, 'skipped': 53} failed 0.",
+  "where": "next/tests/unit/test_co_final_product_278_round.py::test_the_close_skips_a_member_closed_by_its_own_run; next/tests/unit/co_final_product_278_breaks.json"
+ },
+ {
+  "id": "co-final-product-278-r3-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "The two cells the ruling says answer as before the pass are held by tests of behaviour (the pass's second fixer): an open latest spec decision leaves the stage due, and two records at the newest place leave it due; the row du-synth-order-problem-ignored takes the order's clause out and is held. THE WHOLE SUITE OF THE JOINED TREE aa9ff25ec4cfc555dd0c7b0e8ec33506610c53de (co-final-product-278-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 23837, 'xfailed': 14, 'skipped': 53} failed 0.",
+  "where": "next/tests/unit/test_hub_run_due.py::test_examples; next/tests/unit/hub_run_breaks.json"
+ },
+ {
+  "id": "co-final-product-278-r3-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "The synthesize stage's line 'Runs when' of the workflow's page carries the clause the pass added (the latest standing `spec` decision is not settled `revise` or `rejected`); the spec lint reads 0 problems. The file stood on no path line of the unit: the line was added at the report. THE WHOLE SUITE OF THE JOINED TREE aa9ff25ec4cfc555dd0c7b0e8ec33506610c53de (co-final-product-278-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 23837, 'xfailed': 14, 'skipped': 53} failed 0.",
+  "where": "rewrite/spec/workflows/multi.md"
+ },
+ {
+  "id": "co-final-product-278-r3-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "The test reads the hub-level checkpoint's own answer where it asserted on the member's (it waits at the decision and names no member). THE WHOLE SUITE OF THE JOINED TREE aa9ff25ec4cfc555dd0c7b0e8ec33506610c53de (co-final-product-278-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 23837, 'xfailed': 14, 'skipped': 53} failed 0.",
+  "where": "next/tests/unit/test_co_final_product_278_round.py::test_the_close_skips_a_member_closed_by_its_own_run"
+ },
+ {
+  "id": "co-final-product-278-r3-C1-4",
+  "outcome": "fixed",
+  "what_was_done": "The drive skill's test holds by name the six choice words its docstring names (retry, direct, descope, open-spike, reject, not-a-gap). THE WHOLE SUITE OF THE JOINED TREE aa9ff25ec4cfc555dd0c7b0e8ec33506610c53de (co-final-product-278-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 23837, 'xfailed': 14, 'skipped': 53} failed 0.",
+  "where": "next/tests/unit/test_co_final_product_278_round.py::test_the_drive_skill_names_the_packets_choices_alone"
+ },
+ {
+  "id": "co-final-product-278-r3-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "Open, minor, a test's comment: over the shared-place cell of test_examples the comment names the hand record (a settled revise) as the one the order reads latest; the order reads the settled drop. The guard is held; its rider stands in for-leftovers/ (the comment made true and held by one assertion). THE WHOLE SUITE OF THE JOINED TREE aa9ff25ec4cfc555dd0c7b0e8ec33506610c53de (co-final-product-278-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 23837, 'xfailed': 14, 'skipped': 53} failed 0.",
+  "where": "next/tests/unit/test_hub_run_due.py::test_examples"
+ },
+ {
+  "id": "co-final-product-278-r3-X1",
+  "outcome": "left-for-builder",
+  "what_was_done": "Not this unit's file and not caused by it; it reached no fixer of the pass. The brownfield judge's count of hub-level ingest runs (B11) reads a take-over from two stamps of one second's resolution being equal. Its rider stands in for-leftovers/; the file is held by co-final-product-288. THE WHOLE SUITE OF THE JOINED TREE aa9ff25ec4cfc555dd0c7b0e8ec33506610c53de (co-final-product-278-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 23837, 'xfailed': 14, 'skipped': 53} failed 0.",
+  "where": "next/tests/e2e/proofs/brown_checks.py::_hub_level_ingest"
+ },
+ {
+  "id": "ORCH-1745",
+  "outcome": "left-for-builder",
+  "what_was_done": "Found by the report's own mutants: the git half of the hook's catch is held by no test (with the git error taken out of the catch the pass's three test files stay green, and the healing checkpoint answers with an empty status where the unit answers `partial` and names the member); a catch of every error is green as well. Its rider stands in for-leftovers/ (tests alone). THE WHOLE SUITE OF THE JOINED TREE aa9ff25ec4cfc555dd0c7b0e8ec33506610c53de (co-final-product-278-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 23837, 'xfailed': 14, 'skipped': 53} failed 0.",
+  "where": "next/tests/unit/test_co_final_product_278_round.py; next/tests/unit/co_final_product_278_breaks.json"
+ },
+ {
+  "id": "ORCH-1746",
+  "outcome": "left-for-builder",
+  "what_was_done": "Found by the report: a docstring says the member closed by its own run keeps its closure byte for byte; measured, the gate's take refreshes the closure's `baseline` to the member's present head and every other key is equal; the test holds the three fields of the close. Its rider stands in for-leftovers/ (words alone). THE WHOLE SUITE OF THE JOINED TREE aa9ff25ec4cfc555dd0c7b0e8ec33506610c53de (co-final-product-278-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 23837, 'xfailed': 14, 'skipped': 53} failed 0.",
+  "where": "next/tests/unit/test_co_final_product_278_round.py::test_the_close_skips_a_member_closed_by_its_own_run"
+ }
+]
