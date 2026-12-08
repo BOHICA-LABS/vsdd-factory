@@ -77,9 +77,12 @@ one and fail with `No module named 'pytest'`. Two ways work, both seen:
    `unit.sh new` does it, falling back to `UV_SYSTEM_CERTS=1 uv sync --frozen` if the cache lacks a wheel.
 2. Another checkout's: `UV_PROJECT_ENVIRONMENT=<that>/next/.venv uv run --no-sync ...` used it and created
    nothing. A reviewer who breaks code to see a test fail does it this way in a copy, never in the
-   worktree. A reviewer's break copy is a `git clone --local` or a detached worktree, never an `rsync`
-   copy: one check fails outside a work tree (`shipped_files_are_not_gitignored`, from the unit `lint`
-   on). The clone, seen: `S=$(mktemp -d) && git clone -q --local --no-checkout U/<key> $S/<key> && git -C
+   worktree. A reviewer's break copy is a `git archive` export of the unit's last mark or, where git itself is
+   needed, a `git clone --no-hardlinks`; never `--local`, never an `rsync` copy and never a copy of the
+   worktree (since 2026-12-05: a clone with `--local` shares the objects' files with the worktree, and a
+   copied worktree's `.git` pointer leads back into the main repository); every test in it runs through
+   the test queue (`rewrite/tools/test_slot.py`): one check fails outside a work tree (`shipped_files_are_not_gitignored`, from the unit `lint`
+   on). The clone, seen: `S=$(mktemp -d) && git clone -q --no-hardlinks --no-checkout U/<key> $S/<key> && git -C
    $S/<key> fetch -q U/<key> refs/widen/<key>/last && git -C $S/<key> checkout -q --detach FETCH_HEAD`
    took three seconds, wrote nothing under U, and held the tree of the unit's last mark, `rewrite/spec`
    included; a test run from its `next/` with the unit's interpreter passed. A tree with no mark, or
