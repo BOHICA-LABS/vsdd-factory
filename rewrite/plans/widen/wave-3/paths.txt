@@ -8000,3 +8000,8 @@ co-final-product-251  own  next/tests/unit/co_final_product_251_breaks.json
 
 # co-final-product-195, THE PATH LINE OF THE PASS co-final-product-195-r2 ((N4) of the ruling of 20:28 on 2026-12-07: the page gains three sentences), added by co_final_product_195_r2.py at its real run.
 co-final-product-195  hunk rewrite/spec/workflows/maintain.md
+
+# co-final-product-253, PATH LINES OWED BEFORE THE CUT OF co-final-product-253-r2 (written by the fork that wrote the generator co_final_product_253_r2.py; add them with add_paths.py 3, then rename this file paths-added-r2.txt). Nobody held one of the three files when they were read (holders_of.py: no worktree changed them, no path line of a unit that stands or is to be cut).
+co-final-product-253  hunk  next/plugins/vsdd-factory/py/vsdd/state/catalogue.py
+co-final-product-253  hunk  rewrite/spec/commands/list.md
+co-final-product-253  hunk  rewrite/spec/topics/computed-status.md
