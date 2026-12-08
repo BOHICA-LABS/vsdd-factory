@@ -1,0 +1,62 @@
+[
+ {
+  "id": "ORCH-1369",
+  "outcome": "fixed",
+  "what_was_done": "The spec frame's close (state/surveys/spec.py::close_detail) prints every planned toolchain line through the one helper the ingest row prints through (state/surveys/row_ingest_packet.py::_planned_row_line, with the project's root): a path under the root is printed root-relative in the tracked spec packet, and a noted line over the cap is cut with its note behind the cut. The second pass measured the cap on the line as the packet prints it (both callers pass the cap less the bullet's two bytes), so a noted line of 1,199 or 1,200 own-form bytes keeps its note too. Measured by the report on exports of the base and of the mark through the real spec survey and checkpoint and the ingest frame's packet (155 worlds of its own, 83 of the kept tool): no machine path stands in a packet of the mark where the base kept it out; 21 worlds lost a machine path the base printed; every world whose lines hold no path and stay within 1,198 own-form bytes prints byte for byte the base's packet; the plan, the application and the configuration after are equal in every world. THE WHOLE SUITE OF THE JOINED TREE 1c3f8225b92c33f8ac117b8485fc0f5a9a41db32 (co-final-product-272-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 20815, 'skipped': 53, 'xfailed': 14} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/spec.py::close_detail; next/plugins/vsdd-factory/py/vsdd/state/surveys/row_ingest_packet.py::_planned_row_line and ::recovered_toolchain; next/tests/unit/test_co_final_product_65_round.py (three real-close tests); next/tests/unit/test_co_final_product_272_round.py; next/tests/unit/co_final_product_272_breaks.json; U/.check/co-final-product-272-report/"
+ },
+ {
+  "id": "ORCH-1370",
+  "outcome": "fixed",
+  "what_was_done": "The flags row of the packets (state/surveys/row_flags_life.py::_spec) passes every line of the flag lifecycle's packet lines through the packet's scrub with the project's root: the cannot-be-read sentence of a toolchain file at mode 000 names the file root-relative and no longer carries its absolute path. Measured by the report in the ingest frame and, with the file locked between survey and checkpoint, in the real spec close, in a single project, at a hub, under a root with blanks and signs and under a root reached through a link: the base printed the absolute path once in each of nine worlds, the mark in none; a line that holds no path stands as the lifecycle module wrote it. THE WHOLE SUITE OF THE JOINED TREE 1c3f8225b92c33f8ac117b8485fc0f5a9a41db32 (co-final-product-272-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 20815, 'skipped': 53, 'xfailed': 14} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_flags_life.py::_spec; next/tests/unit/test_orch_1370_flags_row_scrub.py; next/tests/unit/orch_1370_flags_row_scrub_breaks.json"
+ },
+ {
+  "id": "co-final-product-272-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "The first confirmer's entry (a landed row the first pass had emptied): the helper builds the whole noted line through spec._planned_line itself, so the frame's note branch is live in both frames and the landed row ftsc-note-out-of-the-frames-line holds again. Laid by the report's own hand: held on the base (1 failed, 1 passed) and on the last mark (2 failed); by the breaks tool the table reads 19 of 19. Two rows of that landed table were anchored again by the second pass (their old texts alone): the path line for the table is added with the report. THE WHOLE SUITE OF THE JOINED TREE 1c3f8225b92c33f8ac117b8485fc0f5a9a41db32 (co-final-product-272-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 20815, 'skipped': 53, 'xfailed': 14} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_ingest_packet.py::_planned_row_line; next/tests/unit/fix_toolchain_source_catch_all_breaks.json (two rows' old texts)"
+ },
+ {
+  "id": "co-final-product-272-X1",
+  "outcome": "fixed",
+  "what_was_done": "Found by the report in the hosted shape: the round's own edge test was red under Python 3.11 (1 failed, 18 passed for the three changed files on the mark f8172dac; 19 passed under 3.15 and under the unit's 3.14): its world padded the line with one or two globs whose stems were up to 795 characters, the plan's class check asks the file system for each stem, and under 3.11 pathlib raises on a name longer than a file name may be, so the close printed the file's refusal in place of the planned line. A tests-only repair by the report's fork: the world pads with globs whose stems are at most 200 bytes and all different; one guard test holds that; one row of the round's own table puts the world back and the guard fails. No assertion of the edge test moved. With the repair: the three changed files read 20 passed under 3.11.17 and 3.15.0rc3; the round's line 1951 passed, 13 skipped; the table 5 of 5 held. THE WHOLE SUITE OF THE JOINED TREE 1c3f8225b92c33f8ac117b8485fc0f5a9a41db32 (co-final-product-272-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 20815, 'skipped': 53, 'xfailed': 14} failed 0.",
+  "where": "next/tests/unit/test_co_final_product_272_round.py::_caps_edge_body and ::test_the_edges_world_asks_the_file_system_for_no_name_it_cannot_hold; next/tests/unit/co_final_product_272_breaks.json (the row co-final-product-272-repair-the-edges-world-back-to-one-long-stem); U/.check/co-final-product-272-report/repair/"
+ },
+ {
+  "id": "co-final-product-272-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "The second confirmer's entry, minor, tests only, left open by the stop rule: two of the three places where the helper uses the callers' room (the noted budget, the un-noted clip) are held by no test; the note is kept either way and no line of ordinary use is wrong. Its rider asks for the bound of 1,200 bytes in the edge test, one case at the helper and two rows. THE WHOLE SUITE OF THE JOINED TREE 1c3f8225b92c33f8ac117b8485fc0f5a9a41db32 (co-final-product-272-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 20815, 'skipped': 53, 'xfailed': 14} failed 0.",
+  "where": "next/tests/unit/test_co_final_product_272_round.py; next/tests/unit/co_final_product_272_breaks.json; U/.orch/leftovers/rider-co-final-product-272-c2-1-two-parts-of-the-caps-room-are-held-by-no-test.txt"
+ },
+ {
+  "id": "co-final-product-272-C1-P1",
+  "outcome": "left-for-builder",
+  "what_was_done": "The first confirmer's entry, minor, the base's own, reached no fixer: the landed row ps-refused-branch-must-be-dead is not held on the base and on the mark alike (laid by the report's own hand on exports of both); the refused branch of the recovered commands is redundant since the plan's refusal prints the same sentence. A rider. THE WHOLE SUITE OF THE JOINED TREE 1c3f8225b92c33f8ac117b8485fc0f5a9a41db32 (co-final-product-272-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 20815, 'skipped': 53, 'xfailed': 14} failed 0.",
+  "where": "next/tests/unit/packet_sections_breaks.json; next/plugins/vsdd-factory/py/vsdd/state/surveys/row_ingest_packet.py::recovered_toolchain; U/.orch/leftovers/rider-co-final-product-272-c1-p1-the-row-ps-refused-branch-must-be-dead-is-not-held.txt"
+ },
+ {
+  "id": "co-final-product-272-C1-P2",
+  "outcome": "left-for-builder",
+  "what_was_done": "The first confirmer's entry, minor, the base's own, reached no fixer: the landed row ps-catch-all-self-replacement is not held on the base and on the mark alike (laid by the report's own hand on exports of both). A rider. THE WHOLE SUITE OF THE JOINED TREE 1c3f8225b92c33f8ac117b8485fc0f5a9a41db32 (co-final-product-272-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 20815, 'skipped': 53, 'xfailed': 14} failed 0.",
+  "where": "next/tests/unit/packet_sections_breaks.json; next/plugins/vsdd-factory/py/vsdd/state/toolchain.py::_unset_lines; U/.orch/leftovers/rider-co-final-product-272-c1-p2-the-row-ps-catch-all-self-replacement-is-not-held.txt"
+ },
+ {
+  "id": "ORCH-1508",
+  "outcome": "left-for-builder",
+  "what_was_done": "Found by the report, minor, the base's own, off the path of ordinary use: under Python 3.11 (and by reading 3.12) a [paths] glob whose literal stem holds a name longer than a file name may be refuses the whole toolchain file with the system's error text, where 3.13 and later plan the line. A rider with the one rule proposed for state/toolchain.py::_classes_a_file. THE WHOLE SUITE OF THE JOINED TREE 1c3f8225b92c33f8ac117b8485fc0f5a9a41db32 (co-final-product-272-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 20815, 'skipped': 53, 'xfailed': 14} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/toolchain.py::_classes_a_file; U/.check/co-final-product-272-report/repair/red-first-the-close-under-3.11-says-file-name-too-long.json"
+ },
+ {
+  "id": "ORCH-1509",
+  "outcome": "left-for-builder",
+  "what_was_done": "Found by the report, minor, the base's own and equal on both trees, off the path of ordinary use: the ingest packet's `Set these before you approve` lines print `vsdd config set commands.<key> '<value>'` with the project's absolute path where a recovered command names the checkout's own path, beside the scrubbed row of the same value. A rider with two ways for the orchestrating session's word. THE WHOLE SUITE OF THE JOINED TREE 1c3f8225b92c33f8ac117b8485fc0f5a9a41db32 (co-final-product-272-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 20815, 'skipped': 53, 'xfailed': 14} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/toolchain.py (the set lines); next/plugins/vsdd-factory/py/vsdd/state/surveys/ingest.py::PACKET_RECOVERY; U/.check/co-final-product-272-report/compare-base-mark-my-worlds.txt"
+ },
+ {
+  "id": "ORCH-1510",
+  "outcome": "left-for-builder",
+  "what_was_done": "Found by the report, minor, the base's own in the ingest frame and with this unit the spec frame's too (one helper), off the path of ordinary use: the scrub replaces the root's text as given: a root reached through a link leaves its other spelling in the packet, and the root's text at the head of a longer name is rewritten into a folder that does not exist. No path that the base kept out comes back. A rider. THE WHOLE SUITE OF THE JOINED TREE 1c3f8225b92c33f8ac117b8485fc0f5a9a41db32 (co-final-product-272-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 20815, 'skipped': 53, 'xfailed': 14} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/packets.py::_scrub; U/.check/co-final-product-272-report/compare-base-mark-my-worlds.txt (the worlds s_link, i_link, s_word, i_word)"
+ }
+]
