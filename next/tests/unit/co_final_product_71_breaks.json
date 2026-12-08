@@ -46,8 +46,8 @@
   {
     "id": "cfp71-packet-waits-row-out",
     "file": "next/plugins/vsdd-factory/py/vsdd/state/toolchain.py",
-    "old": "            waited.append(_WAITED_SENTENCE)\n            if skip_approval:",
-    "new": "            waited.append(_WAITED_SENTENCE)\n            if False:  # the packet's waits row taken out",
+    "old": "            waited.append(_WAITED_SENTENCE + (_MEMBER_CLAUSE if hub else \"\"))\n            if skip_approval:",
+    "new": "            waited.append(_WAITED_SENTENCE + (_MEMBER_CLAUSE if hub else \"\"))\n            if False:  # the packet's waits row taken out",
     "tests": [
       "tests/unit/test_co_final_product_71_round.py::test_the_greenfield_spec_close_packet_prints_the_waits_line",
       "tests/unit/test_co_final_product_71_round.py::test_the_ingest_packet_prints_the_waits_line"
@@ -168,8 +168,8 @@
   {
     "id": "cfp71-walk-reads-gits-own-folder",
     "file": "next/plugins/vsdd-factory/py/vsdd/state/toolchain.py",
-    "old": "                    if entry.name in (\".git\", \".factory\") or os.path.exists(",
-    "new": "                    if entry.name in (\".factory\",) or os.path.exists(",
+    "old": "                    if entry.name in (\".git\", \".factory\"):\n",
+    "new": "                    if entry.name in (\".factory\",):\n",
     "tests": [
       "tests/unit/test_co_final_product_71_round.py::test_the_walk_answers_as_the_classes_of_the_project_do"
     ],
@@ -179,8 +179,8 @@
   {
     "id": "cfp71-walk-reads-a-nested-work-tree",
     "file": "next/plugins/vsdd-factory/py/vsdd/state/toolchain.py",
-    "old": "                    if entry.name in (\".git\", \".factory\") or os.path.exists(\n                        os.path.join(entry.path, \".git\")\n                    ):",
-    "new": "                    if entry.name in (\".git\", \".factory\") or (\n                        False\n                    ):",
+    "old": "                    if os.path.exists(os.path.join(entry.path, \".git\")):\n",
+    "new": "                    if False:\n",
     "tests": [
       "tests/unit/test_co_final_product_71_round.py::test_the_walk_answers_as_the_classes_of_the_project_do"
     ],
@@ -201,8 +201,8 @@
   {
     "id": "cfp71-walk-prune-asks-a-folder-git",
     "file": "next/plugins/vsdd-factory/py/vsdd/state/toolchain.py",
-    "old": " if entry.name in (\".git\", \".factory\") or os.path.exists(",
-    "new": " if entry.name in (\".git\", \".factory\") or os.path.isdir(",
+    "old": "                    if os.path.exists(os.path.join(entry.path, \".git\")):\n",
+    "new": "                    if os.path.isdir(os.path.join(entry.path, \".git\")):\n",
     "tests": [
       "tests/unit/test_co_final_product_71_round.py::test_the_walk_answers_as_the_classes_of_the_project_do"
     ],
@@ -223,8 +223,8 @@
   {
     "id": "cfp71-walk-prune-asks-its-own-git",
     "file": "next/plugins/vsdd-factory/py/vsdd/state/toolchain.py",
-    "old": " os.path.join(entry.path, \".git\")\n",
-    "new": " os.path.join(here, \".git\")\n",
+    "old": "                    if os.path.exists(os.path.join(entry.path, \".git\")):\n",
+    "new": "                    if os.path.exists(os.path.join(here, \".git\")):\n",
     "tests": [
       "tests/unit/test_co_final_product_71_round.py::test_the_walk_answers_as_the_classes_of_the_project_do"
     ],
@@ -234,8 +234,8 @@
   {
     "id": "cfp71-walk-start-prune-out",
     "file": "next/plugins/vsdd-factory/py/vsdd/state/toolchain.py",
-    "old": "        if _pruned_start(root, start):",
-    "new": "        if False:  # the start prune out",
+    "old": "        if _name_pruned_start(root, start) or (\n            _nested_worktree_start(root, start) and not (\n                members and _within_a_member_repo_folder(root, start, members)\n            )\n        ):\n",
+    "new": "        if False:  # the start prune out\n",
     "tests": [
       "tests/unit/test_co_final_product_71_round.py::test_the_walk_answers_as_the_classes_of_the_project_do"
     ],
@@ -245,8 +245,8 @@
   {
     "id": "cfp71-walk-passes-no-links",
     "file": "next/plugins/vsdd-factory/py/vsdd/state/toolchain.py",
-    "old": "                if entry.is_symlink():\n                    # ORCH-1071: a symbolic link is passed over, whatever\n                    # it names — never asked and never followed.\n                    continue\n                if entry.is_dir(follow_symlinks=False):\n                    if entry.name in (\".git\", \".factory\") or os.path.exists(\n                        os.path.join(entry.path, \".git\")\n                    ):\n                        continue\n                    stack.append(entry.path)\n                    continue\n                if not entry.is_file(follow_symlinks=False):",
-    "new": "                if False:\n                    # ORCH-1071: a symbolic link is passed over, whatever\n                    # it names — never asked and never followed.\n                    continue\n                if entry.is_dir(follow_symlinks=False):\n                    if entry.name in (\".git\", \".factory\") or os.path.exists(\n                        os.path.join(entry.path, \".git\")\n                    ):\n                        continue\n                    stack.append(entry.path)\n                    continue\n                if False:  # break: the regular-file gate out with the link skip (ORCH-1342)",
+    "old": "                if entry.is_symlink():\n                    # ORCH-1071: a symbolic link is passed over, whatever\n                    # it names — never asked and never followed.\n                    continue\n                if entry.is_dir(follow_symlinks=False):\n                    if entry.name in (\".git\", \".factory\"):\n                        continue\n                    if os.path.exists(os.path.join(entry.path, \".git\")):\n                        # ORCH-1071: a folder that is a worktree or a\n                        # repository of its own classes nothing — except\n                        # the hub's own member (ORCH-1444): where the\n                        # folder is a [[repo]] entry's own root the walk\n                        # reads the member's tree.\n                        if not (members and tuple(\n                            os.path.relpath(entry.path, root_str)\n                            .split(os.sep)\n                        ) in members):\n                            continue\n                    stack.append(entry.path)\n                    continue\n                if not entry.is_file(follow_symlinks=False):",
+    "new": "                if False:\n                    # ORCH-1071: a symbolic link is passed over, whatever\n                    # it names — never asked and never followed.\n                    continue\n                if entry.is_dir(follow_symlinks=False):\n                    if entry.name in (\".git\", \".factory\"):\n                        continue\n                    if os.path.exists(os.path.join(entry.path, \".git\")):\n                        # ORCH-1071: a folder that is a worktree or a\n                        # repository of its own classes nothing — except\n                        # the hub's own member (ORCH-1444): where the\n                        # folder is a [[repo]] entry's own root the walk\n                        # reads the member's tree.\n                        if not (members and tuple(\n                            os.path.relpath(entry.path, root_str)\n                            .split(os.sep)\n                        ) in members):\n                            continue\n                    stack.append(entry.path)\n                    continue\n                if False:  # break: the regular-file gate out with the link skip (ORCH-1342)",
     "tests": [
       "tests/unit/test_co_final_product_71_round.py::test_the_walk_answers_as_the_classes_of_the_project_do"
     ],
@@ -425,8 +425,8 @@
   {
     "id": "orch-1344-k10-prune-factory-out",
     "file": "next/plugins/vsdd-factory/py/vsdd/state/toolchain.py",
-    "old": "                    if entry.name in (\".git\", \".factory\") or os.path.exists(",
-    "new": "                    if entry.name in (\".git\",) or os.path.exists(",
+    "old": "                    if entry.name in (\".git\", \".factory\"):\n",
+    "new": "                    if entry.name in (\".git\",):\n",
     "tests": [
       "tests/unit/test_co_final_product_71_round.py::test_the_walk_prunes_a_plain_state_folder_below_the_root"
     ],
@@ -436,13 +436,13 @@
   {
     "id": "orch-1344-k34-backslash-not-read",
     "file": "next/plugins/vsdd-factory/py/vsdd/state/toolchain.py",
-    "old": "        for part in str(one).replace(\"\\\\\", \"/\").split(\"/\"):",
-    "new": "        for part in str(one).split(\"/\"):",
+    "old": "        for part in str(one).split(\"/\"):\n            if any(mark in part for mark in \"*?[{\\\\\"):",
+    "new": "        for part in str(one).replace(\"\\\\\", \"/\").split(\"/\"):\n            if any(mark in part for mark in \"*?[{\"):",
     "tests": [
       "tests/unit/test_co_final_product_71_round.py::test_the_stem_reads_a_backslash_as_a_separator"
     ],
     "runner": "pytest",
-    "why": "ORCH-1344 (K34): the stem of a glob is read with the backslash as a separator, so a folder literally named a\\b is never walked and its class can never be applied — the line waits for ever (the careful side and the base's own; no page says otherwise). With the backslash read as no separator in the stem, the folder's file is walked and the line applied where the base holds it back (the further look's break K34; measured on the base 67243256, the play's world k34-backslash-folder: current, waited); the test of the row is red."
+    "why": "ORCH-1344 (K34), turned by ORCH-1452's round (the check of 2026-12-08): the stem of a glob is read on '/' alone and a part that holds a backslash ends the stem, as a wildcard mark does — the backslash is a character of a folder's name, matched literally, so the walk starts above the folder and the literal pre-filter finds it the way the walls do; the folder named a\\b holding a regular file is of the class its glob names and the line applies (the turned pin: the plan reads pending and the application writes the planned line). Under the break the old reading is put back — the backslash read as a separator, the stem reaching a/b, which does not exist — the folder is never walked, the line waits for ever, and the turned pin is red (old assertion: the plan current with the clause on the waited sentence, the catch-all standing)."
   },
   {
     "id": "orch-1344-k01h-hub-judged-under-loaded-config",

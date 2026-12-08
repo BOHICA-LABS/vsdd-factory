@@ -92,19 +92,37 @@ def _waited(root) -> list[dict]:
     source line waits (the class classes no file of the project yet) the
     status says so, in the plan's own words, until a file of the class
     exists and the next survey applies the line. Empty where the plan
-    holds no line back."""
-    from .toolchain import planned_lines
+    holds no line back. The fix names what a person can do and nothing
+    that cannot come about (ORCH-1444; the words of ORCH-1602, the ruling
+    of 2026-12-08): a regular file the planned globs name that no class
+    above claims, read as the walls read it, makes the next survey apply
+    the line; a file in a nested repository that no ``[[repo]]`` entry
+    names, behind a link, or under ``.git`` or ``.factory`` is of no
+    class. At a hub the fix says that a member that is a repository of
+    its own without ``[paths]`` of its own reads the hub's table from its
+    own root — the clause no fix line carries at a single project."""
+    from .toolchain import _MEMBER_CLAUSE, planned_lines
 
     plan = planned_lines(root)
     waited = list(plan.get("waited") or [])
     out: list[dict] = []
     if waited:
+        # the one reading of the hub (the check of co-final-product-283-r3,
+        # ORCH-1602): the sentence the application built already knows the
+        # project is a hub — its waited line carries the member's clause at
+        # a hub alone — so the plan the status holds is asked no second
+        # time, and no handler of a failed reading stands here
+        hub = any(one.endswith(_MEMBER_CLAUSE) for one in waited)
         out.append({
             "code": "readiness_source_waits",
             "text": "the toolchain file's plan holds a line back: "
                     + " ".join(waited),
-            "fix": "a file the planned class names makes the next "
-                   "survey apply the line",
+            "fix": "a regular file the planned globs name that no class "
+                   "above claims, read as the walls read it, makes the "
+                   "next survey apply the line; a file in a nested "
+                   "repository that no [[repo]] entry names, behind a "
+                   "link, or under .git or .factory is of no class"
+                   + (_MEMBER_CLAUSE if hub else ""),
         })
     return out
 

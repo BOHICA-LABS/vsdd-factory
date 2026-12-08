@@ -31,12 +31,25 @@ blank value, one led by a blank or a tab, one holding `$`, a tilde anywhere, a s
 the applied line is the plain form (ORCH-915 (ii)). At the application, a `[paths].source` line that
 would replace the catch-all init wrote is held back while the planned `[paths]` as a whole, with the
 precedence of [[table:path-classes]], classes no file of the project `source`: nothing is refused, the
-catch-all stands, the plan's `waited` line says that `[paths].source` waits and why, a plan that only
-waits reads current, and the first survey after a file of the class exists applies the line
+catch-all stands, the plan's `waited` line says that `[paths].source` waits and why — a regular file
+the planned globs name that no class above claims, read as the walls read it, is what counts, and
+nothing that cannot come about is promised: a file in a nested repository that no `[[repo]]` entry
+names, behind a link, or under `.git` or `.factory` is of no class, and at a hub a member that is a
+repository of its own without `[paths]` of its own reads the hub's table from its own root (ORCH-1602)
+—, a plan that only waits reads current, and the first survey after a file of the class exists applies the line
 (ORCH-915 (iii)). The walk behind that question passes every symbolic link over, whatever it names,
 never following one, and a start whose path passes through a link, like a start inside `.git`, inside
 `.factory` or inside a nested worktree, classes nothing (ORCH-1071, the ruling of 2026-12-07): the
-line waits until a regular file of the class exists under the project's root.
+line waits until a regular file of the class exists under the project's root. At a hub the walk
+reads a member that is a repository of its own under the hub — the one folder a `.git` of any kind
+holds that the `[[repo]]` entry names — and judges the member's files as the read walls judge a
+member's file, the member's view of the configuration governing and the path read from the member's
+own worktree root; a file of the member's tree (tracked or not, as under the hub's own root) lets
+the line apply where a planned glob as written, hub-relative, names it and the judgment answers
+`source`, the same gate every file of the hub's own tree is asked; a
+nested worktree that is no member's and a member whose folder is a folder of the hub's own tree are
+read as before (ORCH-1444, the ruling of 2026-12-07). A backslash in a `[paths]` glob is a
+character of a folder's name, matched literally (ORCH-1452).
 For an empty repository —
 no baseline stands, no standing ingest or import is in progress (its standing closure, written at its
 first survey, stands unclosed), no open cycle's record stores a baseline, and `factory.toml` holds no

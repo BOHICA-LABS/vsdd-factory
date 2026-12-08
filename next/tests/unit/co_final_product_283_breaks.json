@@ -1,0 +1,167 @@
+[
+  {
+    "id": "orch-1444-member-start-rescued",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/toolchain.py",
+    "old": "        if _name_pruned_start(root, start) or (\n            _nested_worktree_start(root, start) and not (\n                members and _within_a_member_repo_folder(root, start, members)\n            )\n        ):\n",
+    "new": "        if _name_pruned_start(root, start) or _nested_worktree_start(root, start):\n",
+    "tests": [
+      "tests/unit/test_orch_1345_hub_planned_tests_class.py::test_at_a_hub_whose_members_are_repositories_the_planned_line_applies"
+    ],
+    "runner": "pytest",
+    "why": "ORCH-1444 (V3, the ruling of 2026-12-07): at a hub whose members are repositories of their own, a glob's literal stem that stands inside a member's folder is rescued from the ORCH-1071 prune, so the walk reads the member's tree and the planned source line applies where the member's file falls in the class (the leg's own cell: from waits for ever to applies). Under the break the start is pruned as on the base, the plan reads current with the waited sentence, and the application leaves the catch-all standing."
+  },
+  {
+    "id": "cfp283-c2-1-name-prune-lifted-too",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/toolchain.py",
+    "old": "        if _name_pruned_start(root, start) or (\n            _nested_worktree_start(root, start) and not (\n                members and _within_a_member_repo_folder(root, start, members)\n            )\n        ):\n",
+    "new": "        if (_name_pruned_start(root, start) or _nested_worktree_start(root, start)) and not (\n            members and _within_a_member_repo_folder(root, start, members)\n        ):\n",
+    "tests": [
+      "tests/unit/test_co_final_product_283_round.py::test_planned_class_inside_a_members_git_or_state_folder_waits"
+    ],
+    "runner": "pytest",
+    "why": "co-final-product-283-C2-1 (the cell (V3) forbids, the cure of the third pass on 2026-12-08): the member's read lifts the prune's nested-worktree reason and no other — a start whose path below the project's root holds a part named .git or .factory is pruned inside a member as everywhere. Under the break the name reason is lifted with the nested-worktree one (the rescue of the round's second pass), the planned classes repos/api/.git/**, repos/api/.git/HEAD and repos/api/.factory/** are applied at the recipe's hub where the base holds them back, and the three-worlds test is red (measured on the mark cf3fce9b: all three worlds applied). The broken file parses."
+  },
+  {
+    "id": "orch-1444-member-descent",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/toolchain.py",
+    "old": "                        if not (members and tuple(\n                            os.path.relpath(entry.path, root_str)\n                            .split(os.sep)\n                        ) in members):\n                            continue\n",
+    "new": "                        continue\n",
+    "tests": [
+      "tests/unit/test_co_final_product_283_round.py::test_the_walk_enters_the_member_for_a_stem_outside_it"
+    ],
+    "runner": "pytest",
+    "why": "ORCH-1444 (V3): the walk's descent — a folder that holds a .git of its own is entered where it is a [[repo]] entry's own root, the member's files judged as the read walls judge a member's file (path_class, the member's view governing) where the plain match of the globs as written names them. The descent test's planned glob names only a member's file, by its hub-relative path, and its stem stands outside every member: under the break the descent is the base's prune, the walk never sees a member's file, the plan reads current with the waited sentence and the application leaves the catch-all standing."
+  },
+  {
+    "id": "orch-1444-walk-prefilter-per-file",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/toolchain.py",
+    "old": "                if not any(\n                    regex.fullmatch(relative) for regex in regexes\n                ):\n",
+    "new": "                if not _within_a_member_repo_folder(\n                    root, root.joinpath(relative), members\n                ) and not any(\n                    regex.fullmatch(relative) for regex in regexes\n                ):\n",
+    "tests": [
+      "tests/unit/test_co_final_product_283_round.py::test_a_planned_glob_that_names_no_file_waits_at_the_hub"
+    ],
+    "runner": "pytest",
+    "why": "ORCH-1444, the check of 2026-12-08 (part 1): the plain match of the globs as written is the gate of every file, a member's included — a member's file counts where a planned glob as written (hub-relative) names it AND the judgment answers source. Under the break the gate is dropped for a member's file again (the pass-1 wording), a planned glob that names no file is applied through the member's view alone over the catch-all, and the pre-filter test (planned repos/api/tally/*.rs and **/*.rs, each waiting) is red. Measured on the pass-1 mark 2026-12-08: both worlds pending and applied under the break's wording."
+  },
+  {
+    "id": "orch-1452-stem-stops-at-a-backslash-part",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/toolchain.py",
+    "old": "        for part in str(one).split(\"/\"):\n            if any(mark in part for mark in \"*?[{\\\\\"):",
+    "new": "        for part in str(one).replace(\"\\\\\", \"/\").split(\"/\"):\n            if any(mark in part for mark in \"*?[{\"):",
+    "tests": [
+      "tests/unit/test_co_final_product_283_round.py::test_the_stem_ends_above_a_backslash_part_below_a_literal_part"
+    ],
+    "runner": "pytest",
+    "why": "ORCH-1452, the reading put right (the check of 2026-12-08: the cheaper way), the row's world of its own from ORCH-1603's round: a part that holds a backslash BELOW a literal part — the planned src/a\\b.py with the file src/a\\b.py standing (the report's world s12). The stem of a glob is read on '/' alone and a part that holds a backslash ends the stem, as a wildcard mark does — the walk starts at the literal part (src), and the literal pre-filter finds the file the way the walls do, so the line applies (it waited on the base, where the backslash was read as a separator and the stem reached src/a, which does not exist). The 71 table's row orch-1344-k34-backslash-not-read holds the folder-at-the-root world (a\\b/**), this row the world below a literal part: one world apiece, none held twice. Under the break the old reading is put back — the backslash read as a separator — and the test of the row is red."
+  },
+  {
+    "id": "cfp283-r3-member-clause-word",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/toolchain.py",
+    "old": "_MEMBER_CLAUSE = (\"; a member that is a repository of its own without \"\n                  \"[paths] of its own reads the hub's table from its own \"\n                  \"root\")\n",
+    "new": "_MEMBER_CLAUSE = (\"; a member that is a repository of its own without \"\n                  \"[paths] of its own reads the member's table from its own \"\n                  \"root\")\n",
+    "tests": [
+      "tests/unit/test_co_final_product_283_round.py::test_planned_class_inside_a_members_git_or_state_folder_waits"
+    ],
+    "runner": "pytest",
+    "why": "co-final-product-283-r3-C1-1 (the check of the third pass, 2026-12-08): the hub pins hold the clause's words by the test files' own literal, never by the product's constant, so a word of the clause that moves in the product turns the three-worlds test red — the waited sentence and the status's fix line then differ from the words the pins hold. Under the break a word of the clause is changed and the test is red. The broken file parses."
+  },
+  {
+    "id": "cfp283-r3-member-clause-emptied",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/toolchain.py",
+    "old": "_MEMBER_CLAUSE = (\"; a member that is a repository of its own without \"\n                  \"[paths] of its own reads the hub's table from its own \"\n                  \"root\")\n",
+    "new": "_MEMBER_CLAUSE = \"\"\n",
+    "tests": [
+      "tests/unit/test_co_final_product_283_round.py::test_planned_class_inside_a_members_git_or_state_folder_waits"
+    ],
+    "runner": "pytest",
+    "why": "co-final-product-283-r3-C1-1 (the check of the third pass, 2026-12-08): the clause emptied, the hub's waited sentence and the status's fix line carry no member's words at all, and the three-worlds test, which holds them by the literal, is red. Under the break the clause is gone and the test is red. The broken file parses."
+  },
+  {
+    "id": "cfp283-r3-report-refused-entry-is-a-member",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/toolchain.py",
+    "old": "        try:\n            member_dir(root, entry)\n        except (HubError, RuntimeError, OSError, ValueError):\n            continue\n",
+    "new": "        try:\n            member_dir(root, entry)\n        except (HubError, RuntimeError, OSError, ValueError):\n            pass\n",
+    "tests": [
+      "tests/unit/test_co_final_product_283_round.py::test_an_entry_the_hubs_own_reading_refuses_names_no_member"
+    ],
+    "runner": "pytest",
+    "why": "The bound of ORCH-1444 (the report of the third pass, 2026-12-08): an entry the hub's own reading refuses is no member of the walk. Under the break _member_folders keeps an entry that vsdd.hub.member_dir refuses, a member's story worktree under .worktrees named by a [[repo]] entry counts as a member, the start inside it is rescued and the descent enters it, and the planned source line is applied where it waits; the test of the two worlds is red. The broken file parses."
+  },
+  {
+    "id": "cfp283-form2-member-folders-by-the-resolved-path",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/toolchain.py",
+    "old": "        parts = tuple(Path(str(entry.get(\"path\", \"\") or \"\")).parts)\n",
+    "new": "        parts = tuple(member_dir(root, entry).relative_to(Path(root).resolve()).parts)\n",
+    "tests": [
+      "tests/unit/test_co_final_product_283_round.py::test_a_repository_no_entry_names_by_its_raw_path_waits"
+    ],
+    "runner": "pytest",
+    "why": "The bound of ORCH-1444 (the further form of the repair, 2026-12-08, after the independent reviewer's first look): a member's folder is told from a path by the [[repo]] entry's raw path, part for part. Under the break _member_folders takes the entry's folder as the hub resolves it, so a repository that an entry reaches through a link (the entry a link itself, or a link among its parts) counts as a member under its own path: the start inside it is rescued, the descent enters it, and the planned source line is applied where it waits. Twelve cases of the test are red, the six link worlds with the stem inside and above; on the repair's first form the unit's four test files read 346 passed under it. The broken file parses."
+  },
+  {
+    "id": "cfp283-form2-members-compared-by-last-name",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/toolchain.py",
+    "old": "    return frozenset(folders)\n",
+    "new": "    class _ByLastName(frozenset):\n        def __contains__(self, parts):\n            parts = tuple(parts)\n            return any(parts[-1:] == one[-1:] for one in frozenset.__iter__(self))\n\n    return _ByLastName(folders)\n",
+    "tests": [
+      "tests/unit/test_co_final_product_283_round.py::test_a_repository_no_entry_names_by_its_raw_path_waits"
+    ],
+    "runner": "pytest",
+    "why": "The bound of ORCH-1444 (the further form of the repair, 2026-12-08, after the independent reviewer's first look): a member's folder is told from a path by the [[repo]] entry's raw path, part for part. Under the break the set _member_folders answers tells a member by the last name of a path alone, at the start's rescue and at the descent alike: a nested repository inside a member whose folder's name is another member's last name, and a repository an entry reaches through a link among its parts, count as members and the planned source line is applied where it waits. Six cases of the test are red; on the repair's first form the unit's four test files read 346 passed under it. The broken file parses."
+  },
+  {
+    "id": "cfp283-form2-rescue-by-last-name",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/toolchain.py",
+    "old": "            return parts[:depth] in members\n",
+    "new": "            return any(parts[depth - 1] == one[-1] for one in members)\n",
+    "tests": [
+      "tests/unit/test_co_final_product_283_round.py::test_a_repository_no_entry_names_by_its_raw_path_waits"
+    ],
+    "runner": "pytest",
+    "why": "The bound of ORCH-1444 (the further form of the repair, 2026-12-08, after the independent reviewer's first look): a member's folder is told from a path by the [[repo]] entry's raw path, part for part. Under the break the start's rescue (_within_a_member_repo_folder) takes the nearest folder that holds a .git for a member's root where its name is a member's last name: with the planned glob's stem inside such a repository the line is applied where it waits. Three cases of the test are red, the stems inside; on the repair's first form the unit's four test files read 346 passed under it. The broken file parses."
+  },
+  {
+    "id": "cfp283-form2-descent-by-last-name",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/toolchain.py",
+    "old": "                        if not (members and tuple(\n                            os.path.relpath(entry.path, root_str)\n                            .split(os.sep)\n                        ) in members):\n",
+    "new": "                        if not (members and any(\n                            entry.name == one[-1] for one in members)):\n",
+    "tests": [
+      "tests/unit/test_co_final_product_283_round.py::test_a_repository_no_entry_names_by_its_raw_path_waits"
+    ],
+    "runner": "pytest",
+    "why": "The bound of ORCH-1444 (the further form of the repair, 2026-12-08, after the independent reviewer's first look): a member's folder is told from a path by the [[repo]] entry's raw path, part for part. Under the break the descent enters a folder that holds a .git where its name is a member's last name: with the planned glob's stem above such a repository the line is applied where it waits. Three cases of the test are red, the stems above; on the repair's first form the unit's four test files read 346 passed under it. The broken file parses."
+  },
+  {
+    "id": "cfp283-form2-members-compared-as-the-beginning-of-an-entrys-path",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/toolchain.py",
+    "old": "    return frozenset(folders)\n",
+    "new": "    class _Above(frozenset):\n        def __contains__(self, parts):\n            parts = tuple(parts)\n            return any(one[:len(parts)] == parts for one in frozenset.__iter__(self))\n\n    return _Above(folders)\n",
+    "tests": [
+      "tests/unit/test_co_final_product_283_round.py::test_a_repository_no_entry_names_by_its_raw_path_waits"
+    ],
+    "runner": "pytest",
+    "why": "The bound of ORCH-1444 (the further form of the repair, 2026-12-08, after the independent reviewer's first look): a member's folder is told from a path by the [[repo]] entry's raw path, part for part. Under the break a folder whose path is the beginning of an entry's raw path counts as that member: a repository whose own folder holds a link back to itself, named by an entry (repos/extra/back to .), is read under its own path and the planned source line is applied where it waits. Two cases of the test are red, that world with the stem inside and above; under it the unit's four test files stayed green on the form before this row's world stood. The broken file parses."
+  },
+  {
+    "id": "cfp283-form2-members-compared-by-their-names-in-any-order",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/toolchain.py",
+    "old": "    return frozenset(folders)\n",
+    "new": "    class _Names(frozenset):\n        def __contains__(self, parts):\n            parts = tuple(parts)\n            return any(set(parts) == set(one) for one in frozenset.__iter__(self))\n\n    return _Names(folders)\n",
+    "tests": [
+      "tests/unit/test_co_final_product_283_round.py::test_a_repository_no_entry_names_by_its_raw_path_waits"
+    ],
+    "runner": "pytest",
+    "why": "The bound of ORCH-1444 (the further form of the repair, 2026-12-08, after the independent reviewer's first look): a member's folder is told from a path by the [[repo]] entry's raw path, part for part. Under the break a folder counts as a member where its path holds the names of an entry's raw path, in any order: a repository an entry reaches under its names in another order (repos/kept/pair to repos/pair/kept) is read and the planned source line is applied where it waits. Two cases of the test are red, that world with the stem inside and above; under it the unit's four test files stayed green on the form before this row's world stood. The broken file parses."
+  },
+  {
+    "id": "cfp283-form2-members-compared-without-case",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/toolchain.py",
+    "old": "    return frozenset(folders)\n",
+    "new": "    class _NoCase(frozenset):\n        def __contains__(self, parts):\n            parts = tuple(parts)\n            return any(tuple(p.lower() for p in parts) == tuple(p.lower() for p in one) for one in frozenset.__iter__(self))\n\n    return _NoCase(folders)\n",
+    "tests": [
+      "tests/unit/test_co_final_product_283_round.py::test_a_repository_no_entry_names_by_its_raw_path_waits"
+    ],
+    "runner": "pytest",
+    "why": "The bound of ORCH-1444 (the further form of the repair, 2026-12-08, after the independent reviewer's first look): a member's folder is told from a path by the [[repo]] entry's raw path, part for part. Under the break a folder counts as a member where its path is an entry's raw path but for case: a repository an entry reaches through a link named as it is in another case (repos/HIDDEN to repos/hidden) is read and the planned source line is applied where it waits. Two cases of the test are red, that world with the stem inside and above, on a file system that keeps case apart (the worker's); where the file system folds case the two cases are skipped and this row is not held there. Under it the unit's four test files stayed green on the form before this row's world stood. The broken file parses."
+  }
+]

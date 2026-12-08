@@ -54,17 +54,32 @@ from .test_fix_toolchain_source_catch_all import (
 from .test_packet_sections_units import _spec_close
 
 PLACEHOLDER_NOTE = (
-    "[paths].source waits: it classes no file of the project "
-    "yet; the catch-all init wrote stands until one exists"
+    "[paths].source waits: no regular file the planned globs "
+    "name that no class above claims, read as the walls read it, is of "
+    "the class yet; a file in a nested repository that no [[repo]] entry "
+    "names, behind a link, or under .git or .factory is of no class; the "
+    "catch-all init wrote stands until one exists"
 )
 
 #: The note the held-back row carries where the packets read the plan
 #: (:func:`vsdd.state.toolchain.planned_lines`), written out word for word
-#: (the confirm's finding (a) on ORCH-915 (X3)).
+#: (the confirm's finding (a) on ORCH-915 (X3); the words of ORCH-1602).
 WAITS_NOTE = (
-    "waits: it classes no file of the project yet; the catch-all "
-    "init wrote stands until one exists"
+    "waits: no regular file the planned globs name that no class above "
+    "claims, read as the walls read it, is of the class yet; a file in a "
+    "nested repository that no [[repo]] entry names, behind a link, or "
+    "under .git or .factory is of no class; the catch-all init wrote "
+    "stands until one exists"
 )
+
+#: The member's clause the waited sentence carries at a hub and the status's
+#: fix line beside it (ORCH-1602), held by the hub pins word for word as
+#: this file's own literal — never read from the product's constant, so a
+#: word of the clause that moves in
+#: vsdd.state.toolchain turns a pin red (the check of co-final-product-283-r3).
+MEMBER_CLAUSE = ("; a member that is a repository of its own without "
+                 "[paths] of its own reads the hub's table from its own "
+                 "root")
 
 
 def _sentence(kind: str, key: str = "[paths].source") -> str:
@@ -1112,7 +1127,10 @@ def test_the_prefilters_hold_at_a_hub(tmp_path, name, member_body, tool_body):
 
     plan = toolchain_plan(root)
     assert plan["state"] == "current", (name, plan)
-    assert plan.get("waited") == [PLACEHOLDER_NOTE], (name, plan)
+    # at a hub the waited sentence carries the member's clause (ORCH-1602);
+    # the pin holds this file's own literal, never the product's constant
+    assert plan.get("waited") == [
+        PLACEHOLDER_NOTE + MEMBER_CLAUSE], (name, plan)
     applied = toolchain_apply(root)
     assert applied["state"] == "current", (name, applied)
     assert _source(root) == ["**"], (name, _source(root))
@@ -1525,14 +1543,21 @@ def test_the_walk_prunes_a_plain_state_folder_below_the_root(tmp_path):
 
 
 def test_the_stem_reads_a_backslash_as_a_separator(tmp_path):
-    """ORCH-1344 (K34): the stem of a glob is read with the backslash as a
-    separator (the stem's ``replace``), so a folder literally named
-    ``a\\b`` is never walked — the planned glob ``a\\b/**`` classes no file
-    and the line waits for ever (the careful side and the base's own: a
-    class of such a folder can never be applied, and no page says so). With
-    the backslash read as no separator, the folder's file is walked and the
-    line applied (the further look's break K34; measured on the base
-    67243256, the play's world k34-backslash-folder: current, waited)."""
+    """THE NAME IS HISTORY: the stem reads a backslash as NO separator,
+    and the test's name says the reading the round turned away (ORCH-1344
+    (K34), turned by ORCH-1452's round, the check of 2026-12-08): the
+    stem of a glob is read with the backslash as NO
+    separator — the backslash is a character of a folder's name, matched
+    literally, and a part of the glob that holds one ends the stem, the
+    walk starting above it, where the literal pre-filter finds the folder
+    the way the walls do. The folder literally named ``a\\b`` holding a
+    regular file, the planned glob ``a\\b/**`` classes that file and the
+    line is applied (old assertion, the words way: the plan reading
+    current with the waited sentence and a clause naming the backslash
+    read as a separator riding on it, and the catch-all standing — the
+    clause's words were false of the classes' reader, which matches a
+    backslash as a literal character). New: the plan reads pending and the
+    application writes the planned line."""
     import json as _json
 
     from tests.unit._repo import set_keys
@@ -1547,10 +1572,10 @@ def test_the_stem_reads_a_backslash_as_a_separator(tmp_path):
     spp.approve_spec(root, standing=True)
 
     plan = toolchain_plan(root)
-    assert plan["state"] == "current", plan
-    assert plan.get("waited") == [PLACEHOLDER_NOTE], plan
+    assert plan["state"] == "pending", plan
+    assert not plan.get("waited"), plan
     toolchain_apply(root)
-    assert _source(root) == ["**"], "the catch-all must stand"
+    assert _source(root) == ["a\\b/**"], _source(root)
 
 
 def test_the_hubs_judgment_reads_the_planned_table(tmp_path):
@@ -1628,6 +1653,8 @@ def test_the_hubs_judgment_asks_from_the_projects_root(tmp_path):
 
     plan = toolchain_plan(root)
     assert plan["state"] == "current", plan
-    assert plan.get("waited") == [PLACEHOLDER_NOTE], plan
+    # at a hub the waited sentence carries the member's clause (ORCH-1602);
+    # the pin holds this file's own literal, never the product's constant
+    assert plan.get("waited") == [PLACEHOLDER_NOTE + MEMBER_CLAUSE], plan
     toolchain_apply(root)
     assert _source(root) == ["**"], "the catch-all must stand"

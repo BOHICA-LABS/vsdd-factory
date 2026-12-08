@@ -543,11 +543,30 @@ class _Refused(Exception):
 #: ORCH-915 (X3), the plan's own waited sentence, and the note the
 #: held-back row carries where the packets read the plan
 #: (:func:`planned_lines`) — the packet a person approves by says that
-#: ``[paths].source`` waits and why.
-_WAITED_SENTENCE = ("[paths].source waits: it classes no file of the project "
-                    "yet; the catch-all init wrote stands until one exists")
-_WAITS_NOTE = ("waits: it classes no file of the project yet; the catch-all "
-               "init wrote stands until one exists")
+#: ``[paths].source`` waits and why. The words say which file counts and
+#: nothing that cannot come about (ORCH-1602, the ruling of 2026-12-08):
+#: a regular file the planned globs name that no class above claims, read
+#: as the walls read it, is what counts — a file in a nested repository
+#: that no ``[[repo]]`` entry names, behind a link, or under ``.git`` or
+#: ``.factory`` is of no class. At a hub the waited sentence carries the
+#: member's clause beside them (:data:`_MEMBER_CLAUSE`); the note does
+#: not.
+_WAITED_SENTENCE = ("[paths].source waits: no regular file the planned "
+                    "globs name that no class above claims, read as the "
+                    "walls read it, is of the class yet; a file in a "
+                    "nested repository that no [[repo]] entry names, "
+                    "behind a link, or under .git or .factory is of no "
+                    "class; the catch-all init wrote stands until one "
+                    "exists")
+_WAITS_NOTE = ("waits: no regular file the planned globs name that no "
+               "class above claims, read as the walls read it, is of the "
+               "class yet; a file in a nested repository that no [[repo]] "
+               "entry names, behind a link, or under .git or .factory is "
+               "of no class; the catch-all init wrote stands until one "
+               "exists")
+_MEMBER_CLAUSE = ("; a member that is a repository of its own without "
+                  "[paths] of its own reads the hub's table from its own "
+                  "root")
 
 
 def _result(state: str, lines, text: str, error: str, file: str = "",
@@ -619,6 +638,13 @@ def _evaluate(project, *, skip_approval: bool = False) -> dict:
     # current, or every survey would write again.
     waited: list[str] = []
     kept: list[dict] = []
+    # ORCH-1602: the waited sentence carries the member's clause at a hub
+    # alone — the member that is a repository of its own without [paths] of
+    # its own reads the hub's table from its own root — where at a single
+    # project the sentence carries no word of a member.
+    from .. import hub as vh
+
+    hub = vh.is_hub(config)
     # the planned [paths] as a whole: the loaded table with every planned
     # line's value set — the precedence of [_product] reads this table, so
     # a source glob whose files a class of higher precedence claims classes
@@ -633,7 +659,7 @@ def _evaluate(project, *, skip_approval: bool = False) -> dict:
                 and item.get("note")
                 and not _classes_a_file(project, item["value"], data,
                                         planned_paths)):
-            waited.append(_WAITED_SENTENCE)
+            waited.append(_WAITED_SENTENCE + (_MEMBER_CLAUSE if hub else ""))
             if skip_approval:
                 # ORCH-915 (X3), the confirm's finding (a): the packet a
                 # person approves by still shows the row, a note of its own
@@ -646,9 +672,7 @@ def _evaluate(project, *, skip_approval: bool = False) -> dict:
         kept.append(item)
     pending = kept
     hub_groups = _entry_groups(data, given)
-    from .. import hub as vh
-
-    if not vh.is_hub(config) and hub_groups:
+    if not hub and hub_groups:
         raise _Refused("the toolchain file names [[repo]] entries; this project is not a hub")
     for group in hub_groups:
         for item in group["items"]:
@@ -1390,23 +1414,28 @@ def _lines_kept(old_text: str, new_text: str, pending: list[dict], candidate: st
         position = found + 1
 
 
-def _pruned_start(root, start) -> bool:
-    """ORCH-1071: whether the walk's start stands inside git's folder, the
-    state directory or a nested worktree of the project — the question the
-    listing's prune asks its entries, asked of the start's own path: any
-    part of it named ``.git`` or ``.factory``, or a folder on the way from
-    the root that holds a ``.git`` entry of any kind (a linked worktree's
-    is a file). Such a start classes nothing: the project's own judgment
-    (``path_class``) reads the paths of a nested tree against that tree,
-    where no glob of the project's root claims them."""
-    import os
-
+def _name_pruned_start(root, start) -> bool:
+    """ORCH-1071, the prune's name reason: a part of the start's path below
+    the project's root is named ``.git`` or ``.factory``.
+    co-final-product-283-C2-1: the reason holds inside a member that is a
+    repository of its own as everywhere — the member's read never lifts it
+    (a start inside the member's ``.git`` or state directory classes
+    nothing, as at a single project)."""
     try:
         relative = start.relative_to(root)
     except ValueError:
         return True
-    if any(part in (".git", ".factory") for part in relative.parts):
-        return True
+    return any(part in (".git", ".factory") for part in relative.parts)
+
+
+def _nested_worktree_start(root, start) -> bool:
+    """ORCH-1071, the prune's nested-worktree reason: a folder on the way
+    from the project's root — below it — holds a ``.git`` entry of any
+    kind (a linked worktree's is a file). The one reason the member's read
+    lifts, where that folder is a ``[[repo]]`` entry's own root
+    (:func:`_within_a_member_repo_folder`)."""
+    import os
+
     folder = start if start.is_dir() else start.parent
     while folder != root:
         if os.path.exists(os.path.join(folder, ".git")):
@@ -1441,6 +1470,54 @@ def _linked_start(root, start) -> bool:
     return False
 
 
+def _member_folders(root, data) -> frozenset:
+    """ORCH-1444, the ruling of 2026-12-07: the hub's member folders, as
+    relative parts tuples, that are read where they are repositories of
+    their own — named by the ``[[repo]]`` entries' raw paths and validated
+    by the hub's own reading (:func:`vsdd.hub.member_dir`); an entry whose
+    path the hub refuses is skipped, a status problem and no path-class
+    fault (WR-hub-state-7). Compared by the raw parts: the walk's own
+    paths are unresolved, and a folder reached through a symbolic link is
+    the walk's pass-over, whatever it names."""
+    from pathlib import Path
+
+    from ..hub import HubError, entries, member_dir
+
+    folders = set()
+    for entry in entries(data):
+        try:
+            member_dir(root, entry)
+        except (HubError, RuntimeError, OSError, ValueError):
+            continue
+        parts = tuple(Path(str(entry.get("path", "") or "")).parts)
+        if parts:
+            folders.add(parts)
+    return frozenset(folders)
+
+
+def _within_a_member_repo_folder(root, start, members) -> bool:
+    """ORCH-1444: whether the start stands inside a member folder that is
+    a repository of its own — asked the walls' own way, by the nearest
+    ancestor of the start that holds a ``.git`` of any kind (the reading
+    :func:`vsdd.project.path_class` gives a member's file: the worktree
+    that holds the path): it is the member's root exactly when a
+    ``[[repo]]`` entry names it. A nested repository below the member's
+    root that no entry names holds the start nearer than the member and
+    keeps the ORCH-1071 prune standing."""
+    import os
+
+    folder = start if start.is_dir() else start.parent
+    try:
+        parts = tuple(os.path.relpath(str(folder), str(root)).split(os.sep))
+    except ValueError:
+        return False
+    for depth in range(len(parts), 0, -1):
+        holder = os.path.join(str(root), *parts[:depth])
+        if os.path.exists(os.path.join(holder, ".git")):
+            return parts[:depth] in members
+    return False
+
+
 def _classes_a_file(project, globs, data, planned) -> bool:
     """ORCH-915 (iii), the ruling's ask: whether the planned ``[paths]`` as
     a whole, with the precedence of ``[_product]``, classes a file of the
@@ -1467,19 +1544,46 @@ def _classes_a_file(project, globs, data, planned) -> bool:
     ``source`` is the precedence's last class, so a file no class above
     claims and a source glob matches is of the class, the answer
     ``path_class`` gives a file at a time (the walk prunes every folder
-    that is a worktree of its own, so a file it judges stands under the
-    project's root, where the two readings are the same). At a hub the
-    per-file judgment stands: there path_class reads the member's view of
-    the configuration it is handed, which the one compilation cannot see.
+    that is a worktree of its own save a member of the hub's own, below,
+    so a file it judges stands under the project's root or under a
+    member, where the member's view governs). At a hub the per-file
+    judgment stands: there path_class reads the member's view of the
+    configuration it is handed, which the one compilation cannot see.
 
     ORCH-1071, the ruling of 01:41 on 2026-12-07: a start that stands
     inside git's folder, inside the state directory or inside a folder
     that is a worktree of its own classes nothing, as an entry of a
-    listing already does; and a symbolic link is passed over, whatever it
-    names — never asked and never followed — so a class whose only
-    entries are links classes no file and its line waits. A start whose
-    path passes through a link is passed over with them (the round's
-    confirmation: :func:`_linked_start` asks every folder on the way)."""
+    listing already does — the prune's two reasons asked of the start's
+    own path, the name reason (a part of it below the root named ``.git``
+    or ``.factory``) holding inside a member that is a repository of its
+    own as everywhere (co-final-product-283-C2-1); and a symbolic link is
+    passed over, whatever it names — never asked and never followed — so a
+    class whose only entries are links classes no file and its line waits.
+    A start whose path passes through a link is passed over with them (the
+    round's confirmation: :func:`_linked_start` asks every folder on the
+    way).
+
+    ORCH-1444, the ruling of 2026-12-07, as the check of 2026-12-08 bounds
+    it: at a hub the walk reads a member that is a repository of its own
+    under the hub — the one folder a ``.git`` of any kind holds that the
+    ``[[repo]]`` entry names — and its files are judged as the read walls
+    judge a member's file (:func:`vsdd.project.path_class`, the walls' one
+    reader: the member's view of the configuration governs and the path is
+    read from the member's own worktree root), so the hold-back and the
+    walls agree on what a class holds at a hub. The member's read lifts
+    the prune's nested-worktree reason alone — a start whose nearest
+    ``.git``-holder is the member's own root is read there where it is
+    pruned nowhere else (co-final-product-283-C2-1) — and the plain match
+    of the globs as written is the gate of every file, a member's
+    included: a member's file counts where a planned glob as written
+    (hub-relative) names it AND the judgment answers ``source`` — the
+    member's view's own classes claim it there, and the walk's stem ends
+    above a part that holds a wildcard mark or a backslash (ORCH-1452: the
+    backslash is a character of a folder's name, matched literally, so the
+    stem stops before it and the pre-filter finds the folder the way the
+    walls do). A member whose folder is a folder of the hub's own tree is
+    walked as before, and a nested worktree that is no member's classes
+    nothing as before."""
     import os
 
     from ..globs import glob_regex
@@ -1498,11 +1602,19 @@ def _classes_a_file(project, globs, data, planned) -> bool:
         ((data.get("project") or {}).get("layout", "") or "")
         if isinstance(data, dict) else ""
     ) == "hub"
+    # ORCH-1444: the member folders the walk reads where they are
+    # repositories of their own under the hub; empty for a single project
+    # and for a hub whose [[repo]] entries the hub's own reading refuses.
+    members = _member_folders(root, data) if hub else frozenset()
     starts = set()
     for one in globs:
         parts = []
-        for part in str(one).replace("\\", "/").split("/"):
-            if any(mark in part for mark in "*?[{"):
+        for part in str(one).split("/"):
+            if any(mark in part for mark in "*?[{\\"):
+                # ORCH-1452: a backslash is a character of a folder's name
+                # (matched literally), as the marks are — a part that holds
+                # one ends the stem, the walk starts above it, and the
+                # literal pre-filter finds the folder the way the walls do.
                 break
             if part and part not in (".", ".."):
                 parts.append(part)
@@ -1520,10 +1632,19 @@ def _classes_a_file(project, globs, data, planned) -> bool:
             # passes through a symbolic link is followed nowhere — a link
             # is never followed, whatever it names.
             continue
-        if _pruned_start(root, start):
+        if _name_pruned_start(root, start) or (
+            _nested_worktree_start(root, start) and not (
+                members and _within_a_member_repo_folder(root, start, members)
+            )
+        ):
             # ORCH-1071: a start inside git's folder, the state directory
             # or a nested worktree classes nothing, as an entry of a
-            # listing already does.
+            # listing already does. The name reason holds inside a member
+            # that is a repository of its own as everywhere
+            # (co-final-product-283-C2-1); the member's read lifts the
+            # nested-worktree reason alone — and only where the nearest
+            # .git-holder is a [[repo]] entry's own root (ORCH-1444): the
+            # member's tree is read, the walls' way.
             continue
         if not start.is_dir():
             # co-final-product-71-C1-1 (1): a glob with no wildcard part is
@@ -1556,10 +1677,19 @@ def _classes_a_file(project, globs, data, planned) -> bool:
                     # it names — never asked and never followed.
                     continue
                 if entry.is_dir(follow_symlinks=False):
-                    if entry.name in (".git", ".factory") or os.path.exists(
-                        os.path.join(entry.path, ".git")
-                    ):
+                    if entry.name in (".git", ".factory"):
                         continue
+                    if os.path.exists(os.path.join(entry.path, ".git")):
+                        # ORCH-1071: a folder that is a worktree or a
+                        # repository of its own classes nothing — except
+                        # the hub's own member (ORCH-1444): where the
+                        # folder is a [[repo]] entry's own root the walk
+                        # reads the member's tree.
+                        if not (members and tuple(
+                            os.path.relpath(entry.path, root_str)
+                            .split(os.sep)
+                        ) in members):
+                            continue
                     stack.append(entry.path)
                     continue
                 if not entry.is_file(follow_symlinks=False):
@@ -1576,7 +1706,9 @@ def _classes_a_file(project, globs, data, planned) -> bool:
                 if hub:
                     # ORCH-998, the hub's corner: the member's view of the
                     # configuration governs there, and the view is read
-                    # per file.
+                    # per file — the walls' own reading of the file
+                    # (ORCH-1444), a member's root among the parts or the
+                    # hub's own.
                     of_the_class = path_class(
                         entry.path, root=root, config=synthetic
                     ) == "source"

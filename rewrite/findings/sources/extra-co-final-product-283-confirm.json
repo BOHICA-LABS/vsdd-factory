@@ -1,0 +1,12 @@
+[
+  {
+    "id": "co-final-product-283-C1-1",
+    "origin": "co-final-product-283, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/co_final_product_71_breaks.json (row cfp71-walk-reads-a-nested-work-tree)",
+    "problem": "Caused by this round's re-anchoring. The row cfp71-walk-reads-a-nested-work-tree took out the nested-worktree condition alone on the base (new: `if entry.name in (\".git\", \".factory\") or (\\n False\\n ):`, the name prune of .git and .factory kept). Re-anchored, its new also turns the name prune `if entry.name in (\".git\", \".factory\"):` into `if False:`, so the row now walks git's folder and the state directory as well and can be held by a case its why does not name. The guard itself stands: measured in a scratch export of the mark, the narrow break (`                    if os.path.exists(os.path.join(entry.path, \".git\")):` -> `                    if False:`) turns tests/unit/test_co_final_product_71_round.py::test_the_walk_answers_as_the_classes_of_the_project_do red (cases nested-tree-pruned and nested-below-a-folder).",
+    "proposed_resolution": "Anchor the row's old on the one line `                    if os.path.exists(os.path.join(entry.path, \".git\")):\\n` and its new on `                    if False:\\n` (id, tests and why unchanged); run the table whole with the breaks tool and see the row held.",
+    "packages": ["S1"],
+    "on_slice_path": false
+  }
+]
