@@ -1,0 +1,56 @@
+[
+ {
+  "id": "fix-shell-variable-targets-r3-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "Both parts of the check. (1) writes.py::_join's nameref intersection skips only a None state now (`if state is None: continue`), so a way whose state is empty counts as a way that made no nameref: the open if-form and the `&&`-form answer the gate at the three callers (rows r4-join-nameref-open*, r4-join-nameref-and*, expect 10 gate-guard/plugin_write, both red on the first pass, which answered exit 0), and the page's sentence is now true of the code there. (2) The readonly union is pinned: the else-way-only form (B made readonly on the else way, C on the then way) is a reader case in test_the_attributes_meet_united_as_maybe holding the gate and /tmp/ok, with rows r4-join-ro-else-side* (expect 10); under a first-wins carry it reads no gate. Break rows fsvt-r4-empty-way-counts (the `is None` test back to `if not state`) and fsvt-r4-join-first-wins (the union to `joined.setdefault`).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py (_join); next/tests/hooks/test_fix_shell_variable_targets.py (test_the_attributes_meet_united_as_maybe); next/tests/hooks/fix_shell_variable_targets_rows.json (r4-join-nameref-open*, r4-join-nameref-and*, r4-join-ro-else-side*); next/tests/hooks/fix_shell_variable_targets_breaks.json (fsvt-r4-empty-way-counts, fsvt-r4-join-first-wins)"
+ },
+ {
+  "id": "ORCH-919",
+  "outcome": "fixed",
+  "what_was_done": "Both parts, the ruling's smallest change. (a) _values decides own growth syntactically: a made literal is own growth only when the value's first reference is the name itself at the value's head (matched by _REFERENCE at position 0), an appending assignment besides (_appended keeps its own marking); the per-literal startswith scan over the name's prior literals is gone (also r4-C1-2's cost). (b) _run at `fi` with no else inserts the state behind the condition first in the exits joined (exits.insert(0, ...) in place of append), so _fit keeps the first sixteen own-growth literals in the order the walk meets them. The t2-23 sixteen-conditional state form is refused at the three callers (rows r4-cross-state-16*, expect 10 write-scopes/shell_state_write; red on the first pass, which answered exit 0); the walled own-growth literal made first behind four and behind sixteen conditional appends holds at the cp (reader cases in test_a_walled_cross_is_kept_wherever_it_stands). Break rows fsvt-r4-values-head-rule and fsvt-r4-fi-condition-first revert (a) and (b). The page's bound sentence is corrected: own growth is a value that names the name itself at its head, and the non-own literals one value makes are bounded by the readings bound.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py (_values, _run at fi); next/tests/hooks/test_fix_shell_variable_targets.py (test_a_walled_cross_is_kept_wherever_it_stands, test_the_walks_lesser_conditions_hold_their_readings); next/tests/hooks/fix_shell_variable_targets_rows.json (r4-cross-state-16*); next/tests/hooks/fix_shell_variable_targets_breaks.json (fsvt-r4-values-head-rule, fsvt-r4-fi-condition-first); rewrite/spec/rules/tests-first.md"
+ },
+ {
+  "id": "fix-shell-variable-targets-r3-C2-2",
+  "outcome": "fixed",
+  "what_was_done": "(a) The `--` stop of _sign_letters is pinned: reader case `X=/tmp/ok; declare -- -i X=<gate>; cp /tmp/x \"$X\"` holds the gate (bash 5.2.21 reads X=<gate>), row r4-opt-dashdash-name* at the three callers (expect 10), break row fsvt-r4-dashdash-options-end disabling the `--` stop, under which the `-i` reads as an option and the case fails. (b) The `_typed` call for names in _hand_down is removed — the walk's values are always (literal, kind) pairs there, so the branch was dead (the check's removal option; no reading changes on the one-level, nested, prefix and here-document interpreter forms, whose reader cases stay). (c) The +n clear of the nameref record gets its break row fsvt-r4-plusn-clears-record (`if \"n\" in plus:` to `if False:`), turning test_the_rounds_conditions_hold_their_readings and test_row[r4-plusn-stands]; the r4 outcome's row-name account is corrected in place (fsvt-r4-bare-nameref anchors the valued check, not the +n clear).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py (_sign_letters case, _hand_down, _applied +n clear); next/tests/hooks/test_fix_shell_variable_targets.py (test_the_rounds_conditions_hold_their_readings); next/tests/hooks/fix_shell_variable_targets_rows.json (r4-opt-dashdash-name*); next/tests/hooks/fix_shell_variable_targets_breaks.json (fsvt-r4-dashdash-options-end, fsvt-r4-plusn-clears-record); rewrite/findings/outcomes/fix-shell-variable-targets-r4.json (row-name account corrected)"
+ },
+ {
+  "id": "fix-shell-variable-targets-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "(T4)(e) closed for the declare family: _readonly_makers reads a declare-family call's names as _applied's marked — every non-option word after the options, partitioned at '=', filtered by _IDENTIFIER — so a bare `declare -r X` and a bare `typeset -r X` in a loop's body mark X for the next pass; reader cases and rows r4-readonly-bare-declare*, r4-readonly-bare-typeset* (expect 10 gate-guard/plugin_write; red on the first pass, which answered exit 0 while bash wrote the gate on the second pass), break row fsvt-r4-readonly-makers-pairs reverting to _assigned_pairs. (T4)(d)'s union pinned: the middle-declaration form (X=<gate> local in f, /tmp/ok2 in g, one unset in h) is a reader case holding the wall, row r4-locals-middle* (expect 10), break row fsvt-r4-handed-down-outermost (the union to `handed_down.setdefault`), which turns it.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py (_readonly_makers, _called); next/tests/hooks/test_fix_shell_variable_targets.py (test_the_open_list_of_the_write_reader); next/tests/hooks/fix_shell_variable_targets_rows.json (r4-readonly-bare-declare*, r4-readonly-bare-typeset*, r4-locals-middle*); next/tests/hooks/fix_shell_variable_targets_breaks.json (fsvt-r4-readonly-makers-pairs, fsvt-r4-handed-down-outermost)"
+ },
+ {
+  "id": "fix-shell-variable-targets-r4-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "The non-own literals one value makes are bounded by the readings bound that stands: in _values, after each crossing, `del outs[_MAX_READINGS:]` when the value is not own growth — every literal of each referenced name read once, the others at their first, by _readings' rule; no new count invented. The twelve-name cross chain (Yi=\"$Y(i-1)$Y(i-1)\" from a two-literal Y0) is read in about a millisecond in process (was 35 s at twelve names and unended at fourteen on the first pass), asserted under a 0.1 s bound of its own in test_the_non_own_literals_are_bounded_by_the_readings, and the relative eight-name chain reads to its touch target with the row r4-chain-relative-8* at the three callers (expect 0, no code). Break row fsvt-r4-non-own-uncapped takes the bound off and fails the time case. Where the bound answers a drop at the readings bound of one segment's readings: the twenty-conditional cross word answers a refusal through the hook (each literal still read once, the other name at its first), no walled write passes.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py (_values); next/tests/hooks/test_fix_shell_variable_targets.py (test_the_non_own_literals_are_bounded_by_the_readings); next/tests/hooks/fix_shell_variable_targets_rows.json (r4-chain-relative-8*); next/tests/hooks/fix_shell_variable_targets_breaks.json (fsvt-r4-non-own-uncapped)"
+ },
+ {
+  "id": "fix-shell-variable-targets-r4-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "The growth measure holds again: r3_growth.py of the join folder against a tree of 5545b570 answers 'the growth bound holds' (exit 0), if k=20 3.4 ms against a reference 3.0 ms and path k=20 3.4 ms against 3.0 ms, within a tenth and half a millisecond — the startswith scan of the first pass is gone with the syntactic own-growth decision of ORCH-919 (a), which this finding shares.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py (_values); measured with /Users/jmagady/dev2/vsdd-factory-units/.orch/fix-shell-variable-targets-join/r3/r3_growth.py on a tree of 5545b570 against this tree, 2026-12-06"
+ },
+ {
+  "id": "fix-shell-variable-targets-r4-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "The T6 verdict is calibrated by a workload that never runs the reader: _reader_workload_seconds is now a fixed pure-Python string loop (f-string, slice, repeat, replace; best of twenty), stated in the case's docstring and in the BASE_SECONDS comment; its base figure 0.00246 s was measured in this test's own process shape on ee09e0a6 the same day. A reader slowdown can no longer raise its own bound. Break row fsvt-r4-calibration-slowed slows _values by a constant factor (a fixed 600 x 200 summation per value) and fails the case. Verified: the case passes three runs alone after the recalibration (it failed three runs under the shorter workload's dip before).",
+  "where": "next/tests/hooks/test_fix_shell_variable_targets.py (_reader_workload_seconds, BASE_WORKLOAD_SECONDS, test_a_word_built_in_steps_judges_fast_through_the_hook); next/tests/hooks/fix_shell_variable_targets_breaks.json (fsvt-r4-calibration-slowed)"
+ },
+ {
+  "id": "fix-shell-variable-targets-r4-C1-4",
+  "outcome": "fixed",
+  "what_was_done": "The redundant path guard of _body_adds is removed (the check's removal option, which the finding sanctions): `if program not in level.defined or program in path` becomes `if program not in level.defined`. The memo (keyed by the function and the depth left) and the depth bound end every walk the guard ended, as the finding's measurement holds; no reading changes and the guard's own reading was never wrong — a removal, not a guard-shown fault. The docstring says so. fsvt-r4-depth-bound and fsvt-r4-body-adds-memo stand unchanged; fsvt-r3-body-adds-path keeps its anchor (the recursive call's path-carrying line, which the depth bound and memo still bound) and fsvt-r3-handdown-null-pairs is re-anchored on the moved _hand_down line by its old and new alone, keeping id, why and tests.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py (_body_adds, _hand_down); next/tests/hooks/fix_shell_variable_targets_breaks.json (fsvt-r3-handdown-null-pairs re-anchored)"
+ },
+ {
+  "id": "fix-shell-variable-targets-r4-C1-5",
+  "outcome": "fixed",
+  "what_was_done": "The page names the forms in its own words: `source` of a file that sets the name, a `pushd <dir>` before a relative target (citing ORCH-879) and a value that names an unset name beside a walled literal (X=\"$P$EMPTY\": the unset name resolves to nothing and the reading is dropped with it) are added to the limits list of tests-first.md, and the writers list now says that `unlink` and `shred -u` are not among the writes it reads (citing ORCH-856). The page is 13,901 bytes, under the 16,384 limit; spec_lint answers 0 problems. Also the bound sentence is made true of the code (own growth by the value's head reference; the non-own literals of one value bounded by the readings bound).",
+  "where": "rewrite/spec/rules/tests-first.md"
+ }
+]

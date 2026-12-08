@@ -1,0 +1,42 @@
+[
+  {
+    "id": "fix-shell-variable-targets-r3-C1-1",
+    "origin": "fix-shell-variable-targets-r3, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py::_join",
+    "problem": "Caused by this round's (S2): the new guard in _join, `if name.startswith(\"\\0\"): joined[name] = values; continue`, turns no test. With it removed (a break in a clone of 3fe56b1b), the unit's whole file passes. The guard keeps the readonly and doubt keys out of _unite/_fit, which read every value as a (literal, typed) pair. Without it, two states that hold different readonly sets meet at a join and `pair[1]` of a one-letter name raises IndexError. thread_names then returns the command as given: the base reading, so the wall fails open. Measured in process: `X=<gate>; readonly A; if [ -n \"$Q\" ]; then readonly B; fi; cp /tmp/x \"$X\"` gives ('<gate>',) on the mark and () under the break; so does the same with `readonly AB`. Not on the path of ordinary use.",
+    "proposed_resolution": "In next/tests/hooks/test_fix_shell_variable_targets.py, add a reader case: `X=/gate; readonly A; if [ -n \"$Q\" ]; then readonly B; fi; cp /tmp/x \"$X\"` holds ('/gate',). Add a break row in fix_shell_variable_targets_breaks.json that turns the guard into `if False:` and names that case; check that the case fails under it.",
+    "packages": ["H3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-shell-variable-targets-r3-C1-2",
+    "origin": "fix-shell-variable-targets-r3, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py::_called / _run (the opens frames)",
+    "problem": "Not caused by the fix (since gives the same), but left by the launch's frames ruling, which says (R2) and (R3) hold inside a called `function NAME {` body. The walk opens the folded loop's frame but never reads its next pass. Where the body's first statement is a while, until or for, an assignment behind the use is not in force at the use on the second pass, because _later_passes runs only at a walked loop header and the header is folded. Measured: `X=/tmp/ok; n=0; function f { while [ $n -lt 2 ]; do cp /tmp/x \"$X\"; X=<gate>; n=$((n+1)); done; }; f` (and the until and `for i in a b` sisters) gives the cp ('/tmp/ok',) in process and exit 0 at main, implementer and test-writer on 3fe56b1b, since and base. bash 5.2.21 prints /tmp/ok and then the walled value. The `f() { while ...` form gives both and refuses. A fooled form of a ruled reading. Not weaker than the base, and not on the path of ordinary use.",
+    "proposed_resolution": "In writes.py::_called (or _run, where `opens` seeds the frames), when the folded first statement opens a loop (a 'loop' kind from while/until/for/select), call `_later_passes(home, body, after, state)` before the body's first segment, as _run does at a loop header. The loop's own name of a folded for stays the (R9) limit. Add a reader case: the while form above holds both literals. Add rows at the three callers (expect 10 gate-guard/plugin_write; they are red on 3fe56b1b). Add a break row that drops the call and fails them.",
+    "packages": ["H3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-shell-variable-targets-r3-C1-3",
+    "origin": "fix-shell-variable-targets-r3, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py::_hand_down; ::_applied (the removed eval/source line)",
+    "problem": "Two readings changed through lines this round touched. Neither is reported in the account and no test pins either. (1) _hand_down's new `_typed` also turns the readonly key's plain names into pairs, so inside a shell interpreter's interior `name not in frozen` is always true. `X=<gate>; readonly X; bash -c 'X=/tmp/ok; cp /tmp/x \"$X\"'` gives exit 2 gate-guard/plugin_write at the three callers on since and exit 0 on 3fe56b1b (the cp holds ('/tmp/ok',)). bash agrees with the mark here, since a child shell is not readonly, but no ruling asks for the change. (2) Removing `if program in (\"source\", \".\", \"eval\"): return state` was not a no-op, as the account says it was: an assigning expansion in a source/./eval segment is now read. `X=/tmp/ok; . ${X:=<gate>}; cp /tmp/x \"$X\"` gives exit 0 at the three callers on since and base, and exit 2 gate-guard/plugin_write on 3fe56b1b. (R3) rules that default a maybe, so the reading is a ruled one, but nothing guards it.",
+    "proposed_resolution": "(1) In _hand_down, carry the keys that start with \\0 as they stand (`{n: (v if n.startswith('\\0') else _typed(v)) ...}`), which keeps since's reading. Alternatively, if the bash-like reading is wanted, drop _FROZEN explicitly there with a comment, and pin it with a reader case and a break row. (2) Add a reader case: `X=/tmp/ok; . ${X:=/gate}; cp /tmp/x \"$X\"` holds both literals (R3). Add a break row that puts the removed line back and fails it.",
+    "packages": ["H3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-shell-variable-targets-r3-C1-4",
+    "origin": "fix-shell-variable-targets-r3, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py (the made literals of S2, read by every write rule)",
+    "problem": "Of thirty ordinary commands that build a word in steps, one is slower than the base through the real hook by more than the confirmer's tenth of a second. That command is `D=out; if [ -n \"$A0\" ]; then D=\"$D-0\"; fi; ... (ten conditionals); mkdir -p \"$D\"; echo ok > \"$D/r.txt\"`. The best of three through the hook is 0.24 s on the base, 0.35-0.36 s on the reference 5545b570 and 0.35-0.37 s on 3fe56b1b: +0.11 to +0.12 s at main, implementer and test-writer. The answers are equal (exit 0). The other 29 commands are within +0.06 s. In process the reader takes 1.65 ms against the base's 0.50 ms, so the extra cost is the rules' work per target: 17 literals at two writes. Not a wrong answer.",
+    "proposed_resolution": "Either the orchestrating session states the through-the-hook bound of ordinary commands against 5545b570, as the launch ruled the in-process time, and this command holds there. Or, if base plus 0.1 s is to hold, writes.py::_targets hands each distinct reading's targets once and the rules judge each distinct target path once. Then add a time case for this command through the hook.",
+    "packages": ["H3"],
+    "on_slice_path": false
+  }
+]

@@ -1,0 +1,22 @@
+[
+ {
+  "id": "fix-shell-variable-targets-r2-C2-1",
+  "origin": "fix-shell-variable-targets-r2, confirmation",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py (_called, _applied); next/tests/hooks/test_fix_shell_variable_targets.py; next/tests/hooks/fix_shell_variable_targets_breaks.json",
+  "problem": "Caused by this round's fix: two conditions of the new unset-reveal turn no test. Each break alone in a clone of the mark cdcd56b4 leaves the unit's file at 332 passed. (1) In _called, `handed_down = dict(inherited or {})` -> `handed_down = {}`. Then `X=/w; f() { local X=/tmp/ok; g; }; g() { h; }; h() { unset X; cp /tmp/x \"$X\"; }; f` holds nothing at the cp, while bash 5.2.21 prints /w (the mark holds ('/w',)). With /w a gate file, the write passes. (2) In _applied's unset branch, `and not (shadowed and name in shadowed)` dropped. Then `X=/w; e() { local X=/a; f; }; f() { local X=/tmp/ok; unset X; cp /tmp/x \"$X\"; }; e` holds /w, while bash prints an empty value (the mark holds ()).",
+  "proposed_resolution": "In test_unset_of_an_enclosing_local_reveals_and_local_at_the_level, assert the two cases: (1) == ('/w',) and (2) == (). Add two break rows with exactly the breaks above to fix_shell_variable_targets_breaks.json, naming that test, and check that each fails it.",
+  "packages": ["H3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "fix-shell-variable-targets-r2-C2-2",
+  "origin": "fix-shell-variable-targets-r2, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py (_applied, _given, _values); rewrite/spec/rules/tests-first.md",
+  "problem": "Caused by this round's fix: with the cuts gone, a name's literals grow exponentially through crosses the reader does not bound. (1) The append's head-by-tail product in _applied and _given has no bound: `Y=/a; true && Y=/b; X=/tmp/s; X+=$Y; ...` k times gives X 2^k literals (k=12: 4,096; k=16: 65,536 and 31 s for write_targets in process; k=17: over 120 s). (2) _cross bounds one expansion but not a chain: `X=/a; true && X=/b; Y0=$X; Y1=\"$Y0$Y0\"; ...` gives 3,841 literals at k=10 and 15,361 at k=12 (44 s for write_targets). A name crossed with itself is read as every pair, though one expansion gives it one literal. Through the real hook at the three callers, the k=12 append form answers exit 2 gate-guard/runner_timeout on the mark and exit 0 on the base and the sealed commit. bash holds /tmp/s/a... or /tmp/s/b..., nothing walled. The deadline blocks, so no write passes. The page says the cross inside one value's expansion is bounded at sixteen; the append's cross is not. r2_time.py holds for its four commands.",
+  "proposed_resolution": "In writes.py, build the append's product with _cross in _applied and _given, and read a value that names one name twice with that name at one literal per reading (the diagonal, not the product). Reader cases: twelve `X+=$Y` with Y of two literals hold at most 32 literals, /tmp/s/a/a/a/a/a/a/a/a/a/a/a/a among them; a doubling chain of twelve holds at most 32. Add the k=12 append form as a row at the three callers with the base's answer (exit 0, no code). Break: the append's product unbounded again, failing the case.",
+  "packages": ["H3"],
+  "on_slice_path": false
+ }
+]

@@ -1,0 +1,42 @@
+[
+  {
+    "id": "fix-shell-variable-targets-r6-C1-1",
+    "origin": "fix-shell-variable-targets-r6, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py::_values",
+    "problem": "CAUSED BY THE FIX OF (X2). For a value that is not own growth, first_only is now set when ANY referenced name holds more than thirty-two made literals, and then EVERY referenced name gives its first reading alone. A name passes thirty-two only through a copy (a copy is returned unfitted), so a cross of a copied name reads one literal where since read the readings' shape. Forms: P5-34-21 `A=/tmp/ok; true && A=/tmp/h1; ... true && A=<gates>; [ -n \"$Z\" ] && A=/tmp/h22; ... ; M=\"$A\"; F=gate_wave.py; OUT=\"$M/$F\"; cp /tmp/x \"$OUT\"` (34 literals, the gate the 22nd), P5-34-1, P5-40-30, P5-33-32 and P6 (a copy of a copy of 40). Each answers exit 0 at the three callers on the mark 6d843978 (the cp holds the one literal /tmp/ok/gate_wave.py) and is refused (10 gate-guard/plugin_write) on since and on 8b8d1292. bash 5.2 writes the gate in each. The key is pinned by no test: a break that puts since's key back (the assigned name's held count, copies still exempt) passes all 622 cases of the unit's file.",
+    "proposed_resolution": "In _values, give a value that is not own growth no first_only (`first_only = False` in the else branch). Copies stay exempt. The readings' shape is a sum, not a product (_cross), and _fit bounds what it makes at thirty-two. This was tried in a scratch clone of the mark (variant PA): P5 and P6 are refused at the three callers, the unit's file passes 622, and the 87, 53 and 42 forms stay within 0.01 s and 46 MiB. Together with the r5-C1-1 trial, judge6.py reads (X8) HOLDS over the 437, the 53 and the 42. Add P5-34-21, P5-40-30 and P6 as reader cases and as rows at the three callers (expect 10, gate-guard/plugin_write), red on the mark first, and a break row that restores the referenced-name key.",
+    "packages": ["H3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-shell-variable-targets-r6-C1-2",
+    "origin": "fix-shell-variable-targets-r6, confirmation",
+    "severity": "major",
+    "where": "next/tests/hooks/test_fix_shell_variable_targets.py::_READER_TIMED",
+    "problem": "CAUSED BY THE FIX OF (X4). The bounded child reads /proc/self/status with no fallback. macOS has no /proc, so the child raises FileNotFoundError and `assert done.returncode == 0` fails in test_the_doubling_words_stay_bounded_in_a_child, test_the_non_own_literals_are_bounded_by_the_readings, test_the_counts_of_made_literals_across_assignments and test_the_childs_peak_is_its_own_under_a_large_parent. The hosted unit matrix of next/.github/workflows/ci.yml runs tests/hooks on macos-latest with Python 3.11, part hooks. The four cases pass only on Linux. This was read from the code and not played: there is no Mac on the worker.",
+    "proposed_resolution": "In _READER_TIMED, read VmHWM where /proc/self/status exists. Elsewhere, read resource.getrusage(RUSAGE_SELF).ru_maxrss in the child, divided by 1024 on macOS, where the figure is in bytes. Mark test_the_childs_peak_is_its_own_under_a_large_parent skipif(not sys.platform.startswith('linux')), because carrying the parent's size is Linux behaviour. Test: a case that runs the child program with the /proc read made to raise FileNotFoundError and asserts that it answers a figure. Break: putting the unconditional open back turns that case. The hosted macOS hooks leg reads it.",
+    "packages": ["H3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-shell-variable-targets-r6-C1-3",
+    "origin": "fix-shell-variable-targets-r6, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/rules/tests-first.md; next/plugins/vsdd-factory/py/vsdd/hooks/writes.py::thread_names, ::_fit",
+    "problem": "The page and the docstrings say 'a name keeps thirty-one made literals that are not its own growth beside the newest one of their kind, thirty-two in all'. But _values returns a copy's literals unfitted: the unit's own cases hold 33 and 41 after a copy, until a union fits them. The page also says 'where states are united a name keeps fifteen own-growth literals', while _values fits a sure own-growth step outside any union (see r5-C1-1).",
+    "proposed_resolution": "Say that the count is kept where states are united and at a value of several names, and that a copy keeps every literal of its one name until a union. Settle the own-growth sentence by the ruling on r5-C1-1. Check wc -c against the 16,384-byte limit (15,146 bytes today).",
+    "packages": ["H3", "H6"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-shell-variable-targets-r6-C1-4",
+    "origin": "fix-shell-variable-targets-r6, confirmation",
+    "severity": "minor",
+    "where": "next/tests/hooks/test_fix_shell_variable_targets.py",
+    "problem": "Four leftovers of the pass in the test file. (1) _EMPTY_FORM (line 1326) is no longer used. (2) The name _cost_over_empty says 'over an empty command', but the function returns the child's absolute peak. (3) The memo comment gives '0.09 s with the memo and 0.21 s without', but the case's own child measured on the mark gives memo on 0.087 to 0.117 s and memo off 0.38 to 0.47 s, a ratio of 3.39 to 4.80 over ten runs. (4) The renamed standing case test_own_growth_past_the_sixteen_extends_every_lineage turned its CONDITIONAL walled step behind sixteen and thirty growths into a sure step, so a conditional walled step past the sixteen is no longer asserted there. On the mark that form holds one walled literal, the newest lineage's, and is still refused.",
+    "proposed_resolution": "Remove _EMPTY_FORM. Rename _cost_over_empty to _cost_in_a_child and update its two callers. Write the measured figures into the memo comment, with the commit and the date. Keep the conditional form in that case beside the sure one, asserting the newest lineage's walled literal.",
+    "packages": ["H3"],
+    "on_slice_path": false
+  }
+]

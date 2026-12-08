@@ -9,23 +9,31 @@ for what was missed (decision D5). By decision ORCH-8 the rule blocks only
 a write whose target it reads, in the plain forms an agent writes, and
 passes what it cannot read: the green and red gates are the guarantee.
 
-Words that expand at run time — ``$``, a backtick — name no guessable file and
-are left out; glob words (``*``, ``?`, ``[``) are expanded with :mod:`glob`,
-200 paths at most. Relative paths resolve against the segment's ``where``; a
-segment with an unknown ``where`` contributes only absolute spellings.
+Words that expand at run time — a command substitution, a backtick, an
+arithmetic, an operator form — name no guessable file and are left out; a
+``$NAME``/``${NAME}`` to which the same command, earlier and at the same
+shell level, assigned a literal is read as that literal, on the parse
+:data:`thread_names` threads: each segment of ``ctx.command`` carries the
+names in force on :class:`ThreadedSegment` (ORCH-616). Glob words (``*``,
+``?`, ``[``) are expanded with :mod:`glob`, 200 paths at most. Relative paths
+resolve against the segment's ``where``; a segment with an unknown ``where``
+contributes only absolute spellings.
 """
 
 from __future__ import annotations
 
 import glob as _glob
 import os
+import re
+from dataclasses import dataclass, replace
 
 from . import gitcmd
 from .shell import (
-    HEREDOC_SHELL_READERS, Segment, parse, shell_command_string,
+    HEREDOC_SHELL_READERS, Command, Segment, parse, shell_command_string,
 )
 
-__all__ = ["write_targets", "shell_command_targets", "inner_targets"]
+__all__ = ["write_targets", "shell_command_targets", "inner_targets",
+           "thread_names", "ThreadedSegment"]
 
 _GLOB_MARKS = ("*", "?", "[")
 _MAX_EXPANDED = 200
@@ -83,6 +91,1234 @@ def inner_targets(seg: Segment) -> tuple[str, ...]:
         return ()
 
 
+# --- the names the command itself assigns (ORCH-616; ORCH-746) ------------------
+
+#: The builtins whose ``NAME=<literal>`` word gives the name its value in the
+#: shell that goes on: the value is in force behind the segment (ORCH-616).
+#: A bare ``NAME`` after one of them changes no value.
+_VALUE_SETTERS = ("export", "readonly", "declare", "typeset", "local")
+
+#: The programs whose named operands take a value the reader cannot know:
+#: the name holds no literal from there on (ORCH-616; ``readarray`` is
+#: ``mapfile``'s other name).
+_NAME_TAKERS = ("read", "unset", "mapfile", "getopts", "readarray")
+
+#: The reserved words the parse keeps at the head of a segment's text: the
+#: reader walks the constructs they open and close (ORCH-746).
+_HEAD_WORDS = frozenset({"then", "else", "elif", "do", "if", "while", "until",
+                         "{", "!", "time"})
+_CLOSERS = frozenset({"fi", "done", "esac", "}"})
+
+#: The option letters of a ``declare``-family call that only mark the name;
+#: every other option changes how the value is read (a nameref, an integer,
+#: an array).
+_MARKER_OPTIONS = frozenset({"x", "r", "g"})
+
+#: The bounds of the reading (ORCH-746): the readings of one segment's
+#: words, the depth of calls followed, the made literals a name keeps
+#: across its assignments (U2b) and the own growth of a name (U4): every
+#: literal the command gives as typed text is kept, a made literal that is
+#: not the name's own growth is kept like a typed one up to the readings'
+#: count, and of the own growth a name keeps fifteen in the order the walk
+#: meets them beside the newest one.
+_MAX_VALUES = 16
+_MAX_READINGS = 32
+_MAX_CALLS = 4
+
+#: The longest a path can be (U1): Linux's PATH_MAX, the larger of the
+#: platforms'. A literal the reader MAKES that would be longer is not
+#: built — the lengths are added before the texts are joined — because the
+#: kernel refuses a path that long and no write reaches it; a literal the
+#: command gives as typed text is kept whatever its length.
+_PATH_MAX = 4096
+
+#: The key under which a state carries the names the command made readonly:
+#: an assignment to one of them fails and the value stands (ORCH-746).
+_FROZEN = "\0readonly"
+
+#: The key a state carries once an assignment to a readonly name was met:
+#: bash drops the rest of the line there, so what follows may not run.
+_DOUBT = "\0doubt"
+
+#: The key under which a state carries the names a declare-family call made
+#: namerefs: an ``unset -n`` takes one of them, and everywhere else the name
+#: keeps what stood (S6).
+_NAMREF = "\0nameref"
+
+_IDENTIFIER = re.compile(r"[A-Za-z_][A-Za-z0-9_]*\Z")
+_ASSIGNMENT_WORD = re.compile(r"[A-Za-z_][A-Za-z0-9_]*=")
+_APPENDING = re.compile(r"([A-Za-z_][A-Za-z0-9_]*)\+=(.*)\Z", re.S)
+_PLAIN_INTEGER = re.compile(r"-?[0-9]+\Z")
+_EXPANSION_ASSIGNMENT = re.compile(r"\$\{([A-Za-z_][A-Za-z0-9_]*):?=([^}]*)\}")
+_ARITHMETIC_TARGET = re.compile(
+    r"(?:\+\+|--)\s*([A-Za-z_][A-Za-z0-9_]*)"
+    r"|([A-Za-z_][A-Za-z0-9_]*)\s*(?:\+\+|--|(?:[-+*/%&|^]|<<|>>)?=(?!=))")
+
+#: A plain reference the reader resolves: ``$NAME`` and ``${NAME}`` — the
+#: words arrive with their quotes read off, bare and double-quoted alike.
+#: Anything else a ``$`` can start (a substitution, an arithmetic, an
+#: operator form, a special parameter) matches neither arm (ORCH-616).
+_REFERENCE = re.compile(r"\$(?:\{([A-Za-z_][A-Za-z0-9_]*)\}|([A-Za-z_][A-Za-z0-9_]*))")
+
+
+@dataclass(frozen=True)
+class ThreadedSegment(Segment):
+    """One segment of the threaded parse: the parse's own segment with, in
+    ``names``, the name/value pairs the command itself gave as literals
+    before it, for the names the segment's words mention — one pair for
+    every literal a name may hold when the words are expanded, a name
+    standing in as many pairs as it has literals (ORCH-616, ORCH-746). Every rule that walks ``ctx.command``
+    reads the same objects as today with one field more."""
+
+    names: tuple[tuple[str, str], ...] = ()
+
+
+def thread_names(command):
+    """The command with the names threaded over the finished parse
+    (ORCH-616), each name with EVERY literal it may hold at the use, over
+    every way the shell may take through the command (ORCH-746).
+
+    A plain assignment that surely runs at the level replaces what the name
+    held; one that may not run — behind ``&&`` or ``||``, in a branch of an
+    ``if``, in a loop's body, in a ``case``, as the last element of a
+    pipeline — adds its literal and keeps what stood; one that runs
+    elsewhere — an earlier element of a pipeline, a command sent to the
+    background, a subshell — reaches nothing behind it. A called function's
+    body is walked from the state at each call, and its plain assignments
+    replace. A literal the command gives as typed text is never dropped, and
+    of the literals the reader makes none is longer than a path can be
+    (U1); a value that names one name once keeps every literal of that
+    name, a value of several names is read in the readings' shape, an
+    own-growth value crosses every literal the name holds while the name
+    holds fewer than sixteen own-growth ones, and past the sixteen extends
+    every literal the name holds by the value's first reading — the step
+    of the name alone is unfitted as the append spelling is, one literal
+    a held literal, no lineage dropped by either, while a sure own-growth
+    step that names a second name is fitted (A09b) (X1, r5-C1-1) — and
+    where the literals are
+    fitted a name keeps thirty-one made literals that are not its own
+    growth beside the newest one of its kind, thirty-two in all (U2b,
+    X3); where two value sets of one name unite, the older side's
+    duplicates are dropped first and the rest is fitted as one set, a
+    figure that does not grow with a form's steps (U2b, X3,
+    r4-C2-1, r7). A value the
+    reader cannot know (a
+    substitution, an arithmetic, an
+    operator form, a tilde, an array) and a name a builtin takes replace
+    what stood where they surely run and keep it where they may not;
+    ``eval`` and ``source`` keep what stood; a name the command made
+    readonly keeps its value. Never raises: a fault returns the command as
+    given, and every rule reads it as it does today."""
+    try:
+        return _thread_command(command)
+    except Exception:  # a threading fault passes, never crashes the rule
+        return command
+
+
+def _thread_command(command, names=None):
+    level = _Level(command.segments, {})
+    _run(level, 0, len(command.segments), dict(names or {}), ())
+    return Command(text=command.text, segments=_built(level), opaque=command.opaque)
+
+
+class _Level:
+    """One shell level while it is walked: its segments, what each segment's
+    words may be read against (united over every visit: a function's body is
+    visited at each call), its interiors, the functions defined so far."""
+
+    __slots__ = ("segments", "seen", "inner", "defined", "esac", "ends")
+
+    def __init__(self, segments, defined):
+        self.segments = segments
+        self.seen = [None] * len(segments)
+        self.inner = {}
+        self.defined = defined
+        last = -1
+        esac = [False] * len(segments)
+        for index in range(len(segments) - 1, -1, -1):
+            if _rest(segments[index]) == "esac":
+                last = index
+            esac[index] = last >= 0
+        # the parse drops a case's header: a segment that is not the level's
+        # first and has no joiner begins an arm — or is what is left of a
+        # construct the parse cut: from there to the next esac, or to the
+        # level's end where none follows, nothing surely runs
+        arm = False
+        for index, segment in enumerate(segments):
+            if (index and not segment.joiner and segment.text and not segment.text.startswith("{")
+                    and segments[index - 1].text):
+                arm = True
+            if arm:
+                esac[index] = True
+            if _rest(segment) == "esac":
+                arm = False
+        # with a case's header the parse drops the reserved words that stood
+        # before it in the same segment (``{ case``): a closer that finds no
+        # opener says a construct began unseen — nothing before it surely ran
+        # at the level
+        open_kinds = []
+        for index, segment in enumerate(segments):
+            words, rest = _heads(segment)
+            for word in words:
+                if word in ("if", "while", "until", "{"):
+                    open_kinds.append("loop" if word in ("while", "until") else word)
+            if _loop_header(segment, rest) is not None:
+                open_kinds.append("loop")
+            if segment.program == "function" and "{" in segment.args[1:2]:
+                open_kinds.append("{")  # a `function NAME {` header carries its own brace
+                for kind in _header_opens(segment.args):
+                    open_kinds.append(kind)  # the folded first statement's construct
+            closer = _closer(segment, rest)
+            wanted = {"fi": "if", "done": "loop", "}": "{"}.get(closer)
+            if wanted:
+                if open_kinds and open_kinds[-1] == wanted:
+                    open_kinds.pop()
+                else:
+                    for position in range(index + 1):
+                        esac[position] = True
+        self.esac = esac
+        self.ends = {}
+
+
+def _built(level):
+    built = []
+    for index, segment in enumerate(level.segments):
+        held = level.seen[index] or {}
+        inner = segment.inner
+        if index in level.inner:
+            inner = _built(level.inner[index])
+        built.append(ThreadedSegment(
+            text=segment.text,
+            joiner=segment.joiner,
+            assignments=segment.assignments,
+            program=segment.program,
+            args=segment.args,
+            redirects=segment.redirects,
+            where=segment.where,
+            opaque=segment.opaque,
+            inner=inner,
+            names=tuple((name, text) for name, values in held.items()
+                        if name != _FROZEN
+                        for text in dict.fromkeys(head for head, _made in values)),
+        ))
+    return tuple(built)
+
+
+def _heads(segment):
+    """The reserved words at the head of the segment's text, and what
+    follows them. A subshell's segment carries its interior as its text: an
+    opening word the interior closes itself (``( { a; } )``, ``( if a; then
+    b; fi )``) is the interior's own; one it leaves open (``{ ( a ); ...``)
+    is the level's, as ``then``, ``else``, ``elif`` and ``do`` are."""
+    words = []
+    rest = segment.text
+    spare = None
+    if segment.opaque and not segment.program and not segment.assignments and " " in rest:
+        typed = rest.split()
+        spare = {
+            "{": typed.count("{") - typed.count("}"),
+            "if": typed.count("if") - typed.count("fi"),
+            "while": typed.count("while") + typed.count("until") - typed.count("done"),
+        }
+        spare["until"] = spare["while"]
+    while rest:
+        first, _, tail = rest.partition(" ")
+        if first not in _HEAD_WORDS:
+            break
+        if spare is not None and first in spare:
+            if spare[first] <= 0:
+                break
+            spare[first] -= 1
+            if first in ("while", "until"):
+                spare["while"] = spare["until"] = spare[first]
+        words.append(first)
+        rest = tail.lstrip()
+    return words, rest
+
+
+def _rest(segment):
+    return _heads(segment)[1]
+
+
+def _closer(segment, rest):
+    if segment.program == "}" or rest == "}":
+        return "}"
+    return rest if rest in _CLOSERS and not segment.program else ""
+
+
+def _join(*states):
+    """The states united: a name holds every literal it holds in one of
+    them, the own-growth ones bounded (S2, T2). Where the ways of a branch
+    meet, the attributes are united as maybe, never carried last-wins (T3):
+    a name made readonly on one way taken is maybe readonly behind the
+    join, and a nameref holds only where every way taken made one — a way
+    that made none counts as an empty set — so a maybe-nameref keeps what
+    stood at ``unset -n``."""
+    joined = {}
+    for state in states:
+        if not state:
+            continue
+        for name, values in state.items():
+            if name == _NAMREF:
+                continue  # the namerefs are intersected below (T3)
+            if name.startswith("\0"):  # _FROZEN, _DOUBT: no literals
+                # the union, the wall's side of the doubt
+                joined[name] = tuple(dict.fromkeys(
+                    (*joined.get(name, ()), *values)))
+                continue
+            before = joined.get(name)
+            if before is None:
+                joined[name] = values
+            elif before != values:
+                joined[name] = _unite(before, values)
+    common = None
+    for state in states:
+        held = state.get(_NAMREF, ())
+        common = tuple(held) if common is None else tuple(
+            n for n in common if n in held)
+    if common is not None:
+        joined[_NAMREF] = common
+    return joined
+
+
+def _unite(values, more):
+    """Two value sets of one name united, in the order the walk meets
+    them: every literal once, the duplicates of the older side dropped
+    first, the rest fitted by _fit as one set (U2b, U4, T2, X3). The fit
+    is the flat one, so the newest made literal of the united set is the
+    walk's last DISTINCT one: a walled literal the newer set holds is kept
+    where the older set holds a duplicate of it, and the count a name
+    holds never grows with a form's steps (r4-C2-1, ORCH-1039, r7).
+    Named limits: the union fits an older copy past thirty-one made
+    literals to its first thirty-one and its newest (B04, B09), and a
+    union right after an unfitted step fits the own growth to fifteen
+    beside the newest (A10, A13). A set united with nothing stays what it
+    was, every literal of it (U3)."""
+    if not values:
+        return tuple(dict.fromkeys(more))
+    if not more:
+        return tuple(dict.fromkeys(values))
+    return _fit((*values, *more))
+
+
+def _fit(values):
+    """The literals of one name, every literal once: a typed literal is
+    never dropped — the united sides of a union hand their typed literals
+    over, and they pass whole (r7); of the literals the reader makes, a
+    name keeps thirty-one that are not its own growth and fifteen
+    own-growth ones, each in the order the walk meets them, beside the
+    newest one of its kind — thirty-two and sixteen in all (U2b, U4, X3)
+    — the newest is the latest literal of that kind the walk met, so a
+    walled literal past the count of one value survives the own growth
+    that follows it. The kinds are strings: ``"t"`` typed, ``"m"`` made
+    and not own growth, ``""`` own growth — every non-own kind truthy, as
+    the pairs' readers assume."""
+    out = []
+    made = 0
+    own = 0
+    newest = {}
+    for pair in dict.fromkeys(values):
+        if pair[1] == "t":
+            out.append(pair)
+            continue
+        if pair[1] == "m":
+            if made < _MAX_READINGS - 1:
+                out.append(pair)
+                made += 1
+                continue
+        elif own < _MAX_VALUES - 1:
+            out.append(pair)
+            own += 1
+            continue
+        newest[pair[1]] = pair  # over the count: the newest of the kind is kept
+    out.extend(newest.values())
+    return tuple(dict.fromkeys(out))
+
+
+def _typed(values):
+    """The literals as ``(literal, kind)`` pairs, whatever came in: the
+    pairs a segment carries keep their form (R11), and a literal the
+    segment's own words stand for is typed (S2)."""
+    if not values:
+        return ()
+    if isinstance(values[0], tuple):
+        return tuple(values)
+    return tuple((value, "t") for value in values)
+
+
+def _header_opens(args):
+    """The kinds a `function NAME {` header's folded first statement opens:
+    the words after the ``{`` read by _heads' rule — a leading ``if``,
+    ``while``, ``until`` or ``{`` opens its kind, a leading ``for`` or
+    ``select`` opens a loop (S3). The folded statement's own words stay
+    unread, as (R9) names."""
+    opens = []
+    for word in args[2:]:
+        if word in ("if", "{"):
+            opens.append(word)
+        elif word in ("while", "until", "for", "select"):
+            opens.append("loop")
+        elif word in ("!", "time"):  # prefixes that open nothing
+            continue
+        else:
+            break
+    return opens
+
+
+def _closing(segments, index, end):
+    """The index of the ``}`` that closes the group the segment at ``index``
+    opens, by depth; ``end`` when it is never closed."""
+    depth = 0
+    for position in range(index, end):
+        segment = segments[position]
+        words, rest = _heads(segment)
+        depth += words.count("{")
+        if position == index and segment.program == "function":
+            depth += 1
+            if "{" in segment.args[1:2]:
+                depth += _header_opens(segment.args).count("{")  # a folded { opens its own }
+        if _closer(segment, rest) == "}":
+            depth -= 1
+            if depth <= 0:
+                return position
+    return end
+
+
+def _function_at(segments, index, end):
+    """``(name, body start, body end)`` of a function definition opened at
+    ``index`` — ``NAME`` ``()`` ``{ ... }`` or ``function NAME { ... }`` —
+    the body's end past its matching ``}``; ``None`` when the shape is not
+    one (ORCH-616, ORCH-746)."""
+    head = segments[index]
+    if head.program == "function" and head.args and _IDENTIFIER.fullmatch(head.args[0]):
+        if "{" not in head.args[1:2]:
+            return None
+        return (head.args[0], index + 1, min(end, _closing(segments, index, end) + 1))
+    if index + 2 >= end:
+        return None
+    parens = segments[index + 1]
+    opener = segments[index + 2]
+    if head.assignments or head.args or head.redirects:
+        return None
+    program = os.path.basename(head.program) if head.program else ""
+    if not _IDENTIFIER.fullmatch(program):
+        return None
+    if (parens.text or parens.program or parens.assignments or parens.args
+            or parens.redirects or not parens.opaque):
+        return None
+    if not opener.opaque or not opener.text.startswith("{"):
+        return None
+    return (program, index + 2, min(end, _closing(segments, index + 2, end) + 1))
+
+
+def _run(level, start, end, state, calls, inherited=None, opens=()):
+    """Walk ``segments[start:end]`` of the level in order from ``state``:
+    every segment's words are noted with the literals in force before it,
+    then its own effect is applied. Returns the state behind the range.
+    ``inherited`` holds the names the enclosing calls declared local, each
+    with the literals it stood for outside that declaration (C1-2).
+    ``opens`` seeds the walk with the constructs the defining header's
+    folded first statement opens, so a branch or body of it adds and keeps
+    inside the called body (S3)."""
+    segments = level.segments
+    frames = []
+    for kind in opens:
+        frames.append({
+            "kind": kind, "outer": dict(state), "left": [], "then": None,
+            "else": False, "piped": False, "maybe": False, "name": None,
+            "once": False,
+        })
+    returned = []
+    shadowed = {} if calls else None
+    index = start
+    while index < end:
+        segment = segments[index]
+        words, rest = _heads(segment)
+        following = segments[index + 1].joiner if index + 1 < end else ""
+        for word in words:
+            if word in ("if", "while", "until", "{"):
+                frames.append({
+                    "kind": "loop" if word in ("while", "until") else word,
+                    "outer": dict(state), "left": [], "then": None, "else": False,
+                    "piped": segment.joiner == "|",
+                    "maybe": segment.joiner in ("&&", "||"),
+                    "name": None, "once": False,
+                })
+            elif word == "then" and frames and frames[-1]["kind"] == "if":
+                frames[-1]["then"] = dict(state)
+            elif word in ("elif", "else") and frames and frames[-1]["kind"] == "if":
+                frame = frames[-1]
+                frame["left"].append(state)
+                state = dict(frame["then"] if frame["then"] is not None else frame["outer"])
+                frame["else"] = frame["else"] or word == "else"
+            elif word == "do" and frames and frames[-1]["kind"] == "loop":
+                frame = frames[-1]
+                unrun = dict(state)  # the state where the body never runs
+                if frame["name"]:
+                    held = frame["outer"].get(frame["name"])
+                    if held:
+                        unrun[frame["name"]] = held  # the loop's name keeps what stood
+                    else:
+                        unrun.pop(frame["name"], None)
+                    state[frame["name"]] = ()
+                frame["then"] = unrun
+        function = _function_at(segments, index, end)
+        if function is not None:
+            name, body, after = function
+            level.defined[name] = (level, body, after)
+            index = after
+            continue
+        header = _loop_header(segment, rest)
+        if header is not None:
+            name, once = header
+            frames.append({
+                "kind": "loop", "outer": dict(state), "left": [], "then": None,
+                "else": False, "piped": segment.joiner == "|",
+                "maybe": segment.joiner in ("&&", "||"), "name": name, "once": once,
+            })
+            if segment.program.startswith("(("):
+                for match in _ARITHMETIC_TARGET.finditer(segment.program):
+                    state[match.group(1) or match.group(2)] = ()
+            _later_passes(level, index + 1, end, state)
+            if name:
+                state[name] = ()
+        elif set(words) & {"while", "until"}:
+            _later_passes(level, index + 1, end, state)
+        _note(level, index, state)
+        closer = _closer(segment, rest)
+        if closer:
+            frame = None
+            wanted = {"fi": "if", "done": "loop", "}": "{"}.get(closer)
+            if wanted and frames and frames[-1]["kind"] == wanted:
+                frame = frames.pop()
+            if frame is not None:
+                if closer == "fi":
+                    exits = [*frame["left"], state]
+                    if not frame["else"]:
+                        # the state behind the condition first: it is what the
+                        # walk met before the branch, so _fit keeps the first
+                        # sixteen own-growth literals in the walk's order (T2)
+                        exits.insert(0, frame["then"] if frame["then"] is not None else frame["outer"])
+                    state = _join(*exits)
+                elif closer == "done":
+                    exits = [*frame["left"], state]
+                    if not frame["once"]:
+                        exits.append(frame["then"] if frame["then"] is not None else frame["outer"])
+                    state = _join(*exits)
+                    if frame["name"] and frame["once"]:
+                        state[frame["name"]] = ()
+                if index + 1 < end or start == 0:
+                    if following in ("|", "&"):
+                        state = dict(frame["outer"])  # ran in a subshell: nothing reaches the level
+                    elif frame["piped"] or frame["maybe"]:
+                        state = _join(frame["outer"], state)
+            index += 1
+            continue
+        if header is None:
+            program = os.path.basename(segment.program) if segment.program else ""
+            if program in ("break", "continue"):
+                for frame in reversed(frames):
+                    if frame["kind"] == "loop":
+                        frame["left"].append(dict(state))
+                        break
+            elif program == "return" and calls:
+                returned.append(dict(state))
+            before = state
+            elsewhere = following in ("|", "&")
+            if not elsewhere:
+                maybe = (segment.joiner in ("&&", "||", "|") or level.esac[index]
+                         or _DOUBT in state)
+                if maybe:
+                    state = _join(before, _effect(level, segment, program, dict(state),
+                                                  calls, shadowed, inherited))
+                else:
+                    state = _effect(level, segment, program, state, calls, shadowed, inherited)
+        index += 1
+    if returned:
+        state = _join(state, *returned)
+    if shadowed:
+        # a name the body declared is the function's own from there: the caller
+        # sees what the name held before the declaration (and, where the
+        # declaration may not have run, what the body left)
+        for name, outside in shadowed.items():
+            state[name] = _unite(outside, state.get(name, ()))
+    return state
+
+
+def _note(level, index, state):
+    """Note what the segment's words may be read against, and walk what it
+    runs inside itself with the same: a shell interpreter's interior sees
+    its own prefix assignments too — its command string and a here-document
+    it reads as a script; a substitution in its words is expanded before the
+    prefix takes effect (ORCH-616, ORCH-746)."""
+    segment = level.segments[index]
+    mentioned = {}
+    for text in (segment.text, *segment.args, *(redirect.target for redirect in segment.redirects)):
+        if "$" in text:
+            for match in _REFERENCE.finditer(text):
+                name = match.group(1) or match.group(2)
+                values = state.get(name)
+                if values:
+                    mentioned[name] = values
+    if mentioned:
+        seen = level.seen[index]
+        level.seen[index] = mentioned if seen is None else _join(seen, mentioned)
+    if segment.inner is None:
+        return
+    inner = level.inner.get(index)
+    if inner is None:
+        inner = level.inner[index] = _Level(segment.inner, {})
+    inner.defined = dict(level.defined)
+    handed = dict(state)
+    if os.path.basename(segment.program or "") in HEREDOC_SHELL_READERS:
+        spans = any("$(" in word or "`" in word for word in segment.args)
+        script = any(redirect.op.lstrip("0123456789").startswith("<<")
+                     for redirect in segment.redirects)
+        if script or not spans:
+            handed = _hand_down(segment, state)
+    _run(inner, 0, len(segment.inner), handed, ())
+
+
+def _readonly_makers(level, start, end, depth=0, seen=None):
+    """The names a body's own words make readonly (T4): a ``readonly`` call
+    and a declare-family call given ``-r``, the options read up to the
+    first name, and the names read as _applied marks them: every
+    non-option word after the options, bare names among them (a bare
+    ``declare -r X`` marks X as ``readonly X`` does). A call of a function
+    the command defined is followed as _body_adds follows one (U8): the
+    names its body makes readonly are the body's own, to the bound of the
+    reading, each function once per depth."""
+    made = []
+    if seen is None:
+        seen = set()
+    for position in range(start, end):
+        segment = level.segments[position]
+        program = os.path.basename(segment.program) if segment.program else ""
+        if program == "readonly":
+            made.extend(word.partition("=")[0] for word in segment.args)
+        elif program in ("declare", "typeset", "local"):
+            minus, _plus = _sign_letters(segment.args)
+            if "r" in minus:
+                made.extend(word.partition("=")[0] for word in segment.args)
+        elif program in level.defined and depth < _MAX_CALLS:
+            marker = (program, _MAX_CALLS - depth)
+            if marker not in seen:
+                seen.add(marker)
+                home, body, after = level.defined[program]
+                made.extend(_readonly_makers(home, body, after, depth + 1, seen))
+    return tuple(dict.fromkeys(name for name in made if _IDENTIFIER.fullmatch(name)))
+
+
+def _later_passes(level, start, end, state):
+    """A loop's body may run again: what it assigns behind a use is in force
+    at that use on the next pass, so every literal the body gives a name is
+    added before the body is walked (ORCH-746) — and what a function the
+    body calls gives, calls followed to the bound of the reading, the walk
+    ended by the depth bound and the memo of the calls it has taken
+    (ORCH-819): added, never replacing. A readonly the body makes — in its
+    own words or through a call (U8) — is in force on the next pass too
+    (T4): the next pass's assignment to it adds and keeps what stood."""
+    depth = 0
+    for name in _readonly_makers(level, start, end):
+        state[_FROZEN] = tuple(dict.fromkeys((*state.get(_FROZEN, ()), name)))
+    for _round in (0, 1):
+        for position in range(start, end):
+            segment = level.segments[position]
+            words, rest = _heads(segment)
+            if set(words) & {"while", "until"} or _loop_header(segment, rest) is not None:
+                depth += 1
+            if _closer(segment, rest) == "done":
+                if depth == 0:
+                    break
+                depth -= 1
+                continue
+            for name, values in (*_given(segment, state, level.defined, appends=False),
+                                 *_body_adds(level, segment, state)):
+                state[name] = _unite(state.get(name, ()), values)
+        depth = 0
+
+
+def _body_adds(level, segment, state, path=(), seen=None):
+    """The literals a call of a function the command defined gives, walked
+    as _called's bound branch walks a body past its bound: the body's own
+    segments' gives, calls followed to the bound of the reading — the depth
+    bound and the memo end every walk, so no path guard is needed beside
+    them (r4-C1-4) — and past the bound the body's own literals still added
+    (ORCH-819, (R10)). ``seen`` memoises the walk by the function and the
+    depth left, so the walk stays linear in the calls."""
+    program = os.path.basename(segment.program) if segment.program else ""
+    if program not in level.defined:
+        return
+    if seen is None:
+        seen = set()
+    seen.add((program, _MAX_CALLS - len(path)))
+    home, body, after = level.defined[program]
+    beyond = len(path) >= _MAX_CALLS
+    for position in range(body, after):
+        inner = home.segments[position]
+        for name, values in _given(inner, state, home.defined, appends=False):
+            yield name, values
+        inner_program = os.path.basename(inner.program) if inner.program else ""
+        inner_key = (inner_program, _MAX_CALLS - len(path) - 1)
+        if not beyond and inner_key not in seen:
+            yield from _body_adds(home, inner, state, path + (program,), seen)
+
+
+def _loop_header(segment, rest):
+    """``(name, once)`` of a ``for``/``select`` header: the name the loop
+    gives a value at every pass, and whether the body surely runs once — a
+    list with a word that is no expansion. ``None`` when the segment is none."""
+    args = segment.args
+    if segment.program == "select" and rest.startswith("select"):
+        return (args[0], False) if args and _IDENTIFIER.fullmatch(args[0]) else ("", False)
+    if not rest.startswith("for ") or not segment.opaque:
+        return None
+    if segment.program.startswith("(("):
+        return ("", False)
+    if not _IDENTIFIER.fullmatch(segment.program or ""):
+        return None
+    words = args[1:] if args[:1] == ["in"] or args[:1] == ("in",) else ()
+    once = any(word and "$" not in word and "`" not in word for word in words)
+    return (segment.program, once)
+
+
+def _effect(level, segment, program, state, calls, shadowed=None, inherited=None):
+    """The state behind the segment when it runs at the level. A statement
+    that assigns or takes a name the command made readonly fails: what stood
+    stands, what the statement gives is added, and what follows it on its
+    line may not run (ORCH-746)."""
+    frozen = state.get(_FROZEN, ())
+    if frozen and program not in level.defined:
+        touched = {name for name, _value in _assigned_pairs(segment, level.defined)}
+        touched.update(_taken_names(segment, program, state))
+        touched.update(name for name, _default in _assigning_expansions(segment))
+        appended = _APPENDING.fullmatch(segment.program or "") if not segment.args else None
+        if appended:
+            touched.add(appended.group(1))
+        if touched & set(frozen):
+            before = dict(state)
+            state.pop(_FROZEN)  # the name may not be readonly on the way taken: the statement may run
+            after = _applied(level, segment, program, state, calls, shadowed, inherited)
+            joined = _join(before, after)
+            joined[_DOUBT] = ("1",)
+            return joined
+    return _applied(level, segment, program, state, calls, shadowed, inherited)
+
+
+def _applied(level, segment, program, state, calls, shadowed=None, inherited=None):
+    """The state behind the segment when it runs at the level: the names it
+    assigns hold what it gives them, the names a builtin takes hold no
+    literal, a function the command defined is walked at its call."""
+    frozen = state.get(_FROZEN, ())
+    if program in level.defined:
+        return _called(level, program, state, calls, shadowed, inherited)
+    for name in _taken_names(segment, program, state):
+        if name not in frozen:
+            if program == "unset" and inherited and not (shadowed and name in shadowed):
+                if name in inherited:
+                    # `unset` of a name an enclosing call declared local: what
+                    # the name held outside that declaration shows (C1-2)
+                    state[name] = inherited[name]
+                    continue
+            state[name] = ()
+    for name, default in _assigning_expansions(segment):
+        if name not in frozen:  # it assigns only a name that is unset: what stood may stand, the default may too
+            state[name] = _unite(state.get(name, ()), _values(default, state, name))
+    appended = _APPENDING.fullmatch(segment.program or "") if not segment.args else None
+    if appended and appended.group(1) not in frozen:
+        state[appended.group(1)] = _appended(appended.group(1), appended.group(2), state)
+        return state
+    pairs = _assigned_pairs(segment, level.defined)
+    if program in _VALUE_SETTERS:
+        marked = {word.partition("=")[0] for word in segment.args
+                  if not word.startswith("-") and not word.startswith("+")}
+        # the options end at the call's first name (T4; bash 5.2.21 reads a
+        # word after a name as another name, `-i' not a valid identifier')
+        options, plus = _sign_letters(segment.args)
+        if shadowed is not None and program in ("declare", "typeset", "local") and "g" not in options:
+            for name in marked:
+                if _IDENTIFIER.fullmatch(name) and name not in frozen:
+                    shadowed[name] = tuple(dict.fromkeys(shadowed.get(name, ()) + state.get(name, ())))
+                    if name not in {pair[0] for pair in pairs}:
+                        state[name] = ()  # a bare local: unset in the body from here
+        mutating = program in ("declare", "typeset", "local") and _mutating_options(segment.args)
+        level_local = shadowed is None and program == "local"
+        if program in ("declare", "typeset", "local") and marked:
+            made = state.get(_NAMREF, ())
+            if "n" in options:
+                # only a call that gives the name a value makes a nameref the
+                # reader may later take away: a bare `declare -n X` fails in
+                # bash on a name that holds a value, and the name keeps it (T4)
+                valued = {name for name, _value in pairs}
+                made = tuple(dict.fromkeys(
+                    (*made, *(name for name in marked
+                              if _IDENTIFIER.fullmatch(name) and name in valued))))
+            if "n" in plus:
+                made = tuple(name for name in made if name not in marked)
+            if made != state.get(_NAMREF, ()):
+                state[_NAMREF] = made  # a name the command made (or cleared as) a nameref
+        for name, value in pairs:
+            if name in frozen:
+                continue
+            if level_local:
+                # `local` fails outside a function: what stood stands, and the
+                # literal the failed declaration gave is kept as maybe (C1-2, R7)
+                state[name] = _unite(state.get(name, ()), _values(value, state, name))
+            elif mutating:
+                state[name] = ((value, "t"),) if _PLAIN_INTEGER.fullmatch(value) else ()
+            else:
+                state[name] = _values(value, state, name)
+        if program == "readonly" or "r" in options:
+            state[_FROZEN] = tuple(dict.fromkeys(frozen + tuple(
+                name for name in marked if _IDENTIFIER.fullmatch(name))))
+        return state
+    if program:
+        return state  # a prefix assignment: in force for its own command only
+    for name, value in pairs:
+        if name not in frozen:
+            state[name] = _values(value, state, name)
+    return state
+
+
+def _called(level, name, state, calls, shadowed=None, inherited=None):
+    """The state behind a call of a function the command defined: its body
+    walked from the state at the call (ORCH-746). Past the bound of calls
+    followed, the body's literals are added and what stood is kept. The
+    chain of the enclosing calls' local declarations is handed down, so an
+    ``unset`` in the callee reveals what the name held outside the
+    declaration (C1-2)."""
+    home, body, after = level.defined[name]
+    if name in calls or len(calls) >= _MAX_CALLS:
+        for position in range(body, after):
+            for assigned, values in _given(home.segments[position], state, home.defined):
+                state[assigned] = _unite(state.get(assigned, ()), values)
+        return state
+    handed_down = dict(inherited or {})
+    if shadowed:
+        for name, values in shadowed.items():
+            # the chain of the enclosing declarations is united, never
+            # replaced: under more than one enclosing `local` a name unset
+            # may hold what any of the enclosing declarations or the global
+            # gave it (C1-2, T4 fail-closed)
+            handed_down[name] = _unite(handed_down.get(name, ()), values)
+    opens = ()
+    header = home.segments[body - 1] if body else None
+    if header is not None and header.program == "function":
+        opens = tuple(_header_opens(header.args))
+    if "loop" in opens:
+        # the folded first statement opens a loop: what the body assigns
+        # behind a use is in force at that use on the next pass, as at a
+        # walked loop header (r3-C1-2)
+        _later_passes(home, body, after, state)
+    return _run(home, body, after, state, calls + (name,), handed_down, opens)
+
+
+def _given(segment, state, defined, appends=True):
+    """``(name, literals)`` for every literal the segment may give a name,
+    read against ``state``: a plain or a value-setting assignment, the
+    default of an assigning expansion, an appending assignment (not for a
+    loop's next pass: an append in a loop grows at every pass and is read
+    for one — a named limit)."""
+    given = []
+    program = os.path.basename(segment.program) if segment.program else ""
+    if not program or program in _VALUE_SETTERS:
+        for name, value in _assigned_pairs(segment, defined):
+            given.append((name, _values(value, state, name)))
+    for name, default in _assigning_expansions(segment):
+        given.append((name, _values(default, state, name)))
+    appended = _APPENDING.fullmatch(segment.program or "") if appends and not segment.args else None
+    if appended:
+        given.append((appended.group(1),
+                      _appended(appended.group(1), appended.group(2), state)))
+    return [(name, values) for name, values in given if values]
+
+
+def _appended(name, value, state):
+    """The value an appending assignment gives: every literal the name
+    holds with every reading of the value joined on, in the readings'
+    shape; past the sixteen own-growth literals, every literal the name
+    holds with the value's FIRST reading joined on — one literal a held
+    literal, so nothing multiplies and no lineage is dropped by the step
+    (U1, X1) — an appending assignment is the name's own growth, and no
+    join is longer than a path can be."""
+    heads = state.get(name, ())
+    if not heads:
+        return ()
+    tails = _values(value, state)
+    if not tails:
+        return ()
+    if sum(1 for _text, kind in heads if kind == "") >= _MAX_VALUES:
+        joined = _cross([text for text, _kind in heads], [tails[0][0]])
+    else:
+        joined = _cross([text for text, _kind in heads],
+                        [text for text, _kind in tails])
+    return tuple((text, "") for text in dict.fromkeys(joined))
+
+
+def _hand_down(segment, names):
+    """The names what the segment runs inside itself sees: the names in
+    force, with the segment's own assignments folded in. A ``\\0`` key
+    carries the attribute it stands for as it stands — readonly, doubt,
+    namerefs (fix-shell-variable-targets-r3-C1-3). A plain string table
+    (``_held``'s, from the pairs a segment carries) is converted to
+    ``(literal, kind)`` pairs here: the walk's values are always pairs
+    (U5, r3-C2-2)."""
+    handed = {name: values if name.startswith("\0") else _typed(values)
+              for name, values in names.items()}
+    for name, value in segment.assignments:
+        handed[name] = _values(value, handed, name)
+    return handed
+
+
+def _taken_names(segment, program, state=None):
+    """The names whose values the segment itself takes, so the reader cannot
+    know them from the command text: ``read``/``readarray``/``mapfile``/
+    ``getopts``/``unset`` (but an ``unset`` by sign and letter takes no
+    variable for ``-f``, nothing with ``-f`` and ``-v`` together, and a name
+    only it made a nameref for ``-n``, S6), ``let`` and
+    an arithmetic command for the names they assign, ``printf -v``, and the
+    bare names of a declare-family call given the nameref option (every
+    other option keeps the value that stood — bash holds it, C1-2)."""
+    taken = []
+    args = segment.args
+    if program in _NAME_TAKERS:
+        namerefs = state.get(_NAMREF, ()) if state else ()
+        names = _unset_variable_names(args, namerefs) if program == "unset" else args
+        for word in names:
+            name = word.partition("=")[0]
+            if _IDENTIFIER.fullmatch(name):
+                taken.append(name)
+    elif program == "let" or program.startswith("(("):
+        for word in (args if program == "let" else [segment.text]):
+            for match in _ARITHMETIC_TARGET.finditer(word):
+                taken.append(match.group(1) or match.group(2))
+    elif program == "printf":
+        following = False
+        for word in args:
+            if following:
+                following = False
+                if _IDENTIFIER.fullmatch(word):
+                    taken.append(word)
+            elif word == "-v":
+                following = True
+    elif program in ("declare", "typeset") and _nameref_options(args):
+        for word in args:
+            if word == "--" or word.startswith("-") or word.startswith("+"):
+                continue
+            if "=" in word:
+                continue  # a NAME=<value> word: taken by the assignments
+            if _IDENTIFIER.fullmatch(word):
+                taken.append(word)
+    return taken
+
+
+def _sign_letters(args):
+    """The minus and the plus option letters of a declare-family or
+    ``unset`` call's words, by sign (S6): a minus letter sets an attribute
+    and may change how a value is read, a plus letter clears one and the
+    value is assigned as typed. Up to the first name or ``--`` — a
+    declare-family call's options end at its first name (T4): bash reads a
+    word after a name as another name, whatever letters it carries. A long
+    option word is skipped."""
+    minus, plus = set(), set()
+    for word in args:
+        if word == "--":
+            break
+        if word.startswith("--"):
+            continue
+        if word.startswith("-") and len(word) > 1:
+            minus.update(word[1:])
+        elif word.startswith("+") and len(word) > 1:
+            plus.update(word[1:])
+        else:
+            break  # the first name ends the options (T4)
+    return minus, plus
+
+
+def _unset_variable_names(args, namerefs=()):
+    """The words of an ``unset`` call that name what it takes, the options
+    read by letter and sign (S6): ``-v`` and no option take the variables,
+    ``-f`` takes a function and no variable, ``-f`` with ``-v`` together
+    fails in bash and takes nothing, and ``-n`` takes only a name the
+    command itself made a nameref — everywhere else the name keeps what
+    stood (bash 5.2.21 on scratch names). Options are read up to the first
+    name or ``--``."""
+    minus = set()
+    index = 0
+    for word in args:
+        if word == "--":
+            index += 1
+            break
+        if word.startswith("-") and not word.startswith("--") and len(word) > 1:
+            minus.update(word[1:])
+            index += 1
+        else:
+            break
+    if "f" in minus and "v" in minus:
+        return []  # bash fails the call: nothing is taken
+    if "f" in minus:
+        return []  # -f: the names are function names, no variable is taken
+    names = args[index:]
+    if "n" in minus:
+        # -n, with or without -v, in any order, joined or apart: a name that
+        # is no nameref keeps what stood (bash 5.2.21 on scratch names, T4)
+        return [name for name in names if name in namerefs]
+    return names
+
+
+def _mutating_options(args):
+    """The option letters of a declare-family call beyond the ones that only
+    mark the name: a nameref, an integer, an array, a field read. Read by
+    sign (S6): a plus letter clears an attribute and the value is assigned
+    as typed, so only a minus letter changes how the value is read."""
+    minus, _plus = _sign_letters(args)
+    return minus - _MARKER_OPTIONS
+
+
+def _nameref_options(args):
+    """Whether a ``declare``/``typeset`` call carries the nameref option
+    ``-n``: a bare name it stands for points at another name, which the
+    reader does not follow (C1-2). The option is read by letter and sign
+    (S6): only a minus ``-n`` makes a nameref — ``declare +n X`` clears the
+    attribute and keeps the value. An ``export -n`` un-exports and keeps
+    the value, so it is no nameref either."""
+    minus, _plus = _sign_letters(args)
+    return "n" in minus
+
+
+def _assigning_expansions(segment):
+    """The ``(name, default)`` of every ``${N=...}``/``${N:=...}`` in the
+    segment's own words: it assigns the default while it expands, when the
+    name is unset."""
+    if "${" not in segment.text:
+        return ()
+    return [(match.group(1), match.group(2)) for match in _EXPANSION_ASSIGNMENT.finditer(segment.text)]
+
+
+def _assigned_pairs(segment, defined=()):
+    """The ``(name, value)`` words the segment assigns: its own assignments
+    first, then the ``NAME=<value>`` words of a value-setting builtin — when
+    the command has not given that builtin's name to a function."""
+    pairs = list(segment.assignments)
+    program = os.path.basename(segment.program) if segment.program else ""
+    if program in _VALUE_SETTERS and program not in defined:
+        for word in segment.args:
+            if word == "--" or word.startswith("-") or word.startswith("+"):
+                continue
+            if _ASSIGNMENT_WORD.match(word):
+                name, _, value = word.partition("=")
+                pairs.append((name, value))
+    return pairs
+
+
+def _joined(front, tail):
+    """One literal the reader makes (U1): ``front`` and ``tail`` joined when
+    the join is no longer than a path can be — the lengths are added before
+    the texts are joined — and ``None`` when it would be longer: the kernel
+    refuses a path that long, so no write reaches it. Every maker of a
+    literal goes through this helper; a literal the command gave as typed
+    text never does and is kept whatever its length."""
+    if len(front) + len(tail) > _PATH_MAX:
+        return None
+    return front + tail
+
+
+def _extended(outs, piece):
+    """Every literal of ``outs`` with ``piece`` joined on, the too-long
+    joins dropped where they are made (U1)."""
+    out = []
+    for front in outs:
+        joined = _joined(front, piece)
+        if joined is not None:
+            out.append(joined)
+    return out
+
+
+def _values(value, names, name=None):
+    """Every literal the value may be, as ``(literal, kind)`` pairs: the
+    text the command gives as typed text is typed, a literal read out of
+    names already known (``D=/d; F="$D/x"``) is made, and no made literal
+    is longer than a path can be (U1). A made literal is the name's own
+    growth only when the value's first reference is the name itself at the
+    value's head (``X="$X..."``, ``X="${X}..."``) — an appending assignment
+    is the other own growth — and, while the name holds fewer than sixteen
+    own-growth literals, an own-growth value crosses every literal the name
+    holds, the value's other names read in the readings' shape; past the
+    sixteen it extends EVERY literal the name holds by the value's first
+    reading — the step of the name alone is unfitted as the append spelling
+    is, one literal a held literal, no lineage dropped by either, while a
+    sure own-growth step that names a second name is fitted (A09b) — every
+    other name it references at its first reading (U4, X1). A
+    value that names one name once keeps every literal of that name until
+    the name already holds the readings' count of made literals, where the
+    copy reads the first literal of its one name (U2b); a value that names
+    several names, or one name more than once, is read in
+    the readings' shape (every literal of each referenced name once, the
+    others at their first), and only what passes the readings' count then
+    is cut (U3) — the shape is a sum at the value, every referenced name
+    giving its every literal whatever the assignment replaces, and what
+    two value sets of one name unite is fitted as one set, the older
+    side's duplicates dropped first (U2b, r7). ``()`` when
+    the command gives the name a value the reader cannot know."""
+    if not value or value.startswith("~"):
+        return ()  # an empty or an array value; a tilde the shell would expand
+    if "$" not in value and "`" not in value:
+        return ((value, "t"),)
+    if "`" in value:
+        return ()
+    own_head = False
+    first_only = False
+    if name is not None:
+        head = _REFERENCE.match(value)
+        own_head = head is not None and (head.group(1) or head.group(2)) == name
+        # the counts across assignments (U2b, X1): past the sixteen own
+        # growth of its own name, an own-growth step extends every literal
+        # the name holds by the value's first reading, and past the
+        # readings' count of made literals a value that is no own growth
+        # reads the first literal of its one name — what an assignment
+        # gives past the count is its first reading, nothing multiplies
+        held_name = _typed(names.get(name) or ())
+        if own_head:
+            first_only = sum(1 for _text, kind in held_name if kind == "") >= _MAX_VALUES
+        else:
+            first_only = sum(1 for _text, kind in held_name if kind == "m") >= _MAX_READINGS
+    outs = [""]
+    cursor = 0
+    size = len(value)
+    copy = _single_reference(value)
+    while cursor < size:
+        dollar = value.find("$", cursor)
+        if dollar < 0:
+            outs = _extended(outs, value[cursor:])
+            break
+        if dollar > cursor:
+            outs = _extended(outs, value[cursor:dollar])
+        match = _REFERENCE.match(value, dollar)
+        if match is None:
+            return ()  # a substitution, an arithmetic, an operator, a special
+        held = _typed(names.get(match.group(1) or match.group(2)) or ())
+        if not held:
+            return ()  # a name the reader cannot know: nothing resolves
+        texts = [text for text, _kind in held]
+        # every other name at its first reading; a copy's one name and the
+        # name's own growth, every literal they hold (X1)
+        if first_only and not (
+                own_head and (match.group(1) or match.group(2)) == name):
+            texts = texts[:1]
+        outs = _cross(outs, texts)
+        cursor = match.end()
+    kind = "" if own_head else "m"
+    made = [(out, kind) for out in dict.fromkeys(outs)]
+    if kind == "m" and copy and not first_only:
+        # a copy cannot multiply: every literal of the one name named once
+        return tuple(made)
+    if kind == "" and copy:
+        # the name's own growth alone, ``$X`` or ``${X}`` the one name named
+        # once: one literal a held literal, nothing to multiply — unfitted
+        # as the append spelling is, so no lineage is dropped by the step
+        # past the sixteen (X1, r5-C1-1)
+        return tuple(made)
+    return _fit(made)
+
+
+def _single_reference(value):
+    """Whether the value names one name, exactly once (a copy ``OUT="$A"``;
+    U3): one reference in the whole value."""
+    seen = 0
+    cursor = 0
+    while cursor < len(value):
+        dollar = value.find("$", cursor)
+        if dollar < 0:
+            break
+        match = _REFERENCE.match(value, dollar)
+        if match is None:
+            return False  # a substitution, an arithmetic, a special
+        seen += 1
+        cursor = match.end()
+    return seen == 1
+
+
+def _cross(outs, held):
+    """``outs`` crossed with ``held``, bounded the way ``_readings`` bounds
+    its readings: past the bound, every literal of each side is read once,
+    the other side at its first (ORCH-746) — and no join is longer than a
+    path can be (U1)."""
+    if len(outs) * len(held) <= _MAX_VALUES:
+        return [joined for out in outs for one in held
+                for joined in (_joined(out, one),) if joined is not None]
+    crossed = [joined for one in held
+               for joined in (_joined(outs[0], one),) if joined is not None]
+    crossed += [joined for out in outs[1:]
+                for joined in (_joined(out, held[0]),) if joined is not None]
+    return crossed
+
+
+def _scan(text, names):
+    """The text with every ``$NAME`` and ``${NAME}`` the table holds
+    replaced by its value, or ``None`` when one reference stays unknown."""
+    if "$" not in text and "`" not in text:
+        return text
+    out = []
+    cursor = 0
+    size = len(text)
+    while cursor < size:
+        char = text[cursor]
+        if char == "`":
+            return None
+        if char != "$":
+            out.append(char)
+            cursor += 1
+            continue
+        match = _REFERENCE.match(text, cursor)
+        if match is None:
+            return None  # a substitution, an arithmetic, an operator, a special
+        name = match.group(1) or match.group(2)
+        value = names.get(name)
+        if value is None:
+            return None  # a name the reader cannot know: nothing resolves
+        out.append(value)
+        cursor = match.end()
+    return "".join(out)
+
+
+def _expand(word, names):
+    """One word with its known names read in. A word in which one reference
+    stays unknown is not resolved at all: the word stands as typed, and a
+    remaining ``$`` leaves it out, as today (ORCH-616)."""
+    resolved = _scan(word, names)
+    return word if resolved is None else resolved
+
+
+def _held(seg):
+    """``{name: (literal, ...)}`` of the pairs the segment carries."""
+    held = {}
+    for name, value in getattr(seg, "names", ()) or ():
+        held[name] = held.get(name, ()) + (value,)
+    return held
+
+
+def _readings(seg, held):
+    """Every reading of the segment's words: one literal a name. Past the
+    bound, every literal of every name is read once, the other names at
+    their first."""
+    several = [name for name, values in held.items() if len(values) > 1]
+    reading = {name: values[0] for name, values in held.items()}
+    if not several:
+        return [reading]
+    text = " ".join([*seg.args, *(redirect.target for redirect in seg.redirects)])
+    several = [name for name in several if "$" + name in text or "${" + name + "}" in text]
+    count = 1
+    for name in several:
+        count *= len(held[name])
+    if count <= _MAX_READINGS:
+        readings = [reading]
+        for name in several:
+            readings = [dict(one, **{name: value}) for one in readings for value in held[name]]
+        return readings
+    return [reading] + [dict(reading, **{name: value})
+                        for name in several for value in held[name][1:]]
+
+
 def _inner_targets(seg: Segment) -> list[str]:
     if seg.inner is None:
         return []
@@ -104,19 +1340,44 @@ def _shell_command_targets(seg: Segment) -> list[str]:
     inner = parse(command_string, seg.where)
     if inner.opaque:
         return []  # the string is not a plain readable command: pass
+    # The string is read with the names in force at the segment, its own
+    # assignments among them: a prefix reaches the command string of its own
+    # program (ORCH-616). A fault in the threading returns the unthreaded
+    # parse, never an empty reading.
+    try:
+        threaded = _thread_command(inner, _hand_down(seg, _held(seg)))
+    except Exception:
+        threaded = inner
     found: list[str] = []
-    for nested in inner.segments:
+    for nested in threaded.segments:
         found.extend(write_targets(nested))
     return found
 
 def _targets(seg: Segment) -> list[str]:
+    """The segment's write targets: the reading as typed united with the
+    reading through the names the command assigned, typed first — a
+    resolution only adds targets, so no answer of any rule turns from
+    refused to passed (ORCH-616, bound d)."""
+    held = _held(seg)
+    typed = _read(seg, {})
+    if not held:
+        return _clean(typed)
+    found = list(typed)
+    for reading in _readings(seg, held):
+        found.extend(_read(seg, reading))
+    return _clean(found)
+
+
+def _read(seg: Segment, names) -> list[str]:
+    """The write targets of ``seg``, its words read against ``names``."""
     found: list[str] = []
     where = seg.where or ""
     for redirect in seg.redirects:
-        target = _redirect_target(redirect.op, redirect.target)
+        target = _redirect_target(redirect.op, _expand(redirect.target, names))
         if target:
             _add(found, target, where)
-    args = list(seg.args)
+    args = [_expand(arg, names) for arg in seg.args]
+    seg = replace(seg, args=tuple(args))
     # The program by its own name, wherever it is mounted: /usr/bin/git is
     # git for every rule that reads this (S4R-rules-7).
     program = os.path.basename(seg.program) if seg.program else ""
@@ -439,6 +1700,8 @@ def _copy_like(found: list[str], program: str, args: list[str], where: str) -> N
     operands = _operands(trimmed)
     if to_dir is not None:
         for source in operands:
+            if program == "mv":
+                _add(found, source, where)
             _add(found, os.path.join(to_dir, os.path.basename(source)), where)
         return
     if not operands:

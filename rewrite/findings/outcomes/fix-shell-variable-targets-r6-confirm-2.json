@@ -1,0 +1,26 @@
+[
+  {
+    "id": "fix-shell-variable-targets-r5-C1-1",
+    "outcome": "not-fixed",
+    "what_was_done": "CLASS NOT CLOSED, a third time on the own-growth fit. What was built holds: _values returns a single-reference own-growth value unfitted. The reader cases O1, O4, O7, O11, O13, O14 and O8 (with their `;`) are red on the first-pass mark 6d843978 and refused on be47f012. Rows r6-o4, r6-o7, r6-o11 and r6-o14 are red on the mark. The break r6-own-single-ref-fitted turns test_own_growth_past_the_sixteen_extends_every_lineage. Still wrong: (1) The nine rows r6-o1, r6-o13 and r6-o8 (three callers each) lost the `;` after their first assignment (`X=/tmp/ok true && X=/tmp/h0; ...`, so X=/tmp/ok is only a prefix of `true`). O1 and O13 then hold sixteen literals, and O8's growths read an unknown $X. All nine pass test_row on 6d843978's writes.py. test_row[r6-o1], which r6-own-single-ref-fitted names, is not turned by that break. (2) A sure own-growth step of TWO names is still fitted. A09b is 17 literals with the gate the 16th, then `F=gate_wave.py; X=\"$X/$F\"`. E1 is sixteen conditional own growths, the gate typed, three more growths, then the same step. Both answer exit 0 at the three callers and at the real hook entry on be47f012 and on 2162c1ad. A09b is refused by reading on 8b8d1292. bash writes the gate in both. So the page's 'past the sixteen ... no lineage is dropped by a sure step' is still untrue. (3) A union right after the unfitted step fits the own growth back to fifteen beside the newest. A10 is `... X=\"$X/gate_wave.py\"; [ -n \"$W\" ] && X=/tmp/q`, and A13 is the same with an `if`. Both answer exit 0 on be47f012 and on since and are refused by reading on 8b8d1292. bash writes the gate in both.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py::_values, ::_unite; next/tests/hooks/fix_shell_variable_targets_rows.json; rewrite/spec/rules/tests-first.md"
+  },
+  {
+    "id": "fix-shell-variable-targets-r4-C2-1",
+    "outcome": "not-fixed",
+    "what_was_done": "P1-32/33/40 and P4-32/33/40 are refused on be47f012. Rows r6-p1-33 and r6-p4-33 are red on 6d843978, and the break r6-unite-flat-fit turns them. But the union rule was taken without the ruling the finding asked for (option one, 'a united copy keeps whole'). As built, it lands weaker than since and breaks the cost bound (fix-shell-variable-targets-r6-C2-1). And the class is not closed: a union still cuts the OLDER copy to thirty-one beside the newest. B04 is `<A of 40 typed, the gate the 35th>; OUT=\"$A\"; : \"${OUT:=/tmp/q}\"; cp /tmp/x \"$OUT\"`, and B09 is the same with `[ -n \"$W\" ] && OUT=/tmp/q`. Both answer exit 0 at the three callers and at the real hook entry on be47f012 and on since, and are refused by reading on 8b8d1292. bash writes the gate in both. The counts case's ceiling was moved from 33 to 33 + 2 x steps.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py::_unite; next/tests/hooks/test_fix_shell_variable_targets.py::test_the_counts_of_made_literals_across_assignments"
+  },
+  {
+    "id": "fix-shell-variable-targets-r6-C1-1",
+    "outcome": "not-fixed",
+    "what_was_done": "The code part holds. first_only is False for a value that is no own growth. The six P5-34-21 and P5-40-30 rows are red on 6d843978 and refused on be47f012. The reader cases are red on the mark. The break r6-values-referenced-key is held by hand. Not done: the three P6 rows (r6-p6, -implementer, -test-writer) are not red on the mark. Their command lost the `;` after `A=/tmp/ok`. The form is then refused on 2162c1ad, 6d843978 and be47f012 alike, so the rows measure nothing. The P6 reader case, with its `;`, does pass on 6d843978 and is refused on be47f012.",
+    "where": "next/tests/hooks/fix_shell_variable_targets_rows.json"
+  },
+  {
+    "id": "fix-shell-variable-targets-r6-C1-3",
+    "outcome": "not-fixed",
+    "what_was_done": "Three texts still say what the code does not do: the page (rewrite/spec/rules/tests-first.md lines 172 to 187), thread_names' docstring and _unite's docstring. (1) 'A united copy keeps whole and the count of the union is bounded by the largest value' is untrue. A ladder of conditional copies holds 9,030 literals at the cp from a name of 300 typed literals, and 6,800 from 33. The unit's own forty-step chain holds 105 from names of one typed literal. (2) 'The count across assignments never cuts a copy' is untrue: a union cuts an older copy (B04, B09) and wipes it (W1, B05, B06). (3) 'Past the sixteen ... no lineage is dropped by a sure step' is untrue: a sure two-name step drops it (E1). The page is 15,360 of 16,384 bytes; spec_lint reports 0 problems.",
+    "where": "rewrite/spec/rules/tests-first.md; next/plugins/vsdd-factory/py/vsdd/hooks/writes.py::thread_names, ::_unite"
+  }
+]

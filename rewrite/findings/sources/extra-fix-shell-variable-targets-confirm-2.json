@@ -1,0 +1,12 @@
+[
+ {
+  "id": "fix-shell-variable-targets-C2-1",
+  "origin": "fix-shell-variable-targets, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py",
+  "problem": "NOT THIS UNIT'S FILE: the parse drops a background marker `&` that stands before a newline. `A=/p/x &\\ncp /tmp/x \"$A\"` parses as two segments, the second with the joiner '\\n', while `A=/p/x & cp /tmp/x \"$A\"` keeps the joiner '&'. So the write reader (hooks/writes.py, ORCH-616) cannot see that the assignment ran in a subshell and learns its value. Measured through `sh <plugin>/py/launch.sh hook gate` as the main session: `A=<installed plugin file> &` then a newline and `cp /tmp/x \"$A\"` answers exit 0 on the base ee09e0a6 and exit 2 gate-guard/plugin_write and write-scopes/outside_project on the mark c2218d4a. The shell would write an empty path there. Any other rule that reads a segment's joiner reads the same wrong shape. The reading is recorded by test_background_before_newline_is_the_parse_s_reading in next/tests/hooks/test_fix_shell_variable_targets.py. Not on the path of ordinary use.",
+  "proposed_resolution": "In hooks/shell.py, where segments are split on a newline, keep a pending `&` as the joiner of the next segment (or mark the segment it ends as backgrounded), as it is kept before `;` or a word. Test: a case in tests/hooks/test_shell.py, `A=/p &\\ncp x y` whose second segment's joiner is '&'. Then the writes reader's subshell rule makes A unknown with no change of its own. Turn test_background_before_newline_is_the_parse_s_reading around to assert that A is unknown. Break: drop the kept marker.",
+  "packages": ["H1"],
+  "on_slice_path": false
+ }
+]

@@ -1,0 +1,22 @@
+[
+ {
+  "id": "fix-shell-variable-targets-r3-C2-1",
+  "origin": "fix-shell-variable-targets-r3, confirmation",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py::_join",
+  "problem": "Caused by this round's first pass (3fe56b1b) and kept by the second, whose outcome for r3-C1-1 calls the guard as it stands the ruled reading. _join carries the \\0 keys last-wins (`joined[name] = values`): where two exits hold different readonly sets the later replaces the earlier, so a name made readonly on one way taken is read as never readonly. (1) `B=<gate>` NEWLINE `readonly A` NEWLINE `if [ -n \"$Q\" ]; then readonly B; fi` NEWLINE `B=/tmp/ok` NEWLINE `cp /tmp/x \"$B\"`: since 8b8d1292 answers exit 10 gate-guard/plugin_write at the main session, the implementer and the test-writer (its join united the sets); 3fe56b1b and 29b0c3a3 answer exit 0 (hook_main.run in process); thread_names on the mark gives the cp ('/tmp/ok',). bash 5.2.21 with Q=1 prints `B: readonly variable` and then the walled value at the use. The same with `then readonly B; else readonly C; fi`. A regression of since's reading and a fooled form, not weaker than the base. (2) The same join for _NAMREF: `Y=/w` NEWLINE `if [ -n \"$Q\" ]; then declare -n X=Y; fi` NEWLINE `X=<gate>` NEWLINE `unset -n X` NEWLINE `cp /tmp/x \"$X\"` holds () at the cp on the mark (and on since and 3fe56b1b), while bash with Q empty writes the gate: a nameref made on one way taken is read as surely made. The reader case test_a_join_carries_the_attribute_keys_as_they_stand asserts only that the walk does not fault.",
+  "proposed_resolution": "In writes.py::_join, join the \\0 keys by kind: _FROZEN and _DOUBT as the union of the names every exit holds (a maybe-readonly name is the wall's side, as since read it); _NAMREF as the names all exits hold (a maybe-nameref keeps what stood at `unset -n`). Reader cases: form (1) and its else-sister hold ('/gate', '/tmp/ok'); form (2) holds the gate. Rows for form (1) at the three callers (expect 10 gate-guard/plugin_write; red on 29b0c3a3). A break row that restores the last-wins carry and fails them.",
+  "packages": ["H3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "fix-shell-variable-targets-r3-C2-2",
+  "origin": "fix-shell-variable-targets-r3, confirmation",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py::_called, _applied (the _NAMREF record), _unset_variable_names, _sign_letters, _hand_down",
+  "problem": "Caused by this pass: new conditions that turn no test. Each break alone in a clone of 29b0c3a3 leaves test_fix_shell_variable_targets.py and test_writes.py at 442 passed. (1) _called `if \"loop\" in opens:` -> `if opens:`: `X=/tmp/ok; function f { if true; then :; fi; cp /tmp/x \"$X\"; X=<gate>; }; f` (and the `{ :; }` sister) then holds ('/tmp/ok', '/gate') at the cp, where the mark and bash 5.2.21 hold /tmp/ok only: an unguarded widening. (2) The _NAMREF record: `if \"n\" in options:` -> `if False:` in _applied (never recorded), or `return [name for name in names if name in namerefs]` -> `return []` in _unset_variable_names (a made nameref never taken): `Y=/w; declare -n X=Y; X=<gate>; unset -n X; cp /tmp/x \"$X\"` then holds the gate (bash: empty; a false refusal); `if \"n\" in plus:` -> `if False:` (a +n never clears): `Y=/w; declare -n X=Y; declare +n X; X=<gate>; unset -n X; cp /tmp/x \"$X\"` then holds () (bash: the gate; fooled). The case `X={wall}; declare -n X; unset -n X; ...` == () does not reach the record, since `declare -n X` already takes X. (3) _sign_letters' stop at `--` dropped: no test (since read on past `--`; the reading changed unpinned). (4) _hand_down's _typed for names that are no \\0 key, dropped: no test.",
+  "proposed_resolution": "A reader case and a break row for each: (1) the folded-if form holds only ('/tmp/ok',), break `if opens:`; (2) the `declare -n X=Y` form holds () and the `declare +n X` form holds ('/gate',), also as rows at the three callers (expect 0 no code, and 10 gate-guard/plugin_write), breaks as named above; (3) `X=/tmp/ok; declare -- X=/gate -i; cp /tmp/x \"$X\"` holds ('/gate',), break: the `--` read on; (4) a case on writes.shell_command_targets of a `bash -c` segment whose names carry a literal and whose interior is read only through the command string, break: _typed dropped; or remove the _typed branch if the command-string path never sees untyped names.",
+  "packages": ["H3"],
+  "on_slice_path": false
+ }
+]

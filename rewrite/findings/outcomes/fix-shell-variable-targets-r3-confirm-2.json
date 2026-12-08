@@ -1,0 +1,20 @@
+[
+ {
+  "id": "ORCH-819",
+  "outcome": "not-fixed",
+  "what_was_done": "Built and guarded: the call path, the bound branch and the memo of _body_adds; the five-deep, four-helpers and self-call reader cases hold both literals; rows r3-calldepth and r3-callwidth answer exit 10 gate-guard/plugin_write at the three callers on 29b0c3a3 and exit 0 on 3fe56b1b; fsvt-r3-body-adds-path and fsvt-r3-body-adds-breadth each fail their tests in a clone. Still open: three parts of the change turn no test (each break alone in a clone of 29b0c3a3 leaves test_fix_shell_variable_targets.py and test_writes.py at 442 passed). (1) The depth bound, `beyond = len(path) >= _MAX_CALLS` -> `beyond = False`: the six-deep loop-call form `Y=/tmp/ok; f6() { Y=/gate; }; f5() { f6; }; f4() { f5; }; f3() { f4; }; f2() { f3; }; f1() { f2; }; for i in a b; do cp /tmp/x \"$Y\"; f1; done` then holds ('/tmp/ok', '/gate'), where the mark and _called's bound on the straight form hold ('/tmp/ok',). (2) The path guard, `or program in path` dropped: the memo and the depth bound end a self-call with the same gives, so the break row the finding asked for (the path guard dropped, turning the self-call case) cannot turn it; fsvt-r3-body-adds-path breaks another line. (3) The memo, `inner_key not in seen` dropped: no case measures it (sixteen mutually calling functions called in a loop's body: 2.4 s in process without it, 0.93 s with it).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py::_body_adds"
+ },
+ {
+  "id": "fix-shell-variable-targets-C1-2",
+  "outcome": "not-fixed",
+  "what_was_done": "Open list for H3, measured again and replaced. Parts (1) to (3) of the last list are fixed: rows r3-c12-plusn, -plusi, -unsetn, -unsetfv and -unsetfv2 refuse at the three callers on 29b0c3a3 (exit 0 on 3fe56b1b) and fail under fsvt-r3-plus-letters-mutate, fsvt-r3-unset-n-plain and fsvt-r3-unset-fv-v-wins. The new list, each exit 0 at the three callers on since, 3fe56b1b and the mark while bash 5.2.21 on scratch names holds the walled value at the write: (a) `unset -nv X`, `unset -vn X`, `unset -n -v X`, `unset -v -n X` on a walled name (bash keeps a name that is no nameref whenever -n is given; _unset_variable_names lets -v win); (b) `X=/tmp/ok; declare -n X; X=<gate>; unset -n X; cp /tmp/x \"$X\"` (bash fails the declare, X is no nameref and keeps the gate; _applied records X in _NAMREF anyway); (c) `X=/tmp/ok; declare X=<gate> -i; cp /tmp/x \"$X\"` (bash ends the options at the first name; _sign_letters reads every word although its docstring says up to the first name).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py::_unset_variable_names, _sign_letters, _applied"
+ },
+ {
+  "id": "fix-shell-variable-targets-r3-C1-4",
+  "outcome": "not-fixed",
+  "what_was_done": "No line changed and the cost stands: through hook_main.run in process (best of three, three callers) the ten-conditional word answers exit 0 in 0.05 s on the base ee09e0a6 and in 0.14 to 0.15 s on 3fe56b1b and on 29b0c3a3 (+0.09 to +0.10 s; the finding measured +0.11 to +0.12 s through the launcher). The bound the finding asked the orchestrating session to state was stated by the fixer as 3 s absolute in the new case, which does not hold the launch's rule of a tenth of a second over the base; the case's docstring reads '3 fclock's worth of margin under the 3 s bound' and gives no base figure.",
+  "where": "next/tests/hooks/test_fix_shell_variable_targets.py::test_a_word_built_in_steps_judges_fast_through_the_hook; next/plugins/vsdd-factory/py/vsdd/hooks/writes.py::_targets"
+ }
+]

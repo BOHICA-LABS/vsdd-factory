@@ -1,0 +1,26 @@
+[
+  {
+    "id": "ORCH-819",
+    "outcome": "not-fixed",
+    "what_was_done": "The for, while and one-call-deeper forms are fixed: rows r3-loopcall-before/whilecall/loopcall-nested refuse at the three callers and fail under fsvt-r3-loopcall-adds-dropped. Still wrong: _body_adds's bound is not (R10)'s. It counts every function it visits in one shared set (breadth), not the depth of the call path, and past the bound it gives nothing, where (R10) and the page ('four calls of a function are followed in depth - past those bounds every literal of every name is still read once') say the body's literals are still added. Measured on 3fe56b1b, in process and through the real hook (exit 0 at main, implementer and test-writer; base and since also 0): `Y=/tmp/ok; f5() { Y=<gate>; }; f4() { f5; }; f3() { f4; }; f2() { f3; }; f1() { f2; }; for i in a b; do cp /tmp/x \"$Y\"; f1; done` and `Y=/tmp/ok; a() { :; }; b() { :; }; c() { :; }; d() { Y=<gate>; }; f1() { a; b; c; d; }; for i in a b; do cp /tmp/x \"$Y\"; f1; done` both give the cp ('/tmp/ok',). bash 5.2.21 prints /tmp/ok and then the walled value. No test turns when the bound `len(seen) >= _MAX_CALLS` is removed, or when the guard `program in seen` is removed (a self-calling function then raises RecursionError, and thread_names falls back to the base reading).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py::_body_adds"
+  },
+  {
+    "id": "fix-shell-variable-targets-r2-C1-2",
+    "outcome": "not-fixed",
+    "what_was_done": "The helper and its three users are built, and the five forms answer as the base through the hook. Two parts are still open. (1) The ruling's state form, the write-scopes side that no row covered, was not written. Row r3-fn-state uses `f='{plugin}/py/vsdd/gates/gate_baseline.py'`, which is the gate-guard side, in place of the entry's `f=.factory/cycles/c-1/cycle.json; cat \"$f\"; f=notes.md; function log { if [ -n \"$1\" ]; then echo \"$1\"; fi; }; log hi > \"$f\"`. That state form gives exit 2 write-scopes/shell_state_write at the three callers on since and exit 0 on 3fe56b1b, and no row or test covers it. (2) _header_opens' `until` and `select` loop words and its `!`/`time` prefix step turn no test: each break alone leaves the unit's file green, and each turns `X=/w; X=/tmp/ok; function f { until true; do :; done; }; cp /tmp/x \"$X\"` (and the select, `! if` and `time if` forms) from ('/tmp/ok',) into ('/w', '/tmp/ok').",
+    "where": "next/tests/hooks/fix_shell_variable_targets_rows.json; next/tests/hooks/test_fix_shell_variable_targets.py; next/tests/hooks/fix_shell_variable_targets_breaks.json"
+  },
+  {
+    "id": "fix-shell-variable-targets-r2-C2-2",
+    "outcome": "not-fixed",
+    "what_was_done": "(S2) is built and measured. r3_growth: the growth bound holds (20 lines; FLAGS holds 17 = 1 typed + 16 made). r2_time: the time bound holds. The rows r3-if20/append20/append-k12 give exit 0, r3-17cond refuses, and both break rows fail their cases. The comment above _MAX_VALUES and the page were changed. One part the entry's proposed_fix names is not done: the docstring of test_the_bounds_of_the_reading still says 'No bound cuts the literals a name holds' and that the cross inside one value's expansion reads every literal of each name once. (S2) replaced both readings.",
+    "where": "next/tests/hooks/test_fix_shell_variable_targets.py::test_the_bounds_of_the_reading (docstring)"
+  },
+  {
+    "id": "fix-shell-variable-targets-C1-2",
+    "outcome": "not-fixed",
+    "what_was_done": "Open list for H3, measured again and replaced. (a) and (b) of the last list are fixed: rows r3-c12a and r3-c12b refuse at the three callers and fail under their breaks. (c) and (d) are named as limits on the page, with rows that answer as the base. The new list, each case exit 0 at the three callers on base, since and 3fe56b1b while bash 5.2.21 holds the walled value: `X=/tmp/ok; declare +n X=<gate>; cp /tmp/x \"$X\"` and `X=/tmp/ok; declare +i X=<gate>; cp /tmp/x \"$X\"` (_mutating_options still counts a plus letter); `X=<gate>; unset -n X; cp /tmp/x \"$X\"` (bash keeps a name that is no nameref); `X=<gate>; unset -fv X; ...` and `unset -f -v X` (bash fails both and unsets nothing; the -v reset in _unset_variable_names takes X).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py::_mutating_options, _unset_variable_names"
+  }
+]

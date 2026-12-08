@@ -1,0 +1,52 @@
+[
+ {
+  "id": "fix-shell-variable-targets-r7-C2-1",
+  "origin": "fix-shell-variable-targets-r7, confirmation",
+  "severity": "minor",
+  "where": "next/tests/hooks/fix_shell_variable_targets_breaks.json",
+  "problem": "Caused by this pass. Three break rows the floor re-anchored no longer lay what their why says. (1) r7-unite-newer-whole (line 1295): its new `old` is `    return _fit((*values, *more))` and its `new` is since's newer-whole body without its return statement (it ends at `kept.extend(newest.values())`). With the row laid, _unite returns None for every union of two non-empty sets (measured in a clone of the mark: `_unite(((\"/tmp/a\",\"m\"),), ((\"/tmp/b\",\"m\"),))` is None). The table reads it held only because the emptied unions turn test_the_walled_copies_of_the_fourth_set_stand (`AssertionError: ('W2', ('/tmp/b30',))`). The row's second test, test_the_ladder_and_the_cross_chain_stay_bounded, passes under it. The guard itself is real. With since's body laid by hand WITH its return `return tuple(dict.fromkeys((*kept, *newest.values())))`, the unit's file reads 15 failed, 699 passed: test_row[r7-W1-32], [r7-W2], [r7-W4] and [r7-W5] at three callers, test_the_walled_copies_of_the_fourth_set_stand, test_the_counts_of_made_literals_across_assignments, and the anchor check. The ladder case still passes there, because under the floor the copy's cut bounds the ladder. So (V2)'s 'one break row that lays the last mark's newer-whole union back and turns the W rows and the cost case' is not what the row does. (2) fsvt-r3-made-bound-off (line 547): its why still says 'under way (ii): each united side is fitted by _fit on its own (r7)'. That is untrue under the floor. (3) r6-copy-condition-restore (line 1221) names test_row[r6-r4a], which passes under the break, because the floor's row expects exit 0. The row is held by test_the_count_across_assignments_never_cuts_a_copy alone. Not on the path of ordinary use.",
+  "proposed_resolution": "In fix_shell_variable_targets_breaks.json: (1) make r7-unite-newer-whole's `new` since's _unite body whole, ending in `    return tuple(dict.fromkeys((*kept, *newest.values())))`. Set its tests to tests/hooks/test_fix_shell_variable_targets.py::test_the_walled_copies_of_the_fourth_set_stand, ::test_row[r7-W1-32] and ::test_the_counts_of_made_literals_across_assignments. Drop the ladder case from it and say in its why that under the floor the copy's cut bounds the ladder. (2) Write fsvt-r3-made-bound-off's why for the flat fit. (3) Replace test_row[r6-r4a] in r6-copy-condition-restore by a case its break turns, or name it as a pinned limit. Then run run_breaks.py with --only on the three rows: each held, by the tests it names.",
+  "packages": ["H3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "fix-shell-variable-targets-r7-C2-2",
+  "origin": "fix-shell-variable-targets-r7, confirmation",
+  "severity": "minor",
+  "where": "next/tests/hooks/test_fix_shell_variable_targets.py; next/tests/hooks/fix_shell_variable_targets_rows.json",
+  "problem": "Caused by this pass. Some names now say what no longer stands. (1) test_the_count_across_assignments_never_cuts_a_copy (test file line 1469) was turned under the floor. It now asserts `gate not in held` and that the copy into a name holding thirty-two made literals reads its first literal. Its docstring calls this the named limit of the counts. Its name still says the count never cuts a copy, a sentence (V5) names as untrue. (2) The ruling's addendum says of the rows of (V5)'s limits, (d) under the fallback included: 'Each row's id says that it pins a limit (`limit-` before the form's name), so that nobody reads a passing walled write as a guarantee.' The fifteen rows of limit (d) now expect exit 0 and no code on a write to {plugin}/py/vsdd/gates/gate_wave.py or into the gates folder. They are r6-r4a, r6-r4b, r6-r4c, r6-r4d and r6-p4-33, each with its -implementer and -test-writer row (rows file line 5157 on). They keep ids without `limit-`, while E1 was renamed limit-E1. Not on the path of ordinary use.",
+  "proposed_resolution": "Rename the test to say what it holds, for example test_the_count_across_assignments_cuts_a_copy_past_the_count, and update the break rows that name it (r6-copy-condition-restore, and any other row whose tests list it). Rename the fifteen rows to limit-r6-r4a ... limit-r6-p4-33-test-writer, deleting none, and update every break row that names them (r6-copy-condition-restore names test_row[r6-r4a]). Then run the unit's test file and run_breaks.py with --only on the touched rows.",
+  "packages": ["H3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "fix-shell-variable-targets-r7-C2-3",
+  "origin": "fix-shell-variable-targets-r7, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "problem": "Caused by this pass (the floor). Two places say what the floor no longer does, and one sentence names the wrong name. (1) The thread_names docstring (writes.py line 190) says without condition 'a value that names one name once keeps every literal of that name'. Under the floor a copy into a name that already holds the readings' count of made literals reads the first literal of its one name. That is limit (d), as the page and the _values docstring now say. (2) The comment above the cut in _values (line 1204) says 'a copy's one name and the name's own growth, every literal they hold (X1)'. Under first_only a copy's one name is cut to texts[:1]. (3) The _values docstring (line 1152) says 'keeps every literal of that name until the name already holds the readings' count'. Read in order, 'the name' is the copied name, but the code keys on the receiving name (`held_name = _typed(names.get(name) or ())`). The page says it right: 'a copy into a name that already holds ...'. Not on the path of ordinary use.",
+  "proposed_resolution": "In thread_names write the copy rule as the page writes limit (d): 'a value that names one name once keeps every literal of that name, unless the assigned name already holds the readings' count of made literals: then the copy reads the first literal of its one name (R4a to R4d, P4)'. In _values, say 'the assigned name' in that sentence. Make the comment above the cut say that past the count a copy's one name is cut to its first literal as well. Docstrings and comments only: no answer moves. Rerun the unit's test file and the breaks rows anchored in _values (fsvt-r5-own-first-lineage, fsvt-r5-own-cross-off, r6-values-referenced-key, r6-copy-condition-restore), each held.",
+  "packages": ["H3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "fix-shell-variable-targets-r7-C2-4",
+  "origin": "fix-shell-variable-targets-r7, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "problem": "Caused by this pass. One of the floor's new conditions turns no test when broken. In _values the copy's return is `if kind == \"m\" and copy and not first_only:`. The conjunct `and not first_only` is redundant. When first_only holds for a value that is no own growth, the cut `if first_only and not (own_head and ...)` gives every reference texts[:1], so `made` is one literal, and `return tuple(made)` and `return _fit(made)` give the same answer. Measured in a clone of the mark with the conjunct dropped: the unit's file reads 1 failed, 713 passed. The one failure is test_every_break_rows_python_compiles, because r6-copy-condition-restore's anchor is gone, not because an answer moved. The text is 2162c1ad's, which (V1) asked for. The other new conditions are guarded, all measured by hand in the clone: the cut's key `>= _MAX_READINGS` read as `>` turns 5 tests, among them test_row[r6-p1-33] at three callers; restoring `not copy` in the cut turns 17; the key set to False turns 17; the union's sides swapped turn 50. Not on the path of ordinary use.",
+  "proposed_resolution": "The orchestrating session chooses, since (V1) asked for 2162c1ad's text. Either keep the conjunct and write beside it that it is redundant with the cut (past the count a copy's one reference is cut to its first literal, so the copy returns that one literal by either branch), or remove it and re-anchor r6-copy-condition-restore on `    if kind == \"m\" and copy:` with its why unchanged. Either way no answer moves: the unit's test file and the three kept sets of (V6) answer the same.",
+  "packages": ["H3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "fix-shell-variable-targets-r7-C2-5",
+  "origin": "fix-shell-variable-targets-r7, confirmation",
+  "severity": "minor",
+  "where": "next/tests/hooks/fix_shell_variable_targets_rows.json",
+  "problem": "Not caused by this pass. The rows came from the sixth pass, and this pass changed the answers of three of them. Six rows lose the semicolon after the first assignment, as the thirty rows of (V3) did. The generator's search, `<a name>=/tmp/ok `, did not match them. They are r6-p1-33 and r6-p4-33, each with its -implementer and -test-writer row (rows file lines 5463 and 5493 on). The command `A=/tmp/o0 true && A=/tmp/o1; ...` reads A=/tmp/o0 as a prefix assignment of `true`, so A holds thirty-two literals (o1 to o32), not the thirty-three the id names. Measured with bounded_play.py on exports of the mark and of 2162c1ad: the answers are the same with and without the semicolon (r6-p1-33 refused RRR, r6-p4-33 passing AAA, on both trees). So the rows measure a form one literal shorter than they name. Not on the path of ordinary use.",
+  "proposed_resolution": "Put the `; ` back after `A=/tmp/o0` in the six commands, as (V3) did for the thirty. Run test_row for the six: their answers do not move (measured). Say in the account that the form was never red for the missing semicolon.",
+  "packages": ["H3"],
+  "on_slice_path": false
+ }
+]

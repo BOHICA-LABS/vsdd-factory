@@ -1,0 +1,14 @@
+[
+  {
+    "id": "fix-shell-variable-targets-r5-C1-1",
+    "outcome": "not-fixed",
+    "what_was_done": "CLASS NOT CLOSED. What (X1) names holds: C11a to C11g are refused at the three callers (bounded play, 10 gate-guard/plugin_write) and through the real hook entry (exit 2); their 21 rows are red on since and green on the mark; test_made_literals_are_bounded_and_typed_never_dropped asserts 16 again; r6-appended-first-lineage is held by hand. But a sure own-growth step still drops a walled lineage: _values ends an own-growth value with _fit(made), so a name that holds more than sixteen literals (typed or made beside its own growth) keeps fifteen and the newest after a SURE step, under the sixteen as past it, and the page's 'no lineage is dropped by a sure step' is untrue. Forms (exit 0 at the three callers on the mark 6d843978 and on since, refused by reading on 8b8d1292, bash 5.2 writes the gate in each): O1 `X=/tmp/ok; true && X=/tmp/h1; ... true && X=/tmp/h14; true && X=<gates>; [ -n \"$Z\" ] && X=/tmp/h16; X=\"$X/gate_wave.py\"; cp /tmp/x \"$X\"` (cp holds 16, the gate's lineage dropped); O2 the same with 18 literals; O4 forty literals, the gate the 25th; O7 by ${X}; O11 the step in a function; O13 C11a with one more conditional literal behind the gate; O14 the step in a loop's body; O8 and O10 sixteen conditional own growths, then the gate typed (8b8d1292 answered those by the runner's time bound). The append spelling O6 is refused, because _appended does not fit: the two spellings disagree.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py::_values; rewrite/spec/rules/tests-first.md"
+  },
+  {
+    "id": "fix-shell-variable-targets-r4-C2-1",
+    "outcome": "not-fixed",
+    "what_was_done": "Parts (2) and (3) hold: r6-fit-one-newest turns r5-u3-copy-33-then-own-16 and test_a_typing_of_the_bound_keeps_both_newests by hand, and the page, thread_names and _fit say thirty-one beside the newest, thirty-two in all. Part (1) holds for R4a to R4d (refused at the three callers, exit 2 at the real entry; rows red on since) but NOT at a conditional copy whose walled literal is not the copy's last: the union's _fit keeps thirty-one of what the name held and the newest of the copy, so the count across assignments still cuts the copy. P1-32, P1-33, P1-40 (`<A of 32/33/40 typed>; OUT=\"$A\"; B=<gate>; [ -n \"$Z\" ] && B=/tmp/q; [ -n \"$W\" ] || OUT=\"$B\"; cp /tmp/x \"$OUT\"`) answer exit 0 at the three callers on the mark and are refused on since and on 8b8d1292: a regression of this pass; P4-31 to P4-40 (the gate the middle of three) pass on the mark and on since, refused on 8b8d1292. bash writes the gate in each.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py::_unite, ::_fit, ::_values"
+  }
+]

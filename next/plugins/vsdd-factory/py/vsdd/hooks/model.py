@@ -411,7 +411,9 @@ class Ctx:
 
     @property
     def command(self):
-        """For ``Bash``: the parsed command ([[topic:rule-model]])."""
+        """For ``Bash``: the parsed command, the names its own assignments
+        give threaded over the finished parse ([[topic:rule-model]];
+        ORCH-616)."""
         if self.tool != "Bash":
             return None
         cached = self._cache.get("command")
@@ -419,6 +421,9 @@ class Ctx:
             from . import shell
 
             cached = shell.parse(str(self.tool_input.get("command", "")), self.cwd or os.getcwd())
+            from . import writes  # one import inside the function, as shell's
+
+            cached = writes.thread_names(cached)
             self._cache["command"] = cached
         return cached
 

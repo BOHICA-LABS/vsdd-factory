@@ -1,0 +1,68 @@
+[
+ {
+  "id": "ORCH-1037",
+  "outcome": "fixed",
+  "what_was_done": "The length bound of ruling (U1): one helper, writes._joined(front, tail), adds the lengths before the texts are joined and drops the made literal where it is made when the join would pass 4,096 characters (the larger of the platforms' PATH_MAX); it is called by every maker of a literal — _values' pieces and crossings, _cross both of its arms, _extended, _appended's join, and through _values what _hand_down hands down and what an assigning expansion's default gives. A typed literal is kept whatever its length (_values' typed path never joins). A name every literal of which is dropped answers as the base (its value reads ()). Tests: test_the_doubling_words_stay_bounded_in_a_child plays the 42 doubling words of the r4 report, rebuilt from its families, each in a child of its own bounded at 4 GiB and a minute, the reader under 0.2 s and under 100 MiB on every form; test_no_made_literal_is_longer_than_a_path_can_be pins made 4,095 and 4,096 kept, 4,097 dropped, typed kept whatever its length, and a walled literal one character under the bound read through the cp; a walled literal one under the bound is also a row through the hook by the r4 report's own walled rows (the bound drops only over it). Break row fsvt-r5-length-bound-off takes the bound off and turns the doubling child case.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py (_joined, _extended, _values, _cross, _appended); next/tests/hooks/test_fix_shell_variable_targets.py::test_the_doubling_words_stay_bounded_in_a_child, ::test_no_made_literal_is_longer_than_a_path_can_be; next/tests/hooks/fix_shell_variable_targets_breaks.json fsvt-r5-length-bound-off; rewrite/spec/rules/tests-first.md (the bounded-reading passage)"
+ },
+ {
+  "id": "ORCH-1038",
+  "outcome": "fixed",
+  "what_was_done": "The prepared repair of the report's fork was applied by its own tool (repair_cost_case.py), read, and kept: the verdict is what the reader's threading ADDS to the same hook in the same process — the hook with thread_names against the same hook with the identity, the best of five runs each way taken in turn, the calibration scale kept, the bound ADDED_SECONDS_BOUND = 0.15 s as the orchestrating session ruled; the base tree's whole figures stay in the comment over the constant. Tests only: no product line moved for this entry.",
+  "where": "next/tests/hooks/test_fix_shell_variable_targets.py::test_a_word_built_in_steps_judges_fast_through_the_hook (the prepared repair at /Users/jmagady/dev2/vsdd-factory-units/.orch/fix-shell-variable-targets-join/r5/the-cost-case-repair, applied by repair_cost_case.py)"
+ },
+ {
+  "id": "ORCH-1039",
+  "outcome": "fixed",
+  "what_was_done": "Ruling (U2b), one rule for the bound of the count: in writes._fit a name keeps thirty-two made literals that are not its own growth — the first thirty-one in the order the walk meets them beside the newest one — so past the count every assignment still gives its first reading and nothing multiplies; the kinds are now strings ('t' typed, 'm' made, '' own growth), same truthiness as the pairs' readers assume. The two forms at forty steps (the cross-assigned pair and the three-name ring) read in 9 ms in process where they answered runner_timeout after 4.1 s; rows r5-u2b-cross-40 and r5-u2b-ring-40 answer exit 0 through the hook. Case test_the_counts_of_made_literals_across_assignments bounds the per-segment count and plays the forty-step form in a bounded child under 0.2 s and 100 MiB; break row fsvt-r5-made-count-unbounded lifts the count and turns it.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py (_fit); next/tests/hooks/test_fix_shell_variable_targets.py::test_the_counts_of_made_literals_across_assignments; next/tests/hooks/fix_shell_variable_targets_rows.json r5-u2b-*; next/tests/hooks/fix_shell_variable_targets_breaks.json fsvt-r5-made-count-unbounded"
+ },
+ {
+  "id": "fix-shell-variable-targets-r4-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "Ruling (U3) way (a): the r4 cut (del outs[_MAX_READINGS:] under not own_head) is gone from _values. A value that names one name once keeps every literal of that name (the readings' shape at _cross keeps the copy's whole side; the single reference meets _cross's small-product arm); a value of several names, or one name more than once, is read in the readings' shape and only what passes thirty-two then is cut, in _fit, with the newest kept. The five forms of the report are refused again: reader cases test_a_copy_keeps_every_literal_of_the_one_name (the copy of 33, the copy of a copy, the copy with a prefix of 41, the default of an assigning expansion — the gate held in each) and test_a_cross_holds_its_readings_shape_past_thirty_two (the cross of twenty folders, the gates folder last, with twenty tails holds folder/t0); rows r5-u3-copy-33, r5-u3-copy-prefix-41, r5-u3-cross-20, r5-u3-copy-of-copy, r5-u3-default-expansion-33 at the three callers answer 10 gate-guard/plugin_write (488 rows: 0 flipped of the 468 standing). The docstring of _values and the page's sentence say what is kept and what is cut. Break row fsvt-r5-copy-cut-restored restores the cut and turns the copy case; the two assertions that pinned the old cut's 32 were re-read (test_made_literals_are_bounded_and_typed_never_dropped keeps its chain sizes 4, 16, 31, 32 unchanged; test_the_append_and_the_cross_hold_the_first_sixteen_made keeps its crosses).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py (_values, _cross, _fit); next/tests/hooks/test_fix_shell_variable_targets.py::test_a_copy_keeps_every_literal_of_the_one_name, ::test_a_cross_holds_its_readings_shape_past_thirty_two; next/tests/hooks/fix_shell_variable_targets_rows.json r5-u3-*; next/tests/hooks/fix_shell_variable_targets_breaks.json fsvt-r5-copy-cut-restored; rewrite/spec/rules/tests-first.md"
+ },
+ {
+  "id": "fix-shell-variable-targets-r4-C2-2",
+  "outcome": "fixed",
+  "what_was_done": "Ruling (U4) way (a): an own-growth value gives ONE literal, the one made from the name's first literal, with every other name it references at its first reading (_values takes texts[:1] when own_head; _appended gives the first head with the first tail) — so the count grows by one a step and a walled tail the last step appends is read whatever stood before it. Where states are united _fit keeps fifteen own-growth literals in the walk's order beside the newest one, which removes the fi-join squeeze the finding measured. The report's fifteen forms' kind is covered by reader case test_own_growth_gives_the_first_lineages_literal (the exact literal /tmp/ok/../../{gates}/gate_wave.py held behind sixteen and behind thirty conditional growths, and the mirrored walled-first form) and rows r5-u4-own-16-walled-dollar, r5-u4-own-30-walled-dollar, r5-u4-own-20-walled-braced, r5-u4-own-16-walled-append (exit 10 at the callers); the mirrored forms stay refused. Break row fsvt-r5-own-first-lineage restores the crossing and turns the case.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py (_values, _appended, _fit); next/tests/hooks/test_fix_shell_variable_targets.py::test_own_growth_gives_the_first_lineages_literal; next/tests/hooks/fix_shell_variable_targets_rows.json r5-u4-*; next/tests/hooks/fix_shell_variable_targets_breaks.json fsvt-r5-own-first-lineage"
+ },
+ {
+  "id": "fix-shell-variable-targets-r3-C2-2",
+  "outcome": "fixed",
+  "what_was_done": "Part (b), ruling (U5): the conversion is restored where the command string's names are handed down — _hand_down converts every plain-string table it is given to (literal, kind) pairs (a name that is no attribute key through _typed, the \\0 attribute keys carried as they stand), so _shell_command_targets threads instead of falling back. The nested form's case test_an_interiors_names_arrive_as_pairs reads /gate through _shell_command_targets of the inner bash, which the unconverted table turned to []; the restored conversion's break row is fsvt-r3-handdown-null-pairs, re-anchored to the moved line (same id, why and tests, its tests now naming the case that turns). Part (a)'s and (c)'s rows stand as the fourth round left them; the outcome record of that round's part (4) correction is superseded by this note. The fourth round's outcome record says what was done there; the path guard of _body_adds stays out by the ruling.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py (_hand_down); next/tests/hooks/test_fix_shell_variable_targets.py::test_an_interiors_names_arrive_as_pairs; next/tests/hooks/fix_shell_variable_targets_breaks.json fsvt-r3-handdown-null-pairs (re-anchored)"
+ },
+ {
+  "id": "fix-shell-variable-targets-r4-C2-3",
+  "outcome": "fixed",
+  "what_was_done": "Ruling (U6), tests and rows: (1) the braced arm — reader case test_the_braced_own_growth_is_bounded_with_the_dollar_one (FLAGS='-q' and twenty conditional '${FLAGS} --o' growths hold at most seventeen literals, the typed -q beside the own-growth ones, the newest step's literal standing), row r5-u4-own-20-walled-braced at the caller, and break row fsvt-r5-values-head-rule-braced for the braced arm; the test list of fsvt-r4-values-head-rule corrected to name that case. (2) The own-growth order: test_own_growth_gives_the_first_lineages_literal asserts the exact literal /tmp/ok/../../{gates}/gate_wave.py held behind sixteen conditional OUT='$OUT-i', which the fi-order break drops — the test list of fsvt-r4-fi-condition-first corrected to name it.",
+  "where": "next/tests/hooks/test_fix_shell_variable_targets.py::test_the_braced_own_growth_is_bounded_with_the_dollar_one, ::test_own_growth_gives_the_first_lineages_literal; next/tests/hooks/fix_shell_variable_targets_rows.json r5-u4-own-20-walled-braced; next/tests/hooks/fix_shell_variable_targets_breaks.json fsvt-r5-values-head-rule-braced, fsvt-r4-values-head-rule (tests), fsvt-r4-fi-condition-first (tests)"
+ },
+ {
+  "id": "fix-shell-variable-targets-r4-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "Ruling (U6): the two chains are timed in a child of their own with a bound of time and of memory (resource.setrlimit(RLIMIT_AS) at 4 GiB before the tree is imported, the parent ends the child at the time bound, the form named in the failure), by the shared _reader_in_a_child helper: the finding's own chain (eleven names crossed from a two-literal seed — twelve names double the word past a path's length, and that base answer is pinned too) and the two-name cross chain of twenty steps, each under 0.10 s and under 100 MiB. The docstring says what the case can show: the child's own seconds and memory. The cut's 32 the case pinned is now the readings' shape of (U3); its test keeps the chain sizes 4, 16, 31, 32 and gained the U1 boundary.",
+  "where": "next/tests/hooks/test_fix_shell_variable_targets.py::test_the_non_own_literals_are_bounded_by_the_readings (the _reader_in_a_child helper beside it)"
+ },
+ {
+  "id": "fix-shell-variable-targets-r4-C2-4",
+  "outcome": "fixed",
+  "what_was_done": "Ruling (U7): the three redundant conditions are gone — (1) the dead 'if state is None: continue' of _join's nameref intersection (no caller passes None; an empty way still counts through .get's ()), (2) the 'not own_head and' of the cut's condition (the cut itself is superseded by (U3)), (3) the word.startswith('-')/('+') filter of _readonly_makers (the _IDENTIFIER filter after it does the work). The comment over _MAX_VALUES and _MAX_READINGS now says the bounds as they are, _later_passes' docstring names the depth bound and the memo instead of the removed path guard, and thread_names' docstring says the readings' new shape. For (5): the path guard of _body_adds stays out by (U5)'s ruling, and the _typed conversion of _hand_down came back (r3-C2-2 above).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py (_join, _values, _readonly_makers, _MAX_VALUES comment, _later_passes docstring, thread_names docstring)"
+ },
+ {
+  "id": "ORCH-1040",
+  "outcome": "fixed",
+  "what_was_done": "Ruling (U8), given: _readonly_makers follows the calls of the body as _body_adds follows them — a call of a function the command defined descends into its body for the names it makes readonly, to the bound of the reading (_MAX_CALLS, each function once per depth). The two forms are refused: reader case test_a_readonly_a_calls_body_makes_rides_the_next_pass ('readonly X', 'readonly X=1' and 'declare -gr X' in the called body, the gate held at the next pass's write) and rows r5-u8-readonly-via-call at the three callers and r5-u8-readonly-via-call-gr, each 10 gate-guard/plugin_write. Break row fsvt-r5-readonly-calls-unfollowed stops the following and turns the case.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py (_readonly_makers); next/tests/hooks/test_fix_shell_variable_targets.py::test_a_readonly_a_calls_body_makes_rides_the_next_pass; next/tests/hooks/fix_shell_variable_targets_rows.json r5-u8-*; next/tests/hooks/fix_shell_variable_targets_breaks.json fsvt-r5-readonly-calls-unfollowed"
+ },
+ {
+  "id": "ORCH-1041",
+  "outcome": "fixed",
+  "what_was_done": "Ruling (U9), words: the page says what the depth leaves — 'the literals of the functions to the fifth in a chain of calls are given, and an assignment a deeper function makes is not read — a limit of the reader, like the forms above (ORCH-1041)' — replacing the untrue clause 'past those bounds every literal of every name is still read once'. No product line moved for this entry: the fourth round's case pins the six-deep form as holding /tmp/ok alone, and the page's sentence is now true of that code.",
+  "where": "rewrite/spec/rules/tests-first.md (the bounded-reading passage)"
+ }
+]

@@ -1,0 +1,52 @@
+[
+ {
+  "id": "fix-shell-variable-targets-r4-C1-1",
+  "origin": "fix-shell-variable-targets-r4, confirmation",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py (_values, _fit); next/tests/hooks/test_fix_shell_variable_targets.py (test_made_literals_are_bounded_and_typed_never_dropped)",
+  "problem": "Caused by the fix of ORCH-919. A made literal that is not own growth is kept with no bound, so a chain of crosses grows exponentially. The count is not bounded by the typed text, as (T2) assumed. `X=/a; true && X=/b; Y0=$X; Y1=\"$Y0$Y0\"; ...; Yn=\"$Y(n-1)$Y(n-1)\"; cp /tmp/x \"$Yn\"`, in process on 06ebe8c2: n=8 holds 961 literals in 25.7 ms, n=10 holds 3841 in 337 ms, n=12 holds 15361 in 35 s, and n=14 does not end in 60 s. since holds 16 literals in 1-2 ms at every n. Through the hook at the main session, the relative form `X=a; true && X=b; Y0=$X; ...; touch \"$Yn.txt\"` (a write in the project, no wall) answers exit 0 in 1.0 s at n=5, 1.9 s at n=6 and 3.4 s at n=7, and at n=8 it is refused by tests-first/runner_timeout. since answers exit 0 in 0.3 s at each n. The standing reader case's doubling chain was shortened from twelve names to four, so no case meets the growth. The fixer's return does not time the chain that (T2) asked to be 'timed and said'.",
+  "proposed_resolution": "For the orchestrating session's ruling (ruling (7): a change that restores the reading for the form). Bound the literals one value makes, that are not own growth, by the readings bound that stands (_MAX_READINGS, as _readings bounds the readings of one segment: every literal of every referenced name read once, the others at their first). No new count. Restore the chain of twelve in test_made_literals_are_bounded_and_typed_never_dropped with a time bound of its own (n=12 under 0.1 s in process). Add a row at the three callers for the relative chain of eight (expect 0). Add a break row that takes the bound off and fails that case.",
+  "packages": ["H3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "fix-shell-variable-targets-r4-C1-2",
+  "origin": "fix-shell-variable-targets-r4, confirmation",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py (_values)",
+  "problem": "Caused by the fix of ORCH-919. The (T7) measure `r3_growth.py <5545b570 py> <tree py>` reads 'THE GROWTH BOUND DOES NOT HOLD' on 06ebe8c2 in four runs out of four. if k=20 is 3.7-3.8 ms against 2.9 ms, and path k=20 is 3.8-4.0 ms against 2.9-3.0 ms, beyond a tenth and half a millisecond. Run the same way, with the trees taken in turn, since holds in two runs out of two (if k=20 3.1-3.2 ms, path k=20 3.2-3.3 ms). The added cost is the scan in _values: each made literal is tested with startswith against every literal the name held before, for every assignment.",
+  "proposed_resolution": "Decide own growth once, by the value's syntax: a value whose first reference is the name itself (`X=\"$X...\"`, `X=\"${X}...\"`) or an append. This drops the per-literal scan. Measured in a scratch tree with that change, the `fi` order of ORCH-919 and the empty-way intersection of r3-C2-1: `the growth bound holds` (if k=20 3.3 ms, path k=20 3.4 ms against 2.9 ms), and the T2 and T3 forms are all read. Keep r3_growth.py in the round's checks.",
+  "packages": ["H3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "fix-shell-variable-targets-r4-C1-3",
+  "origin": "fix-shell-variable-targets-r4, confirmation",
+  "severity": "minor",
+  "where": "next/tests/hooks/test_fix_shell_variable_targets.py (test_a_word_built_in_steps_judges_fast_through_the_hook, _reader_workload_seconds)",
+  "problem": "Caused by the fix of fix-shell-variable-targets-r3-C1-4. The (T6) verdict `best < (BASE_SECONDS[n] + 0.10) * scale` scales by a workload that runs the tree's own reader (thread_names and write_targets of the tree). So the verdict is no longer 'a tenth over the base ee09e0a6': a reader slowdown that slows the workload in proportion raises the bound with it. On this worker under load 100-125 the scale read 1.33-1.37, which widens the bound by a third. The scale is not in the ruling. The return reports it, for the hosted legs' slower interpreters.",
+  "proposed_resolution": "Calibrate by a workload that does not run the reader (a fixed pure-Python loop over string operations, timed best of twenty) and keep the base figures as they are. Say the calibration in the docstring. A break row that slows _values by a constant factor must then fail the case.",
+  "packages": ["H3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "fix-shell-variable-targets-r4-C1-4",
+  "origin": "fix-shell-variable-targets-r4, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py (_body_adds: `or program in path`)",
+  "problem": "ORCH-819 part (2): the path guard of _body_adds turns no test. Removing `or program in path` from `if program not in level.defined or program in path:` leaves the whole of test_fix_shell_variable_targets.py green. The fixer's reason holds as far as I measured: the memo and the depth bound end every walk the guard ends, and the mutual-cycle case reads the same either way. A branch that no test reaches is tested or removed (REVIEW-CHECKLIST, reviewer step 7).",
+  "proposed_resolution": "Under (T5) a product line needs the orchestrating session's word. Either remove the redundant guard (the depth bound and the memo stand, with their rows fsvt-r4-depth-bound and fsvt-r4-body-adds-memo), or add a case only it turns, for example a time bound on a self-recursive helper called in a loop's body.",
+  "packages": ["H3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "fix-shell-variable-targets-r4-C1-5",
+  "origin": "fix-shell-variable-targets-r4, confirmation",
+  "severity": "minor",
+  "where": "rewrite/spec/rules/tests-first.md (What the rule reads in a Bash call)",
+  "problem": "(T8) says each form of the r3 report's 2 (c) that still answers as today is a limit the page names in its own words. Played on 06ebe8c2 (rows-main.json), these forms answer exit 0 while bash writes the gate, and the page does not name them: `source` of a file that sets the name ('source sets'; the page names only eval's own string), `pushd <dir>` before a relative target (the page names only `cd \"$D\"`), and a value that names an unset name beside a walled literal ('made 17th append gate': X=\"$P$EMPTY\"). unlink and shred -u are not read as writes (ORCH-856), and the page's list of the writes it reads does not say so.",
+  "proposed_resolution": "Add these to the page's sentence of limits ('Forms the reader does not follow ...'), each in its own words, as limits of the reader and not of the walls, with the entries that own them (ORCH-879 for pushd, ORCH-856 for unlink and shred). Count the page's size against the 16,384-byte limit (13,419 bytes now).",
+  "packages": ["H3", "H6"],
+  "on_slice_path": false
+ }
+]

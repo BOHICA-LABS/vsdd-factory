@@ -1,0 +1,32 @@
+[
+ {
+  "id": "fix-shell-variable-targets-r5-C2-1",
+  "origin": "fix-shell-variable-targets-r5, confirmation",
+  "severity": "major",
+  "where": "next/tests/hooks/test_fix_shell_variable_targets.py (_reader_in_a_child, test_the_counts_of_made_literals_across_assignments)",
+  "problem": "CAUSED BY THE FIX OF ORCH-1039. test_the_counts_of_made_literals_across_assignments is red in the round's own pytest line on e439cdd8: `assert over < 100 * 1024` fails with (0.015, 117720), giving 1 failed, 2888 passed, 25 skipped. Run alone it passes in 0.97 s. The cause: the test now compares _reader_in_a_child's absolute peak (the child's ru_maxrss) with 100 MiB. On Linux, ru_maxrss keeps the resident size the forked child had before exec, which is the parent's size. Measured on e439cdd8: the same child reports 38,356 KiB from a small parent and 191,956 KiB from a parent holding 150 MiB, and so does the empty form `:` (191,956 KiB). The earlier form subtracted the empty command's figure (_cost_over_empty). So the verdict depends on how large the test process has grown, and it is red whenever the file runs after many tests.",
+  "proposed_resolution": "In test_the_counts_of_made_literals_across_assignments, compare the memory as _cost_over_empty does: the form's figure minus _EMPTY_FORM's, read in the same shape. Or have the child print its own VmHWM from /proc/self/status, which is per address space and starts again at exec. Keep the counts read inside the child. Test: the counts case passes inside the whole pytest line of the round, and also when run after a 150 MiB allocation in the test process. Break: the absolute ru_maxrss again turns it red there.",
+  "packages": ["H3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "fix-shell-variable-targets-r5-C2-2",
+  "origin": "fix-shell-variable-targets-r5, confirmation",
+  "severity": "minor",
+  "where": "next/tests/hooks/fix_shell_variable_targets_breaks.json (fsvt-r4-values-head-rule)",
+  "problem": "CAUSED BY THE FIX. The fixer anchored row fsvt-r4-values-head-rule again, and its `new` does not compile. It replaces the block from `own_head = False` through the `own_head = head is not None ...` line with two lines at the function's indent. The comment and the `held_name = ...` / `if own_head:` lines that follow keep the indent of `if name is not None:`, so writes.py raises an IndentationError at line 1145. In the full table on e439cdd8 the row answers exit 4 (no collectors): it measures nothing. A form of the same break that compiles (`own_head = \"$\" in value` inside the block) is held: 16 failed, the r5-u3 copy rows among them.",
+  "proposed_resolution": "Anchor the row on the one line `        own_head = head is not None and (head.group(1) or head.group(2)) == name\\n`, with new `        own_head = \"$\" in value\\n`, keeping its id, why and tests. Check that every row's `new` compiles: apply each row to a copy and compile() writes.py. Then run the table: the row is held with exit 1.",
+  "packages": ["H3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "fix-shell-variable-targets-r5-C2-3",
+  "origin": "fix-shell-variable-targets-r5, confirmation",
+  "severity": "major",
+  "where": "next/tests/hooks/test_fix_shell_variable_targets.py (test_the_body_adds_conditions_hold_their_readings); next/plugins/vsdd-factory/py/vsdd/hooks/writes.py (_values)",
+  "problem": "MADE WORSE BY THE FIX. The memo case of test_the_body_adds_conditions_hold_their_readings, `assert elapsed < 0.15`, is red in the hosted shape under Python 3.11 twice: 0.173 s with the whole file (1 failed, 584 passed; 3.15 green, 585 passed) and 0.153 s alone. The other alone legs and since's leg were held by the orchestrating session's hold of 07:15. Locally it failed alone in 7 of 14 runs through the queue (load about 135 on 128 threads), at 0.151 to 0.157 s. The pass made the walk slower. The mesh form, best and median of seven in process: d28feed2 0.106/0.110 s, 493a2399 0.107/0.112 s, e439cdd8 0.120/0.122 s. Under the local Python 3.11: d28feed2 median 0.134 s, e439cdd8 0.146 to 0.149 s. The likely cause is the per-assignment `_typed(names.get(name))` and count in _values, and the _single_reference scan. The bound has no margin left.",
+  "proposed_resolution": "Make the memo case a ratio, not a figure: time the mesh with the memo on and with the walk's memo off in one bounded child, and assert that the memo-on walk takes less than half as long. Or scale the 0.15 s by the calibration the cost case uses. Also take the per-assignment cost out of _values: count a name's own-growth and made literals once where they are united, not by a scan of every held literal at every assignment. Test: the case is green ten runs of ten alone and in the hosted 3.11 shape. Break: fsvt-r4-body-adds-memo still turns it.",
+  "packages": ["H3"],
+  "on_slice_path": false
+ }
+]

@@ -1,0 +1,32 @@
+[
+ {
+  "id": "fix-shell-variable-targets-r7-C1-1",
+  "origin": "fix-shell-variable-targets-r7, confirmation",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "problem": "CLASS NOT CLOSED on the union (writes.py::_unite, way (ii)); CAUSED BY THIS PASS. (V0) does not hold on the mark a04bf569. Twelve forms of my own are refused with gate-guard/plugin_write at the three callers on the tree before the sixth pass (2162c1ad). They answer exit 0 on the mark: 36 cells. The four kept bars read green on the same mark: judge6 (X8) HOLDS, THE FOURTH SET HOLDS, THE COUNT IS FLAT at 65, and the W forms answer exit 2 at the real entry. The class lies outside the kept sets. THE MECHANISM: _unite fits each side on its own and only then removes duplicates. When the newer side's last literal is one the older side already holds, _fit(more) keeps that duplicate as the newer side's newest, and the dedup then drops it. The newer side's walled literal past thirty-one is lost with it. The flat fit of 2162c1ad removes duplicates first, so there the gate is the newest literal and is kept. THE SMALLEST FORM (M1-31), whole: A=/tmp/v; OUT=\"$A\"; B=/tmp/w1; true && B=/tmp/w2; true && B=/tmp/w3; ... true && B=/tmp/w31; true && B={plugin}/py/vsdd/gates/gate_wave.py; [ -n \"$Z\" ] && B=/tmp/v; [ -n \"$W\" ] && OUT=\"$B\"; cp /tmp/x \"$OUT\" (every w from w2 to w31 behind 'true && B='). OUT's literals at the cp, by the reader: on the mark 32, gate absent; on 2162c1ad 32, on since 856ab233 33, and on the floor (since + trial3 patch) 32, the gate held in all three. THE CELLS (bounded_play.py at the three callers, R = refused, A = exit 0, on 2162c1ad then on the mark): M1-31, M1-32, M1-33, M1-39 (B of 31/32/33/39 literals, then the gate, then maybe /tmp/v) RRR -> AAA. M1b (OUT=\"$D/out\", B maybe \"$D/out\") RRR -> AAA. M1c (the copy in an if), M1d (in a case), M1e (behind an or-list) RRR -> AAA. M2 (three names: P=/tmp/v; A=\"$P\"; OUT=\"$A\"; ... B maybe \"$P\") RRR -> AAA. M3 (the newer side a copy of a copy) RRR -> AAA. M9 (if/else: OUT=\"$A\" with A of 40, else OUT=\"$B\" with B of 39, the gate, maybe /tmp/v35) RRR -> AAA. M9b (if/else, A of one literal) RRR -> AAA. The controls without the duplicate (M4, M9c) are RRR on both trees. At the real entry (bounded_hook.py) M1-31 and M1b with $Q in place of $W answer exit 0 on the mark. truth_plain.py: bash writes the gate in both (the run Q=1, Z unset). The floor (i') laid into an export refuses all twelve. My five cost forms (rings of three names, a ladder in if/else, copies in loop bodies) are under 0.14 s and 55 MiB on the mark.",
+  "proposed_resolution": "By (N2) and (V1)'s fallback (a mark that keeps (ii) while a cell of (V0) is broken is not joined), the orchestrating session rules between two ways: the floor (i'), or leaving the unit out of 1.0 with the trunk's hole named as a limit. The floor is /Users/jmagady/dev2/vsdd-factory-units/.check/fix-shell-variable-targets-r6-report/trial3-writes-against-the-last-mark.patch. It refuses all twelve forms (measured here), and the sixth report measured (X8) HOLDS with --not-made X2 and the fourth set HOLDS. No fixer takes a new way. If the floor is ruled, lay trial3's three places into writes.py::_unite and ::_values. Lay the twelve r6-r4 rows and the three r6-p4-33 rows to the tree before's answers, as (V2)'s last sentence says. Set the counts ceiling to 33 and say limit (d) on the page. Add M1-31, M1b, M9 and M2 as reader cases and as rows at the three callers (expect 10 gate-guard/plugin_write), each red on a04bf569 first, with the break row r7-unite-newer-whole kept. An option nobody has measured, which the ruling may weigh instead: fit the newer side on the pairs the older side does not hold (b = _fit(tuple(p for p in dict.fromkeys(more) if p not in set(values)))). That mirrors the flat fit's dedup, but it has no figures.",
+  "packages": ["H3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "fix-shell-variable-targets-r7-C1-2",
+  "origin": "fix-shell-variable-targets-r7, confirmation",
+  "severity": "minor",
+  "where": "next/tests/hooks/test_fix_shell_variable_targets.py",
+  "problem": "Caused by this pass. The default ruff rule set (uv run --no-sync ruff check --no-cache, from next/) finds F401 at tests/hooks/test_fix_shell_variable_targets.py:43: `vsdd.hooks.writes._MAX_READINGS` is imported but unused. The counts case no longer uses it, since its ceiling became the constant 65. The same file at 856ab233 is clean under the same command, and the file is new against the base ee09e0a6 (wave 3: a ruff finding in a new file is a finding). check.py static's ruff scope (plugins/vsdd-factory/py, tools) does not cover tests, so the checks read green.",
+  "proposed_resolution": "Remove `_MAX_READINGS,` from the import list at line 43 of tests/hooks/test_fix_shell_variable_targets.py. Then `uv run --no-sync ruff check --no-cache tests/hooks/test_fix_shell_variable_targets.py` reads `All checks passed!`.",
+  "packages": ["H3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "fix-shell-variable-targets-r7-C1-3",
+  "origin": "fix-shell-variable-targets-r7, confirmation",
+  "severity": "minor",
+  "where": "next/tests/hooks/test_fix_shell_variable_targets.py",
+  "problem": "Caused by this pass and not reported in its account. An assertion that stood was loosened. In test_a_copy_past_the_count_holds_the_readings_shape, the last assertion went from `h.startswith(f\"{folder}/\")` to `h.startswith(f\"{folder}\")`, with folder = '{plugin}/py/vsdd/gates'. Under way (ii) the one walled lineage OUT holds there is the appends' self-concatenation `{plugin}/py/vsdd/gates{plugin}/py/vsdd/gates{plugin}/py/vsdd/gates{plugin}/py/vsdd/gates/tmp/ok...`, measured on the mark. Once {plugin} is substituted it lies under the gates folder, and the rows r6-p6 (expect 10 at the three callers) keep the cell refused. But the new text also accepts a sibling that is not walled, such as `{plugin}/py/vsdd/gates2/...`, and the notes say that no assertion is weakened.",
+  "proposed_resolution": "Write the assertion for the lineage the union keeps: `any(f\"{folder}/gate_wave.py\" in h or h.startswith(f\"{folder}/\") or h.startswith(folder + \"{plugin}/\") for h in held)`, and name the change in the fixer's account. The breaks that turn the case today (r6-values-referenced-key, and a typed branch of _fit laid as `if False:`) must still turn it.",
+  "packages": ["H3"],
+  "on_slice_path": false
+ }
+]

@@ -1,0 +1,42 @@
+[
+ {
+  "id": "fix-shell-variable-targets-r5-C1-1",
+  "origin": "fix-shell-variable-targets-r5, confirmation",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py (_values: `if own_head: texts = texts[:1]`; _appended: `_joined(heads[0][0], tails[0][0])`); next/tests/hooks/test_fix_shell_variable_targets.py; rewrite/spec/rules/tests-first.md",
+  "problem": "CAUSED BY THE FIX OF fix-shell-variable-targets-r4-C2-2. Ruling (U4) way (a) asks that PAST THE SIXTEEN each own-growth step give one literal made from the name's first literal; the build does it AT EVERY own-growth step, from the first one: an own growth or an append on a name that holds several literals keeps only the first literal's growth, and the value's other names are read at their first literal too. The unit now reads weaker than 8b8d1292 AND than its own last mark 7906581c in the kind (U4) rules, which the round's launch forbids. (1) Five forms, each refused by reading (exit 10 gate-guard/plugin_write at the three callers) on 8b8d1292 and on 7906581c, each exit 0 at the three callers on the last mark 493a2399, each writing the gate under bash 5.2.21 with Z set (truth_plain.py, scratch names): `X=/tmp/ok; [ -n \"$Z\" ] && X=<plugin>/py/vsdd/gates; X=\"$X/gate_wave.py\"; cp /tmp/x \"$X\"`; the same with `X+=/gate_wave.py` behind an if; the same with `X=\"${X}/gate_wave.py\"`; `T=/a; [ -n \"$Z\" ] && T=/../..<plugin>/py/vsdd/gates/gate_wave.py; X=/tmp/ok; X+=\"$T\"; cp /tmp/x \"$X\"`; and the same with `X=\"$X$T\"`. In process the first holds ['/tmp/ok/gate_wave.py'] on the last mark where 7906581c holds ['/tmp/ok/gate_wave.py', '<gates>/gate_wave.py']. (2) THE DIFFERENTIAL (r2_differential.py, 3,000 programs a seed): 7906581c gives 0 drops on seeds 746, 61, 9 and 31415; the last mark gives 24, 31, 31 and 35, and 21 to 46 drops on every one of the eleven seeds run (27182 with 6,000 programs: 46 drops in 36 programs). Of the 132 drops shown, nearly all are an appending assignment `X+=x` on a name of several literals (bash holds /L6x, the reader gives /L0x) or the self-copy `Y=\"$Y\"` keeping the first literal alone; none is (R9)'s append in a loop's body through a function. (3) Two assertions that stood were weakened without a ruling naming them (U4 rules past the sixteen only): test_the_append_and_the_cross_hold_the_first_sixteen_made (`/L0/t` to `/L15/t` became `('/L0/t',)`) and test_made_literals_are_bounded_and_typed_never_dropped (sixteen made literals with the twelve-deep one became the one). (4) The page says what the code does ('it gives one literal, the one made from the name's first literal') but not what (U4) rules, and names no limit for it. Not on the path of ordinary use (a walled write behind a conditional and one growth); no ordinary command is blocked by it (192 cells of 32 ordinary commands answer as the base).",
+  "proposed_resolution": "writes.py::_values and ::_appended: an own-growth value crosses every literal the name holds (the value's other names in the readings' shape, as a value that is no own growth is read) WHILE the name holds fewer than sixteen own-growth literals, and gives one literal made from the name's first literal only past the sixteen, as (U4) way (a) rules; a self-copy `X=\"$X\"` with no other text keeps what stood. Restore the two weakened assertions. Reader cases and rows at the three callers for the five forms of (1) (expect 10 gate-guard/plugin_write), red on the last mark first; a break row that makes every own growth give one literal (the build as it stands) and turns them; then r2_differential.py on the eleven seeds gives no drop but (R9)'s, r3_growth.py holds, and the page's sentence on own growth says the bound as ruled.",
+  "packages": ["H3", "H6"],
+  "on_slice_path": false
+ },
+ {
+  "id": "fix-shell-variable-targets-r5-C1-2",
+  "origin": "fix-shell-variable-targets-r5, confirmation",
+  "severity": "minor",
+  "where": "next/tests/hooks/fix_shell_variable_targets_rows.json; next/tests/hooks/test_fix_shell_variable_targets.py (test_own_growth_gives_the_first_lineages_literal, two_name_cross_chain)",
+  "problem": "Caused by the fix. The new rows and cases are not valid shell: parts that end in `fi;` are joined with \"; \", which writes `fi;;`, and bash 5.2 and dash both refuse the text (`syntax error near unexpected token ';;'`, exit 2): rows r5-u4-own-16-walled-dollar, r5-u4-own-30-walled-dollar, r5-u4-own-20-walled-braced, r5-u4-own-16-walled-append, r5-u2b-cross-40 and r5-u2b-ring-40 (6 of the 20 new rows; none of the 468 rows before this pass), and the forms of test_own_growth_gives_the_first_lineages_literal and of two_name_cross_chain (test_the_counts_of_made_literals_across_assignments, test_the_non_own_literals_are_bounded_by_the_readings). The reader reads `;;` as `;` (the same literals, measured in a bounded child on the last mark for the sixteen-growth form and the twenty-step cross), so the verdicts stand, but what the rows and the docstrings say bash writes is untrue of these texts.",
+  "proposed_resolution": "Join those parts with \" \" (or drop the trailing ';' of each part) in the rows' builder and in the two test helpers, so every new row's command passes `bash -n`; add to test_row (or to a case beside it) an assertion that every row whose expect is a refusal parses under `/usr/bin/bash -n`, with a break row that writes one `fi;;` row back.",
+  "packages": ["H3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "fix-shell-variable-targets-r5-C1-3",
+  "origin": "fix-shell-variable-targets-r5, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py (_readonly_makers: `elif program in level.defined and depth < _MAX_CALLS:` and `if marker not in seen:`); next/tests/hooks/test_fix_shell_variable_targets.py",
+  "problem": "Two conditions the fix of ORCH-1040 added turn no test (each applied by hand in a scratch tree of the last mark 493a2399, the whole test file run): `depth < _MAX_CALLS` made `depth < 1` (a call followed one deep only) and the memo `if marker not in seen:` made `if True:` each leave the file green (exit 0). The case and the rows make the readonly in a function the loop's body calls directly, so following the calls 'to the bound of the reading' (U8) and 'each function once per depth' are unpinned.",
+  "proposed_resolution": "A reader case and a row at the three callers for a readonly made two and four calls deep from a loop's body (`mk2() { readonly X; }; mk1() { mk2; }; n=0; while [ $n -lt 2 ]; do n=$((n+1)); declare X=/tmp/ok; cp /tmp/x \"$X\"; X=<gate>; mk1; done` refuses), and a case of sixteen functions that call one another, called in a loop's body, played in a bounded child with a time bound of its own; a break row for each condition (the two breaks above).",
+  "packages": ["H3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "fix-shell-variable-targets-r5-C1-4",
+  "origin": "fix-shell-variable-targets-r5, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py (_applied, the mutating branch: `state[name] = ((value, True),) if _PLAIN_INTEGER.fullmatch(value) else ()`)",
+  "problem": "Caused by the fix. The kinds of a name's literals became strings ('t' typed, 'm' made, '' own growth) and _fit tests `pair[1] == \"t\"` and `pair[1] == \"m\"`, but the mutating declare-family branch still gives the boolean kind True: _fit reads that typed integer literal as neither typed nor made, so it falls to the own-growth arm and is counted against the fifteen own-growth literals and the one newest (read from the code; not played). The docstring of _fit says every kind is one of the three strings.",
+  "proposed_resolution": "Give `((value, \"t\"),)` there; a reader case that pins the kind (the state after `declare -i X=5` holds `(\"5\", \"t\")`, and a typed integer united with sixteen own-growth literals of the same name is kept with every one of the fifteen and the newest); a break row that writes True back.",
+  "packages": ["H3"],
+  "on_slice_path": false
+ }
+]

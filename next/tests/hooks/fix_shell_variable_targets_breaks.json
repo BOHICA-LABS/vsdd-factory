@@ -1,0 +1,1315 @@
+[
+ {
+  "id": "fsvt-redirect-target-unresolved",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "    for redirect in seg.redirects:\n        target = _redirect_target(redirect.op, _expand(redirect.target, names))\n",
+  "new": "    for redirect in seg.redirects:\n        target = _redirect_target(redirect.op, redirect.target)\n",
+  "tests": [
+   "tests/hooks/test_fix_shell_variable_targets.py::test_row[m-state-name]",
+   "tests/hooks/test_fix_shell_variable_targets.py::test_row[m-plugin-redirect]"
+  ],
+  "why": "The resolution is dropped for a redirect's target: `F=...; echo x > \"$F\"` writes the state directory unmeasured again."
+ },
+ {
+  "id": "fsvt-beside-literal-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "def _expand(word, names):\n    \"\"\"One word with its known names read in. A word in which one reference\n    stays unknown is not resolved at all: the word stands as typed, and a\n    remaining ``$`` leaves it out, as today (ORCH-616).\"\"\"\n    resolved = _scan(word, names)\n    return word if resolved is None else resolved\n",
+  "new": "def _expand(word, names):\n    match = _REFERENCE.fullmatch(word)\n    if match is None:\n        return word\n    name = match.group(1) or match.group(2)\n    value = names.get(name)\n    return word if value is None else value\n",
+  "tests": [
+   "tests/hooks/test_fix_shell_variable_targets.py::test_row[m-plugin-chained]",
+   "tests/hooks/test_fix_shell_variable_targets.py::test_row[m-plugin-mixed]"
+  ],
+  "why": "The resolution is dropped for a word that carries a reference beside literal text (`F=\"$D/x\"`): the chained form falls back to the silent pass."
+ },
+ {
+  "id": "fsvt-brace-form-unread",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "_REFERENCE = re.compile(r\"\\$(?:\\{([A-Za-z_][A-Za-z0-9_]*)\\}|([A-Za-z_][A-Za-z0-9_]*))\")\n",
+  "new": "_REFERENCE = re.compile(r\"\\$([A-Za-z_][A-Za-z0-9_]*)\")\n",
+  "tests": [
+   "tests/hooks/test_fix_shell_variable_targets.py::test_row[m-state-brace]",
+   "tests/hooks/test_fix_shell_variable_targets.py::test_row[m-plugin-brace]"
+  ],
+  "why": "The `${NAME}` spelling is no longer read: only the bare `$NAME` form resolves, and the brace rows fall back to the silent pass."
+ },
+ {
+  "id": "fsvt-unknown-empty-text",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "        value = names.get(name)\n        if value is None:\n            return None  # a name the reader cannot know: nothing resolves\n",
+  "new": "        value = \"\" if name not in names else names.get(name)\n        if value is None:\n            return None  # a name the reader cannot know: nothing resolves\n",
+  "tests": [
+   "tests/hooks/test_fix_shell_variable_targets.py::test_row[u-mixed-one-unknown]",
+   "tests/hooks/test_fix_shell_variable_targets.py::test_unknown_kinds_resolve_nothing"
+  ],
+  "why": "An unknown name resolves to an empty text instead of leaving the word alone: a word the reader cannot read is partly guessed where nothing should be."
+ },
+ {
+  "id": "fsvt-name-takers-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "_NAME_TAKERS = (\"read\", \"unset\", \"mapfile\", \"getopts\", \"readarray\")\n",
+  "new": "_NAME_TAKERS = ()\n",
+  "tests": [
+   "tests/hooks/test_fix_shell_variable_targets.py::test_row[m2-readarray]",
+   "tests/hooks/test_fix_shell_variable_targets.py::test_taken_names_clear_an_earlier_literal"
+  ],
+  "why": "A builtin that takes a name no longer erases the literal an earlier assignment gave it: `read`, `readarray`, `mapfile`, `unset` and `getopts` leave stale values in force."
+ },
+ {
+  "id": "fsvt-printf-v-kept",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "    elif program == \"printf\":\n        following = False\n        for word in args:\n            if following:\n                following = False\n                if _IDENTIFIER.fullmatch(word):\n                    taken.append(word)\n            elif word == \"-v\":\n                following = True\n",
+  "new": "",
+  "tests": [
+   "tests/hooks/test_fix_shell_variable_targets.py::test_row[m2-printf-v]",
+   "tests/hooks/test_fix_shell_variable_targets.py::test_the_allow_list_of_known_names"
+  ],
+  "why": "`printf -v` no longer takes its named operand: the name keeps the stale literal an earlier assignment gave it."
+ },
+ {
+  "id": "fsvt-never-threaded",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "    held = _held(seg)\n",
+  "new": "    held = {}\n",
+  "tests": [
+   "tests/hooks/test_fix_shell_variable_targets.py::test_row[m-plugin-name]",
+   "tests/hooks/test_fix_shell_variable_targets.py::test_write_target_through_a_name_is_judged_resolved"
+  ],
+  "why": "The reader drops the names the walk threads: no write target is ever read through a name, and the literal-name rows fall back to the base's silent pass."
+ },
+ {
+  "id": "fsvt-typed-reading-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "    found = list(typed)\n",
+  "new": "    found = []\n",
+  "tests": [
+   "tests/hooks/test_fix_shell_variable_targets.py::test_row[m-option-name]",
+   "tests/hooks/test_fix_shell_variable_targets.py::test_monotone_bound_targets_only_grow"
+  ],
+  "why": "The reading as typed is dropped from the union: a name whose value is an option word reshapes the reading and drops targets the base read, and answers turn from refused to passed."
+ },
+ {
+  "id": "fsvt-pipeline-background-kept",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "            elsewhere = following in (\"|\", \"&\")\n",
+  "new": "            elsewhere = False\n",
+  "tests": [
+   "tests/hooks/test_fix_shell_variable_targets.py::test_row[u-pipeline]",
+   "tests/hooks/test_fix_shell_variable_targets.py::test_last_pipeline_and_background_assignments_are_unknown"
+  ],
+  "why": "A pipeline element's or a background command's assignment is kept in force behind it: the subshell reading is lost (ORCH-746, R4)."
+ },
+ {
+  "id": "fsvt-prefix-in-own-words",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "    handed = dict(state)\n",
+  "new": "    handed = _hand_down(segment, state)\n",
+  "tests": [
+   "tests/hooks/test_fix_shell_variable_targets.py::test_prefix_stays_out_of_its_own_substitutions"
+  ],
+  "why": "The prefix assignment is resolved in its own command's words, which the shell expands before the prefix takes effect: `NAME=/p cp x \"$NAME\"` is judged by /p."
+ },
+ {
+  "id": "fsvt-prefix-hand-to-all-inners",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "        if script or not spans:\n",
+  "new": "        if True:\n",
+  "tests": [
+   "tests/hooks/test_fix_shell_variable_targets.py::test_row[r2-g05]",
+   "tests/hooks/test_fix_shell_variable_targets.py::test_prefix_stays_out_of_its_own_substitutions"
+  ],
+  "why": "The prefix assignment is handed to the `$(...)` spans of its own command's words, which the shell expands before the prefix takes effect (ORCH-746, R6)."
+ },
+ {
+  "id": "fsvt-shc-string-unthreaded",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "    _run(inner, 0, len(segment.inner), handed, ())\n",
+  "new": "    _run(inner, 0, len(segment.inner), ())\n",
+  "tests": [
+   "tests/hooks/test_fix_shell_variable_targets.py::test_row[m-plugin-shc-prefix]",
+   "tests/hooks/test_fix_shell_variable_targets.py::test_command_string_targets_are_threaded",
+   "tests/hooks/test_fix_shell_variable_targets.py::test_inner_walk_carries_the_names_into_a_subshell"
+  ],
+  "why": "What the segment runs inside itself is handed no names at all: the interior write targets of a subshell and of a `sh -c` command string fall back to the silent pass."
+ },
+ {
+  "id": "fsvt-loop-header-kept",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "                if frame[\"name\"]:\n                    held = frame[\"outer\"].get(frame[\"name\"])\n                    if held:\n                        unrun[frame[\"name\"]] = held  # the loop's name keeps what stood\n                    else:\n                        unrun.pop(frame[\"name\"], None)\n                    state[frame[\"name\"]] = ()\n                frame[\"then\"] = unrun\n        function = _function_at(segments, index, end)\n        if function is not None:\n            name, body, after = function\n            level.defined[name] = (level, body, after)\n            index = after\n            continue\n        header = _loop_header(segment, rest)\n        if header is not None:\n            name, once = header\n            frames.append({\n                \"kind\": \"loop\", \"outer\": dict(state), \"left\": [], \"then\": None,\n                \"else\": False, \"piped\": segment.joiner == \"|\",\n                \"maybe\": segment.joiner in (\"&&\", \"||\"), \"name\": name, \"once\": once,\n            })\n            if segment.program.startswith(\"((\"):\n                for match in _ARITHMETIC_TARGET.finditer(segment.program):\n                    state[match.group(1) or match.group(2)] = ()\n            _later_passes(level, index + 1, end, state)\n            if name:\n                state[name] = ()\n",
+  "new": "                if frame[\"name\"]:\n                    held = frame[\"outer\"].get(frame[\"name\"])\n                    if held:\n                        unrun[frame[\"name\"]] = held  # the loop's name keeps what stood\n                    else:\n                        unrun.pop(frame[\"name\"], None)\n                frame[\"then\"] = unrun\n        function = _function_at(segments, index, end)\n        if function is not None:\n            name, body, after = function\n            level.defined[name] = (level, body, after)\n            index = after\n            continue\n        header = _loop_header(segment, rest)\n        if header is not None:\n            name, once = header\n            frames.append({\n                \"kind\": \"loop\", \"outer\": dict(state), \"left\": [], \"then\": None,\n                \"else\": False, \"piped\": segment.joiner == \"|\",\n                \"maybe\": segment.joiner in (\"&&\", \"||\"), \"name\": name, \"once\": once,\n            })\n            if segment.program.startswith(\"((\"):\n                for match in _ARITHMETIC_TARGET.finditer(segment.program):\n                    state[match.group(1) or match.group(2)] = ()\n            _later_passes(level, index + 1, end, state)\n",
+  "tests": [
+   "tests/hooks/test_fix_shell_variable_targets.py::test_row[m2-for-shadow]",
+   "tests/hooks/test_fix_shell_variable_targets.py::test_loop_headers_make_their_own_name_unknown"
+  ],
+  "why": "A `for`/`select` header's own name keeps the literal an earlier assignment gave it inside the body: the loop's body writes through a stale value, and a loop over project files is newly refused (ORCH-746, R5; both clears go \u2014 the header's and the body's)."
+ },
+ {
+  "id": "fsvt-function-body-learned",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "        function = _function_at(segments, index, end)\n",
+  "new": "        function = None\n",
+  "tests": [
+   "tests/hooks/test_fix_shell_variable_targets.py::test_row[m2-function-live]",
+   "tests/hooks/test_fix_shell_variable_targets.py::test_function_definition_bodies_learn_nothing"
+  ],
+  "why": "A function definition's body is learned as if it ran where it stands: a name the body assigns resolves behind it, and the uncalled function's assignment refuses a later write."
+ },
+ {
+  "id": "fsvt-group-first-statement-skipped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "    for name, value in pairs:\n        if name not in frozen:\n            state[name] = _values(value, state, name)\n    return state\n",
+  "new": "    return state\n",
+  "tests": [
+   "tests/hooks/test_fix_shell_variable_targets.py::test_row[m2-group]",
+   "tests/hooks/test_fix_shell_variable_targets.py::test_plain_groups_are_learned_whole"
+  ],
+  "why": "A plain assignment is skipped again \u2014 a brace group's first statement among them: the group's assignment stays unread, and a write through it passes in silence."
+ },
+ {
+  "id": "fsvt-empty-value-kept",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "    if not value or value.startswith(\"~\"):\n        return ()  # an empty or an array value; a tilde the shell would expand\n",
+  "new": "    if value.startswith(\"~\"):\n        return ()\n",
+  "tests": [
+   "tests/hooks/test_fix_shell_variable_targets.py::test_the_allow_list_of_known_names"
+  ],
+  "why": "An array value, truncated by the parse to an empty text, is read as the empty name: `\"$DIRS/log\"` is judged /log, a path the shell does not write."
+ },
+ {
+  "id": "fsvt-declare-options-kept",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "        mutating = program in (\"declare\", \"typeset\", \"local\") and _mutating_options(segment.args)\n",
+  "new": "        mutating = False\n",
+  "tests": [
+   "tests/hooks/test_fix_shell_variable_targets.py::test_row[m2-nameref]",
+   "tests/hooks/test_fix_shell_variable_targets.py::test_the_allow_list_of_known_names"
+  ],
+  "why": "A declare-family call with a value-changing option keeps the literal reading: a nameref is read as its aliased name, an arithmetic declare as its unevaluated text."
+ },
+ {
+  "id": "fsvt-conditional-kept",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "                maybe = (segment.joiner in (\"&&\", \"||\", \"|\") or level.esac[index]\n                         or _DOUBT in state)\n",
+  "new": "                maybe = (segment.joiner in (\"|\",) or level.esac[index]\n                         or _DOUBT in state)\n",
+  "tests": [
+   "tests/hooks/test_fix_shell_variable_targets.py::test_row[m2-or-conditional]",
+   "tests/hooks/test_fix_shell_variable_targets.py::test_the_allow_list_of_known_names"
+  ],
+  "why": "An assignment behind `&&`/`||` replaces instead of adding its literal: the doubt of R1 is lost, and a value the shell may not hold refuses in its stead."
+ },
+ {
+  "id": "fsvt-source-wipe-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "                if maybe:\n                    state = _join(before, _effect(level, segment, program, dict(state),\n                                                  calls, shadowed, inherited))\n",
+  "new": "                if maybe:\n                    state = _effect(level, segment, program, dict(state), calls, shadowed)\n",
+  "tests": [
+   "tests/hooks/test_fix_shell_variable_targets.py::test_readings_of_the_three_kinds"
+  ],
+  "why": "What stood is dropped behind a may-be: the union with the state before the segment is lost, so a literal still in force (a `source`'s or an evaluation's own keep) goes missing."
+ },
+ {
+  "id": "fsvt-call-wipe-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "    return _run(home, body, after, state, calls + (name,), handed_down, opens)\n",
+  "new": "    return state\n",
+  "tests": [
+   "tests/hooks/test_fix_shell_variable_targets.py::test_row[m2-call-reassigns]",
+   "tests/hooks/test_fix_shell_variable_targets.py::test_the_allow_list_of_known_names"
+  ],
+  "why": "A function's body is not walked at its call: the literal the body gives the name is missing, and a stale value stands (ORCH-746, R3)."
+ },
+ {
+  "id": "fsvt-expansion-assignment-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "    for name, default in _assigning_expansions(segment):\n        if name not in frozen:  # it assigns only a name that is unset: what stood may stand, the default may too\n            state[name] = _unite(state.get(name, ()), _values(default, state, name))\n",
+  "new": "    for name, default in _assigning_expansions(segment):\n        if name not in frozen:\n            pass\n",
+  "tests": [
+   "tests/hooks/test_fix_shell_variable_targets.py::test_the_allow_list_of_known_names"
+  ],
+  "why": "An assigning `${N=...}`/`${N:=...}` no longer adds its default: a value the expansion may have set is missing from the reading (ORCH-746, R3)."
+ },
+ {
+  "id": "fsvt-r2-if-branch-states-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "                if closer == \"fi\":\n                    exits = [*frame[\"left\"], state]\n",
+  "new": "                if closer == \"fi\":\n                    exits = [dict(frame[\"then\"] or frame[\"outer\"])]\n",
+  "tests": [
+   "tests/hooks/test_fix_shell_variable_targets.py::test_row[r2-b13]"
+  ],
+  "why": "The ends of an if's branches are not united at `fi`: only the state where the if-condition stood is kept, and the branch's own literals go missing (ORCH-746, R3)."
+ },
+ {
+  "id": "fsvt-r2-loop-body-state-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "                unrun = dict(state)  # the state where the body never runs\n",
+  "new": "                unrun = {}\n",
+  "tests": [
+   "tests/hooks/test_fix_shell_variable_targets.py::test_row[r2-c17]"
+  ],
+  "why": "The state before a loop's body is dropped: a body that never runs loses the walled literal that stood, and the write passes (ORCH-746, R3)."
+ },
+ {
+  "id": "fsvt-r2-subshell-copy-leaks",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "    handed = dict(state)\n",
+  "new": "    handed = state\n",
+  "tests": [
+   "tests/hooks/test_fix_shell_variable_targets.py::test_readings_of_the_three_kinds"
+  ],
+  "why": "What a segment runs inside itself is walked on the level's own state instead of a copy: a subshell's assignments leak back behind the segment (ORCH-746, R4)."
+ },
+ {
+  "id": "fsvt-r2-next-pass-unread",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "            _later_passes(level, index + 1, end, state)\n            if name:\n",
+  "new": "            if name:\n",
+  "tests": [
+   "tests/hooks/test_fix_shell_variable_targets.py::test_row[r2-n09]"
+  ],
+  "why": "The next pass is not read: a literal the body gives the name behind the use is missing, and the write through it passes (ORCH-746, R3)."
+ },
+ {
+  "id": "fsvt-r2-case-arm-replaces",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "                maybe = (segment.joiner in (\"&&\", \"||\", \"|\") or level.esac[index]\n                         or _DOUBT in state)\n",
+  "new": "                maybe = (segment.joiner in (\"&&\", \"||\", \"|\")\n                         or _DOUBT in state)\n",
+  "tests": [
+   "tests/hooks/test_fix_shell_variable_targets.py::test_row[r2-c15]"
+  ],
+  "why": "A case arm's assignments replace instead of adding: the earlier walled literal, which may still be in force, is lost (ORCH-746, R3)."
+ },
+ {
+  "id": "fsvt-r2-return-state-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "            elif program == \"return\" and calls:\n                returned.append(dict(state))\n",
+  "new": "            elif program == \"return\" and calls:\n                pass\n",
+  "tests": [
+   "tests/hooks/test_fix_shell_variable_targets.py::test_row[r2-n12]"
+  ],
+  "why": "A return's state is dropped: the caller is read without the values in force where the body returned (ORCH-746, R3)."
+ },
+ {
+  "id": "fsvt-r2-local-reaches-the-caller",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "        if shadowed is not None and program in (\"declare\", \"typeset\", \"local\") and \"g\" not in options:\n",
+  "new": "        if shadowed is not None and False and program in (\"declare\", \"typeset\", \"local\") and \"g\" not in options:\n",
+  "tests": [
+   "tests/hooks/test_fix_shell_variable_targets.py::test_readings_of_the_three_kinds"
+  ],
+  "why": "A local declaration reaches the caller: a name the body made its own leaks the body's literals to the level that called (ORCH-746, R3)."
+ },
+ {
+  "id": "fsvt-r2-readonly-replaced",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "        if program == \"readonly\" or \"r\" in options:\n",
+  "new": "        if False:\n",
+  "tests": [
+   "tests/hooks/test_fix_shell_variable_targets.py::test_row[r2-n01]",
+   "tests/hooks/test_fix_shell_variable_targets.py::test_row[r2-n02]",
+   "tests/hooks/test_fix_shell_variable_targets.py::test_row[r2-n03]"
+  ],
+  "why": "A readonly name is no longer frozen: the failed assignment's value is read as in force where bash keeps the old one standing (ORCH-746, R3)."
+ },
+ {
+  "id": "fsvt-r2-shadowed-builtin-read",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "    if program in level.defined:\n        return _called(level, program, state, calls, shadowed, inherited)\n",
+  "new": "    if False:\n        return _called(level, program, state, calls)\n",
+  "tests": [
+   "tests/hooks/test_fix_shell_variable_targets.py::test_row[r2-n05]"
+  ],
+  "why": "A builtin's name the command gave to a function of its own is read as the builtin: the function's body is not walked where its call stands (ORCH-746, R3)."
+ },
+ {
+  "id": "fsvt-r2-append-unread",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "    appended = _APPENDING.fullmatch(segment.program or \"\") if not segment.args else None\n    if appended and appended.group(1) not in frozen:\n",
+  "new": "    appended = None\n    if appended and appended.group(1) not in frozen:\n",
+  "tests": [
+   "tests/hooks/test_fix_shell_variable_targets.py::test_row[r2-n07]"
+  ],
+  "why": "An appending assignment is not read: the name keeps only what stood before, and the appended value goes missing from the reading (ORCH-746, R2)."
+ },
+ {
+  "id": "fsvt-r2-for-empty-list-replaces",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "    once = any(word and \"$\" not in word and \"`\" not in word for word in words)\n",
+  "new": "    once = True\n",
+  "tests": [
+   "tests/hooks/test_fix_shell_variable_targets.py::test_row[r2-n14]"
+  ],
+  "why": "A for whose list may be empty is read as one that surely runs once: the loop's own name is dropped where the shell may keep it (ORCH-746, R3)."
+ },
+ {
+  "id": "fsvt-r2-let-branch-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "    elif program == \"let\" or program.startswith(\"((\"):\n",
+  "new": "    elif program.startswith(\"((\"):\n",
+  "tests": [
+   "tests/hooks/test_fix_shell_variable_targets.py::test_the_allow_list_of_known_names"
+  ],
+  "why": "A `let` no longer takes the names it assigns: an arithmetic value is read as the literal text (C1-2)."
+ },
+ {
+  "id": "fsvt-r2-declare-bare-names-kept",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "    elif program in (\"declare\", \"typeset\") and _nameref_options(args):\n",
+  "new": "    elif program in _VALUE_SETTERS and _mutating_options(args):\n",
+  "tests": [
+   "tests/hooks/test_fix_shell_variable_targets.py::test_the_allow_list_of_known_names"
+  ],
+  "why": "The bare names of a declare-family call are taken again, though bash keeps their value across every option but a nameref (C1-2)."
+ },
+ {
+  "id": "fsvt-r2-mv-sources-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "            if program == \"mv\":\n                _add(found, source, where)\n",
+  "new": "            if False:\n                _add(found, source, where)\n",
+  "tests": [
+   "tests/hooks/test_fix_shell_variable_targets.py::test_row[r2-m01]",
+   "tests/hooks/test_fix_shell_variable_targets.py::test_row[m-option-name]"
+  ],
+  "why": "A move with a target directory no longer reads its sources: the move removes them, and the gate file is moved away past the walls (C1-3, R8)."
+ },
+ {
+  "id": "fsvt-r2-reserved-words-kept",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "        if first not in _HEAD_WORDS:\n            break\n",
+  "new": "        if first not in _HEAD_WORDS or first in (\"then\", \"else\", \"elif\", \"do\", \"time\"):\n            break\n",
+  "tests": [
+   "tests/hooks/test_fix_shell_variable_targets.py::test_row[r2-b09c]",
+   "tests/hooks/test_fix_shell_variable_targets.py::test_loop_headers_make_their_own_name_unknown"
+  ],
+  "why": "The reserved words the parse keeps before a loop header are no longer stripped: a `for` behind `then`/`else`/`do`/`time` keeps the earlier literal, and the loop over project files is newly refused (ORCH-616, R5)."
+ },
+ {
+  "id": "fsvt-r2-select-branch-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "    if segment.program == \"select\" and rest.startswith(\"select\"):\n",
+  "new": "    if False and segment.program == \"select\" and rest.startswith(\"select\"):\n",
+  "tests": [
+   "tests/hooks/test_fix_shell_variable_targets.py::test_loop_headers_make_their_own_name_unknown"
+  ],
+  "why": "A `select` header's own name is not taken: the name keeps the literal an earlier assignment gave it inside the body (ORCH-616, R5)."
+ },
+ {
+  "id": "fsvt-r2-closing-depth-uncounted",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "        depth += words.count(\"{\")\n",
+  "new": "        depth += 0\n",
+  "tests": [
+   "tests/hooks/test_fix_shell_variable_targets.py::test_row[r2-g04]",
+   "tests/hooks/test_fix_shell_variable_targets.py::test_function_definition_bodies_learn_nothing"
+  ],
+  "why": "A nested group's depth is not counted: a function's body ends at the first `}` and its later assignments land on the level (ORCH-616, R3)."
+ },
+ {
+  "id": "fsvt-r2-span-check-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "        spans = any(\"$(\" in word or \"`\" in word for word in segment.args)\n",
+  "new": "        spans = False\n",
+  "tests": [
+   "tests/hooks/test_fix_shell_variable_targets.py::test_row[r2-g05]",
+   "tests/hooks/test_fix_shell_variable_targets.py::test_prefix_stays_out_of_its_own_substitutions"
+  ],
+  "why": "The substitution span check is dropped: the prefix is handed into the `$(...)` spans of the segment's own words, which the shell expands before the prefix takes effect (ORCH-616, R6)."
+ },
+ {
+  "id": "fsvt-r2-2-cap-restored",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "            elif before != values:\n                joined[name] = _unite(before, values)\n",
+  "new": "            elif before != values:\n                joined[name] = tuple(dict.fromkeys(before + values))[:_MAX_VALUES]\n",
+  "tests": [
+   "tests/hooks/test_fix_shell_variable_targets.py::test_the_bounds_of_the_reading"
+  ],
+  "why": "A name's literals are cut at sixteen again: a walled literal behind sixteen conditionals is dropped and the write passes (ORCH-746)."
+ },
+ {
+  "id": "fsvt-r2-2-close-join-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "                    elif frame[\"piped\"] or frame[\"maybe\"]:\n                        state = _join(frame[\"outer\"], state)\n",
+  "new": "                    elif False:\n                        state = _join(frame[\"outer\"], state)\n",
+  "tests": [
+   "tests/hooks/test_fix_shell_variable_targets.py::test_row[r2-c1]",
+   "tests/hooks/test_fix_shell_variable_targets.py::test_the_conditions_of_the_walk_hold_their_refusals"
+  ],
+  "why": "The closer of a group or loop that ran behind `&&`/`||`/a pipe no longer unites with what stood: the conditional's literal replaces the walled one (r2-C1-1)."
+ },
+ {
+  "id": "fsvt-r2-2-doubt-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "                maybe = (segment.joiner in (\"&&\", \"||\", \"|\") or level.esac[index]\n                         or _DOUBT in state)\n",
+  "new": "                maybe = (segment.joiner in (\"&&\", \"||\", \"|\") or level.esac[index])\n",
+  "tests": [
+   "tests/hooks/test_fix_shell_variable_targets.py::test_row[r2-c2]",
+   "tests/hooks/test_fix_shell_variable_targets.py::test_the_conditions_of_the_walk_hold_their_refusals"
+  ],
+  "why": "A segment behind a failed readonly assignment is read as sure: what follows the failed line replaces the walled literal that may still stand (r2-C1-1)."
+ },
+ {
+  "id": "fsvt-r2-2-esac-marker-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "                    for position in range(index + 1):\n                        esac[position] = True\n",
+  "new": "                    pass\n",
+  "tests": [
+   "tests/hooks/test_fix_shell_variable_targets.py::test_row[r2-c3]",
+   "tests/hooks/test_fix_shell_variable_targets.py::test_the_conditions_of_the_walk_hold_their_refusals"
+  ],
+  "why": "A construct the parse cut (a case inside a group) no longer marks the level undecided: the assignment after the stray closer replaces (r2-C1-1)."
+ },
+ {
+  "id": "fsvt-r2-2-call-bound-passes",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "    if name in calls or len(calls) >= _MAX_CALLS:\n        for position in range(body, after):\n            for assigned, values in _given(home.segments[position], state, home.defined):\n                state[assigned] = _unite(state.get(assigned, ()), values)\n        return state\n",
+  "new": "    if name in calls or len(calls) >= _MAX_CALLS:\n        return state\n",
+  "tests": [
+   "tests/hooks/test_fix_shell_variable_targets.py::test_row[r2-c4]",
+   "tests/hooks/test_fix_shell_variable_targets.py::test_the_bounds_of_the_reading",
+   "tests/hooks/test_fix_shell_variable_targets.py::test_the_conditions_of_the_walk_hold_their_refusals"
+  ],
+  "why": "Past the bound of calls followed the body's literals are no longer added: the deepest call's walled literal goes missing (r2-C1-1, R10)."
+ },
+ {
+  "id": "fsvt-r2-2-while-next-pass-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "        elif set(words) & {\"while\", \"until\"}:\n            _later_passes(level, index + 1, end, state)\n",
+  "new": "        elif set(words) & {\"while\", \"until\"}:\n            pass\n",
+  "tests": [
+   "tests/hooks/test_fix_shell_variable_targets.py::test_row[r2-c5]",
+   "tests/hooks/test_fix_shell_variable_targets.py::test_the_conditions_of_the_walk_hold_their_refusals"
+  ],
+  "why": "A while's next pass is not read: what the body assigns behind the use is lost and the write of the second pass passes (r2-C1-1)."
+ },
+ {
+  "id": "fsvt-r2-2-pipe-joiner-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "                maybe = (segment.joiner in (\"&&\", \"||\", \"|\") or level.esac[index]\n                         or _DOUBT in state)\n",
+  "new": "                maybe = (segment.joiner in (\"&&\", \"||\") or level.esac[index]\n                         or _DOUBT in state)\n",
+  "tests": [
+   "tests/hooks/test_fix_shell_variable_targets.py::test_row[r2-c6]",
+   "tests/hooks/test_fix_shell_variable_targets.py::test_the_conditions_of_the_walk_hold_their_refusals"
+  ],
+  "why": "The last element of a pipeline is read as sure (lastpipe dropped): the assignment after the pipe replaces the walled literal (r2-C1-1, R3)."
+ },
+ {
+  "id": "fsvt-r2-2-break-state-unrecorded",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "                        frame[\"left\"].append(dict(state))\n",
+  "new": "                        pass\n",
+  "tests": [
+   "tests/hooks/test_fix_shell_variable_targets.py::test_row[r2-c7]",
+   "tests/hooks/test_fix_shell_variable_targets.py::test_the_conditions_of_the_walk_hold_their_refusals"
+  ],
+  "why": "The state at a `break`/`continue` is not united at `done`: the appending assignment before the break loses its literal (r2-C1-1)."
+ },
+ {
+  "id": "fsvt-r2-2-heredoc-script-untaken",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "        if script or not spans:\n",
+  "new": "        if not spans:\n",
+  "tests": [
+   "tests/hooks/test_fix_shell_variable_targets.py::test_row[r2-h2]",
+   "tests/hooks/test_fix_shell_variable_targets.py::test_a_heredoc_script_keeps_its_prefix"
+  ],
+  "why": "A here-document script is handed down only when the segment's words hold no substitution: the `bash -s \"$(date)\" <<'EOF'` form loses the prefix (ORCH-616, R6)."
+ },
+ {
+  "id": "fsvt-r2-2-unset-reveal-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "                if name in inherited:\n                    # `unset` of a name an enclosing call declared local: what\n                    # the name held outside that declaration shows (C1-2)\n                    state[name] = inherited[name]\n                    continue\n",
+  "new": "                if False:\n                    state[name] = inherited[name]\n                    continue\n",
+  "tests": [
+   "tests/hooks/test_fix_shell_variable_targets.py::test_unset_of_an_enclosing_local_reveals_and_local_at_the_level"
+  ],
+  "why": "An `unset` of a name an enclosing call declared local reveals nothing: the outer literal stays hidden and the walled write passes (C1-2)."
+ },
+ {
+  "id": "fsvt-r2-2-level-local-replaces",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "            if level_local:\n",
+  "new": "            if False:\n",
+  "tests": [
+   "tests/hooks/test_fix_shell_variable_targets.py::test_unset_of_an_enclosing_local_reveals_and_local_at_the_level"
+  ],
+  "why": "`local` at the level replaces what stood, though bash fails the statement and the name keeps its value (C1-2, R7)."
+ },
+ {
+  "id": "fsvt-r2-2-function-brace-uncounted",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "            if segment.program == \"function\" and \"{\" in segment.args[1:2]:\n                open_kinds.append(\"{\")  # a `function NAME {` header carries its own brace\n",
+  "new": "            if False:\n                open_kinds.append(\"{\")\n",
+  "tests": [
+   "tests/hooks/test_fix_shell_variable_targets.py::test_a_function_definition_hides_no_earlier_assignment",
+   "tests/hooks/test_fix_shell_variable_targets.py::test_row[r2-fn1]"
+  ],
+  "why": "The brace a `function NAME {` header carries is not counted as the body's opener: the body's `}` is a closer without one and every earlier assignment of the level turns into a maybe (r2-C1-2)."
+ },
+ {
+  "id": "fsvt-r3-made-bound-off",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "        if made < _MAX_READINGS - 1:",
+  "new": "        if True:",
+  "tests": [
+   "tests/hooks/test_fix_shell_variable_targets.py::test_the_non_own_literals_are_bounded_by_the_readings",
+   "tests/hooks/test_fix_shell_variable_targets.py::test_the_counts_of_made_literals_across_assignments"
+  ],
+  "why": "The bound of the made literals is off: twenty conditionals make a million literals and the reader runs past its one second (S2). Re-anchored to the fit's made bound, where the made bound of a united state lives: a union hands both sides to _fit as one set, the flat fit (r7)."
+ },
+ {
+  "id": "fsvt-r3-typed-capped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "        if pair[1] == \"t\":\n            out.append(pair)\n            continue",
+  "new": "        if pair[1] == \"t\":\n            if len(out) < _MAX_VALUES:\n                out.append(pair)\n            continue",
+  "tests": [
+   "tests/hooks/test_fix_shell_variable_targets.py::test_the_bounds_of_the_reading",
+   "tests/hooks/test_fix_shell_variable_targets.py::test_removed_cuts_hold_the_seventeenth_typed_literal"
+  ],
+  "why": "The union drops typed literals too: the seventeenth typed literal vanishes and the walled write passes (S2). Re-anchored to the fit's typed branch, where the union's typed literals pass whole under the flat fit (r7)."
+ },
+ {
+  "id": "fsvt-r3-append-unbounded",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "    if sum(1 for _text, kind in heads if kind == \"\") >= _MAX_VALUES:\n        joined = _cross([text for text, _kind in heads], [tails[0][0]])\n    else:\n        joined = _cross([text for text, _kind in heads],\n                        [text for text, _kind in tails])",
+  "new": "    joined = [head + tail for head, _one in heads\n              for tail, _other in tails]",
+  "tests": [
+   "tests/hooks/test_fix_shell_variable_targets.py::test_the_append_and_the_cross_hold_the_first_sixteen_made",
+   "tests/hooks/test_fix_shell_variable_targets.py::test_made_literals_are_bounded_and_typed_never_dropped"
+  ],
+  "why": "The append's product is unbounded again: `X+=/t` on a name of seventeen typed literals holds all seventeen made ones (ORCH-746, S2)."
+ },
+ {
+  "id": "fsvt-r3-values-unbounded",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "    kind = \"\" if own_head else \"m\"",
+  "new": "    kind = \"m\"",
+  "tests": [
+   "tests/hooks/test_fix_shell_variable_targets.py::test_the_append_and_the_cross_hold_the_first_sixteen_made",
+   "tests/hooks/test_fix_shell_variable_targets.py::test_the_braced_own_growth_is_bounded_with_the_dollar_one"
+  ],
+  "why": "Every made literal is treated as the name's own growth and cut at sixteen: a cross of other names' literals past the sixteenth is dropped, where (T2 way (A)) keeps it like a typed one."
+ },
+ {
+  "id": "fsvt-r3-cross-outs0",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "    crossed = [joined for one in held\n               for joined in (_joined(outs[0], one),) if joined is not None]\n    crossed += [joined for out in outs[1:]\n                for joined in (_joined(out, held[0]),) if joined is not None]",
+  "new": "    crossed = [joined for one in held\n               for joined in (_joined(outs[0], one),) if joined is not None]",
+  "tests": [
+   "tests/hooks/test_fix_shell_variable_targets.py::test_the_append_and_the_cross_hold_the_first_sixteen_made"
+  ],
+  "why": "The bounded cross keeps only the first value's literals: /d1/w0 goes missing and a walled path built through it is not read (ORCH-746)."
+ },
+ {
+  "id": "fsvt-r3-cross-unbounded",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "    if len(outs) * len(held) <= _MAX_VALUES:\n        return [joined for out in outs for one in held\n                for joined in (_joined(out, one),) if joined is not None]",
+  "new": "    return [joined for out in outs for one in held\n            for joined in (_joined(out, one),) if joined is not None]",
+  "tests": [
+   "tests/hooks/test_fix_shell_variable_targets.py::test_the_append_and_the_cross_hold_the_first_sixteen_made"
+  ],
+  "why": "The cross always makes the whole product: the bound is taken off and the exact-sixteen reading is lost (ORCH-746, S2)."
+ },
+ {
+  "id": "fsvt-r3-cross-old-cut",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "        outs = _cross(outs, texts)",
+  "new": "        outs = _cross(outs, texts)[:_MAX_VALUES]",
+  "tests": [
+   "tests/hooks/test_fix_shell_variable_targets.py::test_the_append_and_the_cross_hold_the_first_sixteen_made"
+  ],
+  "why": "The old cut of _values is restored: the product is cut row by row and /d14/w0 of the seventeen-by-two cross is not read (ORCH-746)."
+ },
+ {
+  "id": "fsvt-r3-next-pass-capped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "                state[name] = _unite(state.get(name, ()), values)\n",
+  "new": "                state[name] = tuple(dict.fromkeys(state.get(name, ()) + values))[:_MAX_VALUES]\n",
+  "tests": [
+   "tests/hooks/test_fix_shell_variable_targets.py::test_removed_cuts_hold_the_seventeenth_typed_literal"
+  ],
+  "why": "The cut is back where a loop's next pass adds: the seventeenth typed literal behind the use is dropped (ORCH-746, S2)."
+ },
+ {
+  "id": "fsvt-r3-call-bound-capped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "                state[assigned] = _unite(state.get(assigned, ()), values)\n",
+  "new": "                state[assigned] = tuple(dict.fromkeys(state.get(assigned, ()) + values))[:_MAX_VALUES]\n",
+  "tests": [
+   "tests/hooks/test_fix_shell_variable_targets.py::test_removed_cuts_hold_the_seventeenth_typed_literal"
+  ],
+  "why": "The cut is back on the bound branch's adds: the seventeenth typed literal of the deepest body is dropped (ORCH-746, S2)."
+ },
+ {
+  "id": "fsvt-r3-default-capped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "            state[name] = _unite(state.get(name, ()), _values(default, state, name))\n",
+  "new": "            state[name] = tuple(dict.fromkeys(\n                state.get(name, ()) + _values(default, state, name)))[:_MAX_VALUES]\n",
+  "tests": [
+   "tests/hooks/test_fix_shell_variable_targets.py::test_removed_cuts_hold_the_seventeenth_typed_literal"
+  ],
+  "why": "The cut is back on the assigning expansion's default: the seventeenth typed literal is dropped at the use (ORCH-746, S2)."
+ },
+ {
+  "id": "fsvt-r3-restore-capped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "            state[name] = _unite(outside, state.get(name, ()))\n",
+  "new": "            state[name] = tuple(dict.fromkeys(outside + state.get(name, ()))[:_MAX_VALUES])\n",
+  "tests": [
+   "tests/hooks/test_fix_shell_variable_targets.py::test_removed_cuts_hold_the_seventeenth_typed_literal"
+  ],
+  "why": "The cut is back on the shadowed restore: the seventeenth typed literal is dropped when the local ends (ORCH-746, S2)."
+ },
+ {
+  "id": "fsvt-r3-header-opens-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "    opens = []\n    for word in args[2:]:\n",
+  "new": "    return []\n    opens = []\n    for word in args[2:]:\n",
+  "tests": [
+   "tests/hooks/test_fix_shell_variable_targets.py::test_a_function_headers_first_statement_opens_its_construct",
+   "tests/hooks/test_fix_shell_variable_targets.py::test_row[r3-fn-if]",
+   "tests/hooks/test_fix_shell_variable_targets.py::test_row[r3-fn-state]",
+   "tests/hooks/test_fix_shell_variable_targets.py::test_row[r3-fn-state-ws]",
+   "tests/hooks/test_fix_shell_variable_targets.py::test_row[r3-fn-state-ws-i]",
+   "tests/hooks/test_fix_shell_variable_targets.py::test_row[r3-fn-state-ws-t]"
+  ],
+  "why": "The helper's head words are dropped: a `function NAME {` body's folded first statement opens nothing and the level's earlier assignments turn into maybes (S3)."
+ },
+ {
+  "id": "fsvt-r3-called-frames-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "    opens = ()\n    header = home.segments[body - 1] if body else None\n    if header is not None and header.program == \"function\":\n        opens = tuple(_header_opens(header.args))\n",
+  "new": "    opens = ()\n",
+  "tests": [
+   "tests/hooks/test_fix_shell_variable_targets.py::test_a_called_function_body_opens_the_folded_constructs",
+   "tests/hooks/test_fix_shell_variable_targets.py::test_row[r3-called-if]",
+   "tests/hooks/test_fix_shell_variable_targets.py::test_row[r3-called-while]",
+   "tests/hooks/test_fix_shell_variable_targets.py::test_row[r3-called-for]"
+  ],
+  "why": "The called body is walked without the folded first statement's constructs: its branch or body replaces instead of adding, and the walled literal goes missing (the launch's frames ruling)."
+ },
+ {
+  "id": "fsvt-r3-loopcall-adds-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "            for name, values in (*_given(segment, state, level.defined, appends=False),\n                                 *_body_adds(level, segment, state)):\n",
+  "new": "            for name, values in _given(segment, state, level.defined, appends=False):\n",
+  "tests": [
+   "tests/hooks/test_fix_shell_variable_targets.py::test_a_function_called_in_a_loops_body_adds_behind_the_use",
+   "tests/hooks/test_fix_shell_variable_targets.py::test_row[r3-loopcall-before]",
+   "tests/hooks/test_fix_shell_variable_targets.py::test_row[r3-whilecall]",
+   "tests/hooks/test_fix_shell_variable_targets.py::test_row[r3-loopcall-nested]"
+  ],
+  "why": "The call is dropped from a loop's next pass: a function called behind the use adds nothing and the walled literal is not in force on the second pass (ORCH-819, S4)."
+ },
+ {
+  "id": "fsvt-r3-c1-1-spare-count",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "    if segment.opaque and not segment.program and not segment.assignments and \" \" in rest:\n",
+  "new": "    if False:\n",
+  "tests": [
+   "tests/hooks/test_fix_shell_variable_targets.py::test_a_function_headers_first_statement_opens_its_construct"
+  ],
+  "why": "The spare count of a subshell's own balanced head words is off: an interior's `while`/`done` is read as the level's and the level's earlier assignment turns into a maybe (r2-C1-1)."
+ },
+ {
+  "id": "fsvt-r3-c1-1-elif-outer",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "                state = dict(frame[\"then\"] if frame[\"then\"] is not None else frame[\"outer\"])\n",
+  "new": "                state = dict(frame[\"outer\"])\n",
+  "tests": [
+   "tests/hooks/test_fix_shell_variable_targets.py::test_the_walks_lesser_conditions_hold_their_readings"
+  ],
+  "why": "The state at `elif`/`else` is taken from the frame's outer state instead of the then-state: a literal the condition assigned is not in force in the arm (r2-C1-1)."
+ },
+ {
+  "id": "fsvt-r3-c1-1-closing-step",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "        if position == index and segment.program == \"function\":\n            depth += 1\n",
+  "new": "        if False:\n            depth += 1\n",
+  "tests": [
+   "tests/hooks/test_fix_shell_variable_targets.py::test_a_function_headers_first_statement_opens_its_construct"
+  ],
+  "why": "The function step of _closing's depth is off: a `function NAME {` body's end is found at an inner `}` and a never-called body's assignments leak to the level (r2-C1-1)."
+ },
+ {
+  "id": "fsvt-r3-nameref-sign-gone",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "    minus, _plus = _sign_letters(args)\n    return \"n\" in minus\n",
+  "new": "    minus, plus = _sign_letters(args)\n    return \"n\" in minus or \"n\" in plus\n",
+  "tests": [
+   "tests/hooks/test_fix_shell_variable_targets.py::test_the_open_list_of_the_write_reader",
+   "tests/hooks/test_fix_shell_variable_targets.py::test_row[r3-c12a]"
+  ],
+  "why": "`declare +n X` is read as a nameref again: the bare name is taken and the value the command holds is lost (S6)."
+ },
+ {
+  "id": "fsvt-r3-unset-f-takes",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "        names = _unset_variable_names(args, namerefs) if program == \"unset\" else args\n",
+  "new": "        names = args\n",
+  "tests": [
+   "tests/hooks/test_fix_shell_variable_targets.py::test_the_open_list_of_the_write_reader",
+   "tests/hooks/test_fix_shell_variable_targets.py::test_row[r3-c12b]"
+  ],
+  "why": "`unset -f` takes the variable again: the value the command holds is erased from the reading though bash keeps it (S6)."
+ },
+ {
+  "id": "fsvt-r3-unset-reveal-handdown",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "    handed_down = dict(inherited or {})\n",
+  "new": "    handed_down = {}\n",
+  "tests": [
+   "tests/hooks/test_fix_shell_variable_targets.py::test_unset_of_an_enclosing_local_reveals_and_local_at_the_level"
+  ],
+  "why": "The chain of the enclosing calls' local declarations is not handed down: an `unset` in the innermost call reveals nothing (fix-shell-variable-targets-r2-C2-1)."
+ },
+ {
+  "id": "fsvt-r3-unset-reveal-shadowed",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "            if program == \"unset\" and inherited and not (shadowed and name in shadowed):\n",
+  "new": "            if program == \"unset\" and inherited:\n",
+  "tests": [
+   "tests/hooks/test_fix_shell_variable_targets.py::test_unset_of_an_enclosing_local_reveals_and_local_at_the_level"
+  ],
+  "why": "The unset of the call's own local reaches into the enclosing shadows: the function's own unset reveals a value bash does not show (fix-shell-variable-targets-r2-C2-1)."
+ },
+ {
+  "id": "fsvt-r3-body-adds-path",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "            yield from _body_adds(home, inner, state, path + (program,), seen)\n",
+  "new": "            yield from _body_adds(home, inner, state, path, seen)\n",
+  "tests": [
+   "tests/hooks/test_fix_shell_variable_targets.py::test_a_function_called_in_a_loops_body_adds_behind_the_use"
+  ],
+  "why": "The walk no longer carries the call path, so no name is ever seen already on the way: a self-calling function recurses until the interpreter's stack turns, thread_names returns the command as given, and the literal the self-call's body gives is never in force (ORCH-819)."
+ },
+ {
+  "id": "fsvt-r3-body-adds-breadth",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "        inner_key = (inner_program, _MAX_CALLS - len(path) - 1)\n        if not beyond and inner_key not in seen:\n",
+  "new": "        inner_key = (inner_program, _MAX_CALLS - len(path) - 1)\n        if not beyond and len(seen) < _MAX_CALLS:\n",
+  "tests": [
+   "tests/hooks/test_fix_shell_variable_targets.py::test_a_function_called_in_a_loops_body_adds_behind_the_use",
+   "tests/hooks/test_fix_shell_variable_targets.py::test_row[r3-calldepth]",
+   "tests/hooks/test_fix_shell_variable_targets.py::test_row[r3-callwidth]"
+  ],
+  "why": "The descent is gated by the count of every function entered instead of the depth of the call path: a fourth helper entered shuts the walk and the body after it gives nothing, where (R10) says past the bound the body's own literals are still added (ORCH-819)."
+ },
+ {
+  "id": "fsvt-r3-header-until-select",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "        elif word in (\"while\", \"until\", \"for\", \"select\"):\n",
+  "new": "        elif word in (\"while\", \"for\"):\n",
+  "tests": [
+   "tests/hooks/test_fix_shell_variable_targets.py::test_a_function_headers_loop_words_reach_until_and_select"
+  ],
+  "why": "`until` and `select` no longer open a loop from a `function NAME {` header's folded first statement: a closer is left without an opener and the plain assignment before the definition turns into a maybe (S3)."
+ },
+ {
+  "id": "fsvt-r3-header-prefix-break",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "        elif word in (\"!\", \"time\"):  # prefixes that open nothing\n            continue\n",
+  "new": "        elif word in (\"!\", \"time\"):  # prefixes that open nothing\n            break\n",
+  "tests": [
+   "tests/hooks/test_fix_shell_variable_targets.py::test_a_function_headers_prefix_words_step_over"
+  ],
+  "why": "The `!`/`time` prefix step ends the scan instead of stepping over it: the construct behind the prefix is not read and the plain assignment before the definition turns into a maybe (S3)."
+ },
+ {
+  "id": "fsvt-r3-plus-letters-mutate",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "    minus, _plus = _sign_letters(args)\n    return minus - _MARKER_OPTIONS\n",
+  "new": "    minus, plus = _sign_letters(args)\n    return (minus | plus) - _MARKER_OPTIONS\n",
+  "tests": [
+   "tests/hooks/test_fix_shell_variable_targets.py::test_the_open_list_of_the_write_reader",
+   "tests/hooks/test_fix_shell_variable_targets.py::test_row[r3-c12-plusn]",
+   "tests/hooks/test_fix_shell_variable_targets.py::test_row[r3-c12-plusi]"
+  ],
+  "why": "A plus letter is counted as changing how the value is read: `declare +n X=<value>` and `declare +i X=<value>` leave the name with no literal though bash assigns the value as typed (S6)."
+ },
+ {
+  "id": "fsvt-r3-unset-n-plain",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "    if \"n\" in minus:\n        # -n, with or without -v, in any order, joined or apart: a name that\n        # is no nameref keeps what stood (bash 5.2.21 on scratch names, T4)\n        return [name for name in names if name in namerefs]\n    return names\n",
+  "new": "    return names\n",
+  "tests": [
+   "tests/hooks/test_fix_shell_variable_targets.py::test_the_open_list_of_the_write_reader",
+   "tests/hooks/test_fix_shell_variable_targets.py::test_row[r3-c12-unsetn]"
+  ],
+  "why": "`unset -n` takes every name again: a name that is no nameref loses its value though bash keeps what stood (S6)."
+ },
+ {
+  "id": "fsvt-r3-unset-fv-v-wins",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "    if \"f\" in minus and \"v\" in minus:\n        return []  # bash fails the call: nothing is taken\n",
+  "new": "    if \"f\" in minus and \"v\" in minus:\n        minus.discard(\"f\")\n",
+  "tests": [
+   "tests/hooks/test_fix_shell_variable_targets.py::test_the_open_list_of_the_write_reader",
+   "tests/hooks/test_fix_shell_variable_targets.py::test_row[r3-c12-unsetfv]",
+   "tests/hooks/test_fix_shell_variable_targets.py::test_row[r3-c12-unsetfv2]"
+  ],
+  "why": "An `unset` given both `-f` and `-v` is read by the `-v` alone: the variable is taken though bash fails the call and unsets nothing (S6)."
+ },
+ {
+  "id": "fsvt-r3-join-null-keys",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "            if name.startswith(\"\\0\"):  # _FROZEN, _DOUBT: no literals\n",
+  "new": "            if False:  # _FROZEN, _DOUBT: no literals\n",
+  "tests": [
+   "tests/hooks/test_fix_shell_variable_targets.py::test_a_join_carries_the_attribute_keys_as_they_stand"
+  ],
+  "why": "The attribute keys are united like name literals at a join: two states that hold different readonly sets meet, the names' keys are read as (literal, typed) pairs and the walk faults into the base reading (r3-C1-1)."
+ },
+ {
+  "id": "fsvt-r3-folded-next-pass",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "    if \"loop\" in opens:\n        # the folded first statement opens a loop: what the body assigns\n        # behind a use is in force at that use on the next pass, as at a\n        # walked loop header (r3-C1-2)\n        _later_passes(home, body, after, state)\n",
+  "new": "    if False:\n        # the folded first statement opens a loop: what the body assigns\n        # behind a use is in force at that use on the next pass, as at a\n        # walked loop header (r3-C1-2)\n        _later_passes(home, body, after, state)\n",
+  "tests": [
+   "tests/hooks/test_fix_shell_variable_targets.py::test_a_called_bodys_folded_loop_follows_the_next_pass",
+   "tests/hooks/test_fix_shell_variable_targets.py::test_row[r3-foldwhile]"
+  ],
+  "why": "The folded loop of a called `function NAME {` body's first statement runs no next pass: an assignment behind the use is not in force at that use on the second pass (r3-C1-2)."
+ },
+ {
+  "id": "fsvt-r3-source-eval-return",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "    frozen = state.get(_FROZEN, ())\n    if program in level.defined:\n        return _called(level, program, state, calls, shadowed, inherited)\n",
+  "new": "    frozen = state.get(_FROZEN, ())\n    if program in (\"source\", \".\", \"eval\"):\n        return state\n    if program in level.defined:\n        return _called(level, program, state, calls, shadowed, inherited)\n",
+  "tests": [
+   "tests/hooks/test_fix_shell_variable_targets.py::test_source_default_adds_both_literals"
+  ],
+  "why": "`source`, `.` and `eval` return the state untouched before the walk: the default of an assigning expansion in their words adds nothing and the literal it may give is not read, where (R3) rules that the default adds (r3-C1-3)."
+ },
+ {
+  "id": "fsvt-r3-handdown-null-pairs",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "    handed = {name: values if name.startswith(\"\\0\") else _typed(values)\n              for name, values in names.items()}",
+  "new": "    handed = dict(names)",
+  "tests": [
+   "tests/hooks/test_fix_shell_variable_targets.py::test_a_readonly_name_stays_frozen_inside_an_interpreter",
+   "tests/hooks/test_fix_shell_variable_targets.py::test_an_interiors_names_arrive_as_pairs"
+  ],
+  "why": "A `\\0` key is typed like a name's literals on the way into a shell interpreter's interior: the readonly set holds pairs and a readonly name is no longer frozen there (r3-C1-3)."
+ },
+ {
+  "id": "fsvt-r4-join-last-wins",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "                # the union, the wall's side of the doubt\n                joined[name] = tuple(dict.fromkeys(\n                    (*joined.get(name, ()), *values)))\n",
+  "new": "                joined[name] = values\n",
+  "tests": [
+   "tests/hooks/test_fix_shell_variable_targets.py::test_the_attributes_meet_united_as_maybe",
+   "tests/hooks/test_fix_shell_variable_targets.py::test_a_readonly_name_stays_frozen_inside_an_interpreter"
+  ],
+  "why": "The attributes are carried last-wins again at a join: a name made readonly on one way of a branch is read as never readonly behind it, and the assignment the branch's way would have failed replaces what stood (T3)."
+ },
+ {
+  "id": "fsvt-r4-nameref-union",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "    common = None\n    for state in states:\n        held = state.get(_NAMREF, ())\n        common = tuple(held) if common is None else tuple(\n            n for n in common if n in held)",
+  "new": "    common = None",
+  "tests": [
+   "tests/hooks/test_fix_shell_variable_targets.py::test_the_nameref_record_survives_a_quiet_join"
+  ],
+  "why": "The nameref record is lost at every join: a name the command made a nameref keeps its plain literal at `unset -n`, where bash writes the referent and clears the name (T3)."
+ },
+ {
+  "id": "fsvt-r4-bare-nameref",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "            if \"n\" in options:\n                # only a call that gives the name a value makes a nameref the\n                # reader may later take away: a bare `declare -n X` fails in\n                # bash on a name that holds a value, and the name keeps it (T4)\n                valued = {name for name, _value in pairs}\n                made = tuple(dict.fromkeys(\n                    (*made, *(name for name in marked\n                              if _IDENTIFIER.fullmatch(name) and name in valued))))\n",
+  "new": "            if \"n\" in options:\n                made = tuple(dict.fromkeys(\n                    (*made, *(name for name in marked if _IDENTIFIER.fullmatch(name)))))\n",
+  "tests": [
+   "tests/hooks/test_fix_shell_variable_targets.py::test_the_rounds_conditions_hold_their_readings",
+   "tests/hooks/test_fix_shell_variable_targets.py::test_row[r4-bare-nameref]"
+  ],
+  "why": "A bare `declare -n X` on a name that holds a value is recorded as a nameref again: the `unset -n` of it takes the literal, where bash fails the declare and the name keeps its value (T4)."
+ },
+ {
+  "id": "fsvt-r4-options-end-at-name",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "        else:\n            break  # the first name ends the options (T4)\n",
+  "new": "        else:\n            continue\n",
+  "tests": [
+   "tests/hooks/test_fix_shell_variable_targets.py::test_the_rounds_conditions_hold_their_readings",
+   "tests/hooks/test_fix_shell_variable_targets.py::test_row[r4-opt-after-name]"
+  ],
+  "why": "The declare family's options are read past the first name again: `declare X=<value> -i` changes how the value is read where bash reads the `-i` as another name (T4)."
+ },
+ {
+  "id": "fsvt-r4-locals-united",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "    if shadowed:\n        for name, values in shadowed.items():\n            # the chain of the enclosing declarations is united, never\n            # replaced: under more than one enclosing `local` a name unset\n            # may hold what any of the enclosing declarations or the global\n            # gave it (C1-2, T4 fail-closed)\n            handed_down[name] = _unite(handed_down.get(name, ()), values)\n",
+  "new": "    if shadowed:\n        handed_down.update(shadowed)\n",
+  "tests": [
+   "tests/hooks/test_fix_shell_variable_targets.py::test_the_open_list_of_the_write_reader",
+   "tests/hooks/test_fix_shell_variable_targets.py::test_row[r3-c12c]"
+  ],
+  "why": "The chain of the enclosing local declarations is carried nearest-wins again: a name unset under two enclosing locals holds only the nearest one, and the second unset writes past the walls (T4)."
+ },
+ {
+  "id": "fsvt-r4-readonly-next-pass",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "    for name in _readonly_makers(level, start, end):\n        state[_FROZEN] = tuple(dict.fromkeys((*state.get(_FROZEN, ()), name)))\n",
+  "new": "    for name in _readonly_makers(level, start, end):\n        pass\n",
+  "tests": [
+   "tests/hooks/test_fix_shell_variable_targets.py::test_the_open_list_of_the_write_reader",
+   "tests/hooks/test_fix_shell_variable_targets.py::test_row[r3-c12d]"
+  ],
+  "why": "A readonly a loop's body makes behind a use is no longer carried into the next pass: the next pass's declare is read as replacing, and the write passes where bash holds the walled value (T4)."
+ },
+ {
+  "id": "fsvt-r4-depth-bound",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "    beyond = len(path) >= _MAX_CALLS\n",
+  "new": "    beyond = False\n",
+  "tests": [
+   "tests/hooks/test_fix_shell_variable_targets.py::test_the_body_adds_conditions_hold_their_readings"
+  ],
+  "why": "The depth bound of the walk behind a loop's body is off: a six-deep chain of helpers is followed past the bound and its deepest literal is added, where the bound ends the straight form's walk (ORCH-819, T5)."
+ },
+ {
+  "id": "fsvt-r4-body-adds-memo",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "        if not beyond and inner_key not in seen:\n",
+  "new": "        if not beyond and True:\n",
+  "tests": [
+   "tests/hooks/test_fix_shell_variable_targets.py::test_the_body_adds_conditions_hold_their_readings"
+  ],
+  "why": "The memo of the walk behind a loop's body is off: twelve callers that each call eight of the others are re-walked at every arrival and the reading crawls past its bound (ORCH-819, T5)."
+ },
+ {
+  "id": "fsvt-r4-folded-opens",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "    if \"loop\" in opens:\n        # the folded first statement opens a loop: what the body assigns\n        # behind a use is in force at that use on the next pass, as at a\n        # walked loop header (r3-C1-2)\n        _later_passes(home, body, after, state)\n",
+  "new": "    if opens:\n        # the folded first statement opens a loop: what the body assigns\n        # behind a use is in force at that use on the next pass, as at a\n        # walked loop header (r3-C1-2)\n        _later_passes(home, body, after, state)\n",
+  "tests": [
+   "tests/hooks/test_fix_shell_variable_targets.py::test_the_rounds_conditions_hold_their_readings"
+  ],
+  "why": "A called `function NAME {` body whose folded first statement is a plain `if` follows a next pass: the body's assignment behind the use widens the reading, where the shell takes the if once (T5)."
+ },
+ {
+  "id": "fsvt-r4-empty-way-counts",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "        held = state.get(_NAMREF, ())",
+  "new": "        if not state:\n            continue\n        held = state.get(_NAMREF, ())",
+  "tests": [
+   "tests/hooks/test_fix_shell_variable_targets.py::test_the_attributes_meet_united_as_maybe",
+   "tests/hooks/test_fix_shell_variable_targets.py::test_row[r4-join-nameref-open]",
+   "tests/hooks/test_fix_shell_variable_targets.py::test_row[r4-join-nameref-and]"
+  ],
+  "why": "A way whose state is empty counts as no way: a nameref made on one way of a branch reads as sure, and the `unset -n` of it takes a plain name's literal, where bash keeps it (r3-C2-1, T3)."
+ },
+ {
+  "id": "fsvt-r4-join-first-wins",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "                # the union, the wall's side of the doubt\n                joined[name] = tuple(dict.fromkeys(\n                    (*joined.get(name, ()), *values)))\n",
+  "new": "                joined.setdefault(name, values)\n",
+  "tests": [
+   "tests/hooks/test_fix_shell_variable_targets.py::test_the_attributes_meet_united_as_maybe"
+  ],
+  "why": "The attributes are carried first-wins at a join: a name made readonly on the else-way only is read as never readonly behind the join, and its assignment replaces what stood, where bash fails it and keeps the gate (r3-C2-1, T3)."
+ },
+ {
+  "id": "fsvt-r4-values-head-rule",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "        own_head = head is not None and (head.group(1) or head.group(2)) == name\n",
+  "new": "        own_head = \"$\" in value\n",
+  "tests": [
+   "tests/hooks/test_fix_shell_variable_targets.py::test_row[r4-cross-state-16]",
+   "tests/hooks/test_fix_shell_variable_targets.py::test_a_walled_cross_is_kept_wherever_it_stands",
+   "tests/hooks/test_fix_shell_variable_targets.py::test_the_braced_own_growth_is_bounded_with_the_dollar_one"
+  ],
+  "why": "Own growth is decided by the text again: a cross of other names that begins with a literal the name held is cut at sixteen, and the walled literal among the first made is dropped (ORCH-919, T2)."
+ },
+ {
+  "id": "fsvt-r4-fi-condition-first",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "                        exits.insert(0, frame[\"then\"] if frame[\"then\"] is not None else frame[\"outer\"])\n",
+  "new": "                        exits.append(frame[\"then\"] if frame[\"then\"] is not None else frame[\"outer\"])\n",
+  "tests": [
+   "tests/hooks/test_fix_shell_variable_targets.py::test_a_walled_cross_is_kept_wherever_it_stands",
+   "tests/hooks/test_fix_shell_variable_targets.py::test_the_walks_lesser_conditions_hold_their_readings",
+   "tests/hooks/test_fix_shell_variable_targets.py::test_own_growth_past_the_sixteen_extends_every_lineage"
+  ],
+  "why": "The state behind the condition is joined last again: the newest own-growth literals survive the sixteen bound and the first ones the walk met are dropped (ORCH-919, T2)."
+ },
+ {
+  "id": "fsvt-r4-non-own-uncapped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "        if pair[1] == \"m\":\n            if made < _MAX_READINGS - 1:",
+  "new": "        if pair[1] == \"m\":\n            if made > -1:",
+  "tests": [
+   "tests/hooks/test_fix_shell_variable_targets.py::test_the_non_own_literals_are_bounded_by_the_readings"
+  ],
+  "why": "The bound of the non-own literals one value makes is off: a chain in which each name is crossed from two literals of the one before grows quadratically and the reading crawls past its bound (r4-C1-1)."
+ },
+ {
+  "id": "fsvt-r4-readonly-makers-pairs",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "            if \"r\" in minus:\n                made.extend(word.partition(\"=\")[0] for word in segment.args)",
+  "new": "            if \"r\" in minus:\n                made.extend(name for name, _value in _assigned_pairs(segment, ()))",
+  "tests": [
+   "tests/hooks/test_fix_shell_variable_targets.py::test_the_open_list_of_the_write_reader"
+  ],
+  "why": "A declare-family readonly maker reads its names through the value words only: a bare `declare -r X` in a loop's body is missed and the next pass's assignment to X replaces what stood, where bash fails it (T4, C1-2)."
+ },
+ {
+  "id": "fsvt-r4-handed-down-outermost",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "            handed_down[name] = _unite(handed_down.get(name, ()), values)\n",
+  "new": "            handed_down.setdefault(name, values)\n",
+  "tests": [
+   "tests/hooks/test_fix_shell_variable_targets.py::test_the_open_list_of_the_write_reader"
+  ],
+  "why": "Only the outermost enclosing declaration's chain is handed down: a name unset under more than one enclosing `local` may hold what the middle declaration or the global gave it, and the middle-declaration form passes (T4, C1-2)."
+ },
+ {
+  "id": "fsvt-r4-dashdash-options-end",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "        if word == \"--\":\n            break\n",
+  "new": "        if word == \"--\" and False:\n            break\n",
+  "tests": [
+   "tests/hooks/test_fix_shell_variable_targets.py::test_the_rounds_conditions_hold_their_readings",
+   "tests/hooks/test_fix_shell_variable_targets.py::test_row[r4-opt-dashdash-name]"
+  ],
+  "why": "The declare family's options read on past `--`: the `-i` after it is read as an option again, the value is read as an integer's and the name holds no literal, where bash reads `X=<gate>` (r3-C2-2, T5)."
+ },
+ {
+  "id": "fsvt-r4-plusn-clears-record",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "            if \"n\" in plus:\n",
+  "new": "            if False:\n",
+  "tests": [
+   "tests/hooks/test_fix_shell_variable_targets.py::test_the_rounds_conditions_hold_their_readings",
+   "tests/hooks/test_fix_shell_variable_targets.py::test_row[r4-plusn-stands]"
+  ],
+  "why": "A `+n` no longer clears the nameref record: a name the command cleared as a nameref is taken by the `unset -n` after it, and its plain literal is lost, where bash keeps it (r3-C2-2, T5)."
+ },
+ {
+  "id": "fsvt-r4-calibration-slowed",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "    outs = [\"\"]\n    cursor = 0\n    size = len(value)\n",
+  "new": "    outs = [\"\"]\n    for _slower in range(5000):\n        sum(i * i for i in range(200))\n    cursor = 0\n    size = len(value)\n",
+  "tests": [
+   "tests/hooks/test_fix_shell_variable_targets.py::test_a_word_built_in_steps_judges_fast_through_the_hook"
+  ],
+  "why": "The reader slowed by a constant factor: the verdict against the fixed pure-Python calibration workload rises over its bound, since the scale no longer runs the reader itself (r4-C1-3, T6)."
+ },
+ {
+  "id": "fsvt-r5-length-bound-off",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "    if len(front) + len(tail) > _PATH_MAX:\n        return None",
+  "new": "    if False:\n        return None",
+  "tests": [
+   "tests/hooks/test_fix_shell_variable_targets.py::test_the_doubling_words_stay_bounded_in_a_child"
+  ],
+  "why": "The length bound is off: a made literal is built at its full length, and a doubling word makes the reader take seconds and gigabytes again (ORCH-1037)."
+ },
+ {
+  "id": "fsvt-r5-own-first-lineage",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "        if first_only and not (\n                own_head and (match.group(1) or match.group(2)) == name):\n            texts = texts[:1]\n",
+  "new": "        if first_only or own_head:\n            texts = texts[:1]\n",
+  "tests": [
+   "tests/hooks/test_fix_shell_variable_targets.py::test_own_growth_past_the_sixteen_extends_every_lineage",
+   "tests/hooks/test_fix_shell_variable_targets.py::test_own_growth_under_the_sixteen_crosses_every_literal",
+   "tests/hooks/test_fix_shell_variable_targets.py::test_the_braced_own_growth_is_bounded_with_the_dollar_one"
+  ],
+  "why": "The first-lineage build is back (r5-C1-1, X1): every own-growth step, under the sixteen as past it, extends the name's first literal alone, so the lineages the name gathered are dropped where the step extends every held literal."
+ },
+ {
+  "id": "fsvt-r5-copy-cut-restored",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "        outs = _cross(outs, texts)\n        cursor = match.end()",
+  "new": "        outs = _cross(outs, texts)\n        del outs[_MAX_READINGS:]\n        cursor = match.end()",
+  "tests": [
+   "tests/hooks/test_fix_shell_variable_targets.py::test_a_copy_keeps_every_literal_of_the_one_name"
+  ],
+  "why": "The readings' cut is restored in the value: a copy of a name that holds more than thirty-two literals drops the walled literal and the write passes (r4-C2-1)."
+ },
+ {
+  "id": "fsvt-r5-made-count-unbounded",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "    return _fit((*values, *more))",
+  "new": "    return tuple(dict.fromkeys((*values, *more)))",
+  "tests": [
+   "tests/hooks/test_fix_shell_variable_targets.py::test_the_counts_of_made_literals_across_assignments",
+   "tests/hooks/test_fix_shell_variable_targets.py::test_the_non_own_literals_are_bounded_by_the_readings"
+  ],
+  "why": "The count of made literals that are not own growth is unbounded: the names of a cross-assigned form gather a literal a step without end and the runner's time bound answers a command that works (ORCH-1039). Re-anchored to the union's return, where the fit that bounds the count stands under the flat fit (r7)."
+ },
+ {
+  "id": "fsvt-r5-values-head-rule-braced",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "        own_head = head is not None and (head.group(1) or head.group(2)) == name",
+  "new": "        own_head = head is not None and head.group(2) == name",
+  "tests": [
+   "tests/hooks/test_fix_shell_variable_targets.py::test_the_braced_own_growth_is_bounded_with_the_dollar_one"
+  ],
+  "why": "The braced arm of the head rule is gone: `X=\"${X}...\"` is no own growth, the braced form's literals multiply and the braced case turns (r4-C2-3)."
+ },
+ {
+  "id": "fsvt-r5-readonly-calls-unfollowed",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "        elif program in level.defined and depth < _MAX_CALLS:",
+  "new": "        elif False and program in level.defined and depth < _MAX_CALLS:",
+  "tests": [
+   "tests/hooks/test_fix_shell_variable_targets.py::test_a_readonly_a_calls_body_makes_rides_the_next_pass"
+  ],
+  "why": "_readonly_makers stops following the calls of the body: a readonly the callee makes is no mark of the next pass and the second pass's write of the walled literal passes (ORCH-1040)."
+ },
+ {
+  "id": "fsvt-r5-own-cross-off",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "        if first_only and not (\n                own_head and (match.group(1) or match.group(2)) == name):\n            texts = texts[:1]",
+  "new": "        if True:\n            texts = texts[:1]",
+  "tests": [
+   "tests/hooks/test_fix_shell_variable_targets.py::test_own_growth_under_the_sixteen_crosses_every_literal"
+  ],
+  "why": "Every own growth gives one literal again: the name's other lineages are dropped where the step grows it, and a walled lineage the name gathered behind a condition is no longer read (r5-C1-1)."
+ },
+ {
+  "id": "fsvt-r5-row-double-semicolon",
+  "file": "next/tests/hooks/fix_shell_variable_targets_rows.json",
+  "old": "OUT=\\\"$OUT-15\\\"; fi; if [ -n \\\"$Z\\\" ]; then OUT=\\\"$OUT/../../$D/gate_wave.py\\\"; fi;",
+  "new": "OUT=\\\"$OUT-15\\\"; fi;; if [ -n \\\"$Z\\\" ]; then OUT=\\\"$OUT/../../$D/gate_wave.py\\\"; fi;",
+  "tests": [
+   "tests/hooks/test_fix_shell_variable_targets.py::test_a_row_expecting_a_refusal_parses_under_a_shell"
+  ],
+  "why": "The row is written with two closers in a row again: bash and dash refuse to parse the command, so no verdict about its write is about a command a shell would run (r5-C1-2)."
+ },
+ {
+  "id": "fsvt-r5-readonly-depth-blind",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "        elif program in level.defined and depth < _MAX_CALLS:",
+  "new": "        elif program in level.defined and depth < 1:",
+  "tests": [
+   "tests/hooks/test_fix_shell_variable_targets.py::test_a_readonly_made_calls_deep_from_a_loops_body_freezes_the_name"
+  ],
+  "why": "The call is followed one step only: a readonly made two and more calls deep from a loop's body is no mark of the next pass and the second pass's write of the walled literal passes (r5-C1-3)."
+ },
+ {
+  "id": "fsvt-r5-readonly-memo-blind",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "            marker = (program, _MAX_CALLS - depth)\n            if marker not in seen:",
+  "new": "            marker = (program, _MAX_CALLS - depth)\n            if True:",
+  "tests": [
+   "tests/hooks/test_fix_shell_variable_targets.py::test_sixteen_callers_mark_in_a_bounded_child"
+  ],
+  "why": "The memo is gone: the marking pass walks a function at every call instead of once a depth and the sixteen callers' pass crawls past the child's own time bound (r5-C1-3)."
+ },
+ {
+  "id": "fsvt-r5-mutating-true",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "                state[name] = ((value, \"t\"),) if _PLAIN_INTEGER.fullmatch(value) else ()",
+  "new": "                state[name] = ((value, True),) if _PLAIN_INTEGER.fullmatch(value) else ()",
+  "tests": [
+   "tests/hooks/test_fix_shell_variable_targets.py::test_a_mutating_declare_assigns_a_typed_literal"
+  ],
+  "why": "The mutating declare's literal is typed True again: no kind is a string, the literal is fitted as the name's own growth and is dropped where the own growth is fitted (r5-C1-4)."
+ },
+ {
+  "id": "r6-appended-first-lineage",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "        joined = _cross([text for text, _kind in heads], [tails[0][0]])\n",
+  "new": "        joined = _cross([heads[0][0]], [tails[0][0]])\n",
+  "tests": [
+   "tests/hooks/test_fix_shell_variable_targets.py::test_made_literals_are_bounded_and_typed_never_dropped",
+   "tests/hooks/test_fix_shell_variable_targets.py::test_own_growth_past_the_sixteen_extends_every_lineage",
+   "tests/hooks/test_fix_shell_variable_targets.py::test_row[r6-c11e]"
+  ],
+  "why": "The first-lineage build is back (r5-C1-1, X1): past the sixteen an append extends the name's first literal alone, so the lineages the name gathered are dropped where the step extends every held literal."
+ },
+ {
+  "id": "r6-copy-condition-restore",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "    if kind == \"m\" and copy and not first_only:\n",
+  "new": "    if kind == \"m\" and copy and all(\n            sum(1 for _text, kind2 in _typed(names.get(referred) or ())\n                if kind2 == \"m\") <= _MAX_READINGS\n            for referred in (found.group(1) or found.group(2)\n                             for found in _REFERENCE.finditer(value))):\n",
+  "tests": [
+   "tests/hooks/test_fix_shell_variable_targets.py::test_a_copy_into_a_name_past_the_count_reads_its_first_literal",
+   "tests/hooks/test_fix_shell_variable_targets.py::test_row[r5-u3-copy-of-copy-40]"
+  ],
+  "why": "The literals a sure assignment replaces cut a copy again (r4-C2-1 part (1), X2): a copy whose SOURCE stands past the readings' count falls to the fitting and loses every literal past it, where the copy gives every literal of the one name it names. Re-anchored when the second pass (r6-C1-1) withdrew the referenced-name key from first_only: the key is laid back into the copy's own condition. Under the floor the rows of the limit (limit-r6-r4a and its kin) pass with it and without it; what it turns is the case of the copy past the count and the copy of a copy of forty (r7-C2-1)."
+ },
+ {
+  "id": "r6-fit-one-newest",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "    out.extend(newest.values())",
+  "new": "    pass",
+  "tests": [
+   "tests/hooks/test_fix_shell_variable_targets.py::test_a_typing_of_the_bound_keeps_both_newests"
+  ],
+  "why": "The union's own-growth fit loses the own-growth newest: at a union that carries more own-growth literals than the sixteen the newest own-growth literal is dropped where the fit keeps it beside the fifteen (X3, r7). Re-anchored to the fit's newest extension, where the newest of the kind is kept under the flat fit."
+ },
+ {
+  "id": "r6-child-measure-ru-maxrss",
+  "file": "next/tests/hooks/test_fix_shell_variable_targets.py",
+  "old": "    \"\\n        if line.startswith('VmHWM'): peak = int(line.split()[1])\"\n",
+  "new": "    \"\\n        if line.startswith('VmHWM'): peak = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss\"\n",
+  "tests": [
+   "tests/hooks/test_fix_shell_variable_targets.py::test_the_childs_peak_is_its_own_under_a_large_parent"
+  ],
+  "why": "The bounded child's memory is read from ru_maxrss again (r5-C2-1, ORCH-1189, X4): on Linux that figure carries the parent's resident size across exec, so a test process that allocated 150 MiB reads every child over the 100 MiB bound the case holds."
+ },
+ {
+  "id": "r6-own-single-ref-fitted",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "    if kind == \"\" and copy:\n        # the name's own growth alone, ``$X`` or ``${X}`` the one name named\n        # once: one literal a held literal, nothing to multiply \u2014 unfitted\n        # as the append spelling is, so no lineage is dropped by the step\n        # past the sixteen (X1, r5-C1-1)\n        return tuple(made)\n",
+  "new": "    if kind == \"\" and copy:\n        return _fit(made)\n",
+  "tests": [
+   "tests/hooks/test_fix_shell_variable_targets.py::test_own_growth_past_the_sixteen_extends_every_lineage",
+   "tests/hooks/test_fix_shell_variable_targets.py::test_row[r6-o1]"
+  ],
+  "why": "An own-growth value that names one name once is fitted again (r5-C1-1, X1): a name holding more than sixteen literals keeps fifteen and the newest through the sure step, and the walled lineage among them is dropped."
+ },
+ {
+  "id": "r6-unite-flat-fit",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "    return _fit((*values, *more))",
+  "new": "    return tuple(dict.fromkeys((*_fit(values), *_fit(more))))",
+  "tests": [
+   "tests/hooks/test_fix_shell_variable_targets.py::test_the_duplicated_newest_of_a_union_holds_its_wall",
+   "tests/hooks/test_fix_shell_variable_targets.py::test_row[r7-M1-31]"
+  ],
+  "why": "A conditional copy whose walled literal is not the copy's last loses it where the united sides are fitted each on its own: the newer side's last made literal is a duplicate the older side holds, the side's own fit keeps it as the side's newest and the dedup drops it (M1-31, r7-C1-1). Anchored at the flat fit that keeps the wall."
+ },
+ {
+  "id": "r6-values-referenced-key",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "        else:\n            first_only = sum(1 for _text, kind in held_name if kind == \"m\") >= _MAX_READINGS",
+  "new": "        else:\n            first_only = any(\n                sum(1 for _text, kind in _typed(names.get(referred) or ())\n                    if kind == \"m\") > _MAX_READINGS\n                for referred in (match.group(1) or match.group(2)\n                                 for match in _REFERENCE.finditer(value)))",
+  "tests": [
+   "tests/hooks/test_fix_shell_variable_targets.py::test_a_copy_past_the_count_holds_the_readings_shape",
+   "tests/hooks/test_fix_shell_variable_targets.py::test_row[r6-p5-34-21]"
+  ],
+  "why": "The key of the readings' cut is read from the references' held counts again (r6-C1-1, X2): a copy lifts a referenced name past the readings' count and the cross of it then gives the first reading alone, the walled crossing dropped. Re-anchored to the cut's key at the else, where the floor reads the receiving name's held count (r7)."
+ },
+ {
+  "id": "r6-child-proc-no-fallback",
+  "file": "next/tests/hooks/test_fix_shell_variable_targets.py",
+  "old": "    \"\\ntry:\"\n    \"\\n    lines = open(status).readlines()\"\n    \"\\nexcept FileNotFoundError:\"\n    \"\\n    peak = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss\"\n    \"\\n    if sys.platform == 'darwin': peak //= 1024\"\n    \"\\nelse:\"\n    \"\\n    for line in lines:\"\n    \"\\n        if line.startswith('VmHWM'): peak = int(line.split()[1])\"\n",
+  "new": "    \"\\nfor line in open(status):\"\n    \"\\n    if line.startswith('VmHWM'): peak = int(line.split()[1])\"\n",
+  "tests": [
+   "tests/hooks/test_fix_shell_variable_targets.py::test_the_childs_peak_answers_without_a_proc"
+  ],
+  "why": "The bounded child opens the status file with no fallback (r6-C1-2, X4): where the file is missing the child dies with a FileNotFoundError and every bounded case fails, as the hosted macOS hooks leg would read."
+ },
+ {
+  "id": "r7-unite-newer-whole",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "    return _fit((*values, *more))",
+  "new": "    newer = set(dict.fromkeys(more))\n    made_new = sum(1 for _text, kind in newer if kind == \"m\")\n    room_m = (max(0, (_MAX_READINGS - 1) - (made_new - 1)) if made_new\n              else _MAX_READINGS - 1)\n    kept = []\n    made = 0\n    own = 0\n    newest = {}\n    for pair in dict.fromkeys((*values, *more)):\n        kind = pair[1]\n        if kind == \"t\":\n            kept.append(pair)\n            continue\n        if kind == \"m\":\n            if pair in newer:\n                kept.append(pair)\n                continue\n            if made < room_m:\n                kept.append(pair)\n                made += 1\n                continue\n            if not made_new:\n                newest[kind] = pair\n            continue\n        if own < _MAX_VALUES - 1:\n            kept.append(pair)\n            own += 1\n            continue\n        newest[kind] = pair\n    return tuple(dict.fromkeys((*kept, *newest.values())))",
+  "tests": [
+   "tests/hooks/test_fix_shell_variable_targets.py::test_the_walled_copies_of_the_fourth_set_stand",
+   "tests/hooks/test_fix_shell_variable_targets.py::test_the_counts_of_made_literals_across_assignments"
+  ],
+  "why": "The newer-whole union of the sixth pass's last mark stands again, its body statement for statement with its return (its comments left out): the newer side is kept whole and the older side's made literals fill the room the newer count leaves, so a copy past thirty-one made literals loses its walled lineage (the fourth set's W class: the case of the walled copies) and a name holds more than the ruled thirty-three (the case of the counts). The ladder of conditional copies stays bounded under it, by the cut of a copy past the count, and is not named here (r7-C2-1)."
+ },
+ {
+  "id": "r7-fit-own-bound-off",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "        elif own < _MAX_VALUES - 1:",
+  "new": "        elif True:",
+  "tests": [
+   "tests/hooks/test_fix_shell_variable_targets.py::test_the_own_growth_doublings_stay_bounded"
+  ],
+  "why": "_fit's own-growth bound is off (r6-C2-2): seventeen typed literals followed by a three-reference growth six times, or a doubling twelve times, compound past the second and past a hundred mebibytes where the bound holds them at the value."
+ }
+]

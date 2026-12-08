@@ -1,0 +1,8 @@
+[
+ {
+  "id": "fix-shell-variable-targets-r6-C1-3",
+  "outcome": "not-fixed",
+  "what_was_done": "The page (rewrite/spec/rules/tests-first.md, 15,987 bytes, spec_lint 0) and the _unite docstring are written again and true of the mark a04bf569. Part (3) is not done in two docstrings, though the outcome says every docstring was rewritten: thread_names (writes.py lines 193-196) and _values (writes.py lines 1155-1158) still say that past the sixteen own-growth literals a step extends every literal by the value's first reading, 'one literal a held literal, no lineage dropped', for every such step. An own-growth step that names a second name is fitted by _fit (writes.py line 1225: return _fit(made)) and drops lineages. The rows limit-A09b and the case test_the_sure_two_name_step_pins_its_limit pin exactly that, and the page now says 'a sure own-growth step that names a second name is fitted (A09b)'. Resolution: in both docstrings, keep 'no lineage dropped' only for the step of the name alone and the append, and add the page's sentence on the fitted two-name step (A09b) beside it.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py"
+ }
+]
