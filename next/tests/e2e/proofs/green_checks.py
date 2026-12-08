@@ -1388,7 +1388,7 @@ def _git_child(project, what: str, argv: list, table=None, value=None) -> tuple:
         return None, f"{what} does not run{unread}: {exc!r}"
 
 
-def _tag_commit(project, tag: str, table=None, value=None, peel=True) -> tuple:
+def _tag_commit(project, tag: str, table=None, value=None) -> tuple:
     """`(commit, blocker, unresolved)`: the commit the release tag names.
     ORCH-1087: the tag is a ref's exact name, never a revision -- no
     revision syntax, no describe name, no abbreviation. The standing is
@@ -1404,9 +1404,9 @@ def _tag_commit(project, tag: str, table=None, value=None, peel=True) -> tuple:
     as the read by revision answered: the exit code decides, never a word
     git printed. Every other exit is named. The peel's own quiet
     miss (exit 1) answers unresolved, as the read by revision did; the
-    peel's every otherwise-exit is named (r2's K9). With `peel` false --
-    feature_delta's read, which names no released tree -- the standing and
-    the hash decide and the peel is not asked. A child
+    peel's every otherwise-exit is named (r2's K9). Every caller asks
+    the peel -- feature_delta's read, which names no released tree, peels
+    too (fix-green-judge-request-effect-r3-C2-2). A child
     past its bound or that does not run answers the blocker, with the
     value and the table named when the caller reads them -- and the
     otherwise-exits name the value and the table only when the caller
@@ -1442,8 +1442,6 @@ def _tag_commit(project, tag: str, table=None, value=None, peel=True) -> tuple:
         err = " ".join(hashed.stderr.decode("utf-8", errors="replace").split())
         return "", (f"git show-ref for the tag {tag} failed "
                     f"(exit {hashed.returncode}){unread}: {err}"), False
-    if not peel:
-        return one, "", False
     peeled, blocker = _git_child(
         project, f"git rev-parse for the tag {tag}",
         ["git", "--no-replace-objects", "-C", str(project),

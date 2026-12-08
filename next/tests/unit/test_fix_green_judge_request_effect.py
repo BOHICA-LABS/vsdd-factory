@@ -900,6 +900,50 @@ def test_feature_effect_replaced_tree_does_not_read(tmp_path):
     assert f"at the tag v{FEATURE_VERSION}" in text
 
 
+def test_feature_effect_replaced_tag_object_still_stands(tmp_path):
+    """The ruling's narrowing direction, held by no test before (the
+    report of fix-green-judge-request-effect-r3, its (3)): the tag's own
+    tree holds the effect and a replacement ref shows the annotated tag
+    object one naming a commit whose tree does not hold it -- the check
+    passes on the tag's own objects, where a read that follows the
+    replacement answers a tree without the value
+    (fix-green-judge-request-effect-r3-C2-2)."""
+    import subprocess as sp
+
+    def git(root, *args):
+        return sp.run(["git", "-C", str(root), *args], capture_output=True,
+                      text=True, check=True).stdout.strip()
+
+    run = world(tmp_path / "effect-replaced-away")
+    root = run / "project"
+    commit = git(root, "rev-parse", "refs/tags/v0.1.1^{commit}")
+    # a commit beside the tagged one, whose tree holds no urls table
+    (root / "pyproject.toml").write_text(NO_URLS_PROJECT, encoding="utf-8")
+    git(root, "add", "-A")
+    git(root, "commit", "-qm", "feature: a tree without the address")
+    sans = git(root, "rev-parse", "HEAD")
+    # the release tag remade annotated, its tag object replaced by one
+    # naming the sans commit
+    git(root, "tag", "-d", "v0.1.1")
+    git(root, "tag", "-a", "v0.1.1", "-m", "the release", commit)
+    own = git(root, "rev-parse", "refs/tags/v0.1.1")
+    git(root, "tag", "-a", "sans-holder", "-m", "no address", sans)
+    twin = git(root, "rev-parse", "refs/tags/sans-holder")
+    git(root, "tag", "-d", "sans-holder")  # the object stays; the ref goes
+    git(root, "replace", "-f", own, twin)
+    # the world's own controls: git, asked with replacement honoured, peels
+    # the replaced tag object to the sans commit; the judge's own reads
+    # peel the same tag object to the tagged commit
+    assert git(root, "rev-parse", "refs/tags/v0.1.1^{commit}") == sans
+    assert git(root, "rev-parse", f"{own}^{{commit}}") == sans
+    assert git(root, "--no-replace-objects", "rev-parse",
+               "refs/tags/v0.1.1^{commit}") == commit
+    row = by_name(GC.judge(run))["feature_effect"]
+    assert row["ok"], row["text"]
+    assert "the effect stands" in row["text"]
+    assert f"at the tag v{FEATURE_VERSION}" in row["text"]
+
+
 def test_feature_effect_trailing_slash_names_the_folder(tmp_path, monkeypatch):
     """An effect spelled `conf/` over a conf folder whose single file holds
     the address: the folder is named -- red with the folder sentence, the
@@ -1199,7 +1243,7 @@ def test_feature_effect_tag_name_is_no_revision(tmp_path, monkeypatch, word):
     # read the feature's own tag and failed
     delta = rows["feature_delta"]
     assert delta["ok"], delta["text"]
-    assert "does not resolve" not in delta["text"]
+    assert delta["text"] == "the feature runs in delta scope on '0.1.0'"
     assert "the feature runs in delta scope" in delta["text"]
 
 
@@ -1387,7 +1431,7 @@ def test_replace_ref_base_drop_is_the_only_guard(tmp_path, monkeypatch):
     # a named control, no holder of the drop: the delta's read sets replace
     # refs aside on every child of the tag's reader (r3-C1-2)
     assert rows["feature_delta"]["ok"], rows["feature_delta"]["text"]
-    assert "does not resolve" not in rows["feature_delta"]["text"]
+    assert rows["feature_delta"]["text"] == "the feature runs in delta scope on '0.1.0'"
 
 
 # --------------------------------------------------------------------------
@@ -1474,7 +1518,7 @@ def test_feature_delta_hash_reads_one_exact_value(tmp_path, monkeypatch):
     git(root, "branch", "refs/tags/v0.1.0", "v0.1.0")
     row = by_name(GC.judge(run))["feature_delta"]
     assert row["ok"], row["text"]
-    assert "does not resolve" not in row["text"]
+    assert row["text"] == "the feature runs in delta scope on '0.1.0'"
 
 
 def _stub_out(argv, rc, stdout, stderr, **kw):
@@ -1655,7 +1699,6 @@ def test_feature_delta_follows_no_replacement_ref(tmp_path):
     git(root, "replace", "-f", commit, git(root, "rev-parse", commit + "^{tree}"))
     row = by_name(GC.judge(run))["feature_delta"]
     assert row["ok"], row["text"]
-    assert "does not resolve" not in row["text"]
 
     run = world(tmp_path / "delta-replaced-tag-object")
     root = run / "project"

@@ -478,7 +478,7 @@
   "tests": [
    "tests/unit/test_fix_green_judge_request_effect.py::test_feature_effect_tag_name_is_no_revision"
   ],
-  "why": "ORCH-1087 (the ruling's (Q5) way (A), the bound's nine worlds): the delta's tag formed from the product cycle's version again -- a feature cycle's version spelled with revision syntax or as a describe name resolves in the delta's read and passes in silence, where the tag is the feature cycle's release tag."
+  "why": "ORCH-1087 (the ruling's (Q5) way (A), the bound's nine worlds): the delta's tag formed from the feature cycle's version -- a feature version that is no tag's name fails the delta's read where since reads the product cycle's tag and passes."
  },
  {
   "id": "FER48",
@@ -493,12 +493,12 @@
  {
   "id": "FER49",
   "file": "next/tests/e2e/proofs/green_checks.py",
-  "old": "    done, blocker, unresolved = _tag_commit(project, tag)",
-  "new": "    done, blocker, unresolved = _tag_commit(project, tag, peel=False)",
+  "old": "    peeled, blocker = _git_child(\n        project, f\"git rev-parse for the tag {tag}\",",
+  "new": "    return one, \"\", False\n    peeled, blocker = _git_child(\n        project, f\"git rev-parse for the tag {tag}\",",
   "tests": [
    "tests/unit/test_fix_green_judge_request_effect.py::test_feature_delta_reads_the_product_cycles_tag"
   ],
-  "why": "fix-green-judge-request-effect-r3-C1-1: the peel asked no more -- a tag whose object is a tree or a blob stands the delta's read, where `since`'s read of the tag by `^{commit}` answered 'does not resolve'."
+  "why": "fix-green-judge-request-effect-r3-C1-1: the peel asked no more -- a tag whose object is a tree or a blob stands the delta's read, where `since`'s read of the tag by `^{commit}` answered 'does not resolve'; the row rides the reader's own peel since the parameter `peel` is gone (fix-green-judge-request-effect-r3-C2-2)."
  },
  {
   "id": "FER50",
@@ -586,8 +586,9 @@
   "old": "        [\"git\", \"--no-replace-objects\", \"-C\", str(project),\n         \"rev-parse\", \"--verify\", \"--quiet\", f\"{one}^{{commit}}\"],",
   "new": "        [\"git\", \"-C\", str(project),\n         \"rev-parse\", \"--verify\", \"--quiet\", f\"{one}^{{commit}}\"],",
   "tests": [
-   "tests/unit/test_fix_green_judge_request_effect.py::test_feature_delta_follows_no_replacement_ref"
+   "tests/unit/test_fix_green_judge_request_effect.py::test_feature_delta_follows_no_replacement_ref",
+   "tests/unit/test_fix_green_judge_request_effect.py::test_feature_effect_replaced_tag_object_still_stands"
   ],
-  "why": "fix-green-judge-request-effect-r3-C2-1 and the ruling of 14:53 on 2026-12-07: replacement followed on the tag reader's peel -- feature_delta fails where the tag's own commit is shown as its tree, and passes where a tag object that names a tree is shown as one that names the commit: both directions of the delta's read turn."
+  "why": "fix-green-judge-request-effect-r3-C2-1 and the ruling of 14:53 on 2026-12-07: replacement followed on the tag reader's peel -- feature_delta fails where the tag's own commit is shown as its tree, and passes where a tag object that names a tree is shown as one that names the commit: both directions of the delta's read turn. Feature_effect's narrowing direction rides the same break (the tag's own tree holds the effect, a replacement shows one that does not: the check passes), the test the report's (3) asked for (fix-green-judge-request-effect-r3-C2-2)."
  }
 ]

@@ -1,0 +1,22 @@
+[
+ {
+  "id": "co-final-product-244-C1-1",
+  "origin": "co-final-product-244, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/test_fix_green_judge_request_effect.py",
+  "problem": "Caused by this round's fix of fix-green-judge-request-effect-r3-C2-2 (the new test test_feature_effect_replaced_tag_object_still_stands). The fix added `NO_URLS_PROJECT,` to the import list from tests.unit.test_proof_green_checks (line 26), but the same module already defines its own `NO_URLS_PROJECT = '[project]\\nname = \"scratch\"\\nversion = \"0.1.1\"\\n'` at line 1136, which overwrites the imported name at import time. So the new import does nothing, and the default ruff rule set now reports F811 on an edited file that had no finding at the base. Reproduction: `cd next && uv run --no-sync ruff check --no-cache tests/unit/test_fix_green_judge_request_effect.py` prints `F811 Redefinition of unused NO_URLS_PROJECT from line 26 --> tests/unit/test_fix_green_judge_request_effect.py:1136:1`, `Found 1 error.` (exit 1); the same command over the base text (`git show c322493a:next/tests/unit/test_fix_green_judge_request_effect.py | uv run --no-sync ruff check --no-cache --stdin-filename tests/unit/test_fix_green_judge_request_effect.py -`) prints `All checks passed!`. The two values are equal today (test_proof_green_checks.py:576), so no answer of any test changes.",
+  "proposed_resolution": "Take the line `    NO_URLS_PROJECT,` out of the `from tests.unit.test_proof_green_checks import (...)` list at the head of next/tests/unit/test_fix_green_judge_request_effect.py. The new test then reads the module's own constant at line 1136, which is the value it reads now. Check: the default ruff run over the file exits 0, and tests/unit/test_fix_green_judge_request_effect.py::test_feature_effect_replaced_tag_object_still_stands passes and still fails under row FER58 of next/tests/unit/fix_green_judge_request_effect_breaks.json.",
+  "packages": ["E3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-244-C1-2",
+  "origin": "co-final-product-244, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/test_fix_green_judge_request_effect.py",
+  "problem": "Not caused by this round's fix. The class of ORCH-1330 part (1) is not closed. The fix dropped the one hollow line the entry named, in test_feature_delta_follows_no_replacement_ref. Three more lines of the same form stand in landed tests of the same file, each right after an assertion that feature_delta's row is ok: (1) line 1247, test_feature_effect_tag_name_is_no_revision: `assert \"does not resolve\" not in delta[\"text\"]` after `assert delta[\"ok\"], delta[\"text\"]`; (2) line 1435, test_replace_ref_base_drop_is_the_only_guard: `assert \"does not resolve\" not in rows[\"feature_delta\"][\"text\"]` after `assert rows[\"feature_delta\"][\"ok\"], ...`; (3) line 1522, test_feature_delta_hash_reads_one_exact_value: `assert \"does not resolve\" not in row[\"text\"]` after `assert row[\"ok\"], row[\"text\"]`. None of the three can fail once the line before it holds. feature_delta has one passing return (next/tests/e2e/proofs/green_checks.py:1288-1289, 'the feature runs in delta scope on {baseline!r}'), and in these worlds the baseline is the product cycle's '0.1.0', so that sentence cannot hold those words. The fixer could not drop them, because the round's ruling (3) forbids removing an assertion of a landed test unless the entry names it, and ORCH-1330 named only line 1658. No answer of the judge is wrong.",
+  "proposed_resolution": "Make each of the three lines measure rather than delete it: assert the passing sentence whole in place of its absence, e.g. `assert delta[\"text\"] == \"the feature runs in delta scope on '0.1.0'\"` (line 1247; the line after it, which asserts the head 'the feature runs in delta scope', may stay), and the same whole sentence at lines 1435 and 1522. Each is then red under a break that changes feature_delta's passing sentence, and still red under the breaks that already hold those tests (FER47 for line 1247; FER51 for line 1522). Run the table next/tests/unit/fix_green_judge_request_effect_breaks.json whole after the change (58 rows held at this confirmation).",
+  "packages": ["E3"],
+  "on_slice_path": false
+ }
+]
