@@ -533,5 +533,25 @@
    "tests/unit/test_hub_deliver_release.py::test_a_members_create_form_lands_in_the_member"
   ],
   "why": "widen-hub-deliver-r1-C2-1: the create form's update-ref runs at the hub root and not in the member - the hub's repository does not hold the member's release commit, the create answers 'the branch stable could not be created ... nonexistent object', and the landing is refused"
+ },
+ {
+  "id": "hd-commit-push-at-the-member",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/release.py",
+  "old": "            rel.ctx, root, remote_name, rel.branch_work, commit, **rel.home_kw)",
+  "new": "            rel.ctx, root, remote_name, rel.branch_work, commit)",
+  "tests": [
+   "tests/unit/test_hub_deliver_release.py::test_a_members_refused_push_is_judged_in_the_member"
+  ],
+  "why": "co-final-product-177-C2-1: the release commit's push judged without the member's home, at the hub root, where no remote of the branch's name stands - the judgement's fetch fails there and a push the remote refused reads (unknown) where the member reads (arrived), so the state named in 'the release branch could not be pushed (<state>)' is wrong"
+ },
+ {
+  "id": "hd-pr-push-at-the-member",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/release_land.py",
+  "old": "state, detail = remote.push(rel.ctx, root, remote_name, work_branch,\n                                        release_commit, **rel.home_kw)",
+  "new": "state, detail = remote.push(rel.ctx, root, remote_name, work_branch,\n                                        release_commit)",
+  "tests": [
+   "tests/unit/test_hub_deliver_release.py::test_a_members_refused_push_is_judged_in_the_member"
+  ],
+  "why": "co-final-product-177-C2-1: the landing's push judged without the member's home, at the hub root, where no remote of the branch's name stands - the judgement's fetch fails there and a push the remote refused reads (unknown) where the member reads (arrived), so the landing refused names the wrong state; the push comes before any host call, so no gh double is needed"
  }
 ]

@@ -817,3 +817,65 @@ def test_a_members_create_form_lands_in_the_member(tmp_path):
         == GR.rel_R(rel)
     # and the hub root still holds no branch of the target's name
     assert _git(hub, "for-each-ref", "refs/heads/stable").stdout.strip() == ""
+
+
+def test_a_members_refused_push_is_judged_in_the_member(tmp_path):
+    """co-final-product-177-C2-1: the release's two pushes ride the
+    delivery-helper call with the member's home keyword, and a push that
+    did not report success is judged where the remote stands — in the
+    member. With the keyword dropped from either push (the rows
+    ``hd-commit-push-at-the-member`` and ``hd-pr-push-at-the-member`` of
+    the table of breaks) the judgement runs at the hub root, where no
+    remote of that name stands: the fetch of the judgement fails there and
+    the state named in ``the release branch could not be pushed (<state>)``
+    reads ``unknown`` where the member reads ``arrived``."""
+    hub, cycle, run_id = _prepared(tmp_path)
+    from tests.unit import delivery_fixtures as fx
+    from tests.unit.hub_run_project import SESSION, _git
+    from vsdd.gates import release as GR
+    from vsdd.gates import release_land as RL
+    from vsdd.state.hub import site
+
+    bare, _address = _a_pr_members_remote(hub, "api", tmp_path)
+    # both members deliver by pr: the hub's [delivery] stands for them
+    place = hub / ".factory" / "factory.toml"
+    place.write_text(place.read_text(encoding="utf-8").replace(
+        'delivery = {ci = "none", mode = "local"}',
+        'delivery = {ci = "none", mode = "pr"}'), encoding="utf-8")
+    # a teammate's clone of the bare takes the release branch first: its
+    # commit is no ancestor of the release commit the member pushes, so the
+    # member's push of R is refused as non-fast-forward
+    mate = tmp_path / "the-mate"
+    _git(hub, "clone", "-q", str(bare), str(mate))
+
+    member = site(hub, "api")
+    ctx = fx.job_context(hub, "", run_id, session=SESSION)
+    ctx.args = {"run": run_id, "cycle": cycle, "session": SESSION}
+    rel = GR.Rel(ctx=ctx, config=member.config, cycle=cycle, run_id=run_id,
+                 session=SESSION, repo="api", git_dir=member.git)
+    target = rel.branch_work
+    (mate / "mate.txt").write_text("ahead of the release\n", encoding="utf-8")
+    _git(mate, "add", "mate.txt")
+    _git(mate, "commit", "-qm", "mate: the release branch taken")
+    _git(mate, "push", "-q", "origin", f"HEAD:refs/heads/{target}")
+    # the member's push of R is refused, and judged in the member: the
+    # fetched head of the release branch does not contain R — arrived
+    refused = GR.part_commit(rel)
+    assert "could not be pushed (arrived)" in refused.error, refused
+    assert "(unknown)" not in refused.error, refused
+    # the member's own release branch stands at R: the part answers ok from
+    # the record, and the landing's release commit is R
+    ok = GR.part_commit(rel)
+    assert ok.done and not ok.error, ok
+    # the bare's release branch moves once more, to a commit that does not
+    # contain R: the landing's push is refused and judged in the member too
+    (mate / "more.txt").write_text("ahead again\n", encoding="utf-8")
+    _git(mate, "add", "more.txt")
+    _git(mate, "commit", "-qm", "mate: ahead once more")
+    _git(mate, "push", "-q", "origin", f"HEAD:refs/heads/{target}")
+    # the landing's push comes before any host call, so no gh double stands
+    # in for one
+    landing = RL.land(rel, "main", title="t")
+    assert landing.state == "refused", landing
+    assert "could not be pushed (arrived)" in landing.error, landing
+    assert "(unknown)" not in landing.error, landing

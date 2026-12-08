@@ -144,8 +144,14 @@ def test_the_gates_day_falls_back_to_today_without_settled(tmp_path):
         rel = gate.Rel(ctx=rcp.job_of(ns.root, ns.run, ns.cycle),
                        config=_load(ns.root / ".factory" / "factory.toml"),
                        cycle=ns.cycle, run_id=ns.run, session="s")
+        # the clock is read once before and once after the gate's read: UTC
+        # midnight may fall between the gate's own reading and any later
+        # one, and the fallback's day is then tomorrow's (ORCH-1354)
+        before = store.now()[:10]
         record = gate._decision_read(ns.root, f"release@{ns.cycle}")
         assert settled_day(record) == "", record
-        assert rel.day == store.now()[:10], rel.day
+        day = rel.day
+        after = store.now()[:10]
+        assert day in {before, after}, (day, before, after)
     finally:
         gate._decision_read = real_read

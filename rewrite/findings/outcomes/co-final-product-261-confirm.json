@@ -1,0 +1,8 @@
+[
+ {
+  "id": "ORCH-1354",
+  "outcome": "not-fixed",
+  "what_was_done": "Part (2) is fixed: test_the_gates_day_falls_back_to_today_without_settled reads the day before and after rel.day, a property that reads the clock when it is accessed, and asserts day in {before, after}. The test is green, it fails under a break of _today (1999-01-01 against 2026-12-08), and the row frrd-gate-day-fallback holds (fix_release_retro_day_breaks.json, 5 of 5 held). Part (1) is not fixed. The new why of cfp179-page-retro-hand-off-limit correctly says the break takes the page's retrospective sentence out and the page test goes red at that assertion; the confirmer's clone of the last mark gave 1 failed. But the why still ends with 'the limit stays owned by W7 (co-final-product-179-C1-2)'. No such limit stands on the page now. The round of ORCH-1245 (commit 3485e6008, fix-release-retro-day) lifted the hand-off limit: rewrite/spec/commands/release.md line 92 states the hand-off, release.js line 4916 hands 'Release day (UTC)', and the page test's own docstring says the sentence stands 'in the place of the hand-off limit co-final-product-179-C1-2'. So the why still describes the old page, which is the class this finding named. The outcome 'fixed' claims more than was done for part (1). Fix: drop the clause '; the limit stays owned by W7 (co-final-product-179-C1-2)', or say instead that the sentence took the place of the hand-off limit co-final-product-179-C1-2 when ORCH-1245 lifted it. The row's id, old, new and tests stand. Then run co_final_product_179_breaks.json whole with the breaks tool (6 of 6 today).",
+  "where": "next/tests/unit/co_final_product_179_breaks.json"
+ }
+]

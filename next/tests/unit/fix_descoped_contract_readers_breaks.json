@@ -129,7 +129,7 @@
    "tests/unit/test_fix_descoped_contract_readers.py::test_r2_the_coverage_door_answers_the_quiet_faults_with_the_named_refusal[a-5000-digit-integer]",
    "tests/unit/test_fix_descoped_contract_readers.py::test_r2_the_coverage_door_answers_the_quiet_faults_with_the_named_refusal[nested-beyond-the-parser]"
   ],
-  "why": "read which layer answers once the catalogue catch's two quiet limbs are gone (played by hand on the base e8c5f5a8, 2026-12-07): the store's read_record wraps the two damaged forms — the 5,000-digit integer's plain ValueError, the deep nesting's RecursionError — into StoreCorrupt one layer before the catch, whose remaining StoreCorrupt limb answers, so the row's original break is masked and its limbs are dead; the row is anchored on the wrap arms that decide (the bare fault re-raised), and the coverage door's named refusal moves — the door witness turns red: a closure the view cannot read says nothing of a descope, decided by the store's wrap"
+  "why": "read which layer answers once the catalogue catch's two quiet limbs are gone (played by hand on the base e8c5f5a8, 2026-12-07): the store's read_record wraps the two damaged forms — the 5,000-digit integer's plain ValueError, the deep nesting's RecursionError — into StoreCorrupt one layer before the catch, whose remaining StoreCorrupt limb answers, so the row's original break is masked and the catalogue's limbs are never reached while the store's arms stand — a second layer, not a dead one; the row is anchored on the wrap arms that decide (the bare fault re-raised), and the coverage door's named refusal moves — the door witness turns red: a closure the view cannot read says nothing of a descope, decided by the store's wrap"
  },
  {
   "id": "B13-the-digit-limit-rises-again",
@@ -140,7 +140,7 @@
    "tests/unit/test_fix_descoped_contract_readers.py::test_r2_a_closure_the_view_cannot_read_says_nothing_of_a_descope[a-5000-digit-integer]",
    "tests/unit/test_fix_descoped_contract_readers.py::test_r2_the_coverage_door_answers_the_quiet_faults_with_the_named_refusal[a-5000-digit-integer]"
   ],
-  "why": "the int-digit limit leaves json.loads as a plain ValueError and the store's read_record wraps it into StoreCorrupt one layer before the catalogue's catch (played by hand on the base e8c5f5a8, 2026-12-07: the wrap answers, the reduced catch still holds its StoreCorrupt limb, the row's first break was masked); the row is anchored on the ValueError arm that decides — the bare fault re-raised — and the coverage door's named refusal moves, so the door witness turns red: a closure the view cannot read says nothing of a descope, decided by the store's wrap"
+  "why": "the int-digit limit leaves json.loads as a plain ValueError and the store's read_record wraps it into StoreCorrupt one layer before the catalogue's catch (played by hand on the base e8c5f5a8, 2026-12-07: the wrap answers, the reduced catch still holds its StoreCorrupt limb, the row's first break was masked — the catalogue's limb is never reached while the store's arm stands, a second layer and not a dead one); the row is anchored on the ValueError arm that decides — the bare fault re-raised — and the coverage door's named refusal moves, so the door witness turns red: a closure the view cannot read says nothing of a descope, decided by the store's wrap"
  },
  {
   "id": "B15-the-recursion-rises-again",
@@ -151,7 +151,7 @@
    "tests/unit/test_fix_descoped_contract_readers.py::test_r2_a_closure_the_view_cannot_read_says_nothing_of_a_descope[nested-beyond-the-parser]",
    "tests/unit/test_fix_descoped_contract_readers.py::test_r2_the_coverage_door_answers_the_quiet_faults_with_the_named_refusal[nested-beyond-the-parser]"
   ],
-  "why": "a closure nested deeper than the parser climbs leaves json.loads as a RecursionError and the store's read_record wraps it into StoreCorrupt one layer before the catalogue's catch (played by hand on the base e8c5f5a8, 2026-12-07: the wrap answers, the reduced catch still holds its StoreCorrupt limb, the row's first break was masked); the row is anchored on the RecursionError arm that decides — the bare fault re-raised — and the coverage door's named refusal moves, so the door witness turns red: a closure the view cannot read says nothing of a descope, decided by the store's wrap"
+  "why": "a closure nested deeper than the parser climbs leaves json.loads as a RecursionError and the store's read_record wraps it into StoreCorrupt one layer before the catalogue's catch (played by hand on the base e8c5f5a8, 2026-12-07: the wrap answers, the reduced catch still holds its StoreCorrupt limb, the row's first break was masked — the catalogue's limb is never reached while the store's arm stands, a second layer and not a dead one); the row is anchored on the RecursionError arm that decides — the bare fault re-raised — and the coverage door's named refusal moves, so the door witness turns red: a closure the view cannot read says nothing of a descope, decided by the store's wrap"
  },
  {
   "id": "B14-the-changelog-lists-a-descoped-story-again",
@@ -213,7 +213,7 @@
    "tests/unit/test_fix_descoped_contract_readers.py::test_r2_a_closure_the_view_cannot_read_says_nothing_of_a_descope[a-link-to-a-fifo]",
    "tests/unit/test_fix_descoped_contract_readers.py::test_r2_the_gates_read_of_a_fifo_closure_refuses_without_a_wait"
   ],
-  "why": "read which layer answers once the catalogue's own stat guard is gone (played by hand on the base e8c5f5a8, 2026-12-07): the store's read_record opens non-blocking and refuses with StoreCorrupt what fstat shows to be no regular file one layer further out, so the row's first break was masked — the view never waits; the row is anchored on the store's fstat guard, and that guard decides which refusal the gate's direct read of a FIFO closure — the read the catalogue guard never sees — is named: with the guard lifted a FIFO with no writer is read as empty (the non-blocking read returns the end of file at once, no wait) and the gate's refusal becomes `does not parse: Expecting value: line 1 column 1 (char 0)`, so the bounded gate witness turns red at its `not a regular file` message assertion, not by its wait (measured on the base e8c5f5a8: red at the message assertion in 1.2 s, 2026-12-07)"
+  "why": "read which layer answers once the catalogue's own stat guard is gone (played by hand on the base e8c5f5a8, 2026-12-07): the store's read_record opens non-blocking and refuses with StoreCorrupt what fstat shows to be no regular file one layer further out, so the row's first break was masked — the view never waits; the row is anchored on the store's fstat guard, and that guard decides which refusal the gate's direct read of a FIFO closure — the read the catalogue guard never sees — is named: with the guard lifted a FIFO with no writer is read as empty (the store makes the descriptor blocking again before the read — os.set_blocking, state/store.py::read_record — and the read ends at once where no writer holds the FIFO; with a silent writer it waits) and the gate's refusal becomes `does not parse: Expecting value: line 1 column 1 (char 0)`, so the bounded gate witness turns red at its `not a regular file` message assertion, not by its wait (measured on the base e8c5f5a8: red at the message assertion in 1.2 s, 2026-12-07)"
  },
  {
   "id": "B20-the-guard-lstats-the-closure-path",
@@ -334,5 +334,35 @@
    "tests/unit/test_fix_descoped_contract_readers.py::test_r4_the_rows_mark_check_counts_marks_of_the_packets_own_cycle_alone"
   ],
   "why": "with the mark read over every cycle a story descoped in another cycle makes the row ask the view for a cycle that holds no descoped story of its own, and the recorded ask is the red \u2014 the row's lines would be the same throughout, and the witness's `asks == []` assertion turns red in seconds, no wait, the packet child ends well inside its bound (measured on the base e8c5f5a8: red at the recorded ask in 2.6 s, 2026-12-07). The wait the older why told of does not happen, because the store's read_record opens non-blocking and the catalogue's _story_descoped stat guard turns a closure that is no regular file away before any read"
+ },
+ {
+  "id": "B31-the-catalogues-valueerror-limb-taken-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/catalogue.py",
+  "old": "    except (StoreRefused, StoreCorrupt, UnicodeDecodeError, ValueError,\n            RecursionError, OSError):",
+  "new": "    except (StoreRefused, StoreCorrupt, UnicodeDecodeError, OSError, RecursionError):",
+  "tests": [
+   "tests/unit/test_fix_descoped_contract_readers.py::test_r5_the_views_own_catch_takes_the_bare_fault_the_store_lifts[a-5000-digit-integer]"
+  ],
+  "why": "the catalogue catch's ValueError limb is a second layer: while the store's ValueError arm stands it is never reached \u2014 the store's read_record folds the plain ValueError of the int-digit limit into StoreCorrupt one layer before the catch \u2014 and with the store's arm lifted the limb takes the bare fault and keeps the view's answer, a second layer and not a dead one (played by hand on the base e8c5f5a8, 2026-12-07). The row's old and new are the catalogue form the row B13 held on that base; the red is the witness that lifts the store's layer by a stand-in on vsdd.state.cycles.closure_read \u2014 the bare ValueError raised at the view's own read \u2014 where the limb out the fault rises and the witness's no-fault assertion turns red"
+ },
+ {
+  "id": "B32-the-catalogues-recursion-limb-taken-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/catalogue.py",
+  "old": "    except (StoreRefused, StoreCorrupt, UnicodeDecodeError, ValueError,\n            RecursionError, OSError):",
+  "new": "    except (StoreRefused, StoreCorrupt, UnicodeDecodeError, OSError, ValueError):",
+  "tests": [
+   "tests/unit/test_fix_descoped_contract_readers.py::test_r5_the_views_own_catch_takes_the_bare_fault_the_store_lifts[nested-beyond-the-parser]"
+  ],
+  "why": "the catalogue catch's RecursionError limb is a second layer: while the store's RecursionError arm stands it is never reached \u2014 the store's read_record folds the nesting the parser cannot climb into StoreCorrupt one layer before the catch \u2014 and with the store's arm lifted the limb takes the bare fault and keeps the view's answer, a second layer and not a dead one (played by hand on the base e8c5f5a8, 2026-12-07). The row's old and new are the catalogue form the row B15 held on that base; the red is the witness that lifts the store's layer by a stand-in on vsdd.state.cycles.closure_read \u2014 the bare RecursionError raised at the view's own read \u2014 where the limb out the fault rises and the witness's no-fault assertion turns red"
+ },
+ {
+  "id": "B33-the-catalogues-regular-file-guard-taken-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/catalogue.py",
+  "old": "        path = closure_path(root, cycle, \"story\", story.id)\n        if not stat.S_ISREG(os.stat(path).st_mode):\n            return False\n        closure = closure_read(root, cycle, \"story\", story.id)",
+  "new": "        path = closure_path(root, cycle, \"story\", story.id)\n        closure = closure_read(root, cycle, \"story\", story.id)",
+  "tests": [
+   "tests/unit/test_fix_descoped_contract_readers.py::test_r5_the_views_own_guard_turns_a_fifo_away_before_any_read"
+  ],
+  "why": "the catalogue's own regular-file guard is a second layer: on the tree as it stands no world reaches it \u2014 the store's fstat guard refuses what is no regular file one layer further out (state/store.py::read_record, its StoreCorrupt), an unsafe id is refused by closure_path before the stat, and every fault of os.stat is an OSError the store's reader wraps the same way \u2014 and taken out whole no answer of the tree moves. The row's old and new are the catalogue form the row B19 held on the base e8c5f5a8; the red is the witness's recorded ask \u2014 a FIFO with a silent writer held by the test stands where the closure lives, a stand-in on vsdd.state.cycles.closure_read records the read, asked never with the guard standing, asked once with it out (the store's fstat guard then answers before any read, so the red is the ask and never a wait; the report's writer-world play, 2026-12-07)"
  }
 ]

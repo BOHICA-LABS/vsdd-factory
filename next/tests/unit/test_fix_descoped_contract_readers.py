@@ -1043,7 +1043,10 @@ def test_r2_the_gates_read_of_a_fifo_closure_refuses_without_a_wait(tmp_path):
     stat guard. The worker that asks the gate ends, and its refusal names
     the record. Which red a break leaves the guard's shape decides: with
     the regular-file guard lifted (row B19 of the table of breaks) the
-    non-blocking read returns the empty text at once and the gate's refusal
+    read — the store makes the descriptor blocking again before it
+    (``os.set_blocking``, state/store.py::read_record) — returns the empty
+    text at once where no writer holds the FIFO and waits where one does,
+    and the gate's refusal
     becomes ``does not parse``, so the red is this test's refusal-message
     assertion, in seconds and with no wait; the worker's bound is the red
     only where the open itself blocks, the ``O_NONBLOCK`` taken out of the
@@ -1942,3 +1945,94 @@ def test_orch1052_a_story_waiting_in_the_wave_answers_the_configurations_own_err
             code, view, err = _door(root, *argv, as_json=True)
             assert code == 0, (form, argv, view, err)
             assert view == sound_rows[argv][1], (form, argv)  # the sound world's rows
+
+
+@pytest.mark.parametrize("form", ["a-5000-digit-integer", "nested-beyond-the-parser"])
+def test_r5_the_views_own_catch_takes_the_bare_fault_the_store_lifts(
+    tmp_path, monkeypatch, form
+):
+    """The view's own catch is a second layer that holds where the store's
+    wrap is lifted: with a stand-in on ``vsdd.state.cycles.closure_read``
+    (the name the view imports at its read) raising the bare fault — the
+    plain ``ValueError`` of the int-digit limit, the ``RecursionError`` of a
+    nesting the parser cannot climb — ``story_descoped`` answers ``False``
+    through its own two quiet limbs, the view's promise kept: a closure the
+    view cannot read says nothing of a descope. While the store's wrap
+    stands (state/store.py::read_record) the limbs are never reached — the
+    store folds both faults into ``StoreCorrupt`` one layer before the
+    catch. With one limb taken out (the rows B31 and B32 of the table of
+    breaks, the catalogue form the rows B13 and B15 held on the base
+    e8c5f5a8), the bare fault rises out of the view's function and the red
+    is this test's no-fault assertion (the report's plays p2, p3, p5 and
+    p6, measured on the base e8c5f5a8, 2026-12-07)."""
+    root = _r2_base_world(tmp_path, "r5lift")
+    from vsdd.state import catalogue
+    from vsdd.state import cycles as cycles_module
+
+    faults = {
+        "a-5000-digit-integer": ValueError(
+            "Exceeds the limit (4300 digits) for integer string conversion"),
+        "nested-beyond-the-parser": RecursionError(
+            "maximum recursion depth exceeded while decoding a JSON array"),
+    }
+    story = next(one for one in catalogue.entries(root, "story")
+                 if one.id == STORY)
+
+    def bare_fault(*args, **kwargs):
+        raise faults[form]
+
+    monkeypatch.setattr(cycles_module, "closure_read", bare_fault)
+    answer = None
+    risen = None
+    try:
+        answer = catalogue.story_descoped(root, story)
+    except Exception as exc:  # the break: the limb is out, the fault rises
+        risen = exc
+    assert risen is None, risen
+    assert answer is False, answer
+
+
+def test_r5_the_views_own_guard_turns_a_fifo_away_before_any_read(
+    tmp_path, monkeypatch
+):
+    """The view's regular-file guard is the second layer's other half: a
+    FIFO with a silent writer held by the test stands where the listing
+    story's closure lives, and a stand-in on
+    ``vsdd.state.cycles.closure_read`` records whether the read is asked —
+    it is asked never: the guard turns the record away before any read, the
+    view answers ``False``, and no read waits on the writer that never
+    writes. While the store's fstat guard stands
+    (state/store.py::read_record) the guard is never reached on the tree as
+    it stands — the store refuses what is no regular file one layer further
+    out, which is why no unbroken world reaches it. With the guard out
+    (the row B33 of the table of breaks, the catalogue form the row B19
+    held on the base e8c5f5a8), the read is asked — the store's fstat guard
+    then refuses the FIFO and the view's catch keeps the answer ``False`` —
+    so the red is this test's recorded ask, not a wait (the report's
+    writer-world play, measured on the base e8c5f5a8, 2026-12-07)."""
+    if not hasattr(os, "mkfifo"):
+        pytest.skip("this platform has no os.mkfifo, so no FIFO is made")
+    root = _r2_base_world(tmp_path, "r5fifo")
+    from vsdd.state import catalogue
+    from vsdd.state import cycles as cycles_module
+    from vsdd.state.cycles import closure_path
+    from vsdd.state.cycles import closure_read as real_read
+
+    path = closure_path(root, CYCLE, "story", STORY)
+    path.unlink()
+    os.mkfifo(path)
+    held = os.open(path, os.O_RDWR | os.O_NONBLOCK)  # the silent writer
+    try:
+        asks = []
+
+        def recording(*args, **kwargs):
+            asks.append(args)
+            return real_read(*args, **kwargs)
+
+        monkeypatch.setattr(cycles_module, "closure_read", recording)
+        story = next(one for one in catalogue.entries(root, "story")
+                     if one.id == STORY)
+        assert catalogue.story_descoped(root, story) is False
+        assert asks == [], asks
+    finally:
+        os.close(held)

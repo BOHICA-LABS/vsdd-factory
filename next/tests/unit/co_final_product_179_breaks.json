@@ -27,7 +27,7 @@
     "tests": [
       "tests/unit/test_co_final_product_179_round.py::test_the_release_page_says_the_day_is_utc_and_single_project_holds_done"
     ],
-    "why": "ORCH-752 (the check's re-read): the page's hand-off qualification taken out again — the day named for the retrospective only as the task hands it, the writer's own date until then, the limit owned by W7 (co-final-product-179-C1-2); the page then claims the retrospective is named with the release's day outright, and the page test reads red."
+    "why": "ORCH-752 (the check's re-read; the row re-anchored on the page as it stands, its why brought level with that re-anchoring): the break takes the page's sentence out — the release's retrospective is named with the release's day, handed to its writer by the release workflow's task — so the page no longer says which day names the retrospective, and the page test reads red at its assertion of that sentence; the sentence is the one that took the place of the hand-off limit co-final-product-179-C1-2 when ORCH-1245 lifted it."
   },
   {
     "id": "cfp179-tz-env-restores-zone",
