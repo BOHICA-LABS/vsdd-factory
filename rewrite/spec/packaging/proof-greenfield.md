@@ -26,7 +26,8 @@ other session types the drive skill, in any phase and by any row.
   each named in the report; and no edit of `factory.toml` by a person (the toolchain arrives with the `spec` approval;
   the catch-all `source = ["**"]` init writes counts as unset, as the product's own toolchain application reads it,
   and its replacement by the toolchain's value is coded, as `[flags.approved]` is, which F-FILL alone writes and
-  which must hold the approved toolchain's `[flags]`, `enabled` excepted);
+  which must hold the approved toolchain's `[flags]`, `enabled` excepted, while `factory.toml`'s own `[flags]`
+  stays a person's table, which no code table counts);
 - the scaffold story runs alone in the first wave;
 - the driver resumes after each decision without being typed again;
 - after the release the route is "done", and the later feature runs in delta scope; the

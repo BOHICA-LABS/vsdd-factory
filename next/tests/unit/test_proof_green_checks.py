@@ -270,6 +270,14 @@ def _project(run: Path, faults) -> Path:
                 # [flags] table (F-CHOICE's subject); the survey's fill
                 # mirrors it into factory.toml (F-FILL).
                 base = base + '[flags]\ndetected = false\n'
+                if faults.get("flags_declined"):
+                    # part (a): the proposal carries enabled = true (with
+                    # its decision and source, as the proposal's own row
+                    # reads), the decision declines it, and the mirror
+                    # holds false (F-FILL's answer, fill._decide_enabled,
+                    # D11).
+                    base = base + ('enabled = true\ndecision = "ADR-001"\n'
+                                   'source = "existing"\n')
             (state / "toolchain.toml").write_text(base)
     from tests.e2e.fixtures.load import make_ready
 
@@ -368,13 +376,42 @@ def _project(run: Path, faults) -> Path:
         # survey writes it (vsdd/flags/fill.py, `_block`, on the trees
         # that have it): the mirror of the approved toolchain's [flags],
         # kept equal to it, `enabled` excepted.
-        detected = "true" if faults.get("flags_diverged") else "false"
+        approved_new = {"detected": bool(faults.get("flags_diverged"))}
+        if faults.get("flags_declined"):
+            # part (a): the decision declined -- `enabled` falls to false
+            # against the proposal's true (fill._decide_enabled, D11).
+            approved_new["enabled"] = False
+        try:
+            from vsdd.flags.fill import _block as _flags_block
+
+            block = _flags_block(approved_new, "vsdd survey")
+        except ImportError:  # trees without the product's fill: the hand shape
+            block = ("[flags.approved]"
+                     "\n# kept equal to the approved proposal by vsdd survey"
+                     "\ndetected = "
+                     + ("true" if approved_new["detected"] else "false")
+                     + "\n")
         path = root / ".factory" / "factory.toml"
         with open(path, "a", encoding="utf-8") as handle:
-            handle.write("\n[flags.approved]"
-                         "\n# kept equal to the approved proposal by vsdd"
-                         " survey"
-                         f"\ndetected = {detected}\n")
+            handle.write("\n" + block)
+    if faults.get("flags_hand"):
+        # widen-proof-green-r5-C1-1, part (2): a key of [flags] itself,
+        # which factory.toml gains in the working tree. `require` is one of
+        # the keys a person may write there (config/flags.md, `Who writes
+        # it`); the survey's own keys the loader refuses in [flags].
+        path = root / ".factory" / "factory.toml"
+        with open(path, "a", encoding="utf-8") as handle:
+            handle.write('\n[flags]\nrequire = "high-risk"\n')
+    if faults.get("flags_person_enabled"):
+        # widen-proof-green-r5-C1-1 (1): a person's key of [flags] itself,
+        # factory.toml gains it in the working tree, and it holds the
+        # toolchain's value -- the one world where the ruling's judge and
+        # the sealed judge disagree (the ruling (V3): [flags] is a
+        # person's table and no code table, so the person's edit fails
+        # where the sealed judge passed it).
+        path = root / ".factory" / "factory.toml"
+        with open(path, "a", encoding="utf-8") as handle:
+            handle.write("\n[flags]\nenabled = true\n")
     if faults.get("second_product"):
         from vsdd.state import cycles as CY
 
@@ -2338,7 +2375,7 @@ def test_dead_turn_pass_over(tmp_path):
 def test_config_by_code(tmp_path):
     ok_report(tmp_path)
     report = failed(tmp_path, "config_by_code", foreign_key=True)
-    assert "not a key of the five" in by_name(report)["config_by_code"]["text"]
+    assert "not a key of the four" in by_name(report)["config_by_code"]["text"]
     report = failed(tmp_path, "config_by_code", toolchain_value=True)
     assert "toolchain" in by_name(report)["config_by_code"]["text"]
     report = failed(tmp_path, "config_by_code", key_in_a=True)
@@ -2395,6 +2432,28 @@ def test_config_by_code(tmp_path):
     report = failed(tmp_path, "config_by_code", flags_filled=True,
                     flags_diverged=True)
     assert "does not hold the toolchain's value" in \
+        by_name(report)["config_by_code"]["text"]
+    # widen-proof-green-r5-C1-1 (a): `enabled` is the approval's own
+    # decision (F-FILL, `_decide_enabled`), not a value mirrored from the
+    # toolchain: a toolchain [flags] naming enabled = true over a mirror
+    # holding enabled = false -- the decision declined -- reads as coded
+    report = ok_report(tmp_path, flags_filled=True, flags_declined=True)
+    assert by_name(report)["config_by_code"]["ok"], \
+        by_name(report)["config_by_code"]["text"]
+    # widen-proof-green-r5-C1-1 (b, the ruling): [flags] itself is a
+    # person's table and no code table, so a key of it factory.toml gains
+    # is the person's edit the check fails -- the four tables' sentence
+    report = failed(tmp_path, "config_by_code", flags_filled=True,
+                    flags_hand=True)
+    assert "flags.require is not a key of the four code tables" in \
+        by_name(report)["config_by_code"]["text"]
+    # widen-proof-green-r5-C1-1 (1): a person's key of [flags] that holds
+    # the toolchain's value is the one world where the ruling's judge and
+    # the sealed judge disagree: the sealed judge passed it (flags was a
+    # code table), the ruling's judge fails it as the person's edit
+    report = failed(tmp_path, "config_by_code", flags_filled=True,
+                    flags_declined=True, flags_person_enabled=True)
+    assert "flags.enabled is not a key of the four code tables" in \
         by_name(report)["config_by_code"]["text"]
     # the catch-all standing, the toolchain naming no source: the world
     # reads as it always did
@@ -2854,6 +2913,70 @@ def test_prompts_by_class(tmp_path):
     row = by_name(report)["prompts_wave"]
     assert row["ok"] and "a read program 2" in row["text"], row["text"]
     assert "a read program 1" not in row["text"]
+
+
+def test_worktree_paths_hold_the_callers_git_dir(tmp_path, monkeypatch):
+    """ORCH-1104, part (1): the judge's own `git worktree list` child runs
+    through `_git_child`, with the caller's repository-choosing git
+    variables dropped. With GIT_DIR naming another repository, set after
+    the world is built in the child's own environment, a command whose `cd`
+    names a worktree of the project is still a command a method names."""
+    run = world(tmp_path / "gitdir")
+    project = run / "project"
+    elsewhere = tmp_path / "elsewhere"
+    subprocess.run(
+        ["git", "-C", str(project), "worktree", "add", str(elsewhere)],
+        check=True, capture_output=True, text=True)
+    stranger = tmp_path / "stranger"
+    subprocess.run(["git", "init", "-q", "-b", "main", str(stranger)],
+                   check=True, capture_output=True, text=True)
+    # after the world is built, in the child's own environment: the caller's
+    # GIT_DIR must not choose the repository the judge's child reads
+    monkeypatch.setenv("GIT_DIR", str(stranger / ".git"))
+    _write_refusal(run, "tu-stranger",
+                   {"agent": "a-else", "command": f"cd {elsewhere} && make"})
+    report = GC.judge(run, max_prompts=99)
+    row = by_name(report)["prompts_wave"]
+    assert not row["ok"] and "a method names" in row["text"], row["text"]
+
+
+def test_worktree_list_past_its_bound_is_not_measurable(tmp_path, monkeypatch):
+    """co-final-product-255-C1-1: the judge's `git worktree list` child that
+    runs past its bound is raised, not answered with the empty set --
+    run_checks reads prompts_wave not measurable with the child named, as
+    the base's uncaught `TimeoutExpired` answered before ORCH-1104 part (1)
+    (ORCH-838: a child past its bound never passes a check it cannot
+    measure)."""
+    run = world(tmp_path / "bound")
+    project = run / "project"
+    elsewhere = tmp_path / "elsewhere"
+    subprocess.run(
+        ["git", "-C", str(project), "worktree", "add", str(elsewhere)],
+        check=True, capture_output=True, text=True)
+    import os
+    import shutil
+
+    bindir = tmp_path / "bin"
+    bindir.mkdir()
+    real_git = shutil.which("git")  # read before the PATH is led
+    standin = bindir / "git"
+    standin.write_text("#!/bin/sh\n"
+                       "case \"$*\" in\n"
+                       "*\" worktree list \"*)\n"
+                       "  exec /bin/sleep 10\n"
+                       "  ;;\n"
+                       "esac\n"
+                       f'exec {real_git} "$@"\n')
+    standin.chmod(0o755)
+    monkeypatch.setenv("PATH", f"{bindir}{os.pathsep}{os.environ['PATH']}")
+    monkeypatch.setattr(GC, "GIT_BOUND_SECONDS", 2)
+    _write_refusal(run, "tu-slow",
+                   {"agent": "a-else", "command": f"cd {elsewhere} && make"})
+    report = GC.judge(run, max_prompts=99)
+    row = by_name(report)["prompts_wave"]
+    assert not row["ok"], row["text"]
+    assert row["text"].startswith("not measurable"), row["text"]
+    assert "worktree list" in row["text"], row["text"]
 
 
 def test_git_fallback(monkeypatch):
@@ -3808,7 +3931,22 @@ def test_floor_reuse_refusal_names_the_reused_quote():
     token reuses -- the one found in the token, the enclosing f-string's --
     and not the innermost open one. Measured 2026-12-07: the walk under the
     venv's CPython 3.14.10 answers both sentences beside CPython 3.11.17's
-    own refusals of the two shapes."""
+    own refusals of the two shapes. The sentences are the walk's, which
+    runs from Python 3.12 on: under the floor itself the running parser
+    refuses both shapes in its own words (measured 2026-12-08 under
+    CPython 3.11.17: `line 1: f-string: unterminated string`), so there
+    the test holds exactly those words for each shape: the helper hands
+    on the parser's line and message unchanged (the repair of the report
+    of co-final-product-255: the test asserted the walk's sentence under
+    every interpreter and was red on the hosted legs' floor)."""
+    import sys
+
+    if sys.version_info < (3, 12):
+        for shape in ('x = f"{f\'{"a"}\'}"', 'x = f"{f\'{f"{1}"}\'}"'):
+            refusal = _floor_refusal(shape)
+            assert refusal == "line 1: f-string: unterminated string", \
+                (shape, refusal)
+        return
     assert _floor_refusal('x = f"{f\'{"a"}\'}"') == \
         'line 1: "a" reuses the open "'
     assert _floor_refusal('x = f"{f\'{f"{1}"}\'}"') == \

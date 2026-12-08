@@ -753,7 +753,7 @@
  {
   "id": "B77",
   "file": "next/tests/e2e/proofs/green_checks.py",
-  "old": "    return frozenset(os.path.normpath(line[len(\"worktree \"):])\n                     for line in done.stdout.splitlines()\n                     if line.startswith(\"worktree \"))",
+  "old": "    return frozenset(os.path.normpath(line[len(\"worktree \"):])\n                     for line in stdout.splitlines()\n                     if line.startswith(\"worktree \"))",
   "new": "    return frozenset()",
   "tests": [
    "tests/unit/test_proof_green_checks.py::test_prompts_by_class"
@@ -903,7 +903,7 @@
  {
   "id": "B92",
   "file": "next/tests/e2e/proofs/green_checks.py",
-  "old": "    tables = (\"commands\", \"commands.env\", \"paths\", \"flags\", \"flags.approved\")",
+  "old": "    tables = (\"commands\", \"commands.env\", \"paths\", \"flags.approved\")",
   "new": "    tables = (\"commands\", \"commands.env\", \"paths\", \"flags\")",
   "tests": [
    "tests/unit/test_proof_green_checks.py::test_config_by_code"
@@ -1454,5 +1454,55 @@
    "tests/unit/test_proof_green_checks.py::test_floors_five_shapes"
   ],
   "why": "co-final-product-248-C1-1: the ended inner f-string's field list kept, the walk counts the fields after it in the inner f-string's list, a nested spec after an ended inner f-string is seen in the wrong list and no refusal is raised, and the two inner-fstring rows must fail in the whole file's run."
+ },
+ {
+  "id": "B147",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "        decided = key.startswith(mirror) and key.endswith(\".enabled\")",
+  "new": "        decided = False",
+  "tests": [
+   "tests/unit/test_proof_green_checks.py::test_config_by_code"
+  ],
+  "why": "widen-proof-green-r5-C1-1 (a): `enabled` is the approval's own decision (F-FILL, _decide_enabled), no mirrored value; with the exemption gone the declined mirror must hold the proposal's true, and the enabled-declined case of test_config_by_code must fail in the whole file's run."
+ },
+ {
+  "id": "B148",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "    tables = (\"commands\", \"commands.env\", \"paths\", \"flags.approved\")",
+  "new": "    tables = (\"commands\", \"commands.env\", \"paths\", \"flags\", \"flags.approved\")",
+  "tests": [
+   "tests/unit/test_proof_green_checks.py::test_config_by_code"
+  ],
+  "why": "widen-proof-green-r5-C1-1 (b, the ruling): [flags] is a person's table and no code table; counted again, the key factory.toml gains reads as a code key the toolchain names not, the four-tables sentence of the case is gone, and the case must fail in the whole file's run."
+ },
+ {
+  "id": "B149",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "    done, blocker = _git_child(\n        project, \"git worktree list for the command sentence's cd targets\",\n        [\"git\", \"-C\", project, \"worktree\", \"list\", \"--porcelain\"])\n    if blocker:\n        if \"ran past the bound\" in blocker:\n            raise TimeoutError(blocker)\n        return frozenset()\n    if done.returncode != 0:\n        return frozenset()\n    stdout = done.stdout.decode(\"utf-8\", errors=\"replace\")",
+  "new": "    import subprocess as _sp\n\n    try:\n        done = _sp.run(\n            [\"git\", \"-C\", project, \"worktree\", \"list\", \"--porcelain\"],\n            capture_output=True, text=True, check=False, timeout=60)\n    except (OSError, ValueError):\n        return frozenset()\n    if done.returncode != 0:\n        return frozenset()\n    stdout = done.stdout",
+  "tests": [
+   "tests/unit/test_proof_green_checks.py::test_worktree_paths_hold_the_callers_git_dir"
+  ],
+  "why": "ORCH-1104 (1): the judge's worktree-list child runs through the caller's whole environment again; with the caller's GIT_DIR naming another repository the list reads the stranger's worktrees, the cd target a method names is missed, and the GIT_DIR case must fail in the whole file's run."
+ },
+ {
+  "id": "B150",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "        changed.append(key)",
+  "new": "        changed.append(key)\n        if (_enclosing_table(key) == \"flags\"\n                and applied.get(key, _MISSING) == after.get(key, _MISSING)):\n            continue",
+  "tests": [
+   "tests/unit/test_proof_green_checks.py::test_config_by_code"
+  ],
+  "why": "widen-proof-green-r5-C1-1 (1): a key of [flags] that holds the toolchain's value let through again, the person's edit passes where the ruling (V3) fails it, and the flags_person_enabled case of test_config_by_code (the one world where the ruling's judge and the sealed judge disagree) must fail in the whole file's run."
+ },
+ {
+  "id": "B151",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "    if blocker:\n        if \"ran past the bound\" in blocker:\n            raise TimeoutError(blocker)\n        return frozenset()",
+  "new": "    if blocker:\n        return frozenset()",
+  "tests": [
+   "tests/unit/test_proof_green_checks.py::test_worktree_list_past_its_bound_is_not_measurable"
+  ],
+  "why": "co-final-product-255-C1-1: the worktree-list child that ran past its bound answers the empty set again, prompts_wave passes with '1 prompt(s)' at a ceiling of 99 in a wave the judge cannot measure, and the past-its-bound case must fail in the whole file's run."
  }
 ]

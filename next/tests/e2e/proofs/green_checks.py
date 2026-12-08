@@ -912,11 +912,15 @@ def _check_config_by_code(evidence):
     applied = _flatten(toolchain)
     before = _flatten(first)
     after = _flatten(now)
-    # `flags.approved` is the table F-FILL alone writes (`config/flags.md`,
-    # `Who writes it`; `tables/flag-checks.toml`, F-FILL): the survey's
-    # mirror of the approved toolchain's `[flags]`, so a changed key there
-    # is coded exactly when it holds the value it mirrors.
-    tables = ("commands", "commands.env", "paths", "flags", "flags.approved")
+    # The four code tables. `flags.approved` is the table F-FILL alone
+    # writes (`config/flags.md`, `Who writes it`; `tables/flag-checks.toml`,
+    # F-FILL): the survey's mirror of the approved toolchain's `[flags]`, so
+    # a changed key there is coded exactly when it holds the value it
+    # mirrors. `factory.toml`'s own `[flags]` is a person's table
+    # (`config/flags.md`, `Who writes it`): it is no code table, and a
+    # changed key of it is the person's edit the check fails (the ruling on
+    # widen-proof-green-r5-C1-1, part (2)).
+    tables = ("commands", "commands.env", "paths", "flags.approved")
     changed = []
     for key in sorted(set(before) | set(after)):
         if before.get(key, _MISSING) == after.get(key, _MISSING):
@@ -924,7 +928,7 @@ def _check_config_by_code(evidence):
         changed.append(key)
         if _enclosing_table(key) not in tables:
             return PB.Result("config_by_code", "low touch", False,
-                             f"{key} is not a key of the five code tables")
+                             f"{key} is not a key of the four code tables")
         was = before.get(key, _MISSING)
         if not _unset_in_first_commit(key, was):
             # Unset in `A` means absent or the blank template's value -- and,
@@ -1912,19 +1916,26 @@ def _first_git_verb(command: str) -> str:
 def _worktree_paths(project: str) -> frozenset:
     """The directories `git -C <project> worktree list --porcelain` names
     (r2 ORCH-441); the judge starts no program but git, and a project that
-    is no repository, or no git on the machine, names none."""
-    import subprocess
-
-    try:
-        done = subprocess.run(
-            ["git", "-C", project, "worktree", "list", "--porcelain"],
-            capture_output=True, text=True, check=False, timeout=60)
-    except (OSError, ValueError):
+    is no repository, or no git on the machine, names none. The read is one
+    bounded child of `_git_child` (ORCH-1104, part (1)): the caller's
+    repository-choosing git variables are dropped. A child that runs past
+    its bound is raised, not answered (co-final-product-255-C1-1): the
+    base's `TimeoutExpired`, which run_checks reads as the check's not
+    measurable with the child named, for a child past its bound never
+    passes (ORCH-838). A child that does not run, or exits otherwise than
+    answered, keeps answering the empty set, as before."""
+    done, blocker = _git_child(
+        project, "git worktree list for the command sentence's cd targets",
+        ["git", "-C", project, "worktree", "list", "--porcelain"])
+    if blocker:
+        if "ran past the bound" in blocker:
+            raise TimeoutError(blocker)
         return frozenset()
     if done.returncode != 0:
         return frozenset()
+    stdout = done.stdout.decode("utf-8", errors="replace")
     return frozenset(os.path.normpath(line[len("worktree "):])
-                     for line in done.stdout.splitlines()
+                     for line in stdout.splitlines()
                      if line.startswith("worktree "))
 
 
