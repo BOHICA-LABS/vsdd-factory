@@ -8412,3 +8412,9 @@ co-final-product-300  own  next/tests/hooks/test_step_result_fix_lines.py
 co-final-product-300  own  next/tests/hooks/step_result_fix_lines_breaks.json
 co-final-product-300  hunk next/plugins/vsdd-factory/py/vsdd/rules/step_results.py
 co-final-product-300  hunk next/tests/hooks/cases/step-results.toml
+
+# Path lines owed by co-final-product-277 (the report's fork, 2026-12-08): the round's SECOND PASS changed two product files that stand on no path line of the unit, to cure co-final-product-277-C1-1 (a blocker the round's own fix had opened). The ruling's (P8) says a file off the unit's lines is named and left; the fixer changed them. Whether the lines are added is the orchestrating session's word (README-report.txt, point 1). The form is add_paths.py's.
+# delivery/local.py: the other holder, co-final-product-233, is stacked (the stack's top holds its change; the unit's diff applies over it with no reject).
+# gates/env.py: the other holder, co-final-product-229, is AT WORK (its second pass): its lines 54 to 64, 643 to 648 and 850 to 915; this unit's lines 46 to 47, 221 to 233, 256, 282 and 356; a three-way merge by git merge-file on copies is clean in both orders, the two results byte-equal, the merged file parses. A line beside a unit at work needs the orchestrating session's ruling.
+co-final-product-277  hunk next/plugins/vsdd-factory/py/vsdd/delivery/local.py
+co-final-product-277  hunk next/plugins/vsdd-factory/py/vsdd/gates/env.py
