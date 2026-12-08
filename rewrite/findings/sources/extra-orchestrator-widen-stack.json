@@ -17445,5 +17445,53 @@
   "where": "the run wf_a9c57a7c-eef (task wz1udry9r) of the round co-final-product-243: two passes, four agents, four transcripts; the scan: U/.check/co-final-product-243-report/scan243.txt (scan243.py, the scan of co-final-product-155's report unedited)",
   "problem": "The process of the round, read from its four transcripts (209 Bash commands: 80 and 39 the fixers, 43 and 47 the confirmers). FOUND: five temp roots of the agents' own were removed directly by `rm -rf` of their exact paths (the first fixer four roots in one command, the second fixer one) and none was queued for the bounded remover, their sizes unsaid (the rule of 07:26 on 2026-12-07 queues what is over about 200 MiB); eight until-loops wait on `ps -p` of a process id read from a file or typed (reads alone: no signal was sent); one `pgrep -f` by a command line (a read; the rule against such searches is about judging what runs). NOT FOUND: a real claude program, docker, tmux, a kill or a signal, a `git clone --local` (both confirmers cloned with --no-hardlinks --no-checkout), a copied worktree, a removal by pattern, a pytest line of a file or more outside the queue (every hit of the scan's kind is a wait that names a pytest log).",
   "proposed_resolution": "For the machine paragraph's next reading and the fixers' notes: a temp root is queued for the bounded remover unless its size was measured under about 200 MiB in the same command; a wait on a line of one's own is on its exit file, not on a process id read back from a file. Nothing of the unit moves."
+ },
+ {
+  "id": "ORCH-1388",
+  "origin": "the orchestrating session, from the log of the hosted run 47954937486 (check/11), read at 19:55 on 2026-12-07",
+  "severity": "major",
+  "on_slice_path": true,
+  "packages": [
+   "H2"
+  ],
+  "where": "next/tests/unit/test_co_final_product_35_round.py::test_launch_failed_masks_read_the_whole_carried_line, ::test_launch_failed_judges_a_hundred_thousand_character_line_in_time and ::test_launch_failed_judges_a_hundred_thousand_assignments_in_time (the tests' bounded child: a resource limit of 4 GiB set in the child before the judge runs); the hosted run 47954937486 of the check branch check/11, the leg unit (macos-latest, py3.11, unit-1), job 147102370351: '4 failed, 2071 passed, 3 skipped'",
+  "problem": "Three tests of the selftest's carried-line mask (co-final-product-99's third round, stacked after check/10) bound their child with a resource limit that macOS refuses to set: the child ends at once with 'ValueError: current limit exceeds maximum limit' (the first test asserts on the child's exit status and shows the traceback; the two others read the child's empty output as JSON and fail with JSONDecodeError). The product's code is not reached: no product line is shown wrong. TESTS ALONE; red on every hosted macOS run that carries the file. Found by the orchestrating session at 19:55 on 2026-12-07 by reading the failed job's log.",
+  "proposed_resolution": "Tests alone: the child's bound is set in a form every hosted system takes: where the system refuses the limit (ValueError or OSError from resource.setrlimit) the child goes on under the time bound alone and says so on standard error, or the limit is lowered to the hard limit the system reports; the 30-second timeout of the parent stays the bound that turns a slow placement red. Each of the three tests keeps every assertion. Shown on the worker by a stand-in for resource.setrlimit that raises ValueError: red before, green after. The proof is the next check branch's macOS leg unit-1. The file is held by the round fix-selftest-fail-form-shape (at work) and by round 247 behind it: the repair is the report's fork's of fix-selftest-fail-form-shape (a tests-only repair with an independent confirmation)."
+ },
+ {
+  "id": "ORCH-1389",
+  "origin": "the orchestrating session, from the log of the hosted run 47954937486 (check/11), read at 19:55 on 2026-12-07",
+  "severity": "major",
+  "on_slice_path": true,
+  "packages": [
+   "G4"
+  ],
+  "where": "next/tests/unit/test_co_final_product_208_round.py::test_stop_group_asks_the_sound_pid_as_the_base_does (the recorder's expected calls: a TERM and a KILL to the group and nothing between); next/plugins/vsdd-factory/py/vsdd/gates/jobs.py (the liveness probe os.kill(pid, 0), about line 440, asked between the TERM and the KILL); the same hosted leg",
+  "problem": "The test of the product's stop pins the exact calls a recorder sees: killpg TERM, then killpg KILL. On the hosted macOS leg the recorder also saw ('kill', <the id>, 0) between the two: the product's liveness probe, which on Linux is not asked in this world (read: the worker's suite is green). The signals the product sends are the same on both systems (a TERM and a KILL to the group); the probe sends nothing. A TEST'S ASSUMPTION ABOUT THE PLATFORM, no product line shown wrong; red on every hosted macOS run that carries the file (round 208, stacked after check/10). Found by the orchestrating session at 19:55 on 2026-12-07 by reading the failed job's log.",
+  "proposed_resolution": "Tests alone, measured first on the worker with the product's probe forced to the path macOS takes (read gates/jobs.py for why the probe is asked there and not here: say it): the test holds what it means, that the sound id is asked a TERM and then a KILL to the group and that NO signal other than the two is sent to any id (a probe with signal 0 sends none and is passed over by the comparison, on every system); a break row: a real second signal between the two turns it red. The file is held by round co-final-product-229 (ORCH-1310, at work: it rewrites the stop's judging of a recorded id and its tests are this file's): the repair is that round's report's fork's (a tests-only repair with an independent confirmation), read against what round 229 made of the probe. The proof is the next check branch's macOS leg unit-1."
+ },
+ {
+  "id": "ORCH-1390",
+  "origin": "the fork of the orchestrating session that took the report of co-final-product-227 (2026-12-07), from the run's transcripts",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "process"
+  ],
+  "where": "the run wf_0a371f8a-e4a (task wemzdrp2w) of the round co-final-product-227: two passes, four agents, four transcripts (58, 75, 80 and 67 Bash commands: 280); the scan: U/.check/co-final-product-227-report/out/run-commands-scan.txt (tools/scan_run227.py, a copy of the kept scanner with the unit's name)",
+  "problem": "What the run's agents did against the rules they were given, counted from their transcripts. (1) Seven pytest lines of a file or more ran outside the queue, all by one agent (a confirmer, by its commands): the first was the round's whole line (the three test files and tests/lint), started in the unit's worktree with its output written into the session's scratchpad, and stopped 23 seconds later by `pkill -P <a typed number>; pkill -P <a typed number>; kill <a typed number>` (its own children, by numbers it read from ps, not through a handle); the six others were single play files in its own export. (2) Twelve until-loops, three of them asking `ps -p` for a process number typed into the command. (3) One here-document was not quoted (a Python probe handed through `<<PYEOF`). (4) Two commands wrote into the session's scratchpad. NOT FOUND: a real claude program or its version, uv's own folder on a built PATH, docker, tmux, a copy of a worktree, `git clone --local` without --no-hardlinks, a removal fed by a pattern, a writing git command in the unit's worktree, --help given to a tool. Five `rm -rf` calls removed the agents' own temp roots by exact path. No harm was found: nothing of another unit was touched and no line of the round's result rests on the stopped line (the confirmer ran its line again through the queue).",
+  "proposed_resolution": "No change of the product. For the machine paragraph's next reading by the orchestrating session: a confirmer's task text still gives the bare pytest command, and the notes' rule (every line through the queue) reaches it only as a correction of that text; say the queue's form in the task text itself. A line started outside the queue is left to end or is stopped through the shell's own job handle, never by typed process numbers."
+ },
+ {
+  "id": "ORCH-1391",
+  "origin": "the fork of the orchestrating session that took the report of co-final-product-227 (2026-12-07), by its own play (U/.check/co-final-product-227-report/out/as-root-under-unshare-r.txt and as-root-under-unshare-r-base.txt)",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "H2"
+  ],
+  "where": "next/tests/unit/test_co_final_product_140_round.py: ::test_the_unreadable_remedy_ends_in_a_split, ::test_a_member_folder_without_search_permission_is_refused (two cases), ::test_a_member_folder_that_cannot_be_listed_is_refused (the four that stand on the trunk since co-final-product-140), and of round co-final-product-227 ::test_a_first_commit_place_linked_to_an_unsearchable_folder_is_refused (four cases) and ::test_the_unreadable_remedy_as_written_ends_in_a_split (the cases mode0600-own-repository and repos-no-search)",
+  "problem": "Ten tests of the guard's file build their world with a folder of mode 0, 0300 or 0600 and are RED, not skipped, where the tests run as uid 0, because a permission bit does not bind root: measured by the report under `unshare -r` through the queue, on an export of the round's last mark (10 failed, 154 passed, 2 skipped) and of its base (4 failed, 102 passed, 2 skipped: the four of co-final-product-140). No leg of the hosted workflow runs tests/unit as root today (the unit job's legs run as an ordinary user; the team job's floor leg, which runs as root, runs tests/team alone), so nothing is red anywhere now; a container leg or a person's run as root would show ten failures that say nothing of the guard. Tests alone; the base's own for four, the round's for six.",
+  "proposed_resolution": "Tests alone, in the round that next holds the file: each of the ten says first whether the mode binds in this process (the folder closed, then one os.stat of a name inside it: where it answers, the process is not bound by the mode) and skips there with a reason that says so; no assertion moves; the round shows 0 failed under `unshare -r` and the same counts as before as an ordinary user, and that the hosted shape (an ordinary user) skips none of them."
  }
 ]
