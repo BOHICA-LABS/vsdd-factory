@@ -1,0 +1,50 @@
+[
+ {
+  "id": "ORCH-1546",
+  "outcome": "fixed",
+  "what_was_done": "THE FIX LINE'S HALF, by (S1) and (S2): where the step store refuses a step result, the step-results rule's Instead line is one for its cause, read from the store's own sentence: a summary over its limit is told its length and the limit (`the summary is <n> characters: give at most 600, two or three sentences; put the rest into data or the concern`), with the tail `; and give what the rest of the sentence names as it says, then return again` where the same refusal names another fault; any other schema fault `Give what the sentence names as the sentence says, and return again.`; a record past the cap its bytes and the cap, the largest field cut first and, where the agent can write files, its bulk in a file the artifacts name; a step another agent stored the standing record and no second answer. The answer-again line stays for a run that is not live and an identity that is not the prompt's; the ended run's remedy is untouched; a claim refusal, which the step store cannot raise for a step record (a path under local/ is never claimed), would read the answer-again line. No line of the store or of a schema moved: a summary of 600 characters is stored whole and 601 are refused, in characters. MEASURED BY THE REPORT through the real hook entry with the whole registry on one export of the base and one of the mark, twenty roster agents and the main session, eight step kinds: 1,692 cells a tree: no exit status, block code, Why sentence or stored record moves (0 forbidden); 1,244 Instead lines moved as ruled; each fix line followed to the letter is stored on the next return. (S3), the step whose agent ended without a result, is NOT this unit's: ORCH-1552, a round behind co-final-product-270. THE WHOLE SUITE OF THE JOINED TREE 841177c3d8fc50eb4bb51f893cb63864f9e40734 (co-final-product-300-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 23295, 'skipped': 53, 'xfailed': 14} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/step_results.py; next/tests/hooks/test_step_result_fix_lines.py; next/tests/hooks/step_result_fix_lines_breaks.json; next/tests/hooks/cases/step-results.toml"
+ },
+ {
+  "id": "co-final-product-300-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "The first confirmer's entry, made by the second pass and confirmed: a refusal that names another fault beside the summary's length gets the figures and the tail that the rest of the sentence is followed too (the figures alone refuse the agent again: played by the report); the cap's line names the file step only where the agent can write files. THE WHOLE SUITE OF THE JOINED TREE 841177c3d8fc50eb4bb51f893cb63864f9e40734 (co-final-product-300-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 23295, 'skipped': 53, 'xfailed': 14} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/step_results.py::_schema_invalid_fix"
+ },
+ {
+  "id": "co-final-product-300-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "The first confirmer's entry, made by the second pass and confirmed: the claim_not_held branch and its line, which answered a cause the step store cannot raise for a step record, are gone with their test and row; the test file's head says why. THE WHOLE SUITE OF THE JOINED TREE 841177c3d8fc50eb4bb51f893cb63864f9e40734 (co-final-product-300-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 23295, 'skipped': 53, 'xfailed': 14} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/step_results.py::_refusal_fix; next/tests/hooks/test_step_result_fix_lines.py"
+ },
+ {
+  "id": "co-final-product-300-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "The second confirmer's entry, open after two passes (minor, a record's sentence): the round's own outcome record rewrite/findings/outcomes/co-final-product-300.json still says under ORCH-1546 that a claim-guarded path names the claim's holder and gives six rows where seven stand (the second pass took the claim branch out and added two rows). No product, test or page line is wrong by it. The true account stands in this record's row of ORCH-1546; the file's sentence is the orchestrating session's to correct by hand in a record commit (the true words: at-the-stacking.txt, point 4). THE WHOLE SUITE OF THE JOINED TREE 841177c3d8fc50eb4bb51f893cb63864f9e40734 (co-final-product-300-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 23295, 'skipped': 53, 'xfailed': 14} failed 0.",
+  "where": "rewrite/findings/outcomes/co-final-product-300.json"
+ },
+ {
+  "id": "ORCH-1629",
+  "outcome": "left-for-builder",
+  "what_was_done": "Found by the report (minor, words; the ruling's own sentence built as ruled): the fix line of a long summary names a place, `the concern`, that no step result has: no schema holds such a key and the implementer's page says concerns go in the summary. Following the line to the letter is stored either way (the rest under a key of data, or under a made-up key named concern, which nothing reads). Its rider stands in for-leftovers/ for the next round on the rule's file. THE WHOLE SUITE OF THE JOINED TREE 841177c3d8fc50eb4bb51f893cb63864f9e40734 (co-final-product-300-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 23295, 'skipped': 53, 'xfailed': 14} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/step_results.py::_SUMMARY_LENGTH_TEMPLATE; next/plugins/vsdd-factory/agents/implementer.md"
+ },
+ {
+  "id": "ORCH-1630",
+  "outcome": "left-for-builder",
+  "what_was_done": "Found by the report (minor, off the path of ordinary use): the fix line's figures are searched in the whole of the store's sentence, which quotes the agent's own text: a status that spells the store's clause is told `the summary is 1 characters: give at most 2` (four cells of 1,692; the base read the answer-again line there). No result is stored or refused otherwise. Its rider (the rule measures the result's own summary) stands in for-leftovers/. THE WHOLE SUITE OF THE JOINED TREE 841177c3d8fc50eb4bb51f893cb63864f9e40734 (co-final-product-300-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 23295, 'skipped': 53, 'xfailed': 14} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/step_results.py::_schema_invalid_fix"
+ },
+ {
+  "id": "ORCH-1631",
+  "outcome": "left-for-builder",
+  "what_was_done": "Found by the report (minor, tests alone): five of its sixteen breaks of the fix line leave the round's file and the three landed files that play the rule green: a blocked reason over its length told the summary's line; unsafe_id, the origin's race and the unknown run's race told the sentence line; the cap's fallback guard taken out. Eleven breaks are red; the round's seven rows are held. Its rider stands in for-leftovers/. THE WHOLE SUITE OF THE JOINED TREE 841177c3d8fc50eb4bb51f893cb63864f9e40734 (co-final-product-300-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 23295, 'skipped': 53, 'xfailed': 14} failed 0.",
+  "where": "next/tests/hooks/test_step_result_fix_lines.py; next/tests/hooks/step_result_fix_lines_breaks.json"
+ },
+ {
+  "id": "ORCH-1632",
+  "outcome": "left-for-builder",
+  "what_was_done": "Found by the report (minor, spec): the rule's page does not say what a store refusal's fix line is; the page was co-final-product-281's at the cut. Its rider, with the sentence measured cell by cell, stands in for-leftovers/ (ROUND: spec) for a spec round behind that unit's stacking; no round is cut for it yet. THE WHOLE SUITE OF THE JOINED TREE 841177c3d8fc50eb4bb51f893cb63864f9e40734 (co-final-product-300-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 23295, 'skipped': 53, 'xfailed': 14} failed 0.",
+  "where": "rewrite/spec/rules/step-results.md"
+ }
+]
