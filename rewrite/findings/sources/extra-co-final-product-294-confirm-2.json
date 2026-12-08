@@ -1,0 +1,12 @@
+[
+  {
+    "id": "co-final-product-294-C2-1",
+    "origin": "co-final-product-294, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/tables/routes.toml",
+    "problem": "Caused by the fix of co-final-product-294-C1-1, which narrowed the hold to the frames whose unit is the frame's own name (route.py::_open_blocked_frames, unit_frames = frozenset(FRAMES) - {wave, story, spike}). The table's head was not brought along. Its sentence (lines 27 to 33) still says that an open blocked decision 'on a frame of the open cycle — `blocked.<frame>`, whatever frame the route is at —' holds the route. Read as written, that takes in blocked.wave, blocked.story and blocked.spike, which the code now passes over. Measured on the mark in world B with `vsdd status --json`: blocked.wave, blocked.spike and blocked.story each answer next {workflow verify}, while blocked.plan, blocked.release and blocked.feature answer the person's line. Only the new comment on the last row (lines 178 to 180) names the narrower set. The same wider wording stands in two places that are not spec: (1) the comment in next/plugins/vsdd-factory/py/vsdd/state/route.py::_held_by_decision (lines 642 to 649); (2) the module docstring of next/tests/unit/test_co_final_product_294_round.py (lines 14 to 17).",
+    "proposed_resolution": "In the head of rewrite/spec/tables/routes.toml, after '`blocked.<frame>`, whatever frame the route is at', add the bound the code applies: '— a frame whose unit is the frame's own name, so neither wave, story nor spike, whose units are the open wave's, the story's and the spike's own ids —'. Move no line that speaks of a hub or of the ingest. Use the same words in the comment of route.py::_held_by_decision and in the round test's module docstring. No code changes, so no break row is needed. The existing row orch1516-wave-hold-back already guards the narrowing itself. Check: python3 -B rewrite/tools/spec_lint.py gives 0 problems.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  }
+]

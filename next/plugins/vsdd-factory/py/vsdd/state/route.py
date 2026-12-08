@@ -639,7 +639,52 @@ def _held_by_decision(root, answer: dict) -> dict:
 
         waiting = waiting_child(root, cycle, frame.workflow)
     if not waiting:
+        # ORCH-1516's rule, the wrap's second hold: an open blocked decision
+        # of a frame of the cycle the survey reads — blocked.<frame>,
+        # whatever frame the route is at — answers the person's line before
+        # any row's workflow answer stands; the checkpoint's `blocked` and
+        # the status name the decision with it, and the cycle is not driven
+        # past a frame blocked for a reason. A story's or a wave's own
+        # blocked decision stays with the rows that name it (the subjects
+        # here are the frames), and the standing cycle is no open cycle.
+        blocked = _open_blocked_frames(root, cycle)
+        if blocked:
+            held = _human("the decisions: " + ", ".join(blocked))
+            held["args"]["decisions"] = blocked  # D10: the ids are listed
+            return held
         return answer
     held = _human("the decisions: " + waiting)
     held["args"]["decisions"] = [waiting]  # D10: the ids are listed
     return held
+
+
+def _open_blocked_frames(root, cycle: str) -> list[str]:
+    """Bare ids of the open ``blocked.<frame>`` decisions of the cycle, the
+    frames only (ORCH-1516: the route names an open blocked decision of any
+    frame of the cycle, before any row answers a workflow). No cycle, no
+    hold; the standing cycle is not an open cycle, and a decision of
+    another cycle is not read — the bound's own words. A record the read
+    cannot answer rises as the walk's rows' reads do: the wrap answers the
+    human line naming the fault (5.1)."""
+    from .cycles import STANDING
+    from .decisions import decision_status, decisions_list
+    from .surveys import FRAMES
+
+    if not cycle or cycle == STANDING:
+        return []
+    # The frames whose unit is the frame's own name. The wave's, story's and
+    # spike's units are the open wave's, the story's and the spike's own
+    # names, never the command's, so a blocked decision whose subject is one
+    # of those three names is no frame's own decision and holds nothing (the
+    # wave row names the open wave outright):
+    # test_blocked_wave_still_answers_the_wave_workflow.
+    unit_frames = frozenset(FRAMES) - {"wave", "story", "spike"}
+    found: list[str] = []
+    for qualified, _record in decisions_list(root, kind="blocked", cycle=cycle):
+        bare = qualified.split("@", 1)[0]
+        subject = bare.split(".", 1)[1] if "." in bare else ""
+        if subject not in unit_frames:
+            continue
+        if decision_status(root, qualified) == "open":
+            found.append(bare)
+    return found

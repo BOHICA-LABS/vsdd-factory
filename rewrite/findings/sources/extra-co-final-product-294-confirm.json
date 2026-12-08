@@ -1,0 +1,32 @@
+[
+  {
+    "id": "co-final-product-294-C1-1",
+    "origin": "co-final-product-294, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/route.py (::_open_blocked_frames); next/tests/unit/test_route_blocked_waiting.py (not on this unit's lines)",
+    "problem": "CAUSED BY THE FIX, NOT REPORTED BY IT: the new hold turns two landed tests of next/tests/unit/test_route_blocked_waiting.py (ORCH-165 / fix-route-blocked; guard tests of next/tests/unit/route_blocked_breaks.json, rows naming them at lines 51 and 83, whose control now fails) red. The fixer's pytest line did not hold that file. Measured in a git-archive export of refs/widen/co-final-product-294/last, through the queue: both tests fail with the mark's route.py and pass with the base b9678a87's route.py (2 failed / 2 passed). In the worktree, 12 landed route/blocked files gave '2 failed, 308 passed'. (1) test_g_a_decision_of_another_unit_does_not_hold: blocked.plan open on the product cycle while the route is at spec; pinned `assert next_step(root) == SPEC`, now {kind human, reason 'the decisions: blocked.plan', decisions ['blocked.plan']}. ORCH-1516's ruling (U3) calls exactly this base answer the defect, so the pin is stale, but the file is off this unit's lines and the notes make such a red pin a stop to report. (2) test_blocked_wave_still_answers_the_wave_workflow: `blocked.wave` on c-1 is pinned to hold nothing (the wave survey's unit is the open wave w1, not the command), and the route is pinned to answer {workflow wave}. The mark holds it because `subject not in FRAMES` takes in the frames 'wave', 'story' and 'spike', whose unit is never the frame's name. The round's own test_two_frames_listed asserts the opposite (blocked.wave holds).",
+    "proposed_resolution": "(2), on this unit's lines: in route.py::_open_blocked_frames hold only blocked.<frame> where the frame's unit is its workflow name, i.e. leave out the frames whose unit is a subject (wave, story, spike), so landed (c) stays green and rows 15 and 16 keep the wave's and story's own decisions. Change test_two_frames_listed's second frame from 'wave' to one whose unit is its workflow (e.g. 'release' or 'feature'). Add a break row that puts 'wave' back into the held set, red on test_route_blocked_waiting.py::test_blocked_wave_still_answers_the_wave_workflow. (1), off the lines: the next fixer names it in its return as a stop. The orchestrating session grants test_route_blocked_waiting.py for one assertion, the entry itself saying the pinned answer is wrong: old `assert next_step(root) == SPEC, root`, new `assert next_step(root) == {\"kind\": \"human\", \"command\": \"\", \"args\": {\"reason\": \"the decisions: blocked.plan\", \"decisions\": [\"blocked.plan\"]}}, root`. The grant also corrects the docstring's sentence 'with blocked.plan open in the product cycle the route still answers spec' and re-measures route_blocked_breaks.json's row at line 51. Then run test_route_blocked_waiting.py whole and route_blocked_breaks.json through the breaks tool.",
+    "packages": ["S3"],
+    "on_slice_path": true
+  },
+  {
+    "id": "co-final-product-294-C1-2",
+    "origin": "co-final-product-294, confirmation",
+    "severity": "major",
+    "where": "next/tests/unit/test_co_final_product_294_round.py; next/tests/unit/co_final_product_294_breaks.json; rewrite/findings/outcomes/co-final-product-294.json",
+    "problem": "No test fails when the rule's kind bound is removed, though the bound is part of the finding (its forbidden direction: 'a route answer that moves where no blocked decision of the open cycle reads open'). Measured in a git-archive export of the mark: replacing `decisions_list(root, kind=\"blocked\", cycle=cycle)` with `decisions_list(root, cycle=cycle)` in route.py::_open_blocked_frames leaves the round's 10 tests green. It also leaves green 380 tests (1 skipped) of 15 landed files that name spec-gap.<frame> or finding.<frame> decisions or test the route. Yet `vsdd status --json` in world B with an open spec-gap.plan (or finding.plan) of the open cycle then answers {human, 'the decisions: spec-gap.plan'}, where base and mark answer {workflow verify}. The class TestAFramesOwnCloseDecisionDoesNotMove says it pins 'kinds other than blocked', but it opens a subject-less `plan` decision (bare id 'plan'), which the frame filter alone skips. Part (2): the outcome record says 'the ingest close's standing `spec` and the discover close's `ideas` cells asserted unmoved', but no test of the file plays either cell. test_the_standing_cycle_holds_not_the_ingest opens a standing blocked.plan, not the ingest close's standing `spec` beside an open product cycle, and no test reads `ideas`.",
+    "proposed_resolution": "Add to test_co_final_product_294_round.py a test in world B that opens decision_open(root, cycle=story_progress.CYCLE, kind=\"spec-gap\", subject=\"plan\", reason=\"environment\", packet=\"# the packet\\n\") and the same with kind=\"finding\", and asserts next_step(root) == VERIFY. Add the row 'orch1516-kind-filter-off' to co_final_product_294_breaks.json: file next/plugins/vsdd-factory/py/vsdd/state/route.py, old `decisions_list(root, kind=\"blocked\", cycle=cycle)`, new `decisions_list(root, cycle=cycle)`, the new test named; measure it red before keeping it. Either add tests that play the two cells the outcome names or change the outcome's sentence to name only the cells the tests play.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-294-C1-3",
+    "origin": "co-final-product-294, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/tables/routes.toml",
+    "problem": "ORCH-1516's proposed fix and the round's ruling say that the table's head AND the row of the blocked decision gain the sentence, in lines of their own. Only the head gained it (lines 27 to 33). No row's text or comment names the hold, and neither the fixer's account nor the outcome says why no row did.",
+    "proposed_resolution": "Add one comment line of its own above the row 'A cycle is open: only open decisions remain' (or above 'A cycle is open: every unit that could run waits on an open decision'), for example '# ORCH-1516: an open blocked.<frame> of the open cycle answers here before any workflow row (the head's rule).', moving no line that speaks of a hub or of the ingest. Or record in the outcome that the head alone carries the rule, as it carries ORCH-165's, and say why.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  }
+]

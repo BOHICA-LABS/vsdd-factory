@@ -429,13 +429,19 @@ def test_g_the_route_answers_where_the_base_answered(tmp_path):
 
 
 def test_g_a_decision_of_another_unit_does_not_hold(tmp_path):
-    """(g) The predicate waits on the unit: with ``blocked.plan`` open in
-    the product cycle the route still answers ``spec`` — a decision of
-    another unit holds that unit's survey, not this one."""
+    """(g) ORCH-1516: the route names an open blocked decision of any frame
+    of the cycle, so with ``blocked.plan`` open in the product cycle it
+    answers the person's line naming it. The base pinned ``spec`` here;
+    the ruling calls that pinned answer the defect the rule repairs. (The
+    shared predicate's own unit match is held by the break
+    any-unit-held, whose red answer names ``blocked.spec``.)"""
     root = spp.make(tmp_path / "other", brief=False)
     spp.approve_brief(root)
     _open(root, "plan", cycle=CYCLE)
-    assert next_step(root) == SPEC, root
+    answer = {"kind": "human", "command": "",
+              "args": {"reason": "the decisions: blocked.plan",
+                       "decisions": ["blocked.plan"]}}
+    assert next_step(root) == answer, root
 
 
 # ------------------------------------------------------------------- (h) ---

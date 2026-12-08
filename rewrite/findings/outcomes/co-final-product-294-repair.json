@@ -1,0 +1,14 @@
+[
+ {
+  "id": "co-final-product-294-X1",
+  "outcome": "fixed",
+  "what_was_done": "Tests alone, by the fork that took the round's report (a small repair, not sealed, for an independent confirmer): the hold's status bound had no test. With `decision_status(root, qualified) == \"open\"` made `!= \"approved\"` in state/route.py::_open_blocked_frames, a blocked.plan the person settled with direct (status revise) or descope (status rejected) holds the route for ever: measured in world B on an export of the round's last mark 4598423321a723867db830542f8467a3d3c467e2 with that one line changed: the route answers `the decisions: blocked.plan` after either word, where the mark answers {workflow verify}; the round's own tests settled with retry alone. Added TestTheHoldsOwnBounds::test_a_blocked_frame_settled_direct_or_descope_holds_not (each word: the person's line while the decision is open, {workflow verify} once it is settled) and the break row orch1516-status-bound-off.",
+  "test": "tests/unit/test_co_final_product_294_round.py::TestTheHoldsOwnBounds::test_a_blocked_frame_settled_direct_or_descope_holds_not: red under the break by its own assertion (`AssertionError: direct`, the person's line where {workflow verify} is asserted), green on the worktree; the breaks tool over the round's table whole"
+ },
+ {
+  "id": "co-final-product-294-X2",
+  "outcome": "fixed",
+  "what_was_done": "Tests alone, the same repair: the guard for a cycle that cannot be told had no test. With `if not cycle or cycle == STANDING:` made `if cycle == STANDING:` the read of an empty cycle name is refused by the store (`path segment must not be empty`) and the wrap answers `the route cannot read the store: ...` where the walk answered a workflow: for the commands spec, plan and feature with no cycle open or with two open. Added TestTheHoldsOwnBounds::test_no_cycle_to_read_holds_nothing (the wrap itself, route.py::_decisions_first, over a walk that answers {workflow feature}: a project with no cycle; world B with a hotfix cycle beside the product cycle and blocked.plan open) and the break row orch1516-empty-cycle-guard-off.",
+  "test": "tests/unit/test_co_final_product_294_round.py::TestTheHoldsOwnBounds::test_no_cycle_to_read_holds_nothing: red under the break by its own equality (the fault line where {workflow feature} is asserted), green on the worktree; the breaks tool over the round's table whole"
+ }
+]

@@ -24,6 +24,13 @@
 # "the decisions: <ids>" and the ids in args.decisions (finding ORCH-165), so the named survey never
 # refuses the state for a waiting decision; and a survey that refuses for a waiting decision lists
 # the decision in the answer's `decisions`.
+# Beside that predicate, and still before any row answers a workflow, an open decision of kind
+# blocked on a frame of the open cycle — `blocked.<frame>`, whatever frame the route is at —
+# answers human with the same line and the ids in args.decisions (finding ORCH-1516): a frame
+# blocked for a reason holds the route until the person settles it, so `vsdd status` and a
+# checkpoint's `next` name the decision and no workflow runs past it. A story's or a wave's own
+# blocked decision stays with the rows that name it, and a decision of another cycle or of the
+# standing cycle holds nothing.
 #
 # The plan unit and the route. The `plan` unit is closed when a `plan` run ends with the plan gate
 # passed, and a `revise` on a `plan` decision reopens it. "The plan is ready", the precondition of
@@ -168,5 +175,8 @@ condition = "A cycle is open: decision release is approved for the current commi
 next = "release"
 
 [[row]]
+# Beside the predicate the head names, finding ORCH-1516's hold answers ahead of this row and of
+# every row above it that names a workflow: an open `blocked.<frame>` decision of the open cycle,
+# the frames whose unit is the frame's own name, takes the answer for the person's line.
 condition = "A cycle is open: only open decisions remain"
 next = "human: the list of decisions"

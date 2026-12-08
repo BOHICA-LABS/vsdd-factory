@@ -1,0 +1,381 @@
+[
+  {
+    "id": "orch1516-blocked-frame-hold-off",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/route.py",
+    "old": "        blocked = _open_blocked_frames(root, cycle)\n        if blocked:",
+    "new": "        blocked = []\n        if blocked:",
+    "tests": [
+      "tests/unit/test_co_final_product_294_round.py::TestBlockedPlanOfTheOpenCycleHoldsTheRoute::test_blocked_plan_of_the_open_cycle_holds_the_route",
+      "tests/unit/test_co_final_product_294_round.py::TestTheRulesBounds::test_an_open_blocked_frame_holds"
+    ],
+    "why": "The round's rule taken out of the wrap (ORCH-1516): with blocked.plan open on the open cycle the route answers {workflow verify} again beside the checkpoint's `blocked`, the status names the workflow and not the decision, and after `release approve` the cycle is driven to {workflow release} with the frame still blocked — the leg's three answers red, as on the base b9678a87."
+  },
+  {
+    "id": "orch1516-frame-filter-off",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/route.py",
+    "old": "        if subject not in unit_frames:\n            continue",
+    "new": "        if False:\n            continue",
+    "tests": [
+      "tests/unit/test_co_final_product_294_round.py::TestTheRulesBounds::test_a_non_frame_subject_holds_not"
+    ],
+    "why": "The rule widened past its ruling to any blocked subject: a story's blocked decision (blocked.<story>, the rows 15 and 16 cell) would then answer the person's line from the wrap before the wave's rows name their own decisions, moving cells the bound keeps on the base's answer."
+  },
+  {
+    "id": "orch1516-wave-hold-back",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/route.py",
+    "old": "    unit_frames = frozenset(FRAMES) - {\"wave\", \"story\", \"spike\"}",
+    "new": "    unit_frames = frozenset(FRAMES)",
+    "tests": [
+      "tests/unit/test_route_blocked_waiting.py::test_blocked_wave_still_answers_the_wave_workflow"
+    ],
+    "why": "The three frames whose unit is never the command's name are taken into the hold again: a blocked.wave on the open cycle then answers the person's line from the wrap, and the landed test that pins the workflow wave on that state (the wave survey's unit is the open wave, so blocked.wave is no decision of its frame) fails — the round's first form moved that cell (co-final-product-294-C1-1)."
+  },
+  {
+    "id": "orch1516-kind-filter-off",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/route.py",
+    "old": "decisions_list(root, kind=\"blocked\", cycle=cycle)",
+    "new": "decisions_list(root, cycle=cycle)",
+    "tests": [
+      "tests/unit/test_co_final_product_294_round.py::TestTheRulesBounds::test_a_close_kind_on_the_plan_frame_holds_not"
+    ],
+    "why": "The rule's kind bound is taken off: an open spec-gap.plan or finding.plan of the open cycle is then read for a blocked one and answers the person's line, where base and mark answer {workflow verify} — the bound's test fails (co-final-product-294-C1-2)."
+  },
+  {
+    "id": "orch1516-status-bound-off",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/route.py",
+    "old": "        if decision_status(root, qualified) == \"open\":\n            found.append(bare)",
+    "new": "        if decision_status(root, qualified) != \"approved\":\n            found.append(bare)",
+    "tests": [
+      "tests/unit/test_co_final_product_294_round.py::TestTheHoldsOwnBounds::test_a_blocked_frame_settled_direct_or_descope_holds_not"
+    ],
+    "why": "The hold reads every blocked decision that is not approved as open: a blocked.plan the person settled with direct (revise) or descope (rejected) then holds the route for ever, a dead end where the mark answers {workflow verify} — the test's second assertion fails (the report's repair; the round's own tests settled with retry alone)."
+  },
+  {
+    "id": "orch1516-empty-cycle-guard-off",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/route.py",
+    "old": "    if not cycle or cycle == STANDING:\n        return []",
+    "new": "    if cycle == STANDING:\n        return []",
+    "tests": [
+      "tests/unit/test_co_final_product_294_round.py::TestTheHoldsOwnBounds::test_no_cycle_to_read_holds_nothing"
+    ],
+    "why": "The guard for a cycle that cannot be told is taken off: with no cycle open, or two open for a frame that reads the single one, the read of an empty cycle name is refused by the store and the wrap answers its fault line where the walk answered a workflow — the test's equality fails (the report's repair)."
+  },
+  {
+    "id": "orch1516-hold-skipped-for-wave",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/route.py",
+    "old": "        blocked = _open_blocked_frames(root, cycle)\n        if blocked:",
+    "new": "        blocked = _open_blocked_frames(root, cycle)\n        if blocked and command != \"wave\":",
+    "tests": [
+      "tests/unit/test_co_final_product_294_round.py::TestTheHoldInEveryWorld::test_every_workflow_of_an_open_cycle_is_held[wave]",
+      "tests/unit/test_co_final_product_294_round.py::TestTheHoldInEveryWorld::test_every_workflow_of_an_open_cycle_is_held[hub-wave]"
+    ],
+    "why": "The hold is passed by where the walk's answer is the wave workflow: in the story-ready project and the hub at its wave the route then answers the workflow over an open blocked frame of the cycle it drives, where the mark answers the person's line — the test's second assertion fails (the repair's second form)."
+  },
+  {
+    "id": "orch1516-hold-skipped-for-feature",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/route.py",
+    "old": "        blocked = _open_blocked_frames(root, cycle)\n        if blocked:",
+    "new": "        blocked = _open_blocked_frames(root, cycle)\n        if blocked and command != \"feature\":",
+    "tests": [
+      "tests/unit/test_co_final_product_294_round.py::TestTheHoldInEveryWorld::test_every_workflow_of_an_open_cycle_is_held[feature]",
+      "tests/unit/test_co_final_product_294_round.py::TestTheHoldInEveryWorld::test_every_workflow_of_an_open_cycle_is_held[feature-amend]"
+    ],
+    "why": "The hold is passed by where the walk's answer is the feature workflow: in the greenfield feature cycle and the amendment in flight the route then answers the workflow over an open blocked frame of the cycle it drives, where the mark answers the person's line — the test's second assertion fails (the repair's second form)."
+  },
+  {
+    "id": "orch1516-hold-skipped-for-plan",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/route.py",
+    "old": "        blocked = _open_blocked_frames(root, cycle)\n        if blocked:",
+    "new": "        blocked = _open_blocked_frames(root, cycle)\n        if blocked and command != \"plan\":",
+    "tests": [
+      "tests/unit/test_co_final_product_294_round.py::TestTheHoldInEveryWorld::test_every_workflow_of_an_open_cycle_is_held[plan]"
+    ],
+    "why": "The hold is passed by where the walk's answer is the plan workflow: in the state-3 plan world the route then answers the workflow over an open blocked frame of the cycle it drives, where the mark answers the person's line — the test's second assertion fails (the repair's second form)."
+  },
+  {
+    "id": "orch1516-hold-skipped-for-maintain",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/route.py",
+    "old": "        blocked = _open_blocked_frames(root, cycle)\n        if blocked:",
+    "new": "        blocked = _open_blocked_frames(root, cycle)\n        if blocked and command != \"maintain\":",
+    "tests": [
+      "tests/unit/test_co_final_product_294_round.py::TestTheHoldInEveryWorld::test_every_workflow_of_an_open_cycle_is_held[maintain]"
+    ],
+    "why": "The hold is passed by where the walk's answer is the maintain workflow: in the maintenance world the route then answers the workflow over an open blocked frame of the cycle it drives, where the mark answers the person's line — the test's second assertion fails (the repair's second form)."
+  },
+  {
+    "id": "orch1516-hold-skipped-for-spec",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/route.py",
+    "old": "        blocked = _open_blocked_frames(root, cycle)\n        if blocked:",
+    "new": "        blocked = _open_blocked_frames(root, cycle)\n        if blocked and command != \"spec\":",
+    "tests": [
+      "tests/unit/test_co_final_product_294_round.py::TestTheHoldInEveryWorld::test_every_workflow_of_an_open_cycle_is_held[spec]"
+    ],
+    "why": "The hold is passed by where the walk's answer is the spec workflow: in the world between the brief and the specification the route then answers the workflow over an open blocked frame of the cycle it drives, where the mark answers the person's line — the test's second assertion fails (the repair's second form)."
+  },
+  {
+    "id": "orch1516-hold-skipped-for-verify",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/route.py",
+    "old": "        blocked = _open_blocked_frames(root, cycle)\n        if blocked:",
+    "new": "        blocked = _open_blocked_frames(root, cycle)\n        if blocked and command != \"verify\":",
+    "tests": [
+      "tests/unit/test_co_final_product_294_round.py::TestTheHoldInEveryWorld::test_every_workflow_of_an_open_cycle_is_held[verify]",
+      "tests/unit/test_co_final_product_294_round.py::TestTheHoldInEveryWorld::test_every_workflow_of_an_open_cycle_is_held[verify-of-a-named-cycle]"
+    ],
+    "why": "The hold is passed by where the walk's answer is the verify workflow: in world B and the hotfix cycle beside the product cycle the route then answers the workflow over an open blocked frame of the cycle it drives, where the mark answers the person's line — the test's second assertion fails (the repair's second form)."
+  },
+  {
+    "id": "orch1516-hold-skipped-for-release",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/route.py",
+    "old": "        blocked = _open_blocked_frames(root, cycle)\n        if blocked:",
+    "new": "        blocked = _open_blocked_frames(root, cycle)\n        if blocked and command != \"release\":",
+    "tests": [
+      "tests/unit/test_co_final_product_294_round.py::TestTheHoldInEveryWorld::test_every_workflow_of_an_open_cycle_is_held[release]"
+    ],
+    "why": "The hold is passed by where the walk's answer is the release workflow: in world B with the release decision approved the route then answers the workflow over an open blocked frame of the cycle it drives, where the mark answers the person's line — the test's second assertion fails (the repair's second form)."
+  },
+  {
+    "id": "orch1516-hold-skipped-for-a-named-cycle",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/route.py",
+    "old": "        blocked = _open_blocked_frames(root, cycle)\n        if blocked:",
+    "new": "        blocked = _open_blocked_frames(root, cycle)\n        if blocked and not (answer.get(\"args\") or {}).get(\"cycle\"):",
+    "tests": [
+      "tests/unit/test_co_final_product_294_round.py::TestTheHoldInEveryWorld::test_every_workflow_of_an_open_cycle_is_held[verify-of-a-named-cycle]"
+    ],
+    "why": "The hold is passed by where the answer names its cycle in args.cycle: with a hotfix cycle beside the product cycle the route then answers {workflow verify, cycle hotfix} over an open blocked.plan of the hotfix cycle, where the mark answers the person's line — the test's second assertion fails (the repair's second form)."
+  },
+  {
+    "id": "orch1516-story-hold-back",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/route.py",
+    "old": "    unit_frames = frozenset(FRAMES) - {\"wave\", \"story\", \"spike\"}",
+    "new": "    unit_frames = frozenset(FRAMES) - {\"wave\", \"spike\"}",
+    "tests": [
+      "tests/unit/test_co_final_product_294_round.py::TestTheFramesTheHoldCovers::test_a_frame_whose_unit_is_not_its_name_holds_nothing[story]"
+    ],
+    "why": "The name story is put back among the frames that hold: an open blocked.story of the open cycle then answers the person's line in world B, where the mark answers {workflow verify} — the test's assertion fails (the repair's second form)."
+  },
+  {
+    "id": "orch1516-spike-hold-back",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/route.py",
+    "old": "    unit_frames = frozenset(FRAMES) - {\"wave\", \"story\", \"spike\"}",
+    "new": "    unit_frames = frozenset(FRAMES) - {\"wave\", \"story\"}",
+    "tests": [
+      "tests/unit/test_co_final_product_294_round.py::TestTheFramesTheHoldCovers::test_a_frame_whose_unit_is_not_its_name_holds_nothing[spike]"
+    ],
+    "why": "The name spike is put back among the frames that hold: an open blocked.spike of the open cycle then answers the person's line in world B, where the mark answers {workflow verify} — the test's assertion fails (the repair's second form)."
+  },
+  {
+    "id": "orch1516-discover-hold-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/route.py",
+    "old": "    unit_frames = frozenset(FRAMES) - {\"wave\", \"story\", \"spike\"}",
+    "new": "    unit_frames = frozenset(FRAMES) - {\"wave\", \"story\", \"spike\", \"discover\"}",
+    "tests": [
+      "tests/unit/test_co_final_product_294_round.py::TestTheFramesTheHoldCovers::test_each_frame_of_its_own_name_holds[discover]"
+    ],
+    "why": "The name discover is taken out of the frames that hold: an open blocked.discover of the open cycle then leaves the workflow answer in world B, where the mark answers the person's line naming it — the test's assertion of the line fails (the repair's second form)."
+  },
+  {
+    "id": "orch1516-feature-hold-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/route.py",
+    "old": "    unit_frames = frozenset(FRAMES) - {\"wave\", \"story\", \"spike\"}",
+    "new": "    unit_frames = frozenset(FRAMES) - {\"wave\", \"story\", \"spike\", \"feature\"}",
+    "tests": [
+      "tests/unit/test_co_final_product_294_round.py::TestTheFramesTheHoldCovers::test_each_frame_of_its_own_name_holds[feature]"
+    ],
+    "why": "The name feature is taken out of the frames that hold: an open blocked.feature of the open cycle then leaves the workflow answer in world B, where the mark answers the person's line naming it — the test's assertion of the line fails (the repair's second form)."
+  },
+  {
+    "id": "orch1516-ingest-hold-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/route.py",
+    "old": "    unit_frames = frozenset(FRAMES) - {\"wave\", \"story\", \"spike\"}",
+    "new": "    unit_frames = frozenset(FRAMES) - {\"wave\", \"story\", \"spike\", \"ingest\"}",
+    "tests": [
+      "tests/unit/test_co_final_product_294_round.py::TestTheFramesTheHoldCovers::test_each_frame_of_its_own_name_holds[ingest]"
+    ],
+    "why": "The name ingest is taken out of the frames that hold: an open blocked.ingest of the open cycle then leaves the workflow answer in world B, where the mark answers the person's line naming it — the test's assertion of the line fails (the repair's second form)."
+  },
+  {
+    "id": "orch1516-maintain-hold-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/route.py",
+    "old": "    unit_frames = frozenset(FRAMES) - {\"wave\", \"story\", \"spike\"}",
+    "new": "    unit_frames = frozenset(FRAMES) - {\"wave\", \"story\", \"spike\", \"maintain\"}",
+    "tests": [
+      "tests/unit/test_co_final_product_294_round.py::TestTheFramesTheHoldCovers::test_each_frame_of_its_own_name_holds[maintain]"
+    ],
+    "why": "The name maintain is taken out of the frames that hold: an open blocked.maintain of the open cycle then leaves the workflow answer in world B, where the mark answers the person's line naming it — the test's assertion of the line fails (the repair's second form)."
+  },
+  {
+    "id": "orch1516-multi-hold-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/route.py",
+    "old": "    unit_frames = frozenset(FRAMES) - {\"wave\", \"story\", \"spike\"}",
+    "new": "    unit_frames = frozenset(FRAMES) - {\"wave\", \"story\", \"spike\", \"multi\"}",
+    "tests": [
+      "tests/unit/test_co_final_product_294_round.py::TestTheFramesTheHoldCovers::test_each_frame_of_its_own_name_holds[multi]"
+    ],
+    "why": "The name multi is taken out of the frames that hold: an open blocked.multi of the open cycle then leaves the workflow answer in world B, where the mark answers the person's line naming it — the test's assertion of the line fails (the repair's second form)."
+  },
+  {
+    "id": "orch1516-plan-hold-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/route.py",
+    "old": "    unit_frames = frozenset(FRAMES) - {\"wave\", \"story\", \"spike\"}",
+    "new": "    unit_frames = frozenset(FRAMES) - {\"wave\", \"story\", \"spike\", \"plan\"}",
+    "tests": [
+      "tests/unit/test_co_final_product_294_round.py::TestTheFramesTheHoldCovers::test_each_frame_of_its_own_name_holds[plan]"
+    ],
+    "why": "The name plan is taken out of the frames that hold: an open blocked.plan of the open cycle then leaves the workflow answer in world B, where the mark answers the person's line naming it — the test's assertion of the line fails (the repair's second form)."
+  },
+  {
+    "id": "orch1516-release-hold-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/route.py",
+    "old": "    unit_frames = frozenset(FRAMES) - {\"wave\", \"story\", \"spike\"}",
+    "new": "    unit_frames = frozenset(FRAMES) - {\"wave\", \"story\", \"spike\", \"release\"}",
+    "tests": [
+      "tests/unit/test_co_final_product_294_round.py::TestTheFramesTheHoldCovers::test_each_frame_of_its_own_name_holds[release]"
+    ],
+    "why": "The name release is taken out of the frames that hold: an open blocked.release of the open cycle then leaves the workflow answer in world B, where the mark answers the person's line naming it — the test's assertion of the line fails (the repair's second form)."
+  },
+  {
+    "id": "orch1516-spec-hold-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/route.py",
+    "old": "    unit_frames = frozenset(FRAMES) - {\"wave\", \"story\", \"spike\"}",
+    "new": "    unit_frames = frozenset(FRAMES) - {\"wave\", \"story\", \"spike\", \"spec\"}",
+    "tests": [
+      "tests/unit/test_co_final_product_294_round.py::TestTheFramesTheHoldCovers::test_each_frame_of_its_own_name_holds[spec]"
+    ],
+    "why": "The name spec is taken out of the frames that hold: an open blocked.spec of the open cycle then leaves the workflow answer in world B, where the mark answers the person's line naming it — the test's assertion of the line fails (the repair's second form)."
+  },
+  {
+    "id": "orch1516-verify-hold-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/route.py",
+    "old": "    unit_frames = frozenset(FRAMES) - {\"wave\", \"story\", \"spike\"}",
+    "new": "    unit_frames = frozenset(FRAMES) - {\"wave\", \"story\", \"spike\", \"verify\"}",
+    "tests": [
+      "tests/unit/test_co_final_product_294_round.py::TestTheHoldInEveryWorld::test_every_workflow_of_an_open_cycle_is_held[maintain]"
+    ],
+    "why": "The name verify is taken out of the frames that hold: an open blocked.verify of the open cycle then leaves the workflow answer in the maintenance world (in world B the survey's own predicate answers the same line), where the mark answers the person's line naming it — the test's assertion of the line fails (the repair's second form)."
+  },
+  {
+    "id": "orch1516-reason-names-the-first-alone",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/route.py",
+    "old": "            held = _human(\"the decisions: \" + \", \".join(blocked))",
+    "new": "            held = _human(\"the decisions: \" + \", \".join(blocked[:1]))",
+    "tests": [
+      "tests/unit/test_co_final_product_294_round.py::TestTheFramesTheHoldCovers::test_two_open_frames_the_line_names_both"
+    ],
+    "why": "The line a person reads names the first open frame alone while args.decisions lists both: with blocked.plan and blocked.release open in world B the reason reads `the decisions: blocked.plan` — the test's equality fails (the repair's second form)."
+  },
+  {
+    "id": "orch1516-first-open-cycle-read",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/route.py",
+    "old": "        blocked = _open_blocked_frames(root, cycle)\n        if blocked:",
+    "new": "        blocked = _open_blocked_frames(root, str(cycles_open(root)[0].get(\"id\", \"\")) if cycles_open(root) else \"\")\n        if blocked:",
+    "tests": [
+      "tests/unit/test_co_final_product_294_round.py::TestTheHoldInEveryWorld::test_a_named_cycle_is_the_one_read"
+    ],
+    "why": "The hold reads the first open cycle whatever cycle the answer names: with the route answering for the hotfix cycle a blocked.plan of the product cycle then holds it, where the mark leaves {workflow verify, cycle hotfix} — the test's first assertion fails (the repair's second form)."
+  },
+  {
+    "id": "orch1516-standing-read-falls-to-the-open-cycle",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/route.py",
+    "old": "    if not cycle or cycle == STANDING:\n        return []",
+    "new": "    if cycle == STANDING:\n        from .cycles import cycles_open\n        cycle = next((str(one.get(\"id\", \"\")) for one in cycles_open(root)), \"\")\n    if not cycle or cycle == STANDING:\n        return []",
+    "tests": [
+      "tests/unit/test_co_final_product_294_round.py::TestTheHoldInEveryWorld::test_a_hubs_multi_answer_stands_where_the_walk_names_no_workflow"
+    ],
+    "why": "Where the survey reads the standing cycle the hold reads the open cycle in its place: in the hub of the split run, whose single-project walk names no workflow, the multi answer is then held by a blocked.plan of the hub's open cycle, where the mark leaves {workflow multi, stage contracts} — the test's assertion after the decision is opened fails (the repair's second form)."
+  },
+  {
+    "id": "orch1516-standing-cycle-guard-off",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/route.py",
+    "old": "    if not cycle or cycle == STANDING:\n        return []",
+    "new": "    if not cycle:\n        return []",
+    "tests": [
+      "tests/unit/test_co_final_product_294_round.py::TestTheCycleTheHoldReads::test_no_cycle_open_no_command_is_held"
+    ],
+    "why": "The guard for the standing cycle is taken off: with no cycle open a blocked.plan of the standing cycle then holds the maintain, ingest and multi answers, where the mark leaves them — the test's equality fails at the maintain command (the repair's second form)."
+  },
+  {
+    "id": "orch1516-first-open-cycle-read-untold",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/route.py",
+    "old": "    if not cycle or cycle == STANDING:\n        return []",
+    "new": "    if not cycle:\n        from .cycles import cycles_open\n        cycle = next((str(one.get(\"id\", \"\")) for one in cycles_open(root)), \"\")\n    if not cycle or cycle == STANDING:\n        return []",
+    "tests": [
+      "tests/unit/test_co_final_product_294_round.py::TestTheCycleTheHoldReads::test_two_cycles_open_a_single_cycle_frame_is_not_held[product]"
+    ],
+    "why": "Where the cycle cannot be told the first open cycle is read: with the product cycle and a hotfix cycle open a blocked.plan of the product cycle then holds the spec, plan and feature answers, where the mark leaves them — the test's equality fails (the repair's second form)."
+  },
+  {
+    "id": "orch1516-last-open-cycle-read-untold",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/route.py",
+    "old": "    if not cycle or cycle == STANDING:\n        return []",
+    "new": "    if not cycle:\n        from .cycles import cycles_open\n        cycle = next((str(one.get(\"id\", \"\")) for one in reversed(cycles_open(root))), \"\")\n    if not cycle or cycle == STANDING:\n        return []",
+    "tests": [
+      "tests/unit/test_co_final_product_294_round.py::TestTheCycleTheHoldReads::test_two_cycles_open_a_single_cycle_frame_is_not_held[hotfix]"
+    ],
+    "why": "Where the cycle cannot be told the last open cycle is read: with the product cycle and a hotfix cycle open a blocked.plan of the hotfix cycle then holds the spec, plan and feature answers, where the mark leaves them — the test's equality fails (the repair's second form; the reviewer's M09b)."
+  },
+  {
+    "id": "orch1516-last-open-cycle-read-of-two",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/route.py",
+    "old": "        blocked = _open_blocked_frames(root, cycle)\n        if blocked:",
+    "new": "        blocked = _open_blocked_frames(root, str(cycles_open(root)[-1].get(\"id\", \"\")) if len(cycles_open(root)) == 2 else cycle)\n        if blocked:",
+    "tests": [
+      "tests/unit/test_co_final_product_294_round.py::TestTheCycleTheHoldReads::test_two_cycles_open_an_unnamed_answer_reads_the_plain_cycle[product]",
+      "tests/unit/test_co_final_product_294_round.py::TestTheCycleTheHoldReads::test_two_cycles_open_an_unnamed_answer_reads_the_plain_cycle[hotfix]"
+    ],
+    "why": "With two cycles open the hold reads the last whatever the survey reads: an unnamed wave, verify or release answer is then left by the product cycle's blocked.plan and held by the hotfix cycle's, where the mark does the opposite — the test's equality fails in both cells (the repair's second form)."
+  },
+  {
+    "id": "orch1516-hold-skipped-for-a-named-release",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/route.py",
+    "old": "        blocked = _open_blocked_frames(root, cycle)\n        if blocked:",
+    "new": "        blocked = _open_blocked_frames(root, cycle)\n        if blocked and not (command == \"release\" and (answer.get(\"args\") or {}).get(\"cycle\")):",
+    "tests": [
+      "tests/unit/test_co_final_product_294_round.py::TestTheHoldInEveryWorld::test_every_workflow_of_an_open_cycle_is_held[release-of-a-named-cycle]"
+    ],
+    "why": "The hold is passed by where the answer is the release workflow and names its cycle: with a hotfix cycle beside the product cycle and the hotfix cycle's release approved, the route then answers {workflow release, cycle hotfix} over an open blocked.verify of the hotfix cycle, where the mark answers the person's line — the test's second assertion fails (the repair's third form; the reviewer's N23)."
+  },
+  {
+    "id": "orch1516-status-read-by-the-bare-id",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/route.py",
+    "old": "        if decision_status(root, qualified) == \"open\":\n            found.append(bare)",
+    "new": "        if decision_status(root, bare) == \"open\":\n            found.append(bare)",
+    "tests": [
+      "tests/unit/test_co_final_product_294_round.py::TestTheStatesOfADecision::test_a_named_cycles_settled_frame_beside_the_others_open_one"
+    ],
+    "why": "The status is read by the decision's bare id: with the route naming the hotfix cycle, whose blocked.verify is settled retry, the product cycle's open blocked.verify then answers for it and holds the route, where the mark leaves {workflow verify, cycle hotfix} — the test's first assertion fails (the repair's third form; the reviewer's N09)."
+  },
+  {
+    "id": "orch1516-skip-settlement-counted-open",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/route.py",
+    "old": "        if decision_status(root, qualified) == \"open\":\n            found.append(bare)",
+    "new": "        if decision_status(root, qualified) == \"open\" or _record.get(\"choice\") == \"skip\":\n            found.append(bare)",
+    "tests": [
+      "tests/unit/test_co_final_product_294_round.py::TestTheHoldsOwnBounds::test_a_blocked_frame_settled_direct_or_descope_holds_not"
+    ],
+    "why": "A decision settled skip is counted as open: a blocked.plan settled skip then holds the route, where the mark answers {workflow verify} — the test's second assertion fails at the word skip (the repair's third form; the reviewer's N32)."
+  },
+  {
+    "id": "orch1516-open-spike-settlement-counted-open",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/route.py",
+    "old": "        if decision_status(root, qualified) == \"open\":\n            found.append(bare)",
+    "new": "        if decision_status(root, qualified) == \"open\" or _record.get(\"choice\") == \"open-spike\":\n            found.append(bare)",
+    "tests": [
+      "tests/unit/test_co_final_product_294_round.py::TestTheHoldsOwnBounds::test_a_blocked_frame_settled_direct_or_descope_holds_not"
+    ],
+    "why": "A decision settled open-spike is counted as open: a blocked.plan settled open-spike then holds the route, where the mark answers {workflow verify} — the test's second assertion fails at the word open-spike (the repair's third form; the reviewer's N32)."
+  },
+  {
+    "id": "orch1516-the-hold-answers-for-a-persons-line",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/route.py",
+    "old": "        if (root is None or not isinstance(answer, dict)\n                or answer.get(\"kind\") != \"workflow\"):\n            return answer",
+    "new": "        if root is not None and isinstance(answer, dict) and answer.get(\"kind\") == \"human\":\n            from .cycles import cycles_open\n            for one in cycles_open(root):\n                ids = _open_blocked_frames(root, str(one.get(\"id\", \"\")))\n                if ids:\n                    held = _human(\"the decisions: \" + \", \".join(ids))\n                    held[\"args\"][\"decisions\"] = ids\n                    return held\n        if (root is None or not isinstance(answer, dict)\n                or answer.get(\"kind\") != \"workflow\"):\n            return answer",
+    "tests": [
+      "tests/unit/test_co_final_product_294_round.py::TestTheStatesOfADecision::test_a_persons_line_of_the_walk_is_left[commands]",
+      "tests/unit/test_co_final_product_294_round.py::TestTheStatesOfADecision::test_a_persons_line_of_the_walk_is_left[guard]",
+      "tests/unit/test_co_final_product_294_round.py::TestTheStatesOfADecision::test_a_persons_line_of_the_walk_is_left[run-lock]",
+      "tests/unit/test_co_final_product_294_round.py::TestTheStatesOfADecision::test_a_persons_line_of_the_walk_is_left[spikes]",
+      "tests/unit/test_co_final_product_294_round.py::TestTheStatesOfADecision::test_a_persons_line_of_the_walk_is_left[the-waves-own-decision]"
+    ],
+    "why": "Where the walk answers a person's line of its own, the hold's line is given in its place while a blocked frame of an open cycle is open: the commands line, the guard's line, the run lock's line, the spikes' line and the wave's own decision are then each replaced by `the decisions: blocked.plan`, where the mark leaves them — the test's last assertion fails (the repair's third form)."
+  }
+]
