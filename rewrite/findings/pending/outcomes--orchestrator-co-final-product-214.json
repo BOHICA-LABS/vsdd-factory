@@ -1,0 +1,56 @@
+[
+ {
+  "id": "ORCH-1123",
+  "outcome": "fixed",
+  "what_was_done": "Way (a) of the ruling of 03:49 on 2026-12-07, the measure at run time, tests alone: the proof drivers' autouse fixture installs for the length of each test a wrapper around subprocess.Popen (ChildEnvironmentJudge) that reads every dict handed as env= and, where claude or claude-code resolves on the handed PATH to a program outside the limit (the test's own temp folder for an environment that keeps a live test variable, the fixture's stand-in folder for one without it), records the program and the call; the fixture fails the test at teardown naming both, a failing test's too. The further pass (the ruling of 15:32, (R5)(a) and (b)) holds the teardown's raise by a test that drives the fixture's generator in process and the limit for an environment without the test variable by a second block of the teardown-judgement test, each with a break row (cmd-teardown-raises-nothing, cmd-limit-boundary-for-every-env), each red first and red again by the report's own hand (1 failed, 51 passed under each break). Measured by the report on forty shapes a tree: the base fails nine at teardown, the unit nineteen, none lost. What the judge does not read ((R5)(c) and (d): sixteen shapes) is ORCH-1297 and rides to the close-out; the entry's second part (the proof_green cross file stands outside the fixture) keeps its own rider. THE WHOLE SUITE OF THE JOINED TREE 44be76e223101ed0fe3d2207b294d572492c6a45 (co-final-product-214-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 20505, 'skipped': 53, 'xfailed': 6} failed 0.",
+  "where": "next/tests/unit/proof_drivers_world.py (ChildEnvironmentJudge, ::_teardown_problems, ::claude_stand_ins_on_path), next/tests/unit/test_proof_drivers_cmd.py (::test_the_fixture_judges_the_path_a_child_is_handed, ::test_the_teardown_judgement_names_the_program_and_the_call, ::test_the_fixture_teardown_raises_on_what_was_played), next/tests/unit/proof_drivers_breaks.json"
+ },
+ {
+  "id": "ORCH-1124",
+  "outcome": "fixed",
+  "what_was_done": "The three paths two shell scripts of the proof drivers' tests write stand quoted (shlex.quote): the interpreter and the world's own path in ::write_wrapper, the hook's env file in the driver file's commit hook; a test runs the wrapper from a folder whose name holds a blank and an apostrophe, a second holds the world's own path quoted, with their rows (cmd-wrapper-paths-unquoted, cmd-world-path-alone-unquoted). THE WHOLE SUITE OF THE JOINED TREE 44be76e223101ed0fe3d2207b294d572492c6a45 (co-final-product-214-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 20505, 'skipped': 53, 'xfailed': 6} failed 0.",
+  "where": "next/tests/unit/proof_drivers_world.py::write_wrapper, next/tests/unit/test_proof_drivers_driver.py, next/tests/unit/test_proof_drivers_cmd.py (::test_the_wrapper_runs_from_a_blank_apostrophe_folder, ::test_the_wrapper_quotes_the_worlds_own_path), next/tests/unit/proof_drivers_breaks.json"
+ },
+ {
+  "id": "co-final-product-160-IC-1",
+  "outcome": "fixed",
+  "what_was_done": "The odd-characters path of the two refusing-path log tests ends with a character outside ASCII and the character 0x7f, so a quoting that rewrites the path's characters turns them red; two rows (cmd-ic1-ascii-quoting, dr-ic1-printable-quoting); no assertion moved. THE WHOLE SUITE OF THE JOINED TREE 44be76e223101ed0fe3d2207b294d572492c6a45 (co-final-product-214-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 20505, 'skipped': 53, 'xfailed': 6} failed 0.",
+  "where": "next/tests/unit/test_proof_drivers_cmd.py::test_the_refusing_path_logs_where_it_says, next/tests/unit/test_proof_drivers_driver.py::test_the_refusing_path_logs_where_it_says, next/tests/unit/proof_drivers_breaks.json"
+ },
+ {
+  "id": "ORCH-1296",
+  "outcome": "fixed",
+  "what_was_done": "Way (B) of the ruling of 15:32 on 2026-12-07: the reading guard's scan, ::_call_problems, is the base's function byte for byte (158cb21f0f6b139eb310d8a32694194893920371) with one rule added beside it and nothing taken from it: a call that hands a child an environment without subprocess is flagged wherever it stands. Measured by the report's own hand on one export of the base and one of the last mark, each tool unedited in a bounded child: the two functions' text with the 21 added lines taken out is equal byte for byte; of 920 position sources and 75 decoy sources the base names and the unit does not: 0 (50 and 75 before the pass), the unit names and the base does not: 0; 188 mutations of the eight files: 0 lost, 0 gained; 300 positions and 25 decoys of the report's own: 0 lost, 0 gained; 84 sources of the added rule: the base names 0, the unit 84. THE WHOLE SUITE OF THE JOINED TREE 44be76e223101ed0fe3d2207b294d572492c6a45 (co-final-product-214-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 20505, 'skipped': 53, 'xfailed': 6} failed 0.",
+  "where": "next/tests/unit/test_proof_drivers_cmd.py::_call_problems and ::test_the_reading_guard_scores_every_shape_of_the_command, next/tests/unit/proof_drivers_breaks.json (the row cmd-os-exec-hands-an-env)"
+ },
+ {
+  "id": "co-final-product-214-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "The dead branch the round's first pass left in the scan (ride_nested and its `if not ride_nested:`) went in the round's second pass; the carrier rule it stood in went whole in the further pass, with its row cmd-nested-calls-scored-again. THE WHOLE SUITE OF THE JOINED TREE 44be76e223101ed0fe3d2207b294d572492c6a45 (co-final-product-214-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 20505, 'skipped': 53, 'xfailed': 6} failed 0.",
+  "where": "next/tests/unit/test_proof_drivers_cmd.py::_call_problems"
+ },
+ {
+  "id": "co-final-product-214-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "The judge names a child's call as the sentence it is where the call is a shell string (str, bytes or a path), and as its blank-joined words otherwise; the teardown-judgement test asserts the named call for a shell=True child, with the row cmd-call-named-blank-joined. THE WHOLE SUITE OF THE JOINED TREE 44be76e223101ed0fe3d2207b294d572492c6a45 (co-final-product-214-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 20505, 'skipped': 53, 'xfailed': 6} failed 0.",
+  "where": "next/tests/unit/proof_drivers_world.py::ChildEnvironmentJudge.judge, next/tests/unit/test_proof_drivers_cmd.py::test_the_teardown_judgement_names_the_program_and_the_call, next/tests/unit/proof_drivers_breaks.json"
+ },
+ {
+  "id": "co-final-product-214-r2-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "Words alone: the comment in the judge and the fixture's docstring say what the judge reads (a dict handed as env= to subprocess.Popen), level with the class docstring the further pass corrected; no code moved (the two trees' syntax trees are equal with the docstrings blanked: the pass's second confirmer). THE WHOLE SUITE OF THE JOINED TREE 44be76e223101ed0fe3d2207b294d572492c6a45 (co-final-product-214-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 20505, 'skipped': 53, 'xfailed': 6} failed 0.",
+  "where": "next/tests/unit/proof_drivers_world.py (the comment in ChildEnvironmentJudge.judge, the docstring of ::claude_stand_ins_on_path)"
+ },
+ {
+  "id": "co-final-product-160-C2-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "TAKEN BACK by the ruling of 15:32 on 2026-12-07 ((K2)): the round built this entry's rule (one rule for each outermost expression that carries the command), the round's report measured it weaker than the base's scan in two classes (ORCH-1296), and the further pass took the rule, its four cases and its five rows out with the base's scan put back whole. The entry is open as it stood before the round (minor, tests alone, off the path of ordinary use): a command bound to a name, a shell string that holds the runner's path and a nested copy of the name are judged by the scan as on the base (the run-time judge catches the first two when the test runs). The three expressions that run nothing score nothing, as on the base, one case each. Its rider is written again with the instrument a later round must hold (the two corpora and the differential: 0 lost). THE WHOLE SUITE OF THE JOINED TREE 44be76e223101ed0fe3d2207b294d572492c6a45 (co-final-product-214-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 20505, 'skipped': 53, 'xfailed': 6} failed 0.",
+  "where": "next/tests/unit/test_proof_drivers_cmd.py::_call_problems; the rider: rider-co-final-product-160-c2-2-taken-back-the-reading-guard-judges-each-call-by-itself-with-its-instrument.txt"
+ },
+ {
+  "id": "ORCH-1297",
+  "outcome": "left-for-builder",
+  "what_was_done": "NOT TAKEN by the further pass ((K3) of the ruling of 15:32 and its sentence of 15:43: (R5)(c) and (d) are this entry's cure). Minor, tests alone, the base's own: sixteen shapes reach a refusing script named claude beside the test's temp folder while the test passes and nothing is recorded, on the base and on the unit alike (measured again on the last mark: the same sixteen). Its rider carries the cure, the check, and two points of words the report met in the files the cure changes (the class docstring's reason is wrong for os.popen; the added rule's set holds four spawn spellings that hand no environment, stricter than its words). THE WHOLE SUITE OF THE JOINED TREE 44be76e223101ed0fe3d2207b294d572492c6a45 (co-final-product-214-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 20505, 'skipped': 53, 'xfailed': 6} failed 0.",
+  "where": "next/tests/unit/proof_drivers_world.py::ChildEnvironmentJudge.judge and ::claude_stand_ins_on_path; next/tests/unit/test_proof_drivers_cmd.py::_call_problems; the rider: rider-orch-1297-sixteen-ways-to-a-claude-beside-the-stand-ins-pass-the-fixture-on-both-trees.txt"
+ }
+]

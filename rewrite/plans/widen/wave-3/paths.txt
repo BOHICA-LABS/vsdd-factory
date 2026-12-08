@@ -8005,3 +8005,29 @@ co-final-product-195  hunk rewrite/spec/workflows/maintain.md
 co-final-product-253  hunk  next/plugins/vsdd-factory/py/vsdd/state/catalogue.py
 co-final-product-253  hunk  rewrite/spec/commands/list.md
 co-final-product-253  hunk  rewrite/spec/topics/computed-status.md
+
+# The round co-final-product-273 (2026-12-07; a last round of the close-out, cut from the stack's top): what the record left to the close-out in product files and their tests: two method texts on the path of a real ingest and of a project with flags on, the copy reader of the launch record, the lint of the test plugins, and the entries their holders have freed.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+co-final-product-273  own  rewrite/findings/outcomes/co-final-product-273*.json
+co-final-product-273  own  next/tests/unit/test_co_final_product_273_round.py
+co-final-product-273  own  next/tests/unit/co_final_product_273_breaks.json
+co-final-product-273  hunk next/plugins/vsdd-factory/py/vsdd/state/cmd_cycle.py
+co-final-product-273  hunk next/plugins/vsdd-factory/py/vsdd/state/cycles.py
+co-final-product-273  hunk rewrite/spec/commands/cycle-close.md
+co-final-product-273  hunk next/tests/unit/test_fix_feature_dead_end.py
+
+# The round co-final-product-205 (2026-12-07; a last round of the close-out, cut from the stack's top): what the record left to the close-out in product files and their tests: two method texts on the path of a real ingest and of a project with flags on, the copy reader of the launch record, the lint of the test plugins, and the entries their holders have freed.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+co-final-product-205  own  rewrite/findings/outcomes/co-final-product-205*.json
+co-final-product-205  own  next/tests/unit/test_co_final_product_205_round.py
+co-final-product-205  own  next/tests/unit/co_final_product_205_breaks.json
+co-final-product-205  hunk next/plugins/vsdd-factory/py/vsdd/gates/sweeps/spec.py
+co-final-product-205  hunk next/tests/unit/test_co_final_product_78_round.py
+co-final-product-205  hunk rewrite/spec/commands/gate-spec.md
+co-final-product-205  hunk next/plugins/vsdd-factory/py/vsdd/gates/gate_spec.py
+
+# The round co-final-spec-19 (2026-12-07; a last round of the close-out, cut from the stack's top): sentences of rewrite/spec that say what 1.0 is: the read walls' named limits, the latency bound said once, and what the riders of this hour give; no product line and no test.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+co-final-spec-19  own  rewrite/findings/outcomes/co-final-spec-19*.json
+co-final-spec-19  hunk rewrite/spec/decisions-later-2.md
+co-final-spec-19  hunk rewrite/spec/commands/repos-split.md
