@@ -32,7 +32,11 @@ other session types the drive skill, in any phase and by any row.
 - after the release the route is "done", and the later feature runs in delta scope; the
   judge's `feature_effect` reads in the tree the feature cycle released the one fact the
   script names on the request (`effect`, in `tests/e2e/proofs/scripts/green.toml`), so a
-  passed proof says that the feature it asked for stands in the released tree. The named
+  passed proof says that the feature it asked for stands in the released tree. Both
+  feature checks — `feature_effect` and `feature_delta` — ask the release tag as a ref's
+  exact name, never as a revision (no revision syntax, no describe name, no abbreviation),
+  and read the release as the objects themselves hold it: a replacement ref of the
+  repository under judgement is never followed. The named
   limit E10 holds: the effect says what the request must leave in the released tree, not
   what the feature does, and a tree in which the address was written with no feature
   behind it meets the check — what the feature does is judged by the leg's own tests and
