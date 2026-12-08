@@ -77,6 +77,17 @@ BLOCKED = frozenset({_UNHELD, _REPLACED, _DROP, _DIVERGED, _UNMEASURED})
 NEVER_REVERT = "Make the story pass on this head; never revert them."
 
 
+class _NoClosure(Exception):
+    """A write with no cycle named and no closure record anywhere open
+    (co-final-product-172-C2-1): the store would refuse the empty segment
+    and the fault would read as a record to repair, which does not exist.
+    The message is the cause the fault row answers."""
+
+    def __init__(self, story: str):
+        self.message = f"story.{story} has no closure record in any open cycle"
+        super().__init__(self.message)
+
+
 class Arrival(NamedTuple):
     """What the table answered (3.3): ``state`` one of the table's; the
     arrived commits as ``(id, author)`` in the order listed; ``detail``, the
@@ -169,6 +180,13 @@ def _authors(git_at, ids: list) -> list:
 def _closure_write(root, cycle, story, mutate) -> None:
     from ..state.cycles import closure_update
 
+    # one door for the write with no cycle (co-final-product-172-C2-1):
+    # where the caller names no cycle the story holds no closure record in
+    # any open cycle (the caller's own read fell back to the find), so the
+    # store would refuse the empty segment — never written, the fault row
+    # answers the no-cycle cause instead
+    if not cycle:
+        raise _NoClosure(story)
     closure_update(root, cycle, "story", story, mutate)
 
 
@@ -236,6 +254,15 @@ def _fault_remedy(exc: Exception, story: str, remote_name: str, branch: str) -> 
     ``contains``) — and every other fault carries the unmeasured remedy."""
     from ..state.store import StoreBusy, StoreCorrupt, StoreRefused
 
+    if isinstance(exc, _NoClosure):
+        # the write needs a cycle and none is named: the record the store's
+        # refusal names does not exist; the remedy names a step that works
+        # where a cycle is open with the record missing and where no cycle
+        # is open, and no rerun — M-BLOCKED's frame carries it
+        # (co-final-product-172-C2-1)
+        return ("no open cycle holds the story's closure record: see with "
+                "vsdd status that the story's cycle is open (where it reads "
+                '"No cycle is open", no story is admitted)')
     if isinstance(exc, StoreBusy):
         # no remedy here names the rerun either: M-BLOCKED's frame carries
         # `then run the story again` once
@@ -496,7 +523,8 @@ def _occupied(branch: str, checkout: _Checkout, head: str) -> Arrival:
                    f"{detail}; {branch} is checked out at {path} and its ref is "
                    f"not moved under a checkout: with the checkout off it, the "
                    f"next run moves {branch} to its head on {checkout.remote_name} "
-                   f"and records what arrived", head)
+                   f"and records what arrived; the detach is the person's own "
+                   f"step: run it in your own terminal", head)
 
 
 def _put_back_or_drop(git_at, root, cycle, story, branch, tree, has_tree,
@@ -728,6 +756,11 @@ def _record_pushed_cause(root, cycle, story, head: str) -> str:
     def mutate(record: dict) -> None:
         (record.setdefault("delivery", {}))["pushed"] = head
 
+    if not cycle:
+        # the same door as _closure_write, before the store is asked: the
+        # cause is the no-cycle cause, not the store's empty-segment refusal
+        # (co-final-product-172-C2-1)
+        return str(_NoClosure(story))
     try:
         closure_update(root, cycle, "story", story, mutate)
     except (StoreBusy, StoreRefused, OSError) as exc:

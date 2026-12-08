@@ -1153,3 +1153,53 @@ def test_sv_hotfix_beside_the_product_cycle_brings_in_at_the_runs_cycle(tmp_path
     assert [one["commit"] for one in delivered.get("hand_commits") or []] == [arrived], \
         delivered
     assert str(delivered.get("pushed", "") or "") == arrived
+
+
+# ------------------------------------------------------- orch-1322, the reading ---
+
+
+def test_sv_no_step_writes_a_story_record_into_a_hotfix_cycle(tmp_path):
+    """ORCH-1322, the reading the round was held to, pinned as measured (the
+    answers are what the real commands answer, not a ruling that they are
+    right): a hotfix cycle opened beside the open product cycle, the story
+    admitted in the product cycle and not delivered — through the real
+    commands no step writes the story's record in the hotfix cycle. The
+    story survey runs in the product cycle and writes there; asked for the
+    hotfix cycle it refuses (exit 2, its stories are cut from
+    hotfix/<version>, not from the integration head); the wave survey and
+    `status --fix` write nothing there either. The two-cycle world of
+    ORCH-1164 therefore exists by a hand-written record alone."""
+    from tests.unit import survey_build_project as sbp
+
+    world = _world(tmp_path)
+    sbp.open_hotfix(world.root)
+    # the world of make_project stands: the cycle, the plan closure closed
+    # with the wave, the story file; the claim is taken and the story survey
+    # (the real command) admits the story
+    _claim(world.root)
+    hotfix_units = Path(world.root) / ".factory" / "cycles" / "hotfix-1.2.1" / "units"
+    product_units = Path(world.root) / ".factory" / "cycles" / CYCLE / "units"
+    assert not hotfix_units.exists() or not any(hotfix_units.iterdir())
+
+    code, data, err = _survey(world.root, "story", STORY)
+    assert code == 0, f"{err}\n{json.dumps(data)[:800]}"
+    assert (product_units / f"story.{STORY}.json").exists()
+    assert not hotfix_units.exists() or not any(hotfix_units.iterdir())
+
+    code, data, err = _run(world.root, "survey", "story", "--subject", STORY,
+                           "--cycle", "hotfix-1.2.1", "--json")
+    assert code == 2, f"{code}: {err}\n{json.dumps(data)[:800]}"
+    assert "its stories are cut from hotfix/<version>, not from the integration head" \
+        in str(data.get("error", "")), data
+    assert not hotfix_units.exists() or not any(hotfix_units.iterdir())
+
+    # the wave survey's exit varies with the wave's own state (0 measured in
+    # the local-mode play of 2026-12-08, 1 when its rows answer blocked in
+    # this pr-mode world); what the reading pins is the empty hotfix units
+    code, data, err = _survey(world.root, "wave", WAVE)
+    assert code in (0, 1), f"{err}\n{json.dumps(data)[:800]}"
+    assert not hotfix_units.exists() or not any(hotfix_units.iterdir())
+
+    code, data, err = _run(world.root, "status", "--fix", "--json")
+    assert code == 0, f"{err}\n{json.dumps(data)[:800]}"
+    assert not hotfix_units.exists() or not any(hotfix_units.iterdir())

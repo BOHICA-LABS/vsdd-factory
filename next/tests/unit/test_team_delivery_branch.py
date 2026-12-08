@@ -503,6 +503,52 @@ def test_bring_in_without_a_cycle_answers_from_the_base(world):
     assert "has no head on either side" in arrival.detail, arrival.detail
 
 
+def test_bring_in_with_no_cycle_that_writes_names_no_record_to_repair(world):
+    """co-final-product-172-C2-1: a bring-in whose caller names no cycle
+    writes no record at the empty segment and does not report the store's
+    refusal as a record to repair. One open cycle, the story's closure
+    removed, a teammate's commit forward of the branch on the remote: the
+    write in row 7 is refused at the delivery's own door — `unmeasured`, the
+    no-cycle remedy naming 'no open cycle holds', neither 'repair it' nor
+    'path segment' in the detail, the rerun once (M-BLOCKED's frame carries
+    it) — and the cause line names the story's missing record."""
+    closure_path(world.root, world.cycle, "story", world.story).unlink()
+    theirs = _teammate_commit(world, [world.head])
+    # the caller fetched first (T-BRANCH's runs cell): the objects the fetch
+    # brought are what the table reads
+    _git(world, "fetch", "-q", "up")
+    arrival = branch.bring_in(world.root, "", world.story, remote="up",
+                              fetched=theirs, target="develop")
+    assert arrival.state == "unmeasured", arrival.detail
+    assert "no open cycle holds" in arrival.detail, arrival.detail
+    assert "repair it" not in arrival.detail, arrival.detail
+    assert "path segment" not in arrival.detail, arrival.detail
+    assert arrival.detail.count("run the story again") == 1, arrival.detail
+    assert f"story.{world.story} has no closure record in any open cycle" \
+        in arrival.detail, arrival.detail
+    # and nothing was written: no record rose in the cycle whose file the
+    # world removed
+    assert not closure_path(world.root, world.cycle, "story", world.story).exists()
+
+
+def test_arrived_with_no_cycle_refuses_the_no_closure_cause(world):
+    """co-final-product-172-C2-1 (2): the wrapper's accepted path records the
+    push through _record_pushed_cause, whose guard answers the no-cycle cause
+    before the store is asked. The remote equal to the head, no cycle named
+    and the story's closure unlinked, `arrived` refuses naming 'story.<id>
+    has no closure record in any open cycle', no 'path segment' in the error,
+    and no closure file rises in the cycle."""
+    closure_path(world.root, world.cycle, "story", world.story).unlink()
+    answer = branch.arrived(_ctx(world), world.root, world.story, world.run,
+                            f"story/{STORY}", "up", world.head, world.head,
+                            line="git said: rejected")
+    assert answer["state"] == "refused", answer
+    assert f"story.{world.story} has no closure record in any open cycle" \
+        in answer["error"], answer
+    assert "path segment" not in answer["error"], answer
+    assert not closure_path(world.root, world.cycle, "story", world.story).exists()
+
+
 def test_orch_1163_named_cycle_holds_none_reads_the_bases_way(world):
     """co-final-product-172-r2 (ORCH-1163): the table reads the record of the
     cycle its caller names where it stands, and where that cycle holds none

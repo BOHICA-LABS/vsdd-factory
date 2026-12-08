@@ -1,0 +1,43 @@
+[
+ {
+  "id": "NC-closure-write-empty-segment",
+  "file": "next/plugins/vsdd-factory/py/vsdd/delivery/branch.py",
+  "old": "    if not cycle:\n        raise _NoClosure(story)\n    closure_update(root, cycle, \"story\", story, mutate)",
+  "new": "    closure_update(root, cycle, \"story\", story, mutate)",
+  "tests": [
+   "tests/unit/test_team_delivery_branch.py::test_bring_in_with_no_cycle_that_writes_names_no_record_to_repair"
+  ],
+  "why": "co-final-product-172-C2-1: a bring-in with no cycle writes no record at the empty segment, and the fault row names the no-cycle remedy; the guard removed, the store's refusal of the empty segment is reported as a record to repair"
+ },
+ {
+  "id": "NC-fault-remedy-no-cycle-cause",
+  "file": "next/plugins/vsdd-factory/py/vsdd/delivery/branch.py",
+  "old": "    if isinstance(exc, _NoClosure):\n        # the write needs a cycle and none is named: the record the store's\n        # refusal names does not exist; the remedy names a step that works\n        # where a cycle is open with the record missing and where no cycle\n        # is open, and no rerun — M-BLOCKED's frame carries it\n        # (co-final-product-172-C2-1)\n        return (\"no open cycle holds the story's closure record: see with \"\n                \"vsdd status that the story's cycle is open (where it reads \"\n                '\"No cycle is open\", no story is admitted)')",
+  "new": "",
+  "tests": [
+   "tests/unit/test_team_delivery_branch.py::test_bring_in_with_no_cycle_that_writes_names_no_record_to_repair",
+   "tests/unit/test_co_final_product_331_round.py::test_the_no_cycle_remedy_names_status_where_no_cycle_is_open"
+  ],
+  "why": "co-final-product-172-C2-1 under the word (S-1): the fault row answers the no-cycle cause with a remedy that names a step which works in both worlds, a cycle open with the record missing and no cycle open; the mapping taken out, the fault row falls to the plain unmeasured remedy and names no step and no cause"
+ },
+ {
+  "id": "NC-record-pushed-cause-empty-segment",
+  "file": "next/plugins/vsdd-factory/py/vsdd/delivery/branch.py",
+  "old": "    if not cycle:\n        # the same door as _closure_write, before the store is asked: the\n        # cause is the no-cycle cause, not the store's empty-segment refusal\n        # (co-final-product-172-C2-1)\n        return str(_NoClosure(story))\n    try:",
+  "new": "    try:",
+  "tests": [
+   "tests/unit/test_team_delivery_branch.py::test_arrived_with_no_cycle_refuses_the_no_closure_cause"
+  ],
+  "why": "co-final-product-172-C2-1 (2): the wrapper's accepted path refuses with the no-cycle cause before the store is asked; the guard taken out, the store's refusal of the empty segment is the cause the person reads"
+ },
+ {
+  "id": "ORCH-1664-occupied-remedy-whose-step",
+  "file": "next/plugins/vsdd-factory/py/vsdd/delivery/branch.py",
+  "old": "                   f\"and records what arrived; the detach is the person's own \"\n                   f\"step: run it in your own terminal\", head)",
+  "new": "                   f\"and records what arrived\", head)",
+  "tests": [
+   "tests/unit/test_co_final_product_331_round.py::test_the_occupied_remedy_names_whose_step_it_is"
+  ],
+  "why": "ORCH-1664 (rule Y3): the printed line of the checked-out branch's block names a git command the product then refuses for the caller it is printed to; the words gone, the line no longer says that the detach is the person's own step, run in their own terminal"
+ }
+]
