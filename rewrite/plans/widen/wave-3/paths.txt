@@ -8052,3 +8052,21 @@ co-final-product-276  hunk rewrite/spec/topics/state-commits.md
 # co-final-product-235, two path lines owed at its report (2026-12-07; the fork that took the report): the round's second pass added the key `moved` to the evidence record's schema and to its shipped copy for the first confirmer's entry co-final-product-235-C1-3 (the wave record the round's ORCH-581 fix writes carries the key). Nobody else holds either file (python3 -B U/.orch/sweeps/holders_of.py at 20:49 on 2026-12-07: 'path line of a unit that stands or is to be cut: none' for both).
 co-final-product-235  hunk next/plugins/vsdd-factory/schemas/evidence-record.schema.json
 co-final-product-235  hunk rewrite/spec/schemas/evidence-record.schema.json
+
+# co-final-product-267, one path line added by the orchestrating session at the round's end (2026-12-07): the unit's change turns two landed pins of next/tests/unit/test_fix_descoped_contract_readers.py (they pin the base's silence on a descoped story in the change log, which ORCH-771 declares wrong); the report's fork brings them level by a tests-only repair. co-final-product-261, which also changes that file, is sealed and joined (its suite runs): its hunks stand elsewhere in the file.
+co-final-product-267  hunk next/tests/unit/test_fix_descoped_contract_readers.py
+
+# The round co-final-product-277 (2026-12-07; a last round of the close-out, cut from the stack's top): what the record left to the close-out in product files and their tests: two method texts on the path of a real ingest and of a project with flags on, the copy reader of the launch record, the lint of the test plugins, and the entries their holders have freed.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+co-final-product-277  own  rewrite/findings/outcomes/co-final-product-277*.json
+co-final-product-277  own  next/tests/unit/test_co_final_product_277_round.py
+co-final-product-277  own  next/tests/unit/co_final_product_277_breaks.json
+co-final-product-277  hunk next/plugins/vsdd-factory/py/vsdd/state/gitrun.py
+co-final-product-277  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/routes.py
+co-final-product-277  hunk next/plugins/vsdd-factory/py/vsdd/state/status_readiness.py
+co-final-product-277  hunk next/plugins/vsdd-factory/py/vsdd/gates/planlib.py
+co-final-product-277  hunk next/plugins/vsdd-factory/py/vsdd/delivery/pr.py
+co-final-product-277  hunk next/plugins/vsdd-factory/py/vsdd/state/status_fix.py
+co-final-product-277  hunk next/plugins/vsdd-factory/py/vsdd/delivery/dependencies.py
+co-final-product-277  hunk next/tests/unit/test_co_final_product_254_round.py
+co-final-product-277  hunk next/tests/unit/co_final_product_254_breaks.json
