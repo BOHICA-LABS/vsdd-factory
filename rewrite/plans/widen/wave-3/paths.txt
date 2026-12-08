@@ -8460,3 +8460,24 @@ co-final-spec-22  hunk rewrite/spec/rules/bash-destructive.md
 fix-holdout-git-wall  hunk next/tests/hooks/fix_wave_read_permits_cases.json
 fix-holdout-git-wall  hunk next/tests/hooks/fix_wave_read_permits_breaks.json
 fix-holdout-git-wall  hunk next/tests/hooks/test_fix_wave_read_permits.py
+
+# The round co-final-product-304 (2026-12-08; a last round of the close-out, cut from the stack's top): what the record left to the close-out in product files and their tests: two method texts on the path of a real ingest and of a project with flags on, the copy reader of the launch record, the lint of the test plugins, and the entries their holders have freed.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+co-final-product-304  own  rewrite/findings/outcomes/co-final-product-304*.json
+co-final-product-304  own  next/tests/hooks/test_read_side_names.py
+co-final-product-304  own  next/tests/hooks/read_side_names_breaks.json
+co-final-product-304  hunk next/plugins/vsdd-factory/py/vsdd/hooks/reads.py
+
+# The round co-final-product-303 (2026-12-08; a last round of the close-out, cut from the stack's top): what the record left to the close-out in product files and their tests: two method texts on the path of a real ingest and of a project with flags on, the copy reader of the launch record, the lint of the test plugins, and the entries their holders have freed.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+# BUT, RULED BESIDE A UNIT AT WORK (CLL_BESIDE): co-final-product-282: this round changes next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py in the lines its notes name and no other; whichever is joined second is replayed over the other. RULED BESIDE A UNIT AT WORK (CLL_BESIDE): co-final-product-296: this round changes next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py in the lines its notes name and no other; whichever is joined second is replayed over the other.
+co-final-product-303  own  rewrite/findings/outcomes/co-final-product-303*.json
+co-final-product-303  own  next/tests/unit/test_co_final_product_303_round.py
+co-final-product-303  own  next/tests/unit/co_final_product_303_breaks.json
+co-final-product-303  hunk next/plugins/vsdd-factory/py/vsdd/hooks/writes.py
+co-final-product-303  hunk next/tests/hooks/fix_shell_variable_targets_breaks.json
+co-final-product-303  hunk rewrite/spec/rules/tests-first.md
+co-final-product-303  hunk next/tests/hooks/fix_shell_variable_targets_rows.json
+co-final-product-303  hunk next/tests/hooks/test_writes.py
+co-final-product-303  hunk next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py
+co-final-product-303  hunk next/tests/hooks/test_walls_write_shell.py
