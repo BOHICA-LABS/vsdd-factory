@@ -1,0 +1,22 @@
+[
+ {
+  "id": "co-final-product-251-C1-1",
+  "origin": "co-final-product-251, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/test_orch_1278_linked_root.py",
+  "problem": "The file records a measurement that does not reproduce. The module docstring (the paragraph 'Measurements recorded by the plays...': the inlink spelling answers status done at the hub and 'status: \"partial\" in the single project') and the docstring of test_checkpoint_close_by_the_three_spellings ('The measured status of the inlink cell was done at the hub and partial in the single project, so the status is not pinned for it') both say this. The outcome record co-final-product-251.json part (4) says it too. Measured by the confirmer on the mark e943a673 with the file's own world builder _open_spelled: three in-process runs through dispatch.main, a fourth run inside the 3-spelling probe, and one run through the tree's real bin/vsdd as its own process (a fresh caller marker per call). Every single-project inlink cell answered exit 1, ok false, status done, error 'flush failed unexpectedly: AttributeError(\"'Project' object has no attribute 'config'\")', which is the hub's answer exactly. The stated reason for leaving the status unpinned does not hold. A later change that moved the inlink close to another status would pass unseen. Not on the path of ordinary use; no assertion is wrong.",
+  "proposed_resolution": "In next/tests/unit/test_orch_1278_linked_root.py, correct both docstrings to the measured answer (status done in a single project and at a hub). Pin it in the inlink branch of test_checkpoint_close_by_the_three_spellings with assert closed[\"status\"] == \"done\", as measured on da156b3c. Correct part (4) of the outcome record. Break: in a scratch clone, make checkpoint_flush's failure set the frame's status to partial; the new assertion fails.",
+  "packages": ["S3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-251-C1-2",
+  "origin": "co-final-product-251, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/paths.py (_product_classes, line 840; reached through _classify line 507 after _anchored lines 470-471 keep the literal inlink spelling)",
+  "problem": "THE PRODUCT REMAINDER OF ORCH-1278. This is not a new defect. It is written down so that it keeps an owner, because the round's outcome 'fixed' covers the reading only: by ruling W7 no product line moved. Measured on the mark e943a673 through bin/vsdd and in-process, at a hub and in a single project: vsdd -C <root>/inlink checkpoint ingest --run <reference run> --wait 0 --json answers exit 1, ok false, status done, 'flush failed unexpectedly: AttributeError(\"'Project' object has no attribute 'config'\")', and the run does not close. The plain path and a link beside the root close it. Traceback (the confirmer's own probe): dispatch.main -> cmd_checkpoint._run -> checkpoint.run_checkpoint -> surveys.run_checkpoint -> _checkpoint_step -> steps.checkpoint_flush (:652) -> commits.flush (:128) -> _flush_locked (:185) -> row_leftovers.candidates (:215) -> _candidates (:220) -> _classified (:260) -> hooks.paths.classes_of (:157) -> _classify (:507) -> _product_classes (:840, config=project.config). The Project that vsdd.project.detect builds has no config attribute. The root reaches the flush unresolved from cli/dispatch.py:599 (find_project_root does not resolve links).",
+  "proposed_resolution": "The orchestrating session rules on the product line. The measured smallest change is in hooks/paths.py _product_classes: config=getattr(project, \"config\", None), because path_class loads the configuration itself when config is None. Replayed by the confirmer over the r5 play (10 worlds x 3 spellings), it moves exactly the five closing worlds' inlink cells (clone, link-out, member-gone, plain, vault) from exit 1 and the flush failure to exit 0, ok true, status done with an empty error. The other 25 cells differ only in the clock digits of the run id. The other proposal, resolving the root once at cli/dispatch.py:599, also moves the single-project inlink cell to close. Test: next/tests/unit/test_orch_1278_linked_root.py, where the inlink branch of test_checkpoint_close_by_the_three_spellings and test_the_raising_function_and_the_plain_contrast turn from pinning the failure to pinning the close. Break row: the getattr line back to project.config.",
+  "packages": ["S3"],
+  "on_slice_path": false
+ }
+]
