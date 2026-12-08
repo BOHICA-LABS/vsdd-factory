@@ -1,0 +1,62 @@
+[
+ {
+  "id": "ORCH-1043",
+  "outcome": "fixed",
+  "what_was_done": "By way 1 of the ruling of 2026-12-06 22:41: a hub member is a folder that git, held to the folder, names as the top of its own work tree: state/hub.py::member_is_repository reads one ask (`git rev-parse --is-inside-work-tree --show-cdup` under the member's ceiling) and answers True only for exactly `true` and an empty distance; a repository with no work tree, the folder's own or one around the folder, is no checkout. MEASURED BY THE REPORT through the real launcher on one export of the base and one of the mark: of the 68 worlds of the kept play exactly six move, each from present to refused and each a repository with no work tree (c01, c02, c05, c06, c09, c10); of the report's own 22 worlds two more of the same kind at the door (g12, g13); no folder the base refuses is taken; no real checkout is refused. At the door such a folder is refused with a sentence of its own whose remedy, typed as printed, ends in a member taken; after the mount the status names it not_a_repository and its remedy, typed as printed, clones the member anew. MEASURED AFTER THE SEAL on a lay over the stack's top that holds the git wall (fix-holdout-git-wall): the new sentence's `git clone <url> <dir>` is a step for the person's own terminal: typed by a session it is refused by the wall, which names the terminal; the sentence does not say whose step it is: an addition for round co-final-product-329 (the printed lines say whose step a git command is), which takes this file at this unit's stacking. THE WHOLE SUITE OF THE JOINED TREE 08befb833f723b59e67871c95a1eb1ff24c94509 (co-final-product-141-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 27940, 'skipped': 53, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/hub.py (::member_repository_state, ::member_is_repository, ::site); next/plugins/vsdd-factory/py/vsdd/state/cmd_init.py::_hub_member_specs; rewrite/spec/commands/init.md; rewrite/spec/commands/repos-scan.md; next/tests/unit/test_co_final_product_98_round.py; next/tests/unit/co_final_product_98_breaks.json"
+ },
+ {
+  "id": "co-final-product-98-r2-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "The words follow the reader as way 1 leaves it: the docstrings of ::member_is_repository and ::site, the test module's docstring and the two pages say `the top of its own work tree`; the no-work-tree worlds are pinned. Read by the report against what is built: each sentence holds. THE WHOLE SUITE OF THE JOINED TREE 08befb833f723b59e67871c95a1eb1ff24c94509 (co-final-product-141-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 27940, 'skipped': 53, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/hub.py; rewrite/spec/commands/init.md; rewrite/spec/commands/repos-scan.md; next/tests/unit/test_co_final_product_98_round.py"
+ },
+ {
+  "id": "co-final-product-98-r2-C2-2",
+  "outcome": "fixed",
+  "what_was_done": "The three rows are anchored again on the reader as it stands (seven rows in all changed in `old` and `new` alone; no id, why or tests moved; none removed); the table whole by the report's hand: 21 breaks, 21 held. THE WHOLE SUITE OF THE JOINED TREE 08befb833f723b59e67871c95a1eb1ff24c94509 (co-final-product-141-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 27940, 'skipped': 53, 'xfailed': 12} failed 0.",
+  "where": "next/tests/unit/co_final_product_98_breaks.json"
+ },
+ {
+  "id": "ORCH-990",
+  "outcome": "fixed",
+  "what_was_done": "By way (A): where git refuses a member's folder for a reason of its own, the door's refusal and the site's refusal carry git's own first line of stderr (` git says: <line>`), flattened and cut at 160 characters, from the message on (message, str() and args[0] equal); git's plain `not a git repository` carries none; the status's remedy stands byte for byte. MEASURED BY THE REPORT: in the kept play one world gains the line and nothing else (another owner at the door); in process the line is the first line alone, control characters become blanks, the cut holds; where git's first line is a warning the warning is carried (as the way's letter says). THE WHOLE SUITE OF THE JOINED TREE 08befb833f723b59e67871c95a1eb1ff24c94509 (co-final-product-141-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 27940, 'skipped': 53, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/hub.py (::_git_reason, ::member_repository_state, ::site); next/plugins/vsdd-factory/py/vsdd/state/cmd_init.py::_hub_member_specs; next/tests/unit/test_co_final_product_98_round.py; next/tests/unit/co_final_product_98_breaks.json"
+ },
+ {
+  "id": "co-final-product-141-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "The bare sentence is given only where git's answer is exactly `false` (a repository with no work tree of the folder's own) and names the git dir git found (`<dir>/.git` for a bare-configured .git, `<dir>` for a bare folder that holds a .git entry); a work tree named elsewhere takes the standing refusal. Measured by the report through the real door in both worlds of the bare sentence; the mutants that give the bare kind for any answer beginning `false`, or for a bare repository around the folder, are each red by a test of the unit. THE WHOLE SUITE OF THE JOINED TREE 08befb833f723b59e67871c95a1eb1ff24c94509 (co-final-product-141-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 27940, 'skipped': 53, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/hub.py::member_repository_state; next/plugins/vsdd-factory/py/vsdd/state/cmd_init.py::_hub_member_specs; rewrite/spec/commands/init.md"
+ },
+ {
+  "id": "co-final-product-141-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "Three rows added for the three lines that had a test and no row; the table whole: 21 held. THE WHOLE SUITE OF THE JOINED TREE 08befb833f723b59e67871c95a1eb1ff24c94509 (co-final-product-141-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 27940, 'skipped': 53, 'xfailed': 12} failed 0.",
+  "where": "next/tests/unit/co_final_product_98_breaks.json"
+ },
+ {
+  "id": "co-final-product-141-C1-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "REACHED NO FIXER (the file is on no line of the unit): the two docstrings of the scan still say that a listed repository is what git reads as a repository, where since this unit it is the top of its own work tree. Words alone; the page says it already. Its rider stands in for-leftovers/ (rider-co-final-product-141-c1-3-...). THE WHOLE SUITE OF THE JOINED TREE 08befb833f723b59e67871c95a1eb1ff24c94509 (co-final-product-141-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 27940, 'skipped': 53, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_repos_scan.py (the module's docstring and ::scan's)"
+ },
+ {
+  "id": "co-final-product-141-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "LEFT OPEN BY THE RUN'S LAST CONFIRMER, MEASURED AGAIN BY THE REPORT ON THE BASE AND THE MARK: where a member's own configuration names its work tree elsewhere the door prints the standing sentence, whose two remedies loop; byte for byte the base's answer, so the unit made nothing weaker; `git -C <dir> config --unset core.worktree` cures it and no sentence names it. It rides the rider of ORCH-1781 (one small product round on the door's sentence behind this unit). By the orchestrating session's word of 2026-12-08 (way (a)) the unit joins as it stands and this entry is cured behind it. THE WHOLE SUITE OF THE JOINED TREE 08befb833f723b59e67871c95a1eb1ff24c94509 (co-final-product-141-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 27940, 'skipped': 53, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/cmd_init.py::_hub_member_specs; rewrite/spec/commands/init.md"
+ },
+ {
+  "id": "ORCH-1781",
+  "outcome": "left-for-builder",
+  "what_was_done": "FOUND BY THE REPORT: the door's standing sentence names two remedies that loop where git refuses the member's folder for a reason of its own (another owner); equal on the base, where no cause was named; the unit appended git's line. Its rider (for-leftovers/rider-orch-1781-...) carries it with co-final-product-141-C2-1 and ORCH-1782. By the orchestrating session's word of 2026-12-08 it stays minor; it is a place where a person is misled, so by USER row 86 it is cured in the close-out by its rider's round, or entered as a named limit if that round is not stacked by the cut of 1.0. THE WHOLE SUITE OF THE JOINED TREE 08befb833f723b59e67871c95a1eb1ff24c94509 (co-final-product-141-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 27940, 'skipped': 53, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/cmd_init.py::_hub_member_specs; rewrite/spec/commands/init.md"
+ },
+ {
+  "id": "ORCH-1782",
+  "outcome": "left-for-builder",
+  "what_was_done": "FOUND BY THE REPORT, TESTS ALONE; THE PRODUCT IS RIGHT IN EVERY CELL PLAYED: the reader's answer depends on its ceiling in a world no test plays (a repository at or above the root names the member's folder as its work tree); the unit's one test of the ceiling is red by the carried line. It rides the rider of ORCH-1781. THE WHOLE SUITE OF THE JOINED TREE 08befb833f723b59e67871c95a1eb1ff24c94509 (co-final-product-141-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 27940, 'skipped': 53, 'xfailed': 12} failed 0.",
+  "where": "next/tests/unit/test_co_final_product_98_round.py; next/tests/unit/co_final_product_98_breaks.json"
+ }
+]

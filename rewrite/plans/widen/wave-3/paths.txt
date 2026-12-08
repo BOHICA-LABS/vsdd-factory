@@ -9194,3 +9194,17 @@ co-final-product-354  hunk next/tests/hooks/fix_commit_trailer_spellings_breaks.
 co-final-product-354  hunk rewrite/spec/rules/bash-git.md
 co-final-product-354  hunk next/tests/hooks/fix_session_link_attribution_breaks.json
 co-final-product-354  hunk next/tests/hooks/fix_hosted_8_breaks.json
+
+# The round co-final-product-329 (2026-12-08; a last round of the close-out, cut from the stack's top): what the record left to the close-out in product files and their tests: two method texts on the path of a real ingest and of a project with flags on, the copy reader of the launch record, the lint of the test plugins, and the entries their holders have freed.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+co-final-product-329  own  rewrite/findings/outcomes/co-final-product-329*.json
+co-final-product-329  own  next/tests/lint/test_printed_git_lines.py
+co-final-product-329  own  next/tests/lint/printed_git_lines_breaks.json
+co-final-product-329  hunk next/plugins/vsdd-factory/py/vsdd/state/sync.py
+co-final-product-329  hunk next/plugins/vsdd-factory/py/vsdd/state/imports/apply.py
+co-final-product-329  hunk next/plugins/vsdd-factory/py/vsdd/state/cmd_init.py
+co-final-product-329  hunk next/plugins/vsdd-factory/py/vsdd/state/remotes.py
+co-final-product-329  hunk next/plugins/vsdd-factory/py/vsdd/gates/checks/__init__.py
+co-final-product-329  hunk next/plugins/vsdd-factory/py/vsdd/gates/checks/mutation.py
+co-final-product-329  hunk next/plugins/vsdd-factory/py/vsdd/gates/release_land.py
+co-final-product-329  hunk next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py
