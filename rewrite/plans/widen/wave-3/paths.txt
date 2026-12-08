@@ -9347,3 +9347,14 @@ co-final-product-364  hunk next/plugins/vsdd-factory/py/vsdd/policy/__init__.py
 
 # A path line owed by co-final-product-326 ONLY IF the orchestrating session takes sentence A of r2/sentences-the-ruling-may-take.txt for the second pass (2026-12-08): the landed table's one row ORCH-754-owed-clause-widened-to-every-loop-with-no-pass stands on the line (Y2) names and is anchored again, old and new alone; the table is nobody's (holders_of.py). In add_paths.py's form: python3 -B U/.orch/add_paths.py 3 U/.orch/co-final-product-326-join/r2/path-line-owed-only-if-sentence-a-is-taken.txt
 co-final-product-326  hunk next/tests/unit/fix_spec_closes_on_failed_scenarios_breaks.json
+
+# The round co-final-product-367 (2026-12-08; a last round of the close-out, cut from the stack's top): what the record left to the close-out in product files and their tests: two method texts on the path of a real ingest and of a project with flags on, the copy reader of the launch record, the lint of the test plugins, and the entries their holders have freed.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+co-final-product-367  own  rewrite/findings/outcomes/co-final-product-367*.json
+co-final-product-367  own  next/tests/unit/test_co_final_product_367_round.py
+co-final-product-367  own  next/tests/unit/co_final_product_367_breaks.json
+co-final-product-367  hunk next/plugins/vsdd-factory/py/vsdd/gates/diffpatch.py
+co-final-product-367  hunk next/tests/unit/test_co_final_product_307_round.py
+co-final-product-367  hunk next/tests/unit/co_final_product_307_breaks.json
+co-final-product-367  hunk next/plugins/vsdd-factory/py/vsdd/gates/hubgate.py
+co-final-product-367  hunk next/tests/unit/co_final_product_47_breaks.json
