@@ -986,6 +986,118 @@ def test_a_read_that_finds_no_record_keeps_the_step_name_alone(tmp_path, monkeyp
     assert packet.count(FIRST_STEP_REASON) == 1, packet
 
 
+def test_a_newer_attempt_between_the_reads_prints_the_own_read_alone(
+        tmp_path, monkeypatch):
+    """ORCH-1607, the third sister: the naming block's own read, later in one
+    checkpoint than the read the row was built from, answering a NEWER
+    attempt of the walled ``implement`` step — a plain agent's that holds no
+    reason, added to the helper's read alone by the stand-in at
+    ``steps.steps_list`` under the failed-read test's stack guard (the
+    report of co-final-product-241-r2's world P07 through the real survey
+    and checkpoint), once blocked with an empty reason and once needing a
+    spike. The child's own block prints only what its own read gave it: the
+    second child's line reads ``(step implement)`` where the read's record
+    holds no reason and ``(step implement: a spike is owed)`` where it needs
+    a spike, and no word of the walled record's reason stands in the packet
+    on either tree. The worlds are the test's own making and hold what the
+    docstring says, no more."""
+    import copy
+    import inspect
+
+    from vsdd.state import steps
+
+    from .test_fix_feature_dead_end import SECOND_STORY, _second_story
+
+    walled = "vsdd-factory:scenario-reviewer"
+    real = steps.steps_list
+
+    for status, form_blocked in (("blocked", {"kind": "spec_gap", "reason": ""}),
+                                 ("needs_spike", None)):
+        def guarded(*args, **kwargs):
+            if not any(frame.function == "_child_step_reason"
+                       for frame in inspect.stack()[:4]):
+                return real(*args, **kwargs)
+            records = copy.deepcopy(real(*args, **kwargs))
+            # One newer attempt, read once: the twins are gathered beside
+            # the walk and joined once, after it — a twin answers the next
+            # read as itself and feeds no twin of its own (the stand-in
+            # answers a newer attempt a fixed number of times, never for
+            # ever; appending inside the walk grew a twin of a twin at
+            # every step and never ended).
+            newer = []
+            for record in records:
+                if (record.get("step") or {}).get("name") != "implement":
+                    continue
+                twin = copy.deepcopy(record)
+                walked = dict(twin.get("step") or {})
+                walked["attempt"] = int(walked.get("attempt", 1) or 1) + 1
+                twin["step"] = walked
+                twin["agent_type"] = "vsdd-factory:implementer"
+                twin["status"] = status
+                if form_blocked is None:
+                    twin.pop("blocked", None)
+                else:
+                    twin["blocked"] = dict(form_blocked)
+                newer.append(twin)
+            records.extend(newer)
+            return records
+
+        root, cid = _world(tmp_path, "trivial", name=f"world-1607-{status}")
+        _second_story(root, cid, SECOND_STORY)
+        code, data, err = _survey(root)
+        assert code == 0 and data.get("run_id"), (data, err)
+        run = data["run_id"]
+        story_progress.step(
+            root, run, "tests", status="blocked", story=STORY, method="failing-tests",
+            blocked={"kind": "spec_gap", "reason": FIRST_STEP_REASON},
+            summary="tests blocked")
+        story_progress.step(
+            root, run, "implement", status="blocked", story=SECOND_STORY,
+            method="implement", agent_type=walled, summary="implement blocked",
+            blocked={"kind": "spec_gap", "reason": SECOND_STEP_REASON})
+        monkeypatch.setattr(steps, "steps_list", guarded)
+        code, closed, cerr = _cli(root, "checkpoint", "feature", "--run", run,
+                                  "--json")
+        assert code == 0, (status, closed, cerr)
+        assert _decisions(closed) == ["blocked.feature"], (status, closed)
+        packet = _packet(root, cid, "blocked.feature")
+        if status == "blocked":
+            wanted = (f"its own rule answers spec-gap.{SECOND_STORY} "
+                      f"(step implement)")
+        else:
+            wanted = (f"its own rule answers spec-gap.{SECOND_STORY} "
+                      f"(step implement: a spike is owed)")
+        assert wanted in packet, (status, packet)
+        assert SECOND_STEP_REASON not in packet, (status, packet)
+
+
+def test_the_needs_spike_words_are_one_truth_in_row_and_own_read(
+        tmp_path, monkeypatch):
+    """CO-FINAL-PRODUCT-321-C1-2: the needs-spike words stand in two readers
+    and this test ties them — ``unit_outcome._row_blocked_record`` composes
+    the row's detail ``step <name>: a spike is owed`` from the record, and
+    ``surveys.outcome._child_step_reason`` answers the record's own words
+    for the same record (its ``steps_list`` read stood in to answer the
+    record alone): the row's detail is the step's naming line over the own
+    read's words, so a change of the words in one reader alone turns this
+    test red. The record is the test's own making and holds what the
+    docstring says, no more."""
+    from vsdd.state import steps
+    from vsdd.state import unit_outcome
+    from vsdd.state.surveys import outcome
+
+    record = {"step": {"name": "tests", "attempt": 1, "subject": STORY},
+              "status": "needs_spike"}
+
+    def one_record(*args, **kwargs):
+        return [record]
+
+    monkeypatch.setattr(steps, "steps_list", one_record)
+    detail = unit_outcome._row_blocked_record([record])[3]
+    own = outcome._child_step_reason(tmp_path, "run-tie", STORY, "tests")
+    assert detail == f"step tests: {own}"
+
+
 def test_the_builders_record_unreadable_answers_ok(tmp_path, monkeypatch):
     """CO-FINAL-PRODUCT-241-R2-C1-1: the builder's reader inside
     ``_printed_blocked`` failing — ``steps.final_records`` stood in with the

@@ -1,0 +1,22 @@
+[
+ {
+  "id": "co-final-product-321-C1-1",
+  "origin": "co-final-product-321, confirmation",
+  "severity": "minor",
+  "where": ".round-temp-root.txt",
+  "problem": "The unit's mark holds a file outside the unit's lines. The mark refs/widen/co-final-product-321/last (dd501e7f) adds .round-temp-root.txt at the repository root. The file is one line, '/tmp/co-final-product-321.EMyic0', a scratch path of this round's first fixer, the one that was stopped; its mtime is 10:08:16 on 2026-12-08. `git diff --name-status 27404a4f refs/widen/co-final-product-321/last` lists it as A beside the four files of the lines. The lines of co-final-product-321 in wave-3/paths.txt are rewrite/findings/outcomes/co-final-product-321*.json, the two own test files, and hunks of outcome.py, test_co_final_product_105_round.py and co_final_product_105_breaks.json; this file is not among them. The fixer's account does not name it. In the worktree it is still untracked (`?? .round-temp-root.txt`), so the next mark takes it again. The fix's code did not cause it, and it is off the path of ordinary use. If the mark lands whole, a scratch path of one machine stands in the repository root.",
+  "proposed_resolution": "Remove the one untracked file .round-temp-root.txt from the worktree's root before the next mark: an rm of that one path, nothing else changed. Or leave the file out of the landing commit. Check: `git diff --name-only 27404a4f <the next mark>` lists only files of the round's lines.",
+  "packages": ["close-out"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-321-C1-2",
+  "origin": "co-final-product-321, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/outcome.py",
+  "problem": "Made by this fix: the needs-spike words now have two homes, and no test ties one to the other. outcome.py::_child_step_reason (line 553) returns the literal 'a spike is owed'. The row's own words are built by vsdd/state/unit_outcome.py::_row_blocked_record (line 392: f\"step {step_name}: a spike is owed\"). Before the fix the naming block printed the row's words, so the literal had one home. The words stand in two test files under next/tests: test_co_final_product_105_round.py (lines 812-814 and 1069) and test_packet_sections_units.py (a stood-in record). Neither file checks unit_outcome's text against outcome's. Suppose unit_outcome's words change, say to 'a spike is due'. test_a_step_that_needs_a_spike_keeps_the_rows_own_words then stays green: the naming line still reads '(step tests: a spike is owed)', once. Meanwhile the decision's own detail carries the new words, so the frame's decision and its naming block disagree and no test sees it. A second definition that agrees today; off the path of ordinary use.",
+  "proposed_resolution": "Add a tie test in next/tests/unit/test_co_final_product_105_round.py, which is on the round's lines. Build a needs_spike record: {'step': {'name': 'tests', 'attempt': 1, 'subject': STORY}, 'status': 'needs_spike'}. Take detail = vsdd.state.unit_outcome._row_blocked_record([record])[3]. Take own = vsdd.state.surveys.outcome._child_step_reason(root, run, STORY, 'tests'), with steps.steps_list stood in to answer [record]. Assert detail == f'step tests: {own}'. Add a break row to next/tests/unit/co_final_product_105_breaks.json: file next/plugins/vsdd-factory/py/vsdd/state/unit_outcome.py, old 'a spike is owed\"', new 'a spike is due\"'; the tie test goes red, and the broken file parses. Alternatively, once unit_outcome.py is on a round's lines, keep one module constant there and have both readers use it.",
+  "packages": ["S3"],
+  "on_slice_path": false
+ }
+]

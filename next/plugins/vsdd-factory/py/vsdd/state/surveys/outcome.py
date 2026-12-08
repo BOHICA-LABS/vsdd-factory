@@ -406,10 +406,13 @@ def _child_stop_lines(root, stopped, frame_unit: str, run: str = "") -> list[str
     twice, in the builder's line and in the child's own
     (CO-FINAL-PRODUCT-241-R2-C1-1). Where that block's own read of the
     record fails
-    (ORCH-1435: the store's typed errors alone) or no record of the step
-    stands under the child's subject, the wall fails closed and the
-    brackets carry the step's name alone; the row's own words stand only
-    where a record was read and holds no reason."""
+    (ORCH-1435: the store's typed errors alone), no record of the step
+    stands under the child's subject, or the record read holds no reason,
+    the wall fails closed and the brackets carry the step's name alone:
+    ORCH-1607, the child's own block prints only what its own read gave it,
+    never the row's words — the row was built from an earlier read of the
+    same list, and where the two reads differ its words are an older
+    record's reason, a walled one's in the clear."""
     from ..packets import _cut_word
     from ..store import StoreRefused
     from ..verdicts import public_verdict
@@ -431,10 +434,14 @@ def _child_stop_lines(root, stopped, frame_unit: str, run: str = "") -> list[str
             # record alone, and this child's is not it — its reason would
             # stand nowhere in the packet, so the naming block carries it.
             own = _child_step_reason(root, run, story, step)
-            if own is None:
-                bracket = f"step {step}"
+            # ORCH-1607: the child's own block prints only what its own read
+            # gave it — the record's words, and the step's name alone where
+            # that record holds no reason; the row's words are an earlier
+            # read's and stand nowhere in the naming block.
+            if own:
+                bracket = f"step {step}: {own}"
             else:
-                bracket = f"step {step}: {own}" if own else _cut_word(reason, 220)
+                bracket = f"step {step}"
         lines.append(f"the child story {story}: its own rule answers "
                      f"{theirs.get('id', '')}"
                      + (f" ({bracket})" if bracket else ""))
@@ -511,9 +518,14 @@ def _child_step_reason(root, run: str, story: str, step: str) -> str | None:
     steps cannot be read (ORCH-1435: its typed errors alone — a
     ``StoreError``, an ``OSError`` or a ``ValueError``; any other fault
     rises) or no record of the step stands under the child's subject: the
-    wall fails closed, the brackets carry the step's name alone. ``""`` for
-    a record that was read and holds no reason (a step that needs a spike):
-    the caller keeps the row's own words."""
+    wall fails closed, the brackets carry the step's name alone. The
+    record's own words: ``"a spike is owed"`` — the row's own constant,
+    ``unit_outcome._row_blocked_record``'s needs-spike detail — where the
+    record's status is ``needs_spike``; ``""`` for a blocked record that
+    holds no reason, the brackets then carrying the step's name alone
+    (ORCH-1607: the naming block prints only what this read gave it, never
+    the row's words — the row was built from an earlier read of the same
+    list)."""
     from ..store import StoreError
     from ..steps import steps_list
     from .packet import WALL_LINE, _walled_loop
@@ -534,4 +546,9 @@ def _child_step_reason(root, run: str, story: str, step: str) -> str | None:
         return None
     if _walled_loop(held.get("step") or {}, held):
         return WALL_LINE
+    # ORCH-1607: the record's own words — the row's constant where the
+    # record is a needs-spike step, the blocked reason where it holds one,
+    # nothing where it holds none.
+    if str(held.get("status", "") or "") == "needs_spike":
+        return "a spike is owed"
     return str((held.get("blocked") or {}).get("reason", "") or "")

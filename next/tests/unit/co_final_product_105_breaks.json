@@ -198,7 +198,7 @@
   "id": "orch1435-the-rows-words-back-for-a-failed-read",
   "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/outcome.py",
   "old": "    except (StoreError, OSError, ValueError):\n        return None",
-  "new": "    except (StoreError, OSError, ValueError):\n        return \"\"",
+  "new": "    except (StoreError, OSError, ValueError):\n        return \"the store refused\"",
   "tests": [
    "tests/unit/test_co_final_product_105_round.py::test_the_naming_blocks_failed_read_keeps_the_step_name_alone"
   ],
@@ -238,7 +238,7 @@
   "id": "orch1435-no-record-answered-with-the-rows-words",
   "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/outcome.py",
   "old": "    if held is None:\n        return None",
-  "new": "    if held is None:\n        return \"\"",
+  "new": "    if held is None:\n        return \"no record of the step was read\"",
   "tests": [
    "tests/unit/test_co_final_product_105_round.py::test_a_read_that_finds_no_record_keeps_the_step_name_alone"
   ],
@@ -253,5 +253,36 @@
    "tests/unit/test_co_final_product_105_round.py::test_the_builders_record_unreadable_answers_ok"
   ],
   "why": "an OSError of the store is no longer caught by the builder's reader in _printed_blocked, so it rises past the checkpoint's answer and the world of the unreadable builder record is not answered ok (CO-FINAL-PRODUCT-241-R2-C1-1)"
+ },
+ {
+  "id": "orch1607-the-rows-words-back-between-the-reads",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/outcome.py",
+  "old": "            if own:\n                bracket = f\"step {step}: {own}\"\n            else:\n                bracket = f\"step {step}\"",
+  "new": "            if own:\n                bracket = f\"step {step}: {own}\"\n            else:\n                bracket = f\"step {step}: {own}\" if own else _cut_word(reason, 220)",
+  "tests": [
+   "tests/unit/test_co_final_product_105_round.py::test_a_newer_attempt_between_the_reads_prints_the_own_read_alone"
+  ],
+  "why": "the fallback to the row's words back: where the naming block's own read holds a record with no reason the brackets print the row's words again, built from an earlier read of the same list, a walled record's reason in the clear where a newer plain attempt stands between the two reads (ORCH-1607, the third sister)"
+ },
+ {
+  "id": "orch1607-the-needs-spike-answer-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/outcome.py",
+  "old": "    if str(held.get(\"status\", \"\") or \"\") == \"needs_spike\":\n        return \"a spike is owed\"",
+  "new": "    if str(held.get(\"status\", \"\") or \"\") == \"needs_spike\":\n        return \"\"",
+  "tests": [
+   "tests/unit/test_co_final_product_105_round.py::test_a_newer_attempt_between_the_reads_prints_the_own_read_alone",
+   "tests/unit/test_co_final_product_105_round.py::test_a_step_that_needs_a_spike_keeps_the_rows_own_words"
+  ],
+  "why": "the record's own words out: a needs-spike record is answered with the empty text, so the brackets carry the step's name alone where the row's constant a spike is owed stood, both where the row's read agrees and where a newer attempt stands between the reads (ORCH-1607)"
+ },
+ {
+  "id": "cfp321-c1-2-the-needs-spike-words-untied",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/unit_outcome.py",
+  "old": "a spike is owed\"",
+  "new": "a spike is due\"",
+  "tests": [
+   "tests/unit/test_co_final_product_105_round.py::test_the_needs_spike_words_are_one_truth_in_row_and_own_read"
+  ],
+  "why": "the row's words untied from the own read's: unit_outcome's needs-spike detail changes where surveys.outcome's _child_step_reason keeps the row's constant, so the row's detail is no longer the step's naming line over the words the naming block's own read answers and the tie test reads the disagreement (CO-FINAL-PRODUCT-321-C1-2)"
  }
 ]
