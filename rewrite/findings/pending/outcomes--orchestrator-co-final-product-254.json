@@ -1,0 +1,32 @@
+[
+ {
+  "id": "ORCH-1104",
+  "outcome": "fixed",
+  "what_was_done": "ITS PART (2), the product's git runner (part (1), the greenfield judge's own child, rides round co-final-product-255 and its row is written by that round's report). By the ruling (V2)(2), way (a): state/gitrun.py::_REPO_LOCATING_KEYS holds GIT_NAMESPACE and GIT_REPLACE_REF_BASE beside the six repository-locating names, so the runner's children (git, git_bytes, the network form, cat_file_batch) and the two readers that build the strip from the same tuple (state/status_fix.py::_prune_worktrees, delivery/dependencies.py::_show) no longer see either variable of the caller's environment; a caller that names one in env= still wins. MEASURED BY THE REPORT in seventeen worlds a tree through the product's own readers (42 cells a world, each world's readers in a child of its own): with neither variable set base and mark are equal in 42 of 42 cells; with one or both set (a base with and without its slash, the empty base, a namespace the remote holds, one it does not, the empty namespace, both) the mark equals its unset answers in 294 of 294 cells, and `vsdd validate` through the real launcher is equal in every world played. ON THE BASE the replacement base moved fourteen answers of forty-two under each of its three spellings (show, log, cat-file, the batch reader, the tree of HEAD, ls-tree, diff, diff --cached, status, the two blob readers, artifacts.changed_paths, the state branch's log, `vsdd status`), and the namespace moved three answers of the network form against a remote reached by a local path (ls-remote, fetch, and where a push lands: under refs/namespaces/<name>/); a base without a slash aborts no child on git 2.43.0. The round's own record names three cells for the base and none for the namespace: ORCH-1416 and co-final-product-254-C2-1. THE WHOLE SUITE OF THE JOINED TREE d3f182045640ec031b5226a50026ff5b658b9ab7 (co-final-product-254-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 20550, 'skipped': 53, 'xfailed': 6} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/gitrun.py (_REPO_LOCATING_KEYS and two comments); next/tests/unit/test_co_final_product_254_round.py (ten tests); next/tests/unit/co_final_product_254_breaks.json (one row, held)"
+ },
+ {
+  "id": "co-final-product-254-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "The second pass: a set-but-empty GIT_REPLACE_REF_BASE does not answer as an unset one on the base (measured again by the report: the empty base moves the same fourteen cells); the docstring's bullet says so, the parametrized case ('GIT_REPLACE_REF_BASE', '') is the file's tenth test and stands in the row's tests list, and the round's record reads 6 failed on the base. Confirmed by the second confirmer; the row's break turns seven tests red. THE WHOLE SUITE OF THE JOINED TREE d3f182045640ec031b5226a50026ff5b658b9ab7 (co-final-product-254-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 20550, 'skipped': 53, 'xfailed': 6} failed 0.",
+  "where": "next/tests/unit/test_co_final_product_254_round.py; next/tests/unit/co_final_product_254_breaks.json; rewrite/findings/outcomes/co-final-product-254.json"
+ },
+ {
+  "id": "co-final-product-254-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "The second confirmer's one entry, which reached no fixer (minor, tests and words alone): the round's record says three cells are each pinned by a test, and the history walk has no test of its own (on the base `log --format=%s HEAD` answers the replacement's subject under the caller's base; on the mark it answers as unset: measured again by the report). The tuple's two names are held by the environment test and by the show and status tests under the row's break. Its rider is placed at the stacking. THE WHOLE SUITE OF THE JOINED TREE d3f182045640ec031b5226a50026ff5b658b9ab7 (co-final-product-254-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 20550, 'skipped': 53, 'xfailed': 6} failed 0.",
+  "where": "next/tests/unit/test_co_final_product_254_round.py; rewrite/findings/outcomes/co-final-product-254.json"
+ },
+ {
+  "id": "ORCH-1415",
+  "outcome": "left-for-builder",
+  "what_was_done": "Found by the report beside the round, the trunk's own and equal on the base and on the mark: the runner passes on GIT_GRAFT_FILE, GIT_SHALLOW_FILE, GIT_CONFIG_COUNT with its pairs, GIT_CONFIG_PARAMETERS, GIT_EXTERNAL_DIFF and an inherited GIT_CEILING_DIRECTORIES, each of which moved an answer in a world of its own; the repository's own replacement refs (refs/replace) are followed by every child of the runner (fourteen of forty-two answers move with nothing set); and nine git children of the product start outside the runner with the caller's whole environment (`vsdd status` answers 'not a git repository' under GIT_DIR). A ruling first, and for the replacement refs a reading first (whether a walled caller can make one was not measured). Its rider is placed at the stacking. THE WHOLE SUITE OF THE JOINED TREE d3f182045640ec031b5226a50026ff5b658b9ab7 (co-final-product-254-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 20550, 'skipped': 53, 'xfailed': 6} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/gitrun.py::_environment; state/surveys/ingest.py, routes.py, settle.py; state/status_readiness.py; gates/planlib.py; delivery/pr.py"
+ },
+ {
+  "id": "ORCH-1416",
+  "outcome": "left-for-builder",
+  "what_was_done": "Found by the report, tests and words alone: the round's record and its test file's docstring say that GIT_NAMESPACE moves no verb of the product's vocabulary; it moves ls-remote, fetch and where a push lands against a remote reached by a local path (on the base; on the mark they answer as unset), and that cell is pinned at the environment alone; the record's 'three cells' for the replacement base are fourteen in the report's play. With co-final-product-254-C2-1, one small tests round. Its rider is placed at the stacking. THE WHOLE SUITE OF THE JOINED TREE d3f182045640ec031b5226a50026ff5b658b9ab7 (co-final-product-254-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 20550, 'skipped': 53, 'xfailed': 6} failed 0.",
+  "where": "next/tests/unit/test_co_final_product_254_round.py; rewrite/findings/outcomes/co-final-product-254.json"
+ }
+]

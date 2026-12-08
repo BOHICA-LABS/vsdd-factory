@@ -8040,3 +8040,11 @@ co-final-product-229 hunk next/tests/unit/test_env.py
 co-final-product-229 hunk next/tests/unit/test_jobs_rest_loop.py
 co-final-product-229 hunk next/tests/unit/test_jobs_rest_stress.py
 co-final-product-229 hunk next/tests/hooks/test_session_rules_lifecycle.py
+
+# The round co-final-product-276 (2026-12-07; a last round of the close-out, cut from the stack's top): what the record left to the close-out in product files and their tests: two method texts on the path of a real ingest and of a project with flags on, the copy reader of the launch record, the lint of the test plugins, and the entries their holders have freed.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+co-final-product-276  own  rewrite/findings/outcomes/co-final-product-276*.json
+co-final-product-276  own  next/tests/unit/test_orch_1382_round.py
+co-final-product-276  own  next/tests/unit/orch_1382_breaks.json
+co-final-product-276  hunk next/plugins/vsdd-factory/py/vsdd/state/commits.py
+co-final-product-276  hunk rewrite/spec/topics/state-commits.md
