@@ -86,7 +86,11 @@ person's untracked paths outside it (ORCH-950). A `.git` directory at
 the path that git does not read as a repository (another `repos split` is making the member, or an
 interrupted `git init` left it) is refused, untouched, and the refusal names both remedies; every
 git call the command makes for a member is held to the member's own folder and never answered by,
-or written into, the hub's repository (ORCH-767). What the could-not-be-read refusal answers, the path
+or written into, the hub's repository (ORCH-767). Two `repos split` commands run at the same moment
+may leave a new member with two empty first commits: both read the member as holding no commit — the
+head's read and the first commit are held by no lock, `flush.lock` by the append alone — the
+configuration holds one entry, and nothing else differs. That is a named limit of 1.0 (ORCH-803).
+What the could-not-be-read refusal answers, the path
 named: a link that leads back to itself or cannot be read, an object directory that cannot be listed, a
 member folder or its `.git` that cannot be stated, a place of the first commit in a folder of the hub
 that cannot be searched, where the guard asks which repository holds it (ORCH-1267) — give it read and

@@ -111,7 +111,7 @@ changes" records what the other answer would have changed. A file that comes fro
   | # | Question | Decided |
   |---|---|---|
   | 1 | A closed named spike's branch | Kept |
-  | 2 | A hotfix's version | The last release's, its last number raised by one |
+  | 2 | A hotfix's version | The last release's, its last number raised by one; amended on 2026-12-06: a version whose hotfix cycle was closed with no release is passed over and the next is reserved: [[topic:cycles]] |
   | 3 | In `pr` mode, may the tool put `hotfix/<version>` on the remote? | **Yes**, by one plain push that only creates the branch |
   | 4 | A dependency "beyond" what was approved | By equality of the constraint's text |
   | 5 | A file of absolute performance budgets | No: `perf.regression_pct` against the cycle's base only |
