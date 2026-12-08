@@ -1,30 +1,5 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "caller-marker.schema.json",
-  "type": "object",
-  "description": "Fields of a caller marker (hooks.md#2.11.10): the payload's session_id, agent_id, agent_type and cwd, and the time; the key is random and used once. The design spells the first four key names; the time field has no stated key spelling, so it is not named here. No types and no required list are given for these four; origin (decision D36) has both, and is closed.",
-  "properties": {
-    "session_id": {},
-    "agent_id": {},
-    "agent_type": {},
-    "cwd": {},
-    "origin": {
-      "type": "object",
-      "description": "Decision D36, built with package P4. The verdict of the rule script-origin, in the marker of an acceptance call and of no other: the runner writes it exactly when the hook context holds one, and a reader that needs it reads a marker without it as not judged. Optional, so the marker's version does not change.",
-      "properties": {
-        "state": {
-          "type": "string",
-          "description": "shipped, or a state of tables/script-origin-codes.toml. The shipped schema lists them as an enum, which a test holds to the code's list."
-        },
-        "run": {"type": "string"},
-        "workflow": {"type": "string"},
-        "digest": {"type": "string"},
-        "keys": {"type": "array", "items": {"type": "string"}},
-        "name": {"type": "string"}
-      },
-      "required": ["state", "run", "workflow", "digest", "keys", "name"],
-      "additionalProperties": false
-    }
-  },
-  "additionalProperties": true
+  "description": "Pointer. The schema is delivered built: its single source is next/plugins/vsdd-factory/schemas/caller-marker.schema.json in the repository, enforced by the shipped checker (py/vsdd/schema.py) and the fixtures under next/tests/unit/fixtures/schemas/caller-marker/ (ORCH-1020: a design copy is a pointer or equal in content to the shipped copy)."
 }

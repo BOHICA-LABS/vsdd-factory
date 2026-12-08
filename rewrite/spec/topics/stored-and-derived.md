@@ -23,8 +23,9 @@ old system stored and what 1.0 does with it:
 - **Wave schedule** — old: `wave-schedule.md`, `sprint-state.yaml`, `wave-state.yaml` and a `wave` key in
   every story. 1.0: computed by `vsdd plan schedule` ([[command:plan-schedule]]) from dependencies and
   limits; stored once in the plan's closure record ([[topic:waves]], [[record:closure]]).
-- **Whether a story is in progress** — old: a status an agent set. 1.0: derived — its wave is open and it
-  is not done. Its position comes from evidence.
+- **Whether a story is in progress** — old: a status an agent set. 1.0: derived — its wave is open, it is
+  not done, and its closure carries no descope mark (a descoped story with no recorded merge reads
+  `descoped`, [[topic:computed-status]]). Its position comes from evidence.
 - **Whether a contract is implemented, an epic done, a decision record superseded** — old: status values
   promoted by an agent after merge. 1.0: derived ([[topic:computed-status]]).
 - **Version of an artifact, and citations of that version elsewhere** — old: a `version` key, bumped by

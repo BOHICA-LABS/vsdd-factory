@@ -1,0 +1,22 @@
+[
+  {
+    "id": "co-final-spec-24-C1-1",
+    "origin": "co-final-spec-24, confirmation",
+    "severity": "minor",
+    "where": "next/tests/lint/test_seam_2_schema_names.py::TestSeam2SchemaNames::test_every_design_schema_copy_is_a_listed_pointer_or_equal_in_content",
+    "problem": "Caused by this round's ORCH-1020 fix. The walk judges a design copy listed in POINTER_NAMES by the first word of its description alone (`startswith(\"Pointer.\")`, then `continue`) and reads none of its other keys. So a whole design copy that differs from its shipped schema passes in silence as long as its description begins 'Pointer.'. That is the class ORCH-1020 names, and the docstring's claim ('a copy that turns whole, or a new pointer, is a named edit and not a silent one') does not hold for it. Measured in a git-archive export of refs/widen/co-final-spec-24/last (be92d671): the base 841177c3's closure-record body (type, properties, required, x-notes: the copy with 26 differences) was laid under the pointer's own 'Pointer.' description, and tests/lint/test_seam_2_schema_names.py run through the queue gave '15 passed'. Two landed pointer copies already carry a constraint key that the walk never compares: checkpoint-result.schema.json and survey.schema.json hold `\"required\": []`, while their shipped schemas require 9 and 23 keys. This has no effect on validation, but a reader of [[schema:checkpoint-result]] reads 'nothing required'. Not on the path of ordinary use: it needs a copy written with a 'Pointer.' description over a whole schema.",
+    "proposed_resolution": "In next/tests/lint/test_seam_2_schema_names.py::TestSeam2SchemaNames::test_every_design_schema_copy_is_a_listed_pointer_or_equal_in_content, for a listed name also assert that the copy holds no key outside {\"$schema\", \"$id\", \"description\", \"x-single-source\", \"required\"} and that its `required`, where present, is the empty list. That is the form the 42 landed pointers hold on be92d671 (measured: config-fingerprint and event carry x-single-source; checkpoint-result and survey carry an empty required; the other 38 carry only $schema, $id and description). State the form once in the comment block beside POINTER_DESCRIPTION. Only the test file changes, and it is on the round's lines. The two empty `required` lists are in files off the lines; the form allows them and they are left. Breaks, each in a scratch export of the mark: (1) the base's closure-record body under its 'Pointer.' description must fail the walk (today: 15 passed); (2) `\"required\": [\"x\"]` added to caller-marker's pointer must fail it; (3) `\"properties\": {}` added to lock's pointer must fail it.",
+    "packages": ["M2"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-spec-24-C1-2",
+    "origin": "co-final-spec-24, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/README.md (rule 7, lines 21-22)",
+    "problem": "This is the remainder of ORCH-1020, in a file off this round's lines; this round's change did not cause it. The rider asks that 'the page that explains the design's schemas says the rule once'. That page is rewrite/spec/README.md, which no path line of co-final-spec-24 names, so the fixer named it and left it. Its outcome says 'left to the owner to place there' and gives no package. Rule 7 says that a built package's files 'shrink to a pointer'. It says nothing of the second form that the round's test holds: a design copy equal in content to its shipped schema. Ten copies on be92d671 have that form: architecture-data, baseline, clone, config, driver-flag, env-result, evidence-record, job-record, status and work-claim. Rule 7 also does not name the pointer's form (a description that begins 'Pointer.') or the test that holds every pair. The test's docstring calls the 'Pointer.' description 'the form the README's rule 7 names', which the README does not name. Today the rule stands in the test's comment alone.",
+    "proposed_resolution": "At the next spec round that holds rewrite/spec/README.md (words only), end rule 7 with one clause: '... shrink to a pointer: a schema's design copy is a pointer to its shipped file (a description that begins `Pointer.`) or equal in content to it, and next/tests/lint/test_seam_2_schema_names.py holds every pair.' Check: python3 -B rewrite/tools/spec_lint.py reads 0 problems, and the README stays under 16,384 bytes (it is 3,796 bytes on be92d671).",
+    "packages": ["close-out"],
+    "on_slice_path": false
+  }
+]

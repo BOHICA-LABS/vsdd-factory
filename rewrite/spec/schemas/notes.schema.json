@@ -1,30 +1,5 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "notes.schema.json",
-  "type": "object",
-  "description": "notes.json at the state root (records/notes.md): tracked, free text a person asked to keep, through vsdd note. Init writes {\"notes\": []}.",
-  "x-note": [
-    "The store keeps at most the 5 newest entries (NOTES_KEEP); each text is at most 200 characters and is refused, not cut, when a new note is longer.",
-    "A stored entry's at is the stamp the note was written with; the notes init wrote as plain strings read back with at empty."
-  ],
-  "properties": {
-    "notes": {
-      "type": "array",
-      "maxItems": 5,
-      "items": {
-        "type": "object",
-        "properties": {
-          "at": {
-            "type": "string",
-            "description": "When the note was written; empty for a plain string init wrote."
-          },
-          "text": {
-            "type": "string",
-            "maxLength": 200
-          }
-        }
-      }
-    }
-  },
-  "additionalProperties": true
+  "description": "Pointer. The schema is delivered built: its single source is next/plugins/vsdd-factory/schemas/notes.schema.json in the repository, enforced by the shipped checker (py/vsdd/schema.py) and the fixtures under next/tests/unit/fixtures/schemas/notes/ (ORCH-1020: a design copy is a pointer or equal in content to the shipped copy)."
 }

@@ -67,6 +67,72 @@ class TestSeam2SchemaNames(unittest.TestCase):
             f"(missing from required: {sorted(set(config['properties']) - set(config['required']))})"
         )
 
+    # The rule the design's schema copies live by, said once here (ORCH-1020):
+    # when a package is built its schemas become the truth and the design's
+    # copy shrinks to a pointer to the shipped file (rewrite/spec/README.md
+    # rule 7) -- or the two copies are equal in content. A copy that is
+    # neither is listed in POINTER_NAMES' complement and so fails the walk
+    # below until its pair is ruled: a new whole copy cannot drift in silence.
+    #
+    # The whole form a listed pointer holds (co-final-spec-24-C1-1): no key
+    # outside $schema, $id, description, x-single-source and required, and a
+    # `required`, where one stands, the empty list -- the form all 42 listed
+    # pointers held on the mark be92d671 (2026-12-08; config-fingerprint and
+    # event carry x-single-source, checkpoint-result and survey an empty
+    # `required`). The walk reads the keys and not the description alone: a
+    # whole copy's body under a 'Pointer.' description is caught and named,
+    # not passed in silence.
+    POINTER_DESCRIPTION = "Pointer."
+    POINTER_KEYS = frozenset(
+        ["$schema", "$id", "description", "x-single-source", "required"]
+    )
+    POINTER_NAMES = frozenset(
+        [
+            "checkpoint-result.schema.json",
+            "claim.schema.json",
+            "config-fingerprint.schema.json",
+            "caller-marker.schema.json",
+            "closure-record.schema.json",
+            "cycle-record.schema.json",
+            "decision-record.schema.json",
+            "delivery-data.schema.json",
+            "delta-data.schema.json",
+            "event.schema.json",
+            "finding.schema.json",
+            "fix-data.schema.json",
+            "gate-result.schema.json",
+            "holdout-data.schema.json",
+            "holdout-evaluation.schema.json",
+            "implement-data.schema.json",
+            "intake-data.schema.json",
+            "lock.schema.json",
+            "module-map-data.schema.json",
+            "notes.schema.json",
+            "outline-data.schema.json",
+            "pending-output.schema.json",
+            "release-result.schema.json",
+            "repos-split-result.schema.json",
+            "review-data.schema.json",
+            "route-data.schema.json",
+            "run-record.schema.json",
+            "ruling-data.schema.json",
+            "score-data.schema.json",
+            "spike-admission.schema.json",
+            "spike-finding.schema.json",
+            "spike-request.schema.json",
+            "step-record.schema.json",
+            "step-result.schema.json",
+            "story-draft-data.schema.json",
+            "story-unit.schema.json",
+            "survey.schema.json",
+            "sweep-data.schema.json",
+            "verdict.schema.json",
+            "wave-gate-data.schema.json",
+            "workflow-launch.schema.json",
+            "workflow-result.schema.json",
+        ]
+    )
+
     def test_the_clone_schema_copies_agree_in_content(self):
         """The design copy and the shipped copy of the clone schema are equal
         in content (sorted-JSON compare): a key the shipped aside item gains
@@ -86,6 +152,86 @@ class TestSeam2SchemaNames(unittest.TestCase):
             "rewrite/spec/schemas/clone.schema.json and the shipped "
             "next/plugins/vsdd-factory/schemas/clone.schema.json drifted",
         )
+
+    def test_every_design_schema_copy_is_a_listed_pointer_or_equal_in_content(self):
+        """The walk over every pair of a design copy and its shipped schema
+        (ORCH-1020, which measured 52 pairs and found eleven whole copies
+        that differed in keys or constraints): a design copy is a pointer to
+        its shipped file -- the description begins ``Pointer.``, the form the
+        README's rule 7 names -- and stands in ``POINTER_NAMES``, held to the
+        spare key form stated beside ``POINTER_DESCRIPTION`` (a listed
+        pointer is read whole, its keys beside its description, so a whole
+        copy's body under a 'Pointer.' description is named here and not
+        passed in silence), or it is equal in content (sorted-JSON compare)
+        to the shipped copy, the Clone-schema practice. The pointer set is
+        listed whole, so a copy that turns whole, or a new pointer, is a
+        named edit and not a silent one. Red on the base 841177c3
+        (2026-12-08), where eleven copies -- caller-marker, closure-record,
+        cycle-record, decision-record, holdout-evaluation, lock, notes,
+        run-record, spike-admission, step-record and workflow-launch -- were
+        whole schemas that differed from their shipped copies. Red measured
+        on the mark be92d671 (2026-12-08, co-final-spec-24-C1-1): the base's
+        whole closure-record body under the pointer's own 'Pointer.'
+        description, a non-empty ``required`` on caller-marker's pointer and
+        a stray ``properties`` on lock's pointer each failed this walk."""
+        designs = check_mod.design_path("schemas")
+        names = {p.name for p in designs.glob("*.schema.json")}
+        self.assertTrue(
+            set(self.POINTER_NAMES) <= names,
+            "a listed pointer's design copy is missing: "
+            + ", ".join(sorted(set(self.POINTER_NAMES) - names)),
+        )
+        for path in sorted(designs.glob("*.schema.json")):
+            design = json.loads(path.read_text(encoding="utf-8"))
+            if path.name in self.POINTER_NAMES:
+                self.assertTrue(
+                    str(design.get("description", "")).startswith(self.POINTER_DESCRIPTION),
+                    f"{path.name} is listed as a pointer but its description "
+                    "does not begin 'Pointer.'",
+                )
+                strange = sorted(set(design) - self.POINTER_KEYS)
+                self.assertEqual(
+                    strange,
+                    [],
+                    f"{path.name} is listed as a pointer but carries the keys "
+                    f"{strange}: a listed pointer holds $schema, $id, "
+                    "description, x-single-source and required alone (the form "
+                    "beside POINTER_DESCRIPTION), so a whole copy's body under "
+                    "a 'Pointer.' description is named here and not passed in "
+                    "silence",
+                )
+                self.assertEqual(
+                    design.get("required", []),
+                    [],
+                    f"{path.name} is listed as a pointer but requires "
+                    f"{design.get('required')}: a listed pointer requires "
+                    "nothing, its shipped copy does",
+                )
+                continue
+            shipped_path = PLUGIN / "schemas" / path.name
+            self.assertTrue(
+                shipped_path.is_file(), f"{path.name} has no shipped copy to be equal to"
+            )
+            shipped = json.loads(shipped_path.read_text(encoding="utf-8"))
+            self.assertEqual(
+                json.dumps(design, sort_keys=True),
+                json.dumps(shipped, sort_keys=True),
+                f"rewrite/spec/schemas/{path.name} and the shipped "
+                f"next/plugins/vsdd-factory/schemas/{path.name} drifted",
+            )
+
+    def test_the_pointer_list_names_exactly_the_pointer_described_copies(self):
+        """The listed pointer set is the set of copies whose description
+        begins ``Pointer.``: a copy that swaps form in either direction is
+        caught here by name (ORCH-1020)."""
+        described = {
+            p.name
+            for p in check_mod.design_path("schemas").glob("*.schema.json")
+            if str(json.loads(p.read_text(encoding="utf-8")).get("description", "")).startswith(
+                self.POINTER_DESCRIPTION
+            )
+        }
+        self.assertEqual(set(self.POINTER_NAMES), described)
 
     def _mapping_problems_over(self, schemas_dir: Path) -> list:
         """The build module's mapping problems, with the plugin read from a copy."""
