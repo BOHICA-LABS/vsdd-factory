@@ -8284,3 +8284,6 @@ co-final-product-239  hunk next/plugins/vsdd-factory/py/vsdd/delivery/checks.py
 co-final-product-239  hunk next/plugins/vsdd-factory/py/vsdd/delivery/adopt.py
 co-final-product-239  hunk next/plugins/vsdd-factory/py/vsdd/delivery/deliver.py
 co-final-product-239  hunk next/tests/unit/test_team_delivery_survey.py
+
+# The report of co-final-product-272 (2026-12-08): one landed table whose two rows the second pass anchored again (their old texts alone: the finding's own fix moved the texts the rows stand on); nobody else at work holds it (co-final-product-65, which holds it too, is stacked).
+co-final-product-272  hunk next/tests/unit/fix_toolchain_source_catch_all_breaks.json
