@@ -46,7 +46,12 @@ files of the session's own besides (ORCH-192): a scratch repository of the
 run reads no ignore or attribute rule from outside itself, so the person's
 global ignore file -- which holds ``.claude`` -- hides no file of a project
 the run builds, and a test that adds its project's ``.claude`` needs no
-forcing flag.
+forcing flag. The session gitconfig turns git's automatic background
+maintenance and garbage collection off besides (ORCH-1283): a commit, a
+fetch or the receiving side of a push in a scratch repository starts no
+``git maintenance run --auto`` and no ``git gc --auto``, so no lock file of
+a process the tests did not start appears in a git directory a test lists
+before and after the product's call.
 
 Origin refusals asserted (the riders of origin-refusals, decision D36): every
 refusal of the three script-origin doors writes one ``origin.refused`` event
@@ -186,8 +191,20 @@ def pytest_configure(config) -> None:
     excludes_file.touch()
     attributes_file = _SESSION["git_conf"] / "attributes"
     attributes_file.touch()
+    # ORCH-1283: git's own background work writes into a scratch
+    # repository's .git behind a commit, a fetch or the receiving side of
+    # a push -- ``git maintenance run --auto`` with its
+    # ``objects/maintenance.lock``, ``git gc --auto`` -- so the keys below
+    # turn it off for every git child of the run: a test's listing of a
+    # git directory then sees the product's writing alone. The first of
+    # each pair stops the work itself; the autoDetach keys take out of the
+    # background whatever task would still run, so it never runs behind a
+    # test's back.
     conf_file.write_text(
         "[user]\n    name = vsdd tests\n    email = tests@example.invalid\n"
+        "[maintenance]\n    auto = false\n    autoDetach = false\n"
+        "[gc]\n    auto = 0\n    autoDetach = false\n"
+        "[receive]\n    autogc = false\n"
         f"[core]\n    excludesFile = {excludes_file}\n"
         f"    attributesFile = {attributes_file}\n",
         encoding="utf-8")

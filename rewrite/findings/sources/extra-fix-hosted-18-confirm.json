@@ -1,0 +1,12 @@
+[
+ {
+  "id": "fix-hosted-18-C1-1",
+  "origin": "fix-hosted-18, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/test_fix_hosted_18.py::test_a_seed_commit_starts_no_background_maintenance (_maintenance_starts)",
+  "problem": "The trace test never checks that the trace it reads recorded anything. _maintenance_starts keeps only lines that hold 'trace: run_command: ' and the test asserts that the list is empty. A trace file with no such lines therefore passes, and nothing was measured: that happens with a git whose GIT_TRACE wording differs, or with a trace that records nothing of the commit. The test is red on the base today (confirmed: 'git maintenance run --auto --quiet'), but the leg that matters is the macOS runner's newer git, and there the test cannot tell 'no start' apart from 'no record'.",
+  "proposed_resolution": "In test_a_seed_commit_starts_no_background_maintenance, before the assertion that nothing started, assert that the trace holds the traced command itself (a line that holds 'trace: built-in: git commit'), with a message saying that the trace recorded nothing and so measured nothing. Break: point GIT_TRACE in the test at a file other than the one it reads (an empty file made beside it). The new guard must turn the test red, where today it passes. Tests only, in H2's file.",
+  "packages": ["H2"],
+  "on_slice_path": false
+ }
+]

@@ -1,0 +1,8 @@
+[
+ {
+  "id": "fix-hosted-18-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "In test_a_seed_commit_starts_no_background_maintenance (next/tests/unit/test_fix_hosted_18.py) a guard now stands before the no-start assertion: after the seed commit the test reads the trace file it points GIT_TRACE at and asserts that the trace holds the traced command's own line, 'trace: built-in: git commit', with a message saying that git recorded nothing of the command here and so the absence of maintenance starts below measures nothing ('no record' is no evidence of 'no start'). The break the finding measured is a row of next/tests/unit/fix_hosted_18_breaks.json, fh18-trace-misdirected: it points GIT_TRACE at a file other than the one the test reads and leaves the read file empty; without the guard the test answered '1 passed' on that break (the finding's own measurement), with the guard it is red. Verified by the breaks tool (run_breaks.py fix-hosted-18): all 6 rows held, control runs green, and the guard's AssertionError was read by hand on the break. No product line, no other test file touched.",
+  "where": "next/tests/unit/test_fix_hosted_18.py::test_a_seed_commit_starts_no_background_maintenance (guard); next/tests/unit/fix_hosted_18_breaks.json row fh18-trace-misdirected (the break)"
+ }
+]

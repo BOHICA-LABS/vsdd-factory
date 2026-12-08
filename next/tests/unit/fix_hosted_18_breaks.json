@@ -1,0 +1,63 @@
+[
+ {
+  "id": "fh18-maintenance-auto-out",
+  "file": "next/tests/conftest.py",
+  "old": "        \"[maintenance]\\n    auto = false\\n    autoDetach = false\\n\"",
+  "new": "        \"[maintenance]\\n    autoDetach = false\\n\"",
+  "tests": [
+   "tests/unit/test_fix_hosted_18.py::test_a_seed_commit_starts_no_background_maintenance",
+   "tests/unit/test_fix_hosted_18.py::test_the_session_gitconfig_holds_the_maintenance_keys"
+  ],
+  "why": "maintenance.auto is dropped from the session file's literal: the seed commit starts git maintenance run --auto again and the trace test's record of what the commit starts holds a start; the keys test misses the key in the file."
+ },
+ {
+  "id": "fh18-maintenance-autodetach-out",
+  "file": "next/tests/conftest.py",
+  "old": "\"[maintenance]\\n    auto = false\\n    autoDetach = false\\n\"",
+  "new": "\"[maintenance]\\n    auto = false\\n\"",
+  "tests": [
+   "tests/unit/test_fix_hosted_18.py::test_the_session_gitconfig_holds_the_maintenance_keys"
+  ],
+  "why": "maintenance.autoDetach is dropped from the session file's literal: the keys test reads no such key from the file GIT_CONFIG_GLOBAL names and turns red, so a later edit cannot lose it unnoticed (the key stops nothing by itself on this worker's git 2.43.0; it stands so a task that would still run runs before the command returns)."
+ },
+ {
+  "id": "fh18-gc-auto-out",
+  "file": "next/tests/conftest.py",
+  "old": "\"[gc]\\n    auto = 0\\n    autoDetach = false\\n\"",
+  "new": "\"[gc]\\n    autoDetach = false\\n\"",
+  "tests": [
+   "tests/unit/test_fix_hosted_18.py::test_the_session_gitconfig_holds_the_maintenance_keys"
+  ],
+  "why": "gc.auto is dropped from the session file's literal: the keys test reads no gc.auto from the file and turns red; with the key gone git gc --auto answers to its heuristics again wherever it is reached."
+ },
+ {
+  "id": "fh18-gc-autodetach-out",
+  "file": "next/tests/conftest.py",
+  "old": "\"[gc]\\n    auto = 0\\n    autoDetach = false\\n\"",
+  "new": "\"[gc]\\n    auto = 0\\n\"",
+  "tests": [
+   "tests/unit/test_fix_hosted_18.py::test_the_session_gitconfig_holds_the_maintenance_keys"
+  ],
+  "why": "gc.autoDetach is dropped from the session file's literal: the keys test reads no gc.autoDetach from the file and turns red (the key's own part is the detaching of git gc --auto, taken out of the background)."
+ },
+ {
+  "id": "fh18-receive-autogc-out",
+  "file": "next/tests/conftest.py",
+  "old": "\"[receive]\\n    autogc = false\\n\"",
+  "new": "\"\"",
+  "tests": [
+   "tests/unit/test_fix_hosted_18.py::test_the_session_gitconfig_holds_the_maintenance_keys"
+  ],
+  "why": "receive.autogc is dropped from the session file's literal: the keys test reads no receive.autogc from the file and turns red; with the key gone the receiving side of a push runs git gc --auto --quiet again."
+ },
+ {
+  "id": "fh18-trace-misdirected",
+  "file": "next/tests/unit/test_fix_hosted_18.py",
+  "old": "    env = dict(os.environ, GIT_TRACE=str(trace))",
+  "new": "    trace.write_text(\"\", encoding=\"utf-8\")\n    env = dict(os.environ, GIT_TRACE=str(tmp_path / \"misdirected.trace\"))",
+  "tests": [
+   "tests/unit/test_fix_hosted_18.py::test_a_seed_commit_starts_no_background_maintenance"
+  ],
+  "why": "GIT_TRACE is pointed at a file other than the one the test reads, that one left empty: the trace then records nothing of the commit, and only the guard for 'trace: built-in: git commit' turns the test red -- where without the guard an empty trace passed as 'no start' (a measured nothing)."
+ }
+]
