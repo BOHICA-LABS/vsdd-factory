@@ -9380,3 +9380,10 @@ co-final-product-342  hunk rewrite/spec/rules/auto-allow.md
 co-final-product-342  hunk rewrite/spec/topics/tool-call-approval.md
 # 4. FOR THE SECOND PASS: the git wall's landed table pins `none` in twelve cells for four HEAD-form reads that the widening approves (forms k11, k12, h54, b11; the callers imp and main; the scopes core and extended): red on the lay over the stack's top (U/.check/co-final-product-342-report/out/the-walls-landed-cells-that-fail-on-the-lay.txt); the pass writes their `after` by name ((prop R8)). The round on the wall (the rider of ORCH-1843) adds cells to the same table: read the holders at the cut.
 co-final-product-342  hunk next/tests/hooks/fix_holdout_git_wall_cases.json
+
+# Three files the round's fixers changed off the round's lines (unit.sh scope: OUTSIDE), read by the report's fork with U/.orch/sweeps/holders_of.py at 16:47 on 2026-12-08: each is changed in the worktree of co-final-product-336 alone; the only other path line on each is fix-spec-assessments's, a landed unit whose worktree is not yet dropped. For: python3 -B U/.orch/add_paths.py 3 <this file>
+co-final-product-336  hunk next/tests/workflows/story.test.mjs
+co-final-product-336  hunk next/tests/workflows/story_scenario.mjs
+co-final-product-336  hunk rewrite/spec/topics/prelude-steps.md
+
+fix-vsdd-dir-wall  hunk rewrite/spec/topics/ancestor-searches.md
