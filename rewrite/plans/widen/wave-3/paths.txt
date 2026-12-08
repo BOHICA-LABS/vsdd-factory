@@ -8656,3 +8656,32 @@ co-final-product-315  hunk next/tests/unit/test_co_final_product_269_round.py
 co-final-product-315  hunk next/tests/unit/co_final_product_269_breaks.json
 co-final-product-315  hunk next/tests/e2e/probe.py
 co-final-product-315  hunk next/tests/unit/test_e2e_probe.py
+
+# The round co-final-product-322 (2026-12-08; a last round of the close-out, cut from the stack's top): what the record left to the close-out in product files and their tests: two method texts on the path of a real ingest and of a project with flags on, the copy reader of the launch record, the lint of the test plugins, and the entries their holders have freed.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+# BUT, RULED BESIDE A UNIT AT WORK (CLL_BESIDE): lint-close: this round changes next/tests/lint/test_ci_workflow.py in the lines its notes name and no other; whichever is joined second is replayed over the other.
+co-final-product-322  own  rewrite/findings/outcomes/co-final-product-322*.json
+co-final-product-322  own  next/tests/unit/test_co_final_product_322_round.py
+co-final-product-322  own  next/tests/unit/co_final_product_322_breaks.json
+co-final-product-322  hunk next/.github/workflows/ci.yml
+co-final-product-322  hunk rewrite/spec/packaging/ci.md
+co-final-product-322  hunk next/tests/lint/test_ci_workflow.py
+co-final-product-322  hunk next/tests/unit/ci_legs_breaks.json
+co-final-product-322  hunk next/tests/unit/test_fix_hosted_17.py
+co-final-product-322  hunk next/tests/unit/fix_hosted_17_breaks.json
+
+# The round co-final-product-316 (2026-12-08; a last round of the close-out, cut from the stack's top): what the record left to the close-out in product files and their tests: two method texts on the path of a real ingest and of a project with flags on, the copy reader of the launch record, the lint of the test plugins, and the entries their holders have freed.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+co-final-product-316  own  rewrite/findings/outcomes/co-final-product-316*.json
+co-final-product-316  own  next/tests/unit/test_co_final_product_316_round.py
+co-final-product-316  own  next/tests/unit/co_final_product_316_breaks.json
+co-final-product-316  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py
+co-final-product-316  hunk next/tests/unit/test_fix_toolchain_source_catch_all.py
+co-final-product-316  hunk next/tests/unit/fix_toolchain_source_catch_all_breaks.json
+
+# The round co-final-product-317 (2026-12-08; a last round of the close-out, cut from the stack's top): what the record left to the close-out in product files and their tests: two method texts on the path of a real ingest and of a project with flags on, the copy reader of the launch record, the lint of the test plugins, and the entries their holders have freed.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+co-final-product-317  own  rewrite/findings/outcomes/co-final-product-317*.json
+co-final-product-317  own  next/tests/unit/test_co_final_product_317_round.py
+co-final-product-317  own  next/tests/unit/co_final_product_317_breaks.json
+co-final-product-317  hunk next/tests/unit/test_fix_descoped_contract_readers.py
