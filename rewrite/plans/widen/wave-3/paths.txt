@@ -8453,3 +8453,10 @@ co-final-product-229 hunk next/tests/unit/test_env_head_cli.py
 co-final-spec-22  own  rewrite/findings/outcomes/co-final-spec-22*.json
 co-final-spec-22  hunk rewrite/spec/commands/list.md
 co-final-spec-22  hunk rewrite/spec/rules/bash-destructive.md
+
+# The report of fix-holdout-git-wall-r5 (2026-12-08): THREE lines more for the unit's key, OWED FOR THE LEVELLING (RE) (laid: the
+# cases table) AND FOR (RF) (not made: the three break rows re-aimed and their direct tests). The three files are the stacked unit
+# fix-wave-read-permits' own (rewrite/plans/widen/wave-3/paths.txt); U/.orch/sweeps/holders_of.py at 03:07: its worktree alone.
+fix-holdout-git-wall  hunk next/tests/hooks/fix_wave_read_permits_cases.json
+fix-holdout-git-wall  hunk next/tests/hooks/fix_wave_read_permits_breaks.json
+fix-holdout-git-wall  hunk next/tests/hooks/test_fix_wave_read_permits.py
