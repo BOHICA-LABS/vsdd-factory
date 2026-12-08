@@ -1,7 +1,9 @@
 """The write-scopes rule (rules/write-scopes.md; package H3, the write half).
 
 Every path a file tool or a readable ``Bash`` write would change is held to
-the seven checks of rules/write-scopes.md against the caller's wall row. One
+the checks of rules/write-scopes.md against the caller's wall row — the
+seven ordered checks of the page, then the git-directory clause (check 8,
+ORCH-1471) consulted last. One
 module, ``check`` and nothing else; the state modules import inside
 ``check`` (decision D1), so the runner's import stays cheap.
 
@@ -9,7 +11,8 @@ By decision ORCH-8's shape (5.4 of the plan) a shell write is judged only
 where its target is read by :mod:`vsdd.hooks.writes`: in the state
 directory, in a class no tool may write, or in a product class the caller's
 row does not grant. A shell write to a path no class matches is not
-blocked, and nothing else measures it — read a story's diff for files
+blocked, except into a git directory (the git-directory clause, check 8,
+ORCH-1471), and nothing else measures it — read a story's diff for files
 outside ``[paths]``. Outside the project the callers other than ``main``
 pass unwalled (D4); the main session's shell form passes only into a
 ``/dev`` device or into Claude Code's own memory and plan directories —
@@ -79,10 +82,11 @@ def check(ctx, cfg):
             block = _one_form(ctx, form, grants, bash=False, target=None)
             if block is not None:
                 return block
-        return None
+        return _git_directory(ctx, forms)
     if ctx.tool != "Bash":
         return None
     main = ctx.row.name == "main"
+    pending = None
     for segment_paths in _shell_targets(ctx):
         for path in segment_paths:
             abspath = os.path.abspath(path)
@@ -100,7 +104,24 @@ def check(ctx, cfg):
                 block = _one_form(ctx, form, grants, bash=True, target=abspath)
                 if block is not None:
                     return block
-    return None
+            # The git-directory clause, consulted last and held for the whole
+            # call: every check of the ordered tuple has passed every form of
+            # this target, and a shell word that holds `..` brings its
+            # physical form beside them, for this check alone (ORCH-1471).
+            # The first held block is returned only after every target of the
+            # call has passed the ordered checks, so a call another check
+            # refuses keeps that check's code and its remedy — the clause can
+            # only add a refusal (ruling GD1).
+            physical = paths.physical_form(path, ctx.cwd)
+            if physical is not None:
+                forms = forms + paths.forms_of(
+                    str(physical),
+                    ctx.project,
+                    where=ctx.cwd,
+                    plugin_root=_plugin_root(ctx),
+                )
+            pending = pending or _git_directory(ctx, forms)
+    return pending
 
 
 def _raw_file_field(ctx):
@@ -333,6 +354,43 @@ _CHECKS = (
     _check_unclassified,
     _check_grants,
 )
+
+
+def _git_directory(ctx, forms):
+    """The git-directory clause, the rule's check 8 (ORCH-1471, ruling GD1),
+    consulted LAST: it is handed a target only after every check of the
+    ordered tuple has had its say and none refused, so a call another check
+    refuses keeps its code and its remedy, and the clause can only add a
+    refusal. Every caller is bound, the main session and ``other`` among
+    them, the file tools and a readable shell write alike, with no grant and
+    no relax key (ruling GD2, the director's answer on user row 116).
+
+    The clause refuses where a form of the target lies in the project — its
+    region is ``project`` or ``state`` — and holds, BELOW the project's
+    resolved root, a path part named ``.git``, compared without regard to
+    case (the comparison of ORCH-720): a repository's own directory, a file
+    below it, a worktree's own ``.git`` entry, a hub member's. Only the
+    parts below the root are read, so a project kept under a folder named
+    ``.git`` stays writable, as co-final-product-19-C2-1 ruled for
+    ``.factory``. The check reads names only — no file content, no git child
+    is started — so an entry that is not there yet is refused as a standing
+    one, and a form in the temp region or outside the project is not this
+    check's. A form's PASS from an earlier check (D4's unclassified shell
+    write) shields nothing here: the clause is consulted by ``check`` after
+    the ordered checks, not inside their first verdict."""
+    if ctx.project is None:
+        return None
+    root = Path(os.path.realpath(ctx.project.root))
+    for form in forms:
+        if form.region not in ("project", "state"):
+            continue
+        try:
+            below = form.path.relative_to(root).parts
+        except ValueError:
+            continue
+        if any(part.casefold() == ".git" for part in below):
+            return _block("git_directory", p=str(form.path))
+    return None
 
 
 def _on_disk(path) -> bool:
@@ -1345,5 +1403,13 @@ _BLOCK_TEXT = {
         if cls
         else f"{p} is in the state directory, which {row} may not write.",
         fix,
+    ),
+    "git_directory": lambda p: (
+        f"{p} is in a repository's own directory (a path with a part named "
+        ".git), which no tool call writes.",
+        "Tell the person what you wanted there. What git itself changes (a "
+        "commit, a branch, a configuration key) is asked of git by its own "
+        "command, which the git rules judge; a file of a git directory is "
+        "written by git, by the vsdd tool or by a person.",
     ),
 }

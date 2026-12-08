@@ -1,0 +1,14 @@
+[
+ {
+  "id": "co-final-product-296-X1",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py (::check, the Bash branch's line `pending = pending or _git_directory(ctx, forms)`; ::_git_directory, the line `root = Path(os.path.realpath(ctx.project.root))`); next/tests/hooks/test_git_directory_door.py and next/tests/hooks/git_directory_door_breaks.json (the round's own tests and rows)",
+  "problem": "TWO LINES OF THE GIT-DIRECTORY CLAUSE WERE HELD BY NO TEST AND NO ROW: under each of two breaks of the clause a tool call's write under the project's own .git passed while every test stayed green (found by the report's own twenty breaks of the clause on the round's last mark 8cc73632, run by the breaks tool: 17 held, these two not; a third, a relax key read from the environment, can be held by no test of a name). (1) `pending = _git_directory(ctx, forms)` in the place of `pending = pending or _git_directory(ctx, forms)`: the last target of a shell call decides, so `echo x > .git/zz-a; echo y > notes.txt` is given no word; the round's row GD6 and its test hold the opposite direction alone (a later target another check refuses). (2) `root = Path(ctx.project.root)` in the place of the resolved root: where the call's cwd reaches the project through a link, the resolved forms do not lie below the root as spelled and a shell redirect under the project's .git is given no word (18 cells of the report's play of a project entered through a link: the main session, an implementer and a caller of no type; a relative spelling, through the link and by the real path); the linked-temp leg did not show it. The product's lines are right as they stand; what was missing is the tests that hold them.",
+  "proposed_resolution": "TESTS ONLY (made by the report's fork, to be confirmed independently before a seal): two tests in the round's file through the real hook runner on the story fixture, for the main session and a caller of no type, each with its control, and two rows of the round's own table (GD7, GD8) that lay the two breaks and name the tests.",
+  "origin": "the report of co-final-product-296 (a fork of the orchestrating session, 2026-12-08), its own breaks of ::_git_directory and of the clause's two call sites",
+  "packages": [
+   "H3"
+  ],
+  "on_slice_path": false
+ }
+]

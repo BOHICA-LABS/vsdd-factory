@@ -1,0 +1,42 @@
+[
+  {
+    "id": "co-final-product-296-C1-1",
+    "origin": "co-final-product-296, confirmation",
+    "severity": "major",
+    "where": "next/tests/hooks/git_directory_door_breaks.json; next/tests/hooks/test_git_directory_door.py (the parts of next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py::_git_directory and ::check they leave unheld)",
+    "problem": "Two parts of the git-directory clause the fix built have no row in the round's table of breaks, and one of them has no test at all. (1) THE STATE HALF OF THE CLAUSE'S REGION FILTER, `if form.region not in (\"project\", \"state\"):` in rules/write_scopes.py::_git_directory. The ruling and the rider name both regions, but narrowing the filter to `(\"project\",)` in a scratch export of the mark (refs/widen/co-final-product-296/last) leaves tests/hooks/test_git_directory_door.py and the eight re-anchored pins at 27 passed. The branch is reachable. Through the real hook runner with the whole registry, on rule_projects.story_project, the story-writer's Write of <root>/.factory/stories/.git/zz is answered [write-scopes/git_directory] on the mark, beside artifacts/unknown_artifact_path. With the narrowing, write-scopes gives that call no word; the artifacts rule still refuses this one cell. (2) THE BASH BRANCH'S PHYSICAL-FORM HUNK of ::check, `physical = paths.physical_form(path, ctx.cwd)` and the forms it adds for this check alone. Replacing it with `physical = None` turns tests/hooks/test_git_directory_door.py::test_r5_a_shell_word_whose_spelling_shows_no_git red (1 failed, 26 passed), so a test exists. But no row of breaks holds it. The table's three rows are the clause taken out (GD1), the case-bound comparison (GD2) and the parts read above the root (GD3). This breaks the round's rule that every product line changed has a test that fails without it and a row of breaks.",
+    "proposed_resolution": "In next/tests/hooks/test_git_directory_door.py add a test: a caller with a state-class grant (vsdd-factory:story-writer, Write of <root>/.factory/stories/.git/zz-probe, through the real hook runner on the story fixture) is answered write-scopes/git_directory. In next/tests/hooks/git_directory_door_breaks.json add two rows, each old standing once in write_scopes.py: GD4, old `        if form.region not in (\"project\", \"state\"):`, new `        if form.region not in (\"project\",):`, test the new one; GD5, old `            physical = paths.physical_form(path, ctx.cwd)\\n            if physical is not None:`, new `            physical = None\\n            if physical is not None:`, test test_r5_a_shell_word_whose_spelling_shows_no_git. Run the table whole with the breaks tool: every row held.",
+    "packages": ["H3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-296-C1-2",
+    "origin": "co-final-product-296, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py (::check, the Bash branch; the docstring of ::_git_directory); rewrite/spec/rules/write-scopes.md (check 8)",
+    "problem": "The clause is consulted last per target, not per call. So in a shell call whose first target lies under a git directory and whose later target another check refuses, the clause's code now takes the place of the other check's. That is against ruling GD1 ('a call another check refuses keeps its code and its remedy'). The same claim is made by the docstring of ::_git_directory and by the page's check 8 ('so a call another check refuses keeps its code and its remedy'). Measured through the real hook runner with the whole registry, on rule_projects.story_project, once on the mark and once with the clause taken out (the base's write-scopes answer). (1) The main session from the root, `echo x > .git/zz-a; echo y > .factory/zz-b`: with the clause out, [write-scopes/shell_state_write]; on the mark, [write-scopes/git_directory]. bash-destructive/sot_clobber_redirect stands beside both. (2) vsdd-factory:code-reviewer from its story worktree, `echo x > .git; echo y > src/lib.rs`: with the clause out, [write-scopes/class_not_granted]; on the mark, [write-scopes/git_directory]. tests-first/no_red_evidence stands beside both. With the state target first, the call keeps shell_state_write. Nothing is let through: every such call stays refused.",
+    "proposed_resolution": "In ::check's Bash branch, keep the clause's first block in a variable while every target runs the ordered checks: `pending = pending or _git_directory(ctx, forms)` in place of the early return. Return the first ordered-check block as now, and return `pending` only after the loop over every segment and target. The file-tool branch has one target and stays as it is. Test in test_git_directory_door.py: the two calls above answer write-scopes/shell_state_write and write-scopes/class_not_granted, with no write-scopes/git_directory tag. Break row: the early return restored.",
+    "packages": ["H3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-296-C1-3",
+    "origin": "co-final-product-296, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py (the module docstring, lines 10 to 15)",
+    "problem": "The module docstring still says 'A shell write to a path no class matches is not blocked, and nothing else measures it — read a story's diff for files outside ``[paths]``.' Since check 8 that is false for such a write into a git directory: `echo x > .git/zz-probe` by an implementer is refused write-scopes/git_directory, where D4 passed it before. The fix brought the docstring's first paragraph and the page's D4 sentence level ('but not into a git directory (check 8)'), but not this sentence.",
+    "proposed_resolution": "Reword the sentence as the page's D4 sentence reads: 'A shell write to a path no class matches is not blocked, except into a git directory (the git-directory clause, check 8, ORCH-1471), and nothing else measures it ...'. Text only, no test.",
+    "packages": ["H3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-296-C1-4",
+    "origin": "co-final-product-296, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py:394 (the ancestor_search block's fix; the file of fix-holdout-git-wall and fix-vsdd-dir-wall, not on this round's lines)",
+    "problem": "Rulings GD3 and GD8 say no line the product prints may name a step the product then refuses. The read walls' ancestor_search remedy, fix=f\"Add the line {relative}/ to .git/info/exclude, or narrow the path.\", names a write that the git-directory clause of round co-final-product-296 now refuses to every caller: a Write, an Edit or a shell write of <root>/.git/info/exclude is answered write-scopes/git_directory. The clause's own remedy tells the caller to tell the person, so the caller is not left at a dead end. But the read walls' line still directs it to a refused step. The round's fixer found and named this line for a rider to its holder, as GD3 allows where the file is not free; this entry gives it an owner.",
+    "proposed_resolution": "The holder of rules/read_walls.py rewords that fix so that a person makes the change, keeping the landed words 'Add the line .factory/ to .git/info/exclude' (for instance 'Narrow the path, or ask the person to make this change in their own terminal: Add the line <dir>/ to .git/info/exclude.'). Its test asserts that the block's fix names the person and still holds the landed words; its break row restores the old wording.",
+    "packages": ["H3"],
+    "on_slice_path": false
+  }
+]

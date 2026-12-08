@@ -324,12 +324,15 @@ def test_b1_the_pointers_write_under_the_temporary_directory_gets_no_permit(
 def test_b1_the_pointers_write_in_a_classed_folder_of_the_own_worktree_gets_no_permit(
         worlds, scope, target):
     """The probe's rows A01 and B01: a test-writer's Write of a ``.git``
-    entry in a classed folder of its own story worktree answers no decision
-    (the edit permit answers nothing for a part named ``.git``, compared
-    without regard to case); the base answered ``auto-allow: edit``."""
+    entry in a classed folder of its own story worktree gets no permit (the
+    edit permit answers nothing for a part named ``.git``, compared without
+    regard to case; the base answered ``auto-allow: edit``). The
+    git-directory clause refuses the write itself now (check 8,
+    ORCH-1471): the permit is still withheld, and the answer is the
+    block."""
     world = worlds[scope]
     answer = _write(world, world.wt1 / target, TW, content=f"gitdir: {world.g2}\n")
-    assert answer == "none", answer
+    assert answer == "block: write-scopes/git_directory", answer
 
 
 # --- (b2) a pointer standing under the temporary directory --------------------

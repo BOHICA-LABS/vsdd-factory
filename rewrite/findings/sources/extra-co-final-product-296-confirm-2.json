@@ -1,0 +1,12 @@
+[
+  {
+    "id": "co-final-product-296-C2-1",
+    "origin": "co-final-product-296, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py (::check, the docstring, line 72)",
+    "problem": "The fix of co-final-product-296-C1-2 made the docstring of ::check stale. It still reads 'The first block of the first target; None when every form of every target passes, or when a Bash call left no target read.' Since the fix, the git-directory clause's block is held to the end of a Bash call (`pending = pending or _git_directory(ctx, forms)`, returned after the loop). So for a call whose first target holds a .git part and whose later target an ordered check refuses, the answer is the later target's block, not the first target's. Measured through the real hook runner, whole registry, on rule_projects.story_project, at the mark: the main session's `echo x > .git/zz-a; echo y > .factory/zz-b` is answered write-scopes/shell_state_write, which is the second target's block. The code and the page's check 8 sentence agree with each other. Only this docstring is wrong. Text only, not on the path of ordinary use.",
+    "proposed_resolution": "Reword the docstring of write_scopes.py::check so it says what the code does, for instance: 'The first block an ordered check gives, target by target; else the first block of the git-directory clause (check 8), which a Bash call holds until every target has passed the ordered checks (ruling GD1); None when every form of every target passes, or when a Bash call left no target read.' Text only, no test owed. ruff and the door tests (tests/hooks/test_git_directory_door.py) cover the file.",
+    "packages": ["H3"],
+    "on_slice_path": false
+  }
+]

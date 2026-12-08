@@ -1,0 +1,286 @@
+[
+  {
+    "id": "GD1",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py",
+    "old": "    if ctx.project is None:\n        return None\n    root = Path(os.path.realpath(ctx.project.root))",
+    "new": "    if True:\n        return None\n    root = Path(os.path.realpath(ctx.project.root))",
+    "tests": [
+      "tests/hooks/test_git_directory_door.py::test_r1_main_and_no_type_are_refused_by_the_file_tools[main]",
+      "tests/hooks/test_git_directory_door.py::test_r1_main_and_no_type_are_refused_by_every_shell_form[no-type]",
+      "tests/hooks/test_git_directory_door.py::test_r2_typed_callers_shell_write_is_refused_where_it_passed_by_d4[vsdd-factory:implementer]",
+      "tests/hooks/test_git_directory_door.py::test_r3_the_members_story_worktrees_own_git_entry_is_refused",
+      "tests/hooks/test_git_directory_door.py::test_r4_the_spike_runners_own_git_entry_is_refused"
+    ],
+    "why": "The git-directory clause is taken out: every check passes and no verdict is returned, so the main session, the no-type agent, the typed builders' shell writes, the hub member's entry and the spike runner's entry answer no word again and the refusal rows fail (ORCH-1471)."
+  },
+  {
+    "id": "GD2",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py",
+    "old": "        if any(part.casefold() == \".git\" for part in below):",
+    "new": "        if any(part == \".git\" for part in below):",
+    "tests": [
+      "tests/hooks/test_git_directory_door.py::test_r5_an_entry_that_is_not_there_yet_and_a_case_variant"
+    ],
+    "why": "The comparison is made case-bound: the case variant .GIT is no longer a part named .git, the write of a file under it is answered no word again, and the case-variant row fails."
+  },
+  {
+    "id": "GD3",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py",
+    "old": "        try:\n            below = form.path.relative_to(root).parts\n        except ValueError:\n            continue",
+    "new": "        try:\n            below = form.path.parts\n        except ValueError:\n            continue",
+    "tests": [
+      "tests/hooks/test_git_directory_door.py::test_r5_a_project_kept_under_a_folder_named_git_is_itself_writable"
+    ],
+    "why": "Every part of the path is read, the root's own among them (the first stand-in's error): a project kept under a folder named .git has its own files refused by its root's own part, and the under-the-.git-folder control fails."
+  },
+  {
+    "id": "GD4",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py",
+    "old": "        if form.region not in (\"project\", \"state\"):",
+    "new": "        if form.region not in (\"project\",):",
+    "tests": [
+      "tests/hooks/test_git_directory_door.py::test_r2_the_state_half_of_the_region_filter_refuses_the_story_writers_write"
+    ],
+    "why": "The state half of the clause's region filter is taken out: a form of the state region is no longer the clause's, the story-writer's Write below a .git part in the state tree loses the write-scopes/git_directory tag (the artifacts rule still refuses that cell), and the state-half row fails."
+  },
+  {
+    "id": "GD5",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py",
+    "old": "            physical = paths.physical_form(path, ctx.cwd)\n            if physical is not None:",
+    "new": "            physical = None\n            if physical is not None:",
+    "tests": [
+      "tests/hooks/test_git_directory_door.py::test_r5_a_shell_word_whose_spelling_shows_no_git"
+    ],
+    "why": "The Bash branch's physical form is taken out: a shell word whose spelling shows no .git part is no longer refused through the place it lands, the link-through-.. row fails, and the physical-form hunk of ::check is held by a row of the table."
+  },
+  {
+    "id": "GD6",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py",
+    "old": "            pending = pending or _git_directory(ctx, forms)\n    return pending",
+    "new": "            block = _git_directory(ctx, forms)\n            if block is not None:\n                return block\n    return None",
+    "tests": [
+      "tests/hooks/test_git_directory_door.py::test_r7_a_call_another_check_refuses_keeps_that_checks_code"
+    ],
+    "why": "The per-target early return is restored: a call whose first target lies under a git directory and whose later target another check refuses answers the clause's code in the place of the other check's, the per-call consultation of ruling GD1 is lost, and the keeps-its-code row fails."
+  },
+  {
+    "id": "GD7",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py",
+    "old": "            pending = pending or _git_directory(ctx, forms)",
+    "new": "            pending = _git_directory(ctx, forms)",
+    "tests": [
+      "tests/hooks/test_git_directory_door.py::test_r8_a_later_target_that_passes_does_not_lift_the_block"
+    ],
+    "why": "The last target of a shell call decides: the block held back for a first target under a git directory is overwritten by a later target that answers nothing, a call that writes under the project's .git and then to a file every check passes is no longer refused, and the later-target row fails."
+  },
+  {
+    "id": "GD8",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py",
+    "old": "    root = Path(os.path.realpath(ctx.project.root))",
+    "new": "    root = Path(ctx.project.root)",
+    "tests": [
+      "tests/hooks/test_git_directory_door.py::test_r8_a_project_entered_through_a_link_is_refused"
+    ],
+    "why": "The root the clause measures below is no longer resolved: where the call's cwd reaches the project through a link, the resolved forms do not lie below the root as it is spelled, no part named .git is found, a shell write under the project's git directory passes, and the entered-through-a-link row fails."
+  },
+  {
+    "id": "GD9",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py",
+    "old": "    for form in forms:\n        if form.region not in (\"project\", \"state\"):",
+    "new": "    for form in forms[-1:]:\n        if form.region not in (\"project\", \"state\"):",
+    "tests": [
+      "tests/hooks/test_git_directory_door.py::test_r9_a_spelling_through_the_git_directory_is_refused_wherever_it_lands"
+    ],
+    "why": "The clause reads the last form of a target alone: a spelling that holds the part and resolves to a place that does not (.git/hooks linked to a folder of the project) is no longer refused for the Write tool or the shell, and the spelled-through row fails."
+  },
+  {
+    "id": "GD10",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py",
+    "old": "            below = form.path.relative_to(root).parts",
+    "new": "            below = Path(os.path.realpath(str(form.path))).relative_to(root).parts",
+    "tests": [
+      "tests/hooks/test_git_directory_door.py::test_r9_a_spelling_through_the_git_directory_is_refused_wherever_it_lands"
+    ],
+    "why": "Each form is resolved before its parts are read: the spelling through the git directory is measured where it lands, a write spelled .git/hooks/pre-commit that lands in a folder of the project passes, and the spelled-through row fails."
+  },
+  {
+    "id": "GD11",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py",
+    "old": "            pending = pending or _git_directory(ctx, forms)",
+    "new": "            pending = pending or _git_directory(ctx, forms[-1:])",
+    "tests": [
+      "tests/hooks/test_git_directory_door.py::test_r9_a_spelling_through_the_git_directory_is_refused_wherever_it_lands"
+    ],
+    "why": "The shell branch asks the clause of the last form alone: the shell's write spelled through the git directory passes where its last form lands outside it, and the shell case of the spelled-through row fails while the Write case stays green."
+  },
+  {
+    "id": "GD12",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py",
+    "old": "            physical = paths.physical_form(path, ctx.cwd)\n            if physical is not None:",
+    "new": "            forms = forms[:1]\n            physical = paths.physical_form(path, ctx.cwd)\n            if physical is not None:",
+    "tests": [
+      "tests/hooks/test_git_directory_door.py::test_r9_each_file_tool_and_each_form_of_a_target_is_asked"
+    ],
+    "why": "The shell branch asks the clause of the first lexical form alone, the physical form of a .. word kept beside it: a shell write through a link of the project that points into the git directory, whose spelling holds no such part, passes, and the shell case of the each-form row fails."
+  },
+  {
+    "id": "GD13",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py",
+    "old": "        return _git_directory(ctx, forms)",
+    "new": "        return _git_directory(ctx, paths.forms_of(\n            ctx.target_literal, ctx.project, where=ctx.cwd, plugin_root=_plugin_root(ctx)))",
+    "tests": [
+      "tests/hooks/test_git_directory_door.py::test_r9_each_file_tool_and_each_form_of_a_target_is_asked"
+    ],
+    "why": "The file tools' forms are rebuilt for the clause without the raw spelling: a Write whose spelling climbs with .. behind a link into the git directory is read at its lexical form alone, passes, and the Write case of the each-form row fails."
+  },
+  {
+    "id": "GD14",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py",
+    "old": "        return _git_directory(ctx, forms)",
+    "new": "        return _git_directory(ctx, forms) if ctx.tool in (\"Write\", \"Edit\") else None",
+    "tests": [
+      "tests/hooks/test_git_directory_door.py::test_r9_each_file_tool_and_each_form_of_a_target_is_asked"
+    ],
+    "why": "The clause is asked for the Write and Edit tools alone: a MultiEdit or a NotebookEdit onto a file below the git directory passes, and the two cases of the each-form row fail."
+  },
+  {
+    "id": "GD15",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py",
+    "old": "    root = Path(os.path.realpath(ctx.project.root))",
+    "new": "    root = Path(os.path.realpath(ctx.root))",
+    "tests": [
+      "tests/hooks/test_git_directory_door.py::test_r9_another_projects_git_directory_is_refused_from_this_session"
+    ],
+    "why": "The session's root is measured in the place of the governing project's: a target below the git directory of another factory project does not lie below it, the write passes, and the other-project row fails."
+  },
+  {
+    "id": "GD16",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py",
+    "old": "    if ctx.project is None:\n        return None\n    root = Path(os.path.realpath(ctx.project.root))",
+    "new": "    if ctx.project is None or ctx.row.name == \"vsdd-factory:holdout-evaluator\":\n        return None\n    root = Path(os.path.realpath(ctx.project.root))",
+    "tests": [
+      "tests/hooks/test_git_directory_door.py::test_r9_every_agent_of_the_roster_is_refused_by_the_shell"
+    ],
+    "why": "One agent's row is let through the clause (the holdout evaluator, whose shell write no other check refuses): its shell write below the project's git directory passes, and that agent's case of the roster row fails."
+  },
+  {
+    "id": "GD17",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py",
+    "old": "                forms = forms + paths.forms_of(",
+    "new": "                forms = paths.forms_of(",
+    "tests": [
+      "tests/hooks/test_git_directory_door.py::test_r9_a_dotdot_behind_a_link_out_of_the_git_directory_is_refused"
+    ],
+    "why": "Where a shell word holds .., its physical form is read in the place of the lexical forms: a spelling whose lexical form lies below the git directory and whose physical form does not passes, and the dotdot-behind-a-link-out row fails."
+  },
+  {
+    "id": "GD18",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py",
+    "old": "        return _git_directory(ctx, forms)",
+    "new": "        return None if ctx.row.name == \"vsdd-factory:verifier\" else _git_directory(ctx, forms)",
+    "tests": [
+      "tests/hooks/test_git_directory_door.py::test_r9_a_builder_in_its_own_class_is_refused_by_the_clause"
+    ],
+    "why": "One builder is let through the clause for the file tools (the verifier, whose tests class reaches a folder of the story worktree): its Write onto a .git entry in that folder passes, and the verifier's Write case of the own-class row fails."
+  },
+  {
+    "id": "GD19",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py",
+    "old": "        if form.region not in (\"project\", \"state\"):\n            continue",
+    "new": "        if form.region not in (\"project\", \"state\"):\n            return None",
+    "tests": [
+      "tests/hooks/test_git_directory_door.py::test_r10_a_link_out_of_the_project_and_back_into_the_git_directory_is_refused"
+    ],
+    "why": "A form that lies outside the project ends the reading of a target's forms: a spelling that leaves the project through one link and comes back into the git directory through another, whose form in the temp region stands before the one that holds the part, passes for the Write tool and the shell, and the out-and-back row fails."
+  },
+  {
+    "id": "GD20",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py",
+    "old": "            physical = paths.physical_form(path, ctx.cwd)\n            if physical is not None:",
+    "new": "            physical = paths.physical_form(path, ctx.cwd)\n            if physical is not None and main:",
+    "tests": [
+      "tests/hooks/test_git_directory_door.py::test_r10_the_physical_form_of_a_shell_word_binds_other_callers_than_the_main_session"
+    ],
+    "why": "The shell's physical form is read for the main session alone: every other caller's shell word that reaches the git directory through a link and .. passes, and the other-callers row fails for the caller of no type and for the implementer."
+  },
+  {
+    "id": "GD21",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py",
+    "old": "    if ctx.project is None:\n        return None\n    root = Path(os.path.realpath(ctx.project.root))",
+    "new": "    if ctx.project is None or (ctx.row.name == \"main\" and not ctx.main_session_wall):\n        return None\n    root = Path(os.path.realpath(ctx.project.root))",
+    "tests": [
+      "tests/hooks/test_git_directory_door.py::test_r10_the_main_sessions_wall_switched_off_does_not_open_the_git_directory"
+    ],
+    "why": "The clause is skipped for the main session where [hooks] main_session_wall is false: in such a project the main session's Write, Edit and shell write below the git directory pass, and the main session's three cases of the wall-off row fail."
+  },
+  {
+    "id": "GD22",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py",
+    "old": "    if ctx.project is None:\n        return None\n    root = Path(os.path.realpath(ctx.project.root))",
+    "new": "    if ctx.project is None or (ctx.row.name != \"main\" and not ctx.main_session_wall):\n        return None\n    root = Path(os.path.realpath(ctx.project.root))",
+    "tests": [
+      "tests/hooks/test_git_directory_door.py::test_r10_the_main_sessions_wall_switched_off_does_not_open_the_git_directory"
+    ],
+    "why": "The clause is skipped for every caller but the main session where [hooks] main_session_wall is false: a caller of no type writes below the git directory there, and the three cases of that caller in the wall-off row fail."
+  },
+  {
+    "id": "GD23",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py",
+    "old": "        return _git_directory(ctx, forms)",
+    "new": "        return None if ctx.row.name == \"vsdd-factory:devops\" else _git_directory(ctx, forms)",
+    "tests": [
+      "tests/hooks/test_git_directory_door.py::test_r10_every_builder_in_each_class_of_its_own_is_refused_by_the_clause"
+    ],
+    "why": "One more builder is let through the clause for the file tools (devops, whose ci, repo-config and manifests classes reach folders of the story worktree once [paths] sets them): its Write onto a .git entry there passes, and its three Write cases of the builders' row fail."
+  },
+  {
+    "id": "GD24",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py",
+    "old": "        return _git_directory(ctx, forms)",
+    "new": "        return None if ctx.row.name == \"vsdd-factory:technical-writer\" else _git_directory(ctx, forms)",
+    "tests": [
+      "tests/hooks/test_git_directory_door.py::test_r10_every_builder_in_each_class_of_its_own_is_refused_by_the_clause"
+    ],
+    "why": "The technical writer is let through the clause for the file tools: its Write onto a .git entry in the docs folder passes once [paths] sets the class, and its Write case of the builders' row fails."
+  },
+  {
+    "id": "GD25",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py",
+    "old": "        if form.region not in (\"project\", \"state\"):\n            continue",
+    "new": "        if form.region not in (\"project\", \"state\") or \"manifests\" in form.classes:\n            continue",
+    "tests": [
+      "tests/hooks/test_git_directory_door.py::test_r10_every_builder_in_each_class_of_its_own_is_refused_by_the_clause"
+    ],
+    "why": "A form of one class is let through the clause (manifests, which three builders hold): a .git entry in the manifests folder is written by devops, the test-writer and the implementer, and their manifests cases of the builders' row fail."
+  },
+  {
+    "id": "GD26",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py",
+    "old": "        if any(part.casefold() == \".git\" for part in below):",
+    "new": "        if any(part.casefold() == \".git\" and not os.path.islink(str(root.joinpath(*below[:i + 1]))) for i, part in enumerate(below)):",
+    "tests": [
+      "tests/hooks/test_git_directory_door.py::test_r10_a_git_directory_that_is_itself_a_link_is_refused"
+    ],
+    "why": "A .git entry that is itself a link is taken for no git directory: a write spelled below it passes, and the linked-git-directory row fails."
+  },
+  {
+    "id": "GD27",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py",
+    "old": "        return _git_directory(ctx, forms)",
+    "new": "        return None if ctx.row.name == \"vsdd-factory:demo-recorder\" else _git_directory(ctx, forms)",
+    "tests": [
+      "tests/hooks/test_git_directory_door.py::test_r10_every_state_writer_in_each_class_of_its_own_is_refused_by_the_clause"
+    ],
+    "why": "One state writer is let through the clause for the file tools (the demo recorder): its MultiEdit onto a .git entry of the demo class, and its Write and MultiEdit onto a path that holds the part where the artifact table leaves a free place, pass, and its cases of the state writers' row fail."
+  },
+  {
+    "id": "GD28",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py",
+    "old": "        if form.region not in (\"project\", \"state\"):\n            continue",
+    "new": "        if form.region not in (\"project\", \"state\") or \"analysis\" in form.classes:\n            continue",
+    "tests": [
+      "tests/hooks/test_git_directory_door.py::test_r10_every_state_writer_in_each_class_of_its_own_is_refused_by_the_clause"
+    ],
+    "why": "A form of one state class is let through the clause (analysis): the codebase analyzer's and the security reviewer's writes below a .git part of that class pass, and their analysis cases of the state writers' row fail."
+  }
+]

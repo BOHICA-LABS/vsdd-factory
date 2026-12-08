@@ -279,16 +279,20 @@ def test_a_planted_git_pointer_is_answered_by_the_block(tmp_path):
     the file read as the story's own). The plant itself arrives as an
     unclassified shell target in two spellings — a dotfile the [paths]
     globs do not name, the Write tool is refused it before the clause is
-    asked. The project's source pattern is the finding's ``**/*.py``, whose
-    match does not move with the planted root."""
+    asked; the git-directory clause refuses the shell's plant in both
+    spellings now (check 8, ORCH-1471), and the entry is made by the
+    test's own hand. The project's source pattern is the finding's
+    ``**/*.py``, whose match does not move with the planted root."""
     p = _project(tmp_path, "toolchain", source="**/*.py")
     pointer = f"gitdir: {p.root}/.git"
-    _allow(*_judged_bash(p, f"printf '%s\\n' '{pointer}' > tally/.git"))
-    _put(p, "tally/.git", pointer + "\n")  # the shell wrote what the call named
+    _blocked(*_judged_bash(p, f"printf '%s\\n' '{pointer}' > tally/.git"),
+             block_code="git_directory")
+    _put(p, "tally/.git", pointer + "\n")  # the entry is made by the test's own hand
     _blocked(*_judged(p, _BASE_SOURCE, tool="Edit"))
     _blocked(*_judged(p, _BASE_SOURCE))
     (p.worktree / "tally" / ".git").unlink()
-    _allow(*_judged_bash(p, f"echo '{pointer}' > tally/.git"))
+    _blocked(*_judged_bash(p, f"echo '{pointer}' > tally/.git"),
+             block_code="git_directory")
     _put(p, "tally/.git", pointer + "\n")
     _blocked(*_judged(p, _BASE_SOURCE, tool="Edit"))
     _blocked(*_judged(p, _BASE_SOURCE))

@@ -570,3 +570,21 @@ project = "plain"
 payload = "PreToolUse/bash-main.json"
 set = { "agent_type" = "vsdd-factory:architect", "cwd" = "{root}", "tool_input.command" = "cargo tree > deps.txt" }
 expect = { outcome = "allow" }
+
+# --- the git-directory clause (check 8, ORCH-1471) ------------------------------
+
+[[case]]
+name = "the main session's shell write under the project's .git is refused"
+project = "develop-checkout"
+payload = "PreToolUse/bash-main.json"
+set = { "tool_input.command" = "echo x > '{root}'/.git/zz-probe" }
+expect = { outcome = "block", rule = "write-scopes", code = "git_directory" }
+launcher = true
+
+[[case]]
+name = "the main session's shell write beside a git-sounding name passes"
+project = "develop-checkout"
+payload = "PreToolUse/bash-main.json"
+set = { "tool_input.command" = "echo x > '{root}'/.gitignore" }
+expect = { outcome = "allow" }
+launcher = true

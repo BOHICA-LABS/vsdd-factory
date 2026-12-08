@@ -91,6 +91,25 @@ Enforces the write half of the information walls, keyed on the calling agent's t
 7. P is in the state directory and the project's condition is any condition but `ready`: block, and
    name `/vsdd-factory:status --fix`. State is never written into a directory that is not mounted.
 
+8. P, in any of its forms, lies in the project and has a path component named `.git`, compared
+   without regard to case — a repository's own directory, a file below it, a worktree's own `.git`
+   entry, a hub member's: block, for every caller and for the file tools and a readable shell write
+   alike, with the fix "tell the person; what git itself changes is asked of git". Git and the
+   `vsdd` command write a repository's own directory; no tool call does. The check is consulted
+   last, after every other check has passed each form, so a call another check refuses keeps its
+   code and its remedy; the forms are the rule's own, and for a shell word that holds `..` the
+   physical form is asked beside them, for this check alone. Only the components below the project's
+   resolved root are read: a project kept under a folder named `.git` stays writable. What a person
+   does: the change such a file needs is made in a terminal of their own — `git config ...` for a
+   setting, an editor for a hook or the exclude file — or by the git or `vsdd` command itself. What
+   the check does not cover, a limit and not a promise, the class names alone: git's own
+   subcommands, which the git rules judge; a shell write the reader names no target for; a write
+   whose named target is the folder that holds a git directory (a recursive copy, a move or a
+   removal of the folder); a second name made by a hard link; a git directory that holds no
+   component named `.git` (a bare repository, a separate git directory); a name the file system
+   folds onto `.git` otherwise than by case; a git directory outside the project or under the
+   temporary directory; and a read or a copy out of a git directory (ORCH-1471).
+
 Check 5 applies to reads as well: [[rule:read-walls]] blocks a `Read`, `Grep` or `Glob` of a path that
 is, or resolves to, a stray `.factory` in a linked worktree and prints the correct path, so an agent
 cannot read a stray copy.
@@ -101,7 +120,7 @@ A shell write is blocked only when its target is read (the forms of
 [[rule:tests-first]] and `vsdd.hooks.writes`), also inside what a segment runs within itself, where
 the parser reads it, and a check reaches it: the state directory, a stray
 state path (check 5), a class no tool may write, or a product class the caller's row does not
-grant. A shell write to a path no class matches passes (D4), and so does every target outside the
+grant. A shell write to a path no class matches passes (D4), but not into a git directory (check 8), and so does every target outside the
 project of a caller other than the main session. The spike row's unclassified shell target is instead
 refused unless a form of it lies in the row's own worktrees or the tmp region (finding
 WR-spike-bounds-8). The main session's shell write outside the project
@@ -124,8 +143,8 @@ target outside the project is refused with the `outside_project` block. Nothing 
 shell write: read a story's diff for files outside `[paths]`. The checks a shell write can still
 meet are `stray_state_path`, `shell_state_write`, `state_unmounted`, `class_read_only`,
 `class_code_only`, `create_only`, `outside_project`, `config_invalid`,
-`story_only` and `class_not_granted` (an `@<method>` grant that does not hold answers
-`class_not_granted` too).
+`story_only`, `class_not_granted` (an `@<method>` grant that does not hold answers
+`class_not_granted` too) and `git_directory`.
 
 ## Grant suffixes
 
@@ -149,7 +168,7 @@ Cases in `tests/hooks/cases/write-scopes.toml`, because the first wave of every 
 depends on them. Every case's expected block carries the code of the rule's block table
 (`stray_state_path`, `shell_state_write`, `state_unmounted`, `class_read_only`, `class_code_only`,
 `outside_project`, `config_invalid`, `story_only`, `unclassified`, `create_only`,
-`class_not_granted`):
+`class_not_granted`, `git_directory`):
 
 - `devops` creates `Cargo.toml` and `src/main.rs` in a chore story with method `repo-setup` (allowed).
 - `devops` creates `src/main.rs` in a chore story with method `ci` (blocked).

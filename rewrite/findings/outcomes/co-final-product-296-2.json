@@ -1,0 +1,20 @@
+[
+ {
+  "id": "co-final-product-296-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "Both unheld parts of the git-directory clause now have their test and their row. (1) THE STATE HALF of the region filter: next/tests/hooks/test_git_directory_door.py gained test_r2_the_state_half_of_the_region_filter_refuses_the_story_writers_write — vsdd-factory:story-writer's Write of <root>/.factory/stories/.git/zz-probe, through the real hook runner with the whole registry on rule_projects.story_project, is asserted answered write-scopes/git_directory (measured green on the mark; measured red under the GD4 break: with the filter narrowed to (\"project\",) write-scopes gives that call no word and only artifacts/unknown_artifact_path still refuses the cell). (2) THE BASH PHYSICAL-FORM HUNK of ::check is held by the new break row GD5, whose test is the existing test_r5_a_shell_word_whose_spelling_shows_no_git (measured red under the break). Rows GD4 (old '        if form.region not in (\"project\", \"state\");' narrowed to (\"project\",) — see the table for the exact texts; each old stands once in write_scopes.py) and GD5 (old '            physical = paths.physical_form(path, ctx.cwd)\\n            if physical is not None:', new '            physical = None\\n            if physical is not None:') were added to next/tests/hooks/git_directory_door_breaks.json and the table was run whole with the breaks tool: 6 breaks, 6 held, 0 not held, 0 control_failed, 0 cannot_apply, 0 not_run. No product line changed for this entry.",
+  "where": "next/tests/hooks/test_git_directory_door.py (test_r2_the_state_half_of_the_region_filter_refuses_the_story_writers_write); next/tests/hooks/git_directory_door_breaks.json (rows GD4, GD5)"
+ },
+ {
+  "id": "co-final-product-296-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "In next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py ::check's Bash branch the clause's first block is now held in `pending` (`pending = pending or _git_directory(ctx, forms)`, initialising `pending = None` before the segment loop) in place of the per-target early return, and returned after the loop over every segment and target; the first ordered-check block still returns at once; the file-tool branch (one target) is untouched; the inline comment and the _git_directory docstring now say the holding. The clause is consulted last per call: a call whose first target lies under a git directory and whose later target another check refuses keeps the other check's code and its remedy. New test test_r7_a_call_another_check_refuses_keeps_that_checks_code in test_git_directory_door.py asserts through the real hook runner on the story fixture: the main session's `echo x > .git/zz-a; echo y > .factory/zz-b` from the root answers write-scopes/shell_state_write and vsdd-factory:code-reviewer's `echo x > .git; echo y > src/lib.rs` answers write-scopes/class_not_granted, in both cases with no write-scopes/git_directory tag (measured red on the mark before the fix — the git_directory tag was returned — and green after). New break row GD6 restores the early return; the table run whole: 6 breaks, 6 held, 0 not held, 0 control_failed. Nothing is let through: every such call stays refused.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py (::check, the Bash branch); next/tests/hooks/test_git_directory_door.py (test_r7_a_call_another_check_refuses_keeps_that_checks_code); next/tests/hooks/git_directory_door_breaks.json (row GD6)"
+ },
+ {
+  "id": "co-final-product-296-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "The module docstring's sentence was brought level with the page's D4 sentence: it now reads 'A shell write to a path no class matches is not blocked, except into a git directory (the git-directory clause, check 8, ORCH-1471), and nothing else measures it — read a story's diff for files outside [paths].' Text only, no product behaviour changed, no test owed.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py (the module docstring)"
+ }
+]

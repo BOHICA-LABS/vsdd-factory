@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -844,10 +845,11 @@ def test_a_part_named_dotgit_answers_none(tmp_path, monkeypatch):
 def test_the_launcher_withholds_the_pointer_rename_for_both_callers(
     tmp_path, monkeypatch
 ):
-    """The real launcher with the whole registry answers no decision for the
-    rename onto the worktree's own `.git` pointer, for a plugin agent and
-    for the main session (ORCH-720), while the rename to a new name keeps
-    its permit."""
+    """The real launcher with the whole registry withholds the permit for
+    the rename onto the worktree's own `.git` pointer, for a plugin agent and
+    for the main session (ORCH-720): the git-directory clause refuses it now
+    (check 8, ORCH-1471), and the launcher's exit carries the block's code,
+    while the rename to a new name keeps its permit."""
     _install_standin(monkeypatch, tmp_path / "standin-plugin")
     root, worktree = _git_story_project(tmp_path)
     _plant_dotgit_states(root, worktree)
@@ -856,7 +858,7 @@ def test_the_launcher_withholds_the_pointer_rename_for_both_callers(
         decision = _launcher_decision(
             root, launch_sh, f"git -C '{worktree}' mv -f src/ptr.txt .git",
             caller)
-        assert decision != "allow", (caller, decision)
+        assert decision == "block: write-scopes/git_directory", (caller, decision)
     kept = _launcher_decision(
         root, launch_sh, f"git -C '{worktree}' mv src/lib.rs src/new1.rs",
         "vsdd-factory:implementer")
@@ -1135,7 +1137,13 @@ def _launcher_decision(root, launch_sh, command: str, caller):
             "LC_ALL": "C",
         },
     )
-    assert done.returncode == 0, (done.stdout, done.stderr)
+    if done.returncode != 0:
+        # A block: the launcher exits 2 with the rule's tag line on stderr
+        # (the git-directory clause refuses a rename onto the worktree's own
+        # `.git` entry now, ORCH-1471); the decision names the code.
+        found = re.search(r"\[([a-z-]+/[a-z_]+) b-[0-9a-f]+\]", done.stderr)
+        assert found, done.stderr
+        return f"block: {found.group(1)}"
     if not done.stdout.strip():
         return None
     spec = json.loads(done.stdout).get("hookSpecificOutput", {})
