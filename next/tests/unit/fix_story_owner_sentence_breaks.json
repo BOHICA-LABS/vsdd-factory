@@ -36,7 +36,7 @@
   {
     "id": "fsos-devops-create-grants",
     "file": "next/plugins/vsdd-factory/workflows/story.js",
-    "old": "devops: ['ci', 'repo-config', 'manifests', 'source:create@repo-setup', 'tests:create@repo-setup', 'source:create@toolchain', 'tests:create@toolchain'],",
+    "old": "devops: ['ci', 'repo-config', 'manifests', 'source:create@repo-setup', 'tests:create@repo-setup', 'source:create@toolchain', 'tests:create@toolchain', 'harness:create@toolchain'],",
     "new": "devops: ['ci', 'repo-config', 'manifests'],",
     "tests": [
       "tests/workflows/story_owner_sentence.test.mjs"
@@ -69,7 +69,7 @@
   {
     "id": "fsos-spec-page",
     "file": "rewrite/spec/workflows/story.md",
-    "old": " In a kind with no red gate the review task\n  names the kind's implement agent as each finding's owner, with what it may write (its granted\n  classes; on a create-only grant at the story's method, a new source or test file or one this\n  story created), and for a finding on a file it may not write the agent that writes it, scope\n  `integration`: it is deferred, never reaches the story's fix step.",
+    "old": " In a kind with no red gate the review task\n  names the kind's implement agent as each finding's owner, with what it may write (its granted\n  classes; on a create-only grant at the story's method, a new source or test file or one this\n  story created; in a toolchain chore, new files of the class `harness` — the runner and a first\n  test among them — or one this story created; a change of a harness file of the base stays\n  blocked), and for a finding on a file it may not write the agent that writes it, scope\n  `integration`: it is deferred, never reaches the story's fix step.",
     "new": "",
     "tests": [
       "tests/unit/test_fix_story_owner_sentence.py"

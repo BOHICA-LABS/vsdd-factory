@@ -1,0 +1,18 @@
+[
+  {
+    "id": "cfp282-harness-clause-out",
+    "file": "next/plugins/vsdd-factory/py/vsdd/policy/walls.toml",
+    "old": ", \"harness:create@toolchain\"]",
+    "new": "]",
+    "tests": ["tests/hooks/test_fix_harness_grant.py::test_devops_creates_the_runner_where_the_paths_class_it_harness"],
+    "why": "ORCH-1455's clause leaves devops's row, so on the leg's applied [paths] (harness = [\"tools/**\"]) the harness chore's new runner file is refused class_not_granted and the hook-level case that plays it fails."
+  },
+  {
+    "id": "cfp282-harness-clause-widened",
+    "file": "next/plugins/vsdd-factory/py/vsdd/policy/walls.toml",
+    "old": "\"harness:create@toolchain\"",
+    "new": "\"harness@toolchain\"",
+    "tests": ["tests/hooks/test_fix_harness_grant.py::test_devops_changes_a_harness_file_of_the_base_in_a_toolchain_chore"],
+    "why": "The clause loses :create, so it covers files of the base too, a change of tools/lint.py in the toolchain chore is allowed and the create_only case fails."
+  }
+]

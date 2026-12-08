@@ -530,6 +530,13 @@ set = { "agent_type" = "vsdd-factory:devops", "cwd" = "{worktree}", "prepare" = 
 expect = { outcome = "allow" }
 
 [[scope_case]]
+name = "m10-devops-creates-the-runner-where-paths-classes-its-folder-harness"
+project = "toolchain-story-harness"
+payload = "PreToolUse/walls-write-write.json"
+set = { "agent_type" = "vsdd-factory:devops", "cwd" = "{worktree}", "tool_input.file_path" = "{worktree}/tools/junit_runner.py" }
+expect = { outcome = "allow" }
+
+[[scope_case]]
 name = "m8-devops-creates-a-test-file-in-a-chore-story-of-another-method"
 project = "ci-story"
 payload = "PreToolUse/walls-write-write.json"

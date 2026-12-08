@@ -4841,7 +4841,7 @@ try { // everything after a run id is known is inside try, so the checkpoint alw
   const IMPL_GRANTS = {
     'technical-writer': ['docs'],
     verifier: ['harness', 'tests'],
-    devops: ['ci', 'repo-config', 'manifests', 'source:create@repo-setup', 'tests:create@repo-setup', 'source:create@toolchain', 'tests:create@toolchain'],
+    devops: ['ci', 'repo-config', 'manifests', 'source:create@repo-setup', 'tests:create@repo-setup', 'source:create@toolchain', 'tests:create@toolchain', 'harness:create@toolchain'],
     implementer: ['source', 'manifests'],
   }
   const implGrants = IMPL_GRANTS[u.impl_agent] || []

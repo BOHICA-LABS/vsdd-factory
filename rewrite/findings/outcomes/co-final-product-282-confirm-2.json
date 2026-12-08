@@ -1,0 +1,14 @@
+[
+  {
+    "id": "co-final-product-282-C1-2",
+    "outcome": "not-fixed",
+    "what_was_done": "Still open, as the finding itself orders: no fixer change, and no line `co-final-product-282  hunk next/tests/hooks/test_walls_write_examples.py` stands in any wave-*/paths.txt of the main checkout (read 2026-12-08: the round's lines are wave-3 paths.txt 8123-8134, and the file is not among them). The file's change is pass 1's additive fixture toolchain_story_harness and its FIXTURES entry, which the m10 row of tests/hooks/cases/write-scopes.toml needs; tests/hooks/test_walls_write_examples.py passes whole in the round's line. Owner: the orchestrating session (add_paths.py, after holders_of.py; replay beside a holder if one is at work).",
+    "where": "next/tests/hooks/test_walls_write_examples.py; record: rewrite/plans/widen/wave-3/paths.txt"
+  },
+  {
+    "id": "co-final-product-282-C1-3",
+    "outcome": "not-fixed",
+    "what_was_done": "The misleading answer is gone (played through the real hook entry with the whole registry on the leg's [paths]: in ci and repo-setup chores a change of tools/lint.py, a rewrite of a story-made tools/junit_runner.py and a new harness file all answer class_not_granted with 'Proofs, fuzz targets and benchmarks are written by the verifier.'; in the toolchain chore tools/lint.py answers create_only and the story's own file and a new file are allowed), and break row cfp282-create-question-order-restored holds (the breaks tool: 3 breaks, 3 held, 0 control_failed). But the change of rules/write_scopes.py::_create_grant_holds turns three landed tests of other units red on the mark, measured through the queue and again alone: tests/hooks/test_walls_write_differential.py::test_rule_agrees[vsdd-factory:devops] (its oracle answers create_only for <worktree>/src/lib.rs.present, the rule class_not_granted), tests/hooks/test_fix_create_own_file.py::test_the_clause_opens_nothing_in_a_ci_story and ::test_fail_closed_where_no_story_is_found (both pin create_only). With the old order restored in a scratch export of the mark, all three are green. The fixer's account does not report them (notes rule (3): a pin of another unit that a change turns red is a stop). Those files are off the round's lines, and test_fix_create_own_file.py is held by co-final-product-296, which is at work. See co-final-product-282-C2-1 for the revert. The fix is left for H3.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py::_create_grant_holds"
+  }
+]

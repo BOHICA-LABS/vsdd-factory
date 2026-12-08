@@ -86,6 +86,19 @@ def toolchain_story(tmp_path):
     return p.root, p.worktree, {"root": str(p.root), "worktree": str(p.worktree)}
 
 
+def toolchain_story_harness(tmp_path):
+    """The toolchain chore with ``[paths]`` classing the runner's folder as
+    ``harness``, as the bare brownfield leg's application wrote it
+    (``harness = ["tools/**"]``; ORCH-1455): the runner is of the class
+    harness and the ``harness:create@toolchain`` clause holds (case m10)."""
+    p = _plain(tmp_path, kind="chore")
+    rule_projects.set_front(p.root, p.story, "impl_method", "toolchain")
+    from tests.unit._repo import set_keys
+
+    set_keys(p.root, "paths", harness=["tools/**"], source=["tally/**"])
+    return p.root, p.worktree, {"root": str(p.root), "worktree": str(p.worktree)}
+
+
 def plain_before_red(tmp_path):
     p = rule_projects.story_project(tmp_path)
     return p.root, p.worktree, {"root": str(p.root), "worktree": str(p.worktree)}
@@ -122,6 +135,7 @@ FIXTURES = {
     "repo-setup-story": repo_setup_story,
     "ci-story": ci_story,
     "toolchain-story": toolchain_story,
+    "toolchain-story-harness": toolchain_story_harness,
     "full": full_story,
     "linked-brief": linked_brief,
     "unmounted": unmounted,

@@ -1572,7 +1572,7 @@ write = ["source", "manifests"]
 
 ["vsdd-factory:devops"]
 write = ["ci", "repo-config", "manifests", "source:create@repo-setup", "tests:create@repo-setup",
-         "source:create@toolchain", "tests:create@toolchain"]
+         "source:create@toolchain", "tests:create@toolchain", "harness:create@toolchain"]
 """
 
     def test_consistent_kinds_and_walls_pass(self) -> None:
@@ -1590,9 +1590,10 @@ write = ["ci", "repo-config", "manifests", "source:create@repo-setup", "tests:cr
 
     def test_toolchain_needs_the_qualified_grants(self) -> None:
         # ORCH-480: the toolchain need reads the grants the same way; taking
-        # the two @toolchain entries out of devops's row names them.
+        # the @toolchain entries out of devops's row names them.
         walls = self.WALLS.replace(
-            '"tests:create@repo-setup",\n         "source:create@toolchain", "tests:create@toolchain"]',
+            '"tests:create@repo-setup",\n         "source:create@toolchain", '
+            '"tests:create@toolchain", "harness:create@toolchain"]',
             '"tests:create@repo-setup"]',
             1,
         )

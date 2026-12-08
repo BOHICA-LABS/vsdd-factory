@@ -155,11 +155,12 @@ vsdd = ["read", "story-gate"]                  # gate green ends a docs story
 ["vsdd-factory:devops"]
 read_deny = ["holdout", "runs", "cache"]
 write = ["ci", "repo-config", "manifests", "source:create@repo-setup", "tests:create@repo-setup",
-         "source:create@toolchain", "tests:create@toolchain"]
+         "source:create@toolchain", "tests:create@toolchain", "harness:create@toolchain"]
                                                # @repo-setup: only in a chore story whose method is repo-setup (the scaffold);
                                                # @toolchain: only in a chore story whose method is toolchain, where devops may
-                                               # create new files of source and tests (the harness chore: the runner the test
-                                               # command names and a first test; a change of an existing file stays blocked)
+                                               # create new files of source, tests and harness (the harness chore: the runner the
+                                               # test command names and a first test, wherever the configuration classes the
+                                               # runner's folder; a change of an existing file stays blocked)
 story_only = true
 dispatch = ["vsdd-factory:spike-runner"]
 commands = ["git-commit", "git-read"]

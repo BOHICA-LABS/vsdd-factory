@@ -330,3 +330,115 @@ def test_harness_chain_through_the_hook_and_the_plan(tmp_path):
     lacks_after = planlib.lacks(root, load(root / ".factory" / "factory.toml"), measured_suite="")
     assert "harness" not in lacks_after, lacks_after
     assert "scaffold" not in lacks_after, lacks_after
+
+
+# --- ORCH-1455: the clause on the leg's applied [paths] --------------------------
+#
+# The bare brownfield leg applied the recovered toolchain file: factory.toml
+# read harness = ["tools/**"], source = ["tally/**"] — the runner's folder of
+# the class harness, which the grants of ORCH-480 did not reach. These cases
+# run through the real hook entry with the whole registry (no entries=
+# filter, the shape the launch's own hook call takes).
+
+
+def _leg_paths_story(tmp_path, impl_method: str = "toolchain"):
+    """The leg's shape at its story step: the tally sample without its suite,
+    the applied ``[paths]`` (``harness = ["tools/**"]``,
+    ``source = ["tally/**"]``), a chore story whose resolved implement method
+    is ``impl_method``. The story worktree's base holds ``tools/lint.py`` and
+    ``tools/lint_sarif.py``, as the leg's held."""
+    from tests.unit import story_ready
+    from tests.unit._repo import set_keys
+
+    product = _leg_sample(tmp_path)
+    root = story_ready.make_project(Path(tmp_path) / "leg-paths-project", product=product, story=STORY)
+    rule_projects.set_front(root, STORY, "kind", "chore")
+    rule_projects.set_front(root, STORY, "impl_method", impl_method)
+    set_keys(root, "paths", harness=["tools/**"], source=["tally/**"])
+    key = story_ready.write_caller(root)
+    environ = {"HOME": str(Path(root).parent), "VSDD_CALLER": key}
+    code, out, err = story_ready.run_vsdd(
+        root, "survey", "story", "--subject", STORY, "--json", environ=environ
+    )
+    assert code == 0, err
+    run_id = json.loads(out).get("run_id", "")
+    assert run_id, out
+    return rule_projects.StoryProject(
+        root=root, story=STORY, worktree=root / ".worktrees" / STORY, run=run_id, session=""
+    )
+
+
+def _judged_whole(p, cwd: Path, target: Path, agent_type: str = "vsdd-factory:devops"):
+    """One judged write through the real hook entry with the whole
+    registry."""
+    payload = helpers.payload("PreToolUse/walls-write-write.json")
+    payload["cwd"] = str(cwd)
+    payload["agent_type"] = agent_type
+    payload["tool_name"] = "Write"
+    payload["tool_input"]["file_path"] = str(target)
+    return helpers.run_hook(payload, "gate", env=base_env(p.root))
+
+
+def test_devops_creates_the_runner_where_the_paths_class_it_harness(tmp_path):
+    """The leg's stop, on the mark: a new file of the class harness in a
+    chore story of method toolchain, allowed by ``harness:create@toolchain``
+    — refused ``class_not_granted`` on the base."""
+    p = _leg_paths_story(tmp_path)
+    _assert_allowed(*_judged_whole(p, p.worktree, p.worktree / "tools" / "junit_runner.py"))
+
+
+def test_devops_changes_a_harness_file_of_the_base_in_a_toolchain_chore(tmp_path):
+    """A change of ``tools/lint.py``, a file of the base, in the toolchain
+    chore: still blocked ``create_only`` — the clause carries new files and
+    the story's own, as its ``source`` and ``tests`` shapes do."""
+    p = _leg_paths_story(tmp_path)
+    _assert_blocked(
+        *_judged_whole(p, p.worktree, p.worktree / "tools" / "lint.py"),
+        block_code="create_only",
+    )
+
+
+def test_the_harness_create_stays_blocked_in_a_chore_of_the_ci_method(tmp_path):
+    """A new harness file in a chore story of method ci: refused
+    ``class_not_granted`` — the clause is qualified with ``@toolchain``."""
+    p = _leg_paths_story(tmp_path, impl_method="ci")
+    _assert_blocked(
+        *_judged_whole(p, p.worktree, p.worktree / "tools" / "junit_runner.py"),
+        block_code="class_not_granted",
+    )
+
+
+def test_the_harness_create_stays_blocked_in_a_chore_of_the_repo_setup_method(tmp_path):
+    """A new harness file in a chore story of method repo-setup: refused
+    ``class_not_granted`` — no other method's grant moves."""
+    p = _leg_paths_story(tmp_path, impl_method="repo-setup")
+    _assert_blocked(
+        *_judged_whole(p, p.worktree, p.worktree / "tools" / "junit_runner.py"),
+        block_code="class_not_granted",
+    )
+
+
+def test_devops_creates_no_harness_file_outside_a_story(tmp_path):
+    """The same create in the integration checkout, outside a story
+    worktree: refused ``story_only``, as before the clause."""
+    p = _leg_paths_story(tmp_path)
+    _assert_blocked(
+        *_judged_whole(p, p.root, p.root / "tools" / "junit_runner.py"),
+        block_code="story_only",
+    )
+
+
+def test_other_callers_answer_in_the_toolchain_chore_what_they_answered(tmp_path):
+    """The implementer, the test-writer and the technical-writer hold no
+    grant of the class harness: the same create is refused for each, as
+    before the clause. The verifier holds the class: its answer is allow, as
+    before the clause."""
+    p = _leg_paths_story(tmp_path)
+    for agent in ("vsdd-factory:implementer", "vsdd-factory:test-writer", "vsdd-factory:technical-writer"):
+        _assert_blocked(
+            *_judged_whole(p, p.worktree, p.worktree / "tools" / "junit_runner.py", agent_type=agent),
+            block_code="class_not_granted",
+        )
+    _assert_allowed(
+        *_judged_whole(p, p.worktree, p.worktree / "tools" / "junit_runner.py", agent_type="vsdd-factory:verifier")
+    )

@@ -136,10 +136,12 @@ does not hold); `:frozen` on `tests`;
 stage is the one named (`source:create@repo-setup` on the implementer side, `tests:create@repo-setup`
 likewise — for `devops`, whose own stage is the implement stage, both match the story's
 `impl_method`). `source:create@repo-setup` is what lets `devops` create the first source and test files
-of an empty repository in the scaffold chore story, and nowhere else. `source:create@toolchain` and
-`tests:create@toolchain` are the same shape for the harness chore: in a chore story whose resolved
-implement method is `toolchain` — the codebase with no suite whose test command names a runner —
-`devops` may create that runner and a first test, new files, and the files the story made.
+of an empty repository in the scaffold chore story, and nowhere else. `source:create@toolchain`,
+`tests:create@toolchain` and `harness:create@toolchain` are the same shape for the harness chore: in a
+chore story whose resolved implement method is `toolchain` — the codebase with no suite whose test
+command names a runner — `devops` may create new files of the class `harness` — that runner and a first
+test among them — and the files the story made, wherever the configuration classes the runner's folder; a
+change of a harness file of the base stays blocked.
 
 ## Case table
 
@@ -156,6 +158,9 @@ depends on them. Every case's expected block carries the code of the rule's bloc
   stage, although a chore has no tests stage of its own).
 - `devops` creates `tools/junit_runner.py` and a first test in a chore story with method
   `toolchain` (allowed: the harness chore of a codebase with no suite).
+- `devops` creates `tools/junit_runner.py` in a chore story with method `toolchain` whose
+  `[paths]` classes the runner's folder as `harness` (allowed: `harness:create@toolchain` —
+  the same harness chore wherever the configuration classes the runner's folder).
 - `devops` changes a source file of the base in that chore story (blocked: the `@toolchain` grant
   carries new files and the story's own).
 - `devops` writes again the runner it created in that chore story (allowed: the file the story's
