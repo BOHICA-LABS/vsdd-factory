@@ -1,0 +1,12 @@
+[
+  {
+    "id": "fix-selftest-fail-form-shape-C2-1",
+    "origin": "fix-selftest-fail-form-shape, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_hooks.py::_judge",
+    "problem": "This pass added a branch that no test reaches. In _judge's parted block, the branch 'if not gives and not shaped_raw and order_a == order_b and len(shape) <= _DETAIL_CARRY: cleaned = order_a' cannot be reached in practice. The one-text block above it now takes the wrapped pick wherever order_a == order_b, msg_a == msg_b and the shape is within the bound. For the wrapped pick, msg_b is _clean_carried(redact(base[msg_start:msg_end])), which equals msg_a (redact(base[msg_start:msg_end])) whenever redact returns a clean text. The branch therefore needs msg_a != msg_b on a wrapped pick. Measured in an export of the mark with the branch replaced by a raise: none of the confirmer's 447 lines and none of the 16,340 lines of the kept plays (on the top's redactor and on the lay's) reach it, and the two test files still pass (59 passed). Caused by the fix: in round 1 this was an elif that the wrapped pick reached.",
+    "proposed_resolution": "Remove the branch from _judge and let the else's _carry_kept stand alone. If ORCH-1336's 'if not gives:' path is placed before the one-text block, the branch becomes fully dead there, so remove it with that change. If it is kept, give it a line that reaches it, a test that reads it and a break row.",
+    "packages": ["B3", "H1"],
+    "on_slice_path": false
+  }
+]

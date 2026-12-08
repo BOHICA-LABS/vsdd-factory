@@ -1152,6 +1152,39 @@ def _cleaning_worlds():
     return worlds
 
 
+def _header_worlds():
+    """The header kinds of ORCH-1336 (the round fix-selftest-fail-form-shape):
+    a cookie pair, a bare header whose value names a scheme and a header
+    inside a quoted argument, each standing in a launcher's sentence. The
+    redactor of the tree decides how much of the value's line one mask
+    takes; every string is built from parts at run time and named by its
+    kind. The quoted kind pins the code kept behind a value masked within
+    its quotes: the redactors of both trees stop that mask at the closing
+    quote, so the kind is green on both trees by design — it is the guard
+    that stays green while the value's quotes stand, where the two
+    unquoted kinds are red first on a tree that masks to the line's end."""
+    value = "cc" + "r9" * 9  # 20 characters, made up
+    token = "ghp_" + "u8" * 10  # the credential, made up from its parts
+    quoted = "ghp_" + "v2" * 10
+    return [
+        (
+            "cookie pair",
+            f"error: seen Cookie: session={value} in the output",
+            (value,),
+        ),
+        (
+            "bare header with a scheme word",
+            f"error: seen authorization: Bearer {token} in the output",
+            (token,),
+        ),
+        (
+            "header in a quoted argument",
+            f"error: seen -H 'authorization: Bearer {quoted}' in the output",
+            (quoted,),
+        ),
+    ]
+
+
 def test_launch_failed_masks_a_value_a_character_of_the_cleaning_hides():
     """ORCH-986, red first on the unit as sealed: the cleaning writes a space
     where a colour's escape sequence or a zero-width character stood, and
@@ -1482,14 +1515,15 @@ def test_launch_failed_masks_the_raw_line_the_pick_could_not_shape():
     stand in the raw line — a fail-form line ending in a carriage return,
     one beginning with a space, a prefixed line behind a leading space, a
     bell or a zero-width space — the pick paired the raw line whole with the
-    masking, and the message and its code are taken from the masked text by
-    the fail form again. Each wrapper's whole carried text equals its plain
+    masking, and the fail form's shape is parted by place on the cleaned
+    line before the masks read it (ORCH-1336), never from a masked text.
+    Each wrapper's whole carried text equals its plain
     twin's — the fail form plain, ending in a carriage return and behind a
     leading space carry one text, the message with the value masked and the
     fixed tail taken off once; a prefixed line behind a leading space, a
     bell or a zero-width space carries the plain prefixed text without the
     prefix — and no part of the value rides, through ``_judge``."""
-    for world_name, line, parts in _cleaning_worlds():
+    for world_name, line, parts in _cleaning_worlds() + _header_worlds():
         status, detail = cmd_hooks._judge(
             _case(), 2, _fail_form_line(line) + "\n", {}
         )
@@ -1539,9 +1573,9 @@ def test_launch_failed_masks_the_raw_line_the_pick_could_not_shape():
             for part in parts:
                 assert part not in carried, f"{world_name}/{name}: a part of the value rides"
     # A world with no character of the cleaning: the two masking orders are
-    # one masked text, and the fail form's own re-match shapes it for a pick
-    # that took the raw line whole (the re-match under ``came_whole and
-    # how == "fail-form"``).
+    # one masked text, and the fail form's shape is parted by place on the
+    # cleaned line before the masks read it, for a pick that took the raw
+    # line whole (ORCH-1336).
     plain_line = "error: seen PASSWORD=" + "vq" * 10 + " in the output"
     status, detail = cmd_hooks._judge(
         _case(), 2, _fail_form_line(plain_line) + "\n", {}
@@ -1709,10 +1743,25 @@ def test_launch_failed_keeps_the_punctuation_around_a_masked_value():
         assert "word1" not in carried, f"{name}: a word of the value rides"
 
 
-_RECORDER_CHILD = """
+#: The bounded children's address-space limit, in a form every hosted system
+#: takes (ORCH-1388): macOS refuses the limit (``ValueError: current limit
+#: exceeds maximum limit``), and the child ended before the judge ran. Where
+#: the system refuses it, the child says so on standard error and goes on
+#: under the parent's time bound alone, which is the bound that turns a slow
+#: placement red.
+_CHILD_BOUND = """
+try:
+    resource.setrlimit(resource.RLIMIT_AS, (4 * 1024 * 1024 * 1024, 4 * 1024 * 1024 * 1024))
+except (ValueError, OSError) as refused:
+    sys.stderr.write("the 4 GiB bound is refused on this system (%s): the time bound alone holds\\n" % (refused,))
+"""
+
+_RECORDER_CHILD = (
+    """
 import json, resource, sys
-resource.setrlimit(resource.RLIMIT_AS, (4 * 1024 * 1024 * 1024, 4 * 1024 * 1024 * 1024))
-sys.path.insert(0, sys.argv[1])
+"""
+    + _CHILD_BOUND
+    + """sys.path.insert(0, sys.argv[1])
 from vsdd.cli import cmd_hooks
 
 calls = []
@@ -1728,6 +1777,7 @@ line = sys.stdin.read()
 cmd_hooks._judge(type("C", (), {"rule": "r", "code": "c"})(), 2, line, {})
 print(json.dumps(sorted(calls)))
 """
+)
 
 
 def test_launch_failed_masks_read_the_whole_carried_line(tmp_path):
@@ -1954,10 +2004,12 @@ def test_launch_failed_carries_the_tails_in_the_selftest(tmp_path):
                 )
 
 
-_JUDGE_CHILD = """
+_JUDGE_CHILD = (
+    """
 import json, resource, sys
-resource.setrlimit(resource.RLIMIT_AS, (4 * 1024 * 1024 * 1024, 4 * 1024 * 1024 * 1024))
-sys.path.insert(0, sys.argv[1])
+"""
+    + _CHILD_BOUND
+    + """sys.path.insert(0, sys.argv[1])
 from vsdd.cli import cmd_hooks
 
 case = type("C", (), {"rule": "r", "code": "c"})()
@@ -1965,6 +2017,7 @@ line = sys.stdin.read()
 status, detail = cmd_hooks._judge(case, 2, line, {})
 print(json.dumps([status, detail]))
 """
+)
 
 
 def test_launch_failed_judges_a_hundred_thousand_character_line_in_time(tmp_path):
@@ -2315,8 +2368,9 @@ def test_launch_failed_masks_the_wrappers_through_the_real_selftest(tmp_path):
                     part not in c["detail"] for c in reply.data["cases"]
                 ), f"{world_name}/{name}: a part rides a case detail"
     # A world with no character of the cleaning: the two masking orders are
-    # one masked text, and the fail form's own re-match shapes it for a pick
-    # that took the raw line whole (co-final-product-99-r2-C1-3).
+    # one masked text, and the fail form's shape is parted by place on the
+    # cleaned line before the masks read it, for a pick that took the raw
+    # line whole (co-final-product-99-r2-C1-3, ORCH-1336).
     plain_line = "error: seen PASSWORD=" + "vq" * 10 + " in the output"
     status, detail = cmd_hooks._judge(
         _case(), 2, _fail_form_line(plain_line) + "\n", {}
@@ -2564,3 +2618,126 @@ def test_launch_failed_wrapped_fail_form_ends_where_its_plain_twin_ends():
             status, detail = cmd_hooks._judge(_case(), 2, raw + "\n", {})
             assert status == "launch_failed", (carried_length, name)
             assert detail[len(STATUS_TEXT) + 2:] == expected, (carried_length, name, detail)
+
+
+def test_a_bounded_child_goes_on_where_the_system_refuses_its_limit(tmp_path):
+    """ORCH-1388: the two bounded children of this file set an address-space
+    limit of 4 GiB before the judge runs. The hosted macOS legs refuse that
+    limit, and the child ended there with ``ValueError: current limit exceeds
+    maximum limit`` before any product line ran. Here a stand-in on the
+    child's path makes ``resource.setrlimit`` raise the same error: each
+    child still runs the judge on its line, exits 0 with its answer on
+    standard output, and says on standard error that the bound is refused.
+    What a system that takes the limit prints there is not asserted."""
+    import subprocess
+
+    stand_in = tmp_path / "refuses"
+    stand_in.mkdir()
+    (stand_in / "sitecustomize.py").write_text(
+        "import resource\n\n\ndef _refused(*args, **kwargs):\n"
+        "    raise ValueError('current limit exceeds maximum limit')\n\n\n"
+        "resource.setrlimit = _refused\n",
+        encoding="utf-8",
+    )
+    environment = dict(os.environ)
+    environment["PYTHONDONTWRITEBYTECODE"] = "1"
+    environment["TMPDIR"] = str(tmp_path)
+    environment["PYTHONPATH"] = str(stand_in)
+    py_dir = str(Path(cmd_hooks.__file__).resolve().parents[2])
+    for name, child in (("recorder", _RECORDER_CHILD), ("judge", _JUDGE_CHILD)):
+        run = subprocess.run(
+            [sys.executable, "-B", "-c", child, py_dir],
+            input="a plain line with no block line on it\n",
+            capture_output=True,
+            text=True,
+            timeout=30,
+            env=environment,
+            cwd=str(tmp_path),
+        )
+        assert run.returncode == 0, (name, run.stderr)
+        assert "the 4 GiB bound is refused on this system" in run.stderr, (name, run.stderr)
+        assert "current limit exceeds maximum limit" in run.stderr, (name, run.stderr)
+        answer = json.loads(run.stdout)
+        assert answer, (name, run.stdout)
+
+
+def test_the_bounded_children_hold_the_bound_where_the_system_grants_it(tmp_path):
+    """Beside the refusal test (ORCH-1388), the bound held loud where the
+    system grants it: since the repair, a mis-edit of the limit's own values
+    is quiet on a system that takes the limit — the child goes on as on a
+    system that refuses it. The test asks the system first, in a child of
+    its own, whether the limit as written is granted, and asserts only
+    then: each of the two children, run as the three tests run them, writes
+    no refusal sentence to its standard error and ends with the
+    address-space limit the text names. Where the soft value stands above
+    the hard one (the break row of the unit's own table), ``setrlimit``
+    refuses the pair and the refusal sentence stands in the child's
+    standard error again."""
+    import subprocess
+
+    probe_source = (
+        "import resource, sys\n"
+        "try:\n"
+        "    resource.setrlimit(resource.RLIMIT_AS,"
+        " (4 * 1024 * 1024 * 1024, 4 * 1024 * 1024 * 1024))\n"
+        "except (ValueError, OSError) as refused:\n"
+        "    sys.exit(1)\n"
+        "granted = resource.getrlimit(resource.RLIMIT_AS)\n"
+        "if granted != (4 * 1024 * 1024 * 1024, 4 * 1024 * 1024 * 1024):\n"
+        "    sys.exit(2)\n"
+        "sys.exit(0)\n"
+    )
+    environment = dict(os.environ)
+    environment["PYTHONDONTWRITEBYTECODE"] = "1"
+    environment["TMPDIR"] = str(tmp_path)
+    probe = subprocess.run(
+        [sys.executable, "-B", "-c", probe_source],
+        capture_output=True,
+        text=True,
+        timeout=30,
+        env=environment,
+        cwd=str(tmp_path),
+    )
+    if probe.returncode != 0:
+        # a system that refuses the limit as written: the refusal is the
+        # other test's business; nothing is asserted here
+        return
+    py_dir = str(Path(cmd_hooks.__file__).resolve().parents[2])
+    # a stand-in that says, at the child's exit, what address-space limit the
+    # child ended under: the bound the child set is the bound it holds
+    limits = tmp_path / "holds"
+    limits.mkdir()
+    (limits / "sitecustomize.py").write_text(
+        "import atexit, resource, sys\n\n\n"
+        "def _report():\n"
+        "    sys.stderr.write('RLIMIT_AT_EXIT %r\\n' % (resource.getrlimit(resource.RLIMIT_AS),))\n\n\n"
+        "atexit.register(_report)\n",
+        encoding="utf-8",
+    )
+    held_environment = dict(environment)
+    held_environment["PYTHONPATH"] = str(limits)
+    wanted = 4 * 1024 * 1024 * 1024
+    for name, child in (("recorder", _RECORDER_CHILD), ("judge", _JUDGE_CHILD)):
+        run = subprocess.run(
+            [sys.executable, "-B", "-c", child, py_dir],
+            input="a plain line with no block line on it\n",
+            capture_output=True,
+            text=True,
+            timeout=30,
+            env=held_environment,
+            cwd=str(tmp_path),
+        )
+        assert run.returncode == 0, (name, run.stderr)
+        assert "the 4 GiB bound is refused on this system" not in run.stderr, (
+            name,
+            run.stderr,
+        )
+        answer = json.loads(run.stdout)
+        assert answer, (name, run.stdout)
+        spoken = [
+            one for one in run.stderr.splitlines() if one.startswith("RLIMIT_AT_EXIT ")
+        ]
+        assert spoken == ["RLIMIT_AT_EXIT (%d, %d)" % (wanted, wanted)], (
+            name,
+            run.stderr,
+        )

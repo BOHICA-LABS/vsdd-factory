@@ -1,0 +1,42 @@
+[
+ {
+  "id": "fix-selftest-fail-form-shape-C1-1",
+  "origin": "fix-selftest-fail-form-shape, confirmation",
+  "severity": "major",
+  "where": "next/tests/unit/test_fix_selftest_fail_form_shape.py::test_the_corner_where_the_messages_last_word_takes_the_code",
+  "problem": "The round's own corner test is red on the lay after (the mark 2c7e1c82 exported by git archive with co-final-product-120's three files under next/ from its label 02c31f85 laid over it): 1 failed, 150 passed for this file with tests/unit/test_events.py. The test pins the base redactor's text for the wrapped corner, 'vsdd-factory: checking Authorization: <redacted> tool calls are blocked until this is fixed. [py_floor]', where the lay's redactor (a header's value masked to its line's end, ORCH-985) answers 'vsdd-factory: checking Authorization: <redacted>' (the same on the lay before, so the product is not at fault there). The ruling's order (P3) joins co-final-product-120 over this round next: with this test the join is red again, the bar this round exists to lift. The fix introduced it (a new test file of the round).",
+  "proposed_resolution": "Hold the corner by its relation, not by one redactor's text: in the test compute the tree's own joined answer from cmd_hooks.redact (the message and the code joined as the base joins them) and assert that the detail shows no character that answer hides and that the code stands in the detail only where that answer kept it; keep the pinned texts only for the case-free lines. Run the file on an export of the mark and on its lay with co-final-product-120's three files (events.py, test_events.py, co_final_product_120_breaks.json from 02c31f85) before sealing: failed 0 on both. Break row: the corner's gives forced True stays red on both trees.",
+  "packages": ["B3", "H1"],
+  "on_slice_path": false
+ },
+ {
+  "id": "fix-selftest-fail-form-shape-C1-2",
+  "origin": "fix-selftest-fail-form-shape, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/co_final_product_35_breaks.json",
+  "problem": "Three re-anchored rows of the landed table no longer make the break their why names, and two changed rows are not named in the round's account. (1) B48: its new (shape built from (None, ' [') and tail[1:]) makes the wrapped detail read 'the launcher could not start [[py_floor]' (a doubled bracket; the plain twin unchanged), not the shape one place shorter its why names; the true break (' [' one place and tail[2:]) is caught by test_launch_failed_wrapped_fail_form_ends_where_its_plain_twin_ends and test_the_bound_counts_what_it_counts_today, measured by the confirmer. (2) B44: old and new moved (tail = '[' + redact(code) + ']') and its why was left: under the new anchor the plain twin also reads 'msg[py_floor]', so 'where its plain twin reads msg [code]' is untrue. (3) B1: the anchored block now holds only the prefixed and fallback carry; it turns 1 of its 6 tests red at the mark (6 of 6 on the base), its why still says 'the detail is the fixed text for every case', and no row of either table drops the fail form's carry any more (the confirmer's break of the parted block's return: 5 of B1's 6 tests red). (4) The outcome names six re-anchored rows (B1, B29, B36, B38, B45, B49); B44 and B48 changed old and new too. The breaks tool holds the table 48 of 48.",
+  "proposed_resolution": "Anchor B48 on the shape line with (None, ' [') followed by tail[2:] (the count one place shorter, the text unchanged) and keep its why; bring B44's why level to its new anchor (both forms read 'msg[code]') or anchor it on the shape alone; bring B1's 'for every case' level and add a row to next/tests/unit/fix_selftest_fail_form_shape_breaks.json that drops the parted block's carry (return the fixed text at 'if parted is not None:'), tests test_launch_failed_detail_carries_the_launchers_sentence and its four fail-form siblings; name every changed row (B1, B29, B36, B38, B44, B45, B48, B49) with its text before and after in the outcome; run both tables whole with run_breaks.py.",
+  "packages": ["B3", "H1"],
+  "on_slice_path": false
+ },
+ {
+  "id": "fix-selftest-fail-form-shape-C1-3",
+  "origin": "fix-selftest-fail-form-shape, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_hooks.py::_judge; next/tests/unit/test_co_final_product_35_round.py::test_launch_failed_masks_the_raw_line_the_pick_could_not_shape",
+  "problem": "Texts the round made stale: the pick's comment in _judge still ends 'else the pick's raw text is the whole line and its shape is read out of the masked text' (true now of the prefixed pick alone; the fail form's shape is read before the masks); the landed test's docstring says 'the message and its code are taken from the masked text by the fail form again' and its closing comment says 'the fail form's own re-match shapes it for a pick that took the raw line whole (the re-match under came_whole and how == \"fail-form\")', a branch the round removed.",
+  "proposed_resolution": "Bring the three sentences level with the code (the fail form's message and code parted by place on the cleaned line before the masks; the prefixed pick's strip the one shape still read on the masked text), and name each changed line of the landed test with its text before and after in the outcome.",
+  "packages": ["B3", "H1"],
+  "on_slice_path": false
+ },
+ {
+  "id": "fix-selftest-fail-form-shape-C1-4",
+  "origin": "fix-selftest-fail-form-shape, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/test_co_final_product_35_round.py::_header_worlds",
+  "problem": "Of the three header kinds the landed test gains, 'header in a quoted argument' is not red first on the lay before (tree B, the base with co-final-product-120's redactor): run alone through test_launch_failed_masks_the_raw_line_the_pick_could_not_shape it passes on B, because that redactor's mask stops at the closing quote and the code stays; the cookie pair and the bare header with a scheme word are red on B and green on D. The ruling ((P2)(c)) asks the header kinds red first on the lay.",
+  "proposed_resolution": "Either give the quoted kind a shape whose code the lay's redactor takes (and measure it red on B, green on D), or say in _header_worlds' docstring that the quoted kind pins the code kept behind a value masked within its quotes and is green on both trees by design; name the choice in the outcome.",
+  "packages": ["B3", "H1"],
+  "on_slice_path": false
+ }
+]

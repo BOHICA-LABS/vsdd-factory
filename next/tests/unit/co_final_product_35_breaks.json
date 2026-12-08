@@ -2,7 +2,7 @@
  {
   "id": "B1",
   "file": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_hooks.py",
-  "old": "            if order_a == order_b and len(shape) <= _DETAIL_CARRY:\n                # The two orders one masked text, and nothing of the line\n                # behind the bound: that text is the detail's line and\n                # nothing is placed — the first mark's detail, character\n                # for character.\n                cleaned = order_a\n                if came_whole and how == \"fail-form\":\n                    form = _LAUNCH_LINE.match(cleaned)\n                    if form:\n                        cleaned = f\"{form.group('msg')} [{form.group('code')}]\"\n                elif came_whole and how == \"prefixed\" and cleaned.startswith(_LAUNCH_PREFIX):\n                    cleaned = cleaned[len(_LAUNCH_PREFIX):]\n                return \"launch_failed\", f\"{detail}: {_bound_detail(cleaned, False)}\"\n            # Where the orders differ (or the line runs past the bound),\n            # each order's carried characters are known for certain or not\n            # carried: a character of the cleaned line stands where both\n            # orders keep it, a run either drops is one mark, and every\n            # piece is placed exactly or not at all — no guess of place.\n            kept = _kept_indices(base, order_a) & _kept_indices(base, order_b)\n            cleaned = _carry_kept(shape[:_DETAIL_CARRY], kept)\n            return (\n                \"launch_failed\",\n                f\"{detail}: {_bound_detail(cleaned, len(shape) > _DETAIL_CARRY)}\",\n            )\n",
+  "old": "            if order_a == order_b and len(shape) <= _DETAIL_CARRY:\n                # The two orders one masked text, and nothing of the line\n                # behind the bound: that text is the detail's line and\n                # nothing is placed — the first mark's detail, character\n                # for character.\n                cleaned = order_a\n                if came_whole and how == \"prefixed\" and cleaned.startswith(_LAUNCH_PREFIX):\n                    cleaned = cleaned[len(_LAUNCH_PREFIX):]\n                return \"launch_failed\", f\"{detail}: {_bound_detail(cleaned, False)}\"\n            # Where the orders differ (or the line runs past the bound),\n            # each order's carried characters are known for certain or not\n            # carried: a character of the cleaned line stands where both\n            # orders keep it, a run either drops is one mark, and every\n            # piece is placed exactly or not at all — no guess of place.\n            kept = _kept_indices(base, order_a) & _kept_indices(base, order_b)\n            cleaned = _carry_kept(shape[:_DETAIL_CARRY], kept)\n            return (\n                \"launch_failed\",\n                f\"{detail}: {_bound_detail(cleaned, len(shape) > _DETAIL_CARRY)}\",\n            )\n",
   "new": "            return \"launch_failed\", \"exit 2 with no block line on stderr\"\n",
   "tests": [
    "tests/unit/test_co_final_product_35_round.py::test_launch_failed_detail_carries_the_launchers_line_past_uv_noise",
@@ -12,7 +12,7 @@
    "tests/unit/test_co_final_product_35_round.py::test_selftest_launch_failed_detail_carries_the_launchers_remedy",
    "tests/unit/test_co_final_product_35_round.py::test_selftest_py_floor_detail_carries_the_floor_remedy"
   ],
-  "why": "the carry dropped from _judge's launch_failed branch, the base's line restored: the launcher's own sentence with the remedy is thrown away again and the detail is the fixed text for every case (ORCH-160, measured on the base and on the hosted macOS leg of run 46950733850); the round's tests go red here.. Old re-anchored on the second pass of the round, when the carry learned to prefer the launcher's prefixed line, again on r2, when the window left and the picks learned to keep the line as it came beside the cleaned one, on r2-2, when the two masking orders learned to be carried together over the cleaned line, and on r3, when the union learned to be placed by exact spans and bounded on the cleaned line's first 300 characters."
+  "why": "the carry dropped from _judge's launch_failed branch, the base's line restored: the launcher's own sentence with the remedy is thrown away again and the detail is the fixed text for every case the block answers (ORCH-160, measured on the base and on the hosted macOS leg of run 46950733850); the round's tests go red here.. Old re-anchored on the second pass of the round, when the carry learned to prefer the launcher's prefixed line, again on r2, when the window left and the picks learned to keep the line as it came beside the cleaned one, on r2-2, when the two masking orders learned to be carried together over the cleaned line, and on r3, when the union learned to be placed by exact spans and bounded on the cleaned line's first 300 characters. Re-anchored on fix-selftest-fail-form-shape (ORCH-1336), when the fail form's delivery learned to read its shape before the masks: the row anchors the prefixed and fallback paths' block alone, where the row's tests still run - at the mark one of the row's six tests reads the break here, and the fail form's carry, delivered by the parted block beside this block, is dropped by row F8 of the round's own table."
  },
  {
   "id": "B2",
@@ -287,8 +287,8 @@
  {
   "id": "B29",
   "file": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_hooks.py",
-  "old": "            elif came_whole and how == \"prefixed\" and cleaned.startswith(_LAUNCH_PREFIX):\n",
-  "new": "            elif how == \"prefixed\" and cleaned.startswith(_LAUNCH_PREFIX):\n",
+  "old": "                if came_whole and how == \"prefixed\" and cleaned.startswith(_LAUNCH_PREFIX):\n",
+  "new": "                if how == \"prefixed\" and cleaned.startswith(_LAUNCH_PREFIX):\n",
   "tests": [
    "tests/unit/test_co_final_product_35_round.py::test_launch_failed_carries_the_shape_the_first_mark_carries"
   ],
@@ -359,12 +359,12 @@
  {
   "id": "B36",
   "file": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_hooks.py",
-  "old": "                if came_whole and how == \"fail-form\":\n                    form = _LAUNCH_LINE.match(cleaned)",
-  "new": "                if came_whole and how == \"fail-form\" and False:\n                    form = _LAUNCH_LINE.match(cleaned)",
+  "old": "                    parted = (\n                        *form.span(\"msg\"),\n                        *form.span(\"code\"),\n                        form.group(\"code\"),\n                        None,\n                    )\n",
+  "new": "                    parted = None\n",
   "tests": [
    "tests/unit/test_co_final_product_35_round.py::test_launch_failed_masks_the_raw_line_the_pick_could_not_shape"
   ],
-  "why": "the re-match under 'came_whole and how == \"fail-form\"' dropped (co-final-product-99-r2-C1-3): the message and its code are no longer taken out of the masked text, and the fail form's detail keeps the fixed tail the pick took off."
+  "why": "the re-match under 'came_whole and how == \"fail-form\"' dropped (co-final-product-99-r2-C1-3): the message and its code are no longer taken out of the masked text, and the fail form's detail keeps the fixed tail the pick took off. Re-anchored on fix-selftest-fail-form-shape (ORCH-1336): the branch went with the ruling that the fail form's shape is read before the masks and never from a masked text; the row anchors the wrapped pick's parting by place, whose loss hands the wrapped line to the joined read whole, the fixed tail and the product's prefix standing in the detail again."
  },
  {
   "id": "B37",
@@ -379,8 +379,8 @@
  {
   "id": "B38",
   "file": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_hooks.py",
-  "old": "            cleaned = _carry_kept(shape[:_DETAIL_CARRY], kept)",
-  "new": "            cleaned = _carry_kept(shape, kept)",
+  "old": "            kept = _kept_indices(base, order_a) & _kept_indices(base, order_b)\n            cleaned = _carry_kept(shape[:_DETAIL_CARRY], kept)\n",
+  "new": "            kept = _kept_indices(base, order_a) & _kept_indices(base, order_b)\n            cleaned = _carry_kept(shape, kept)\n",
   "tests": [
    "tests/unit/test_co_final_product_35_round.py::test_launch_failed_hides_what_stood_behind_the_base_bound",
    "tests/unit/test_co_final_product_35_round.py::test_launch_failed_hides_what_stood_behind_the_base_bound_in_the_selftest"
@@ -442,18 +442,18 @@
  {
   "id": "B44",
   "file": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_hooks.py",
-  "old": "                    shape = (\n                        [(i, base[i]) for i in range(*form.span(\"msg\"))]\n                        + [(None, \" \")]\n                        + [(None, \"[\")]\n                        + [(i, base[i]) for i in range(*form.span(\"code\"))]\n                        + [(None, \"]\")]\n                    )\n",
-  "new": "                    shape = (\n                        [(i, base[i]) for i in range(*form.span(\"msg\"))]\n                        + [(None, \"[\")]\n                        + [(i, base[i]) for i in range(*form.span(\"code\"))]\n                        + [(None, \"]\")]\n                    )\n",
+  "old": "                tail = \" [\" + code + \"]\"\n",
+  "new": "                tail = \"[\" + code + \"]\"\n",
   "tests": [
    "tests/unit/test_co_final_product_35_round.py::test_launch_failed_wrapped_fail_form_ends_where_its_plain_twin_ends"
   ],
-  "why": "the inserted space's own place dropped from the fail-form shape (ORCH-1102, the second pass): the wrapper's detail reads 'msg[code]' where its plain twin reads 'msg [code]'. The break the confirm had named - the bracket joined to the space as one place - is row B48: it answers as the fixed shape only while no masked value shortens the carried text (the six-character value's mark lengthens it and the bound's second cut hides the count); this row holds the nearest slip of the same sentence: every inserted character is a place of its own."
+  "why": "the inserted space's own place dropped from the fail-form shape (ORCH-1102, the second pass): the wrapper's detail reads 'msg[code]' where its plain twin reads 'msg [code]'. The break the confirm had named - the bracket joined to the space as one place - is row B48: it answers as the fixed shape only while no masked value shortens the carried text (the six-character value's mark lengthens it and the bound's second cut hides the count); this row holds the nearest slip of the same sentence: every inserted character is a place of its own. Re-anchored on fix-selftest-fail-form-shape (ORCH-1336), when the code's places moved to the tail the giving back carries, and on the r2-2 pass, when the tail's own mask came out (measured: no line of the round's own-forms corpus gives back a word whose own mask is another text): the row drops the space from that tail, and every pick's detail reads 'msg[code]' alike - plain, behind a carriage return and behind a leading space stand together under the break - and the 24-character world's expected answer catches it, first at carried length 299."
  },
  {
   "id": "B45",
   "file": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_hooks.py",
-  "old": "            cleaned = _carry_kept(shape[:_DETAIL_CARRY], kept)\n",
-  "new": "            unwrapped = [\n                entry for entry in shape\n                if entry[0] is None or entry[0] < _DETAIL_CARRY\n            ]\n            cleaned = _carry_kept(unwrapped, kept)\n",
+  "old": "                # Where the orders differ (or the line runs past the bound),\n                # the placed carry answers: a character of the shape stands\n                # where the reads keep it, a run either drops is one mark.\n                cleaned = _carry_kept(shape[:_DETAIL_CARRY], kept)\n",
+  "new": "                # Where the orders differ (or the line runs past the bound),\n                # the placed carry answers: a character of the shape stands\n                # where the reads keep it, a run either drops is one mark.\n                unwrapped = [\n                    entry for entry in shape\n                    if entry[0] is None or entry[0] < _DETAIL_CARRY\n                ]\n                if gives:\n                    cleaned = _carry_kept(unwrapped, kept)\n",
   "tests": [
    "tests/unit/test_co_final_product_35_round.py::test_launch_failed_wrapped_fail_form_ends_where_its_plain_twin_ends"
   ],
@@ -482,21 +482,21 @@
  {
   "id": "B48",
   "file": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_hooks.py",
-  "old": "                        + [(None, \" \")]\n                        + [(None, \"[\")]\n",
-  "new": "                        + [(None, \" [\")]\n",
+  "old": "                shape = (\n                    [(i, base[i]) for i in range(msg_start, msg_end)]\n                    + [(None, \" \"), (None, \"[\")]\n                    + [(i, base[i]) for i in range(code_start, code_end)]\n                    + [(None, \"]\")]\n                )\n",
+  "new": "                shape = (\n                    [(i, base[i]) for i in range(msg_start, msg_end)]\n                    + [(None, \" [\")] \n                    + [(i, base[i]) for i in range(code_start, code_end)]\n                    + [(None, \"]\")]\n                )\n",
   "tests": [
    "tests/unit/test_co_final_product_35_round.py::test_launch_failed_wrapped_fail_form_ends_where_its_plain_twin_ends"
   ],
-  "why": "the space and the bracket joined as ONE place of the fail-form shape, the shape before the second pass (ORCH-1102): the shape is one place shorter than what the base carries, so behind a wrapper the count of 300 takes one character more than the plain twin's: with a masked value of 24 characters, at carried lengths 301 to 310 the wrapper's detail shows the character that stood at place 300, behind the base's bound, and at 301 it ends with the code's bracket and no cut mark."
+  "why": "the space and the bracket joined as ONE place of the fail-form shape, the shape before the second pass (ORCH-1102): the shape is one place shorter than what the base carries, so behind a wrapper the count of 300 takes one character more than the plain twin's: with a masked value of 24 characters, at carried lengths 301 to 310 the wrapper's detail shows the character that stood at place 300, behind the base's bound, and at 301 it ends with the code's bracket and no cut mark. Re-anchored on fix-selftest-fail-form-shape (ORCH-1336): the base's twin words can no longer hold because the plain pick answers through the same count now - its not-gives lines before the shape is built, its given-back lines and the wrapped pick through the one-text shortcut this shape's length gates. Measured on the r2-2 pass: with the break, at carried length 301 every pick's detail reads '... done [py_floor]' whole with no cut mark where the base cuts at 300, the three twins stand equal under the break, and the 24-character world's expected answer catches it. The row's break joins the space and the opening bracket as one place again."
  },
  {
   "id": "B49",
   "file": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_hooks.py",
-  "old": "            if order_a == order_b and len(shape) <= _DETAIL_CARRY:\n",
-  "new": "            if order_a == order_b and len(shape) - 1 <= _DETAIL_CARRY:\n",
+  "old": "                if (\n                    msg_a == msg_b\n                    and len(shape) <= _DETAIL_CARRY\n                    and (shaped_raw or order_a == order_b)\n                ):\n",
+  "new": "                if (\n                    msg_a == msg_b\n                    and len(shape) - 1 <= _DETAIL_CARRY\n                    and (shaped_raw or order_a == order_b)\n                ):\n",
   "tests": [
    "tests/unit/test_co_final_product_35_round.py::test_launch_failed_wrapped_fail_form_ends_where_its_plain_twin_ends"
   ],
-  "why": "the one-text shortcut taken one character past the bound (ORCH-1102): a line whose shape is 301 characters is answered by the masked text whole: with a masked value of 24 characters the text is shorter than 300, nothing cuts it, and the detail shows the 301st character of what the base carries with no cut mark, plain and behind a wrapper alike."
+  "why": "the one-text shortcut taken one character past the bound (ORCH-1102): a line whose shape is 301 characters is answered by the masked text whole: with a masked value of 24 characters the text is shorter than 300, nothing cuts it, and the detail shows the 301st character of what the base carries with no cut mark, plain and behind a wrapper alike. Re-anchored on fix-selftest-fail-form-shape (ORCH-1336), when the shortcut learned to serve the wrapped pick beside the plain pick's given-back lines - the sentence the confirm had kept, that the widened shortcut parts the twins at the boundary length, is gone: measured on the r2-2 pass, the twins stand equal under the break. At carried length 301 the break's shortcut fires for every pick; where the masked text runs within the bound (the 24-character value's mark shortens it to 287) the detail reads whole with no cut mark where the base cuts, and where a mark lengthens it past the bound (the six-character value's mark, 303) the bound's second cut answers as the base's. The 24-character world's expected answer catches the break."
  }
 ]

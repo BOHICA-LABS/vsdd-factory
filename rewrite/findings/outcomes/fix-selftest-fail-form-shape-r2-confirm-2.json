@@ -1,0 +1,14 @@
+[
+ {
+  "id": "fix-selftest-fail-form-shape-C1-2",
+  "outcome": "not-fixed",
+  "what_was_done": "Class not closed, minor: rows whose why does not say what the break does. What the pass fixed holds: B48 (at length 301 every pick reads '... done [py_floor]' whole, twins equal, the 24-character world red), F3, F11 (only the plain pick moves: 274 plain lines and 266 lines with an escape behind the prefix; the wrappers move 0), B29's em dash, and the eight whys on base, since and now, each quoted text equal to the table. I measured each break in memory on the twin worlds and the corner worlds. Still wrong: (1) B49 says 'the six-character value's mark, 303'. At length 301 that world's masked text is 305 characters (301 - 6 + 10). (2) F13, new this pass, says the refusal turns red '(and on a digit of another script the constant must refuse)'. Under launch_rc_[0-9]*, the word launch_rc_ followed by U+0663 is still refused by fullmatch. Only launch_rc_ alone turns the constant test red, and the stranger test turns on '[launch_rc_]'. (3) F14, new this pass, says .match lets xpy_floorx pass. re.match anchors at the start, so match is False for xpy_floorx. Only py_floorx passes, and the stranger test turns on '[py_floorx]'. (4) B44 keeps the base sentence 'the wrapper's detail reads msg[code] where its plain twin reads msg [code]' ahead of an added sentence saying every pick reads alike under the break. The why contradicts itself and does not say the base's twin words no longer hold, as B48's why now does.",
+  "where": "next/tests/unit/co_final_product_35_breaks.json (B44, B49); next/tests/unit/fix_selftest_fail_form_shape_breaks.json (F13, F14)"
+ },
+ {
+  "id": "fix-selftest-fail-form-shape-r2-C1-3",
+  "outcome": "not-fixed",
+  "what_was_done": "The ORCH-1336 entry, the addendum entry and the row-whys entry are now true of the tree. The C2-1 entry's measured reach is also true: my probe counted 0 own-forms lines on C and on D (10,230 each) at the removed branch's condition, and msg_a == msg_b on every wrapped line at the placed carry. Still false, in the same entry: 'The plain pick's not-gives lines are NOT the reason: they go on to the one-text block or the placed carry still'. By the same probe, no plain-pick not-gives line reaches the one-text block or the placed carry. They return in the plain pick's own branch before the shape is built. The lines that go on are the wrapped pick's not-gives lines: 2,992 on each tree reach the placed carry.",
+  "where": "rewrite/findings/outcomes/fix-selftest-fail-form-shape-r2.json (entry fix-selftest-fail-form-shape-C2-1)"
+ }
+]

@@ -1,0 +1,168 @@
+[
+ {
+  "id": "F1",
+  "file": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_hooks.py",
+  "old": "                if (\n                    msg_a == msg_b\n                    and len(shape) <= _DETAIL_CARRY\n                    and (shaped_raw or order_a == order_b)\n                ):\n                    cleaned = msg_a + tail if gives else order_a\n                    return \"launch_failed\", f\"{detail}: {_bound_detail(cleaned, False)}\"\n",
+  "new": "                remade = _LAUNCH_LINE.match(order_a)\n                if (\n                    msg_a == msg_b\n                    and len(shape) <= _DETAIL_CARRY\n                    and (shaped_raw or order_a == order_b)\n                ):\n                    cleaned = msg_a + tail if gives else order_a\n                    if not shaped_raw and not remade:\n                        cleaned = order_a\n                    if gives and remade and not shaped_raw:\n                        cleaned = f\"{remade.group('msg')} [{remade.group('code')}]\"\n                    return \"launch_failed\", f\"{detail}: {_bound_detail(cleaned, False)}\"\n",
+  "tests": [
+   "tests/unit/test_fix_selftest_fail_form_shape.py::test_the_fail_form_wrappers_equal_their_plain_twin",
+   "tests/unit/test_fix_selftest_fail_form_shape.py::test_the_plain_fail_form_keeps_its_code"
+  ],
+  "why": "the second match put back (ORCH-1336): the fail form's shape is taken again from the masked text, where the tree's own orders had agreed and the message's two reads with them - the carve eats the code a header's value hid and hangs the product's prefix back on a wrapped line, which is the fault the planted-mask tests measure red."
+ },
+ {
+  "id": "F2",
+  "file": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_hooks.py",
+  "old": "                msg_a = redact(base[msg_start:msg_end])\n",
+  "new": "                msg_a = order_a\n",
+  "tests": [
+   "tests/unit/test_fix_selftest_fail_form_shape.py::test_the_corner_where_the_messages_last_word_takes_the_code"
+  ],
+  "why": "the message and the code joined again before the masks: the masking reads the joined line whose tail rides behind the message, so a message whose last word takes the code as its value loses the mark's place and the code is given back where the joined mask took it — the corner test reads the joined answer in the detail."
+ },
+ {
+  "id": "F3",
+  "file": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_hooks.py",
+  "old": "                tail = \" [\" + code + \"]\"\n",
+  "new": "                tail = \"[\" + code + \"]\"\n",
+  "tests": [
+   "tests/unit/test_fix_selftest_fail_form_shape.py::test_the_answers_without_a_secret_are_the_trees_own"
+  ],
+  "why": "the space before the code's bracket dropped from the tail the giving back carries: every pick's detail reads 'msg[py_floor]' where the base reads 'msg [py_floor]' (the tail the giving back carries is one text for all the picks, so the twins stand equal under the break, plain and behind a wrapper alike - measured on the r2-2 pass), and the pinned answer of the launcher's own sentence and the 24-character world's expected answer catch it. Re-anchored on the r2 pass (ORCH-1520), when the giving back of a word that is no launcher's own moved behind the constant and the fault's route became the launcher's own code coming back behind a planted mask; re-pointed on the r2-2 pass, when the tail's own mask came out - measured over the round's own-forms corpus on the top and on the lay (297 and 263 lines that give a bracketed word back), no line gives back a word whose own mask is another text, so the tail carries the code as the line holds it."
+ },
+ {
+  "id": "F4",
+  "file": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_hooks.py",
+  "old": "                gives = (\n                    kept_joined.issuperset(range(msg_end, len(base)))\n                    or (\n                        _LAUNCH_CODE.fullmatch(code)\n                        and msg_a.endswith(_MARK)\n                        and order_a == base[:msg_start] + msg_a\n                    )\n                    or (\n                        _LAUNCH_CODE.fullmatch(code)\n                        and msg_b.endswith(_MARK)\n                        and order_b == _clean_carried(base[:msg_start] + msg_b)\n                    )\n                )\n",
+  "new": "                gives = True\n",
+  "tests": [
+   "tests/unit/test_fix_selftest_fail_form_shape.py::test_the_corner_where_the_messages_last_word_takes_the_code"
+  ],
+  "why": "the corner of (P2)(a) given back to the mask-less form: the code is carried in its brackets whatever the joined mask answered, so a message whose last word takes the code as its value shows the code the tree before hid, plain and behind a wrapper, and the corner test's relations read it."
+ },
+ {
+  "id": "F5",
+  "file": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_hooks.py",
+  "old": "                gives = (\n                    kept_joined.issuperset(range(msg_end, len(base)))\n                    or (\n                        _LAUNCH_CODE.fullmatch(code)\n                        and msg_a.endswith(_MARK)\n                        and order_a == base[:msg_start] + msg_a\n                    )\n                    or (\n                        _LAUNCH_CODE.fullmatch(code)\n                        and msg_b.endswith(_MARK)\n                        and order_b == _clean_carried(base[:msg_start] + msg_b)\n                    )\n                )\n",
+  "new": "                gives = (\n                    kept_joined.issuperset(range(msg_end, len(base)))\n                    or msg_a.endswith(_MARK)\n                    or msg_b.endswith(_MARK)\n                )\n",
+  "tests": [
+   "tests/unit/test_fix_selftest_fail_form_shape.py::test_the_corner_where_the_messages_last_word_takes_the_code"
+  ],
+  "why": "the corner's judgement loosened to the message's final mark alone (ORCH-1336, the fault the round's second pass closed): a code the tree's joined read marked of its own - a flag's value at the message's end - rides the detail in its brackets, where the tree before hid it inside that mark, and the corner test's relations read it."
+ },
+ {
+  "id": "F6",
+  "file": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_hooks.py",
+  "old": "                shape = (\n                    [(i, base[i]) for i in range(msg_start, msg_end)]\n                    + [(None, \" \"), (None, \"[\")]\n                    + [(i, base[i]) for i in range(code_start, code_end)]\n                    + [(None, \"]\")]\n                )\n",
+  "new": "                shape = (\n                    [(i, base[i]) for i in range(msg_start, msg_end)]\n                    + [(None, ch) for ch in \" [\" + redact(code) + \"]\"]\n                )\n",
+  "tests": [
+   "tests/unit/test_fix_selftest_fail_form_shape.py::test_the_bound_counts_the_codes_own_places_under_a_masks_reading"
+  ],
+  "why": "the shape's places counted on the masked code's characters instead of the code's own places (ORCH-1336, the fault the round's second pass closed): the bound of 300 counts fourteen characters fewer than the base counted, the cut falls late, and from the boundary length the wrappers stop answering as their plain twin answers. Re-pointed on the r2 pass, when the token-shaped code's gave-back route moved behind the constant's gate (ORCH-1520): a planted mask that answers the launcher's own code longer than its own places keeps the count's fault red. Re-pointed again on the r2-2 pass, when the tail's own mask came out (measured: no line of the round's own-forms corpus gives back a word whose own mask is another text): the break builds the shape's tail on the mask's answer of the code, ' [' + redact(code) + ']', while the tail the giving back carries stays the code's own - the planted mask keeps the fault red, first at carried lengths 299 and 300."
+ },
+ {
+  "id": "F7",
+  "file": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_hooks.py",
+  "old": "                if (\n                    msg_a == msg_b\n                    and len(shape) <= _DETAIL_CARRY\n                    and (shaped_raw or order_a == order_b)\n                ):\n                    cleaned = msg_a + tail if gives else order_a\n                    return \"launch_failed\", f\"{detail}: {_bound_detail(cleaned, False)}\"\n",
+  "new": "                if shaped_raw and msg_a == msg_b and len(shape) <= _DETAIL_CARRY:\n                    cleaned = msg_a + tail if gives else order_a\n                    return \"launch_failed\", f\"{detail}: {_bound_detail(cleaned, False)}\"\n",
+  "tests": [
+   "tests/unit/test_fix_selftest_fail_form_shape.py::test_a_wrapped_line_with_a_literal_mark_or_adjacent_values_equals_its_plain_twin",
+   "tests/unit/test_fix_selftest_fail_form_shape.py::test_the_fail_form_wrappers_equal_their_plain_twin"
+  ],
+  "why": "the wrapped pick's carry placed by the union where the tree's two orders and the message's two reads are one text (ORCH-1336, the fault the round's second pass closed): the placed carry merges the marks that stand together and drops a literal mark's text, so the wrapped line reads another, shorter text than its plain twin's."
+ },
+ {
+  "id": "F8",
+  "file": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_hooks.py",
+  "old": "            if parted is not None:\n",
+  "new": "            if parted is not None:\n                return \"launch_failed\", detail\n",
+  "tests": [
+   "tests/unit/test_co_final_product_35_round.py::test_launch_failed_detail_carries_the_launchers_sentence",
+   "tests/unit/test_co_final_product_35_round.py::test_launch_failed_detail_names_the_floor_remedy",
+   "tests/unit/test_co_final_product_35_round.py::test_selftest_launch_failed_detail_carries_the_launchers_remedy",
+   "tests/unit/test_co_final_product_35_round.py::test_selftest_py_floor_detail_carries_the_floor_remedy"
+  ],
+  "why": "the fail form's parted delivery returns the fixed text: the launcher's own sentence, its message and its code, is thrown away for every case the parted block answers, and the fail form's tests that read the sentence and the remedy in the detail go red - the row beside B1, whose anchor holds the prefixed and fallback paths' block."
+ },
+ {
+  "id": "F9",
+  "file": "next/tests/unit/test_co_final_product_35_round.py",
+  "old": "except (ValueError, OSError) as refused:\n",
+  "new": "except ZeroDivisionError as refused:\n",
+  "tests": [
+   "tests/unit/test_co_final_product_35_round.py::test_a_bounded_child_goes_on_where_the_system_refuses_its_limit"
+  ],
+  "why": "the bounded children's guard is taken out: where the system refuses the 4 GiB address-space limit (the hosted macOS legs: ValueError, current limit exceeds maximum limit) the child ends before the judge runs, exits 1 and prints no answer, which is what turned three tests of this file red on the macOS leg (ORCH-1388)"
+ },
+ {
+  "id": "F10",
+  "file": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_hooks.py",
+  "old": "                gives = (\n                    kept_joined.issuperset(range(msg_end, len(base)))\n                    or (\n                        _LAUNCH_CODE.fullmatch(code)\n                        and msg_a.endswith(_MARK)\n                        and order_a == base[:msg_start] + msg_a\n                    )\n                    or (\n                        _LAUNCH_CODE.fullmatch(code)\n                        and msg_b.endswith(_MARK)\n                        and order_b == _clean_carried(base[:msg_start] + msg_b)\n                    )\n                )\n",
+  "new": "                gives = (\n                    kept_joined.issuperset(range(msg_end, len(base)))\n                    or (\n                        msg_a.endswith(_MARK)\n                        and order_a == base[:msg_start] + msg_a\n                    )\n                    or (\n                        msg_b.endswith(_MARK)\n                        and order_b == _clean_carried(base[:msg_start] + msg_b)\n                    )\n                )\n",
+  "tests": [
+   "tests/unit/test_fix_selftest_fail_form_shape.py::test_a_word_that_is_no_launchers_code_is_not_given_back"
+  ],
+  "why": "the constant's gate taken out (ORCH-1520): a word in the code's place that is no launcher's code and no token the redactor knows is given back behind a header's mask that ran to its end, where the lay before ended at the mark - twelve lines of the round's report showed a made-up value the lay before hid, and the lay test reads the made-up word in its brackets again."
+ },
+ {
+  "id": "F11",
+  "file": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_hooks.py",
+  "old": "                    shape = [(i, base[i]) for i in range(len(base))]\n",
+  "new": "                    shape = (\n                        [(i, base[i]) for i in range(msg_start, msg_end)]\n                        + [(None, \" \"), (None, \"[\")]\n                        + [(i, base[i]) for i in range(code_start, code_end)]\n                        + [(None, \"]\")]\n                    )\n",
+  "tests": [
+   "tests/unit/test_fix_selftest_fail_form_shape.py::test_wherever_gives_is_false_the_detail_is_the_bases_own_answer"
+  ],
+  "why": "the inserted pair put back (ORCH-1336): the not-gives branch inserts the form's bracket pair as places of its own whatever the joined masks hid of it, so the PLAIN PICK's detail reads 'msg [<redacted>' (the code's place behind the pair) where the base's own computation reads 'msg <redacted>' - the branch is the plain pick's alone (the pick that shaped the raw line), the wrapped pick answers through the shape and the placed carry and moves not at all under the break, and the differential test holds the plain pick's detail by place against the base's own computation, at every corner message, plain and with an escape or a zero-width space inside an earlier value and with an escape right behind the product's prefix, at every carried length from 286 to 316 (measured on the r2-2 pass)."
+ },
+ {
+  "id": "F12",
+  "file": "next/tests/unit/test_co_final_product_35_round.py",
+  "old": "    resource.setrlimit(resource.RLIMIT_AS, (4 * 1024 * 1024 * 1024, 4 * 1024 * 1024 * 1024))\n",
+  "new": "    resource.setrlimit(resource.RLIMIT_AS, (5 * 1024 * 1024 * 1024, 4 * 1024 * 1024 * 1024))\n",
+  "tests": [
+   "tests/unit/test_co_final_product_35_round.py::test_the_bounded_children_hold_the_bound_where_the_system_grants_it"
+  ],
+  "why": "the limit's soft value set above its hard one: the system refuses the pair, the child carries no bound and says the refusal on its standard error, where the child of a granting system ends quiet under the limit the text names - the repair of ORCH-1388 made a mis-edit of the limit's own values quiet on Linux, and this row holds it loud where the system grants the limit."
+ },
+ {
+  "id": "F13",
+  "file": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_hooks.py",
+  "old": "_LAUNCH_CODE = re.compile(r\"uv_unusable|py_floor|uv_missing|launch_rc_[0-9]+\")",
+  "new": "_LAUNCH_CODE = re.compile(r\"uv_unusable|py_floor|uv_missing|launch_rc_[0-9]*\")",
+  "tests": [
+   "tests/unit/test_fix_selftest_fail_form_shape.py::test_the_constant_names_what_the_launch_script_writes",
+   "tests/unit/test_fix_selftest_fail_form_shape.py::test_a_word_that_is_no_launchers_code_is_not_given_back"
+  ],
+  "why": "the digits behind launch_rc_ made optional - the count asks none or more where the launcher's code asks one or more: launch.sh's fail() writes launch_rc_$rc with the runner's exit code behind it, never nothing, so a word that is launch_rc_ alone is no launcher's code and stays behind the mask - the constant's edge refusal turns red on launch_rc_ alone (and on a digit of another script the constant must refuse) and the stranger word comes back behind the planted mask."
+ },
+ {
+  "id": "F14",
+  "file": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_hooks.py",
+  "old": "                gives = (\n                    kept_joined.issuperset(range(msg_end, len(base)))\n                    or (\n                        _LAUNCH_CODE.fullmatch(code)\n                        and msg_a.endswith(_MARK)\n                        and order_a == base[:msg_start] + msg_a\n                    )\n                    or (\n                        _LAUNCH_CODE.fullmatch(code)\n                        and msg_b.endswith(_MARK)\n                        and order_b == _clean_carried(base[:msg_start] + msg_b)\n                    )\n                )\n",
+  "new": "                gives = (\n                    kept_joined.issuperset(range(msg_end, len(base)))\n                    or (\n                        _LAUNCH_CODE.match(code)\n                        and msg_a.endswith(_MARK)\n                        and order_a == base[:msg_start] + msg_a\n                    )\n                    or (\n                        _LAUNCH_CODE.match(code)\n                        and msg_b.endswith(_MARK)\n                        and order_b == _clean_carried(base[:msg_start] + msg_b)\n                    )\n                )\n",
+  "tests": [
+   "tests/unit/test_fix_selftest_fail_form_shape.py::test_a_word_that_is_no_launchers_code_is_not_given_back"
+  ],
+  "why": "the whole match asked as a search: a word that only begins with a launcher's code (py_floorx) or only carries it inside (xpy_floorx) passes the gate where the launcher writes whole words, and the stranger word is given back in its brackets behind the planted mask - the stranger test reads the word ride and the detail end in it instead of at the mark."
+ },
+ {
+  "id": "F15",
+  "file": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_hooks.py",
+  "old": "                        _LAUNCH_CODE.fullmatch(code)\n                        and msg_a.endswith(_MARK)\n",
+  "new": "                        (_LAUNCH_CODE.fullmatch(code) or not shaped_raw)\n                        and msg_a.endswith(_MARK)\n",
+  "tests": [
+   "tests/unit/test_fix_selftest_fail_form_shape.py::test_a_word_that_is_no_launchers_code_is_not_given_back"
+  ],
+  "why": "the gate asked of the plain pick alone (not shaped_raw stands in the constant's place): the wrapped pick's stranger word is given back behind the planted mask without the gate's answer, where the lay before ended at the mark - the carriage-return and leading-space carriers of the stranger test read it, while the plain pick's stranger word still ends at the mark."
+ },
+ {
+  "id": "F16",
+  "file": "next/tests/unit/test_co_final_product_35_round.py",
+  "old": "    resource.setrlimit(resource.RLIMIT_AS, (4 * 1024 * 1024 * 1024, 4 * 1024 * 1024 * 1024))\n",
+  "new": "    resource.setrlimit(resource.RLIMIT_AS, (8 * 1024 * 1024 * 1024, 8 * 1024 * 1024 * 1024))\n",
+  "tests": [
+   "tests/unit/test_co_final_product_35_round.py::test_the_bounded_children_hold_the_bound_where_the_system_grants_it"
+  ],
+  "why": "the limit's own values doubled: the child sets the pair, the system takes it, and the child runs quiet under 8 GiB where the text names 4 - the held test reads the limit the child ends under out of the child's standard error and turns red on the doubled pair, which the test before this pass's assertion could not see."
+ }
+]

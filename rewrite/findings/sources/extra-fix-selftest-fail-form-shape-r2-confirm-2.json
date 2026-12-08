@@ -1,0 +1,32 @@
+[
+ {
+  "id": "fix-selftest-fail-form-shape-r2-C2-1",
+  "origin": "fix-selftest-fail-form-shape-r2, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/test_fix_selftest_fail_form_shape.py",
+  "problem": "Caused by this pass: an assertion was deleted. test_a_word_that_is_no_launchers_code_is_not_given_back lost `assert \"e5e5\" not in carried` (a part of the made-up word rides). It now asserts only that the whole word is absent (`word not in carried`) and that the detail ends at the mark. The r2 record's ORCH-1520 entry still says that after the fix 'the made-up word's parts ride nowhere', and no test holds that claim now.",
+  "proposed_resolution": "In the stranger loop, for every stranger word of 5 or more characters, assert that no run of 5 of its characters, cut from the word at run time, stands in the carried detail. Keep the plain, carriage-return and leading-space carriers and both messages. Break to measure red first: in _judge's plain not-gives branch, change `cleaned = order_a` to `cleaned = order_a + \" [\" + code[:10]`. The detail then still ends in no full word, and the new assertion must fail.",
+  "packages": ["H2"],
+  "on_slice_path": false
+ },
+ {
+  "id": "fix-selftest-fail-form-shape-r2-C2-2",
+  "origin": "fix-selftest-fail-form-shape-r2, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_hooks.py",
+  "problem": "Caused by this pass: comments made stale when the tail's own mask came out. The tail now carries the code as the line holds it (`tail = \" [\" + code + \"]\"`, line 535), and only the placed carry still keeps the code's places by redact(code). These texts still say the code is masked apart: cmd_hooks.py lines 478-480 ('the code is the form's own word, masked apart and put back in its brackets behind the masked message'); lines 629-631 ('the detail is the message's masked text and the masked code in its brackets where the tail is given back'); in next/tests/unit/test_fix_selftest_fail_form_shape.py, the module docstring (lines 18-19), test_the_plain_fail_form_keeps_its_code's docstring (line 120) and test_a_token_shaped_code_is_masked's docstring (lines 182-185). A token-shaped code is now masked by the joined masks, not apart.",
+  "proposed_resolution": "Reword those five places. Where it is given back, the code comes back as the line holds it, kept by the joined masks or a launcher's own code (_LAUNCH_CODE). Elsewhere, the tree's joined answer masks it, a token-shaped code among them. Only the placed carry keeps the code's places by its own mask. Change no code line. Then check that both tables of breaks still apply: 48 of 48 and 16 of 16.",
+  "packages": ["B3", "H1"],
+  "on_slice_path": false
+ },
+ {
+  "id": "fix-selftest-fail-form-shape-r2-C2-3",
+  "origin": "fix-selftest-fail-form-shape-r2, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/co_final_product_35_breaks.json",
+  "problem": "Caused by this pass: both tables of breaks lost their final newline. next/tests/unit/co_final_product_35_breaks.json ended in a newline on the base 814a51cb, on since f86314d6 and on r2-1 49b1f07a; at c52ec719 it ends in ']'. next/tests/unit/fix_selftest_fail_form_shape_breaks.json ended in a newline on since and on r2-1, and does not now. The unit's diff against the base therefore changes the last line of a landed shared table for no reason, an extra hunk exactly where other units append rows. No lint catches it: tests/lint and check.py static both pass.",
+  "proposed_resolution": "Write a single trailing newline back onto both files, with no other byte changed (the git diff of each shows only the '\\ No newline at end of file' line gone). Run both tables whole with run_breaks.py: 48 of 48 and 16 of 16.",
+  "packages": ["B3", "H1"],
+  "on_slice_path": false
+ }
+]

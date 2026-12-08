@@ -49,6 +49,19 @@ _LAUNCH_LINE = re.compile(
     r"^vsdd-factory: (?P<msg>.+) Guarded tool calls are blocked until this is "
     r"fixed\. \[(?P<code>[A-Za-z0-9_]+)\]$"
 )
+
+#: What ``launch.sh``'s ``fail()`` writes as a code (ORCH-1520): the word in
+#: the fail form's code place is given back behind a mask only where it is
+#: one of the launcher's own — ``uv_unusable``, ``py_floor``, ``uv_missing``,
+#: or ``launch_rc_`` and one or more ASCII digits (a whole match with
+#: ``[0-9]+``, never ``\d``). Held level with the script by the reading of
+#: its ``fail`` calls in tests/unit/test_fix_selftest_fail_form_shape.py.
+_LAUNCH_CODE = re.compile(r"uv_unusable|py_floor|uv_missing|launch_rc_[0-9]+")
+#: The pick's own carve — a message and its code in brackets — read back out
+#: of the cleaned line by place, for the plain pick whose text the pick
+#: already shaped: the fail form's message and code are parted before the
+#: masks read them, never from a masked text (ORCH-1336).
+_CARVED_LINE = re.compile(r"^(?P<msg>.+) \[(?P<code>[A-Za-z0-9_]+)\]$")
 _DETAIL_CARRY = 300
 _DETAIL_CUT_MARK = " ..."
 
@@ -395,8 +408,10 @@ def _judge(case, code: int, stderr: str, environ: dict) -> tuple[str, str]:
         # own shape is given back to the masked result by ``how`` and
         # ``came_whole`` — the prefix and the fail tail are taken off once,
         # where the pick took them off the line as it came
-        # (co-final-product-99-r2-C1-4), else the pick's raw text is the
-        # whole line and its shape is read out of the masked text.
+        # (co-final-product-99-r2-C1-4); else the pick's raw text is the
+        # whole line, and the fail form's shape is parted by place on the
+        # cleaned line before the masks (ORCH-1336) — the prefixed pick's
+        # strip is the one shape still read on a masked text.
         came_as, how, came_whole = None, None, False
         for raw, line in zip(raws, lines):
             form = _LAUNCH_LINE.match(line)
@@ -455,34 +470,188 @@ def _judge(case, code: int, stderr: str, environ: dict) -> tuple[str, str]:
             # knows.  A value that straddles the bound is still masked
             # whole — the masks read the whole line — and its mark stands.
             shape = list(enumerate(base))
+            # The fail form's shape is read before the masks and never from
+            # a masked text (ORCH-1336): the message and the code are parted
+            # by place on the cleaned line — for a wrapped pick out of the
+            # cleaned line's own grammar, for the plain pick out of the tail
+            # the pick took off — so the masking below reads the message
+            # alone, and the code is the form's own word, masked apart and
+            # put back in its brackets behind the masked message.  No branch
+            # matches the fail form again on a masked text.
+            parted = None
             if came_whole and how == "fail-form":
                 form = _LAUNCH_LINE.match(base)
                 if form:
-                    # The inserted characters are separate places, so
-                    # ``len(shape)`` is the length of what the base carries —
-                    # the bound of 300 counts it as the plain twin's shape
-                    # does, for the shortcut above and for the cut below
-                    # (ORCH-1102).
-                    shape = (
-                        [(i, base[i]) for i in range(*form.span("msg"))]
-                        + [(None, " ")]
-                        + [(None, "[")]
-                        + [(i, base[i]) for i in range(*form.span("code"))]
-                        + [(None, "]")]
+                    # The bracket pair is inserted; the message's and the
+                    # code's places are the base's own, so ``len(shape)`` is
+                    # the length of what the base carries — the bound of 300
+                    # counts it as the plain twin's shape does, for the
+                    # shortcut above and for the cut below (ORCH-1102).
+                    parted = (
+                        *form.span("msg"),
+                        *form.span("code"),
+                        form.group("code"),
+                        None,
                     )
             elif came_whole and how == "prefixed" and base.startswith(_LAUNCH_PREFIX):
                 shape = shape[len(_LAUNCH_PREFIX):]
+            elif how == "fail-form":
+                # the plain pick carved the message and the code out of the
+                # line as it came: the cleaned base ends in the tail the
+                # pick took off, and the message is what stands before it
+                carved = _CARVED_LINE.match(base)
+                if carved:
+                    tail_len = len(carved.group("code")) + 3
+                    parted = (
+                        0,
+                        carved.span("msg")[1],
+                        *carved.span("code"),
+                        carved.group("code"),
+                        came_as[: len(came_as) - tail_len],
+                    )
+            if parted is not None:
+                (
+                    msg_start,
+                    msg_end,
+                    code_start,
+                    code_end,
+                    code,
+                    came_msg,
+                ) = parted
+                shaped_raw = came_msg is not None
+                msg_a = redact(base[msg_start:msg_end])
+                if shaped_raw:
+                    msg_b = _clean_carried(redact(came_msg))
+                else:
+                    msg_b = _clean_carried(redact(base[msg_start:msg_end]))
+                # The tail carries the code as the line holds it, unmasked:
+                # measured on the round's own-forms corpus on the top and on
+                # the lay (297 and 263 lines that give a bracketed word
+                # back), no line gives a word whose own mask is another
+                # text — the word in the code's place is the base's own,
+                # kept by the joined masks or one of the launcher's own
+                # codes the constant names, and every one of the four reads
+                # the tree's redact unchanged.
+                tail = " [" + code + "]"
+                # The joined read still judges the code in the corner where
+                # the message's last word takes it for a value (a flag that
+                # asks a value, a header's name and colon with nothing
+                # behind it): the code is given back where the joined masks
+                # kept the tail's places whole, and where the message's own
+                # mask ran to the message's end and the joined order is that
+                # same masked message behind the head — the one mark that
+                # hides the code is then the message's last value running
+                # to the line's end, the header's value of ORCH-985.  Where
+                # the code took a mark of its own, the tree's joined answer
+                # stands.  A code the mask reads alone stays masked whoever
+                # reads it.
+                kept_joined = _kept_indices(base, order_a) & _kept_indices(
+                    base, order_b
+                )
+                # The code is given back behind a mask that ran to its end
+                # only where it is one of the launcher's own (ORCH-1520): a
+                # word of the code's place that launch.sh's ``fail()`` does
+                # not write stays behind the mask, and the tree's joined
+                # answer stands. Where the joined masks kept the tail's
+                # places the code's places are the base's own, and no word
+                # of it is asked of the constant.
+                gives = (
+                    kept_joined.issuperset(range(msg_end, len(base)))
+                    or (
+                        _LAUNCH_CODE.fullmatch(code)
+                        and msg_a.endswith(_MARK)
+                        and order_a == base[:msg_start] + msg_a
+                    )
+                    or (
+                        _LAUNCH_CODE.fullmatch(code)
+                        and msg_b.endswith(_MARK)
+                        and order_b == _clean_carried(base[:msg_start] + msg_b)
+                    )
+                )
+                # Where the joined masks hid the tail and the pick shaped the
+                # raw line (the plain fail form, ORCH-1336), the base's own
+                # computation answers: the shape by place is the base's own,
+                # the bracket pair among them as the line holds them, and the
+                # detail is the tree's joined answer — the one masked text
+                # where the two orders agree and the shape is within the
+                # bound, else the places both orders keep, with the cut mark
+                # where the shape runs past the bound. No inserted character
+                # stands where the joined masks hid the tail. The wrapped
+                # pick is not moved.
+                if not gives and shaped_raw:
+                    shape = [(i, base[i]) for i in range(len(base))]
+                    if len(shape) <= _DETAIL_CARRY and order_a == order_b:
+                        cleaned = order_a
+                        return (
+                            "launch_failed",
+                            f"{detail}: {_bound_detail(cleaned, False)}",
+                        )
+                    cleaned = _carry_kept(shape[:_DETAIL_CARRY], kept_joined)
+                    return (
+                        "launch_failed",
+                        f"{detail}: {_bound_detail(cleaned, len(shape) > _DETAIL_CARRY)}",
+                    )
+                # the shape by place: the message's own places in the base,
+                # the bracket pair inserted, and the code's own places in the
+                # base — the count the base carried, so the bound of 300
+                # counts what it counted
+                shape = (
+                    [(i, base[i]) for i in range(msg_start, msg_end)]
+                    + [(None, " "), (None, "[")]
+                    + [(i, base[i]) for i in range(code_start, code_end)]
+                    + [(None, "]")]
+                )
+                # The message's places are kept by the message's two reads;
+                # the code's places by the code's own mask where the joined
+                # read gave the tail back, else by the joined masks.
+                kept = {
+                    msg_start + place
+                    for place in _kept_indices(base[msg_start:msg_end], msg_a)
+                } & {
+                    place
+                    for place in _kept_indices(base, order_b)
+                    if msg_start <= place < msg_end
+                }
+                if gives:
+                    kept |= {
+                        code_start + place
+                        for place in _kept_indices(code, redact(code))
+                    }
+                else:
+                    kept |= {
+                        place
+                        for place in kept_joined
+                        if code_start <= place < code_end
+                    }
+                # One text, placed by nobody: the plain pick where the
+                # message's two reads agree, and the wrapped pick where the
+                # two orders and the message's reads agree besides — the
+                # detail is the message's masked text and the masked code in
+                # its brackets where the tail is given back, else the tree's
+                # own joined answer.  Placement is for the orders'
+                # disagreement alone.
+                if (
+                    msg_a == msg_b
+                    and len(shape) <= _DETAIL_CARRY
+                    and (shaped_raw or order_a == order_b)
+                ):
+                    cleaned = msg_a + tail if gives else order_a
+                    return "launch_failed", f"{detail}: {_bound_detail(cleaned, False)}"
+                # Where the orders differ (or the line runs past the bound),
+                # the placed carry answers: a character of the shape stands
+                # where the reads keep it, a run either drops is one mark.
+                cleaned = _carry_kept(shape[:_DETAIL_CARRY], kept)
+                return (
+                    "launch_failed",
+                    f"{detail}: {_bound_detail(cleaned, len(shape) > _DETAIL_CARRY)}",
+                )
             if order_a == order_b and len(shape) <= _DETAIL_CARRY:
                 # The two orders one masked text, and nothing of the line
                 # behind the bound: that text is the detail's line and
                 # nothing is placed — the first mark's detail, character
                 # for character.
                 cleaned = order_a
-                if came_whole and how == "fail-form":
-                    form = _LAUNCH_LINE.match(cleaned)
-                    if form:
-                        cleaned = f"{form.group('msg')} [{form.group('code')}]"
-                elif came_whole and how == "prefixed" and cleaned.startswith(_LAUNCH_PREFIX):
+                if came_whole and how == "prefixed" and cleaned.startswith(_LAUNCH_PREFIX):
                     cleaned = cleaned[len(_LAUNCH_PREFIX):]
                 return "launch_failed", f"{detail}: {_bound_detail(cleaned, False)}"
             # Where the orders differ (or the line runs past the bound),
