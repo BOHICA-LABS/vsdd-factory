@@ -60,6 +60,15 @@ caps = "drive"
   expect = ["condition=ready"]
 
   [[phase.open]]
+  id = "members-delivery"
+  act = "edit"
+  # The person's own edit of the members' entries (ORCH-632, row 61): no
+  # form of `vsdd config set` reaches a member's key, so each entry's
+  # delivery mode is set by hand, as config-set's page says.
+  text = '.factory/factory.toml: mode = "pr" => mode = "local"'
+  times = 2
+
+  [[phase.open]]
   id = "delivery"
   act = "terminal"
   text = """vsdd config set delivery.mode local"""

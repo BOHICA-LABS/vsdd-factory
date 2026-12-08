@@ -337,8 +337,8 @@
  {
   "id": "OD-VERDICT-BELOW-RAISE",
   "file": "next/tests/e2e/probe.py",
-  "old": "    if owned:\n        owned[0][\"origin\"] = origin_verdict\n        _atomic_write_json(run_dir / \"run.json\", record)\n    if interrupted:\n        raise KeyboardInterrupt()",
-  "new": "    if interrupted:\n        raise KeyboardInterrupt()\n    if owned:\n        owned[0][\"origin\"] = origin_verdict\n        _atomic_write_json(run_dir / \"run.json\", record)",
+  "old": "        owned = [one for one in record.get(\"attempts\", []) if one.get(\"n\") == n]\n        if owned:\n            owned[0][\"origin\"] = origin_verdict\n            _atomic_write_json(run_dir / \"run.json\", record)",
+  "new": "        if interrupted:\n            raise KeyboardInterrupt()\n        owned = [one for one in record.get(\"attempts\", []) if one.get(\"n\") == n]\n        if owned:\n            owned[0][\"origin\"] = origin_verdict\n            _atomic_write_json(run_dir / \"run.json\", record)",
   "tests": [
    "tests/unit/test_origin_proof_driver.py::test_stored_verdict_of_an_interrupted_session"
   ],
@@ -889,8 +889,8 @@
  {
   "id": "OD-RESULT-KWARG",
   "file": "next/tests/e2e/probe.py",
-  "old": "        origin_reference, attempt.records, killed=killed, expects_run=bool(probe.workflow),\n        result=result,",
-  "new": "        origin_reference, attempt.records, killed=killed, expects_run=bool(probe.workflow),",
+  "old": "            origin_reference, attempt.records, killed=killed, expects_run=bool(probe.workflow),\n            result=result,",
+  "new": "            origin_reference, attempt.records, killed=killed, expects_run=bool(probe.workflow),",
   "tests": [
    "tests/unit/test_origin_proof_driver.py::test_run_attempt_stores_the_api_error_sessions_verdict"
   ],

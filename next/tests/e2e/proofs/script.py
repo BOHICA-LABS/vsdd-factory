@@ -25,9 +25,16 @@ import tomllib
 from pathlib import Path, PurePosixPath
 
 #: The acts of 3.3. ``session`` and ``reply`` run a session through
-#: ``PB.run_attempt``; ``terminal`` and ``commit`` are the person's own
-#: hands, with no attempt.
-ACTS = ("session", "reply", "terminal", "commit")
+#: ``PB.run_attempt``; ``terminal``, ``commit`` and ``edit`` are the
+#: person's own hands, with no attempt.
+ACTS = ("session", "reply", "terminal", "commit", "edit")
+
+#: The one file an ``edit`` row may lay its hands on (ORCH-632, row 61's
+#: answer (a)): the hub's own factory.toml, the person's edit that
+#: ``config set``'s page names for a key no form of the command reaches --
+#: at a hub, a member's entry. Anything else waits for a ruling that
+#: widens it.
+EDIT_FILES = (".factory/factory.toml",)
 
 #: The ids a row of a script may not take: they name the loop's own acts.
 RESERVED_IDS = ("decide", "drive", "say", "recovered")
@@ -393,6 +400,7 @@ class OpenRow:
     def __init__(self, data: dict, where: str):
         unknown = set(data) - {"id", "act", "text", "caps", "workflow",
                                "expect", "effect"}
+        unknown -= {"times"}
         if unknown:
             raise ScriptError(f"{where}: unknown key {sorted(unknown)[0]!r}")
         self.id = str(data.get("id", ""))
@@ -401,14 +409,25 @@ class OpenRow:
         self.caps = str(data.get("caps", ""))
         self.workflow = str(data.get("workflow", ""))
         self.expect = parse_conditions(data.get("expect", []), f"{where} expect")
+        self.times = data.get("times")
         if not self.id:
             raise ScriptError(f"{where}: a row names its id")
         if self.id in RESERVED_IDS:
             raise ScriptError(f"{where}: the id {self.id!r} is the loop's own")
         if self.act not in ACTS:
             raise ScriptError(f"{where}: unknown act {self.act!r}")
-        if self.act in ("terminal", "commit") and self.caps:
+        if self.act in ("terminal", "commit", "edit") and self.caps:
             raise ScriptError(f"{where}: the act {self.act} takes no session caps")
+        if self.act == "edit":
+            parse_edit(self.text, where)
+            if "times" in data and (
+                isinstance(self.times, bool) or not isinstance(self.times, int)
+                or self.times < 1
+            ):
+                raise ScriptError(f"{where}: times is a whole number from 1, "
+                                  f"not {self.times!r}")
+        elif "times" in data:
+            raise ScriptError(f"{where}: times goes with the act edit")
         if self.act == "terminal":
             words = self.text.split()
             if not words or words[0] != "vsdd":
@@ -451,6 +470,27 @@ def _check_commit_destination(text: str, where: str) -> None:
         check_destination(text.partition("=")[0].strip(), where)
     except Refused as exc:
         raise ScriptError(str(exc)) from exc
+
+
+def parse_edit(text: str, where: str = "the edit row") -> dict:
+    """The one reader of an ``edit`` row's text (ORCH-632): the row reads
+    ``<path>: <old> => <new>`` -- one file under the project, the exact
+    text to replace, and its replacement, as the person's editor would
+    take them. The file is the hub's own ``.factory/factory.toml``; the
+    path is relative, never absolute, and no part of it climbs out of the
+    project. Every bad form is refused with a sentence here, at the load;
+    the driver refuses what only the file can answer -- the old text not
+    standing as many times as the row says."""
+    path, sep, pair = str(text).partition(": ")
+    old, arrow, new = pair.partition(" => ")
+    if not sep or not arrow or not old.strip():
+        raise ScriptError(f"{where}: an edit row reads "
+                          f"'<path>: <old> => <new>', not {text!r}")
+    file = _effect_path(path.strip(), where, "path")
+    if file not in EDIT_FILES:
+        raise ScriptError(f"{where}: the edit reaches "
+                           f"{', '.join(EDIT_FILES)} alone")
+    return {"path": file, "old": old, "new": new}
 
 
 class Phase:

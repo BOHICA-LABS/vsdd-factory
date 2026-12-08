@@ -1,0 +1,141 @@
+[
+ {
+  "id": "orch-677-held-handler-back",
+  "file": "next/tests/e2e/probe.py",
+  "old": "            signal.signal(signal.SIGTERM, _hold_interrupt)",
+  "new": "            signal.signal(signal.SIGTERM, _raise_interrupt)",
+  "tests": [
+   "tests/unit/test_e2e_probe.py::test_two_sigterms_leave_the_record_safe"
+  ],
+  "why": "a second SIGTERM raised the interruption inside the record's writing again: the attempt's result.json and run.json entry do not stand when the interrupt is raised, and the killed attempt leaves no entry and no turn (ORCH-677)"
+ },
+ {
+  "id": "orch-677-recovery-row-blind",
+  "file": "next/tests/e2e/proofs/driver.py",
+  "old": "            row_id, phase_name = self._command_row(attempt_dir, playing, done)",
+  "new": "            row_id, phase_name = \"\", \"\"",
+  "tests": [
+   "tests/unit/test_co_final_product_269_round.py::test_recover_killed_makes_a_turn_from_the_folder",
+   "tests/unit/test_co_final_product_269_round.py::test_recover_killed_fixes_a_recovered_turn"
+  ],
+  "why": "the recovered turn no longer reads its row and phase from the command it typed: the opening row reads undone, and the resume types the phase's opening row a second time (ORCH-677)"
+ },
+ {
+  "id": "orch-632-edit-act-refused",
+  "file": "next/tests/e2e/proofs/script.py",
+  "old": "ACTS = (\"session\", \"reply\", \"terminal\", \"commit\", \"edit\")",
+  "new": "ACTS = (\"session\", \"reply\", \"terminal\", \"commit\")",
+  "tests": [
+   "tests/unit/test_proof_drivers_projects.py::test_pj_hub_members_deliver_locally",
+   "tests/unit/test_co_final_product_269_round.py::test_loader_takes_the_edit_row"
+  ],
+  "why": "the proof script's reader refuses the act again: the shipped brown-hub script does not load, and no person's edit reaches the members' entries (ORCH-632)"
+ },
+ {
+  "id": "orch-632-editor-performs-nothing",
+  "file": "next/tests/e2e/proofs/driver.py",
+  "old": "        target.write_text(body.replace(parsed[\"old\"], parsed[\"new\"]),\n                          encoding=\"utf-8\")",
+  "new": "        target.write_text(body,\n                          encoding=\"utf-8\")",
+  "tests": [
+   "tests/unit/test_proof_drivers_projects.py::test_pj_hub_members_deliver_locally",
+   "tests/unit/test_co_final_product_269_round.py::test_editor_act_performs_the_persons_edit"
+  ],
+  "why": "the driver's editor act writes the file unchanged: the members' entries read `pr` still, and each member's view delivers by pull request (ORCH-632)"
+ },
+ {
+  "id": "co-final-product-269-sigint-unheld",
+  "file": "next/tests/e2e/probe.py",
+  "old": "        if previous_int is not signal.SIG_IGN:\n            signal.signal(signal.SIGINT, _raise_interrupt)",
+  "new": "        if False:\n            signal.signal(signal.SIGINT, _raise_interrupt)",
+  "tests": [
+   "tests/unit/test_e2e_probe.py::test_two_sigints_leave_the_record_safe",
+   "tests/unit/test_e2e_probe.py::test_sigint_then_sigterm_leaves_the_record_safe"
+  ],
+  "why": "SIGINT is not held from the first interrupt: a second SIGINT lands in the middle of the record's writing and ends the driver with no entry in run.json and no turn in the record (ORCH-677)"
+ },
+ {
+  "id": "co-final-product-269-handlers-returned-early",
+  "file": "next/tests/e2e/probe.py",
+  "old": "                if handler is not None and signal.getsignal(signum) is not handler:\n                    signal.signal(signum, handler)",
+  "new": "                if handler is not None and signal.getsignal(signum) is not handler:\n                    pass",
+  "tests": [
+   "tests/unit/test_e2e_probe.py::test_two_sigterms_leave_the_record_safe",
+   "tests/unit/test_e2e_probe.py::test_two_sigints_leave_the_record_safe",
+   "tests/unit/test_e2e_probe.py::test_sigint_then_sigterm_leaves_the_record_safe",
+   "tests/unit/test_e2e_probe.py::test_an_interrupt_outside_the_try_puts_the_handlers_back"
+  ],
+  "why": "the one home that puts the caller's handlers back is gone: a driver would ignore every later SIGTERM, and the holding handlers are left installed past the attempt, on the interrupted path and where an interrupt leaves run_attempt outside its try (co-final-product-269-C1-4, co-final-product-269-C2-1)"
+ },
+ {
+  "id": "co-final-product-269-recovery-first-word",
+  "file": "next/tests/e2e/proofs/driver.py",
+  "old": "        for phase in self.script.phases[start:]:\n            for row in phase.open:\n                if row.act in (\"session\", \"reply\") \\\n                        and row.id not in done \\\n                        and row.text == prompt:\n                    return row.id, phase.name",
+  "new": "        first = (prompt.strip().split() or [\"\"])[0]\n        matches = [(phase.name, row.id) for phase in self.script.phases\n                   for row in phase.open\n                   if row.act in (\"session\", \"reply\")\n                   and (row.text.strip().split() or [\"\"])[0] == first]\n        for phase_name, row_id in matches:\n            if phase_name == playing:\n                return row_id, phase_name\n        if matches:\n            return matches[0][1], matches[0][0]\n        return \"\", playing",
+  "tests": [
+   "tests/unit/test_co_final_product_269_round.py::test_recovery_on_green_keeps_the_feature_phase",
+   "tests/unit/test_co_final_product_269_round.py::test_recovery_on_brown_ingest_names_the_later_row",
+   "tests/unit/test_co_final_product_269_round.py::test_recovery_on_brown_bare_names_the_second_row"
+  ],
+  "why": "the first-word comparison put back over every phase: a killed drive session of a later phase is recovered as an earlier phase's opening row, already done, and the resume types the later row a second time (co-final-product-269-C1-1)"
+ },
+ {
+  "id": "co-final-product-269-recovery-done-dropped",
+  "file": "next/tests/e2e/proofs/driver.py",
+  "old": "                        and row.id not in done \\",
+  "new": "                        and True \\",
+  "tests": [
+   "tests/unit/test_co_final_product_269_round.py::test_command_row_takes_no_done_row"
+  ],
+  "why": "the done filter dropped: a prompt whose whole text names an opening row already done names it a candidate again, and the recovery re-rows onto a row that stands (co-final-product-269-C1-1)"
+ },
+ {
+  "id": "co-final-product-269-edit-resolve-dropped",
+  "file": "next/tests/e2e/proofs/driver.py",
+  "old": "        try:\n            inside = target.resolve().relative_to(Path(self.project).resolve())\n        except ValueError as exc:\n            raise Stop(\"terminal\",\n                       f\"the edit row {row_id} leaves the project: \"\n                       f\"{parsed['path']}\") from exc",
+  "new": "        inside = Path(parsed[\"path\"])\n        if False:\n            raise Stop(\"terminal\",\n                       f\"the edit row {row_id} leaves the project: \"\n                       f\"{parsed['path']}\")",
+  "tests": [
+   "tests/unit/test_co_final_product_269_round.py::test_edit_act_refuses_a_link_outside_the_project"
+  ],
+  "why": "the containment is computed on the row's path as it stands, unresolved: a symbolic link whose target lies outside the project is edited as if it stood inside (co-final-product-269-C1-4)"
+ },
+ {
+  "id": "co-final-product-269-edit-inner-link-dropped",
+  "file": "next/tests/e2e/proofs/driver.py",
+  "old": "        if str(inside.as_posix()) != parsed[\"path\"]:",
+  "new": "        if False and str(inside.as_posix()) != parsed[\"path\"]:",
+  "tests": [
+   "tests/unit/test_co_final_product_269_round.py::test_edit_act_refuses_a_link_to_another_inner_file"
+  ],
+  "why": "the row's path and the resolved one are never compared: a link to another file inside the project is edited where it resolves, and the recorded path names a file the edit did not touch (co-final-product-269-C1-4)"
+ },
+ {
+  "id": "co-final-product-269-edit-read-dropped",
+  "file": "next/tests/e2e/proofs/driver.py",
+  "old": "        try:\n            body = target.read_text(encoding=\"utf-8\")\n        except (OSError, ValueError) as exc:\n            raise Stop(\"terminal\",\n                       f\"the edit row {row_id} cannot read {parsed['path']}: \"\n                       f\"{exc}\") from exc",
+  "new": "        body = target.read_text(encoding=\"utf-8\")",
+  "tests": [
+   "tests/unit/test_co_final_product_269_round.py::test_edit_act_refuses_a_file_it_cannot_read"
+  ],
+  "why": "the cannot-read stop is gone: a file the act cannot read raises its own error out of the driver instead of the stop the record holds (co-final-product-269-C1-4)"
+ },
+ {
+  "id": "co-final-product-269-platform-dir-dropped",
+  "file": "next/tests/e2e/probe.py",
+  "old": "                platform = folders[0]\n                attempt.platform_dir = platform",
+  "new": "                platform = folders[0]",
+  "tests": [
+   "tests/unit/test_e2e_probe.py::test_collect_without_copy_reads_the_same_records_as_the_copy"
+  ],
+  "why": "the read-only collection names no platform: the first session folder is read but the attempt's platform answers the run directory's missing platform/, and nothing guards the difference (co-final-product-269-C1-5)"
+ },
+ {
+  "id": "co-final-product-269-attempt-entry-loud",
+  "file": "next/tests/e2e/probe.py",
+  "old": "    if entries is None:\n        entries = _attempt_entries(_run_record_quiet(run_dir))",
+  "new": "    if entries is None:\n        entries = _attempt_entries(_run_record(run_dir))",
+  "tests": [
+   "tests/unit/test_co_final_product_269_round.py::test_attempt_entry_reads_the_fall_back_quietly"
+  ],
+  "why": "the fall-back reads run.json loudly again: a run.json that does not parse raises out of _attempt_entry whenever no entries were given (co-final-product-269-C1-5)"
+ }
+]

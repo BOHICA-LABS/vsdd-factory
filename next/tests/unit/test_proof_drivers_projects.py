@@ -567,19 +567,30 @@ def test_pj_hub_holds_the_hub_commands(tmp_path):
     assert config.get("delivery", "mode") == "local"
 
 
-@pytest.mark.xfail(strict=True, reason=(
-    "ORCH-632: the row brown-hub types reaches no member's view -- the "
-    "proof has no way yet to set a member's delivery mode (the entry's "
-    "override replaces its section whole, config/repo.md D2)"))
 def test_pj_hub_members_deliver_locally(tmp_path):
-    """D8's sentence: after the row brown-hub types, each member's view
-    delivers ``local``. The mark goes the day ``vsdd.hub.view`` reads
-    ``local`` here; strict, so a view turned ``local`` without the mark
-    leaving fails loudly."""
+    """D8's sentence: after the rows brown-hub types -- the person's edit
+    of the members' entries, performed by the driver's editor act exactly
+    as the shipped script's ``edit`` row reads it (ORCH-632, row 61's
+    answer (a)), and the terminal delivery row of the hub's own -- each
+    member's view delivers ``local``."""
+    from tests.e2e.proofs.driver import Driver
+
     run_dir, project, summary, vsdd = _hub_built(tmp_path)
     relatives = _relative_member_words(summary, project)
     code, out, err = vsdd("init", "--hub", *relatives)
     assert code == 0, err
+    script = SC.load(
+        Path(SC.__file__).resolve().parent / "scripts" / "brown-hub.toml")
+    (phase,) = [one for one in script.phases if one.name == "ingest"]
+    (edit_row,) = [one for one in phase.open if one.act == "edit"]
+    # the stand-in named, as every Driver a test of these files builds
+    # (test_the_tests_always_name_a_stand_in): the edit starts no session
+    driver = Driver(script=script, run_dir=run_dir, project=project,
+                    claude_bin=tmp_path / "stub-claude")
+    turn = driver._edit_turn(edit_row.text, row_id=edit_row.id,
+                             times=edit_row.times)
+    assert turn["act"] == "edit" and turn["attempt"] is None
+    assert turn["exit_code"] == 0, turn
     code, out, err = vsdd(*_brown_hub_terminal_words())
     assert code == 0, err
     from vsdd import hub as VH

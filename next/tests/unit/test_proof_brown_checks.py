@@ -4976,7 +4976,7 @@ def test_script_digests_are_the_rulings():
         "brown-ingest": "9068a42850fe46d7c33552dea0411fb6017590f2466b650585f6881b0c45ad8d",
         "brown-bare": "c1fa8b05beeba3246814b5652a70dd7611eab585a122e5cc69e141f4392cac7f",
         "brown-import": "f75193f66f691fcf1676ee13019c37ca6dbf6dca3402418a2f2fc97221efbdd9",
-        "brown-hub": "29d27bfbc8218514d03687845677a734e9023cea5dcb450c79d25475954d18f7",
+        "brown-hub": "fcf6fad20c8c292871e331f77374128c064921cd69a364b9ea4d1fe6da09bc74",
     }
 
 

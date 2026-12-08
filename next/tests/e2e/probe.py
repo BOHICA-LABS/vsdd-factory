@@ -14,6 +14,8 @@ copied under ``platform/`` and the captured hook payloads.
 
 from __future__ import annotations
 
+import fnmatch
+import functools
 import json
 import math
 import os
@@ -24,7 +26,7 @@ import subprocess
 import time
 from collections import namedtuple
 from dataclasses import dataclass, field
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 
 def _max_line_bytes() -> int:
@@ -76,6 +78,14 @@ class Attempt:
     #: the read-only collection read them from. ``None`` means the run
     #: directory's own.
     platform_dir: Path | None = None
+    #: The merged platform files as relative path -> file, walked in
+    #: :func:`_session_folders`' order, a later folder's file replacing an
+    #: earlier one's at the same relative path, exactly as the copy's
+    #: ``copytree(dirs_exist_ok=True)`` merges them
+    #: (co-final-product-11-C1-1). Every reader of the attempt lists its
+    #: files from this view, sorted by relative path, so the read-only
+    #: collection reads what the copying collection reads.
+    platform_files: dict | None = None
 
     @property
     def num_turns(self) -> int:
@@ -162,6 +172,24 @@ OPTIONS_DEFAULTS = {
 }
 
 
+def _handlers_back(function):
+    """Whatever path leaves the call, the caller's SIGTERM and SIGINT handlers
+    stand again (co-final-product-269-C2-1): a holding handler left installed
+    by an interrupt outside run_attempt's try drops every later signal."""
+    @functools.wraps(function)
+    def wrapped(*args, **kwargs):
+        before = {signum: signal.getsignal(signum)
+                  for signum in (signal.SIGTERM, signal.SIGINT)}
+        try:
+            return function(*args, **kwargs)
+        finally:
+            for signum, handler in before.items():
+                if handler is not None and signal.getsignal(signum) is not handler:
+                    signal.signal(signum, handler)
+    return wrapped
+
+
+@_handlers_back
 def run_attempt(probe: Probe, run_dir: Path, options: dict | None = None) -> Attempt:
     """Start one session in ``run_dir/project``, wait for it, and collect.
 
@@ -224,6 +252,12 @@ def run_attempt(probe: Probe, run_dir: Path, options: dict | None = None) -> Att
         deadline = time.monotonic() + limit if limit else None
         next_watch = 0.0
         previous_term = signal.signal(signal.SIGTERM, _raise_interrupt)
+        # ORCH-677: SIGINT is taken over as SIGTERM is -- a person's Ctrl-C
+        # under `uv run` is delivered twice as the launcher's SIGTERM is. A
+        # caller that ignores SIGINT keeps it ignored.
+        previous_int = signal.getsignal(signal.SIGINT)
+        if previous_int is not signal.SIG_IGN:
+            signal.signal(signal.SIGINT, _raise_interrupt)
         previous_mask = None
         try:
             # The constructor is signal-critical (WR-e2e-story-13 f): a
@@ -299,87 +333,134 @@ def run_attempt(probe: Probe, run_dir: Path, options: dict | None = None) -> Att
         except KeyboardInterrupt:
             # Ctrl-C or a SIGTERM to the driver: the group is terminated and
             # the kill recorded below; the interrupt is re-raised once the
-            # record is safe (S6R-first-run-7).
+            # record is safe (S6R-first-run-7). From this first interrupt
+            # the handler holds a further signal instead of acting on it
+            # (ORCH-677): the launcher's `timeout` signals the child and
+            # then its own process group, and `uv run` hands a signal on,
+            # so the driver's Python receives SIGTERM twice -- the base had
+            # the caller's handler stand again before the record was
+            # written, and the second signal ended the driver with no entry
+            # in run.json and no turn in the record, where a resume typed
+            # the phase's opening row a second time.
             killed = True
             interrupted = True
+            signal.signal(signal.SIGTERM, _hold_interrupt)
+            # SIGINT's hold stands in `_raise_interrupt` alone (ORCH-677):
+            # the interruption of the wait loop is always its doing.
             if process is not None:
                 _terminate(process)
         finally:
             if previous_mask is not None:
                 signal.pthread_sigmask(signal.SIG_SETMASK, previous_mask)
-            signal.signal(signal.SIGTERM, previous_term)
+            # ORCH-677: on the interrupted path the holding handlers stand
+            # until the record is written, restored after the writes below;
+            # every other path keeps the caller's handlers from here.
+            if not interrupted:
+                signal.signal(signal.SIGTERM, previous_term)
+                if previous_int is not signal.SIG_IGN:
+                    signal.signal(signal.SIGINT, previous_int)
     seconds = time.monotonic() - started
 
-    # Reap before the record: the exit code must be set whoever ended the
-    # session, ours or its own ending. The session is used after the try
-    # only when it was set (C2).
-    if process is not None:
-        try:
-            process.wait(timeout=45)
-        except subprocess.SubprocessError:
-            pass
+    # From here to the last write the handler is the holding one when the
+    # attempt was interrupted (ORCH-677): result.json and the attempt's
+    # run.json entry are written before the interrupt is answered, and the
+    # caller's handler stands again whatever the path took.
+    try:
+        # Reap before the record: the exit code must be set whoever ended the
+        # session, ours or its own ending. The session is used after the try
+        # only when it was set (C2).
+        if process is not None:
+            try:
+                process.wait(timeout=45)
+            except subprocess.SubprocessError:
+                pass
 
-    # The cost the session itself reported (S6R-first-run-2); a killed
-    # attempt is charged the session cap, what item 54's overshoot means.
-    result = _session_result_from(attempt_dir / STDOUT_TXT)
-    _atomic_write_json(attempt_dir / RESULT, result)
-    cost = float((result or {}).get("total_cost_usd") or opts["cost_usd"] or 0.0)
-    if killed and opts.get("budget_usd"):
-        cost = float(opts["budget_usd"])
-    kill_name = opts["kill_name"] if kill_fired else ""
-    record = _run_record(run_dir)
-    record.setdefault("tier", "cheap")
-    record["agent_budget"] = probe.agent_budget
-    record["attempts"].append(
-        {
-            "n": n,
-            "session_id": _session_id_of(attempt_dir, result),
-            "exit_code": process.returncode if process is not None else None,
-            "killed": killed,
-            "kill": kill_name,
-            "seconds": round(seconds, 1),
-            "cost_usd": round(cost, 4),
-            "agent_starts": _captured_agent_starts(capture),
-            "timed_out": timed_out,
-            "watch_error": watch_error,
-        }
-    )
-    record["cost_usd"] = round(sum(float(a["cost_usd"]) for a in record["attempts"]), 4)
-    _atomic_write_json(run_dir / "run.json", record)
-
-    attempt = _attempt_from_dir(run_dir, attempt_dir, killed=killed)
-    # What the platform itself counted, and what the result named, recorded
-    # with the attempt (S6R-first-run-24).
-    if attempt.records:
+        # The cost the session itself reported (S6R-first-run-2); a killed
+        # attempt is charged the session cap, what item 54's overshoot means.
+        result = _session_result_from(attempt_dir / STDOUT_TXT)
+        _atomic_write_json(attempt_dir / RESULT, result)
+        cost = float((result or {}).get("total_cost_usd") or opts["cost_usd"] or 0.0)
+        if killed and opts.get("budget_usd"):
+            cost = float(opts["budget_usd"])
+        kill_name = opts["kill_name"] if kill_fired else ""
         record = _run_record(run_dir)
-        entry = next((one for one in record.get("attempts", []) if one.get("n") == n), None)
-        if entry is not None:
-            entry["agent_count"] = attempt.records[0].get("agentCount")
-            entry["result_agents"] = len((attempt.result or {}).get("agents") or [])
-            _atomic_write_json(run_dir / "run.json", record)
-    # O-DRIVER's verdict (origin-proof, RP 2.4): run.json is read once more
-    # and the entry whose n is this attempt's own gains the key `origin`;
-    # no such entry, nothing is written -- a lost verdict reads not_stored
-    # and never passes. Never [-1]: two children can share one run.json.
-    # The verdict is judged before the file is read again: another writer's
-    # entry appended meanwhile is kept, not clobbered by a stale snapshot.
-    origin_verdict = origin_driver.after(
-        origin_reference, attempt.records, killed=killed, expects_run=bool(probe.workflow),
-        result=result,
-    )
-    record = _run_record(run_dir)
-    owned = [one for one in record.get("attempts", []) if one.get("n") == n]
-    if owned:
-        owned[0]["origin"] = origin_verdict
+        record.setdefault("tier", "cheap")
+        record["agent_budget"] = probe.agent_budget
+        record["attempts"].append(
+            {
+                "n": n,
+                "session_id": _session_id_of(attempt_dir, result),
+                "exit_code": process.returncode if process is not None else None,
+                "killed": killed,
+                "kill": kill_name,
+                "seconds": round(seconds, 1),
+                "cost_usd": round(cost, 4),
+                "agent_starts": _captured_agent_starts(capture),
+                "timed_out": timed_out,
+                "watch_error": watch_error,
+            }
+        )
+        record["cost_usd"] = round(sum(float(a["cost_usd"]) for a in record["attempts"]), 4)
         _atomic_write_json(run_dir / "run.json", record)
+
+        # ORCH-677: the killed attempt is read, and the record's rewrites
+        # stand, while the holding handlers are installed; the caller's
+        # handlers come back in `_handlers_back`, after the origin write.
+        attempt = _attempt_from_dir(run_dir, attempt_dir, killed=killed,
+                                    entries=_attempt_entries(_run_record(run_dir)))
+        # What the platform itself counted, and what the result named, recorded
+        # with the attempt (S6R-first-run-24).
+        if attempt.records:
+            record = _run_record(run_dir)
+            entry = next((one for one in record.get("attempts", []) if one.get("n") == n), None)
+            if entry is not None:
+                entry["agent_count"] = attempt.records[0].get("agentCount")
+                entry["result_agents"] = len((attempt.result or {}).get("agents") or [])
+                _atomic_write_json(run_dir / "run.json", record)
+        # O-DRIVER's verdict (origin-proof, RP 2.4): run.json is read once more
+        # and the entry whose n is this attempt's own gains the key `origin`;
+        # no such entry, nothing is written -- a lost verdict reads not_stored
+        # and never passes. Never [-1]: two children can share one run.json.
+        # The verdict is judged before the file is read again: another writer's
+        # entry appended meanwhile is kept, not clobbered by a stale snapshot.
+        origin_verdict = origin_driver.after(
+            origin_reference, attempt.records, killed=killed, expects_run=bool(probe.workflow),
+            result=result,
+        )
+        record = _run_record(run_dir)
+        owned = [one for one in record.get("attempts", []) if one.get("n") == n]
+        if owned:
+            owned[0]["origin"] = origin_verdict
+            _atomic_write_json(run_dir / "run.json", record)
+    finally:
+        # ORCH-677: the caller's handlers stand again only after the last
+        # write of the record, the agent_count rewrite and the origin write
+        # included -- on the interrupted path the holding handlers answer a
+        # signal that lands anywhere in the writes above. They are put back
+        # in ONE home, `_handlers_back`, on this path and on every other
+        # (co-final-product-269-C2-1): nothing is restored here.
+        pass
     if interrupted:
         raise KeyboardInterrupt()
     return attempt
 
 
 def _raise_interrupt(signum, frame):
-    """Turn a signal into the interruption the wait loop handles."""
+    """Turn a signal into the interruption the wait loop handles. Before it
+    raises, it holds both interrupts (ORCH-677): a second signal between the
+    raise and the wait loop's own swap is held until the record is safe,
+    never answered in the middle of the record's writing."""
+    signal.signal(signal.SIGTERM, _hold_interrupt)
+    signal.signal(signal.SIGINT, _hold_interrupt)
     raise KeyboardInterrupt()
+
+
+def _hold_interrupt(signum, frame):
+    """Hold a signal that arrives while the attempt's record is being
+    written (ORCH-677): it is answered once the record is safe -- the
+    interrupt is re-raised after result.json and the attempt's run.json
+    entry stand, never by ending the driver with no record."""
+    return
 
 
 def _atomic_write(path: Path, text: str) -> None:
@@ -455,7 +536,8 @@ def collect(run_dir: Path, copy: bool = True) -> Evidence:
             a.get("n") == _n_of(attempt_dir) and a.get("killed") for a in entries
         )
         evidence.attempts.append(
-            _attempt_from_dir(run_dir, attempt_dir, killed=killed, copy=copy)
+            _attempt_from_dir(run_dir, attempt_dir, killed=killed, copy=copy,
+                              entries=entries)
         )
     return evidence
 
@@ -1250,7 +1332,7 @@ def diagnose_attempt(evidence: Evidence, attempt: Attempt, results: list[Result]
 
 
 def _attempt_from_dir(run_dir: Path, attempt_dir: Path, *, killed: bool,
-                      copy: bool = True) -> Attempt:
+                      copy: bool = True, entries: list | None = None) -> Attempt:
     result = None
     raw = _read_quiet(attempt_dir / RESULT)
     if raw:
@@ -1265,7 +1347,7 @@ def _attempt_from_dir(run_dir: Path, attempt_dir: Path, *, killed: bool,
         # a result.json that is no object is no result (WR-proof-green-F2-1)
         result = None
     session_id = _session_id_of(attempt_dir, result)
-    entry = _attempt_entry(run_dir, attempt_dir)
+    entry = _attempt_entry(run_dir, attempt_dir, entries)
     attempt = Attempt(
         n=_n_of(attempt_dir),
         directory=attempt_dir,
@@ -1278,32 +1360,41 @@ def _attempt_from_dir(run_dir: Path, attempt_dir: Path, *, killed: bool,
     )
     home = _claude_home(run_dir, attempt_dir)
     platform = attempt.platform
-    sources = [platform]
-    if not platform.exists() and home is not None:
+    # One merged view of the attempt's platform files, read by every reader
+    # in one order (co-final-product-11-C1-1): the run directory's
+    # platform/ where it stands or the copy made it, else the session
+    # folders merged as the copy merges them -- a later folder's file
+    # replacing an earlier one's at the same relative path.
+    merged: dict = {}
+    if platform.exists():
+        merged = _platform_view([platform])
+    elif home is not None:
         folders = _session_folders(home, session_id)
         if folders:
             if copy:
                 _copy_platform(home, session_id, platform)
+                merged = _platform_view([platform])
             else:
                 # read-only: the records are read where they lie (the judges'
                 # collection writes nothing into the run directory,
-                # widen-proof-green-r2-C1-3)
+                # widen-proof-green-r2-C1-3); every folder the session id
+                # names is read through the one merged view, and the first
+                # folder answers the attempt's platform
+                # (co-final-product-11-C1-1)
                 platform = folders[0]
                 attempt.platform_dir = platform
-                # every folder the session id names is read, in order, as the
-                # copy merges them, and the first answers the attempt's
-                # platform (co-final-product-11-C1-1)
-                sources = folders
-    for source in sources:
-        attempt.records.extend(_records_of(source))
-        for path in sorted((source / "subagents").rglob("agent-*.jsonl")):
-            agent_id = path.stem.removeprefix("agent-")
-            attempt.transcripts[agent_id] = _transcript_of(path)
-        # The journals of the platform's workflow folders (PR7-1): what a
-        # killed session was doing when it ended.
-        for path in sorted((source / "subagents" / "workflows").glob(
-                "*/journal.jsonl")):
-            attempt.journal.extend(_transcript_of(path))
+                merged = _platform_view(folders)
+    attempt.platform_files = merged
+    attempt.records.extend(_records_of(merged))
+    for path in _files_matching(merged, root="subagents", depth=None,
+                                name_glob="agent-*.jsonl"):
+        agent_id = path.stem.removeprefix("agent-")
+        attempt.transcripts[agent_id] = _transcript_of(path)
+    # The journals of the platform's workflow folders (PR7-1): what a
+    # killed session was doing when it ended.
+    for path in _files_matching(merged, root="subagents/workflows", depth=1,
+                                name_glob="journal.jsonl"):
+        attempt.journal.extend(_transcript_of(path))
     attempt.kill = str(entry.get("kill") or "")
     attempt.watch_error = str(entry.get("watch_error") or "")
     capture = attempt_dir / "hooks"
@@ -1335,23 +1426,29 @@ def _session_id_of(attempt_dir: Path, result: dict | None) -> str:
     return ""
 
 
-def _attempt_entry(run_dir: Path, attempt_dir: Path) -> dict:
-    """The attempt's entry in run.json: exit code, seconds, cost. An entry
+def _attempt_entry(run_dir: Path, attempt_dir: Path, entries: list | None = None) -> dict:
+    """The attempt's entry in run.json: exit code, seconds, cost, read once
+    per collection among the entries given -- :func:`collect`'s own quiet
+    read -- or, when none were given, through the quiet reader. The loud
+    read raised out of collect for a run.json that does not parse whenever
+    the run holds an attempt folder (co-final-product-11-C1-2). An entry
     that is no object is no entry (WR-proof-green-F2-1)."""
-    for entry in _attempt_entries(_run_record(run_dir)):
+    if entries is None:
+        entries = _attempt_entries(_run_record_quiet(run_dir))
+    for entry in entries:
         if entry.get("n") == _n_of(attempt_dir):
             return entry
     return {}
 
 
-def _records_of(platform: Path) -> list[dict]:
-    """The platform run records; a truncated, unparsable or too-deep one is
+def _records_of(merged: dict) -> list[dict]:
+    """The platform run records, the ``workflows/wf_*.json`` files of the
+    one merged view; a truncated, unparsable or too-deep one is
     kept readable (S6R-first-run-21) as the unparsable marker, rather than
     raised over (co-final-product-11-C1-2)."""
     records = []
-    for path in sorted((platform / "workflows").glob("wf_*.json")):
-        if not path.is_file():
-            continue
+    for path in _files_matching(merged, root="workflows", depth=0,
+                                name_glob="wf_*.json"):
         record = _json_quiet(path)
         if isinstance(record, dict):
             records.append(record)
@@ -1363,13 +1460,15 @@ def _records_of(platform: Path) -> list[dict]:
 def _transcript_of(path: Path) -> list[dict]:
     """The transcript's records; a truncated last line is tolerated, and a
     line too deep to parse at all is skipped
-    (co-final-product-11-C1-2)."""
+    (co-final-product-11-C1-2). Only a line that parses to an object is
+    kept -- the list[dict] signature is the refusals' word, and
+    refused_step_refusals reads ``record.get`` (co-final-product-11-C1-2)."""
     lines = []
     for line in _read_quiet(path).splitlines():
         if not line:
             continue
         parsed = _json_text_quiet(line)
-        if parsed is not None:
+        if isinstance(parsed, dict):
             lines.append(parsed)
     return lines
 
@@ -1386,6 +1485,45 @@ def _claude_home(run_dir: Path, attempt_dir: Path):
     if isinstance(home, str) and home:
         return Path(home)
     return _home_of_environ()
+
+
+def _platform_view(folders: list) -> dict:
+    """One merged view of the platform folders, relative path -> file,
+    walked in :func:`_session_folders`' order: a later folder's file
+    replaces an earlier one's at the same relative path, exactly as the
+    copy's ``shutil.copytree(..., dirs_exist_ok=True)`` merges them, and
+    the copy is then read -- sorted -- from the one merged tree. The
+    read-only collection reads the one view where the copy reads the one
+    tree (co-final-product-11-C1-1)."""
+    view: dict = {}
+    for folder in folders:
+        for path in Path(folder).rglob("*"):
+            if path.is_file():
+                view[path.relative_to(folder).as_posix()] = path
+    return view
+
+
+def _files_matching(merged: dict, root: str, depth: int | None,
+                    name_glob: str) -> list:
+    """The files of one kind among the merged platform files
+    (:func:`_platform_view`), in the one order -- sorted by relative path,
+    as the copy is read: ``root`` is the folder under the platform the
+    files lie under, ``depth`` the number of folders between it and the
+    file (``None``: any), ``name_glob`` the file name's pattern. The
+    reader of the records, the transcript loop, the journal loop and the
+    meta reader all list their files through this one selector
+    (co-final-product-11-C1-1)."""
+    parts_of_root = tuple(part for part in root.split("/") if part)
+    found = []
+    for rel in sorted(merged):
+        parts = PurePosixPath(rel).parts
+        if parts[:len(parts_of_root)] != parts_of_root:
+            continue
+        rest = parts[len(parts_of_root):]
+        if rest and (depth is None or len(rest) == depth + 1) \
+                and fnmatch.fnmatch(rest[-1], name_glob):
+            found.append(merged[rel])
+    return found
 
 
 def _copy_platform(home: Path, session_id: str, platform: Path) -> None:
@@ -1874,16 +2012,23 @@ def _meta_agent_type(attempt: Attempt, agent_id: str) -> str:
     """The agent's type from the ``agent-<id>.meta.json`` beside the agent's
     transcript, when the run record's progress names none (ORCH-316): an
     empty word when no meta file is there or none names a type. Read from
-    the folder the platform records were read from
-    (co-final-product-11-C1-1): a read-only collection reads no ``platform/``
-    folder into the attempt."""
-    for path in sorted((attempt.platform / "subagents")
-                       .rglob(f"agent-{agent_id}.meta.json")):
-        try:
-            meta = json.loads(path.read_text(encoding="utf-8"))
-        except (OSError, ValueError):
-            return ""
-        return str(meta.get("agentType") or "")
+    the one merged view of the platform files -- the folder the records
+    were read from when no view stands (co-final-product-11-C1-1) -- and
+    through the one quiet parse, the type taken only from an object: a
+    meta file that is a list, or one nested past the interpreter's limit,
+    names no type instead of raising out of the refusals
+    (co-final-product-11-C1-2)."""
+    if attempt.platform_files is not None:
+        paths = _files_matching(attempt.platform_files, root="subagents",
+                                depth=None,
+                                name_glob=f"agent-{agent_id}.meta.json")
+    else:
+        paths = sorted((attempt.platform / "subagents")
+                       .rglob(f"agent-{agent_id}.meta.json"))
+    for path in paths:
+        meta = _json_quiet(path)
+        if isinstance(meta, dict):
+            return str(meta.get("agentType") or "")
     return ""
 
 

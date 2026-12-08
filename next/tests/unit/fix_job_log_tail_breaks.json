@@ -106,8 +106,8 @@
   {
     "id": "JLT-11",
     "file": "next/tests/e2e/probe.py",
-    "old": "        if entry is not None:\n            entry[\"agent_count\"]",
-    "new": "        if entry is None:\n            entry = record[\"attempts\"][-1]\n        if entry is not None:\n            entry[\"agent_count\"]",
+    "old": "            if entry is not None:\n                entry[\"agent_count\"]",
+    "new": "            if entry is None:\n                entry = record[\"attempts\"][-1]\n            if entry is not None:\n                entry[\"agent_count\"]",
     "tests": [
       "tests/unit/test_fix_job_log_tail.py::test_the_agent_count_writes_nothing_when_the_attempt_s_entry_is_gone"
     ],

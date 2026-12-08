@@ -237,6 +237,141 @@ class Driver:
         return self.phase().name
 
     # ------------------------------------------------------------------
+    # The resume's recovery of a session a kill left behind (ORCH-677)
+
+    def recover_killed(self) -> None:
+        """A session killed together with the driver (the launcher's clock, a
+        person's Ctrl-C) stands in no run.json entry and in no turn when
+        its record was not yet written; played as an opening row, the
+        resume typed the row a second time. Before the loop, an attempt
+        folder that holds a ``command.json`` and stands in no turn and in
+        no run.json entry becomes a turn ``recovered`` with ``killed``
+        true and ITS ROW AND PHASE READ FROM THE COMMAND IT TYPED, and a
+        turn the record already recovered (run.py's own read of the
+        entries) takes its row and phase from the command too. The row is
+        read among the opening rows not already done, of the phase being
+        played and the phases after it, and a prompt that names no
+        candidate stays ``recovered`` in the phase being played
+        (co-final-product-269-C1-1). The phase being played is kept, so
+        the opening row reads done for the purpose of not typing it
+        again, while the loop's drive row takes up the run the status
+        names (ORCH-677)."""
+        from tests.e2e import probe as pb
+
+        entries = pb.run_record(self.run_dir).get("attempts") or []
+        entry_ns = {entry.get("n") for entry in entries if isinstance(entry, dict)}
+        seen = {turn.get("attempt") for turn in self.turns
+                if turn.get("attempt") is not None}
+        # The phase being played is the record's last turn that is not a
+        # recovered one: run.py's resume-time recovery stamps its own turn
+        # with the first phase, and a recovered turn's phase names nothing
+        # the record was playing (co-final-product-269-C1-1).
+        playing = ""
+        for turn in reversed(self.turns):
+            if turn.get("row") != "recovered":
+                playing = str(turn.get("phase", ""))
+                break
+        done = self.done_rows()
+        changed = False
+        for turn in self.turns:
+            if turn.get("row") != "recovered" or turn.get("attempt") is None:
+                continue
+            attempt_dir = Path(self.run_dir) / f"attempt-{turn['attempt']}"
+            row_id, phase_name = self._command_row(attempt_dir, playing, done)
+            if row_id:
+                turn["row"], turn["phase"] = row_id, phase_name
+                changed = True
+            elif playing and turn.get("phase") != playing:
+                # no candidate: the turn stays `recovered`, in the phase
+                # that was being played
+                turn["phase"] = playing
+                changed = True
+        for attempt_dir in pb._attempt_dirs(Path(self.run_dir)):
+            n = pb._n_of(attempt_dir)
+            if not (attempt_dir / "command.json").is_file() \
+                    or n in seen or n in entry_ns:
+                continue
+            self.turns.append(self._recovered_turn(attempt_dir, n, playing, done))
+            changed = True
+        if changed:
+            # The record's phase is the last turn's phase, else the first:
+            # the same rule run.py's recovery applies to the record's turns,
+            # applied to the turns the recovery gained.
+            names = [phase.name for phase in self.script.phases]
+            last = str(self.turns[-1].get("phase", ""))
+            if last in names:
+                self.phase_index = names.index(last)
+
+    def _command_row(self, attempt_dir: Path, playing: str, done: set) -> tuple:
+        """The ``(row id, phase name)`` the attempt's own command.json typed:
+        the prompt the session was started with is an opening row's own text
+        word for word -- ``probe._command`` passes the row's text after
+        ``-p`` -- so the WHOLE prompt names the row
+        (co-final-product-269-C1-1: the first word alone read a killed
+        drive session of a later phase as an earlier phase's opening row).
+        Of the rows the prompt names -- taken among the opening rows not
+        already done, of the phase being played and the phases after it --
+        the one nearest the phase being played stands; a prompt no
+        candidate names (a drive row, a decision) names no row, and the
+        phase being played stands."""
+        from tests.e2e import probe as pb
+
+        parsed = pb._json_quiet(Path(attempt_dir) / "command.json")
+        argv = parsed.get("argv") if isinstance(parsed, dict) else None
+        prompt = ""
+        if isinstance(argv, list):
+            for index, word in enumerate(argv):
+                if word == "-p" and index + 1 < len(argv):
+                    prompt = str(argv[index + 1])
+                    break
+        if not prompt.strip():
+            return "", playing
+        names = [phase.name for phase in self.script.phases]
+        start = names.index(playing) if playing in names else 0
+        for phase in self.script.phases[start:]:
+            for row in phase.open:
+                if row.act in ("session", "reply") \
+                        and row.id not in done \
+                        and row.text == prompt:
+                    return row.id, phase.name
+        return "", playing
+
+    def _recovered_turn(self, attempt_dir: Path, n: int, playing: str,
+                        done: set) -> dict:
+        """The turn of an attempt the record lacks: ``killed``, its row and
+        phase read from the command it typed, its figures the zeros of a
+        session that answered nothing the record could read."""
+        from tests.e2e import probe as pb
+
+        row_id, phase_name = self._command_row(attempt_dir, playing, done)
+        if not row_id:
+            row_id, phase_name = "recovered", (playing or self.phase().name)
+        return {
+            "n": len(self.turns) + 1,
+            "phase": phase_name,
+            "row": row_id,
+            "act": "session",
+            "prompt": "(the session the last run left)",
+            "into": "",
+            "session_id": pb._session_id_of(attempt_dir, None),
+            "attempt": n,
+            "tools": "",
+            "workflow": "",
+            "decision": None,
+            "exit_code": None,
+            "killed": True,
+            "seconds": 0.0,
+            "cost_usd": 0.0,
+            "agent_starts": 0,
+            "denials": 0,
+            "refused_steps": 0,
+            "runs": [],
+            "origin": {},
+            "expect": "",
+            "snapshot": self.snapshots,
+        }
+
+    # ------------------------------------------------------------------
     # Snapshots
 
     def snapshot(self) -> dict:
@@ -344,8 +479,51 @@ class Driver:
             self._terminal_turn(row.text, row_id=row.id)
         elif row.act == "commit":
             self._commit_turn(row.text, row_id=row.id)
+        elif row.act == "edit":
+            self._edit_turn(row.text, row_id=row.id, times=row.times)
         else:  # pragma: no cover - the loader refuses an unknown act
             raise Stop("terminal", f"row {row.id}: unknown act {row.act!r}")
+
+    def _edit_turn(self, text: str, *, row_id: str, times: int | None = None) -> dict:
+        """An ``edit`` row (ORCH-632, row 61's answer (a)): the person's own
+        hand at the hub's ``.factory/factory.toml`` -- one exact text
+        replaced by another, every occurrence, ``times`` saying how many
+        the row expects. The old text not standing as many times as the
+        row says, a path that leaves the project and a file the act does
+        not reach are a stop ``terminal``; the edit is recorded as the
+        person's own, with no attempt."""
+        from tests.e2e.proofs.script import parse_edit
+
+        parsed = parse_edit(text, f"the edit row {row_id}")
+        target = self.project / parsed["path"]
+        try:
+            inside = target.resolve().relative_to(Path(self.project).resolve())
+        except ValueError as exc:
+            raise Stop("terminal",
+                       f"the edit row {row_id} leaves the project: "
+                       f"{parsed['path']}") from exc
+        if str(inside.as_posix()) != parsed["path"]:
+            raise Stop("terminal",
+                       f"the edit row {row_id} reaches {parsed['path']}, "
+                       f"not the project's {inside.as_posix()}")
+        try:
+            body = target.read_text(encoding="utf-8")
+        except (OSError, ValueError) as exc:
+            raise Stop("terminal",
+                       f"the edit row {row_id} cannot read {parsed['path']}: "
+                       f"{exc}") from exc
+        stood = body.count(parsed["old"])
+        if stood == 0 or (times is not None and stood != times):
+            raise Stop("terminal",
+                       f"the edit row {row_id}: {parsed['old']!r} stands "
+                       f"{stood} time(s) in {parsed['path']}, the row says "
+                       f"{times if times is not None else 'one or more'}")
+        turn = self._turn_from(row_id=row_id, act="edit", prompt=text, into="",
+                              workflow="", decision=None, attempt=None, tools="")
+        target.write_text(body.replace(parsed["old"], parsed["new"]),
+                          encoding="utf-8")
+        turn["exit_code"] = 0
+        return turn
 
     def play_decide(self, decision: dict, phase) -> None:
         """Row 4: the answer typed into the driving session, with
@@ -738,7 +916,10 @@ class Driver:
 
 def play(d: Driver) -> tuple[str, Stop | None]:
     """Play the script. Returns ``(state, stop)``: ``("done", None)`` or
-    ``("stopped", Stop)``. The exit code and the checks are the caller's."""
+    ``("stopped", Stop)``. The exit code and the checks are the caller's.
+    A session the last call's kill left behind is recovered first, so the
+    phase's opening row is never typed a second time (ORCH-677)."""
+    d.recover_killed()
     try:
         return _play(d)
     except Stop as stop:

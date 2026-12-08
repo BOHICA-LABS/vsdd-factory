@@ -53,7 +53,7 @@
  {
   "id": "probe-readonly-collect-copies",
   "file": "next/tests/e2e/probe.py",
-  "old": "                sources = folders",
+  "old": "                merged = _platform_view(folders)",
   "new": "                shutil.copytree(folders[0], platform, dirs_exist_ok=True)",
   "tests": [
    "tests/unit/test_e2e_probe.py::test_collect_without_copy_reads_the_session_folder_in_place"
@@ -103,12 +103,54 @@
  {
   "id": "probe-meta-agent-type-directory-back",
   "file": "next/tests/e2e/probe.py",
-  "old": "    for path in sorted((attempt.platform / \"subagents\")\n                       .rglob(f\"agent-{agent_id}.meta.json\")):",
-  "new": "    for path in sorted((attempt.directory / \"platform\" / \"subagents\")\n                       .rglob(f\"agent-{agent_id}.meta.json\")):",
+  "old": "    if attempt.platform_files is not None:\n        paths = _files_matching(attempt.platform_files, root=\"subagents\",\n                                depth=None,\n                                name_glob=f\"agent-{agent_id}.meta.json\")",
+  "new": "    if attempt.platform_files is not None:\n        paths = sorted((attempt.directory / \"platform\" / \"subagents\")\n                       .rglob(f\"agent-{agent_id}.meta.json\"))",
   "tests": [
    "tests/unit/test_e2e_probe.py::test_collect_without_copy_reads_the_same_records_as_the_copy"
   ],
   "why": "the agent's type is read from the run directory's platform/ again, a folder the read-only collection never makes, where the records were read from the session folder (co-final-product-11-C1-1)"
+ },
+ {
+  "id": "probe-platform-view-first-wins",
+  "file": "next/tests/e2e/probe.py",
+  "old": "                view[path.relative_to(folder).as_posix()] = path",
+  "new": "                view.setdefault(path.relative_to(folder).as_posix(), path)",
+  "tests": [
+   "tests/unit/test_e2e_probe.py::test_collect_without_copy_reads_the_same_records_as_the_copy"
+  ],
+  "why": "the merged view lets the first folder win at the same relative path, where the copy's overlay lets the later one win: the read-only collection reads other records than the copying one (co-final-product-11-C1-1)"
+ },
+ {
+  "id": "collect-attempt-entry-loud-back",
+  "file": "next/tests/e2e/probe.py",
+  "old": "    entry = _attempt_entry(run_dir, attempt_dir, entries)",
+  "new": "    entry = _attempt_entry(run_dir, attempt_dir,\n                           _attempt_entries(_run_record(run_dir)))",
+  "tests": [
+   "tests/unit/test_e2e_probe.py::test_collect_returns_on_an_unparsable_run_json",
+   "tests/unit/test_e2e_probe.py::test_collect_returns_on_a_too_deep_run_json"
+  ],
+  "why": "the attempt's entry is read loudly again: a run.json that does not parse raises out of collect whenever the run holds an attempt folder (co-final-product-11-C1-2)"
+ },
+ {
+  "id": "probe-meta-agent-type-loud-back",
+  "file": "next/tests/e2e/probe.py",
+  "old": "        meta = _json_quiet(path)\n        if isinstance(meta, dict):\n            return str(meta.get(\"agentType\") or \"\")",
+  "new": "        meta = json.loads(path.read_text(encoding=\"utf-8\"))\n        return str(meta.get(\"agentType\") or \"\")",
+  "tests": [
+   "tests/unit/test_e2e_probe.py::test_collect_returns_on_a_meta_file_that_is_no_object",
+   "tests/unit/test_e2e_probe.py::test_collect_returns_on_a_too_deep_meta_file"
+  ],
+  "why": "the meta file is parsed loudly and its agentType taken unchecked again: a meta file that is no object, or one nested too deep, raises AttributeError or RecursionError out of the refusals (co-final-product-11-C1-2)"
+ },
+ {
+  "id": "probe-transcript-keeps-non-objects-back",
+  "file": "next/tests/e2e/probe.py",
+  "old": "        parsed = _json_text_quiet(line)\n        if isinstance(parsed, dict):",
+  "new": "        parsed = _json_text_quiet(line)\n        if parsed is not None:",
+  "tests": [
+   "tests/unit/test_e2e_probe.py::test_collect_returns_on_a_transcript_line_that_is_no_object"
+  ],
+  "why": "the transcript keeps a line that is no object again, and refused_step_refusals raises AttributeError on record.get (co-final-product-11-C1-2)"
  },
  {
   "id": "collect-run-json-quiet-back",

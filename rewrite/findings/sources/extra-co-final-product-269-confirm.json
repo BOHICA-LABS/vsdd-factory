@@ -1,0 +1,52 @@
+[
+ {
+  "id": "co-final-product-269-C1-1",
+  "origin": "co-final-product-269, confirmation",
+  "severity": "major",
+  "where": "next/tests/e2e/proofs/driver.py",
+  "problem": "Caused by the fix of ORCH-677 part (2). Driver.recover_killed -> _command_row names a killed attempt's row by the FIRST WORD of its prompt. It looks among the opening rows of every phase, including rows already done, and when the phase being played holds no match it takes the first match of any phase. On the shipped scripts this picks the wrong row. MEASURED by a play of recover_killed on the shipped scripts in a scratch clone of the mark 0ace3a36 (folders and dictionaries only, no session, no signal). (a) green.toml: the build phase's opening row drive-open types '/vsdd-factory:drive', which is also each phase's own drive prompt. Take a drive session of phase feature that a kill ended. Two ways were played: with no entry and no turn, and on the ordinary path after part (1), where run.py's _recover has made the turn `recovered` in phase feature. Both times the turn is rewritten as row drive-open of phase build, and the driver's phase moves back to build (turns after: ... ('feature','feature'), ('build','drive-open'); phase now build). On the base the turn stayed `recovered` in feature. The loop then judges build's goal while the feature cycle is still open, and drives and decides under phase build. green_checks.py::_check_sessions refuses that ('a row drive stands in the phase feature alone', 'the build phase holds exactly one /vsdd-factory:drive prompt'), and so does three_decisions. (b) brown-ingest.toml: the feature row and the bugfix row both begin '/vsdd-factory:feature'. (c) brown-bare.toml: the bugfix row and the second row both begin the same way. When the later phase's opening row is killed with no entry and no turn, and the record's last turn is in the earlier phase, the attempt is recovered as the earlier phase's row, which is already done (('feature','feature') again; ('bugfix','bugfix') again). The killed row stays undone, so the resume advances and types it a second time. That is ORCH-677's own failure. The round's recovery tests use a script whose first words do not collide, so none of this is tested.",
+  "proposed_resolution": "In next/tests/e2e/proofs/driver.py::Driver._command_row and recover_killed: compare the WHOLE prompt with the row's text; probe._command puts the row's text after -p word for word. Take as candidates only the opening rows not in done_rows(), of the phase being played and of the phases after it. Read the phase being played from the record's last turn that is not `recovered`: run.py's resume-time _recover stamps its turn with phase_index 0. A prompt that names no candidate stays `recovered`, with the phase being played and no change of driver.phase_index. Tests in next/tests/unit/test_co_final_product_269_round.py, on the shipped scripts loaded from tests/e2e/proofs/scripts: (1) green.toml, a killed '/vsdd-factory:drive' attempt after the feature row, both folder-only and as a `recovered` turn backed by a run.json entry, stays `recovered` in phase feature and driver.phase() is feature. (2) brown-ingest.toml, a killed bugfix prompt with the last turn in phase feature becomes the row bugfix of phase bugfix, and next_open_row() is None there. (3) brown-bare.toml, the same for second. Break rows in next/tests/unit/co_final_product_269_breaks.json: the first-word comparison put back; the done filter dropped.",
+  "packages": ["E4"],
+  "on_slice_path": true
+ },
+ {
+  "id": "co-final-product-269-C1-2",
+  "origin": "co-final-product-269, confirmation",
+  "severity": "major",
+  "where": "next/tests/e2e/proofs/scripts/brown-hub.toml",
+  "problem": "Caused by the fix of ORCH-632. The new members-delivery row moves brown-hub.toml's sha256 from 29d27bfbc8218514d03687845677a734e9023cea5dcb450c79d25475954d18f7 (the base da156b3c) to fcf6fad20c8c292871e331f77374128c064921cd69a364b9ea4d1fe6da09bc74 (the mark 0ace3a36). The brown judge pins the old value: next/tests/e2e/proofs/brown_checks.py SCRIPT_DIGESTS['brown-hub'] still holds 29d27bfb..., and its own comment says 'the round that changes a script moves this table'. The judge's check `record` compares the record's script digest with that entry ('the record names the script ... not the tree's own script of brown-hub'), so every record of run 4 played from the tree's script now fails that check. The tie test is red on this tree: tests/cross/test_proof_drivers__proof_brown.py::test_the_scripts_are_the_ones_the_table_seals FAILED when run through the queue (AssertionError {'brown-hub': ('fcf6fad2...', '29d27bfb...')}; the early-cut branch fails because brown-bare.toml holds 'label(0'). tests/unit/test_proof_brown_checks.py::test_script_digests_are_the_rulings pins the table itself: it passes now and has to move with the table. Neither file is on the round's lines, and the fixer's account names neither.",
+  "proposed_resolution": "The orchestrating session amends the digest table of ruling (J2) and gives the next pass the lines 'hunk next/tests/e2e/proofs/brown_checks.py' and 'hunk next/tests/unit/test_proof_brown_checks.py' (proof-brown's files). SCRIPT_DIGESTS['brown-hub'] and the pin in test_script_digests_are_the_rulings move to the sha256 of brown-hub.toml as that pass leaves it (fcf6fad20c8c292871e331f77374128c064921cd69a364b9ea4d1fe6da09bc74 if the file stays as at the mark). Check: tests/cross/test_proof_drivers__proof_brown.py::test_the_scripts_are_the_ones_the_table_seals and tests/unit/test_proof_brown_checks.py pass; both go into the pass's pytest line. Until the table moves, the change to brown-hub.toml cannot land green.",
+  "packages": ["E4"],
+  "on_slice_path": true
+ },
+ {
+  "id": "co-final-product-269-C1-3",
+  "origin": "co-final-product-269, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/test_e2e_probe.py",
+  "problem": "Caused by the fix of ORCH-677. test_two_sigterms_leave_the_record_safe is a test of this round, and its finally ends the stand-in through _kill_group_of(run.dir / 'attempt-1' / 'pid'). That makes a real os.killpg(pid, 0) and os.killpg(pid, SIGKILL) with an id read from a file, after run_attempt has already reaped the session. The round's rule forbids this: no test of this round makes a real os.kill or os.killpg call with an id read from a record or a file, and a real process is the test's own child, ended through its own handle.",
+  "proposed_resolution": "In that test, keep the Popen instance that WatchedPopen makes (append self in __init__) and end it in the finally through its own handle: if handle.poll() is None, handle.kill() and handle.wait(timeout=30). Drop the _kill_group_of call from this test. The landed SIGINT test's own call is not this round's to change.",
+  "packages": ["E1"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-269-C1-4",
+  "origin": "co-final-product-269, confirmation",
+  "severity": "major",
+  "where": "next/tests/e2e/probe.py",
+  "problem": "Caused by the fixes of ORCH-677 and ORCH-632: guards the fix added with no test that fails for them. Breaks made in a scratch clone of the mark, run through the queue. (1) probe.py::run_attempt, the tail's finally that puts the caller's SIGTERM handler back (lines 376-377). Break `finally: pass`: tests/unit/test_e2e_probe.py and tests/unit/test_co_final_product_269_round.py whole stay green (72 passed). A driver would then keep _hold_interrupt and ignore every later SIGTERM. (2) driver.py::_edit_turn's two containment refusals (target.resolve().relative_to(project), and inside != the row's path) and its cannot-read stop. Break `inside = Path(parsed[\"path\"])`: the round's file and test_pj_hub_members_deliver_locally stay green (8 passed). Neither is on the path of ordinary use: a proof's hub never holds a symlinked factory.toml.",
+  "proposed_resolution": "(1) In tests/unit/test_e2e_probe.py::test_two_sigterms_leave_the_record_safe (and in its SIGINT twin of ORCH-677), assert after the raise that signal.getsignal(signal.SIGTERM) is the handler the test had before run_attempt. (2) In tests/unit/test_co_final_product_269_round.py, three tests: .factory/factory.toml a symlink to a file outside the project gives Stop terminal 'leaves the project'; a symlink to another file inside the project gives Stop terminal 'reaches ... not the project's ...'; an unreadable file gives Stop terminal 'cannot read'. A break row for each in next/tests/unit/co_final_product_269_breaks.json.",
+  "packages": ["E1", "E4"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-269-C1-5",
+  "origin": "co-final-product-269, confirmation",
+  "severity": "minor",
+  "where": "next/tests/e2e/probe.py",
+  "problem": "Caused by the fixes of co-final-product-11-C1-1 and -C1-2. (1) probe.py::_attempt_entry's fall-back for entries None is dead code, because both callers pass entries. Break: the fall-back back to the loud _run_record; test_e2e_probe.py whole stays green (65 passed). (2) Replacing the chosen-case test with the five-layout differential deleted `assert readonly.last.platform == alpha`, and nothing guards the read-only Attempt.platform now. Break: drop `attempt.platform_dir = platform`; test_e2e_probe.py and test_e2e_smoke_runner.py stay green (104 passed). (3) The outcome file says the two re-anchored rows of co_final_product_11_breaks.json kept 'ids, whys and tests'. In fact probe-readonly-collect-copies gained a test, and probe-meta-agent-type-directory-back changed its why and its tests. The ruling lets only old and new move. Measured: the original test of probe-readonly-collect-copies still holds its break on its own.",
+  "proposed_resolution": "(1) Make _attempt_entry's entries a required parameter and drop the fall-back, or add a test that calls it with no entries on an unparsable run.json. (2) In test_collect_without_copy_reads_the_same_records_as_the_copy's disjoint layout, assert again that readonly.last.platform is the alpha session folder (tmp_path / layout / 'claude-home' / 'projects' / 'alpha' / 'sess-ro'), with a break row that drops attempt.platform_dir = platform. (3) Put the why and tests of the two re-anchored rows back as they stood (only old and new move), or record the widening in the outcome file.",
+  "packages": ["E1"],
+  "on_slice_path": false
+ }
+]

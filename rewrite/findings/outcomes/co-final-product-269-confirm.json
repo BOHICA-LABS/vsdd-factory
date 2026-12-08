@@ -1,0 +1,8 @@
+[
+ {
+  "id": "ORCH-677",
+  "outcome": "not-fixed",
+  "what_was_done": "Part (1) holds for SIGTERM alone. probe.py::run_attempt installs _hold_interrupt for SIGTERM only (line 322) and puts the caller's SIGTERM handler back at line 377; SIGINT keeps Python's default handler the whole time. So a second SIGINT still raises KeyboardInterrupt in the middle of writing the record. The problem text names that case itself: 'A person's Ctrl-C at a terminal under `uv run` delivers SIGINT the same two ways'. MEASURED in a scratch clone of the mark 0ace3a36, through the queue, using the seams of test_two_sigterms_leave_the_record_safe (first signal through the watched wait loop, second from _session_result_from). SIGINT then SIGINT: KeyboardInterrupt raised, run.json attempts [], no attempt-1/result.json, so the record is lost exactly as on the base. SIGINT then SIGTERM: the entry and result.json are both written. Part (2) is reopened as co-final-product-269-C1-1: the recovery picks the wrong row on three of the five shipped scripts. One sentence of the outcome is false: 'the agent_count and origin rewrites included'. The caller's handler is put back at line 377, before the agent_count rewrite (lines 383-389) and the origin write (lines 400-404).",
+  "where": "next/tests/e2e/probe.py"
+ }
+]

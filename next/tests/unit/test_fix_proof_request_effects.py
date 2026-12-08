@@ -110,6 +110,10 @@ BASE_ROWS = [
     ("brown-hub", "members", "reply", "Yes: api and web."),
     ("brown-hub", "extended", "reply", "extended"),
     ("brown-hub", "offers", "reply", "No to each of the four offers."),
+    # the one row added since: the person's edit of the members' entries
+    # (ORCH-632, row 61's answer (a); round co-final-product-269)
+    ("brown-hub", "members-delivery", "edit",
+     '.factory/factory.toml: mode = "pr" => mode = "local"'),
     ("brown-hub", "delivery", "terminal", "vsdd config set delivery.mode local"),
     ("brown-hub", "feature", "session", "/vsdd-factory:feature Add the median to the summary and show it in the report intent=feature"),
     ("brown-import", "import", "terminal", "vsdd import --auto-allow extended"),

@@ -1302,6 +1302,275 @@ def test_sigint_kills_and_records(template, tmp_path, monkeypatch):
     assert entry["cost_usd"] == pytest.approx(6.0)  # a killed attempt pays the cap
 
 
+def test_two_sigterms_leave_the_record_safe(template, tmp_path, monkeypatch):
+    """ORCH-677: the launcher's `timeout` signals the child and then its own
+    process group, and `uv run` hands a signal on, so the driver's Python
+    receives SIGTERM twice, the second while the attempt's record is being
+    written. From the first interrupt the handler holds a further signal:
+    the killed attempt's result.json and its run.json entry stand when the
+    interrupt is finally raised -- the base ended the driver with no entry
+    and no turn, where a resume typed the phase's opening row again. The
+    first signal is delivered through the wait loop's own observation (as
+    the SIGINT test does); the second, a few milliseconds later, is
+    delivered from a seam only the record's writing reaches, so it cannot
+    land past the handler's restoration."""
+    import tests.e2e.probe as pb
+    from tests.e2e.probe import run_attempt
+
+    run = Run(tmp_path, template)
+    ready = tmp_path / "fake-ready-term"
+    run.plan.update(
+        {
+            "result": BASE_RESULT,
+            "sleep": "600",
+            "record_id": "wf_term",
+            "ready_file": str(ready),
+        }
+    )
+
+    waited = threading.Event()
+    #: The stand-in session's own handles (co-final-product-269-C1-3): the
+    #: fake is ended through its handle, never by a kill of an id read from
+    #: the attempt's pid file.
+    made: list[subprocess.Popen] = []
+
+    class WatchedPopen(subprocess.Popen):
+        """The wait loop made observable: poll() stands in for the loop, so
+        an event set here proves the main thread is inside run_attempt's
+        try, where the interrupt must land."""
+
+        def __init__(self, *args, **kwargs):
+            super().__init__(*args, **kwargs)
+            made.append(self)
+
+        def poll(self):
+            code = super().poll()
+            try:
+                pid_file = run.dir / "attempt-1" / "pid"
+                if pid_file.read_text(encoding="utf-8") == str(self.pid):
+                    waited.set()
+            except OSError:
+                pass
+            return code
+
+    monkeypatch.setattr(subprocess, "Popen", WatchedPopen)
+
+    def interrupt() -> None:
+        if not waited.wait(60.0):
+            return
+        deadline = time.monotonic() + 60.0
+        while not ready.is_file():
+            if time.monotonic() >= deadline:
+                return
+            time.sleep(0.05)
+        os.kill(os.getpid(), signal.SIGTERM)
+
+    # The second signal, from the seam the record's own writing passes:
+    # inside run_attempt's tail, where the holding handler stands.
+    original_reader = pb._session_result_from
+
+    def second_signal_then_read(path):
+        time.sleep(0.005)
+        os.kill(os.getpid(), signal.SIGTERM)
+        return original_reader(path)
+
+    monkeypatch.setattr(pb, "_session_result_from", second_signal_then_read)
+
+    term_before = signal.getsignal(signal.SIGTERM)
+    timer = threading.Thread(target=interrupt)
+    timer.start()
+    raised = False
+    try:
+        run_attempt(PROBE, run.dir, run.options())
+    except KeyboardInterrupt:
+        raised = True
+    finally:
+        timer.join()
+        # The stand-in is ended through its own handle (the round's rule: no
+        # real kill with an id read from a file); run_attempt's own paths
+        # reaped it already.
+        for handle in made:
+            if handle.poll() is None:
+                handle.kill()
+                handle.wait(timeout=30)
+    assert raised, "the interrupt was never raised once the record was safe"
+    # ORCH-677: the caller's SIGTERM handler stands again once the record is
+    # safe -- the holding one is not left installed past the attempt.
+    assert signal.getsignal(signal.SIGTERM) == term_before
+    assert ready.is_file(), "the fake session never reached its wait"
+    record = json.loads((run.dir / "run.json").read_text())
+    entry = record["attempts"][-1]
+    assert entry["killed"] is True
+    assert entry["exit_code"] == -15  # the group the interrupt terminated
+    assert (run.dir / "attempt-1" / "result.json").is_file()
+
+
+def _two_signals_leave_the_record_safe(template, tmp_path, monkeypatch,
+                                       first: int, second: int, mark: str) -> None:
+    """The body of the SIGINT twins of test_two_sigterms_leave_the_record_safe
+    (ORCH-677): the first signal is delivered through the wait loop's own
+    observation, the second from a seam only the record's writing reaches;
+    the killed attempt's entry and result.json stand, and the caller's
+    handlers are the test's own once the interrupt is raised."""
+    import tests.e2e.probe as pb
+    from tests.e2e.probe import run_attempt
+
+    run = Run(tmp_path, template)
+    ready = tmp_path / f"fake-ready-{mark}"
+    run.plan.update(
+        {
+            "result": BASE_RESULT,
+            "sleep": "600",
+            "record_id": f"wf_{mark}",
+            "ready_file": str(ready),
+        }
+    )
+
+    waited = threading.Event()
+    made: list[subprocess.Popen] = []
+
+    class WatchedPopen(subprocess.Popen):
+        """The wait loop made observable, the handle kept (C1-3)."""
+
+        def __init__(self, *args, **kwargs):
+            super().__init__(*args, **kwargs)
+            made.append(self)
+
+        def poll(self):
+            code = super().poll()
+            try:
+                pid_file = run.dir / "attempt-1" / "pid"
+                if pid_file.read_text(encoding="utf-8") == str(self.pid):
+                    waited.set()
+            except OSError:
+                pass
+            return code
+
+    monkeypatch.setattr(subprocess, "Popen", WatchedPopen)
+
+    def interrupt() -> None:
+        if not waited.wait(60.0):
+            return
+        deadline = time.monotonic() + 60.0
+        while not ready.is_file():
+            if time.monotonic() >= deadline:
+                return
+            time.sleep(0.05)
+        os.kill(os.getpid(), first)
+
+    # The second signal, from the seam the record's own writing passes:
+    # inside run_attempt's tail, where the holding handlers stand.
+    original_reader = pb._session_result_from
+
+    def second_signal_then_read(path):
+        time.sleep(0.005)
+        os.kill(os.getpid(), second)
+        return original_reader(path)
+
+    monkeypatch.setattr(pb, "_session_result_from", second_signal_then_read)
+
+    # The test's own SIGINT handler and the SIGTERM handler found standing
+    # (a suite started in the background inherits SIGINT as ignored and
+    # Python installs no handler for a signal that starts ignored), that
+    # "the caller's handlers stand again" has a name to compare with.
+    int_prior = signal.getsignal(signal.SIGINT)
+    signal.signal(signal.SIGINT, signal.default_int_handler)
+    term_before = signal.getsignal(signal.SIGTERM)
+    timer = threading.Thread(target=interrupt)
+    timer.start()
+    raised = False
+    restored: tuple = ()
+    try:
+        run_attempt(PROBE, run.dir, run.options())
+    except KeyboardInterrupt:
+        raised = True
+    finally:
+        timer.join()
+        for handle in made:
+            if handle.poll() is None:
+                handle.kill()
+                handle.wait(timeout=30)
+        restored = (signal.getsignal(signal.SIGINT), signal.getsignal(signal.SIGTERM))
+        signal.signal(signal.SIGINT, int_prior)
+    assert raised, "the interrupt was never raised once the record was safe"
+    # The caller's handlers stand again: the holding ones are not left
+    # installed past the attempt (ORCH-677).
+    assert restored == (signal.default_int_handler, term_before), restored
+    assert ready.is_file(), "the fake session never reached its wait"
+    record = json.loads((run.dir / "run.json").read_text())
+    entry = record["attempts"][-1]
+    assert entry["killed"] is True
+    assert (run.dir / "attempt-1" / "result.json").is_file()
+
+
+def test_two_sigints_leave_the_record_safe(template, tmp_path, monkeypatch):
+    """ORCH-677, the SIGINT pair: a person's Ctrl-C under `uv run` is
+    delivered twice; the second SIGINT, landing while the record is being
+    written, is held till the record is safe -- the killed attempt's entry
+    and result.json stand when the interrupt is raised, and the caller's
+    handlers stand again."""
+    _two_signals_leave_the_record_safe(template, tmp_path, monkeypatch,
+                                       signal.SIGINT, signal.SIGINT, "sigint")
+
+
+def test_sigint_then_sigterm_leaves_the_record_safe(template, tmp_path,
+                                                    monkeypatch):
+    """ORCH-677, the mixed pair: a first SIGINT from the wait loop, a
+    second SIGTERM from the record's writing -- both are held past the
+    first, the record stands, and the caller's handlers stand again."""
+    _two_signals_leave_the_record_safe(template, tmp_path, monkeypatch,
+                                       signal.SIGINT, signal.SIGTERM, "mixed")
+
+
+@pytest.mark.parametrize("window", ["before-the-try", "in-the-finally"])
+def test_an_interrupt_outside_the_try_puts_the_handlers_back(
+        template, tmp_path, monkeypatch, window):
+    """co-final-product-269-C2-1: a SIGTERM between run_attempt's installs
+    and its try (no session yet), or inside the wait's own finally (the
+    session ended by itself), leaves it past the tail that restores the
+    handlers; the caller's stand again all the same. The signal is raised
+    in this process, from a seam on the one call each window passes."""
+    import tests.e2e.probe as pb
+    from tests.e2e.probe import run_attempt
+
+    run = Run(tmp_path, template)
+    run.plan.update({"result": BASE_RESULT, "record_id": "wf_window"})
+    real_get, real_set = signal.getsignal, signal.signal
+    fired: list[str] = []
+
+    def armed() -> bool:
+        return not fired and real_get(signal.SIGTERM) is pb._raise_interrupt
+
+    def get_seam(signum):
+        if window == "before-the-try" and signum == signal.SIGINT and armed():
+            fired.append(window)
+            signal.raise_signal(signal.SIGTERM)
+        return real_get(signum)
+
+    def set_seam(signum, handler):
+        if (window == "in-the-finally" and signum == signal.SIGTERM and armed()
+                and handler not in (pb._raise_interrupt, pb._hold_interrupt)):
+            fired.append(window)
+            signal.raise_signal(signal.SIGTERM)
+        return real_set(signum, handler)
+
+    int_prior = real_get(signal.SIGINT)
+    real_set(signal.SIGINT, signal.default_int_handler)
+    term_before = real_get(signal.SIGTERM)
+    monkeypatch.setattr(signal, "getsignal", get_seam)
+    monkeypatch.setattr(signal, "signal", set_seam)
+    try:
+        with pytest.raises(KeyboardInterrupt):
+            run_attempt(PROBE, run.dir, run.options())
+    finally:
+        restored = (real_get(signal.SIGINT), real_get(signal.SIGTERM))
+        real_set(signal.SIGTERM, term_before)
+        real_set(signal.SIGINT, int_prior)
+    assert fired == [window], "the seam never fired: the installs moved"
+    assert restored == (signal.default_int_handler, term_before), restored
+    assert (run.dir / "attempt-1" / "pid").exists() == (window == "in-the-finally")
+
+
 def test_refuses_to_start(template, tmp_path):
     """Each row of 3.4 refuses to start with its message, exit 2; the
     sandbox rows say the word `sandbox` (S6R-first-run-18: rows 6 to 8 and
@@ -2082,23 +2351,43 @@ def _seed_with_command_json(tmp_path, monkeypatch, command_body: str,
 
 def test_collect_returns_on_an_unparsable_run_json(tmp_path):
     """co-final-product-11-C1-2, case 1: a run.json that does not parse
-    reads as the empty record -- collect returns, no attempts."""
+    reads as the empty record -- collect returns, and the attempt folder
+    the run holds is still collected, its entry read quietly: exit_code
+    None, no entry of run.json answering it."""
     run_dir = tmp_path / "run"
-    run_dir.mkdir()
+    attempt = run_dir / "attempt-1"
+    attempt.mkdir(parents=True)
     (run_dir / "run.json").write_text('{"attempts": [', encoding="utf-8")
+    (attempt / "command.json").write_text(json.dumps({
+        "argv": [], "cwd": str(tmp_path), "claude_home": str(tmp_path / "home"),
+        "removed_env": [],
+    }), encoding="utf-8")
+    (attempt / "result.json").write_text(json.dumps({"num_turns": 1}),
+                                         encoding="utf-8")
     evidence = collect(run_dir)
-    assert evidence.attempts == [], evidence
+    assert len(evidence.attempts) == 1, evidence
+    assert evidence.last.exit_code is None
 
 
 def test_collect_returns_on_a_too_deep_run_json(tmp_path):
     """co-final-product-11-C1-2, case 2: a run.json nested 200000 arrays
-    deep parses past any recursion limit -- collect returns, no attempts."""
+    deep parses past any recursion limit -- collect returns, and the
+    attempt folder the run holds is still collected, its entry read
+    quietly: exit_code None, no entry of run.json answering it."""
     run_dir = tmp_path / "run"
-    run_dir.mkdir()
+    attempt = run_dir / "attempt-1"
+    attempt.mkdir(parents=True)
     (run_dir / "run.json").write_text("[" * 200000 + "]" * 200000,
                                       encoding="utf-8")
+    (attempt / "command.json").write_text(json.dumps({
+        "argv": [], "cwd": str(tmp_path), "claude_home": str(tmp_path / "home"),
+        "removed_env": [],
+    }), encoding="utf-8")
+    (attempt / "result.json").write_text(json.dumps({"num_turns": 1}),
+                                         encoding="utf-8")
     evidence = collect(run_dir)
-    assert evidence.attempts == [], evidence
+    assert len(evidence.attempts) == 1, evidence
+    assert evidence.last.exit_code is None
 
 
 def test_collect_returns_on_a_command_json_that_is_no_object(tmp_path, monkeypatch):
@@ -2211,40 +2500,143 @@ def test_collect_returns_on_a_too_deep_transcript_line(tmp_path, monkeypatch):
     assert [one["type"] for one in lines] == ["assistant", "user"], lines
 
 
-def test_collect_without_copy_reads_the_same_records_as_the_copy(
-        tmp_path, monkeypatch):
-    """co-final-product-11-C1-1: the read-only collection reads what the
-    copying one reads -- the same records, transcripts and refusal agents,
-    with the agent's type from the meta file beside its transcript -- over
-    a session id that names a folder under two projects, and writes nothing
-    into the run directory."""
-    from tests.e2e.probe import collect as collect_probe
+def test_collect_returns_on_a_meta_file_that_is_no_object(tmp_path, monkeypatch):
+    """co-final-product-11-C1-2: a meta file that parses to a JSON array
+    names no agent type -- the refusal's agent reads '?', and collect and
+    refused_step_refusals raise nothing."""
     from tests.e2e.probe import refused_step_refusals
 
+    home = tmp_path / "claude-home"
+    folder = home / "projects" / "slug" / "sess-meta"
+    (folder / "subagents").mkdir(parents=True)
+    _refused_tool_transcript(folder / "subagents" / "agent-A.jsonl")
+    (folder / "subagents" / "agent-A.meta.json").write_text(
+        '["x"]', encoding="utf-8")
+    run_dir = _seed_with_command_json(
+        tmp_path, monkeypatch, json.dumps({"claude_home": str(home)}),
+        result_body=json.dumps({"session_id": "sess-meta", "num_turns": 1}))
+    evidence = collect(run_dir)
+    agents = [one["agent"] for one in refused_step_refusals(evidence.last)]
+    assert agents == ["?"], agents
+
+
+def test_collect_returns_on_a_too_deep_meta_file(tmp_path, monkeypatch):
+    """co-final-product-11-C1-2: a meta file nested 200000 arrays deep
+    parses past any recursion limit -- it names no agent type, the
+    refusal's agent reads '?', and collect and refused_step_refusals
+    raise nothing."""
+    from tests.e2e.probe import refused_step_refusals
+
+    home = tmp_path / "claude-home"
+    folder = home / "projects" / "slug" / "sess-meta-deep"
+    (folder / "subagents").mkdir(parents=True)
+    _refused_tool_transcript(folder / "subagents" / "agent-A.jsonl")
+    (folder / "subagents" / "agent-A.meta.json").write_text(
+        "[" * 200000 + "]" * 200000, encoding="utf-8")
+    run_dir = _seed_with_command_json(
+        tmp_path, monkeypatch, json.dumps({"claude_home": str(home)}),
+        result_body=json.dumps({"session_id": "sess-meta-deep", "num_turns": 1}))
+    evidence = collect(run_dir)
+    agents = [one["agent"] for one in refused_step_refusals(evidence.last)]
+    assert agents == ["?"], agents
+
+
+def test_collect_returns_on_a_transcript_line_that_is_no_object(
+        tmp_path, monkeypatch):
+    """co-final-product-11-C1-2: a transcript line that parses to a JSON
+    array is no record -- the kept lines are the objects around it, the
+    refusal is read from them, and collect and refused_step_refusals
+    raise nothing."""
+    from tests.e2e.probe import refused_step_refusals
+
+    home = tmp_path / "claude-home"
+    folder = home / "projects" / "slug" / "sess-line"
+    (folder / "subagents").mkdir(parents=True)
+    _refused_tool_transcript(folder / "subagents" / "agent-A.jsonl")
+    with open(folder / "subagents" / "agent-A.jsonl", "a", encoding="utf-8") as fh:
+        fh.write("[1]\n")
+        fh.write(json.dumps({"also": "kept"}) + "\n")
+    run_dir = _seed_with_command_json(
+        tmp_path, monkeypatch, json.dumps({"claude_home": str(home)}),
+        result_body=json.dumps({"session_id": "sess-line", "num_turns": 1}))
+    evidence = collect(run_dir)
+    lines = evidence.last.transcripts["A"]
+    assert all(isinstance(one, dict) for one in lines), lines
+    refusals = refused_step_refusals(evidence.last)
+    assert len(refusals) == 1, refusals
+    assert refusals[0]["agent"] == "?"
+
+
+def _refused_tool_transcript(path: Path, tool_use_id: str = "tu-1") -> None:
+    """One transcript of a step whose one tool call was refused: an
+    assistant tool_use, then the user's erroneous tool_result."""
+    path.write_text(
+        json.dumps({"type": "assistant",
+                    "message": {"content": [{"type": "tool_use",
+                                             "id": tool_use_id, "name": "Bash",
+                                             "input": {"command": "ls"}}]}}) + "\n"
+        + json.dumps({"type": "user",
+                      "message": {"content": [{"is_error": True,
+                                               "tool_use_id": tool_use_id,
+                                               "content": "requires approval"}]},
+                      "permissionDecision": {"decision": "reject",
+                                             "source": "manual"}}) + "\n",
+        encoding="utf-8")
+
+
+def _two_project_run(tmp_path: Path, layout: str) -> Path:
+    """One run directory whose session id names a folder under two projects,
+    laid out as `layout` says -- the five layouts of the differential
+    (co-final-product-11-C1-1): disjoint files; the same record name in
+    both folders; names interleaved across folders; the same journal
+    folder in both; the transcript and meta file in the second folder."""
+    spike = {"workflow": "spike", "status": "done"}
+    story = {"workflow": "story", "status": "done"}
     home = tmp_path / "claude-home"
     alpha = home / "projects" / "alpha" / "sess-ro"
     beta = home / "projects" / "beta" / "sess-ro"
     (alpha / "workflows").mkdir(parents=True)
-    (alpha / "subagents").mkdir()
     (beta / "workflows").mkdir(parents=True)
-    (alpha / "workflows" / "wf_1.json").write_text(
-        json.dumps({"workflow": "spike", "status": "done"}), encoding="utf-8")
-    (beta / "workflows" / "wf_2.json").write_text(
-        json.dumps({"workflow": "story", "status": "done"}), encoding="utf-8")
-    (alpha / "subagents" / "agent-A.jsonl").write_text(
-        json.dumps({"type": "assistant",
-                    "message": {"content": [{"type": "tool_use", "id": "tu-1",
-                                             "name": "Bash",
-                                             "input": {"command": "ls"}}]}}) + "\n"
-        + json.dumps({"type": "user",
-                      "message": {"content": [{"is_error": True,
-                                               "tool_use_id": "tu-1",
-                                               "content": "refused"}]},
-                      "permissionDecision": {"decision": "reject",
-                                             "source": "manual"}}) + "\n",
-        encoding="utf-8")
-    (alpha / "subagents" / "agent-A.meta.json").write_text(
-        json.dumps({"agentType": "vsdd-factory:builder"}), encoding="utf-8")
+    if layout == "disjoint":
+        (alpha / "subagents").mkdir()
+        (alpha / "workflows" / "wf_1.json").write_text(json.dumps(spike),
+                                                       encoding="utf-8")
+        (beta / "workflows" / "wf_2.json").write_text(json.dumps(story),
+                                                      encoding="utf-8")
+        _refused_tool_transcript(alpha / "subagents" / "agent-A.jsonl")
+        (alpha / "subagents" / "agent-A.meta.json").write_text(
+            json.dumps({"agentType": "vsdd-factory:builder"}),
+            encoding="utf-8")
+    elif layout == "same-record":
+        (alpha / "workflows" / "wf_1.json").write_text(json.dumps(spike),
+                                                       encoding="utf-8")
+        (beta / "workflows" / "wf_1.json").write_text(json.dumps(story),
+                                                      encoding="utf-8")
+    elif layout == "interleaved":
+        (alpha / "workflows" / "wf_2.json").write_text(json.dumps(story),
+                                                       encoding="utf-8")
+        (beta / "workflows" / "wf_1.json").write_text(json.dumps(spike),
+                                                      encoding="utf-8")
+    elif layout == "same-journal":
+        journal_alpha = alpha / "subagents" / "workflows" / "w1"
+        journal_beta = beta / "subagents" / "workflows" / "w1"
+        journal_alpha.mkdir(parents=True)
+        journal_beta.mkdir(parents=True)
+        (journal_alpha / "journal.jsonl").write_text(
+            json.dumps({"line": "alpha"}) + "\n"
+            + json.dumps({"line": "alpha-2"}) + "\n", encoding="utf-8")
+        (journal_beta / "journal.jsonl").write_text(
+            json.dumps({"line": "beta"}) + "\n", encoding="utf-8")
+    elif layout == "second-transcript":
+        (alpha / "workflows" / "wf_1.json").write_text(json.dumps(spike),
+                                                       encoding="utf-8")
+        (beta / "subagents").mkdir(parents=True)
+        _refused_tool_transcript(beta / "subagents" / "agent-A.jsonl")
+        (beta / "subagents" / "agent-A.meta.json").write_text(
+            json.dumps({"agentType": "vsdd-factory:builder"}),
+            encoding="utf-8")
+    else:  # pragma: no cover
+        raise ValueError(layout)
 
     run_dir = tmp_path / "run"
     attempt = run_dir / "attempt-1"
@@ -2259,6 +2651,28 @@ def test_collect_without_copy_reads_the_same_records_as_the_copy(
     }), encoding="utf-8")
     (run_dir / "run.json").write_text(
         json.dumps({"tier": "cheap", "attempts": []}), encoding="utf-8")
+    return run_dir
+
+
+@pytest.mark.parametrize("layout", [
+    "disjoint", "same-record", "interleaved", "same-journal",
+    "second-transcript",
+])
+def test_collect_without_copy_reads_the_same_records_as_the_copy(
+        tmp_path, layout):
+    """co-final-product-11-C1-1, over the five layouts: the read-only
+    collection reads what the copying one reads -- the same records in
+    order, journals, transcripts and refusal agents, with the agent's type
+    from the meta file beside its transcript -- wherever the session id
+    names a folder under two projects, and writes nothing into the run
+    directory. The copy is an overlay, a later folder's file replacing an
+    earlier one's, so the equality reads `later wins`."""
+    from tests.e2e.probe import collect as collect_probe
+    from tests.e2e.probe import refused_step_refusals
+
+    spike = {"workflow": "spike", "status": "done"}
+    story = {"workflow": "story", "status": "done"}
+    run_dir = _two_project_run(tmp_path / layout, layout)
 
     def listing():
         return sorted(str(one.relative_to(run_dir)) for one in run_dir.rglob("*"))
@@ -2266,21 +2680,36 @@ def test_collect_without_copy_reads_the_same_records_as_the_copy(
     before = listing()
     readonly = collect_probe(run_dir, copy=False)
     assert listing() == before, "the read-only collection wrote into the run"
-    assert readonly.last.records == [
-        {"workflow": "spike", "status": "done"},
-        {"workflow": "story", "status": "done"},
-    ], readonly.last.records
-    assert "A" in readonly.last.transcripts
-    assert readonly.last.platform == alpha
 
-    copied_run = tmp_path / "run-copy"
+    copied_run = tmp_path / f"{layout}-copy"
     shutil.copytree(run_dir, copied_run)
     copied = collect_probe(copied_run)
-    assert copied.last.records == readonly.last.records
-    assert sorted(copied.last.transcripts) == sorted(readonly.last.transcripts)
-    assert refused_step_refusals(copied.last) == refused_step_refusals(readonly.last)
-    assert [one["agent"] for one in refused_step_refusals(readonly.last)] == [
-        "vsdd-factory:builder"]
+    assert copied.last.records == readonly.last.records, layout
+    assert copied.last.journal == readonly.last.journal, layout
+    assert copied.last.transcripts == readonly.last.transcripts, layout
+    assert (refused_step_refusals(copied.last)
+            == refused_step_refusals(readonly.last)), layout
+
+    # One spot value per layout, that `later wins` is the merged reading:
+    if layout == "disjoint":
+        assert readonly.last.records == [spike, story]
+        # the first session folder answers the attempt's platform
+        # (co-final-product-11-C1-1; the chosen-case assertion that stood
+        # when the read-only collection was made)
+        assert readonly.last.platform == (
+            tmp_path / layout / "claude-home" / "projects" / "alpha" / "sess-ro")
+        assert [one["agent"] for one in refused_step_refusals(readonly.last)] == [
+            "vsdd-factory:builder"]
+    elif layout == "same-record":
+        assert readonly.last.records == [story], readonly.last.records
+    elif layout == "interleaved":
+        assert readonly.last.records == [spike, story], readonly.last.records
+    elif layout == "same-journal":
+        assert readonly.last.journal == [{"line": "beta"}]
+    elif layout == "second-transcript":
+        assert "A" in readonly.last.transcripts
+        assert [one["agent"] for one in refused_step_refusals(readonly.last)] == [
+            "vsdd-factory:builder"]
 
 
 def test_run_record_and_report_carry_the_measured_fields(template, tmp_path):

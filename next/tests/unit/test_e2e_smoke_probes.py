@@ -236,6 +236,9 @@ def _attempt(result: dict | None, transcript: list | None = None):
     attempt = _A()
     attempt.result = result
     attempt.platform = Path("platform-absent")
+    # the one merged view of the platform files, absent as the folder is: the
+    # readers ask it first since co-final-product-269 (co-final-product-11-C1-1)
+    attempt.platform_files = None
     attempt.transcripts = {"a1": transcript or []}
     attempt.payloads = []
     attempt.records = []

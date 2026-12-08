@@ -25,7 +25,11 @@ two-word forms and leaves `vsdd config` (the read-only print) alone.
 A person changes one scalar key of `factory.toml`; the file is written only
 when the new text parses to the old configuration with that one key changed,
 and loads. It is the person's way to edit a key outside the moments code
-writes the file itself ([[topic:project-configuration]]).
+writes the file itself ([[topic:project-configuration]]). At a hub the
+command reaches the hub's own keys alone: a member's settings are the
+person's own edit of the member's entry in the hub's `factory.toml` (D3's
+editor), for the entry's tables replace their sections whole for that
+member.
 
 - **D1. The settable keys.** Four forms: `<section>.<name>`, a row of the one
   key list ([[table:config-keys]]) whose value is not a table;
