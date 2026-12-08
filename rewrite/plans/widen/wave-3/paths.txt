@@ -9312,3 +9312,19 @@ co-final-product-326  hunk next/plugins/vsdd-factory/py/vsdd/gates/gate_plan.py
 # TWO LANDED TEST FILES IN WHICH ONE PINNED SENTENCE MOVED WITH ORCH-561 (co-final-product-161-C1-1): the packet's line under `direct` of a blocked decision, word for word the new effect line; nothing else in either file moved and no assertion was weakened. Nobody holds either file (holders_of.py at 14:16 on 2026-12-08: changed in no other worktree; no path line of a unit that stands or is to be cut).
 co-final-product-161  hunk next/tests/unit/test_fix_persons_word.py
 co-final-product-161  hunk next/tests/unit/test_packet_sections_units.py
+
+# The round co-final-product-363 (2026-12-08; a last round of the close-out, cut from the stack's top): what the record left to the close-out in product files and their tests: two method texts on the path of a real ingest and of a project with flags on, the copy reader of the launch record, the lint of the test plugins, and the entries their holders have freed.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+# BUT, RULED BESIDE A UNIT AT WORK (CLL_BESIDE): co-final-product-314: this round changes next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py in the lines its notes name and no other; whichever is joined second is replayed over the other. RULED BESIDE A UNIT AT WORK (CLL_BESIDE): co-final-product-299: this round changes rewrite/spec/commands/gate-release.md in the lines its notes name and no other; whichever is joined second is replayed over the other.
+co-final-product-363  own  rewrite/findings/outcomes/co-final-product-363*.json
+co-final-product-363  own  next/tests/unit/test_co_final_product_363_round.py
+co-final-product-363  own  next/tests/unit/co_final_product_363_breaks.json
+co-final-product-363  hunk next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py
+co-final-product-363  hunk rewrite/spec/commands/gate-wave.md
+co-final-product-363  hunk rewrite/spec/commands/gate-release.md
+co-final-product-363  hunk next/tests/unit/test_co_final_product_249_round.py
+co-final-product-363  hunk next/tests/unit/co_final_product_249_breaks.json
+co-final-product-363  hunk next/tests/unit/test_fix_release_gate_baseline.py
+co-final-product-363  hunk next/tests/unit/fix_release_gate_baseline_breaks.json
+co-final-product-363  hunk next/plugins/vsdd-factory/py/vsdd/gates/baseline.py
+co-final-product-363  hunk next/tests/unit/fix_baseline_exit_breaks.json

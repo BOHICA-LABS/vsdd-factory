@@ -1,0 +1,56 @@
+[
+ {
+  "id": "ORCH-1596",
+  "outcome": "fixed",
+  "what_was_done": "The signal arm of the wave gate's suite judge answers for every mode of the record's tests part but exit: `if outcome.code < 0 and tests_part.mode != \"exit\":` where `== \"ids\"` stood (a part in mode exit keeps the judge's refusal, which already fails a signal). MEASURED BY THE REPORT on one export of the base 12740b0c and one of the last mark 206b0367: at the two gates' workers, 516 worlds a tree: the release gate equal in 516, the wave gate equal in 510 and moved in SIX, each from passed to failed with exactly `commands.test failed (exit -<n>)`: a suite whose shell SIGTERM, SIGKILL or SIGUSR1 ended after its report was written, under a tests part in mode none, the report naming a failed case that is not the cycle's own (old at the base, or new at the head and in no red record); no world a gate fails on the base passes; of 280 worlds a signal ended none passes either gate on the mark; through vsdd.cli.dispatch.main and through the real launcher, 72 cells a tree: 62 equal, ten moved (the five worlds of mode none at the wave gate, by both roads, exit 0 to exit 1), the release gate's 36 equal. The round's table 18 of 18 held and the landed table 20 of 20; eight of the report's eleven breaks of the arm red by the round's file or the landed baseline files, one more red by tests/unit/test_gate_wave_job.py, one green and without effect, one green and not shown to move an answer (ORCH-1804). WHAT IT DOES NOT REACH is ORCH-1803: a test program ended by a signal without exec leaves the shell's status 128 + n and is read as an exit status, on the base as on the mark. THE WHOLE SUITE OF THE JOINED TREE 2ccef32f216a78aa2675ebceff799afb93d00b13 (co-final-product-319-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 27952, 'skipped': 53, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py::_suite_judge (the applied branch); rewrite/spec/commands/gate-wave.md (Output and failure cases); next/tests/unit/test_co_final_product_249_round.py; next/tests/unit/co_final_product_249_breaks.json"
+ },
+ {
+  "id": "co-final-product-319-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "The two landed pins the fix's words left red are level: ::test_page_sentence's two sentences (the release page's and the wave page's) read word for word as the two pages do, no assertion removed or weakened; the rows exit-line-not-restored and signal-line-suite-dropped of the landed table are anchored again on the new line (the first by its old alone, the second by its old and its new, the break's own text following the line; ids, whys and tests stand). The report ran the table whole: 20 of 20 held; the file green on the mark under 3.14, 3.11 and 3.15 and on the lay. THE TWO FILES STAND OFF THE ROUND'S FIRST LINES: their path lines were added by the orchestrating session at the report (paths-owed-at-the-report.txt). THE WHOLE SUITE OF THE JOINED TREE 2ccef32f216a78aa2675ebceff799afb93d00b13 (co-final-product-319-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 27952, 'skipped': 53, 'xfailed': 12} failed 0.",
+  "where": "next/tests/unit/test_fix_release_gate_baseline.py::test_page_sentence; next/tests/unit/fix_release_gate_baseline_breaks.json"
+ },
+ {
+  "id": "co-final-product-319-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "The release gate's page describes the wave gate's judge in the judge's own page's words again: `or the part's run ended by a signal — the suite's part in a mode other than exit, the lint part in mode ids`; the row page-parenthetical-dropped is anchored again by its old alone. The release gate's own answers moved in no cell (516 of 516 at its worker; 36 of 36 through the command line and the launcher). The page stands off the round's first lines: its path line was added by the orchestrating session at the report; co-final-product-299 holds other lines of it. THE WHOLE SUITE OF THE JOINED TREE 2ccef32f216a78aa2675ebceff799afb93d00b13 (co-final-product-319-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 27952, 'skipped': 53, 'xfailed': 12} failed 0.",
+  "where": "rewrite/spec/commands/gate-release.md (lines 31 and 32); next/tests/unit/fix_release_gate_baseline_breaks.json::page-parenthetical-dropped"
+ },
+ {
+  "id": "co-final-product-319-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "The mode-none arm is held at every signal: ::test_a_sigkill_ends_a_mode_none_suite_like_the_others plays the SIGKILL world through both workers and asks the suite judge at every status from -2 down to -(NSIG - 1) under the mode-none part; the row suite-signal-arm-none-at-sigterm-alone is red against it. The report's own breaks of the kind (the arm at SIGTERM alone, at two signals, below the real-time signals, SIGKILL excused, only where the cycle has tests of its own, only where no case failed) are each red by this test or by the re-ruled one. THE WHOLE SUITE OF THE JOINED TREE 2ccef32f216a78aa2675ebceff799afb93d00b13 (co-final-product-319-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 27952, 'skipped': 53, 'xfailed': 12} failed 0.",
+  "where": "next/tests/unit/test_co_final_product_249_round.py; next/tests/unit/co_final_product_249_breaks.json"
+ },
+ {
+  "id": "co-final-product-319-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "THE THREE PATH LINES WERE ADDED BY THE ORCHESTRATING SESSION AT THE REPORT (U/.orch/co-final-product-319-join/paths-owed-at-the-report.txt: the landed test file of the release gate's baseline, its table and the release gate's page; `unit.sh scope` is silent since). The report read each change off the round's first lines word for word: three rows anchored again, two pinned sentences brought level, one page sentence made true, nothing else. THE WHOLE SUITE OF THE JOINED TREE 2ccef32f216a78aa2675ebceff799afb93d00b13 (co-final-product-319-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 27952, 'skipped': 53, 'xfailed': 12} failed 0.",
+  "where": "rewrite/plans/widen/wave-3/paths.txt (the block of co-final-product-319)"
+ },
+ {
+  "id": "ORCH-1803",
+  "outcome": "left-for-builder",
+  "what_was_done": "NOT THIS UNIT'S AND NOT CURED; A MAJOR BY THE ORCHESTRATING SESSION'S WORD ON THE REPORT (USER row 86: a gate weaker than its page): the trunk's own, equal on the unit's base and mark in 118 of 118 cells of the report's grid: a test program that a signal ends without exec leaves the lane's shell the status 128 + n (137, 143), and no gate reads it as a signal, though both gate pages say `the part's run ended by a signal`. A ROUND OF ITS OWN behind this unit (its cure moves cells of the release gate and of mode ids and has a bound of its own), OR A NAMED LIMIT with the pages' sentence narrowed if that round is not stacked by the cut of 1.0; its rider: for-leftovers/ of the unit's join folder. THE WHOLE SUITE OF THE JOINED TREE 2ccef32f216a78aa2675ebceff799afb93d00b13 (co-final-product-319-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 27952, 'skipped': 53, 'xfailed': 12} failed 0.",
+  "where": "gates/gate_wave.py::_suite_judge and ::_lint_judge; gates/treejob_lanes.py::_run_command; the two gate pages"
+ },
+ {
+  "id": "ORCH-1804",
+  "outcome": "left-for-builder",
+  "what_was_done": "Tests alone, not this unit's half of the arm: one break of the suite judge's signal arm (the arm standing back where the verdict marks a flaky test) is red in no landed test and was not shown to move an answer. With the tests round of ORCH-1805 on the file and table of co-final-product-249's round; its rider: for-leftovers/. THE WHOLE SUITE OF THE JOINED TREE 2ccef32f216a78aa2675ebceff799afb93d00b13 (co-final-product-319-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 27952, 'skipped': 53, 'xfailed': 12} failed 0.",
+  "where": "next/tests/unit/test_co_final_product_249_round.py and its table"
+ },
+ {
+  "id": "ORCH-1805",
+  "outcome": "left-for-builder",
+  "what_was_done": "Words alone: the re-ruled test's name and the re-ruled row's id say the base's rule; with ORCH-1804's round. THE WHOLE SUITE OF THE JOINED TREE 2ccef32f216a78aa2675ebceff799afb93d00b13 (co-final-product-319-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 27952, 'skipped': 53, 'xfailed': 12} failed 0.",
+  "where": "next/tests/unit/test_co_final_product_249_round.py; next/tests/unit/co_final_product_249_breaks.json"
+ },
+ {
+  "id": "ORCH-1806",
+  "outcome": "left-for-builder",
+  "what_was_done": "Not this unit's lines: the finding the wave gate writes for a suite a signal ended names the file of a failed case the baseline excuses, and a fix unit is opened for it; with the next round on the wave gate's findings (held by co-final-product-314); its rider: for-leftovers/. The owner's entry of this unit says what a person does. THE WHOLE SUITE OF THE JOINED TREE 2ccef32f216a78aa2675ebceff799afb93d00b13 (co-final-product-319-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 27952, 'skipped': 53, 'xfailed': 12} failed 0.",
+  "where": "gates/gate_wave.py (the suite row's finding)"
+ }
+]
