@@ -430,16 +430,20 @@ def git_root(root, repo: str, path):
 def member_prefix(root, name: str) -> str:
     """The member's directory under the project root, with the slash — the
     prefix of the ``<member path>/<file>`` citation form (3.3). Empty at the
-    hub level or for an unknown member."""
+    hub level or for an unknown member. The prefix is computed against the
+    resolved root, so a root spelled through a symbolic link answers the
+    member's real relative path and not the ValueError's words
+    (co-final-product-63-r4-O1)."""
     from ..hub import is_hub, member_dir, member_entry
 
-    hub_config = _config(_root(root))
+    base = _root(root).resolve()
+    hub_config = _config(base)
     if not is_hub(hub_config):
         return ""
     entry = member_entry(hub_config, name)
     if entry is None:
         return ""
-    return f"{member_dir(_root(root), entry).relative_to(_root(root))}/"
+    return f"{member_dir(base, entry).relative_to(base)}/"
 
 
 def _owner() -> str:

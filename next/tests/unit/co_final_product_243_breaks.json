@@ -1,0 +1,13 @@
+[
+  {
+    "id": "co-final-product-63-r4-O1",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/hubgate.py",
+    "old": "    base = _root(root).resolve()\n    hub_config = _config(base)\n    if not is_hub(hub_config):\n        return \"\"\n    entry = member_entry(hub_config, name)\n    if entry is None:\n        return \"\"\n    return f\"{member_dir(base, entry).relative_to(base)}/\"",
+    "new": "    hub_config = _config(_root(root))\n    if not is_hub(hub_config):\n        return \"\"\n    entry = member_entry(hub_config, name)\n    if entry is None:\n        return \"\"\n    return f\"{member_dir(_root(root), entry).relative_to(_root(root))}/\"",
+    "tests": [
+      "tests/unit/test_co_final_product_243_round.py::test_hub_reached_through_a_link_surveys_and_measures_as_by_the_real_path",
+      "tests/unit/test_co_final_product_243_round.py::test_member_prefix_answers_the_member_relative_path_through_a_link"
+    ],
+    "why": "The unresolved root put back: the prefix is computed against the root as the caller spelled it, and at a hub reached through a symbolic link the survey, the gate and member_prefix itself fail with the ValueError's words."
+  }
+]
