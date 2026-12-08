@@ -32,7 +32,7 @@
  {
   "id": "hs-listing-drops-git",
   "file": "next/tests/unit/test_skills_control_commands.py",
-  "old": "    git = root / \".git\"\n    listed[\".git\"] = None\n    head = git / \"HEAD\"\n\n    # every ref by name and what it points at, however git stores it: git moves\n    # a ref's line between a loose file under refs/ and packed-refs by itself\n    # (gc, pack-refs) while the ref itself has not moved.\n    values: dict = {}\n    packed = git / \"packed-refs\"\n    if packed.is_file():\n        for line in packed.read_text(encoding=\"utf-8\", errors=\"surrogateescape\").splitlines():\n            line = line.strip()\n            if not line or line.startswith(\"#\") or line.startswith(\"^\"):\n                continue\n            value, _, name = line.partition(\" \")\n            values[name] = value\n    loose = git / \"refs\"\n    if loose.is_dir():\n        for path in sorted(loose.rglob(\"*\")):\n            if path.is_file():\n                values[f\"refs/{path.relative_to(loose)}\"] = path.read_text(\n                    encoding=\"utf-8\", errors=\"surrogateescape\"\n                ).strip()\n\n    listed[\".git/HEAD\"] = (\n        head.read_text(encoding=\"utf-8\", errors=\"surrogateescape\")\n        if head.is_file() else None\n    )\n    for name, value in sorted(values.items()):\n        listed[f\".git/ref {name}\"] = value\n\n    worktrees = git / \"worktrees\"\n    if worktrees.is_dir():\n        for path in sorted(worktrees.iterdir()):\n            listed[f\".git/worktrees/{path.name}\"] = None\n    return listed",
+  "old": "    git = root / \".git\"\n    listed[\".git\"] = None\n    head = git / \"HEAD\"\n\n    # every ref by name and what it points at, however git stores it: git moves\n    # a ref's line between a loose file under refs/ and packed-refs by itself\n    # (gc, pack-refs) while the ref itself has not moved.\n    values: dict = {}\n    packed = git / \"packed-refs\"\n    if packed.is_file():\n        for line in packed.read_text(encoding=\"utf-8\", errors=\"surrogateescape\").splitlines():\n            line = line.strip()\n            if not line or line.startswith(\"#\") or line.startswith(\"^\"):\n                continue\n            value, _, name = line.partition(\" \")\n            values[name] = value\n    loose = git / \"refs\"\n    if loose.is_dir():\n        for path in sorted(loose.rglob(\"*\")):\n            # a name ending '.lock' is no ref (git check-ref-format: no\n            # component of a ref's path may end '.lock'): the lock files git\n            # writes and removes under refs/ are its own transients\n            if path.is_file() and not any(\n                part.endswith(\".lock\") for part in path.relative_to(loose).parts\n            ):\n                values[f\"refs/{path.relative_to(loose)}\"] = path.read_text(\n                    encoding=\"utf-8\", errors=\"surrogateescape\"\n                ).strip()\n\n    listed[\".git/HEAD\"] = (\n        head.read_text(encoding=\"utf-8\", errors=\"surrogateescape\")\n        if head.is_file() else None\n    )\n    for name, value in sorted(values.items()):\n        listed[f\".git/ref {name}\"] = value\n\n    worktrees = git / \"worktrees\"\n    if worktrees.is_dir():\n        for path in sorted(worktrees.iterdir()):\n            listed[f\".git/worktrees/{path.name}\"] = None\n    return listed",
   "new": "    return listed  # hs-listing-drops-git: no part of .git is listed",
   "tests": [
    "tests/unit/test_fix_hub_scan_listing.py::test_a_ref_moves_the_listing"
@@ -72,11 +72,41 @@
  {
   "id": "hs-listing-refs-by-file",
   "file": "next/tests/unit/test_skills_control_commands.py",
-  "old": "    values: dict = {}\n    packed = git / \"packed-refs\"\n    if packed.is_file():\n        for line in packed.read_text(encoding=\"utf-8\", errors=\"surrogateescape\").splitlines():\n            line = line.strip()\n            if not line or line.startswith(\"#\") or line.startswith(\"^\"):\n                continue\n            value, _, name = line.partition(\" \")\n            values[name] = value\n    loose = git / \"refs\"\n    if loose.is_dir():\n        for path in sorted(loose.rglob(\"*\")):\n            if path.is_file():\n                values[f\"refs/{path.relative_to(loose)}\"] = path.read_text(\n                    encoding=\"utf-8\", errors=\"surrogateescape\"\n                ).strip()\n\n    listed[\".git/HEAD\"] = (\n        head.read_text(encoding=\"utf-8\", errors=\"surrogateescape\")\n        if head.is_file() else None\n    )\n    for name, value in sorted(values.items()):\n        listed[f\".git/ref {name}\"] = value",
+  "old": "    values: dict = {}\n    packed = git / \"packed-refs\"\n    if packed.is_file():\n        for line in packed.read_text(encoding=\"utf-8\", errors=\"surrogateescape\").splitlines():\n            line = line.strip()\n            if not line or line.startswith(\"#\") or line.startswith(\"^\"):\n                continue\n            value, _, name = line.partition(\" \")\n            values[name] = value\n    loose = git / \"refs\"\n    if loose.is_dir():\n        for path in sorted(loose.rglob(\"*\")):\n            # a name ending '.lock' is no ref (git check-ref-format: no\n            # component of a ref's path may end '.lock'): the lock files git\n            # writes and removes under refs/ are its own transients\n            if path.is_file() and not any(\n                part.endswith(\".lock\") for part in path.relative_to(loose).parts\n            ):\n                values[f\"refs/{path.relative_to(loose)}\"] = path.read_text(\n                    encoding=\"utf-8\", errors=\"surrogateescape\"\n                ).strip()\n\n    listed[\".git/HEAD\"] = (\n        head.read_text(encoding=\"utf-8\", errors=\"surrogateescape\")\n        if head.is_file() else None\n    )\n    for name, value in sorted(values.items()):\n        listed[f\".git/ref {name}\"] = value",
   "new": "    listed[\".git/HEAD\"] = (\n        head.read_text(encoding=\"utf-8\", errors=\"surrogateescape\")\n        if head.is_file() else None\n    )\n    packed = git / \"packed-refs\"\n    listed[\".git/packed-refs\"] = (\n        packed.read_text(encoding=\"utf-8\", errors=\"surrogateescape\")\n        if packed.is_file() else None\n    )  # hs-listing-refs-by-file: refs keyed by the file that stores them\n    refs = git / \"refs\"\n    if refs.is_dir():\n        for path in sorted(refs.rglob(\"*\")):\n            listed[f\".git/refs/{path.relative_to(refs)}\"] = (\n                path.read_text(encoding=\"utf-8\", errors=\"surrogateescape\")\n                if path.is_file() else None\n            )",
   "tests": [
    "tests/unit/test_fix_hub_scan_listing.py::test_git_transients_leave_the_listing"
   ],
   "why": "With the refs keyed by the file that stores them, git's own maintenance — gc, pack-refs — moves a loose ref's line into packed-refs while the ref itself has not moved: the git-gc case of the equal cases turns red (fix-hub-scan-listing-C1-2)."
+ },
+ {
+  "id": "hs-listing-keeps-peeled-lines",
+  "file": "next/tests/unit/test_skills_control_commands.py",
+  "old": "            if not line or line.startswith(\"#\") or line.startswith(\"^\"):",
+  "new": "            if not line or line.startswith(\"#\"):",
+  "tests": [
+   "tests/unit/test_fix_hub_scan_listing.py::test_git_transients_leave_the_listing"
+  ],
+  "why": "The peeled line of an annotated tag in packed-refs is read as a ref's value under the empty name: a gc after `git tag -a` adds the key '.git/ref ' between two listings and the git-gc-with-an-annotated-tag case of the equal cases turns red (fix-hub-scan-listing-C2-1)."
+ },
+ {
+  "id": "hs-listing-takes-ref-locks",
+  "file": "next/tests/unit/test_skills_control_commands.py",
+  "old": "            if path.is_file() and not any(\n                part.endswith(\".lock\") for part in path.relative_to(loose).parts\n            ):",
+  "new": "            if path.is_file():  # hs-listing-takes-ref-locks: locks read as refs again",
+  "tests": [
+   "tests/unit/test_fix_hub_scan_listing.py::test_git_transients_leave_the_listing"
+  ],
+  "why": "A lock file under refs/ is read as a ref: writing .git/refs/heads/main.lock between two listings adds the key '.git/ref refs/heads/main.lock' and the created-ref-lock case of the equal cases turns red (fix-hub-scan-listing-C2-2)."
+ },
+ {
+  "id": "hs-listing-takes-the-event-log",
+  "file": "next/tests/unit/test_skills_control_commands.py",
+  "old": "        if events_rel and (rel == events_rel or rel.startswith(events_rel + \"/\")):\n            continue",
+  "new": "        if False:  # hs-listing-takes-the-event-log: the event log listed again\n            continue",
+  "tests": [
+   "tests/unit/test_fix_hub_scan_listing.py::test_git_transients_leave_the_listing"
+  ],
+  "why": "The hook's event log is walked as the project's own tree again: writing events/2026-12-08.jsonl between two listings adds the keys 'events' and 'events/2026-12-08.jsonl' and the hook-event-log-written case of the equal cases turns red (co-final-product-328-C1-1)."
  }
 ]

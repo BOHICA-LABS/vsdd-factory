@@ -645,15 +645,26 @@ def test_person_import_runs_and_launcher_form(tmp_path):
 
 def _project_files(root) -> dict:
     """The listing test_hub_scan_stops holds either side of the refused scan: the project's own
-    tree outside `.git` and `.factory/local/`; of `.git` what a scan could move and git
-    does not change by itself: the directory, `HEAD`, the worktrees' names, every ref by name and
-    value, loose or packed; git's own transients (objects/, gc.pid, logs/) left out (ORCH-623)."""
+    tree outside `.git` and `.factory/local/` and the hook's own event log (`VSDD_EVENTS_DIR`);
+    of `.git` what a scan could move and git does not change by itself: the directory, `HEAD`, the
+    worktrees' names, every ref by name and value, loose or packed; git's own transients
+    (objects/, gc.pid, logs/) left out (ORCH-623)."""
     listed: dict = {}
+    # the hook's own event log (runner.slow under load) is not the scan's doing:
+    # the test environment points VSDD_EVENTS_DIR inside the project, today at
+    # <project>/events (tests/hooks/test_runner.py::base_env)
+    try:
+        events_rel = str(Path(base_env(root)["VSDD_EVENTS_DIR"]).relative_to(root))
+    except ValueError:
+        events_rel = ""  # the event log lies outside the project: nothing to skip
     for path in sorted(root.rglob("*")):
         rel = str(path.relative_to(root))
         if rel == ".git" or rel.startswith(".git/"):
             continue
+        # the hook's own caller-marker store is not the scan's doing
         if rel.startswith(".factory/local/"):
+            continue
+        if events_rel and (rel == events_rel or rel.startswith(events_rel + "/")):
             continue
         listed[rel] = None
 
@@ -676,7 +687,12 @@ def _project_files(root) -> dict:
     loose = git / "refs"
     if loose.is_dir():
         for path in sorted(loose.rglob("*")):
-            if path.is_file():
+            # a name ending '.lock' is no ref (git check-ref-format: no
+            # component of a ref's path may end '.lock'): the lock files git
+            # writes and removes under refs/ are its own transients
+            if path.is_file() and not any(
+                part.endswith(".lock") for part in path.relative_to(loose).parts
+            ):
                 values[f"refs/{path.relative_to(loose)}"] = path.read_text(
                     encoding="utf-8", errors="surrogateescape"
                 ).strip()

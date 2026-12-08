@@ -1,0 +1,26 @@
+[
+ {
+  "id": "fix-hub-scan-listing-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "Measured on the base first: no TRANSIENT_CASES entry reaches the packed-refs parser's peeled-line skip ('^' lines), exactly as the finding says. Added the equal case ('git-gc-with-an-annotated-tag', prepare: git tag -a -m annotated t2 with the test identity, mutate: git gc -q) to TRANSIENT_CASES in next/tests/unit/test_fix_hub_scan_listing.py, and the break row hs-listing-keeps-peeled-lines to next/tests/unit/fix_hub_scan_listing_breaks.json on next/tests/unit/test_skills_control_commands.py (old: '            if not line or line.startswith(\"#\") or line.startswith(\"^\"):' which stands there once; new: the same line without the '^' skip; test: tests/unit/test_fix_hub_scan_listing.py::test_git_transients_leave_the_listing). The helper itself needed no change. The row is HELD (run_breaks.py: 1 failed, 16 passed under the break), so the new case guards the skip.",
+  "where": "next/tests/unit/test_fix_hub_scan_listing.py::test_git_transients_leave_the_listing (case git-gc-with-an-annotated-tag); next/tests/unit/fix_hub_scan_listing_breaks.json row hs-listing-keeps-peeled-lines"
+ },
+ {
+  "id": "fix-hub-scan-listing-C2-2",
+  "outcome": "fixed",
+  "what_was_done": "In _project_files (next/tests/unit/test_skills_control_commands.py) a loose file under .git/refs/ is now treated as a ref only when no component of its path below refs/ ends '.lock' (git check-ref-format: no component of a ref may end '.lock'), with the reason in a comment; refs are still read as files, not through git for-each-ref (hs-scan-makes-a-ref stays held). Two equal cases added to TRANSIENT_CASES: created-ref-lock (mutate writes .git/refs/heads/main.lock) and removed-ref-lock (prepare writes it, mutate unlinks it); removed-ref-lock is also registered in GIT_TOOK_IT_CASES so the standing guard test_every_removal_case_is_played_with_git_taking_it_first keeps holding (no assertion weakened). Break row hs-listing-takes-ref-locks added (removes the skip; created-ref-lock turns red; HELD). The rows hs-listing-drops-git and hs-listing-refs-by-file, whose old texts quote the overlay, were re-cut onto the new overlay byte for byte (old and new alone; ids, whys and tests stand) - the whole table then runs 10/10 HELD where the base held 8/8.",
+  "where": "next/tests/unit/test_skills_control_commands.py::_project_files; next/tests/unit/test_fix_hub_scan_listing.py (cases created-ref-lock, removed-ref-lock and GIT_TOOK_IT_CASES); next/tests/unit/fix_hub_scan_listing_breaks.json rows hs-listing-takes-ref-locks (new), hs-listing-drops-git and hs-listing-refs-by-file (re-cut)"
+ },
+ {
+  "id": "fix-hub-scan-listing-C2-3",
+  "outcome": "fixed",
+  "what_was_done": "Put the base's comment back into _project_files: the line '        # the hook's own caller-marker store is not the scan's doing' stands directly above '        if rel.startswith(\".factory/local/\"):'. No break row quotes those lines together (checked against the whole table), so no row needed re-cutting; run_breaks.py over the whole table holds. The only line over 100 characters in the file (line 118, 103 chars) is on the base; awk 'length($0) > 100' prints no new line.",
+  "where": "next/tests/unit/test_skills_control_commands.py::_project_files"
+ },
+ {
+  "id": "fix-hub-scan-listing-C1-4",
+  "outcome": "fixed",
+  "what_was_done": "Reproduced the finding on the base: run_breaks.py --only settle-zeros-written-again reported the row NOT HELD (every named test passes on the break; the flush-first test passes under it, 1 passed). Measured why in a scratch clone: under the old break the committed leg of the flush-first arrangement already carries the zeros digest itself (it was written by _invalidate's committed call), and the field that keeps the rewritten record off its commit is the store's place bookkeeping 'follows' (decisions.py, c971873c5) - the committed and rewritten records differ only at the 'follows' line. Re-cut the row (id and tests kept; the file test_survey_plan_settle.py is NOT on this round's lines and was not changed): old '    record[\"digest\"] = digest' (stands once), new '    record[\"digest\"] = \"0\" * 16  # the zeros written again (ORCH-146), re-cut 2026-12-08' plus '    record[\"follows\"] = 0'. Measured in the scratch clone: with the new break the record equals its commit under the one-second clock (git status empty), the precondition assertion fails, and test_flush_first_when_both_approvals_share_one_second fails (1 failed); unbroken it passes. run_breaks.py over the whole table: 8/8 HELD.",
+  "where": "next/tests/unit/ci2_tests_breaks.json row settle-zeros-written-again (target file of the row: next/tests/unit/test_survey_plan_settle.py, unchanged)"
+ }
+]

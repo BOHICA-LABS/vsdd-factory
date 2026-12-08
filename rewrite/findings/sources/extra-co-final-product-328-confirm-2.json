@@ -1,0 +1,22 @@
+[
+ {
+  "id": "co-final-product-328-C2-1",
+  "origin": "co-final-product-328, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/test_skills_control_commands.py::_project_files (the try/except ValueError that sets events_rel)",
+  "problem": "Caused by the fix of co-final-product-328-C1-1. Tests only, not on the path of ordinary use. The branch for an event log outside the project (`except ValueError: events_rel = \"\"`, and the false side of `if events_rel and ...`) is reached by no test. tests/hooks/test_runner.py::base_env always sets VSDD_EVENTS_DIR to str(project / \"events\"), and no test patches base_env, so relative_to(root) never raises. Break in a scratch export of refs/widen/co-final-product-328/last: `events_rel = \"\"  # the event log` -> `events_rel = \"x\"  # the event log`. Then tests/unit/test_fix_hub_scan_listing.py with tests/unit/test_skills_control_commands.py::test_hub_scan_stops, through the queue, gives '45 passed in 2.50s' (not held).",
+  "proposed_resolution": "In next/tests/unit/test_fix_hub_scan_listing.py add test_an_event_log_outside_the_project_skips_nothing(tmp_path, monkeypatch). It imports tests.unit.test_skills_control_commands as a module, runs monkeypatch.setattr(<module>, \"base_env\", lambda root: {\"VSDD_EVENTS_DIR\": str(tmp_path / \"elsewhere\" / \"events\")}), makes root = _scratch_repo(tmp_path), takes before = _project_files(root), writes events/2026-12-08.jsonl with _write, and asserts _project_files(root) != before. In next/tests/unit/fix_hub_scan_listing_breaks.json add the row hs-listing-skips-an-outside-log on next/tests/unit/test_skills_control_commands.py: old `        events_rel = \"\"  # the event log lies outside the project: nothing to skip`, new `        events_rel = \"events\"  # hs-listing-skips-an-outside-log`, tests [the new test]; it must be held. The other way is to remove the try/except and let a base_env that moves the log out of the project raise. Check: run_breaks.py over the whole table, every row held.",
+  "packages": ["CO2", "W12"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-328-C2-2",
+  "origin": "co-final-product-328, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/test_fix_hub_scan_listing.py (module docstring, lines 1-11; the comment above TREE_CASES, lines 197-199)",
+  "problem": "Caused by the fix of co-final-product-328-C1-1. Tests only, not on the path of ordinary use. Since the fix, _project_files leaves out the hook's event log (VSDD_EVENTS_DIR, <project>/events in the test environment). Two texts next to the fix still say the listing holds the whole project tree outside .git and .factory/local/. The module docstring says the listing 'holds the project's own tree' and names only '.factory/local/' as staying out. The comment above TREE_CASES says 'the project's own tree, outside `.git` and outside `.factory/local/`: every move of it shows'. A move under events/ no longer shows: the new equal case hook-event-log-written asserts exactly that.",
+  "proposed_resolution": "Text only. In the module docstring of next/tests/unit/test_fix_hub_scan_listing.py, name the hook's own event log (VSDD_EVENTS_DIR, <project>/events in tests/hooks/test_runner.py::base_env) beside .factory/local/ as staying out. Change the TREE_CASES comment to 'the project's own tree, outside `.git`, `.factory/local/` and the hook's event log: every move of it shows'. No break row quotes these lines, so no row needs re-cutting. Check: the whole fix_hub_scan_listing_breaks.json table held; awk 'length($0) > 100' adds no line.",
+  "packages": ["CO2", "W12"],
+  "on_slice_path": false
+ }
+]

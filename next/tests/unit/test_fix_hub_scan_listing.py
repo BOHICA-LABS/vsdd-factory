@@ -121,6 +121,21 @@ TRANSIENT_CASES = [
      lambda r: _unlink(r, ".git/ORIG_HEAD")),
     ("git-gc", None, lambda r: _git(r, "gc", "-q")),
     ("pack-refs-all", None, lambda r: _git(r, "pack-refs", "--all")),
+    # an annotated tag's peeled line ('^<oid>') is packed by the same gc: the
+    # parser of packed-refs must skip it as it skips the comments
+    ("git-gc-with-an-annotated-tag",
+     lambda r: _git(r, *IDENTITY, "tag", "-a", "-m", "annotated", "t2"),
+     lambda r: _git(r, "gc", "-q")),
+    # git's own lock files under refs/ (a gc's or reflog expire's writes):
+    # no part of a ref's name may end '.lock', so the helper lists no lock
+    ("created-ref-lock", None, lambda r: _write(r, ".git/refs/heads/main.lock")),
+    ("removed-ref-lock", lambda r: _write(r, ".git/refs/heads/main.lock"),
+     lambda r: _unlink(r, ".git/refs/heads/main.lock")),
+    # the hook's own event log (runner.slow under load) is not the scan's
+    # doing: the test environment (tests/hooks/test_runner.py::base_env) points
+    # VSDD_EVENTS_DIR at <project>/events, inside the walked tree, and the gate
+    # hook writes a dated .jsonl line there during the scan itself
+    ("hook-event-log-written", None, lambda r: _write(r, "events/2026-12-08.jsonl", "{}\n")),
 ]
 
 
@@ -148,6 +163,7 @@ GIT_TOOK_IT_CASES = [
     ("removed-tmp-pack", ".git/objects/pack/tmp_pack_x"),
     ("removed-loose-object-folder", ".git/objects/ab/cd"),
     ("removed-orig-head", ".git/ORIG_HEAD"),
+    ("removed-ref-lock", ".git/refs/heads/main.lock"),
 ]
 
 

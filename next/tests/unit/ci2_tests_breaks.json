@@ -12,12 +12,12 @@
   {
     "id": "settle-zeros-written-again",
     "file": "next/tests/unit/test_survey_plan_settle.py",
-    "old": "def _invalidate(root, commit: bool = True, digest: str = \"0\" * 16):",
-    "new": "def _invalidate(root, commit: bool = True, digest: str = \"0\" * 16):\n    digest = \"0\" * 16  # the zeros written again, the measured fault of ORCH-146",
+    "old": "    record[\"digest\"] = digest",
+    "new": "    record[\"digest\"] = \"0\" * 16  # the zeros written again (ORCH-146), re-cut 2026-12-08\n    record[\"follows\"] = 0",
     "tests": [
       "tests/unit/test_ci2_tests_round.py::test_flush_first_when_both_approvals_share_one_second"
     ],
-    "why": "The zeros written again: the uncommitted record is made like every commit whatever its digest, so under one stamp it equals its commit, the precondition assertion sees no difference, and the round's one-stamp test fails where the repaired arrangement refuses with 'flush first' (ORCH-146)."
+    "why": "The zeros written again, re-cut on the stack's top (2026-12-08): the approval now books a stored place, so the digest alone no longer sinks the uncommitted record into its commit; the break writes the zeros and flattens 'follows' with them, under one stamp the record equals its commit, the precondition assertion sees no difference, and the round's one-stamp test fails where the repaired arrangement refuses with 'flush first' (ORCH-146, c971873c5)."
   },
   {
     "id": "drive-later-stamp-dropped",
