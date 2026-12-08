@@ -30,6 +30,6 @@ is locked again from that approval ([[topic:human-stops]]).
 In 1.0 this is a wave's shape only: a fast-route cycle writes no amendment. A specification gap met
 there — the feature frame's own or a child story's — is answered by `descope` and the change filed
 again with the request corrected, so that the analysis names the contract that changes. The decision
-that names a child's gap carries the reason `stuck` — 1.0's blocked reasons have no child's own — so
-its packet prints the frame's own loop lines at a run the frame's loop never ran, beside the child's
-naming lines: a limit of 1.0.
+that names a child's gap carries the reason `stuck` — 1.0's blocked reasons have no child's own — and
+its packet names the child's stop alone: the frame's own loop lines print only where the frame's stop
+names no child.

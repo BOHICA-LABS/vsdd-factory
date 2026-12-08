@@ -1,0 +1,22 @@
+[
+ {
+  "id": "co-final-product-241-C1-1",
+  "origin": "co-final-product-241, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/outcome.py::_child_stop_lines",
+  "problem": "Caused by the fix of ORCH-1017 part (2). When two children of one run stop at blocked steps (the parallel batch of co-final-product-105-C1-1), the packet carries only one child's reason. The naming line's brackets now carry the step's name alone, so the reason is left to _blocked_lines' one line '- the step's whole reason: ...', which prints one record's reason. The frame's detail begins 'story <id>:', so packet._detail_step names no step, and _blocked_step falls back to the run's first blocked final record. steps.final_records keeps one record per step name across subjects. Played in a scratch clone: two children S-9.01 and S-9.02 of one trivial run, both blocked with kind spec_gap, with reasons REASON-ONE and REASON-TWO. Both at step 'tests': the packet holds REASON-TWO once, under the head 'story S-9.01: tests blocked', and REASON-ONE nowhere. At 'tests' and 'implement': REASON-ONE once and REASON-TWO nowhere. At base c64fe477 each child's reason stood in its own naming line (counts 1/2 and 2/1).",
+  "proposed_resolution": "In outcome.py::_child_stop_lines, passed the run, a child whose stop is a blocked step, and whose record is not the one the builder's own line prints, carries its own reason in its naming block. The reason is read from that child's own final record of the step (steps_list(root, run, workflow='story', subject=story), latest attempt of the named step), with packet.WALL_LINE in its place where packet._walled_loop(step, record) holds. Every stopped child's reason then stands exactly once in the packet, and never in the clear for a walled loop. Test in next/tests/unit/test_co_final_product_105_round.py: the two worlds above, each reason counted exactly once, plus a second child's scenario-reviewer record that prints WALL_LINE and not its reason. A row in next/tests/unit/co_final_product_105_breaks.json drops the second child's reason.",
+  "packages": ["S3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-241-C1-2",
+  "origin": "co-final-product-241, confirmation",
+  "severity": "minor",
+  "where": "rewrite/spec/topics/amendments.md (last paragraph); next/plugins/vsdd-factory/py/vsdd/state/surveys/outcome.py::_child_stop_lines (docstring)",
+  "problem": "Caused by the fix of ORCH-1017. Two sentences the fix wrote say more than the code does. (a) amendments.md says 'the frame's own loop lines print only where the frame's own rule stops the frame'. In worlds A3, A4 and A6, replayed at the mark, blocked.feature opens at run 2 by the frame's own stuck rule ('2 runs without a stage entry and without a decision'), and the loop lines do not print, because assess marks that detail child. The phrase is pinned by test_the_page_says_the_fast_routes_limit. (b) The _child_stop_lines docstring says 'a child whose last review left no finding, and one whose own rule is its stuck rule, is named without it'. The code prints the command for every child whose public verdict holds a blocking finding, a child stopped by its own stuck rule among them.",
+  "proposed_resolution": "(a) Make amendments.md read '... and its packet names the child's stop alone: the frame's own loop lines print only where the frame's stop names no child.' Bring test_the_page_says_the_fast_routes_limit's assertion text and docstring level with it, weakening nothing. (b) Make the docstring read 'the command that reads a finding whole, carried only where the child's public verdict holds a blocking finding (ORCH-1017)'.",
+  "packages": ["S3"],
+  "on_slice_path": false
+ }
+]

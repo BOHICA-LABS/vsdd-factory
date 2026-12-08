@@ -210,7 +210,11 @@ def _blocked_lines(root, run: str, detail: dict) -> list[str]:
     known, else from the detail's own words. A walled review loop's blocked
     step (the scenario review) prints :data:`WALL_LINE` in the reason's
     place, the step's name, method and kind lines kept
-    (fix-spec-closes-on-failed-scenarios-C1-2; topics/walled-findings.md)."""
+    (fix-spec-closes-on-failed-scenarios-C1-2; topics/walled-findings.md).
+    A detail that names a child's stop (the ``child`` mark of
+    ``surveys/outcome.py``, ORCH-1017) prints no line of
+    :func:`_stuck_lines` — the frame's own loop lines print for the frame's
+    own stops alone."""
     from ..packets import _cut_word
 
     lines: list[str] = []
@@ -228,6 +232,13 @@ def _blocked_lines(root, run: str, detail: dict) -> list[str]:
     reason_kind = str(detail.get("reason", "") or "")
     if reason_kind:
         lines.append(f"- the kind is {reason_kind}")
+    # ORCH-1017: a detail that names a child's stop (outcome.py's "child"
+    # mark) prints no line of ::_stuck_lines — at the child's stop the
+    # frame's loop never ran, and the child's naming lines speak in the
+    # frame's place; the frame's own loop lines print for the frame's own
+    # stops alone.
+    if detail.get("child"):
+        reason_kind = ""
     if reason_kind == "stuck" and run:
         lines += _stuck_lines(root, run)
     review = detail.get("review")

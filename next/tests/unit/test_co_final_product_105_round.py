@@ -48,8 +48,12 @@ WALLED_FINDING = {"key": "walled:abcd1234efgh", "severity": "medium",
 GAP_LINE = (f"the child story {STORY}: its own rule answers "
             f"spec-gap.{STORY} (the review verdict is blocked: spec_gap)")
 STEP_GAP_LINE = (f"the child story {STORY}: its own rule answers "
-                 f"spec-gap.{STORY} (step tests: the contract is silent on "
-                 "empty input)")
+                 f"spec-gap.{STORY} (step tests)")
+STEP_REASON_ONCE = "the contract is silent on empty input"
+# CO-FINAL-PRODUCT-241-C1-1: the blocked-step reasons of two children of
+# one run, kept word for word in the packet exactly once each.
+FIRST_STEP_REASON = "the first child's contract is silent on empty input"
+SECOND_STEP_REASON = "the second child's contract is silent on empty input"
 CAP_LINE = (f"the child story {STORY}: its own rule answers "
             f"finding.{STORY} (the review verdict is blocked: cap)")
 FINDING_LINE = ("its last review left blocking: gap-bc-1 [high] on "
@@ -151,8 +155,12 @@ def test_the_gap_opens_the_frames_decision_at_the_first_run(tmp_path, monkeypatc
     assert row["detail"]["reason"] == "stuck", row
     assert row["detail"]["summary"] == f"story {STORY}: the review found a specification gap", row
     assert row["detail"]["detail"] == f"story {STORY}: the review verdict is blocked: spec_gap", row
-    assert row["detail"]["review"][:2] == [GAP_LINE, COMMAND_LINE], row
+    assert row["detail"]["review"][:1] == [GAP_LINE], row
     assert row["detail"]["review"][-1] == WAY_OUT, row
+    # ORCH-1017 (1): no finding stood in the child's verdict, so no command
+    # line names itself; and the detail is marked a child's stop (3)
+    assert COMMAND_LINE not in row["detail"]["review"], row
+    assert row["detail"]["child"] is True, row
     assert assessed["stuck"] == 0, assessed
 
     # one stop, one decision: the frame's own; no decision of the child
@@ -182,6 +190,10 @@ def test_the_first_runs_packet_names_the_child_the_contract_and_the_way_out(
     assert WAY_OUT in packet, packet
     # the frame's own shape stands beside the naming lines
     assert "- the kind is stuck" in packet, packet
+    # ORCH-1017 (3): a child's stop names the child; the frame's own loop
+    # lines print only for the frame's own stops
+    assert "- the feature loop: " not in packet, packet
+    assert "- the last review pass left open: " not in packet, packet
 
 
 def test_a_blocked_spec_gap_step_opens_at_the_first_run_too(tmp_path, monkeypatch):
@@ -203,6 +215,48 @@ def test_a_blocked_spec_gap_step_opens_at_the_first_run_too(tmp_path, monkeypatc
     packet = _packet(root, cid, "blocked.feature")
     assert STEP_GAP_LINE in packet, packet
     assert WAY_OUT in packet, packet
+    # ORCH-1017 (2): the step's reason stands once, in the builder's own
+    # line — the naming line's brackets carry the step's name alone
+    assert packet.count(STEP_REASON_ONCE) == 1, packet
+    # ORCH-1017 (3): no line of the frame's own loop at a run it never ran
+    assert "- the feature loop: " not in packet, packet
+
+
+def test_the_red_gates_stop_marks_the_child_and_hides_the_loop_lines(
+        tmp_path, monkeypatch):
+    """ORCH-1017 (3), the red-gate branch's mark: on a trivial route's first
+    run the child's tests step stops behind a failed red entry ending in
+    ``no red test`` — stored as test_fix_blocked_step_opens._feature_stop
+    stores it — and the frame's ``blocked.feature`` opens with the detail
+    marked a child's stop, so the packet holds the kind and no line of the
+    frame's own loop. Red without the mark (measured on this tree's base,
+    where the confirm dropped it: 79 tests stayed green): the packet printed
+    the frame's loop lines at a run the frame's loop never ran."""
+    from .test_fix_blocked_step_opens import _feature_stop
+
+    root, cid = _world(tmp_path, "trivial")
+    code, data, err = _survey(root)
+    assert code == 0 and data.get("run_id"), (data, err)
+    _feature_stop(root, data["run_id"])
+    code, closed, cerr = _cli(root, "checkpoint", "feature", "--run",
+                              data["run_id"], "--json")
+    assert code == 0, (closed, cerr)
+    assert _decisions(closed) == ["blocked.feature"], closed
+
+    from types import SimpleNamespace
+
+    from vsdd.state.surveys import outcome as frame_outcome
+
+    assessed = frame_outcome.assess(
+        root, SimpleNamespace(lock=True, workflow="feature"), cid, "feature",
+        run=data["run_id"], now="2026-12-07T00:00:00Z", subject="")
+    row = assessed["decision"]
+    assert row is not None and row["detail"].get("child") is True, assessed
+
+    packet = _packet(root, cid, "blocked.feature")
+    assert "- the kind is stuck" in packet, packet
+    assert "- the feature loop: " not in packet, packet
+    assert "- the last review pass left open: " not in packet, packet
 
 
 # ------------------------------------------------------------- the way out ---
@@ -314,6 +368,9 @@ def test_a_child_at_its_cap_gets_the_naming_lines_and_no_way_out(
     assert FINDING_LINE in packet, packet
     assert COMMAND_LINE in packet, packet
     assert WAY_OUT not in packet, packet
+    # ORCH-1017 (3): the stuck frame's stop that names a child carries no
+    # line of the frame's own loop either
+    assert "- the feature loop: " not in packet, packet
 
 
 def test_two_stopped_children_are_named_and_the_gap_opens_at_the_first_run(
@@ -365,12 +422,123 @@ def test_two_stopped_children_are_named_and_the_gap_opens_at_the_first_run(
             name, packet[:200])
         assert cap_line in packet, (name, packet)
         assert gap_line in packet, (name, packet)
-        assert f"a finding is read whole with vsdd review show {STORY}" in packet, packet
-        assert f"a finding is read whole with vsdd review show {SECOND_STORY}" in packet, packet
+        # ORCH-1017 (1): no child's verdict holds a finding, so neither
+        # command line names itself
+        assert COMMAND_LINE not in packet, packet
+        assert f"a finding is read whole with vsdd review show {SECOND_STORY}" not in packet, packet
         assert packet.count(WAY_OUT) == 1, (name, packet)
 
 
+def test_two_children_blocked_at_steps_each_reason_stands_once(
+        tmp_path):
+    """CO-FINAL-PRODUCT-241-C1-1: two children of one run stopped at blocked
+    steps — the packet builder's own line prints ONE record alone (the run's
+    first blocked final record; one record per step name across subjects),
+    so the other child's naming block carries that child's own reason, read
+    from the child's own record of the step, and the child whose record the
+    builder prints keeps the step's name alone. A child whose record is the
+    scenario-reviewer's prints the wall's line and none of its reason.
+    Red on the round-1 tree (played there): one reason stood twice or not
+    at all — both at ``tests``: the first child's reason nowhere; at
+    ``tests`` and ``implement``: the second child's nowhere."""
+    from .test_fix_feature_dead_end import SECOND_STORY, _second_story
+
+    WALL = "details are inside the holdout wall"
+    worlds = (
+        # (name, first child's step, second child's step, second agent)
+        ("both-at-tests", "tests", "tests", "vsdd-factory:test-writer"),
+        ("tests-and-implement", "tests", "implement", "vsdd-factory:test-writer"),
+        ("second-at-the-wall", "tests", "tests", "vsdd-factory:scenario-reviewer"),
+    )
+    for name, first_step, second_step, agent in worlds:
+        root, cid = _world(tmp_path, "trivial", name=f"world-steps-{name}")
+        _second_story(root, cid, SECOND_STORY)
+        code, data, err = _survey(root)
+        assert code == 0 and data.get("run_id"), (data, err)
+        run = data["run_id"]
+        story_progress.step(
+            root, run, first_step, status="blocked", story=STORY,
+            method="failing-tests",
+            blocked={"kind": "spec_gap", "reason": FIRST_STEP_REASON},
+            summary="tests blocked")
+        story_progress.step(
+            root, run, second_step, status="blocked", story=SECOND_STORY,
+            method="failing-tests", agent_type=agent,
+            blocked={"kind": "spec_gap", "reason": SECOND_STEP_REASON},
+            summary="tests blocked")
+        code, closed, cerr = _cli(root, "checkpoint", "feature", "--run",
+                                  run, "--json")
+        assert code == 0, (closed, cerr)
+        assert _decisions(closed) == ["blocked.feature"], (name, closed)
+        packet = _packet(root, cid, "blocked.feature")
+
+        # the head names the first stopped child, and each child's reason
+        # stands exactly once in the packet
+        assert packet.startswith("# blocked.feature\n\n"
+                                 f"story {STORY}: "), (name, packet[:120])
+        assert packet.count(FIRST_STEP_REASON) == 1, (name, packet)
+        first_named = (f"the child story {STORY}: its own rule answers "
+                       f"spec-gap.{STORY} (step {first_step}")
+        second_named = (f"the child story {SECOND_STORY}: its own rule "
+                        f"answers spec-gap.{SECOND_STORY} (step {second_step}")
+        if name == "both-at-tests":
+            # one record per step name across subjects: the builder prints
+            # the second child's, so the first child's naming block carries
+            # its own reason, and the second's carries the name alone
+            assert f"{first_named}: {FIRST_STEP_REASON})" in packet, (name, packet)
+            assert f"{second_named})" in packet, (name, packet)
+            assert packet.count(SECOND_STEP_REASON) == 1, (name, packet)
+        elif name == "tests-and-implement":
+            # different step names: the builder's fallback prints the first
+            # blocked record (tests, the first child's), the second child's
+            # naming block carries its own
+            assert f"{first_named})" in packet, (name, packet)
+            assert f"{second_named}: {SECOND_STEP_REASON})" in packet, (name, packet)
+            assert packet.count(SECOND_STEP_REASON) == 1, (name, packet)
+        else:
+            # at the wall: the scenario-reviewer's record is the one the
+            # builder prints — its wall line stands there, its reason never
+            # leaves the wall, and the first child's naming block carries
+            # its own reason
+            assert f"{first_named}: {FIRST_STEP_REASON})" in packet, (name, packet)
+            assert f"{second_named})" in packet, (name, packet)
+            assert WALL in packet, (name, packet)
+            assert SECOND_STEP_REASON not in packet, (name, packet)
+
+
 # ------------------------------------------- the bound: what does not move ---
+
+
+def test_the_frames_own_stuck_stop_names_no_child_and_keeps_the_loop_lines(
+        tmp_path, monkeypatch):
+    """ORCH-1017 (3), the rider's bound: a feature frame's own stuck stop
+    whose detail names no child — the walker stood off at the stuck rule's
+    run — is byte for byte the base's: no ``child`` mark rides the detail,
+    and the packet keeps the frame's own loop lines. Red where the mark is
+    set before ``if stopped:`` (the confirm's part b: no landed test saw
+    the move): the packet lost its loop lines."""
+    root, cid = _world(tmp_path, "trivial")
+    from vsdd.state.surveys import outcome as frame_outcome
+
+    monkeypatch.setattr(frame_outcome, "_child_own_stop",
+                        lambda *args, **kwargs: [], raising=False)
+    _round(root)
+    run2, closed2 = _round(root)
+    assert _decisions(closed2) == ["blocked.feature"], closed2
+
+    from types import SimpleNamespace
+
+    assessed = frame_outcome.assess(
+        root, SimpleNamespace(lock=True, workflow="feature"), cid, "feature",
+        run=run2, now="2026-12-07T00:00:00Z", subject="")
+    detail = assessed["decision"]["detail"]
+    assert "child" not in detail, detail
+    assert "review" not in detail, detail
+
+    packet = _packet(root, cid, "blocked.feature")
+    assert "- the kind is stuck" in packet, packet
+    assert "- the feature loop: rounds used 0 of 3, passes counted 0" in packet, packet
+    assert "- the last review pass left open: none" in packet, packet
 
 
 def test_the_verify_frame_answers_as_the_base(tmp_path, monkeypatch):
@@ -456,13 +624,13 @@ def test_the_standard_route_answers_as_the_base(tmp_path, monkeypatch):
 
 
 def test_the_page_says_the_fast_routes_limit():
-    """The amendments page says the limit and the way out: no amendment
-    inside a fast-route cycle in 1.0; a specification gap met there, the
-    frame's own or a child's, is answered by descope and the change filed
-    again with the request corrected — and, the packet limit the
-    confirmation added (C1-2), the child's-gap decision carries the reason
-    ``stuck`` and prints the frame's own loop lines beside the naming
-    lines."""
+    """The amendments page says the way out: no amendment inside a
+    fast-route cycle in 1.0; a specification gap met there, the frame's own
+    or a child's, is answered by descope and the change filed again with
+    the request corrected. The child's-gap decision carries the reason
+    ``stuck`` — and names the child's stop alone, the frame's own loop
+    lines printing only where the frame's stop names no child
+    (ORCH-1017: the fixer's limit sentence went with the limit)."""
     from tests.design import design_path
 
     page = " ".join(
@@ -472,4 +640,409 @@ def test_the_page_says_the_fast_routes_limit():
     assert "descope" in page, page
     assert "filed again" in page, page
     assert "blocked reasons have no child's own" in page, page
-    assert "a limit of 1.0" in page, page
+    assert "a limit of 1.0" not in page, page
+    assert ("the frame's own loop lines print only where the frame's "
+            "stop names no child") in page, page
+
+
+def test_a_child_the_builder_does_not_print_reads_its_latest_record_behind_the_wall(tmp_path):
+    """CO-FINAL-PRODUCT-241-C1-1, two parts no test held: a stopped child
+    whose record is NOT the one the builder prints carries the reason of the
+    LATEST attempt of its own blocked step, and the wall's line in its place
+    where THAT record is the scenario-reviewer's, whatever the child's other
+    records are: a done step before it, an earlier attempt of another agent
+    (worlds made by the test: no walled loop's step stands under a child)."""
+    from .test_fix_feature_dead_end import SECOND_STORY, _second_story
+    wall, earlier = "details are inside the holdout wall", "an earlier attempt's reason"
+    plain, walled = "vsdd-factory:implementer", "vsdd-factory:scenario-reviewer"
+    worlds = (  # (name, a done tests record of the second child first, its implement attempts)
+        ("latest", False, (plain, plain)), ("wall", False, (walled, walled)),
+        ("wall-behind-a-done-step", True, (walled,)),
+        ("wall-at-the-last-attempt", False, (plain, walled)),
+        ("wall-twice-behind-a-done-step", True, (walled, walled)))
+    for name, done_first, agents in worlds:
+        root, cid = _world(tmp_path, "trivial", name=f"world-own-{name}")
+        _second_story(root, cid, SECOND_STORY)
+        code, data, err = _survey(root)
+        assert code == 0 and data.get("run_id"), (data, err)
+        run = data["run_id"]
+        if done_first:  # the ordinary course of a child at implement: its tests step is done
+            story_progress.step(root, run, "tests", story=SECOND_STORY, method="failing-tests",
+                                agent_type="vsdd-factory:test-writer")
+        story_progress.step(  # the record the builder prints: the first child's
+            root, run, "tests", status="blocked", story=STORY, method="failing-tests",
+            blocked={"kind": "spec_gap", "reason": FIRST_STEP_REASON}, summary="tests blocked")
+        for attempt, agent in enumerate(agents, 1):
+            reason = SECOND_STEP_REASON if attempt == len(agents) else earlier
+            story_progress.step(
+                root, run, "implement", status="blocked", story=SECOND_STORY, attempt=attempt,
+                method="implement", agent_type=agent, summary="implement blocked",
+                blocked={"kind": "spec_gap", "reason": reason})
+        code, closed, cerr = _cli(root, "checkpoint", "feature", "--run", run, "--json")
+        assert code == 0 and _decisions(closed) == ["blocked.feature"], (name, closed, cerr)
+        packet = _packet(root, cid, "blocked.feature")
+        named = f"answers spec-gap.{SECOND_STORY} (step implement: "
+        assert earlier not in packet and packet.count(FIRST_STEP_REASON) == 1, (name, packet)
+        if name == "latest":
+            assert f"{named}{SECOND_STEP_REASON})" in packet, packet
+        else:
+            assert f"{named}{wall})" in packet and SECOND_STEP_REASON not in packet, (name, packet)
+
+
+def test_a_childs_blocked_step_at_the_stuck_rules_run_says_its_reason_once(tmp_path):
+    """CO-FINAL-PRODUCT-241-C1-1, the third part no test held: the stuck
+    branch hands its run to the naming lines, so a child blocked at a step in
+    both runs has its reason once and the step's name alone in its block —
+    and a second child whose record the builder's line does not print keeps
+    that child's own reason in its block (ORCH-1435: were the branch to hand
+    no run, the block's own read would find no record and every block would
+    carry the step's name alone, the second child's reason standing
+    nowhere)."""
+    from .test_fix_feature_dead_end import SECOND_STORY, _second_story
+
+    root, cid = _world(tmp_path, "trivial", name="world-own-stuck")
+    _second_story(root, cid, SECOND_STORY)
+    for _run in (1, 2):
+        code, data, err = _survey(root)
+        assert code == 0 and data.get("run_id"), (data, err)
+        run = data["run_id"]
+        story_progress.step(
+            root, run, "implement", status="blocked", story=STORY, method="implement",
+            summary="it blocked", blocked={"kind": "environment", "reason": STEP_REASON_ONCE})
+        story_progress.step(
+            root, run, "tests", status="blocked", story=SECOND_STORY,
+            method="failing-tests", summary="it blocked",
+            blocked={"kind": "environment", "reason": SECOND_STEP_REASON})
+        code, closed, cerr = _cli(root, "checkpoint", "feature", "--run", run, "--json")
+        assert code == 0, (closed, cerr)
+    assert _decisions(closed) == ["blocked.feature"], closed
+    packet = _packet(root, cid, "blocked.feature")
+    # the builder prints the first child's record (the first subject of the
+    # run), so its block carries the step's name alone and its reason stands
+    # once in the builder's own line; the second child's block carries that
+    # child's own reason, read under its subject of this run
+    assert f"its own rule answers blocked.{STORY} (step implement)" in packet, packet
+    assert packet.count(STEP_REASON_ONCE) == 1, packet
+    assert f"its own rule answers blocked.{SECOND_STORY} (step tests: " \
+        f"{SECOND_STEP_REASON})" in packet, packet
+    assert packet.count(SECOND_STEP_REASON) == 1, packet
+
+
+# ------------------------------------ ORCH-1435: the wall branch fails closed ---
+
+
+def test_the_naming_blocks_failed_read_keeps_the_step_name_alone(tmp_path, monkeypatch):
+    """ORCH-1435 (W2), red on the round's own mark: the naming block's own
+    read of the child's record failing inside ``_child_step_reason`` alone —
+    once for each of the store's typed errors, ``StoreError``, ``OSError``
+    and ``ValueError``, the report's world F1 played here through the real
+    survey and checkpoint — the second child's naming block carries the
+    step's name alone: neither its reason nor the row's own words (which
+    hold a walled record's reason here) stands in the packet. The store's
+    list of steps is stood in with a stack-guarded raise, as the report's
+    play stands it: no such fault is reached by ordinary use. The worlds are
+    the test's own making and hold what the docstring says, no more."""
+    import inspect
+
+    from vsdd.state import steps
+    from vsdd.state.store import StoreError
+
+    from .test_fix_feature_dead_end import SECOND_STORY, _second_story
+
+    walled = "vsdd-factory:scenario-reviewer"
+    real = steps.steps_list
+
+    def flaky(*args, **kwargs):
+        if any(frame.function == "_child_step_reason"
+               for frame in inspect.stack()[:4]):
+            raise error_of_the_store
+        return real(*args, **kwargs)
+
+    for error_of_the_store in (StoreError("the store refuses"),
+                               OSError("the store is dark"),
+                               ValueError("the record is off")):
+        root, cid = _world(tmp_path, "trivial", name=f"world-f1-{error_of_the_store}")
+        _second_story(root, cid, SECOND_STORY)
+        code, data, err = _survey(root)
+        assert code == 0 and data.get("run_id"), (data, err)
+        run = data["run_id"]
+        story_progress.step(
+            root, run, "tests", status="blocked", story=STORY, method="failing-tests",
+            blocked={"kind": "spec_gap", "reason": FIRST_STEP_REASON},
+            summary="tests blocked")
+        story_progress.step(
+            root, run, "implement", status="blocked", story=SECOND_STORY,
+            method="implement", agent_type=walled, summary="implement blocked",
+            blocked={"kind": "spec_gap", "reason": SECOND_STEP_REASON})
+        monkeypatch.setattr(steps, "steps_list", flaky)
+        code, closed, cerr = _cli(root, "checkpoint", "feature", "--run", run,
+                                  "--json")
+        assert code == 0, (closed, cerr)
+        assert _decisions(closed) == ["blocked.feature"], (error_of_the_store, closed)
+        packet = _packet(root, cid, "blocked.feature")
+        assert f"its own rule answers spec-gap.{SECOND_STORY} (step implement)" \
+            in packet, (error_of_the_store, packet)
+        assert "(step implement: " not in packet, (error_of_the_store, packet)
+        assert SECOND_STEP_REASON not in packet, (error_of_the_store, packet)
+        # the child whose record the builder prints keeps the step's name
+        # alone in its block; its reason stands once, in the builder's line
+        assert f"its own rule answers spec-gap.{STORY} (step tests)" in packet, packet
+        assert packet.count(FIRST_STEP_REASON) == 1, packet
+
+
+def test_a_step_that_needs_a_spike_keeps_the_rows_own_words(tmp_path):
+    """ORCH-1435 (W2)'s other side, green on the round's mark and after: a
+    child whose tests step NEEDS A SPIKE in both runs — its record was read
+    and holds no reason — keeps the row's own words in its naming block,
+    ``step tests: a spike is owed``. The worlds are the test's own making
+    and hold what the docstring says, no more."""
+    root, cid = _world(tmp_path, "trivial", name="world-needs-spike")
+    for _round in (1, 2):
+        code, data, err = _survey(root)
+        assert code == 0 and data.get("run_id"), (data, err)
+        run = data["run_id"]
+        story_progress.step(
+            root, run, "tests", status="needs_spike", story=STORY,
+            method="failing-tests", summary="tests need a spike")
+        code, closed, cerr = _cli(root, "checkpoint", "feature", "--run", run,
+                                  "--json")
+        assert code == 0, (closed, cerr)
+    assert _decisions(closed) == ["blocked.feature"], closed
+    packet = _packet(root, cid, "blocked.feature")
+    assert f"its own rule answers blocked.{STORY} (step tests: a spike is owed)" \
+        in packet, packet
+    assert packet.count("a spike is owed") == 1, packet
+
+
+def test_the_walled_records_method_leaves_the_wall_standing(tmp_path):
+    """ORCH-1435 (W6)(i), X5: one run; the first child blocked at ``tests``;
+    the second child with one blocked ``implement`` attempt by the
+    scenario-reviewer whose record carries a method other than
+    ``implement`` — the wall's line stands in its naming block whatever the
+    record's method is, the read's filter asked of the record's name. The
+    worlds are the test's own making and hold what the docstring says, no
+    more."""
+    from .test_fix_feature_dead_end import SECOND_STORY, _second_story
+
+    wall = "details are inside the holdout wall"
+    walled = "vsdd-factory:scenario-reviewer"
+    for method in ("fix-findings", "failing-tests"):
+        root, cid = _world(tmp_path, "trivial", name=f"world-x5-{method}")
+        _second_story(root, cid, SECOND_STORY)
+        code, data, err = _survey(root)
+        assert code == 0 and data.get("run_id"), (data, err)
+        run = data["run_id"]
+        story_progress.step(
+            root, run, "tests", status="blocked", story=STORY, method="failing-tests",
+            blocked={"kind": "spec_gap", "reason": FIRST_STEP_REASON},
+            summary="tests blocked")
+        story_progress.step(
+            root, run, "implement", status="blocked", story=SECOND_STORY,
+            method=method, agent_type=walled, summary="implement blocked",
+            blocked={"kind": "spec_gap", "reason": SECOND_STEP_REASON})
+        code, closed, cerr = _cli(root, "checkpoint", "feature", "--run", run,
+                                  "--json")
+        assert code == 0, (closed, cerr)
+        assert _decisions(closed) == ["blocked.feature"], (method, closed)
+        packet = _packet(root, cid, "blocked.feature")
+        assert f"its own rule answers spec-gap.{SECOND_STORY} (step implement: {wall})" \
+            in packet, (method, packet)
+        assert SECOND_STEP_REASON not in packet, (method, packet)
+
+
+def test_the_own_read_without_its_run_lands_behind_the_wall(tmp_path):
+    """ORCH-1435 (W6)(ii), X3b: two runs. In the first the second child's
+    ``implement`` blocks once, the implementer's, and is done at attempt 2;
+    in the second the first child blocks at ``tests`` and the second child's
+    ``implement`` attempt 1 blocks, the scenario-reviewer's: the naming
+    block's read, asked with the run, takes the second run's walled record
+    and the packet prints the wall's line. The worlds are the test's own
+    making and hold what the docstring says, no more."""
+    from .test_fix_feature_dead_end import SECOND_STORY, _second_story
+
+    wall = "details are inside the holdout wall"
+    plain, walled = "vsdd-factory:implementer", "vsdd-factory:scenario-reviewer"
+    root, cid = _world(tmp_path, "trivial", name="world-x3b")
+    _second_story(root, cid, SECOND_STORY)
+    code, data, err = _survey(root)
+    assert code == 0 and data.get("run_id"), (data, err)
+    run1 = data["run_id"]
+    story_progress.step(
+        root, run1, "implement", status="blocked", story=SECOND_STORY, attempt=1,
+        method="implement", agent_type=plain, summary="implement blocked",
+        blocked={"kind": "spec_gap", "reason": SECOND_STEP_REASON})
+    story_progress.step(
+        root, run1, "implement", status="done", story=SECOND_STORY, attempt=2,
+        method="implement", agent_type=plain, summary="implement done")
+    code, closed, cerr = _cli(root, "checkpoint", "feature", "--run", run1, "--json")
+    assert code == 0 and _decisions(closed) == [], (closed, cerr)
+    code, data, err = _survey(root)
+    assert code == 0 and data.get("run_id"), (data, err)
+    run2 = data["run_id"]
+    story_progress.step(
+        root, run2, "tests", status="blocked", story=STORY, method="failing-tests",
+        blocked={"kind": "spec_gap", "reason": FIRST_STEP_REASON},
+        summary="tests blocked")
+    story_progress.step(
+        root, run2, "implement", status="blocked", story=SECOND_STORY, attempt=1,
+        method="implement", agent_type=walled, summary="implement blocked",
+        blocked={"kind": "spec_gap", "reason": SECOND_STEP_REASON})
+    code, closed, cerr = _cli(root, "checkpoint", "feature", "--run", run2, "--json")
+    assert code == 0, (closed, cerr)
+    assert _decisions(closed) == ["blocked.feature"], closed
+    packet = _packet(root, cid, "blocked.feature")
+    assert f"its own rule answers spec-gap.{SECOND_STORY} (step implement: {wall})" \
+        in packet, packet
+    assert SECOND_STEP_REASON not in packet, packet
+
+
+def test_the_wall_asked_of_any_record_is_caught(tmp_path):
+    """ORCH-1435 (W6)(iii), X1: the mirror of the world
+    wall-at-the-last-attempt — attempt 1 the scenario-reviewer's, the final
+    attempt the implementer's: the packet prints the implementer's plain
+    reason and not the wall's line, the wall asked of the record whose
+    reason the naming block prints and of no other. The worlds are the
+    test's own making and hold what the docstring says, no more."""
+    from .test_fix_feature_dead_end import SECOND_STORY, _second_story
+
+    wall, earlier = "details are inside the holdout wall", "an earlier walled attempt"
+    plain, walled = "vsdd-factory:implementer", "vsdd-factory:scenario-reviewer"
+    root, cid = _world(tmp_path, "trivial", name="world-x1")
+    _second_story(root, cid, SECOND_STORY)
+    code, data, err = _survey(root)
+    assert code == 0 and data.get("run_id"), (data, err)
+    run = data["run_id"]
+    story_progress.step(
+        root, run, "tests", status="blocked", story=STORY, method="failing-tests",
+        blocked={"kind": "spec_gap", "reason": FIRST_STEP_REASON}, summary="tests blocked")
+    story_progress.step(
+        root, run, "implement", status="blocked", story=SECOND_STORY, attempt=1,
+        method="implement", agent_type=walled, summary="implement blocked",
+        blocked={"kind": "spec_gap", "reason": earlier})
+    story_progress.step(
+        root, run, "implement", status="blocked", story=SECOND_STORY, attempt=2,
+        method="implement", agent_type=plain, summary="implement blocked",
+        blocked={"kind": "spec_gap", "reason": SECOND_STEP_REASON})
+    code, closed, cerr = _cli(root, "checkpoint", "feature", "--run", run, "--json")
+    assert code == 0, (closed, cerr)
+    assert _decisions(closed) == ["blocked.feature"], closed
+    packet = _packet(root, cid, "blocked.feature")
+    assert f"its own rule answers spec-gap.{SECOND_STORY} (step implement: {SECOND_STEP_REASON})" \
+        in packet, packet
+    assert wall not in packet and earlier not in packet, packet
+
+
+def test_a_read_that_finds_no_record_keeps_the_step_name_alone(tmp_path, monkeypatch):
+    """ORCH-1435, sentence A's branch, the read that SUCCEEDS and finds no
+    record of the step under the child's subject: the naming block's own
+    read stood in inside ``_child_step_reason`` alone to answer ``[]`` with
+    the stack guard of the failed-read test — the report's world F1 played
+    here through the real survey and checkpoint — the second child's naming
+    block carries the step's name alone: neither the walled record's reason
+    nor the row's own words stands in the packet, for the wall cannot be
+    asked and nothing was read to hold a reason. The worlds are the test's
+    own making and hold what the docstring says, no more."""
+    import inspect
+
+    from vsdd.state import steps
+
+    from .test_fix_feature_dead_end import SECOND_STORY, _second_story
+
+    real = steps.steps_list
+
+    def childless(*args, **kwargs):
+        if any(frame.function == "_child_step_reason"
+               for frame in inspect.stack()[:4]):
+            return []
+        return real(*args, **kwargs)
+
+    root, cid = _world(tmp_path, "trivial", name="world-f1-no-record")
+    _second_story(root, cid, SECOND_STORY)
+    code, data, err = _survey(root)
+    assert code == 0 and data.get("run_id"), (data, err)
+    run = data["run_id"]
+    story_progress.step(
+        root, run, "tests", status="blocked", story=STORY, method="failing-tests",
+        blocked={"kind": "spec_gap", "reason": FIRST_STEP_REASON},
+        summary="tests blocked")
+    story_progress.step(
+        root, run, "implement", status="blocked", story=SECOND_STORY,
+        method="implement", agent_type="vsdd-factory:scenario-reviewer",
+        summary="implement blocked",
+        blocked={"kind": "spec_gap", "reason": SECOND_STEP_REASON})
+    monkeypatch.setattr(steps, "steps_list", childless)
+    code, closed, cerr = _cli(root, "checkpoint", "feature", "--run", run,
+                              "--json")
+    assert code == 0, (closed, cerr)
+    assert _decisions(closed) == ["blocked.feature"], closed
+    packet = _packet(root, cid, "blocked.feature")
+    assert f"its own rule answers spec-gap.{SECOND_STORY} (step implement)" \
+        in packet, packet
+    assert "(step implement: " not in packet, packet
+    assert SECOND_STEP_REASON not in packet, packet
+    # the child whose record the builder prints keeps the step's name
+    # alone in its block; its reason stands once, in the builder's line
+    assert f"its own rule answers spec-gap.{STORY} (step tests)" in packet, packet
+    assert packet.count(FIRST_STEP_REASON) == 1, packet
+
+
+def test_the_builders_record_unreadable_answers_ok(tmp_path, monkeypatch):
+    """CO-FINAL-PRODUCT-241-R2-C1-1: the builder's reader inside
+    ``_printed_blocked`` failing — ``steps.final_records`` stood in with the
+    failed-read test's stack guard, once for each of the store's typed
+    errors, ``StoreError``, ``OSError`` and ``ValueError``, the report's
+    world F1 played here through the real survey and checkpoint — the
+    checkpoint answers ok with ``blocked.feature`` and the packet holds no
+    walled reason, while the first child's plain reason stands twice: in
+    the builder's line and in its own block, for the builder's record
+    cannot be named. The worlds are the test's own making and hold what the
+    docstring says, no more."""
+    import inspect
+
+    from vsdd.state import steps
+    from vsdd.state.store import StoreError
+
+    from .test_fix_feature_dead_end import SECOND_STORY, _second_story
+
+    wall = "details are inside the holdout wall"
+    real = steps.final_records
+
+    def flaky(*args, **kwargs):
+        if any(frame.function == "_printed_blocked"
+               for frame in inspect.stack()[:4]):
+            raise error_of_the_store
+        return real(*args, **kwargs)
+
+    for error_of_the_store in (StoreError("the store refuses"),
+                               OSError("the store is dark"),
+                               ValueError("the record is off")):
+        root, cid = _world(tmp_path, "trivial",
+                           name=f"world-printed-{error_of_the_store}")
+        _second_story(root, cid, SECOND_STORY)
+        code, data, err = _survey(root)
+        assert code == 0 and data.get("run_id"), (data, err)
+        run = data["run_id"]
+        story_progress.step(
+            root, run, "tests", status="blocked", story=STORY,
+            method="failing-tests",
+            blocked={"kind": "spec_gap", "reason": FIRST_STEP_REASON},
+            summary="tests blocked")
+        story_progress.step(
+            root, run, "implement", status="blocked", story=SECOND_STORY,
+            method="implement", agent_type="vsdd-factory:scenario-reviewer",
+            summary="implement blocked",
+            blocked={"kind": "spec_gap", "reason": SECOND_STEP_REASON})
+        monkeypatch.setattr(steps, "final_records", flaky)
+        code, closed, cerr = _cli(root, "checkpoint", "feature", "--run", run,
+                                  "--json")
+        assert code == 0, (error_of_the_store, closed, cerr)
+        assert _decisions(closed) == ["blocked.feature"], (error_of_the_store,
+                                                           closed)
+        packet = _packet(root, cid, "blocked.feature")
+        assert f"its own rule answers spec-gap.{SECOND_STORY} " \
+            f"(step implement: {wall})" in packet, (error_of_the_store, packet)
+        assert SECOND_STEP_REASON not in packet, (error_of_the_store, packet)
+        # where the builder's record cannot be named, the first child's
+        # plain reason stands twice: the builder's line and its own block
+        assert packet.count(FIRST_STEP_REASON) == 2, (error_of_the_store,
+                                                      packet)

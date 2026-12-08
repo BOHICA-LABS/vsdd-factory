@@ -1,0 +1,8 @@
+[
+ {
+  "id": "ORCH-1017",
+  "outcome": "not-fixed",
+  "what_was_done": "The behaviour of all three parts is confirmed. The report's worlds A2, A4 and A6, replayed at the mark f166dc1e with a copy of the kept play test_zz_cfp105_own.py in a scratch clone, show the step's reason once, '(step tests)', no command line where no finding stands, and no frame loop lines beside a child's naming lines. Each of the four new rows applies once and fails every test it names, and a break of my own beside each is caught. Still wrong: part (3)'s mark and the rider's bound are not all held by a test. (a) The red-gate branch of outcome.py::assess (ORCH-764) sets the mark, which takes '- the feature loop: rounds used 0 of 3, passes counted 0' and '- the last review pass left open: none' out of that packet: played, present at base c64fe477 and absent at the mark. Dropping that mark fails no test: 79 passed over tests/unit/test_co_final_product_105_round.py and tests/unit/test_fix_blocked_step_opens.py. (b) Setting the mark on the feature frame's own stuck detail outside `if stopped:` (a detail that names no child, which the bound covers) fails no test: 102 passed over test_co_final_product_105_round.py, test_fix_feature_dead_end.py, test_fix_feature_close_packet.py and test_packet_sections_units.py. The two landed bound tests compare the walker on and off inside one tree, so they cannot see the mark. (c) No row of co_final_product_105_breaks.json covers the spec-gap mark or the red-gate mark.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/outcome.py::assess (the red-gate and spec-gap marks; the stuck branch's `if stopped:`); next/tests/unit/test_co_final_product_105_round.py; next/tests/unit/co_final_product_105_breaks.json"
+ }
+]

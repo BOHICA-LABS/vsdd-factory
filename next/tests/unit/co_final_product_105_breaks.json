@@ -14,7 +14,7 @@
  {
   "id": "cfp105-the-naming-lines-dropped",
   "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/outcome.py",
-  "old": "            if stopped:\n                detail[\"review\"] = _child_stop_lines(root, stopped, unit)",
+  "old": "            if stopped:\n                detail[\"review\"] = _child_stop_lines(root, stopped, unit, run=run)",
   "new": "            if stopped:\n                pass",
   "tests": [
    "tests/unit/test_co_final_product_105_round.py::test_a_child_at_its_cap_gets_the_naming_lines_and_no_way_out"
@@ -51,5 +51,207 @@
    "tests/unit/test_co_final_product_105_round.py::test_two_stopped_children_are_named_and_the_gap_opens_at_the_first_run"
   ],
   "why": "the walker answers the first stopped child alone, so a parallel batch's second child is never named and the first-run moment is lost when the first child answers another kind (C1-1)"
+ },
+ {
+  "id": "orch1017-command-line-where-no-finding-stands",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/outcome.py",
+  "old": "        if left_blocking:\n            lines.append(f\"a finding is read whole with vsdd review show {story}\")",
+  "new": "        lines.append(f\"a finding is read whole with vsdd review show {story}\")",
+  "tests": [
+   "tests/unit/test_co_final_product_105_round.py::test_the_gap_opens_the_frames_decision_at_the_first_run",
+   "tests/unit/test_co_final_product_105_round.py::test_two_stopped_children_are_named_and_the_gap_opens_at_the_first_run"
+  ],
+  "why": "the packet names the command where the child's last review left no finding and where its own rule is its stuck rule — a command that shows nothing there (ORCH-1017 (1))"
+ },
+ {
+  "id": "orch1017-step-reason-in-the-brackets-again",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/outcome.py",
+  "old": "        step = _detail_step(reason)\n        bracket = f\"step {step}\" if step else _cut_word(reason, 220)",
+  "new": "        bracket = _cut_word(reason, 220)",
+  "tests": [
+   "tests/unit/test_co_final_product_105_round.py::test_a_blocked_spec_gap_step_opens_at_the_first_run_too"
+  ],
+  "why": "the naming line's brackets carry a blocked step's whole reason again, the step's reason printing twice in the packet and outside the builder's own line behind its wall (ORCH-1017 (2))"
+ },
+ {
+  "id": "orch1017-frame-loop-lines-return-for-a-childs-stop",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py",
+  "old": "    if detail.get(\"child\"):\n        reason_kind = \"\"\n    if reason_kind == \"stuck\" and run:",
+  "new": "    if detail.get(\"child\"):\n        pass\n    if reason_kind == \"stuck\" and run:",
+  "tests": [
+   "tests/unit/test_co_final_product_105_round.py::test_the_first_runs_packet_names_the_child_the_contract_and_the_way_out",
+   "tests/unit/test_co_final_product_105_round.py::test_a_child_at_its_cap_gets_the_naming_lines_and_no_way_out"
+  ],
+  "why": "a detail that names a child's stop prints the frame's own loop lines at a run the frame's loop never ran, beside the child's naming lines (ORCH-1017 (3))"
+ },
+ {
+  "id": "orch1017-childs-stop-mark-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/outcome.py",
+  "old": "                detail[\"child\"] = True  # ORCH-1017: the naming lines make the",
+  "new": "                pass  # the mark dropped: the frame's loop lines return",
+  "tests": [
+   "tests/unit/test_co_final_product_105_round.py::test_a_child_at_its_cap_gets_the_naming_lines_and_no_way_out"
+  ],
+  "why": "without the child mark on the stuck frame's detail the builder reads a frame's own stuck stop and prints its loop lines, though the naming lines name the child (ORCH-1017 (3))"
+ },
+ {
+  "id": "orch1017-red-gate-mark-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/outcome.py",
+  "old": "                        \"detail\": detail,\n                        \"child\": True,  # ORCH-1017: a child's stop; the\n                    },                  # builder keeps the frame's loop lines out",
+  "new": "                        \"detail\": detail,\n                    },",
+  "tests": [
+   "tests/unit/test_co_final_product_105_round.py::test_the_red_gates_stop_marks_the_child_and_hides_the_loop_lines"
+  ],
+  "why": "without the red-gate branch's mark the builder reads a frame's own stuck stop and prints the frame's loop lines at a run the frame's loop never ran, beside a child's naming lines (ORCH-1017 (3), the confirm's part a)"
+ },
+ {
+  "id": "orch1017-spec-gap-mark-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/outcome.py",
+  "old": "                        \"review\": _child_stop_lines(root, stopped, unit, run=run),\n                        \"child\": True,  # ORCH-1017: a child's stop; the\n                    },                  # builder keeps the frame's loop lines out",
+  "new": "                        \"review\": _child_stop_lines(root, stopped, unit, run=run),\n                    },",
+  "tests": [
+   "tests/unit/test_co_final_product_105_round.py::test_the_gap_opens_the_frames_decision_at_the_first_run"
+  ],
+  "why": "without the spec-gap branch's mark the builder reads a frame's own stuck stop and prints its loop lines beside the child's naming lines (ORCH-1017 (3), the confirm's part c)"
+ },
+ {
+  "id": "orch1017-stuck-mark-set-before-the-stopped-guard",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/outcome.py",
+  "old": "            stopped = _child_own_stop(root, cycle, run)\n            if stopped:\n                detail[\"review\"] = _child_stop_lines(root, stopped, unit, run=run)\n                detail[\"child\"] = True  # ORCH-1017: the naming lines make the\n                                        # frame's own stuck stop a child's too",
+  "new": "            stopped = _child_own_stop(root, cycle, run)\n            detail[\"child\"] = True\n            if stopped:\n                detail[\"review\"] = _child_stop_lines(root, stopped, unit, run=run)",
+  "tests": [
+   "tests/unit/test_co_final_product_105_round.py::test_the_frames_own_stuck_stop_names_no_child_and_keeps_the_loop_lines"
+  ],
+  "why": "the mark set on the frame's own stuck detail whatever the stopped children: a frame whose stop names no child loses its loop lines, the rider's bound broken (ORCH-1017 (3), the confirm's part b)"
+ },
+ {
+  "id": "c1-1-second-childs-reason-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/outcome.py",
+  "old": "        child_alone = step and (story, step) != printed",
+  "new": "        child_alone = False  # the second child's reason dropped (C1-1)",
+  "tests": [
+   "tests/unit/test_co_final_product_105_round.py::test_two_children_blocked_at_steps_each_reason_stands_once"
+  ],
+  "why": "the naming block carries no child's own reason, so where the builder's one line prints the other child's record a stopped child's reason stands nowhere in the packet (CO-FINAL-PRODUCT-241-C1-1)"
+ },
+ {
+  "id": "c1-1-the-wall-branch-of-the-childs-own-reason-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/outcome.py",
+  "old": "    if _walled_loop(held.get(\"step\") or {}, held):",
+  "new": "    if False:  # the wall's branch of the child's own reason out (C1-1)",
+  "tests": [
+   "tests/unit/test_co_final_product_105_round.py::test_a_child_the_builder_does_not_print_reads_its_latest_record_behind_the_wall"
+  ],
+  "why": "the naming block of a child the builder does not print carries a walled review loop's reason in the clear (CO-FINAL-PRODUCT-241-C1-1, the part its second confirmation found held by no test)"
+ },
+ {
+  "id": "c1-1-the-earliest-attempt-read",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/outcome.py",
+  "old": "                            >= int((held.get(\"step\") or {}).get(\"attempt\", 0) or 0)):",
+  "new": "                            < int((held.get(\"step\") or {}).get(\"attempt\", 0) or 0)):",
+  "tests": [
+   "tests/unit/test_co_final_product_105_round.py::test_a_child_the_builder_does_not_print_reads_its_latest_record_behind_the_wall"
+  ],
+  "why": "the naming block carries the reason of the child's earliest attempt of the step, not of its final record (CO-FINAL-PRODUCT-241-C1-1)"
+ },
+ {
+  "id": "c1-1-the-stuck-branch-hands-no-run",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/outcome.py",
+  "old": "                detail[\"review\"] = _child_stop_lines(root, stopped, unit, run=run)",
+  "new": "                detail[\"review\"] = _child_stop_lines(root, stopped, unit)",
+  "tests": [
+   "tests/unit/test_co_final_product_105_round.py::test_a_childs_blocked_step_at_the_stuck_rules_run_says_its_reason_once"
+  ],
+  "why": "at the stuck rule's run the naming lines know no run, so the child's blocked step's reason stands in the brackets again beside the builder's own line (CO-FINAL-PRODUCT-241-C1-1)"
+ },
+ {
+  "id": "c1-1-the-name-filter-of-the-childs-own-read-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/outcome.py",
+  "old": "        if str(walked.get(\"name\", \"\") or \"\") != step:",
+  "new": "        if False:  # the name filter of the child's own read out (C1-1)",
+  "tests": [
+   "tests/unit/test_co_final_product_105_round.py::test_a_child_the_builder_does_not_print_reads_its_latest_record_behind_the_wall"
+  ],
+  "why": "the naming block's own read takes a record of another step of the child (a done step before the blocked one), finds no reason there and prints the row's own words, a walled record's reason among them (CO-FINAL-PRODUCT-241-C1-1, the repair's second form)"
+ },
+ {
+  "id": "c1-1-the-wall-asked-of-the-loops-last-record",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/outcome.py",
+  "old": "    if _walled_loop(held.get(\"step\") or {}, held):",
+  "new": "    if _walled_loop(walked, candidate):",
+  "tests": [
+   "tests/unit/test_co_final_product_105_round.py::test_a_child_the_builder_does_not_print_reads_its_latest_record_behind_the_wall"
+  ],
+  "why": "the wall is asked of the last record the read walked and not of the record whose reason it prints, so a walled record's reason stands in the clear where another record of the child is walked after it (CO-FINAL-PRODUCT-241-C1-1, the repair's second form)"
+ },
+ {
+  "id": "c1-1-the-wall-asked-of-the-childs-first-record",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/outcome.py",
+  "old": "    if _walled_loop(held.get(\"step\") or {}, held):",
+  "new": "    if _walled_loop(records[0].get(\"step\") or {}, records[0]):",
+  "tests": [
+   "tests/unit/test_co_final_product_105_round.py::test_a_child_the_builder_does_not_print_reads_its_latest_record_behind_the_wall"
+  ],
+  "why": "the wall is asked of the child's first record and not of the record whose reason it prints, so the reason of a walled final attempt stands in the clear behind an earlier attempt of another agent (CO-FINAL-PRODUCT-241-C1-1, the repair's second form)"
+ },
+ {
+  "id": "orch1435-the-rows-words-back-for-a-failed-read",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/outcome.py",
+  "old": "    except (StoreError, OSError, ValueError):\n        return None",
+  "new": "    except (StoreError, OSError, ValueError):\n        return \"\"",
+  "tests": [
+   "tests/unit/test_co_final_product_105_round.py::test_the_naming_blocks_failed_read_keeps_the_step_name_alone"
+  ],
+  "why": "the failed read of the naming block is answered with the empty text, so the caller falls back to the row's own words, which hold a walled record's reason: the wall fails open again (ORCH-1435)"
+ },
+ {
+  "id": "orch1435-the-name-filter-asked-of-the-method",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/outcome.py",
+  "old": "        if str(walked.get(\"name\", \"\") or \"\") != step:",
+  "new": "        if str(walked.get(\"method\", \"\") or \"\") != step:",
+  "tests": [
+   "tests/unit/test_co_final_product_105_round.py::test_the_walled_records_method_leaves_the_wall_standing"
+  ],
+  "why": "the read's filter is asked of the record's method, so a walled record whose method is not the step's name is not found and the brackets print the row's own words, the walled reason in the clear (ORCH-1435, X5)"
+ },
+ {
+  "id": "orch1435-the-own-read-made-without-its-run",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/outcome.py",
+  "old": "        records = steps_list(root, run, workflow=\"story\", subject=story)",
+  "new": "        records = steps_list(root, None, workflow=\"story\", subject=story)",
+  "tests": [
+   "tests/unit/test_co_final_product_105_round.py::test_the_own_read_without_its_run_lands_behind_the_wall"
+  ],
+  "why": "the naming block's own read is made without its run, so in a world of two runs it lands on an earlier run's record and the walled reason of the run's own record stands in the clear (ORCH-1435, X3b)"
+ },
+ {
+  "id": "orch1435-the-wall-asked-of-any-record",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/outcome.py",
+  "old": "    if _walled_loop(held.get(\"step\") or {}, held):",
+  "new": "    if any(_walled_loop(candidate.get(\"step\") or {}, candidate) for candidate in records):",
+  "tests": [
+   "tests/unit/test_co_final_product_105_round.py::test_the_wall_asked_of_any_record_is_caught"
+  ],
+  "why": "the wall is asked where ANY record of the child is walled, so the wall's line stands in the plain final attempt's place and the implementer's plain reason is lost (ORCH-1435, X1)"
+ },
+ {
+  "id": "orch1435-no-record-answered-with-the-rows-words",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/outcome.py",
+  "old": "    if held is None:\n        return None",
+  "new": "    if held is None:\n        return \"\"",
+  "tests": [
+   "tests/unit/test_co_final_product_105_round.py::test_a_read_that_finds_no_record_keeps_the_step_name_alone"
+  ],
+  "why": "a read that succeeds and finds no record of the step under the child's subject is answered with the empty text, so the brackets carry the row's own words where no record was read and the wall cannot be asked (ORCH-1435, sentence A)"
+ },
+ {
+  "id": "r2-c1-1-oserror-out-of-the-builders-read",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/outcome.py",
+  "old": "    except (StoreError, OSError, ValueError):\n        return \"\", \"\"",
+  "new": "    except (StoreError, ValueError):\n        return \"\", \"\"",
+  "tests": [
+   "tests/unit/test_co_final_product_105_round.py::test_the_builders_record_unreadable_answers_ok"
+  ],
+  "why": "an OSError of the store is no longer caught by the builder's reader in _printed_blocked, so it rises past the checkpoint's answer and the world of the unreadable builder record is not answered ok (CO-FINAL-PRODUCT-241-R2-C1-1)"
  }
 ]

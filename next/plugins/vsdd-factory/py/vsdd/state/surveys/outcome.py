@@ -59,7 +59,8 @@ def assess(root, frame, cycle: str, unit: str, *, run: str, now: str,
                         "reason": "stuck",
                         "summary": summary,
                         "detail": detail,
-                    },
+                        "child": True,  # ORCH-1017: a child's stop; the
+                    },                  # builder keeps the frame's loop lines out
                 },
                 "stuck": 0,
             }
@@ -86,8 +87,9 @@ def assess(root, frame, cycle: str, unit: str, *, run: str, now: str,
                         "reason": "stuck",
                         "summary": f"story {story}: {theirs.get('summary', '')}",
                         "detail": f"story {story}: {theirs.get('detail', '')}",
-                        "review": _child_stop_lines(root, stopped, unit),
-                    },
+                        "review": _child_stop_lines(root, stopped, unit, run=run),
+                        "child": True,  # ORCH-1017: a child's stop; the
+                    },                  # builder keeps the frame's loop lines out
                 },
                 "stuck": 0,
             }
@@ -136,7 +138,9 @@ def assess(root, frame, cycle: str, unit: str, *, run: str, now: str,
             # its own packet (not this entry).
             stopped = _child_own_stop(root, cycle, run)
             if stopped:
-                detail["review"] = _child_stop_lines(root, stopped, unit)
+                detail["review"] = _child_stop_lines(root, stopped, unit, run=run)
+                detail["child"] = True  # ORCH-1017: the naming lines make the
+                                        # frame's own stuck stop a child's too
         return {
             "decision": {
                 "kind": "blocked",
@@ -374,35 +378,75 @@ def _child_own_stop(root, cycle: str, run: str) -> list[tuple[str, dict]]:
     return stopped
 
 
-def _child_stop_lines(root, stopped, frame_unit: str) -> list[str]:
+def _child_stop_lines(root, stopped, frame_unit: str, run: str = "") -> list[str]:
     """ORCH-611 and ORCH-620: the naming lines the frame's blocked detail
     carries for a child's own stop, in its ``review`` list — one block per
     stopped child of :data:`stopped`, the child's id, the decision its own
-    rule answers with the reason the row carries, the blocking findings of
-    its last review in their public form (a walled finding by its walled
-    key alone, topics/walled-findings.md), the command that reads a finding
-    whole — ended, when any child's rule answers a specification gap, with
-    the ruled way out once: 1.0 keeps amendments out of a fast-route cycle,
-    so the change is descoped and filed again with the request corrected,
-    and ``retry`` and ``direct`` are named as the dead ends they are there."""
+    rule answers with the reason the row carries (a blocked step's stop
+    with the step's name alone, ORCH-1017: the step's reason stands once,
+    in the packet builder's own line behind its wall), the blocking
+    findings of its last review in their public form (a walled finding by
+    its walled key alone, topics/walled-findings.md), the command that
+    reads a finding whole, carried only where the child's public verdict
+    holds a blocking finding (ORCH-1017) — ended, when any child's rule
+    answers a specification gap, with the ruled way out once: 1.0 keeps
+    amendments out of a fast-route cycle, so the change is descoped and
+    filed again with the request corrected, and ``retry`` and ``direct``
+    are named as the dead ends they are there.
+
+    A child stopped by a blocked step whose own record is not the one the
+    packet builder's line prints carries that child's own reason in its
+    naming block, read from the child's own final record of the step and
+    behind the wall where that record is a walled review loop's
+    (CO-FINAL-PRODUCT-241-C1-1): the builder's line prints one record
+    alone, so every stopped child's reason then stands exactly once, and
+    never in the clear. Where the builder's record cannot be named (the
+    run's blocked records cannot be read: ``("", "")``), every
+    blocked-step child's block is its own and a plain reason may stand
+    twice, in the builder's line and in the child's own
+    (CO-FINAL-PRODUCT-241-R2-C1-1). Where that block's own read of the
+    record fails
+    (ORCH-1435: the store's typed errors alone) or no record of the step
+    stands under the child's subject, the wall fails closed and the
+    brackets carry the step's name alone; the row's own words stand only
+    where a record was read and holds no reason."""
     from ..packets import _cut_word
     from ..store import StoreRefused
     from ..verdicts import public_verdict
+    from .packet import _detail_step
 
     lines: list[str] = []
     gapped = False
+    printed = _printed_blocked(root, run)
     for story, theirs in stopped:
         reason = str(theirs.get("detail", "") or "")
+        # ORCH-1017: the brackets carry the row's reason; a blocked step's
+        # stop carries the step's name alone, its reason standing once in
+        # the builder's own line behind its wall.
+        step = _detail_step(reason)
+        bracket = f"step {step}" if step else _cut_word(reason, 220)
+        child_alone = step and (story, step) != printed
+        if child_alone:
+            # CO-FINAL-PRODUCT-241-C1-1: the builder's own line prints one
+            # record alone, and this child's is not it — its reason would
+            # stand nowhere in the packet, so the naming block carries it.
+            own = _child_step_reason(root, run, story, step)
+            if own is None:
+                bracket = f"step {step}"
+            else:
+                bracket = f"step {step}: {own}" if own else _cut_word(reason, 220)
         lines.append(f"the child story {story}: its own rule answers "
                      f"{theirs.get('id', '')}"
-                     + (f" ({_cut_word(reason, 220)})" if reason else ""))
+                     + (f" ({bracket})" if bracket else ""))
         try:
             verdict = public_verdict(root, story)
         except StoreRefused:
             verdict = {}
+        left_blocking = False
         for finding in verdict.get("blocking") or []:
             if not isinstance(finding, dict):
                 continue
+            left_blocking = True
             key = str(finding.get("key", "") or "")
             severity = str(finding.get("severity", "") or "")
             if finding.get("walled") or key.startswith("walled:"):
@@ -417,7 +461,8 @@ def _child_stop_lines(root, stopped, frame_unit: str) -> list[str]:
             if title:
                 line += f": {_cut_word(title, 220)}"
             lines.append(line)
-        lines.append(f"a finding is read whole with vsdd review show {story}")
+        if left_blocking:
+            lines.append(f"a finding is read whole with vsdd review show {story}")
         if str(theirs.get("kind", "")) == "spec-gap":
             gapped = True
     if gapped:
@@ -428,3 +473,65 @@ def _child_stop_lines(root, stopped, frame_unit: str) -> list[str]:
             "contract that changes; retry and direct end at this stop while "
             "the gap stands.")
     return lines
+
+
+def _printed_blocked(root, run: str) -> tuple[str, str]:
+    """CO-FINAL-PRODUCT-241-C1-1: the ``(subject, step name)`` of the record
+    the packet builder's own line prints for the frame's decision — the
+    run's first blocked final record (one record per step name across
+    subjects, ``steps.final_records``), the fallback of
+    ``packet._blocked_step``, for the frame's detail of both branches that
+    call :func:`_child_stop_lines` names no step (it begins
+    ``story <id>:`` or says the runless count). ``("", "")`` when the run is
+    unknown, unreadable, or holds no blocked record."""
+    if not run:
+        return "", ""
+    from ..store import StoreError
+    from ..steps import final_records
+
+    try:
+        records = final_records(root, run)
+    except (StoreError, OSError, ValueError):
+        return "", ""
+    for _name, record in records:
+        if record.get("status", "") == "blocked":
+            step = record.get("step") or {}
+            return (str(step.get("subject", "") or ""),
+                    str(step.get("name", "") or ""))
+    return "", ""
+
+
+def _child_step_reason(root, run: str, story: str, step: str) -> str | None:
+    """CO-FINAL-PRODUCT-241-C1-1: the reason a stopped child's blocked step
+    carries in its naming block, read from the child's own final record of
+    the step — the latest attempt of the named step under the child's
+    subject — :data:`packet.WALL_LINE` in the reason's place where that
+    record is a walled review loop's (``packet._walled_loop``), so no walled
+    loop's reason stands in the clear. ``None`` when the store's list of
+    steps cannot be read (ORCH-1435: its typed errors alone — a
+    ``StoreError``, an ``OSError`` or a ``ValueError``; any other fault
+    rises) or no record of the step stands under the child's subject: the
+    wall fails closed, the brackets carry the step's name alone. ``""`` for
+    a record that was read and holds no reason (a step that needs a spike):
+    the caller keeps the row's own words."""
+    from ..store import StoreError
+    from ..steps import steps_list
+    from .packet import WALL_LINE, _walled_loop
+
+    try:
+        records = steps_list(root, run, workflow="story", subject=story)
+    except (StoreError, OSError, ValueError):
+        return None
+    held = None
+    for candidate in records:
+        walked = candidate.get("step") or {}
+        if str(walked.get("name", "") or "") != step:
+            continue
+        if held is None or (int(walked.get("attempt", 0) or 0)
+                            >= int((held.get("step") or {}).get("attempt", 0) or 0)):
+            held = candidate
+    if held is None:
+        return None
+    if _walled_loop(held.get("step") or {}, held):
+        return WALL_LINE
+    return str((held.get("blocked") or {}).get("reason", "") or "")

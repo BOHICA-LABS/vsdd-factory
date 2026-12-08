@@ -1,0 +1,12 @@
+[
+ {
+  "id": "co-final-product-241-r2-C1-1",
+  "origin": "co-final-product-241-r2, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/outcome.py::_printed_blocked",
+  "problem": "No test reaches the typed handler this pass wrote in surveys/outcome.py::_printed_blocked (`except (StoreError, OSError, ValueError): return \"\", \"\"`). On an export of the mark, with the handler made `except ():` (it catches nothing) or with OSError taken out, the six unit files of the line still read 203 passed: the round file, the landed lint and the four landed files. The landed lint checks only that the handler is not broad. A play of mine measured the branch: world F1, with steps.final_records raising OSError inside _printed_blocked alone. The checkpoint answers ok with blocked.feature. The first child's plain reason stands twice, once in the builder's line and once in its own block `(step tests: PLAIN-REASON-ONE ...)`. The walled child's block carries the wall's line. No walled reason stands. So for the wall this branch is safe, but the claim in _child_stop_lines's docstring that 'every stopped child's reason then stands exactly once' is false on this branch. It is off the path of ordinary use: it needs a store fault on one of two reads of the same records in one process. The ruling's (3) named the landed lint as the one test of (W1), so this is what (W1) leaves untested. The fix did not cause it: the broad handler at since had no test either.",
+  "proposed_resolution": "In next/tests/unit/test_co_final_product_105_round.py, add one test of the world F1. steps.final_records raises StoreError, then OSError, then ValueError, each inside _printed_blocked alone, using the same stack guard as test_the_naming_blocks_failed_read_keeps_the_step_name_alone. The test asserts that the checkpoint answers ok with blocked.feature and that the packet holds no walled reason. In next/tests/unit/co_final_product_105_breaks.json, add one row that takes OSError out of the tuple: old `    except (StoreError, OSError, ValueError):\\n        return \"\", \"\"`, new `    except (StoreError, ValueError):\\n        return \"\", \"\"`. Measure that the row turns that test red by an assertion and not by a syntax error. Add a clause to _child_stop_lines's docstring: where the builder's record cannot be named, a plain reason may stand twice.",
+  "packages": ["S3"],
+  "on_slice_path": false
+ }
+]
