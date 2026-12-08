@@ -8312,3 +8312,7 @@ co-final-product-290  hunk next/plugins/vsdd-factory/py/vsdd/state/cmd_decide.py
 co-final-product-290  hunk next/plugins/vsdd-factory/py/vsdd/state/packets.py
 co-final-product-290  hunk rewrite/spec/commands/decide.md
 co-final-product-290  hunk rewrite/spec/topics/story-admission.md
+
+co-final-product-266  hunk rewrite/spec/commands/checkpoint.md
+
+co-final-product-266  hunk next/tests/unit/test_survey_plan_lint.py
