@@ -1,0 +1,8 @@
+[
+  {
+    "id": "co-final-product-190-C1-1",
+    "outcome": "not-fixed",
+    "what_was_done": "Class not closed: the fix covered the example. The finding's reproduction holds (test_the_multi_amendment_close_reads_no_ingest_cap passes; break c190-multi-guard-out is red), but _cap_workflow still picks the close by a proxy: the newest closed run of the cycle by (start, id), of any workflow, and a multi run whatever its amendment flag. It does not read the close that opened the decision, which is the rule the finding asked for. Measured in a scratch clone of the last mark 27745ba6 through the in-process `vsdd decide spec approve --json` on test_fix_spec_close_packet._ingest_world, capped with 1 finding open. (a) The decision is left open; a multi run with amendment=False is opened and ended (multi.decision_kind answers '', a close with no decision). The bare approve answers exit 0 and the record settles approved with no note and no open_findings: the gate is off for the ingest's own capped decision. (b) The ingest's decision is approved with a sentence, a multi amendment run is ended, decision_open(cycle='_standing', kind='spec') is called, and a spike run of the standing cycle is ended. The bare approve of spec@_standing answers exit 1 note_required '1 finding open': the old ingest's cap is held against the amendment's decision again. (c) Run stamps are whole seconds and runs_list breaks ties by the random id suffix, so the same world (b) settled bare in one play and was refused in the next. The `if closed else {}` arm is reached by no test. Not on the path of ordinary use.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/decisions.py"
+  }
+]

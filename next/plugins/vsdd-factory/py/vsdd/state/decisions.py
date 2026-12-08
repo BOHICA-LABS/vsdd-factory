@@ -795,10 +795,13 @@ def settle_decision(
     (T-SETTLE: a decision this clone has settled and not published yet),
     ``not_open``, ``stale``, ``bad_choice`` (listing the kind's choices,
     and raised too when the record's reason does not allow the choice),
-    ``bad_key``, ``note_required``, ``not_built``; on a team clone then
+    ``bad_key``, ``note_required`` (a choice that carries a note),
+    ``not_built``; on a team clone then
     ``no_identity`` (T-WHO), then the refusal of a settle check
-    (:data:`SETTLE_CHECKS`), and ``bad_name`` last (an ``open-spike`` name
-    that is not a spike name) — the two writes follow it (WR-team-records-11).
+    (:data:`SETTLE_CHECKS`: F-APPROVE's row, then the capped close's
+    ``note_required``, ORCH-712), and ``bad_name`` last (an ``open-spike``
+    name that is not a spike name) — the two writes follow it
+    (WR-team-records-11).
     The read-modify-write holds ``flush.lock``
     (decision D1). A settlement whose record write is refused or faults
     takes its id back out of the list under the same lock; the id stays
@@ -912,7 +915,21 @@ def settle_decision(
             if not person:
                 raise StoreRefused("no_identity", NO_IDENTITY_MESSAGE)
         stamp = now or now_stamp()
-        _settle_checks(project, cycle, record, choice, stored_values, note, now=stamp)
+        # Who settles, on the record the rows are handed — no new argument
+        # of a row, whose signature the rows share: the importer's own
+        # settle (``settled_by import``, the (N1)(i) measure) is judged by
+        # no gate of a person's approval. Both ride as transients of the
+        # record dict, taken back before the record is written: who settles
+        # is assigned in the stored record after the checks, as it always
+        # was, so the record's keys keep the stored order
+        # (ORCH-1155; co-final-product-190-r2-C1-2).
+        record[_ID_AS_TYPED_KEY] = id
+        record[_WHO_SETTLES_KEY] = settled_by or ("session" if session_id else "terminal")
+        try:
+            _settle_checks(project, cycle, record, choice, stored_values, note, now=stamp)
+        finally:
+            record.pop(_ID_AS_TYPED_KEY, None)
+            record.pop(_WHO_SETTLES_KEY, None)
         # The request the two settlement choices owe (P3OPS-14 part 1): the
         # wants are judged before the record is written — an open-spike name
         # that is not a spike name refuses ``bad_name`` and nothing is
@@ -1111,6 +1128,7 @@ def _stored_settlement(path, record: dict) -> bool:
 # >>> settle checks
 SETTLE_CHECKS: tuple[str, ...] = (
     "vsdd.flags.lifecycle:settle_check",
+    "vsdd.state.decisions:_cap_note_settle_check",
 )
 # <<< settle checks
 
@@ -1140,6 +1158,306 @@ def _settle_checks(
             raise StoreRefused(
                 "settle_check_broken", f"{pointer}: {type(exc).__name__}: {exc}"
             ) from exc
+
+
+#: The decision kinds whose close runs a review loop and can therefore stop
+#: at its cap (ORCH-712): the specification's decision the ``spec``,
+#: ``feature`` and ``ingest`` frames open, the plan's the ``plan`` frame
+#: opens. No other kind's close is judged by a verdict.
+CAP_NOTE_KINDS = ("spec", "plan")
+
+#: The key the settle rides the id as the person typed it on, for the
+#: refusal's line (ORCH-1155): a transient of the record dict the rows are
+#: handed, taken back before the record is written — no field of the
+#: record, no new argument of a row. Read by
+#: :func:`_cap_note_settle_check` alone.
+_ID_AS_TYPED_KEY = "_id_as_typed"
+
+#: The key the settle rides who settles on, beside ``_ID_AS_TYPED_KEY``:
+#: the same transient, read by :func:`_cap_note_settle_check` for the
+#: importer's own settle. The stored assignment of ``settled_by`` stands
+#: where it always stood, after the checks, so the record's stored keys
+#: keep the order the base wrote (co-final-product-190-r2-C1-2).
+_WHO_SETTLES_KEY = "_who_settles"
+
+
+def _cap_opening_workflows(kind: str) -> tuple[str, ...]:
+    """The workflows whose close can open a bare decision of ``kind``
+    (:func:`vsdd.state.surveys.multi.decision_kind`,
+    :func:`vsdd.state.surveys.ingest.decision_kind`, the frames'
+    ``decision``): for a ``spec`` decision the ``spec``, ``feature`` and
+    ``ingest`` frames, for a ``plan`` decision the ``plan`` frame. It is
+    the set the gate reads where the close that opened the decision cannot
+    be told (ORCH-1153); the hub's ``multi`` runs no review of its own, so
+    it contributes nothing and is not read."""
+    if kind == "plan":
+        return ("plan",)
+    if kind == "spec":
+        return ("spec", "feature", "ingest")
+    return ()
+
+
+def _cap_opens_bare(run: dict, kind: str) -> bool:
+    """Whether the run record's close can open a bare decision of ``kind``:
+    for a ``spec`` decision the ``spec`` and ``feature`` frames, the
+    ``ingest`` frame with no subject (a reference ingest closes with no
+    decision) and the ``multi`` where the run record holds the amendment
+    (the hub's amendment close, :func:`vsdd.state.surveys.multi.decision_kind`);
+    for a ``plan`` decision the ``plan`` frame."""
+    workflow = str(run.get("workflow", "") or "")
+    if kind == "plan":
+        return workflow == "plan"
+    if kind == "spec":
+        if workflow in ("spec", "feature"):
+            return True
+        if workflow == "ingest":
+            return not str(run.get("subject", "") or "")
+        if workflow == "multi":
+            return bool(run.get("amendment"))
+    return False
+
+
+def _cap_opening_runs(project, cycle: str, kind: str, record: dict) -> list[dict]:
+    """The runs of the decision's cycle whose close can open a bare decision
+    of the record's kind, live when the decision opened (ORCH-1153, ruling
+    way (a)): the close behind a decision is the run that was live then, by
+    the run and decision records alone — never a proxy of the cycle's kind.
+    Live: the run started before the record's ``opened`` and had not ended,
+    or ended in that second or later — the stamps are whole seconds, so
+    both ends of the comparison count. A run whose close opened the
+    decision is its own answer: the frames' close opens the decision and
+    ends the run in one close, the one order every real close stands in."""
+    opened = str(record.get("opened", "") or "")
+    found: list[dict] = []
+    from .runs import runs_list
+
+    for run in runs_list(project, live=None):
+        if str(run.get("cycle", "")) != str(cycle):
+            continue
+        if not _cap_opens_bare(run, kind):
+            continue
+        if str(run.get("start", "") or "") > opened:
+            continue
+        ended = str(run.get("ended", "") or "")
+        if ended and ended < opened:
+            continue
+        found.append(run)
+    return found
+
+
+def _cap_review_state(project, workflow: str) -> tuple[bool, int, bool]:
+    """The review state of one close's workflow: ``(whether its review
+    stopped at its cap, the blocking findings it left open, whether the read
+    could measure)`` — the count
+    the packet's summary names (:func:`vsdd.state.surveys.packet.close_review`),
+    read the same way: each loop :func:`vsdd.state.surveys.packet.review_loops`
+    yields for the frame — the unit's own at the subject its records carry
+    with the decision unit's waivers, a fixed loop at its subject — read
+    through :func:`vsdd.state.verdicts.verdict`; a loop whose outcome is not
+    ``converged`` and whose reason is ``cap`` names the cap, and its
+    blocking findings count toward the total. A loop whose verdict answers
+    ``failed``/``no_result`` while that loop's own review records stand is a
+    read that cannot measure — the empty verdict over records that are
+    there (two cycles open among them: while a second cycle stands open the
+    gate's items cannot pick a cycle). It is never a pass and never a fault
+    of the read: the read is reported unmeasured and the caller answers it
+    as the untold ask (co-final-product-190-r2-C2-1, the ruling's (K1)).
+    A finding the person waived
+    is not open: the verdict is read with the waivers, as the packet reads
+    it. Making this and the packet's summary one function is a rider for
+    after fix-stuck-packet-wall is stacked (the ruling's D1)."""
+    from types import SimpleNamespace
+
+    from . import steps
+    from . import verdicts
+    from .surveys import packet as packet_mod
+
+    frame = import_module(f".surveys.{workflow}", __package__).FRAME
+    ctx = SimpleNamespace(frame=frame, subject="")
+    at_cap = False
+    capped = 0
+    for _loop, read_at, waivers_at in packet_mod.review_loops(ctx):
+        records_stand = bool(
+            steps.steps_list(project, workflow=workflow, subject=read_at))
+        verdict = verdicts.verdict(project, read_at, workflow=workflow,
+                                   waivers_from=waivers_at)
+        outcome = str(verdict.get("outcome", "") or "")
+        if outcome == "converged":
+            continue
+        if (outcome == "failed" and str(verdict.get("reason", "") or "") == "no_result"
+                and records_stand):
+            return False, 0, False
+        blocking = len(verdict.get("blocking") or [])
+        if outcome == "blocked" and str(verdict.get("reason", "") or "") == "cap":
+            at_cap = True
+            capped += blocking
+    return at_cap, capped, True
+
+
+def _cap_ran_review(project, run: dict, workflow: str) -> bool:
+    """Whether the candidate run stored review records of its own frame: the
+    told close counts only the review records its own run stored (ORCH-1153,
+    the ruling's (N1)(ii)) — the frames' close runs its review and stores its
+    records under the run before the decision opens, so a candidate with no
+    step record of the frame's loop ran no review, and the gate holds
+    nothing: the settle step's reopen of a stale specification, opened while
+    its survey's run is live, is such a close."""
+    from . import steps
+
+    return bool(steps.steps_list(project, str(run.get("id", "") or ""),
+                                 workflow=workflow))
+
+
+def _cap_packet_reopened(project, cycle: str, record: dict) -> bool:
+    """Whether the decision's own packet is the settle step's reopen packet
+    (ORCH-1153, the ruling's (N1)(ii)): the re-approval of a specification
+    whose files changed is opened by
+    :func:`vsdd.state.surveys.settle.reopen_stale_spec`, whose packet prints
+    no verdict of any review, so the gate holds nothing against its
+    re-approval. The packet's head sentence is read from the packet file
+    beside the record, by the sentence's one name
+    (:data:`vsdd.state.surveys.settle.REOPEN_PACKET_HEAD`, the builder's
+    own; co-final-product-190-r2-C2-3); where the file cannot be read
+    the close is judged as any other."""
+    from .surveys.settle import REOPEN_PACKET_HEAD
+
+    path = _decision_path(project, str(cycle), str(record.get("id", "")))
+    try:
+        head = path.with_suffix(".md").read_text(encoding="utf-8")[:512]
+    except (OSError, ValueError):
+        return False
+    return REOPEN_PACKET_HEAD in head
+
+
+def _cap_verdict_state(project, cycle: str, record: dict) -> tuple[bool, int, bool,
+                                                                    bool]:
+    """The close's verdict state behind the decision ``record``:
+    ``(whether a review stopped at its cap, the blocking findings left
+    open, whether the close was told, whether the read could measure)``.
+    The cycle's record is read first
+    where the cycle is a named one: a record that cannot be read is the
+    store's own error, one that is absent is refused
+    ``unknown_cycle`` as the store tells it, never read as the standing
+    cycle (co-final-product-190-r2-C1-1). The close is the run of the
+    decision's cycle that was live when the decision opened
+    (:func:`_cap_opening_runs`); exactly one, it answers with its own
+    workflow's review, the review records its own run stored
+    (:func:`_cap_ran_review`): a ``multi`` run answers no review at all —
+    the hub's synthesis runs no loop of its own — and a run that stored no
+    step record of its frame ran no review, so the gate holds nothing there
+    too. The decision's packet is read first of all: the reopen packet
+    prints no verdict (:func:`_cap_packet_reopened`, the ruling's (N1)(ii)),
+    and its re-approval is not asked.
+    Where no such run or more than one stands (a record written before a
+    run stood, a cycle whose runs are gone, two in one second) the approval
+    is never silent: the review of every workflow that could have closed
+    there is read, and where one of them names the cap with one or more
+    open the gate asks for the note — the count of every capped read
+    summed, the close having not been told, and ``told`` ``False`` so the
+    refusal says so; where none does, the approve is the base's. Where a
+    read cannot measure — the loop's verdict answers
+    ``failed``/``no_result`` while its review records stand, two cycles
+    open among them — the state is handed on unmeasured (``measured``
+    ``False``, no count read) and the caller answers it as the untold ask
+    (co-final-product-190-r2-C2-1, the ruling's (K1)). A fault of
+    a read leaves as raised (:func:`_settle_checks`): never a pass."""
+    kind = str(record.get("kind", "") or "")
+    if str(cycle) != "_standing":
+        from .cycles import cycle_read
+
+        if cycle_read(project, str(cycle)) is None:
+            raise StoreRefused("unknown_cycle", f"no cycle {cycle!r}")
+    if _cap_packet_reopened(project, str(cycle), record):
+        return False, 0, True, True
+    candidates = _cap_opening_runs(project, cycle, kind, record)
+    if len(candidates) == 1:
+        workflow = str(candidates[0].get("workflow", "") or "")
+        if workflow == "multi" or not _cap_ran_review(project, candidates[0],
+                                                      workflow):
+            return False, 0, True, True
+        at_cap, capped, measured = _cap_review_state(project, workflow)
+        if not measured:
+            return False, 0, False, False
+        return at_cap, capped, True, True
+    at_cap = False
+    capped = 0
+    for workflow in _cap_opening_workflows(kind):
+        one_at_cap, one_capped, one_measured = _cap_review_state(project, workflow)
+        if not one_measured:
+            return False, 0, False, False
+        if one_at_cap:
+            at_cap = True
+            capped += one_capped
+    return at_cap, capped, False, True
+
+
+def _cap_note_settle_check(project, cycle, record, choice, values, note, *, now) -> None:
+    """ORCH-712, the row of :data:`SETTLE_CHECKS`: the ``approve`` of a
+    decision whose close's review stopped at its cap with findings open is
+    the person's own acceptance of them, and needs their sentence — the
+    note the record keeps. The close behind the decision is the run of its
+    cycle that was live when the decision opened (ORCH-1153, way (a)); the
+    importer's own settle (who settles: ``import``, ridden on the record
+    the rows are handed) is no person's
+    approval of a review and is judged by no gate here. The row is the
+    read's only reader: where the close stopped at its cap, the row stores
+    the count of the findings left open on the settle's own record dict, in
+    ``open_findings`` — the settlement writes the record after this table
+    runs, so the count lands with the approval and no other settlement
+    carries it. A bare approve is refused ``note_required`` with the count
+    and the id as the person typed it, naming no door (ORCH-1155); a note
+    is a sentence — one of blanks, controls or invisible characters alone
+    is no sentence, the class read from its one home in
+    :mod:`vsdd.state.convergence` (ORCH-1154). Where the close could not be
+    told, the refusal says so. A finding the person waived is not open, so
+    a capped review whose every open finding was waived approves bare. A
+    read that cannot measure — the loop's verdict answers
+    ``failed``/``no_result`` while its review records stand, two cycles
+    open among them — is the untold ask, never a fault and never a pass
+    (co-final-product-190-r2-C2-1, the ruling's (K1)): the bare approve is
+    refused ``note_required`` with the sentence that the close could not be
+    told, naming no count where none could be read, and the approve with a
+    sentence settles writing no count. A
+    fault of the verdict's read leaves as raised — the store's own error as
+    itself, anything else the table's ``settle_check_broken``
+    (:func:`_settle_checks`): a fault of the read is never a pass, and
+    never a raw fault out of the settle (co-final-product-190 round 2, the
+    confirmation's open part)."""
+    if choice != "approve" or str(record.get("kind", "")) not in CAP_NOTE_KINDS:
+        return
+    if str(record.get(_WHO_SETTLES_KEY, "")) == "import":
+        return
+    at_cap, capped, told, measured = _cap_verdict_state(project, cycle, record)
+    if not measured:
+        from .convergence import SENTENCE_CHARACTER
+
+        if note and SENTENCE_CHARACTER.search(note):
+            return
+        typed = str(record.get(_ID_AS_TYPED_KEY, "") or "") or str(record.get("id", ""))
+        raise StoreRefused(
+            "note_required",
+            f"{typed} approves a review the read cannot measure: "
+            "the close that opened the decision could not be told; "
+            "say why in the same command, "
+            f"{typed} approve -- <why the open findings are accepted>",
+        )
+    if at_cap:
+        record["open_findings"] = capped
+    if not at_cap or capped < 1:
+        return
+    from .convergence import SENTENCE_CHARACTER
+
+    if note and SENTENCE_CHARACTER.search(note):
+        return
+    typed = str(record.get(_ID_AS_TYPED_KEY, "") or "") or str(record.get("id", ""))
+    counted = f"{capped} finding{'' if capped == 1 else 's'} open"
+    untold = "" if told else "the close that opened the decision could not be told; "
+    raise StoreRefused(
+        "note_required",
+        f"{typed} approves a review stopped at its cap with {counted}: {untold}"
+        f"say why in the same command, "
+        f"{typed} approve -- <why the open findings are accepted>",
+    )
 
 
 def _place(project, kind: str, subject: str, record: dict) -> list[str]:

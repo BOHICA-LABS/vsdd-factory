@@ -1,0 +1,32 @@
+[
+  {
+    "id": "co-final-product-190-r2-C2-1",
+    "origin": "co-final-product-190-r2, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/decisions.py (_cap_review_state); next/tests/unit/test_co_final_product_190_round.py (test_the_printed_line_typed_back_into_two_open_decisions_is_taken); rewrite/spec/commands/decide.md",
+    "problem": "Caused by the fix of co-final-product-190-r2-C1-1 (b). The refusal for a read that cannot measure (the verdict answers failed/no_result while step records stand at the loop's subject) fires on every approve of a spec or plan decision, bare or with the person's sentence, converged or capped, wherever the gate's item read cannot pick one open cycle. A hotfix cycle open beside the main cycle is that world, and it is a designed one: conventions.md says 'When two cycles are open at once (a critical fix beside the main cycle)', and cycles.cycle_open allows one hotfix beside one cycle of another kind. With two open cycles, planlib.cycle_of refuses 'several cycles are open', gate_spec.items answers None, gate_plan.items answers None when the open cycles are not exactly one, and the verdict is the empty one. Measured on the mark 66a9c732 through cycles.cycle_open(kind='hotfix') and the real decide: (1) a converged spec, `decide spec@product-1 approve --json`: exit 1, settle_check_broken, \"the review records of spec stand at '' and the verdict answers no_result: the read cannot measure\"; (2) the same with `-- <sentence>`: the same refusal; (3) a spec capped with 2 open plus the sentence: the same refusal; (4) a converged plan (the round's plan world plus survey_build_project.open_hotfix), bare and with the sentence: the same refusal, for plan. On the previous mark 8c07b3b3 cases (1) to (3) settle approved, exit 0, and on the base 51ab7404 there is no gate. While the hotfix is open, nothing lets the person approve the specification or the plan. revise still settles. decide.md's 'A converged review's approval ... answers as without the rule' is false here. (5) The landed ORCH-1155 test test_the_printed_line_typed_back_into_two_open_decisions_is_taken was turned so that it asserts settle_check_broken for the approve that carries the sentence. Its name still says 'is_taken', and the behaviour an earlier pass confirmed (the qualified line typed back is taken) regressed.",
+    "proposed_resolution": "In decisions.py, a read that cannot measure must never be a pass, and it must never block the approve the person writes a sentence for. Either (a), which needs the session's ruling because it reaches the item source outside decisions.py: read the verdict in the decision's own cycle, so the spec and plan item sources measure with a hotfix open. Or (b), inside _cap_review_state and _cap_note_settle_check: answer the cannot-measure read with the untold ask, not with settle_check_broken. The bare approve is refused note_required, and its line says the close's review could not be read (two cycles open). The approve with the sentence settles (open_findings left out, or as the session rules). settle_check_broken stays for faults of a read. Tests through cycles.cycle_open(kind='hotfix') and the real decide: a converged spec, a capped spec and a converged plan, each bare (asked, never settled bare, never settle_check_broken) and with the sentence (settles). Turn test_the_printed_line_typed_back_into_two_open_decisions_is_taken back to 'taken' with the sentence. Add a break row that puts the settle_check_broken refusal back, and say in decide.md what the approve answers while a second cycle is open.",
+    "packages": ["S3"],
+    "on_slice_path": true
+  },
+  {
+    "id": "co-final-product-190-r2-C2-2",
+    "origin": "co-final-product-190-r2, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/schemas/decision-record.schema.json (open_findings) and its copy next/plugins/vsdd-factory/schemas/decision-record.schema.json; rewrite/spec/records/decision.md",
+    "problem": "The fix of ORCH-1153 (3) dropped 'or plan' from decision.md and added '(a plan's close opens only on a converged review)'. The twin sentence in the decision-record schema's description of open_findings still says 'A spec or plan decision approved on a review the close judged stopped at its cap'. The two spec files now disagree. The code keeps the plan row on the told path and writes open_findings on a plan record behind a capped plan review: test_the_told_plan_close_asks_with_its_count asserts record['open_findings'] == 2 on plan@_standing.",
+    "proposed_resolution": "Make one sentence true in both files. Either the schema's description says what decision.md says (a spec decision, and a plan's close opens only on a converged review), written in rewrite/spec/schemas and copied by tools/build.py. Or decision.md says that a plan record carries open_findings where a capped plan review stands behind it, which is the guard the plan row keeps. spec_lint and build --check stay clean.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-190-r2-C2-3",
+    "origin": "co-final-product-190-r2, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/decisions.py (REOPEN_PACKET_HEAD, _cap_packet_reopened); next/plugins/vsdd-factory/py/vsdd/state/surveys/settle.py (reopen_stale_spec)",
+    "problem": "REOPEN_PACKET_HEAD is a second home of the head sentence that surveys/settle.reopen_stale_spec writes inline. It agrees today. test_the_reopening_by_another_frame_is_not_asked, which runs through the real builder, goes red if they drift. The finding's fix asked for one shared name. The fixer could change decisions.py alone, and its docstring leaves the rider open.",
+    "proposed_resolution": "Give the sentence one name. Either reopen_stale_spec builds its head from decisions.REOPEN_PACKET_HEAD, or the constant moves to settle.py and decisions.py imports it. Do this once the ruling allows the unit to touch surveys/settle.py. Add a test that the packet the real reopen builds carries the constant at its head, and a break row that changes the builder's sentence.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  }
+]

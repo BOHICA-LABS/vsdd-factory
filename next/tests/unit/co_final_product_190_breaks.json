@@ -1,0 +1,280 @@
+[
+  {
+    "id": "c190-cap-note-row-out",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/decisions.py",
+    "old": "    \"vsdd.flags.lifecycle:settle_check\",\n    \"vsdd.state.decisions:_cap_note_settle_check\",\n",
+    "new": "    \"vsdd.flags.lifecycle:settle_check\",\n",
+    "tests": [
+      "tests/unit/test_co_final_product_190_round.py::test_a_capped_spec_approve_is_refused_without_a_note"
+    ],
+    "why": "ORCH-712: the gate row taken out of SETTLE_CHECKS — the bare approve of a specification stopped at its cap with findings open settles approved, and the refusal the round is, is gone."
+  },
+  {
+    "id": "c190-cap-note-not-kept",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/decisions.py",
+    "old": "        record[\"note\"] = note\n",
+    "new": "        record[\"note\"] = \"\"\n",
+    "tests": [
+      "tests/unit/test_co_final_product_190_round.py::test_a_capped_spec_approval_keeps_the_note_and_the_count"
+    ],
+    "why": "ORCH-712: the person's sentence not kept — the record approves with a count but no note, and the record no longer keeps why the open findings stand accepted."
+  },
+  {
+    "id": "c190-cap-note-count-not-kept",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/decisions.py",
+    "old": "        record[\"open_findings\"] = capped\n",
+    "new": "        record[\"open_findings\"] = 0\n",
+    "tests": [
+      "tests/unit/test_co_final_product_190_round.py::test_a_capped_spec_approval_keeps_the_note_and_the_count",
+      "tests/unit/test_co_final_product_190_round.py::test_a_scenario_loop_capped_beside_a_converged_review_asks"
+    ],
+    "why": "ORCH-712: the count not kept — the record stores a constant where the measured count of the findings left open belongs, and the answer answers 0 findings open on a review that left two (or three) open."
+  },
+  {
+    "id": "c190-cap-note-waivers-ignored",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/decisions.py",
+    "old": "        verdict = verdicts.verdict(project, read_at, workflow=workflow,\n                                   waivers_from=waivers_at)\n",
+    "new": "        verdict = verdicts.verdict(project, read_at, workflow=workflow,\n                                   waivers_from=\"\")\n",
+    "tests": [
+      "tests/unit/test_co_final_product_190_round.py::test_a_capped_review_whose_findings_are_all_waived_approves_bare"
+    ],
+    "why": "ORCH-712: the check reads without the decision unit's waivers — a capped review whose every open finding was waived is held to the person's sentence though nothing stands open, against the packet, whose count excludes the waived."
+  },
+  {
+    "id": "c190-verdict-fault-unwrapped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/decisions.py",
+    "old": "        except Exception as exc:\n            raise StoreRefused(\n                \"settle_check_broken\", f\"{pointer}: {type(exc).__name__}: {exc}\"\n            ) from exc\n",
+    "new": "        except Exception:\n            raise\n",
+    "tests": [
+      "tests/unit/test_co_final_product_190_round.py::test_a_verdict_fault_other_than_the_store_s_is_settle_check_broken",
+      "tests/unit/test_co_final_product_190_round.py::test_a_runs_read_fault_is_settle_check_broken"
+    ],
+    "why": "ORCH-712 (round 2, the confirmation's open part): the table no longer wraps a fault of a row's read — a ValueError of the factory's own code, or a TypeError of the cycle read, escapes the settle raw and the command answers exit 2 'internal error' where the ruling asks settle_check_broken with exit 1."
+  },
+  {
+    "id": "c190-feature-cycle-misread",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/decisions.py",
+    "old": "    if len(candidates) == 1:\n        workflow = str(candidates[0].get(\"workflow\", \"\") or \"\")\n",
+    "new": "    if len(candidates) == 1:\n        workflow = \"spec\"\n",
+    "tests": [
+      "tests/unit/test_co_final_product_190_round.py::test_the_feature_close_is_held_to_the_same_rule"
+    ],
+    "why": "ORCH-712 (round 2, the confirmation's open part), anchored again on the pass's code by its old and new: the close that opened the decision is read as the specification frame whatever run was live — in a feature world the gate reads no verdict the feature records hold, holds nothing against the bare approve, and the feature close's cap goes unasked."
+  },
+  {
+    "id": "c190-multi-guard-out",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/decisions.py",
+    "old": "        if workflow == \"multi\":\n            return bool(run.get(\"amendment\"))\n",
+    "new": "        if workflow == \"multi\":\n            return False\n",
+    "tests": [
+      "tests/unit/test_co_final_product_190_round.py::test_the_multi_amendment_close_reads_no_ingest_cap"
+    ],
+    "why": "co-final-product-190-C1-1, anchored again on the pass's code by its old and new: the amendment term removed — the hub's multi amendment close admits no bare spec decision, the amendment's decision reads no close of its own, and the never-silent aggregate holds the standing cycle's ingest cap against it."
+  },
+  {
+    "id": "c190-answer-ignores-error",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/cmd_decide.py",
+    "old": "    if error == \"\" and isinstance(count, int) and not isinstance(count, bool) \\\n            and count > 0:\n",
+    "new": "    if isinstance(count, int) and not isinstance(count, bool) and count > 0:\n",
+    "tests": [
+      "tests/unit/test_co_final_product_190_round.py::test_the_team_unpublished_refusal_keeps_its_words"
+    ],
+    "why": "co-final-product-190-C1-2: the answer takes no notice of the error — the unpublished refusal of a closing sync, whose settled record already carries the count, answers 'approved with 1 finding open' in the refusal's place, and the count rides an answer that refuses."
+  },
+  {
+    "id": "c190-empty-cap-asks",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/decisions.py",
+    "old": "    if not at_cap or capped < 1:\n        return\n",
+    "new": "    if not at_cap:\n        return\n",
+    "tests": [
+      "tests/unit/test_co_final_product_190_round.py::test_a_cap_verdict_with_no_open_finding_does_not_ask"
+    ],
+    "why": "co-final-product-190-C1-2: the gate asks on a review blocked at the cap with no finding left open — the bare approve of a close whose count is zero is refused '0 findings open', where the packet names the cap with a count of one or more."
+  },
+  {
+    "id": "c190-live-window-newest",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/decisions.py",
+    "old": "    for run in runs_list(project, live=None):\n        if str(run.get(\"cycle\", \"\")) != str(cycle):\n            continue\n        if not _cap_opens_bare(run, kind):\n            continue\n        if str(run.get(\"start\", \"\") or \"\") > opened:\n            continue\n        ended = str(run.get(\"ended\", \"\") or \"\")\n        if ended and ended < opened:\n            continue\n        found.append(run)\n    return found\n",
+    "new": "    closed = [run for run in runs_list(project, live=False)\n              if str(run.get(\"cycle\", \"\")) == str(cycle)]\n    newest = closed[-1] if closed else {}\n    if str(newest.get(\"workflow\", \"\")) != \"multi\":\n        found.append({\"workflow\": \"ingest\"})\n    return found\n",
+    "tests": [
+      "tests/unit/test_co_final_product_190_round.py::test_a_spike_run_behind_an_amendments_decision_does_not_ask"
+    ],
+    "why": "co-final-product-190-C1-1: the gate no longer reads the close that was live when the decision opened but the newest closed run of the cycle whatever its frame, falling to the standing cycle's ingest unless that run is a multi — the spike run ended behind the amendment's decision is taken for its close, and the ingest's cap is held against the amendment the spike never judged."
+  },
+  {
+    "id": "c190-never-silent-pass",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/decisions.py",
+    "old": "    at_cap = False\n    capped = 0\n    for workflow in _cap_opening_workflows(kind):\n        one_at_cap, one_capped, one_measured = _cap_review_state(project, workflow)",
+    "new": "    at_cap = False\n    capped = 0\n    for workflow in ():\n        one_at_cap, one_capped, one_measured = _cap_review_state(project, workflow)",
+    "tests": [
+      "tests/unit/test_co_final_product_190_round.py::test_two_candidate_runs_in_one_second_ask_with_the_close_untold"
+    ],
+    "why": "ORCH-1153 (N1): the never-silent branch passes — where the close cannot be told the gate reads nothing and a capped close's approval settles bare, silent where the ruling asks for the person's sentence."
+  },
+  {
+    "id": "c190-note-class-truthiness",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/decisions.py",
+    "old": "    if note and SENTENCE_CHARACTER.search(note):\n        return\n",
+    "new": "    if note:\n        return\n",
+    "tests": [
+      "tests/unit/test_co_final_product_190_round.py::test_a_note_of_blanks_alone_is_no_sentence"
+    ],
+    "why": "ORCH-1154: the plain truthiness is put back — a note of blanks, controls or invisible characters alone is the person's sentence, and the gate passes an approval that carries none."
+  },
+  {
+    "id": "c190-refusal-old-line",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/decisions.py",
+    "old": "        f\"{typed} approves a review stopped at its cap with {counted}: {untold}\"\n        f\"say why in the same command, \"\n        f\"{typed} approve -- <why the open findings are accepted>\",",
+    "new": "        f\"{ident} approves a review stopped at its cap with {counted}: say why \"\n        f\"in the same command, \"\n        f\"vsdd decide {ident} approve -- <why the open findings are accepted>\",",
+    "tests": [
+      "tests/unit/test_co_final_product_190_round.py::test_the_refusals_line_names_no_door_and_the_id_as_typed"
+    ],
+    "why": "ORCH-1155: the refusal's old line is put back — the terminal's command named at the session's door too, and the record's bare id where the person typed a qualified one."
+  },
+  {
+    "id": "c190-importer-judged",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/decisions.py",
+    "old": "    if str(record.get(_WHO_SETTLES_KEY, \"\")) == \"import\":\n        return\n",
+    "new": "    if False:\n        return\n",
+    "tests": [
+      "tests/unit/test_co_final_product_190_round.py::test_the_importers_settle_is_never_refused"
+    ],
+    "why": "ORCH-1153 (N1)(i): the importer's own settle is judged like a person's — on a project whose standing cycle holds an ingest stopped at its cap, the import's bare approval of spec@_standing is refused note_required and the import breaks."
+  },
+  {
+    "id": "c190-cross-standin-drops-keyword",
+    "file": "next/tests/cross/test_gate_release__survey_build.py",
+    "old": "    real_verdict = verdicts_mod.verdict\n    monkeypatch.setattr(verdicts_mod, \"verdict\",\n                        lambda project, subject, workflow=\"story\", waivers_from=\"\": {",
+    "new": "    real_verdict = verdicts_mod.verdict\n    monkeypatch.setattr(verdicts_mod, \"verdict\",\n                        lambda project, subject, workflow=\"story\": {",
+    "tests": [
+      "tests/cross/test_gate_release__survey_build.py::test_verify_checkpoint_consumes_the_real_standing"
+    ],
+    "why": "ORCH-1157: the landed cross test's stand-in of verdicts.verdict drops the keyword again — the gate's read hands it waivers_from, the stand-in refuses it, the table answers settle_check_broken and the cross test is red."
+  },
+  {
+    "id": "c190-cycle-read-gone",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/decisions.py",
+    "old": "    kind = str(record.get(\"kind\", \"\") or \"\")\n    if str(cycle) != \"_standing\":\n        from .cycles import cycle_read\n\n        if cycle_read(project, str(cycle)) is None:\n            raise StoreRefused(\"unknown_cycle\", f\"no cycle {cycle!r}\")\n",
+    "new": "    kind = str(record.get(\"kind\", \"\") or \"\")\n",
+    "tests": [
+      "tests/unit/test_co_final_product_190_round.py::test_a_gone_cycle_record_is_not_the_standing_cycle",
+      "tests/unit/test_co_final_product_190_round.py::test_a_cycle_record_that_cannot_be_read_is_the_store_s_error"
+    ],
+    "why": "co-final-product-190-r2-C1-1 (a), ORCH-1153 (2): the cycle read before the runs taken out - a record that is gone or cannot be read is no longer told as the store tells it, and the approve passes the gate bare."
+  },
+  {
+    "id": "c190-cannot-measure-passes",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/decisions.py",
+    "old": "        if (outcome == \"failed\" and str(verdict.get(\"reason\", \"\") or \"\") == \"no_result\"\n                and records_stand):\n            return False, 0, False\n",
+    "new": "        if (outcome == \"failed\" and str(verdict.get(\"reason\", \"\") or \"\") == \"no_result\"\n                and records_stand):\n            continue\n",
+    "tests": [
+      "tests/unit/test_co_final_product_190_round.py::test_a_second_open_cycle_bare_is_the_untold_ask_and_a_sentence_settles"
+    ],
+    "why": "co-final-product-190-r2-C1-1 (b), anchored again by its old and new alone: the empty read over standing review records counts as nothing again - a read that cannot measure is a pass, and a second open cycle's bare approve settles where the untold ask refuses it."
+  },
+  {
+    "id": "c190-cannot-measure-refuses",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/decisions.py",
+    "old": "    if not measured:\n        from .convergence import SENTENCE_CHARACTER\n\n        if note and SENTENCE_CHARACTER.search(note):\n            return\n",
+    "new": "    if not measured:\n        raise StoreRefused(\n            \"settle_check_broken\",\n            \"the verdict answers no_result: the read cannot measure\")\n",
+    "tests": [
+      "tests/unit/test_co_final_product_190_round.py::test_a_hotfix_beside_the_main_cycle_the_approve_is_the_untold_ask[spec-converged-False]",
+      "tests/unit/test_co_final_product_190_round.py::test_a_hotfix_beside_the_main_cycle_the_approve_is_the_untold_ask[spec-capped2-True]",
+      "tests/unit/test_co_final_product_190_round.py::test_a_second_open_cycle_bare_is_the_untold_ask_and_a_sentence_settles"
+    ],
+    "why": "co-final-product-190-r2-C2-1: the refusal no ruling names is put back - while a second cycle is open the approve is refused settle_check_broken, bare or with the person's sentence, where the ruled answer is the untold ask."
+  },
+  {
+    "id": "c190-cannot-measure-blank-note",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/decisions.py",
+    "old": "        if note and SENTENCE_CHARACTER.search(note):\n            return\n",
+    "new": "        if note:\n            return\n",
+    "tests": [
+      "tests/unit/test_co_final_product_190_round.py::test_an_unmeasured_approve_with_a_note_of_no_sentence_is_asked"
+    ],
+    "why": "co-final-product-190-r3-C1-1: the unmeasured branch passes a note that is no sentence - a note of blanks, controls or invisible characters alone settles the approve of a review the read cannot measure, where the ruling's ask refuses it as it refuses a bare one."
+  },
+  {
+    "id": "c190-settled-by-early",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/decisions.py",
+    "old": "        record[_ID_AS_TYPED_KEY] = id\n        record[_WHO_SETTLES_KEY] = settled_by or (\"session\" if session_id else \"terminal\")\n        try:\n            _settle_checks(project, cycle, record, choice, stored_values, note, now=stamp)\n        finally:\n            record.pop(_ID_AS_TYPED_KEY, None)\n            record.pop(_WHO_SETTLES_KEY, None)\n",
+    "new": "        record[_ID_AS_TYPED_KEY] = id\n        record[_WHO_SETTLES_KEY] = settled_by or (\"session\" if session_id else \"terminal\")\n        record[\"settled_by\"] = settled_by or (\"session\" if session_id else \"terminal\")\n        try:\n            _settle_checks(project, cycle, record, choice, stored_values, note, now=stamp)\n        finally:\n            record.pop(_ID_AS_TYPED_KEY, None)\n            record.pop(_WHO_SETTLES_KEY, None)\n",
+    "tests": [
+      "tests/unit/test_co_final_product_190_round.py::test_the_settled_records_keys_keep_the_base_s_order"
+    ],
+    "why": "co-final-product-190-r2-C1-2: the early assignment of who settles back before the checks - the record's stored keys move, settled_by before settled, against the base's byte-for-byte answer."
+  },
+  {
+    "id": "c190-ran-review-ignored",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/decisions.py",
+    "old": "        if workflow == \"multi\" or not _cap_ran_review(project, candidates[0],\n                                                      workflow):\n            return False, 0, True, True\n",
+    "new": "        if workflow == \"multi\":\n            return False, 0, True, True\n",
+    "tests": [
+      "tests/unit/test_co_final_product_190_round.py::test_a_close_that_ran_no_review_holds_nothing",
+      "tests/unit/test_co_final_product_190_round.py::test_the_reapproval_after_specification_files_changed_is_not_asked"
+    ],
+    "why": "ORCH-1153, the ruling's (N1)(ii): the told close counts review records its own run never stored - the re-approval of a specification whose files changed is asked for a note again, the pooled first close's cap held against it."
+  },
+  {
+    "id": "c190-reopen-packet-ignored",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/decisions.py",
+    "old": "    if _cap_packet_reopened(project, str(cycle), record):\n        return False, 0, True, True\n",
+    "new": "",
+    "tests": [
+      "tests/unit/test_co_final_product_190_round.py::test_the_reopening_by_another_frame_is_not_asked"
+    ],
+    "why": "ORCH-1153, the ruling's (N1)(ii): the reopen packet's own telling gone - a reopening by another frame reads the first close's pooled cap in the never-silent branch and refuses the re-approval."
+  },
+  {
+    "id": "c190-ingest-guard-any",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/decisions.py",
+    "old": "        if workflow == \"ingest\":\n            return not str(run.get(\"subject\", \"\") or \"\")\n",
+    "new": "        if workflow == \"ingest\":\n            return True\n",
+    "tests": [
+      "tests/unit/test_co_final_product_190_round.py::test_a_reference_ingest_run_is_no_close_that_opens_the_decision"
+    ],
+    "why": "co-final-product-190-r2-C1-3 (1): the told path's ingest subject guard out - a reference ingest run becomes a close that opens the decision, and the answer's telling moves."
+  },
+  {
+    "id": "c190-untold-without-feature",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/decisions.py",
+    "old": "    if kind == \"spec\":\n        return (\"spec\", \"feature\", \"ingest\")\n",
+    "new": "    if kind == \"spec\":\n        return (\"spec\", \"ingest\")\n",
+    "tests": [
+      "tests/unit/test_co_final_product_190_round.py::test_the_untold_branch_reads_the_feature_amendment",
+      "tests/unit/test_co_final_product_190_round.py::test_the_untold_count_is_the_sum_of_the_capped_reviews"
+    ],
+    "why": "co-final-product-190-r2-C1-3 (2): the feature frame out of the never-silent reads - an amendment's pooled cap names the cap to nobody, and the bare approve settles."
+  },
+  {
+    "id": "c190-untold-last-wins",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/decisions.py",
+    "old": "        if one_at_cap:\n            at_cap = True\n            capped += one_capped\n",
+    "new": "        if one_at_cap:\n            at_cap = True\n            capped = one_capped\n",
+    "tests": [
+      "tests/unit/test_co_final_product_190_round.py::test_the_untold_count_is_the_sum_of_the_capped_reviews"
+    ],
+    "why": "co-final-product-190-r2-C1-3 (3): the untold count becomes the last read's count alone, not the sum of the capped reviews."
+  },
+  {
+    "id": "c190-plan-row-dead",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/decisions.py",
+    "old": "    workflow = str(run.get(\"workflow\", \"\") or \"\")\n    if kind == \"plan\":\n        return workflow == \"plan\"\n",
+    "new": "    workflow = str(run.get(\"workflow\", \"\") or \"\")\n    if kind == \"plan\":\n        return False\n",
+    "tests": [
+      "tests/unit/test_co_final_product_190_round.py::test_the_told_plan_close_asks_with_its_count"
+    ],
+    "why": "co-final-product-190-r2-C1-3 (4): the told path's plan row dead - a plan close that was told becomes an untold one, and the refusal says so."
+  },
+  {
+    "id": "c190-reopen-head-drifts",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/settle.py",
+    "old": "    head = (\n        f\"# spec\\n\\n{REOPEN_PACKET_HEAD}\\n\\n## What is decided\\n\\nApprove the \"\n        \"specification again, or revise.\\n\\n\"\n    )\n",
+    "new": "    head = (\n        \"# spec\\n\\nThe approved specification is stale.\\n\\n## What is decided\\n\\nApprove the \"\n        \"specification again, or revise.\\n\\n\"\n    )\n",
+    "tests": [
+      "tests/unit/test_co_final_product_190_round.py::test_the_reopen_packet_s_head_is_the_builder_s_sentence",
+      "tests/unit/test_co_final_product_190_round.py::test_the_reopening_by_another_frame_is_not_asked"
+    ],
+    "why": "co-final-product-190-r2-C2-3, co-final-product-190-r3-C1-3: the builder's head is a plain literal that names no constant - the packet's head no longer carries REOPEN_PACKET_HEAD, the gate reads the reopen packet as any other, and the re-approval of a stale specification is asked where it settles bare."
+  }
+]

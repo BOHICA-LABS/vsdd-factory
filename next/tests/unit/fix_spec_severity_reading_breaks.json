@@ -75,7 +75,7 @@
   {
     "id": "rule-break-note-not-required-mirror",
     "file": "next/plugins/vsdd-factory/py/vsdd/state/convergence.py",
-    "old": "                    if not re.search(\"[^\\x00-\\x20\\x7f-\\xa0\\xad\\u034f\\u061c\\u115f-\\u1160\\u1680\\u17b4-\\u17b5\\u180b-\\u180f\\u2000-\\u200f\\u2028-\\u202f\\u205f-\\u206f\\u2800\\u3000\\u3164\\ufe00-\\ufe0f\\ufeff\\uffa0\\ufff0-\\ufff8\\U0001bca0-\\U0001bca3\\U0001d173-\\U0001d17a\\U000e0000-\\U000e0fff]\", note):",
+    "old": "                    if not SENTENCE_CHARACTER.search(note):",
     "new": "                    if False:",
     "tests": [
       "tests/conformance/test_conformance.py::test_case[l26-fallen-out-of-the-loop-in-silence]"
@@ -221,7 +221,7 @@
   {
     "id": "rule-break-blank-note-strip-back-mirror",
     "file": "next/plugins/vsdd-factory/py/vsdd/state/convergence.py",
-    "old": "                    if not re.search(\"[^\\x00-\\x20\\x7f-\\xa0\\xad\\u034f\\u061c\\u115f-\\u1160\\u1680\\u17b4-\\u17b5\\u180b-\\u180f\\u2000-\\u200f\\u2028-\\u202f\\u205f-\\u206f\\u2800\\u3000\\u3164\\ufe00-\\ufe0f\\ufeff\\uffa0\\ufff0-\\ufff8\\U0001bca0-\\U0001bca3\\U0001d173-\\U0001d17a\\U000e0000-\\U000e0fff]\", note):",
+    "old": "                    if not SENTENCE_CHARACTER.search(note):",
     "new": "                    if not note.strip():",
     "tests": [
       "tests/conformance/test_conformance.py::test_case[l27-a-note-of-control-characters]"
@@ -242,8 +242,8 @@
   {
     "id": "rule-break-blank-2028-dropped-mirror",
     "file": "next/plugins/vsdd-factory/py/vsdd/state/convergence.py",
-    "old": "                    if not re.search(\"[^\\x00-\\x20\\x7f-\\xa0\\xad\\u034f\\u061c\\u115f-\\u1160\\u1680\\u17b4-\\u17b5\\u180b-\\u180f\\u2000-\\u200f\\u2028-\\u202f\\u205f-\\u206f\\u2800\\u3000\\u3164\\ufe00-\\ufe0f\\ufeff\\uffa0\\ufff0-\\ufff8\\U0001bca0-\\U0001bca3\\U0001d173-\\U0001d17a\\U000e0000-\\U000e0fff]\", note):",
-    "new": "                    if not re.search(\"[^\\x00-\\x20\\x7f-\\xa0\\xad\\u034f\\u061c\\u115f-\\u1160\\u1680\\u17b4-\\u17b5\\u180b-\\u180f\\u2000-\\u200f\\u2029-\\u202f\\u205f-\\u206f\\u2800\\u3000\\u3164\\ufe00-\\ufe0f\\ufeff\\uffa0\\ufff0-\\ufff8\\U0001bca0-\\U0001bca3\\U0001d173-\\U0001d17a\\U000e0000-\\U000e0fff]\", note):",
+    "old": "    \"\\u180b-\\u180f\\u2000-\\u200f\\u2028-\\u202f\\u205f-\\u206f\\u2800\\u3000\\u3164\"",
+    "new": "    \"\\u180b-\\u180f\\u2000-\\u200f\\u2029-\\u202f\\u205f-\\u206f\\u2800\\u3000\\u3164\"",
     "tests": [
       "tests/unit/test_fix_spec_severity_reading.py::test_the_blank_classes_agree_over_every_code_point"
     ],

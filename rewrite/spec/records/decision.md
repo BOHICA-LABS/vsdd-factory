@@ -26,7 +26,16 @@ script may leave out, `skips` (true; the packet lists `skip` only then, and `set
 otherwise). A `spec` decision also holds `accepted`
 (the ids of the decision records it accepted), and no `files`: the specification set of a mid-sized project
 (about sixty files) passes the record's cap, so a `spec` decision carries no file list at any size, the
-import's decision the same.
+import's decision the same. A `spec` decision approved on a review the close judged stopped at its
+cap also holds `open_findings`, the count of the blocking findings the review left open, the person's waived
+ones aside; a plan record holds it too where a capped plan review stands behind the decision, though a
+plan's own close opens only on a converged review; absent on every other settlement, and on a settlement
+asked because the review could not be read — there the record carries no count. The close
+behind the decision is the run of the decision's
+cycle that was live when the decision opened, an amendment's close among them; where it cannot be told the
+gate reads the review of every workflow whose close could have opened the decision, the approval bare where
+none names the cap. The note the approval carried is the person's sentence — a note of blanks,
+controls or invisible characters alone is none ([[command:decide]]).
 The digest's own file set is the truth for the specification set, and a `spec` decision's staleness is judged
 by recomputing the digest over the set as it stands. A record written before the list was dropped may still
 hold `files`; nothing reads it. A `merge` decision

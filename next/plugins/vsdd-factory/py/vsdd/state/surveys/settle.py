@@ -14,6 +14,17 @@ from . import Row
 
 __all__: list[str] = []
 
+#: The head sentence of the reopen packet (D9), at its one name: the
+#: builder below builds the packet's head from it, and the decision gate
+#: (:func:`vsdd.state.decisions._cap_packet_reopened`) reads the same name
+#: for the packet's own telling (ORCH-1153; co-final-product-190-r2-C2-3).
+#: A packet of a real close carries a verdict in its head; this one does
+#: not.
+REOPEN_PACKET_HEAD = (
+    "The approved specification reads stale: what it approved has changed "
+    "since the approval."
+)
+
 
 def _settle(ctx) -> None:
     """The mark (CL-R2, P3REQ-08), the revise clearance (D3), the
@@ -251,8 +262,7 @@ def reopen_stale_spec(ctx) -> None:
     from .packet import _BUDGET
 
     head = (
-        "# spec\n\nThe approved specification reads stale: what it approved has "
-        "changed since the approval.\n\n## What is decided\n\nApprove the "
+        f"# spec\n\n{REOPEN_PACKET_HEAD}\n\n## What is decided\n\nApprove the "
         "specification again, or revise.\n\n"
     )
     section = "## The files changed since the approval\n\n"

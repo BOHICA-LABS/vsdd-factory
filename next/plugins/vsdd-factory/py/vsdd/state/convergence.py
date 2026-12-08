@@ -31,6 +31,20 @@ __all__ = []  # the facade lists only state-api names
 
 HARD = ("critical", "high")
 
+#: One character outside the class of a note that is no sentence
+#: (topics/convergence.md): the explicit ranges of blanks, controls and
+#: invisible characters, this module their one home (ORCH-1154, ruling
+#: (N3)). A note a person gives is a sentence where it holds such a
+#: character; the gate of a person's approval
+#: (vsdd.state.decisions::_cap_note_settle_check) reads this name, never a
+#: second copy of the ranges.
+SENTENCE_CHARACTER = re.compile(
+    "[^\x00-\x20\x7f-\xa0\xad\u034f\u061c\u115f-\u1160\u1680\u17b4-\u17b5"
+    "\u180b-\u180f\u2000-\u200f\u2028-\u202f\u205f-\u206f\u2800\u3000\u3164"
+    "\ufe00-\ufe0f\ufeff\uffa0\ufff0-\ufff8\U0001bca0-\U0001bca3"
+    "\U0001d173-\U0001d17a\U000e0000-\U000e0fff]"
+)
+
 REACH = {
     "spec": ["unit", "integration", "system", "spec"],
     "plan": ["unit", "integration", "system", "spec"],
@@ -277,7 +291,7 @@ def replay(loop, trace=None) -> dict:
                     if rank(now.get("severity")) <= rank(was.get("severity")):
                         continue  # A: at its rating or a higher one, blocking or not — a lost anchor is no fall (ORCH-829)
                     note = said.get(k["key"]) or ""
-                    if not re.search("[^\x00-\x20\x7f-\xa0\xad\u034f\u061c\u115f-\u1160\u1680\u17b4-\u17b5\u180b-\u180f\u2000-\u200f\u2028-\u202f\u205f-\u206f\u2800\u3000\u3164\ufe00-\ufe0f\ufeff\uffa0\ufff0-\ufff8\U0001bca0-\U0001bca3\U0001d173-\U0001d17a\U000e0000-\U000e0fff]", note):
+                    if not SENTENCE_CHARACTER.search(note):
                         if at >= 0:
                             j["blocking"][at] = was  # C: a rating does not fall in silence
                             raised[k["key"]] = was

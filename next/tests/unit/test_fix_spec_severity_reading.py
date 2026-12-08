@@ -812,9 +812,11 @@ BLANK_CODEPOINTS = (
 
 
 def test_the_blank_classes_agree_over_every_code_point():
-    """The blank class extracted from converge()'s test and the class
-    extracted from replay()'s ``re.search``, every code point through each:
-    the prelude's through node, the mirror's through ``re``. Both blank sets
+    """The blank class the prelude's literal carries and the mirror's class
+    read from its name (``vsdd.state.convergence.SENTENCE_CHARACTER.pattern``,
+    ORCH-1299: the module's compiled pattern, no longer cut out of the
+    module's source text), every code point through each: the prelude's
+    through node, the mirror's through ``re``. Both blank sets
     are the ruled class -- 22 explicit ranges, 4259 code points, the count
     said in the assertions -- and the same set, so the copies cannot divide
     again on a character of the class without this turning red. The flag
@@ -835,12 +837,9 @@ def test_the_blank_classes_agree_over_every_code_point():
     assert literal, "the prelude's blank-note regular expression was not found"
     js_class, js_flags = literal.group(1), literal.group(2)
 
-    mirror = (NEXT / "plugins" / "vsdd-factory" / "py" / "vsdd" / "state"
-              / "convergence.py").read_text(encoding="utf-8")
-    opener = 'if not re.search("'
-    start = mirror.index(opener) + len(opener)
-    end = mirror.index('", note)', start)
-    py_class = mirror[start:end]
+    from vsdd.state.convergence import SENTENCE_CHARACTER
+
+    py_class = SENTENCE_CHARACTER.pattern
 
     script = (
         "const re = new RegExp(process.argv[1], process.argv[2]);const out=[];"

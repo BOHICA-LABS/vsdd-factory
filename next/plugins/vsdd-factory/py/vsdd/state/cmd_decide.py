@@ -37,8 +37,16 @@ def _log(log: EventLog, type_: str, **fields) -> None:
 
 def _answer(decision, error: str, message: str, choices, published: bool,
             sync_state: str):
-    """The reply's every key (plan widen/wave-5/team-records.md 3.2)."""
-    return {
+    """The reply's every key (plan widen/wave-5/team-records.md 3.2). A
+    settled approval of a capped review answers with the count beside the
+    note (ORCH-712): ``open_findings`` — the record's count, said in
+    ``message`` as ``approved with <n> finding open`` (``findings`` when
+    the count is not one, the refusal's own noun). A refused call, and
+    every settlement that is not such an approval, answer exactly as
+    before: the guard on ``error`` keeps the ``unpublished`` refusal of a
+    closing sync, whose record already carries the count, saying the
+    refusal's own words (co-final-product-190-C1-2)."""
+    answer = {
         "decision": decision,
         "error": error,
         "message": message,
@@ -46,6 +54,13 @@ def _answer(decision, error: str, message: str, choices, published: bool,
         "published": bool(published),
         "sync": str(sync_state),
     }
+    count = decision.get("open_findings") if isinstance(decision, dict) else None
+    if error == "" and isinstance(count, int) and not isinstance(count, bool) \
+            and count > 0:
+        answer["open_findings"] = count
+        counted = f"{count} finding{'' if count == 1 else 's'} open"
+        answer["message"] = f"approved with {counted}"
+    return answer
 
 
 def _run(inv, args) -> Reply:

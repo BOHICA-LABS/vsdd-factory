@@ -19,6 +19,7 @@
     "settled": {"type": "string", "description": "ISO 8601, UTC; empty while open."},
     "settled_by": {"type": "string", "enum": ["session", "terminal", "import"]},
     "settled_by_session": {"type": "string"},
+    "open_findings": {"type": "integer", "description": "A spec decision approved on a review the close judged stopped at its cap holds the count of blocking findings left open, waived ones aside; a plan record holds it too where a capped plan review stands behind it, though a plan's own close opens only on a converged review. A settlement asked because the review could not be read holds none."},
     "reason": {
       "type": "string",
       "enum": ["spike_limit", "environment", "stuck", "reviewer"],

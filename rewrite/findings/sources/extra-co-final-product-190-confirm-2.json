@@ -1,0 +1,12 @@
+[
+  {
+    "id": "co-final-product-190-C2-1",
+    "origin": "co-final-product-190, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/decisions.py",
+    "problem": "No test reaches two rows of CAP_CYCLE_WORKFLOWS, which breaks the checklist rule that a branch no test reaches is tested or removed. Measured in a scratch clone of the last mark 27745ba6: the break '\"hotfix\": \"feature\",' -> '\"hotfix\": \"spec\",' leaves test_co_final_product_190_round.py green (19 passed), and test_state_decisions.py with test_fix_feature_close_packet.py green (35 passed). The break '\"maintenance\": \"ingest\",' -> '\"maintenance\": \"spec\",' leaves the round file with test_state_decisions.py green (46 passed). It is not shown whether either row can be met. A hotfix cycle's fast route closes with no decision (surveys/feature.py::decision_kind answers '' for the routes trivial, bugfix and hotfix). The ingest frame runs in the standing cycle (surveys/steps.py::_cycle_for), so no close is named that opens a bare spec decision in a maintenance cycle. This round's fix did not cause it: the map dates from round 1, and ORCH-712 part (2) named the hotfix row beside the feature row, whose test this round added. Not on the path of ordinary use.",
+    "proposed_resolution": "For each of the two rows, measure whether a close can open a bare spec decision in that cycle kind with a review behind it. Where one can (for example a hotfix-kind cycle on the standard route through the feature frame), add a case to next/tests/unit/test_co_final_product_190_round.py through the real `vsdd decide spec approve --json`: the bare approve is refused note_required with the count, and a sentence settles with open_findings. Add a break row that changes the row's value. Where none can, remove the row from CAP_CYCLE_WORKFLOWS and say in the map's comment that this kind's close opens no bare spec decision: the unmapped kind answers None and the gate holds nothing. Add a test that holds the unmapped kind's bare approve as the base answers it.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  }
+]

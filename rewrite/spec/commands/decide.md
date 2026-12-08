@@ -29,6 +29,22 @@ inside its four-second deadline on a specification of any size. The next survey 
 Choices map to statuses ("`approve` maps to the status `approved`, `revise` and `hold` to `revise`, `drop`,
 `reject` and `descope` to `rejected`").
 
+A review a close judges can stop at its cap with findings open — then the packet's summary names the cap and
+the count, and the approval is not bare. The close that opens the decision is the run of the decision's cycle
+that was live when the decision opened, an amendment's close among them. Where it cannot be told, the gate
+reads the review of every workflow whose close could have opened the decision, and asks where one of them
+names the cap with one or more findings open — where none does, the approval stays bare. While a second
+cycle is open, an approval of a spec or plan decision is asked for the sentence, because the review's close
+cannot be told. Such an `approve` is
+refused `note_required` until the command carries the person's
+sentence — a note of blanks, controls or invisible characters alone is no sentence — which the record keeps:
+`<id> approve -- <why the open findings are accepted>`, naming no door. A finding the person waived is not
+open, so a capped review whose every open finding was waived
+approves bare. The settled record counts the findings the review left open in `open_findings`, and the
+command answers `approved with <n> finding open` — `findings` when the count is not one, the refusal's
+own noun — beside the note. A converged review's approval with one cycle open — and
+`revise` and `drop` in every world — answers as without the rule.
+
 Ambiguity: the identifier and its qualified form are [[doc:conventions]], Identifiers, and the store's
 rule — the qualified form and the `ambiguous` refusal among it — is [[topic:decisions]].
 

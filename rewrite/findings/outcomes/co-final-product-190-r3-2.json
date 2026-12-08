@@ -1,0 +1,26 @@
+[
+  {
+    "id": "co-final-product-190-r3-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "The code was right and the guard was missing: the unmeasured branch of _cap_note_settle_check keeps its sentence check (no line of next/plugins/vsdd-factory/py/vsdd/state/decisions.py moved). New test test_an_unmeasured_approve_with_a_note_of_no_sentence_is_asked in the round file, in the same world as test_a_hotfix_beside_the_main_cycle_the_approve_is_the_untold_ask (a converged spec world with the hotfix opened by the real requests.request_new and cycles.cycle_open(kind='hotfix')): three approves whose note after -- is no sentence ('\\u200b' the zero-width space, ' \\t' blank and tab, '\\u3164' the hangul filler) each answer exit 1 note_required with the sentence 'the close that opened the decision could not be told', naming no count, the record still open, holding no open_findings and unchanged on disk; the person's own sentence then settles approved. New break row c190-cannot-measure-blank-note in the unit's table: old the unmeasured branch's check (eight spaces in, '        if note and SENTENCE_CHARACTER.search(note):\\n            return\\n'), new '        if note:\\n            return\\n' — held by the breaks tool with its control green, and the whole table with it reads 27 of 27 held, 0 control_failed; under the row's break the new test is red, the blank note settling the unmeasured approve.",
+    "where": "next/tests/unit/test_co_final_product_190_round.py (test_an_unmeasured_approve_with_a_note_of_no_sentence_is_asked); table next/tests/unit/co_final_product_190_breaks.json (row c190-cannot-measure-blank-note)"
+  },
+  {
+    "id": "co-final-product-190-r3-C1-2",
+    "outcome": "fixed",
+    "what_was_done": "The fresh-interpreter load in test_the_reopen_packet_s_head_is_the_builder_s_sentence no longer depends on util-linux or GNU coreutils: the child is started as [sys.executable, \"-B\", \"-c\", statement] and its time is bounded by subprocess.run(..., timeout=60); the 4 GiB address-space bound is kept where the platform gives one, a preexec_fn calling resource.setrlimit(resource.RLIMIT_AS, (4 GiB, 4 GiB)) under sys.platform.startswith('linux'). Measured under a PATH patched to an empty folder, prlimit unreachable: the old form (prlimit at argv[0]) answers FileNotFoundError: [Errno 2] No such file or directory: 'prlimit' — the failure the finding reports from the macos-latest leg — and the new form imports vsdd.state.decisions with exit 0; the test itself is green through the queue. The macos-latest leg of next/.github/workflows/ci.yml is the hosted run's own (no macOS on this worker).",
+    "where": "next/tests/unit/test_co_final_product_190_round.py (test_the_reopen_packet_s_head_is_the_builder_s_sentence)"
+  },
+  {
+    "id": "co-final-product-190-r3-C1-3",
+    "outcome": "fixed",
+    "what_was_done": "The row c190-reopen-head-drifts now names a real drift, the finding's first option: its new replaces the builder's f-string with a plain literal head of another sentence that names no constant ('# spec\\n\\nThe approved specification is stale.\\n\\n## What is decided\\n\\nApprove the '), and its why says what the break now does — the builder's head is a plain literal that names no constant, the packet's head no longer carries REOPEN_PACKET_HEAD, the gate reads the reopen packet as any other, and the re-approval of a stale specification is asked where it settles bare. Verified by hand in the breaks tool's kept copy with the break laid in: both named tests are red (test_the_reopen_packet_s_head_is_the_builder_s_sentence on its startswith check, and test_the_reopening_by_another_frame_is_not_asked, whose re-approval answers note_required, 'assert 1 == 0'), with the control green (both pass unbroken); the breaks tool holds the row (whole table 27 of 27 held).",
+    "where": "next/tests/unit/co_final_product_190_breaks.json (row c190-reopen-head-drifts)"
+  },
+  {
+    "id": "co-final-product-190-r3-C1-4",
+    "outcome": "fixed",
+    "what_was_done": "The one clause, in rewrite/spec/commands/decide.md: 'A converged review's approval — and `revise` and `drop` in every world — answers as without the rule.' now reads 'A converged review's approval with one cycle open — and `revise` and `drop` in every world — answers as without the rule.' — true while a second cycle is open, where a converged review's bare approval is asked, the price the ruling's (V1)(b) names. The page's bytes are 4934 before and 4954 after (the limit is 16384); spec_lint prints 0 problem(s); tools/build.py regenerates 0 files and --check answers all generated copies are current.",
+    "where": "rewrite/spec/commands/decide.md"
+  }
+]

@@ -1,0 +1,32 @@
+[
+ {
+  "id": "co-final-product-190-C1-1",
+  "origin": "co-final-product-190, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/decisions.py (_cap_workflow, CAP_CYCLE_WORKFLOWS)",
+  "problem": "Caused by the fix. The gate picks the review it reads by the cycle's kind alone. It maps the standing cycle to the ingest, and verdicts.verdict reads every run's ingest records at subject ''. But a later close of the standing cycle can open a spec decision on a review it did not run. The hub's multi frame runs in _standing (surveys/steps.py::_cycle_for answers STANDING), its decision_kind answers 'spec' on an amendment (surveys/multi.py), packet.REVIEW_LOOPS names no multi loop, and its packet says 'the specification set after the hub's synthesis is ready to approve'. Such a decision is held to the old ingest's open findings, against the ruling's bound that the note is asked only where the packet prints the cap. Reproduced by direct calls in a scratch clone of the last mark: _ingest_world capped with 1 finding open, then approve with a sentence (open_findings 1), then decision_open(cycle='_standing', kind='spec', packet '... ready to approve'), then a bare `vsdd decide spec approve --json` answers exit 1 note_required 'spec approves a review stopped at its cap with 1 finding open'. Not played through a real hub: it needs a hub-level project ingest at subject '' that stopped at its cap.",
+  "proposed_resolution": "In decisions.py, make _cap_workflow name the close that opened the decision, not only the cycle's kind. Either the close stores its frame's workflow on the decision record (declared in both schema copies and on rewrite/spec/records/decision.md) and the gate reads that, or _cap_workflow answers None for a standing-cycle spec decision whose newest closed run (runs_list) is a multi run. Test in next/tests/unit/test_co_final_product_190_round.py: the repro above, with the reopened decision carrying the multi close's mark; its bare approve settles with no open_findings. Break: the new guard taken out.",
+  "packages": ["S3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-190-C1-2",
+  "origin": "co-final-product-190, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/cmd_decide.py (_answer); next/plugins/vsdd-factory/py/vsdd/state/decisions.py (_cap_note_settle_check)",
+  "problem": "Two guards the fix added are reached by no test; each break leaves all 11 round tests green, measured in a scratch clone of the last mark. (1) _answer's `error == \"\"`: it is the only thing that keeps the team path's unpublished answer (_publish passes the settled record with error 'unpublished') from having its UNPUBLISHED_MESSAGE replaced by 'approved with <n> findings open'. The team path's successful capped approval, which answers the count, is not tested either. (2) _cap_note_settle_check's `capped < 1`: the ruling's 'one or more findings open'. Nothing plays a verdict blocked at the cap with no blocking finding.",
+  "proposed_resolution": "(1) Add a team-clone case through the real decide on the landed team-records fixtures. The closing sync leaves the capped approval listed: the answer is exit 1, error 'unpublished', the message is UNPUBLISHED_MESSAGE, and the decision still carries open_findings. The synced case answers 'approved with <n> findings open' and open_findings. Break: the `error == \"\"` term removed. (2) Add a case with verdicts.verdict monkeypatched to answer outcome 'blocked', reason 'cap', blocking [] (the model is test_a_verdict_blocked_for_another_reason_does_not_ask): the bare approve settles and the answer carries no open_findings. Break: `capped < 1` removed.",
+  "packages": ["S3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-190-C1-3",
+  "origin": "co-final-product-190, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/cmd_decide.py (_answer); next/plugins/vsdd-factory/py/vsdd/state/decisions.py (settle_decision docstring)",
+  "problem": "Two texts the fix wrote say something other than what the code does. (1) The answer counts the noun as plural for one finding. Measured on the ingest world capped with one finding: message 'approved with 1 findings open', while the refusal and the packet's summary both say '1 finding open'. (2) settle_decision's docstring places the capped approval's note_required among the early refusals, before not_built and no_identity. The code refuses it as a settle-check row, after no_identity (lines 913 to 920) and after F-APPROVE's row (line 922). Measured: `vsdd decide spec approve flags=x --json` on the capped world answers flags_unasked, not note_required. The read that can fault also runs at line 907, before no_identity.",
+  "proposed_resolution": "(1) In _answer, count the noun as the refusal does ('approved with 1 finding open', 'approved with 2 findings open'). Say the singular in rewrite/spec/commands/decide.md beside `approved with <n> findings open`, and assert message == 'approved with 1 finding open' in test_the_ingest_close_is_held_to_the_same_rule. (2) Move the docstring's ORCH-712 clause to 'then the refusal of a settle check (F-APPROVE's row, then the capped close's note_required, ORCH-712)', and keep it true after the fault fix of ORCH-712 part (1).",
+  "packages": ["S3"],
+  "on_slice_path": false
+ }
+]

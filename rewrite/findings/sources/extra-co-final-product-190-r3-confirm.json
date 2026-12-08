@@ -1,0 +1,42 @@
+[
+  {
+    "id": "co-final-product-190-r3-C1-1",
+    "origin": "co-final-product-190-r3, confirmation",
+    "severity": "major",
+    "where": "next/tests/unit/test_co_final_product_190_round.py; next/tests/unit/co_final_product_190_breaks.json (the code: next/plugins/vsdd-factory/py/vsdd/state/decisions.py::_cap_note_settle_check)",
+    "problem": "Caused by the fix of co-final-product-190-r2-C2-1: a condition of the new branch that no test reaches. The branch of _cap_note_settle_check for a read that cannot measure (`if not measured:`) has its own sentence check, `if note and SENTENCE_CHARACTER.search(note): return` (eight spaces in). That check is the second half of the ruling (K1)(i): 'a bare approve (no note, or a note that is no sentence) is refused note_required'. No test plays a note that is no sentence. In a clone of the mark 437b3a9d I replaced that line with `if note:`, so a note of blanks, controls or invisible characters settles the unmeasured approve. tests/unit/test_co_final_product_190_round.py stayed green (51 passed). The wider set (the round file, test_state_decisions.py, test_fix_spec_close_packet.py, test_fix_feature_close_packet.py, test_fix_spec_closes_on_failed_scenarios.py, test_fix_spec_severity_reading.py, test_fix_release_decision_ref.py, test_flags_approve_decide.py, test_reopen_packet_budget.py) also stayed green: 194 passed. The hotfix test plays only no note and a real sentence. The row c190-note-class-truthiness guards only the measured branch's copy. The code is right today; the guard has no test.",
+    "proposed_resolution": "In next/tests/unit/test_co_final_product_190_round.py, add to test_a_hotfix_beside_the_main_cycle_the_approve_is_the_untold_ask (or add a test in the same world) an approve whose note after `--` is no sentence ('\\u200b', ' \\t', '\\u3164'). It must answer exit 1 note_required with 'the close that opened the decision could not be told', the record still open and holding no open_findings. Add a row c190-cannot-measure-blank-note to next/tests/unit/co_final_product_190_breaks.json: old `        if note and SENTENCE_CHARACTER.search(note):\\n            return\\n` (the unmeasured branch, eight spaces in), new `        if note:\\n            return\\n`. The row counts only when run_breaks.py says held with its control green.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-190-r3-C1-2",
+    "origin": "co-final-product-190-r3, confirmation",
+    "severity": "major",
+    "where": "next/tests/unit/test_co_final_product_190_round.py::test_the_reopen_packet_s_head_is_the_builder_s_sentence",
+    "problem": "Caused by the fix of co-final-product-190-r2-C2-3: the test passes on Linux only. Its fresh-interpreter load runs [\"prlimit\", \"--as=4294967296\", \"timeout\", \"60\", sys.executable, \"-B\", \"-c\", statement]. prlimit comes from util-linux (it uses the Linux prlimit system call) and timeout from GNU coreutils; macOS ships neither. The hosted workflow next/.github/workflows/ci.yml runs part unit-1 (tests/unit/test_[!e-z]*.py, which includes this file) on macos-latest under Python 3.11. There the test ends in FileNotFoundError: [Errno 2] No such file or directory: 'prlimit', the error measured here with subprocess.run(['prlimit', ...], env={'PATH': '/nonexistent'}). The product's floor is macOS and Linux, so this is a red hosted leg once the unit joins. It is green on this Linux worker, where /usr/bin/prlimit exists.",
+    "proposed_resolution": "In that test, start the child as [sys.executable, \"-B\", \"-c\", statement] and bound its time with subprocess.run(..., timeout=60). Set the address-space bound only where it exists: a preexec_fn that calls resource.setrlimit(resource.RLIMIT_AS, (4 GiB, 4 GiB)) when sys.platform starts with 'linux'. Or set none, since an import needs no memory bound. Test: it passes with os.environ['PATH'] patched to a folder that holds no prlimit. Break: put 'prlimit' back at argv[0] and run under that PATH; it goes red.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-190-r3-C1-3",
+    "origin": "co-final-product-190-r3, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/co_final_product_190_breaks.json (row c190-reopen-head-drifts)",
+    "problem": "Caused by the fix of co-final-product-190-r2-C2-3. The row's why says the packet's head then 'no longer carries REOPEN_PACKET_HEAD, the gate reads the reopen packet as any other, and the re-approval of a stale specification is asked'. Its new keeps `{REOPEN_PACKET_HEAD}` and appends ' The files it names moved.'. The head therefore still holds the name's sentence, the gate (`REOPEN_PACKET_HEAD in head`) still recognises the reopen packet, and the re-approval still settles bare. Laid by hand in a clone of 437b3a9d, test_the_reopen_packet_s_head_is_the_builder_s_sentence failed on its startswith check and test_the_reopening_by_another_frame_is_not_asked passed (1 failed, 1 passed). The row is held by the first test alone, and both its why and its second named test claim an effect the break does not have.",
+    "proposed_resolution": "Make the row's new a real drift: the builder's head as a plain literal of another sentence that names no constant (`        \"# spec\\n\\nThe approved specification is stale.\\n\\n## What is decided\\n\\nApprove the \"`). Laid by hand, that drift turned both named tests red, and three tests of tests/unit/test_reopen_packet_budget.py as well. Or keep the new, correct the why to 'the builder's head leaves the name's byte form; the head check notices it, and the gate still recognises the packet', and drop the second test from the row.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-190-r3-C1-4",
+    "origin": "co-final-product-190-r3, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/commands/decide.md",
+    "problem": "The (K3) sentence was added: 'While a second cycle is open, an approval of a spec or plan decision is asked for the sentence, because the review's close cannot be told.' Below it, the same paragraph still says 'A converged review's approval — and `revise` and `drop` in every world — answers as without the rule.' With a second cycle open, a converged review's bare approval is asked for the sentence: that is the price (V1)(b) names, and on 437b3a9d the cells m-hot-spec_converged-approve-plain and m-hot-plan_converged-approve-plain answer note_required. That sentence is therefore false while a second cycle is open. The finding co-final-product-190-r2-C2-1 named it. The ruling (K3) let only one sentence of the page move in this pass, so the fixer was right to leave it.",
+    "proposed_resolution": "At the unit's stacking or in close-out, add one clause to rewrite/spec/commands/decide.md: 'A converged review's approval with one cycle open — and `revise` and `drop` in every world — answers as without the rule.' Then python3 -B rewrite/tools/spec_lint.py must print 0 problem(s).",
+    "packages": ["S3"],
+    "on_slice_path": false
+  }
+]

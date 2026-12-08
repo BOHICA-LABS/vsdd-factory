@@ -20,6 +20,7 @@
     "settled": { "type": "string", "description": "The settle time; absent while open." },
     "settled_by": { "type": "string", "enum": ["session", "terminal", "import"] },
     "settled_by_session": { "type": "string", "description": "The session id that settled, when settled_by is session." },
+    "open_findings": { "type": "integer", "description": "A spec decision approved on a review the close judged stopped at its cap holds the count of blocking findings left open, waived ones aside; a plan record holds it too where a capped plan review stands behind it, though a plan's own close opens only on a converged review. A settlement asked because the review could not be read holds none." },
     "reason": { "type": "string", "description": "For a blocked decision: spike_limit, environment, stuck or reviewer; for spec-gap: the gap." },
     "files": {
       "type": "array",

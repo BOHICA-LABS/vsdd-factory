@@ -89,16 +89,18 @@ def test_verify_checkpoint_consumes_the_real_standing(tmp_path, monkeypatch):
         "route": "standard", "required": (), "checks": {}, "out_of_date": [],
         "complete": True, "proven": ["prop-1"], "flaky": [],
     })
+    real_verdict = verdicts_mod.verdict
     monkeypatch.setattr(verdicts_mod, "verdict",
-                        lambda project, subject, workflow="story": {
+                        lambda project, subject, workflow="story", waivers_from="": {
                             "perimeter": "release", "subject": subject,
                             "head": sbp.head_of(project), "passes": 1,
                             "rounds_used": 1, "outcome": "converged",
                             "reason": "clean", "blocking": [], "advisory": [],
                             "deferred": [], "dismissed": [],
                             "coverage_missing": [],
-                        } if workflow == "verify" else verdicts_mod.verdict(
-                            project, subject, workflow=workflow),
+                        } if workflow == "verify" else real_verdict(
+                            project, subject, workflow=workflow,
+                            waivers_from=waivers_from),
                         raising=False)
     code, out, err = sbp.vsdd(root, "survey", "verify", "--json",
                               key=caller_key(root))
