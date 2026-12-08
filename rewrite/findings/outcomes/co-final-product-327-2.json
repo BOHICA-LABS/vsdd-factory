@@ -1,0 +1,8 @@
+[
+ {
+  "id": "co-final-product-327-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "Tests only, in next/tests/unit/test_preview_cli.py::test_install_target_placed_between_the_questions: added the missing assertion `assert env_bet.npm_calls() == [], \"no install ran: the placed target was taken\"` (the test's comment says no npm ran to repair or replace the placed target, but the only assertion behind it was stages() == [], which holds equally when the stand-in npm ran and renamed its stage into the target), and the optional content assertion that the placed entry file still holds the stand-in's text ('// the whole target another start placed'). Every assertion that stood stands; no product line changed. The existing break row cfp327-second-asking-of-the-entry-files-taken-out anchors on install.mjs text that did not move; run_breaks over the whole table: breaks 1, held 1, not_held 0. BREAK MEASURED: in a scratch git-archive export of HEAD d7153ef4 with this round's uncommitted work laid over it, with the row applied and lib/paths.mjs's isFile switched to fs.lstatSync (the stand-in's trigger misses, ensureDeps runs the 'ok' stand-in npm and answers { depsDir: target }), the test fails at the new npm_calls assertion (test_preview_cli.py line 1398) — the exact scenario the check measured passing ('1 passed in 0.67s') before this round.",
+  "where": "next/tests/unit/test_preview_cli.py::test_install_target_placed_between_the_questions (two new assertions after the stages() assertion)"
+ }
+]

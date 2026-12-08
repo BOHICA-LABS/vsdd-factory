@@ -8,6 +8,7 @@ by a fixed sleep.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import re
@@ -1296,7 +1297,7 @@ def test_install_fail(tmp_path: Path):
     answers = [json.loads(proc.communicate(timeout=180)[0]) for proc in procs]
     assert all(answer["ok"] for answer in answers), answers
     assert len(env_race.deps_dirs()) == 1
-    assert all(answer["viewer"] == "installed" for answer in answers)
+    assert all(answer["viewer"] == "installed" for answer in answers), answers
     env_race.run("stop")
 
     # A deps target that exists without its entry files: a closed reason
@@ -1314,6 +1315,93 @@ def test_install_fail(tmp_path: Path):
     assert again_inc["viewer_reason"] == f"{target} is incomplete; remove it"
     assert len(env_inc.npm_calls()) == calls_before, "an incomplete target is not repaired"
     env_inc.run("stop")
+
+
+def test_install_target_placed_between_the_questions(tmp_path: Path):
+    """Row 9 through one start's eyes (ORCH-1642): a whole target another
+    start placed between the two questions of the target is taken, not
+    named for removal; the incomplete reason stays for a directory that
+    still lacks an entry file at that second asking (held by the case of
+    test_install_fail above)."""
+    env_bet = PreviewEnv.build(tmp_path / "between", project_name="p-between")
+    lock_text = (APP / "package-lock.json").read_text(encoding="utf8")
+    digest = hashlib.sha256(lock_text.encode("utf8")).hexdigest()[:16]
+    target = env_bet.datadir / "preview" / f"deps-{digest}"
+
+    # The stand-in for the other start's rename: at the first stat of an
+    # entry file under the target that answers ENOENT, the whole target is
+    # placed. The first question keeps its ENOENT; the second question
+    # reads the placed target.
+    stub = tmp_path / "between" / "placed-stub.cjs"
+    stub.write_text(
+        "'use strict';\n"
+        "const fs = require('node:fs');\n"
+        "const path = require('node:path');\n"
+        "const original = fs.statSync;\n"
+        "const target = process.env.PROBE_TARGET;\n"
+        "const entryFiles = [\n"
+        "  'node_modules/@excalidraw/excalidraw/dist/excalidraw.production.min.js',\n"
+        "  'node_modules/react/umd/react.production.min.js',\n"
+        "  'node_modules/react-dom/umd/react-dom.production.min.js',\n"
+        "];\n"
+        "let placed = false;\n"
+        "function placeWholeTarget() {\n"
+        "  for (const entry of entryFiles) {\n"
+        "    const file = path.join(target, entry);\n"
+        "    fs.mkdirSync(path.dirname(file), { recursive: true });\n"
+        "    fs.writeFileSync(file, '// the whole target another start placed\\n');\n"
+        "  }\n"
+        "}\n"
+        "fs.statSync = function (entry, ...rest) {\n"
+        "  try {\n"
+        "    return original.call(fs, entry, ...rest);\n"
+        "  } catch (error) {\n"
+        "    if (error.code === 'ENOENT' && !placed && target &&\n"
+        "        typeof entry === 'string' &&\n"
+        "        entry.includes(path.join('preview', 'deps-')) &&\n"
+        "        entry.endsWith('.js')) {\n"
+        "      placed = true;\n"
+        "      placeWholeTarget();\n"
+        "    }\n"
+        "    throw error;\n"
+        "  }\n"
+        "};\n",
+        encoding="utf8",
+    )
+    probe = tmp_path / "between" / "placed-deps.mjs"
+    probe.write_text(
+        "import { ensureDeps } from " + json.dumps(str(APP / "lib" / "install.mjs")) + ";\n"
+        "const answer = ensureDeps({\n"
+        "  appDir: process.argv[2],\n"
+        "  dataDir: process.argv[3],\n"
+        "});\n"
+        "console.log(JSON.stringify(answer));\n"
+    )
+    proc = subprocess.run(
+        [NODE, str(probe), str(APP), str(env_bet.datadir)],
+        capture_output=True,
+        text=True,
+        timeout=60,
+        env=env_bet.child_env(
+            PROBE_TARGET=str(target),
+            NODE_OPTIONS=f"--require {stub}",
+        ),
+    )
+    assert proc.returncode == 0, proc.stderr
+    answer = json.loads(proc.stdout)
+
+    # Row 9: the start takes the target that stands whole — no npm ran to
+    # repair or replace it, and no stage of its own was made.
+    assert answer.get("depsDir") == str(target), answer
+    assert "reason" not in answer, answer
+    assert env_bet.stages() == [], "no install ran: the placed target was taken"
+    assert env_bet.npm_calls() == [], "no install ran: the placed target was taken"
+    placed_text = (
+        target / "node_modules" / "@excalidraw" / "excalidraw" / "dist"
+        / "excalidraw.production.min.js"
+    ).read_text(encoding="utf8")
+    assert "// the whole target another start placed" in placed_text, placed_text
+    assert env_bet.deps_dirs() == [target]
 
 
 def _answer_plain(url: str) -> bool:

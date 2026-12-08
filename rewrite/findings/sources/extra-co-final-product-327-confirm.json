@@ -1,0 +1,12 @@
+[
+ {
+  "id": "co-final-product-327-C1-1",
+  "origin": "co-final-product-327, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/test_preview_cli.py::test_install_target_placed_between_the_questions",
+  "problem": "The new probe never checks that its stand-in actually put the target in place. Its comment says 'no npm ran to repair or replace it', and its message says 'no install ran: the placed target was taken', but the only assertion behind them is `env_bet.stages() == []`. That also holds when npm did run, because a successful install renames its stage into the target. So if the stand-in's trigger ever stops matching (isFile in lib/paths.mjs moves off fs.statSync, or the path test misses), ensureDeps runs the 'ok' stand-in npm and answers { depsDir: target }, and the test passes on the fixed code and on the base alike without saying so. Measured in a scratch export of refs/widen/co-final-product-327/last: with the row cfp327-second-asking-of-the-entry-files-taken-out applied (the base's code), the test fails ('... is incomplete; remove it'). With that row applied and isFile switched to fs.lstatSync (the stand-in is then never reached), the test passes: '1 passed in 0.67s'.",
+  "proposed_resolution": "In next/tests/unit/test_preview_cli.py::test_install_target_placed_between_the_questions, back the comment's claim with an assertion: `assert env_bet.npm_calls() == [], \"no install ran: the placed target was taken\"`. Optionally also assert that the placed entry file still holds the stand-in's text ('// the whole target another start placed'), so the test fails loudly whenever the placement is not what answered. Keep every assertion that stands. Break: with isFile in lib/paths.mjs switched to fs.lstatSync and the row cfp327-second-asking-of-the-entry-files-taken-out applied, the test must fail. No product line changes.",
+  "packages": ["H2"],
+  "on_slice_path": false
+ }
+]

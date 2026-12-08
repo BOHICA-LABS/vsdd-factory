@@ -113,7 +113,16 @@ function ensureDepsIntoDataDir({ appDir, dataDir, limitMs, claimStage }) {
   // A target directory that is there without its entry files would never
   // repair itself: every start would rerun npm and lose the rename to it.
   // Nothing is removed for the person — the reason says what to remove.
+  //
+  // The entry files are asked once more first (ORCH-1642): the rename is
+  // atomic, so a target another start placed whole between the two
+  // questions stands whole here and this start takes it (row 9) instead of
+  // naming it for removal. The reason stays for a directory that still
+  // lacks an entry file at this second asking.
   if (isDirectory(target)) {
+    if (hasEntryFiles(target)) {
+      return { depsDir: target };
+    }
     return { reason: `${target} is incomplete; remove it` };
   }
 

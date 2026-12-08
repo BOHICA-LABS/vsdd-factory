@@ -1,0 +1,12 @@
+[
+ {
+  "id": "cfp327-second-asking-of-the-entry-files-taken-out",
+  "file": "next/plugins/vsdd-factory/skills/preview/app/lib/install.mjs",
+  "old": "  if (isDirectory(target)) {\n    if (hasEntryFiles(target)) {\n      return { depsDir: target };\n    }\n    return { reason: `${target} is incomplete; remove it` };\n  }\n",
+  "new": "  if (isDirectory(target)) {\n    return { reason: `${target} is incomplete; remove it` };\n  }\n",
+  "tests": [
+   "tests/unit/test_preview_cli.py::test_install_target_placed_between_the_questions"
+  ],
+  "why": "ORCH-1642: the second asking of the entry files is taken out, so a start whose two questions of the target fall either side of another start's rename answers `<target> is incomplete; remove it` of a target that stands whole, and the placed-between-the-questions case fails."
+ }
+]
