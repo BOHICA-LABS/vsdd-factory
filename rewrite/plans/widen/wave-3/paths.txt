@@ -7997,3 +7997,6 @@ co-final-product-271  hunk next/tests/workflows/wave.test.mjs
 co-final-product-251  own  rewrite/findings/outcomes/co-final-product-251*.json
 co-final-product-251  own  next/tests/unit/test_orch_1278_linked_root.py
 co-final-product-251  own  next/tests/unit/co_final_product_251_breaks.json
+
+# co-final-product-195, THE PATH LINE OF THE PASS co-final-product-195-r2 ((N4) of the ruling of 20:28 on 2026-12-07: the page gains three sentences), added by co_final_product_195_r2.py at its real run.
+co-final-product-195  hunk rewrite/spec/workflows/maintain.md
