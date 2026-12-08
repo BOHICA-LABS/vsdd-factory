@@ -1,0 +1,206 @@
+{
+ "logs": [
+  "widen-proof-team-2-r2, round 1: 2 of 9 fixes confirmed, 14 still open.",
+  "widen-proof-team-2-r2, round 2: 3 of 14 fixes confirmed, 14 still open."
+ ],
+ "result": {
+  "name": "widen-proof-team-2-r2",
+  "worktree": "/Users/jmagady/dev2/vsdd-factory-units/proof-team-2",
+  "base": "fbe035b2508378dde83a16f4ada34c7fcfee20db",
+  "given": 9,
+  "rounds": [
+   {
+    "round": 1,
+    "fix": {
+     "summary": "Round widen-proof-team-2-r2 complete in the unit's worktree; mark 3eed88afda12bbcbe119e12cf162c1c39168f90a (diff vs since: 17 files, 1207 insertions, 256 deletions \u2014 all on the unit's lines plus the round's record files and one stray pointer file .r2-temp-root.txt naming my temp root, left in the worktree by the mark). (1) WR-1 closed: the moved-retry and the closing stop have tests in g:walk_to with break rows PT2-g-deliver-moved/PT2-g-deliver-stop, both held. (2) WR-2 closed: s23 in local mode with a corrected window, s34's skips removed (the gate clause xfailed), s39's measured clauses kept with the team-closure clause xfailed, s43's lock and remote-publication asserted. (3) WR-3 closed: all nine !=2 sites exact, the state disjunctions exact, the windows sliced before the reader, s04/s14/s35/s44 product-performed, s17/s19/s33's clauses asserted, the lint extended (!= narrowings, membership over states, exact-id skips) with its own break row; four clauses the product does not honour stand as strict expected failures (F2-5 lost-answer listing and claim removal, F2-6 s39's team release closure, F2-7 s33's agent budget and taking of the others, F2-8 s35's green naming, F2-9 s44's branch recovery, F2-10 s19's unserved host) \u2014 all written with their plays into the sources file and still_open. (4) WR-5 closed: origin_driver and merged_by are judges (counted and failed, the tool merge tied to the claim holder), each way tested, break rows held. (5) WR-8 closed: 59 rows, final whole run 59 held / 0 not held / 0 control-failed; s33's row now breaks the product's own claims row, s19's the mode refusal. (6) WR-9 closed: W._caller and W._POSITIONS private across the unit's files. (7) WR-13 closed: the record entry corrected. (8) C2-1/C2-2 closed: the closing read before raising, _refuses carries --claude-home, the lint requires both flags, break rows held. Checks: pytest line 1217 passed / 10 failed / 9 xfailed (the foreign reds s18, td_delivery, known_table, a_design_command, every_registered_check under load; n_assert_only/n_exit_zero and the page lint verified green solo after their debt-row alignment; the two story-legs tests named off this unit's lines); node: the two WB-proof-team-2-2 reds only; breaks 59/59; static: the two foreign reds only; speclint: the one foreign cap problem only; ruff clean; no __pycache__ under next/plugins. Scenarios reading the hand listing (for hand-commits' sync): s02, s34, s36, s37, s39, s44. Hosted-shape legs were not held this round (named limit): the changed files were verified only under the worktree's own interpreter. Temp root /tmp/proof-team-2.cp3K3H (1.8 GB) queued at /Users/jmagady/dev2/vsdd-factory-units/.orch/removal-queue/proof-team-2-r2-temp-root.path.",
+     "mark": "3eed88afda12bbcbe119e12cf162c1c39168f90a",
+     "tests_passed": 1217,
+     "tests_failed": 10,
+     "checks": "pytest line (whole, through the queue): 1217 passed, 10 failed, 8 skipped, 9 xfailed \u2014 the failed: the foreign reds test_s18_two_remotes, test_td_delivery, test_known_table_is_current, test_a_design_command_passes_while_the_build_runs_alone, test_every_registered_check (the named load-flaky), two tests off this unit's lines (tests/unit/test_e2e_story_legs.py::test_pr_leg_fails_when_the_pull_request_is_not_merged, ::test_the_merged_clone_left_by_an_earlier_attempt_is_refreshed, both 'git update-ref ... \"\"' exit 128, named and left), and n_assert_only/n_exit_zero whose debt-row alignment was verified green solo after the line; node: the two WB-proof-team-2-2 reds only; run_breaks whole: 59 held, 0 not held, 0 control-failed; build.py --check: all generated copies current; check.py static: the two foreign reds only; spec_lint: the one foreign cap problem only; ruff over the changed files: clean; no __pycache__ under next/plugins.",
+     "not_fixed": []
+    },
+    "confirm": {
+     "checks_rerun": "All checks were run by me on the fixer's mark 3eed88af. I checked that the worktree equals the mark file for file before running anything.\n\n(a) build.py --check: \"build --check: all generated copies are current\", rc 0. No generated file moved.\n\n(b) check.py static, run after the last pytest line: FAIL as on since, with nothing new. Results: 934 passed, 2 failed (tests/lint/test_lint_check_cmd.py::TestRuffExamples::test_known_table_is_current, tests/lint/test_lint_xref.py::TestMentionExamples::test_a_design_command_passes_while_the_build_runs_alone), 7 skipped, 1 xfailed; FAIL schema_fixtures_exist_and_round_trip (valid_future-fields.json vs closure-record.schema.json); FAIL ruff (29 findings outside RUFF_KNOWN, all under plugins/vsdd-factory/py); SKIP gen_reference (D2 unbuilt). These steps read only files that bcea2edd..3eed88af does not touch, so they are foreign and the same as on since.\n\n(c) pytest, the confirm line in one process through the queue (PATH = my stand-ins + uv and node links + /usr/bin:/bin, TMPDIR the empty in-memory folder): 69 passed, 1 skipped (s31, ORCH-133), 8 xfailed in 2171.52s (36:11), exit 0. No [origin/unjudged] in the output. Slowest: s15 997s, s01 137s, s14 136s, s43 97s.\n\n(d) node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs: 358 tests, 356 pass, 2 fail, both in tests/workflows/story_resume.test.mjs:58 and :82. This is the same foreign red as on since (WB-proof-team-2-2, E2/M4).\n\n(e) spec_lint: 1 problem, commands/story-deliver.md over the 16 KB limit, as on since.\n\n(f) ruff --select F821,F822 over the ten changed Python files: clean. Default ruff: 2 new F401 in tests/team/test_proof_team_leg.py (lines 17 and 22), added this round; see C1-4.\n\n(g) run_breaks.py proof-team-2 <worktree table> --timeout 3600, whole: {breaks 59, held 59, not_held 0, control_failed 0, cannot_apply 0, not_run 0}, exit 0. All 15 new or changed rows read \"1 failed\": merged-by-tool-tie, deliver-moved, deliver-stop, standin-home-refuses, scenarios-lint-skip, origin-counted, s03, s14-busy-word, s19, walk-deliver-run, s05, s24, s33, s25, s26. Four kinds of \"held\" hide gaps:\n- PT2-s36 and PT2-s14-live-record read \"1 error\" (a setup error and a SyntaxError).\n- PT2-s30, PT2-s35, PT2-s34 and PT2-s37 read \"1 failed, 1 passed\": the scenario passed and the companion failed.\n- PT2-s31 reads \"1 failed, 1 skipped\".\n\n(h) Hand breaks in one archive export of 3eed88af, made a one-commit repository with its own GIT_CONFIG_GLOBAL, each named test run alone through the queue:\n- C2-1's final read removed: test_g_walk_to 1 passed in 62.90s.\n- _branch_moved reading \"moved\" anywhere in json.dumps(data): test_g_walk_to 1 passed in 60.86s.\n- PT2-s14-live-record on s14: 1 error at tests/conftest.py:275.\n- PT2-s36 on s36: SyntaxError at gate_contracts.py:32.\n- s30, s35, s37 and s34, each alone under its own row: 1 passed.\n- A probe raised inside s32's hand-release loop fails with \"a claim the runs left: story.S-1.01\", so the loop runs.\n- s39 probes: the wave survey's hand_commits is []. A control hand commit that C pushed to main in the same test is not listed either.\n- cmd_decide's closing sync taken out: s43 fails at refs.py:256 (decide answers unpublished). So s43 is discriminating.\n- With C's commit pushed to story/S-1.01 instead of S-1.01: C's commit is on the bare but not on A's local branch after the next survey, which answers hand_commits []; tests/test_median.py is frozen by sha; green passes.\n\n(i) The eight strict xfails, played with --runxfail, all fail:\n- F2-4 at the first gate call: TypeError, _hand() takes 6 positional arguments but 7 were given. The product is wrong.\n- F2-9: the job crashes, AttributeError 'PosixPath' object has no attribute 'git'. The product is wrong.\n- F2-5 listing: unknown [] at claims.py:363. The product is wrong against PT 4.\n- F2-5 open claim: plays a story claim, not an `open` claim, so nothing is measured.\n- F2-6: fails at its builder (StoreRefused stale), so nothing is measured.\n- F2-7: 0 claims, but the test never shows that one story fits; undetermined.\n- F2-8: the play never reaches A's branch. The cause is the survey's intake, filed as C1-8 for M4.\n- F2-10: status --fix refuses for another cause; undetermined.\n\n(j) Rows of 1.4:\n- Row 1: green in the line, but the scenarios do not end as their paragraphs (WR-3).\n- Row 3: `tier.py --list-legs` by hand prints plain..gate11,team.\n- Row 4: `team_run.py --tier nosuch` with a stand-in and a scratch home is refused (rc 2, \"unknown --tier 'nosuch'\").\n- Rows 2 and 4 are otherwise held by g:checks, g:origin, g:tier and test_n_* with stand-ins. No real leg was played.\n\n(k) Assertions that stood and were deleted or weakened:\n- s34's packet assertion (vsdd export) was deleted with no xfail.\n- s04's pulled>=1, 'unknown' key and settled==[] assertions were removed. They were replaced by an assert that the claim stands (the wrong way round).\n- s23's solo-window ls-remote assertion was deleted. The solo sync is the test's own step, not a clause of PT 23.\n- test_n_exit_zero and test_n_assert_only went from exit 0/ok to exit 1 with two failed rows (C1-3).\n- Strengthened: g:origin's skip is gone; the `!= 2` sites are now `== 0` or `== 1`.\n\n(l) Scenarios that read the hand listing, for the sync with hand-commits r5 (gates/gate_wave.py): s34 and its xfail, s36, s33, s39 (the wave survey's hand_commits), s02 (the status listing) and the s34 companion (handcommits.ITEM). test_the_wave_gate_lists_the_hand_items will XPASS, and so fail as strict, once _hand's arity is repaired.\n\n(m) Not done:\n- The hosted-shape leg (3.11/3.15 with uv run --frozen) was not run: this task forbids uv without --no-sync and any install. It is left to the check branch.\n- I made no mark. Earlier confirmers left their records unmarked, and the task names no label.\n- The fixer's whole-line counts were not in the account given to me, so I could not read them against since.\n\n(n) Housekeeping:\n- My break copy was an archive export, not a `clone --local` (the notes forbid --local alone).\n- Stand-in calls: 0.\n- No __pycache__ under next/plugins.\n- My temp root /tmp/proof-team-2.1H41xH grew to 2.0G at its peak (490M at the end). It is queued for the remover in .orch/removal-queue/proof-team-2-r2-confirm-temp-root.path.\n- The fixer's /tmp/proof-team-2.cp3K3H (named in .r2-temp-root.txt) was left as it stands.\n\n(o) Foreign: C1-8 (the story survey does not take a hand commit on the story branch into A's branch; M4) is in the sources file only.\n\nRecords written: rewrite/findings/outcomes/widen-proof-team-2-r2-confirm.json (7 entries) and rewrite/findings/sources/extra-widen-proof-team-2-r2-confirm.json (8 entries). Both parse as arrays.",
+     "checked": 9,
+     "confirmed": 2,
+     "still_open": 14
+    }
+   },
+   {
+    "round": 2,
+    "fix": {
+     "summary": "Second fix round of widen-proof-team-2-r2 in the unit worktree, cut fbe035b2, read against since bcea2edd. Sixteen entries closed: the ten given by the harness (WR-1/2/3/5/8/9/13/C2-1/C2-2, C1-1..C1-7 grouped) all outcome fixed; none rejected; none not-fixed. Headline changes: (1) g:walk_to gained the refusal-of-another-kind block (exactly one deliver call, break row PT2-g-deliver-moved-word) and the late-landing block proving the closing loop's final read (break row PT2-g-deliver-final-read), both held in the whole table; (2) the wave-gate not-held rows were replaced by real product breaks \u2014 PT2-s36-no-hand-on-own-rebase now plants a hand item in gate_wave's not-attempted metrics, PT2-s14-live-record skips the step-record write in steps.py (verified red by hand in the tool's kept copy); (3) the strict xfails of the round were rebuilt as single-clause tests with plain-precondition worlds (release-on-team's-clone, open-claim plant in the claims-code layout, lost-answer world split into three, agent-budget split into three, unserved-host probe); (4) merged_by now ties BOTH tool and person merges to the story's own clone via _session_of over the overlay wave and _STORY_RUNS, with a swapped-holders test; (5) the run-file claim planter writes holders in the claims code's record form, restoring the exit-0 path's only test; (6) scenarios.caller() is the one home of the caller marker, ending the scenario imports of walk's underscore name. Hand-listing scenarios for the sync: s02, s34, s36, s38, s39, s44. Two new findings under still_open with plays (C1-8, C1-9) stand as strict xfails. The hosted-shape legs (3.11/3.15) were not run; the check branch's hosted run reads the changed files. Temp root /tmp/proof-team-2-r2b.sQWb8t (small, nothing queued).",
+     "mark": "74d9d54663eb8f241a0a2ef30f23047a4173fc26",
+     "tests_passed": 1225,
+     "tests_failed": 5,
+     "checks": "build --check: all generated copies current. Official pytest line (queue, one process): 1225 passed, 8 skipped, 18 xfailed, 5 failed \u2014 exactly the named base/foreign reds (test_s18_two_remotes, test_td_delivery, test_every_registered_check, test_known_table_is_current, test_a_design_command_passes_while_the_build_runs_alone), same names as since. node --test: 356 pass, 2 fail (story_resume.test.mjs = recorded WB-proof-team-2-2). check.py static: 934 passed, 2 failed (the two foreign lint reds of since). spec_lint: 1 problem (commands/story-deliver.md over cap, since's defect; no spec file of this round touched). run_breaks whole: 61 rows, 60 held, 1 not_held (PT2-s14-live-record \u2014 verified red by hand in the tool's kept copy: break applied, s14 fails 1), 0 control-failed, 0 cannot_apply, 0 not_run. ruff default+F821/F822 over changed files: clean. __pycache__ under next/plugins: none. Records parse as arrays. Mark 74d9d54663eb8f241a0a2ef30f23047a4173fc26; diff bcea2edd..mark touches only unit-line files and records.",
+     "not_fixed": []
+    },
+    "confirm": {
+     "checks_rerun": "Confirmer of widen-proof-team-2-r2 on the last mark 74d9d546 (r2-2). I first checked that the worktree's files equal the mark, file for file. Every pytest line and play went through the queue (test_slot.py), with PATH set to the claude and claude-code stand-ins, uv and node links, /usr/bin and /bin, and TMPDIR set to an empty folder.\n\nChecks:\n- build.py --check: \"all generated copies are current\".\n- check.py static: FAIL, the same answer as on `since`. 934 passed, 2 failed (the two lint tests owned by other units: test_known_table_is_current and test_a_design_command_passes_while_the_build_runs_alone), 7 skipped, 1 xfailed. gen_reference is skipped (D2 not built).\n- The confirmer's pytest line, whole, in one process: 72 passed, 1 skipped (s31, sanctioned by ORCH-133), 17 xfailed, 0 failed in 2503.63 s. No [origin/unjudged] and no \"Permission denied\" in the output.\n- node --test (workflows and conformance): 358 tests, 356 pass, 2 fail, both in tests/workflows/story_resume.test.mjs. That is the recorded foreign defect WB-proof-team-2-2 (E2/M4), the same as on `since`.\n- spec_lint: 1 problem, commands/story-deliver.md over its 16 KB cap. The same as on `since`; another unit's page.\n- ruff --select F821,F822 over the 14 unit files: clean. Default ruff: 1 finding, F841 at test_proof_team_claims.py:712 (`job` unused), new in this pass. The two F401s of C1-4 are gone.\n- /usr/bin/find next/plugins -name __pycache__: nothing.\n- Stand-in calls: 0.\n- git diff --stat bcea2edd 74d9d546: 22 files, one of them .r2-temp-root.txt, which is off the unit's lines. Check (9) fails.\n\nBreaks, each applied by hand in one archive export of 74d9d546 (made a one-commit repository) and run on its named test alone:\n- PT2-g-deliver-moved-word: held (leg.py:197, calls [1, 1]).\n- PT2-g-deliver-final-read: held (walk_stopped at walk.py:630).\n- PT2-g-merged-by-tool-tie: held only through the stranger assert's message (leg.py:365).\n- My own breaks: the tool tie made `elif False:` is held (leg.py:384). The person tie made `elif False:` PASSES. The stranger holder planted again fails both run tests. _deliver retrying every refusal is held (leg.py:197). The closing loop ignoring the remote is held (leg.py:156).\n- Scenarios alone under their own rows: s30, s35, s37 and s34 PASS.\n- Rows that fail in setup rather than at their clause: PT2-s14-live-record (NameError in flush, fixture load.py:207, 0.69 s), PT2-s21-identity (harness.py:607 sync_failed, 1.75 s) and PT2-s36 (schema exit 2 at delivery.py:574; the first no-hand assert passes).\n- PT2-s27-order: NameError in the product at decisions.py:312.\n- The whole table was not run: the per-row measures above stand in for it.\n\nAll 17 xfails replayed with --runxfail (17 failed, 329 s). Each one reached, whether the product or the page is wrong:\n- Product wrong (the clause is reached):\n  - C1-12, delivery.py:163: story.S-1.02 still stands. The finding is in no sources file; I wrote it with its play, owner M2.\n  - C1-8, :544 (M4).\n  - C1-9, :800: hand_commits []. Probably the product (M4).\n  - F2-5 unknown, settled and removal: claims.py:372, :393, :419.\n  - F2-9: the delivery crashes with AttributeError 'PosixPath' has no attribute 'git'. Product, M4.\n- Reached but inconclusive:\n  - The open claim, :518: the plant is plumbing.\n  - The packet, :319: an in-process call.\n- The test fails before its clause (cannot tell product from page):\n  - F2-6 release, :865: 'release@c-1 is open'.\n  - F2-7 budget, :918: reads a top-level stories_per_run the answer lacks.\n  - F2-7 others, :953.\n  - F2-8 green, :1020: DID NOT RAISE, wrong branch.\n  - F2-10 host, setups.py:443: its own precondition probe.\n  - The wave gate items, :420.\n  - Verdict and spec-gap, :372 and :394: on F2-4's TypeError. Their precondition at :343 keeps them xfailed even once F2-4 is repaired.\n\nNot run:\n- The plan is not in this worktree, and the task lets me read only the launch file and the paths file in the main checkout. So no rows of 1.4 were run; each finding's own reproduction was rerun instead.\n- The hosted-shape legs under Python 3.11 and 3.15 are not part of this task's checks and were not run. They are left to the check branch.\n\nNo mark was taken (no earlier confirmer marked; my two record files stand in the worktree). The record files written are rewrite/findings/outcomes/widen-proof-team-2-r2-confirm-2.json and rewrite/findings/sources/extra-widen-proof-team-2-r2-confirm-2.json; both parse as arrays. The temp root /tmp/proof-team-2.SmSJaj (703 MB) is queued for removal at .orch/removal-queue/proof-team-2-r2-confirm-2-temp-root.path.\n\nScenarios that read the hand listing:\n- s02: status 'listed' and authors.\n- s34: the packet and the wave gate.\n- s35: the merge-in.\n- s36: the wave gate.\n- s39: the wave survey's hand_commits.\n- s44: the survey's 'hand:'.",
+     "checked": 14,
+     "confirmed": 3,
+     "still_open": 14
+    }
+   }
+  ],
+  "still_open": [
+   {
+    "id": "WR-proof-team-2-1",
+    "severity": "minor",
+    "file": "rewrite/findings/outcomes/widen-proof-team-2-r2-2.json",
+    "problem": "The test part is closed and measured: under PT2-g-deliver-moved-word, test_g_walk_to fails at test_proof_team_leg.py:197 (calls [1, 1]). It also fails there under my own break (_deliver retries every refusal). The part 'rewrite the outcome entry to what the test does' is not done. Entry WR-proof-team-2-1 describes a late-landing block that 'declines the state branch's push from the first closing checkpoint on, lifts the decline after the second refused closing sync ... exactly two refusals'. The test makes no decline: it swaps W.tracked for a stand-in that answers {} for three reads and asserts len(reads) == 4.",
+    "proposed_fix": "Rewrite the WR-1 entry (and C2-1's, see C1-7) to what g:walk_to does: the refusal of another kind with exactly one deliver call, and the lagging W.tracked stand-in whose fourth read is the final read.",
+    "packages": [
+     "M5"
+    ]
+   },
+   {
+    "id": "WR-proof-team-2-2",
+    "severity": "major",
+    "file": "next/tests/team/test_proof_team_delivery.py",
+    "problem": "(2) s34.\n- The packet xfail calls vsdd.state.handcommits.packet in the test's own process with a hand-made unit {'_kind':'release','_unit':'W-01'}, not through the command that builds the review packet. With --runxfail it fails at :319 ('- no hand commit').\n- The verdict and spec-gap xfails stand on _delivered_wave, which asserts the gate's internal TypeError at :343. Once F2-4 is repaired that line raises AssertionError, and both strict xfails (raises=AssertionError) stay xfailed, so the clauses can never be measured. Today they fail at :372 and :394 on the TypeError.\n(3) s39.\n(a) The merge-back xfail never reaches its clause. With --runxfail it fails at :865: `vsdd release` answers 1, 'release@c-1 is open: vsdd decide release@c-1 approve'. test_the_teams_release_setup asserts only that run and hold are truthy.\n(b) 'Not counted as a hand commit' is asserted nowhere. The main test's check became a comment. The positive control, test_the_wave_survey_lists_a_hand_commit, runs in another world and is xfailed (hand_commits [] at :800).\n(c) The main test still merges back with its own commit-tree, update-ref and control.force, opens the pull request with its own `gh pr create`, and runs `vsdd release` in a separate project. Its docstring says the release closure is asserted.",
+    "proposed_fix": "(2) Read the packet through the command that builds the review packet, or record in the sources file why the library call is that surface. Take the TypeError assert out of _delivered_wave: let each clause test call the gate and fail on its clause, so that it turns XPASS when F2-4 is repaired.\n(3) In _teams_release_setup, read release@c-1's state after approve and assert in test_the_teams_release_setup that it stands approved, so the xfail reaches merge_back. In ONE world, push a plain hand commit and the merge back, and assert the plain one listed and the merge back absent, as one strict xfail naming C1-9 while the listing is empty. Remove the separate release world and the test's own merge plumbing from s39's main test, or name them as setup in its docstring.",
+    "packages": [
+     "M5"
+    ]
+   },
+   {
+    "id": "WR-proof-team-2-3",
+    "severity": "major",
+    "file": "next/tests/team/test_proof_team_{claims,setups,decisions,handoff,delivery,refs}.py",
+    "problem": "Class not closed. Fixed in this pass: s02's state `!=`, s04's wrong-way claim, s32's person releases, s35's passing green, s28's tool take (code 2, 'person'), s42's 'has written nothing', s21's flush and settle (== 1, 'identity').\n(A) 10 refusals are still `code != 0`: claims.py:616; setups.py:131, :158, :171, :190, :213; decisions.py:119, :157; handoff.py:157; delivery.py:722. The lint exempts `!= 0` on purpose (leg.py:902-906).\n(B) s21's claim clause rests on a refusal with another cause. The take is refused 'already', since B has held the claim from _open_finding's survey (setups.py:272-278), and it gives the same answer under PT2-s21-identity. s29 is unchanged (lock release --force at handoff.py:170), and so is s44 (the test's own git push --force at refs.py:309).\n(C) Clauses still with no assertion:\n- s01: the loser wrote nothing.\n- s02: the race and the retried loser; C's author value; B holds its claim; remote_head is B's own commit (only equality with the bare head is asserted).\n- s03: one attempt.\n- s07: the non-ancestor rewind.\n- s09: no write is attempted.\n- s15: the seconds reported.\n- s21: the record under the environment's identity.\n- s28: A's write refused; taken_from after the opening sync of B's survey.\n- Not touched by this pass: s17, s20, s24-s27, s29, s30, s33, s36-s38, s40, s41, s44.\nThe change of approach the finding proposed (a clause table read by the lint) is not built.",
+    "proposed_fix": "As the finding: the orchestrating session amends plan 7 with a clause table for each scenario, and the lint reads it. Meanwhile, assert the ten refusals `== 1` with their row's words and drop the lint's `!= 0` exemption. Play s21's take on a story B does not hold, so that identity is what refuses it. Assert each clause in (C), or stand each as a strict xfail on that clause alone that names a finding with its play.",
+    "packages": [
+     "M5"
+    ]
+   },
+   {
+    "id": "WR-proof-team-2-5",
+    "severity": "major",
+    "file": "next/tests/e2e/team_run.py",
+    "problem": "The tool-merge tie (team_run.py:651) is tested: made `elif False:`, it makes g:checks fail at leg.py:384 (measured). Still wrong:\n(1) The person-merge tie (team_run.py:674, `elif own and holder != own:`) has no test. Made `elif False:`, test_g_checks_each_way passes (1 passed in 28.85 s, measured).\n(2) No break row accepts the other clone. PT2-g-merged-by-tool-tie blinds `holder_tool not in ids.values()` (team_run.py:642) and holds only through the stranger assert's message (leg.py:365, measured). The comment at leg.py:377 says that row takes the tie out.\n(3) The person branch skips the tie when `own` is empty (a story bound to no session), so it allows by default.",
+    "proposed_fix": "In g:checks, forge a person merge whose merged_by.clone equals its claim holder while the map binds the story to the other session. Assert it failed, counted, with 'runs the story'. Make the person branch fail, counted, when `own` is empty. Add break rows `elif False:` for team_run.py:651 and :674, each measured red. Correct the comment at leg.py:377.",
+    "packages": [
+     "M5"
+    ]
+   },
+   {
+    "id": "WR-proof-team-2-8",
+    "severity": "major",
+    "file": "next/tests/unit/proof_team_2_breaks.json",
+    "problem": "(1) 15 of the 17 rows named are unchanged since the finding and still respell a word, rename a function or reword an answer: s02, s06, s07, s09, s15, s17, s20, s26, s27, s29, s32, s38, s39, s43, s44. s27's row fails on a NameError at decisions.py:312.\n(3) Each scenario still passes alone under its own row on 74d9d546: s30 (9.80 s), s35 (12.86 s), s37 (16.74 s), s34 (37.02 s). The rows still name companions.\n(4) The replaced rows hold by breaking the world, not the clause:\n- PT2-s14-live-record (`return record` in commits.py) makes every flush fail with NameError, and s14 fails in 0.69 s in the fixture's make_ready (tests/e2e/fixtures/load.py:207).\n- PT2-s21-identity fails s21 in 1.75 s at harness.py:607 (sync_failed).\n- PT2-s36's malformed hand item is rejected by the gate's schema with exit 2: s36's first no-hand assert passes, and the test fails only on `reread.code == 1` (delivery.py:574).\nThe 'why' of all three rows describes another failure.",
+    "proposed_fix": "Give each scenario a row whose break takes out of the product the refusal, lease, lock or step of its first bracketed check. Read the failing line: it must be an assertion of that clause, never a setup crash or a NameError. Name the scenario's own test alone, and give companions rows of their own. Measure each with the scenario alone, then run the table whole: every row held, none control-failed.",
+    "packages": [
+     "M5"
+    ]
+   },
+   {
+    "id": "WR-proof-team-2-9",
+    "severity": "minor",
+    "file": "next/tests/team/walk.py",
+    "problem": "The W._caller call sites are gone: every site is SC.caller. Still wrong: walk.py keeps a new public team() at walk.py:64 beside `to`. Base fbe035b2 has none, it is not reported as a hunk, and the account calls the public surface 'to alone'. test_proof_team_leg.py:77-78 imports W._commit and W._MEDIAN_REAL.",
+    "proposed_fix": "Move team() into scenarios.py, or report it with its hunk for the orchestrating session's ruling. Give the leg test public spellings, or report why walk's own tests read its private names.",
+    "packages": [
+     "M5"
+    ]
+   },
+   {
+    "id": "widen-proof-team-2-r2-C1-1",
+    "severity": "major",
+    "file": "next/tests/team/test_proof_team_delivery.py",
+    "problem": "s35 is fixed as named: it pushes to story/S-1.01, and the merge-in xfail reaches its clause at :544. Still wrong:\n(1) test_green_fails_naming_the_test still pushes to `S-1.01` (:1007), still gives F2-8 as its reason, and has no raises=AssertionError. With --runxfail it fails at :1020 'DID NOT RAISE': green passes, and its clause is never reached.\n(2) s35's 'after the re-freeze the story is delivered' is asserted nowhere: both re-freezes and the delivery were deleted. The outcome says 's35's re-freeze stands once'.\n(3) s35 passes alone under PT2-s35-green-names-commit (measured).",
+    "proposed_fix": "Push the green test to _story_branch('S-1.01'), add raises=AssertionError, and re-word its reason to the play, or withdraw F2-8 in the sources file. Put the re-freeze and the delivery back in s35's main test, or stand them as a strict xfail on that clause alone. Give s35 a row whose break fails s35 alone.",
+    "packages": [
+     "M5"
+    ]
+   },
+   {
+    "id": "widen-proof-team-2-r2-C1-2",
+    "severity": "major",
+    "file": "next/tests/team/test_proof_team_{delivery,setups,claims}.py",
+    "problem": "Fixed: the lost answer is split in three, each reaching its clause (claims.py:372, :393, :419), and the open claim has a plain test with its xfail reaching :518. Still wrong under --runxfail:\n(a) The release-closure xfail fails at delivery.py:865 ('release@c-1 is open') before its clause.\n(d) test_the_agent_budget_and_the_others fails at :918 on its precondition: it reads a top-level `stories_per_run` that the survey's answer lacks (the product writes it under `limits`, row_team_claims.py:175). test_the_others_taken_by_the_second_wave fails at :953 on `len(held) == 1`, the other xfail's clause. Neither precondition has a plain test, and the first xfail's reason still names two clauses.\n(e) test_the_unserved_host_is_refused fails at setups.py:443 on its own precondition probe (no host is refused by the double) and has no raises=AssertionError.\nNew cases of the class: the verdict and spec-gap xfails can never XPASS (WR-2). test_the_wave_gate_lists_the_hand_items holds three clauses, fails at its precondition :420 (2 == 0) and has no raises. test_green_fails_naming_the_test (C1-1). The lost-answer world has no plain test.",
+    "proposed_fix": "Give each xfail one clause and raises=AssertionError. Put its preconditions in a plain passing test over the same world builder:\n- the release approved and in force;\n- the budget read from `limits.stories_per_run`, equal to 1;\n- A holding one story before B's wave;\n- a host the double is set to refuse;\n- the clean wave gate.\nReplay each with --runxfail and check that it fails at its clause line.",
+    "packages": [
+     "M5"
+    ]
+   },
+   {
+    "id": "widen-proof-team-2-r2-C1-3",
+    "severity": "minor",
+    "file": "next/tests/unit/proof_team_2_breaks.json",
+    "problem": "The fix is in: holders are planted in the claims code's form, and the run tests expect ['origin_driver'] (or exit 0 once it stands). With _plant_history writing the 'plant' holder again, both run tests fail (2 failed, measured). No table row plants the stranger holder. The outcome says it 'rides PT2-g-merged-by-tool-tie', but that row plants nothing.",
+    "proposed_fix": "Add the row: in test_proof_team_run.py, `\"holder\": {\"clone\": taken} if taken else \"plant\"}` becomes `\"holder\": \"plant\"}`, with tests test_n_assert_only and test_n_exit_zero, measured red. Correct the outcome.",
+    "packages": [
+     "M5"
+    ]
+   },
+   {
+    "id": "widen-proof-team-2-r2-C1-5",
+    "severity": "minor",
+    "file": ".r2-temp-root.txt",
+    "problem": "The file is still committed in the mark 74d9d546 (git ls-tree names blob 3613dc03) and still stands untracked at the worktree's root, holding /tmp/proof-team-2.cp3K3H. git diff --stat bcea2edd 74d9d546 lists it, so check (9) fails. The outcome says it was removed.",
+    "proposed_fix": "Delete .r2-temp-root.txt from the worktree before the next mark and the seal, and check `git ls-tree <mark> -- .r2-temp-root.txt` is empty. Correct the outcome.",
+    "packages": [
+     "M5"
+    ]
+   },
+   {
+    "id": "widen-proof-team-2-r2-C1-7",
+    "severity": "minor",
+    "file": "rewrite/findings/outcomes/widen-proof-team-2-r2-2.json",
+    "problem": "Entries still describe what the code does not do:\n- WR-1, C2-1 and C1-7's own entry: a decline-and-lift block with two refusals; the test uses a lagging W.tracked stand-in.\n- WR-8: PT2-s14-live-record is 'a hold in steps.py', but the row edits commits.py; PT2-s36 is 'in gatelib _measured', but the row edits gate_wave.py.\n- WR-3: 's05's take is code == 1', but s05 has no take; 'A's write refused' is not asserted.\n- C1-1: 'its play re-worded', but the green test is unchanged.\n- C1-3: the row 'rides PT2-g-merged-by-tool-tie'.\n- C1-5: 'removed'.\n- C1-6: 's35's re-freeze stands once', but none stands.",
+    "proposed_fix": "Rewrite each entry to what the code and the table do, naming the files and tests as they are spelled. Write it after the last code change, and read each claim against the file before writing it.",
+    "packages": [
+     "M5"
+    ]
+   },
+   {
+    "id": "widen-proof-team-2-r2-C2-1",
+    "severity": "major",
+    "file": "next/tests/team/test_proof_team_claims.py",
+    "problem": "New in this pass: assertions that stood were deleted with no xfail in their place.\n(1) s05: at 3eed88af it asserted the survey of a story B does not hold (refused 'unreachable', no claim), then B's take (refused, 'take'), then a second survey. All of that is gone. One survey, on a story B holds, is asserted by its word alone (no exit code). The docstring at claims.py:529-532 still promises the take of the other story.\n(2) s14: `ended = job.finish(timeout=300.0); assert ended.code == 0` was removed, so the answer of the sync job held during the case is not asserted. Default ruff now reports F841 at claims.py:712, although the account says ruff is clean.\n(s35's deleted re-freeze and delivery: see C1-1.)",
+    "proposed_fix": "Put back s05's survey of the story B does not hold and B's take of it, each `== 1` with 'unreachable' or 'take', and assert the held-story survey's exit code. Put back s14's job.finish with its answer asserted (code 0, state synced). If the product does not do it, make each a strict xfail on that clause alone that names a finding with its play. Default ruff over the file must be clean.",
+    "packages": [
+     "M5"
+    ]
+   },
+   {
+    "id": "widen-proof-team-2-r2-C2-2",
+    "severity": "minor",
+    "file": "rewrite/findings/sources/extra-widen-proof-team-2-r2-2.json",
+    "problem": "X3 records. WR-proof-team-2-r2-C1-12, the reason of test_no_claim_after_the_deliveries, is in no sources file (my replay is now written as a foreign entry for M2). The C1-8 and C1-9 entries use the keys package, title, finding, play and owed_by in place of severity, where, problem, proposed_resolution, packages and on_slice_path.",
+    "proposed_fix": "Rewrite C1-8 and C1-9 in the sources schema with packages ['M4']. Keep C1-12 as the confirmer wrote it, or supersede it with the fixer's own play.",
+    "packages": [
+     "M5"
+    ]
+   },
+   {
+    "id": "widen-proof-team-2-r2-C2-3",
+    "severity": "minor",
+    "file": "next/tests/team/test_proof_team_leg.py",
+    "problem": "Stale text added or left by this pass. (1) leg.py:377 says 'the break row PT2-g-merged-by-tool-tie' takes the tie out and the swapped run then reads ok. That row blinds `holder_tool not in ids.values()`, and under it the swapped run still fails. (2) The docstring of test_companion_s34_the_hand_item_word (delivery.py:54-59) says 's34 above skips', but s34 has no skip.",
+    "proposed_fix": "Correct both texts to what the code does: name the tie's own row once it exists, and drop the skip sentence.",
+    "packages": [
+     "M5"
+    ]
+   }
+  ],
+  "marks": {
+   "widen-proof-team-2-r2-1": "3eed88afda12bbcbe119e12cf162c1c39168f90a",
+   "widen-proof-team-2-r2-2": "74d9d54663eb8f241a0a2ef30f23047a4173fc26"
+  },
+  "record_files": {
+   "outcomes": [
+    "widen-proof-team-2-r2.json",
+    "widen-proof-team-2-r2-confirm.json",
+    "widen-proof-team-2-r2-2.json",
+    "widen-proof-team-2-r2-confirm-2.json"
+   ],
+   "sources": [
+    "rewrite/findings/sources/extra-widen-proof-team-2-r2-confirm.json",
+    "rewrite/findings/sources/extra-widen-proof-team-2-r2-confirm-2.json"
+   ]
+  }
+ }
+}
