@@ -89,11 +89,12 @@ Version files, the change log, the tag, the publish commands, the hotfix merge-b
 record, the release closure. One of the two governed merge routes ([[topic:governed-delivery]]).
 
 The change log's story section is one line a delivered story of the cycle, `- <title> (<id>)`: the stories
-row reads the delivery record, so a story whose delivery record says merged (`merged_sha`, or a merged
-pull request) takes its line although its closure stands open at position ready — a frame's child story, a
+row reads the delivery record, so a story whose delivery record says merged with its `merged_sha` beside
+it takes its line although its closure stands open at position ready — a frame's child story, a
 verify's or a wave's fix story. A story the cycle descoped, no merge recorded, takes no delivered line: it
-is named apart, after the delivered ones, `- descoped: <title> (<id>)`. That the other readers of closures
-(`vsdd status`, coverage) show a merged child story as open until its frame closes is a limit of 1.0.
+is named apart, after the delivered ones, `- descoped: <title> (<id>)`. Until the frame's checkpoint
+closes it, the child's own closure record stays open; the status, the list and coverage already read the
+story as delivered.
 
 The change log's day is the UTC day of the approval — the release decision's `settled` — whatever zone
 the machine keeps. The release's retrospective is named with that same day, handed to its writer by the
@@ -149,7 +150,10 @@ approval finds the members done and goes on with the rest. A failing member ends
 with `error` `<name>: <its line>`, the members already done keeping their words and the top level
 absent; the next call goes on at the first part not done, each member measured by its own `done`.
 With no member a delivered story, the answer names the remedy: deliver a story of the cycle at a
-member, then run /vsdd-factory:release again. A hotfix cycle at a hub is not built in this release (it
+member, then run /vsdd-factory:release again. A descoped story does not make a member released: a
+member whose every story of the cycle was descoped is released by none and gets no tag and no
+change log of its own, and where every member's stories were descoped the answer names the remedy.
+A hotfix cycle at a hub is not built in this release (it
 answers `a hotfix cycle at a hub is not built in this release`), the walk refuses it before any
 workflow is served for the cycle at the hub — a cycle of another kind whose route is `hotfix` walks
 and releases as any cycle of its kind does — and the hotfix opening at a hub answers the base's M5

@@ -411,6 +411,84 @@ def test_a_member_without_a_delivered_story_is_not_released(tmp_path):
     assert set(release.get("repos") or {}) == {"api"}, release
 
 
+def test_a_member_whose_only_story_was_descoped_is_not_released(tmp_path):
+    """co-final-product-267-C2-2 (the red first of (Q3), a real release at a
+    hub of two members): api's story delivered, web's only story of the
+    cycle descoped the way the survey's descope leaves it — the closure
+    closed with the mark and no delivery. The release releases api alone,
+    as on the base: web gets no ``done``, no tag and no change log of its
+    own, and api's change log names no delivered story of web's. Without
+    the descoped guard of ``release._delivered`` the closed descope counts
+    as delivered and web is released and tagged."""
+    hub, cycle = release_hub(tmp_path)
+    run_id = _release_run(hub, cycle)
+    from vsdd.state.cycles import closure_update
+
+    def descope(record):
+        record.pop("delivery", None)
+        record["state"] = "closed"
+        record["closed"] = "2026-12-07T22:00:00Z"
+        record["descoped"] = f"blocked.S-2.01@{cycle}"
+
+    closure_update(hub, cycle, "story", "S-2.01", descope)
+    from tests.unit.hub_run_project import _git
+    from vsdd.gates import release as RL
+    from vsdd.state.hub import site
+
+    assert RL.hub_members(hub, cycle) == ["api"], RL.hub_members(hub, cycle)
+    code, out, err = _release(hub, run_id, tmp_path)
+    assert code == 0, (out, err)
+    answer = json.loads(out)
+    assert answer["ok"] is True and answer["state"] == "published", answer
+    assert "web-" not in answer["version"], answer
+    assert "web-" not in answer["tag"], answer
+    release = _closure(hub, cycle).get("release") or {}
+    assert set(release.get("repos") or {}) == {"api"}, release
+    web = site(hub, "web")
+    assert _git(web.git, "tag").stdout.strip() == "", _git(web.git, "tag").stdout
+    assert not (web.git / "CHANGELOG.md").exists()
+    # the member with a delivered story is released as on the base
+    api_log = site(hub, "api").git / "CHANGELOG.md"
+    assert api_log.exists(), api_log
+    assert "- The delivered story (S-1.01)" in api_log.read_text(encoding="utf-8")
+    assert "S-2.01" not in api_log.read_text(encoding="utf-8")
+
+
+def test_with_every_members_story_descoped_the_remedy_is_answered(tmp_path):
+    """co-final-product-267-C2-2's second form: with every member's story of
+    the cycle descoped, no member has a delivered story — the release
+    answers the remedy with exit 1 and writes no tag and no change log
+    anywhere."""
+    hub, cycle = release_hub(tmp_path)
+    run_id = _release_run(hub, cycle)
+    from vsdd.state.cycles import closure_update
+
+    for story in ("S-1.01", "S-2.01"):
+        def descope(record, _story=story):
+            record.pop("delivery", None)
+            record["state"] = "closed"
+            record["closed"] = "2026-12-07T22:00:00Z"
+            record["descoped"] = f"blocked.{_story}@{cycle}"
+
+        closure_update(hub, cycle, "story", story, descope)
+    code, out, err = _release(hub, run_id, tmp_path)
+    assert code == 1, (out, err)
+    answer = json.loads(out)
+    assert answer["ok"] is False, answer
+    assert "no member has a delivered story in this cycle" in answer["error"], answer
+    assert "deliver a story" in answer["error"], answer
+    from tests.unit.hub_run_project import _git
+    from vsdd.state.hub import site
+
+    for name in ("api", "web"):
+        member = site(hub, name)
+        assert _git(member.git, "tag").stdout.strip() == ""
+        assert not (member.git / "CHANGELOG.md").exists()
+    release = _closure(hub, cycle).get("release") or {}
+    assert not release.get("version"), release
+    assert not (release.get("repos") or {}), release
+
+
 def test_the_remedy_runs_the_second_release(tmp_path):
     """WR-hub-deliver-21: the remedy of the no-delivered-story answer is
     run as typed — a story of the cycle delivered at a member, and the

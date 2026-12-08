@@ -274,14 +274,15 @@ def _one_line(title: str) -> str:
 
 def _merged_delivery(closure) -> bool:
     """Whether the closure's delivery record says the story is merged
-    (ORCH-771): ``delivery.state`` ``merged`` with the record of a merge
-    beside it, a ``merged_sha`` or a merged pull request. A frame's child
-    story stands here after its delivery: its closure stays open at
-    position ready."""
+    (ORCH-771): ``delivery.state`` ``merged`` with a ``merged_sha`` beside
+    it — the one record of a merge (ORCH-1450): a merged pull request's
+    link alone is no recorded merge, for a descoped story and for one that
+    is not. A frame's child story stands here after its delivery: its
+    closure stays open at position ready."""
     delivery = closure.get("delivery") or {}
     if str(delivery.get("state", "")) != "merged":
         return False
-    return bool(delivery.get("merged_sha") or delivery.get("pr"))
+    return bool(delivery.get("merged_sha"))
 
 
 def _descoped_apart(closure) -> bool:

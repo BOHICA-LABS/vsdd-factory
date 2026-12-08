@@ -68,13 +68,17 @@ def _story(root, story: str) -> None:
                     .replace(f"### AC-1 ({C1})", "### AC-1"), encoding="utf-8")
 
 
-def _descoped(root, story: str, cycle: str = CYCLE) -> None:
+def _descoped(root, story: str, cycle: str = CYCLE, *, mark: str = "") -> None:
     """The mark the survey's descope writes (state/surveys/units.py) — the
-    closure closed with the mark, nothing merged."""
+    closure closed with the mark, nothing merged. The mark is the decision's
+    qualified id: ``blocked.<story>@<cycle>`` beside the forms the shipped
+    writers leave as well (ORCH-1506), ``merge.<story>@<cycle>``,
+    ``spec-gap.<story>@<cycle>`` and the frame's
+    ``blocked.<frame workflow>@<cycle>``."""
     from vsdd.state.cycles import closure_update
 
     closure_update(root, cycle, "story", story,
-                   lambda record: record.update({"descoped": f"blocked.{story}@{cycle}",
+                   lambda record: record.update({"descoped": mark or f"blocked.{story}@{cycle}",
                                                  "state": "closed",
                                                  "closed": "2026-12-05T22:00:00Z"}))
 
@@ -117,11 +121,13 @@ def test_the_entry_world_delivered_descoped_and_a_frames_child(tmp_path):
 
 def test_the_delivery_record_roads_the_reader_reads(tmp_path):
     """The reader reads the delivery record: ``state`` ``merged`` beside a
-    ``merged_sha`` (the local road) or beside a merged pull request's link
-    (the pr road) lists the story — the link alone, no sha beside it, lists
-    it too; a delivery that waits, a record that says merged with no merge
-    recorded beside it, and a state that is not merged with the sha standing
-    do not."""
+    ``merged_sha`` (the local road, and the pr road that holds its sha
+    beside the link) lists the story. The one definition of a recorded
+    merge (ORCH-1450) is the stricter one: a merged pull request's link
+    alone, no ``merged_sha`` beside it, is no recorded merge, and the
+    pr-no-sha road's story takes no delivered line; a delivery that waits,
+    a record that says merged with no merge recorded beside it, and a state
+    that is not merged with the sha standing do not list it either."""
     from vsdd.gates import release_files
 
     def one(name, delivery, **extra):
@@ -133,8 +139,7 @@ def test_the_delivery_record_roads_the_reader_reads(tmp_path):
     assert one("road-pr", MERGED_PR) == ["- Sample story (S-9.01)"]
     assert one("road-pr-no-sha",
                {"state": "merged",
-                "pr": "https://example.invalid/acme/tally/pull/7"}) == [
-        "- Sample story (S-9.01)"]
+                "pr": "https://example.invalid/acme/tally/pull/7"}) == []
     assert one("road-waiting", {"state": "awaiting_merge",
                                 "needs_person": "configured"}) == []
     assert one("road-bare", {"state": "merged"}) == []
@@ -274,8 +279,10 @@ def test_only_a_state_that_says_merged_lists_a_story_whatever_stands_beside_it(t
     under one rule. For every delivery state the shipped writers write
     (``delivery/checks.py`` and ``delivery/governed.py``) and for every merge
     record (none, a ``merged_sha``, a pull request's link, both), a frame's
-    child story is listed if and only if the state says merged and a merge
-    is recorded beside it; a record that names no state is no merge either.
+    child story is listed if and only if the state says merged and a
+    ``merged_sha`` stands beside it — the one definition of a recorded merge
+    (ORCH-1450): a pull request's link alone is no recorded merge, and a
+    record that names no state is no merge either.
     The shipped waiting road is among them: a
     pull-request delivery that waits carries its link beside the wait
     (``delivery/pr.py`` writes ``pr`` into the closure's delivery as soon as
@@ -305,7 +312,8 @@ def test_only_a_state_that_says_merged_lists_a_story_whatever_stands_beside_it(t
 
     for state in states:
         for merge in records:
-            want = ["- Sample story (S-9.01)"] if state == checks.MERGED and merge else []
+            want = (["- Sample story (S-9.01)"]
+                    if state == checks.MERGED and merge.get("merged_sha") else [])
             assert lines(dict(merge, state=state)) == want, (state, merge)
     # a record that names no state says nothing of a merge, whatever stands beside it
     for merge in records[1:]:
@@ -346,7 +354,12 @@ def test_a_descoped_story_whose_pull_request_stood_open_takes_no_delivered_line(
     and ``at``, the admission's ``branch`` and ``base``, the tool's
     ``rebased`` record (``delivery/pr.py``) and the ``hand_commits``
     (``delivery/branch.py``) — so a guard or an apart check that reads any
-    one of those keys as a recorded merge fails here."""
+    one of those keys as a recorded merge fails here. The loop runs the
+    descope mark in each form the shipped writers leave, beside
+    ``blocked.<story>``, and its closures carry the stages a gated story
+    holds (ORCH-1506): a guard or an apart check that counts the mark by
+    its ``blocked.`` prefix, or reads the stages as a recorded merge, fails
+    the exact equality here."""
     from vsdd.delivery import checks, governed
     from vsdd.gates import release_files
     from vsdd.state.cycles import closure_update
@@ -355,27 +368,70 @@ def test_a_descoped_story_whose_pull_request_stood_open_takes_no_delivered_line(
     states = (governed.AWAITING_MERGE, checks.CI_FAILED, checks.REFUSED, checks.CHECKOUT_DIRTY,
               checks.REVIEW_STALE, checks.CONFLICT, checks.QUEUED, checks.MERGED)
     assert len(set(states)) == 8
+    # the descope mark in each form the shipped writers leave (ORCH-1506):
+    # no reader of the product parses the mark, and a guard or an apart
+    # check that counts only the marks beginning ``blocked.`` stays green
+    # against one form alone
+    marks = (f"blocked.{STORY}@{CYCLE}", f"merge.{STORY}@{CYCLE}",
+             f"spec-gap.{STORY}@{CYCLE}", f"blocked.wave@{CYCLE}")
+    assert len(set(marks)) == 4
+    # the stages a gated story carries (state/checkpoint.py's write): a
+    # guard that reads them as a recorded merge stays green while the
+    # closures of the test hold none
+    stages = {"green": {"state": "done", "sha": "e" * 40, "artifacts": [],
+                        "at": "2026-12-06T00:00:00Z"}}
     root = _world(tmp_path, "descoped-pr")
     _story(root, OTHER)
     sbp.deliver(root, CYCLE, OTHER, merged_sha="a" * 12)
-    for state in states:
-        whole = {"state": state, "pr": link, "head": "e" * 40, "pushed": "e" * 40,
-                 "patch_id": "f" * 40,
-                 "dependencies": ["pyproject.toml: requests==2.32.0"],
-                 "detail": "the pull request waits for its checks",
-                 "needs_person": "configured", "run": "run-1",
-                 "at": "2026-12-06T00:00:00Z", "branch": "vsdd/c-1/S-9.01",
-                 "base": "0abc123",
-                 "rebased": {"from": "d" * 40, "to": "e" * 40, "built": True},
-                 "hand_commits": [{"commit": "c" * 40, "author": "A Person"}]}
-        assert len(whole) == 14 and all(whole.values()) and "merged_sha" not in whole
-        for delivery in ({"state": state, "pr": link},
-                         {"state": state, "pr": link, "head": "e" * 40}, whole):
-            # the delivery's record first, then the mark as the descope writes it
-            closure_update(root, CYCLE, "story", STORY,
-                           lambda record, keys=delivery: record.update({"delivery": dict(keys)}))
-            _descoped(root, STORY)
-            assert release_files.stories(root, CYCLE) == [
-                "- Sample story (S-9.02)",
-                "- descoped: Sample story (S-9.01)",
-            ], delivery
+    for mark in marks:
+        for state in states:
+            whole = {"state": state, "pr": link, "head": "e" * 40, "pushed": "e" * 40,
+                     "patch_id": "f" * 40,
+                     "dependencies": ["pyproject.toml: requests==2.32.0"],
+                     "detail": "the pull request waits for its checks",
+                     "needs_person": "configured", "run": "run-1",
+                     "at": "2026-12-06T00:00:00Z", "branch": "vsdd/c-1/S-9.01",
+                     "base": "0abc123",
+                     "rebased": {"from": "d" * 40, "to": "e" * 40, "built": True},
+                     "hand_commits": [{"commit": "c" * 40, "author": "A Person"}]}
+            assert len(whole) == 14 and all(whole.values()) and "merged_sha" not in whole
+            for delivery in ({"state": state, "pr": link},
+                             {"state": state, "pr": link, "head": "e" * 40}, whole):
+                # the delivery's record first, then the mark as the descope writes it
+                closure_update(root, CYCLE, "story", STORY,
+                               lambda record, keys=delivery: record.update(
+                                   {"delivery": dict(keys), "stages": stages}))
+                _descoped(root, STORY, mark=mark)
+                assert release_files.stories(root, CYCLE) == [
+                    "- Sample story (S-9.02)",
+                    "- descoped: Sample story (S-9.01)",
+                ], (mark, state, delivery)
+
+
+def test_a_descoped_story_whose_merged_sha_stands_beside_another_state_keeps_its_line(tmp_path):
+    """ORCH-1450's second record: a recorded merge is a delivery that holds
+    ``merged_sha``, whatever state the record carries beside it. No shipped
+    writer leaves the record — ``delivery/deliver.py`` writes the state and
+    the sha in one ``_remember_merged`` write, and the refused answer's
+    ``_remember`` cannot fire for a record that holds a sha (the resumption
+    goes straight to the cleanup, whose faults ``_cleanup`` answers as
+    notes) — but the reader reads it one way: the descope guard asks the
+    sha alone, so the descoped story's delivered line stands, and no apart
+    line is added beside it. The state that is not merged does not list a
+    story whose closure stands open (the stopped road of the roads test):
+    the descope closed this closure, as the survey's descope does."""
+    root = _world(tmp_path, "descoped-sha-other-state")
+    _descoped(root, STORY)
+    from vsdd.state.cycles import closure_update
+
+    closure_update(root, CYCLE, "story", STORY,
+                   lambda record: record.update({"delivery": {"state": "refused",
+                                                              "merged_sha": "g" * 12}}))
+    _story(root, OTHER)
+    sbp.deliver(root, CYCLE, OTHER, merged_sha="a" * 12)
+    from vsdd.gates import release_files
+
+    assert release_files.stories(root, CYCLE) == [
+        "- Sample story (S-9.01)",
+        "- Sample story (S-9.02)",
+    ]

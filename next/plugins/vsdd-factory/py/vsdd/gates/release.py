@@ -851,9 +851,15 @@ def hub_members(root, cycle: str) -> list[str]:
 
 
 def _delivered(closure: dict) -> bool:
-    """Whether a closure record says the story was delivered (3.4's rule)."""
+    """Whether a closure record says the story was delivered (3.4's rule).
+    A story the cycle descoped with no recorded merge is not delivered,
+    however the descope stands closed (co-final-product-267-C2-2) — the
+    guard of ``release_files.stories`` and ``status_survey_build``, word
+    for word; a merge that is recorded by its ``merged_sha`` wins."""
     if (closure.get("delivery") or {}).get("merged_sha"):
         return True
+    if closure.get("descoped") and not (closure.get("delivery") or {}).get("merged_sha"):
+        return False
     return (str(closure.get("state", "")) == "closed"
             or str(closure.get("position", "")) == "delivered")
 

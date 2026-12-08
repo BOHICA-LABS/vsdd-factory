@@ -1603,6 +1603,13 @@ def test_orch921_a_descoped_story_whose_merge_is_recorded_reads_delivered(tmp_pa
     marked_trace = _trace(root, "a02")
     marked_rows = _packet_rows(root)
     marked_packet = _release_packet(root, kind="release")
+    # the change log of the descoped and merged story, read while the mark
+    # stands (ORCH-1450's rider): the write-back below lifts the fields, and
+    # the assertion after it would never read the marked world
+    from vsdd.gates import release_files
+
+    assert release_files.stories(root, CYCLE) == ["- Sample story (S-9.01)",
+                                                  "- Sample story (S-9.02)"]
     path.write_text(sound, encoding="utf-8")  # the same world without the fields
     code, bare_view, _ = _call(root, "coverage")
     assert code == 0

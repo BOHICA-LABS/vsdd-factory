@@ -1,0 +1,13 @@
+[
+  {
+    "id": "B1-the-descoped-guard-taken-out-of-delivered",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/release.py",
+    "old": "    if closure.get(\"descoped\") and not (closure.get(\"delivery\") or {}).get(\"merged_sha\"):\n        return False\n    return (str(closure.get(\"state\", \"\")) == \"closed\"\n            or str(closure.get(\"position\", \"\")) == \"delivered\")",
+    "new": "    if False and closure.get(\"descoped\") and not (closure.get(\"delivery\") or {}).get(\"merged_sha\"):\n        return False\n    return (str(closure.get(\"state\", \"\")) == \"closed\"\n            or str(closure.get(\"position\", \"\")) == \"delivered\")",
+    "tests": [
+      "tests/unit/test_co_final_product_291_round.py::test_delivered_holds_the_descoped_guard",
+      "tests/unit/test_hub_deliver_release.py::test_a_member_whose_only_story_was_descoped_is_not_released"
+    ],
+    "why": "Without the descoped guard the closed descope counts as delivered (state closed), hub_members counts the member whose every story was descoped, and the hub release writes its version files, tag and change log for a member that shipped nothing (co-final-product-267-C2-2)."
+  }
+]
