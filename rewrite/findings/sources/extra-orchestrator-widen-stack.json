@@ -20777,5 +20777,43 @@
   "where": "next/plugins/vsdd-factory/py/vsdd/delivery/branch.py: ORCH-1538: `git -C <wt> switch --detach <the pushed commit>` (the remedy of ::_occupied, lines 491 to 493 on the top; the plain `switch --detach` passes)",
   "problem": "A PART OF ORCH-1538 WITH ORCH-1539 (row 86: a person is misled): a line the product prints names a git command that the product then refuses for the caller it is printed to, and does not say whose step it is; this file's lines stand in a file a unit holds, so they are parted from the words round on the files nobody holds (the orchestrating session's ruling: parted by holder).",
   "proposed_resolution": "Words and a test, by (Y3): each line says that it is run in the person's own terminal, or gives a form a session may run where one exists; the test that reads the line is brought level; the line leaves the owed list of the lint next/tests/lint/test_printed_git_lines.py. For the next round on the file behind its holder: the small round of co-final-product-172-C2-1's two sentences (not cut yet)."
+ },
+ {
+  "id": "ORCH-1665",
+  "origin": "the report of co-final-product-308 (a fork of the orchestrating session, 2026-12-08), its own plays on one export of the base 3b823464 and one of the round's last mark e3dcfacd (U/.check/co-final-product-308-report/)",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "G2"
+  ],
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/release.py::hub_members on the mark of co-final-product-308 (the walk's passes and its stall; not on the base, which answers the closures' order everywhere); rewrite/spec/commands/release.md, the hub paragraph",
+  "problem": "ON THE UNIT'S MARK ALONE, EQUAL AFTER ITS FIRST PASS AND ITS SECOND: A MEMBER THAT WAITS ON NOTHING MOVES AHEAD OF A RING OF MEMBERS THAT STANDS BEFORE IT IN THE CLOSURES' ORDER, AND A RING THAT STANDS FIRST AND WAITS ON NOTHING OUTSIDE IT IS RELEASED BEHIND EVERY MEMBER THAT WAITS ON NOTHING. No dependency is broken by it; the order moves where nothing asks for it, and no sentence of the page says so (ORCH-1577's ruling: the order moves only where a delivered story of one member depends on a delivered story of another; a cycle among members keeps the file order). Three members in the closures' order, the first and second depending on each other, the third on nothing: the mark answers the third, the first, the second; the base and the closures' order answer first, second, third. Through a real hub release of five members (api and web on each other, cli on lib, docs on nothing; U/.check/co-final-product-308-report/tools/test_zz_cfp308_real.py, world w5-first-stories-on-each-other): docs, lib, cli, api, web. COUNTED with the five readers stubbed as the round's stall test stubs them (tools/gen308.py, out/generator-figures.txt, the count still_bad): worlds in which the closures' order already keeps every dependency between rings and each ring's own order and the mark answers another order: 5 of 64 graphs of three members, 788 of 4,096 of four, 345,754 of 1,048,576 of five.",
+  "proposed_resolution": "With the third pass the report proposes for the unit (U/.orch/co-final-product-308-join/r3/entry-r3-proposed-by-the-report.txt, (prop R1) and (prop R2)): the order stated once (the first member of the closures' order whose ring waits on nothing unlaid outside it is taken, its ring laid whole in the closures' order, the reading started again), under which the count is 0 in every graph of one to five members (a stand-in played: out/stand-in-figures.txt), held by the property test's oracle and by two named worlds. If the unit is left out of 1.0 instead, this finding leaves with it: the base does not have it."
+ },
+ {
+  "id": "ORCH-1666",
+  "origin": "the report of co-final-product-308 (a fork of the orchestrating session, 2026-12-08), its own plays on one export of the base 3b823464 and one of the round's last mark e3dcfacd (U/.check/co-final-product-308-report/)",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "tests",
+   "G2"
+  ],
+  "where": "next/tests/unit/test_co_final_product_291_round.py::test_delivered_holds_the_descoped_guard, the loop over the fourteen keys that round co-final-product-308 added (lines 59 to 62 on its mark)",
+  "problem": "TESTS ALONE; THE GUARD IS HELD, ONE SENTENCE OF THE TEST IS NOT. The loop asserts for each of the fourteen keys a shipped writer leaves in an unmerged delivery that `_delivered({\"descoped\": mark, \"delivery\": {key: value}})` is false. Each of these closures holds no `state`, so gates/release.py::_delivered answers false for it by its last line (neither closed nor delivered) WHATEVER THE DESCOPED GUARD READS: under a guard that reads the one key as a recorded merge the loop's line stays green. MEASURED (U/.check/co-final-product-308-report/tools/test_zz_cfp308_guard.py, real/mark/guard-mutants.json as kept in out/guard-mutants-on-the-mark.json): fourteen breaks, the guard reading one key each as a recorded merge: every one is red, but at line 65 (the whole shape with state closed), never at the loop's line 60; the loop's line goes red only under a break of the function's FIRST line. The docstring's sentence `each of the fourteen keys ... alone beside the mark, is no recorded merge either` is measured by no line. Nothing passes that should not: 21 of 21 breaks of the guard are red by the plain-object test and by the real hub release.",
+  "proposed_resolution": "The loop's two closures gain `\"state\": \"closed\"` (the descoped closure with the key alone: not delivered; with merged_sha beside it: delivered), so that each key alone is red under the break that reads it; measured for all fourteen. No product line; no row is owed (B2 and B3 of co_final_product_291_breaks.json hold two of the keys by the same test)."
+ },
+ {
+  "id": "ORCH-1667",
+  "origin": "the report of co-final-product-308 (a fork of the orchestrating session, 2026-12-08), its own plays on one export of the base 3b823464 and one of the round's last mark e3dcfacd (U/.check/co-final-product-308-report/)",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "tests",
+   "G2"
+  ],
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/release.py::hub_members (`if name not in known: continue`; on the base `if name not in known or name in deps: continue`); next/tests/unit/test_hub_deliver_release.py, next/tests/unit/test_co_final_product_308_round.py",
+  "problem": "TESTS ALONE, THE BASE'S OWN, EQUAL ON THE UNIT'S BASE AND ON ITS MARK: NO TEST HOLDS THAT A DELIVERED STORY WHOSE `repo` NAMES NO MEMBER OF THE HUB IS PASSED OVER BY THE MEMBER COUNT. The product is right (a real hub release with such a story, another member's story depending on it, answers as the base byte for byte: world w2-on-a-story-whose-repo-names-no-member of U/.check/co-final-product-308-report/tools/test_zz_cfp308_real.py). But with the check taken out of hub_members (the break R2 of tools/test_zz_cfp308_o1.py) the round's seven tests and the landed file's two order tests are green, nine of nine; no table of breaks on the lay holds a row on those lines and no landed test writes such a story (searched over next/tests of the lay). With the break the member list would name a member the hub does not have and the release would be asked for its home.",
+  "proposed_resolution": "One test beside the round's bound tests (release_hub; a third delivered story whose `repo` is a name the hub does not hold, api's story depending on it): hub_members answers api and web alone, api not held back; one break row that takes the check out, red by that test's own assertion. With the unit's third pass ((prop R5) of its proposed entry), or in the next round on gates/release.py's tests."
  }
 ]
