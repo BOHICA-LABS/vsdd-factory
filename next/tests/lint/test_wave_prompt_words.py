@@ -24,13 +24,16 @@ and holds them where they are laid:
     a carrier without ``Glob`` or ``Grep`` (``holdout-evaluator`` at the
     round's cut, 34a3afae, 2026-12-05) is why the first bullet holds
     ``where you have them``;
-(d) the words are tied to the approval rule's rows (measured on 34a3afae,
-    2026-12-05, through ``vsdd.rules.auto_allow.read_command``: None, 2,
-    None, None): no program the third bullet forbids is a key of
-    ``auto_allow.READ``; ``;`` is no joiner of the rule's grammar and a
-    redirect is outside it; the git sentence names ``rm`` and ``mv`` and
-    every committing method carries it; no backticked span begins with
-    ``git`` and only ``vsdd`` begins with ``vsdd``;
+(d) the words are tied to the approval rule's rows (re-measured on the mark
+    of fix-wave-read-permits, 2026-12-06, through
+    ``vsdd.rules.auto_allow.read_command``: 2, 2, one call with ``drop``,
+    None — on the base 34a3afae it was None, 2, None, None): no program the
+    third bullet forbids is a key of ``auto_allow.READ``; ``;`` is now a
+    joiner of the rule's grammar and the one redirect ``2>/dev/null`` a
+    token of its call, while a redirect into a file is outside it; the git
+    sentence names ``rm`` and ``mv`` and every committing method carries
+    it; no backticked span begins with ``git`` and only ``vsdd`` begins
+    with ``vsdd``;
 (e) each bullet is one line of at most 400 characters;
 (f) the table of breaks is data: each row's ``old`` stands exactly once in
     its file, as ``test_builder_sentence.TestTheBreaksTable`` holds its own.
@@ -291,14 +294,21 @@ def test_the_forbidden_move_programs_have_no_read_row():
 
 
 def test_the_joiner_and_the_redirects_are_outside_the_grammar():
-    """`;` is no joiner of the rule's grammar (two git calls joined by `&&`
-    are two calls), and a redirect is outside it: measured on the stack's
-    top, None, 2, None, None (34a3afae, 2026-12-05)."""
+    """`;` is a joiner of the rule's grammar (two git calls joined by `;` are
+    two calls, as joined by `&&`), the one redirect `2>/dev/null` is a token
+    of its call, and a redirect into a file is outside the grammar:
+    re-measured on the mark of fix-wave-read-permits, 2026-12-06 — 2, 2,
+    one call with ``drop``, None (the base 34a3afae measured None, 2, None,
+    None). Take `;` out of ``_tokenise`` and this goes red."""
     two_calls = "git -C /a status --short && git -C /a log -1 --format=%H"
-    assert auto_allow.read_command(
-        "git -C /a status --short; git -C /a log -1 --format=%H") is None
+    joined = auto_allow.read_command(
+        "git -C /a status --short; git -C /a log -1 --format=%H")
+    assert joined is not None and len(joined) == 2, joined
+    assert joined[1].joiner == ";", joined
     assert len(auto_allow.read_command(two_calls)) == 2
-    assert auto_allow.read_command("ls /a 2>/dev/null") is None
+    dropped = auto_allow.read_command("ls /a 2>/dev/null")
+    assert dropped is not None and len(dropped) == 1, dropped
+    assert dropped[0].drop, dropped
     assert auto_allow.read_command("ls /a > /a/listing.txt") is None
 
 

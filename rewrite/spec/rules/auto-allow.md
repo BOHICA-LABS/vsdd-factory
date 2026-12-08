@@ -15,25 +15,26 @@ cannot be scoped by agent role.
 | Registration | |
 |---|---|
 | Kind | advisor: the rule returns `Permit` and never speaks otherwise |
-| Runs on | `PreToolUse` for `Read`, `Bash`, `Edit`, `Write`, `Workflow` and `Skill`. The web and research tools of the `extended` scope come with `rules-secrets` (wave 2), which extends the matcher. |
+| Runs on | `PreToolUse` for `Read`, `Grep`, `Glob`, `Bash`, `Edit`, `Write`, `Workflow` and `Skill`. The web and research tools of the `extended` scope come with `rules-secrets` (wave 2), which extends the matcher. |
 | Result | `Permit` (`permissionDecision: "allow"`). The runner honours a Permit only when no rule returned `Block` or `Advise`. A row that rests on another rule's judgement permits only while that rule judges the call at full strength (`ctx.judges`). |
 | Fails | open — no permit means the normal permission prompt |
 | Relax | a scope, not a strength: `off`, `core` or `extended`, written by `vsdd init --auto-allow` from the answer `setup` collected (decision D4). See [[topic:tool-call-approval]]. |
 
 Changed promises: a session start no longer calls `[hooks.rules.auto-allow]` unknown; `Workflow` now
-starts the runner, and so does `Read` — the runner answers within the latency bound of its system
-(120 ms on macOS, 250 ms on Linux: [[packaging:tests-python]]; [[topic:hook-platform-facts]]).
+starts the runner, and so does `Read` — within the runner's latency bound (120 ms on macOS, 250 ms
+on Linux: [[packaging:tests-python]]; [[topic:hook-platform-facts]]).
 
 The platform probe of 2026-11-23 proved the permit in the default permission mode, in the main session,
-a dispatched agent and a workflow step. In the `auto` permission mode, which the user's own sessions
-use, the platform allowed the unapproved control call as well, so there the rule changes little, and it
- matters most for the default mode and for scheduled headless runs. Whether the permit is honoured for
+a dispatched agent and a workflow step. In the `auto` mode, which the user's own sessions use, the
+platform allowed the unapproved control call too, so there the rule changes little: it matters most
+for the default mode and scheduled headless runs. Whether the permit is honoured for
 the `Workflow` tool is [[doc:platform]] item 30; if it is not, `setup` writes one static allow rule
 for this plugin's workflows.
 
 ## Part one: the built-in permit (always on, narrow)
 
 - a `Read` of a file under the plugin's `methods/`, `templates/`, `assets/` or `skills/` directory;
+  a `Grep` or `Glob` rooted there under the same resolved-path rule (`plugin-search`);
 - a `Bash` command that is exactly one call of the `vsdd` command (`vsdd ...` or `vsdd -C <dir> ...`)
   with no pipe, redirect or second segment, whose subcommand the caller's row grants. For the main
   session only read-only subcommands are permitted this way; anything that changes state still
@@ -41,45 +42,48 @@ for this plugin's workflows.
   gives no permit.
 
 Tool commands take their inputs as arguments or as a file under the temporary directory, never on
-standard input, so a clerk's command never needs a redirect. Free text travels percent-encoded in an
+standard input, so a clerk's command never needs a redirect; free text travels percent-encoded in an
 argument, and the spike commands take files the runner writes. It exists so that an agent is never
-stopped by a permission prompt from reading its own procedure or calling the plugin's own command
+prompted for reading its own procedure or calling the plugin's own command
 (`agents-skills.md` N-HOOK-6).
 
 ## How a command is read
 
 Every Bash decision after the built-in part is a match of the whole raw command text against one
 positive grammar (`ORCH-3`); nothing is approved because nothing dangerous was found. The text is
-tokens separated by spaces or tabs — words and the fixed tokens `&&`, `|` and `2>&1` — where a word
+tokens separated by spaces or tabs — words and the fixed tokens `&&`, `|`, `;`, `2>&1` and
+`2>/dev/null` — where a word
 is a bare word of the safe characters `A-Z a-z 0-9 _ @ % + = : , . / -` (not starting `=`), or a
 bare prefix ending `=` followed by one single- or double-quoted literal. A single-quoted literal
 holds no `'` and no character below U+0020 or U+007F; a double-quoted one none of `" $ \` \ !` and
-no such control character. A word also ends where `&&`, `|` or its quoted literal ends, so a
+no such control character. A word also ends where `&&`, `|`, `;` or its quoted literal ends, so a
 separator may stand without blanks around it; `2>&1` is a token of its own — never inside a word
 (`pytest -q2>&1`, `x 12>&1` are outside the grammar) and only after a blank (`pytest -q 'x'2>&1`
-is outside too: the shells read the word `x2` with a plain `>&1`), and it is only the last token of
-a call. `&&`
-and `|` separate calls and never stand first, last or together. A call's first token is a bare word
+is outside too: the shells read the word `x2` with a plain `>&1`) — and it is only the last token of
+a call, where `2>/dev/null` is a token under the same rules, a look call's alone (below). `&&`, `|`
+and `;` separate calls and never stand first, last or together. A call's first token is a bare word
 with no `=`, beginning with a letter, a digit, `_`, `.` or `/`; a text over 8192 characters is
 outside the grammar. One reading of one grammar for every shell.
 
 The parsed command (`shell.parse`) is the second gate: the parse must agree with the grammar's
 reading call for call — the same programs, arguments and joiners, no assignment, and no redirect
-but the dup's `2>&1`. An optional leading `cd <one argument>` joined by `&&` — the argument
+but the dup's `2>&1` and the look call's `2>` to `/dev/null`. An optional leading `cd <one
+argument>` joined by `&&` — the argument
 absolute or beginning `./` or `../`, since a bare name may be diverted by `CDPATH` — moves the
 calls after it and is approved by nothing itself; a `cd` anywhere else approves nothing. Each
 remaining call is
 then approved by the first form that holds (below), or there is no permit.
 
-A command outside these forms is not refused: it meets the ordinary permission prompt. To have a
-routine command approved, run it as one of them. The methods that run a project command carry the
+A command outside these forms is not refused: it meets the ordinary permission prompt. To have one
+approved, run it as one of them. The methods that run a project command carry the
 spelling an agent types (`plugins/vsdd-factory/methods/`), held by the lint
 `tests/lint/test_method_command_spelling.py`; the limits below are what an agent meets when it
 types another.
 
 Limit: a routine command in one of these forms gets no permit and asks, though a person would call it
 ordinary: a here-document or a commit message with a line break inside one quoted `-m` (a message given as
-several `-m` gets its permit); a tilde in a bare word; a semicolon, `||` or a redirect to a file; an
+several `-m` gets its permit); a tilde in a bare word; `||` or a redirect to a file; a semicolon outside
+the new reads of [[topic:tool-call-approval]]; an
 assignment before the command; `python3 -c`; a `cd` into a subdirectory of the worktree before a configured
 command. 1.0 ships with these; they are weighed again once the proofs have counted prompts.
 
@@ -98,15 +102,9 @@ The forms, at the scope the row names, are:
   `restore` remove or rename whole — `rm` of one takes `-r`, a flag the row lacks, and a
   `mv` destination that is a folder gets none. No write verb's operand, in any reading — in
   `add` and `commit` after a pathspec's magic too — nor the `-C` folder holds a part named `.git`,
-  case-folded (`.gitignore` and friends are not it). A path that does not exist passes (a
-  deleted file, a rename's new name nobody holds — no parent of it an entry); for `restore` and
-  `rm` off the disk, the index overlaid with HEAD's tree
-  (`git ls-files --with-tree=HEAD`) answers the reading: the path's one entry, no parent
-  an entry — a folder restores or removes its staged files whole; a submodule's entry reads as
-  its one entry, a named limit; a linked-folder operand or a `-C` folder whose chdir parts from
-  its text is none; the folder the call runs in (a `-C` folder, a leading `cd`) must stand on
-  the disk, every row — absent from the disk, no decision where it answered allow, the base's
-  narrowed cell.
+  case-folded (`.gitignore` and friends are not it); the rest of the git form's readings — the
+  index overlaid with HEAD, the folder that must stand on the disk, the rest — stand in
+  [[topic:tool-call-approval]].
   Limit: `the worktree` is a story or spike worktree of the project — the hook knows no caller's
   story, so a second story's operands read as inside (case row `git-rm-other-story`). An
   operand on the disk reads from the disk: where the index holds a folder under a file's name,
@@ -163,8 +161,8 @@ What decision D4 lists, made to work unattended.
   `scriptPath`. A call that names a shipped workflow runs another text when it also carries
   `scriptPath` ([[topic:platform-proven-4]], item 63), so the name alone approves nothing. Every other
   `Workflow` call, a resume included, is left to the ordinary permission prompt. This is so the driver
-  is not stopped at each workflow boundary; whether a run counts is [[rule:script-origin]]'s to
-  decide, not this rule's.
+  is not stopped at each workflow boundary; whether a run counts is [[rule:script-origin]]'s,
+  not this rule's.
 - A `Skill` call that names one thing this plugin ships and nothing else: its `skill` is
   `vsdd-factory:<name>`, it carries at most `args`, and `<name>` is a shipped skill
   (`skills/<name>/SKILL.md`), for the main session and this plugin's own agents but a tool-only row,
@@ -190,6 +188,10 @@ What decision D4 lists, made to work unattended.
   `py/vsdd/rules/auto_allow.py`), every operand and option value inside the worktree, `read-walls`
   and `secrets` judging; a recursive reader (`rg`, `find`, `grep` with `r`, `ls` with `R`) only for
   a row whose `read_deny` names no product class.
+- The new reads of a builder's row: reads joined by `;`, the `2>/dev/null` token on a look call,
+  the look call itself (bare `ls` or `cat`, absolute operands inside one story worktree), and the
+  tool's `config --json` into `head` — G-WHO, the seven conditions, every limit:
+  [[topic:tool-call-approval]].
 - A `curl` call to the loopback port of a product that `vsdd env start` started for the run, by a
   caller's row whose `vsdd` holds `env` (`rules-secrets`, with the port lookup of `jobs-rest`), with
   `secrets` judging: the closed grammar of `webcalls.loopback_call` — every word a flag, a valued
@@ -207,15 +209,15 @@ What decision D4 lists, made to work unattended.
 
 `extended` goes beyond the list in decision D4, so the plugin never turns it on by itself: `setup`
 describes both scopes and the person chooses. With `core` alone a wave in the default permission mode
-still raises prompts for builders' read-only commands and for every spike experiment. Without any
+still raises prompts for builders' read-only commands and every spike experiment. Without any
 scope, plugin agents (which cannot set a permission mode) prompt for every such call and an
-unattended run stalls. The smoke tier counts prompts in the default permission mode for one builder
+unattended run stalls. The smoke tier counts prompts in the default mode for one builder
 step and one experiment spike, and the greenfield proof counts them for a wave; an experiment spike
 still meets prompts for commands outside the forms.
 
 ## Interaction with the caller marker
 
-The caller-marker rewrite is one more thing `auto-allow` (and `tool_only`) must accept: the runner adds
+The caller-marker rewrite is one more thing `auto-allow` and `tool_only` must accept: the runner adds
 the `VSDD_CALLER=<key>` prefix after every rule has judged the command as the caller typed it. A
 rewrite grants nothing (item 39), so no static rule matches the prefixed command: in `core` every
 granted `vsdd` call gets a Permit, which travels with the runner's `updatedInput`; at `off` the main

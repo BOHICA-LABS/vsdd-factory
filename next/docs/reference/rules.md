@@ -188,4 +188,4 @@ Approves the plugin's own routine tool calls at the scope the project chose (off
 - fail: open
 - relax: tunable
 - spike-exempt: no
-- on PreToolUse: Bash, Edit, Write, Read, Workflow, Skill, WebFetch, WebSearch, mcp__(plugin_vsdd-factory_)?(perplexity\|tavily\|context7)__.*, mcp__(plugin_vsdd-factory_)?playwright__browser_(navigate\|navigate_back\|tabs\|file_upload)
+- on PreToolUse: Bash, Edit, Write, Read, Grep, Glob, Workflow, Skill, WebFetch, WebSearch, mcp__(plugin_vsdd-factory_)?(perplexity\|tavily\|context7)__.*, mcp__(plugin_vsdd-factory_)?playwright__browser_(navigate\|navigate_back\|tabs\|file_upload)

@@ -98,27 +98,32 @@ _SINGLE_FORBIDDEN = frozenset("'") | _CONTROL
 class Call:
     """One call of a :func:`read_command` text. ``args`` holds the decoded
     arguments (quotes removed), ``raw`` the tokens as typed, ``joiner`` the
-    operator before the call (``""``, ``"&&"`` or ``"|"``, the first call's is
-    ``""``), ``dup`` whether the call's last token is ``2>&1``."""
+    operator before the call (``""``, ``"&&"``, ``"|"`` or ``";"``, the first
+    call's is ``""``), ``dup`` whether the call's last token is ``2>&1``, and
+    ``drop`` whether it is ``2>/dev/null`` — the null-device token of the
+    round fix-wave-read-permits, only on a look call, only last."""
 
     program: str
     args: tuple[str, ...]
     raw: tuple[str, ...]
     joiner: str
     dup: bool
+    drop: bool = False
 
 
 def read_command(text: str) -> tuple[Call, ...] | None:
     """The calls of one Bash command text, or ``None``.
 
     The whole text must match the token grammar: tokens separated by spaces
-    or tabs — ``&&``, ``|``, ``2>&1`` and words. A word is a bare word of the
+    or tabs — ``&&``, ``|``, ``;``, ``2>&1``, ``2>/dev/null`` and words. A
+    word is a bare word of the
     safe characters (not starting ``=``), or a bare prefix ending ``=``
     followed by one single- or double-quoted literal. A single-quoted literal
     holds no ``'`` and no character below U+0020 or U+007F (ORCH-2's); a
     double-quoted one none of ``" $ ` \\ !`` and no such control character.
-    ``&&`` and ``|`` separate calls and never stand first, last or together;
-    ``2>&1`` is only the last token of a call. A call's first token is a bare
+    ``&&``, ``|`` and ``;`` separate calls and never stand first, last or
+    together; ``2>&1`` and ``2>/dev/null`` are only the last token of a call.
+    A call's first token is a bare
     word with no ``=``, beginning with a letter, a digit, ``_``, ``.`` or
     ``/``. ``None`` for a text outside the grammar or over 8192 characters;
     never an exception.
@@ -140,39 +145,48 @@ def _read_command(text) -> tuple[Call, ...] | None:
     calls: list[Call] = []
     current: list[str] = []
     joiner = ""
-    saw_dup = False
+    trailer = ""  # "", "2>&1" or "2>/dev/null": the call's last token
     for kind, value in tokens:
         if kind == "sep":
             if not current:
                 return None  # first or together
-            if not _assemble(current, joiner, calls):
+            if not _assemble(current, joiner, calls, trailer):
                 return None
-            current, joiner, saw_dup = [], value, False
+            current, joiner, trailer = [], value, ""
             continue
-        if kind == "dup":
-            if saw_dup:
+        if kind in ("dup", "drop"):
+            if trailer:
+                # one of them a call, and only last — answer-blind either
+                # way: ::_decode already refuses the stray token (measured
+                # by the second confirmer of ORCH-731, 2026-12-07)
                 return None
-            saw_dup = True
+            trailer = value
             current.append(value)
             continue
-        if saw_dup:
-            return None  # 2>&1 is only the last token of a call
+        if trailer:
+            # a trailer token is only the last token of a call — answer-blind
+            # either way: ::_decode refuses the stray token (the second
+            # confirmer of ORCH-731 measured the drop, 2026-12-07)
+            return None
         current.append(value)
     if not current:
         return None  # the text ends with a separator
-    if not _assemble(current, joiner, calls):
+    if not _assemble(current, joiner, calls, trailer):
         return None
     return tuple(calls)
 
 
-def _assemble(tokens: list[str], joiner: str, calls: list[Call]) -> bool:
+def _assemble(tokens: list[str], joiner: str, calls: list[Call],
+              trailer: str = "") -> bool:
     """Decode one call's tokens onto ``calls``: the first token is a bare
     program word with no ``=``; a trailing ``2>&1`` token (always lexed as
-    the dup, never as a bare word) makes ``dup``. False when the call's shape
+    the dup, never as a bare word) makes ``dup``, a trailing ``2>/dev/null``
+    (always lexed as the drop) makes ``drop``. False when the call's shape
     is outside the grammar."""
     tokens = list(tokens)
-    dup = bool(tokens) and tokens[-1] == "2>&1"
-    if dup:
+    dup = trailer == "2>&1"
+    drop = trailer == "2>/dev/null"
+    if trailer:
         tokens.pop()
     if not tokens:
         return False
@@ -187,8 +201,9 @@ def _assemble(tokens: list[str], joiner: str, calls: list[Call]) -> bool:
         if decoded is None:
             return False
         args.append(decoded)
-    raw = tuple(tokens) + (("2>&1",) if dup else ())
-    calls.append(Call(program=program, args=tuple(args), raw=raw, joiner=joiner, dup=dup))
+    raw = tuple(tokens) + ((trailer,) if trailer else ())
+    calls.append(Call(program=program, args=tuple(args), raw=raw, joiner=joiner,
+                      dup=dup, drop=drop))
     return True
 
 
@@ -233,8 +248,8 @@ def _quote_start(token: str) -> tuple[str, str, str] | None:
 
 
 def _tokenise(text: str) -> list[tuple[str, str]]:
-    """The tokens of ``text``: ``("sep", "&&"|"|")``, ``("dup", "2>&1")`` and
-    ``("word", raw)``. Empty when a character or span is outside the
+    """The tokens of ``text``: ``("sep", "&&"|"|"|";")``, ``("dup", "2>&1")``
+    and ``("word", raw)``. Empty when a character or span is outside the
     grammar."""
     tokens: list[tuple[str, str]] = []
     index, size = 0, len(text)
@@ -253,9 +268,17 @@ def _tokenise(text: str) -> list[tuple[str, str]]:
             tokens.append(("sep", "|"))
             index += 1
             continue
+        if char == ";":
+            tokens.append(("sep", ";"))
+            index += 1
+            continue
         if text.startswith("2>&1", index):
             tokens.append(("dup", "2>&1"))
             index += 4
+            continue
+        if text.startswith("2>/dev/null", index):
+            tokens.append(("drop", "2>/dev/null"))
+            index += 11
             continue
         word, next_index = _read_raw(text, index)
         if word is None:
@@ -275,7 +298,9 @@ def _read_raw(text: str, index: int) -> tuple[str | None, int]:
     size = len(text)
     while index < size:
         char = text[index]
-        if char in " \t" or char == "|" or (char == "&" and text.startswith("&&", index)):
+        if char in " \t" or char == "|" or char == ";" or (
+            char == "&" and text.startswith("&&", index)
+        ):
             break
         # ``2>&1`` is recognised only at a token start, by the caller's check
         # above; glued to a word (``pytest -q2>&1``, ``x 12>&1``) the ``>`` is
@@ -297,7 +322,7 @@ def _read_raw(text: str, index: int) -> tuple[str | None, int]:
             # word with the last bare character still attached and a plain
             # ``>&1`` redirect (``'x'2>&1`` runs ``x2``), never ``2>&1``
             if index < size and text[index] not in " \t" and not (
-                text.startswith("&&", index) or text[index] == "|"
+                text.startswith("&&", index) or text[index] in "|;"
             ):
                 return None, index
             return "".join(buffer), index
@@ -1024,6 +1049,8 @@ def check(ctx, cfg):
     rows: list[str] = []
     if tool == "Read":
         rows.append("plugin-read")
+    elif tool in ("Grep", "Glob"):
+        rows.append("plugin-search")
     elif tool == "Bash":
         rows.append("vsdd")
         if level >= _CORE:
@@ -1055,6 +1082,10 @@ def check(ctx, cfg):
             if level >= _CORE and _scratch_file(ctx):
                 if _judges(ctx, "read-walls") and _judges(ctx, "secrets"):
                     return _permit(scope, ["tmp-read"])
+            return None
+        if tool in ("Grep", "Glob"):
+            if _plugin_search(ctx):
+                return _permit(scope, ["plugin-search"])
             return None
         if tool == "Bash":
             row = ctx.row  # a policy table that does not load leaves (rule.error)
@@ -1113,6 +1144,61 @@ def _plugin_read(ctx) -> bool:
         if _inside(Path(os.path.realpath(root / name)), resolved):
             return True
     return False
+
+
+def _plugin_search(ctx) -> bool:
+    """The search permit (row 67 (1) of the owner's list, answered on the
+    owner's behalf on 2026-12-05; the topic page's "The new reads of a
+    builder's row"): a ``Grep`` or ``Glob`` of the plugin's four folders,
+    under the rule the Read permit reads — the typed and the resolved path
+    both inside (a link that leads in from outside, or out from inside, gets
+    no permit), the pattern never absolute and never climbing, and the root
+    and its ``py``, ``policy``, ``hooks`` and ``bin`` none of the four. The
+    root is the one :func:`_plugin_read` reads, never a folder that
+    ``project.detect`` or a ``.git`` pointer names."""
+    plugin = _plugin()
+    if plugin is None:
+        return False
+    root = Path(getattr(plugin, "PLUGIN_ROOT"))
+    tool_input = ctx.tool_input
+    path = tool_input.get("path")
+    if not isinstance(path, str) or not path or not os.path.isabs(path):
+        return False
+    typed = Path(os.path.abspath(path))
+    resolved = Path(os.path.realpath(path))
+    for name in ("methods", "templates", "assets", "skills"):
+        if (_inside(Path(os.path.abspath(root / name)), typed)
+                and _inside(Path(os.path.realpath(root / name)), resolved)):
+            return _search_fields(ctx.tool, tool_input)
+    return False
+
+
+def _search_fields(tool: str, tool_input) -> bool:
+    """The fields of a search call (row 69's condition (b)): a Glob
+    ``pattern`` holds no part ``..`` and is never absolute, a Grep ``glob``
+    filter the same, and a Glob call carries its pattern."""
+    if tool == "Glob":
+        pattern = tool_input.get("pattern")
+        if not isinstance(pattern, str) or _climbing(pattern):
+            return False
+    glob = tool_input.get("glob")
+    if glob is not None and (not isinstance(glob, str) or _climbing(glob)):
+        return False
+    return True
+
+
+def _climbing(pattern: str) -> bool:
+    """Whether a glob pattern may reach past the searched folder — read by
+    the platform's own tools, never by the four folders' guarantee: a pattern
+    whose first part begins with a tilde (the home reading), one that carries
+    a brace alternate — a tilde may hide inside it (`{x,~}`, `{~,y}`) — an
+    absolute one, or one with a part ``..``. Each keeps the search permit on
+    the side that asks a person."""
+    if pattern.startswith("~"):
+        return True
+    if "{" in pattern:
+        return True
+    return pattern.startswith("/") or ".." in pattern.split("/")
 
 
 # --- the extended web rows (3.5) -----------------------------------------------
@@ -1323,22 +1409,16 @@ def _tmp_forms(ctx) -> bool:
     of the session's working directory — and the parts under the
     ``scratchpad``), where the platform tells a session to keep its own
     temporary files. A link into that folder is
-    that folder: the forms are the resolved ones the fact already reads."""
-    from ..hooks import paths
-
+    that folder: the forms are the resolved ones the fact already reads. The
+    forms are the very ones write-scopes reads — its public reader
+    :func:`rules.write_scopes.file_forms`, never a second spelling of the
+    arguments (the rider fix-tmp-permits-C1-4)."""
     target = ctx.target_literal
     if target is None:
         return False
-    field = {"NotebookEdit": "notebook_path"}.get(ctx.tool, "file_path")
-    value = ctx.tool_input.get(field)
-    raw = value if isinstance(value, str) and value else None
-    forms = paths.forms_of(
-        target,
-        ctx.project,
-        where=ctx.cwd,
-        plugin_root=ctx.env.get("CLAUDE_PLUGIN_ROOT", "") or "",
-        raw=raw,
-    )
+    from .write_scopes import file_forms
+
+    forms = file_forms(ctx)
     if not forms or any(form.region != "tmp" for form in forms):
         return False
     return _platform_folder_permits(form.path for form in forms)
@@ -1377,8 +1457,12 @@ def _tmp_folds(base) -> bool:
     (:func:`os.path.samefile`, which holds the device equality too — the
     third round's ``st_dev`` line was dead code beside it). What the
     predicate does not measure: a base with no cased part anywhere answers
-    ``False`` — nothing can be measured — and a mount point lying between
-    that cased part and the base is not seen. A fault of the
+    ``False`` — nothing can be measured — a mount point lying between
+    that cased part and the base is not seen, and a temporary directory that
+    folds case by its own attribute under a parent that reads case is not
+    seen — the predicate reads the folder the temporary directory stands in,
+    not the way the temporary directory reads the names inside it, so there
+    the folded spelling would keep the permits (ORCH-656). A fault of the
     :func:`os.path.samefile` read other than absence raises — the caller's
     refusal; a fault met reading the respelling's own entry
     (:func:`os.path.lexists`) answers ``False``, as absence does."""
@@ -1740,15 +1824,25 @@ def _forms(ctx, scope: str, rows: list[str], command, text: str) -> list[str]:
         and calls[1].joiner == "&&"
     ):
         index = 1  # the leading cd approves nothing by itself
-    rest = calls[index:]
+    # a text that holds a `;` or the null-device token is unparseable to the
+    # base's own grammar — the base's answer for it is none — and only the
+    # ruled conditions of the new forms (the topic page's "The new reads of a
+    # builder's row") may permit it
+    if (any(call.joiner == ";" for call in calls)
+            or any(call.drop for call in calls)):
+        new = _new_forms(ctx, scope, rows, command, calls)
+        return new if new is not None else []
     approved: list[str] = []
     for position, call in enumerate(calls[index:], start=index):
         segment = command.segments[position]
         if segment.opaque or segment.assignments:
             return []
-        form = _approve_one(ctx, scope, rows, call, segment, rest, calls)
+        form = _approve_one(ctx, scope, rows, call, segment, calls[index:], calls)
         if form is None:
-            return []
+            # a call the base's forms do not approve: a look call or a
+            # tool-read text may yet hold, the ruled conditions whole
+            new = _new_forms(ctx, scope, rows, command, calls)
+            return new if new is not None else []
         if form not in approved:
             approved.append(form)
     return approved
@@ -1774,7 +1868,12 @@ def _agree(command, calls: tuple[Call, ...]) -> bool:
             return False
         if segment.joiner != call.joiner:
             return False
-        expected = (("2>&", "1"),) if call.dup else ()
+        if call.drop:
+            expected = (("2>", "/dev/null"),)
+        elif call.dup:
+            expected = (("2>&", "1"),)
+        else:
+            expected = ()
         observed = tuple((redirect.op, redirect.target) for redirect in segment.redirects)
         if observed != expected:
             return False
@@ -2084,3 +2183,268 @@ def _product_classes(project) -> tuple[str, ...] | None:
         if isinstance(precedence, (list, tuple)):
             return tuple(precedence)
     return None
+
+
+# ============================================================================
+# The new reads of a builder's row (the round fix-wave-read-permits; rows 65
+# and 67 of the owner's list, answered on the owner's behalf on 2026-12-05,
+# as narrowed by row 69 — the topic page tool-call-approval holds the text)
+# ============================================================================
+
+#: The three kinds that typed the fifteen calls (row 69's narrowing of
+#: G-WHO): the row's name after the plugin's prefix names the kind.
+_ELIGIBLE_KINDS = ("implementer", "test-writer", "devops")
+
+#: The look call's programs (C3 of the ruling).
+_WAVE_LOOK = ("ls", "cat")
+
+
+def _wave_caller(ctx) -> bool:
+    """G-WHO: a row of this plugin's own agents — not ``tool_only``, not the
+    spike row — of the three kinds that typed the fifteen, whose
+    ``commands`` list the word ``git-commit`` (a ``*`` does not count) and
+    whose ``read_deny``, joined as read-walls joins it, names no product
+    class."""
+    row = ctx.row  # PolicyInvalid leaves: the reading rule's crash
+    if row.get("tool_only") or row.get("spike"):
+        return False
+    plugin = _plugin()
+    if plugin is None:
+        return False
+    name = str(row.name)
+    prefix = f"{getattr(plugin, 'PLUGIN_NAME')}:"
+    if not name.startswith(prefix) or name[len(prefix):] not in _ELIGIBLE_KINDS:
+        return False
+    if "git-commit" not in (row.get("commands") or ()):
+        return False
+    product = _product_classes(ctx.project)
+    if product is None:
+        return False
+    from .read_walls import deny_list
+
+    denied = deny_list(ctx, row)
+    return not any(klass in product for klass in denied)
+
+
+def _wave_worktree(project, path: str) -> str | None:
+    """W: ``<the project's resolved root>/.worktrees/<id>``, the folder's
+    name as stored, found by place with the root-anchored reader — story
+    worktrees alone; a folder that only a ``.git`` pointer or a branch makes
+    a worktree is none."""
+    from .. import project as _project
+
+    found = _project.containing_worktree(path, root=os.path.realpath(project.root))
+    if found is None or found.kind != "story":
+        return None
+    return str(found.path)
+
+
+def _wave_believed(ctx, project, word: str, worktree: str) -> bool:
+    """(T1) W is believed only where the permit's own finder believes it:
+    :func:`_worktree_holding`, asked for the same word of the call, answers
+    that same folder — the worktree's own ``.git`` entry is the one of its
+    place (ORCH-750), read once by the landed reader and never spelled a
+    second time here. Where the finder does not believe the worktree, every
+    new form answers what the base answers."""
+    holding = _worktree_holding(ctx, project, word)
+    return holding is not None and str(holding) == os.path.realpath(worktree)
+
+
+def _bare_word(raw: str) -> bool:
+    """Whether one raw token is a bare word: no quote character — the lexer
+    guarantees the rest."""
+    return "'" not in raw and '"' not in raw
+
+
+def _absolute_parts(operand: str) -> list[str] | None:
+    """The parts of an absolute operand below its leading ``/``, one trailing
+    slash read away — ``None`` for a part ``..``, a part ``.`` or an empty
+    part but that one."""
+    body = operand.split("/")
+    if not operand.startswith("/") or body[0] != "":
+        return None
+    body = body[1:]
+    if body and body[-1] == "":
+        body = body[:-1]
+    if any(part in ("", ".", "..") for part in body):
+        return None
+    return body
+
+
+def _filter_head(call: Call) -> bool:
+    """F: directly after a pipe, ``head`` with the base's filter options and
+    no operand."""
+    if call.program != "head":
+        return False
+    split = _words(call.args, READ["head"])
+    return split is not None and not split[0]
+
+
+def _read_targets(segment) -> frozenset:
+    """The read walls' own reading of the segment (5.4 S1), absolute: the
+    permit takes only operands the reader names."""
+    from ..hooks import reads
+
+    return frozenset(
+        os.path.abspath(target) for target in reads.read_targets(segment)
+    )
+
+
+def _look_call(ctx, call: Call, segment, worktrees: set) -> bool:
+    """C3, the look call: bare ``ls`` or ``cat``, no ``-`` word, bare
+    absolute operands that lie in ONE story worktree typed and resolved, no
+    ``.factory`` of the worktree in the resolved form, no regular file of
+    more than one link, and every operand among the paths the read walls'
+    own reader names — so read-walls and secrets have judged what the permit
+    takes. The null-device token may be its last token; a dup may not."""
+    if call.program not in _WAVE_LOOK or call.dup:
+        return False
+    if any(word.startswith("-") for word in call.args) or not call.args:
+        return False
+    if not (_judges(ctx, "read-walls") and _judges(ctx, "secrets")):
+        return False  # the walls judge what the permit takes, at full strength
+    if any(not _bare_word(raw) for raw in call.raw[1:]):
+        return False
+    for operand in call.args:
+        if _absolute_parts(operand) is None:
+            return False
+        typed = os.path.abspath(operand)
+        resolved = os.path.realpath(operand)
+        worktree = _wave_worktree(ctx.project, typed)
+        if worktree is None:
+            return False
+        if not (_inside(Path(worktree), Path(typed))
+                and _inside(Path(worktree), Path(resolved))):
+            return False
+        if not _wave_believed(ctx, ctx.project, operand, worktree):
+            return False  # (T1) believed only where the own-pointer finder
+            # answers the same folder — asked, never copied
+        below = Path(os.path.relpath(resolved, worktree)).parts
+        if any(part == ".factory" for part in below):
+            return False
+        try:
+            status = os.stat(resolved)
+        except OSError:
+            pass  # a file that does not stand is judged by its place
+        else:
+            import stat as _stat
+
+            if _stat.S_ISREG(status.st_mode) and status.st_nlink > 1:
+                return False
+        if typed not in _read_targets(segment):
+            return False
+        worktrees.add(worktree)
+    return True
+
+
+def _r1_call(ctx, call: Call, worktrees: set) -> bool:
+    """R1: ``git -C <W itself>`` and then exactly ``status --short``, or
+    ``log`` with only ``--oneline``, ``-<digits>`` and ``--format=%H`` and no
+    operand, or ``show --stat HEAD`` — a positive list of three shapes, no
+    revision but HEAD (row 69's second term). It reads neither the git table
+    nor the families: the shapes are its own."""
+    if call.program != "git" or call.dup or call.drop:
+        return False
+    args = call.args
+    if len(args) < 3 or args[0] != "-C" or not _bare_word(call.raw[2]):
+        return False
+    where = args[1]
+    if _absolute_parts(where) is None or where.endswith("/"):
+        return False  # R1's letter: no empty part at all — the one trailing
+        # slash is the look operand's allowance alone (C3)
+    worktree = _wave_worktree(ctx.project, where)
+    if worktree is None:
+        return False
+    # -C names W itself: no folder below it, never a link; the realpath half
+    # guards a slot that links to another story's real worktree, inside the
+    # project — the finder's ask below refuses only a place resolved outside
+    # the project's own root, never that one
+    if os.path.abspath(where) != worktree or os.path.realpath(where) != worktree:
+        return False
+    if not _wave_believed(ctx, ctx.project, where, worktree):
+        return False  # (T1) believed only where the own-pointer finder
+        # answers the same folder — asked, never copied
+    worktrees.add(worktree)
+    words = tuple(args[2:])
+    if words == ("status", "--short"):
+        return True
+    if words and words[0] == "log":
+        return all(
+            re.fullmatch(r"-\d+", word) or word in ("--oneline", "--format=%H")
+            for word in words[1:]
+        )
+    return words == ("show", "--stat", "HEAD")
+
+
+def _tool_read_text(ctx, calls: tuple[Call, ...]) -> list[str] | None:
+    """C4: the whole text one pipeline — bare ``vsdd``, ``-C``, one bare word
+    whose realpath equals the hook's project's resolved root, ``config``,
+    ``--json``, an optional ``2>&1`` as its last token — then F calls; no
+    ``;``, no ``&&``, no other subcommand, no path to the tool. A call of one
+    is the base's plain form's."""
+    if len(calls) < 2 or calls[0].program != "vsdd" or calls[0].drop:
+        return None
+    if any(call.joiner == ";" for call in calls):
+        return None
+    first = calls[0]
+    args = first.args
+    if len(args) != 4 or args[0] != "-C" or args[2] != "config" or args[3] != "--json":
+        return None
+    if not _bare_word(first.raw[2]):
+        return None
+    try:
+        if os.path.realpath(args[1]) != os.path.realpath(ctx.project.root):
+            return None
+    except OSError:
+        return None
+    for call in calls[1:]:
+        if call.joiner != "|" or call.program != "head" or call.dup or call.drop:
+            return None
+        split = _words(call.args, READ["head"])
+        if split is None or split[0]:
+            return None
+    return ["vsdd-read"]
+
+
+def _new_forms(ctx, scope: str, rows: list[str], command,
+               calls: tuple[Call, ...]) -> list[str] | None:
+    """The new reads of a builder's row: the permit's ids when every
+    condition (n1) to (n7) of the ruling holds, else ``None`` — the base's
+    answer stands."""
+    if SCOPES.index(scope) < _EXTENDED or not _wave_caller(ctx):
+        return None                                   # (n1) G-WHO
+    # (n2) G-CD, no call of the text a `cd`, is enforced by the positive list
+    # below: a cd call is no look, filter or R1 call, so a text that holds one
+    # answers none here whatever the caller (the round's confirm measured the
+    # branch's removal answer-blind)
+    tool_read = _tool_read_text(ctx, calls)
+    if tool_read is not None:
+        return tool_read                              # C4: the whole text
+    worktrees: set = set()
+    ids: list[str] = []
+    for position, call in enumerate(calls):
+        segment = command.segments[position]
+        if segment.opaque or segment.assignments:
+            return None
+        if call.joiner == "|":                        # (n4) after a pipe
+            if call.dup or call.drop or not _filter_head(call):
+                return None
+            ids.append("filter")
+            continue
+        if _look_call(ctx, call, segment, worktrees):
+            # a look call is a call no base form approves — the base's forms
+            # come first, so the read form's own call is not one, and it
+            # carries no null-device token
+            if _approve_one(ctx, scope, rows, call, segment, calls, calls) is not None:
+                return None
+            ids.append("look")
+            continue
+        # (n5): the null-device token rides a look call alone — a dropped git
+        # call fails R1's own shape test below, so the token turns nothing else
+        if _r1_call(ctx, call, worktrees):
+            ids.append("git")
+            continue
+        return None
+    if len(worktrees) > 1:
+        return None                                   # (n7) one W a text
+    return [form for form in dict.fromkeys(ids)]

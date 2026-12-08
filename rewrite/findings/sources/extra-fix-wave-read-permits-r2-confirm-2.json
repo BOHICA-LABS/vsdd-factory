@@ -1,0 +1,12 @@
+[
+ {
+  "id": "fix-wave-read-permits-r2-C2-1",
+  "origin": "fix-wave-read-permits-r2, confirmation",
+  "severity": "minor",
+  "where": "next/tests/hooks/fix_wave_read_permits_breaks.json",
+  "problem": "Made stale by this pass's fix of fix-wave-read-permits-r2-C1-2. Four rows of the table of breaks still give this reason: '(the flip-cell re-aimed to the probe or forge world by the pass: the git-made world's worktree words answer what the base answers once the finder is asked, (P-A))'. The rows are fw-gread-log-open, fw-gread-revision, fw-r1-no-minus-c and fw-w-by-branch. Now that ::_git_made keeps .factory/ out of the seed commit, the finder believes the git-made world's worktree words again. Its 30 cells ruled allow pass (the confirmer's line: 8576 passed). Under fw-r1-no-minus-c, applied by hand in a clone of the mark, the git-made cells ow2[imp]@extended@git-made and ow3[imp]@extended@git-made fail, and that very row lists them (4 failed with op1/op2). So that row's reason contradicts its own tests. For the same now-untrue reason, fw-gread-log-open and fw-gread-revision lost their git-made cells n42[imp]/n47[imp] and n45[imp]/n46[dev] in r2-1. They are held only by gl1[imp]@extended and gr1[imp]@extended.",
+  "proposed_resolution": "In next/tests/hooks/fix_wave_read_permits_breaks.json, take that parenthesis out of the why of the four rows. Alternatively, say that the cells were re-aimed while the git-made world was inert, and that ::_git_made's .git/info/exclude now makes the finder believe that world again. Optionally list n42[imp]/n47[imp] beside gl1, and n45[imp]/n46[dev] beside gr1, after measuring each red on its row's break. Keep every row's old, new and id. Then run the table: python3 -B /Users/jmagady/dev2/vsdd-factory/rewrite/tools/run_breaks.py fix-wave-read-permits <worktree>/next/tests/hooks/fix_wave_read_permits_breaks.json --timeout 1800, every row held.",
+  "packages": ["H6"],
+  "on_slice_path": false
+ }
+]

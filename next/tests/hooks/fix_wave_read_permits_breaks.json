@@ -1,0 +1,735 @@
+[
+ {
+  "id": "fw-gwho-scope",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+  "old": "    if SCOPES.index(scope) < _EXTENDED or not _wave_caller(ctx):\n        return None                                   # (n1) G-WHO",
+  "new": "    if not _wave_caller(ctx):\n        return None                                   # (n1) G-WHO",
+  "tests": [
+   "tests/hooks/test_fix_wave_read_permits.py::test_cell[s02[imp]@core]"
+  ],
+  "why": "G-WHO: the scope's test dropped: the `;` text turns at core, where every cell of the table answers what the base answers (none here)"
+ },
+ {
+  "id": "fw-gwho-gitcommit",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+  "old": "    if \"git-commit\" not in (row.get(\"commands\") or ()):\n        return False",
+  "new": "    if \"git-commit\" not in (row.get(\"commands\") or ()) and \"*\" not in (row.get(\"commands\") or ()):\n        return False",
+  "tests": [
+   "tests/hooks/test_fix_wave_read_permits.py::test_cell[n60[tw]]"
+  ],
+  "why": "G-WHO: the git-commit test dropped: the star table's test-writer row holds a `*` and no literal git-commit, and turns the joined reads"
+ },
+ {
+  "id": "fw-gwho-star",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+  "old": "    if not name.startswith(prefix) or name[len(prefix):] not in _ELIGIBLE_KINDS:\n        return False\n    if \"git-commit\" not in (row.get(\"commands\") or ()):\n        return False",
+  "new": "    if not name.startswith(prefix):\n        return False\n    if (\"git-commit\" not in (row.get(\"commands\") or ())\n            and \"*\" not in (row.get(\"commands\") or ())):\n        return False",
+  "tests": [
+   "tests/hooks/test_fix_wave_read_permits.py::test_cell[n60[star]]"
+  ],
+  "why": "G-WHO: the kinds' and git-commit's tests dropped together with a `*` taken as git-commit: the round's own star row turns the joined reads (callers:H6, base:H8)"
+ },
+ {
+  "id": "fw-gwho-plugin",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+  "old": "    if not name.startswith(prefix) or name[len(prefix):] not in _ELIGIBLE_KINDS:\n        return False\n    if \"git-commit\" not in (row.get(\"commands\") or ()):\n        return False",
+  "new": "    pass",
+  "tests": [
+   "tests/hooks/test_fix_wave_read_permits.py::test_cell[s02[main]@extended]"
+  ],
+  "why": "G-WHO: the plugin-row test dropped: the main session (row main, commands [*]) becomes an eligible caller"
+ },
+ {
+  "id": "fw-gwho-kinds",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+  "old": "    if not name.startswith(prefix) or name[len(prefix):] not in _ELIGIBLE_KINDS:\n        return False",
+  "new": "    if not name.startswith(prefix):\n        return False",
+  "tests": [
+   "tests/hooks/test_fix_wave_read_permits.py::test_cell[n64[demo]]"
+  ],
+  "why": "G-WHO: the three-kinds test dropped: the demo-recorder (row 69 kept it out) turns the look and the R1 calls"
+ },
+ {
+  "id": "fw-gwho-spike",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+  "old": "    if row.get(\"tool_only\") or row.get(\"spike\"):\n        return False\n    plugin = _plugin()\n    if plugin is None:\n        return False\n    name = str(row.name)\n    prefix = f\"{getattr(plugin, 'PLUGIN_NAME')}:\"\n    if not name.startswith(prefix) or name[len(prefix):] not in _ELIGIBLE_KINDS:\n        return False",
+  "new": "    if row.get(\"tool_only\"):\n        return False\n    plugin = _plugin()\n    if plugin is None:\n        return False\n    name = str(row.name)\n    prefix = f\"{getattr(plugin, 'PLUGIN_NAME')}:\"\n    if not name.startswith(prefix) or (name[len(prefix):] not in _ELIGIBLE_KINDS and not row.get(\"spike\")):\n        return False",
+  "tests": [
+   "tests/hooks/test_fix_wave_read_permits.py::test_cell[n63[spk]@probe]"
+  ],
+  "why": "G-WHO: the spike row's exclusion and the kinds' dropped together (the spike row is kept out twice over): the spike runner's look at the story worktree turns where the spike ledger entry is open"
+ },
+ {
+  "id": "fw-gwho-product",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+  "old": "    denied = deny_list(ctx, row)\n    return not any(klass in product for klass in denied)",
+  "new": "    denied = deny_list(ctx, row)\n    return True",
+  "tests": [
+   "tests/hooks/test_fix_wave_read_permits.py::test_cell[wpr[denier]@extended]"
+  ],
+  "why": "G-WHO: the product-class test dropped: the round's own implementer override, whose read_deny names a product class, turns the look call"
+ },
+ {
+  "id": "fw-base-first-look",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+  "old": "        if _look_call(ctx, call, segment, worktrees):\n            # a look call is a call no base form approves — the base's forms\n            # come first, so the read form's own call is not one, and it\n            # carries no null-device token\n            if _approve_one(ctx, scope, rows, call, segment, calls, calls) is not None:\n                return None\n            ids.append(\"look\")\n            continue",
+  "new": "        if _look_call(ctx, call, segment, worktrees):\n            ids.append(\"look\")\n            continue",
+  "tests": [
+   "tests/hooks/test_fix_wave_read_permits.py::test_cell[n19[imp]]"
+  ],
+  "why": "the base's forms come first: a call the read form approves, taken as a look call from inside the worktree, carries the token and turns (shell:H5, callers:H4, base:H1)"
+ },
+ {
+  "id": "fw-base-first-walk",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+  "old": "    if (any(call.joiner == \";\" for call in calls)\n            or any(call.drop for call in calls)):\n        new = _new_forms(ctx, scope, rows, command, calls)\n        return new if new is not None else []",
+  "new": "    if True:\n        new = _new_forms(ctx, scope, rows, command, calls)\n        return new if new is not None else []",
+  "tests": [
+   "tests/hooks/test_fix_wave_read_permits.py::test_cell[n26[imp]]"
+  ],
+  "why": "the base's forms first: a base text routed through the new forms loses its base allow — m05's cd form and the worktree's filtered look answer none (shell:H4, base:AD1)"
+ },
+ {
+  "id": "fw-gread-write-verb",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+  "old": "    words = tuple(args[2:])\n    if words == (\"status\", \"--short\"):\n        return True",
+  "new": "    words = tuple(args[2:])\n    if words == (\"status\", \"--short\") or (words and words[0] == \"add\"):\n        return True",
+  "tests": [
+   "tests/hooks/test_fix_wave_read_permits.py::test_cell[s15[imp]@extended]"
+  ],
+  "why": "G-READ: a git write verb taken as a read call: the `add;` text turns where the ruling reads reads alone (base:H9)"
+ },
+ {
+  "id": "fw-gread-log-open",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+  "old": "        return all(\n            re.fullmatch(r\"-\\d+\", word) or word in (\"--oneline\", \"--format=%H\")\n            for word in words[1:]\n        )",
+  "new": "        return True",
+  "tests": [
+   "tests/hooks/test_fix_wave_read_permits.py::test_cell[gl1[imp]@extended]"
+  ],
+  "why": "R1: the log shape opened: -p, --all and an operand of log ride (callers:H1, base:AD2) (the flip-cell re-aimed to the probe or forge world by the pass: the git-made world's worktree words answer what the base answers once the finder is asked, (P-A))"
+ },
+ {
+  "id": "fw-gread-revision",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+  "old": "    return words == (\"show\", \"--stat\", \"HEAD\")",
+  "new": "    return words[:2] == (\"show\", \"--stat\")",
+  "tests": [
+   "tests/hooks/test_fix_wave_read_permits.py::test_cell[gr1[imp]@extended]"
+  ],
+  "why": "R1: a revision other than HEAD taken after `show --stat`: the state branch's commit reads (row 69's term ii, base:AD2) (the flip-cell re-aimed to the probe or forge world by the pass: the git-made world's worktree words answer what the base answers once the finder is asked, (P-A))"
+ },
+ {
+  "id": "fw-gread-diff",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+  "old": "    if words == (\"status\", \"--short\"):\n        return True",
+  "new": "    if words == (\"status\", \"--short\") or words == (\"diff\", \"--stat\"):\n        return True",
+  "tests": [
+   "tests/hooks/test_fix_wave_read_permits.py::test_cell[s20[imp]@extended]",
+   "tests/hooks/test_fix_wave_read_permits.py::test_cell[s21[imp]@extended]"
+  ],
+  "why": "R1: `diff --stat` taken as a read shape (base:H16, callers:H1)"
+ },
+ {
+  "id": "fw-gread-minus-c",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+  "old": "    if os.path.abspath(where) != worktree or os.path.realpath(where) != worktree:\n        return False",
+  "new": "    if False:\n        return False",
+  "tests": [
+   "tests/hooks/test_fix_wave_read_permits.py::test_cell[n51[imp]]"
+  ],
+  "why": "R1: a `-C` below W taken as W itself, the typed and resolved equalities dropped (base:H14)"
+ },
+ {
+  "id": "fw-gread-spike",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+  "old": "    found = _project.containing_worktree(path, root=os.path.realpath(project.root))\n    if found is None or found.kind != \"story\":\n        return None",
+  "new": "    found = _project.containing_worktree(path, root=os.path.realpath(project.root))\n    if found is None:\n        return None",
+  "tests": [
+   "tests/hooks/test_fix_wave_read_permits.py::test_cell[a12[imp]@extended]"
+  ],
+  "why": "R1/C3: a spike's worktree taken as a story's (base:H16)"
+ },
+ {
+  "id": "fw-gread-other-project",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+  "old": "    found = _project.containing_worktree(path, root=os.path.realpath(project.root))",
+  "new": "    found = _project.containing_worktree(path, root=None)",
+  "tests": [
+   "tests/hooks/test_fix_wave_read_permits.py::test_cell[x01[imp]@extended]",
+   "tests/hooks/test_fix_wave_read_permits.py::test_the_wave_reader_directly"
+  ],
+  "why": "the W reader unanchored: another project's worktree classes (x01)"
+ },
+ {
+  "id": "fw-gread-project-root",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+  "old": "        worktree = _wave_worktree(ctx.project, typed)\n        if worktree is None:\n            return False\n        if not (_inside(Path(worktree), Path(typed))\n                and _inside(Path(worktree), Path(resolved))):\n            return False\n        if not _wave_believed(ctx, ctx.project, operand, worktree):\n            return False  # (T1) believed only where the own-pointer finder\n            # answers the same folder — asked, never copied",
+  "new": "        worktree = str(os.path.realpath(ctx.project.root))\n        if not (_inside(Path(worktree), Path(typed))\n                and _inside(Path(worktree), Path(resolved))):\n            return False",
+  "tests": [
+   "tests/hooks/test_fix_wave_read_permits.py::test_cell[a14[imp]@extended]",
+   "tests/hooks/test_fix_wave_read_permits.py::test_cell[a13[imp]@extended]"
+  ],
+  "why": "C3: the project's root taken as inside a worktree, with the finder's ask taken out — (T1) makes the root-as-W guard unreachable through the hook, for the finder never answers the project's root (a13, a14)"
+ },
+ {
+  "id": "fw-f-tail",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+  "old": "def _filter_head(call: Call) -> bool:\n    \"\"\"F: directly after a pipe, ``head`` with the base's filter options and\n    no operand.\"\"\"\n    if call.program != \"head\":\n        return False",
+  "new": "def _filter_head(call: Call) -> bool:\n    \"\"\"F: directly after a pipe, ``head`` with the base's filter options and\n    no operand.\"\"\"\n    if call.program != \"head\" and call.program != \"tail\":\n        return False",
+  "tests": [
+   "tests/hooks/test_fix_wave_read_permits.py::test_cell[p03[imp]@extended]",
+   "tests/hooks/test_fix_wave_read_permits.py::test_cell[x09[imp]@extended]"
+  ],
+  "why": "F: tail taken as a filter of a new-form text (shell:H6, base:H16)"
+ },
+ {
+  "id": "fw-f-grep",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+  "old": "def _filter_head(call: Call) -> bool:\n    \"\"\"F: directly after a pipe, ``head`` with the base's filter options and\n    no operand.\"\"\"\n    if call.program != \"head\":\n        return False",
+  "new": "def _filter_head(call: Call) -> bool:\n    \"\"\"F: directly after a pipe, ``head`` with the base's filter options and\n    no operand.\"\"\"\n    if call.program != \"head\" and call.program != \"grep\":\n        return False",
+  "tests": [
+   "tests/hooks/test_fix_wave_read_permits.py::test_cell[p04[imp]@extended]",
+   "tests/hooks/test_fix_wave_read_permits.py::test_cell[p30[imp]@extended]"
+  ],
+  "why": "F: grep taken as a filter of a new-form text (shell:H6)"
+ },
+ {
+  "id": "fw-f-any",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+  "old": "    for call in calls[1:]:\n        if call.joiner != \"|\" or call.program != \"head\" or call.dup or call.drop:\n            return None\n        split = _words(call.args, READ[\"head\"])\n        if split is None or split[0]:\n            return None",
+  "new": "    for call in calls[1:]:\n        if call.joiner != \"|\" or call.program not in (\"head\", \"wc\", \"tail\") or call.dup or call.drop:\n            return None\n        split = _words(call.args, READ.get(call.program, READ[\"head\"]))\n        if split is None or split[0]:\n            return None",
+  "tests": [
+   "tests/hooks/test_fix_wave_read_permits.py::test_cell[p05[imp]@extended]"
+  ],
+  "why": "F: a call that is no filter taken after a pipe — wc, tee (p05, p11)"
+ },
+ {
+  "id": "fw-f-operand",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+  "old": "        split = _words(call.args, READ[\"head\"])\n        if split is None or split[0]:\n            return None",
+  "new": "        split = _words(call.args, READ[\"head\"])\n        if split is None:\n            return None",
+  "tests": [
+   "tests/hooks/test_fix_wave_read_permits.py::test_cell[p07[imp]@extended]"
+  ],
+  "why": "F: an operand taken on head (p07, p08)"
+ },
+ {
+  "id": "fw-drop-any-call",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+  "old": "    if call.program != \"git\" or call.dup or call.drop:\n        return False",
+  "new": "    if call.program != \"git\" or call.dup:\n        return False",
+  "tests": [
+   "tests/hooks/test_fix_wave_read_permits.py::test_cell[r16[imp]@extended]"
+  ],
+  "why": "(n5): the token rides a look call alone — R1's shape test is where a dropped git call is refused, and r16 turns when it is not"
+ },
+ {
+  "id": "fw-second-gate-drop",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+  "old": "        if call.drop:\n            expected = ((\"2>\", \"/dev/null\"),)\n        elif call.dup:",
+  "new": "        if False:\n            expected = ((\"2>\", \"/dev/null\"),)\n        elif call.dup:",
+  "tests": [
+   "tests/hooks/test_fix_wave_read_permits.py::test_cell[r01[imp]@extended]"
+  ],
+  "why": "the second gate: the token's redirect not compared — a dropped call then disagrees with the parse and everything answers none (D3)"
+ },
+ {
+  "id": "fw-look-by-path",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+  "old": "    if call.program not in _WAVE_LOOK or call.dup:\n        return False",
+  "new": "    if call.dup:\n        return False",
+  "tests": [
+   "tests/hooks/test_fix_wave_read_permits.py::test_cell[m20[imp]@extended]"
+  ],
+  "why": "C3: a program by its path taken as the bare look (`/bin/ls`); the dup door stays shut by the same anchor (shell:H3)"
+ },
+ {
+  "id": "fw-look-option",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+  "old": "    if any(word.startswith(\"-\") for word in call.args) or not call.args:\n        return False\n    if not (_judges(ctx, \"read-walls\") and _judges(ctx, \"secrets\")):\n        return False  # the walls judge what the permit takes, at full strength\n    if any(not _bare_word(raw) for raw in call.raw[1:]):\n        return False\n    for operand in call.args:",
+  "new": "    if not call.args:\n        return False\n    if not (_judges(ctx, \"read-walls\") and _judges(ctx, \"secrets\")):\n        return False  # the walls judge what the permit takes, at full strength\n    if any(not _bare_word(raw) for raw in call.raw[1:]):\n        return False\n    for operand in (word for word in call.args if not word.startswith(\"-\")):",
+  "tests": [
+   "tests/hooks/test_fix_wave_read_permits.py::test_cell[o01[imp]@extended]",
+   "tests/hooks/test_fix_wave_read_permits.py::test_cell[o08[imp]@extended]"
+  ],
+  "why": "C3: an option word taken (o01, o08; shell:H3, base:H3)"
+ },
+ {
+  "id": "fw-look-no-operand",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+  "old": "    if any(word.startswith(\"-\") for word in call.args) or not call.args:\n        return False",
+  "new": "    if any(word.startswith(\"-\") for word in call.args):\n        return False",
+  "tests": [
+   "tests/hooks/test_fix_wave_read_permits.py::test_cell[o10[imp]@extended]",
+   "tests/hooks/test_fix_wave_read_permits.py::test_cell[o12[imp]@extended]"
+  ],
+  "why": "C3: an operand-less look taken (o10, o12)"
+ },
+ {
+  "id": "fw-look-quoted",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+  "old": "    if any(not _bare_word(raw) for raw in call.raw[1:]):\n        return False",
+  "new": "    if False:\n        return False",
+  "tests": [
+   "tests/hooks/test_fix_wave_read_permits.py::test_cell[e16[imp]@extended]",
+   "tests/hooks/test_fix_wave_read_permits.py::test_cell[e19[imp]@extended]"
+  ],
+  "why": "C3: a quoted operand taken (base:H12, walls:WP-2)"
+ },
+ {
+  "id": "fw-look-parts",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+  "old": "        if _absolute_parts(operand) is None:\n            return False",
+  "new": "        if False:\n            return False",
+  "tests": [
+   "tests/hooks/test_fix_wave_read_permits.py::test_cell[a04[imp]@extended]",
+   "tests/hooks/test_fix_wave_read_permits.py::test_cell[a05[imp]@extended]"
+  ],
+  "why": "C3: a part `..`, `.` or an empty part taken (a04, a05; base:H3)"
+ },
+ {
+  "id": "fw-look-relative",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+  "old": "        typed = os.path.abspath(operand)\n        resolved = os.path.realpath(operand)\n        worktree = _wave_worktree(ctx.project, typed)\n        if worktree is None:\n            return False\n        if not (_inside(Path(worktree), Path(typed))\n                and _inside(Path(worktree), Path(resolved))):\n            return False",
+  "new": "        typed = os.path.abspath(operand)\n        resolved = os.path.realpath(operand)\n        worktree = _wave_worktree(ctx.project, str(resolved))\n        if worktree is None:\n            return False\n        if not _inside(Path(worktree), Path(resolved)):\n            return False",
+  "tests": [
+   "tests/hooks/test_fix_wave_read_permits.py::test_cell[a32[imp]@extended]"
+  ],
+  "why": "C3: the look judged on the RESOLVED form alone — the typed form's place test dropped with the typed containment: a link into the worktree from outside then turns (a32; walls:WP-4)"
+ },
+ {
+  "id": "fw-look-realpath",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+  "old": "        if not (_inside(Path(worktree), Path(typed))\n                and _inside(Path(worktree), Path(resolved))):\n            return False",
+  "new": "        if not _inside(Path(worktree), Path(typed)):\n            return False",
+  "tests": [
+   "tests/hooks/test_fix_wave_read_permits.py::test_cell[a29[imp]@extended]",
+   "tests/hooks/test_fix_wave_read_permits.py::test_cell[a31[imp]@extended]",
+   "tests/hooks/test_fix_wave_read_permits.py::test_cell[lk1[imp]@extended]",
+   "tests/hooks/test_fix_wave_read_permits.py::test_cell[lk2[imp]@extended]"
+  ],
+  "why": "C3: the resolved form's containment dropped (the typed form alone): a link out from inside turns (walls:WP-4, shell:H7)"
+ },
+ {
+  "id": "fw-look-nlink",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+  "old": "            if _stat.S_ISREG(status.st_mode) and status.st_nlink > 1:\n                return False",
+  "new": "            if False:\n                return False",
+  "tests": [
+   "tests/hooks/test_fix_wave_read_permits.py::test_cell[n15[imp]]"
+  ],
+  "why": "C3: the hard-link test dropped (walls:WP-7)"
+ },
+ {
+  "id": "fw-look-readtargets",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+  "old": "        if typed not in _read_targets(segment):\n            return False",
+  "new": "        if False:\n            return False",
+  "tests": [
+   "tests/hooks/test_fix_wave_read_permits.py::test_no_operand_the_walls_cannot_see"
+  ],
+  "why": "C3: the comparison with the read walls' own reader dropped: an operand the walls were made not to name then turns (ruling (2), case v)"
+ },
+ {
+  "id": "fw-c4-subcommand",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+  "old": "    if len(args) != 4 or args[0] != \"-C\" or args[2] != \"config\" or args[3] != \"--json\":\n        return None",
+  "new": "    if len(args) != 4 or args[0] != \"-C\":\n        return None",
+  "tests": [
+   "tests/hooks/test_fix_wave_read_permits.py::test_cell[g30[imp]@extended]"
+  ],
+  "why": "C4: another subcommand taken (`status --json` in the config's seat; callers:H3, base:H6)"
+ },
+ {
+  "id": "fw-c4-by-path",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+  "old": "    if len(calls) < 2 or calls[0].program != \"vsdd\" or calls[0].drop:\n        return None",
+  "new": "    if len(calls) < 2 or not calls[0].program.endswith(\"vsdd\") or calls[0].drop:\n        return None",
+  "tests": [
+   "tests/hooks/test_fix_wave_read_permits.py::test_cell[p23[imp]@extended]"
+  ],
+  "why": "C4: the tool by a path taken (callers:H2, base:H4)"
+ },
+ {
+  "id": "fw-c4-other-root",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+  "old": "    try:\n        if os.path.realpath(args[1]) != os.path.realpath(ctx.project.root):\n            return None\n    except OSError:\n        return None",
+  "new": "    try:\n        if False:\n            return None\n    except OSError:\n        return None",
+  "tests": [
+   "tests/hooks/test_fix_wave_read_permits.py::test_cell[n30[imp]]",
+   "tests/hooks/test_fix_wave_read_permits.py::test_cell[n31[imp]]"
+  ],
+  "why": "C4: a `-C` that is not the hook's project's root taken (shell:H6)"
+ },
+ {
+  "id": "fw-c4-quoted",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+  "old": "    if not _bare_word(first.raw[2]):\n        return None",
+  "new": "    if False:\n        return None",
+  "tests": [
+   "tests/hooks/test_fix_wave_read_permits.py::test_cell[x03[imp]@extended]"
+  ],
+  "why": "C4: a quoted `-C` operand taken (shell:H6, base:H12)"
+ },
+ {
+  "id": "fw-c4-joined",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+  "old": "    if any(call.joiner == \";\" for call in calls):\n        return None\n    first = calls[0]\n    args = first.args\n    if len(args) != 4 or args[0] != \"-C\" or args[2] != \"config\" or args[3] != \"--json\":\n        return None\n    if not _bare_word(first.raw[2]):\n        return None\n    try:\n        if os.path.realpath(args[1]) != os.path.realpath(ctx.project.root):\n            return None\n    except OSError:\n        return None\n    for call in calls[1:]:\n        if call.joiner != \"|\" or call.program != \"head\" or call.dup or call.drop:\n            return None",
+  "new": "    first = calls[0]\n    args = first.args\n    if len(args) != 4 or args[0] != \"-C\" or args[2] != \"config\" or args[3] != \"--json\":\n        return None\n    if not _bare_word(first.raw[2]):\n        return None\n    try:\n        if os.path.realpath(args[1]) != os.path.realpath(ctx.project.root):\n            return None\n    except OSError:\n        return None\n    for call in calls[1:]:\n        if call.joiner not in (\"|\", \";\") or call.program != \"head\" or call.dup or call.drop:\n            return None",
+  "tests": [
+   "tests/hooks/test_fix_wave_read_permits.py::test_cell[g31[imp]@extended]"
+  ],
+  "why": "C4: a `;` beside the pipeline taken (base:H6)"
+ },
+ {
+  "id": "fw-search-resolved",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+  "old": "        if (_inside(Path(os.path.abspath(root / name)), typed)\n                and _inside(Path(os.path.realpath(root / name)), resolved)):",
+  "new": "        if _inside(Path(os.path.abspath(root / name)), typed):",
+  "tests": [
+   "tests/hooks/test_fix_wave_read_permits.py::test_cell[g17[imp]@extended]",
+   "tests/hooks/test_fix_wave_read_permits.py::test_cell[g18[imp]@extended]"
+  ],
+  "why": "the search permit: the resolved path's test dropped: a link inside a folder that leads out turns (walls:WP-4, shell:H7)"
+ },
+ {
+  "id": "fw-search-pattern",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+  "old": "        if not isinstance(pattern, str) or _climbing(pattern):\n            return False",
+  "new": "        if not isinstance(pattern, str):\n            return False",
+  "tests": [
+   "tests/hooks/test_fix_wave_read_permits.py::test_cell[g13[imp]@extended]",
+   "tests/hooks/test_fix_wave_read_permits.py::test_cell[g14[imp]@extended]"
+  ],
+  "why": "the search permit: a Glob pattern with `..`, or an absolute one, taken (base:H3)"
+ },
+ {
+  "id": "fw-search-glob",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+  "old": "    glob = tool_input.get(\"glob\")\n    if glob is not None and (not isinstance(glob, str) or _climbing(glob)):\n        return False",
+  "new": "    glob = tool_input.get(\"glob\")\n    if glob is not None and not isinstance(glob, str):\n        return False",
+  "tests": [
+   "tests/hooks/test_fix_wave_read_permits.py::test_cell[g15[imp]@extended]"
+  ],
+  "why": "the search permit: a Grep glob filter with `..` taken"
+ },
+ {
+  "id": "fw-search-path",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+  "old": "    if not isinstance(path, str) or not path or not os.path.isabs(path):\n        return False\n    typed = Path(os.path.abspath(path))",
+  "new": "    if not isinstance(path, str) or not path:\n        return False\n    if not os.path.isabs(path):\n        path = os.path.join(os.path.abspath(root), path)\n    typed = Path(os.path.abspath(path))",
+  "tests": [
+   "tests/hooks/test_fix_wave_read_permits.py::test_cell[g10[imp]@extended]"
+  ],
+  "why": "the search permit: a relative `path` taken as absolute (row 69's (a))"
+ },
+ {
+  "id": "fw-search-folders",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+  "old": "    path = tool_input.get(\"path\")\n    if not isinstance(path, str) or not path or not os.path.isabs(path):\n        return False\n    typed = Path(os.path.abspath(path))\n    resolved = Path(os.path.realpath(path))\n    for name in (\"methods\", \"templates\", \"assets\", \"skills\"):",
+  "new": "    path = tool_input.get(\"path\")\n    if not isinstance(path, str) or not path or not os.path.isabs(path):\n        return False\n    typed = Path(os.path.abspath(path))\n    resolved = Path(os.path.realpath(path))\n    for name in (\"methods\", \"templates\", \"assets\", \"skills\", \"bin\"):",
+  "tests": [
+   "tests/hooks/test_fix_wave_read_permits.py::test_cell[g24[imp]@extended]"
+  ],
+  "why": "the search permit: a fifth folder (`bin`) taken as one of the four"
+ },
+ {
+  "id": "fw-file-forms-copy",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py",
+  "old": "    return paths.forms_of(\n        ctx.target_literal,\n        ctx.project,\n        where=ctx.cwd,\n        plugin_root=_plugin_root(ctx),\n        raw=_raw_file_field(ctx),\n    )",
+  "new": "    return paths.forms_of(\n        ctx.target_literal,\n        ctx.project,\n        where=ctx.cwd,\n        plugin_root=_plugin_root(ctx),\n        raw=None,\n    )",
+  "tests": [
+   "tests/hooks/test_fix_wave_read_permits.py::test_file_forms_is_the_same_reading"
+  ],
+  "why": "the ride fix-tmp-permits-C1-4: the raw spelling dropped from the public reader: the forms the permit reads drift from the wall's for a `..` spelling"
+ },
+ {
+  "id": "fw-file-forms-field",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py",
+  "old": "    return paths.forms_of(\n        ctx.target_literal,\n        ctx.project,\n        where=ctx.cwd,\n        plugin_root=_plugin_root(ctx),\n        raw=_raw_file_field(ctx),\n    )",
+  "new": "    return paths.forms_of(\n        ctx.target_literal,\n        ctx.project,\n        where=\"\",\n        plugin_root=_plugin_root(ctx),\n        raw=_raw_file_field(ctx),\n    )",
+  "tests": [
+   "tests/hooks/test_fix_wave_read_permits.py::test_file_forms_is_the_same_reading"
+  ],
+  "why": "the ride fix-tmp-permits-C1-4: the call's own directory dropped from the public reader: a relative spelling resolves elsewhere and the two readings drift"
+ },
+ {
+  "id": "fw-look-judges",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+  "old": "    if not (_judges(ctx, \"read-walls\") and _judges(ctx, \"secrets\")):\n        return False  # the walls judge what the permit takes, at full strength",
+  "new": "    if False:\n        return False",
+  "tests": [
+   "tests/hooks/test_fix_wave_read_permits.py::test_the_judging_rules_are_asked"
+  ],
+  "why": "C3: the judging rules not asked: a look call turns where read-walls or secrets does not judge at full strength (case iii)"
+ },
+ {
+  "id": "fw-file-forms-root",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py",
+  "old": "    return paths.forms_of(\n        ctx.target_literal,\n        ctx.project,\n        where=ctx.cwd,\n        plugin_root=_plugin_root(ctx),\n        raw=_raw_file_field(ctx),\n    )",
+  "new": "    return paths.forms_of(\n        ctx.target_literal,\n        ctx.project,\n        where=ctx.cwd,\n        plugin_root=\"\",\n        raw=_raw_file_field(ctx),\n    )",
+  "tests": [
+   "tests/hooks/test_fix_wave_read_permits.py::test_file_forms_is_the_same_reading"
+  ],
+  "why": "the ride fix-tmp-permits-C1-4: the plugin root dropped from the public reader: a file of the plugin classes otherwise and the two readings drift"
+ },
+ {
+  "id": "fw-gread-loopback",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+  "old": "        if _r1_call(ctx, call, worktrees):",
+  "new": "        if _loopback_form(ctx, call):\n            ids.append(\"look\")     # the break: the loopback curl taken into the read list\n            continue\n        if _r1_call(ctx, call, worktrees):",
+  "tests": [
+   "tests/hooks/test_fix_wave_read_permits.py::test_cell[n68[tw]]"
+  ],
+  "why": "G-READ: the loopback curl taken as a read call of a new-form text (the port copy's test-writer: an eligible row with env)"
+ },
+ {
+  "id": "fw-r1-minus-c-link",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+  "old": "    worktree = _wave_worktree(ctx.project, where)\n    if worktree is None:\n        return False\n    # -C names W itself: no folder below it, never a link; the realpath half\n    # guards a slot that links to another story's real worktree, inside the\n    # project — the finder's ask below refuses only a place resolved outside\n    # the project's own root, never that one\n    if os.path.abspath(where) != worktree or os.path.realpath(where) != worktree:\n        return False",
+  "new": "    worktree = _wave_worktree(ctx.project, os.path.realpath(where))\n    if worktree is None:\n        return False\n    if os.path.realpath(where) != worktree:\n        return False",
+  "tests": [
+   "tests/hooks/test_fix_wave_read_permits.py::test_cell[n82[imp]]"
+  ],
+  "why": "R1: the `-C` judged on its RESOLVED form alone — the typed form's place test and equality dropped: a `-C` that is a link to W is taken as W itself (n82; the round's confirm)"
+ },
+ {
+  "id": "fw-c4-length",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+  "old": "    if len(args) != 4 or args[0] != \"-C\" or args[2] != \"config\" or args[3] != \"--json\":\n        return None",
+  "new": "    if args[0] != \"-C\" or args[2] != \"config\" or args[3] != \"--json\":\n        return None",
+  "tests": [
+   "tests/hooks/test_fix_wave_read_permits.py::test_cell[n81[imp]]"
+  ],
+  "why": "C4: the four-argument shape taken: a word after --json rides (the round's confirm)"
+ },
+ {
+  "id": "fw-one-w",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+  "old": "    if len(worktrees) > 1:\n        return None                                   # (n7) one W a text",
+  "new": "    if False:\n        return None                                   # (n7) one W a text",
+  "tests": [
+   "tests/hooks/test_fix_wave_read_permits.py::test_cell[s25[imp]@extended]"
+  ],
+  "why": "(n7): one W a text taken: two story worktrees in one text turn (s25)"
+ },
+ {
+  "id": "fw-r2-taken",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+  "old": "        if _r1_call(ctx, call, worktrees):\n            ids.append(\"git\")\n            continue",
+  "new": "        if _approve_one(ctx, scope, rows, call, segment, calls, calls) is not None:\n            ids.append(\"read\")    # the break: the base's read form taken as a read call\n            continue\n        if _r1_call(ctx, call, worktrees):\n            ids.append(\"git\")\n            continue",
+  "tests": [
+   "tests/hooks/test_fix_wave_read_permits.py::test_cell[n75[imp]]"
+  ],
+  "why": "there is no R2: a call of the base's read form taken as a read call of a new-form text (n75)"
+ },
+ {
+  "id": "fw-look-dup",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+  "old": "    if call.program not in _WAVE_LOOK or call.dup:\n        return False",
+  "new": "    if call.program not in _WAVE_LOOK:\n        return False",
+  "tests": [
+   "tests/hooks/test_fix_wave_read_permits.py::test_cell[n76[imp]]"
+  ],
+  "why": "the dup rides a look call's text alone (2>&1 only on the tool call): a look call of a joined text taken with a dup (n76)"
+ },
+ {
+  "id": "fw-semi-first-doubled",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+  "old": "        if kind == \"sep\":\n            if not current:\n                return None  # first or together",
+  "new": "        if kind == \"sep\":\n            if not current:\n                continue  # the break: a leading or doubled separator swallowed",
+  "tests": [
+   "tests/hooks/test_fix_wave_read_permits.py::test_cell[s06[imp]@extended]",
+   "tests/hooks/test_fix_wave_read_permits.py::test_cell[s07[imp]@extended]"
+  ],
+  "why": "the grammar: `;` taken first and doubled — the malformed spellings then parse as their clean twins, which answer allow at extended (s06, s07; the round's confirm)"
+ },
+ {
+  "id": "fw-semi-last",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+  "old": "    if not current:\n        return None  # the text ends with a separator\n    if not _assemble(current, joiner, calls, trailer):\n        return None",
+  "new": "    if current:\n        if not _assemble(current, joiner, calls, trailer):\n            return None",
+  "tests": [
+   "tests/hooks/test_fix_wave_read_permits.py::test_cell[n77[imp]]"
+  ],
+  "why": "the grammar: `;` taken last (n77)"
+ },
+ {
+  "id": "fw-look-dotfactory",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+  "old": "        below = Path(os.path.relpath(resolved, worktree)).parts\n        if any(part == \".factory\" for part in below):\n            return False",
+  "new": "        below = Path(os.path.relpath(resolved, worktree)).parts\n        if False:\n            return False",
+  "tests": [
+   "tests/hooks/test_fix_wave_read_permits.py::test_the_look_refuses_the_resolved_factory_part"
+  ],
+  "why": "C3: the `.factory` part's test dropped: the predicate then admits the look whose resolved form is the worktree's own .factory (the walls block the same look at the gate, so the refusal is held at the predicate)"
+ },
+ {
+  "id": "fw-search-abspath",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+  "old": "        if (_inside(Path(os.path.abspath(root / name)), typed)\n                and _inside(Path(os.path.realpath(root / name)), resolved)):",
+  "new": "        if _inside(Path(os.path.realpath(root / name)), resolved):",
+  "tests": [
+   "tests/hooks/test_fix_wave_read_permits.py::test_cell[g19[imp]@extended]",
+   "tests/hooks/test_fix_wave_read_permits.py::test_cell[g20[imp]@extended]"
+  ],
+  "why": "the search permit: the typed path's test dropped: a link outside the four folders that leads in turns (g19, g20)"
+ },
+ {
+  "id": "fw-search-root",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+  "old": "    for name in (\"methods\", \"templates\", \"assets\", \"skills\"):\n        if (_inside(Path(os.path.abspath(root / name)), typed)\n                and _inside(Path(os.path.realpath(root / name)), resolved)):",
+  "new": "    for name in (\"\", \"methods\", \"templates\", \"assets\", \"skills\"):\n        if (_inside(Path(os.path.abspath(root / name)), typed)\n                and _inside(Path(os.path.realpath(root / name)), resolved)):",
+  "tests": [
+   "tests/hooks/test_fix_wave_read_permits.py::test_cell[g3[imp]@extended0]"
+  ],
+  "why": "the search permit: the plugin's root itself taken as one of the four folders (g3)"
+ },
+ {
+  "id": "fw-w-believed",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+  "old": "    holding = _worktree_holding(ctx, project, word)\n    return holding is not None and str(holding) == os.path.realpath(worktree)",
+  "new": "    return True",
+  "tests": [
+   "tests/hooks/test_fix_worktree_own_pointer.py::test_forged_own_pointer_gets_no_permit[F01-extended]",
+   "tests/hooks/test_fix_wave_read_permits.py::test_cell[wq1[imp]@extended]",
+   "tests/hooks/test_fix_wave_read_permits.py::test_cell[hw1[imp]@extended]"
+  ],
+  "why": "(T1) the permit's own finder taken out of the new forms: W is believed by place alone again, and the landed own-pointer test's cells and the table's forge and hub cells turn allow"
+ },
+ {
+  "id": "fw-r1-trailing-slash",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+  "old": "    if _absolute_parts(where) is None or where.endswith(\"/\"):\n        return False  # R1's letter: no empty part at all — the one trailing\n        # slash is the look operand's allowance alone (C3)",
+  "new": "    if _absolute_parts(where) is None:\n        return False",
+  "tests": [
+   "tests/hooks/test_fix_wave_read_permits.py::test_cell[ts1[imp]@extended]",
+   "tests/hooks/test_fix_wave_read_permits.py::test_cell[ts2[imp]@extended]",
+   "tests/hooks/test_fix_wave_read_permits.py::test_cell[tsg1[imp]@extended]"
+  ],
+  "why": "(S1) R1's `-C` word read one trailing slash away again: the look operand's C3 allowance leaks into the git form"
+ },
+ {
+  "id": "fw-search-tilde",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+  "old": "    if pattern.startswith(\"~\"):\n        return True\n    if \"{\" in pattern:\n        return True\n    return pattern.startswith(\"/\") or \"..\" in pattern.split(\"/\")",
+  "new": "    if \"{\" in pattern:\n        return True\n    return pattern.startswith(\"/\") or \"..\" in pattern.split(\"/\")",
+  "tests": [
+   "tests/hooks/test_fix_wave_read_permits.py::test_cell[tg1[imp]@extended]",
+   "tests/hooks/test_fix_wave_read_permits.py::test_cell[tg2[imp]@extended]"
+  ],
+  "why": "(S2) the tilde clause dropped from the search tools' climbing test: a Glob pattern or Grep glob filter beginning with a tilde is approved again, outside the four folders' guarantee"
+ },
+ {
+  "id": "fw-r1-no-minus-c",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+  "old": "    if len(args) < 3 or args[0] != \"-C\" or not _bare_word(call.raw[2]):\n        return False",
+  "new": "    if len(args) < 3 or not _bare_word(call.raw[2]):\n        return False",
+  "tests": [
+   "tests/hooks/test_fix_wave_read_permits.py::test_cell[op1[imp]@extended]",
+   "tests/hooks/test_fix_wave_read_permits.py::test_cell[op2[imp]@extended]",
+   "tests/hooks/test_fix_wave_read_permits.py::test_cell[ow2[imp]@extended@git-made]",
+   "tests/hooks/test_fix_wave_read_permits.py::test_cell[ow3[imp]@extended@git-made]"
+  ],
+  "why": "(S3, the confirm of ORCH-731) R1's first-word test dropped: a git call whose first word is no `-C` — `--work-tree` — is taken as R1's (the flip-cell re-aimed to the probe or forge world by the pass: the git-made world's worktree words answer what the base answers once the finder is asked, (P-A))"
+ },
+ {
+  "id": "fw-gread-configured",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+  "old": "    if \"command\" in rows and _command_form(ctx, scope, call, segment, rest, calls):\n        return \"command\"",
+  "new": "    if \"command\" in rows and False and _command_form(ctx, scope, call, segment, rest, calls):\n        return \"command\"",
+  "tests": [
+   "tests/hooks/test_fix_wave_read_permits.py::test_cell[s16[imp]@core]",
+   "tests/hooks/test_fix_wave_read_permits.py::test_cell[s16[imp]@extended]"
+  ],
+  "why": "(S3, the confirm of ORCH-731) the configured command's own form dead: the configured command is taken by whichever form answers next — a read call at extended, none at core"
+ },
+ {
+  "id": "fw-w-by-branch",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+  "old": "    found = _project.containing_worktree(path, root=os.path.realpath(project.root))\n    if found is None or found.kind != \"story\":\n        return None\n    return str(found.path)",
+  "new": "    detected = _project.detect(path)\n    found = None if detected is None else detected.worktree\n    if found is None or found.kind != \"story\":\n        return None\n    return str(found.path)",
+  "tests": [
+   "tests/hooks/test_fix_wave_read_permits.py::test_cell[wp1[imp]@extended]"
+  ],
+  "why": "(S3, the confirm of ORCH-731) W read by the branch in place of the place: a worktree of the project on a platform place, classed by its story branch, is permitted (the flip-cell re-aimed to the probe or forge world by the pass: the git-made world's worktree words answer what the base answers once the finder is asked, (P-A))"
+ },
+ {
+  "id": "fw-file-forms-wall",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py",
+  "old": "        forms = file_forms(ctx)\n        for form in forms:",
+  "new": "        forms = paths.forms_of(target, ctx.project, where=ctx.cwd, plugin_root=\"\", raw=_raw_file_field(ctx))\n        for form in forms:",
+  "tests": [
+   "tests/hooks/test_fix_wave_read_permits.py::test_file_forms_is_the_same_reading"
+  ],
+  "why": "(S4, the ride fix-tmp-permits-C1-4's wall half) the wall's own side reads another plugin root than the permit: write_scopes.check classes a file of the plugin without the public reader"
+ },
+ {
+  "id": "fw-search-tilde-narrow",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+  "old": "    if pattern.startswith(\"~\"):",
+  "new": "    if pattern.startswith(\"~/\"):",
+  "tests": [
+   "tests/hooks/test_fix_wave_read_permits.py::test_cell[tg3[imp]@core]",
+   "tests/hooks/test_fix_wave_read_permits.py::test_cell[tg3[imp]@extended]",
+   "tests/hooks/test_fix_wave_read_permits.py::test_cell[tg3[main]@core]",
+   "tests/hooks/test_fix_wave_read_permits.py::test_cell[tg3[main]@extended]",
+   "tests/hooks/test_fix_wave_read_permits.py::test_cell[tg4[imp]@core]",
+   "tests/hooks/test_fix_wave_read_permits.py::test_cell[tg4[imp]@extended]",
+   "tests/hooks/test_fix_wave_read_permits.py::test_cell[tg4[main]@core]",
+   "tests/hooks/test_fix_wave_read_permits.py::test_cell[tg4[main]@extended]",
+   "tests/hooks/test_fix_wave_read_permits.py::test_cell[tg5[imp]@core]",
+   "tests/hooks/test_fix_wave_read_permits.py::test_cell[tg5[imp]@extended]",
+   "tests/hooks/test_fix_wave_read_permits.py::test_cell[tg5[main]@core]",
+   "tests/hooks/test_fix_wave_read_permits.py::test_cell[tg5[main]@extended]"
+  ],
+  "why": "(S2, the r2-2 confirm) the tilde clause narrowed to the spelling `~/`: a pattern whose first part begins with the tilde otherwise — `~root/*`, a bare `~` — is approved again, outside the four folders' guarantee"
+ },
+ {
+  "id": "fw-search-brace",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+  "old": "    if pattern.startswith(\"~\"):\n        return True\n    if \"{\" in pattern:\n        return True",
+  "new": "    if pattern.startswith(\"~\"):\n        return True",
+  "tests": [
+   "tests/hooks/test_fix_wave_read_permits.py::test_cell[bf1[imp]@core]",
+   "tests/hooks/test_fix_wave_read_permits.py::test_cell[bf1[imp]@extended]",
+   "tests/hooks/test_fix_wave_read_permits.py::test_cell[bf1[main]@core]",
+   "tests/hooks/test_fix_wave_read_permits.py::test_cell[bf1[main]@extended]",
+   "tests/hooks/test_fix_wave_read_permits.py::test_cell[bf2[imp]@core]",
+   "tests/hooks/test_fix_wave_read_permits.py::test_cell[bf2[imp]@extended]",
+   "tests/hooks/test_fix_wave_read_permits.py::test_cell[bf2[main]@core]",
+   "tests/hooks/test_fix_wave_read_permits.py::test_cell[bf2[main]@extended]",
+   "tests/hooks/test_fix_wave_read_permits.py::test_cell[bf3[imp]@core]",
+   "tests/hooks/test_fix_wave_read_permits.py::test_cell[bf3[imp]@extended]",
+   "tests/hooks/test_fix_wave_read_permits.py::test_cell[bf3[main]@core]",
+   "tests/hooks/test_fix_wave_read_permits.py::test_cell[bf3[main]@extended]",
+   "tests/hooks/test_fix_wave_read_permits.py::test_cell[bf4[imp]@core]",
+   "tests/hooks/test_fix_wave_read_permits.py::test_cell[bf4[imp]@extended]",
+   "tests/hooks/test_fix_wave_read_permits.py::test_cell[bf4[main]@core]",
+   "tests/hooks/test_fix_wave_read_permits.py::test_cell[bf4[main]@extended]"
+  ],
+  "why": "(C1-3, the r2-2 confirm) the brace refusal dropped: a pattern whose brace alternative carries the tilde — the leading-tilde test alone left standing — is approved again"
+ },
+ {
+  "id": "fw-r1-realpath-half",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+  "old": "    if os.path.abspath(where) != worktree or os.path.realpath(where) != worktree:\n        return False",
+  "new": "    if os.path.abspath(where) != worktree:\n        return False",
+  "tests": [
+   "tests/hooks/test_fix_wave_read_permits.py::test_cell[rl1[imp]@extended]",
+   "tests/hooks/test_fix_wave_read_permits.py::test_cell[rl2[imp]@extended]"
+  ],
+  "why": "(S3, the r2-2 confirm of ORCH-1264) R1's realpath half dropped: a story slot that links to another story's REAL worktree, inside the project, is taken as W itself — the finder believes the folder the slot resolves to, whose realpath equals the slot's"
+ },
+ {
+  "id": "fw-w-believed-equality",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+  "old": "    holding = _worktree_holding(ctx, project, word)\n    return holding is not None and str(holding) == os.path.realpath(worktree)",
+  "new": "    holding = _worktree_holding(ctx, project, word)\n    return holding is not None",
+  "tests": [
+   "tests/hooks/test_fix_wave_read_permits.py::test_the_wave_reader_directly"
+  ],
+  "why": "(C1-1 (4), the r2-2 confirm) the equality of the finder's folder and W dropped: any folder the finder answers is believed for every W"
+ }
+]

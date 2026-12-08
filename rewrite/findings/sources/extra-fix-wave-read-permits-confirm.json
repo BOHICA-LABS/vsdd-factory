@@ -1,0 +1,22 @@
+[
+  {
+    "id": "fix-wave-read-permits-C1-1",
+    "origin": "fix-wave-read-permits, confirmation",
+    "severity": "major",
+    "where": "next/tests/lint/test_wave_prompt_words.py; next/tests/hooks/test_wave_prompt_words_permits.py (the landed ties of fix-wave-prompt-words, ORCH-655 part B, commit cd133da39 on the trunk)",
+    "problem": "CAUSED BY THIS ROUND'S CHANGE: eight landed tests of the method words, which tie the shared block's bullets to the base's answers, are red on the mark and `tools/check.py static` fails (1 failed, 1670 passed). The round's pytest line: 8 failed, 3594 passed, 15 skipped: tests/lint/test_wave_prompt_words.py::test_the_joiner_and_the_redirects_are_outside_the_grammar (read_command now reads `git -C /a status --short; git -C /a log -1 --format=%H` as two calls joined by `;`, and `ls /a 2>/dev/null` as one call with drop), tests/hooks/test_wave_prompt_words_permits.py::test_the_rest_of_the_plugin_gets_no_decision[core|extended x test-writer|implementer|devops] (Grep under <plugin>/methods now answers allow, plugin-search) and ::test_the_plugin_tool_alone_is_permitted[extended] (`vsdd -C <root> config --json | head -n 60` now allow, vsdd-read). Each is a turn the ruling orders (ORCH-733; C4; g1/g2), and the tests' own docstrings say a rule that later reads them turns them red and the words are read again; the files are not on the round's lines and the account reports none of it. The round's note (6) names this meeting the report-taker's, but the unit cannot be sealed while its checks are red.",
+    "proposed_resolution": "The orchestrating session (the report-taker of this round, or the next pass with `fix-wave-read-permits hunk next/tests/lint/test_wave_prompt_words.py` and `... hunk next/tests/hooks/test_wave_prompt_words_permits.py` added to wave-3/paths.txt) measures the ties again on the mark: test_the_joiner_and_the_redirects_are_outside_the_grammar asserts that the `;` text reads as two calls, the second joined by `;`, that `ls /a 2>/dev/null` reads as one call whose drop is true, and that `ls /a > /a/listing.txt` is still None, with the commit and date of the measure in its docstring; test_the_rest_of_the_plugin_gets_no_decision keeps the Read of py/launch.sh as no decision and moves Grep and Glob under methods to a permitted test (allow, plugin-search, every scope); test_the_plugin_tool_alone_is_permitted keeps the plain call allow at both scopes and asserts the piped call allow (vsdd-read) at extended for the three builders and no decision at core. Then the bullets of workflow-lib/agent-shared.md (`vsdd` alone, no pipe; join nothing with `;`; nothing to /dev/null) are read against the new reads: they stay the safe spelling for every caller, so no word need change unless the report-taker rules otherwise. Break: take `;` out of _tokenise again: the re-measured tie goes red.",
+    "packages": ["H6", "A6a"],
+    "on_slice_path": true
+  },
+  {
+    "id": "fix-wave-read-permits-C1-2",
+    "origin": "fix-wave-read-permits, confirmation",
+    "severity": "major",
+    "where": "next/tests/hooks/test_auto_allow_inputs.py::test_ties",
+    "problem": "A landed test of another unit was edited, off the round's lines (wave-3/paths.txt holds no `fix-wave-read-permits` line for it; the notes: 'no other landed test'), and the account reports neither this edit nor the hunks of rewrite/spec/tables/rules.toml and the regenerated next/docs/reference/rules.md. The edit itself is right and needed: test_ties tied the row's `on` to rules[\"tools\"][:10], and the registry's two words (ORCH-733) make twelve; the slice became the whole list, which is stronger, not weaker, and nothing was skipped or deleted. The variable keeps the name `first_ten`.",
+    "proposed_resolution": "The orchestrating session rules the hunk onto the round's lines (`fix-wave-read-permits hunk next/tests/hooks/test_auto_allow_inputs.py`, the consequence of the registry row's two words) or returns it; the next account names the three hunks (test_auto_allow_inputs.py::test_ties, rules.toml's auto-allow tools, docs/reference/rules.md by its generator) and renames `first_ten` to `tools`. Break: drop Grep and Glob from the registry row: test_ties goes red.",
+    "packages": ["H6"],
+    "on_slice_path": false
+  }
+]

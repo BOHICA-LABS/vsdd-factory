@@ -1,0 +1,12 @@
+[
+  {
+    "id": "fix-wave-read-permits-C2-1",
+    "origin": "fix-wave-read-permits, confirmation",
+    "severity": "minor",
+    "where": "next/tests/hooks/test_fix_wave_read_permits.py::test_file_forms_is_the_same_reading; next/tests/hooks/fix_wave_read_permits_breaks.json",
+    "problem": "NOT CAUSED BY THIS PASS'S FIX: a gap the rider's test leaves on the wall's side. The rider's test now ties the permit to the public reader. A recording stand-in shows that _tmp_forms calls write_scopes.file_forms with the ctx, and my breaks that put a drifted copy back into _tmp_forms (raw=None, where='', plugin_root='') are all held. The wall's half of the tie is held by no test: write_scopes.check calling file_forms(ctx). In a clone of the mark, check's `forms = file_forms(ctx)` was replaced by `paths.forms_of(target, ctx.project, where=ctx.cwd, plugin_root=\"\", raw=_raw_file_field(ctx))`. That leaves the wall reading another plugin root than the permit's reader, and nothing goes red: the rider's test gives 1 passed, and tests/hooks/test_walls_write_{rule,differential,examples,grants,shell}.py with test_fix_tmp_permits.py give 309 passed, 3 skipped. The same drift with raw=None or where='' is held by the walls' own tests. The test compares file_forms with a paths.forms_of call written inside the test, so it never plays a spelling through the wall's check.",
+    "proposed_resolution": "In test_file_forms_is_the_same_reading, monkeypatch write_scopes.file_forms with the recording stand-in and call write_scopes.check(ctx, cfg) for a Write of the plugin `..` spelling (`<plugin>/py/../methods/tdd.md`) with a non-empty CLAUDE_PLUGIN_ROOT. Assert that the stand-in was called with that ctx, so that the wall and the permit both read through the one reader. Add the break row fw-file-forms-wall (old `        forms = file_forms(ctx)\\n        for form in forms:` in write_scopes.py; new `        forms = paths.forms_of(target, ctx.project, where=ctx.cwd, plugin_root=\"\", raw=_raw_file_field(ctx))\\n        for form in forms:`). It must be held by the test; then run run_breaks.py, where every row must be held.",
+    "packages": ["H6"],
+    "on_slice_path": false
+  }
+]

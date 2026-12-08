@@ -85,8 +85,8 @@ _ARG = (
     rf"|{_SQ}|{_DQ}|[{_NB}][{_SAFE}]*)"
 )
 _PROG = rf"[A-Za-z0-9_./][{_NB}]*"
-_CALL = rf"[ \t]*{_PROG}(?:[ \t]+{_ARG})*(?:[ \t]+2>&1)?[ \t]*"
-_CHECKER = re.compile(rf"{_CALL}(?:[ \t]*(?:&&|\|)[ \t]*{_CALL})*")
+_CALL = rf"[ \t]*{_PROG}(?:[ \t]+{_ARG})*(?:[ \t]+(?:2>&1|2>/dev/null))?[ \t]*"
+_CHECKER = re.compile(rf"{_CALL}(?:[ \t]*(?:&&|\||;)[ \t]*{_CALL})*")
 
 _BASE_TEXTS = (
     "pytest -q",
@@ -101,6 +101,9 @@ _BASE_TEXTS = (
     "sh -c 'x'",
     "find . -name '*.py' -type f",
     "wc -l",
+    "ls /w 2>/dev/null",
+    "git -C /w status --short; git -C /w log -1",
+    "cat /w; ls /w 2>/dev/null | head -3",
 )
 _ALPHABET = "abq-.'\"&|>$`\\!=()~/;x2 "
 
@@ -162,7 +165,9 @@ _KINDS = (
     'j="q"',     # a =-prefixed double-quoted literal
     "&&",
     "|",
+    ";",
     "2>&1",
+    "2>/dev/null",
 )
 
 #: Literals holding the characters special to the other quote kind: what one
@@ -205,7 +210,7 @@ def _shell_texts() -> list[str]:
     for left in _KINDS:
         for right in _KINDS:
             for sep in (" ", ""):
-                tail = " e4" if right in ("&&", "|") else ""
+                tail = " e4" if right in ("&&", "|", ";") else ""
                 core = f"{left}{sep}{right}{tail}"
                 texts.append(f"e1 {core}")
                 texts.append(f"cd d && e1 {core}")

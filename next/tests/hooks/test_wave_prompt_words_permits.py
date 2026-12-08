@@ -26,11 +26,14 @@ THE CELLS. Reading: Read, Glob and Grep of the caller's story worktree get
 no decision (no rule blocks and none answers; the platform's own permission
 decides — in the real leg 639 Read calls with one refused, outside the
 project, and 29 Glob and 6 Grep calls, none refused by our rules); a Read
-under the plugin's methods folder is ``allow`` (``plugin-read``), while Grep
-and Glob under that folder and a Read of a plugin file outside its four
-folders get no decision. One command: the plugin's tool alone is ``allow``
-and with a pipe gets none; one git verb a call is ``allow`` (``git``), two
-joined by ``;`` get none; the configured line after its ``cd`` is ``allow``
+under the plugin's methods folder is ``allow`` (``plugin-read``), Grep and
+Glob under that folder are ``allow`` too (``plugin-search``, the round
+fix-wave-read-permits), while a Read of a plugin file outside its four
+folders gets no decision. One command: the plugin's tool alone is ``allow``
+and with a pipe to ``head`` is ``allow`` at the scope extended for the
+three builders (``vsdd-read``, the same round) and no decision at core; one
+git verb a call is ``allow`` (``git``), two joined by ``;`` get none; the
+configured line after its ``cd`` is ``allow``
 (``command``, with `` 2>&1 | tail -n 30`` also ``filter``), and a narrowed
 or a bare test line gets none; `ls` with a redirect and `ls` joined to a git
 verb get none. A move: plain ``mv``, ``cp`` and ``rm`` of a file of the
@@ -191,22 +194,36 @@ def test_a_read_of_the_plugins_methods_is_permitted(primed, scope, caller):
 
 @pytest.mark.parametrize("caller", MY_CALLERS)
 @pytest.mark.parametrize("scope", SCOPES)
-def test_the_rest_of_the_plugin_gets_no_decision(primed, scope, caller):
-    """Grep and Glob under the plugin's methods folder, and a Read of a
-    plugin file outside its four folders: no decision — the first bullet's
-    second sentence is true, and a rule that later reads them turns this red
-    and the words are read again."""
+def test_the_search_of_the_methods_is_permitted(primed, scope, caller):
+    """Grep and Glob under the plugin's methods folder: `allow`,
+    `plugin-search`, at every scope — the round fix-wave-read-permits joined
+    the search tools to the row (a finding of the confirm measured the tie
+    again; the first bullet's `where you have them` stays the safe
+    spelling)."""
     tmp, built = primed
-    root, _worktree, _printed = built[scope]
     plugin = tmp / "standin-plugin"
     cells = (
         ("Grep", {"pattern": "green_by_design", "path": str(plugin / "methods")}),
         ("Glob", {"pattern": "*.md", "path": str(plugin / "methods")}),
-        ("Read", {"file_path": str(plugin / "py" / "launch.sh")}),
     )
     for tool, tool_input in cells:
         mode, detail = _call(primed, scope, caller, tool, tool_input)
-        assert mode == "no decision", (scope, caller, tool, mode, detail)
+        assert mode == "allow", (scope, caller, tool, mode, detail)
+        assert "plugin-search" in detail, (scope, caller, tool, detail)
+
+
+@pytest.mark.parametrize("caller", MY_CALLERS)
+@pytest.mark.parametrize("scope", SCOPES)
+def test_a_read_outside_the_four_folders_gets_no_decision(primed, scope, caller):
+    """A Read of a plugin file outside its four folders: no decision — the
+    first bullet's second sentence is true, and a rule that later reads it
+    turns this red and the words are read again."""
+    tmp, built = primed
+    root, _worktree, _printed = built[scope]
+    plugin = tmp / "standin-plugin"
+    mode, detail = _call(primed, scope, caller, "Read",
+                         {"file_path": str(plugin / "py" / "launch.sh")})
+    assert mode == "no decision", (scope, caller, mode, detail)
 
 
 # --- one command ---------------------------------------------------------------
@@ -215,17 +232,23 @@ def test_the_rest_of_the_plugin_gets_no_decision(primed, scope, caller):
 @pytest.mark.parametrize("scope", SCOPES)
 def test_the_plugin_tool_alone_is_permitted(primed, scope):
     """`vsdd -C <root> config --json` alone: `allow`; with a pipe to `head`:
-    no decision — the words name the bare form, as the command sentence does
-    (measured on 34a3afae, 2026-12-05, both scopes, all three builders)."""
+    `allow` at the scope extended for the three builders (`vsdd-read`, the
+    round fix-wave-read-permits' tool-read text) and no decision at core —
+    the words name the bare form, as the command sentence does (measured on
+    34a3afae, 2026-12-05, and re-measured on the round's mark, 2026-12-06)."""
     _tmp, built = primed
     root, _worktree, _printed = built[scope]
     plain = f"vsdd -C {root} config --json"
+    piped = f"vsdd -C {root} config --json | head -n 60"
     for caller in MY_CALLERS:
         mode, detail = _call(primed, scope, caller, "Bash", {"command": plain})
         assert mode == "allow", (scope, caller, mode, detail)
-        piped = f"vsdd -C {root} config --json | head -n 60"
         mode, detail = _call(primed, scope, caller, "Bash", {"command": piped})
-        assert mode == "no decision", (scope, caller, mode, detail)
+        if scope == "extended":
+            assert mode == "allow", (scope, caller, mode, detail)
+            assert "vsdd-read" in detail, (scope, caller, detail)
+        else:
+            assert mode == "no decision", (scope, caller, mode, detail)
 
 
 @pytest.mark.parametrize("scope", SCOPES)

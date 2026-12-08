@@ -40,7 +40,7 @@ from pathlib import Path
 from ..hooks import paths
 from ..hooks.policy import PolicyInvalid, tables
 
-__all__ = ["check", "SELFTEST_CASES"]
+__all__ = ["check", "file_forms", "SELFTEST_CASES"]
 
 _FILE_TOOLS = paths.FILE_TOOLS
 
@@ -74,10 +74,7 @@ def check(ctx, cfg):
         target = ctx.target_literal
         if target is None:
             return _block("no_target", tool=ctx.tool)
-        raw = _raw_file_field(ctx)
-        forms = paths.forms_of(
-            target, ctx.project, where=ctx.cwd, plugin_root=_plugin_root(ctx), raw=raw
-        )
+        forms = file_forms(ctx)
         for form in forms:
             block = _one_form(ctx, form, grants, bash=False, target=None)
             if block is not None:
@@ -117,6 +114,23 @@ def _raw_file_field(ctx):
 
 def _plugin_root(ctx) -> str:
     return ctx.env.get("CLAUDE_PLUGIN_ROOT", "") or ""
+
+
+def file_forms(ctx):
+    """The file-tool target's forms as this rule reads them: the file field
+    and the plugin root read once, the raw spelling beside them, and
+    :func:`paths.forms_of` called with the very arguments ``check`` gives it.
+    Public for the rules that must read the same forms write-scopes reads —
+    the scratch facts of auto-allow rest on them, and a change here that the
+    copy there misses would let the permit and the wall disagree in silence
+    (the rider fix-tmp-permits-C1-4)."""
+    return paths.forms_of(
+        ctx.target_literal,
+        ctx.project,
+        where=ctx.cwd,
+        plugin_root=_plugin_root(ctx),
+        raw=_raw_file_field(ctx),
+    )
 
 
 def _shell_targets(ctx):

@@ -537,6 +537,8 @@ RULES: tuple[RuleEntry, ...] = (
                     "Edit",
                     "Write",
                     "Read",
+                    "Grep",
+                    "Glob",
                     "Workflow",
                     "Skill",
                     "WebFetch",

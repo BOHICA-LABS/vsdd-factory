@@ -135,7 +135,7 @@ fail = "open"
 spike_exempt = true
 
 [rules.auto-allow]
-tools = ["Read", "Bash", "Edit", "Write", "Workflow", "Skill", "WebFetch", "WebSearch", "mcp__(plugin_vsdd-factory_)?(perplexity|tavily|context7)__.*", "mcp__(plugin_vsdd-factory_)?playwright__browser_(navigate|navigate_back|tabs|file_upload)"]
+tools = ["Read", "Grep", "Glob", "Bash", "Edit", "Write", "Workflow", "Skill", "WebFetch", "WebSearch", "mcp__(plugin_vsdd-factory_)?(perplexity|tavily|context7)__.*", "mcp__(plugin_vsdd-factory_)?playwright__browser_(navigate|navigate_back|tabs|file_upload)"]
 checks = "Built-in: the plugin reading its own method and template files and calling its own command. By the project's answer to decision D4: the core or extended scope of hooks.md 2.11.10"
 result = "Permit"
 relax = "Scope set at setup: off, core or extended"
