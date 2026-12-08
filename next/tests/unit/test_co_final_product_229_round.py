@@ -38,6 +38,7 @@ descriptor of the test).
 
 from __future__ import annotations
 
+import errno
 import fcntl
 import json
 import os
@@ -128,6 +129,40 @@ def test_the_recorder_passes_nothing_on(signal_recorder):
     os.kill(os.getpid(), signal.SIGTERM)
     os.killpg(SOUND_ID, signal.SIGTERM)  # unregistered: swallowed too
     assert len(signal_recorder.calls) == 6
+
+
+def _no_group_at(monkeypatch: pytest.MonkeyPatch, recorder: SignalRecorder, gone: int) -> None:
+    """The signal-zero probe of the group ``gone`` answers as a system does
+    for a group that has no member: ``ProcessLookupError`` (ORCH-1626).
+
+    The call is recorded like every call of this file and passed on to
+    nothing; every other id and every other signal is swallowed as before.
+    A test whose world is `the recorded group has no member' says it here,
+    where every system asks: with /proc the product's second look
+    (``group_has_live_member``) would say it too, without /proc the probe's
+    own answer stands, and a probe the recorder only swallowed read the
+    made-up group as alive there."""
+
+    def killpg(pid: object, sig: int, *args: object) -> None:
+        recorder.killpg(pid, sig, *args)
+        if pid == gone and sig == 0:
+            raise ProcessLookupError(errno.ESRCH, "No such process")
+
+    monkeypatch.setattr(os, "killpg", killpg)
+
+
+@pytest.mark.parametrize(
+    "no_group",
+    [0, -1, None, str(SOUND_ID), float(SOUND_ID)],
+    ids=["zero", "minus-one", "none", "text", "float"],
+)
+def test_an_id_that_names_no_group_is_not_asked_of_the_system(signal_recorder, no_group):
+    """``_group_alive`` answers False for an id that is no positive integer
+    and sends no probe for it: such an id names no recorded product's group,
+    and a probe of 0 would ask after the caller's own group (ORCH-1626: red
+    where the guard is dropped, whole or in either half)."""
+    assert jobs._group_alive(no_group) is False
+    assert signal_recorder.calls == []
 
 
 # ---------------------------------------------------------------------------
@@ -764,13 +799,22 @@ def test_a_lock_that_is_no_regular_file_never_starts_the_tool(
     assert signal_recorder.nothing_for(SOUND_ID), signal_recorder.calls_for(SOUND_ID)
 
 
+@pytest.mark.skipif(
+    not Path("/proc").is_dir(),
+    reason="the test's world is a system where /proc lives; where it does not, the "
+    "product asks the process table and the tool, which the tests above play with "
+    "_PROC_ROOT stood in (ORCH-1401, ORCH-1626)",
+)
 def test_the_tool_is_never_started_where_proc_lives(
     tmp_path, signal_recorder, monkeypatch
 ):
     """The second source is for a system without /proc alone (ORCH-1401).
 
     With /proc standing, the member read walks it as before and the stand-in
-    for the tool records no call."""
+    for the tool records no call. Without /proc the stand-in, which takes the
+    place of every child, would meet the process table's child too (the
+    hosted macOS leg read that as an AttributeError of the stand-in before
+    any assertion: ORCH-1626): the test is held to its own world."""
     calls = _lsof_stand_in(monkeypatch, "")
     store = _make_store(tmp_path)
     key, _record_path = _product_record(store, "linux-still", SOUND_ID, None)
@@ -978,15 +1022,84 @@ def test_the_workers_lost_orphan_kills_where_both_checks_admit(
 # could not be told, the base's words everywhere else.
 
 
+@pytest.mark.parametrize(
+    "second_look",
+    [
+        "the-systems",
+        "none-as-without-proc",
+        "no-live-member-as-with-proc",
+        pytest.param(
+            "the-base-world-with-proc",
+            marks=pytest.mark.skipif(
+                not Path("/proc").is_dir(),
+                reason="the case's second look is the system's own walk of /proc; where "
+                "no /proc stands that look answers True and the start answers ok "
+                "(ORCH-1626; the product's fault there is ORCH-1669)",
+            ),
+        ),
+    ],
+)
 def test_the_next_start_refuses_with_the_sentence(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, signal_recorder
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, signal_recorder, second_look
 ):
     """A start of the recorded subject names the lock and the by-hand act.
 
     The recorded group could not be told (a living process at that id born
     later than the record's mark): the refusal begins with the base's words
     and carries the sentence, exit 1, and no signal is delivered - the lock
-    is held by a descriptor of the test."""
+    is held by a descriptor of the test.
+
+    THE WORLD OF EVERY CASE: NO LIVING PROCESS GROUP HAS THE RECORDED ID. The
+    product asks that in two steps (``_group_alive``: the signal-zero probe,
+    then the second look, ``group_has_live_member``, which walks /proc where
+    a system keeps one and answers True where it keeps none); the cases
+    differ in which step says it (ORCH-1626). In the first three a stand-in
+    of the test says it: on a system without /proc those cases are green
+    only because the stand-in says so, while on a system with /proc the
+    system's own walk says the same of the made-up id. In the fourth nothing
+    is stood in:
+
+    ``the-systems``: the probe answers that no group has the id
+    (``_no_group_at``). The second look is the system's own and, with the
+    product as written, is never asked.
+
+    ``none-as-without-proc``: the same probe, and the second look stood in
+    by what it answers where no /proc stands (True). With the product as
+    written that stand-in is never reached: the case holds only that the
+    probe's answer alone decides, and it plays no real macOS. It turns red
+    where the probe's answer stops standing.
+
+    ``no-live-member-as-with-proc``: the probe is left to the recorder's
+    swallow, as this test first had it (a group answers the probe), and the
+    second look is stood in by what /proc tells of a group without a living
+    member (False): here the second look decides. It turns red where the
+    second look is dropped.
+
+    ``the-base-world-with-proc``: this test as it first stood, kept for a
+    system with /proc and skipped where /proc is no folder: the probe is
+    left to the recorder's swallow and the second look is the system's own
+    walk of /proc, which finds no member of the made-up group. It turns red
+    where that walk answers that a member lives, or is dropped.
+
+    NO CASE REACHES ROW 2 OF THE START'S LOOP (the row that answers ok for a
+    product that reads as running), SO THE HOSTED macOS LEG READS GREEN
+    WHILE ORCH-1669 STANDS. No case says anything of a recorded id whose
+    group lives: a living process that leads its own group and was born
+    after the record's mark (a process id come round since). There the start
+    as written answers ok, exit 0, where the page of env stop says it
+    refuses with this sentence (ORCH-1669). That answer is what the
+    hosted macOS leg of the run 48047563029 read from this test as it first
+    stood: the swallowed probe, and without /proc a second look that answers
+    True, made the made-up group read as alive. A test of that world is not
+    this test."""
+    if second_look == "the-base-world-with-proc":
+        pass  # nothing stood in: the recorder's swallow, the system's own walk
+    elif second_look == "no-live-member-as-with-proc":
+        monkeypatch.setattr(jobs, "group_has_live_member", lambda pgid: False)
+    else:
+        _no_group_at(monkeypatch, signal_recorder, SOUND_ID)
+        if second_look == "none-as-without-proc":
+            monkeypatch.setattr(jobs, "group_has_live_member", lambda pgid: True)
     monkeypatch.setattr(env_module, "_STARTING_WAIT", 0.2)
     root = root_of(tmp_path)
     worktree = env_module._worktree_dir(root, "prod229")
@@ -1018,7 +1131,7 @@ def test_the_next_start_refuses_with_the_sentence(
     with _hold(lock_path):
         monkeypatch.setattr(jobs, "_leader_start_now", lambda pid: MARK + 1)
         answer, code = env_module.start(root, "prod229", None)
-    assert code == 1
+    assert code == 1, answer  # a red here shows which row of the loop answered
     assert answer["ok"] is False
     assert answer["error"] == (
         "the product lock stays held: " + SENTENCE_BODY.format(lock=str(lock_path))
@@ -1026,6 +1139,45 @@ def test_the_next_start_refuses_with_the_sentence(
     assert signal_recorder.nothing_for(SOUND_ID) or all(
         sig == 0 for _where, _pid, sig in signal_recorder.calls_for(SOUND_ID)
     ), signal_recorder.calls_for(SOUND_ID)
+
+
+def test_the_next_start_refuses_where_the_mark_says_the_products_and_no_group_lives(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, signal_recorder
+):
+    """The refusing row's other branch refuses too where a record stands.
+
+    The leader's start mark as the system gives it is the record's
+    (``_leader_start_now`` stood in), so the recorded group is held to be the
+    product's and the sentence is not owed; the signal-zero probe answers
+    that no group has the recorded id (``_no_group_at``), so no row that
+    needs a living group answers. The lock is held by a descriptor of the
+    test: the start waits and refuses, exit 1, its error beginning with the
+    base's words (which words follow them is not this test's), and it
+    delivers no signal (ORCH-1626: red where that branch answers ok for a
+    record)."""
+    _no_group_at(monkeypatch, signal_recorder, SOUND_ID)
+    monkeypatch.setattr(jobs, "_leader_start_now", lambda pid: MARK)
+    monkeypatch.setattr(env_module, "_STARTING_WAIT", 0.2)
+    root = root_of(tmp_path)
+    worktree = env_module._worktree_dir(root, "prod229")
+    Path(worktree).mkdir(parents=True, exist_ok=True)
+    store = _make_store(tmp_path)
+    key = job_key("env", "prod229", "")
+    record = {
+        "v": 1, "key": key, "kind": "product", "command": "true",
+        "subject": "prod229", "commit": "", "state": "running",
+        "created": "2026-12-07T00:00:00Z", "started": "2026-12-07T00:00:00Z",
+        "finished": None, "pid": SOUND_ID, "nonce": "nonce229nonce229",
+        "session_id": None, "agent_id": "recorder-229", "port": 28101,
+        "url": "http://127.0.0.1:28101", "cwd": str(worktree), "leader_start": MARK,
+    }  # the record of the test above, key for key
+    (store / f"{key}.json").write_text(json.dumps(record), encoding="utf-8")
+    with _hold(store / f"{key}.lock"):
+        answer, code = env_module.start(root, "prod229", None)
+    assert code == 1, answer
+    assert answer["ok"] is False
+    assert answer["error"].startswith("the product lock stays held: "), answer
+    assert all(sig == 0 for _where, _pid, sig in signal_recorder.calls), signal_recorder.calls
 
 
 def test_the_next_start_keeps_the_base_words_for_an_unrecorded_holder(

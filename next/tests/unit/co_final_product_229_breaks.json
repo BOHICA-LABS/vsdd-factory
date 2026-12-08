@@ -188,5 +188,45 @@
       "tests/unit/test_env_head_cli.py::test_story_unchanged"
     ],
     "why": "ORCH-1310, a landed test the unit's rounds missed: the row-1 test of the env start pins the product record's keys - eighteen with the start mark a start writes; a start that writes no mark leaves the base's seventeen and the test's key set and count turn red"
+  },
+  {
+    "id": "orch-1626-the-probe-swallowed-again",
+    "file": "next/tests/unit/test_co_final_product_229_round.py",
+    "old": "        if pid == gone and sig == 0:\n            raise ProcessLookupError(errno.ESRCH, \"No such process\")",
+    "new": "        if pid == gone and sig == 0:\n            return  # swallowed again, as the recorder alone answers",
+    "tests": [
+      "tests/unit/test_co_final_product_229_round.py::test_the_next_start_refuses_with_the_sentence[none-as-without-proc]"
+    ],
+    "why": "ORCH-1626: the start-loop test says at the signal-zero probe that the recorded group has no member; with the probe only swallowed again and the product's second look answering as it does where no /proc stands, the made-up group reads as alive, the start answers the recorded product with exit 0 (row 2 of its loop) and the case that plays a system without /proc turns red on every machine, as the hosted macOS leg of the run 48047563029 read the test before the repair"
+  },
+  {
+    "id": "orch-1626-J3-the-second-look-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/jobs.py",
+    "old": "    return group_has_live_member(pid)",
+    "new": "    return True  # the second look dropped: the probe's answer alone",
+    "tests": [
+      "tests/unit/test_co_final_product_229_round.py::test_the_next_start_refuses_with_the_sentence[no-live-member-as-with-proc]"
+    ],
+    "why": "ORCH-1626, the mutant J3 of the repair's independent reviewer: ::_group_alive's second look is dropped, so a group that answers the signal-zero probe reads as alive although no member of it lives; the start then answers the recorded product with exit 0 (row 2 of its loop) where it refuses with the sentence, and the case that leaves the probe to the recorder's swallow and stands the second look in by what /proc tells of a group without a living member turns red by its own `assert code == 1`, as the test held it before the probe was made to answer"
+  },
+  {
+    "id": "orch-1626-G1-the-walk-ends-true",
+    "file": "next/plugins/vsdd-factory/py/vsdd/doctor/proc.py",
+    "old": "        if member and fields[0] != b\"Z\":\n            return True\n    return False",
+    "new": "        if member and fields[0] != b\"Z\":\n            return True\n    return True  # the walk ends True: a group without a living member reads as live",
+    "tests": [
+      "tests/unit/test_co_final_product_229_round.py::test_the_next_start_refuses_with_the_sentence[the-base-world-with-proc]"
+    ],
+    "why": "ORCH-1626, the mutant G1 of the repair's independent reviewer: the walk of /proc that ::group_has_live_member makes ends True where it found no living member, so a group that answers the signal-zero probe and has no living member reads as alive and the start answers the recorded product with exit 0 (row 2 of its loop) where it refuses with the sentence; the case that stands nothing in (the recorder's swallow, the system's own walk: the test as it first stood) turns red by its own `assert code == 1`"
+  },
+  {
+    "id": "orch-1626-R1-the-base-words-branch-answers-ok",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/env.py",
+    "old": "                return _refusal(\n                    \"the product lock stays held: \"\n                    f\"{lock_path} is held by a process the tool did not record\",",
+    "new": "                if record is not None:\n                    return _answer(record, False, log_path)\n                return _refusal(\n                    \"the product lock stays held: \"\n                    f\"{lock_path} is held by a process the tool did not record\",",
+    "tests": [
+      "tests/unit/test_co_final_product_229_round.py::test_the_next_start_refuses_where_the_mark_says_the_products_and_no_group_lives"
+    ],
+    "why": "ORCH-1626, the mutant R1 of the repair's independent reviewer: the refusing row's other branch (the record's group held to be the product's, or no record) answers ok for a record instead of refusing, so a start beside a held lock whose recorded group does not live answers the recorded product with exit 0; the start test whose leader's mark is the record's and whose probe answers that no such group lives turns red by its own `assert code == 1`"
   }
 ]
