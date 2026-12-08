@@ -32,17 +32,17 @@
  {
   "id": "suite-signal-arm-reaches-every-mode",
   "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py",
-  "old": "                if outcome.code < 0 and tests_part.mode == \"ids\":",
-  "new": "                if outcome.code < 0:",
+  "old": "                if outcome.code < 0 and tests_part.mode != \"exit\":",
+  "new": "                if outcome.code < 0 and tests_part.mode == \"ids\":",
   "tests": [
    "tests/unit/test_co_final_product_249_round.py::test_the_suites_signal_line_stands_for_a_part_in_mode_ids_alone"
   ],
-  "why": "the suite's signal arm without its mode condition (the suite's half of the landed row signal-rule-reaches-mode-exit, which went with gate_release._restore_exit_line): the row keeps the command's own exit line at a signal for a part in mode ids alone, as both pages say it; made to answer in every mode, the wave gate fails a suite under a tests part no take has measured (mode none) whose report names a failed case that is not the cycle's own, where the judge's answer stands on the base and on the mark. The lint's arm needs no row: the lint judge fails a part in mode exit or none at a signal itself, and the arm widened changes no answer (measured by the report: 408 worlds at both gates)"
+  "why": "the suite's signal arm held to a part in mode ids alone, the answer the pages kept before ORCH-1596's repair (the suite's half of the landed row signal-rule-reaches-mode-exit, which went with gate_release._restore_exit_line): under a tests part no take has measured (mode none) whose report names a failed case that is not the cycle's own and whose lane a signal other than the did-not-run sentinel ended, the row passes again, where the rule fails it with `commands.test failed (exit <n>)` — the wave gate fails a suite that a signal ended in every mode but exit (a part in mode exit keeps the judge's refusal), and the release gate refuses a part in mode none without the baseline. The lint's arm needs no row: the lint judge fails a part in mode exit or none at a signal itself, and the arm widened changes no answer (measured by the report: 408 worlds at both gates)"
  },
  {
   "id": "suite-signal-arm-at-sigterm-alone",
   "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py",
-  "old": "                if outcome.code < 0 and tests_part.mode == \"ids\":",
+  "old": "                if outcome.code < 0 and tests_part.mode != \"exit\":",
   "new": "                if outcome.code == -15 and tests_part.mode == \"ids\":",
   "tests": [
    "tests/unit/test_co_final_product_249_round.py::test_a_signal_fails_the_row_whatever_its_number[suite-ids]"
@@ -52,7 +52,7 @@
  {
   "id": "suite-signal-arm-at-two-signals",
   "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py",
-  "old": "                if outcome.code < 0 and tests_part.mode == \"ids\":",
+  "old": "                if outcome.code < 0 and tests_part.mode != \"exit\":",
   "new": "                if outcome.code in (-15, -9) and tests_part.mode == \"ids\":",
   "tests": [
    "tests/unit/test_co_final_product_249_round.py::test_a_signal_fails_the_row_whatever_its_number[suite-ids]"
@@ -62,12 +62,22 @@
  {
   "id": "suite-signal-arm-reads-the-records-exit",
   "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py",
-  "old": "                if outcome.code < 0 and tests_part.mode == \"ids\":",
+  "old": "                if outcome.code < 0 and tests_part.mode != \"exit\":",
   "new": "                if outcome.code < 0 and tests_part.mode == \"ids\" and (outcome.code == -15 or not tests_part.exit):",
   "tests": [
    "tests/unit/test_co_final_product_249_round.py::test_a_signal_fails_the_row_whatever_its_number[suite-ids]"
   ],
   "why": "the suite's signal arm answering for the other signals only while the ids part holds exit 0: every landed signal world's record holds exit 0, while a take at a red base writes the list with the base's exit — the judge asked at every status while the record's part holds exit 1 passes the row"
+ },
+ {
+  "id": "suite-signal-arm-none-at-sigterm-alone",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py",
+  "old": "                if outcome.code < 0 and tests_part.mode != \"exit\":",
+  "new": "                if outcome.code < 0 and (tests_part.mode == \"ids\" or outcome.code == -15):",
+  "tests": [
+   "tests/unit/test_co_final_product_249_round.py::test_a_sigkill_ends_a_mode_none_suite_like_the_others"
+  ],
+  "why": "the suite's signal arm answering at mode ids or at the SIGTERM number alone, the answer the pages kept before ORCH-1596 (C1-3's gap: the mode-none arm was measured at SIGTERM alone): a suite whose lane SIGKILL ended after its report was written passes the wave gate again under a tests part no take has measured (mode none), where the rule fails it with `commands.test failed (exit -9)`, and the release gate's worker, judging the part without the baseline, names the failing case beside the exit line — the wave worker cell of suite-old-none-KILL, the judge asked at every status a signal can leave under the mode-none part"
  },
  {
   "id": "recorded-status-excuses-a-signal",

@@ -239,8 +239,9 @@ def test_page_sentence():
     assert ("The wave gate's judge keeps the command's own exit line where "
             "nothing in the command's report accounts for its non-zero exit "
             "(the suite's report names no failed case, the lint part is in "
-            "mode ids and its report names no finding, or the part is in "
-            "mode ids and its run ended by a signal), as without the "
+            "mode ids and its report names no finding, or the part's run "
+            "ended by a signal — the suite's part in a mode other than "
+            "exit, the lint part in mode ids), as without the "
             "baseline") in page
     assert ("a lint part in mode exit that ran is judged by the wave gate's "
             "judge alone") in page
@@ -260,8 +261,9 @@ def test_page_sentence():
             "own exit line where nothing in the command's report accounts "
             "for a non-zero exit") in wave
     assert ("the suite's report names no failed case, the lint part is in "
-            "mode ids and its report names no finding, or the part is in "
-            "mode ids and its run ended by a signal") in wave
+            "mode ids and its report names no finding, or the part's run "
+            "ended by a signal — the suite's part in a mode other than "
+            "exit, the lint part in mode ids") in wave
     assert ("a lint that did not run fails the lint row with its own line, "
             "`lint did not run`") in wave
 

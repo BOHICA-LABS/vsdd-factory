@@ -66,7 +66,7 @@
  {
   "id": "exit-line-not-restored",
   "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py",
-  "old": "            failures.extend(baseline_failures)\n            if not failures and outcome.code not in (0, -1):\n                if outcome.code < 0 and tests_part.mode == \"ids\":\n                    failures.append(f\"commands.test failed (exit {outcome.code})\")\n                elif int(metrics.get(\"failed\", -1)) == 0 and not (\n                        tests_part.mode == \"exit\"\n                        and (tests_part.exit or 0) > 0\n                        and outcome.code == tests_part.exit):\n                    failures.append(f\"commands.test failed (exit {outcome.code})\")\n            return treejob.Outcome(failures=failures, flaky=baseline_flaky, metrics=metrics)",
+  "old": "            failures.extend(baseline_failures)\n            if not failures and outcome.code not in (0, -1):\n                if outcome.code < 0 and tests_part.mode != \"exit\":\n                    failures.append(f\"commands.test failed (exit {outcome.code})\")\n                elif int(metrics.get(\"failed\", -1)) == 0 and not (\n                        tests_part.mode == \"exit\"\n                        and (tests_part.exit or 0) > 0\n                        and outcome.code == tests_part.exit):\n                    failures.append(f\"commands.test failed (exit {outcome.code})\")\n            return treejob.Outcome(failures=failures, flaky=baseline_flaky, metrics=metrics)",
   "new": "            failures.extend(baseline_failures)\n            return treejob.Outcome(failures=failures, flaky=baseline_flaky, metrics=metrics)",
   "tests": [
    "tests/unit/test_fix_release_gate_baseline.py::test_xs1_record_lists_a_failure_the_head_has_fixed",
@@ -149,7 +149,7 @@
  {
   "id": "page-parenthetical-dropped",
   "file": "rewrite/spec/commands/gate-release.md",
-  "old": "(the suite's report names no failed case, the lint part\nis in mode ids and its report names no finding, or the part is in mode ids and its run ended by a\nsignal), as without the baseline;",
+  "old": "(the suite's report names no failed case, the lint part\nis in mode ids and its report names no finding, or the part's run ended by a signal — the suite's part in\na mode other than exit, the lint part in mode ids), as without the baseline;",
   "new": "(the report accounts for the exit by nothing), as without the baseline;",
   "tests": [
    "tests/unit/test_fix_release_gate_baseline.py::test_page_sentence"
@@ -193,8 +193,8 @@
  {
   "id": "signal-line-suite-dropped",
   "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py",
-  "old": "                if outcome.code < 0 and tests_part.mode == \"ids\":\n                    failures.append(f\"commands.test failed (exit {outcome.code})\")",
-  "new": "                if False and outcome.code < 0 and tests_part.mode == \"ids\":\n                    failures.append(f\"commands.test failed (exit {outcome.code})\")",
+  "old": "                if outcome.code < 0 and tests_part.mode != \"exit\":\n                    failures.append(f\"commands.test failed (exit {outcome.code})\")",
+  "new": "                if False and outcome.code < 0 and tests_part.mode != \"exit\":\n                    failures.append(f\"commands.test failed (exit {outcome.code})\")",
   "tests": [
    "tests/unit/test_fix_release_gate_baseline.py::test_o7s_signal_tests_ids_listed_failing_fails"
   ],

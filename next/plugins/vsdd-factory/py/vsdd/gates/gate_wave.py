@@ -1914,7 +1914,9 @@ def _suite_judge(scope, ran) -> treejob.Outcome:
             # the command's own exit line where the report accounts for the
             # exit by nothing, in the order of the release gate's page's
             # clause: a death by signal (a status no report can name) in
-            # mode ids first, then the suite whose report names no failed
+            # every mode but exit first (ORCH-1596, mode none too — a part
+            # in mode exit keeps the judge's refusal, which already fails a
+            # signal), then the suite whose report names no failed
             # case, its excuse at the record's own status (R3's, P4 and S4)
             # beside it. What the judge failed, the judge's line stands.
             #
@@ -1927,7 +1929,7 @@ def _suite_judge(scope, ran) -> treejob.Outcome:
             # nothing at any gate ([[record:baseline]], R3's Y1) (C1-7).
             failures.extend(baseline_failures)
             if not failures and outcome.code not in (0, -1):
-                if outcome.code < 0 and tests_part.mode == "ids":
+                if outcome.code < 0 and tests_part.mode != "exit":
                     failures.append(f"commands.test failed (exit {outcome.code})")
                 elif int(metrics.get("failed", -1)) == 0 and not (
                         tests_part.mode == "exit"

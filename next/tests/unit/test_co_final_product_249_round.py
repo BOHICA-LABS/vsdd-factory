@@ -90,18 +90,20 @@ def test_negative_record_excuses_nothing_at_any_gate(tmp_path):
 
 
 def test_the_suites_signal_line_stands_for_a_part_in_mode_ids_alone(tmp_path):
-    """The report's repair (tests alone): the mode condition of the suite's
-    signal arm had no guard — the arm made to answer in every mode left the
-    round's files green. Through the wave gate's worker, the lane ended by
-    SIGTERM after the runner wrote its report, one case failing at the base
-    and at the head, in no red record of the cycle. Under a tests part in
-    mode ids that lists the case the row keeps the command's own exit line
-    (O7s at the wave gate). Under a tests part no take has measured (mode
-    none) the judge's answer stands, as on the base: the pages keep the
-    exit line at a signal for a part in mode ids, and for a report that
-    names no failed case. The break row suite-signal-arm-reaches-every-mode
-    drops the arm's mode condition and is measured red against the second
-    arm of this case."""
+    """The report's repair (tests alone), re-ruled by ORCH-1596: the mode
+    condition of the suite's signal arm had no guard — the arm made to
+    answer in every mode left the round's files green. Through the wave
+    gate's worker, the lane ended by SIGTERM after the runner wrote its
+    report, one case failing at the base and at the head, in no red record
+    of the cycle. Under a tests part in mode ids that lists the case the
+    row keeps the command's own exit line (O7s at the wave gate). Under a
+    tests part no take has measured (mode none) the row keeps the command's
+    own exit line too, where it stood passed before the repair (ORCH-1596:
+    a suite that a signal ended fails at the wave gate in every mode but
+    exit, as at the release gate, whose worker refuses a part in mode none
+    without the baseline). The break row suite-signal-arm-reaches-every-mode
+    restores the arm's former mode condition, a part in mode ids alone, and
+    is measured red against the second arm of this case."""
     import sys
 
     def world(name, parts):
@@ -124,26 +126,30 @@ def test_the_suites_signal_line_stands_for_a_part_in_mode_ids_alone(tmp_path):
 
     unmeasured = world("sgn249", lambda ids: {})
     out = _wave_work(unmeasured, "wave24900sgn000")
-    assert out["passed"] is True, out["failures"]
-    assert out["failures"] == []
+    assert out["passed"] is False, out["failures"]
+    assert out["failures"] == ["commands.test failed (exit -15)"]
 
 
 def _killed_world(tmp_path, name, row, shape):
     """The sample whose `row` command (the suite's or the lint's) writes its
     report and is then ended by SIGKILL, under a record whose part stands in
-    mode ids or exit; answers the sample and the part's name. The suite,
-    `ids`: one case fails at the base and at the head, in no red record of
-    the cycle, and the record lists it (O7s's shape). The suite, `exit`:
-    every case passes; `exit-red`: one case fails at the head alone, in no
-    red record (S4's project); the record holds exit 1. The lint: the SARIF
-    names OLD1, and the record lists it (O7's shape) or holds exit 1."""
+    mode ids, exit or none; answers the sample and the part's name. The
+    suite, `ids`: one case fails at the base and at the head, in no red
+    record of the cycle, and the record lists it (O7s's shape). The suite,
+    `exit`: every case passes; `exit-red`: one case fails at the head
+    alone, in no red record (S4's project); the record holds exit 1. The
+    suite, `none`: the same failing case as `ids`, and the record taken with
+    parts={} — every part seeded in mode none, no take has measured (C1-3's
+    suite-old-none-KILL). The lint: the SARIF names OLD1, and the record
+    lists it (O7's shape) or holds exit 1."""
     import sys
 
     mode = shape.partition("-")[0]
     kill = tmp_path / f"{name}-kill.py"
     kill.write_text("import os, signal\nos.kill(os.getpid(), signal.SIGKILL)\n",
                     encoding="utf-8")
-    ns = _suite_project(tmp_path, name, old_at_base=(row, shape) == ("suite", "ids"),
+    ns = _suite_project(tmp_path, name,
+                        old_at_base=row == "suite" and mode in ("ids", "none"),
                         new_at_head=shape == "exit-red")
     if row == "suite":
         part, items = "tests", (_failing(ns) if mode == "ids" else [])
@@ -158,7 +164,9 @@ def _killed_world(tmp_path, name, row, shape):
             ns.root, "commands",
             lint=f"{sys.executable} {script} OLD1; exec {sys.executable} {kill}",
             lint_report="sarif:build/lint.sarif")
-    rp.baseline_with(ns, "ingest", parts={part: {"mode": mode, "items": items}})
+    rp.baseline_with(ns, "ingest",
+                     parts=({} if shape == "none"
+                            else {part: {"mode": mode, "items": items}}))
     if mode == "exit":
         _exit_part(ns, part, 1)
     rp.set_cycle_baseline(ns, "ingest")
@@ -235,6 +243,54 @@ def test_a_signal_fails_the_row_whatever_its_number(tmp_path, monkeypatch, row, 
         assert out["failures"] == line(-9)
     assert len(seen) >= 90
     assert {at: said for at, said in seen.items() if said != line(at[1])} == {}
+
+
+def test_a_sigkill_ends_a_mode_none_suite_like_the_others(tmp_path, monkeypatch):
+    """C1-3's worlds (suite-old-none-KILL and suite-new-none-KILL, one world
+    here: the failing case stands at the base and at the head, in no red
+    record of the cycle): the lane is ended by SIGKILL after the runner
+    wrote its report, under a tests part no take has measured (mode none).
+    The wave gate's worker answers the command's own exit line and no other
+    (ORCH-1596: a suite that a signal ended fails at the wave gate in every
+    mode but exit); the release gate's worker, which judges a part in mode
+    none without the baseline, answers the exit line and names the failing
+    case beside it; and inside the wave gate's worker the suite judge
+    answers the command's own exit line at every status a signal can leave
+    (-2 down to -(NSIG - 1)), the mode-none part's exit never set. The break
+    row suite-signal-arm-none-at-sigterm-alone holds the arm at mode ids or
+    at the SIGTERM number alone and is measured red against this case."""
+    import dataclasses
+    import signal
+
+    from vsdd.gates import gate_wave
+
+    ns, _part = _killed_world(tmp_path, "knn249", "suite", "none")
+    case = _failing(ns)[0]
+
+    served = _work(ns, "job24900knn000")
+    assert served["passed"] is False, served["failures"]
+    assert served["failures"] == ["commands.test failed (exit -9)",
+                                  f"failed: {case}"]
+
+    real = gate_wave._SUITE
+    seen = {}
+
+    def judge(scope, ran):
+        answer = real.judge(scope, ran)
+        for code in range(-2, -signal.NSIG, -1):
+            played = dict(ran)
+            played["suite"] = dataclasses.replace(ran["suite"], code=code)
+            seen[code] = list(real.judge(scope, played).failures)
+        return answer
+
+    with monkeypatch.context() as patch:
+        patch.setattr(gate_wave, "_SUITE", dataclasses.replace(real, judge=judge))
+        waved = _wave_work(ns, "wave24900knn000")
+    assert waved["passed"] is False, waved["failures"]
+    assert waved["failures"] == ["commands.test failed (exit -9)"]
+    assert len(seen) >= signal.NSIG - 2
+    assert {code: said for code, said in seen.items()
+            if said != [f"commands.test failed (exit {code})"]} == {}
 
 
 @pytest.mark.parametrize("fault", ["summary", "closure"])

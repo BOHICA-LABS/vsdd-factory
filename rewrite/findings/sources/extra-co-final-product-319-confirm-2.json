@@ -1,0 +1,12 @@
+[
+ {
+  "id": "co-final-product-319-C2-1",
+  "origin": "co-final-product-319, confirmation",
+  "severity": "minor",
+  "where": "rewrite/plans/widen/wave-3/paths.txt (the lines of co-final-product-319); the files next/tests/unit/test_fix_release_gate_baseline.py, next/tests/unit/fix_release_gate_baseline_breaks.json, rewrite/spec/commands/gate-release.md",
+  "problem": "The fix changed three files that are not on the round's lines. The C1 fixes changed next/tests/unit/test_fix_release_gate_baseline.py (test_page_sentence, two assertions re-ruled to the new words), next/tests/unit/fix_release_gate_baseline_breaks.json (rows exit-line-not-restored, page-parenthetical-dropped and signal-line-suite-dropped re-anchored) and rewrite/spec/commands/gate-release.md (the wave gate's judge parenthesis). git diff --name-only 12740b0c names all three. The paths file of the main checkout, read at 14:03 on 2026-12-08, has only these lines for co-final-product-319 (wave-3/paths.txt lines 8929-8935): its outcome files, its own test file and table, and hunks of gate_wave.py, gate-wave.md, test_co_final_product_249_round.py and co_final_product_249_breaks.json. It has no line for the three files. The first confirmation (C1-1, C1-2) asked the orchestrating session to give the round a hunk of each file. The changes are right, and the fixer's account reports them: without them test_page_sentence and tests/lint/test_breaks_rows_stand.py are red. rewrite/spec/commands/gate-release.md is also held as a hunk by co-final-product-299 (paths.txt line 8404), which is not in the base 12740b0c, so the two rounds' hunks of that page may meet at the join.",
+  "proposed_resolution": "No change in the worktree. Do not revert the hunks: reverting turns two landed pins red again. The orchestrating session writes three lines in wave-3/paths.txt under the round's block: `co-final-product-319  hunk next/tests/unit/test_fix_release_gate_baseline.py`, `co-final-product-319  hunk next/tests/unit/fix_release_gate_baseline_breaks.json` and `co-final-product-319  hunk rewrite/spec/commands/gate-release.md`. It also rules gate-release.md beside co-final-product-299 (CLL_BESIDE): whichever round joins second is replayed over the other. The rows and the test are checked again at that replay: tests/unit/test_fix_release_gate_baseline.py::test_page_sentence green, and the breaks tool over fix_release_gate_baseline_breaks.json whole holds 20/20.",
+  "packages": ["G6a"],
+  "on_slice_path": false
+ }
+]

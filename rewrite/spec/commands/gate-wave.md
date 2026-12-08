@@ -99,8 +99,9 @@ commands fails that check until component commands are built.
 "Gate result; wave gate data for `wave`" ([[schema:gate-result]]). Measured gates fail only on what the
 baseline does not list ([[record:baseline]]). Under a baseline the suite and lint rows keep the command's own
 exit line where nothing in the command's report accounts for a non-zero exit (the suite's report names no
-failed case, the lint part is in mode ids and its report names no finding, or the part is in mode ids and
-its run ended by a signal), as without the baseline; a lint part in mode exit that ran is judged by the
+failed case, the lint part is in mode ids and its report names no finding, or the part's run ended by a
+signal — the suite's part in a mode other than exit, the lint part in mode ids), as without the baseline; a
+lint part in mode exit that ran is judged by the
 judge alone; a lint that did not run fails the lint row with its own line, `lint did not run`; a part that
 failed at the baseline and has no report excuses the suite's exit only while the command exits with the
 status the record holds — a record that holds a negative value excusing nothing
