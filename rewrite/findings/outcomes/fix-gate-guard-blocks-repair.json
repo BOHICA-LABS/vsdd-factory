@@ -1,0 +1,8 @@
+[
+ {
+  "id": "fix-gate-guard-blocks-r3-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "A tests-only repair by the fork of the orchestrating session that took the report of fix-gate-guard-blocks-r3 (2026-12-08; no product line, no test and no page moved): in next/tests/hooks/fix_gate_guard_blocks_breaks.json the row uv-runners-shell-runner-not-collected-for-not-alone keeps its id, file, old, tests and why, and its `new` is '                pass\\n' where it was the empty text. MEASURED FIRST on an archive export of the pass's last mark e6de7170: with the empty text the broken gate_guard.py does not parse (ast: expected an indented block after 'for' statement on line 949), so every Bash call answers rule_error and the breaks tool's `held` measured the import failure alone; with the new text the broken file parses, the loop stands and collects nothing, and the row's two named tests fail in their five cells (5 failed; unbroken 5 passed). The broken text of every one of the 24 rows parses after the repair. The table whole by the breaks tool: 24 of 24 held. The check: python3 -B rewrite/tools/run_breaks.py fix-gate-guard-blocks <the table by its full path> --timeout 1800; the row's named tests under its break: tests/hooks/test_fix_gate_guard_blocks.py::test_an_asked_call_behind_a_runner_in_the_runners_shell_is_refused and ::test_the_runners_shell_runner_driver_line_is_refused_at_scope_core.",
+  "where": "next/tests/hooks/fix_gate_guard_blocks_breaks.json (the row uv-runners-shell-runner-not-collected-for-not-alone, its `new` alone)"
+ }
+]

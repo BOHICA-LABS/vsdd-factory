@@ -409,21 +409,21 @@ def test_calls_behind_c_strings_and_substitution_spans_are_refused(
 
 
 @pytest.mark.parametrize("agent_type,cmd,tag", [
-    ("", 'sh -c "(vsdd -C \'.\' status --fix)"', ""),
+    ("", 'sh -c "(vsdd -C \'.\' status --fix)"', "gate-guard/not_alone"),
     ("vsdd-factory:implementer", 'sh -c "(vsdd -C \'.\' status --fix)"',
      "gate-guard/not_granted"),
     ("vsdd-factory:scenario-reviewer", 'sh -c "(vsdd -C \'.\' status --fix)"',
      "gate-guard/not_granted"),
     ("vsdd-factory:holdout-evaluator", 'sh -c "(vsdd -C \'.\' status --fix)"',
      "gate-guard/not_granted"),
-    ("", "(bash -c 'vsdd status --fix')", ""),
+    ("", "(bash -c 'vsdd status --fix')", "gate-guard/not_alone"),
     ("vsdd-factory:implementer", "(bash -c 'vsdd status --fix')",
      "gate-guard/not_granted"),
     ("vsdd-factory:scenario-reviewer", "(bash -c 'vsdd status --fix')",
      "gate-guard/not_granted"),
     ("vsdd-factory:holdout-evaluator", "(bash -c 'vsdd status --fix')",
      "gate-guard/not_granted"),
-    ("", "(vsdd status --fix; echo 'a; vsdd status')", ""),
+    ("", "(vsdd status --fix; echo 'a; vsdd status')", "gate-guard/not_alone"),
     ("vsdd-factory:implementer", "(vsdd status --fix; echo 'a; vsdd status')",
      "gate-guard/not_granted"),
     ("vsdd-factory:scenario-reviewer", "(vsdd status --fix; echo 'a; vsdd status')",
@@ -434,9 +434,11 @@ def test_calls_behind_c_strings_and_substitution_spans_are_refused(
 def test_status_fix_behind_a_shell_string_answers_as_its_plain_form(
         project, agent_type, cmd, tag):
     """More of the fourteen: ``status --fix`` behind a shell string and
-    beside a quoted mention. The main session's plain form passes, so the
-    nested form passes; an agent's plain form is not granted, so the nested
-    form is not granted either."""
+    beside a quoted mention. An agent's plain form is not granted, so the
+    nested form is not granted either; the main session's ``status --fix``
+    is one of the asked lines the gate reads from the callers table
+    (ORCH-531, way (A)), so since fix-gate-guard-blocks the joined form is
+    refused ``not_alone``, its plain form staying `ask`."""
     code, err = run(project, cmd, agent_type)
     assert tags_of(err) == ([tag] if tag else []), (cmd, agent_type, code, err)
     if tag:

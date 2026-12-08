@@ -1,0 +1,32 @@
+[
+ {
+  "id": "fix-gate-guard-blocks-C1-1",
+  "origin": "fix-gate-guard-blocks, confirmation",
+  "severity": "blocker",
+  "where": "next/tests/unit/test_fix_joined_tool_line.py",
+  "problem": "This unit's change turns red a landed test in its own measured pytest line, and the fixer's account reports the line green. tests/unit/test_fix_joined_tool_line.py::test_runner_marks_the_plain_call_and_not_the_joined_one asserts, at lines 242-246, that the main session's `vsdd driver on && vsdd status --json` answers code 0 with no output and no block. On the mark it answers exit 10 gate-guard/not_alone: red in the confirmer's whole line (1 failed, 2975 passed, 14 skipped, 1 xfailed), red again when run alone, and green alone on the base c646b24d. The new block makes this assertion red by design: the ruling takes the block, and its rule (3) says a landed assertion that turns red is a STOP, not an edit. The fixer may not edit the file (rulings (4) and (5)).",
+  "proposed_resolution": "The orchestrating session rules on the assertion before any fixer acts. The proposed amendment: lines 243-245 of the test become `assert code == 10`, `assert \"gate-guard/not_alone\" in err` and `assert out == \"\"`. The marker half is kept unchanged: line 246 still holds one root marker after the joined call. The session writes it, or names the fixer that does, and the outcome record of fix-gate-guard-blocks says it. Then the unit's pytest line is run again and must be green.",
+  "packages": ["S2b"],
+  "on_slice_path": true
+ },
+ {
+  "id": "fix-gate-guard-blocks-C1-2",
+  "origin": "fix-gate-guard-blocks, confirmation",
+  "severity": "major",
+  "where": "next/tests/hooks/test_fix_gate_guard_blocks.py",
+  "problem": "No test reaches several branches of the new code, and one row of the unit's breaks table measures a crash. My breaks were made in a clone of the mark, each run against the unit's test file through the queue. With each of the following the file still passes whole: (a) the core scope ladder of _asked_alone removed (233 passed, test_ordinary_commands.py and cross/test_gate_guard__auto_allow.py included), so a joined approval line at scope core or extended would be refused and no test would fail; (b) the permission-mode branch for auto and bypassPermissions removed (219 passed); (c) the auto-allow strength-off branch changed to return False (219 passed); (d) the uv virtual segments dropped from the not_alone collection in _bash (219 passed), so the refusal of `uv run vsdd driver on` and `uv run vsdd checkpoint brief --json` is untested; (e) the `row.name != \"main\" or ctx.agent_id` bound removed (219 passed). Separately, the table's row uv-program-word-not-judged-for-writes holds only through a NameError. Its new text calls `_judge_segment(..., collected=collected)`, a name and a keyword that do not exist, so the rule crashes (10:gate-guard/rule_error) instead of losing the write check. The right break, removing only `_judge_writes(ctx, virtual, blocks)`, does hold: test_write_side_judged_behind_the_runner fails on `uv run rm -rf .claude`.",
+  "proposed_resolution": "In next/tests/hooks/test_fix_gate_guard_blocks.py, add these tests: at scope core (`[hooks.rules.auto-allow] scope = \"core\"`), `vsdd validate x --json && vsdd checkpoint brief --json` passes with exit 0; with permission_mode auto and with bypassPermissions it passes; with auto-allow strength off it is refused not_alone while `vsdd status --json | head` passes; `uv run vsdd driver on` and `uv run vsdd checkpoint brief --json` are refused not_alone, with the Instead line naming `vsdd driver on` and `vsdd checkpoint brief --json`. Add one row per branch to next/tests/hooks/fix_gate_guard_blocks_breaks.json. Correct the row uv-program-word-not-judged-for-writes so that its new text removes only the line `_judge_writes(ctx, virtual, blocks)`. Every row must hold with run_breaks.py.",
+  "packages": ["H6"],
+  "on_slice_path": false
+ },
+ {
+  "id": "fix-gate-guard-blocks-C1-3",
+  "origin": "fix-gate-guard-blocks, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/gate_guard.py",
+  "problem": "not_alone does not read the shell string behind a uv runner, though the rule judges that string for every other check. These answer exit 0 with no tag for the main session on the mark: `uv run bash -c 'vsdd driver on'`, `uv run bash -c 'vsdd driver on && vsdd status'`, `(uv run bash -c 'vsdd driver on')`, `uvx bash -c 'vsdd driver pause D-1'` and `uv run sh -c 'vsdd checkpoint brief --json; vsdd status'`. The plain twins `bash -c 'vsdd driver on'` and `bash -c 'vsdd checkpoint brief --json'` are refused not_alone. The same segments are judged for the grant (the implementer gets not_granted), so this goes against ORCH-1029's ruling ('whatever the guard judges for a segment's program it judges behind the runner'). The cause: _bash collects not_alone's segments from command.segments, shell.walk and the virtual segments, but not from the virtual segment's inner walk nor from the parse of _uv_shell_string. This is not on the path of ordinary use.",
+  "proposed_resolution": "In rules/gate_guard.py::_bash, collect for not_alone also `shell.walk(v.inner or ())` of every uv virtual segment: the same interior that _judge_segment judges for the grant and the writes. In test_fix_gate_guard_blocks.py, assert that the five forms above are refused not_alone for the main session with the Instead line naming the inner line, and that the implementer's answers are unchanged. Add a breaks row that drops the inner collection; the new test must then be red.",
+  "packages": ["H6"],
+  "on_slice_path": false
+ }
+]

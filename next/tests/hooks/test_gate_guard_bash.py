@@ -109,6 +109,10 @@ REFUSED = [
     # kept, so the restricted flag still withholds the grant (3.2)
     ("vsdd-factory:implementer", "vsdd status --fix=$X", "not_granted"),
     ("", "vsdd lock release --force=$X", "person_only"),
+    # the asked line behind an unreadable value is not one plain call: the
+    # ask would be lost, so the guard refuses it not_alone
+    # (fix-gate-guard-blocks, ORCH-531 way (A))
+    ("", "vsdd status --fix=$X", "not_alone"),
     ("", "vsdd survey", "not_granted"),
     ("vsdd-factory:clerk", "vsdd gate red --refreeze", "not_granted"),
     ("vsdd-factory:implementer", "vsdd obs up", "not_granted"),
@@ -255,8 +259,10 @@ PASSING_BESIDE = [
     # operand, so the file under py/vsdd/ behind it passes (the documented
     # residue; the three entry leaves are caught wherever they stand)
     ("", f"python3 --unknown-opt v {shlex.quote(str(PLUGIN_DIR / 'py' / 'vsdd' / 'gates' / 'job_worker.py'))} a"),
-    # main grants status --fix with the flag's value unread (3.2)
-    ("", "vsdd status --fix=$X"),
+    # main grants status --fix with the flag's value unread (3.2): since
+    # fix-gate-guard-blocks the unread spelling is not one plain call of the
+    # tool, and the gate's answer for it is the ask, so it is refused
+    # not_alone (the row moved to REFUSED below)
     # WR-gate-guard-12: the runpy chain ends at a module outside the tool's
     # package, and the short-group walk leaves a plain call passing
     ("", "python3 -m runpy json.tool prefs.json"),
@@ -466,7 +472,11 @@ def surveyed_project(tmp_path_factory):
 
 
 def test_b6_unread_forms_pass(project):
-    """5.1's unreadable row and the open-list forms: no block."""
+    """5.1's unreadable row and the open-list forms: no block. The asked
+    line behind an unreadable argument is the ruling's exception
+    (fix-gate-guard-blocks, ORCH-531 way (A)): the gate's answer for the
+    line as a plain call is the ask, and the spelling is not one plain call,
+    so the ask would be lost — refused not_alone."""
     for cmd in (
         "vsdd $X",
         "vsdd gate $X",
@@ -477,8 +487,12 @@ def test_b6_unread_forms_pass(project):
         "vsdd events $(cat /tmp/arg)",
     ):
         code, err = run(project, cmd, "")
-        assert code == 0, (cmd, err)
-        assert tags_of(err) == []
+        if cmd != "vsdd events $(cat /tmp/arg)":
+            assert code == 0, (cmd, err)
+            assert tags_of(err) == [], (cmd, err)
+        else:
+            assert code == 10, (cmd, err)
+            assert tags_of(err) == ["gate-guard/not_alone"], (cmd, err)
 
 
 # --- b7: the inner command string --------------------------------------------------------

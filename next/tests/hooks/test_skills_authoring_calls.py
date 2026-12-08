@@ -108,10 +108,13 @@ def test_h1_bash_lines_as_main(root):
 
 def test_h1_bash_break_unquoted_home(root):
     """The break: a line with an unquoted ``$HOME`` in its free text gets no
-    marker rewrite, so the passing lines lean on the grammar."""
+    marker rewrite, so the passing lines lean on the grammar; the hook
+    refuses the line, an approval line spelled not as one plain call, and
+    names it to run alone."""
     line = "vsdd defer add --title $HOME/now --json"
     code, out, err = _run_full(root, "Bash", {"command": line})
-    assert code == 0, (line, err)
+    assert code == 10, (line, err)
+    assert "gate-guard/not_alone" in err, (line, err)
     assert "VSDD_CALLER=" not in out, (line, out)
 
 

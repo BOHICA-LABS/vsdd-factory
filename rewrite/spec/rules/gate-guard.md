@@ -33,6 +33,12 @@ Protects the gates themselves. New rule; it closes the "agent disables its own g
 - a call of a tool subcommand (or a flagged form such as `status --fix`) in a group the caller's row
   does not grant, from `[callers]` in `walls.toml`; `--include-walled` is [[rule:read-walls]]'s, by
   `[reveals]`;
+- for the main session, a Bash command that is not one plain call of the tool and of which a segment
+  the rule judges is a driver line the marker or the ask is owed to (`driver off` needs no marker), or
+  a call whose plain form the runner would decide `ask` (read from the `[callers]` table:
+  `checkpoint brief`, `new brief`, `doctor` and the like; a help segment is spared): code `not_alone`
+  — the marker and the ask are given to one plain call only, so the joined line would run unmarked or
+  unasked, and the remedy names that line to run alone, an unread word written out ([[topic:caller-identity]]).
 - a Bash command that assigns a `VSDD_*` variable itself (for every caller, because the runner adds the
   caller marker's key that way, see [[topic:caller-identity]]); `VSDD_CALLER` is the runner's own block
   `caller_forged`;
@@ -112,7 +118,10 @@ reader reads inside a command — a subshell's or a group's interior, a substitu
 command string, the shell that `uv run` or `uvx` runs included with its options consumed first
 (`uv run bash -c 'vsdd decide D-1 yes'`), its parse walked — is judged as
 a top-level segment is, with the same grant check and the same person-only check, at every depth the
-reader reads. Where the reader's two readings disagree it threads one carrier whose interior is its
+reader reads. The words from the program word behind a `uv run`, `uvx` or `uv tool run` runner's own
+options are judged as a segment's too — the grant, person-only, `VSDD_*`, `claude` and write checks
+among them, each with the code its plain twin carries — and a runner line that starts no judged call
+answers as the program uv starts would. Where the reader's two readings disagree it threads one carrier whose interior is its
 own reading, quoting kept (fix-shell-interior-quoting), and the walk takes that reading whole: a
 mention inside quotes is one word of its segment and no segment of its own, a shell's quoted
 command string inside a subshell reaches the rule as that shell's `-c` string, and an interior
@@ -138,13 +147,20 @@ option passes, while the three entry leaves are caught wherever they stand — a
 flags a script-running `-m` module takes before it (`python3 -m pdb -c continue <script>`). Do not rely
 on it against an agent that sets out to get round it: a person-only command also refuses a caller
 without a terminal, and `vsdd survey` refuses to start a run when the hooks are off. The open list
-stands: the program `"$(which vsdd)"`, a quoted mention, a group or function body inside a subshell,
-an opaque word beside a call inside a subshell, a subshell whose interior an ANSI-C word `$'...'`
-leaves unread to the reader's own reading, a call after a here-document inside a subshell, a piped
-body read by a shell, `script` forms, `__import__("vsdd")` in a `-c`, `npx claude`, a truncated flag
-that cannot be read (`status --fi$X`), `eval`, `xargs`, a here-document read by a program that is no
-shell, and a level beyond the reader's depth all pass — closing the class, a segment that names the
-tool,
+names kinds of one class, what the reader does not read passes (the wave's question 9), and
+is no complete list of spellings: the program `"$(which vsdd)"`, a quoted mention, a group or
+function body inside a subshell or a substitution, an opaque word beside a call in a subshell, a
+subshell whose interior an ANSI-C word `$'...'` leaves unread, with `<(...)` beside
+it, a call after a here-document in a subshell, a piped body read
+by a shell, a here-string fed to a shell, the tool's name or subcommand written through an
+expansion, `trap`, `source <(...)`, a runner or wrapper the reader does not unwrap (`pipx run`,
+`npx`; the uv runners are judged), another interpreter's call, `eval`, on the write
+side a bare brace group's first command, a function body, a write behind `eval`
+and a call beside an ANSI-C word in a shell string, `script` forms,
+`__import__("vsdd")` in a `-c`, a truncated flag (`status --fi$X`),
+`xargs`, a
+here-document read by a program that is no shell, and a level beyond the reader's depth all pass —
+closing the class, a segment that names the tool,
 `claude` or the plugin's package and cannot be read, reverses D39 question 9, which the user kept.
 
 ## Settings files
@@ -166,8 +182,8 @@ documented behaviour, not probed; the file list and keys are built as stated.
 
 ## The block codes
 
-One block per code at most, in this order: `tool_only`, `person_only`, `not_granted`, `vsdd_variable`,
-`tool_bypass`, `claude_cli`, `plugin_write`, `runner_write`, `settings_disables`,
+One block per code at most, in this order: `tool_only`, `person_only`, `not_granted`, `not_alone`,
+`vsdd_variable`, `tool_bypass`, `claude_cli`, `plugin_write`, `runner_write`, `settings_disables`,
 `settings_unmeasured`. A `tool_only` block is returned alone.
 
 A block's remedy names what the caller itself may do, or who acts and that the caller reports; it

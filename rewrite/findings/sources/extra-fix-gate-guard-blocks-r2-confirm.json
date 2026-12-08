@@ -1,0 +1,42 @@
+[
+ {
+  "id": "fix-gate-guard-blocks-r2-C1-1",
+  "origin": "fix-gate-guard-blocks-r2, confirmation",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/gate_guard.py::_not_alone (the driver branch); next/tests/hooks/test_fix_gate_guard_blocks.py; next/tests/hooks/fix_gate_guard_blocks_breaks.json",
+  "problem": "The fix caused this. The marker half of the new driver condition, `(_driver_needs_marker(call) or _asked_alone(ctx, row, call))`, is held by no test. It is the half that refuses a joined `driver on` or `driver pause` where the asked half is off: the modes auto and bypassPermissions, and the auto-allow scopes core and extended. Break, applied by hand in an export of the last mark: `and (_driver_needs_marker(call) or _asked_alone(ctx, row, call))` -> `and _asked_alone(ctx, row, call)`. Then `vsdd driver on && vsdd status` for the main session answers code 0 with no block in bypassPermissions, in auto and at scope core. The tree you start from and the mark both refuse it (10, not_alone). The tests stay green: test_fix_gate_guard_blocks.py, test_fix_gate_guard_depth.py, test_gate_guard_bash.py, tests/unit/test_fix_joined_tool_line.py, test_gate_guard_subcommands.py, tests/cross/test_gate_guard__auto_allow.py, test_skills_authoring_calls.py and test_skills_control_commands.py all pass. On `since`, the row not-alone-dropped-for-the-driver-line broke exactly this half (`_driver_needs_marker` returning False). The pass re-anchored that row to the whole branch (`granted = False`), so no row breaks the half any more.",
+  "proposed_resolution": "Add tests to test_fix_gate_guard_blocks.py, through the hook runner, in a `tuned` project. In the modes auto and bypassPermissions, and at scope core (`_write_auto_allow(tuned, 'scope = \"core\"\\n')`), `vsdd driver on && vsdd status` and `vsdd driver pause D-1 | tail -3` are refused gate-guard/not_alone with the Instead line naming the plain line, and `vsdd driver resume D-1 && vsdd status` passes there. Add a break row with a new id, e.g. driver-marker-half-dropped: old `                and (_driver_needs_marker(call) or _asked_alone(ctx, row, call))`, new `                and _asked_alone(ctx, row, call)`, naming those tests. It must hold under run_breaks.py.",
+  "packages": ["H6"],
+  "on_slice_path": false
+ },
+ {
+  "id": "fix-gate-guard-blocks-r2-C1-2",
+  "origin": "fix-gate-guard-blocks-r2, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/gate_guard.py::_segment_readable and ::_uv_virtual_segment; next/tests/hooks/test_fix_gate_guard_blocks.py",
+  "problem": "The fix caused this. Parts of the changed functions that no test turns or reaches. (1) The leading-tilde mark of _segment_readable. With `or arg.startswith(\"~\")` dropped, test_fix_gate_guard_blocks.py passes whole (run in an export of the last mark), and `vsdd note ~/x && vsdd status` would then name `vsdd note '~/x'`: a quoted tilde, which is another path. On the mark it names `vsdd note` with its arguments as typed. (2) The program word in _segment_readable. With `for arg in (segment.program, *segment.args)` changed to `for arg in segment.args`, the file passes whole, and `~/bin/vsdd new brief x && vsdd status` (refused not_alone, measured) would name `'~/bin/vsdd' new brief x`. (3) `if not parsed_words.segments: return None` in _uv_virtual_segment is reached by no input. shell.parse never returns zero segments: a fault gives one opaque segment, and `uv run '' vsdd decide D-1 yes` gives one segment whose program is ''.",
+  "proposed_resolution": "Add `vsdd note ~/x && vsdd status` and `~/bin/vsdd new brief x && vsdd status` to UNREADABLE_AS_TYPED, and add an assertion to test_the_instead_line_names_no_word_it_cannot_read that the named line holds no `'~`. Breaks: the two changes in (1) and (2) each turn that test red. Remove the empty-segments branch of _uv_virtual_segment, or say in its docstring that parse never returns an empty tuple and index [0] directly.",
+  "packages": ["H6"],
+  "on_slice_path": false
+ },
+ {
+  "id": "fix-gate-guard-blocks-r2-C1-3",
+  "origin": "fix-gate-guard-blocks-r2, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/gate_guard.py::_uv_virtual_segment",
+  "problem": "The fix caused this. The runner's argv is read back as a shell line: shell.parse(shlex.join(words)). So a program word that uv executes as it stands, but that the shell reader takes for an assignment or a reserved word, is dropped, and the call behind it is judged. These cells move against the tree you start from, and no ruling names them (X2 names wrappers). Measured as text through the hook runner, since -> mark: `uv run A=1 vsdd decide D-1 yes` (main, bare; implementer, story) 0 -> 10 person_only; `uv run '!' vsdd decide D-1 yes` and `uv run then vsdd decide D-1 yes` 0 -> 10 person_only; `uv run VSDD_DEBUG=1 true` 0 -> 10 vsdd_variable; `uv run A=1 rm -rf .claude` 0 -> 10 settings_unmeasured; `uv run A=1 vsdd driver on` 0 -> 10 not_alone. uv itself runs nothing in these lines: `uv run --no-project --offline A=1 true` prints 'error: Failed to spawn: A=1' and exits 2, and `!` gives the same. None of these is a weakening, and none is an ordinary command: of the 489 recorded rows that hold a uv runner, 0 differ between since and the mark.",
+  "proposed_resolution": "The orchestrating session's word. Either (a) the bound's figures name these cells as moved by X2: the page's 'answers as without the runner', a refused line that runs nothing. Or (b) _uv_virtual_segment keeps the program word as uv executes it: where the reparse took the first word for an assignment or stripped it as a reserved word (the reparse segment carries assignments, or its program is not the first word and no wrapper was unwrapped), it returns the raw segment (program the word, args the rest), as before. For (b): a test that the six forms answer as on since, and a break row that removes the condition.",
+  "packages": ["H6"],
+  "on_slice_path": false
+ },
+ {
+  "id": "fix-gate-guard-blocks-r2-C1-4",
+  "origin": "fix-gate-guard-blocks-r2, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/gate_guard.py::_not_alone (the remedy of an unreadable segment)",
+  "problem": "The fix caused this, in the wording ruling X4 gives. The remedy for a segment with an unreadable word cannot be followed. For `vsdd new brief \"$NAME\" && vsdd status` it says: 'Run `vsdd new brief` with its arguments as you typed them as one Bash call that holds that line and nothing else'. Run alone as typed, `vsdd new brief \"$NAME\"` is refused gate-guard/not_alone again, with the same remedy (measured on since and on the mark: code 10, not_alone), because an expansion fails the plain-call grammar. The same holds for `vsdd status --fix=$X`, `vsdd events $(cat /tmp/arg)`, `vsdd driver pause \"$ID\"` and `vsdd note ~/x`. The only line that succeeds is one with the value written out, and the remedy does not say so. Not on the path of ordinary use: the skills fill values literally.",
+  "proposed_resolution": "The orchestrating session's word on X4's wording. For example: 'Run `vsdd new brief` with each argument written out as plain text (no `$`, backtick, glob or leading `~`) as one Bash call that holds that line and nothing else'. This is the original finding's 'with its values written out'. Test: the remedy for the five spellings says to write the values out, and the named words played back with a literal value (`vsdd new brief x`) answer as one plain call (ask, with the marker).",
+  "packages": ["H6"],
+  "on_slice_path": false
+ }
+]

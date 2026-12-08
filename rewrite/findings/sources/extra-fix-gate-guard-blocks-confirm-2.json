@@ -1,0 +1,42 @@
+[
+ {
+  "id": "fix-gate-guard-blocks-C2-1",
+  "origin": "fix-gate-guard-blocks, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/gate_guard.py",
+  "problem": "The class of ORCH-530 (2) is not closed (the fix caused this case). The Instead line should name the line as typed. _not_alone builds it as shlex.join([segment.program, *segment.args]), and this quotes a word the reader cannot read (an expansion or a substitution) as a literal. The line it names then runs another command. Measured on the mark, main session, bare project, through the real hook runner. On the base each of these passed with no tag:\n(1) `vsdd new brief \"$NAME\" && vsdd status` names `vsdd new brief '$NAME'`.\n(2) `vsdd defer add --title \"$TITLE\" --json && vsdd status` names `vsdd defer add --title '$TITLE' --json`.\n(3) `vsdd driver pause \"$ID\" && vsdd status` names `vsdd driver pause '$ID'`.\n(4) `vsdd events $(cat /tmp/arg)` names `vsdd events '$(cat /tmp/arg)'`.\n(5) `vsdd status --fix=$X` names `vsdd status '--fix=$X'`.\nPlayed back, each named line is one plain call (exit 0, ask, marker). It would create a brief named `$NAME`, or pause a driver `$ID`, where the typed line expanded the word. Not on the path of ordinary use: the skills' lines are filled with literal values, and none of the 4,988 recorded rows that changed holds an expansion.",
+  "proposed_resolution": "In rules/gate_guard.py::_not_alone, build the literal line only when every arg of the segment can be read: no mark of _UNREADABLE and no leading `~`, which is the reading tool_call already uses. Otherwise the Instead line names the call's readable words and says to write the values out, for example: Run the `vsdd new brief` line with its values written out, as one Bash call that holds that line and nothing else. Test in tests/hooks/test_fix_gate_guard_blocks.py: for the five spellings above, the Instead line holds no single-quoted `$` or backtick and names the call's words. The quoted-title cases of test_the_instead_line_names_the_line_as_typed stay as they are. Breaks row: shlex.join for every segment, and the new test goes red.",
+  "packages": ["S2b"],
+  "on_slice_path": false
+ },
+ {
+  "id": "fix-gate-guard-blocks-C2-2",
+  "origin": "fix-gate-guard-blocks, confirmation",
+  "severity": "minor",
+  "where": "next/tests/hooks/test_gate_guard_bash.py",
+  "problem": "The fixer changed two landed assertions of tests/hooks/test_gate_guard_bash.py, a file outside the unit's lines in wave-3/paths.txt. Rulings (3) to (5) say a landed assertion that turns red is a STOP, and that the rule's landed test files are read and not edited. No proposal or ruling of this round names these two amendments. The proposals named only test_fix_joined_tool_line.py lines 243-245 and the three main-session rows of test_fix_gate_guard_depth.py. (a) The main-session row (\"\", \"vsdd status --fix=$X\") was deleted from PASSING_BESIDE and added to REFUSED with not_alone. (b) test_b6_unread_forms_pass ('5.1's unreadable row ...: no block') now expects 10 gate-guard/not_alone for `vsdd events $(cat /tmp/arg)`; its six other rows are unchanged. Both changes follow from way (A): the call is cut, it is granted with no read group, so it is asked. Neither is a weakening. The outcome record fix-gate-guard-blocks-2.json reports both. The fixer's account says the session ruled way (A), but no ruling text for this pass appears in the launch file, whose notes are the first pass's.",
+  "proposed_resolution": "The orchestrating session rules on (a) and (b). If it accepts them as consequences of way (A), the outcome record names that ruling and nothing else changes. If it does not, rules/gate_guard.py::_asked_alone answers False for a call whose reading is cut (call.cut). Both rows then return to the base's assertions, and the page's bullet says that a call whose arguments cannot be read is spared. Test: the two rows as on the base. Breaks row: the cut test removed, and the rows go red.",
+  "packages": ["S2b"],
+  "on_slice_path": false
+ },
+ {
+  "id": "fix-gate-guard-blocks-C2-3",
+  "origin": "fix-gate-guard-blocks, confirmation",
+  "severity": "minor",
+  "where": "next/tests/hooks/test_fix_gate_guard_blocks.py",
+  "problem": "The unit's own tests do not hold ORCH-531's way (A). That finding's resolution asked for tests that `vsdd doctor 2>&1 | head -40`, `vsdd sync 2>&1 | tail -5; git log --oneline -2` and `vsdd note 'x' && vsdd status` are refused not_alone at scope off and pass at scope core. It also asked for the break 'the six-line filter restored'. Neither is in the unit's file or its table. test_the_asked_class_is_read_from_the_callers_table calls decide_tool_call and not _asked_alone, and APPROVAL_SPELLINGS and the scope-core test use only lines from the old list of six. Measured in a copy of the mark: with the APPROVAL_LINES filter put back into _asked_alone (longest_entry over the six lines), tests/hooks/test_fix_gate_guard_blocks.py passes whole (240 passed). The break is caught only by the amended landed rows: 5 failed in test_fix_gate_guard_depth.py and test_gate_guard_bash.py. So the way (A) guard depends on amendments whose ruling is still open (fix-gate-guard-blocks-C2-2).",
+  "proposed_resolution": "Add to tests/hooks/test_fix_gate_guard_blocks.py the three recorded leg rows (`vsdd doctor 2>&1 | head -40`, `vsdd sync 2>&1 | tail -5; git -C <root> log --oneline -2`, `vsdd note 'keep this' && vsdd status`), refused not_alone for the main session at scope off with the Instead line naming the plain line, and passing at scope core. Add a breaks row 'six-line-filter-restored' (a longest_entry filter over checkpoint brief, new brief, review prepare, defer add, defer list and retire, placed before the decision in _asked_alone) that names the new test. It must hold under run_breaks.py.",
+  "packages": ["H6"],
+  "on_slice_path": false
+ },
+ {
+  "id": "fix-gate-guard-blocks-C2-4",
+  "origin": "fix-gate-guard-blocks, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/gate_guard.py",
+  "problem": "The strength-off branch of _asked_alone is dead code. The configuration loader accepts only the `scope` key for auto-allow (config.py::_AUTO_ALLOW_KEYS = (\"scope\",)); a `strength` key is an unknown-key problem and the table is not loaded. So project.rule_config(\"auto-allow\").strength is always DEFAULT_STRENGTH (\"block\"). Only the unit test test_with_the_strength_off_the_joined_approval_is_refused reaches the branch, through a project stand-in that returns RuleConfig(strength=\"off\"); the fixer's own account says the hooked form was vacuous. The branch's answer, the read group spared, also differs from what the runner would do if auto-allow did not run: with no permit, every plain call of the main session is asked, reads included.",
+  "proposed_resolution": "Remove the `configured.strength == \"off\"` branch from rules/gate_guard.py::_asked_alone, with its unit test and the breaks row asked-alone-strength-off-branch-returning-false. If a case where auto-allow does not judge is to be covered, read it through the runner's own predicate (ctx.judges(\"auto-allow\")), with a hooked test that brings that state about, and the answer the runner's emit gives there. Otherwise nothing replaces the branch.",
+  "packages": ["S2b"],
+  "on_slice_path": false
+ }
+]

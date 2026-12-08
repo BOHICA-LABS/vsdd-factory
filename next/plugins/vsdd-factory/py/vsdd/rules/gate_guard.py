@@ -23,6 +23,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import shlex
 import sys
 from dataclasses import dataclass
 from pathlib import Path
@@ -75,6 +76,7 @@ CODES: tuple[str, ...] = (
     "tool_only",
     "person_only",
     "not_granted",
+    "not_alone",
     "vsdd_variable",
     "tool_bypass",
     "claude_cli",
@@ -157,6 +159,13 @@ is_tool_program = caller.is_tool_program
 _UNREADABLE = ("$", "`", "*", "?", "[")
 
 
+def _word_readable(word: str) -> bool:
+    """Whether the word can be read as typed: no expansion or glob mark, and
+    no leading tilde, whose expansion the parse does not follow
+    (fix-gate-guard-blocks-r2-C2-2)."""
+    return not any(mark in word for mark in _UNREADABLE) and not word.startswith("~")
+
+
 def tool_call(segment: shell.Segment) -> ToolCall | None:
     """Read one segment as a ``vsdd`` call. ``None`` only when the segment's
     program is not the tool; an opaque segment is read the same way. A
@@ -176,7 +185,7 @@ def tool_call(segment: shell.Segment) -> ToolCall | None:
     past_words = False
     first_argument = args[0] if args else ""
     for arg in args:
-        readable = not any(mark in arg for mark in _UNREADABLE) and not arg.startswith("~")
+        readable = _word_readable(arg)
         if not past_words:
             # the words end at the first argument that starts with '-' or
             # cannot be read, which sets cut (3.2)
@@ -770,6 +779,15 @@ def _bash(ctx) -> list[Block] | None:
     for segment in shell.walk(walked):
         _judge_segment(ctx, row, segment, blocks, descend=False, walk_uv=True)
         _judge_writes(ctx, segment, blocks)
+    if not tool_only and not caller.is_vsdd_call(command):
+        judged = [*command.segments, *shell.walk(walked)]
+        virtuals = _virtual_segments(judged)
+        judged += virtuals
+        # the shell string a uv runner starts is judged for not_alone as its
+        # plain twin's walk is: whatever the guard judges for a program it
+        # judges behind the runner (ORCH-1029; fix-gate-guard-blocks-C1-3)
+        judged += [c for v in virtuals for c in shell.walk(v.inner or ())]
+        _not_alone(ctx, row, judged, blocks)
     return _ordered(blocks)
 
 
@@ -787,12 +805,23 @@ def _judge_segment(ctx, row, segment, blocks, descend: bool, walk_uv: bool = Fal
     ``VSDD_*`` assignments, the plugin's Python, and ``claude``. ``walk_uv``
     makes the D8 reading of the shell a ``uv run`` or ``uvx`` segment runs
     for a walked segment too, which the reader gives no inner for (ORCH-512
-    (2))."""
+    (2)). The program word behind a ``uv run``, ``uvx`` or ``uv tool run``
+    runner's own options is judged as a segment of its own, the write check
+    among its judgments (ORCH-1029)."""
     if is_tool_program(segment.program):
         call = tool_call(segment)
         if call is not None:
             decision = decide_tool_call(call, row, policy.tables().walls)
             _decision_blocks(decision, row, call, blocks)
+    virtual = _uv_virtual_segment(segment)
+    if virtual is not None:
+        _judge_segment(ctx, row, virtual, blocks, descend=True)
+        _judge_writes(ctx, virtual, blocks)
+        # the interior the plain twin's walk judges (the shell string's own
+        # segments) is judged here with it, writes included
+        for child in shell.walk(virtual.inner or ()):
+            _judge_segment(ctx, row, child, blocks, descend=False)
+            _judge_writes(ctx, child, blocks)
     variable = _vsdd_assignment(segment)
     if variable is not None:
         blocks.setdefault(
@@ -850,6 +879,201 @@ def _judge_segment(ctx, row, segment, blocks, descend: bool, walk_uv: bool = Fal
         found = shell.walk(inner.segments) if walked else inner.segments
         for child in found:
             _judge_segment(ctx, row, child, blocks, descend=False)
+
+
+def _uv_virtual_segment(segment) -> shell.Segment | None:
+    """The segment whose program is the word a ``uv run``, ``uvx`` or
+    ``uv tool run`` runner's own options hand its words to (ORCH-1029, the
+    ruling's reading): for ``uv run vsdd decide D-1 yes`` a segment
+    ``vsdd decide D-1 yes``, judged with every judgment a top-level segment
+    meets — the grant check, the person-only check, the ``VSDD_*`` check, the
+    ``claude`` word pairs and the write check — each with the code its plain
+    twin carries. ``None`` when the segment runs no runner or the runner's
+    line starts no program word. The walk over the runner's own options is
+    the one the rule has (:func:`_first_positional` over the value options of
+    :func:`_uv_run_pool`): no second table of options is written. The words
+    from the program word on are read as a command by the rule's one reader
+    — the reader's own parse of those words, as the runner's shell string is
+    read already — so a wrapper the guard unwraps for a plain segment is
+    unwrapped behind the runner too and no second table of wrappers is
+    written (ORCH-1196); a runner line whose words start no judged call
+    answers as before, the parse of plain words being the segment the raw
+    words built. Where the reader took the program word for an assignment
+    or stripped it as a reserved word, the raw words are judged — the runner
+    executes the word as it stands, and the parse never returns an empty
+    reading (a fault is one opaque segment), so the read segment's first
+    segment always stands (fix-gate-guard-blocks-r2-C1-2,
+    fix-gate-guard-blocks-r2-C1-3)."""
+    program = os.path.basename(segment.program) if segment.program else ""
+    if program not in ("uv", "uvx"):
+        return None
+    opts, pool = _uv_run_pool(program, list(segment.args))
+    if opts is None:
+        return None
+    word, rest = _first_positional(pool, opts)
+    if word is None:
+        return None
+    words = shlex.join([word, *rest])
+    parsed = shell.parse(words, segment.where).segments[0]
+    if word in shell._RESERVED_WORDS or any(
+            f"{key}={value}" == word for key, value in parsed.assignments):
+        return shell.Segment(
+            text="",
+            joiner="",
+            assignments=(),
+            program=word,
+            args=tuple(rest),
+            redirects=(),
+            where=segment.where,
+            opaque=False,
+            inner=None,
+        )
+    return parsed
+
+
+def _virtual_segments(segments: list) -> list:
+    """The segments behind a ``uv run``, ``uvx`` or ``uv tool run`` runner,
+    to the depth the call-side walk follows them: a runner whose program word
+    is itself a runner is followed, one walk and no second table (ORCH-1029;
+    ORCH-1324), and a runner inside the shell string a collected virtual runs
+    is followed the way :func:`_judge_segment` follows it there, so not_alone
+    judges the segments the call side judges (the class of ORCH-1029,
+    ORCH-1196 and ORCH-1324;
+    fix-gate-guard-blocks-r3-C1-1)."""
+    out = []
+    for segment in segments:
+        virtual = _uv_virtual_segment(segment)
+        if virtual is not None:
+            out.append(virtual)
+            out.extend(_virtual_segments([virtual]))
+            for child in shell.walk(virtual.inner or ()):
+                out.extend(_virtual_segments([child]))
+    return out
+
+
+def _not_alone(ctx, row, judged: list, blocks) -> None:
+    """One block a command that is not one plain call of the tool and of
+    which a judged segment is a driver line the marker or the ask is owed to
+    (ORCH-530 part (h); the asked driver lines since ORCH-1199, ``driver
+    off`` needing no marker and spared) or a call whose plain form the runner
+    would answer ``ask`` (ORCH-531): the caller's marker and the plugin's ask
+    are given to one plain call only, so the joined line would run unmarked
+    (the tool would refuse the driver line) or unasked (the approval would
+    not be put to the person). The main session's alone: a ``tool_only`` row's
+    joined command is refused ``tool_only`` and an agent's plain call the
+    runner allows. A driver line is blocked only where the row grants it, as
+    the ask half is (ORCH-530 (c)); the marker and the ask are not widened:
+    the plain line keeps them as today. The remedy names the line as typed
+    (:func:`shlex.join` of the segment's words, ORCH-530 (2)), so the line it
+    names is one plain call; where a word of the segment cannot be read, it
+    names the tool's subcommand words and says to run them with each
+    argument written out as plain text, quoting no word it could not read
+    (fix-gate-guard-blocks-C2-1, fix-gate-guard-blocks-r2-C1-4); the line it
+    names is the tool's name and the call's words joined as a shell needs
+    them (:func:`shlex.join`), so the words of the call survive the line's
+    being typed (ORCH-1323)."""
+    for segment in judged:
+        call = tool_call(segment)
+        if call is None or _is_help_call(segment, call):
+            continue
+        if call.words[:1] == ("driver",):
+            granted = (
+                call.words[:2] != ("driver", "off")
+                and _plain_call_granted(call, row)
+                and (_driver_needs_marker(call) or _asked_alone(ctx, row, call))
+            )
+        else:
+            granted = _asked_alone(ctx, row, call)
+        if not granted:
+            continue
+        if _segment_readable(segment):
+            line = shlex.join([segment.program, *segment.args])
+            remedy = (
+                f"Run `{line}` as one Bash call that holds that line and "
+                "nothing else, then the rest as its own call."
+            )
+        else:
+            line = shlex.join(["vsdd", *call.words])
+            remedy = (
+                f"Run `{line}` with each argument written out as plain text "
+                "(no `$`, backtick, glob or leading `~`) as one Bash call "
+                "that holds that line and nothing else, then the rest as "
+                "its own call."
+            )
+        blocks.setdefault(
+            "not_alone",
+            Block(
+                "not_alone",
+                f"{line} joined with the rest runs without the caller's "
+                "marker and without the plugin's ask; both are given to one "
+                "plain call of the tool only.",
+                remedy,
+            ),
+        )
+
+
+def _segment_readable(segment) -> bool:
+    """Whether every word of the segment can be read as typed: no expansion,
+    no glob and no leading tilde — the marks the reading of a call holds
+    (fix-gate-guard-blocks-C2-1)."""
+    return all(_word_readable(arg) for arg in (segment.program, *segment.args))
+
+
+def _driver_needs_marker(call: ToolCall) -> bool:
+    """The driver's lines the tool refuses without the caller's marker:
+    ``driver on`` and ``driver pause`` with its id."""
+    return call.words[:2] in (("driver", "on"), ("driver", "pause"))
+
+
+def _plain_call_granted(call: ToolCall, row: policy.PolicyRow) -> bool:
+    """Whether the gate's own decision for the call, made as one plain call,
+    is granted to the caller's row (ORCH-530 (c)): a line the row does not
+    grant keeps its own refusal alone, with no second block beside it."""
+    decision = decide_tool_call(call, row, policy.tables().walls)
+    return decision.verdict == "granted"
+
+
+def _is_help_call(segment: shell.Segment, call: ToolCall) -> bool:
+    """A help call runs nothing the marker or the ask is owed to: the
+    segment's own args hold ``-h`` or ``--help`` — after the subcommand
+    words, before a lone ``--`` (ORCH-530 (1)) — or the call's own reading
+    holds the option."""
+    for arg in segment.args:
+        if arg == "--":
+            break
+        if arg in ("-h", "--help"):
+            return True
+    return any(flag in ("--help", "-h") for flag in call.flags) or \
+        call.option in ("--help", "-h")
+
+
+def _asked_alone(ctx, row, call: ToolCall) -> bool:
+    """Whether the call, as one plain call, would be marked and decided
+    ``ask``: the gate's own answer for the call, read from the table the
+    gate decides by — granted to the caller's row, no ``read`` group — with
+    no second list of lines (ORCH-531, the ruling's way (A)). At a ``core``
+    or wider auto-allow scope, at a prompting-off mode, and for every agent,
+    the plain call is allowed and nothing is lost to joining."""
+    if row.name != "main" or ctx.agent_id:
+        return False
+    if ctx.permission_mode in ("auto", "bypassPermissions"):
+        return False
+    decision = decide_tool_call(call, row, policy.tables().walls)
+    if decision.verdict != "granted":
+        return False
+    project = ctx.project
+    if project is None:
+        return False
+    configured = project.rule_config("auto-allow")
+    # the permit's own scope ladder, the one home in the auto-allow rule
+    from .auto_allow import SCOPES as _scopes
+
+    scope = configured.options.get("scope", "off")
+    if scope not in _scopes:
+        return True  # an unusable scope permits nothing: every plain call is asked
+    if _scopes.index(scope) >= _scopes.index("core"):
+        return False
+    return "read" not in decision.groups
 
 
 def _uv_shell_string(program: str, args: list[str]) -> str | None:

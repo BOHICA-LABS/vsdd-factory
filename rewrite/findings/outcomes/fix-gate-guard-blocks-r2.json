@@ -1,0 +1,50 @@
+[
+ {
+  "id": "ORCH-1196",
+  "outcome": "fixed",
+  "what_was_done": "next/plugins/vsdd-factory/py/vsdd/rules/gate_guard.py::_uv_virtual_segment now reads the words behind a uv run, uvx or uv tool run runner's own options as a command by the rule's one reader: shell.parse of shlex.join of the words behind the program word, so a wrapper the guard unwraps for a plain segment is unwrapped behind the runner too and no second table of wrappers is written. Each of the fourteen measured forms answers its twin's code for the main session, the implementer and the holdout-evaluator (env, nice, timeout 5, sudo, command, uv run -- env, uvx --with rich, uv tool run nice behind the call; the rm, claude, VSDD_DEBUG and driver-on forms); never wider: the runner lines that start no judged call answer as before, and the 488 recorded uv rows hold. New tests test_a_wrapper_behind_the_runner_answers_its_twin, test_the_wrapped_forms_refusal_is_the_twins_code, test_a_runner_line_that_starts_no_judged_call_still_passes; one new break row uv-words-read-raw-past-the-reader (held). Bound plays: PASS ON THE MARK WHERE THE BASE BLOCKED 0; not_alone for an agent or the clerk 0; the moved cells are this finding's forms (to their twins' codes) and ORCH-1199's driver lines.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/gate_guard.py; next/tests/hooks/test_fix_gate_guard_blocks.py; next/tests/hooks/fix_gate_guard_blocks_breaks.json"
+ },
+ {
+  "id": "fix-gate-guard-blocks-C2-3",
+  "outcome": "fixed",
+  "what_was_done": "Way (A) width now held by the unit's own tests: new test_the_width_joined_refused_at_scope_off (doctor, sync, note, status --fix and events joined by a pipe, a redirect, &&, with a double-quoted argument and a trailing newline, refused not_alone for the main session at scope off in the default, plan and dontAsk modes, the Instead line naming the plain line), test_the_width_joined_passes_at_scope_core and test_the_width_joined_passes_in_a_prompting_off_mode (auto, bypassPermissions). New break row six-line-filter-restored: a longest_entry filter over the six old approval lines before the decision in _asked_alone (held). The C2-3 spellings doctor 2>&1 | head -40, sync 2>&1 | tail -5; git log and note && status are among the rows.",
+  "where": "next/tests/hooks/test_fix_gate_guard_blocks.py; next/tests/hooks/fix_gate_guard_blocks_breaks.json"
+ },
+ {
+  "id": "fix-gate-guard-blocks-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "next/plugins/vsdd-factory/py/vsdd/rules/gate_guard.py::_not_alone builds the literal line with shlex.join only when every word of the segment can be read (new helper _segment_readable: no $, backtick, *, ?, [ mark and no leading ~ in any word, the marks tool_call's reading already uses); otherwise the message and remedy name the tool's subcommand words and say to run them with their arguments as typed, quoting no unreadable word. New test test_the_instead_line_names_no_word_it_cannot_read over the five spellings (the five Instead lines hold no single-quoted $ or backtick; the named line plays back as one plain call, asked or allowed by its group with the marker); the quoted-title cases of test_the_instead_line_names_the_line_as_typed stay green. New break row instead-line-joins-words-that-are-not-read: shlex.join over every segment turns it red (held).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/gate_guard.py; next/tests/hooks/test_fix_gate_guard_blocks.py; next/tests/hooks/fix_gate_guard_blocks_breaks.json"
+ },
+ {
+  "id": "fix-gate-guard-blocks-C2-4",
+  "outcome": "fixed",
+  "what_was_done": "The dead configured.strength == \"off\" branch of _asked_alone is removed: the loader accepts only scope for auto-allow, so the strength is always block and the branch was reached by no configuration the loader takes; its answer is preserved because the scope ladder below reads the same groups for every configuration the loader takes. The unit test test_with_the_strength_off_the_joined_approval_is_refused, which reached the branch only through a project stand-in, is removed with the branch, and the breaks row asked-alone-strength-off-branch-returning-false is removed with it (the one row the finding orders removed); the landed rows asked-alone-main-and-agent-bound-removed, asked-alone-permission-modes-ignored and asked-alone-scope-ladder-remainder of the ladder hold the rest of the function (all held).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/gate_guard.py; next/tests/hooks/test_fix_gate_guard_blocks.py; next/tests/hooks/fix_gate_guard_blocks_breaks.json"
+ },
+ {
+  "id": "ORCH-1030",
+  "outcome": "fixed",
+  "what_was_done": "The open-list paragraph of rewrite/spec/rules/gate-guard.md names eval on the call side again: 'another interpreter's call, `eval`, on the write side a bare brace group's first command, a function body, a write behind `eval` and a call beside an ANSI-C word in a shell string'. The page is 15,619 bytes of 16,384 (the +52 bytes of the 86-byte budget beyond fix-vsdd-dir-wall's 731-byte paragraph), spec_lint reports 0 problems, and the landed test tests/hooks/test_gate_guard_bash.py::test_b6_unread_forms_pass keeps `eval vsdd decide D-1 yes` passing with no tag. ORCH-1198's kind (a backslash-newline after a wrapper) is not named on the page, per the ruling.",
+  "where": "rewrite/spec/rules/gate-guard.md"
+ },
+ {
+  "id": "ORCH-1199",
+  "outcome": "fixed",
+  "what_was_done": "Way (a): the driver branch of _not_alone now refuses not_alone every driver line whose plain form the runner would decide ask, read from the table with no second list (granted to the row, driver off spared as the ruling names it, the grant bound of ORCH-530 (c) kept): vsdd driver resume D-1, vsdd driver status, the bare vsdd driver joined are refused, and vsdd driver off && vsdd status keeps passing as the landed passing test holds. New test test_a_driver_line_whose_plain_form_is_asked_is_refused with the Instead line naming the plain line; new break row driver-other-lines-spared (held). Rows whose anchored text the ruling moved were anchored again with id, tests and fault kept: not-alone-dropped-for-the-approval-line, driver-not-alone-unbound-from-grant, and not-alone-dropped-for-the-driver-line, whose marker-half break was absorbed by the new asked half and is now held by a break of the whole driver branch (17 held on the first table run, 18 of 18 after the re-anchoring). The bound's moved cells are these driver lines and ORCH-1196's forms, nothing else.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/gate_guard.py; next/tests/hooks/test_fix_gate_guard_blocks.py; next/tests/hooks/fix_gate_guard_blocks_breaks.json"
+ },
+ {
+  "id": "ORCH-1201",
+  "outcome": "fixed",
+  "what_was_done": "X12, tests only, in that one test: test_skills_control_commands.py::test_gate_answers_of_every_line now plays the setup skill's hub line as a session types it (the placeholder filled with one member, vsdd init --auto-allow core --hub web=../web) and expects ask, and gains one assertion that the unfilled <members> form, no plain call of the tool, is refused gate-guard/not_alone through the real hook runner; the clause lookup inside the same test tolerates the filled line (owners.get). No other line of the file moved. The test is green on the tree (the C2 line: 2,669 passed, 0 failed, against 1 failed on since) and under Python 3.11 and 3.15 in the export.",
+  "where": "next/tests/unit/test_skills_control_commands.py"
+ },
+ {
+  "id": "ORCH-1202",
+  "outcome": "fixed",
+  "what_was_done": "X13, tests only, in that one test: test_skills_authoring_calls.py::test_h1_bash_break_unquoted_home is turned to the ruled answer: assert code == 10 and \"gate-guard/not_alone\" in err where it asserted code == 0; the assertion that no VSDD_CALLER= is rewritten is kept (no marker rewrite: the passing lines still lean on the grammar); the docstring gains the clause that the hook refuses the line, an approval line spelled not as one plain call, and names it to run alone. Green in the hooks line and under Python 3.11 and 3.15 in the export (the file was red on the since tree: the red left the line's list, and no name joined it).",
+  "where": "next/tests/hooks/test_skills_authoring_calls.py"
+ }
+]

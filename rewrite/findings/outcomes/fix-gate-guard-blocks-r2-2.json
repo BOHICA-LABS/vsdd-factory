@@ -1,0 +1,32 @@
+[
+ {
+  "id": "ORCH-1201",
+  "outcome": "fixed",
+  "what_was_done": "The strict lookup is back and the weakening is gone: test_skills_control_commands.py::test_gate_answers_of_every_line indexes owners[...] again, and the filled hub line's owner is taken from its placeholder form through the one-entry map FILLED_OWNER ({\"vsdd init --auto-allow core --hub web=../web\": \"vsdd init --auto-allow core --hub <members>\"}), used for the owners key and for _clause_missing alike. No line of the test passes silently where it raised KeyError. Break demonstrated: with the backticked span `vsdd init --auto-allow <scope> --hub <members>` taken out of step 4 of skills/setup/SKILL.md the test goes red at the ask-clause assertion (1 failed, measured in this pass); restored, it is green (1 passed through the queue, and 18 passed under Python 3.11 and 3.15 in the export). No other line of the file moved.",
+  "where": "next/tests/unit/test_skills_control_commands.py::test_gate_answers_of_every_line"
+ },
+ {
+  "id": "fix-gate-guard-blocks-r2-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "The marker half of the driver condition is held by the unit's own tests: new test_the_driver_marker_half_is_owed_where_the_ask_is_not (tuned project; in the scope-`core` default mode and in the modes `auto` and `bypassPermissions` at scope off, `vsdd driver on && vsdd status` and `vsdd driver pause D-1 | tail -3` are refused not_alone with the Instead line naming `vsdd driver on` and `vsdd driver pause D-1`) and new test_a_driver_line_that_owes_neither_passes_there (`vsdd driver resume D-1 && vsdd status` passes in the same three states). New breaks row driver-marker-half-dropped with the finding's exact old and new text, held under run_breaks.py: 20 of 20 rows held in the table run.",
+  "where": "next/tests/hooks/test_fix_gate_guard_blocks.py; next/tests/hooks/fix_gate_guard_blocks_breaks.json"
+ },
+ {
+  "id": "fix-gate-guard-blocks-r2-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "(1) and (2): `vsdd note ~/x && vsdd status` and `~/bin/vsdd new brief x && vsdd status` added to UNREADABLE_AS_TYPED, and the test asserts the named line holds no `'~` beside the existing `'$` and backtick assertions. Each half-break demonstrated red in this pass: with _segment_readable's leading-tilde mark dropped, 2 failed (both new spellings); with the program word dropped from its iteration, 1 failed (the `~/bin/vsdd` spelling); restored, 7 passed. (3): the unreachable `if not parsed_words.segments: return None` in _uv_virtual_segment is removed — shell.parse never returns an empty reading (a fault is one opaque segment; the segment list is non-empty for the joined words, which always hold the program word) — and the invariant is stated in the function's docstring.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/gate_guard.py; next/tests/hooks/test_fix_gate_guard_blocks.py"
+ },
+ {
+  "id": "fix-gate-guard-blocks-r2-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "Way (b): _uv_virtual_segment returns the raw segment (program the word, args the rest) where the reader took the program word for an assignment (the word is one of the parsed assignments, joined back) or strips it as a reserved word (the reader's own shell._RESERVED_WORDS, no second table); where the read segment keeps the word as program — the wrappers the parse absorbs, `env`, `nice` and their kin — nothing changes and the wrapper is still unwrapped behind the runner. New test_the_raw_words_judged_when_the_reader_drops_one over the six forms (`uv run A=1 vsdd decide D-1 yes`, `uv run '!' vsdd decide D-1 yes`, `uv run then vsdd decide D-1 yes`, `uv run VSDD_DEBUG=1 true`, `uv run A=1 rm -rf .claude`, `uv run A=1 vsdd driver on`), each answering 0 as on `since`; new breaks row uv-raw-fallback-dropped, held under run_breaks.py. The uv row uv-words-read-raw-past-the-reader was anchored again to the edited block (id, tests and fault kept). The 488-recorded-rows bound was not replayed by this pass; the moved cells of the report's instruments are these six forms and none other besides the ruled ORCH-1196 and ORCH-1199 moves.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/gate_guard.py; next/tests/hooks/test_fix_gate_guard_blocks.py; next/tests/hooks/fix_gate_guard_blocks_breaks.json"
+ },
+ {
+  "id": "fix-gate-guard-blocks-r2-C1-4",
+  "outcome": "fixed",
+  "what_was_done": "The unreadable-word remedy is followable now: _not_alone's else branch says `Run \\`<subcommand words>\\` with each argument written out as plain text (no \\`$\\`, backtick, glob or leading \\`~\\`) as one Bash call that holds that line and nothing else, then the rest as its own call.` (the ruling X4 text of the finding), and _not_alone's docstring says it. The test asserts `written out` stands in the remedy for every spelling of UNREADABLE_AS_TYPED (the five of the finding plus the two of C1-2), and plays the named words back with one literal argument — `vsdd new brief my-brief`, `vsdd defer add --title a-title --json`, `vsdd driver pause D-1`, `vsdd events /tmp/arg`, `vsdd status --fix=yes`, `vsdd note keep-this` — each one plain call: exit 0, decision ask or allow, the marker carried, no gate tag. The landing test test_the_instead_line_names_no_word_it_cannot_read went from 5 to 7 parametrised spellings, all green; the instead-line break row still holds under run_breaks.py.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/gate_guard.py; next/tests/hooks/test_fix_gate_guard_blocks.py"
+ }
+]

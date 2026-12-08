@@ -1,0 +1,26 @@
+[
+ {
+  "id": "ORCH-1323",
+  "outcome": "fixed",
+  "what_was_done": "In gate_guard.py::_not_alone's branch for a segment that is not readable the named line is now built by shlex.join of the tool's name and call.words (the Why sentence carries the same text); nothing else of the branch moved. The unit's row instead-line-joins-words-that-are-not-read was anchored again (its old now carries the shlex.join else branch); the new break row instead-line-joins-the-call-s-words-plain restores the plain join and is held. New test test_the_named_line_is_joined_as_a_shell_needs: 17 joined forms (note with each of ;, &, |, >, (, {, #, blank, quote, line feed; new brief, driver pause, defer add beside), each with the named line split by shlex equal to the tool's name and the call's words, and the line played back through the hook one plain call (asked/allowed, the marker, no block), the quote and the line-feed words pinned as measured (refused not_alone again and naming themselves). Measures: the (N2) cure play on since read 13 of 15 ask+marker and 2 not_alone again; the report's r2_play and carry_out with clean carry folders read LINES THAT MADE A FILE BESIDE THE CALL tsince 14, tmark 0 (the stand-in maker's own figures); compare3 over the nine instruments reads 0 cells that differ against since at the first mark and after (P4) but r2's three doubled-runner cells (ORCH-1324).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/gate_guard.py::_not_alone; next/tests/hooks/test_fix_gate_guard_blocks.py::test_the_named_line_is_joined_as_a_shell_needs; next/tests/hooks/fix_gate_guard_blocks_breaks.json rows instead-line-joins-words-that-are-not-read (re-anchored) and instead-line-joins-the-call-s-words-plain (new)"
+ },
+ {
+  "id": "fix-gate-guard-blocks-r2-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "The rule page's two sentences were replaced with the ruling's words: the not_alone item now reads 'and the remedy names that line to run alone, an unread word written out', and the runner sentence 'answers as the program uv starts would'. The page stands at 15,645 bytes of 16,384 (15,619 before, +26 as the ruling figured) and at 16,376 of 16,384 with fix-vsdd-dir-wall's 731-byte paragraph. spec_lint: 0 problems.",
+  "where": "rewrite/spec/rules/gate-guard.md"
+ },
+ {
+  "id": "fix-gate-guard-blocks-r2-C2-2",
+  "outcome": "fixed",
+  "what_was_done": "One predicate _word_readable(word) written in gate_guard.py and asked by tool_call's loop and by _segment_readable alike (they agreed before, they are the same reading now); hooks/shell.py and the reader's private name shell._RESERVED_WORDS stand untouched. New test test_tool_call_ends_the_words_at_an_unreadable_word: tool_call of the parsed `vsdd note ~/x` has words ('note',) and cut True. New break row word-readable-tilde-half-dropped drops the tilde half and is held: that test and the two tilde spellings of test_the_instead_line_names_no_word_it_cannot_read go red under it.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/gate_guard.py::_word_readable, ::tool_call, ::_segment_readable; next/tests/hooks/test_fix_gate_guard_blocks.py::test_tool_call_ends_the_words_at_an_unreadable_word; next/tests/hooks/fix_gate_guard_blocks_breaks.json row word-readable-tilde-half-dropped"
+ },
+ {
+  "id": "ORCH-1324",
+  "outcome": "fixed",
+  "what_was_done": "::check hands ::_not_alone the virtual segments of _virtual_segments(judged), a one-walk recursive collection that follows a runner whose program word is itself a runner to the depth ::_judge_segment follows them; no second table of runner options; the inner-walk line kept as it stood. The unit's row uv-segments-not-collected-for-not-alone was anchored again (its old now the one call); row uv-inner-walk-not-collected-for-not-alone needed no move. Tests: an asked call behind two runners refused not_alone (five forms: uv run uv run, uvx uv run, uv run uvx before checkpoint brief, driver on and note), the doubled approval and note passing at scope core, the doubled driver line staying refused there (the marker half), doubled runners before calls that are not asked passing, the call-side person_only judgment behind two runners, and no agent meeting not_alone behind two runners (the agent's doubled cell equals its single-runner cell). Red first: the three ruled forms answered 0:- at scope off on the unchanged tree (measured), not_alone after. Bars after (P4): compare3 reads tsince against tmark 0 cells that differ on mine, extra, extra2, cost, probe, sweep, sweepmore and page, and 3 on r2 — exactly the report's doubled forms (uv run uv run before checkpoint brief, driver on, note; off.main: 0:- to 10:gate-guard/not_alone), PASS ON THE MARK WHERE SINCE BLOCKED 0; read_runner counts the wrapper uv-uv 'runner blocked, twin passes' 3 and nothing refused on since passing on the mark.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/gate_guard.py::check, ::_virtual_segments (new); next/tests/hooks/test_fix_gate_guard_blocks.py (six ORCH-1324 tests); next/tests/hooks/fix_gate_guard_blocks_breaks.json row uv-segments-not-collected-for-not-alone (re-anchored)"
+ }
+]

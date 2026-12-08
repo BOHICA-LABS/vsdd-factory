@@ -1,0 +1,22 @@
+[
+ {
+  "id": "fix-gate-guard-blocks-r2-C2-1",
+  "origin": "fix-gate-guard-blocks-r2, confirmation",
+  "severity": "minor",
+  "where": "rewrite/spec/rules/gate-guard.md",
+  "problem": "Caused by the fix (pass r2-2). Two sentences of the rule's page no longer say what the code does. (1) The not_alone item: 'and the remedy names that line, as typed, to run alone'. Where a word of the segment cannot be read, the remedy now names the tool's subcommand words and says to write each argument out as plain text, which is the opposite of 'as typed'. Measured on the last mark through the real hook runner: `vsdd new brief \"$NAME\" && vsdd status` gives 'Run `vsdd new brief` with each argument written out as plain text (no `$`, backtick, glob or leading `~`) as one Bash call ...', and `vsdd note ~/x && vsdd status` gives 'Run `vsdd note` with each argument written out ...'. (2) The runner sentence: 'a runner line that starts no judged call answers as without the runner'. Under way (b) of fix-gate-guard-blocks-r2-C1-3, a runner line whose program word the reader would take for an assignment or a reserved word answers as on `since`, not as the line without the runner. `uv run A=1 vsdd decide D-1 yes` answers 0 with no block, but `A=1 vsdd decide D-1 yes` answers 10 gate-guard/person_only. `uv run VSDD_DEBUG=1 true` answers 0, but `VSDD_DEBUG=1 true` answers 10 gate-guard/vsdd_variable. Both measured on `since` and on the mark. The code is right, because uv starts no program for such a word ('Failed to spawn: A=1'). The page is wrong.",
+  "proposed_resolution": "Change rewrite/spec/rules/gate-guard.md only. (1) Replace 'and the remedy names that line, as typed, to run alone' with 'and the remedy names that line to run alone, an unread word written out' (+17 bytes). (2) Replace 'answers as without the runner' with 'answers as the program uv starts would' (+9 bytes). The page is 15,619 bytes. This pass's budget is 86 bytes and 52 are spent, so +26 still leaves room for fix-vsdd-dir-wall's 731-byte paragraph (765 bytes are free now). Then run python3 -B rewrite/tools/spec_lint.py (0 problems) and give wc -c before and after. No change to code or tests.",
+  "packages": ["H6"],
+  "on_slice_path": false
+ },
+ {
+  "id": "fix-gate-guard-blocks-r2-C2-2",
+  "origin": "fix-gate-guard-blocks-r2, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/gate_guard.py",
+  "problem": "One home [K8]. (1) Caused by the fix of fix-gate-guard-blocks-r2-C1-3: _uv_virtual_segment imports the reader's private name `shell._RESERVED_WORDS`. hooks/shell.py stays byte for byte the base's this round, so no public name exists, and the table can change shape under that name with no contract. The only other such import in the plugin is bash_destructive's `shell._lex`, which is at the base. (2) Met while confirming fix-gate-guard-blocks-r2-C1-2; written in pass r2-1. The readability predicate is written twice: once inline in tool_call's loop (`readable = not any(mark in arg for mark in _UNREADABLE) and not arg.startswith(\"~\")`) and once as _segment_readable (the same test over the program word and the args). The two agree today.",
+  "proposed_resolution": "(2) In gate_guard.py, write the predicate once, as `_word_readable(word)` (no _UNREADABLE mark and no leading `~`), and use it in tool_call's loop and in _segment_readable. Add one test to tests/hooks/test_fix_gate_guard_blocks.py: tool_call of the parsed segment `vsdd note ~/x` has words ('note',) and cut True. Break: drop the tilde half of _word_readable. That test and the two tilde spellings of test_the_instead_line_names_no_word_it_cannot_read then go red. (1) Leave it this round, because hooks/shell.py may not move. When the reader's round is cut (ORCH-1198's rider, hooks/shell.py, H1), give the reserved words a public name in hooks/shell.py and import that name in _uv_virtual_segment. tests/hooks/test_fix_gate_guard_blocks.py::test_the_raw_words_judged_when_the_reader_drops_one and the break row uv-raw-fallback-dropped must still hold.",
+  "packages": ["H6", "H1"],
+  "on_slice_path": false
+ }
+]

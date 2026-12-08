@@ -1,0 +1,8 @@
+[
+ {
+  "id": "ORCH-1030",
+  "outcome": "not-fixed",
+  "what_was_done": "Both kinds the first confirmation named are now on the list: 'a group or function body inside a subshell or a substitution' and, on the write side, 'a call beside an ANSI-C word in a shell string'. Both still pass on the mark, as the list says (`echo \"$( { vsdd decide D-1 yes; } )\"` and `sh -c \"rm -rf .claude; echo $'a'\"`: exit 0, no tag, for the main session and the implementer). The page is 15,567 bytes, which leaves 817 bytes of room, and spec_lint reports 0 problems. But to save bytes the fix took out the call-side `eval` (the base listed it after the truncated flag), so `eval` now appears only inside the write-side clause ('on the write side a bare brace group's first command, a function body, `eval`, and a call beside an ANSI-C word in a shell string'). `eval vsdd decide D-1 yes` still passes with no tag on the mark; tests/hooks/test_gate_guard_bash.py::test_b6_unread_forms_pass holds it as passing, and it is green in this run. That kind passes, and the list no longer names it as a call-side kind, which is the class of this entry. The fix caused it.",
+  "where": "rewrite/spec/rules/gate-guard.md (the paragraph of the open list)"
+ }
+]

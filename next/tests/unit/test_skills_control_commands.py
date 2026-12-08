@@ -48,7 +48,7 @@ ALL_LINES = [
     "vsdd driver off",
     "vsdd repos scan --list",
     "vsdd init --auto-allow core",
-    "vsdd init --auto-allow core --hub <members>",
+    "vsdd init --auto-allow core --hub web=../web",
     "vsdd init",
     "vsdd init --label 'Ada laptop'",
     "vsdd init --remote origin",
@@ -60,6 +60,14 @@ ALL_LINES = [
 ]
 
 ALLOWED_AT_OFF = ("vsdd status", "vsdd status --json", "vsdd config --json")
+
+# the setup skill's hub line, which the gate answers ask as a session types
+# it (filled with one member): its owner and ask-clause carrier is the
+# skill's placeholder form, whose fill names it (ORCH-1201)
+FILLED_OWNER = {
+    "vsdd init --auto-allow core --hub web=../web":
+        "vsdd init --auto-allow core --hub <members>",
+}
 
 
 def _vsdd(root, *words, tty=False, env=None):
@@ -704,6 +712,18 @@ def test_gate_answers_of_every_line(ready):
         expected = "allow" if line in ALLOWED_AT_OFF else "ask"
         assert verdicts[line] == expected, (line, verdicts[line])
 
+    # the setup skill's hub line as a session types it (the placeholder
+    # filled with one member) is one plain call of the tool and is asked;
+    # the unfilled placeholder form is no plain call and the gate guard
+    # refuses it not_alone (ORCH-1201, way (A))
+    unfilled = "vsdd init --auto-allow core --hub <members>"
+    payload = helpers.payload("PreToolUse/bash-main.json")
+    payload["cwd"] = str(ready)
+    payload["tool_input"] = {"command": unfilled}
+    hook_code, out, err = helpers.run_hook(payload, "gate", env=base_env(ready))
+    assert hook_code != 0, (unfilled, err)
+    assert "gate-guard/not_alone" in err + out, (unfilled, err + out)
+
     # a line answered ask says in its step that it asks for the person's
     # approval: the numbered step or table row that names the line carries
     # the clause, never the file's intro (ORCH-41 a)
@@ -711,8 +731,11 @@ def test_gate_answers_of_every_line(ready):
     for line in ALL_LINES:
         if verdicts[line] != "ask":
             continue
-        for name in sorted(owners[KS.fill(line, root="")]):
-            missing = _clause_missing(name, KS.fill(line, root=""))
+        # the filled hub line's owner is the skill's placeholder form's: the
+        # lookup is strict, no line is skipped silently (ORCH-1201)
+        key = KS.fill(FILLED_OWNER.get(line, line), root="")
+        for name in sorted(owners[key]):
+            missing = _clause_missing(name, key)
             assert not missing, (line, name, missing)
 
 

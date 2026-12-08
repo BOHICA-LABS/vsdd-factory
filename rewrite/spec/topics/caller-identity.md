@@ -91,7 +91,11 @@ each can start a construct (a joiner, an expansion, a redirect, a comment, a glo
 whose reading differs across the shells or runs more than the call. `vsdd init` and the survey
 refuse a project path that holds a control character, with a message naming it, so no run opens in
 a project whose every relayed line would fail this grammar. A call whose text fails the grammar
-passes unmarked and undecided, exactly like any other command that runs `vsdd`; the parsed shape
+passes unmarked and undecided, exactly like any other command that runs `vsdd`, save the gate
+guard's `not_alone`, which for the main session refuses the joined command that holds a driver
+line the marker or the ask is owed to (`driver off` needs no marker), or a call whose plain form
+the runner would decide `ask`, its
+remedy naming that line to be run alone ([[rule:gate-guard]]); the parsed shape
 above stays as the second gate.
 
 ## Proven, and what follows if a later release changes it

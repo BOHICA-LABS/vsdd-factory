@@ -90,3 +90,16 @@ name = "main's benign settings Write passes"
 payload = "PreToolUse/gate-guard-write.json"
 set = { "tool_input.file_path" = "{root}/.claude/settings.json", "tool_input.content" = '{"enabledPlugins": {}}' }
 expect = { outcome = "allow", rule = "gate-guard" }
+
+[[case]]
+name = "the main session's joined driver line is refused not_alone through the launcher"
+payload = "PreToolUse/bash-main.json"
+set = { "tool_input.command" = "vsdd driver on && vsdd status --json" }
+expect = { outcome = "block", rule = "gate-guard", code = "not_alone" }
+launcher = true
+
+[[case]]
+name = "the main session's joined approval line is refused not_alone"
+payload = "PreToolUse/bash-main.json"
+set = { "tool_input.command" = "vsdd validate '<brief>' --json && vsdd checkpoint brief --json" }
+expect = { outcome = "block", rule = "gate-guard", code = "not_alone" }

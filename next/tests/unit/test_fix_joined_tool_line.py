@@ -240,9 +240,9 @@ def test_runner_marks_the_plain_call_and_not_the_joined_one(tmp_path):
     joined["cwd"] = str(project)
     joined["tool_input"] = {"command": "vsdd driver on && vsdd status --json"}
     code, out, err = helpers.run_hook(joined, "gate", env=base_env(project))
-    assert code == 0, err
+    assert code == 10, err
+    assert "gate-guard/not_alone" in err
     assert out == "", out  # no rewrite, no decision
-    assert err == "", err  # no block
     assert len(helpers.root_markers(project)) == 1  # no second marker
 
 

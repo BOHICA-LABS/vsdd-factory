@@ -1,0 +1,249 @@
+[
+ {
+  "id": "not-alone-dropped-for-the-driver-line",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/gate_guard.py",
+  "old": "        if call.words[:1] == (\"driver\",):\n            granted = (\n                call.words[:2] != (\"driver\", \"off\")\n                and _plain_call_granted(call, row)\n                and (_driver_needs_marker(call) or _asked_alone(ctx, row, call))\n            )",
+  "new": "        if call.words[:1] == (\"driver\",):\n            granted = False",
+  "tests": [
+   "tests/hooks/test_fix_gate_guard_blocks.py::test_joined_line_refused_not_alone",
+   "tests/hooks/test_fix_gate_guard_blocks.py::test_a_substituted_driver_line_runs_so_it_is_refused"
+  ],
+  "why": "losing the driver half of the block lets every joined driver line pass unmarked again, the stop ORCH-530 part (h) records"
+ },
+ {
+  "id": "not-alone-dropped-for-the-approval-line",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/gate_guard.py",
+  "old": "        if call.words[:1] == (\"driver\",):\n            granted = (\n                call.words[:2] != (\"driver\", \"off\")\n                and _plain_call_granted(call, row)\n                and (_driver_needs_marker(call) or _asked_alone(ctx, row, call))\n            )\n        else:\n            granted = _asked_alone(ctx, row, call)",
+  "new": "        if call.words[:1] == (\"driver\",):\n            granted = (\n                call.words[:2] != (\"driver\", \"off\")\n                and _plain_call_granted(call, row)\n                and (_driver_needs_marker(call) or _asked_alone(ctx, row, call))\n            )\n        else:\n            granted = False",
+  "tests": [
+   "tests/hooks/test_fix_gate_guard_blocks.py::test_joined_line_refused_not_alone"
+  ],
+  "why": "losing the approval half of the block lets a joined asked line run without the plugin's ask again, ORCH-531's gap"
+ },
+ {
+  "id": "not-alone-catches-the-plain-line-too",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/gate_guard.py",
+  "old": "    if not tool_only and not caller.is_vsdd_call(command):\n        judged = [*command.segments, *shell.walk(walked)]",
+  "new": "    if not tool_only:\n        judged = [*command.segments, *shell.walk(walked)]",
+  "tests": [
+   "tests/hooks/test_fix_gate_guard_blocks.py::test_plain_driver_line_keeps_marker_and_ask",
+   "tests/hooks/test_fix_gate_guard_blocks.py::test_plain_approval_line_keeps_marker_and_ask"
+  ],
+  "why": "a block that does not spare the one plain call takes the marker and the ask away from the line that earns them, widening past the ruling"
+ },
+ {
+  "id": "help-spelling-not-spared",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/gate_guard.py",
+  "old": "def _is_help_call(segment: shell.Segment, call: ToolCall) -> bool:",
+  "new": "def _is_help_call(segment: shell.Segment, call: ToolCall) -> bool:\n    return False",
+  "tests": [
+   "tests/hooks/test_fix_gate_guard_blocks.py::test_a_help_spelling_is_not_blocked"
+  ],
+  "why": "a guard that does not spare the help spellings blocks a call that runs nothing (ORCH-530 (1))"
+ },
+ {
+  "id": "instead-line-from-segment-text",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/gate_guard.py",
+  "old": "            line = shlex.join([segment.program, *segment.args])",
+  "new": "            line = segment.text or \" \".join([segment.program, *segment.args])",
+  "tests": [
+   "tests/hooks/test_fix_gate_guard_blocks.py::test_the_instead_line_names_the_line_as_typed"
+  ],
+  "why": "a remedy built from the reader's text names a line with quotes lost and wrappers kept, which is refused again when run as told (ORCH-530 (2))"
+ },
+ {
+  "id": "driver-not-alone-unbound-from-grant",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/gate_guard.py",
+  "old": "            granted = (\n                call.words[:2] != (\"driver\", \"off\")\n                and _plain_call_granted(call, row)\n                and (_driver_needs_marker(call) or _asked_alone(ctx, row, call))\n            )",
+  "new": "            granted = (\n                call.words[:2] != (\"driver\", \"off\")\n                and (_driver_needs_marker(call) or _asked_alone(ctx, row, call))\n            )",
+  "tests": [
+   "tests/hooks/test_fix_gate_guard_blocks.py::test_implementer_and_clerk_answer_as_on_the_base"
+  ],
+  "why": "a driver line blocked without the grant bound adds not_alone beside an agent's not_granted, whose answer is then not the base's (ORCH-530 (3))"
+ },
+ {
+  "id": "asked-alone-main-and-agent-bound-removed",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/gate_guard.py",
+  "old": "    if row.name != \"main\" or ctx.agent_id:\n        return False\n    if ctx.permission_mode in (\"auto\", \"bypassPermissions\"):",
+  "new": "    if ctx.permission_mode in (\"auto\", \"bypassPermissions\"):",
+  "tests": [
+   "tests/hooks/test_fix_gate_guard_blocks.py::test_an_agents_joined_granted_call_answers_as_on_the_base"
+  ],
+  "why": "the ask is the main session's alone; without the bound an agent's joined granted call is refused where its base answers none (fix-gate-guard-blocks-C1-2)"
+ },
+ {
+  "id": "asked-alone-permission-modes-ignored",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/gate_guard.py",
+  "old": "    if ctx.permission_mode in (\"auto\", \"bypassPermissions\"):\n        return False",
+  "new": "",
+  "tests": [
+   "tests/hooks/test_fix_gate_guard_blocks.py::test_in_a_prompting_off_mode_the_joined_approval_passes"
+  ],
+  "why": "a prompting-off mode permits the plain call, so the joined form passes; a guard blind to the mode refuses it (fix-gate-guard-blocks-C1-2)"
+ },
+ {
+  "id": "asked-alone-scope-ladder-removed",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/gate_guard.py",
+  "old": "    if _scopes.index(scope) >= _scopes.index(\"core\"):\n        return False\n    return \"read\" not in decision.groups",
+  "new": "    return \"read\" not in decision.groups",
+  "tests": [
+   "tests/hooks/test_fix_gate_guard_blocks.py::test_at_scope_core_the_joined_approval_passes"
+  ],
+  "why": "at a core or wider scope the plain call is permitted and the joined form passes; a guard without the ladder refuses it (fix-gate-guard-blocks-C1-2)"
+ },
+ {
+  "id": "uv-segments-not-collected-for-not-alone",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/gate_guard.py",
+  "old": "        virtuals = _virtual_segments(judged)\n        judged += virtuals",
+  "new": "        virtuals = []",
+  "tests": [
+   "tests/hooks/test_fix_gate_guard_blocks.py::test_a_u_v_segment_joined_line_refused_not_alone"
+  ],
+  "why": "the judged call behind the runner uncollected, `uv run vsdd driver on` passes unmarked, the call side of ORCH-1029 losing its not_alone reading (fix-gate-guard-blocks-C1-2)"
+ },
+ {
+  "id": "uv-inner-walk-not-collected-for-not-alone",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/gate_guard.py",
+  "old": "        judged += [c for v in virtuals for c in shell.walk(v.inner or ())]",
+  "new": "",
+  "tests": [
+   "tests/hooks/test_fix_gate_guard_blocks.py::test_the_runners_shell_string_walked_for_not_alone"
+  ],
+  "why": "the shell string the runner starts unjudged for not_alone, `uv run bash -c 'vsdd driver on'` passes where its plain twin is refused (fix-gate-guard-blocks-C1-3)"
+ },
+ {
+  "id": "uv-program-word-not-judged-for-the-tool",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/gate_guard.py",
+  "old": "    word, rest = _first_positional(pool, opts)\n    if word is None:\n        return None",
+  "new": "    word, rest = _first_positional(pool, opts)\n    if word is None:\n        return None\n    if is_tool_program(word):\n        return None",
+  "tests": [
+   "tests/hooks/test_fix_gate_guard_blocks.py::test_judged_call_behind_its_runner_equals_the_plain_twin",
+   "tests/hooks/test_fix_gate_guard_blocks.py::test_the_refused_plain_twins_of_the_u_v_forms_are_refused"
+  ],
+  "why": "the runner's program word unjudged for the tool lets `uv run vsdd decide D-1 yes` and its kin pass unmarked and undecided, the call side of ORCH-1029"
+ },
+ {
+  "id": "uv-program-word-not-judged-for-claude",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/gate_guard.py",
+  "old": "    word, rest = _first_positional(pool, opts)\n    if word is None:\n        return None",
+  "new": "    word, rest = _first_positional(pool, opts)\n    if word is None:\n        return None\n    if os.path.basename(word) == \"claude\":\n        return None",
+  "tests": [
+   "tests/hooks/test_fix_gate_guard_blocks.py::test_judged_call_behind_its_runner_equals_the_plain_twin"
+  ],
+  "why": "the runner's program word unjudged for `claude` lets `uv run claude plugin disable vsdd-factory` reach the caller's Claude Code setup unseen"
+ },
+ {
+  "id": "uv-program-word-not-judged-for-writes",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/gate_guard.py",
+  "old": "        _judge_segment(ctx, row, virtual, blocks, descend=True)\n        _judge_writes(ctx, virtual, blocks)",
+  "new": "        _judge_segment(ctx, row, virtual, blocks, descend=True)",
+  "tests": [
+   "tests/hooks/test_fix_gate_guard_blocks.py::test_write_side_judged_behind_the_runner"
+  ],
+  "why": "dropping the write check on the runner's program word lets `uv run rm -rf .claude` write where `rm -rf .claude` is refused, the write side of ORCH-1029 (fix-gate-guard-blocks-C1-2: the row now removes only the write check)"
+ },
+ {
+  "id": "uv-words-read-raw-past-the-reader",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/gate_guard.py",
+  "old": "    words = shlex.join([word, *rest])\n    parsed = shell.parse(words, segment.where).segments[0]\n    if word in shell._RESERVED_WORDS or any(\n            f\"{key}={value}\" == word for key, value in parsed.assignments):\n        return shell.Segment(\n            text=\"\",\n            joiner=\"\",\n            assignments=(),\n            program=word,\n            args=tuple(rest),\n            redirects=(),\n            where=segment.where,\n            opaque=False,\n            inner=None,\n        )\n    return parsed",
+  "new": "    return shell.Segment(\n        text=\"\",\n        joiner=\"\",\n        assignments=(),\n        program=word,\n        args=tuple(rest),\n        redirects=(),\n        where=segment.where,\n        opaque=False,\n        inner=None,\n    )",
+  "tests": [
+   "tests/hooks/test_fix_gate_guard_blocks.py::test_a_wrapper_behind_the_runner_answers_its_twin",
+   "tests/hooks/test_fix_gate_guard_blocks.py::test_the_wrapped_forms_refusal_is_the_twins_code"
+  ],
+  "why": "the words behind the runner read raw past the reader, a wrapper the guard unwraps for a plain segment hides the call again (ORCH-1196)"
+ },
+ {
+  "id": "six-line-filter-restored",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/gate_guard.py",
+  "old": "    if ctx.permission_mode in (\"auto\", \"bypassPermissions\"):\n        return False\n    decision = decide_tool_call(call, row, policy.tables().walls)",
+  "new": "    if ctx.permission_mode in (\"auto\", \"bypassPermissions\"):\n        return False\n    if longest_entry(call, (\"checkpoint brief\", \"new brief\", \"review prepare\",\n                            \"defer add\", \"defer list\", \"retire\")) is None:\n        return False\n    decision = decide_tool_call(call, row, policy.tables().walls)",
+  "tests": [
+   "tests/hooks/test_fix_gate_guard_blocks.py::test_the_width_joined_refused_at_scope_off"
+  ],
+  "why": "the six-line filter of the first pass back before the decision narrows the asked class to the approval lines, and the joined doctor, sync, note, status --fix and events lines pass unasked again (fix-gate-guard-blocks-C2-3)"
+ },
+ {
+  "id": "instead-line-joins-words-that-are-not-read",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/gate_guard.py",
+  "old": "        if _segment_readable(segment):\n            line = shlex.join([segment.program, *segment.args])\n            remedy = (\n                f\"Run `{line}` as one Bash call that holds that line and \"\n                \"nothing else, then the rest as its own call.\"\n            )\n        else:\n            line = shlex.join([\"vsdd\", *call.words])\n            remedy = (\n                f\"Run `{line}` with each argument written out as plain text \"\n                \"(no `$`, backtick, glob or leading `~`) as one Bash call \"\n                \"that holds that line and nothing else, then the rest as \"\n                \"its own call.\"\n            )",
+  "new": "        line = shlex.join([segment.program, *segment.args])\n        remedy = (\n            f\"Run `{line}` as one Bash call that holds that line and \"\n            \"nothing else, then the rest as its own call.\"\n        )",
+  "tests": [
+   "tests/hooks/test_fix_gate_guard_blocks.py::test_the_instead_line_names_no_word_it_cannot_read"
+  ],
+  "why": "shlex.join over every segment names an unreadable word as a literal, and the line the remedy names runs another command (fix-gate-guard-blocks-C2-1)"
+ },
+ {
+  "id": "driver-other-lines-spared",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/gate_guard.py",
+  "old": "        if call.words[:1] == (\"driver\",):\n            granted = (\n                call.words[:2] != (\"driver\", \"off\")\n                and _plain_call_granted(call, row)\n                and (_driver_needs_marker(call) or _asked_alone(ctx, row, call))\n            )",
+  "new": "        if call.words[:1] == (\"driver\",):\n            granted = _driver_needs_marker(call) and _plain_call_granted(call, row)",
+  "tests": [
+   "tests/hooks/test_fix_gate_guard_blocks.py::test_a_driver_line_whose_plain_form_is_asked_is_refused"
+  ],
+  "why": "the driver's other lines spared again, a driver line whose plain form is asked passes joined where part (i) refuses it (ORCH-1199, way (a))"
+ },
+ {
+  "id": "driver-marker-half-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/gate_guard.py",
+  "old": "                and (_driver_needs_marker(call) or _asked_alone(ctx, row, call))",
+  "new": "                and _asked_alone(ctx, row, call)",
+  "tests": [
+   "tests/hooks/test_fix_gate_guard_blocks.py::test_the_driver_marker_half_is_owed_where_the_ask_is_not"
+  ],
+  "why": "the marker half of the driver condition dropped, a joined driver line passes where the plain call is permitted, and the marker the tool owes it is lost with the ask (fix-gate-guard-blocks-r2-C1-1)"
+ },
+ {
+  "id": "uv-raw-fallback-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/gate_guard.py",
+  "old": "    if word in shell._RESERVED_WORDS or any(\n            f\"{key}={value}\" == word for key, value in parsed.assignments):\n        return shell.Segment(\n            text=\"\",\n            joiner=\"\",\n            assignments=(),\n            program=word,\n            args=tuple(rest),\n            redirects=(),\n            where=segment.where,\n            opaque=False,\n            inner=None,\n        )\n    return parsed",
+  "new": "    if word in shell._RESERVED_WORDS or any(\n            f\"{key}={value}\" == word for key, value in parsed.assignments):\n        pass\n    return parsed",
+  "tests": [
+   "tests/hooks/test_fix_gate_guard_blocks.py::test_the_raw_words_judged_when_the_reader_drops_one"
+  ],
+  "why": "the raw words of a program word the reader takes for an assignment or strips as a reserved word are no longer judged, and the runner line answers off its `since` cell (fix-gate-guard-blocks-r2-C1-3)"
+ },
+ {
+  "id": "instead-line-joins-the-call-s-words-plain",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/gate_guard.py",
+  "old": "            line = shlex.join([\"vsdd\", *call.words])",
+  "new": "            line = \"vsdd \" + \" \".join(call.words)",
+  "tests": [
+   "tests/hooks/test_fix_gate_guard_blocks.py::test_the_named_line_is_joined_as_a_shell_needs"
+  ],
+  "why": "the named line carries the caller's readable words joined by blanks, and carried out as printed it runs a word of the refused command as a command of its own (ORCH-1323)"
+ },
+ {
+  "id": "word-readable-tilde-half-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/gate_guard.py",
+  "old": "    return not any(mark in word for mark in _UNREADABLE) and not word.startswith(\"~\")",
+  "new": "    return not any(mark in word for mark in _UNREADABLE)",
+  "tests": [
+   "tests/hooks/test_fix_gate_guard_blocks.py::test_tool_call_ends_the_words_at_an_unreadable_word",
+   "tests/hooks/test_fix_gate_guard_blocks.py::test_the_instead_line_names_no_word_it_cannot_read"
+  ],
+  "why": "a leading tilde is read where its expansion the parse does not follow, and tool_call's words reach past it (fix-gate-guard-blocks-r2-C2-2)"
+ },
+ {
+  "id": "uv-runner-inside-runner-not-followed-for-not-alone",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/gate_guard.py",
+  "old": "            out.extend(_virtual_segments([virtual]))\n",
+  "new": "",
+  "tests": [
+   "tests/hooks/test_fix_gate_guard_blocks.py::test_an_asked_call_behind_two_runners_is_refused",
+   "tests/hooks/test_fix_gate_guard_blocks.py::test_the_doubled_runner_driver_line_is_refused_at_scope_core"
+  ],
+  "why": "a runner whose program word is itself a runner is no longer followed for not_alone, and an asked call behind two runners passes unasked (ORCH-1324)"
+ },
+ {
+  "id": "uv-runners-shell-runner-not-collected-for-not-alone",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/gate_guard.py",
+  "old": "                out.extend(_virtual_segments([child]))\n",
+  "new": "                pass\n",
+  "tests": [
+   "tests/hooks/test_fix_gate_guard_blocks.py::test_an_asked_call_behind_a_runner_in_the_runners_shell_is_refused",
+   "tests/hooks/test_fix_gate_guard_blocks.py::test_the_runners_shell_runner_driver_line_is_refused_at_scope_core"
+  ],
+  "why": "a runner inside the shell string the collected virtual runs is no longer followed for not_alone, and the asked call behind it passes unasked (fix-gate-guard-blocks-r3-C1-1)"
+ }
+]

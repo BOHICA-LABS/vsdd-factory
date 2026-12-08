@@ -1,0 +1,8 @@
+[
+ {
+  "id": "ORCH-1201",
+  "outcome": "not-fixed",
+  "what_was_done": "The red is gone (tests/unit/test_skills_control_commands.py::test_gate_answers_of_every_line green; the filled `vsdd init --auto-allow core --hub web=../web` answers ask; the unfilled `<members>` form is refused gate-guard/not_alone through the real hook runner, and that assertion goes red under the approval-line break). But a second line of the test moved, which (X12) forbids ('NO OTHER LINE OF THAT FILE MOVES'), and it weakens a landed assertion: `owners[KS.fill(line, root=\"\")]` became `owners.get(KS.fill(line, root=\"\"), ())`. The filled hub line names no owner, so its ask-clause check is skipped, and any ALL_LINES line that no skill names is now skipped silently where it raised KeyError. Measured in an export of the last mark: with the backticked span `vsdd init --auto-allow <scope> --hub <members>` taken out of step 4 of skills/setup/SKILL.md, so that no step names the hub line, test_gate_answers_of_every_line still passes (1 passed). On the base, _clause_missing reports 'no numbered step or table row names ...' for that line.",
+  "where": "next/tests/unit/test_skills_control_commands.py::test_gate_answers_of_every_line"
+ }
+]
