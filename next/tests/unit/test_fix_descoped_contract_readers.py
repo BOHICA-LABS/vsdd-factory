@@ -1163,14 +1163,16 @@ def test_r2_the_whole_release_gate_passes_when_a_foreign_closure_cannot_be_read(
 def test_r2_the_change_log_names_a_delivered_story_alone(tmp_path):
     """One delivered story and one story descoped as the survey's descope
     writes it (state closed, the mark): the change log's line-maker answers
-    the delivered story's line alone — on `since` it answers two lines and
-    names the descoped story as delivered."""
+    the delivered story's line and, apart after it, the descoped story's
+    (ORCH-771's ruling; the base — as on `since` — answered the delivered
+    story's line alone and named the descoped story as delivered)."""
     root = _world(tmp_path, "r2cl")
     _story(root, OTHER, lists=(), cites=(), delivered=True)
     _descoped(root, STORY)
     from vsdd.gates import release_files
 
-    assert release_files.stories(root, CYCLE) == ["- Sample story (S-9.02)"]
+    assert release_files.stories(root, CYCLE) == ["- Sample story (S-9.02)",
+                                                  "- descoped: Sample story (S-9.01)"]
 
 
 def test_r2_the_change_log_without_a_descoped_story_is_unchanged(tmp_path):
@@ -1246,7 +1248,8 @@ def test_r3_a_descoped_story_with_a_delivered_position_and_no_merge_gets_no_line
     """A closure that carries `descoped` and `position: delivered` and no
     recorded merge — built by hand; no shipped command writes that position
     without the merge. The position alone is no merge: a story a person took
-    out of the cycle gets no line, and the lines are the cycle-mate's alone."""
+    out of the cycle gets no delivered line, the delivered line being the
+    cycle-mate's alone, and is named apart after it (ORCH-771)."""
     root = _world(tmp_path, "r3cln")
     _story(root, OTHER, lists=(), cites=(), delivered=True)
     _descoped(root, STORY)
@@ -1256,7 +1259,8 @@ def test_r3_a_descoped_story_with_a_delivered_position_and_no_merge_gets_no_line
                    lambda record: record.update({"position": "delivered"}))
     from vsdd.gates import release_files
 
-    assert release_files.stories(root, CYCLE) == ["- Sample story (S-9.02)"]
+    assert release_files.stories(root, CYCLE) == ["- Sample story (S-9.02)",
+                                                  "- descoped: Sample story (S-9.01)"]
 
 
 # ------------------------------------------- the regular-file guard, pinned
@@ -1641,8 +1645,9 @@ def test_orch921_a_descoped_story_without_a_recorded_merge_stands_apart(tmp_path
     branch, base, no merged_sha), a delivery that stopped, a delivered
     position without a recorded merge — and in each the boundary holds in
     the same words: the view's row and top key, the traceability check's
-    named line, the packet's two lines, and the change log's single line
-    (a delivery record read as a merge, or the position read in
+    named line, the packet's two lines, and the change log's line for the
+    delivered story with the descoped story named apart after it (ORCH-771's
+    ruling; a delivery record read as a merge, or the position read in
     merged_sha's place, un-set-aparts every ordinarily descoped story)."""
     root = _world(tmp_path, "a01")
     _story(root, OTHER, lists=(), cites=(), delivered=True)
@@ -1657,7 +1662,8 @@ def test_orch921_a_descoped_story_without_a_recorded_merge_stands_apart(tmp_path
     assert got["packet_rows"] == [HEADING, f"- {C1}: descoped with its story {STORY}"]
     from vsdd.gates import release_files
 
-    assert release_files.stories(root, CYCLE) == ["- Sample story (S-9.02)"]
+    assert release_files.stories(root, CYCLE) == ["- Sample story (S-9.02)",
+                                                  "- descoped: Sample story (S-9.01)"]
 
 
 def test_r4_every_break_row_over_a_python_file_still_compiles():

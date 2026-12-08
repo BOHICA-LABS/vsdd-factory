@@ -88,6 +88,13 @@ release files, the tag format and the change log's path are checked, and M-FILE 
 Version files, the change log, the tag, the publish commands, the hotfix merge-back, the new baseline
 record, the release closure. One of the two governed merge routes ([[topic:governed-delivery]]).
 
+The change log's story section is one line a delivered story of the cycle, `- <title> (<id>)`: the stories
+row reads the delivery record, so a story whose delivery record says merged (`merged_sha`, or a merged
+pull request) takes its line although its closure stands open at position ready — a frame's child story, a
+verify's or a wave's fix story. A story the cycle descoped, no merge recorded, takes no delivered line: it
+is named apart, after the delivered ones, `- descoped: <title> (<id>)`. That the other readers of closures
+(`vsdd status`, coverage) show a merged child story as open until its frame closes is a limit of 1.0.
+
 The change log's day is the UTC day of the approval — the release decision's `settled` — whatever zone
 the machine keeps. The release's retrospective is named with that same day, handed to its writer by the
 release workflow's task. In a single project the closure's `release` table holds `done` (`version`
@@ -148,5 +155,6 @@ workflow is served for the cycle at the hub — a cycle of another kind whose ro
 and releases as any cycle of its kind does — and the hotfix opening at a hub answers the base's M5
 and queues the request, so no hotfix cycle is built that the command then refuses (HR-8), and
 `--repo` is no option here. The
-change log of a member carries the delivered stories whose `repo` is that member
-([[topic:flag-lifecycle]]); the flags rows of the change log are made per member in the same pass.
+change log of a member carries the delivered stories whose `repo` is that member, and, apart, the
+descoped ones whose `repo` is that member ([[topic:flag-lifecycle]]); the flags rows of the change
+log are made per member in the same pass.

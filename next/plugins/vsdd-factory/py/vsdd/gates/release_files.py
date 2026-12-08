@@ -272,11 +272,35 @@ def _one_line(title: str) -> str:
     return cleaned[:_TITLE_CUT]
 
 
+def _merged_delivery(closure) -> bool:
+    """Whether the closure's delivery record says the story is merged
+    (ORCH-771): ``delivery.state`` ``merged`` with the record of a merge
+    beside it, a ``merged_sha`` or a merged pull request. A frame's child
+    story stands here after its delivery: its closure stays open at
+    position ready."""
+    delivery = closure.get("delivery") or {}
+    if str(delivery.get("state", "")) != "merged":
+        return False
+    return bool(delivery.get("merged_sha") or delivery.get("pr"))
+
+
+def _descoped_apart(closure) -> bool:
+    """Whether the closure is a descoped story with no recorded merge
+    (ORCH-771): the descope mark stands and the delivery holds no
+    ``merged_sha``."""
+    delivery = closure.get("delivery") or {}
+    return bool(closure.get("descoped")) and not delivery.get("merged_sha")
+
+
 def stories(root, cycle: str, *, repo: str = "") -> list[str]:
     """One line a delivered story of the cycle (5.4 (2)): ``- <title> (<id>)``.
-    A story whose title cannot be read contributes its id alone. At a hub
-    (``repo``, RESOLUTIONS-hub.md P9) the delivered stories whose ``repo``
-    frontmatter is the member alone."""
+    A story whose title cannot be read contributes its id alone. A story
+    whose delivery record says merged takes its line although its closure
+    stands open at position ready — a frame's child story. A story the
+    cycle descoped, no merge recorded, is named apart after the delivered
+    ones, ``- descoped: <title> (<id>)``. At a hub (``repo``,
+    RESOLUTIONS-hub.md P9) the delivered stories whose ``repo`` frontmatter
+    is the member alone."""
     from ..delivery.deliver import title as story_title
     from ..state.cycles import closures_list
 
@@ -292,7 +316,8 @@ def stories(root, cycle: str, *, repo: str = "") -> list[str]:
         if closure.get("descoped") and not (closure.get("delivery") or {}).get("merged_sha"):
             continue
         if str(closure.get("state", "") or "") != "closed" and \
-                str(closure.get("position", "") or "") != "delivered":
+                str(closure.get("position", "") or "") != "delivered" and \
+                not _merged_delivery(closure):
             continue
         if repo and not _story_of(root, story, repo):
             continue
@@ -301,7 +326,25 @@ def stories(root, cycle: str, *, repo: str = "") -> list[str]:
         except Exception:  # noqa: BLE001 - a title that cannot be read is no stop
             head = f"- {story}"
         lines.append(head)
-    return lines
+    # ORCH-771: a descoped story with no recorded merge takes no delivered
+    # line; it is named apart, after the delivered ones, so the change log
+    # shows what the cycle planned and did not ship
+    descoped: list[str] = []
+    for closure in closures_list(root, cycle):
+        if str(closure.get("workflow", "") or "") != "story" \
+                or not _descoped_apart(closure):
+            continue
+        story = str(closure.get("subject", "") or "")
+        if not story:
+            continue
+        if repo and not _story_of(root, story, repo):
+            continue
+        try:
+            head = f"- descoped: {_one_line(story_title(root, story))} ({story})"
+        except Exception:  # noqa: BLE001 - a title that cannot be read is no stop
+            head = f"- descoped: {story}"
+        descoped.append(head)
+    return lines + descoped
 
 
 def _story_of(root, story: str, repo: str) -> bool:

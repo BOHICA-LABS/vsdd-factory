@@ -1,0 +1,115 @@
+[
+  {
+    "id": "B1-the-frame-childs-delivery-arm-taken-out",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/release_files.py",
+    "old": "        if str(closure.get(\"state\", \"\") or \"\") != \"closed\" and \\\n                str(closure.get(\"position\", \"\") or \"\") != \"delivered\" and \\\n                not _merged_delivery(closure):\n            continue",
+    "new": "        if str(closure.get(\"state\", \"\") or \"\") != \"closed\" and \\\n                str(closure.get(\"position\", \"\") or \"\") != \"delivered\":\n            continue",
+    "tests": [
+      "tests/unit/test_co_final_product_267_round.py::test_the_entry_world_delivered_descoped_and_a_frames_child",
+      "tests/unit/test_co_final_product_267_round.py::test_a_played_cycle_the_real_delivery_the_mark_and_the_frame_child"
+    ],
+    "why": "Without the delivery arm the reader stops reading the delivery record and a frame's child story merged with its closure open drops out of the change log again (ORCH-771 part b)."
+  },
+  {
+    "id": "B2-the-descoped-condition-taken-out",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/release_files.py",
+    "old": "        # a story a person took out of the cycle was not delivered; a merge\n        # that is recorded wins: merged work is in the release\n        if closure.get(\"descoped\") and not (closure.get(\"delivery\") or {}).get(\"merged_sha\"):\n            continue",
+    "new": "        # a story a person took out of the cycle was not delivered; a merge\n        # that is recorded wins: merged work is in the release\n        if False and closure.get(\"descoped\") and not (closure.get(\"delivery\") or {}).get(\"merged_sha\"):\n            continue",
+    "tests": [
+      "tests/unit/test_co_final_product_267_round.py::test_the_entry_world_delivered_descoped_and_a_frames_child",
+      "tests/unit/test_co_final_product_267_round.py::test_a_descoped_story_with_no_recorded_merge_stands_apart"
+    ],
+    "why": "The descoped condition taken out lists the descoped story as delivered again among the delivered lines (ORCH-771 part a; the entry's own break)."
+  },
+  {
+    "id": "B3-the-apart-lines-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/release_files.py",
+    "old": "    return lines + descoped",
+    "new": "    return lines",
+    "tests": [
+      "tests/unit/test_co_final_product_267_round.py::test_the_entry_world_delivered_descoped_and_a_frames_child",
+      "tests/unit/test_co_final_product_267_round.py::test_a_descoped_story_with_no_recorded_merge_stands_apart"
+    ],
+    "why": "With the apart section dropped from the answer a descoped story with no recorded merge is silent again, unnamed where the ruling names it apart."
+  },
+  {
+    "id": "B4-the-recorded-merge-requirement-taken-out",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/release_files.py",
+    "old": "        return False\n    return bool(delivery.get(\"merged_sha\") or delivery.get(\"pr\"))",
+    "new": "        return False\n    return True",
+    "tests": [
+      "tests/unit/test_co_final_product_267_round.py::test_the_delivery_record_roads_the_reader_reads"
+    ],
+    "why": "A delivery record that says merged with no merge recorded beside it (no merged_sha, no pull request) then counts as a merge, and the bare road's story takes a delivered line."
+  },
+  {
+    "id": "B5-the-pr-road-taken-out",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/release_files.py",
+    "old": "    return bool(delivery.get(\"merged_sha\") or delivery.get(\"pr\"))",
+    "new": "    return bool(delivery.get(\"merged_sha\"))",
+    "tests": [
+      "tests/unit/test_co_final_product_267_round.py::test_the_delivery_record_roads_the_reader_reads"
+    ],
+    "why": "With the pr road gone, a delivery whose state is merged beside a merged pull request's link alone (no merged_sha) is no recorded merge, and the pr-no-sha road's story drops from the change log although the ruling's 'or a merged pull request by the delivery record' lists it."
+  },
+  {
+    "id": "B6-the-state-check-taken-out",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/release_files.py",
+    "old": "    if str(delivery.get(\"state\", \"\")) != \"merged\":\n        return False\n    return bool(delivery.get(\"merged_sha\") or delivery.get(\"pr\"))",
+    "new": "    if False and str(delivery.get(\"state\", \"\")) != \"merged\":\n        return False\n    return bool(delivery.get(\"merged_sha\") or delivery.get(\"pr\"))",
+    "tests": [
+      "tests/unit/test_co_final_product_267_round.py::test_the_delivery_record_roads_the_reader_reads"
+    ],
+    "why": "With the state check out, a merged_sha stands for a merge whatever the delivery's state says: the stopped road's story (state ci_failed, its sha standing) takes a delivered line though its delivery is not merged."
+  },
+  {
+    "id": "B7-the-apart-repo-filter-taken-out",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/release_files.py",
+    "old": "        if repo and not _story_of(root, story, repo):\n            continue\n        try:\n            head = f\"- descoped: {_one_line(story_title(root, story))} ({story})\"",
+    "new": "        try:\n            head = f\"- descoped: {_one_line(story_title(root, story))} ({story})\"",
+    "tests": [
+      "tests/unit/test_co_final_product_267_round.py::test_the_hub_repo_filter_holds_for_the_apart_lines"
+    ],
+    "why": "Without the repo filter on the apart loop, a member's change log names another member's descoped story: the not-ours hub world answers the apart line where the page promises only the member's own."
+  },
+  {
+    "id": "B8-the-state-check-widened-to-the-waiting-state",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/release_files.py",
+    "old": "    if str(delivery.get(\"state\", \"\")) != \"merged\":\n        return False\n    return bool(delivery.get(\"merged_sha\") or delivery.get(\"pr\"))",
+    "new": "    if str(delivery.get(\"state\", \"\")) not in (\"merged\", \"awaiting_merge\"):\n        return False\n    return bool(delivery.get(\"merged_sha\") or delivery.get(\"pr\"))",
+    "tests": [
+      "tests/unit/test_co_final_product_267_round.py::test_only_a_state_that_says_merged_lists_a_story_whatever_stands_beside_it"
+    ],
+    "why": "With the state check widened to the waiting state, a pull request that waits for its merge, its link standing in the delivery record beside the wait, reads as a recorded merge: the story of an open pull request takes a delivered line in the change log though nothing was merged (co-final-product-267-C2-1)."
+  },
+  {
+    "id": "B9-the-descope-guard-reads-a-link-as-a-recorded-merge",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/release_files.py",
+    "old": "        if closure.get(\"descoped\") and not (closure.get(\"delivery\") or {}).get(\"merged_sha\"):\n            continue",
+    "new": "        if closure.get(\"descoped\") and not ((closure.get(\"delivery\") or {}).get(\"merged_sha\") or (closure.get(\"delivery\") or {}).get(\"pr\")):\n            continue",
+    "tests": [
+      "tests/unit/test_co_final_product_267_round.py::test_a_descoped_story_whose_pull_request_stood_open_takes_no_delivered_line"
+    ],
+    "why": "With the descope guard reading a pull request's link as a recorded merge, a descoped story whose pull request stood open when a person rejected it (the delivery keeps its link beside a state that is not merged; the descope closes the closure) passes the guard and, its closure closed, takes a delivered line in the change log though nothing was merged (the reviewer's break E1 on co-final-product-267-C2-1)."
+  },
+  {
+    "id": "B10-the-apart-check-reads-a-link-as-a-recorded-merge",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/release_files.py",
+    "old": "    return bool(closure.get(\"descoped\")) and not delivery.get(\"merged_sha\")",
+    "new": "    return bool(closure.get(\"descoped\")) and not (delivery.get(\"merged_sha\") or delivery.get(\"pr\"))",
+    "tests": [
+      "tests/unit/test_co_final_product_267_round.py::test_a_descoped_story_whose_pull_request_stood_open_takes_no_delivered_line"
+    ],
+    "why": "With the apart check reading a pull request's link as a recorded merge, a descoped story whose pull request stood open when a person rejected it is no longer named apart: the change log says nothing of a story the cycle planned and did not ship (the reviewer's break E2b on co-final-product-267-C2-1)."
+  },
+  {
+    "id": "B11-the-descope-guard-reads-the-pushed-head-as-a-recorded-merge",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/release_files.py",
+    "old": "        if closure.get(\"descoped\") and not (closure.get(\"delivery\") or {}).get(\"merged_sha\"):\n            continue",
+    "new": "        if closure.get(\"descoped\") and not ((closure.get(\"delivery\") or {}).get(\"merged_sha\") or (closure.get(\"delivery\") or {}).get(\"pushed\")):\n            continue",
+    "tests": [
+      "tests/unit/test_co_final_product_267_round.py::test_a_descoped_story_whose_pull_request_stood_open_takes_no_delivered_line"
+    ],
+    "why": "With the descope guard reading the pushed head as a recorded merge, a descoped story whose branch was pushed for a pull request that was never merged (the push step records `pushed` before the pull request is opened, and the descope keeps the delivery's keys) passes the guard and, its closure closed, takes a delivered line in the change log though nothing was merged (the reviewer's second look on co-final-product-267-C2-1)."
+  }
+]

@@ -797,20 +797,20 @@ def test_a_real_legs_closure_closes_and_reaches_the_changelog(tmp_path):
     """C1-3 (5): a child whose closure reads as the real legs left it —
     state open, position ready, no stage, beside a delivery whose state is
     ``merged`` with its ``merged_sha`` and the passing gate records.
-    Before the frame's checkpoint the change log's sections hold no line of
-    the story's (they list a story that is closed or delivered, and an
-    open, ready story is neither: the same read on the sealed commit and on
-    the base, so the first half is a pin); after a verify checkpoint — and
-    after a fast-route feature checkpoint in the second case — the closure
-    reads closed, delivered, with its stages, and the sections hold its
-    line. ``gates/release_files.py`` is read, not changed."""
+    Already before the frame's checkpoint the change log's sections hold
+    the story's line: the reader reads the delivery record (ORCH-771's
+    ruling), so an open, ready story whose delivery says merged is listed;
+    after a verify checkpoint — and after a fast-route feature checkpoint
+    in the second case — the closure reads closed, delivered, with its
+    stages, and the sections hold the same one line.
+    ``gates/release_files.py`` is read, not changed."""
     from vsdd.gates.release_files import section_lines
     from vsdd.state.runs import run_open
 
     root, cid = _world(tmp_path, "bugfix")
     _real_legs_closure(root, cid, STORY)
     named = [line for line in section_lines(root, cid) if STORY in line]
-    assert named == [], named
+    assert named == ["- Sample story (S-9.01)"], named
 
     _VERIFY_CYCLE[0] = cid
     record = run_open(root, workflow="verify", cycle=cid, session="sess-ffrcs",
@@ -822,12 +822,12 @@ def test_a_real_legs_closure_closes_and_reaches_the_changelog(tmp_path):
     assert closure.get("position") == "delivered", closure
     assert "deliver" in (closure.get("stages") or {}), closure
     named = [line for line in section_lines(root, cid) if STORY in line]
-    assert len(named) == 1, (named, closure)
+    assert named == ["- Sample story (S-9.01)"], (named, closure)
 
     root2, cid2 = _world(tmp_path, "bugfix", name="feature-leg")
     _real_legs_closure(root2, cid2, STORY)
     named = [line for line in section_lines(root2, cid2) if STORY in line]
-    assert named == [], named
+    assert named == ["- Sample story (S-9.01)"], named
     _VERIFY_CYCLE[0] = cid2
     _run, cp_code, cp_out, cp_err = _round(root2, cid2)
     closure2 = closure_read(root2, cid2, "story", STORY) or {}
@@ -835,7 +835,7 @@ def test_a_real_legs_closure_closes_and_reaches_the_changelog(tmp_path):
     assert closure2.get("position") == "delivered", closure2
     assert "deliver" in (closure2.get("stages") or {}), closure2
     named = [line for line in section_lines(root2, cid2) if STORY in line]
-    assert len(named) == 1, (named, closure2)
+    assert named == ["- Sample story (S-9.01)"], (named, closure2)
 
 
 def test_a_closed_child_that_is_not_descoped_is_no_waiter(tmp_path):
