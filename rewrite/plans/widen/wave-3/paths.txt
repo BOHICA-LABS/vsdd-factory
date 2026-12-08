@@ -9344,3 +9344,6 @@ co-final-product-364  own  next/tests/unit/test_co_final_product_364_round.py
 co-final-product-364  own  next/tests/unit/co_final_product_364_breaks.json
 co-final-product-364  hunk next/plugins/vsdd-factory/py/vsdd/rules/artifacts.py
 co-final-product-364  hunk next/plugins/vsdd-factory/py/vsdd/policy/__init__.py
+
+# A path line owed by co-final-product-326 ONLY IF the orchestrating session takes sentence A of r2/sentences-the-ruling-may-take.txt for the second pass (2026-12-08): the landed table's one row ORCH-754-owed-clause-widened-to-every-loop-with-no-pass stands on the line (Y2) names and is anchored again, old and new alone; the table is nobody's (holders_of.py). In add_paths.py's form: python3 -B U/.orch/add_paths.py 3 U/.orch/co-final-product-326-join/r2/path-line-owed-only-if-sentence-a-is-taken.txt
+co-final-product-326  hunk next/tests/unit/fix_spec_closes_on_failed_scenarios_breaks.json
