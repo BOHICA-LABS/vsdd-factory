@@ -8260,3 +8260,12 @@ co-final-product-289  own  next/tests/unit/co_final_product_289_breaks.json
 co-final-product-289  hunk next/plugins/vsdd-factory/methods/toolchain.md
 co-final-product-289  hunk next/tests/lint/test_fix_toolchain_method_sentences.py
 co-final-product-289  hunk next/tests/lint/fix_toolchain_method_sentences_breaks.json
+
+# The round co-final-spec-21 (2026-12-08; a last round of the close-out, cut from the stack's top): sentences of rewrite/spec that say what 1.0 is: the read walls' named limits, the latency bound said once, and what the riders of this hour give; no product line and no test.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+co-final-spec-21  own  rewrite/findings/outcomes/co-final-spec-21*.json
+co-final-spec-21  hunk rewrite/spec/commands/spike-open.md
+co-final-spec-21  hunk rewrite/spec/schemas/decision-record.schema.json
+co-final-spec-21  hunk rewrite/spec/rules/bash-destructive.md
+co-final-spec-21  hunk rewrite/spec/config/paths.md
+co-final-spec-21  hunk rewrite/spec/topics/merge-guard-limit.md
