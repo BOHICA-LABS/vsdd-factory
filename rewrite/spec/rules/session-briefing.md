@@ -43,11 +43,14 @@ session-start notices):
   run's result says and names the next command the result names, and adds no count and no claim of
   its own about other stories or the wave (ORCH-670);
 - the `auto-allow` scope, when it is configured and not `off`;
-- another session whose `session.start` is under 30 minutes old with no `session.end` after it;
+- another session whose `session.start` is under 30 minutes old with no `session.end` after it, its
+  id shown bound to its first 40 characters and marked as cut, while the comparison that finds the
+  session reads the id whole (ORCH-1234);
 - a `compaction.flush_failed` after this session's last `compaction.start`, with the fix — its error
-  bound to its first 200 characters and marked as cut, so the longest world the rule joins (the
-  briefing at its cap, every D6 line) stays under the ceiling and the cut from the bottom takes no
-  line it did not take before (co-final-product-198-C1-1);
+  bound to its first 200 characters and marked as cut, the cut's words saying the error is whole in
+  the event log, which holds it whole where no command of the product prints it (ORCH-1241), so the
+  longest world the rule joins (the briefing at its cap, every D6 line) stays under the ceiling and
+  the cut from the bottom takes no line it did not take before (co-final-product-198-C1-1);
 - "the event log is not writable" when logging the `session.start` event returns false.
 
 When all is normal it adds the two standing lines alone.

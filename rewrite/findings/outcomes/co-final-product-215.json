@@ -1,0 +1,20 @@
+[
+  {
+    "id": "co-final-product-198-C2-1",
+    "outcome": "fixed",
+    "what_was_done": "test_the_longest_briefing_world_holds_every_d6_line no longer makes the event log unwritable with file modes: the world is built by the shared helper _longest_world, which monkeypatches the context's log to answer False, and the two os.chmod calls, the try/finally and the now-unused import os are gone. Red first as uid 0 on the unchanged product through the queue (the finding's failure at the not-writable assertion reproduced), green after the change as the user and under unshare -r as uid 0 (3 passed). The real not-writable path stays held by tests/hooks/test_status_briefing.py::test_another_session_line_and_unwritable_log, which was run and not changed. The row fsh-flush-error-bound-dropped still turns the longest-world test red (held in both breaks-tool runs).",
+    "where": "next/tests/hooks/test_fix_session_hand.py (test_the_longest_briefing_world_holds_every_d6_line and _longest_world)"
+  },
+  {
+    "id": "ORCH-1234",
+    "outcome": "fixed",
+    "what_was_done": "The another-session line now shows the other session's id bound as the error is: its first 40 characters and '… (cut)' (_ID_SHOWN = 40, _ID_CUT), in the line alone, while the comparison in _another_session still reads the id whole. Measured in process, built not reckoned: with an id of 36 characters and an error of 200 the rule's answer is byte for byte the base's (cmp identical); the longest world with an id of 300 joins to 2,000 of 2,000 characters with every line standing, where the base's answer lost the failed-flush line and the not-writable line (1,891, the finding's red). New test test_the_longest_briefing_world_holds_a_300_character_other_session_id (red on the unchanged product, green after, green as uid 0); new break row fsh-other-session-id-bound-dropped, held; the page's bullet gained the clause.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/session_briefing.py::_runner_lines; next/tests/hooks/test_fix_session_hand.py; next/tests/hooks/fix_session_hand_breaks.json; rewrite/spec/rules/session-briefing.md"
+  },
+  {
+    "id": "ORCH-1241",
+    "outcome": "fixed",
+    "what_was_done": "The failed-flush line's cut words now say where the error is whole: _ERROR_CUT is '… (cut; whole in the event log)' (the rider's smallest way; no command gained a field or flag). Its bound measured: with an error of 200 characters the answer is byte for byte the base's (cmp identical); the longest world (error 400, id 36) joins to 1,989 of 2,000 characters with every line standing (base 1,965), and the diff against the base's answer is the cut's words alone. New test test_a_cut_flush_error_names_where_it_is_whole (red on the unchanged product, green after; red-first shown through the queue). The two landed assertions that pinned the old words were brought level: 'assert runner[-1].startswith(flushed) and \"… (cut)\" in runner[-1]' became 'assert runner[-1].startswith(flushed) and \"… (cut; whole in the event log)\" in runner[-1]' in test_the_standing_line_survives_the_ceiling_cut and test_both_standing_lines_survive_the_ceiling_cut — strictly stronger, no assertion weakened, skipped or deleted. The row fsh-flush-error-bound-dropped needed no re-anchor (the branch it anchors stayed byte-identical) and held; the page's bullet gained the clause.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/session_briefing.py (_ERROR_CUT); next/tests/hooks/test_fix_session_hand.py; rewrite/spec/rules/session-briefing.md"
+  }
+]

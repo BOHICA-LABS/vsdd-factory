@@ -50,6 +50,17 @@ _STANDING_RESULT = (
     "command; add no count or claim about other stories or the wave."
 )
 
+#: The bound on the another-session line's id (finding ORCH-1234): the
+#: ceiling cuts whole lines from the bottom, and the session id the event log
+#: holds can be of any length, so an unbounded id would push that line and the
+#: lines after it out of the briefing in the longest world. The first 40
+#: characters stand, with a word that the id was cut; every id Claude Code
+#: gives (36 characters) is shown whole, byte for byte as before. The bound is
+#: on the line alone: the comparison that finds the other session reads the id
+#: whole.
+_ID_SHOWN = 40
+_ID_CUT = "… (cut)"
+
 #: The bound on the failed-flush line's error (finding
 #: co-final-product-198-C1-1): the ceiling cuts whole lines from the bottom,
 #: and an unbounded error — ``<type>: <message>`` or the flush's own text,
@@ -57,9 +68,11 @@ _STANDING_RESULT = (
 #: out of the briefing in the longest world (the briefing at its cap and every
 #: D6 line present). With the first 200 characters kept, that world joins to
 #: about 1,960 characters and the ceiling's cut from the bottom takes no line
-#: it did not already take before the second standing line landed.
+#: it did not already take before the second standing line landed. The cut's
+#: words say where the error is whole — the event log's file, which holds it
+#: whole; no command of the product prints it (ORCH-1241).
 _ERROR_SHOWN = 200
-_ERROR_CUT = "… (cut)"
+_ERROR_CUT = "… (cut; whole in the event log)"
 
 
 def check(ctx, cfg):  # noqa: ARG001 - cfg is the rule's tuning table
@@ -122,9 +135,12 @@ def _runner_lines(ctx, source: str) -> list[str]:
         lines.append(f"The auto-allow scope is {scope}.")
     other = _another_session(recent, str(ctx.session_id or ""))
     if other:
+        shown_other = other
+        if len(shown_other) > _ID_SHOWN:
+            shown_other = shown_other[:_ID_SHOWN] + _ID_CUT
         lines.append(
             "Another session started in this project under 30 minutes ago and has "
-            f"not ended (session {other})."
+            f"not ended (session {shown_other})."
         )
     flush_failed = _flush_failed(recent, str(ctx.session_id or ""))
     if flush_failed:

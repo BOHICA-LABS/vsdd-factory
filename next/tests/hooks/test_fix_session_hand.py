@@ -9,7 +9,6 @@ is red there: the texts pinned here did not stand when the round was cut."""
 from __future__ import annotations
 
 import json
-import os
 import re
 import time
 from pathlib import Path
@@ -271,7 +270,7 @@ def test_the_standing_line_survives_the_ceiling_cut(tmp_path, monkeypatch):
     flushed = "The state flush before the last compaction failed"
     runner = rule._runner_lines(_brief_ctx(project), "startup")
     assert runner[0] == STANDING_LINE, runner
-    assert runner[-1].startswith(flushed) and "… (cut)" in runner[-1], runner
+    assert runner[-1].startswith(flushed) and "… (cut; whole in the event log)" in runner[-1], runner
     code, out, err = run_hook(
         payload("SessionStart/startup.json"), "brief", env=base_env(project)
     )
@@ -361,7 +360,7 @@ def test_both_standing_lines_survive_the_ceiling_cut(tmp_path, monkeypatch):
     runner = rule._runner_lines(_brief_ctx(project), "startup")
     assert runner[0] == STANDING_LINE, runner
     assert runner[1] == STANDING_RESULT_LINE, runner
-    assert runner[-1].startswith(flushed) and "… (cut)" in runner[-1], runner
+    assert runner[-1].startswith(flushed) and "… (cut; whole in the event log)" in runner[-1], runner
     code, out, err = run_hook(
         payload("SessionStart/startup.json"), "brief", env=base_env(project)
     )
@@ -374,22 +373,19 @@ def test_both_standing_lines_survive_the_ceiling_cut(tmp_path, monkeypatch):
     assert flushed not in text, text
 
 
-# --- co-final-product-198-C1-1: the failed-flush line's error is bounded ------
+# --- co-final-product-198-C1-1, co-final-product-198-C2-1, ORCH-1234, ORCH-1241:
+# --- the failed-flush line's error is bounded, the longest world binds no file
+# --- mode, the another-session line's id is bounded ---------------------------
 
 
-def test_the_longest_briefing_world_holds_every_d6_line(tmp_path, monkeypatch):
-    """The longest world the rule can join (finding co-final-product-198-C1-1):
-    the briefing at its cap — twelve 99-character lines —, the auto-allow
-    scope, another session's start, a failed flush whose error is 400
-    characters (``<type>: <message>`` and the flush's own text can carry git's
-    stderr) and the event log unwritable. The error stands bounded to its
-    first 200 characters, with a word that it was cut: the answer is at most
-    the ceiling's 2,000 characters and the ceiling's cut takes no line — the
-    two standing lines, the head of the failed-flush line and the
-    not-writable line are all in the text the rule answers. Break: drop the
-    bound; the failed-flush line and the not-writable line fall below the cut."""
-    import vsdd.rules.session_briefing as rule
-
+def _longest_world(tmp_path, monkeypatch, rule, other_id, error_len):
+    """The longest world the rule joins, the shared builder of the two
+    longest-world tests: the briefing at its cap — twelve 99-character
+    lines —, the auto-allow scope extended, another session's start with the
+    id ``other_id``, a failed flush whose error is ``error_len`` characters
+    and the event log unwritable. The log is made unwritable through the
+    context (its ``log`` answers False): a file mode does not bind root, and
+    the suite can run as uid 0 (finding co-final-product-198-C2-1)."""
     project = helpers.make_project(tmp_path)
     (project / ".factory" / "factory.toml").write_text(
         'schema = 1\n[hooks.rules.auto-allow]\nscope = "extended"\n', encoding="utf-8"
@@ -410,44 +406,245 @@ def test_the_longest_briefing_world_holds_every_d6_line(tmp_path, monkeypatch):
         row.update(fields)
         return json.dumps(row)
 
-    day_path = events / f"{day}.jsonl"
-    day_path.write_text(
+    (events / f"{day}.jsonl").write_text(
         "\n".join(
             [
-                event("session.start", "z" * 36),
+                event("session.start", other_id),
                 event("compaction.start", "sess_9f83ab", trigger="manual"),
                 event(
                     "compaction.flush_failed",
                     "sess_9f83ab",
                     severity="error",
-                    error="e" * 400,
+                    error="e" * error_len,
                 ),
             ]
         )
         + "\n",
         encoding="utf-8",
     )
-    # The event log unwritable: the day's file takes no write, so ``ctx.log``
-    # answers False — the events just written stay readable for the D6 lines.
-    os.chmod(day_path, 0o444)
-    os.chmod(events, 0o555)
-    try:
-        monkeypatch.setattr(
-            rule, "_briefing_text", lambda ctx, source: "\n".join("x" * 99 for _ in range(12))
-        )
-        answer = rule.check(_brief_ctx(project), RuleConfig())
-    finally:
-        os.chmod(events, 0o755)
-        os.chmod(day_path, 0o644)
-    text = answer.text
+    # The events just written stay readable for the D6 lines; only the log's
+    # answer changes.
+    ctx = _brief_ctx(project)
+    monkeypatch.setattr(ctx, "log", lambda *a, **k: False)
+    monkeypatch.setattr(
+        rule, "_briefing_text", lambda _ctx, source: "\n".join("x" * 99 for _ in range(12))
+    )
+    return ctx
+
+
+def test_the_longest_briefing_world_holds_every_d6_line(tmp_path, monkeypatch):
+    """The longest world the rule can join (finding co-final-product-198-C1-1):
+    the briefing at its cap — twelve 99-character lines —, the auto-allow
+    scope, another session's start, a failed flush whose error is 400
+    characters (``<type>: <message>`` and the flush's own text can carry git's
+    stderr) and the event log unwritable. The error stands bounded to its
+    first 200 characters, with a word that it was cut and one that says where
+    the error is whole (ORCH-1241): the answer is at most the ceiling's 2,000
+    characters and the ceiling's cut takes no line — the two standing lines,
+    the head of the failed-flush line and the not-writable line are all in the
+    text the rule answers. The other session's id of 36 characters — the only
+    length Claude Code gives — stands whole in its line: that is the id
+    bound's edge (finding co-final-product-215-C1-1). Break: narrow the
+    bound's edge to 30, and the id of 36 is cut and its line is no longer the
+    id whole; drop the error's bound and the failed-flush line and the
+    not-writable line fall below the cut."""
+    import vsdd.rules.session_briefing as rule
+
+    ctx = _longest_world(tmp_path, monkeypatch, rule, "z" * 36, 400)
+    text = rule.check(ctx, RuleConfig()).text
     assert len(text) <= rule.RULE_CEILING, len(text)
     assert STANDING_LINE in text, text
     assert STANDING_RESULT_LINE in text, text
     assert "The event log is not writable." in text, text
+    assert (
+        "Another session started in this project under 30 minutes ago and has "
+        f"not ended (session {'z' * 36})."
+    ) in text, text
     flushed = "The state flush before the last compaction failed ("
     assert f"{flushed}{'e' * 200}" in text, text
-    assert "… (cut)" in text, text
+    assert "… (cut; whole in the event log)" in text, text
     assert "e" * 201 not in text, text
+
+
+def test_the_longest_briefing_world_holds_a_300_character_other_session_id(
+    tmp_path, monkeypatch
+):
+    """The longest world with the other session's id of 300 characters (finding
+    ORCH-1234): the id the another-session line shows is bound to its first 40
+    characters, with a word that it was cut, while the comparison that finds
+    the session reads the id whole. Both standing lines, the head of the
+    another-session line, the failed-flush line and the not-writable line
+    stand and the answer is at most the ceiling. With an id of 36 characters,
+    the length Claude Code gives, the line answers as before the bound.
+    Break: drop the bound; the failed-flush line and the not-writable line
+    fall below the cut."""
+    import vsdd.rules.session_briefing as rule
+
+    ctx = _longest_world(tmp_path, monkeypatch, rule, "z" * 300, 400)
+    text = rule.check(ctx, RuleConfig()).text
+    assert len(text) <= rule.RULE_CEILING, len(text)
+    assert STANDING_LINE in text, text
+    assert STANDING_RESULT_LINE in text, text
+    assert (
+        "Another session started in this project under 30 minutes ago and has "
+        f"not ended (session {'z' * 40}… (cut))."
+    ) in text, text
+    assert "z" * 41 not in text, text
+    flushed = "The state flush before the last compaction failed ("
+    assert f"{flushed}{'e' * 200}" in text, text
+    assert "… (cut; whole in the event log)" in text, text
+    assert "The event log is not writable." in text, text
+
+
+def test_a_cut_flush_error_names_where_it_is_whole(tmp_path, monkeypatch):
+    """Finding ORCH-1241: where the failed-flush line cuts its error, the
+    cut's words say where the error is whole — the event log's file, which
+    holds it whole (no command of the product prints the error). Its bound:
+    an error of 200 characters or fewer is shown whole, with no cut word, as
+    before the cut carried the words."""
+    import vsdd.rules.session_briefing as rule
+
+    def world(error_len, name):
+        project = helpers.make_project(tmp_path / name)
+        events = project / "events"
+        events.mkdir(parents=True, exist_ok=True)
+        now = time.time()
+        day = time.strftime("%Y-%m-%d", time.gmtime(now))
+        stamp = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(now))
+        (events / f"{day}.jsonl").write_text(
+            "\n".join(
+                [
+                    json.dumps(
+                        {
+                            "v": 1,
+                            "ts": stamp,
+                            "type": "compaction.start",
+                            "severity": "info",
+                            "session_id": "sess_9f83ab",
+                        }
+                    ),
+                    json.dumps(
+                        {
+                            "v": 1,
+                            "ts": stamp,
+                            "type": "compaction.flush_failed",
+                            "severity": "error",
+                            "session_id": "sess_9f83ab",
+                            "error": "e" * error_len,
+                        }
+                    ),
+                ]
+            )
+            + "\n",
+            encoding="utf-8",
+        )
+        ctx = _brief_ctx(project)
+        monkeypatch.setattr(ctx, "log", lambda *a, **k: True)
+        monkeypatch.setattr(rule, "_briefing_text", lambda _ctx, source: "")
+        return rule.check(ctx, RuleConfig()).text
+
+    flushed = "The state flush before the last compaction failed ("
+    text = world(400, "error-past-the-bound")
+    assert f"{flushed}{'e' * 200}… (cut; whole in the event log)); tell the person." in text, text
+    assert "e" * 201 not in text, text
+    whole = world(200, "error-at-the-bound")
+    assert f"{flushed}{'e' * 200}); tell the person." in whole, whole
+    assert "…" not in whole, whole
+
+
+def test_the_other_sessions_id_stands_whole_up_to_the_bound(tmp_path, monkeypatch):
+    """The id bound's exact edge (finding co-final-product-215-C1-1): an id of
+    exactly 40 characters — the bound itself — is shown whole, with no cut
+    word, and one of 41 is shown as its first 40 plus '… (cut)'. The briefing
+    is empty and the log answers, so the another-session line is the one
+    runner line of its own. Break: narrow the bound's edge to 30; the id of 40
+    is then cut and no longer stands whole."""
+    import vsdd.rules.session_briefing as rule
+
+    def world(other_len, name):
+        project = helpers.make_project(tmp_path / name)
+        events = project / "events"
+        events.mkdir(parents=True, exist_ok=True)
+        now = time.time()
+        day = time.strftime("%Y-%m-%d", time.gmtime(now))
+        (events / f"{day}.jsonl").write_text(
+            json.dumps(
+                {
+                    "v": 1,
+                    "ts": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(now)),
+                    "type": "session.start",
+                    "severity": "info",
+                    "session_id": "y" * other_len,
+                }
+            )
+            + "\n",
+            encoding="utf-8",
+        )
+        ctx = _brief_ctx(project)
+        monkeypatch.setattr(ctx, "log", lambda *a, **k: True)
+        monkeypatch.setattr(rule, "_briefing_text", lambda _ctx, source: "")
+        return rule.check(ctx, RuleConfig()).text
+
+    at_the_bound = world(40, "id-at-the-bound")
+    assert f"not ended (session {'y' * 40})." in at_the_bound, at_the_bound
+    assert "…" not in at_the_bound, at_the_bound
+    past_the_bound = world(41, "id-past-the-bound")
+    assert f"not ended (session {'y' * 40}… (cut))." in past_the_bound, past_the_bound
+    assert "y" * 41 not in past_the_bound, past_the_bound
+
+
+def test_the_comparison_that_finds_the_other_session_reads_the_id_whole(
+    tmp_path, monkeypatch
+):
+    """The id bound is on the line alone (ORCH-1234, finding
+    co-final-product-215-C1-1): the comparison that finds the other session
+    reads the id whole. The own session id in the payload is 300 characters,
+    and the event log holds this session's own ``session.start`` and another
+    session's start whose id shares the own id's first 40 characters: the
+    another-session line stands, the other session's first 40 characters and
+    the cut word, and neither id of 300 characters is echoed. With the own
+    start alone, no another-session line stands. Break: find the other session
+    by the shown id — its first 40 characters; the other session then reads as
+    our own and its line is gone."""
+    import vsdd.rules.session_briefing as rule
+
+    own_id = "a" * 300
+    other_id = "a" * 40 + "b" * 260
+
+    def world(others, name):
+        project = helpers.make_project(tmp_path / name)
+        events = project / "events"
+        events.mkdir(parents=True, exist_ok=True)
+        now = time.time()
+        day = time.strftime("%Y-%m-%d", time.gmtime(now))
+        stamp = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(now))
+        (events / f"{day}.jsonl").write_text(
+            "".join(
+                json.dumps(
+                    {
+                        "v": 1,
+                        "ts": stamp,
+                        "type": "session.start",
+                        "severity": "info",
+                        "session_id": session,
+                    }
+                )
+                + "\n"
+                for session in [own_id, *others]
+            ),
+            encoding="utf-8",
+        )
+        ctx = _brief_ctx(project, {"session_id": own_id})
+        monkeypatch.setattr(ctx, "log", lambda *a, **k: True)
+        monkeypatch.setattr(rule, "_briefing_text", lambda _ctx, source: "")
+        return rule.check(ctx, RuleConfig()).text
+
+    text = world([other_id], "another-with-a-shared-head")
+    assert f"not ended (session {'a' * 40}… (cut))." in text, text
+    assert "b" * 260 not in text, text
+    assert own_id not in text, text
+    alone = world([], "own-start-alone")
+    assert "Another session started" not in alone, alone
 
 
 # --- ORCH-617: the installed plugin, the outside file, the saved script -------

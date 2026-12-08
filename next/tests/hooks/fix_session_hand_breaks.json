@@ -121,6 +121,37 @@
     "why": "the failed-flush line's error is bounded to its first 200 characters (co-final-product-198-C1-1): dropping the bound must let a 400-character error push the failed-flush line and the not-writable line under the ceiling's cut from the bottom and turn the longest-world test red."
   },
   {
+    "id": "fsh-other-session-id-bound-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/session_briefing.py",
+    "old": "        shown_other = other\n        if len(shown_other) > _ID_SHOWN:\n            shown_other = shown_other[:_ID_SHOWN] + _ID_CUT\n",
+    "new": "        shown_other = other\n",
+    "tests": [
+      "tests/hooks/test_fix_session_hand.py::test_the_longest_briefing_world_holds_a_300_character_other_session_id"
+    ],
+    "why": "the another-session line shows the other session's id bound to its first 40 characters with a word that it was cut (ORCH-1234), the comparison that finds the session reading the id whole: dropping the bound must let a 300-character id push the failed-flush line and the not-writable line under the ceiling's cut from the bottom and turn the longest-world test with the long id red."
+  },
+  {
+    "id": "fsh-other-session-id-bound-edge-narrowed",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/session_briefing.py",
+    "old": "        if len(shown_other) > _ID_SHOWN:\n",
+    "new": "        if len(shown_other) > 30:\n",
+    "tests": [
+      "tests/hooks/test_fix_session_hand.py::test_the_longest_briefing_world_holds_every_d6_line",
+      "tests/hooks/test_fix_session_hand.py::test_the_other_sessions_id_stands_whole_up_to_the_bound"
+    ],
+    "why": "the bound's edge is 40, not 30: every id Claude Code gives (36 characters) stands whole, byte for byte as before the bound (ORCH-1234, co-final-product-215-C1-1) — narrowing the edge must cut the id of 36 in the longest world and the id of 40 at the edge, and turn both tests red."
+  },
+  {
+    "id": "fsh-other-session-found-by-its-shown-id",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/session_briefing.py",
+    "old": "        if not session or session == own_session:\n",
+    "new": "        if not session or session[:_ID_SHOWN] == own_session[:_ID_SHOWN]:\n",
+    "tests": [
+      "tests/hooks/test_fix_session_hand.py::test_the_comparison_that_finds_the_other_session_reads_the_id_whole"
+    ],
+    "why": "the comparison that finds the other session reads the id whole; the bound is on the line alone (ORCH-1234, co-final-product-215-C1-1) — finding the other session by the shown prefix must read a distinct session whose id shares the own id's first 40 characters as our own, drop its line, and turn the comparison test red."
+  },
+  {
     "id": "fsh-standing-line-given-to-a-subagent",
     "file": "next/plugins/vsdd-factory/py/vsdd/rules/session_briefing.py",
     "old": "    if ctx.agent_id:\n        return None",
