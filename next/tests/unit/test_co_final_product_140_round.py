@@ -11,6 +11,7 @@ process on a scratch hub under the test's own temporary root."""
 
 from __future__ import annotations
 
+import errno
 import json
 import os
 import shutil
@@ -738,7 +739,8 @@ def test_the_places_resolve_failure_is_refused(tmp_path, monkeypatch):
     data = json.loads(out)
     assert data["error"] == (
         f"repos split: the path {target} could not be read: give it read"
-        " permission or repair the link, then run the same command again"
+        " and search permission or repair the link, then run the same"
+        " command again"
     ), data
     assert b"repos/app/" not in _exclude_lines(hub)
 
@@ -793,8 +795,8 @@ def test_an_unreadable_object_directory_is_refused(tmp_path, monkeypatch):
     data = json.loads(out)
     assert data["error"] == (
         f"repos split: the path {member / '.git' / 'objects'} could not be"
-        " read: give it read permission or repair the link, then run the"
-        " same command again"
+        " read: give it read and search permission or repair the link,"
+        " then run the same command again"
     ), data
     assert b"repos/app/" not in _exclude_lines(hub)
 
@@ -920,8 +922,8 @@ def test_a_member_git_link_to_another_worktree_is_refused(tmp_path, orphan):
 # asked directly, answered True. Each world below answers exit 1 with the
 # could-not-be-read sentence, nothing made.
 
-_UNREADABLE_TAIL = ("give it read permission or repair the link, then run"
-                    " the same command again")
+_UNREADABLE_TAIL = ("give it read and search permission or repair the"
+                    " link, then run the same command again")
 
 
 @pytest.mark.parametrize("born", [False, True])
@@ -1038,10 +1040,11 @@ def test_the_git_directory_helper_refuses_a_link_that_names_itself(tmp_path):
     :func:`_git_directory_within_the_hub` answers the could-not-be-read
     refusal for it — under this interpreter by the stat's ``ELOOP``, the
     non-strict resolve raising nothing on 3.13 and later. The command
-    itself is answered before the helper, at the holds-files refusal (the
-    validation's own read of the loop), so the helper is asked here as the
-    guard asks it. A readable ``.git`` link inside the hub answers True,
-    the control."""
+    itself is answered before the helper, at the validation's own read of
+    the loop with the could-not-be-read sentence naming the member's
+    ``.git`` (co-final-product-140-r2-C2-3), so the helper is asked here
+    as the guard asks it. A readable ``.git`` link inside the hub answers
+    True, the control."""
     from vsdd.gates.repos import _Refused, _git_directory_within_the_hub
 
     hub = make_with_split(tmp_path / "hub", third=True)
@@ -1248,11 +1251,15 @@ def test_a_member_folder_without_search_permission_is_refused(tmp_path, born):
     """A member folder without search permission (mode 0600, an own
     repository, born and unborn): the validation's read of its ``.git``
     answers ``EACCES``, and the could-not-be-read refusal names the
-    folder — exit 1, nothing made, under every interpreter, where
+    member folder, whose search permission the read wanted, not the
+    member's ``.git`` — a .git named there could not be given it while
+    the folder lacks its search, so the remedy as written would not end
+    in a split (co-final-product-140-r2-C2-3, the second round's way (1))
+    — exit 1, nothing made, under every interpreter, where
     ``Path.is_file`` made the answer depend on it
-    (co-final-product-140-r2-C1-2). The remedy carried out: the
-    permission given back, the same command again ends in a split
-    made."""
+    (co-final-product-140-r2-C1-2). The remedy carried out: the read and
+    search permission given to the folder the sentence names, the same
+    command again ends in a split made."""
     hub = make_with_split(tmp_path / f"hub-{born}", third=True)
     member = (_born if born else _unborn)(hub / "repos" / "app",
                                           _branch(hub))
@@ -1382,7 +1389,13 @@ def test_a_member_folder_that_cannot_be_listed_is_refused(tmp_path):
     (member / "notes.txt").write_text("a person's file\n")
     config = hub / ".factory" / "factory.toml"
     config_before = config.read_bytes()
-    hub_before = _tree_listing(hub / ".git")
+
+    def git_file_bytes(root: Path) -> dict:
+        return {str(p.relative_to(root)): p.read_bytes()
+                for p in sorted(root.rglob("*")) if p.is_file()}
+
+    hub_before = git_file_bytes(hub / ".git")
+    mode_before = member.stat().st_mode & 0o777
     try:
         member.chmod(0o300)
         code, out, err = _split(hub, tmp_path)
@@ -1397,9 +1410,13 @@ def test_a_member_folder_that_cannot_be_listed_is_refused(tmp_path):
         assert "app" not in [row["name"] for row in data["repos"]], data
         assert b"repos/app/" not in _exclude_lines(hub), "an exclude line"
         assert config.read_bytes() == config_before, "the configuration moved"
-        assert _tree_listing(hub / ".git") == hub_before, "the hub's .git moved"
+        # the hub's .git compared by its bytes, not its names: the
+        # exclude line of a made member lands in the standing
+        # info/exclude and the listing alone would stay equal
+        assert git_file_bytes(hub / ".git") == hub_before, \
+            "the hub's .git moved"
     finally:
-        member.chmod(0o755)
+        member.chmod(mode_before)
     assert sorted(entry.name for entry in member.iterdir()) == ["notes.txt"], (
         "something was made in the person's folder")
 
@@ -1422,7 +1439,475 @@ def test_a_member_path_that_is_a_file_is_left_to_gits_own_refusal(tmp_path):
     assert data["ok"] is False, data
     assert data["error"].startswith(
         "repos split: git refused the member app:"), data
+    # the prefix alone also passes on 'git is not available' (127) and on
+    # a timeout (124): name git's own exit and its own words beside it
+    assert "exited 128" in data["error"] or "cannot mkdir" in data["error"], \
+        data
     assert "could not be read" not in data["error"], data
     assert member.read_text() == "a regular file\n", "the file moved"
     assert b"repos/app/" not in _exclude_lines(hub), "an exclude line"
     assert config.read_bytes() == config_before, "the configuration moved"
+
+
+# ---- ORCH-1267: a first-commit place linked to an unsearchable folder ------
+
+@pytest.mark.parametrize("born", [False, True])
+@pytest.mark.parametrize("place", ["logs", "refs-heads"])
+def test_a_first_commit_place_linked_to_an_unsearchable_folder_is_refused(
+        tmp_path, place, born):
+    """The member's own ``.git/logs`` or ``.git/refs/heads`` a link to a
+    folder of the hub at mode zero, born and unborn: the places guard's
+    repository read — ``(ancestor / "HEAD").exists()`` and its two
+    ``is_dir()`` — re-raised the permission error on Python 3.11 and 3.12
+    (internal error, exit 2) and answered ``False`` from 3.13 on (a
+    refusal in other words); one hub answers in one voice (ORCH-1267,
+    the rule of Z1 at the guard's fourth read): exit 1, the
+    could-not-be-read sentence with the place named, nothing made, under
+    every interpreter. Measured on the base e8c5f5a8 through the real
+    launcher and under 3.11 (exit 2, internal error) and 3.14, 3.15
+    (exit 1, the outside-any-git-directory sentence)."""
+    hub = make_with_split(tmp_path / f"hub-{place}-{born}", third=True)
+    member = (_born if born else _unborn)(
+        hub / "repos" / "app", _branch(hub))
+    zero = hub / "zero"
+    zero.mkdir()
+    (zero / "inside").write_text("a file of the hub's\n", encoding="utf-8")
+    mode_before = zero.stat().st_mode & 0o777
+    target = member / ".git" / {"logs": "logs",
+                                "refs-heads": "refs/heads"}[place]
+    config = hub / ".factory" / "factory.toml"
+    config_before = config.read_bytes()
+    hub_before = _tree_listing(hub / ".git")
+    try:
+        if target.exists():
+            shutil.rmtree(target)
+        zero.chmod(0)
+        os.symlink(zero, target)
+        code, out, err = _split(hub, tmp_path)
+        assert code == 1, (out, err)
+        assert "internal error" not in out + err, (out, err)
+        data = json.loads(out)
+        assert data["ok"] is False, data
+        assert data["error"] == (
+            f"repos split: the path {zero} could not be read:"
+            f" {_UNREADABLE_TAIL}"
+        ), data
+        assert "app" not in [row["name"] for row in data["repos"]], data
+        assert b"repos/app/" not in _exclude_lines(hub), "an exclude line"
+        assert config.read_bytes() == config_before, "the configuration moved"
+        assert _tree_listing(hub / ".git") == hub_before, "the hub's .git moved"
+    finally:
+        zero.chmod(mode_before)
+
+
+# ---- co-final-product-140-r2-C2-2: the validation's reads, crossed ---------
+
+_GRID_ERRNOS = ("ENOENT", "ENOTDIR", "ELOOP", "EACCES")
+
+#: The reads of :func:`vsdd.gates.repos._validate_free` and of its helpers
+#: that one world of the command reaches — the member stat, the ``.git``
+#: stat, the listing, :func:`_within_the_hub`'s resolve and stat — crossed
+#: with the four errnos, a stand-in failing once at the site.
+_GRID_REFUSED = {
+    ("member-stat", "ELOOP"), ("member-stat", "EACCES"),
+    ("dotgit-stat", "ELOOP"), ("dotgit-stat", "EACCES"),
+    ("listing", "ELOOP"), ("listing", "EACCES"),
+    ("helper-resolve", "ENOENT"), ("helper-resolve", "ENOTDIR"),
+    ("helper-resolve", "ELOOP"), ("helper-resolve", "EACCES"),
+    ("helper-stat", "ELOOP"),
+}
+
+
+def _break_read(monkeypatch, site: str, member: Path, errno_name: str) -> dict:
+    """A stand-in that fails ONCE, at the read ``site`` of the grid: the
+    watched path, the caller whose read it is and the raising form follow
+    the site; every other read of the command is answered as today. The
+    sites of the places guard (``places-resolve``, ``places-stat``,
+    ``gitdir-resolve``, ``gitdir-stat``, ``objects-listing``,
+    ``bare-marker``) read a world whose member is an own repository whose
+    ``.git/index`` and ``.git/COMMIT_EDITMSG`` link into a plain folder
+    ``<hub>/plain`` of the hub — ``member`` is the member's path, the
+    plain folder derived from it (co-final-product-227-C1-1)."""
+    number = getattr(errno, errno_name)
+    form = {errno.ENOENT: FileNotFoundError,
+            errno.ENOTDIR: NotADirectoryError,
+            errno.EACCES: PermissionError}.get(number, OSError)
+    hub = member.parent.parent
+    watched, caller, kind = {
+        "member-stat": (member, "_validate_free", "stat"),
+        "dotgit-stat": (member / ".git", "_validate_free", "stat"),
+        "listing": (member, None, "scandir"),
+        "helper-resolve": (member, "_within_the_hub", "resolve"),
+        "helper-stat": (member, "_within_the_hub", "stat"),
+        "places-resolve": (member / ".git" / "index", "real", "resolve"),
+        "places-stat": (member / ".git" / "index", "real", "stat"),
+        "gitdir-resolve": (member / ".git", "_git_directory_within_the_hub",
+                           "resolve"),
+        "gitdir-stat": (member / ".git", "_git_directory_within_the_hub",
+                        "stat"),
+        "objects-listing": (member / ".git" / "objects",
+                            "_first_commit_places_guard", "scandir"),
+        "bare-marker": (hub / "plain" / "HEAD", "_bare_marker", "stat"),
+    }[site]
+    spent = {"n": 0}
+
+    def boom():
+        spent["n"] += 1
+        raise form(number, "the stand-in's error: boomed")
+
+    real_stat = os.stat
+
+    def stat_replacement(path, *args, **kwargs):
+        if (Path(path) == watched and spent["n"] == 0
+                and (caller is None
+                     or sys._getframe(1).f_code.co_name == caller)):
+            boom()
+        return real_stat(path, *args, **kwargs)
+
+    real_scandir = os.scandir
+
+    def scandir_replacement(path, *args, **kwargs):
+        if (Path(path) == watched and spent["n"] == 0
+                and (caller is None
+                     or sys._getframe(1).f_code.co_name == caller)):
+            boom()
+        return real_scandir(path, *args, **kwargs)
+
+    real_resolve = Path.resolve
+
+    def resolve_replacement(self, strict=False, _real=real_resolve):
+        if (Path(self) == watched and spent["n"] == 0
+                and (caller is None
+                     or sys._getframe(1).f_code.co_name == caller)):
+            boom()
+        return _real(self, strict=strict)
+
+    if kind == "stat":
+        monkeypatch.setattr(os, "stat", stat_replacement)
+    elif kind == "scandir":
+        monkeypatch.setattr(os, "scandir", scandir_replacement)
+    else:
+        monkeypatch.setattr(Path, "resolve", resolve_replacement)
+    return spent
+
+
+@pytest.mark.parametrize("errno_name", _GRID_ERRNOS)
+@pytest.mark.parametrize("site", ("member-stat", "dotgit-stat", "listing",
+                                  "helper-resolve", "helper-stat"))
+def test_the_validation_reads_crossed_answer_the_ruled_verdict(
+        tmp_path, monkeypatch, site, errno_name):
+    """One table in place of chosen cases (co-final-product-140-r2-C2-2,
+    the last confirmer's change of approach; the grid small): every read
+    of :func:`vsdd.gates.repos._validate_free` and of its folder helper
+    that one world of the command reaches, crossed with ``ENOENT``,
+    ``ENOTDIR``, ``ELOOP`` and ``EACCES`` raised once at the site. Each
+    cell asserts the verdict the ruling gives — refused with the
+    could-not-be-read sentence and the path named, or judged as today —
+    and that a refused cell makes nothing. The listing's ``ELOOP`` cell
+    holds the break that narrows the listing's catch to
+    ``PermissionError``, its ``ENOTDIR`` cell the break that keeps
+    ``NotADirectoryError`` while dropping ``FileNotFoundError`` — the two
+    breaks that leave the landed rows green."""
+    hub = make_with_split(tmp_path / f"hub-{site}-{errno_name}", third=True)
+    member = hub / "repos" / "app"
+    member.mkdir(parents=True)  # an empty member folder, no .git
+    config = hub / ".factory" / "factory.toml"
+    config_before = config.read_bytes()
+    spent = _break_read(monkeypatch, site, member, errno_name)
+    code, out, err = _split(hub, tmp_path)
+    data = json.loads(out)
+    if (site, errno_name) in _GRID_REFUSED:
+        assert code == 1, (out, err)
+        assert "internal error" not in out + err, (out, err)
+        # the .git stat's refusal names the member's .git for a link that
+        # names itself (ELOOP, the link to repair), the member folder for
+        # the read's other errors (co-final-product-140-r2-C2-3)
+        if site == "dotgit-stat":
+            named = member / ".git" if errno_name == "ELOOP" else member
+        else:
+            named = member
+        assert data["error"] == (
+            f"repos split: the path {named} could not be read:"
+            f" {_UNREADABLE_TAIL}"
+        ), data
+        assert data["ok"] is False, data
+        assert b"repos/app/" not in _exclude_lines(hub), "an exclude line"
+        assert config.read_bytes() == config_before, "the configuration moved"
+        assert not (member / ".git").is_dir(), "something was made"
+    else:
+        assert code == 0, (out, err)
+        assert data["ok"] is True and data["error"] == "", data
+        assert "app" in [row["name"] for row in data["repos"]], data
+        assert b"repos/app/" in _exclude_lines(hub)
+    assert spent["n"] == 1, "the stand-in never met its read"
+
+
+def test_the_members_first_stat_failing_once_is_refused(tmp_path, monkeypatch):
+    """The first stat's other-error clause, held (co-final-product-140-r2-C2-2,
+    part 2): a stand-in on ``os.stat`` that raises ``PermissionError``
+    once, at the member folder's first stat only — the ``.git`` stat
+    behind it meets the same error in every world a person can build, so
+    only a stand-in tells the two apart — answers exit 1 with the
+    could-not-be-read sentence naming the folder, nothing made; with the
+    clause answered ``member = None`` the person's folder is made a
+    member (the break row c2r2-member-stat-fails-open)."""
+    hub = make_with_split(tmp_path / "hub", third=True)
+    member = hub / "repos" / "app"
+    member.mkdir(parents=True)
+    (member / "notes.txt").write_text("a person's file\n", encoding="utf-8")
+    config = hub / ".factory" / "factory.toml"
+    config_before = config.read_bytes()
+    real = os.stat
+    spent = {"n": 0}
+
+    def stat(path, *args, **kwargs):
+        if (Path(path) == member and spent["n"] == 0
+                and sys._getframe(1).f_code.co_name == "_validate_free"):
+            spent["n"] += 1
+            raise PermissionError(errno.EACCES, "the member's stat boomed")
+        return real(path, *args, **kwargs)
+
+    monkeypatch.setattr(os, "stat", stat)
+    code, out, err = _split(hub, tmp_path)
+    assert spent["n"] == 1, "the stand-in never met its stat"
+    assert code == 1, (out, err)
+    assert "internal error" not in out + err, (out, err)
+    data = json.loads(out)
+    assert data["ok"] is False, data
+    assert data["error"] == (
+        f"repos split: the path {member} could not be read:"
+        f" {_UNREADABLE_TAIL}"
+    ), data
+    assert "app" not in [row["name"] for row in data["repos"]], data
+    assert b"repos/app/" not in _exclude_lines(hub), "an exclude line"
+    assert config.read_bytes() == config_before, "the configuration moved"
+
+
+# ---- co-final-product-140-r2-C2-3: the remedy's words, carried out ---------
+
+@pytest.mark.parametrize("world", ["mode0600-own-repository",
+                                   "repos-no-search",
+                                   "git-names-itself"])
+def test_the_unreadable_remedy_as_written_ends_in_a_split(tmp_path, world):
+    """The remedy the could-not-be-read sentence names, carried out AS
+    WRITTEN (co-final-product-140-r2-C2-3, the ruling's words; the second
+    round's way (1)): read and search permission given to the path the
+    sentence names, in all three worlds — a member folder at mode 0600
+    with an own repository, whose read permission alone was there already
+    and the command refused again; ``repos/`` itself without search
+    permission, whose own stat errs through the folder on the way, named
+    by the shallowest folder whose lookup errs; and the named link
+    repaired where the member's ``.git`` names itself; the same command
+    again ends in a split made."""
+    hub = make_with_split(tmp_path / f"hub-{world}", third=True)
+    member = hub / "repos" / "app"
+    if world == "mode0600-own-repository":
+        member = _born(member, _branch(hub))
+        watched = member  # the .git stat's EACCES: the folder named
+        mode_before = member.stat().st_mode & 0o777
+    elif world == "repos-no-search":
+        watched = hub / "repos"
+        watched.mkdir(exist_ok=True)  # the member itself is not there yet
+        mode_before = watched.stat().st_mode & 0o777
+    else:
+        member.mkdir(parents=True, exist_ok=True)
+        watched = member / ".git"
+        os.symlink(watched, watched)  # a link that names itself
+    try:
+        if world == "mode0600-own-repository":
+            member.chmod(0o600)  # read, no search
+        elif world == "repos-no-search":
+            watched.chmod(0o600)  # read, no search
+        code, out, err = _split(hub, tmp_path)
+        assert code == 1, (out, err)
+        assert "internal error" not in out + err, (out, err)
+        data = json.loads(out)
+        assert data["ok"] is False, data
+        assert data["error"] == (
+            f"repos split: the path {watched} could not be read:"
+            f" {_UNREADABLE_TAIL}"
+        ), data
+        # the remedy, carried out as written: the permission the sentence
+        # names (read and search) given to the path it names, the named
+        # link repaired
+        if world == "mode0600-own-repository":
+            member.chmod(0o700)
+        elif world == "repos-no-search":
+            watched.chmod(0o700)
+        else:
+            os.unlink(member / ".git")
+        code, out, err = _split(hub, tmp_path)
+        assert code == 0, (out, err)
+        data = json.loads(out)
+        assert data["ok"] is True and data["error"] == "", data
+        assert "app" in [row["name"] for row in data["repos"]], data
+        assert b"repos/app/" in _exclude_lines(hub)
+    finally:
+        if world == "mode0600-own-repository":
+            member.chmod(mode_before)
+        elif world == "repos-no-search":
+            watched.chmod(mode_before)
+
+# ---- co-final-product-227-C1-1: the places guard's reads, crossed ----------
+
+#: The places-guard cells the could-not-be-read refusal answers; every
+#: other cell of the grid is judged as today and answers the place
+#: sentence. The reads: :func:`_first_commit_places_guard.real`'s resolve
+#: and stat, the git-directory helper's resolve and stat, the object
+#: directory's listing and :func:`_bare_marker`'s stat, each crossed with
+#: the four errnos by a stand-in that fails once at the site
+#: (co-final-product-227-C1-1).
+_PLACES_REFUSED = {
+    ("places-resolve", "ENOENT"), ("places-resolve", "ENOTDIR"),
+    ("places-resolve", "ELOOP"), ("places-resolve", "EACCES"),
+    ("places-stat", "ELOOP"),
+    ("gitdir-resolve", "ENOENT"), ("gitdir-resolve", "ENOTDIR"),
+    ("gitdir-resolve", "ELOOP"), ("gitdir-resolve", "EACCES"),
+    ("gitdir-stat", "ELOOP"),
+    ("objects-listing", "ENOENT"), ("objects-listing", "ENOTDIR"),
+    ("objects-listing", "ELOOP"), ("objects-listing", "EACCES"),
+    ("bare-marker", "ELOOP"), ("bare-marker", "EACCES"),
+}
+
+#: The path each refused cell names, by its site: the read's own argument
+#: spelled (the place's spelling, the member's git directory, the object
+#: directory) and, for :func:`_bare_marker`, the PLACE the guard asks
+#: about — never the marker's target.
+_PLACES_NAMED = {
+    "places-resolve": "{member}/.git/index",
+    "places-stat": "{member}/.git/index",
+    "gitdir-resolve": "{member}/.git",
+    "gitdir-stat": "{member}/.git",
+    "objects-listing": "{member}/.git/objects",
+    "bare-marker": "{plain}/index",
+}
+
+
+def _own_member_with_linked_places(hub, born):
+    """An own repository of the member whose ``.git/index`` and
+    ``.git/COMMIT_EDITMSG`` link to regular files in a plain folder
+    ``<hub>/plain`` of the hub — a world that reaches every read of the
+    places guard (co-final-product-227-C1-1)."""
+    plain = hub / "plain"
+    plain.mkdir(exist_ok=True)
+    (plain / "index").write_text("an index's bytes\n", encoding="utf-8")
+    (plain / "COMMIT_EDITMSG").write_text("a message\n", encoding="utf-8")
+    member = (_born if born else _unborn)(hub / "repos" / "app",
+                                          _branch(hub))
+    for name in ("index", "COMMIT_EDITMSG"):
+        target = member / ".git" / name
+        if target.exists() or target.is_symlink():
+            target.unlink()
+        os.symlink(plain / name, target)
+    return plain
+
+
+def _places_expected(site, errno_name, member, plain):
+    """The ruled verdict of one grid cell, as its whole sentence: the
+    could-not-be-read refusal with the path the site names, or — judged
+    as today — the place sentence with the place named."""
+    if (site, errno_name) in _PLACES_REFUSED:
+        return (f"repos split: the path "
+                f"{_PLACES_NAMED[site].format(member=member, plain=plain)}"
+                f" could not be read: {_UNREADABLE_TAIL}")
+    return (f"repos split: the first commit's place {plain / 'index'} lies"
+            " in the hub outside the member's git directory: give the"
+            " member a repository of its own, or name another member")
+
+
+@pytest.mark.parametrize("errno_name", _GRID_ERRNOS)
+@pytest.mark.parametrize("site", ("places-resolve", "places-stat",
+                                  "gitdir-resolve", "gitdir-stat",
+                                  "objects-listing", "bare-marker"))
+def test_the_places_guard_reads_crossed_answer_the_ruled_verdict(
+        tmp_path, monkeypatch, site, errno_name):
+    """The crossed grid of the places guard's reads
+    (co-final-product-227-C1-1, the change of approach co-final-product-
+    140-r2-C2-2 took): every read one world of the command reaches — an
+    own member whose first commit's places lie in a plain folder of the
+    hub — crossed with ``ENOENT``, ``ENOTDIR``, ``ELOOP`` and ``EACCES``
+    raised once at the site. Each cell asserts the ruled verdict — the
+    could-not-be-read refusal with the path named, or judged as today
+    (the place sentence, the place named) — and that nothing is made and
+    no internal error answers, under the round's one rule for the
+    guard's reads."""
+    hub = make_with_split(tmp_path / f"hub-{site}-{errno_name}", third=True)
+    member = hub / "repos" / "app"
+    plain = _own_member_with_linked_places(hub, born=True)
+    config = hub / ".factory" / "factory.toml"
+    config_before = config.read_bytes()
+    spent = _break_read(monkeypatch, site, member, errno_name)
+    code, out, err = _split(hub, tmp_path)
+    data = json.loads(out)
+    assert code == 1, (out, err)
+    assert "internal error" not in out + err, (out, err)
+    assert data["ok"] is False, data
+    assert data["error"] == _places_expected(site, errno_name, member,
+                                             plain), data
+    assert spent["n"] == 1, "the stand-in never met its read"
+    assert b"repos/app/" not in _exclude_lines(hub), "an exclude line"
+    assert config.read_bytes() == config_before, "the configuration moved"
+    assert "app" not in [row["name"] for row in data["repos"]], data
+
+
+@pytest.mark.parametrize("born", [True, False])
+def test_the_linked_index_places_get_the_shares_refusal(tmp_path, born):
+    """An own member, born and unborn, whose ``.git/index`` and
+    ``.git/COMMIT_EDITMSG`` link to regular files in a plain folder of
+    the hub: the places guard's repository read —
+    :func:`vsdd.gates.repos._bare_marker`'s stat of
+    ``<hub>/plain/index/HEAD`` — answers ``ENOTDIR`` (the place's first
+    ancestor is a file), the not-there clause takes it, and the place is
+    judged by its path: exit 1, the place sentence with the place named,
+    nothing made — where a not-there clause that dropped
+    ``NotADirectoryError`` answered the could-not-be-read refusal, a
+    remedy untrue of a file (the break row
+    c1-1-bare-marker-nad-dropped, co-final-product-227-C1-1)."""
+    hub = make_with_split(tmp_path / f"hub-{born}", third=True)
+    plain = _own_member_with_linked_places(hub, born=born)
+    config = hub / ".factory" / "factory.toml"
+    config_before = config.read_bytes()
+    code, out, err = _split(hub, tmp_path)
+    assert code == 1, (out, err)
+    assert "internal error" not in out + err, (out, err)
+    data = json.loads(out)
+    assert data["ok"] is False, data
+    assert data["error"] == (
+        f"repos split: the first commit's place {plain / 'index'} lies in"
+        " the hub outside the member's git directory: give the member a"
+        " repository of its own, or name another member"
+    ), data
+    assert b"repos/app/" not in _exclude_lines(hub), "an exclude line"
+    assert config.read_bytes() == config_before, "the configuration moved"
+
+
+def test_an_objects_file_names_no_repository(tmp_path):
+    """A plain folder of the hub that holds ``HEAD``, ``refs`` and an
+    ``objects`` FILE: the place linked into it is judged by
+    :func:`vsdd.gates.repos._the_other_repository`, whose folder test —
+    a marker that is no folder is no repository — leaves the ancestor
+    unnamed: the place sentence, never that the place lies in the
+    repository ``<hub>/plain`` (the break row
+    c1-1-bare-marker-folder-test-passes, co-final-product-227-C1-1)."""
+    hub = make_with_split(tmp_path / "hub", third=True)
+    plain = hub / "plain"
+    plain.mkdir()
+    for name in ("HEAD", "refs", "objects"):
+        (plain / name).write_text(f"no folder: {name}\n", encoding="utf-8")
+    (plain / "index").write_text("an index's bytes\n", encoding="utf-8")
+    member = _born(hub / "repos" / "app", _branch(hub))
+    target = member / ".git" / "index"
+    target.unlink()
+    os.symlink(plain / "index", target)
+    code, out, err = _split(hub, tmp_path)
+    assert code == 1, (out, err)
+    assert "internal error" not in out + err, (out, err)
+    data = json.loads(out)
+    assert data["ok"] is False, data
+    assert "lies in the repository" not in data["error"], data
+    assert data["error"] == (
+        f"repos split: the first commit's place {plain / 'index'} lies in"
+        " the hub outside the member's git directory: give the member a"
+        " repository of its own, or name another member"
+    ), data
+    assert b"repos/app/" not in _exclude_lines(hub), "an exclude line"

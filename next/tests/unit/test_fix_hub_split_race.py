@@ -1740,8 +1740,8 @@ def test_an_unreadable_link_is_refused(tmp_path, monkeypatch):
         assert data["ok"] is False, data
         assert data["error"] == (
             f"repos split: the path {target} could not be read: give it "
-            "read permission or repair the link, then run the same command "
-            "again"
+            "read and search permission or repair the link, then run the "
+            "same command again"
         ), data
         assert "app" not in [row["name"] for row in data["repos"]], data
         assert config.read_bytes() == config_before, "the configuration moved"
@@ -1792,8 +1792,8 @@ def test_the_unreadable_git_link_through_os_readlink(tmp_path, monkeypatch):
     assert data["ok"] is False, data
     assert data["error"] == (
         f"repos split: the path {member / '.git'} could not be read: give "
-        "it read permission or repair the link, then run the same command "
-        "again"
+        "it read and search permission or repair the link, then run the "
+        "same command again"
     ), data
     assert "app" not in [row["name"] for row in data["repos"]], data
     assert b"repos/app/" not in _exclude_lines(hub)

@@ -1,0 +1,52 @@
+[
+  {
+    "id": "c2r5-validate-free-docstring-words-back",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/repos.py",
+    "old": "    (co-final-product-77-r2-C2-2): a link that leads back to itself or\n    cannot be read, an object directory that cannot be listed, a member\n    folder or its ``.git`` that cannot be stated\n    (co-final-product-140-r2-C2-5). A place the guard cannot state for\n    want of a permission is judged by its path as spelled, as on the base\n    (co-final-product-140-r2-C2-1).",
+    "new": "    (co-final-product-77-r2-C2-2). A path that cannot be read is its\n    own refusal, named, before anything is made: the words say more than\n    the stat refuses again.",
+    "tests": [
+      "tests/unit/test_co_final_product_227_round.py::test_the_validations_docstring_names_what_is_refused"
+    ],
+    "why": "co-final-product-140-r2-C2-5, the docstring turned back to the overreaching words: 'a path that cannot be read is its own refusal, named' says more than the stat refuses (a place that cannot be stated for want of a permission is judged by its path as spelled, ELOOP alone ends the measure), and the test that pins the named kinds and the judged-as-spelled clause fails"
+  },
+  {
+    "id": "c2r5-page-sentence-words-back",
+    "file": "rewrite/spec/commands/repos-split.md",
+    "old": "What the could-not-be-read refusal answers, the path\nnamed: a link that leads back to itself or cannot be read, an object directory that cannot be listed, a\nmember folder or its `.git` that cannot be stated, a place of the first commit in a folder of the hub\nthat cannot be searched, where the guard asks which repository holds it (ORCH-1267) — give it read and\nsearch permission or repair the link, then run the same command again (exit 1, before anything is made);\na place the guard cannot state for want of a permission is judged by its path as spelled, as on the base\n(co-final-product-140-r2-C2-1, co-final-product-140-r2-C2-5). ",
+    "new": "A path of the member's that cannot be read is its\nown refusal, the path named: give it read permission or repair the link, then run the same command\nagain (exit 1, before anything is made). ",
+    "tests": [
+      "tests/unit/test_co_final_product_227_round.py::test_the_command_page_says_what_the_guard_refuses"
+    ],
+    "why": "co-final-product-140-r2-C2-5, the page's sentence turned back to the overreaching words and the read-only remedy: the kinds the refusal answers unnamed, the ruled 'read and search permission' clause gone, and the judged-as-spelled clause gone — the page test that holds the ruling's words fails"
+  },
+  {
+    "id": "orch-1268-page-sentence-out",
+    "file": "rewrite/spec/commands/repos-split.md",
+    "old": " Where git itself\nrefuses the split's first commit, the refusal is git's own and can leave the attempt's files — the index,\nthe commit message file, loose objects — in the member's own git directory; nothing is written outside it\n(ORCH-1268).",
+    "new": "",
+    "tests": [
+      "tests/unit/test_co_final_product_227_round.py::test_the_command_page_says_what_the_guard_refuses"
+    ],
+    "why": "ORCH-1268, the page's sentence on what a refusal of git's own at the first commit can leave taken out: the attempt's index, commit message file and loose objects stay in the member's own git directory unheard of, where the ruled sentence says what a refused first commit leaves and that nothing is written outside it"
+  },
+  {
+    "id": "c1-2-docstring-fourth-kind-out",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/repos.py",
+    "old": "    (co-final-product-140-r2-C2-1). A place of the first commit in a\n    folder of the hub that cannot be searched, where the guard asks\n    which repository holds it, the refusal answers too, the place named\n    (ORCH-1267, co-final-product-227-C1-2).",
+    "new": "    (co-final-product-140-r2-C2-1).",
+    "tests": [
+      "tests/unit/test_co_final_product_227_round.py::test_the_validations_docstring_names_what_is_refused"
+    ],
+    "why": "co-final-product-227-C1-2, the docstring's fourth kind taken out: a place of the first commit in a folder of the hub that cannot be searched, where the guard asks which repository holds it (ORCH-1267), is unnamed again and the docstring test that pins the clause fails"
+  },
+  {
+    "id": "c1-2-page-fourth-kind-out",
+    "file": "rewrite/spec/commands/repos-split.md",
+    "old": "a\nmember folder or its `.git` that cannot be stated, a place of the first commit in a folder of the hub\nthat cannot be searched, where the guard asks which repository holds it (ORCH-1267) — give it read and\nsearch permission",
+    "new": "a\nmember folder or its `.git` that cannot be stated — give it read and\nsearch permission",
+    "tests": [
+      "tests/unit/test_co_final_product_227_round.py::test_the_command_page_says_what_the_guard_refuses"
+    ],
+    "why": "co-final-product-227-C1-2, the page's fourth kind taken out: the place of the first commit in an unsearchable folder of the hub, asked as the repository question (ORCH-1267), is unnamed again and the page test that pins the clause fails"
+  }
+]

@@ -1,0 +1,8 @@
+[
+ {
+  "id": "co-final-product-227-C2-2",
+  "outcome": "fixed",
+  "what_was_done": "A tests-only repair by the fork of the orchestrating session that took the round's report (the table's words alone; no product line, no test file). The `new` of two rows of next/tests/unit/co_final_product_140_breaks.json still held the whole try block although the second pass had narrowed each `old` to the `except OSError` clause, so the row c2r2-member-stat-fails-open was held for another break than the one its why names (laid as it stood, the first stat was repeated in a second try and the stand-in's PermissionError escaped: exit 2, an internal error). Each `new` is brought to the break its why names: c2r2-member-stat-fails-open now reads the clause answered `member = None` alone; r2c12-validate-free-catch-gone now reads one comment line in the place of the catch. Ids, files, olds, whys and tests stand. Measured by hand in an export of the round's last mark 1b2c281e, each row laid alone: c2r2-member-stat-fails-open turns test_the_members_first_stat_failing_once_is_refused red at `assert 0 == 1` with the member app made (the split made where the refusal is owed: the break its why names); r2c12-validate-free-catch-gone turns test_a_member_folder_without_search_permission_is_refused red at `assert 2 == 1` on the internal error PermissionError (as its why names). The table whole by the breaks tool afterwards.",
+  "where": "next/tests/unit/co_final_product_140_breaks.json (the rows c2r2-member-stat-fails-open and r2c12-validate-free-catch-gone: `new` alone)"
+ }
+]

@@ -86,9 +86,16 @@ person's untracked paths outside it (ORCH-950). A `.git` directory at
 the path that git does not read as a repository (another `repos split` is making the member, or an
 interrupted `git init` left it) is refused, untouched, and the refusal names both remedies; every
 git call the command makes for a member is held to the member's own folder and never answered by,
-or written into, the hub's repository (ORCH-767). A path of the member's that cannot be read is its
-own refusal, the path named: give it read permission or repair the link, then run the same command
-again (exit 1, before anything is made).
+or written into, the hub's repository (ORCH-767). What the could-not-be-read refusal answers, the path
+named: a link that leads back to itself or cannot be read, an object directory that cannot be listed, a
+member folder or its `.git` that cannot be stated, a place of the first commit in a folder of the hub
+that cannot be searched, where the guard asks which repository holds it (ORCH-1267) — give it read and
+search permission or repair the link, then run the same command again (exit 1, before anything is made);
+a place the guard cannot state for want of a permission is judged by its path as spelled, as on the base
+(co-final-product-140-r2-C2-1, co-final-product-140-r2-C2-5). Where git itself
+refuses the split's first commit, the refusal is git's own and can leave the attempt's files — the index,
+the commit message file, loose objects — in the member's own git directory; nothing is written outside it
+(ORCH-1268).
 
 Appended entries carry `name`, `path` and `url`, with `url` the member's path: a member made by
 `repos split` has no remote and the tool makes none (a question open with the user); another clone

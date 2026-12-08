@@ -145,8 +145,8 @@
   {
     "id": "r2c12-validate-free-catch-gone",
     "file": "next/plugins/vsdd-factory/py/vsdd/gates/repos.py",
-    "old": "    try:\n        member_dot_git = os.stat(path / \".git\")\n    except (FileNotFoundError, NotADirectoryError):\n        member_dot_git = None  # no .git there (yet)\n    except OSError as exc:\n        # a member folder whose .git cannot be reached — the folder\n        # without search permission among them — is the\n        # could-not-be-read refusal under every interpreter\n        # (co-final-product-140-r2-C1-2)\n        raise _unreadable(path) from exc",
-    "new": "    try:\n        member_dot_git = os.stat(path / \".git\")\n    except (FileNotFoundError, NotADirectoryError):\n        member_dot_git = None  # no .git there (yet)\n    # the break: the catch taken away, the PermissionError left standing",
+    "old": "    except OSError as exc:\n        # a member folder whose .git cannot be reached is the\n        # could-not-be-read refusal under every interpreter\n        # (co-final-product-140-r2-C1-2). A link that names itself —\n        # ELOOP — is named the member's .git, the link to repair; every\n        # other error of the read is named the member folder, whose\n        # search permission the read wanted — a .git named there could\n        # not be given it while the folder lacks its search, and the\n        # remedy as written would not end in a split\n        # (co-final-product-140-r2-C2-3)\n        if exc.errno == errno.ELOOP:\n            raise _unreadable(path / \".git\") from exc\n        raise _unreadable(path) from exc",
+    "new": "    # the break: the catch taken away, the PermissionError left standing",
     "tests": [
       "tests/unit/test_co_final_product_140_round.py::test_a_member_folder_without_search_permission_is_refused"
     ],
@@ -158,10 +158,9 @@
     "old": "        except OSError as exc:\n            # ELOOP alone ends the measure: a link that names itself,\n            # which the non-strict resolve raises nothing for on 3.13\n            # and later; every other error of the stat is judged as\n            # today, as on the base (co-final-product-140-r2-C2-1, the\n            # ruling's letter)\n            if exc.errno == errno.ELOOP:\n                raise _unreadable(path) from exc",
     "new": "        except OSError as exc:\n            raise _unreadable(path) from exc  # the break: every error refuses",
     "tests": [
-      "tests/unit/test_co_final_product_140_round.py::test_a_logs_folder_without_search_permission_is_judged_as_today",
-      "tests/unit/test_co_final_product_140_round.py::test_a_logs_regular_file_is_judged_as_today"
+      "tests/unit/test_co_final_product_140_round.py::test_a_logs_folder_without_search_permission_is_judged_as_today"
     ],
-    "why": "co-final-product-140-r2-C2-1, the stat's catch widened back to every error: a born member whose .git/logs lacks search permission (its logs/refs/heads answers EACCES) and a born member whose .git/logs is a regular file (ENOTDIR) are refused with the could-not-be-read sentence, exit 1, where the ruling says ELOOP alone answers and every other error of the stat is judged as today, adopted as on the base"
+    "why": "co-final-product-140-r2-C2-1, the stat's catch widened back to every error: a born member whose .git/logs lacks search permission — its logs/refs/heads answers EACCES, and that member alone is refused under this break, exit 1, where the ruling says ELOOP alone answers and every other error of the stat is judged as today, adopted as on the base (a born member whose .git/logs is a regular file answers ENOTDIR at real()'s own catch, which stands before the widened one and takes it: that world is the row r2c11-logs-file-nad-refused's)"
   },
   {
     "id": "r2c11-folder-nad-refused",
@@ -212,5 +211,86 @@
       "tests/unit/test_co_final_product_140_round.py::test_a_member_path_that_is_a_file_is_left_to_gits_own_refusal"
     ],
     "why": "co-final-product-140-r2-C2-2 (3), NotADirectoryError dropped from the listing's not-there pass: a member path that is a regular file answers ENOTDIR at the listing and is then refused with the could-not-be-read sentence and its remedy of a permission or a link, which is untrue of a file; the guard judges it as not there, as today, and the making meets git's own refusal"
+  },
+  {
+    "id": "c2r2-member-stat-fails-open",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/repos.py",
+    "old": "    except OSError as exc:\n        # before anything is made, under every interpreter: Path.is_file\n        # and its kin re-raised EACCES here on Python 3.11 and 3.12 and\n        # answered False on 3.13 and later — one refusal instead\n        # (co-final-product-140-r2-C1-2); the path named is the nearest\n        # folder on the way whose search permission is wanted, so the\n        # remedy the sentence names can be carried out on the path it\n        # names (co-final-product-140-r2-C2-3)\n        raise _unreadable(_nearest_unsearchable(root, path)) from exc",
+    "new": "    except OSError:\n        member = None  # the break: the first stat fails open",
+    "tests": [
+      "tests/unit/test_co_final_product_140_round.py::test_the_members_first_stat_failing_once_is_refused"
+    ],
+    "why": "co-final-product-140-r2-C2-2 (2), the member folder's first stat made to fail open: a member folder whose first stat answers an other error (the stand-in's PermissionError, once, at that stat — the .git stat behind it meets the same error in every world a person can build) is taken for free and the split is made, git init run in the person's folder and its exclude line written, where the could-not-be-read refusal with the folder named (exit 1, nothing made) is owed"
+  },
+  {
+    "id": "c2r3-sentence-read-only-again",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/repos.py",
+    "old": "    return _Refused(\n        f\"repos split: the path {path} could not be read: give it read\"\n        \" and search permission or repair the link, then run the same\"\n        \" command again\"\n    )",
+    "new": "    return _Refused(\n        f\"repos split: the path {path} could not be read: give it read\"\n        \" permission or repair the link, then run the same command again\"\n    )  # the break: the clause reads read permission alone again",
+    "tests": [
+      "tests/unit/test_co_final_product_140_round.py::test_the_unreadable_remedy_as_written_ends_in_a_split"
+    ],
+    "why": "co-final-product-140-r2-C2-3, the clause's ruled words turned back to read permission alone: the remedy carried out as written — read and search permission given to a member folder at mode 0600 with an own repository, whose read permission alone was there already — answers the old sentence and the test's whole-sentence assertion fails, where the ruling's words (read and search) name the permission whose giving ends in a split made"
+  },
+  {
+    "id": "c2r3-gitdir-named-as-folder",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/repos.py",
+    "old": "        if exc.errno == errno.ELOOP:\n            raise _unreadable(path / \".git\") from exc\n        raise _unreadable(path) from exc",
+    "new": "        raise _unreadable(path) from exc  # the break: the folder named again",
+    "tests": [
+      "tests/unit/test_co_final_product_140_round.py::test_the_unreadable_remedy_as_written_ends_in_a_split"
+    ],
+    "why": "co-final-product-140-r2-C2-3, the .git stat's error naming the member folder again: a member whose .git is a link that names itself is refused with the folder named, and neither a permission nor 'repair the link' applied to the named path ends in a split, where the ruling's words name the member's .git — the link the repair asks of"
+  },
+  {
+    "id": "orch-1267-marker-read-fails-open",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/repos.py",
+    "old": "    except OSError as exc:\n        raise _unreadable(place) from exc\n    return stat.S_ISDIR(st.st_mode) if folder else True",
+    "new": "    except OSError:\n        return False  # the break: an unreadable marker is not there",
+    "tests": [
+      "tests/unit/test_co_final_product_140_round.py::test_a_first_commit_place_linked_to_an_unsearchable_folder_is_refused"
+    ],
+    "why": "ORCH-1267, the fourth read's one rule made fail-open: a first-commit place linked to a folder of the hub that cannot be searched is answered by the marker read's error as 'not there', the bare-repository walk answers no repository, and the command answers the shares refusal's own words ('lies in the hub outside the member's git directory') where the could-not-be-read refusal with the place named is owed — under 3.13 and later the old answer, under 3.11 and 3.12 the interpreter's, where the rule says one hub answers in one voice"
+  },
+  {
+    "id": "c2r3b-git-named-for-eaccess",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/repos.py",
+    "old": "    except OSError as exc:\n        # a member folder whose .git cannot be reached is the\n        # could-not-be-read refusal under every interpreter\n        # (co-final-product-140-r2-C1-2). A link that names itself —\n        # ELOOP — is named the member's .git, the link to repair; every\n        # other error of the read is named the member folder, whose\n        # search permission the read wanted — a .git named there could\n        # not be given it while the folder lacks its search, and the\n        # remedy as written would not end in a split\n        # (co-final-product-140-r2-C2-3)\n        if exc.errno == errno.ELOOP:\n            raise _unreadable(path / \".git\") from exc\n        raise _unreadable(path) from exc",
+    "new": "    except OSError as exc:\n        raise _unreadable(path / \".git\") from exc  # the break: the .git named for every error",
+    "tests": [
+      "tests/unit/test_co_final_product_140_round.py::test_the_unreadable_remedy_as_written_ends_in_a_split",
+      "tests/unit/test_co_final_product_140_round.py::test_a_member_folder_without_search_permission_is_refused"
+    ],
+    "why": "co-final-product-140-r2-C2-3, way (1) of the second round undone: the validation's .git stat names the member's .git for every error again, so the EACCES world's remedy cannot be carried out (a chmod of the named .git answers errno 13 while the member folder lacks its search) and the tests that carry the remedy out as written — the permission given to the member folder the sentence now names — fail"
+  },
+  {
+    "id": "c2r3b-member-path-named-again",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/repos.py",
+    "old": "        raise _unreadable(_nearest_unsearchable(root, path)) from exc",
+    "new": "        raise _unreadable(path) from exc  # the break: the member's own path named again",
+    "tests": [
+      "tests/unit/test_co_final_product_140_round.py::test_the_unreadable_remedy_as_written_ends_in_a_split"
+    ],
+    "why": "co-final-product-140-r2-C2-3, way (1) of the second round undone at the first stat: the member's own path named again, whose chmod answers errno 13 while repos/ itself lacks its search, where the nearest unsearchable folder on the way (repos/) named ends in a split made"
+  },
+  {
+    "id": "c1-1-bare-marker-nad-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/repos.py",
+    "old": "    except (FileNotFoundError, NotADirectoryError):\n        return False  # not there, or its parent is no folder: as today",
+    "new": "    except FileNotFoundError:\n        return False  # the break: a marker under a file refused instead",
+    "tests": [
+      "tests/unit/test_co_final_product_140_round.py::test_the_linked_index_places_get_the_shares_refusal"
+    ],
+    "why": "co-final-product-227-C1-1, the not-there clause of ::_bare_marker dropped to FileNotFoundError alone: a place whose first ancestor is a file answers ENOTDIR and falls to the could-not-be-read refusal, a remedy untrue of a file, where the not-there clause judges the place by its path and the place sentence with the place named answers"
+  },
+  {
+    "id": "c1-1-bare-marker-folder-test-passes",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/repos.py",
+    "old": "    return stat.S_ISDIR(st.st_mode) if folder else True",
+    "new": "    return True  # the break: every marker found names the repository",
+    "tests": [
+      "tests/unit/test_co_final_product_140_round.py::test_an_objects_file_names_no_repository"
+    ],
+    "why": "co-final-product-227-C1-1, the folder test of ::_bare_marker broken to return True: an ancestor whose objects marker is a file is named a repository, and the place sentence is answered by the lies-in-the-repository sentence instead — a plain folder of the hub named what it is not"
   }
 ]

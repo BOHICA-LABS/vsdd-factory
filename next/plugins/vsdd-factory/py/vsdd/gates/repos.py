@@ -97,9 +97,12 @@ def _split(root: Path) -> None:
 def _validate_free(root: Path, name: str) -> None:
     """One new member's name and path, before anything is made: the name in
     the grammar (``bad_name``, M5), the path free — the member folder and
-    its ``.git`` are read once by :func:`os.stat`, and a folder whose read
-    errs is the could-not-be-read refusal, the folder named, under every
-    interpreter (co-final-product-140-r2-C1-2) — a directory that holds
+    its ``.git`` are read once by :func:`os.stat`, and a read that errs is
+    the could-not-be-read refusal, the path named, under every interpreter
+    (co-final-product-140-r2-C1-2; the member's ``.git`` for a link that
+    names itself, the member folder where the read wanted its search, the
+    nearest unsearchable folder on the way otherwise,
+    co-final-product-140-r2-C2-3) — a directory that holds
     files and no ``.git`` directory is refused, an empty one is free, a
     repository there is adopted (5.3), a member whose ``.git`` is a file is
     refused with a sentence of its own (ORCH-949), a folder whose real path
@@ -114,9 +117,17 @@ def _validate_free(root: Path, name: str) -> None:
     refs, its logs, its index and its commit message file, links followed,
     and the object directory's own entries — and refuses a member whose
     places lie outside the hub, in the hub's own repository, or in another
-    repository of the hub (ORCH-1026). A path that cannot be read is its
-    own refusal, named, before anything is made
-    (co-final-product-77-r2-C2-2).
+    repository of the hub (ORCH-1026). What the could-not-be-read refusal
+    answers is named, before anything is made
+    (co-final-product-77-r2-C2-2): a link that leads back to itself or
+    cannot be read, an object directory that cannot be listed, a member
+    folder or its ``.git`` that cannot be stated
+    (co-final-product-140-r2-C2-5). A place the guard cannot state for
+    want of a permission is judged by its path as spelled, as on the base
+    (co-final-product-140-r2-C2-1). A place of the first commit in a
+    folder of the hub that cannot be searched, where the guard asks
+    which repository holds it, the refusal answers too, the place named
+    (ORCH-1267, co-final-product-227-C1-2).
     The remedy is the subsystem file to
     edit, not ``init``'s ``--member``. (A name twice is unreachable here:
     :func:`_wanted_names` removes repeats and ``new`` leaves out every
@@ -141,17 +152,27 @@ def _validate_free(root: Path, name: str) -> None:
         # before anything is made, under every interpreter: Path.is_file
         # and its kin re-raised EACCES here on Python 3.11 and 3.12 and
         # answered False on 3.13 and later — one refusal instead
-        # (co-final-product-140-r2-C1-2)
-        raise _unreadable(path) from exc
+        # (co-final-product-140-r2-C1-2); the path named is the nearest
+        # folder on the way whose search permission is wanted, so the
+        # remedy the sentence names can be carried out on the path it
+        # names (co-final-product-140-r2-C2-3)
+        raise _unreadable(_nearest_unsearchable(root, path)) from exc
     try:
         member_dot_git = os.stat(path / ".git")
     except (FileNotFoundError, NotADirectoryError):
         member_dot_git = None  # no .git there (yet)
     except OSError as exc:
-        # a member folder whose .git cannot be reached — the folder
-        # without search permission among them — is the
+        # a member folder whose .git cannot be reached is the
         # could-not-be-read refusal under every interpreter
-        # (co-final-product-140-r2-C1-2)
+        # (co-final-product-140-r2-C1-2). A link that names itself —
+        # ELOOP — is named the member's .git, the link to repair; every
+        # other error of the read is named the member folder, whose
+        # search permission the read wanted — a .git named there could
+        # not be given it while the folder lacks its search, and the
+        # remedy as written would not end in a split
+        # (co-final-product-140-r2-C2-3)
+        if exc.errno == errno.ELOOP:
+            raise _unreadable(path / ".git") from exc
         raise _unreadable(path) from exc
     if member_dot_git is not None and stat.S_ISREG(member_dot_git.st_mode):
         # ORCH-949, before anything is made: the member's .git is a FILE —
@@ -749,23 +770,44 @@ def _under(real_child: Path, real_parent: Path) -> bool:
     return True
 
 
+def _bare_marker(target: Path, place: Path, *, folder: bool = False) -> bool:
+    """One bare-repository marker read of :func:`_the_other_repository`,
+    the one rule of the guards at this fourth read (ORCH-1267): an entry
+    that is not there, or whose parent is no folder, is not there, as
+    today; every other error of the read answers the could-not-be-read
+    refusal with the place named, under every interpreter the product
+    runs on — pathlib's ``exists()`` and ``is_dir()`` re-raised a
+    permission error on Python 3.11 and 3.12 and answered ``False`` from
+    3.13 on, and one hub does not answer by its interpreter."""
+    try:
+        st = os.stat(target)
+    except (FileNotFoundError, NotADirectoryError):
+        return False  # not there, or its parent is no folder: as today
+    except OSError as exc:
+        raise _unreadable(place) from exc
+    return stat.S_ISDIR(st.st_mode) if folder else True
+
+
 def _the_other_repository(place: Path) -> Path | None:
     """The repository a place serves: the folder that bears the git
     directory the place lies in — the innermost ``.git`` folder's parent,
     the place itself named where it IS the git directory; a bare
     repository, by the nearest ancestor that holds ``HEAD``, ``objects``
-    and ``refs`` (co-final-product-140-C1-3). ``None`` where no git
-    directory stands on the way — a plain folder of the hub is in no
-    repository, and the refusal says so in its own words
-    (:func:`_shares_refusal`)."""
+    and ``refs`` (co-final-product-140-C1-3), each entry read by
+    :func:`_bare_marker` — not there as today, every other error of the
+    read the could-not-be-read refusal with the place named
+    (ORCH-1267). ``None`` where no git directory stands on the way — a
+    plain folder of the hub is in no repository, and the refusal says so
+    in its own words (:func:`_shares_refusal`)."""
     if place.name == ".git":
         return place.parent
     for ancestor in place.parents:
         if ancestor.name == ".git":
             return ancestor.parent
     for ancestor in (place, *place.parents):
-        if ((ancestor / "HEAD").exists() and (ancestor / "objects").is_dir()
-                and (ancestor / "refs").is_dir()):
+        if (_bare_marker(ancestor / "HEAD", place)
+                and _bare_marker(ancestor / "objects", place, folder=True)
+                and _bare_marker(ancestor / "refs", place, folder=True)):
             return ancestor
     return None
 
@@ -971,17 +1013,50 @@ def _first_commit_places_guard(root: Path, directory: Path, name: str) -> None:
         raise _shares_refusal(place)
 
 
+def _nearest_unsearchable(root: Path, path: Path) -> Path:
+    """The shallowest folder on the way from the hub's root to ``path``
+    that cannot be searched: looking a name up inside a folder wants that
+    folder's search permission alone, so each folder on the way is asked
+    for the lookup of one name inside it — ``<folder>/.`` spelled as a
+    string, where a ``pathlib`` join would drop the dot — and the first
+    whose lookup errs is named, the remedy the could-not-be-read sentence
+    names carried out on the path it names, then the same command again,
+    a split made (co-final-product-140-r2-C2-3: ``repos/`` itself without
+    search — the member's own path named there answers a chmod the person
+    cannot make)."""
+    folder = root
+    candidates = [root]
+    for part in path.relative_to(root).parts:
+        folder = folder / part
+        candidates.append(folder)
+    for candidate in candidates:
+        try:
+            # the dot spelled as a string: pathlib drops a ``.`` component
+            # while parsing, and the lookup of the dot is the ask
+            os.stat(os.path.join(candidate, "."))
+        except OSError:
+            return candidate
+    return path
+
+
 def _unreadable(path: Path) -> _Refused:
     """The could-not-be-read refusal, the guards' third answer
     (co-final-product-77-r2-C2-2): the path named, and — once the cause is
-    taken, a read permission given or a link repaired — the same command
-    again, the remedy a cause that lasts admits (ORCH-1169's ruling; a
-    link that leads back to itself repaired among them) — never the
+    taken, a read and search permission given or a link repaired — the
+    same command again, the remedy a cause that lasts admits (ORCH-1169's
+    ruling; a link that leads back to itself repaired among them; the
+    words ruled by the orchestrating session, 14:36 on 2026-12-07,
+    co-final-product-140-r2-C2-3: read and search). What is named is a
+    path the remedy can be carried out on: the member's ``.git`` where a
+    link that names itself errs, the member folder where the read wanted
+    its search, the nearest folder on the way whose search is wanted
+    otherwise (:func:`_nearest_unsearchable`) — never the
     outside-the-hub sentence, which would be untrue of a link inside the
     hub."""
     return _Refused(
         f"repos split: the path {path} could not be read: give it read"
-        " permission or repair the link, then run the same command again"
+        " and search permission or repair the link, then run the same"
+        " command again"
     )
 
 
