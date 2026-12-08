@@ -120,34 +120,38 @@
  },
  {
   "id": "B12-the-catch-back-to-the-first-rounds-four-types",
-  "file": "next/plugins/vsdd-factory/py/vsdd/state/catalogue.py",
-  "old": "    except (StoreRefused, StoreCorrupt, UnicodeDecodeError, ValueError,\n            RecursionError, OSError):",
-  "new": "    except (StoreRefused, StoreCorrupt, UnicodeDecodeError, OSError):",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/store.py",
+  "old": "    except ValueError as exc:\n        # An integer past the interpreter's digit limit (4,300 digits) is a\n        # plain ValueError, not a JSONDecodeError: the same corrupt-record\n        # mapping (fix-descoped-contract-readers-r2-C1-2).\n        raise StoreCorrupt(\"corrupt\", f\"{path}: does not parse: {exc}\") from exc\n    except RecursionError as exc:\n        # A nesting the parser's stack cannot take (1,000 levels on Python\n        # 3.11) raises out of json.loads the same way\n        # (fix-red-gate-packet-words-C1-4).\n        raise StoreCorrupt(\"corrupt\", f\"{path}: does not parse: {exc}\") from exc",
+  "new": "    except ValueError as exc:\n        # An integer past the interpreter's digit limit (4,300 digits) is a\n        # plain ValueError, not a JSONDecodeError: the same corrupt-record\n        # mapping (fix-descoped-contract-readers-r2-C1-2).\n        raise\n    except RecursionError as exc:\n        # A nesting the parser's stack cannot take (1,000 levels on Python\n        # 3.11) raises out of json.loads the same way\n        # (fix-red-gate-packet-words-C1-4).\n        raise",
   "tests": [
    "tests/unit/test_fix_descoped_contract_readers.py::test_r2_a_closure_the_view_cannot_read_says_nothing_of_a_descope[a-5000-digit-integer]",
-   "tests/unit/test_fix_descoped_contract_readers.py::test_r2_a_closure_the_view_cannot_read_says_nothing_of_a_descope[nested-beyond-the-parser]"
+   "tests/unit/test_fix_descoped_contract_readers.py::test_r2_a_closure_the_view_cannot_read_says_nothing_of_a_descope[nested-beyond-the-parser]",
+   "tests/unit/test_fix_descoped_contract_readers.py::test_r2_the_coverage_door_answers_the_quiet_faults_with_the_named_refusal[a-5000-digit-integer]",
+   "tests/unit/test_fix_descoped_contract_readers.py::test_r2_the_coverage_door_answers_the_quiet_faults_with_the_named_refusal[nested-beyond-the-parser]"
   ],
-  "why": "with the catch back at the first round's four types the two damaged forms the second round measured rise out of _story_descoped — the 5,000-digit integer as a plain ValueError, the deep nesting as a RecursionError — so the coverage command answers exit 2, the release gate's traceability check crashes and the whole release gate's verdict moves from the base's: a closure the view cannot read says nothing of a descope is broken"
+  "why": "read which layer answers once the catalogue catch's two quiet limbs are gone (played by hand on the base e8c5f5a8, 2026-12-07): the store's read_record wraps the two damaged forms — the 5,000-digit integer's plain ValueError, the deep nesting's RecursionError — into StoreCorrupt one layer before the catch, whose remaining StoreCorrupt limb answers, so the row's original break is masked and its limbs are dead; the row is anchored on the wrap arms that decide (the bare fault re-raised), and the coverage door's named refusal moves — the door witness turns red: a closure the view cannot read says nothing of a descope, decided by the store's wrap"
  },
  {
   "id": "B13-the-digit-limit-rises-again",
-  "file": "next/plugins/vsdd-factory/py/vsdd/state/catalogue.py",
-  "old": "    except (StoreRefused, StoreCorrupt, UnicodeDecodeError, ValueError,\n            RecursionError, OSError):",
-  "new": "    except (StoreRefused, StoreCorrupt, UnicodeDecodeError, OSError, RecursionError):",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/store.py",
+  "old": "    except ValueError as exc:\n        # An integer past the interpreter's digit limit (4,300 digits) is a\n        # plain ValueError, not a JSONDecodeError: the same corrupt-record\n        # mapping (fix-descoped-contract-readers-r2-C1-2).\n        raise StoreCorrupt(\"corrupt\", f\"{path}: does not parse: {exc}\") from exc",
+  "new": "    except ValueError as exc:\n        # An integer past the interpreter's digit limit (4,300 digits) is a\n        # plain ValueError, not a JSONDecodeError: the same corrupt-record\n        # mapping (fix-descoped-contract-readers-r2-C1-2).\n        raise",
   "tests": [
-   "tests/unit/test_fix_descoped_contract_readers.py::test_r2_a_closure_the_view_cannot_read_says_nothing_of_a_descope[a-5000-digit-integer]"
+   "tests/unit/test_fix_descoped_contract_readers.py::test_r2_a_closure_the_view_cannot_read_says_nothing_of_a_descope[a-5000-digit-integer]",
+   "tests/unit/test_fix_descoped_contract_readers.py::test_r2_the_coverage_door_answers_the_quiet_faults_with_the_named_refusal[a-5000-digit-integer]"
   ],
-  "why": "the int-digit limit leaves json.loads as a plain ValueError, no JSONDecodeError, and store.py is not this unit's: with ValueError out of the catch the 5,000-digit integer rises out of _story_descoped and the coverage command answers exit 2 where the base answers exit 0"
+  "why": "the int-digit limit leaves json.loads as a plain ValueError and the store's read_record wraps it into StoreCorrupt one layer before the catalogue's catch (played by hand on the base e8c5f5a8, 2026-12-07: the wrap answers, the reduced catch still holds its StoreCorrupt limb, the row's first break was masked); the row is anchored on the ValueError arm that decides — the bare fault re-raised — and the coverage door's named refusal moves, so the door witness turns red: a closure the view cannot read says nothing of a descope, decided by the store's wrap"
  },
  {
   "id": "B15-the-recursion-rises-again",
-  "file": "next/plugins/vsdd-factory/py/vsdd/state/catalogue.py",
-  "old": "    except (StoreRefused, StoreCorrupt, UnicodeDecodeError, ValueError,\n            RecursionError, OSError):",
-  "new": "    except (StoreRefused, StoreCorrupt, UnicodeDecodeError, OSError, ValueError):",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/store.py",
+  "old": "    except RecursionError as exc:\n        # A nesting the parser's stack cannot take (1,000 levels on Python\n        # 3.11) raises out of json.loads the same way\n        # (fix-red-gate-packet-words-C1-4).\n        raise StoreCorrupt(\"corrupt\", f\"{path}: does not parse: {exc}\") from exc",
+  "new": "    except RecursionError as exc:\n        # A nesting the parser's stack cannot take (1,000 levels on Python\n        # 3.11) raises out of json.loads the same way\n        # (fix-red-gate-packet-words-C1-4).\n        raise",
   "tests": [
-   "tests/unit/test_fix_descoped_contract_readers.py::test_r2_a_closure_the_view_cannot_read_says_nothing_of_a_descope[nested-beyond-the-parser]"
+   "tests/unit/test_fix_descoped_contract_readers.py::test_r2_a_closure_the_view_cannot_read_says_nothing_of_a_descope[nested-beyond-the-parser]",
+   "tests/unit/test_fix_descoped_contract_readers.py::test_r2_the_coverage_door_answers_the_quiet_faults_with_the_named_refusal[nested-beyond-the-parser]"
   ],
-  "why": "a closure nested deeper than the parser climbs leaves json.loads as a RecursionError, and store.py is not this unit's: with RecursionError out of the catch the deep nesting rises out of _story_descoped and the coverage command answers exit 2 where the base answers exit 0"
+  "why": "a closure nested deeper than the parser climbs leaves json.loads as a RecursionError and the store's read_record wraps it into StoreCorrupt one layer before the catalogue's catch (played by hand on the base e8c5f5a8, 2026-12-07: the wrap answers, the reduced catch still holds its StoreCorrupt limb, the row's first break was masked); the row is anchored on the RecursionError arm that decides — the bare fault re-raised — and the coverage door's named refusal moves, so the door witness turns red: a closure the view cannot read says nothing of a descope, decided by the store's wrap"
  },
  {
   "id": "B14-the-changelog-lists-a-descoped-story-again",
@@ -201,14 +205,15 @@
  },
  {
   "id": "B19-the-regular-file-guard-taken-out",
-  "file": "next/plugins/vsdd-factory/py/vsdd/state/catalogue.py",
-  "old": "        path = closure_path(root, cycle, \"story\", story.id)\n        if not stat.S_ISREG(os.stat(path).st_mode):\n            return False\n        closure = closure_read(root, cycle, \"story\", story.id)",
-  "new": "        path = closure_path(root, cycle, \"story\", story.id)\n        closure = closure_read(root, cycle, \"story\", story.id)",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/store.py",
+  "old": "            if not stat.S_ISREG(os.fstat(fd).st_mode):\n                raise StoreCorrupt(\"corrupt\", f\"{path}: not a regular file\")",
+  "new": "            if False and not stat.S_ISREG(os.fstat(fd).st_mode):\n                raise StoreCorrupt(\"corrupt\", f\"{path}: not a regular file\")",
   "tests": [
    "tests/unit/test_fix_descoped_contract_readers.py::test_r2_a_closure_the_view_cannot_read_says_nothing_of_a_descope[a-fifo-in-place-of-the-closure]",
-   "tests/unit/test_fix_descoped_contract_readers.py::test_r2_a_closure_the_view_cannot_read_says_nothing_of_a_descope[a-link-to-a-fifo]"
+   "tests/unit/test_fix_descoped_contract_readers.py::test_r2_a_closure_the_view_cannot_read_says_nothing_of_a_descope[a-link-to-a-fifo]",
+   "tests/unit/test_fix_descoped_contract_readers.py::test_r2_the_gates_read_of_a_fifo_closure_refuses_without_a_wait"
   ],
-  "why": "without the regular-file guard the view opens the FIFO and waits for a writer that never comes, so the coverage child is killed by its own timeout and the two FIFO forms turn red by that wait (the break waits twenty seconds)"
+  "why": "read which layer answers once the catalogue's own stat guard is gone (played by hand on the base e8c5f5a8, 2026-12-07): the store's read_record opens non-blocking and refuses with StoreCorrupt what fstat shows to be no regular file one layer further out, so the row's first break was masked — the view never waits; the row is anchored on the store's fstat guard, and that guard decides which refusal the gate's direct read of a FIFO closure — the read the catalogue guard never sees — is named: with the guard lifted a FIFO with no writer is read as empty (the non-blocking read returns the end of file at once, no wait) and the gate's refusal becomes `does not parse: Expecting value: line 1 column 1 (char 0)`, so the bounded gate witness turns red at its `not a regular file` message assertion, not by its wait (measured on the base e8c5f5a8: red at the message assertion in 1.2 s, 2026-12-07)"
  },
  {
   "id": "B20-the-guard-lstats-the-closure-path",
@@ -248,9 +253,12 @@
   "tests": [
    "tests/unit/test_fix_descoped_contract_readers.py::test_r3_the_packet_row_says_nothing_when_the_view_cannot_be_read[a-5000-digit-integer]",
    "tests/unit/test_fix_descoped_contract_readers.py::test_r3_the_packet_row_says_nothing_when_the_view_cannot_be_read[nested-beyond-the-parser]",
-   "tests/unit/test_fix_descoped_contract_readers.py::test_r3_the_packet_row_says_nothing_when_the_view_cannot_be_read[bytes-that-are-not-utf8]"
+   "tests/unit/test_fix_descoped_contract_readers.py::test_r3_the_packet_row_says_nothing_when_the_view_cannot_be_read[bytes-that-are-not-utf8]",
+   "tests/unit/test_fix_descoped_contract_readers.py::test_r3_the_rows_catch_answers_a_bare_fault_the_store_does_not_wrap[a-5000-digit-integer]",
+   "tests/unit/test_fix_descoped_contract_readers.py::test_r3_the_rows_catch_answers_a_bare_fault_the_store_does_not_wrap[nested-beyond-the-parser]",
+   "tests/unit/test_fix_descoped_contract_readers.py::test_r3_the_rows_catch_answers_a_bare_fault_the_store_does_not_wrap[bytes-that-are-not-utf8]"
   ],
-  "why": "with the catch reduced to the store's two kinds, the three faults a damaged closure leaves the store does not wrap — the plain ValueError of the int-digit limit, the RecursionError of a nesting the parser cannot climb, the UnicodeDecodeError (a ValueError) of bytes that are not UTF-8 — rise out of the row: the row's own call raises where the frame's `the assessment step returned no assessment` stands. OSError left the catch: the store wraps every OSError of a record's read into StoreCorrupt (state/store.py::read_record), the report's fork measuring a folder, a socket, a link loop and mode 000 into it alike, so no world hands the view a bare OSError"
+  "why": "with the catch reduced to the store's two kinds, the row's answer is decided only where the view is handed a bare fault: the store's read_record wraps all three faults a damaged closure leaves — the plain ValueError of the int-digit limit, the RecursionError of a nesting the parser cannot climb, the UnicodeDecodeError (a ValueError) of bytes that are not UTF-8 (state/store.py::read_record, its UnicodeDecodeError, ValueError and RecursionError arms) — so the damaged-form parameters stay green under the break, and the red is the witness that raises the bare fault at catalogue.coverage by monkeypatch, the row's own call then raising past the reduced catch where the frame's `the assessment step returned no assessment` stands. OSError left the catch: the store wraps every OSError of a record's read into StoreCorrupt (state/store.py::read_record), the report's fork measuring a folder, a socket, a link loop and mode 000 into it alike, so no world hands the view a bare OSError"
  },
  {
   "id": "B24-the-rows-mark-check-taken-out",
@@ -259,9 +267,10 @@
   "new": "    if False and not any(story_descoped(root, one) for one in stories_of_cycle):\n        return []",
   "tests": [
    "tests/unit/test_fix_descoped_contract_readers.py::test_r4_the_packet_never_waits_where_the_base_answers[a-fifo-in-place-of-the-closure]",
-   "tests/unit/test_fix_descoped_contract_readers.py::test_r4_the_packet_never_waits_where_the_base_answers[a-link-to-a-fifo]"
+   "tests/unit/test_fix_descoped_contract_readers.py::test_r4_the_packet_never_waits_where_the_base_answers[a-link-to-a-fifo]",
+   "tests/unit/test_fix_descoped_contract_readers.py::test_r4_the_row_asks_the_view_only_where_a_story_of_the_cycle_carries_the_mark"
   ],
-  "why": "with the check out the row asks the view in a cycle with no descoped story again, and the view's status read waits on the judged story's closure — a FIFO whose read never ends: the packet child runs past its bound and is killed at its twenty seconds (the break waits twenty seconds)"
+  "why": "with the check out the row asks the coverage view in a cycle with no descoped story again, and the recorded ask is the red: the witness at the view's own door records the ask the base never makes, and its `asks == []` assertion turns red in seconds — no wait, the packet child ends well inside its bound (measured on the base e8c5f5a8: red at the recorded ask in 2.6 s, 2026-12-07). The wait the older why told of does not happen, because the store's read_record opens non-blocking and the catalogue's _story_descoped stat guard turns a closure that is no regular file away before any read"
  },
  {
   "id": "B25-the-merged-condition-taken-out",
@@ -321,8 +330,9 @@
   "new": "    if not any(story_descoped(root, one) for one in entries(project, \"story\")):",
   "tests": [
    "tests/unit/test_fix_descoped_contract_readers.py::test_r4_the_rows_mark_check_reads_the_packets_own_cycle_alone[a-fifo-beside-a-story-descoped-in-another-cycle]",
-   "tests/unit/test_fix_descoped_contract_readers.py::test_r4_the_rows_mark_check_reads_the_packets_own_cycle_alone[a-link-to-a-fifo-beside-a-story-descoped-in-another-cycle]"
+   "tests/unit/test_fix_descoped_contract_readers.py::test_r4_the_rows_mark_check_reads_the_packets_own_cycle_alone[a-link-to-a-fifo-beside-a-story-descoped-in-another-cycle]",
+   "tests/unit/test_fix_descoped_contract_readers.py::test_r4_the_rows_mark_check_counts_marks_of_the_packets_own_cycle_alone"
   ],
-  "why": "with the mark read over every cycle a story descoped in another cycle makes the row ask the view for a cycle that holds no descoped story of its own, and the view's status read waits on the judged story's closure \u2014 a FIFO whose read never ends: the row's lines would be the same, only the wait changes; the packet child runs past its bound and is killed at its twenty seconds (the break waits twenty seconds)"
+  "why": "with the mark read over every cycle a story descoped in another cycle makes the row ask the view for a cycle that holds no descoped story of its own, and the recorded ask is the red \u2014 the row's lines would be the same throughout, and the witness's `asks == []` assertion turns red in seconds, no wait, the packet child ends well inside its bound (measured on the base e8c5f5a8: red at the recorded ask in 2.6 s, 2026-12-07). The wait the older why told of does not happen, because the store's read_record opens non-blocking and the catalogue's _story_descoped stat guard turns a closure that is no regular file away before any read"
  }
 ]

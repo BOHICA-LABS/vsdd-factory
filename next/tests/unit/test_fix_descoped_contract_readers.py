@@ -1001,6 +1001,82 @@ def test_r2_a_closure_the_view_cannot_read_says_nothing_of_a_descope(tmp_path, f
     _r2_the_readers_answer_as_the_base(root, path, "r2dmg")
 
 
+@pytest.mark.parametrize("form", ["a-5000-digit-integer", "nested-beyond-the-parser"])
+def test_r2_the_coverage_door_answers_the_quiet_faults_with_the_named_refusal(
+    tmp_path, form
+):
+    """The door's named refusal holds for the two quiet faults too: a listing
+    story whose closure holds a 5,000-digit integer, or a nesting the parser
+    cannot climb, leaves the store's read as a ``StoreCorrupt`` — the store
+    wraps both plain faults (state/store.py::read_record, the
+    ``ValueError`` and ``RecursionError`` arms) — and ``vsdd coverage``
+    answers exit 1 with the file named and the remedy, plain and ``--json``
+    alike. The breaks table anchors the rows over the store's two wrap arms
+    here: a wrap lifted, the fault leaves the read bare, the door's answer
+    moves (the dispatcher's internal error, or the view the base gives where
+    the view's own catch takes the bare fault), and the row turns red on
+    this test (measured on the base e8c5f5a8: with the arms standing the
+    door answers the refusal in both shapes, 2026-12-07)."""
+    root, path = _damaged_world(tmp_path, "dquiet")
+    damaged = _damaged_closure(form)
+    if isinstance(damaged, bytes):
+        path.write_bytes(damaged)
+    else:
+        path.write_text(damaged, encoding="utf-8")
+    code, out, err = _door(root, "coverage", as_json=False)
+    assert code == 1
+    assert "internal error" not in out + err
+    assert str(path) in out  # the file the fault names
+    assert "vsdd status lists what the project cannot read" in out  # the remedy
+    code_json, out_json, _err = _door(root, "coverage", as_json=True)
+    assert code_json == 1
+    answer = json.loads(out_json)
+    assert answer["ok"] is False and "error" in answer and "remedy" in answer
+
+
+def test_r2_the_gates_read_of_a_fifo_closure_refuses_without_a_wait(tmp_path):
+    """The release gate reads the judged cycle's closures itself: for the
+    listing story's closure standing a FIFO the read is refused without a
+    wait — the store's own regular-file guard answers before the blocking
+    read (state/store.py::read_record opens non-blocking and refuses what
+    fstat shows to be no regular file), one layer past the catalogue's own
+    stat guard. The worker that asks the gate ends, and its refusal names
+    the record. Which red a break leaves the guard's shape decides: with
+    the regular-file guard lifted (row B19 of the table of breaks) the
+    non-blocking read returns the empty text at once and the gate's refusal
+    becomes ``does not parse``, so the red is this test's refusal-message
+    assertion, in seconds and with no wait; the worker's bound is the red
+    only where the open itself blocks, the ``O_NONBLOCK`` taken out of the
+    open (measured on the base e8c5f5a8: the refusal comes out as
+    ``_Refused`` naming the record on the base and as ``_Refused`` carrying
+    ``does not parse: Expecting value: line 1 column 1 (char 0)`` with the
+    guard lifted, red at the message assertion in 1.2 s, 2026-12-07)."""
+    if not hasattr(os, "mkfifo"):
+        pytest.skip("this platform has no os.mkfifo, so no FIFO is made")
+    root = _r2_base_world(tmp_path, "r2gate")
+    from vsdd.state.cycles import closure_path
+
+    path = closure_path(root, CYCLE, "story", STORY)
+    path.unlink()
+    os.mkfifo(path)
+    box: dict = {}
+
+    def bounded():
+        try:
+            box["trace"] = _trace(root, "r2gate")
+            box["refusal"] = None
+        except BaseException as exc:  # the gate's refusal: the record is no regular file
+            box["trace"] = None
+            box["refusal"] = f"{type(exc).__name__}: {exc}"
+
+    worker = threading.Thread(target=bounded, daemon=True)
+    worker.start()
+    worker.join(COVERAGE_CHILD_TIMEOUT)
+    assert not worker.is_alive(), "the gate's read of the FIFO closure did not end"
+    assert box["trace"] is None  # the gate refuses; the closure is never judged
+    assert "not a regular file" in box["refusal"], box["refusal"]
+
+
 def test_r2_a_judged_cycle_closure_that_does_not_parse_says_nothing_of_a_descope(tmp_path):
     """A story of the judged cycle that lists no contract, its closure
     overwritten with text that does not parse: the view answers exit 0 with
@@ -1317,6 +1393,52 @@ def test_r3_the_packet_row_says_nothing_when_the_view_cannot_be_read(tmp_path, f
     assert not any("could not be read" in one for one in lines)
 
 
+@pytest.mark.parametrize("form", ["a-5000-digit-integer", "nested-beyond-the-parser",
+                                  "bytes-that-are-not-utf8"])
+def test_r3_the_rows_catch_answers_a_bare_fault_the_store_does_not_wrap(
+    tmp_path, monkeypatch, form
+):
+    """The row's catch breadth alone decides a fault the store does not wrap:
+    the store's read_record folds every fault of a damaged record into
+    ``StoreCorrupt``, one layer before the row's catch, so this world lifts
+    the wrap by hand — the view asked through a ``coverage`` that raises the
+    bare fault the named damaged form leaves (the plain ``ValueError`` of
+    the int-digit limit, the ``RecursionError`` of a deep nesting, the
+    ``UnicodeDecodeError`` of bytes that are not UTF-8) — and the row answers
+    empty through its own catch, the frame keeping its line. With the row's
+    catch reduced to the store's two kinds, the bare fault rises past it and
+    the frame's fault line appears: the assertion that turns red (measured
+    on the base e8c5f5a8, 2026-12-07). The other two forms of the
+    damaged-forms table are the row's ``StoreCorrupt`` and ``StoreRefused``
+    worlds, which the reduced catch still holds — their parameters stay the
+    last test's."""
+    root = _r2_base_world(tmp_path, "r3bare")
+    from tests.unit.story_ready import _story_file
+
+    _story_file(root, THIRD, cycle=CYCLE)
+    sbp.admit(root, CYCLE, THIRD)
+    _mark(root, THIRD, {"descoped": f"blocked.{THIRD}@{CYCLE}", "state": "closed",
+                        "closed": "2026-12-05T22:00:00Z"})
+    from vsdd.state import catalogue
+
+    faults = {
+        "a-5000-digit-integer": ValueError(
+            "Exceeds the limit (4300 digits) for integer string conversion"),
+        "nested-beyond-the-parser": RecursionError(
+            "maximum recursion depth exceeded while decoding a JSON array"),
+        "bytes-that-are-not-utf8": UnicodeDecodeError(
+            "utf-8", b"\xff", 0, 1, "invalid start byte"),
+    }
+
+    def bare_fault(*args, **kwargs):
+        raise faults[form]
+
+    monkeypatch.setattr(catalogue, "coverage", bare_fault)
+    lines = _release_packet(root, kind="release")
+    assert any("the assessment step returned no assessment" in one for one in lines)
+    assert not any("could not be read" in one for one in lines)
+
+
 def test_r3_every_kind_the_rows_catch_names_has_a_parameter_and_a_break_row():
     """The rule the ruling states for every catch of this unit, closed for
     the whole class rather than one case: every kind the packet row's catch
@@ -1610,6 +1732,81 @@ def test_r4_the_rows_mark_check_reads_the_packets_own_cycle_alone(tmp_path, form
         backing.unlink()
     path.write_text(sound, encoding="utf-8")
     assert lines == _release_packet(root, kind="release")
+
+
+def test_r4_the_row_asks_the_view_only_where_a_story_of_the_cycle_carries_the_mark(
+    tmp_path, monkeypatch
+):
+    """The row's early return is the ask's own gate: with no story of the
+    packet's cycle carrying the descope's mark, the row never asks the
+    coverage view — recorded here at the view's own door, a stand-in wrapped
+    around the real one — and the packet keeps the frame's line. With the
+    row's check taken out (the break's shape) the row asks the view unasked,
+    and the recorded ask is the assertion that turns red: the wait the
+    row's why speaks of is barred by the view's own guarded read, so the ask
+    itself is what the check alone decides. A story of the cycle marked, the
+    row asks once and answers the two lines (measured on the base e8c5f5a8,
+    2026-12-07)."""
+    root = _r2_base_world(tmp_path, "r4ask")
+    from vsdd.state import catalogue
+
+    asks: list[str] = []
+    real = catalogue.coverage
+
+    def watched(*args, **kwargs):
+        asks.append("asked")
+        return real(*args, **kwargs)
+
+    monkeypatch.setattr(catalogue, "coverage", watched)
+    assert _packet_rows(root, kind="release") == []
+    assert asks == []  # no mark in the cycle: the view was never asked
+    _descoped(root, STORY)
+    from vsdd.state.cycles import closure_update
+
+    closure_update(root, CYCLE, "story", STORY,
+                   lambda record: (record.pop("position", None),
+                                   record.pop("delivery", None)))
+    assert _packet_rows(root, kind="release") == [
+        HEADING, f"- {C1}: descoped with its story {STORY}"]
+    assert asks == ["asked"]  # the mark makes the row ask the view, once
+
+
+def test_r4_the_rows_mark_check_counts_marks_of_the_packets_own_cycle_alone(
+    tmp_path, monkeypatch
+):
+    """The mark the row's check reads is the packet's own cycle's: a story of
+    another cycle may carry it (its closure read through the same guarded
+    read), and the row still does not ask the view — the foreign mark alone
+    must not open the ask. The break reads the mark over every cycle, where
+    the ask happens and only the wait is spared by the view's own guard, so
+    the recorded ask is the assertion that turns red. A mark of the packet's
+    own cycle flips the check, and the row asks once and answers the two
+    lines."""
+    root = _r2_base_world(tmp_path, "r4ownm")
+    _foreign_story_without_contracts(root, THIRD)
+    _mark(root, THIRD, {"descoped": f"blocked.{THIRD}@{R2_OLD_CYCLE}", "state": "closed",
+                        "closed": "2026-12-01T10:00:00Z"}, cycle=R2_OLD_CYCLE)
+    from vsdd.state import catalogue
+
+    asks: list[str] = []
+    real = catalogue.coverage
+
+    def watched(*args, **kwargs):
+        asks.append("asked")
+        return real(*args, **kwargs)
+
+    monkeypatch.setattr(catalogue, "coverage", watched)
+    assert _packet_rows(root, kind="release") == []
+    assert asks == []  # the mark is another cycle's: the view was never asked
+    _descoped(root, STORY)
+    from vsdd.state.cycles import closure_update
+
+    closure_update(root, CYCLE, "story", STORY,
+                   lambda record: (record.pop("position", None),
+                                   record.pop("delivery", None)))
+    assert _packet_rows(root, kind="release") == [
+        HEADING, f"- {C1}: descoped with its story {STORY}"]
+    assert asks == ["asked"]  # the cycle's own mark makes the row ask the view
 
 
 # ------------------------------------------------------- ORCH-1052: the page
