@@ -8780,3 +8780,11 @@ co-final-spec-24  hunk next/tests/lint/test_seam_2_schema_names.py
 
 # co-final-product-304-r2, sentence B of its ruling (the memo of one hook call), by the orchestrating session on 2026-12-08: the one file; the parked fix-walls-paths holds hunks of it in its own worktree and is not at work.
 co-final-product-304  hunk next/plugins/vsdd-factory/py/vsdd/hooks/model.py
+
+# The round co-final-product-327 (2026-12-08; a last round of the close-out, cut from the stack's top): what the record left to the close-out in product files and their tests: two method texts on the path of a real ingest and of a project with flags on, the copy reader of the launch record, the lint of the test plugins, and the entries their holders have freed.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+co-final-product-327  own  rewrite/findings/outcomes/co-final-product-327*.json
+co-final-product-327  own  next/tests/unit/test_co_final_product_327_round.py
+co-final-product-327  own  next/tests/unit/co_final_product_327_breaks.json
+co-final-product-327  hunk next/plugins/vsdd-factory/skills/preview/app/lib/install.mjs
+co-final-product-327  hunk next/tests/unit/test_preview_cli.py
