@@ -750,7 +750,11 @@ def _apply_repo(data: dict, incoming: object, *, layout: str) -> None:
     valid configuration, not one that silently drops every section to defaults.
     A name is written once per hub, and so is a path: a second entry whose
     path is another's is refused, in the reading of
-    :func:`vsdd.hub.member_dir` (ORCH-711).
+    :func:`vsdd.hub.member_dir` (ORCH-711) — a leading ``./``, a trailing
+    slash, a doubled slash and a ``.`` segment fold away, and a path that
+    carries a ``..`` part is compared as written (ORCH-1205): member_dir
+    refuses such a path itself, so the load never names it another
+    member's.
     """
     if layout != "hub":
         raise ConfigError(
@@ -775,10 +779,19 @@ def _apply_repo(data: dict, incoming: object, *, layout: str) -> None:
         # One path, one member (ORCH-711): every measure of the hub would
         # count one repository once per entry that names it. The fold is
         # member_dir's own reading of a member path against the hub root,
-        # spelled lexically: a leading `./`, a trailing slash and a doubled
-        # slash fold away, the loader reads no disk, so a path that is
-        # another's only through a link on disk is not asked here.
-        settled = posixpath.normpath(entry["path"])
+        # spelled lexically: a leading `./`, a trailing slash, a doubled
+        # slash and a `.` segment fold away — folds that hold on every
+        # disk, and the loader reads none, so a path that is another's
+        # only through a link on disk is not asked here. A `..` segment
+        # never folds: member_dir refuses any path with a `..` part
+        # outright (bad_path), so such an entry is compared as written and
+        # the load never names it another member's; member_dir itself says
+        # so where the path is used (ORCH-1205).
+        spelling = entry["path"]
+        if ".." in spelling.split("/"):
+            settled = spelling
+        else:
+            settled = posixpath.normpath(spelling)
         holder = settled_paths.get(settled)
         if holder is not None:
             raise ConfigError(

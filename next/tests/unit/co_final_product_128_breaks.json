@@ -2,7 +2,7 @@
  {
   "id": "cofp128-duplicate-path-refusal-out",
   "file": "next/plugins/vsdd-factory/py/vsdd/config.py",
-  "old": "        settled = posixpath.normpath(entry[\"path\"])\n        holder = settled_paths.get(settled)\n        if holder is not None:\n            raise ConfigError(\n                f\"{item_where}: the path {entry['path']} is the member {holder}'s\"\n            )\n        settled_paths[settled] = entry[\"name\"]",
+  "old": "        spelling = entry[\"path\"]\n        if \"..\" in spelling.split(\"/\"):\n            settled = spelling\n        else:\n            settled = posixpath.normpath(spelling)\n        holder = settled_paths.get(settled)\n        if holder is not None:\n            raise ConfigError(\n                f\"{item_where}: the path {entry['path']} is the member {holder}'s\"\n            )\n        settled_paths[settled] = entry[\"name\"]",
   "new": "",
   "tests": [
    "tests/unit/test_co_final_product_128_round.py::test_a_second_entry_that_names_one_path_is_refused",
@@ -10,5 +10,38 @@
   ],
   "runner": "pytest",
   "why": "ORCH-711: the loader must refuse a second [[repo]] entry whose path, folded as hub.py::member_dir folds it, is another entry's; with the refusal taken out the play's cell h-twice loads again and `vsdd gate spec --json --only flags` names THREE members, api, web, api2, answering the flag choice once per name on the same head, exit 0 (measured on the base 930f7645), which both tests red-flag."
+ },
+ {
+  "id": "cofp259-dot-dot-compared-as-written",
+  "file": "next/plugins/vsdd-factory/py/vsdd/config.py",
+  "old": "        spelling = entry[\"path\"]\n        if \"..\" in spelling.split(\"/\"):\n            settled = spelling\n        else:\n            settled = posixpath.normpath(spelling)",
+  "new": "        settled = posixpath.normpath(entry[\"path\"])",
+  "tests": [
+   "tests/unit/test_co_final_product_128_round.py::test_the_duplicate_path_fold_reads_as_member_dir_reads"
+  ],
+  "runner": "pytest",
+  "why": "ORCH-1205: the fold must be member_dir's reading and no wider — with the wide posixpath.normpath fold back, a `..` segment is read away again and each load-direction case of the fold test is refused at the load with `the path <as written> is the member <name>'s`, a claim member_dir would not make (it refuses any path with a `..` part outright)."
+ },
+ {
+  "id": "cofp259-dot-dot-rule-reads-by-part",
+  "file": "next/plugins/vsdd-factory/py/vsdd/config.py",
+  "old": "        if \"..\" in spelling.split(\"/\"):",
+  "new": "        if \"..\" in spelling:",
+  "tests": [
+   "tests/unit/test_co_final_product_128_round.py::test_the_dot_dot_rule_reads_by_part"
+  ],
+  "runner": "pytest",
+  "why": "ORCH-1205: the `..` rule reads a path BY PART, as member_dir reads `..` (member_dir(\"/tmp\", {\"path\": \"repos/api..v2\"}) answers /tmp/repos/api..v2). With the rule read as text, a folder name that holds two dots is mistaken for a `..` part: the twin `repos/api..v2/` of a member `repos/api..v2` is compared as written, its trailing slash never folds, and it loads as a second member where the fixed load refuses it with `[[repo]][2]: the path repos/api..v2/ is the member api's` — the case dot-dot-in-a-folder-name goes red (the test's other case stays green under this break)."
+ },
+ {
+  "id": "cofp259-absolute-spelling-folds-hold",
+  "file": "next/plugins/vsdd-factory/py/vsdd/config.py",
+  "old": "        if \"..\" in spelling.split(\"/\"):",
+  "new": "        if \"..\" in spelling.split(\"/\") or spelling.startswith(\"/\"):",
+  "tests": [
+   "tests/unit/test_co_final_product_128_round.py::test_the_dot_dot_rule_reads_by_part"
+  ],
+  "runner": "pytest",
+  "why": "ORCH-1205: the narrowed fold leaves alone only what member_dir refuses for itself — a `..` part — and the rider's grid keeps cell H26: a member at `/abs/elsewhere` and a twin spelled `/abs//elsewhere/` are refused, `[[repo]][3]: the path /abs//elsewhere/ is the member api2's`. With absolute spellings fenced out of the fold, the twin is compared as written, its doubled slash never folds, and it loads as a second member — the case absolute-doubled-slash goes red (the test's other case stays green under this break)."
  }
 ]

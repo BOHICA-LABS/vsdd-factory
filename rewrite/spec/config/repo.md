@@ -20,6 +20,8 @@ member sets `project.layout` to `single` and carries no `[[repo]]` entries, so c
 as in a single project. A hub that is itself a code repository lists itself, `path = "."` (D3); a story
 always names an entry. A member name fits `[a-z0-9][a-z0-9-]{0,39}` — at most 40 characters, written
 once per hub. One path names one member: a second entry whose path is another entry's, read as
-`member_dir` reads a member path against the hub root (a leading `./`, a trailing slash and a doubled
-slash fold away; the loader reads no disk, so a path that is another's only through a symbolic link on
-disk is not asked), is refused at the load (ORCH-711).
+`member_dir` reads a member path against the hub root (a leading `./`, a trailing slash, a doubled
+slash and a `.` segment fold away — folds that hold on every disk; a path with a `..` part is compared
+as written, `member_dir` refusing such a path itself; the loader reads no disk, so a path that is
+another's only through the disk — a symbolic link, letter case, the normal form of an accented letter —
+is not asked), is refused at the load (ORCH-711, ORCH-1205).
