@@ -8849,3 +8849,11 @@ co-final-product-333  hunk next/plugins/vsdd-factory/workflows/feature.js
 co-final-product-333  hunk next/plugins/vsdd-factory/workflows/ingest.js
 co-final-product-333  hunk rewrite/spec/workflows/feature.md
 co-final-product-333  hunk rewrite/spec/workflows/ingest.md
+
+# The round co-final-product-334 (2026-12-08; a last round of the close-out, cut from the stack's top): what the record left to the close-out in product files and their tests: two method texts on the path of a real ingest and of a project with flags on, the copy reader of the launch record, the lint of the test plugins, and the entries their holders have freed.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+# BUT, RULED BESIDE A UNIT AT WORK (CLL_BESIDE): fix-vsdd-dir-wall: this round changes next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py in the lines its notes name and no other; whichever is joined second is replayed over the other. RULED BESIDE A UNIT AT WORK (CLL_BESIDE): fix-holdout-git-wall: this round changes next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py in the lines its notes name and no other; whichever is joined second is replayed over the other. RULED BESIDE A UNIT AT WORK (CLL_BESIDE): co-final-product-304: this round changes next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py in the lines its notes name and no other; whichever is joined second is replayed over the other.
+co-final-product-334  own  rewrite/findings/outcomes/co-final-product-334*.json
+co-final-product-334  own  next/tests/unit/test_co_final_product_334_round.py
+co-final-product-334  own  next/tests/unit/co_final_product_334_breaks.json
+co-final-product-334  hunk next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py
