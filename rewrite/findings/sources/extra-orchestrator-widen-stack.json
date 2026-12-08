@@ -18137,5 +18137,17 @@
   "where": "next/plugins/vsdd-factory/skills/drive/SKILL.md (the table's row for `kind` human with `next.args.decisions`, and step 4: 'At two, run vsdd driver off ... show the person both results and stop')",
   "problem": "THE DRIVING SESSION'S LAST MESSAGE NAMES A CHOICE THE DECISION DOES NOT HAVE. After the two runs without progress the session did what step 4 asks (driver off, both results shown) and then told the person: 'To settle it, run /vsdd-factory:decide blocked.ingest <choice>, for example close, if you agree the ingest is done' (evidence the-sessions-last-message.txt). blocked.ingest offers retry, direct and descope (its packet's 'How to decide'); `close` is no choice of any blocked decision and the decide command refuses it. The skill tells the session to tell the person each open decision, its packet and the decide line; it does not say that the choices are the packet's own and that the session names no other. A person who follows the session's example meets a refusal at the one moment the product needs their word.",
   "proposed_resolution": "One sentence in the drive skill (and where the status skill says the same): the choices of a decision are the lines under 'How to decide' in its packet, copied as they stand; the session names no choice of its own and gives no example. Words alone; a test of the skill's text if the skills' texts are pinned."
+ },
+ {
+  "id": "ORCH-1446",
+  "origin": "the report of co-final-product-108-r4, taken by a fork of the orchestrating session on 2026-12-07 (U/.check/co-final-product-108-r4-report/)",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "process"
+  ],
+  "where": "the run wf_7eebab21-abb (task w183jbgz7) of the pass co-final-product-108-r4: two passes, four agents, four transcripts; the scan: the report's own count of the Bash commands in the run's transcripts",
+  "problem": "PROCESS, NO LINE OF THE PRODUCT. The run's agents gave 368 shell commands (101, 93, 90 and 84 a transcript). Four pytest lines stood outside the test queue (three of the first fixer, one of the second fixer; none of a confirmer). The first fixer removed a __pycache__ folder inside the unit's worktree by rm -rf (the leftover of a build.py call without -B that turned one test red: ORCH-234's class) and each agent removed small folders of its own temp root directly; the two larger temp roots were queued for the bounded remover as the notes ask. NOT FOUND: a clone with --local, a copied worktree, a kill of any process, a real claude program, docker, tmux, a removal by pattern. The second confirmer's scratch tree was git init with a fetch of the mark under its own temp root.",
+  "proposed_resolution": "No round. The confirm step's task text was corrected by the orchestrating session at about 21:40 on 2026-12-07 (rewrite/workflows/widen-fix-open.js: an export, every test through the queue); the fixers' single test lines outside the queue are the same class: the fix step's text may say it once more."
  }
 ]
