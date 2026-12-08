@@ -8976,3 +8976,9 @@ co-final-product-342  own  next/tests/unit/test_co_final_product_342_round.py
 co-final-product-342  own  next/tests/unit/co_final_product_342_breaks.json
 co-final-product-342  hunk next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py
 co-final-product-342  hunk next/tests/hooks/test_release_notes_method_reads.py
+
+# co-final-product-292, the report of 2026-12-08: two files the second pass changed off the unit's lines (`unit.sh scope` prints both; the label seal 33280553dfcf8f55d7aecb1c5fd5866c33bdde79 holds them). OWED WHEREVER (B2) IS KEPT (way (ii) of the report, or (B2) cut alone); NOT ADDED BY THE REPORT: for the orchestrating session's add_paths.py call.
+# next/tests/hooks/fix_shell_interior_quoting_breaks.json: one row anchored again (fsiq-tail-cap-after-the-loop, `old` and `new` alone). Round co-final-product-279, which held the table when the round was cut, is landed; nobody holds it (U/.orch/sweeps/holders_of.py at 10:50 on 2026-12-08).
+# next/tests/hooks/test_fix_shell_interior_quoting.py: one landed pin turned (CURE_CELL_ROWS `c-rm-blank-source-glob`, from passed to refused protected_path_delete). fix-holdout-git-wall holds another hunk of the file (in the batch being joined).
+co-final-product-292  hunk next/tests/hooks/fix_shell_interior_quoting_breaks.json
+co-final-product-292  hunk next/tests/hooks/test_fix_shell_interior_quoting.py
