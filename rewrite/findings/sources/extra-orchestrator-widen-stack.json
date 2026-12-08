@@ -18173,5 +18173,65 @@
   "where": "rewrite/spec/commands/spike-open.md: the closed list of refusal reasons ('one reason of the closed list: ... busy') beside the section 'Team use' ('A failed mint refuses `not_minted`')",
   "problem": "WORDS OF A PAGE, THE BASE'S OWN, equal on the base 579abd1b and on the round's mark: the page's list of refusal reasons calls itself closed and does not hold `not_minted`, which the same page's section 'Team use' names as the refusal of a failed mint and which next/plugins/vsdd-factory/py/vsdd/state/spikes.py::_open_minted raises (SpikeRefused('not_minted', ...)). A reader of the list alone meets a reason the list does not hold. Seen by the report while it read the page for co-final-product-264-C1-2; not played (no failed mint was made by the report).",
   "proposed_resolution": "One word in the closed list, in the hunk of the rider of co-final-product-264-C1-2 (the same page, the spec part); the builder first greps spikes.py and the dispatcher for every reason the three spike commands can answer and brings the list level with all of them, then spec_lint reads 0 problems."
+ },
+ {
+  "id": "ORCH-1449",
+  "origin": "the report of the round co-final-product-267 (the bound's point (e): the page's new sentences against what was measured)",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "R1"
+  ],
+  "where": "rewrite/spec/commands/release.md, the paragraph round co-final-product-267 wrote under Writes, its last sentence: 'That the other readers of closures (`vsdd status`, coverage) show a merged child story as open until its frame closes is a limit of 1.0.'; the same clause of the ruling of 19:14 on 2026-12-07 (U/.orch/co-final-product-267-join/ruling.txt)",
+  "problem": "THE PAGE NAMES A LIMIT THE PRODUCT DOES NOT HAVE. Measured by the report on one export of the round's base 579abd1b and one of its last mark 89b97901, equal on both: for a frame's child story as the real delivery legs leave it (the closure state open, position ready, no stage; the delivery state merged with its merged_sha; the world of tests/unit/test_fix_fast_route_child_stories.py::_real_legs_closure, and the play's world r03) `vsdd status` says 'S-9.01: delivered' (its JSON: position 'delivered'), `vsdd list story` says 'S-9.01  done  Sample story', and `vsdd coverage` reads the story's contract 'implemented'. Those readers read the delivery record already, as the change log does since the round. What stays open until the frame closes is the closure's own record (state open, position ready, stages empty) and nothing a person is shown by the three commands. The sentence was written from the ruling's clause, which the measure does not bear out; no test pins the sentence; the list of named limits holds no entry for it and none is owed as worded (U/.check/co-final-product-267-report/out/limit-probe-mark.json; the play's cells r03 status, status_json, list_story, coverage on both trees).",
+  "proposed_resolution": "THE ORCHESTRATING SESSION'S WORD (the report's first point). WAY (B), the report's leaning: the unit is joined as it stands after its repair's confirmation; the sentence is put right by the next spec round through the rider (the sentence taken out, or in its place: 'The other readers of closures (`vsdd status`, `vsdd list`, coverage) read the same delivery record and show such a story delivered; its closure's own record stands open at position ready until its frame closes.'); no entry goes into the list of named limits. WAY (A): one short words pass on the unit before its seal, that sentence alone. Nothing of the product moves either way."
+ },
+ {
+  "id": "ORCH-1450",
+  "origin": "the report of the round co-final-product-267 (the bound's grid: the worlds r08 and r10)",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "R1"
+  ],
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/release_files.py::_merged_delivery (a recorded merge: `merged_sha` or `pr`) beside ::_descoped_apart and the descope guard of ::stories (a recorded merge: `merged_sha` alone); rewrite/spec/commands/release.md ('A story the cycle descoped, no merge recorded')",
+  "problem": "ONE READER HOLDS TWO DEFINITIONS OF 'A RECORDED MERGE'. For a story that is not descoped, a delivery that says merged beside a pull request's link and no merged_sha is a recorded merge: the story takes its delivered line (the play's world r10; the round's test road, kept by the row B5). For a descoped story the same record is no recorded merge: the guard and ::_descoped_apart ask merged_sha alone, so the story takes no delivered line and is named apart (the world r08: the base answers no line, the mark '- descoped: Sample story (S-9.01)'). The page's words ('says merged (`merged_sha`, or a merged pull request)' and 'no merge recorded') read as one definition. No shipped writer writes a delivery state merged without its merged_sha (delivery/deliver.py::_remember_merged writes both), so only a hand-made record meets the difference; state/catalogue.py and state/status_survey_build.py ask merged_sha alone too. The first confirmer named the second definition in its entry co-final-product-267-C1-2 (1); the second pass kept the pr arm with a test and a row, as the ruling's words allow.",
+  "proposed_resolution": "One definition: either the descope guard and ::_descoped_apart ask ::_merged_delivery's record (a descoped story whose delivery says merged beside its link keeps its delivered line), or the pr arm is taken out and the page says merged_sha alone; one test with the world r08 beside r10 and a break row. A row left for the close-out with its rider; the round after 1.0 is fit too, the owner's to weigh: nothing a shipped writer writes meets it."
+ },
+ {
+  "id": "ORCH-1451",
+  "origin": "the report of the round co-final-product-267 (the transcripts read)",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "R1"
+  ],
+  "where": "the run wf_26e93487-f98 (task w5bpvnc2k), its four agents' transcripts: 237 Bash commands (65, 59, 42 and 71)",
+  "problem": "PROCESS, FOUR SLIPS OF THE ROUND'S AGENTS AGAINST THE MACHINE RULES, NONE OF WHICH MOVED A FILE OF THE UNIT. (1) The first confirmer made its scratch tree by `git clone --local --no-hardlinks` of the unit's worktree where an export by git archive is asked. (2) The first fixer kept the name of its temp root in a file of a fixed name, /tmp/co-final-product-267-root.txt, which stood after the run (removed by the report by its exact path). (3) The first fixer removed the __pycache__ folders under its worktree's plugins by `find ... -exec rm -rf {} +` (a removal by pattern) and its temp root by rm -rf. (4) The second fixer made a folder of a fixed name, /tmp/co-final-product-267.tmp, and removed its two roots directly. All 15 starts of pytest went through the queue; no real claude program, no signal, no container, no tmux and no copied worktree.",
+  "proposed_resolution": "No row and no rider: the sentences of the standing brief that forbid each of the four stand already; for the next sort of the agents' texts: the fixer's text says 'no file of a fixed name under /tmp' and 'a cache folder is removed by its exact path, one a call'."
+ },
+ {
+  "id": "ORCH-1452",
+  "origin": "the fork of the orchestrating session that took the report of co-final-product-252 (task wpfwcdluz, run wf_f2fee4ec-df3), on 2026-12-07; the play, its tools and its answers: U/.check/co-final-product-252-report/",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "S1"
+  ],
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/toolchain.py::_classes_a_file (the stems of the planned globs: `str(one).replace(\"\\\\\", \"/\").split(\"/\")`) with the plan's waited sentence, and rewrite/spec/artifacts/toolchain.md and rewrite/spec/config/paths.md, which say nothing of it",
+  "problem": "A PLANNED SOURCE CLASS WHOSE FOLDER'S NAME HOLDS A BACKSLASH WAITS FOR EVER, AND THE PLAN'S SENTENCE SAYS IT WAITS UNTIL A FILE EXISTS. The base's own, equal on the base 67243256 and on the mark of co-final-product-252 (the kept world k34-backslash-folder of U/.check/co-final-product-136-report/tools/myworlds.py, played again by the report of co-final-product-252: plan current, waited, the catch-all stands, both walled callers refused, on both trees; the round pinned it with the test test_the_stem_reads_a_backslash_as_a_separator and the row orch-1344-k34-backslash-not-read, as the careful side). The stem of a glob is read with the backslash as a separator, so for source = [\"a\\\\b/**\"] the walk starts at a/b, which does not exist, and the folder literally named a\\b with its regular file is never walked: the line can never be applied. What a person reads is the plan's line '[paths].source waits: it classes no file of the project yet; the catch-all init wrote stands until one exists': a file of the glob as written exists, and no later survey will apply the line. No page says that a backslash inside a [paths] value is read as a separator: the paths page refuses a backslash at a value's START (an absolute path) and nothing else. Off the path of ordinary use (a folder name with a backslash on a POSIX system); the safe direction (the wall stays shut).",
+  "proposed_resolution": "Words, or one refusal, by a ruling: EITHER one sentence on rewrite/spec/artifacts/toolchain.md beside the hold-back's paragraph (a backslash in a [paths] glob is read as a separator, so a folder whose name holds one is of no class and a line that names it waits) and the same clause in the waited line where the glob as written holds a backslash; OR the loader and the toolchain file's check refuse a backslash anywhere in a [paths] value, as they refuse one at its start (config.py::path_class_fault: one more kind, with its test and row), which says it at the moment a person types it. No product line is proposed for 1.0 beyond the sentence."
+ },
+ {
+  "id": "ORCH-1453",
+  "origin": "the fork of the orchestrating session that took the report of co-final-product-252 (task wpfwcdluz, run wf_f2fee4ec-df3), on 2026-12-07; the search: U/.check/co-final-product-252-report/transcripts-scan.txt",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "process"
+  ],
+  "where": "the run wf_f2fee4ec-df3 (task wpfwcdluz) of the round co-final-product-252: two passes, four agents, four transcripts; the search and its answer: U/.check/co-final-product-252-report/transcripts-scan.txt",
+  "problem": "THE RUN OF THE ROUND co-final-product-252 (wf_f2fee4ec-df3, two passes, four agents): 278 commands in four transcripts (the first fixer 117, the first confirmer 66, the second fixer 47, the second confirmer 48). (1) THE SECOND CONFIRMER RAN THE ROUND'S WHOLE PYTEST LINE OUTSIDE THE QUEUE THREE TIMES (two of them with its output into the session's shared scratchpad), made its scratch tree by `git clone --local --no-checkout` of the unit's worktree under a bare `mktemp -d` root, ran its single-file pytest lines in that clone outside the queue, and removed that root by rm -rf with its size unsaid: the confirm step's task text gave the clone with --local and the interpreter called directly, against the launch notes (the orchestrating session corrected that text in rewrite/workflows/widen-fix-open.js at about 21:38 on 2026-12-07, for launches made from then on). (2) The first fixer ran two pytest lines in its clone (made with --no-hardlinks) outside the queue and copied a folder of its own tools from a fixed-name folder under /tmp. (3) The second fixer removed two temp roots of its own by rm -rf (the first with its size said by du, the second unsaid). (4) THE TWO LANDED ROWS THE FIRST FIXER ANCHORED AGAIN (cfp71-walk-judges-a-folder-as-a-file, cfp71-walk-passes-no-links) GAINED ONE SENTENCE EACH IN THEIR why, where the law of a re-anchor moves old and new alone; the sentence is true (it says that the row is anchored over the new gate) and id and tests stand. NOT FOUND in any of the four: a real claude program, docker, tmux, a signal to a process, a copy of a worktree, a removal by pattern, a git command that writes in the unit's worktree or the main checkout (the six writing git commands found are all in the confirmer's own scratch clone).",
+  "proposed_resolution": "None for this run beyond the correction already made to the confirm step's text. For the record of the close-out's process findings: a re-anchor's sentence in a row's why is said in the round's return where a fixer adds one."
  }
 ]

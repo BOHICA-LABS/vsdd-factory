@@ -8090,3 +8090,6 @@ co-final-product-256  hunk next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py
 co-final-product-256  hunk next/tests/hooks/test_fix_commit_trailer_spellings.py
 co-final-product-256  hunk next/tests/hooks/fix_commit_trailer_spellings_breaks.json
 co-final-product-256  hunk rewrite/spec/rules/bash-git.md
+
+# co-final-product-267, one path line owed at the report (2026-12-07, written at 22:20 by the fork that took the round's report): the round's second pass re-anchored one more landed pin that ORCH-771's ruling moves, in next/tests/unit/test_fix_fast_route_child_stories.py (test_a_real_legs_closure_closes_and_reaches_the_changelog: its two assertions `named == []` before the frame's checkpoint now read `named == ["- Sample story (S-9.01)"]`, with seven docstring lines; a merged child takes its line before its frame closes; the after-checkpoint assertions stand); nobody else holds the file (holders_of.py at 22:18); unit.sh scope answers OUTSIDE for it until this line stands.
+co-final-product-267  hunk next/tests/unit/test_fix_fast_route_child_stories.py
