@@ -175,7 +175,10 @@ OPTIONS_DEFAULTS = {
 def _handlers_back(function):
     """Whatever path leaves the call, the caller's SIGTERM and SIGINT handlers
     stand again (co-final-product-269-C2-1): a holding handler left installed
-    by an interrupt outside run_attempt's try drops every later signal."""
+    by an interrupt outside run_attempt's try drops every later signal. A
+    handler ``signal.getsignal`` answers ``None`` for -- one not installed
+    from Python -- is never taken over in the first place and stands where
+    its installer left it (ORCH-1606 (5))."""
     @functools.wraps(function)
     def wrapped(*args, **kwargs):
         before = {signum: signal.getsignal(signum)
@@ -183,9 +186,28 @@ def _handlers_back(function):
         try:
             return function(*args, **kwargs)
         finally:
-            for signum, handler in before.items():
-                if handler is not None and signal.getsignal(signum) is not handler:
-                    signal.signal(signum, handler)
+            # ORCH-1606 (2): the two restores run with both signals blocked;
+            # a signal landing between them is delivered only once both of
+            # the caller's handlers stand again -- a caller handler that
+            # raises can no longer leave the second restore half-done, with
+            # one of the caller's handlers held.
+            held = (signal.pthread_sigmask(signal.SIG_BLOCK,
+                                           {signal.SIGTERM, signal.SIGINT})
+                    if hasattr(signal, "pthread_sigmask") else None)
+            try:
+                for signum, handler in before.items():
+                    # ORCH-1606 (5): signal.getsignal answers None where the
+                    # standing handler was not installed from Python, and
+                    # signal.signal refuses None -- such a handler cannot be
+                    # put back, so run_attempt never takes that signal over.
+                    # The skip of None here therefore restores nothing where
+                    # nothing of Python's stands: the handler is where its
+                    # installer left it.
+                    if handler is not None and signal.getsignal(signum) is not handler:
+                        signal.signal(signum, handler)
+            finally:
+                if held is not None:
+                    signal.pthread_sigmask(signal.SIG_SETMASK, held)
     return wrapped
 
 
@@ -251,12 +273,21 @@ def run_attempt(probe: Probe, run_dir: Path, options: dict | None = None) -> Att
         limit = opts["timeout_seconds"]
         deadline = time.monotonic() + limit if limit else None
         next_watch = 0.0
-        previous_term = signal.signal(signal.SIGTERM, _raise_interrupt)
+        # ORCH-1606 (5): a signal is taken over only where signal.getsignal
+        # answers a handler set from Python. getsignal answers None where
+        # the standing handler was not installed from Python, and
+        # signal.signal cannot put such a handler back -- so no
+        # _raise_interrupt or _hold_interrupt is installed for it and
+        # nothing of it is restored: it stands where its installer left it.
+        previous_term = signal.getsignal(signal.SIGTERM)
+        if previous_term is not None:
+            signal.signal(signal.SIGTERM, _raise_interrupt)
         # ORCH-677: SIGINT is taken over as SIGTERM is -- a person's Ctrl-C
         # under `uv run` is delivered twice as the launcher's SIGTERM is. A
-        # caller that ignores SIGINT keeps it ignored.
+        # caller that ignores SIGINT keeps it ignored; a handler getsignal
+        # answers None for is not taken over either.
         previous_int = signal.getsignal(signal.SIGINT)
-        if previous_int is not signal.SIG_IGN:
+        if previous_int is not None and previous_int is not signal.SIG_IGN:
             signal.signal(signal.SIGINT, _raise_interrupt)
         previous_mask = None
         try:
@@ -344,7 +375,8 @@ def run_attempt(probe: Probe, run_dir: Path, options: dict | None = None) -> Att
             # the phase's opening row a second time.
             killed = True
             interrupted = True
-            signal.signal(signal.SIGTERM, _hold_interrupt)
+            if previous_term is not None:
+                signal.signal(signal.SIGTERM, _hold_interrupt)
             # SIGINT's hold stands in `_raise_interrupt` alone (ORCH-677):
             # the interruption of the wait loop is always its doing.
             if process is not None:
@@ -356,9 +388,24 @@ def run_attempt(probe: Probe, run_dir: Path, options: dict | None = None) -> Att
             # until the record is written, restored after the writes below;
             # every other path keeps the caller's handlers from here.
             if not interrupted:
-                signal.signal(signal.SIGTERM, previous_term)
-                if previous_int is not signal.SIG_IGN:
-                    signal.signal(signal.SIGINT, previous_int)
+                try:
+                    if previous_term is not None:
+                        signal.signal(signal.SIGTERM, previous_term)
+                    if previous_int is not None and previous_int is not signal.SIG_IGN:
+                        signal.signal(signal.SIGINT, previous_int)
+                except KeyboardInterrupt:
+                    # ORCH-1606 (3): the interrupt landed inside the
+                    # restores themselves. Measured on the session-ended
+                    # path: the session had already ended and been reaped,
+                    # so the record can still be written -- the holding
+                    # handlers stand, the writes below make the entry, and
+                    # the interrupt is raised after them, as on the
+                    # interrupted path.
+                    interrupted = True
+                    if previous_term is not None:
+                        signal.signal(signal.SIGTERM, _hold_interrupt)
+                    if previous_int is not None and previous_int is not signal.SIG_IGN:
+                        signal.signal(signal.SIGINT, _hold_interrupt)
     seconds = time.monotonic() - started
 
     # From here to the last write the handler is the holding one when the
@@ -436,9 +483,13 @@ def run_attempt(probe: Probe, run_dir: Path, options: dict | None = None) -> Att
         # ORCH-677: the caller's handlers stand again only after the last
         # write of the record, the agent_count rewrite and the origin write
         # included -- on the interrupted path the holding handlers answer a
-        # signal that lands anywhere in the writes above. They are put back
-        # in ONE home, `_handlers_back`, on this path and on every other
-        # (co-final-product-269-C2-1): nothing is restored here.
+        # signal that lands anywhere in the writes above. Which path
+        # restores where (ORCH-1606): the INTERRUPTED path's handlers are
+        # put back in ONE home, `_handlers_back`, after the interrupt it
+        # re-raises below; on a path that was NOT interrupted the wait's
+        # own finally has restored them already, and the decorator's
+        # restore -- by identity -- is then a no-op
+        # (co-final-product-269-C2-1). Nothing is restored here.
         pass
     if interrupted:
         raise KeyboardInterrupt()
@@ -449,9 +500,14 @@ def _raise_interrupt(signum, frame):
     """Turn a signal into the interruption the wait loop handles. Before it
     raises, it holds both interrupts (ORCH-677): a second signal between the
     raise and the wait loop's own swap is held until the record is safe,
-    never answered in the middle of the record's writing."""
-    signal.signal(signal.SIGTERM, _hold_interrupt)
-    signal.signal(signal.SIGINT, _hold_interrupt)
+    never answered in the middle of the record's writing. A signal Python
+    did not take over -- getsignal answers ``None`` for it -- is not held:
+    a hold installed over a handler that was not set from Python would
+    stand in its place for good (ORCH-1606 (5))."""
+    for held_signum in (signal.SIGTERM, signal.SIGINT):
+        if signal.getsignal(held_signum) is None:
+            continue
+        signal.signal(held_signum, _hold_interrupt)
     raise KeyboardInterrupt()
 
 

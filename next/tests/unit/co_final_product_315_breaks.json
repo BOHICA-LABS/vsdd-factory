@@ -1,0 +1,12 @@
+[
+ {
+  "id": "co-final-product-315-recovery-silent",
+  "file": "next/tests/e2e/proofs/driver.py",
+  "old": "                self._say_command_alone(n)",
+  "new": "                pass",
+  "tests": [
+   "tests/unit/test_co_final_product_315_round.py::test_recovery_says_once_that_the_command_alone_is_no_turn"
+  ],
+  "why": "the driver says nothing for the folder that holds the command alone: the resume is not told why the attempt is not a turn (ORCH-1569)"
+ }
+]

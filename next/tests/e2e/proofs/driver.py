@@ -239,6 +239,21 @@ class Driver:
     # ------------------------------------------------------------------
     # The resume's recovery of a session a kill left behind (ORCH-677)
 
+    def _session_started(self, attempt_dir: Path) -> bool:
+        """Whether the session of ``attempt-<n>`` was started: the pid file
+        stands, for run_attempt writes it right behind the start
+        (ORCH-1569). A folder that holds the ``command.json`` alone was
+        never started: it is no turn that happened, and its row is typed
+        again by the resume."""
+        return (Path(attempt_dir) / "pid").is_file()
+
+    def _say_command_alone(self, n: int) -> None:
+        """The one line the recovery says, on stderr, for an attempt whose
+        session was never started (ORCH-1569): the same line over the
+        folder loops of ``recover_killed``."""
+        print(f"attempt-{n} holds the command alone: no pid, the session "
+              f"was never started; its row is typed again", file=sys.stderr)
+
     def recover_killed(self) -> None:
         """A session killed together with the driver (the launcher's clock, a
         person's Ctrl-C) stands in no run.json entry and in no turn when
@@ -252,10 +267,18 @@ class Driver:
         read among the opening rows not already done, of the phase being
         played and the phases after it, and a prompt that names no
         candidate stays ``recovered`` in the phase being played
-        (co-final-product-269-C1-1). The phase being played is kept, so
-        the opening row reads done for the purpose of not typing it
-        again, while the loop's drive row takes up the run the status
-        names (ORCH-677)."""
+        (co-final-product-269-C1-1). A folder is a turn that happened only
+        where the session was started: ``attempt-<n>/pid`` stands
+        (ORCH-1569) -- run_attempt writes it right behind the start, and a
+        folder that holds the command alone is left out of the turns, its
+        row typed again by this resume, said in one line. The same gate
+        holds over a turn the record already recovered: one whose folder
+        holds no pid is not named by its command either, it stays
+        ``recovered`` in the phase being played, and the opening row is
+        typed again (co-final-product-315-C1-1). The phase being
+        played is kept, so the opening row reads done for the purpose of
+        not typing it again, while the loop's drive row takes up the run
+        the status names (ORCH-677)."""
         from tests.e2e import probe as pb
 
         entries = pb.run_record(self.run_dir).get("attempts") or []
@@ -277,6 +300,18 @@ class Driver:
             if turn.get("row") != "recovered" or turn.get("attempt") is None:
                 continue
             attempt_dir = Path(self.run_dir) / f"attempt-{turn['attempt']}"
+            # co-final-product-315-C1-1, the second case of ORCH-1569's
+            # class: a turn the record's own recovery made of an entry whose
+            # session was never started -- attempt-<n>/pid missing -- is not
+            # named by its command either. The turn stays `recovered`, in
+            # the phase being played, and the opening row is typed again.
+            started = self._session_started(attempt_dir)
+            if not started:
+                self._say_command_alone(turn["attempt"])
+                if playing and turn.get("phase") != playing:
+                    turn["phase"] = playing
+                    changed = True
+                continue
             row_id, phase_name = self._command_row(attempt_dir, playing, done)
             if row_id:
                 turn["row"], turn["phase"] = row_id, phase_name
@@ -290,6 +325,13 @@ class Driver:
             n = pb._n_of(attempt_dir)
             if not (attempt_dir / "command.json").is_file() \
                     or n in seen or n in entry_ns:
+                continue
+            if not self._session_started(attempt_dir):
+                # ORCH-1569: command.json is written before the session is
+                # started and the pid right behind the start; a folder that
+                # holds the command alone is no turn that happened -- its
+                # row is typed again by this resume, and the driver says so.
+                self._say_command_alone(n)
                 continue
             self.turns.append(self._recovered_turn(attempt_dir, n, playing, done))
             changed = True
@@ -340,7 +382,9 @@ class Driver:
                         done: set) -> dict:
         """The turn of an attempt the record lacks: ``killed``, its row and
         phase read from the command it typed, its figures the zeros of a
-        session that answered nothing the record could read."""
+        session that answered nothing the record could read. The caller
+        gates on ``attempt-<n>/pid`` (ORCH-1569): the session was started
+        here -- a folder that holds the command alone is no turn."""
         from tests.e2e import probe as pb
 
         row_id, phase_name = self._command_row(attempt_dir, playing, done)
@@ -518,10 +562,19 @@ class Driver:
                        f"the edit row {row_id}: {parsed['old']!r} stands "
                        f"{stood} time(s) in {parsed['path']}, the row says "
                        f"{times if times is not None else 'one or more'}")
+        try:
+            target.write_text(body.replace(parsed["old"], parsed["new"]),
+                              encoding="utf-8")
+        except OSError as exc:
+            # ORCH-1570: the file can be read and not written -- the write
+            # is a stop like the read, and the turn is made only after the
+            # write stands, so no turn of an edit that did not happen is
+            # left in the record.
+            raise Stop("terminal",
+                       f"the edit row {row_id} cannot write {parsed['path']}: "
+                       f"{exc}") from exc
         turn = self._turn_from(row_id=row_id, act="edit", prompt=text, into="",
                               workflow="", decision=None, attempt=None, tools="")
-        target.write_text(body.replace(parsed["old"], parsed["new"]),
-                          encoding="utf-8")
         turn["exit_code"] = 0
         return turn
 

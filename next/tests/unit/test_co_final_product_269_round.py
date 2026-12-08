@@ -124,9 +124,15 @@ def _driver(tmp_path: Path, body: str, *, factory: bool = False) -> Driver:
                   project=run_dir / "project")
 
 
-def _seed_killed_attempt(run_dir: Path, n: int, prompt: str) -> None:
+def _seed_killed_attempt(run_dir: Path, n: int, prompt: str,
+                         *, started: bool = True) -> None:
     """An attempt folder a kill left behind: command.json stands, no
-    result.json, and no entry in run.json."""
+    result.json, and no entry in run.json. Every seed of this file means a
+    session that HAD started -- run_attempt writes ``pid`` right behind the
+    start (ORCH-1569) -- so the pid file stands (an inert number: the
+    recovery reads the file's presence, never the pid, and no test of this
+    file signals a process); ``started=False`` seeds the world where the
+    driver died between the two writes."""
     attempt = run_dir / f"attempt-{n}"
     attempt.mkdir(parents=True, exist_ok=True)
     (attempt / "command.json").write_text(json.dumps({
@@ -135,6 +141,8 @@ def _seed_killed_attempt(run_dir: Path, n: int, prompt: str) -> None:
         "claude_home": str(run_dir / "claude-home"),
         "removed_env": [],
     }), encoding="utf-8")
+    if started:
+        (attempt / "pid").write_text("4242", encoding="utf-8")
 
 
 def _turn(n: int, phase: str, row: str, attempt: int | None) -> dict:
@@ -318,6 +326,81 @@ def test_command_row_takes_no_done_row(tmp_path):
     assert driver._command_row(attempt_dir, "bugfix", {"bugfix"}) == ("", "bugfix")
 
 
+#: The feature phase's opening row of the shipped green.toml, word for word
+#: (ORCH-1569's play world: the person's request).
+GREEN_FEATURE_PROMPT = ("/vsdd-factory:feature Set the project homepage in "
+                        "pyproject.toml to https://example.org/tally "
+                        "intent=enhancement")
+
+
+def test_recovery_takes_only_folders_whose_session_started(tmp_path):
+    """ORCH-1569, the report's worlds (b) and (c) on the shipped green.toml.
+    (b) command.json and a pid: the session had started -- the folder is a
+    turn that happened, its row and phase read from the command. (c)
+    command.json and no pid: the driver died between the two writes -- no
+    turn is invented for it, the record keeps its turns, and the resume has
+    a row to type (the person's request is not swallowed by a turn that
+    never happened)."""
+    # (b) the session had started
+    driver = _shipped_driver(tmp_path, "green")
+    _seed_killed_attempt(driver.run_dir, 2, GREEN_FEATURE_PROMPT)
+    driver.turns.append(_turn(1, "build", "setup", 1))
+    driver.recover_killed()
+    assert len(driver.turns) == 2
+    assert driver.turns[-1]["row"] == "feature"
+    assert driver.turns[-1]["phase"] == "feature"
+    assert driver.turns[-1]["killed"] is True
+    assert driver.phase().name == "feature"
+
+    # (c) the session was never started: command.json alone
+    resume = _shipped_driver(tmp_path / "world-c", "green")
+    _seed_killed_attempt(resume.run_dir, 2, GREEN_FEATURE_PROMPT, started=False)
+    resume.turns.append(_turn(1, "build", "setup", 1))
+    resume.recover_killed()
+    assert len(resume.turns) == 1  # no turn invented for the pid-less folder
+    row = resume.next_open_row()
+    assert row is not None  # the resume has a row to type
+    assert row.id == "extended"  # the build phase's next undone opening row
+
+
+def test_a_recovered_turn_of_a_session_never_started_stays_recovered(
+        tmp_path, capsys):
+    """co-final-product-315-C1-1, the second case of ORCH-1569's class: a
+    turn the proofs' runner's own recovery made of a run.json entry whose
+    session was never started -- killed true, exit_code null, and no
+    ``attempt-<n>/pid`` -- is not named by its command on the resume. The
+    turn stays ``recovered``, the feature row is not read done by it, and
+    after the phase's advance the feature row is the one typed, with the
+    driver's one line said for the attempt."""
+    import tests.e2e.proofs.run as proof_run
+
+    driver = _shipped_driver(tmp_path, "green")
+    _seed_killed_attempt(driver.run_dir, 7, GREEN_FEATURE_PROMPT, started=False)
+    (driver.run_dir / "run.json").write_text(json.dumps(
+        {"tier": "cheap", "attempts": [
+            {"n": 7, "session_id": "sess-killed", "exit_code": None,
+             "killed": True, "seconds": 0.0, "cost_usd": 0.0,
+             "agent_starts": 0}]}), encoding="utf-8")
+    # the build phase done: one turn over each of its opening rows
+    for n, row in enumerate(("setup", "extended", "offers", "brief",
+                             "finish", "drive-open"), 1):
+        driver.turns.append(_turn(n, "build", row, n))
+    proof_run._recover(driver)
+    assert driver.turns[-1]["row"] == "recovered"
+    assert driver.turns[-1]["phase"] == "build"
+    driver.recover_killed()
+    turn = driver.turns[-1]
+    assert turn["row"] == "recovered"  # not named by its command
+    assert turn["phase"] == "build"  # the phase that was being played
+    assert "feature" not in driver.done_rows()
+    assert driver.next_open_row() is None  # every build row stands done
+    assert driver.advance() == "feature"
+    row = driver.next_open_row()
+    assert row is not None and row.id == "feature"  # the request is typed
+    line = capsys.readouterr().err
+    assert "attempt-7" in line and "no pid" in line, line
+
+
 # ---------------------------------------------------------------------------
 # ORCH-632: the person's editor act of the proof driver.
 
@@ -450,6 +533,23 @@ def test_edit_act_refuses_a_file_it_cannot_read(tmp_path):
         driver._edit_turn(".factory/factory.toml: mode = \"pr\" => x",
                           row_id="members-delivery")
     assert "cannot read" in stopped.value.detail
+
+
+def test_edit_act_refuses_a_file_it_cannot_write(tmp_path):
+    """ORCH-1570: a file that can be read and not written (mode 444) is a
+    stop ``terminal`` whose sentence names the writing -- no turn is
+    appended to the record, and the file's bytes are unchanged."""
+    driver = _edit_driver(tmp_path)
+    factory_toml = driver.project / ".factory" / "factory.toml"
+    before = factory_toml.read_bytes()
+    factory_toml.chmod(0o444)
+    turns_before = list(driver.turns)
+    with pytest.raises(Stop) as stopped:
+        driver._edit_turn(".factory/factory.toml: mode = \"pr\" => x",
+                          row_id="members-delivery")
+    assert "cannot write" in stopped.value.detail
+    assert driver.turns == turns_before  # no turn of an edit that did not happen
+    assert factory_toml.read_bytes() == before  # the file is unchanged
 
 
 # ---------------------------------------------------------------------------

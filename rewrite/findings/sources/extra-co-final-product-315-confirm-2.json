@@ -1,0 +1,22 @@
+[
+ {
+  "id": "co-final-product-315-C2-1",
+  "origin": "co-final-product-315, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/test_e2e_probe.py",
+  "problem": "This pass's fix added an unused import, which the default ruff rule set reports (reviewer step 3: a finding added in an edited file counts against the same file at the base). Measured: `uv run --no-sync ruff check --no-cache tests/unit/test_e2e_probe.py` reports `F401 [*] tests.e2e.probe imported but unused --> tests/unit/test_e2e_probe.py:1771:31`, at `import tests.e2e.probe as pb` in test_an_interrupt_leaves_a_foreign_handler_standing. The same file at the base b0e328d2 and at the first mark d38a9f5c: All checks passed. tools/check.py static does not run this rule, so it stays green.",
+  "proposed_resolution": "In next/tests/unit/test_e2e_probe.py::test_an_interrupt_leaves_a_foreign_handler_standing, delete the line `    import tests.e2e.probe as pb`; nothing in that test reads pb. The check is `uv run --no-sync ruff check --no-cache tests/unit/test_e2e_probe.py` from next/, which must print All checks passed, and the test must still pass through the queue.",
+  "packages": ["E1"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-315-C2-2",
+  "origin": "co-final-product-315, confirmation",
+  "severity": "minor",
+  "where": "next/tests/e2e/proofs/driver.py",
+  "problem": "The recovery's one line promises a typing that does not come, and it says this on every later resume. The fix caused the instance in the first loop. Driver._say_command_alone prints `attempt-<n> holds the command alone: no pid, the session was never started; its row is typed again`. This pass makes the first loop of recover_killed print it for every `recovered` turn whose folder holds no pid, on every call, and play() calls recover_killed at every resume.\n(1) Played in a scratch tree of the mark, through the queue, on the shipped green.toml in C1-1's world: the build phase done; attempt-7 holding the feature row's command and no pid; a run.json entry with killed true and exit_code null; run.py _recover, then recover_killed. The first resume prints the line, and there it is true. Then the feature row is typed again as attempt-8 (with a pid) and its turn ('feature', 'feature', 8) is recorded. A later recover_killed prints the same line again for attempt-7, `its row is typed again`, although 'feature' is done and the row is not typed again. Reading the code, the second loop's line (pass 1, ORCH-1569) has the same flaw: a folder with command.json and no pid is in no turn and no entry on every later resume, so the line is printed each time.\n(2) In the first loop's case the words `holds the command alone` are not true either. A run.json entry exists, so run_attempt reached its record writes, and the folder also holds stdout.txt and stderr.txt (opened before the try) and result.json (written after it).\nThis is off the path of ordinary use: it is a diagnostic line on the proof driver's stderr, and the recovery itself is right.",
+  "proposed_resolution": "In next/tests/e2e/proofs/driver.py::Driver.recover_killed, call _say_command_alone only where this resume will in fact type the attempt's row: where _command_row(attempt_dir, playing, done) names a row that is not done. Where it names none (the row was typed since, or the prompt names no opening row), print nothing. In the first loop the line says what was read (no pid, the session was never started; the turn stays recovered) and not `the command alone`: give _say_command_alone an argument for the first loop's wording. The landed assertions of test_recovery_says_once_that_the_command_alone_is_no_turn stay as they are. Test, in next/tests/unit/test_co_final_product_315_round.py: C1-1's world on the shipped green.toml; run.py _recover, then recover_killed, which prints one line for attempt-7; then attempt-8 with a pid and a turn ('feature', 'feature', 8); a second recover_killed then prints no line for attempt-7. Write the same case for the second loop's folder that holds the command alone. Break row in next/tests/unit/co_final_product_315_breaks.json: the new condition replaced by True.",
+  "packages": ["E1"],
+  "on_slice_path": false
+ }
+]

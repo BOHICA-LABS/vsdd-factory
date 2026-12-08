@@ -2,8 +2,8 @@
  {
   "id": "orch-677-held-handler-back",
   "file": "next/tests/e2e/probe.py",
-  "old": "            signal.signal(signal.SIGTERM, _hold_interrupt)",
-  "new": "            signal.signal(signal.SIGTERM, _raise_interrupt)",
+  "old": "            if previous_term is not None:\n                signal.signal(signal.SIGTERM, _hold_interrupt)",
+  "new": "            if previous_term is not None:\n                signal.signal(signal.SIGTERM, _raise_interrupt)",
   "tests": [
    "tests/unit/test_e2e_probe.py::test_two_sigterms_leave_the_record_safe"
   ],
@@ -34,8 +34,8 @@
  {
   "id": "orch-632-editor-performs-nothing",
   "file": "next/tests/e2e/proofs/driver.py",
-  "old": "        target.write_text(body.replace(parsed[\"old\"], parsed[\"new\"]),\n                          encoding=\"utf-8\")",
-  "new": "        target.write_text(body,\n                          encoding=\"utf-8\")",
+  "old": "        try:\n            target.write_text(body.replace(parsed[\"old\"], parsed[\"new\"]),\n                              encoding=\"utf-8\")",
+  "new": "        try:\n            target.write_text(body,\n                              encoding=\"utf-8\")",
   "tests": [
    "tests/unit/test_proof_drivers_projects.py::test_pj_hub_members_deliver_locally",
    "tests/unit/test_co_final_product_269_round.py::test_editor_act_performs_the_persons_edit"
@@ -45,7 +45,7 @@
  {
   "id": "co-final-product-269-sigint-unheld",
   "file": "next/tests/e2e/probe.py",
-  "old": "        if previous_int is not signal.SIG_IGN:\n            signal.signal(signal.SIGINT, _raise_interrupt)",
+  "old": "        if previous_int is not None and previous_int is not signal.SIG_IGN:\n            signal.signal(signal.SIGINT, _raise_interrupt)",
   "new": "        if False:\n            signal.signal(signal.SIGINT, _raise_interrupt)",
   "tests": [
    "tests/unit/test_e2e_probe.py::test_two_sigints_leave_the_record_safe",
@@ -56,8 +56,8 @@
  {
   "id": "co-final-product-269-handlers-returned-early",
   "file": "next/tests/e2e/probe.py",
-  "old": "                if handler is not None and signal.getsignal(signum) is not handler:\n                    signal.signal(signum, handler)",
-  "new": "                if handler is not None and signal.getsignal(signum) is not handler:\n                    pass",
+  "old": "                    if handler is not None and signal.getsignal(signum) is not handler:\n                        signal.signal(signum, handler)",
+  "new": "                    if handler is not None and signal.getsignal(signum) is not handler:\n                        pass",
   "tests": [
    "tests/unit/test_e2e_probe.py::test_two_sigterms_leave_the_record_safe",
    "tests/unit/test_e2e_probe.py::test_two_sigints_leave_the_record_safe",
@@ -137,5 +137,76 @@
    "tests/unit/test_co_final_product_269_round.py::test_attempt_entry_reads_the_fall_back_quietly"
   ],
   "why": "the fall-back reads run.json loudly again: a run.json that does not parse raises out of _attempt_entry whenever no entries were given (co-final-product-269-C1-5)"
+ },
+ {
+  "id": "co-final-product-315-recovery-pid-dropped",
+  "file": "next/tests/e2e/proofs/driver.py",
+  "old": "            if not self._session_started(attempt_dir):",
+  "new": "            if False:",
+  "tests": [
+   "tests/unit/test_co_final_product_269_round.py::test_recovery_takes_only_folders_whose_session_started"
+  ],
+  "why": "the pid gate of the recovery is gone: a folder that holds command.json alone is a turn that happened again, the feature opening row reads done, and the person's request is never typed (ORCH-1569)"
+ },
+ {
+  "id": "co-final-product-315-edit-write-guard-dropped",
+  "file": "next/tests/e2e/proofs/driver.py",
+  "old": "        except OSError as exc:",
+  "new": "        except StopIteration as exc:",
+  "tests": [
+   "tests/unit/test_co_final_product_269_round.py::test_edit_act_refuses_a_file_it_cannot_write"
+  ],
+  "why": "the editor act's write is no stop: a file that can be read and not written ends the driver by the interpreter's own PermissionError (ORCH-1570)"
+ },
+ {
+  "id": "co-final-product-315-handlers-restore-defaults",
+  "file": "next/tests/e2e/probe.py",
+  "old": "        before = {signum: signal.getsignal(signum)\n                  for signum in (signal.SIGTERM, signal.SIGINT)}",
+  "new": "        before = {signum: signal.SIG_DFL\n                  for signum in (signal.SIGTERM, signal.SIGINT)}",
+  "tests": [
+   "tests/unit/test_e2e_probe.py::test_an_interrupt_outside_the_try_puts_the_handlers_back"
+  ],
+  "why": "the defaults are restored instead of the caller's own handlers: a caller whose handlers are the defaults reads no difference, and one with handlers of its own loses them (ORCH-1606)"
+ },
+ {
+  "id": "co-final-product-315-handlers-unmasked",
+  "file": "next/tests/e2e/probe.py",
+  "old": "            held = (signal.pthread_sigmask(signal.SIG_BLOCK,\n                                           {signal.SIGTERM, signal.SIGINT})\n                    if hasattr(signal, \"pthread_sigmask\") else None)",
+  "new": "            held = None",
+  "tests": [
+   "tests/unit/test_e2e_probe.py::test_a_signal_between_the_restores_reaches_the_callers_handlers"
+  ],
+  "why": "the two restores run unmasked again: a signal landing between them to a caller handler that raises leaves the second restore half-done, with a caller handler held (ORCH-1606)"
+ },
+ {
+  "id": "co-final-product-315-finally-window-record-lost",
+  "file": "next/tests/e2e/probe.py",
+  "old": "                    interrupted = True",
+  "new": "                    pass",
+  "tests": [
+   "tests/unit/test_e2e_probe.py::test_an_interrupt_in_the_finallys_window_still_writes_the_record"
+  ],
+  "why": "an interrupt inside the wait's own finally is swallowed instead of marking the interrupted path: the record is left unwritten, and the caller is never told the interrupt happened (ORCH-1606)"
+ },
+ {
+  "id": "co-final-product-315-foreign-handler-taken-over",
+  "file": "next/tests/e2e/probe.py",
+  "old": "        if previous_term is not None:\n            signal.signal(signal.SIGTERM, _raise_interrupt)",
+  "new": "        signal.signal(signal.SIGTERM, _raise_interrupt)",
+  "tests": [
+   "tests/unit/test_e2e_probe.py::test_a_foreign_handler_is_never_taken_over",
+   "tests/unit/test_e2e_probe.py::test_an_interrupt_leaves_a_foreign_handler_standing"
+  ],
+  "why": "the None guard on the takeover is dropped: run_attempt replaces a handler not installed from Python (getsignal answers None), the restore of it refuses None and raises TypeError on the ordinary path, and on the interrupted path SIGTERM is left as the driver's own handler, dropping every later signal without a word (ORCH-1606 (5))"
+ },
+ {
+  "id": "co-final-product-315-recovered-turn-pid-dropped",
+  "file": "next/tests/e2e/proofs/driver.py",
+  "old": "            started = self._session_started(attempt_dir)",
+  "new": "            started = True",
+  "tests": [
+   "tests/unit/test_co_final_product_269_round.py::test_a_recovered_turn_of_a_session_never_started_stays_recovered"
+  ],
+  "why": "the first loop of the recovery asks no longer whether the session was started: a turn the record's own recovery made of an entry whose session was never started is named by its command, the feature opening row reads done, and the person's request is never typed (co-final-product-315-C1-1)"
  }
 ]

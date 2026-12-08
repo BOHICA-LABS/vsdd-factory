@@ -1376,7 +1376,16 @@ def test_two_sigterms_leave_the_record_safe(template, tmp_path, monkeypatch):
 
     monkeypatch.setattr(pb, "_session_result_from", second_signal_then_read)
 
-    term_before = signal.getsignal(signal.SIGTERM)
+    # ORCH-1606 (4): the handler the test compares to is INSTALLED here --
+    # one the run left standing would read the same when the restore broke,
+    # and a handler leaked by an earlier test would hide the break.
+    term_calls: list[int] = []
+
+    def term_recorder(signum, frame):
+        term_calls.append(signum)
+
+    term_prior = signal.getsignal(signal.SIGTERM)
+    signal.signal(signal.SIGTERM, term_recorder)
     timer = threading.Thread(target=interrupt)
     timer.start()
     raised = False
@@ -1393,10 +1402,14 @@ def test_two_sigterms_leave_the_record_safe(template, tmp_path, monkeypatch):
             if handle.poll() is None:
                 handle.kill()
                 handle.wait(timeout=30)
+        term_stood = signal.getsignal(signal.SIGTERM)
+        signal.signal(signal.SIGTERM, term_prior)
     assert raised, "the interrupt was never raised once the record was safe"
-    # ORCH-677: the caller's SIGTERM handler stands again once the record is
-    # safe -- the holding one is not left installed past the attempt.
-    assert signal.getsignal(signal.SIGTERM) == term_before
+    # ORCH-677: the caller's SIGTERM handler -- here the test's own
+    # recording one, installed above -- stands again once the record is
+    # safe: the holding one is not left installed past the attempt.
+    assert term_stood is term_recorder, term_stood
+    assert term_calls == [], term_calls  # both signals were held or answered
     assert ready.is_file(), "the fake session never reached its wait"
     record = json.loads((run.dir / "run.json").read_text())
     entry = record["attempts"][-1]
@@ -1529,7 +1542,11 @@ def test_an_interrupt_outside_the_try_puts_the_handlers_back(
     and its try (no session yet), or inside the wait's own finally (the
     session ended by itself), leaves it past the tail that restores the
     handlers; the caller's stand again all the same. The signal is raised
-    in this process, from a seam on the one call each window passes."""
+    in this process, from a seam on the one call each window passes.
+    ORCH-1606 (1): the callers here are the test's own recording handlers,
+    installed for both signals -- a restore of the DEFAULTS would read the
+    same while the caller's are the defaults -- asserted by identity on
+    every path, and a later signal reaches each of them."""
     import tests.e2e.probe as pb
     from tests.e2e.probe import run_attempt
 
@@ -1537,6 +1554,14 @@ def test_an_interrupt_outside_the_try_puts_the_handlers_back(
     run.plan.update({"result": BASE_RESULT, "record_id": "wf_window"})
     real_get, real_set = signal.getsignal, signal.signal
     fired: list[str] = []
+    term_calls: list[int] = []
+    int_calls: list[int] = []
+
+    def term_recorder(signum, frame):
+        term_calls.append(signum)
+
+    def int_recorder(signum, frame):
+        int_calls.append(signum)
 
     def armed() -> bool:
         return not fired and real_get(signal.SIGTERM) is pb._raise_interrupt
@@ -1555,20 +1580,275 @@ def test_an_interrupt_outside_the_try_puts_the_handlers_back(
         return real_set(signum, handler)
 
     int_prior = real_get(signal.SIGINT)
-    real_set(signal.SIGINT, signal.default_int_handler)
-    term_before = real_get(signal.SIGTERM)
+    term_prior = real_get(signal.SIGTERM)
+    real_set(signal.SIGINT, int_recorder)
+    real_set(signal.SIGTERM, term_recorder)
     monkeypatch.setattr(signal, "getsignal", get_seam)
     monkeypatch.setattr(signal, "signal", set_seam)
     try:
         with pytest.raises(KeyboardInterrupt):
             run_attempt(PROBE, run.dir, run.options())
+        # ORCH-1606 (1): identity FIRST -- a restore of the defaults is a
+        # red here, not a delivery to SIG_DFL -- and only then the later
+        # signal, which reaches the caller's handlers that stand now, each
+        # of them the test's own recorder.
+        restored_now = (real_get(signal.SIGINT), real_get(signal.SIGTERM))
+        assert restored_now == (int_recorder, term_recorder), restored_now
+        signal.raise_signal(signal.SIGTERM)
+        signal.raise_signal(signal.SIGINT)
+        assert term_calls == [signal.SIGTERM], term_calls
+        assert int_calls == [signal.SIGINT], int_calls
     finally:
         restored = (real_get(signal.SIGINT), real_get(signal.SIGTERM))
-        real_set(signal.SIGTERM, term_before)
+        real_set(signal.SIGTERM, term_prior)
         real_set(signal.SIGINT, int_prior)
     assert fired == [window], "the seam never fired: the installs moved"
-    assert restored == (signal.default_int_handler, term_before), restored
+    assert restored == (int_recorder, term_recorder), restored
     assert (run.dir / "attempt-1" / "pid").exists() == (window == "in-the-finally")
+
+
+class _Sentinel(Exception):
+    """The caller handler's own interruption, recognized by its type."""
+
+
+def test_a_signal_between_the_restores_reaches_the_callers_handlers(
+        monkeypatch):
+    """ORCH-1606 (2): the two restores of ``_handlers_back`` run with both
+    signals blocked -- a SIGTERM raised between them is delivered only once
+    both of the caller's handlers stand again, so a caller handler that
+    raises can no longer leave the second restore half-done (the base: the
+    raising handler fired inside the restore, and SIGINT stayed held)."""
+    import tests.e2e.probe as pb
+
+    real_get, real_set = signal.getsignal, signal.signal
+    restores: list[int] = []
+    int_calls: list[int] = []
+
+    def raising_term(signum, frame):
+        raise _Sentinel(str(signum))
+
+    def int_recorder(signum, frame):
+        int_calls.append(signum)
+
+    def set_seam(signum, handler):
+        # the seam on the decorator's own restore of SIGTERM: the caller's
+        # handler stands, and the window's signal is raised with it
+        if signum == signal.SIGTERM and handler is raising_term:
+            restores.append(signum)
+            real_set(signum, handler)
+            signal.raise_signal(signal.SIGTERM)
+            return handler
+        return real_set(signum, handler)
+
+    term_prior = real_set(signal.SIGTERM, raising_term)
+    int_prior = real_set(signal.SIGINT, int_recorder)
+    monkeypatch.setattr(signal, "signal", set_seam)
+
+    @pb._handlers_back
+    def victim():
+        # run_attempt's shape: both caller handlers taken over and held, as
+        # on the interrupted path, the restores reached through the
+        # decorator's finally
+        real_set(signal.SIGTERM, pb._hold_interrupt)
+        real_set(signal.SIGINT, pb._hold_interrupt)
+
+    stood: tuple = ()
+    sent: _Sentinel | None = None
+    try:
+        try:
+            victim()
+        except _Sentinel as sentinel:
+            sent = sentinel
+        finally:
+            stood = (real_get(signal.SIGINT), real_get(signal.SIGTERM))
+    finally:
+        real_set(signal.SIGTERM, term_prior)
+        real_set(signal.SIGINT, int_prior)
+    assert sent is not None, "the window's signal was never delivered"
+    # the delivery came after the restore of the caller's SIGTERM handler
+    assert restores == [signal.SIGTERM], restores
+    # and the second restore was not left half-done: both of the caller's
+    # handlers stand, by identity
+    assert stood == (int_recorder, raising_term), stood
+    assert int_calls == [], int_calls  # the recorder only stood, was not run
+
+
+def test_an_interrupt_in_the_finallys_window_still_writes_the_record(
+        template, tmp_path, monkeypatch):
+    """ORCH-1606 (3): the interrupt lands inside the wait's own finally (the
+    window's seam); the session had already ended and been reaped. Measured
+    on both marks: the record can still be written in that window -- so it
+    is: result.json and the attempt's run.json entry stand, the interrupt is
+    raised after them, and the caller's handlers stand again."""
+    import tests.e2e.probe as pb
+    from tests.e2e.probe import run_attempt
+
+    run = Run(tmp_path, template)
+    run.plan.update({"result": BASE_RESULT, "record_id": "wf_window_record"})
+    real_get, real_set = signal.getsignal, signal.signal
+    fired: list[str] = []
+
+    def set_seam(signum, handler):
+        if (signum == signal.SIGTERM and not fired
+                and handler not in (pb._raise_interrupt, pb._hold_interrupt)):
+            fired.append("in-the-finally")
+            signal.raise_signal(signal.SIGTERM)
+        return real_set(signum, handler)
+
+    int_prior = real_get(signal.SIGINT)
+    term_prior = real_get(signal.SIGTERM)
+    real_set(signal.SIGINT, signal.default_int_handler)
+    monkeypatch.setattr(signal, "signal", set_seam)
+    raised = False
+    stood: tuple = ()
+    try:
+        run_attempt(PROBE, run.dir, run.options())
+    except KeyboardInterrupt:
+        raised = True
+    finally:
+        stood = (real_get(signal.SIGINT), real_get(signal.SIGTERM))
+        real_set(signal.SIGTERM, term_prior)
+        real_set(signal.SIGINT, int_prior)
+    assert fired == ["in-the-finally"], "the seam never fired: the restores moved"
+    assert raised, "the interrupt was never raised once the record was safe"
+    # the record of the attempt that had ended stands
+    assert (run.dir / "attempt-1" / "result.json").is_file()
+    record = json.loads((run.dir / "run.json").read_text())
+    entry = record["attempts"][-1]
+    assert entry["killed"] is False  # the session ended by itself
+    assert entry["exit_code"] == 0
+    # and the caller's handlers stand again
+    assert stood == (signal.default_int_handler, term_prior), stood
+
+
+def test_a_foreign_handler_is_never_taken_over(template, tmp_path, monkeypatch):
+    """ORCH-1606 (5): a handler ``signal.getsignal`` answers ``None`` for --
+    one not installed from Python, the way an embedded interpreter's C
+    handler reads -- is never taken over. On an ordinary run run_attempt
+    returns its Attempt with no TypeError, and ``signal.signal`` is never
+    called for SIGTERM at all: nothing of Python's stands where the
+    foreign handler was."""
+    import tests.e2e.probe as pb
+    from tests.e2e.probe import run_attempt
+
+    run = Run(tmp_path, template)
+    run.plan.update({"result": BASE_RESULT, "record_id": "wf_foreign"})
+    real_get, real_set = signal.getsignal, signal.signal
+    term_calls: list = []
+
+    def get_seam(signum):
+        # a handler not installed from Python: getsignal answers None
+        if signum == signal.SIGTERM:
+            return None
+        return real_get(signum)
+
+    def set_seam(signum, handler):
+        if signum == signal.SIGTERM:
+            term_calls.append(handler)
+        return real_set(signum, handler)
+
+    monkeypatch.setattr(signal, "getsignal", get_seam)
+    monkeypatch.setattr(signal, "signal", set_seam)
+    attempt = run_attempt(PROBE, run.dir, run.options())
+    # the run is ordinary: the attempt stands, killed by nothing
+    assert isinstance(attempt, pb.Attempt)
+    assert attempt.n == 1 and attempt.killed is False
+    record = json.loads((run.dir / "run.json").read_text())
+    entry = record["attempts"][-1]
+    assert entry["killed"] is False and entry["exit_code"] == 0
+    # and signal.signal was never called for SIGTERM: the foreign handler
+    # stands where its installer left it (no TypeError, no takeover)
+    assert term_calls == [], term_calls
+
+
+def test_an_interrupt_leaves_a_foreign_handler_standing(
+        template, tmp_path, monkeypatch):
+    """ORCH-1606 (5): on an interrupted run -- a SIGINT through the wait
+    loop -- the handler ``signal.getsignal`` answers ``None`` for is left
+    untouched as well: the interrupt is raised once the record is safe,
+    and ``signal.signal`` is never called for SIGTERM, so no holding
+    handler of the driver's stands where the foreign handler was."""
+    import tests.e2e.probe as pb
+    from tests.e2e.probe import run_attempt
+
+    run = Run(tmp_path, template)
+    ready = tmp_path / "fake-ready-foreign"
+    run.plan.update(
+        {
+            "result": BASE_RESULT,
+            "sleep": "600",
+            "record_id": "wf_foreign_killed",
+            "ready_file": str(ready),
+        }
+    )
+
+    made: list[subprocess.Popen] = []
+
+    class WatchedPopen(subprocess.Popen):
+        """The wait loop made observable, the handle kept (C1-3)."""
+
+        def __init__(self, *args, **kwargs):
+            super().__init__(*args, **kwargs)
+            made.append(self)
+
+    monkeypatch.setattr(subprocess, "Popen", WatchedPopen)
+    real_get, real_set = signal.getsignal, signal.signal
+    term_calls: list = []
+
+    def get_seam(signum):
+        # a handler not installed from Python: getsignal answers None
+        if signum == signal.SIGTERM:
+            return None
+        return real_get(signum)
+
+    def set_seam(signum, handler):
+        if signum == signal.SIGTERM:
+            term_calls.append(handler)
+        return real_set(signum, handler)
+
+    def interrupt() -> None:
+        # the fake's ready file stands only once the session had started,
+        # so the SIGINT lands inside the wait loop
+        deadline = time.monotonic() + 60.0
+        while not ready.is_file():
+            if time.monotonic() >= deadline:
+                return
+            time.sleep(0.05)
+        signal.raise_signal(signal.SIGINT)
+
+    # the test's own SIGINT handler: in a background suite SIGINT may read
+    # as ignored, and an ignored SIGINT is not taken over (the SIG_IGN rule)
+    int_prior = real_get(signal.SIGINT)
+    term_prior = real_get(signal.SIGTERM)
+    real_set(signal.SIGINT, signal.default_int_handler)
+    real_set(signal.SIGTERM, term_prior)
+    monkeypatch.setattr(signal, "getsignal", get_seam)
+    monkeypatch.setattr(signal, "signal", set_seam)
+    timer = threading.Thread(target=interrupt)
+    timer.start()
+    raised = False
+    try:
+        run_attempt(PROBE, run.dir, run.options())
+    except KeyboardInterrupt:
+        raised = True
+    finally:
+        timer.join()
+        for handle in made:
+            if handle.poll() is None:
+                handle.kill()
+                handle.wait(timeout=30)
+        real_set(signal.SIGTERM, term_prior)
+        real_set(signal.SIGINT, int_prior)
+    assert raised, "the interrupt was never raised once the record was safe"
+    record = json.loads((run.dir / "run.json").read_text())
+    entry = record["attempts"][-1]
+    assert entry["killed"] is True
+    assert (run.dir / "attempt-1" / "result.json").is_file()
+    assert ready.is_file(), "the fake session never reached its wait"
+    # signal.signal was never called for SIGTERM: the foreign handler was
+    # never taken over, and no holding handler stands in its place
+    assert term_calls == [], term_calls
+    assert "pytest" not in "".join(str(handler) for handler in term_calls)
 
 
 def test_refuses_to_start(template, tmp_path):
