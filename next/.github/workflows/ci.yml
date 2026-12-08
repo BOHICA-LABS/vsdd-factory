@@ -64,10 +64,12 @@ jobs:
           # run 47873764429 took 71.4 minutes of the 75, about twice every
           # other part on both systems, every test_fi*.py — every
           # test_fix_*.py — in its words; the cut stands at the letter behind
-          # test_f, unit-2 keeping the test_e names and the test_f names whose
-          # next character is not i, the new part unit-6 taking test_fi*.py,
-          # so a name with a character behind test_f falls in exactly one
-          # part. On the worker the two halves ran
+          # test_f, unit-2 keeping the test_e names and the test_f names with
+          # a character other than i behind test_f, the new part unit-6
+          # taking test_fi*.py, so a name with a character behind test_f falls
+          # in exactly one part. The exception, said by name:
+          # tests/unit/test_f.py, and tests/unit/test_.py before it, fall in
+          # no part until a word is added. On the worker the two halves ran
           # 1,294 and 1,339 seconds of the part's measured time, 49.1 and
           # 50.9 per cent: the hosted 71.4 projects to about 35 and 36
           # minutes a new macOS leg, until a hosted run measures them.

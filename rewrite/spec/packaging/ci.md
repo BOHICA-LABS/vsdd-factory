@@ -28,7 +28,10 @@ directory of `testpaths` but the lint suite, and the conformance and cross tests
 testpaths directories or patterns of file names in one, never a plain file name: a new `test_*.py` under a
 directory a part runs falls in exactly one part by its name, with no edit of the workflow, while a new directory
 of `testpaths` is run by no leg until a part gains a word, and the workflow's lint says so
-(`tests/lint/test_ci_legs_split.py` holds the split). The step sets `failglob`, so a pattern that matches nothing
+(`tests/lint/test_ci_legs_split.py` holds the split). The exception: `tests/unit/test_f.py`, said by name with
+its reason in `tests/unit/test_fix_hosted_17.py` (LEFT_IN_NO_PART), and `tests/unit/test_.py` before it, fall in
+no part until a word is added; L1 turns red the day either file appears.
+The step sets `failglob`, so a pattern that matches nothing
 fails its leg, and `LC_ALL=C`, so a character range has the same members on every runner. A step before the
 pytest line fails the leg unless the launcher's own flags select the leg's Python. The newest stable CPython is
 written in the matrix and moved by hand; macOS runs the floor Python only, by the matrix's one exclude row.
@@ -41,10 +44,11 @@ seconds and its `unit-3` part (j to z) 2,202 and 2,197 seconds, of the limit of 
 `hooks` stayed at 1,232 to 1,370; the cut's halves were measured on the worker, every letter's files as one
 pytest process side by side under a load of 120 to 160, so only the proportions are used: e to f 53 per cent of
 the e to i time and g to i 47, j to r 51 per cent of the j to z time and s to z 49. At the hosted seconds of the
-slower run the four new macOS legs come to about 1,160 seconds (e to f), 1,045 (g to i), 1,120 (j to r) and
-1,085 (s to z), with the first part and `hooks` at 21 to 23 minutes. No hosted run of the six-part shape has
-ended yet: those four seconds are projections from the worker's proportions, until the next hosted run's
-macOS legs measure them. The split of 2026-12-07 (ORCH-1256) answered the part's own leg of the
+slower run of that day the four new macOS legs were projected at about 1,160 seconds (e to f), 1,045 (g to i),
+1,120 (j to r) and 1,085 (s to z), with the first part and `hooks` at 21 to 23 minutes. No hosted run of the
+six-part shape had ended on 2026-12-04; check/10's run 47873764429 of 2026-12-07 measured its macOS legs at
+42.6 (`unit-1`), 71.4 (`unit-2`), 37.3 (`unit-3`), 33.8 (`unit-4`), 42.2 (`unit-5`) and 43.3 (`hooks`) minutes,
+the tree having grown since. The split of 2026-12-07 (ORCH-1256) answered the part's own leg of the
 check/10 run 47873764429: the hosted macOS leg of `unit-2` took 71.4 minutes of the 75, about twice
 every other part on that system (34 to 43), the part then holding every `test_fi*.py` — every
 `test_fix_*.py`, the fix rounds' files — of the tree. The cut stands at the letter behind `test_f`,

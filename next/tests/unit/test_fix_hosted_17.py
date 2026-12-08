@@ -38,15 +38,27 @@ from tests.tree import tree_path
 WORKFLOW_ROW = "next/.github/workflows/ci.yml"
 PYPROJECT_ROW = "next/pyproject.toml"
 
-#: The words of the split of 2026-12-07, part by part.
-WORDS_KEEPING_E_AND_F_BEFORE_FI = ["tests/unit/test_e*.py", "tests/unit/test_f[!i]*.py"]
+#: The words of the split of 2026-12-07, part by part, each word named for
+#: what it matches and nothing else (no ordinal, no before, no after).
+WORDS_OF_TEST_E_AND_TEST_F_NOT_I = ["tests/unit/test_e*.py", "tests/unit/test_f[!i]*.py"]
 WORDS_OF_TEST_FI = ["tests/unit/test_fi*.py"]
 
-#: The family of names at the two edges of the cut: the second character of
-#: the name behind ``test_f`` decides the part. A name of the family left out
-#: of every part fails the first loop of the edge test below; a name taken by
-#: two parts fails it as a twice-covered name.
-EDGE_BEFORE_TEST_FI = (
+#: The one name of the tree the cut leaves in no part, said by name with its
+#: reason, as the ruling of the split asks ((f)(1)): no character stands
+#: behind ``test_f`` in ``test_f.py``, so ``test_f[!i]*.py`` does not take it
+#: (the ``[!i]`` takes the ``.``) and ``test_fi*.py`` does not either. A word
+#: added for this name alone is the plain file name or a pattern that matches
+#: nothing today, which L2 refuses; a widened word of unit-2 such as
+#: ``test_f[!i]*py`` takes it, which the ruling of 2026-12-07 does not take;
+#: L1 turns red the day such a file appears.
+LEFT_IN_NO_PART = ("tests/unit/test_f.py",)
+
+#: The family of names at the two edges of the cut: whether the character
+#: directly behind ``test_f`` is ``i`` decides the part (``test_fi*.py`` or
+#: ``test_f[!i]*.py``). A name of the family left out of every part fails the
+#: family loop of the edge test below; a name taken by two parts fails it as
+#: a twice-covered name.
+EDGE_OF_TEST_F_NOT_I = (
     "tests/unit/test_fa.py",
     "tests/unit/test_fh.py",
     "tests/unit/test_fj.py",
@@ -107,7 +119,7 @@ def test_unit_2_is_split_at_the_letter_behind_test_f() -> None:
     """The words of the split of 2026-12-07 stand in the table of parts: one
     part keeps ``test_e*`` beside ``test_f[!i]*``, one takes ``test_fi*``."""
     parts = _parts()
-    _part_with_words(parts, WORDS_KEEPING_E_AND_F_BEFORE_FI)
+    _part_with_words(parts, WORDS_OF_TEST_E_AND_TEST_F_NOT_I)
     _part_with_words(parts, WORDS_OF_TEST_FI)
 
 
@@ -125,16 +137,29 @@ def test_every_test_file_is_in_exactly_one_part() -> None:
 def test_the_edge_family_of_the_cut_falls_in_one_part_each() -> None:
     """The family at the two edges of the cut, named name by name: every one
     falls in exactly one part, the ``test_fi`` names and what stands behind
-    ``fi`` in the part of ``test_fi*``, the other second characters in the
-    part of ``test_f[!i]*``; no name of the family is left in no part."""
+    ``fi`` in the part of ``test_fi*``, the names with a character other than
+    ``i`` behind ``test_f`` in the part of ``test_f[!i]*.py``; no name of the
+    family is left in no part. The one name of the tree that is left in no
+    part stands in LEFT_IN_NO_PART, said by name with its reason, and stays
+    in no part; its loop heads the test, so a break that gives the name to a
+    part fails there and not beside."""
     parts = _parts()
-    rest = _part_with_words(parts, WORDS_KEEPING_E_AND_F_BEFORE_FI)
+    for relpath in LEFT_IN_NO_PART:
+        hit = _hits(relpath, parts)
+        assert _hits(relpath, parts) == [], \
+            (f"{relpath} is to stay in no part (LEFT_IN_NO_PART), and {hit} takes it: "
+             "no character stands behind test_f, so test_f[!i]*.py does not take it "
+             "(the [!i] takes the '.') and test_fi*.py does not either; a word added "
+             "for this name alone is the plain file name or a pattern that matches "
+             "nothing today, which L2 refuses; a widened word of unit-2 such as "
+             "test_f[!i]*py takes it, which the ruling of 2026-12-07 does not take")
+    rest = _part_with_words(parts, WORDS_OF_TEST_E_AND_TEST_F_NOT_I)
     fi = _part_with_words(parts, WORDS_OF_TEST_FI)
-    for relpath in EDGE_BEFORE_TEST_FI + EDGE_OF_TEST_FI:
+    for relpath in EDGE_OF_TEST_F_NOT_I + EDGE_OF_TEST_FI:
         hit = _hits(relpath, parts)
         assert len(hit) == 1, \
             f"{relpath} falls in {hit or 'no'} part: the cut leaves no name of the family out"
-    for relpath in EDGE_BEFORE_TEST_FI:
+    for relpath in EDGE_OF_TEST_F_NOT_I:
         assert _hits(relpath, parts) == [rest], f"{relpath} belongs with test_f[!i]*"
     for relpath in EDGE_OF_TEST_FI:
         assert _hits(relpath, parts) == [fi], f"{relpath} belongs with test_fi*"

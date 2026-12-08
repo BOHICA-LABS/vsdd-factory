@@ -32,5 +32,25 @@
       "tests/lint/test_ci_legs_split.py::test_L4_the_ruled_matrix"
     ],
     "why": "the exclude row moved to the floor: macOS leaves the floor Python for the newest, and the round's leg test reads which pair the row takes away"
+  },
+  {
+    "id": "fix-hosted-17-b04",
+    "file": "next/.github/workflows/ci.yml",
+    "old": "            tests: \"tests/unit/test_e*.py tests/unit/test_f[!i]*.py\"",
+    "new": "            tests: \"tests/unit/test_e*.py tests/unit/test_f[!i]*py\"",
+    "tests": [
+      "tests/unit/test_fix_hosted_17.py::test_the_edge_family_of_the_cut_falls_in_one_part_each"
+    ],
+    "why": "the alternative word takes test_f.py into unit-2: the name the test says stands in no part (LEFT_IN_NO_PART) is then covered, and its assertion there turns red"
+  },
+  {
+    "id": "fix-hosted-17-b05",
+    "file": "next/.github/workflows/ci.yml",
+    "old": "            tests: \"tests/hooks tests/conformance tests/cross\"",
+    "new": "            tests: \"tests/hooks tests/conformance tests/cross tests/unit/test_f.p[y]\"",
+    "tests": [
+      "tests/unit/test_fix_hosted_17.py::test_the_edge_family_of_the_cut_falls_in_one_part_each"
+    ],
+    "why": "a word of another part takes the name left in no part: with tests/unit/test_f.p[y] in the hooks words the file falls in the hooks part too, and the test's first assertion, the LEFT_IN_NO_PART loop, turns red"
   }
 ]

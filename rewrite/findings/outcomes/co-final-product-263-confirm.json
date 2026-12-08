@@ -1,0 +1,8 @@
+[
+  {
+    "id": "fix-hosted-17-C2-3",
+    "outcome": "not-fixed",
+    "what_was_done": "Parts (1) and (2) as the finding names them are made: WORDS_KEEPING_E_AND_F_BEFORE_FI and EDGE_BEFORE_TEST_FI are gone from next/ and rewrite/spec (grep: nothing), renamed WORDS_OF_TEST_E_AND_TEST_F_NOT_I and EDGE_OF_TEST_F_NOT_I with every use; the sealed rewrite/findings/outcomes/fix-hosted-17.json is untouched and the corrected phrase stands in this round's outcome words, as the rider rules. Still wrong: the change of approach the fix was given ('a description of the cut names its words (test_f[!i]*.py, test_fi*.py) and uses no ordinal, before or after') is not applied in the same file, and this round's outcome says it is ('The cut's descriptions in the file name the words ... and no ordinal'). Two descriptions of the cut still go by an ordinal: next/tests/unit/test_fix_hosted_17.py line 54-55, the comment directly above the renamed EDGE_OF_TEST_F_NOT_I, 'the second character of the name behind ``test_f`` decides the part' (the character that decides is the one directly behind test_f: in test_fa.py it is 'a', and the second character behind test_f is '.'); and line 137, the docstring of test_the_edge_family_of_the_cut_falls_in_one_part_each, which this round's fix extended, 'the other second characters in the part of ``test_f[!i]*``'. Measured: /usr/bin/grep -n 'second character' next/tests/unit/test_fix_hosted_17.py gives lines 54 and 137.",
+    "where": "next/tests/unit/test_fix_hosted_17.py"
+  }
+]
