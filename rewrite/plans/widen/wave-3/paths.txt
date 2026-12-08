@@ -7909,3 +7909,16 @@ co-final-product-267  hunk next/tests/unit/test_release_files.py
 # the row's old and new were brought level (id, why and tests stand); without it the rows lint is red (ORCH-554). co-final-product-219,
 # stacked at 19:08, changed the same row's why alone: the two changes merge with no conflict (read by 219's report in both orders).
 co-final-product-242  hunk next/tests/unit/co_final_product_197_breaks.json
+
+# The report of co-final-product-209 (19:11 on 2026-12-07): FIVE path lines owed. Three for what the round's second pass changed on the
+# round's behalf (co-final-product-209-C1-1 and the page's clause the first confirmer asked for): the landed test file of round 63 (two
+# tests brought level with ruling (3a); co-final-product-63 owns the file and is stacked: the unit's base), the landed table of
+# survey-build (the row orch-173-reference-unjudged anchored again; ROUND co-final-product-195, AT WORK, holds a hunk line on the same
+# table and appends two rows at its end: a three-way merge of the two changes has no conflict, tried by the report), and the page
+# rewrite/spec/topics/verdicts.md (nobody holds it). Two for the report's tests-only repair (two landed tests whose stand-in contexts
+# carried no root; nobody holds either file: holders_of.py at 19:05).
+co-final-product-209 hunk next/tests/unit/test_co_final_product_63_round.py
+co-final-product-209 hunk next/tests/unit/survey_build_breaks.json
+co-final-product-209 hunk rewrite/spec/topics/verdicts.md
+co-final-product-209 hunk next/tests/unit/test_survey_build_frames.py
+co-final-product-209 hunk next/tests/unit/test_hub_run_repos.py
