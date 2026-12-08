@@ -120,8 +120,20 @@ def close_detail(ctx) -> dict:
             # ORCH-358: nothing the file holds is unset — said, not silent.
             detail["toolchain"] = ["the toolchain file sets nothing that is unset"]
         else:
+            # ORCH-1369: the packet's lines print through the one helper
+            # the ingest row prints through — the scrub of D33-21 and the
+            # noted cut of ORCH-836 are said once, not twice. A line
+            # within the cap that holds no machine path is byte for byte
+            # this frame's own form. The cap is the packet's own less the
+            # bullet's two bytes: the packet puts ``- `` before the line
+            # and clips the line it printed (ORCH-1369's cap edge).
+            from ..packets import _LINE_BYTES
+            from ..store import root_of
+            from .row_ingest_packet import _planned_row_line
+
+            room = _LINE_BYTES - len("- ")
             detail["toolchain"] = [
-                _planned_line(row) for row in rows
+                _planned_row_line(row, root_of(ctx.root), room) for row in rows
             ] if rows else []
     except StoreError as exc:
         ctx.errors.append(f"the toolchain plan could not be read: {exc}")
@@ -143,9 +155,10 @@ def _planned_line(row: dict) -> str:
     A member's row names its member (`[[repo]] api: [paths] tests =
     ['t/**']`, fix-toolchain-source-catch-all-C1-3): two planned lines can
     carry one key, the top level's and the member's, and the person who
-    approves by this form — the ingest frame's
-    :func:`surveys.row_ingest_packet.recovered_toolchain` imports it — reads
-    which is whose. A top-level row's line is unchanged."""
+    approves by this form — both frames' packet lines print through
+    :func:`surveys.row_ingest_packet._planned_row_line`, which builds on it
+    (ORCH-1369) — reads which is whose. A top-level row's line is
+    unchanged."""
     line = f"[{row.get('table', '')}] {row.get('key', '')} = {row.get('value', '')}"
     member = str(row.get("repo", "") or "")
     if member:

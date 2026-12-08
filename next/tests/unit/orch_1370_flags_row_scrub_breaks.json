@@ -1,0 +1,13 @@
+[
+  {
+    "id": "orch-1370-flags-row-unscrubbed",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_flags_life.py",
+    "old": "    return [_scrub(line, project)\n            for line in lifecycle.packet_spec(root, cycle, detail)]",
+    "new": "    return [line for line in lifecycle.packet_spec(root, cycle, detail)]",
+    "tests": [
+      "tests/unit/test_orch_1370_flags_row_scrub.py::test_the_flags_row_of_an_unreadable_toolchain_file_holds_no_machine_path"
+    ],
+    "runner": "pytest",
+    "why": "ORCH-1370: the flags row's lines go through the packet's scrub with the project's root, as the rows of row_ingest_packet.py scrub theirs (D33-21); with the scrub out, the system's cannot-be-read error text carries the toolchain file's absolute path into the tracked packet, which the mode-0 world of the report red-flags."
+  }
+]

@@ -2,7 +2,7 @@
   {
     "id": "ftsc-sanitizer-out-of-the-paths-line",
     "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_ingest_packet.py",
-    "old": "    budget = _LINE_BYTES - len(\" …\".encode(\"utf-8\")) - len(tail.encode(\"utf-8\"))",
+    "old": "    budget = cap - len(\" …\".encode(\"utf-8\")) - len(tail.encode(\"utf-8\"))",
     "new": "    budget = _LINE_BYTES * 4",
     "tests": [
       "tests/unit/test_fix_toolchain_source_catch_all.py::test_the_ingest_paths_line_is_clipped_and_scrubbed"
@@ -13,7 +13,7 @@
   {
     "id": "ftsc-ingest-paths-block-out",
     "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_ingest_packet.py",
-    "old": "    lines += [\n        f\"- {_planned_row_line(row, project)}\"\n        for row in (planned.get(\"lines\") or [])\n        if row.get(\"repo\") or row.get(\"table\") == \"paths\"\n    ]\n    return lines",
+    "old": "    room = _LINE_BYTES - len(\"- \")\n    lines += [\n        f\"- {_planned_row_line(row, project, room)}\"\n        for row in (planned.get(\"lines\") or [])\n        if row.get(\"repo\") or row.get(\"table\") == \"paths\"\n    ]\n    return lines",
     "new": "    return lines",
     "tests": [
       "tests/unit/test_fix_toolchain_source_catch_all.py::test_the_ingest_packet_prints_the_planned_paths_lines",

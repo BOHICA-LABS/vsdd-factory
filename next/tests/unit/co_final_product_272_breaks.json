@@ -1,0 +1,61 @@
+[
+  {
+    "id": "co-final-product-272-spec-frame-planned-line-unscrubbed",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/spec.py",
+    "old": "                _planned_row_line(row, root_of(ctx.root), room) for row in rows",
+    "new": "                _planned_line(row) for row in rows",
+    "tests": [
+      "tests/unit/test_co_final_product_65_round.py::test_the_spec_close_prints_the_planned_line_scrubbed",
+      "tests/unit/test_co_final_product_65_round.py::test_the_spec_close_keeps_the_note_past_the_cap",
+      "tests/unit/test_co_final_product_65_round.py::test_the_spec_close_at_a_hub_prints_the_members_line_root_relative"
+    ],
+    "runner": "pytest",
+    "why": "ORCH-1369: the spec frame's close prints each planned line through the one helper the ingest row prints through — the scrub of D33-21 and the noted cut of ORCH-836 said once; with the raw frame line back, a glob holding the project's own path after a character rides into the tracked packet, a hub member's line carries the hub's absolute path, and a noted line past the cap is cut by the fit at 1,200 characters with the note lost, which the real-close worlds s3, s2m and s8m red-flag."
+  },
+  {
+    "id": "co-final-product-272-the-noted-lines-tail-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_ingest_packet.py",
+    "old": "    tail = f\" ({_scrub(note, project)})\"",
+    "new": "    tail = \"\"",
+    "tests": [
+      "tests/unit/test_co_final_product_65_round.py::test_the_spec_close_prints_the_planned_line_scrubbed",
+      "tests/unit/test_co_final_product_65_round.py::test_the_spec_close_keeps_the_note_past_the_cap",
+      "tests/unit/test_co_final_product_65_round.py::test_the_spec_close_at_a_hub_prints_the_members_line_root_relative"
+    ],
+    "runner": "pytest",
+    "why": "ORCH-1369: the plan's note is the point of the line (ORCH-440) — the person who approves reads that the planned [commands] replace the catch-all init wrote; with the noted line's tail emptied, the note is gone wherever the line stands within the cap, which the real-close worlds red-flag on every noted line they read back."
+  },
+  {
+    "id": "co-final-product-272-the-spec-callers-room-back-to-the-default",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/spec.py",
+    "old": "            room = _LINE_BYTES - len(\"- \")\n            detail[\"toolchain\"] = [\n                _planned_row_line(row, root_of(ctx.root), room) for row in rows",
+    "new": "            detail[\"toolchain\"] = [\n                _planned_row_line(row, root_of(ctx.root)) for row in rows",
+    "tests": [
+      "tests/unit/test_co_final_product_272_round.py::test_every_noted_line_along_the_caps_edge_keeps_its_note"
+    ],
+    "runner": "pytest",
+    "why": "ORCH-1369's cap edge (co-final-product-272-2): the helper's cap is measured on the line as the packet prints it — the packet's builder puts ``- `` before the line and clips the line it printed at 1,200 characters — so the close's call leaves the bullet's room; with the caller's room back to the default, a noted line of 1,199 or 1,200 own-form bytes prints whole from the helper and the fit cuts the note's tail, which the cap's edge test red-flags."
+  },
+  {
+    "id": "co-final-product-272-the-ingest-callers-room-back-to-the-default",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_ingest_packet.py",
+    "old": "    room = _LINE_BYTES - len(\"- \")\n    lines += [\n        f\"- {_planned_row_line(row, project, room)}\"",
+    "new": "    lines += [\n        f\"- {_planned_row_line(row, project)}\"",
+    "tests": [
+      "tests/unit/test_co_final_product_272_round.py::test_every_noted_line_along_the_caps_edge_keeps_its_note"
+    ],
+    "runner": "pytest",
+    "why": "ORCH-1369's cap edge (co-final-product-272-2): the ingest row prints the ``- `` bullet itself, so its call leaves the bullet's room in the helper's cap; with the caller's room back to the default, a noted line of 1,199 or 1,200 own-form bytes reaches the packet two characters past the fit's cap and loses the note to the cut, which the cap's edge test red-flags."
+  },
+  {
+    "id": "co-final-product-272-repair-the-edges-world-back-to-one-long-stem",
+    "file": "next/tests/unit/test_co_final_product_272_round.py",
+    "old": "    count = -(-deficit // (_STEM_MAX + 7))",
+    "new": "    count = 1 if deficit <= 802 else 2",
+    "tests": [
+      "tests/unit/test_co_final_product_272_round.py::test_the_edges_world_asks_the_file_system_for_no_name_it_cannot_hold"
+    ],
+    "runner": "pytest",
+    "why": "co-final-product-272-X1 (the report's tests-only repair): the cap's edge is walked with globs whose stems a file system can name; with the world back to one or two stems of up to 795 characters the plan's class check asks the file system for a name longer than a file name may be, which under Python 3.11 and 3.12 raises and prints the file's refusal in place of the planned line, so the edge test never reaches the edge there; the world's own guard red-flags a stem over 200 bytes under every interpreter."
+  }
+]

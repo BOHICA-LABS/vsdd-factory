@@ -32,9 +32,19 @@ def _removals(ctx) -> None:
 
 
 def _spec(root, cycle, detail) -> list[str]:
+    """The row's lines through the packet's scrub with the project's root,
+    as the rows of ``row_ingest_packet.py`` scrub theirs (ORCH-1370,
+    D33-21): the lifecycle's cannot-be-read sentences carry the toolchain
+    file's absolute path in the system's own error text, which no tracked
+    packet holds. A line that holds no machine path stands byte for byte
+    as the lifecycle module wrote it."""
+    from ..packets import _scrub
+    from ..store import root_of
     from ...flags import lifecycle
 
-    return lifecycle.packet_spec(root, cycle, detail)
+    project = root_of(root)
+    return [_scrub(line, project)
+            for line in lifecycle.packet_spec(root, cycle, detail)]
 
 
 def _plan(root, cycle, detail) -> list[str]:

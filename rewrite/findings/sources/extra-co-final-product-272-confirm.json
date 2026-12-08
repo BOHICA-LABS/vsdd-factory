@@ -1,0 +1,32 @@
+[
+  {
+    "id": "co-final-product-272-C1-1",
+    "origin": "co-final-product-272, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_ingest_packet.py::_planned_row_line; next/plugins/vsdd-factory/py/vsdd/state/surveys/spec.py::_planned_line (the note branch); the landed row ftsc-note-out-of-the-frames-line of next/tests/unit/fix_toolchain_source_catch_all_breaks.json",
+    "problem": "CAUSED BY THE FIX OF ORCH-1369: a landed guard row is no longer held, and the account does not say so. Now that spec.close_detail prints through _planned_row_line, no caller reaches the note branch of spec._planned_line (`note = str(row.get(\"note\", \"\") or \"\")` / `return f\"{line} ({note})\" if note else line`). The helper calls it only with a row that has no note, or with dict(row, note=\"\"), and builds the note's tail itself. So the branch is dead code, and its docstring (the plan's own note appended) is true for no caller. The row ftsc-note-out-of-the-frames-line of fix_toolchain_source_catch_all_breaks.json breaks exactly that branch. That table is not on this round's lines. The row is HELD on the base 7c3b2e05 (1 failed, 1 passed) and NOT HELD on the mark 24d75494 (2 passed). Measured with rewrite/tools/run_breaks.py over the whole table on the worktree (19 breaks, 18 held, not_held 1) and by hand in git-archive exports of both commits. Off the path of ordinary use: the lines the packets print are right; it is a guard of an earlier pass that the fix made empty.",
+    "proposed_resolution": "Build the helper's within-cap noted line in the frame's own form, through _planned_line itself. In row_ingest_packet._planned_row_line, use whole = _scrub(_planned_line(row), project) for the within-cap test and the return. The body for the cut stays _planned_line(dict(row, note=\"\")). The note branch is then live again in both frames, and the landed row is held without its table being touched. Check: run_breaks.py over next/tests/unit/fix_toolchain_source_catch_all_breaks.json holds 19 of 19, and test_co_final_product_65_round.py::test_every_planned_row_line_keeps_the_packet_rules stands (its within-cap equality is unchanged). Re-anchor any row of co_final_product_65_breaks.json whose old text moves. I tried this in a scratch export of the mark, together with ORCH-1369's room change: the row is HELD (2 failed) and the round's set passes. If the branch is to be removed instead, the row is retired on the orchestrating session's word, because its table is not on this round's lines.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-272-C1-P1",
+    "origin": "co-final-product-272, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/packet_sections_breaks.json, row ps-refused-branch-must-be-dead (next/plugins/vsdd-factory/py/vsdd/state/surveys/row_ingest_packet.py::recovered_toolchain, the branch `if state == \"refused\" and answer.get(\"error\"):`)",
+    "problem": "PRE-EXISTING, NOT CAUSED BY co-final-product-272: a landed row of breaks is not held on the base. With the refused branch of the recovered commands made false, tests/unit/test_packet_sections_units.py::test_the_ingest_packet_names_the_refused_toolchain still passes. It passes on the base 7c3b2e05 and on the mark 24d75494 alike (measured by hand in git-archive exports of both; run_breaks.py over the whole table on the worktree: 72 breaks, 70 held, not_held 2). The outcome fix-packet-sections-r2 recorded the row as held when it landed. My reading, not measured further: since the plan-refusal branch of ORCH-837 (co-final-product-65), a refused file falls through to planned_lines, which refuses with the same error and prints the same sentence, so the first branch is redundant.",
+    "proposed_resolution": "The owner of the packet sections measures which branch answers a refused toolchain file in recovered_toolchain. Either remove the redundant first branch and retire the row on the orchestrating session's word, or give the row a test that tells the two branches apart (a file the recovered reader refuses while the plan does not). Check: run_breaks.py over packet_sections_breaks.json shows the row held or retired.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-272-C1-P2",
+    "origin": "co-final-product-272, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/packet_sections_breaks.json, row ps-catch-all-self-replacement (next/plugins/vsdd-factory/py/vsdd/state/toolchain.py::_unset_lines, `elif key == \"source\" and held == [\"**\"] and list(value) != [\"**\"]:`)",
+    "problem": "PRE-EXISTING, NOT CAUSED BY co-final-product-272: a landed row of breaks is not held on the base. With the value check dropped (`elif key == \"source\" and held == [\"**\"]:`), tests/unit/test_packet_sections_units.py::test_the_catch_all_source_is_replaced_in_place still passes. It passes on the base 7c3b2e05 and on the mark 24d75494 alike (measured by hand in git-archive exports of both; run_breaks.py over the whole table on the worktree: not_held 2). The outcome fix-packet-sections-r4-2 recorded the row as held when it landed. I did not look for why: it is outside this round's field.",
+    "proposed_resolution": "The owner of toolchain.py measures whether a toolchain file whose own [paths].source is the catch-all still plans no replacement through some other check. If it does, re-point the row at that check or retire it on the orchestrating session's word. If it does not, the test's fourth case is made to fail on the break again. Check: run_breaks.py over packet_sections_breaks.json shows the row held or retired.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  }
+]

@@ -301,31 +301,40 @@ def _part_reports() -> dict:
     return {row.name: row.report for row in PARTS}
 
 
-def _planned_row_line(row: dict, project) -> str:
+def _planned_row_line(row: dict, project, room: int | None = None) -> str:
     """One planned row's packet line, in the spec frame's own form
-    (:func:`surveys.spec._planned_line`, a member's row naming its member,
-    fix-toolchain-source-catch-all-C1-3). The plan's note is the point of
-    the line (ORCH-440) — the person who approves the recovered baseline
-    reads that it replaces the catch-all (term (ii) of the answer) — so
-    where the noted line would pass the packet's line cap the note is kept
-    out of the cut: the body is clipped to the bytes the note's tail leaves,
-    and the note follows the cut, the ellipsis standing before it (ORCH-836).
-    The cut itself is :func:`packets._clip_bytes`'s one rule — the same
-    word-boundary clip the row's other lines take, never a second copy of
-    it (co-final-product-65-C1-2). A line within the cap is byte for byte
-    the frame's own form."""
+    (:func:`surveys.spec._planned_line` itself — the frame's own noted line,
+    note branch and all, co-final-product-272-C1-1; a member's row names its
+    member, fix-toolchain-source-catch-all-C1-3). The plan's note is the
+    point of the line (ORCH-440) — the person who approves the recovered
+    baseline reads that it replaces the catch-all (term (ii) of the
+    answer) — so where the noted line would pass the packet's line cap the
+    note is kept out of the cut: the body is clipped to the bytes the note's
+    tail leaves, and the note follows the cut, the ellipsis standing before
+    it (ORCH-836). The cut itself is :func:`packets._clip_bytes`'s one
+    rule — the same word-boundary clip the row's other lines take, never a
+    second copy of it (co-final-product-65-C1-2). A line within the cap is
+    byte for byte the frame's own form. Both frames print through this one
+    helper: the spec frame's close calls it for every planned line of its
+    packet, the scrub and the noted cut said once (ORCH-1369). The cap is
+    measured on the line as the packet prints it: the packet's builder puts
+    ``- `` before the line and clips the line it printed, so a caller that
+    prints the bullet passes ``room=_LINE_BYTES - len('- ')`` and the
+    helper's own cut never reaches a planned line (ORCH-1369's cap edge);
+    the default — no room — is the raw cap, the landed pin's measure."""
     from ..packets import _LINE_BYTES, _clip_bytes, _scrub
     from .spec import _planned_line
 
+    cap = _LINE_BYTES if room is None else room
     note = str(row.get("note", "") or "")
+    whole = _scrub(_planned_line(row), project)
     if not note:
-        return _clip_bytes(_scrub(_planned_line(row), project))
+        return _clip_bytes(whole, cap)
+    if len(whole.encode("utf-8")) <= cap:
+        return whole
     body = _scrub(_planned_line(dict(row, note="")), project)
     tail = f" ({_scrub(note, project)})"
-    whole = f"{body}{tail}"
-    if len(whole.encode("utf-8")) <= _LINE_BYTES:
-        return whole
-    budget = _LINE_BYTES - len(" …".encode("utf-8")) - len(tail.encode("utf-8"))
+    budget = cap - len(" …".encode("utf-8")) - len(tail.encode("utf-8"))
     return f"{_clip_bytes(body, budget)}{tail}"
 
 
@@ -346,7 +355,7 @@ def recovered_toolchain(root, cycle, detail) -> list:
     reader gives them."""
     if not isinstance(detail, dict) or not _closing_frame(root, cycle):
         return []
-    from ..packets import _clip_bytes, _scrub
+    from ..packets import _LINE_BYTES, _clip_bytes, _scrub
     from ..store import root_of
     from ..toolchain import recovered_commands, refused_at_application
 
@@ -385,8 +394,12 @@ def recovered_toolchain(root, cycle, detail) -> list:
         sentence = refused_at_application(
             'recovered toolchain', project, planned['error'])
         return [f"- {sentence}"]
+    # ORCH-1369's cap edge: the packet prints ``- `` before the line and
+    # clips the line it printed, so the helper's cap is the packet's own
+    # cap less the bullet's two bytes.
+    room = _LINE_BYTES - len("- ")
     lines += [
-        f"- {_planned_row_line(row, project)}"
+        f"- {_planned_row_line(row, project, room)}"
         for row in (planned.get("lines") or [])
         if row.get("repo") or row.get("table") == "paths"
     ]

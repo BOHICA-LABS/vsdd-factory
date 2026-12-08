@@ -1,0 +1,14 @@
+[
+ {
+  "id": "co-final-product-272-X1",
+  "severity": "major",
+  "where": "next/tests/unit/test_co_final_product_272_round.py::_caps_edge_body and ::test_every_noted_line_along_the_caps_edge_keeps_its_note (the round's own test, written by its second pass)",
+  "problem": "THE ROUND'S OWN EDGE TEST IS RED UNDER PYTHON 3.11 IN THE HOSTED SHAPE (found by the report: the three changed pytest files in an export of the last mark f8172dac under uv's Python 3.11.17: 1 failed, 18 passed; 19 passed under 3.15.0rc3 and under the unit's own 3.14.10). The test's world pads the noted [paths] source line with one or two globs whose stems are up to 795 characters long. The plan's class check (state/toolchain.py::_classes_a_file) asks the file system for each glob's literal stem (is_symlink, is_dir); a name longer than a file name may be (255 bytes) is the system's error ENAMETOOLONG, which pathlib raises under Python 3.11 and 3.12 and answers False under 3.13 and later. Under 3.11 the real spec close therefore printed `- the toolchain file would be refused at its application: .factory/specs/architecture/toolchain.toml: [Errno 36] File name too long: 'qqq...'` in place of the planned line, and the test failed at its first length (1,196) with no planned line found. A red leg of every hosted run under 3.11 (and, by the reading of pathlib, 3.12) had the unit joined as it stood.",
+  "proposed_resolution": "TESTS ONLY (made by the report's fork, to be confirmed independently): the edge's world is padded with globs whose stems are at most 200 bytes and all different (six globs at these lengths), so the class check meets no name a file system cannot hold; one guard test holds that for every length the edge test walks; one row of the round's own table puts the world back and the guard fails. The product's own answer under 3.11 and 3.12 for such a glob is another finding (it waits for its number in the report's file).",
+  "origin": "the report of co-final-product-272 (a fork of the orchestrating session), the hosted shape of the changed test files",
+  "packages": [
+   "S3"
+  ],
+  "on_slice_path": false
+ }
+]

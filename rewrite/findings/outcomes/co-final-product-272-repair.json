@@ -1,0 +1,8 @@
+[
+ {
+  "id": "co-final-product-272-X1",
+  "outcome": "fixed",
+  "what_was_done": "A tests-only repair by the fork that took the round's report (00:19 on 2026-12-08), to be confirmed independently before the seal: next/tests/unit/test_co_final_product_272_round.py::_caps_edge_body pads the edge's noted line with globs whose stems are at most 200 bytes (_STEM_MAX) and all different, six at the lengths 1,196 to 1,204, where it padded with one or two stems of up to 795 characters; the new test ::test_the_edges_world_asks_the_file_system_for_no_name_it_cannot_hold holds that at every length the edge test walks; the row co-final-product-272-repair-the-edges-world-back-to-one-long-stem of next/tests/unit/co_final_product_272_breaks.json puts the world back and that test fails. No assertion of the edge test moved; no product file, no page and no other test file changed. RED FIRST: the file as the second pass left it, in an export of the mark f8172dac under Python 3.11.17 in the hosted shape: 1 failed, 18 passed with the two other changed files (test_every_noted_line_along_the_caps_edge_keeps_its_note at its first length: the close printed '[Errno 36] File name too long' in place of the planned line). AFTER: 3 passed under 3.11.17 and under 3.15.0rc3 for the round's file.",
+  "where": "next/tests/unit/test_co_final_product_272_round.py; next/tests/unit/co_final_product_272_breaks.json (one row added)"
+ }
+]

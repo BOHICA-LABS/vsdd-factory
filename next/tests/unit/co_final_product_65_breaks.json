@@ -24,8 +24,8 @@
   {
     "id": "co-final-product-65-the-ellipsiss-room-out",
     "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_ingest_packet.py",
-    "old": "    budget = _LINE_BYTES - len(\" …\".encode(\"utf-8\")) - len(tail.encode(\"utf-8\"))",
-    "new": "    budget = _LINE_BYTES - len(tail.encode(\"utf-8\"))",
+    "old": "    budget = cap - len(\" …\".encode(\"utf-8\")) - len(tail.encode(\"utf-8\"))",
+    "new": "    budget = cap - len(tail.encode(\"utf-8\"))",
     "tests": [
       "tests/unit/test_co_final_product_65_round.py::test_the_note_survives_a_space_free_glob"
     ],
@@ -35,7 +35,7 @@
   {
     "id": "co-final-product-65-the-un-noted-branch-uncut",
     "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_ingest_packet.py",
-    "old": "        return _clip_bytes(_scrub(_planned_line(row), project))",
+    "old": "        return _clip_bytes(whole, cap)",
     "new": "        return _planned_line(row)",
     "tests": [
       "tests/unit/test_co_final_product_65_round.py::test_a_members_long_command_line_is_clipped_and_scrubbed"
@@ -46,7 +46,7 @@
   {
     "id": "co-final-product-65-the-in-cap-threshold-narrowed",
     "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_ingest_packet.py",
-    "old": "    if len(whole.encode(\"utf-8\")) <= _LINE_BYTES:",
+    "old": "    if len(whole.encode(\"utf-8\")) <= cap:",
     "new": "    if len(whole.encode(\"utf-8\")) < _LINE_BYTES - 400:",
     "tests": [
       "tests/unit/test_co_final_product_65_round.py::test_a_noted_line_at_the_cap_prints_whole"
@@ -116,7 +116,7 @@
   {
     "id": "co-final-product-65-the-cap-counted-in-characters",
     "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_ingest_packet.py",
-    "old": "    if len(whole.encode(\"utf-8\")) <= _LINE_BYTES:",
+    "old": "    if len(whole.encode(\"utf-8\")) <= cap:",
     "new": "    if len(whole) <= _LINE_BYTES:",
     "tests": [
       "tests/unit/test_co_final_product_65_round.py::test_every_planned_row_line_keeps_the_packet_rules"

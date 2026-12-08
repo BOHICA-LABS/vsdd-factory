@@ -20,16 +20,22 @@ cut — the word boundary, the ellipsis's room, the un-noted branch's clip
 and scrub, the in-cap threshold — and the store-error print of world d,
 accepted to depart from the base's commands-alone print by the ruling (A)
 of C1-1. The repair of co-final-product-65-C2-1 (tests alone) adds the tests
-of the noted branch's two scrubs and of the cap counted in bytes."""
+of the noted branch's two scrubs and of the cap counted in bytes. The round
+co-final-product-272 (2026-12-07) routes the spec frame's own close through
+the same helper (ORCH-1369); its worlds s3, s2m and s8m — the real close
+printing a planned line with the project's own path in it, a noted line past
+the cap, and a hub member's line — stand in the frame's section below."""
 
 from __future__ import annotations
 
 import json
 import re
 
+from .survey_plan_project import CYCLE
 from .test_packet_sections_units import _run, _write_toolchain
 from .test_fix_toolchain_source_catch_all import (
     COMMANDS_ONLY,
+    _close_catch_all,
     _ingest_world,
 )
 
@@ -371,3 +377,102 @@ def test_the_spec_close_at_a_hub_names_the_member(tmp_path, monkeypatch):
     ):
         assert word in packet, (word, packet)
     assert "- [paths] tests = ['t/**']" not in packet, packet
+
+
+# --------------------------------------------- the spec frame's own scrub ---
+# Round co-final-product-272 (ORCH-1369): the close's planned lines print
+# through _planned_row_line, the one helper of row_ingest_packet.py — the
+# world replays are the report of this round's, through the real close.
+
+
+def _spec_close_planned_lines(packet: str) -> list:
+    """The packet's planned toolchain lines: the close detail's own
+    sections (the rows' lines start ``- [[repo]]`` at a hub; the frame's
+    list prints ``- [paths] ...`` and ``- [commands] ...``)."""
+    return [line for line in packet.split("\n")
+            if line.startswith(("- [paths] ", "- [commands] ",
+                                "- [[repo]] "))]
+
+
+def _toml_lines_of(globs) -> str:
+    return "[\n" + "".join(f' "{g}",\n' for g in globs) + "]\n"
+
+
+def _spec_close_packet(root) -> str:
+    return (root / ".factory" / "cycles" / CYCLE / "decisions"
+            / "spec.md").read_text(encoding="utf-8")
+
+
+def test_the_spec_close_prints_the_planned_line_scrubbed(tmp_path, monkeypatch):
+    """ORCH-1369 (1), world s3, the real close: a [paths] source holding
+    the project's own path after a character — no absolute path for the
+    file's own check — reaches the tracked packet root-relative, and
+    nothing else on the line moves (the bound: a line within the cap that
+    holds no machine path is byte for byte the base's)."""
+    # the helper makes the project at tmp_path / "proj" (_mounted), so the
+    # body is resolved before the helper is called, as the report's play did
+    body = f'[paths]\nsource = ["x{tmp_path / "proj"}/**", "tally/**"]\n'
+    root, _data = _close_catch_all(tmp_path, monkeypatch, body)
+    lines = _spec_close_planned_lines(_spec_close_packet(root))
+    assert lines == [f"- [paths] source = ['x**', 'tally/**'] ({NOTE})"], lines
+    assert str(root) not in "\n".join(lines), lines
+
+
+def test_the_spec_close_keeps_the_note_past_the_cap(tmp_path, monkeypatch):
+    """ORCH-1369 (2), world s2m, the real close: a planned [paths] source
+    of 151 globs over many TOML lines (the state validator refuses a body
+    line over 1,000 characters) is cut by the packet's cap, and the cut
+    keeps the plan's note — the ellipsis stands before it, as the ingest
+    row's noted cut does. Red on the base: the packet line ended `` …``
+    and the note was gone."""
+    body = '[paths]\nsource = ' + _toml_lines_of(
+        ["tally/**"] + [f"g{n:03d}/**" for n in range(150)])
+    root, _data = _close_catch_all(tmp_path, monkeypatch, body)
+    lines = _spec_close_planned_lines(_spec_close_packet(root))
+    assert len(lines) == 1, lines
+    line = lines[0]
+    assert line.startswith("- [paths] source = ['tally/**', 'g000/**',"), line
+    assert line.endswith(f" … ({NOTE})"), line
+    # the packet line never passes 1,202 bytes (the fit's own cap plus the
+    # bullet): the helper's byte cap leaves room for both
+    assert len(line.encode("utf-8")) <= 1_202, len(line.encode("utf-8"))
+    assert "g149/**" not in line, line[-120:]
+
+
+def test_the_spec_close_at_a_hub_prints_the_members_line_root_relative(
+        tmp_path, monkeypatch):
+    """ORCH-1369 (1), world s8m, the real close at a hub: a member's
+    [commands] lint naming the hub's own path (a multi-line TOML string,
+    over the cap) and a member's [paths] list whose first glob holds the
+    hub's path after a character print root-relative; the top level's
+    noted [paths] line is the base's word."""
+    long_command = "".join("z" * 60 + "\\\n" for _ in range(22))
+    # the helper passes tmp_path / "hub" to make_hub, which nests the hub
+    # at that folder's own "hub" (the helper's hub root), so the body is
+    # resolved before the helper is called
+    hub_root = tmp_path / "hub" / "hub"
+    body = ('[paths]\nsource = ["tally/**"]\n\n[[repo]]\nname = "api"\n'
+            "[repo.commands]\n"
+            + f'lint = """ruff check {hub_root}/tally \\\n' + long_command
+            + '"""\n[repo.paths]\ntests = ' + _toml_lines_of(
+                [f"x{hub_root}/**"] + [f"t{n:03d}/**" for n in range(150)]))
+
+    packet = _hub_spec_close(tmp_path, monkeypatch, body)
+    lines = _spec_close_planned_lines(packet)
+    joined = "\n".join(lines)
+    member_command = [line for line in lines
+                      if line.startswith("- [[repo]] api: [commands] lint")]
+    member_paths = [line for line in lines
+                    if line.startswith("- [[repo]] api: [paths] tests")]
+    top = [line for line in lines
+           if line.startswith("- [paths] source")]
+    assert len(member_command) == 1, lines
+    assert member_command[0].startswith(
+        "- [[repo]] api: [commands] lint = ruff check tally "), lines
+    assert len(member_paths) == 1, lines
+    assert member_paths[0].startswith(
+        "- [[repo]] api: [paths] tests = ['x**', 't000/**'"), lines
+    assert top == [f"- [paths] source = ['tally/**'] ({NOTE})"], lines
+    assert str(tmp_path) not in member_command[0], member_command[0]
+    assert "tally" in member_command[0], member_command[0]
+    assert str(hub_root) not in joined, joined
