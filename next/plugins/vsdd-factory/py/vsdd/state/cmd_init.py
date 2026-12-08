@@ -772,7 +772,7 @@ def _hub_member_specs(args, root: Path) -> list[dict]:
     directory at or under the root with a ``.git`` directory, a name of
     ``NAME_RE``, no name twice, a remote to take the url from."""
     from .. import hub as vh
-    from .hub import member_is_repository
+    from .hub import member_is_repository, member_repository_state
 
     specs: list[dict] = []
     seen: set[str] = set()
@@ -808,16 +808,41 @@ def _hub_member_specs(args, root: Path) -> list[dict]:
             )
         if not member_is_repository(root, directory):
             # ORCH-777: the .git folder stands and git reads no repository
-            # there — an emptied folder, an init another process is still
-            # making. Held to the member's own folder, git answers nothing;
-            # without the hold the repository around the folder — at a hub,
-            # the hub's own — answers, and its url would be written.
-            raise Refuse(
+            # of the folder's own there — an emptied folder, an init another
+            # process is still making, and a repository with no work tree is
+            # no member either (ORCH-1043). Held to the member's own folder,
+            # git's search stops at the root: the repository around the
+            # folder — at a hub, the hub's own — never answers, and its url
+            # is not written.
+            _is, no_work_tree, git_line, gitdir = member_repository_state(
+                root, directory
+            )
+            if no_work_tree:
+                # the bare repository git means is the git dir it found: the
+                # folder itself when the bare repository stands there beside
+                # a `.git` entry, the `.git` directory when that is the bare
+                # repository (co-final-product-141-C1-1)
+                bare = (
+                    directory
+                    if gitdir == directory.resolve() else directory / ".git"
+                )
+                raise Refuse(
+                    f"--member {name}: {bare} is a git "
+                    "repository with no work tree (a bare one): a member "
+                    "is the top of its own work tree, a place where work "
+                    "is done — move the folder aside and clone the member "
+                    f"again: git clone <url> {directory}"
+                )
+            refusal = (
                 f"--member {name}: {directory / '.git'} is not a git "
                 "repository: an init may be under way — run the same "
                 "command again; if the folder stays so, complete it "
                 f"yourself: git init {directory}"
             )
+            if git_line:
+                # ORCH-990, way (A): git's own reason, where git has one
+                refusal = f"{refusal} git says: {git_line}"
+            raise Refuse(refusal)
         specs.append({"name": name, "path": path, "directory": directory})
     for spec in specs:
         spec["url"] = _member_url(root, spec["directory"], spec["name"])

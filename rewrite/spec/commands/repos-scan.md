@@ -14,8 +14,9 @@ project and prints their dependency graph as JSON, reading `Cargo.toml`, `packag
 ## Who may call it
 
 Run by the main session; it needs no mounted project. It lists each directory to depth 3 under the
-start that holds a `.git` directory that git, held to the folder's own directory, reads as a
-repository (a `.git` directory that is no repository is not listed; ORCH-777), and the start when it
+start that holds a `.git` directory that git, held to the folder's own directory, names as the top of
+its own work tree (a `.git` directory that is no repository, and a repository with no work tree, are
+not listed; ORCH-777), and the start when it
 holds one and a manifest; it enters no
 repository found and no `node_modules` or dot directory, and at 2,000 directories stops and says
 so. Reply `{ok, error, root, repos, unread}`, by path: each repository `{name, path, url,

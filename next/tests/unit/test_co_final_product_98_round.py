@@ -11,7 +11,9 @@ The fix holds the door's test, the url's reads and the hub's readers to
 the member's own folder (``GIT_CEILING_DIRECTORIES`` naming the root, the
 one helper gates/repos.py's ORCH-767 round uses, through ``gitrun.git``'s
 ``env``),
-and 'a checkout' is what git so held reads as a repository: the door of
+and 'a checkout' is the folder git, so held, names as the top of its own
+work tree — a repository with no work tree, the member's own or one around
+the folder, is none (ORCH-1043): the door of
 ``init --hub`` refuses the folder, the scan does not list it, and the
 hub's site and members' list answer ``not_a_repository``. The bound: for
 every member that is a repository, every answer stands leaf for leaf — and
@@ -121,7 +123,7 @@ def test_the_member_url_reads_are_held_when_the_git_folder_stops_reading(
         finally:
             if str(Path(cwd)) == str(member) and args[:2] == (
                 "rev-parse",
-                "--show-cdup",
+                "--is-inside-work-tree",
             ):
                 # the door's held read done: the folder's repository is gone
                 shutil.rmtree(member / ".git")
@@ -487,6 +489,363 @@ def test_the_reader_answers_a_member_reached_through_links(tmp_path):
 
 
 # ---------------------------------------------------------------- the bound ---
+
+
+# ------------------------------------ the reader's third pass (ORCH-1043) -----
+
+
+def _bare_holder(hub: Path, seed_url: str, name: str = "holder") -> Path:
+    """A bare repository at ``<hub>/<name>``: no work tree, so git's answer
+    for anything it finds through it names no top of a work tree."""
+    holder = hub / name
+    subprocess.run(
+        ["git", *IDENTITY[1], "clone", "-q", "--bare", seed_url, str(holder)],
+        cwd=str(hub), check=True, capture_output=True, text=True,
+    )
+    return holder
+
+
+def test_a_member_under_a_bare_repository_is_refused_at_the_door(tmp_path):
+    """A bare repository at ``<hub>/holder`` and the member's folder inside
+    it, ``<hub>/holder/m``, whose ``.git`` is an empty directory
+    (ORCH-1043): the door of ``init --hub`` refuses it — the bare
+    repository around the folder answers no url — the scan does not list
+    the folder, and a real member beside it is listed (the bound)."""
+    hub, seed_url = _hub_with_remote(tmp_path)
+    holder = _bare_holder(hub, seed_url)
+    (holder / "m" / ".git").mkdir(parents=True)
+    real_member, real_seed = _real_member(tmp_path, hub, name="realstuff")
+    assert real_member.is_dir()
+    code, out, err = vsdd(hub, "init", "--hub", "--member=m=holder/m", tmp=tmp_path)
+    assert code != 0, out
+    answer = out + err
+    assert "is not a git repository" in answer
+    assert "git init" in answer  # the line names what a person does
+    assert seed_url not in answer  # the bare repository's url is not written
+    assert not (hub / ".factory" / "factory.toml").exists()  # nothing mounted
+    scan_code, scan_out, scan_err = vsdd(hub, "repos", "scan", tmp=tmp_path)
+    assert scan_code == 0, (scan_out, scan_err)
+    paths = {row["path"]: row for row in json.loads(scan_out)["repos"]}
+    assert "holder/m" not in paths  # the folder under the bare one is not listed
+    assert "realstuff" in paths  # the bound: a real repository stands
+    assert paths["realstuff"]["url"] == real_seed
+
+
+@pytest.mark.parametrize("gutted", [False, True], ids=["emptied", "gutted-head"])
+def test_a_member_inside_a_bare_repository_is_refused_after_the_mount(
+    tmp_path, gutted
+):
+    """A mounted hub whose member's folder the person moves inside a bare
+    repository, whose ``.git`` is then emptied — or gutted of its ``HEAD``
+    — after the mount (ORCH-1043's c05 and c10): the members' list answers
+    ``not_a_repository``, the site refuses, the heads refuse naming the
+    member, and ``vsdd status`` prints the member's problem line."""
+    import vsdd.state.hub as SH
+    from vsdd.hub import HubError
+
+    hub = make_hub(tmp_path)
+    config_path = hub / ".factory" / "factory.toml"
+    api = hub / "repos" / "api"
+    url = _git(api, "remote", "get-url", "origin")
+    holder = _bare_holder(hub, url)
+    api.rename(holder / "m")
+    needle = 'path = "repos/api"'
+    assert needle in config_path.read_text(encoding="utf-8")
+    config_path.write_text(
+        config_path.read_text(encoding="utf-8").replace(
+            needle, 'path = "holder/m"'
+        ),
+        encoding="utf-8",
+    )
+    if gutted:
+        (holder / "m" / ".git" / "HEAD").unlink()
+    else:
+        shutil.rmtree(holder / "m" / ".git")
+        (holder / "m" / ".git").mkdir()
+    config = _config_of(hub)
+    rows = {row["name"]: row["state"] for row in SH.members(hub, config)}
+    assert rows["api"] == "not_a_repository"
+    assert rows["web"] == "present"  # the bound: the real member stands
+    with pytest.raises(HubError) as raised:
+        SH.site(hub, "api")
+    assert raised.value.code == "not_a_repository"
+    with pytest.raises(HubError) as heads:
+        SH.hub_heads(hub, config)
+    assert "api" in str(heads.value)
+    code, out, err = vsdd(hub, "status", tmp=tmp_path)
+    assert code == 0, (out, err)
+    assert "member api is not_a_repository at" in out + err
+    assert "then run vsdd status --fix" in out + err  # the remedy as it stands
+
+
+@pytest.mark.parametrize("shape", ["git-dir", "folder"])
+def test_a_member_repository_with_no_work_tree_is_refused_and_the_remedy(
+    tmp_path, shape
+):
+    """A member whose own repository has no work tree — a bare-configured
+    ``.git``, or a bare folder that holds a ``.git`` entry (ORCH-1043's
+    c01, c02) — is no checkout: the door refuses it with a sentence of its
+    own, and the sentence's remedy carried out ends in a member taken."""
+    hub, seed_url = _hub_with_remote(tmp_path)
+    member = hub / "m"
+    if shape == "git-dir":
+        subprocess.run(
+            ["git", *IDENTITY[1], "clone", "-q", "--bare", seed_url,
+             str(member / ".git")],
+            cwd=str(hub), check=True, capture_output=True, text=True,
+        )
+    else:
+        subprocess.run(
+            ["git", *IDENTITY[1], "clone", "-q", "--bare", seed_url, str(member)],
+            cwd=str(hub), check=True, capture_output=True, text=True,
+        )
+        (member / ".git").mkdir()
+    code, out, err = vsdd(hub, "init", "--hub", "--member=m=m", tmp=tmp_path)
+    assert code != 0, out
+    answer = out + err
+    assert "no work tree" in answer  # the sentence of its own
+    assert "git clone" in answer  # what a person does
+    assert "an init may be under way" not in answer  # not the standing sentence
+    # the sentence names the bare repository git means: the folder itself
+    # where the bare repository stands there beside the `.git` entry, the
+    # `.git` directory where that is the bare repository
+    # (co-final-product-141-C1-1)
+    if shape == "git-dir":
+        assert f"{member / '.git'} is a git repository" in answer
+    else:
+        assert f"{member} is a git repository" in answer
+        assert f"{member / '.git'} is a git" not in answer
+    assert not (hub / ".factory" / "factory.toml").exists()  # nothing mounted
+    # the remedy carried out: the folder moves aside and a clone takes it
+    member.rename(hub / "m-broke")
+    subprocess.run(
+        ["git", *IDENTITY[1], "clone", "-q", seed_url, str(member)],
+        cwd=str(hub), check=True, capture_output=True, text=True,
+    )
+    code, out, err = vsdd(hub, "init", "--hub", "--member=m=m", tmp=tmp_path)
+    assert code == 0, (out, err)
+    import vsdd.state.hub as SH
+
+    rows = {row["name"]: row["state"] for row in SH.members(hub, _config_of(hub))}
+    assert rows["m"] == "present"  # the member is taken
+
+
+def test_a_member_whose_work_tree_is_named_elsewhere_gets_the_standing_refusal(
+    tmp_path,
+):
+    """A member whose repository names its work tree elsewhere
+    (``core.worktree`` set by hand) is no checkout, and no bare one: the
+    door refuses it with the standing sentence, not with the bare one —
+    git's answer is ``false`` with the path after it (measured on
+    git 2.43.0), so the repository has a work tree and the door says
+    neither 'a git repository with no work tree' nor a bare repository
+    (co-final-product-141-C1-1). Measured on the base before the fix: the
+    bare sentence was spoken here, calling a repository with a work tree a
+    bare one."""
+    hub, seed_url = _hub_with_remote(tmp_path)
+    member = hub / "m"
+    _git(hub, "clone", "-q", seed_url, "m")
+    elsewhere = tmp_path / "elsewhere"
+    elsewhere.mkdir()
+    _git(member, "config", "core.worktree", str(elsewhere))
+    code, out, err = vsdd(hub, "init", "--hub", "--member=m=m", tmp=tmp_path)
+    assert code != 0, out
+    answer = out + err
+    assert "an init may be under way" in answer  # the standing refusal
+    assert "no work tree" not in answer  # not the bare sentence
+    assert "git clone <url>" not in answer  # not the bare remedy either
+    assert not (hub / ".factory" / "factory.toml").exists()  # nothing mounted
+
+
+@pytest.mark.parametrize("shape", ["git-dir", "folder"])
+def test_a_mounted_member_with_no_work_tree_of_its_own_is_refused(tmp_path, shape):
+    """After the mount, a member whose own repository has no work tree is
+    ``not_a_repository`` in the members' list and the site refuses it with
+    the standing sentence — git opened the repository and gave no reason of
+    its own, so no git line is carried (ORCH-1043, ORCH-990)."""
+    import vsdd.state.hub as SH
+    from vsdd.hub import HubError
+
+    hub = make_hub(tmp_path)
+    api = hub / "repos" / "api"
+    url = _git(api, "remote", "get-url", "origin")
+    if shape == "git-dir":
+        shutil.rmtree(api / ".git")
+        subprocess.run(
+            ["git", *IDENTITY[1], "clone", "-q", "--bare", url, str(api / ".git")],
+            cwd=str(hub), check=True, capture_output=True, text=True,
+        )
+    else:
+        shutil.rmtree(api)
+        subprocess.run(
+            ["git", *IDENTITY[1], "clone", "-q", "--bare", url, str(api)],
+            cwd=str(hub), check=True, capture_output=True, text=True,
+        )
+        (api / ".git").mkdir()
+    config = _config_of(hub)
+    rows = {row["name"]: row["state"] for row in SH.members(hub, config)}
+    assert rows["api"] == "not_a_repository"
+    assert rows["web"] == "present"  # the bound: the real member stands
+    with pytest.raises(HubError) as raised:
+        SH.site(hub, "api")
+    assert raised.value.code == "not_a_repository"
+    assert "is not a git checkout" in raised.value.message
+    assert "git says:" not in raised.value.message  # git gave no reason
+
+
+def test_where_git_has_its_own_reason_the_refusal_carries_it(tmp_path, monkeypatch):
+    """ORCH-990, way (A): where git has a reason of its own for not opening
+    a member's repository — emulated with git's own test variable
+    ``GIT_TEST_ASSUME_DIFFERENT_OWNER`` and ``safe.directory`` entries for
+    the hub, its state worktree and the other member, in a git
+    configuration of the test's own — the site's refusal carries git's own
+    first line beside the remedy that stands, and the door's refusal does
+    the same. A member whose repository git opens answers as before."""
+    import vsdd.state.hub as SH
+    from vsdd.hub import HubError
+
+    hub = make_hub(tmp_path)
+    own_config = tmp_path / "gitconfig-of-its-own"
+    own_config.write_text(
+        "[safe]\n"
+        f"\tdirectory = {hub}\n"
+        f"\tdirectory = {hub / '.factory'}\n"
+        f"\tdirectory = {hub / 'repos' / 'web é'}\n",
+        encoding="utf-8",
+    )
+    monkeypatch.setenv("GIT_CONFIG_GLOBAL", str(own_config))
+    monkeypatch.setenv("GIT_CONFIG_NOSYSTEM", "1")
+    monkeypatch.setenv("GIT_TEST_ASSUME_DIFFERENT_OWNER", "1")
+    config = _config_of(hub)
+    rows = {row["name"]: row["state"] for row in SH.members(hub, config)}
+    assert rows["api"] == "not_a_repository"
+    assert rows["web"] == "present"  # the bound: the other member stands
+    with pytest.raises(HubError) as raised:
+        SH.site(hub, "api")
+    assert raised.value.code == "not_a_repository"
+    message = raised.value.message
+    assert "member api at" in message and "is not a git checkout" in message
+    # the remedy's text stands byte for byte
+    assert f"move {hub / 'repos' / 'api'} aside, " \
+        "then run vsdd status --fix" in message
+    assert "git says: fatal: detected dubious ownership in repository at" in message
+    site = SH.site(hub, "web")  # the bound: the other member's site stands
+    assert Path(site.git) == hub / "repos" / "web é"
+
+    # the door carries git's own line the same way: the door's world is
+    # built while its own repositories stand in the safe list, and the
+    # member under test is then taken out of it
+    door = tmp_path / "door"
+    door.mkdir()
+    seed = tmp_path / "door-seed.git"
+    seed.mkdir()
+    safe_entries = "[safe]\n"
+    for place in (hub, hub / ".factory", hub / "repos" / "web é",
+                  door, seed, door / "member"):
+        safe_entries += f"\tdirectory = {place}\n"
+    own_config.write_text(safe_entries, encoding="utf-8")
+    _git(door, "init", "-q", "-b", "main")
+    _git(seed, "init", "-q", "--bare", "-b", "main")
+    _git(door, "remote", "add", "origin", str(seed))
+    (door / "README.md").write_text("# door\n", encoding="utf-8")
+    _git(door, "add", "-A")
+    _git(door, "commit", "-qm", "door")
+    _git(door, "clone", "-q", str(seed), "member")
+    _git(door / "member", "commit", "-q", "--allow-empty", "-m", "seed")
+    own_config.write_text(
+        safe_entries.replace(f"\tdirectory = {door / 'member'}\n", ""),
+        encoding="utf-8",
+    )
+    code, out, err = vsdd(
+        door, "init", "--hub", "--member=m=member", tmp=tmp_path
+    )
+    assert code != 0, out
+    assert "git says: fatal: detected dubious ownership in repository at" in out + err
+
+    # str() and args[0] carry git's line as .message does: every reader that
+    # renders str(exc) — vsdd deliver's refusal, the surveys, fixstories —
+    # then names git's own reason and cure (ORCH-990, part 1)
+    assert raised.value.message == str(raised.value) == raised.value.args[0]
+    with pytest.raises(HubError) as unit:
+        SH.unit_site(hub, "story", "W-01.api")
+    assert "git says: fatal: detected dubious ownership in repository at" in str(
+        unit.value
+    )
+    assert unit.value.message == str(unit.value) == unit.value.args[0]
+
+
+def test_the_reader_s_ceiling_keeps_the_hub_s_own_line_out(tmp_path, monkeypatch):
+    """The ceiling of the reader's own ask, world (a) of ORCH-990's part 2:
+    where git has a reason of its own for every repository it could open —
+    its test variable ``GIT_TEST_ASSUME_DIFFERENT_OWNER`` with nothing in
+    ``safe.directory`` — and the member's ``.git`` is emptied, the hub's own
+    reason is not carried for the member: the ceiling holds git's search to
+    the member's folder, git answers its plain ``not a git repository``, and
+    the standing sentences speak with no git line. Measured on the mark
+    before the fix: with the ceiling out of the ask, git finds the hub's own
+    repository and the refusal gains ``git says: fatal: detected dubious
+    ownership in repository at <hub>`` — the hub's own line carried for the
+    member; so the break row that takes ``env=ceiling`` out of the ask turns
+    this test red."""
+    import vsdd.state.hub as SH
+    from vsdd.hub import HubError
+
+    hub = make_hub(tmp_path)
+    member = hub / "repos" / "api"
+    shutil.rmtree(member / ".git")
+    (member / ".git").mkdir()
+    own_config = tmp_path / "gitconfig-of-its-own"
+    own_config.write_text("[init]\n\tdefaultBranch = main\n", encoding="utf-8")
+    monkeypatch.setenv("GIT_CONFIG_GLOBAL", str(own_config))
+    monkeypatch.setenv("GIT_CONFIG_NOSYSTEM", "1")
+    monkeypatch.setenv("GIT_TEST_ASSUME_DIFFERENT_OWNER", "1")
+    with pytest.raises(HubError) as raised:
+        SH.site(hub, "api")
+    assert raised.value.code == "not_a_repository"
+    assert "is not a git checkout" in raised.value.message
+    assert "git says:" not in raised.value.message  # the hub's own line stays out
+
+
+def test_the_standing_sentence_at_the_door_carries_no_git_line(tmp_path):
+    """ORCH-990, part 3: the plain ``not a git repository`` — an emptied
+    ``.git`` at the door — carries no git line, for git's own words are the
+    standing sentences' subject and they already fit it."""
+    hub, _seed_url = _hub_with_remote(tmp_path)
+    _empty_git(hub)
+    code, out, err = vsdd(hub, "init", "--hub", "--member=member", tmp=tmp_path)
+    assert code != 0, out
+    answer = out + err
+    assert "is not a git repository" in answer
+    assert "git says:" not in answer
+
+
+def test_the_carried_git_line_is_flattened_and_bounded():
+    """ORCH-990, part 3: the carried line is the product's one flattener
+    (:func:`vsdd.state.status_rule_errors.one_line`, a control character to
+    a space) and the carried line's bound
+    (:func:`vsdd.state.status_origin._ellipsize`, cut at
+    :data:`vsdd.state.status_origin.FIX_CHARS` at a space with an ellipsis)
+    over git's own first line — measured: without the composition the
+    flattened and cut form is not what the refusal carries."""
+    from vsdd.state.gitrun import GitError
+    from vsdd.state.hub import _git_reason
+    from vsdd.state.status_origin import FIX_CHARS, _ellipsize
+    from vsdd.state.status_rule_errors import one_line
+
+    first = "fatal: detected dubious ownership in repository at 'a\tb'"
+    carried = _git_reason(GitError("git failed", 128, f"{first}\n\tsecond line"))
+    assert carried == _ellipsize(one_line(first))
+    assert "\t" not in carried and "\n" not in carried  # flattened
+    assert "second line" not in carried  # the first line only
+
+    long_first = "fatal: detected dubious ownership in repository at " + "x" * 200
+    carried = _git_reason(GitError("git failed", 128, f"{long_first}\n\tmore"))
+    assert carried == _ellipsize(one_line(long_first))
+    assert len(carried) <= FIX_CHARS
+    assert carried.endswith("…")  # cut, at a space, with the ellipsis
+
+    assert _git_reason(GitError("git failed", 128, "")) == ""
+    assert _git_reason(GitError("git failed", 128, "not a git repository")) == ""
 
 
 def test_the_bound_a_real_members_answers_stand(tmp_path):

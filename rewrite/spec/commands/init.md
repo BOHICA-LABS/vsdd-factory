@@ -109,10 +109,16 @@ the clone its record and the label of `--label`; otherwise it mounts as it does 
 notice that another clone wrote this state ([[table:team-checks]], T-JOIN; [[record:clone]]).
 
 `--hub` lays the project out as a hub (D1, built by `hub-state`): `--member [<name>=]<path>`, repeated,
-adds one member — a directory at or under the root with a `.git` directory; a `.git` directory git
-does not read as a repository is refused, the line naming both remedies (run the same command again;
-`git init <dir>`), and the door's test and the url's reads are held to the member's own folder
-(ORCH-777); the name defaults to the
+adds one member — a directory at or under the root with a `.git` directory that git, held to the
+member's own folder, names as the top of its own work tree; a `.git` directory git does not read as a
+repository is refused, the line naming both remedies (run the same command again; `git init <dir>`),
+and where git refuses for a reason of its own the line carries git's own (ORCH-990); a repository
+with no work tree (a bare one) is refused with its own line naming the git dir git found — the
+folder's `.git` bare-configured, or the folder itself where the bare repository holds the `.git`
+entry (co-final-product-141-C1-1) — a member is a place where work is done, so clone the member
+again; a repository whose work tree git names elsewhere is refused with the standing line; and the
+door's test and the url's reads are held to
+the member's own folder (ORCH-777); the name defaults to the
 base name and fits `[a-z0-9][a-z0-9-]{0,39}`, no name twice; the url is the remote the member's branch
 tracks, else its one remote; a member with no remote is refused with the `git remote add` remedy (M7).
 No member gives a hub with no entry. A fresh project gets the layout line and the `[[repo]]` tables in

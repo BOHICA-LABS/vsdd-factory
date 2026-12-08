@@ -1,0 +1,32 @@
+[
+  {
+    "id": "co-final-product-141-C1-1",
+    "origin": "co-final-product-141, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/cmd_init.py",
+    "problem": "THE DOOR'S NEW SENTENCE FOR A REPOSITORY WITH NO WORK TREE IS WRONG IN TWO OF THE WORLDS IT IS GIVEN FOR. This pass's fix caused it. cmd_init.py::_hub_member_specs prints '--member m: <dir>/.git is a git repository with no work tree (a bare one): ... git clone <url> <dir>' whenever state/hub.py::member_repository_state answers no_work_tree. That function answers no_work_tree whenever git's answer starts with 'false' and the git dir is <dir>/.git or <dir>. (1) A bare folder that holds a .git entry (`git clone --bare <url> m`, then `mkdir m/.git`): the sentence calls <dir>/.git the bare repository, but <dir>/.git is an empty directory; the bare repository is <dir>. Measured through the real `vsdd init --hub --member=m=m`: exit 2, '<hub>/m/.git is a git repository with no work tree (a bare one)'. (2) A member whose own .git names a work tree elsewhere (`git config core.worktree <elsewhere>`): git answers 'false\\n<elsewhere>' to `rev-parse --is-inside-work-tree --show-cdup`, member_repository_state answers (False, True, ''), and the door calls a repository that has a work tree 'a git repository with no work tree (a bare one)'. Measured through the real door: exit 2, that sentence. The refusal itself is right in both worlds (the ruling refuses them), and the remedy (move the folder aside and clone again) works. Only the stated cause is wrong. Off the path of ordinary use.",
+    "proposed_resolution": "In state/hub.py::member_repository_state, answer no_work_tree only when git's answer is exactly 'false', with no work tree printed after it, and also hand back the git dir git found. In cmd_init.py::_hub_member_specs, the bare sentence names that git dir ('<dir> is a bare git repository' for the folder shape, '<dir>/.git ...' for a bare-configured .git). A repository whose work tree is named elsewhere gets the standing refusal, or a sentence of its own that names the work tree git gives. Tests in next/tests/unit/test_co_final_product_98_round.py, through the real door: the folder shape's refusal names <dir> as the bare repository and not <dir>/.git; the core.worktree-elsewhere refusal does not say 'no work tree'. Break rows in next/tests/unit/co_final_product_98_breaks.json: one that puts `located.startswith(\"false\")` back for the exact comparison, and one that names <dir>/.git in the sentence again.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-141-C1-2",
+    "origin": "co-final-product-141, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/co_final_product_98_breaks.json",
+    "problem": "THREE PRODUCT LINES THIS PASS ADDED HAVE A TEST THAT FAILS WITHOUT THEM BUT NO ROW OF BREAKS. The round's rule (5) asks for both. Measured in a git-archive export of refs/widen/co-final-product-141/last, each test run through the queue: (1) cmd_init.py::_hub_member_specs's `if no_work_tree:` made `if False:`: test_a_member_repository_with_no_work_tree_is_refused_and_the_remedy[git-dir|folder] fail (2 failed). (2) The door's `if git_line:` (ORCH-990) made `if False:`: test_where_git_has_its_own_reason_the_refusal_carries_it fails. (3) state/hub.py::member_repository_state's `own = gitdir == (directory / \".git\").resolve() or gitdir == directory.resolve()` made `own = True`: test_a_member_under_a_bare_repository_is_refused_at_the_door fails. The table (13 rows) has a row for none of the three.",
+    "proposed_resolution": "Add three rows to next/tests/unit/co_final_product_98_breaks.json, each with its `old` appearing exactly once in its file: orch1043-door-bare-sentence-off (cmd_init.py `            if no_work_tree:\\n` -> `            if False:\\n`; tests: test_a_member_repository_with_no_work_tree_is_refused_and_the_remedy), orch990-door-git-line-dropped (cmd_init.py `            if git_line:\\n                # ORCH-990` -> `            if False:\\n                # ORCH-990`; tests: test_where_git_has_its_own_reason_the_refusal_carries_it), orch1043-own-kind-always (hub.py's `    own = ...` line -> `    own = True\\n`; tests: test_a_member_under_a_bare_repository_is_refused_at_the_door). Run the table whole with rewrite/tools/run_breaks.py: every row holds.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-141-C1-3",
+    "origin": "co-final-product-141, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_repos_scan.py",
+    "problem": "THE SCAN'S DOCSTRING STILL STATES THE OLD RULE. cli/cmd_repos_scan.py::scan says 'A listed repository is what git, held to the folder's own directory, reads as one — a .git directory that is no repository ... is not listed (ORCH-777)'. Since co-final-product-141's reader (state/hub.py::member_is_repository, way 1 of the ruling on ORCH-1043), a listed folder is one that git names as the top of its own work tree. A repository with no work tree (a bare-configured .git, a bare folder that holds a .git entry, or a bare repository around the folder) is not listed either. rewrite/spec/commands/repos-scan.md already says so. The file is on no line of co-final-product-141 (its owner is hub-run's; co-final-product-98 held a hunk of it), so that unit could only name the sentence, which it did in its outcome file.",
+    "proposed_resolution": "In cli/cmd_repos_scan.py::scan's docstring, replace 'reads as one — a .git directory that is no repository (an emptied one, an init another process is still making) is never answered by the repository around the folder, and is not listed (ORCH-777)' with 'names as the top of its own work tree — a .git directory that is no repository, and a repository with no work tree, are not listed (ORCH-777, ORCH-1043)'. This is words only: the behaviour is pinned by test_co_final_product_98_round.py::test_a_member_under_a_bare_repository_is_refused_at_the_door (the scan part).",
+    "packages": ["close-out"],
+    "on_slice_path": false
+  }
+]

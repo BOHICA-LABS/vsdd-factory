@@ -52,6 +52,76 @@ def _config_error(exc) -> Exception:
     return exc if isinstance(exc, ConfigError) else ConfigError(str(exc))
 
 
+def _git_reason(exc) -> str:
+    """git's own first line of reason, cleaned and bounded as every carried
+    line is: :func:`vsdd.state.status_rule_errors.one_line` — the product's
+    one flattener, a control character to a space — then the carried line's
+    bound, :func:`vsdd.state.status_origin._ellipsize`'s cut at
+    :data:`vsdd.state.status_origin.FIX_CHARS` (160) at a space with an
+    ellipsis. Empty when git gave no reason of its own: the plain
+    ``not a git repository`` has the standing sentences, whose words
+    already fit it (ORCH-990, way (A))."""
+    stderr = getattr(exc, "stderr", "") or ""
+    stripped = stderr.strip()
+    first = stripped.splitlines()[0] if stripped else ""
+    if not first or "not a git repository" in first:
+        return ""
+    from .status_origin import _ellipsize
+    from .status_rule_errors import one_line
+
+    return _ellipsize(one_line(first))
+
+
+def member_repository_state(root, directory) -> tuple[bool, bool, str, Path | None]:
+    """The reader's answer with the kinds beside it (ORCH-1043, ORCH-990):
+    ``(is_checkout, no_work_tree_of_its_own, git_line, git_dir)`` — the one
+    ask :func:`member_is_repository` reads. ``no_work_tree_of_its_own``
+    answers True exactly where git's answer is ``false`` with no work tree
+    printed after it (measured on git 2.43.0: ``--show-cdup`` prints
+    nothing at all in a repository with no work tree, so ``gitrun.git``
+    hands ``false``) — the folder's ``.git`` bare-configured, git's dir
+    ``<folder>/.git``, and the folder itself a bare repository that holds a
+    ``.git`` entry, git's dir the folder. ``git_dir`` is the git dir git
+    found there, resolved, so the door's bare sentence names the repository
+    git means and not the folder's ``.git`` entry whatever it holds
+    (co-final-product-141-C1-1). Where git's answer names a work tree
+    elsewhere (``core.worktree`` set: ``false`` and then the path — a
+    ``startswith`` would take a repository that has a work tree for a bare
+    one), the member is no checkout and no bare one: the standing sentences
+    speak. ``git_line`` carries git's own first line of reason where git
+    gave one. Readers that need only the checkout answer read
+    :func:`member_is_repository`."""
+    from ..gates.repos import _member_ceiling
+    from .gitrun import GitError, git
+
+    directory = Path(directory)
+    if not (directory / ".git").exists():
+        return False, False, "", None
+    ceiling = _member_ceiling(root)
+    try:
+        located = git(
+            directory, "rev-parse", "--is-inside-work-tree", "--show-cdup",
+            check=True, env=ceiling,
+        )
+    except GitError as exc:
+        return False, False, _git_reason(exc), None
+    if located == "true\n":
+        return True, False, "", None
+    if located != "false":
+        # a work tree named elsewhere (`core.worktree`: the answer carries
+        # the path after `false`), or any other shape of the answer — no
+        # checkout, and git exited 0, so no reason of its own to carry
+        return False, False, "", None
+    try:
+        gitdir = Path(
+            git(directory, "rev-parse", "--absolute-git-dir", check=True, env=ceiling)
+        ).resolve()
+    except GitError:
+        return False, False, "", None
+    own = gitdir == (directory / ".git").resolve() or gitdir == directory.resolve()
+    return False, own, "", gitdir
+
+
 def member_is_repository(root, directory) -> bool:
     """Whether the folder is a checkout: a folder with a ``.git`` entry that
     git, held to the member's own folder, names as the top of its own work
@@ -66,36 +136,34 @@ def member_is_repository(root, directory) -> bool:
     emptied one, an init another process is still making) is never answered
     by the repository around the folder: at a hub, the hub's own.
 
-    The ask is ``git rev-parse --show-cdup``, and the folder is a checkout
-    only when the answer is empty: git prints the empty line exactly when
-    the folder it is asked at is the top of its own work tree — a clone's,
-    and a linked worktree's alike, so a member whose ``.git`` is a file, a
-    ``--separate-git-dir`` clone or a submodule, is held as itself. No
-    character of the folder's own name is read: the answer at the top is
-    empty whatever the folder is called, so a name that ends in a blank, a
-    tab, a line feed or a carriage return, holds one inside it, or begins
-    with a blank, survives whole (co-final-product-98-C2-1,
-    co-final-product-98-r2-C1-1: a text comparison through ``gitrun.git``'s
-    ``text=True`` had every carriage return of git's answer turned into a
-    line feed before the comparison). A non-empty answer names the distance
-    to the top — ``../`` at an empty ``.git`` nothing holds, the absolute
-    work tree when ``core.worktree`` names one elsewhere — and git held to
-    the folder that answers nothing (exit 128 under the ceiling) raises
-    :class:`GitError`: every one of them answers False."""
-    from ..gates.repos import _member_ceiling
-    from .gitrun import GitError, git
-
-    directory = Path(directory)
-    if not (directory / ".git").exists():
-        return False
-    try:
-        located = git(
-            directory, "rev-parse", "--show-cdup",
-            check=True, env=_member_ceiling(root),
-        )
-    except GitError:
-        return False
-    return located == ""
+    The ask is ``git rev-parse --is-inside-work-tree --show-cdup``, and the
+    folder is a checkout only when the answer is exactly ``true`` and an
+    empty distance: gitrun.git hands ``'true'`` and a line feed there, for
+    the top of the folder's own work tree (measured on git 2.43.0) — a
+    clone's, and a linked worktree's alike, so a member whose ``.git`` is a
+    file, a ``--separate-git-dir`` clone or a submodule, is held as itself.
+    A repository with no work tree is no checkout (ORCH-1043): neither one
+    that stands around the folder — git's search finds it between the
+    folder and the root and answers ``false`` for it — nor the member's own
+    (a bare-configured ``.git``, a bare folder that holds a ``.git`` entry),
+    for a member is a place where work is done and a repository without a
+    work tree has none. No character of the folder's own name is read: the
+    answer at the top is ``'true'`` and a line feed whatever the folder is
+    called, so a name that ends in a blank, a tab, a line feed or a
+    carriage return, holds one inside it, or begins with a blank, survives
+    whole (co-final-product-98-C2-1, co-final-product-98-r2-C1-1: a text
+    comparison through ``gitrun.git``'s ``text=True`` had every carriage
+    return of git's answer turned into a line feed before the comparison).
+    A non-empty distance names the way to the top — ``../`` at a repository
+    around the folder, the work tree when ``core.worktree`` names one
+    elsewhere — and git held to the folder that answers nothing (exit 128
+    under the ceiling) raises :class:`GitError`: every one of them answers
+    False. The answer with the kinds beside it is
+    :func:`member_repository_state`."""
+    is_checkout, _no_work_tree, _git_line, _gitdir = member_repository_state(
+        root, directory
+    )
+    return is_checkout
 
 
 def site(root, repo: str = "", *, config=None) -> Site:
@@ -106,7 +174,11 @@ def site(root, repo: str = "", *, config=None) -> Site:
     (``unknown_repo``, M6) and its directory must exist (``member_missing``,
     M4) as a checkout (``not_a_repository``): a folder with a ``.git`` entry
     that git, held to the member's own folder, names as the top of its own
-    work tree (ORCH-777, ORCH-989, :func:`member_is_repository`).
+    work tree — a repository with no work tree, the folder's own or one
+    around the folder, is no checkout (ORCH-777, ORCH-989, ORCH-1043,
+    :func:`member_is_repository`) — and where git gave a reason of its own,
+    the refusal carries git's own first line from the message on, so
+    ``.message``, ``str()`` and ``args[0]`` all carry it (ORCH-990).
     """
     root = root_of(root)
     if config is None:
@@ -143,12 +215,21 @@ def site(root, repo: str = "", *, config=None) -> Site:
             f"member {repo} is not cloned at {directory}: "
             f"{remedy('missing', str(directory))}",
         )
-    if not member_is_repository(root, directory):
-        raise HubError(
-            "not_a_repository",
+    # ORCH-990, way (A): git's own first line joins the standing sentence
+    # before the error is made, so .message, str() and args[0] all carry
+    # it; the line is cleaned and bounded by _git_reason, and the
+    # remedy's wording keeps its shape — the status's row
+    # hs-site-remedy-wording anchors it
+    is_checkout, _no_work_tree, git_line, _gitdir = member_repository_state(
+        root, directory
+    )
+    if not is_checkout:
+        message = "".join((
             f"member {repo} at {directory} is not a git checkout: "
             f"{remedy('not_a_repository', str(directory))}",
-        )
+            f" git says: {git_line}" if git_line else "",
+        ))
+        raise HubError("not_a_repository", message)
     member_view = vh.view(config, repo)
     return Site(repo, Path(root), directory, member_view, _integration(member_view))
 
