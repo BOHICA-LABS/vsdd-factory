@@ -8777,3 +8777,6 @@ co-final-spec-24  hunk rewrite/spec/schemas/spike-admission.schema.json
 co-final-spec-24  hunk rewrite/spec/schemas/step-record.schema.json
 co-final-spec-24  hunk rewrite/spec/schemas/workflow-launch.schema.json
 co-final-spec-24  hunk next/tests/lint/test_seam_2_schema_names.py
+
+# co-final-product-304-r2, sentence B of its ruling (the memo of one hook call), by the orchestrating session on 2026-12-08: the one file; the parked fix-walls-paths holds hunks of it in its own worktree and is not at work.
+co-final-product-304  hunk next/plugins/vsdd-factory/py/vsdd/hooks/model.py
