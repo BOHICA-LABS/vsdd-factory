@@ -17360,5 +17360,90 @@
   "where": "the run wf_225b3264-eac (task wqreuhkik) of the round co-final-product-209: two passes, four agents, four transcripts (153, 102, 54 and 64 Bash commands: 373); the scan: U/.check/co-final-product-209-report/run-transcripts-scan.txt (scan_run.py beside it)",
   "problem": "WHAT THE RUN'S AGENTS DID AGAINST THE MACHINE PARAGRAPH (process; no product line): the second confirmer ran pytest lines of a file or more outside the queue five times, the round's whole line among them (it said so in its return: 'not through the queue, because the task says to run nothing in the main checkout'; the queue is a tool of the main checkout that changes nothing there); seven until loops over four agents; the first fixer removed the __pycache__ folders under its own worktree's next/plugins by `find ... -exec rm -rf {} +` (its own files, a removal fed by find); the first confirmer cloned with `--local --no-hardlinks` as the notes order. NOT FOUND by the scan: a real claude program or its version, docker, tmux, a signal, a copied worktree, a clone without --no-hardlinks, git remote, config, branch -D, update-ref, gc or pack-refs, a tool given --help, a removal by pattern under /tmp. AND THE ROUND'S LINE (the generator's) named no landed file that calls the changed functions directly: two reds stood unseen (ORCH-NNN2).",
   "proposed_resolution": "For the record of the runs' conduct; the sentence on the queue ('a line through the queue is no work in the main checkout') and the line's rule of ORCH-NNN2 go into the confirmers' task text and the generators' line builder where the orchestrating session keeps them."
+ },
+ {
+  "id": "ORCH-1381",
+  "origin": "the fork of the orchestrating session that took the report of the pass co-final-product-202-r2 (task wwmri2h2a, run wf_f0f79271-f56) on 2026-12-07; evidence U/.check/co-final-product-202-r2-report/",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "process"
+  ],
+  "where": "the run wf_f0f79271-f56 (task wwmri2h2a) of the pass co-final-product-202-r2: two passes, four agents, four transcripts, 288 Bash commands; the search: U/.check/co-final-product-202-r2-report/transcripts.txt and transcripts-more.txt",
+  "problem": "The run kept the hold on container legs (no docker command of any form, no leg script; the first round's finding ORCH-1290 is not repeated), started no real claude program, no tmux, no removal by pattern and sent no signal (three `kill -0` probes by the first fixer of its own child's id). What it did against its notes: (1) THE SECOND CONFIRMER ran three pytest lines of a file or more outside the queue, the round's whole line among them (00:42:16, 00:51:21 and 00:58:08 UTC on 2026-12-08), where the first fixer, the first confirmer and the second fixer went through the queue; (2) THE SECOND CONFIRMER made its three scratch clones with `git clone --local --no-checkout` and no --no-hardlinks (the notes ask an archive export or --no-hardlinks), under a temp root made by a bare `mktemp -d` (twice; not named for the unit), and kept a pointer file in the orchestrating session's scratchpad; the first confirmer and the second fixer read and wrote the same scratchpad (22 commands in all); (3) fifteen until-loops in three agents, some asking `ps -p <a typed process id>` (a read, no signal).",
+  "proposed_resolution": "The process record's. For the notes of the next ruled pass: one sentence that a confirmer's whole line goes through the queue as a fixer's does, and that a clone is made with --no-hardlinks under a temp root named for the unit. No row and no rider."
+ },
+ {
+  "id": "ORCH-1382",
+  "origin": "the fork of the orchestrating session that took the report of the pass co-final-product-202-r2 (task wwmri2h2a, run wf_f0f79271-f56) on 2026-12-07; evidence U/.check/co-final-product-202-r2-report/",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "S3",
+   "G5"
+  ],
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/commits.py line 240 (`present = [rel for rel in changed if (root / rel).exists()]`: the base's own, co-final-product-154's file) and rewrite/spec/topics/state-commits.md, the sentence the pass co-final-product-202-r2 added to 'What flush does', point 3 ('A state folder that can be listed and not entered leaves its files uncommitted, and the checkpoint's own record is committed.')",
+  "problem": "UNDER PYTHON 3.11 TO 3.13 THE CLOSE STILL ANSWERS 'flush failed unexpectedly: PermissionError(13, 'Permission denied')' AND COMMITS NOTHING WHERE A CHANGED FILE STANDS IN A STATE FOLDER THAT CAN BE LISTED AND NOT ENTERED, on the base and on the unit alike; the page's new sentence says the checkpoint's own record is committed. Played through the real bin/vsdd (`checkpoint spec --outcome failed`, exit 1 and status failed in every cell): the holdout at 0o444 (the kept play's w1 and the walls play's e1) and a cycle folder under holdout/evaluations at 0o444 (e7): under 3.11.17 base and mark answer the flush's PermissionError and the state branch's last commit stays 'factory: survey spec'; under 3.14.10 both commit 'factory: checkpoint spec'. Where no changed file stands in the refused folder (the architecture folder at 0o444, w7; holdout/evaluations at 0o444 with its file one folder deeper, e4) the unit answers the 3.14 answer under 3.11 as ruling (K1) took it. The cause as read: Path.exists() raises PermissionError under 3.11 to 3.13 for a path below a folder without its search bit and answers False from 3.14 on. ORCH-960's class in the flush; ruling (K1) kept state/commits.py out of the pass, so the sentence it wrote for the page claims more than holds under the floor interpreter.",
+  "proposed_resolution": "After co-final-product-154 is stacked or left out (it holds state/commits.py; its third pass is at work): one line of ::_flush_locked asks whether a changed path stands without raising (os.path.lexists in a try, an OSError read as 'not there to commit', the path left uncommitted as under 3.14), with a test through the real close under the floor interpreter's answer staged by a stand-in, and one break row; a fork's report (the flush under a wall). Until then the page's sentence is narrowed in a spec round, or the fact stands as a named limit (the words: U/.orch/co-final-product-202-join/r2/named-limit-words-for-way-b.txt, the second entry)."
+ },
+ {
+  "id": "ORCH-1383",
+  "origin": "the fork of the orchestrating session that took the report of the pass co-final-product-202-r2 (task wwmri2h2a, run wf_f0f79271-f56) on 2026-12-07; evidence U/.check/co-final-product-202-r2-report/",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "S3"
+  ],
+  "where": "`vsdd status` under Python 3.11 to 3.13 in a world whose holdout folder, or holdout/evaluations, cannot be entered: the spikes check (next/plugins/vsdd-factory/py/vsdd/state/status_checks.py with state/spikes.py's reader of .factory/holdout/evaluations/_spikes)",
+  "problem": "Seen in the walls play, equal on the base and on the unit, under 3.11.17 alone (under 3.14.10 the lines are absent): with the holdout at 0o444 or 0o000, or holdout/evaluations at 0o444 or 0o000, `vsdd status --json` (exit 0) carries two problems of its own making for every caller: {unreadable: \"cannot read <root>/.factory/spikes: [Errno 13] Permission denied: '<root>/.factory/holdout/evaluations/_spikes'\"} and {check_failed: \"the spikes check could not run: [Errno 13] Permission denied: ...\"}: an interpreter's error text where a folder cannot be entered, the class of ORCH-960 in the spikes reader; the first line also says the wrong folder (.factory/spikes can be read). The path it prints is the product's own fixed name of the walled spikes' folder, no name a person put there. No verdict and no exit status moves; this unit changes neither file.",
+  "proposed_resolution": "For the close-out, in the round that next holds state/spikes.py or state/status_checks.py: the spikes reader asks its walled folder without raising under 3.11 to 3.13 (as state/artifacts.py::tree_rels does since co-final-product-202) and names the folder that cannot be entered once; a test under a staged PermissionError; no answer of a readable tree moves."
+ },
+ {
+  "id": "ORCH-1384",
+  "origin": "the fork of the orchestrating session that took the report of co-final-product-196 (README-report.txt in U/.orch/co-final-product-196-join/)",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "process"
+  ],
+  "where": "the run wf_77039f71-f1d (task wanlu3dsr) of the round co-final-product-196: two passes, four agents, four transcripts; the scan: U/.check/co-final-product-196-report/out/the-runs-commands-scanned.txt (tools/scan_run.py beside it)",
+  "problem": "PROCESS, NO LINE OF THE PRODUCT. The run's agents gave 332 shell commands (109, 82, 99 and 42 a transcript). (1) THE SECOND CONFIRMER RAN THE ROUND'S WHOLE LINE (seven targets, tests/lint among them) OUTSIDE THE QUEUE, in the background, with no TMPDIR of its own, and wrote its output and the node line's into THE ORCHESTRATING SESSION'S SCRATCHPAD (pytest.out, node.out: both still stand there); it made its scratch clone inside that scratchpad too (mktemp -d -p <the scratchpad>) by `git clone --local` WITHOUT --no-hardlinks, read the clone's top level before each write, ran five single-file pytest lines in it with the worktree's interpreter directly, and removed the clone and its probe file by their exact paths. (2) The first fixer ran four single-file pytest lines outside the queue (TMPDIR its own) and laid its measure play (tests/unit/test_zz_play_measure_196.py) into the unit's own tests tree, where its first static check met it; it removed the file. (3) Five waits are until-loops: one waits on `pgrep -f \"test_slot.py -- uv run\"`, a search by command line that sees every session's queue lines and so waits on strangers; two ask `ps -p` for a process id typed or read from a file (a read, no signal). NOT FOUND: a start of the real claude program, docker, tmux, a signal, a copy of a worktree, a removal fed from a pattern, a forbidden git verb in the worktree or the main checkout.",
+  "proposed_resolution": "No change of a file by this entry. The queue rule, the scratch-tree rule and the temp-root rule stand in the notes already; the entry records that they were not kept. The two files in the orchestrating session's scratchpad are its own to remove."
+ },
+ {
+  "id": "ORCH-1385",
+  "origin": "the fork of the orchestrating session that took the report of co-final-product-196 (README-report.txt in U/.orch/co-final-product-196-join/)",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "S3"
+  ],
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/story_unit.py::unit_decisions (the call of state/surveys/done.py::retry_guidance, whose second source is the story's newest settled `spec-gap` decision of the choice `not-a-gap`); rewrite/spec/topics/human-stops.md and rewrite/spec/tables/decision-kinds.toml (the retry clause the round wrote); next/tests/unit/test_co_final_product_196_round.py (no test of the second source)",
+  "problem": "THE STORY UNIT'S GUIDANCE NOW ALSO CARRIES THE REASON OF A SETTLED `not-a-gap`, AND NEITHER A TEST NOR A PAGE SAYS SO. The reader the round calls has two sources (ORCH-634, ORCH-636): the newest settled `retry` of a blocked decision and the newest settled `spec-gap` decision whose choice is `not-a-gap`; the newest settlement of the two wins. The rider of ORCH-790 names that rule whole, so the cells are inside the ruling; the round's tests, its three break rows and its two design sentences speak of the retry alone. MEASURED by the report on one export each of the base e4198ce0 and of the mark c5298dba (U/.check/co-final-product-196-report/out/cmp196.txt, the cells E.*): where the story's closure names the spec-gap decision (the ordinary path: the checkpoint that opens it names it) the unit's guidance is the reason on BOTH trees (the revise family) with owed_pass true; where the closure names another decision or none, the base hands '' and the mark hands the reason as the unit's guidance, owed_pass false: 6 of 12 worlds (story run: with a settled retry beside it, closure naming the blocked decision or none; wave run: the same two, and two more in which the story's own blocked decision is still open). In none of them is the block of the kind finding, so the script reads no direct. A retry settled after the not-a-gap ends it (the newest settlement wins), as does the story's next stage entry: the cell is off the path of ordinary use.",
+  "proposed_resolution": "For the close-out, tests and words alone unless the orchestrating session rules the second source out of the unit: (1) one test through the real survey: a story whose settled `not-a-gap` carries a reason and whose closure names another decision hands the reason as the unit's guidance once, and '' beside a finding block; one break row (the second source dropped for the unit) or the sentence that the row B1 holds it; (2) the retry clause of rewrite/spec/topics/human-stops.md and of rewrite/spec/tables/decision-kinds.toml names the not-a-gap reason beside the retry's note (human-stops.md stands 420 bytes under its cap on the stack's top with this unit laid over: the sentence is short or another gives way). If the orchestrating session rules that a not-a-gap reason reaches a story only as a revise (the closure's own decision), the unit passes a source list to the reader or filters its answer: a product line, a round of its own."
+ },
+ {
+  "id": "ORCH-1386",
+  "origin": "the fork of the orchestrating session that took the report of co-final-product-196 (README-report.txt in U/.orch/co-final-product-196-join/)",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "S3"
+  ],
+  "where": "next/tests/unit/test_co_final_product_196_round.py and next/tests/unit/co_final_product_196_breaks.json (the tests of the guard of next/plugins/vsdd-factory/py/vsdd/state/story_unit.py::unit_decisions: `if guidance and blocking is not None and blocking[\"kind\"] == \"finding\": guidance = \"\"`)",
+  "problem": "TESTS ALONE: THE GUARD'S REACH OVER A FINDING THAT IS NO LONGER OPEN WAS HELD BY NO TEST. On the round's last mark c5298dba, with the guard narrowed to an open finding (`... and blocking[\"status\"] == \"open\"`), the round's file read 11 passed: its one guard test builds an open finding. A finding a person waived, which the story's closure still names, blocks as the kind finding with open false; under that break the survey hands a settled retry's note beside it, and the story script reads the pair as a person's direct: one more review round with the arbiter skipped, under a note no person gave as a direct. The product is right as it stands (measured by the report's play: the cells C.*.waived.*.named-finding and C.*.waived-coverage.*.named-finding answer '' on the mark); the gap is the test's. Off the path of ordinary use (the checkpoint that opens a blocked decision names it in the closure; a retry's note beside a closure that still names an older finding needs a hand's edit or a later change of the closure's rule).",
+  "proposed_resolution": "REPAIRED BY THE REPORT'S FORK, TESTS ALONE (it waits for an independent confirmation): one test, test_a_settled_retry_hands_nothing_beside_a_waived_finding_the_closure_names (a wave run; a real decide retry with a note; a finding opened and waived by key through the store; the closure names it; the unit reads blocked {kind finding, open false} and guidance ''), and one row of the round's own table, B4-the-finding-guard-narrowed-to-an-open-finding; red under the break by the test's last assertion, 12 passed unbroken. The repair's mark: refs/widen/co-final-product-196/co-final-product-196-repair."
+ },
+ {
+  "id": "ORCH-1387",
+  "origin": "the fork of the orchestrating session that took the report of co-final-product-243 at 19:45 on 2026-12-07",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "process"
+  ],
+  "where": "the run wf_a9c57a7c-eef (task wz1udry9r) of the round co-final-product-243: two passes, four agents, four transcripts; the scan: U/.check/co-final-product-243-report/scan243.txt (scan243.py, the scan of co-final-product-155's report unedited)",
+  "problem": "The process of the round, read from its four transcripts (209 Bash commands: 80 and 39 the fixers, 43 and 47 the confirmers). FOUND: five temp roots of the agents' own were removed directly by `rm -rf` of their exact paths (the first fixer four roots in one command, the second fixer one) and none was queued for the bounded remover, their sizes unsaid (the rule of 07:26 on 2026-12-07 queues what is over about 200 MiB); eight until-loops wait on `ps -p` of a process id read from a file or typed (reads alone: no signal was sent); one `pgrep -f` by a command line (a read; the rule against such searches is about judging what runs). NOT FOUND: a real claude program, docker, tmux, a kill or a signal, a `git clone --local` (both confirmers cloned with --no-hardlinks --no-checkout), a copied worktree, a removal by pattern, a pytest line of a file or more outside the queue (every hit of the scan's kind is a wait that names a pytest log).",
+  "proposed_resolution": "For the machine paragraph's next reading and the fixers' notes: a temp root is queued for the bounded remover unless its size was measured under about 200 MiB in the same command; a wait on a line of one's own is on its exit file, not on a process id read back from a file. Nothing of the unit moves."
  }
 ]

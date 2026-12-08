@@ -7922,3 +7922,11 @@ co-final-product-209 hunk next/tests/unit/survey_build_breaks.json
 co-final-product-209 hunk rewrite/spec/topics/verdicts.md
 co-final-product-209 hunk next/tests/unit/test_survey_build_frames.py
 co-final-product-209 hunk next/tests/unit/test_hub_run_repos.py
+
+# The report of co-final-product-196 (19:05 on 2026-12-07): TWO path lines owed: the second pass's fix of co-final-product-196-C1-1
+# (the first confirmer's entry: the sentence of what `retry` does was stale on two pages of the design) wrote one clause into each:
+# rewrite/spec/topics/human-stops.md (the blocked kind's retry line) and rewrite/spec/tables/decision-kinds.toml (the blocked row's note).
+# Holders (holders_of.py at 19:05): human-stops.md: co-final-product-210, STACKED (level 36); decision-kinds.toml: a path line of
+# co-final-product-190, whose last pass is at work and whose worktree has not changed the file.
+co-final-product-196  hunk rewrite/spec/topics/human-stops.md
+co-final-product-196  hunk rewrite/spec/tables/decision-kinds.toml
