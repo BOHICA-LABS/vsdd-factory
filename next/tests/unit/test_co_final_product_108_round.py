@@ -126,15 +126,15 @@ def test_a_function_body_string_stays_unread_whole(project):
                 HOLDOUT_EVALUATOR) == [10, "read-walls/class_denied"]
 
 
-@pytest.mark.xfail(strict=True, reason="ORCH-879")
 def test_a_bare_function_body_s_state_write_is_refused(project):
     """ORCH-879, the function body's half of the bare relative write: a
-    state write in the first command of a bare function body passes for the
-    walled evaluator today — the body's first command runs at its call
-    site, and the write reader sees no target — where the plain redirect is
-    refused `write-scopes/shell_state_write`. Asserted here as that
-    refusal; the round that closes ORCH-879 sees an XPASS and drops the
-    marker."""
+    state write in the first command of a bare function body passed for the
+    walled evaluator — the body's first command runs at its call site, and
+    the write reader saw no target — where the plain redirect is refused
+    `write-scopes/shell_state_write`. The write reader's round
+    (co-final-product-303) judges the unplaced write at its candidate
+    placements: the refusal stands, and the strict marker that waited for
+    it is dropped."""
     asked = _ask(project, "f() { echo x > .factory/factory.toml; }; f",
                  HOLDOUT_EVALUATOR)
     assert asked == [10, "write-scopes/shell_state_write"], asked
@@ -378,16 +378,17 @@ def test_a_state_write_behind_a_shell_string_first_command_is_refused(project):
         assert asked == [10, "write-scopes/shell_state_write"], (agent, asked)
 
 
-@pytest.mark.xfail(strict=True, reason="ORCH-879")
 def test_a_relative_write_behind_a_literal_cd_in_a_bare_group(project):
     """ORCH-879, the group's half of the bare relative write: a relative
-    write in the first command of a bare group behind a literal cd passes
-    for every caller today — the cd moved the list, and behind the move the
-    group's first command keeps the unplaced reading, whose write the write
-    reader sees no target of (the price the unit's further pass took for
-    the unplaced reading, measured here as exit 0). Asserted here as the
-    refusal its plain twin has; the round that closes ORCH-879 sees an
-    XPASS and drops the marker."""
+    write in the first command of a bare group behind a literal cd passed
+    for every caller before the write reader's round — the cd moved the
+    list, and behind the move the group's first command keeps the unplaced
+    reading, whose write the write reader then saw no target of (the price
+    the unit's further pass took for the unplaced reading, measured then as
+    exit 0). The write reader's round (co-final-product-303) judges the
+    unplaced write at its candidate placements: the write is refused as its
+    plain twin is, for each of the four callers asked here, and the strict
+    marker that waited for it is dropped."""
     for agent in (MAIN, IMPLEMENTER, HOLDOUT_EVALUATOR, SCENARIO_REVIEWER):
         asked = _ask(project, "cd .factory; { echo x > factory.toml; }", agent)
         assert asked == [10, "write-scopes/shell_state_write"], (agent, asked)
@@ -544,10 +545,14 @@ def test_a_write_behind_a_kept_pipe_cd_answers_as_on_the_base(project):
     cell the base's answer code and tag; on the unit as sealed (30bb859f,
     where D10's last-element clause left the place unknown) every cell
     marked there with `since 0` answered exit 0. Each form stands beside
-    its one-line twin, whose answer never moved: the write behind a
-    pipeline's last cd read on one line stays a write with no target
-    (ORCH-879's class), and the walled readers' twin of the source form
-    keeps the source's own refusal."""
+    its one-line twin: the write behind a pipeline's last cd read on one
+    line has no place, and since the write reader's round
+    (co-final-product-303, ORCH-879; exit 0 until then) it is judged at its
+    candidate placements, the directory the command stands in and the
+    cd's, the strictest standing: a twin of a `/tmp` form answers the
+    state wall's own refusal where the fed form, placed at /tmp, answers
+    `stray_state_path`, and the source form's twin answers as the fed
+    form does."""
     five = (MAIN, IMPLEMENTER, HOLDOUT_EVALUATOR, SCENARIO_REVIEWER,
             "vsdd-factory:adversary")
     state = [10, "write-scopes/shell_state_write"]
@@ -555,36 +560,36 @@ def test_a_write_behind_a_kept_pipe_cd_answers_as_on_the_base(project):
     ok = [0, ""]
     forms = (
         ("true |\ncd .factory; echo x > factory.toml",
-         "true | cd .factory; echo x > factory.toml", state),
+         "true | cd .factory; echo x > factory.toml", state, state),
         ("true |\ncd .factory && echo x > factory.toml",
-         "true | cd .factory && echo x > factory.toml", state),
+         "true | cd .factory && echo x > factory.toml", state, state),
         ("true | # c\ncd .factory; echo x > factory.toml",
-         "true | cd .factory; echo x > factory.toml", state),
+         "true | cd .factory; echo x > factory.toml", state, state),
         ("true |\ncd .factory; rm factory.toml",
-         "true | cd .factory; rm factory.toml", state),
+         "true | cd .factory; rm factory.toml", state, state),
         ("sh -c 'true |\ncd .factory; echo x > factory.toml'",
-         "sh -c 'true | cd .factory; echo x > factory.toml'", state),
+         "sh -c 'true | cd .factory; echo x > factory.toml'", state, state),
         ("true |\ncd %PROJECT%/.factory; echo x > factory.toml",
-         "true | cd %PROJECT%/.factory; echo x > factory.toml", state),
+         "true | cd %PROJECT%/.factory; echo x > factory.toml", state, state),
         ("true |\ncd /tmp; echo x > .factory/factory.toml",
-         "true | cd /tmp; echo x > .factory/factory.toml", stray),
+         "true | cd /tmp; echo x > .factory/factory.toml", stray, state),
         ("true |\ncd /tmp && echo x > .factory/factory.toml",
-         "true | cd /tmp && echo x > .factory/factory.toml", stray),
+         "true | cd /tmp && echo x > .factory/factory.toml", stray, state),
         ("sh -c 'true |\ncd /tmp; echo x > .factory/factory.toml'",
-         "sh -c 'true | cd /tmp; echo x > .factory/factory.toml'", stray),
+         "sh -c 'true | cd /tmp; echo x > .factory/factory.toml'", stray, state),
         ("true |\ncd ..; echo x > plain/.factory/factory.toml",
-         "true | cd ..; echo x > plain/.factory/factory.toml", stray),
+         "true | cd ..; echo x > plain/.factory/factory.toml", stray, stray),
         ("true | true |\ncd /tmp; echo x > .factory/factory.toml",
-         "true | true | cd /tmp; echo x > .factory/factory.toml", stray),
+         "true | true | cd /tmp; echo x > .factory/factory.toml", stray, state),
     )
-    for command, twin, expected in forms:
+    for command, twin, expected, twin_expected in forms:
         for agent in five:
             asked = _ask(project, command.replace(
                 "%PROJECT%", str(project)), agent)
             assert asked == expected, (command, agent, asked)
             twin_asked = _ask(project, twin.replace(
                 "%PROJECT%", str(project)), agent)
-            assert twin_asked == ok, (twin, agent, twin_asked)
+            assert twin_asked == twin_expected, (twin, agent, twin_asked)
     # the source form: the base refuses it for the implementer, the
     # adversary and the two walled readers; the main session's write of its
     # own source was allowed and stays allowed
@@ -598,10 +603,7 @@ def test_a_write_behind_a_kept_pipe_cd_answers_as_on_the_base(project):
         assert asked == src[agent], ("true |\ncd src; echo x > lib.rs",
                                      agent, asked)
         twin = _ask(project, "true | cd src; echo x > lib.rs", agent)
-        if agent in (HOLDOUT_EVALUATOR, SCENARIO_REVIEWER):
-            assert twin == [10, "read-walls/class_denied"], (agent, twin)
-        else:
-            assert twin == ok, (agent, twin)
+        assert twin == src[agent], (agent, twin)
 
 
 def test_the_kept_pipe_s_class_beyond_the_report_s_forms(project):
@@ -747,17 +749,22 @@ def test_a_kept_pipe_s_mark_ends_with_its_group(project):
     line feed ends with the group the line feed ends, as on the base. A
     later one-line pipeline of the same command is no kept pipe, its last
     cd takes D10's last-element reading, and the write behind it is a write
-    with no target: exit 0 for all five callers (ORCH-879's class,
-    measured here). With the clearing line (`fed_across = False`) gone the
-    mark leaks into the later group, the cd takes its hop and every cell
-    below is refused."""
+    with no place: since the write reader's round (co-final-product-303,
+    ORCH-879; exit 0 until then) it is judged at its candidate placements
+    and answers the state wall's own refusal for all five callers. With
+    the clearing line (`fed_across = False`) gone the mark leaks into the
+    later group, the cd takes its hop, and the write placed at /tmp
+    answers `stray_state_path` in the two `/tmp` forms."""
     five = (MAIN, IMPLEMENTER, HOLDOUT_EVALUATOR, SCENARIO_REVIEWER,
             "vsdd-factory:adversary")
     for command in ("true |\ntrue; true | cd .factory; echo x > factory.toml",
-                    "true |\ncat x | cd .factory; echo x > factory.toml"):
+                    "true |\ncat x | cd .factory; echo x > factory.toml",
+                    "true |\ntrue; true | cd /tmp; echo x > .factory/factory.toml",
+                    "true |\ncat x | cd /tmp; echo x > .factory/factory.toml"):
         for agent in five:
             asked = _ask(project, command, agent)
-            assert asked == [0, ""], (command, agent, asked)
+            assert asked == [10, "write-scopes/shell_state_write"], (
+                command, agent, asked)
 
 
 def test_a_group_string_behind_a_move_stays_refused(project):

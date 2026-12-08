@@ -74,6 +74,21 @@ def _allowed(root, command, agent_type=None, cwd=None):
     assert code == 0, (command, err)
 
 
+def _registry_run(root, command, agent_type=None, cwd=None):
+    """One judged bash call through the whole registry (``entries=None``):
+    every wall and every rule answers, the write-scopes tags among them."""
+    payload = helpers.payload("PreToolUse/bash-main.json")
+    payload["cwd"] = str(cwd or root)
+    if agent_type:
+        payload["agent_type"] = agent_type
+        payload["agent_id"] = "shell-test"
+    else:
+        payload.pop("agent_type", None)
+        payload.pop("agent_id", None)
+    payload["tool_input"] = {"command": command}
+    return helpers.run_hook(payload, "gate", entries=None, env=base_env(root))
+
+
 @pytest.fixture(scope="module")
 def story(tmp_path_factory):
     p = rule_projects.story_project(tmp_path_factory.mktemp("walls-shell"))
@@ -466,3 +481,187 @@ def test_unclassified_passes_every_row(story, row_name, monkeypatch):
             assert "class_not_granted" in err, (row_name, cwd, err)
         else:
             assert code == 0, (row_name, cwd, err)
+
+
+# --- the unplaced segment's candidate placements (ORCH-879) --------------------
+
+PUSHED = (
+    "pushd .factory >/dev/null && echo x >> holdout/HS-001.md",
+    "pushd .factory >/dev/null && : > holdout/HS-001.md",
+    "pushd .factory >/dev/null && echo 'schema = 1' > factory.toml",
+    "pushd .factory >/dev/null && echo x | tee holdout/HS-001.md",
+    "pushd .factory >/dev/null && cp /dev/null holdout/HS-001.md",
+    "pushd .factory >/dev/null && rm holdout/HS-001.md",
+    "pushd .factory >/dev/null && echo x > stray.md",
+)
+
+
+@pytest.mark.parametrize("command", PUSHED)
+def test_a_write_after_pushd_is_refused_as_after_cd(story, command):
+    """A write by a relative path after a move the parse does not place is
+    judged at the candidate placements — every directory the command has
+    been placed in or moved to (the finding ORCH-879): the same command
+    after ``cd .factory`` is refused, and the pushed twin is refused with
+    the tag its cd twin takes."""
+    _blocked(story.root, command, cwd=story.root)
+    _blocked(story.root, command, agent_type="vsdd-factory:implementer", cwd=story.root)
+
+
+def test_a_write_after_cd_dash_is_refused(story):
+    """The ``cd -`` reading: the candidates keep every directory the command
+    was placed in or moved to, and the strictest answer stands."""
+    command = "cd .factory && cd .. && cd - && echo x >> holdout/HS-001.md"
+    _blocked(story.root, command, cwd=story.root)
+    _blocked(story.root, command, agent_type="vsdd-factory:implementer", cwd=story.root)
+
+
+def test_a_write_a_move_every_candidate_allows_stays_allowed(story):
+    """A move whose target no wall refuses leaves the writes through it as
+    they were (the finding ORCH-879: a write after a move that every
+    candidate placement allows stays allowed)."""
+    (story.worktree / "src").mkdir(exist_ok=True)
+    command = "pushd src >/dev/null && echo x >> lib.rs"
+    _allowed(story.root, command, agent_type="vsdd-factory:implementer", cwd=story.worktree)
+    _allowed(story.root, command, cwd=story.root)
+
+
+# --- unlink and shred under the walls (ORCH-856) --------------------------------
+
+
+@pytest.mark.parametrize("command", (
+    "unlink .factory/demo/a.txt",
+    "shred -u .factory/demo/a.txt",
+    "shred .factory/demo/a.txt",
+))
+def test_unlink_and_shred_are_blocked_in_the_state_directory(story, command):
+    """The delete and overwrite words join rm under the state wall: blocked
+    for every caller (the finding ORCH-856, wall 1)."""
+    _blocked(story.root, command, cwd=story.root)
+    _blocked(story.root, command, agent_type="vsdd-factory:implementer", cwd=story.root)
+
+
+@pytest.mark.parametrize("command", (
+    "unlink /tmp/vsdd-shell-unlink.txt",
+    "shred -u /tmp/vsdd-shell-unlink.txt",
+))
+def test_unlink_and_shred_pass_on_tmp(story, command):
+    """Aimed at the temporary directory, the new words pass, as rm's do."""
+    _allowed(story.root, command, cwd=story.root)
+    _allowed(story.root, command, agent_type="vsdd-factory:implementer", cwd=story.root)
+
+
+# --- the move's own words: the separator, the options, the name it gave ---------
+# (the finding ORCH-879's residual)
+
+
+@pytest.mark.parametrize("command", (
+    "pushd -- .factory >/dev/null && echo x >> holdout/HS-001.md",
+    "cd -- .factory && echo x >> holdout/HS-001.md",
+))
+def test_a_move_after_the_separator_still_moves(story, command):
+    """``--`` ends the options of ``cd`` and ``pushd``; the directory after
+    it is the move's operand, read as a move of the command (ORCH-879's
+    residual (1)): the write behind it is refused, as its ``cd .factory``
+    twin is, for the main session and the implementer."""
+    _blocked(story.root, command, cwd=story.root)
+    _blocked(story.root, command, agent_type="vsdd-factory:implementer", cwd=story.root)
+
+
+@pytest.mark.parametrize("command", (
+    "D=.factory; cd \"$D\" && echo x >> holdout/HS-001.md",
+    "D=.factory; pushd \"$D\" >/dev/null && echo x >> holdout/HS-001.md",
+))
+def test_a_move_word_the_command_names_is_read(story, command):
+    """The move's word is expanded through the names the command gave, as
+    the reader expands a write target (ORCH-879's residual (2)): a cd the
+    shell alone expands places the later writes, and the wall sees them."""
+    _blocked(story.root, command, cwd=story.root)
+    _blocked(story.root, command, agent_type="vsdd-factory:implementer", cwd=story.root)
+
+
+@pytest.mark.parametrize("command", (
+    "(pushd .factory >/dev/null && echo x >> holdout/HS-001.md)",
+    "sh -c 'pushd .factory >/dev/null && echo x >> holdout/HS-001.md'",
+))
+def test_the_interior_candidates_are_reached(story, command):
+    """The walk reaches a move inside a subshell and inside the command
+    string of ``sh -c`` (ORCH-879's residual (3)): the writes behind the
+    interior's move are refused as after a placed ``cd``."""
+    _blocked(story.root, command, cwd=story.root)
+    _blocked(story.root, command, agent_type="vsdd-factory:implementer", cwd=story.root)
+
+
+ROOT_MOVE_TAGS = (
+    ("implementer", "vsdd-factory:implementer", "write-scopes/story_only"),
+    ("test_writer", "vsdd-factory:test-writer", "write-scopes/story_only"),
+    ("code_reviewer", "vsdd-factory:code-reviewer", "write-scopes/class_not_granted"),
+)
+
+
+@pytest.mark.parametrize("label,agent,tag", ROOT_MOVE_TAGS)
+def test_the_source_forms_at_the_root_keep_their_tags(story, label, agent, tag):
+    """The finding's own source forms at the project's root keep the tag
+    their ``cd`` twin takes (ORCH-879's residual (4)): the implementer and
+    the test-writer may write source in their story's worktree alone, and
+    the code-reviewer is granted no class here — judged through the whole
+    registry (``entries=None``)."""
+    (story.root / "src").mkdir(exist_ok=True)
+    (story.root / "src" / "lib.rs").write_text("fn main() {}\n", encoding="utf-8")
+    code, _out, err = _registry_run(story.root, "pushd src >/dev/null && echo x >> lib.rs",
+                                    agent_type=agent, cwd=story.root)
+    assert code == 10, (label, err)
+    assert tag in err, (label, err)
+
+
+# --- the walk's own branches: the rows walk-* of co_final_product_303_breaks.json ---
+
+WALK_BRANCHES = (
+    ("placed_kept",
+     "pushd /tmp >/dev/null && echo x >> .factory/holdout/HS-001.md"),
+    ("move_at_a_move",
+     "pushd src >/dev/null && pushd ../.factory >/dev/null && echo x >> holdout/HS-001.md"),
+    ("option_word_read_past",
+     'D=.factory; cd -P "$D" && echo x >> holdout/HS-001.md'),
+    ("absolute_move",
+     "pushd {root}/.factory >/dev/null && echo x >> holdout/HS-001.md"),
+    ("every_placed_directory",
+     "mkdir -p .factory/n37 && cd .factory/n37 && true; pushd /tmp >/dev/null; echo x > f.md"),
+    # the further branches of the walk (the independent look at the form):
+    # the rows walk-* the round's table gained with them
+    ("move_into_a_directory_link",
+     "pushd walk-link-to-state >/dev/null && echo x >> holdout/HS-001.md"),
+    ("move_word_of_two_literals_the_state_folder_second",
+     'D=src; true && D=.factory; pushd "$D" >/dev/null && echo x >> holdout/HS-001.md'),
+    ("earlier_move_kept_behind_a_later_one",
+     "pushd .factory >/dev/null; pushd /tmp >/dev/null; popd >/dev/null; echo x >> holdout/HS-001.md"),
+    ("named_target_behind_a_move",
+     'F=holdout/HS-001.md; pushd .factory >/dev/null && echo x >> "$F"'),
+)
+
+
+@pytest.mark.parametrize("label,command", WALK_BRANCHES, ids=[one[0] for one in WALK_BRANCHES])
+def test_every_branch_of_the_walk_keeps_its_refusal(story, label, command):
+    """The candidates are every directory the command has been placed in AND
+    every directory a move resolves to, a move resolved at the placed
+    directories and at the earlier moves alike, read past its option words,
+    an absolute operand kept as it stands (ORCH-879): the directory the
+    command stood in before a move away, a move behind a move, a named move
+    behind ``-P``, a move by an absolute path and a second placed directory
+    (one the command makes, which no move resolves at the judging) each keep the refusal of the state wall for the main session, and the
+    implementer at the project's root is refused each as well (by the state
+    wall, or by the wall of its own story where a candidate outside the
+    worktree answers first). So do a move into a directory the project holds
+    as a link to the state folder, a move whose word is a name the command
+    gave two literals, the state folder the second, a move the command
+    has left by a later one and come back to by ``popd``, and a write behind
+    a move whose target is a name the command gave."""
+    (story.root / "src").mkdir(exist_ok=True)
+    link = story.root / "walk-link-to-state"
+    if not link.is_symlink():
+        link.symlink_to(".factory")
+    command = command.replace("{root}", str(story.root))
+    _blocked(story.root, command, cwd=story.root)
+    code, _out, err = _run(story.root, command, "vsdd-factory:implementer", story.root)
+    assert code == 10, (label, err)
+    assert "write-scopes/" in err, (label, err)
+

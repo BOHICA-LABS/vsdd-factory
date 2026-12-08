@@ -1,0 +1,20 @@
+[
+ {
+  "id": "ORCH-954",
+  "outcome": "not-fixed",
+  "what_was_done": "CLASS NOT CLOSED: the five commands of same_cmd_probe.py and the implementer's command answer create_only / class_not_granted on the mark (allow on the base), but the reader registers a link only in the two-operand shape of a placed segment, its words read raw, and matches a later write to the link's name by exact text. Measured through the real hook (rule alone and whole registry: exit 0) and then run under bash in a scratch create_only project (devops, toolchain): the base's tally/units.py was rewritten by (1) `ln -s ../tally/units.py ./tools/sc2.py && printf 'CHANGED = 1\\n' > tools/sc2.py`, (2) the same written `> tools//sc2.py`, (3) `ln -sr tally/units.py tools/sc2.py && ...`, (4) `ln -s ../tally/units.py tools/ && printf ... > tools/units.py`, (5) `ln -s -t tools ../tally/units.py && printf ... > tools/units.py`, (6) `ln -s ../tally tools/t && printf ... > tools/t/units.py`, (7) `pushd tools >/dev/null && ln -s ../tally/units.py sc2.py && printf ... > sc2.py`, (8) `T=../tally/units.py; ln -s \"$T\" tools/sc2.py && printf ... > tools/sc2.py`. (9) No test fails with the cp -l/cp -s reading or the `link` program taken out of ::_link_made (two breaks in a scratch export: 101 passed each).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py (::_annotations, ::_link_made, ::_linked); next/tests/unit/test_co_final_product_303_round.py"
+ },
+ {
+  "id": "ORCH-879",
+  "outcome": "not-fixed",
+  "what_was_done": "The forms w01-w09, popd, a subshell and sh -c are refused with their cd twin's tag on the mark for six callers (rule alone and whole registry; allow on the base). Still open: (1) `pushd -- .factory >/dev/null && echo x >> holdout/HS-001.md` exits 0 for main, implementer and code-reviewer (whole registry) where `cd -- .factory && ...` is refused shell_state_write; `pushd -- src >/dev/null && echo x >> lib.rs` passes for the implementer and the code-reviewer at the root (::_grow_moves returns for a first word starting with '-'). (2) The unread-move tail the fixer named and did not build: `D=.factory; cd \"$D\" && echo x >> holdout/HS-001.md` and the pushd twin exit 0 for all six callers through the whole registry. (3) No test reaches the inner-level walk of ::_annotate_walk (break `if segment.inner:` -> `if False:` in a scratch export: 101 passed). (4) No test holds the source forms at the root (`pushd src >/dev/null && echo x >> lib.rs`: story_only for implementer and test-writer, class_not_granted for code-reviewer), and the tests judge through the rule alone where the rider asks the whole registry.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py (::_grow_moves, ::_annotate_walk); next/tests/hooks/test_walls_write_shell.py"
+ },
+ {
+  "id": "ORCH-856",
+  "outcome": "not-fixed",
+  "what_was_done": "Behaviour right on every cell measured (unlink, shred -u and shred answer as rm for devops and the implementer in the worktree and for devops, the implementer, the adversary and the main session at the root, rule alone and whole registry; rm's extra bash-destructive/sot_delete is the bash rule's, measured not built as ruled). Test parts the rider owes are missing: no test through the real hook holds the story's own file under the create-only grant (`unlink tools/mine.py`, `shred -u tools/mine.py` answer exit 0 as `rm tools/mine.py` does, held by nothing), and the one break row orch-856-unlink-shred-unread names the reader test alone where the rider asks a break row for each wall's test.",
+  "where": "next/tests/unit/test_co_final_product_303_round.py; next/tests/unit/co_final_product_303_breaks.json"
+ }
+]

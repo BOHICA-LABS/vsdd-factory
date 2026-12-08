@@ -1,0 +1,14 @@
+[
+ {
+  "id": "ORCH-954",
+  "outcome": "not-fixed",
+  "what_was_done": "Cases (1) to (9) are confirmed: each of the eight commands and cp -l, cp -s and link answers write-scopes/create_only for devops on the mark, rule alone and whole registry (exit 0 on the base and, for (1) to (8), on the round-1 mark c15f523e). Every new break row and one break of the confirmer's own beside each is held when the named test is run alone. The class is still not closed. Six one-call forms exit 0 for devops under source:create@toolchain, rule alone and whole registry, and each one rewrites or deletes the base's tally/units.py, measured with GNU coreutils 9.4 in a scratch folder: (a) `ln -st tools ../tally/units.py && printf x > tools/units.py` and `ln -fst ...`, a bundled -t (see co-final-product-303-C2-3); (b) `ln -s ../tally tools/t3 && mv /tmp/units.py tools/t3`; (c) `ln -s ../tally tools/t4 && cp /tmp/units.py tools/t4`; (d) `ln -s ../tally tools/g4 && install /tmp/units.py tools/g4`; (e) `ln -s ../tally tools/t2 && rm -r tools/t2/` (also -rf), which deletes the target directory's contents. Their two-call forms through a standing link answer create_only. (f) The doubtful case is not ruled: `ln -s \"$PWD/tally/units.py\" tools/sc12.py && printf x > tools/sc12.py` exits 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py"
+ },
+ {
+  "id": "ORCH-879",
+  "outcome": "not-fixed",
+  "what_was_done": "Parts (1), (3) and (4) and the named-word half of (2) are confirmed through the real hook for main, implementer, test-writer, code-reviewer, holdout-evaluator and adversary, rule alone and whole registry: pushd -- and cd -P -- are refused shell_state_write; so are the named moves D=.factory; cd/pushd \"$D\", the subshell form and the sh -c form; the pushd src forms at the root answer story_only and class_not_granted. Each of the four new break rows and a break of the confirmer's own is held. The remainder of (2) is still open: a move word the reader cannot read whole still leaves the later relative write judged at the payload's directory. `cd \"$(printf .factory)\" && echo x >> holdout/HS-001.md` and its pushd twin exit 0 for main, the implementer and the code-reviewer, through the whole registry. Neither of the two cures the finding names exists: no refusal in rules/write_scopes.py::check, and no named limit on rewrite/spec/rules/write-scopes.md (tests-first.md line 159 names it for tests-first's reader only).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py"
+ }
+]

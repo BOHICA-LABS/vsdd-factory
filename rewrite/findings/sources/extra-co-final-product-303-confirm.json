@@ -1,0 +1,22 @@
+[
+ {
+  "id": "co-final-product-303-C1-1",
+  "origin": "co-final-product-303, confirmation",
+  "severity": "minor",
+  "where": "rewrite/spec/rules/tests-first.md",
+  "problem": "Caused by the fix: two sentences of the page now say what the reader no longer does (the round's notes kept every sentence but ORCH-1512's and ORCH-1514's out of the fixer's hands). (1) Line 107, in the list of what the rule reads in a Bash call: '(`unlink` and `shred -u` are not among the writes this list reads, ORCH-856)'. On the mark the reader reads both, and rules/tests_first.py reads writes.write_targets. (2) Line 159, in the list of the reader's limits: 'a `pushd <dir>` before a relative target (ORCH-879)'. On the mark a relative target after a literal pushd is read at every candidate placement. For the orchestrating session: check 4's list on rewrite/spec/rules/write-scopes.md (not this round's file) still lacks `unlink` and `shred`. That is the line the notes say the fixer returns word for word.",
+  "proposed_resolution": "With the orchestrating session's word on the page (16,114 bytes of 16,384 now): (1) put `unlink` and `shred` in the list ('... `cp`, `mv`, `rm`, `unlink`, `shred`, `touch`, ...') and drop the parenthesis; (2) replace the clause with 'a `cd` or `pushd` to a word the reader cannot read whole before a relative target', or drop it, since the `cd \"$D\"` clause already stands. Add a test of the page's text in next/tests/unit/test_co_final_product_303_round.py for each, with a break row each in next/tests/unit/co_final_product_303_breaks.json.",
+  "packages": ["H3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-303-C1-2",
+  "origin": "co-final-product-303, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "problem": "Caused by the fix: two over-readings, each turning a command the base allowed into a refusal (neither ordinary; measured through the real hook, rule alone and whole registry, on the mark and on the base). (1) Removing or moving the link the command itself made is judged as a write through it. For devops under source:create@toolchain, `ln -s ../tally/units.py tools/sc2.py && rm tools/sc2.py` and `ln -s ../tally/units.py tools/sc2.py && mv tools/sc2.py tools/sc3.py` answer write-scopes/create_only on the mark (exit 0 on the base), though neither touches tally/units.py: ::_linked adds the link's target for every target equal to the link's name, rm's and mv's source among them. (2) shred's value options are read as file operands. shred joined _WHOLE_ARG_WRITERS without a row in _VALUE_OPTIONS, so `shred -n 3 /tmp/x` reads '<cwd>/3' (also `-s 10` and `--iterations 3`), and `cd .factory && shred -n 3 /tmp/confirm303-x` is refused write-scopes/shell_state_write for the main session, the implementer and the code-reviewer.",
+  "proposed_resolution": "(1) In writes.py::_linked add the link's target only for the targets of calls that write through the link (redirects, tee, cp/install/dd onto, truncate, sed -i, perl -i, patch, shred without -u). Never add it for rm, unlink, shred -u, git rm or the source of mv, which act on the link itself. Add a test through the real hook in next/tests/unit/test_co_final_product_303_round.py in which the two commands answer exit 0 for devops, and a break row. (2) Give shred its value options in _VALUE_OPTIONS (`-n`, `--iterations`, `-s`, `--size`, `--random-source`), so that `shred -n 3 /tmp/x` reads '/tmp/x' alone. Add a reader test in next/tests/hooks/test_writes.py and a break row.",
+  "packages": ["H3"],
+  "on_slice_path": false
+ }
+]

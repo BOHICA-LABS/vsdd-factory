@@ -1,0 +1,743 @@
+[
+ {
+  "id": "orch-856-unlink-shred-unread",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "_WHOLE_ARG_WRITERS = (\"tee\", \"rm\", \"unlink\", \"shred\", \"touch\", \"truncate\", \"patch\")",
+  "new": "_WHOLE_ARG_WRITERS = (\"tee\", \"rm\", \"touch\", \"truncate\", \"patch\")",
+  "tests": [
+   "tests/hooks/test_writes.py::test_unlink_and_shred_are_read_as_rm",
+   "tests/hooks/test_walls_write_shell.py::test_unlink_and_shred_are_blocked_in_the_state_directory",
+   "tests/unit/test_co_final_product_303_round.py::test_unlink_under_the_create_only_wall_is_create_only"
+  ],
+  "why": "the reader's list carries neither unlink nor shred, and unlink and shred -u of a file are write targets no wall sees"
+ },
+ {
+  "id": "orch-879-candidates-not-read",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "    for at in _placements(seg):",
+  "new": "    for at in (None,):  # the candidates are not read (ORCH-879 broken)",
+  "tests": [
+   "tests/hooks/test_walls_write_shell.py::test_a_write_after_cd_dash_is_refused"
+  ],
+  "why": "an unplaced segment is judged at the working directory alone, and the write after pushd or cd - passes the walls"
+ },
+ {
+  "id": "orch-879-separator-unread",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "    end = False",
+  "new": "    end = True  # the separator ends nothing (ORCH-879 broken)",
+  "tests": [
+   "tests/hooks/test_walls_write_shell.py::test_a_move_after_the_separator_still_moves"
+  ],
+  "why": "the -- of a cd or a pushd is read past no more, and the move's directory is lost behind it"
+ },
+ {
+  "id": "orch-879-names-unread",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "    if not word:\n        return\n    for reading in _readings(segment, held):",
+  "new": "    if not word:\n        return\n    for reading in ({},):  # the names the command gave are not read (ORCH-879 broken)",
+  "tests": [
+   "tests/hooks/test_walls_write_shell.py::test_a_move_word_the_command_names_is_read"
+  ],
+  "why": "a cd the shell alone expands places no candidate, and the write behind it passes the walls"
+ },
+ {
+  "id": "orch-879-interior-unannotated",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "        if index in level.inner:\n            inner = _built(level.inner[index], walk)",
+  "new": "        if index in level.inner:\n            pass  # the interior is not threaded (ORCH-879 broken)",
+  "tests": [
+   "tests/hooks/test_walls_write_shell.py::test_the_interior_candidates_are_reached"
+  ],
+  "why": "the walk reaches no move inside a subshell or a command string, and the write behind the interior's move passes"
+ },
+ {
+  "id": "orch-954-links-target-unjudged",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "    found.extend(_linked(found, seg))",
+  "new": "    # the link's typed target is not judged (ORCH-954 broken)",
+  "tests": [
+   "tests/unit/test_co_final_product_303_round.py::test_a_link_made_and_written_through_is_judged_at_its_target[link_then_redirect]"
+  ],
+  "why": "a write through a link the same command makes is judged at its name alone, and a base file is rewritten under a create-only grant"
+ },
+ {
+  "id": "orch-954-overlay-unnormalised",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "                pair = (os.path.normpath(landing), os.path.normpath(target))",
+  "new": "                pair = (landing, target)  # not normalised (ORCH-954 broken)",
+  "tests": [
+   "tests/unit/test_co_final_product_303_round.py::test_every_spelling_of_a_link_made_and_written_through_is_judged[dot_slash_landing]"
+  ],
+  "why": "the overlay's landings are matched by exact spelling, and the ./ and // spellings of one place miss it"
+ },
+ {
+  "id": "orch-954-prefix-match-off",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "            if norm == landing or norm.startswith(landing + os.sep):",
+  "new": "            if norm == landing:  # a path beneath a landing is matched no more (ORCH-954 broken)",
+  "tests": [
+   "tests/unit/test_co_final_product_303_round.py::test_every_spelling_of_a_link_made_and_written_through_is_judged[beneath_a_directory_link]"
+  ],
+  "why": "a write beneath a directory link the command makes is judged at the link's name alone"
+ },
+ {
+  "id": "orch-954-target-dir-unread",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "    relative = program != \"cp\" and (\"r\" in letters or \"relative\" in longs)\n    to_dir = _option_value(args, _TARGET_DIR_OPTIONS)",
+  "new": "    relative = program != \"cp\" and (\"r\" in letters or \"relative\" in longs)\n    to_dir = None  # the -t value is read no more (ORCH-954 broken)",
+  "tests": [
+   "tests/unit/test_co_final_product_303_round.py::test_every_spelling_of_a_link_made_and_written_through_is_judged[target_directory_option]"
+  ],
+  "why": "the value of -t is read as an operand, and the link it places is registered at no name a later write meets"
+ },
+ {
+  "id": "orch-954-relative-flag-unread",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "    relative = program != \"cp\" and (\"r\" in letters or \"relative\" in longs)",
+  "new": "    relative = False  # the -r form is read against the landing (ORCH-954 broken)",
+  "tests": [
+   "tests/unit/test_co_final_product_303_round.py::test_every_spelling_of_a_link_made_and_written_through_is_judged[relative_flag]"
+  ],
+  "why": "with -r the source is read beside the landing, and the target the write is judged at is not the one the link points at"
+ },
+ {
+  "id": "orch-954-directory-destination-unread",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "                if to_dir is None and _is_dir(destination, place):\n                    landing = os.path.join(destination, os.path.basename(source))",
+  "new": "                if False and to_dir is None and _is_dir(destination, place):\n                    landing = destination  # the directory destination is read no more (ORCH-954 broken)",
+  "tests": [
+   "tests/unit/test_co_final_product_303_round.py::test_every_spelling_of_a_link_made_and_written_through_is_judged[directory_destination]"
+  ],
+  "why": "a directory destination is read as the landing itself, and the link's own name is registered at no file"
+ },
+ {
+  "id": "orch-954-unplaced-registration",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "        self.links = (*self.links, *_link_made(segment, held, candidates))",
+  "new": "        self.links = (*self.links, *_link_made(segment, held, ()))  # at no candidate placement (ORCH-954 broken)",
+  "tests": [
+   "tests/unit/test_co_final_product_303_round.py::test_every_spelling_of_a_link_made_and_written_through_is_judged[link_made_unplaced]",
+   "tests/unit/test_co_final_product_303_round.py::test_every_branch_of_the_overlay_keeps_its_refusal[unplaced_link_of_its_own_name]"
+  ],
+  "why": "a link made in an unplaced segment is registered at no placement, and the write behind the move passes"
+ },
+ {
+  "id": "orch-954-named-source-unread",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "        words = [_expand(word, reading) for word in trimmed]",
+  "new": "        words = list(trimmed)  # the names the command gave are not read (ORCH-954 broken)",
+  "tests": [
+   "tests/unit/test_co_final_product_303_round.py::test_every_spelling_of_a_link_made_and_written_through_is_judged[named_source]"
+  ],
+  "why": "the link's words are read raw, and a source the command named stands unread"
+ },
+ {
+  "id": "orch-954-programmes-unread",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "    if program not in (\"ln\", \"link\", \"cp\"):",
+  "new": "    if program in (\"cp\", \"link\") or program not in (\"ln\", \"link\", \"cp\"):",
+  "tests": [
+   "tests/unit/test_co_final_product_303_round.py::test_every_link_program_is_judged_at_its_target[hard_copy]",
+   "tests/unit/test_co_final_product_303_round.py::test_every_link_program_is_judged_at_its_target[symbolic_copy]",
+   "tests/unit/test_co_final_product_303_round.py::test_every_link_program_is_judged_at_its_target[link_program]"
+  ],
+  "why": "the copy and link programmes make the link no more, and their writes through it pass the wall"
+ },
+ {
+  "id": "c1-2-1-link-itself-excluded",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "    on_the_link_itself = (",
+  "new": "    on_the_link_itself = False and (",
+  "tests": [
+   "tests/unit/test_co_final_product_303_round.py::test_a_call_that_acts_on_the_link_itself_answers_as_it_stood"
+  ],
+  "why": "the overlay adds the link's target for rm and for mv's source too, and a command that touches the link alone is refused"
+ },
+ {
+  "id": "c1-2-2-shred-value-options",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "    \"shred\": (\"-n\", \"--iterations\", \"-s\", \"--size\", \"--random-source\"),",
+  "new": "    \"shred\": (),",
+  "tests": [
+   "tests/hooks/test_writes.py::test_shreds_value_options_are_no_paths"
+  ],
+  "why": "shred's value options are read as operands, and shred -n 3 x writes <cwd>/3 to the walls"
+ },
+ {
+  "id": "c1-1-unlink-shred-listed",
+  "file": "rewrite/spec/rules/tests-first.md",
+  "old": "`cp`, `mv`, `rm`, `unlink`, `shred`, `touch`, `dd`'s `of=`",
+  "new": "`cp`, `mv`, `rm`, `touch`, `dd`'s `of=`",
+  "tests": [
+   "tests/unit/test_co_final_product_303_round.py::test_the_writers_list_carries_unlink_and_shred"
+  ],
+  "why": "the page's list of the writes the reader reads carries neither unlink nor shred, and the parenthesis returns"
+ },
+ {
+  "id": "c1-1-unread-move-clause",
+  "file": "rewrite/spec/rules/tests-first.md",
+  "old": "a `cd` or `pushd` to a word the reader cannot read whole before a relative target (ORCH-879),",
+  "new": "a `pushd <dir>` before a relative target (ORCH-879),",
+  "tests": [
+   "tests/unit/test_co_final_product_303_round.py::test_the_limits_name_the_unread_move"
+  ],
+  "why": "the page's limit says a literal pushd directory is unread, which the reader now reads at every candidate placement"
+ },
+ {
+  "id": "r7-c2-3-thread-names-words",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "    (U1); a value that names one name once keeps every literal of that\n    name, unless the assigned name already holds the readings' count of\n    made literals: then the copy reads the first literal of its one name\n    (R4a to R4d, P4); a value of several names is read in the readings'\n    shape, an",
+  "new": "    (U1); a value that names one name once keeps every literal of that\n    name, a value of several names is read in the readings' shape, an",
+  "tests": [
+   "tests/unit/test_co_final_product_303_round.py::test_the_copy_rule_of_thread_names_says_limit_d"
+  ],
+  "why": "the thread_names docstring says the copy rule without the floor's limit (d)"
+ },
+ {
+  "id": "r7-c2-3-values-words",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "    value that names one name once keeps every literal of that name until\n    the assigned name already holds the readings' count of made literals,\n    where the copy reads the first literal of its one name (U2b); a value\n    that names",
+  "new": "    value that names one name once keeps every literal of that name until\n    the name already holds the readings' count of made literals, where the\n    copy reads the first literal of its one name (U2b); a value that names",
+  "tests": [
+   "tests/unit/test_co_final_product_303_round.py::test_the_copy_rule_of_values_names_the_assigned_name"
+  ],
+  "why": "the _values docstring names the copied name where the code keys on the assigned name"
+ },
+ {
+  "id": "r7-c2-3-cut-comment-words",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "        # name's own growth, every literal they hold — and past the readings'\n        # count a copy's one name is cut to its first literal as well (X1)",
+  "new": "        # name's own growth, every literal they hold (X1)",
+  "tests": [
+   "tests/unit/test_co_final_product_303_round.py::test_the_comment_above_the_cut_says_the_past_the_count_cut"
+  ],
+  "why": "the comment above the cut keeps silent that past the count a copy's one name is cut to its first literal"
+ },
+ {
+  "id": "r7-c2-4-conjunct-comment",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "        # a copy cannot multiply: every literal of the one name named once.\n        # The ``not first_only`` is redundant with the cut above — past the\n        # count a copy's one reference is cut to its first literal, so both\n        # branches return that one literal; kept for the tree's wording\n        # (r7-C2-4)",
+  "new": "        # a copy cannot multiply: every literal of the one name named once",
+  "tests": [
+   "tests/unit/test_co_final_product_303_round.py::test_the_copy_condition_keeps_its_redundant_conjunct_named"
+  ],
+  "why": "the redundant conjunct stands unnamed, and a reader of the tree cannot see it is redundant with the cut"
+ },
+ {
+  "id": "orch-1512-union-words",
+  "file": "rewrite/spec/rules/tests-first.md",
+  "old": "that answer as the tree before the sixth pass answers them: a union fits the made literals of\nits two sides, an older copy's and a newer one's alike, to the first thirty-one and the newest\n(B04, B09), a union right",
+  "new": "that answer as the tree before the sixth pass answers them: a union fits an older copy past\nthirty-one made literals to its first thirty-one and its newest (B04, B09), a union right",
+  "tests": [
+   "tests/unit/test_co_final_product_303_round.py::test_the_union_sentence_names_both_sides"
+  ],
+  "why": "the page names the older copy alone in the union's limits, and the newer side's cut is unsaid"
+ },
+ {
+  "id": "orch-1514-marker-clause-words",
+  "file": "rewrite/spec/rules/tests-first.md",
+  "old": "assignment inside a loop, a `case` inside a subshell (lost by the\nparse), `source` of a file that sets the name, a `cd` or `pushd` to a word the reader cannot read whole before a relative target (ORCH-879),",
+  "new": "assignment inside a loop, a `&` before a newline and a `case` inside a subshell (both lost by the\nparse), `source` of a file that sets the name, a `cd` or `pushd` to a word the reader cannot read whole before a relative target (ORCH-879),",
+  "tests": [
+   "tests/unit/test_co_final_product_303_round.py::test_the_limits_list_leaves_the_background_marker"
+  ],
+  "why": "the page names a `&` before a newline a limit of the parse, which co-final-product-108's parse no longer loses"
+ },
+ {
+  "id": "walk-placed-directories-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "            for one in [*self.placed, *self.moves]:\n                if one:\n                    seen.setdefault(one, None)",
+  "new": "            for one in [*self.moves]:\n                if one:\n                    seen.setdefault(one, None)",
+  "tests": [
+   "tests/hooks/test_walls_write_shell.py::test_every_branch_of_the_walk_keeps_its_refusal[placed_kept]"
+  ],
+  "why": "the candidates are the moves alone: the directory the command stood in before a move away is judged no more; the test's own command is then still refused, but under another tag (write-scopes/stray_state_path: its path is read beneath the folder it moved to) and no longer by the state wall; a state write that names the state folder through a link standing in the project passes outright behind a move away and back (`pushd /tmp >/dev/null; popd >/dev/null; echo x >> <the link>/holdout/HS-001.md`)"
+ },
+ {
+  "id": "walk-move-not-resolved-at-a-move",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "        for base in [*placed, *moves]:\n            text = name if os.path.isabs(name) else os.path.join(base, name)",
+  "new": "        for base in [*placed]:\n            text = name if os.path.isabs(name) else os.path.join(base, name)",
+  "tests": [
+   "tests/hooks/test_walls_write_shell.py::test_every_branch_of_the_walk_keeps_its_refusal[move_at_a_move]"
+  ],
+  "why": "a move is resolved at the placed directories alone: a move behind a move names no directory, and the write behind both passes"
+ },
+ {
+  "id": "walk-option-word-ends-the-move",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "            if arg.startswith(\"-\") and len(arg) > 1:\n                continue\n            if arg == \"-\":\n                continue\n        return arg",
+  "new": "            if arg.startswith(\"-\") and len(arg) > 1:\n                return \"\"\n            if arg == \"-\":\n                continue\n        return arg",
+  "tests": [
+   "tests/hooks/test_walls_write_shell.py::test_every_branch_of_the_walk_keeps_its_refusal[option_word_read_past]"
+  ],
+  "why": "an option word ends the reading of the move: a named cd behind -P is no move, and the write behind it passes"
+ },
+ {
+  "id": "walk-absolute-move-joined",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "            text = name if os.path.isabs(name) else os.path.join(base, name)\n            if os.path.isdir(text):",
+  "new": "            text = os.path.join(base, name.lstrip(\"/\"))\n            if os.path.isdir(text):",
+  "tests": [
+   "tests/hooks/test_walls_write_shell.py::test_every_branch_of_the_walk_keeps_its_refusal[absolute_move]"
+  ],
+  "why": "an absolute move is joined beneath the candidate: it names no directory that stands, and the write behind it passes"
+ },
+ {
+  "id": "walk-one-placed-directory",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "        if segment.where and segment.where not in self.placed:\n            self.placed.append(segment.where)",
+  "new": "        if segment.where and not self.placed:\n            self.placed.append(segment.where)",
+  "tests": [
+   "tests/hooks/test_walls_write_shell.py::test_every_branch_of_the_walk_keeps_its_refusal[every_placed_directory]"
+  ],
+  "why": "the walk keeps the first placed directory alone: a directory a literal cd placed the command in later, one the command itself makes and no move resolves at the judging, is no candidate, and the state write behind a move away passes"
+ },
+ {
+  "id": "overlay-every-shred-removes",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "    for arg in args:\n        if arg == \"-u\" or arg.startswith(\"--remove\"):\n            return True",
+  "new": "    return True\n    for arg in args:\n        if arg == \"-u\" or arg.startswith(\"--remove\"):\n            return True",
+  "tests": [
+   "tests/unit/test_co_final_product_303_round.py::test_every_branch_of_the_overlay_keeps_its_refusal[shred_without_the_remove_letter]"
+  ],
+  "why": "every shred is read as a removal of the name: a shred without its remove letter through the command's own link is not judged at the link's target"
+ },
+ {
+  "id": "overlay-link-itself-beneath-too",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "        if not beneath and on_the_link_itself:\n            continue",
+  "new": "        if on_the_link_itself:\n            continue",
+  "tests": [
+   "tests/unit/test_co_final_product_303_round.py::test_every_branch_of_the_overlay_keeps_its_refusal[rm_beneath_a_directory_link]"
+  ],
+  "why": "a call that acts on a link itself is passed over beneath a directory link too: rm of a base file through the command's own directory link passes"
+ },
+ {
+  "id": "overlay-interior-walk-of-its-own",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "            inner = _built(level.inner[index], walk)",
+  "new": "            inner = _built(level.inner[index], _Walk())",
+  "tests": [
+   "tests/unit/test_co_final_product_303_round.py::test_every_branch_of_the_overlay_keeps_its_refusal[link_made_in_a_subshell]",
+   "tests/unit/test_co_final_product_303_round.py::test_every_branch_of_the_overlay_keeps_its_refusal[link_made_in_a_command_string]"
+  ],
+  "why": "an interior is walked with a walk of its own: a link made inside a subshell or a command string is seen by no segment behind it"
+ },
+ {
+  "id": "overlay-symbolic-long-spellings-unread",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "    symbolic = \"s\" in letters or bool(longs & {\"symbolic\", \"symbolic-link\"})",
+  "new": "    symbolic = \"s\" in letters",
+  "tests": [
+   "tests/unit/test_co_final_product_303_round.py::test_every_branch_of_the_overlay_keeps_its_refusal[symbolic_long_spelling]",
+   "tests/unit/test_co_final_product_303_round.py::test_every_branch_of_the_overlay_keeps_its_refusal[symbolic_link_long_spelling_of_cp]"
+  ],
+  "why": "the long spellings of the symbolic flag are not read: the link is resolved as a hard link at the segment's place and its target misses the base file"
+ },
+ {
+  "id": "overlay-first-landing-not-the-longest",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "                if best is None or len(landing) > len(best[0]):\n                    best = (landing, pointed)",
+  "new": "                if best is None:\n                    best = (landing, pointed)",
+  "tests": [
+   "tests/unit/test_co_final_product_303_round.py::test_every_branch_of_the_overlay_keeps_its_refusal[longest_landing_beneath_a_directory_link]"
+  ],
+  "why": "the overlay takes the first landing that fits a write and not the longest: a write through a link made beneath a directory link of the same command is judged beneath the directory link alone, and the link's own typed target, a file of the base, is not judged (the reader types that target against the landing's folder as the command names it; resolving a link beneath a link is ORCH-1698's)"
+ },
+ {
+  "id": "walk-move-into-a-directory-link-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "            if os.path.isdir(text):\n                absolute = os.path.abspath(text)",
+  "new": "            if os.path.isdir(text) and not os.path.islink(text):\n                absolute = os.path.abspath(text)",
+  "tests": [
+   "tests/hooks/test_walls_write_shell.py::test_every_branch_of_the_walk_keeps_its_refusal[move_into_a_directory_link]"
+  ],
+  "why": "a move into a directory that is a link adds no candidate: a write by a relative path behind a pushd into a link to the state folder is judged at the project's root alone and passes"
+ },
+ {
+  "id": "walk-move-word-first-reading-alone",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "    for reading in _readings(segment, held):\n        name = _expand(word, reading)",
+  "new": "    for reading in _readings(segment, held)[:1]:\n        name = _expand(word, reading)",
+  "tests": [
+   "tests/hooks/test_walls_write_shell.py::test_every_branch_of_the_walk_keeps_its_refusal[move_word_of_two_literals_the_state_folder_second]"
+  ],
+  "why": "a move's word is read at the first literal of its name alone: where the command gave the name two literals, the state folder the second, the move into the state folder is no candidate and the write behind it passes for the main session"
+ },
+ {
+  "id": "walk-stops-at-the-first-resolved-move",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "                if absolute not in moves:\n                    moves.append(absolute)",
+  "new": "                if absolute not in moves:\n                    moves.append(absolute)\n        return",
+  "tests": [
+   "tests/hooks/test_walls_write_shell.py::test_every_branch_of_the_walk_keeps_its_refusal[move_word_of_two_literals_the_state_folder_second]"
+  ],
+  "why": "the walk stops at the first directory a move's word resolves to: the second literal of the name, the state folder, is never resolved, and the write behind the move passes for the main session"
+ },
+ {
+  "id": "walk-names-first-literal-alone",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "    return {name: [head for head, _made in values]\n            for name, values in held.items() if name != _FROZEN}",
+  "new": "    return {name: [head for head, _made in values][:1]\n            for name, values in held.items() if name != _FROZEN}",
+  "tests": [
+   "tests/hooks/test_walls_write_shell.py::test_every_branch_of_the_walk_keeps_its_refusal[move_word_of_two_literals_the_state_folder_second]",
+   "tests/unit/test_co_final_product_303_round.py::test_every_branch_of_the_overlay_keeps_its_refusal[landing_named_with_two_literals_the_written_one_second]"
+  ],
+  "why": "the walk reads every name of the command at its first literal alone: a move to the second literal and a link landed at the second literal are not seen; the state write behind the move passes for the main session, and the write through the link passes for the create-only builder"
+ },
+ {
+  "id": "walk-newest-move-alone",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "                if absolute not in moves:\n                    moves.append(absolute)",
+  "new": "                if absolute not in moves:\n                    moves[:] = [absolute]",
+  "tests": [
+   "tests/hooks/test_walls_write_shell.py::test_every_branch_of_the_walk_keeps_its_refusal[earlier_move_kept_behind_a_later_one]"
+  ],
+  "why": "the walk keeps the newest move alone: the state folder the command moved to first, left by a later pushd and came back to by popd is no candidate any more, and the write behind the popd passes"
+ },
+ {
+  "id": "overlay-symbolic-letter-standing-alone",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "    symbolic = \"s\" in letters or bool(longs & {\"symbolic\", \"symbolic-link\"})",
+  "new": "    symbolic = \"-s\" in args or bool(longs & {\"symbolic\", \"symbolic-link\"})",
+  "tests": [
+   "tests/unit/test_co_final_product_303_round.py::test_every_branch_of_the_overlay_keeps_its_refusal[bundled_symbolic_letter_sf]",
+   "tests/unit/test_co_final_product_303_round.py::test_every_branch_of_the_overlay_keeps_its_refusal[bundled_symbolic_letter_fs]"
+  ],
+  "why": "the symbolic letter is read only as a word of its own: a link made by ln -sf or ln -fs is read as a hard link, its target typed against the worktree and not against the landing's folder, and the write through it passes"
+ },
+ {
+  "id": "overlay-bundled-letters-unread",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "        elif arg.startswith(\"-\") and len(arg) > 1:\n            letters.update(arg[1:])",
+  "new": "        elif arg.startswith(\"-\") and len(arg) == 2:\n            letters.update(arg[1:])",
+  "tests": [
+   "tests/unit/test_co_final_product_303_round.py::test_every_branch_of_the_overlay_keeps_its_refusal[bundled_symbolic_letter_sf]",
+   "tests/unit/test_co_final_product_303_round.py::test_every_branch_of_the_overlay_keeps_its_refusal[bundled_symbolic_letter_fs]"
+  ],
+  "why": "a bundle of short options is not read: the symbolic letter inside -sf or -fs is lost, the link is read as a hard link, and the write through it passes"
+ },
+ {
+  "id": "overlay-absolute-landing-no-entry",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "                landing = landing if os.path.isabs(landing) else (",
+  "new": "                landing = \"\" if os.path.isabs(landing) else (",
+  "tests": [
+   "tests/unit/test_co_final_product_303_round.py::test_every_branch_of_the_overlay_keeps_its_refusal[absolute_landing]"
+  ],
+  "why": "a link whose landing is an absolute path makes no entry of the overlay, and the write through it by the relative name passes"
+ },
+ {
+  "id": "overlay-absolute-source-no-entry",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "                target = source if os.path.isabs(source) else (",
+  "new": "                target = \"\" if os.path.isabs(source) else (",
+  "tests": [
+   "tests/unit/test_co_final_product_303_round.py::test_every_branch_of_the_overlay_keeps_its_refusal[absolute_source]",
+   "tests/unit/test_co_final_product_303_round.py::test_every_branch_of_the_overlay_keeps_its_refusal[symbolic_copy_long_spelling_cut_short]"
+  ],
+  "why": "a link whose source is an absolute path makes no entry of the overlay, and the write through it passes"
+ },
+ {
+  "id": "overlay-link-maker-by-path-unread",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "    program = os.path.basename(segment.program) if segment.program else \"\"\n    if program not in (\"ln\", \"link\", \"cp\"):",
+  "new": "    program = segment.program or \"\"\n    if program not in (\"ln\", \"link\", \"cp\"):",
+  "tests": [
+   "tests/unit/test_co_final_product_303_round.py::test_every_branch_of_the_overlay_keeps_its_refusal[link_maker_named_by_a_path]"
+  ],
+  "why": "a link maker named by its path (/usr/bin/ln) is not read as a link maker: no entry is made, and the write through the link passes"
+ },
+ {
+  "id": "overlay-truncate-on-the-link-itself",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "        program in (\"rm\", \"unlink\", \"mv\", \"git\")\n        or (program == \"shred\"",
+  "new": "        program in (\"rm\", \"unlink\", \"mv\", \"git\", \"truncate\")\n        or (program == \"shred\"",
+  "tests": [
+   "tests/unit/test_co_final_product_303_round.py::test_every_branch_of_the_overlay_keeps_its_refusal[truncate_through_the_link]"
+  ],
+  "why": "truncate counts among the calls that act on the link itself: it writes through the link, and the base file it empties is not judged"
+ },
+ {
+  "id": "overlay-dd-on-the-link-itself",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "        program in (\"rm\", \"unlink\", \"mv\", \"git\")\n        or (program == \"shred\"",
+  "new": "        program in (\"rm\", \"unlink\", \"mv\", \"git\", \"dd\")\n        or (program == \"shred\"",
+  "tests": [
+   "tests/unit/test_co_final_product_303_round.py::test_every_branch_of_the_overlay_keeps_its_refusal[dd_through_the_link]"
+  ],
+  "why": "dd counts among the calls that act on the link itself: its of= writes through the link, and the base file it overwrites is not judged"
+ },
+ {
+  "id": "overlay-touch-on-the-link-itself",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "        program in (\"rm\", \"unlink\", \"mv\", \"git\")\n        or (program == \"shred\"",
+  "new": "        program in (\"rm\", \"unlink\", \"mv\", \"git\", \"touch\")\n        or (program == \"shred\"",
+  "tests": [
+   "tests/unit/test_co_final_product_303_round.py::test_every_branch_of_the_overlay_keeps_its_refusal[touch_through_the_link]"
+  ],
+  "why": "touch counts among the calls that act on the link itself: it follows the link, and the base file whose time it moves is not judged"
+ },
+ {
+  "id": "overlay-curl-on-the-link-itself",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "        program in (\"rm\", \"unlink\", \"mv\", \"git\")\n        or (program == \"shred\"",
+  "new": "        program in (\"rm\", \"unlink\", \"mv\", \"git\", \"curl\")\n        or (program == \"shred\"",
+  "tests": [
+   "tests/unit/test_co_final_product_303_round.py::test_every_branch_of_the_overlay_keeps_its_refusal[curl_output_through_the_link]"
+  ],
+  "why": "curl counts among the calls that act on the link itself: its -o writes through the link, and the base file it overwrites is not judged"
+ },
+ {
+  "id": "overlay-wget-on-the-link-itself",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "        program in (\"rm\", \"unlink\", \"mv\", \"git\")\n        or (program == \"shred\"",
+  "new": "        program in (\"rm\", \"unlink\", \"mv\", \"git\", \"wget\")\n        or (program == \"shred\"",
+  "tests": [
+   "tests/unit/test_co_final_product_303_round.py::test_every_branch_of_the_overlay_keeps_its_refusal[wget_output_through_the_link]"
+  ],
+  "why": "wget counts among the calls that act on the link itself: its -O opens the file through the link, and the base file it empties is not judged"
+ },
+ {
+  "id": "overlay-tar-on-the-link-itself",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "        program in (\"rm\", \"unlink\", \"mv\", \"git\")\n        or (program == \"shred\"",
+  "new": "        program in (\"rm\", \"unlink\", \"mv\", \"git\", \"tar\")\n        or (program == \"shred\"",
+  "tests": [
+   "tests/unit/test_co_final_product_303_round.py::test_every_branch_of_the_overlay_keeps_its_refusal[tar_archive_through_the_link]"
+  ],
+  "why": "tar counts among the calls that act on the link itself: the archive it creates is written through the link, and the base file it overwrites is not judged"
+ },
+ {
+  "id": "overlay-sed-on-the-link-itself",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "        program in (\"rm\", \"unlink\", \"mv\", \"git\")\n        or (program == \"shred\"",
+  "new": "        program in (\"rm\", \"unlink\", \"mv\", \"git\", \"sed\")\n        or (program == \"shred\"",
+  "tests": [
+   "tests/unit/test_co_final_product_303_round.py::test_every_branch_of_the_overlay_keeps_its_refusal[sed_in_place_following_the_link]"
+  ],
+  "why": "sed counts among the calls that act on the link itself: with --follow-symlinks its in-place edit writes through the link, and the base file it edits is not judged"
+ },
+ {
+  "id": "overlay-long-option-with-a-u-removes",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "        if arg.startswith(\"-\") and not arg.startswith(\"--\") and \"u\" in arg[1:]:",
+  "new": "        if arg.startswith(\"-\") and \"u\" in arg[1:]:",
+  "tests": [
+   "tests/unit/test_co_final_product_303_round.py::test_every_branch_of_the_overlay_keeps_its_refusal[shred_with_a_long_option_through_the_link]"
+  ],
+  "why": "a long option of shred that holds a u reads as the remove letter: the shred through the link counts as a removal of the name, and the base file it overwrites is not judged"
+ },
+ {
+  "id": "overlay-long-option-r-reads-as-remove",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "        if arg == \"-u\" or arg.startswith(\"--remove\"):",
+  "new": "        if arg == \"-u\" or arg.startswith(\"--r\"):",
+  "tests": [
+   "tests/unit/test_co_final_product_303_round.py::test_every_branch_of_the_overlay_keeps_its_refusal[shred_with_a_long_option_through_the_link]"
+  ],
+  "why": "every long option of shred that begins --r reads as --remove: --random-source makes the shred through the link a removal of the name, and the base file it overwrites is not judged"
+ },
+ {
+  "id": "overlay-operand-with-a-u-removes",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "        if arg.startswith(\"-\") and not arg.startswith(\"--\") and \"u\" in arg[1:]:",
+  "new": "        if not arg.startswith(\"--\") and \"u\" in arg[1:]:",
+  "tests": [
+   "tests/unit/test_co_final_product_303_round.py::test_every_branch_of_the_overlay_keeps_its_refusal[shred_through_a_link_whose_name_holds_a_u]"
+  ],
+  "why": "a word of shred that holds a u reads as the remove letter though it is no option: a shred through a link whose name holds a u counts as a removal of the name, and the base file it overwrites is not judged"
+ },
+ {
+  "id": "overlay-every-bundle-removes",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "        if arg.startswith(\"-\") and not arg.startswith(\"--\") and \"u\" in arg[1:]:",
+  "new": "        if arg.startswith(\"-\") and not arg.startswith(\"--\") and len(arg) > 2:",
+  "tests": [
+   "tests/unit/test_co_final_product_303_round.py::test_every_branch_of_the_overlay_keeps_its_refusal[shred_with_a_bundle_without_the_remove_letter]"
+  ],
+  "why": "every bundle of short letters of shred reads as holding the remove letter: shred -zv through the link counts as a removal of the name, and the base file it overwrites is not judged"
+ },
+ {
+  "id": "overlay-cp-long-link-unread",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "        if not ((letters & {\"l\", \"s\"}) or longs & {\"link\", \"symbolic\",",
+  "new": "        if not ((letters & {\"l\", \"s\"}) or longs & {\"symbolic\",",
+  "tests": [
+   "tests/unit/test_co_final_product_303_round.py::test_every_branch_of_the_overlay_keeps_its_refusal[hard_copy_long_spelling]"
+  ],
+  "why": "cp --link is not read as a link maker: no entry is made, and the write through the hard link passes"
+ },
+ {
+  "id": "overlay-cp-long-symbolic-unread",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "longs & {\"link\", \"symbolic\",\n                                                   \"symbolic-link\"}):",
+  "new": "longs & {\"link\",\n                                                   \"symbolic-link\"}):",
+  "tests": [
+   "tests/unit/test_co_final_product_303_round.py::test_every_branch_of_the_overlay_keeps_its_refusal[symbolic_copy_long_spelling_cut_short]"
+  ],
+  "why": "cp --symbolic, the long name cut short as cp takes it, is not read as a link maker: no entry is made, and the write through the link passes"
+ },
+ {
+  "id": "overlay-relative-long-unread",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "    relative = program != \"cp\" and (\"r\" in letters or \"relative\" in longs)",
+  "new": "    relative = program != \"cp\" and (\"r\" in letters)",
+  "tests": [
+   "tests/unit/test_co_final_product_303_round.py::test_every_branch_of_the_overlay_keeps_its_refusal[relative_long_spelling]"
+  ],
+  "why": "ln --relative is not read: the link's source is typed against the landing's folder and not against the place the command stands in, and the write through the link passes"
+ },
+ {
+  "id": "overlay-unplaced-link-last-candidate-alone",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "    places = tuple(candidates) or ((segment.where,) if segment.where else ())",
+  "new": "    places = tuple(candidates)[-1:] or ((segment.where,) if segment.where else ())",
+  "tests": [
+   "tests/unit/test_co_final_product_303_round.py::test_every_branch_of_the_overlay_keeps_its_refusal[unplaced_link_not_at_the_last_candidate]"
+  ],
+  "why": "a link an unplaced segment makes is registered at the last candidate placement alone: where the command has come back by popd, the link's true landing is no entry, and the write through it passes"
+ },
+ {
+  "id": "overlay-link-words-first-reading-alone",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "    for reading in _readings(segment, held):\n        words = [_expand(word, reading) for word in trimmed]",
+  "new": "    for reading in _readings(segment, held)[:1]:\n        words = [_expand(word, reading) for word in trimmed]",
+  "tests": [
+   "tests/unit/test_co_final_product_303_round.py::test_every_branch_of_the_overlay_keeps_its_refusal[landing_named_with_two_literals_the_written_one_second]"
+  ],
+  "why": "a link maker's words are read at the first literal of their names alone: a landing named with two literals is registered at the first, and the write through the second passes"
+ },
+ {
+  "id": "overlay-target-directory-unexpanded",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "            head = _expand(to_dir, reading)",
+  "new": "            head = to_dir",
+  "tests": [
+   "tests/unit/test_co_final_product_303_round.py::test_every_branch_of_the_overlay_keeps_its_refusal[target_directory_named]"
+  ],
+  "why": "the directory of -t is not read through the names the command gave: a link into a named directory makes no entry, and the write through it passes"
+ },
+ {
+  "id": "overlay-target-directory-fused-unread",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "                and arg.startswith(name)\n                and len(arg) > len(name)\n            ):\n                return arg[len(name) :]",
+  "new": "                and arg.startswith(name)\n                and len(arg) > len(name)\n                and False\n            ):\n                return arg[len(name) :]",
+  "tests": [
+   "tests/unit/test_co_final_product_303_round.py::test_every_branch_of_the_overlay_keeps_its_refusal[target_directory_fused]"
+  ],
+  "why": "the fused spelling -t<dir> is not read: the link into that directory makes no entry, and the write through it passes"
+ },
+ {
+  "id": "overlay-last-target-alone",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "    for target in found:\n        norm = os.path.normpath(target)",
+  "new": "    for target in found[-1:]:\n        norm = os.path.normpath(target)",
+  "tests": [
+   "tests/unit/test_co_final_product_303_round.py::test_every_branch_of_the_overlay_keeps_its_refusal[link_the_middle_target_of_a_call]"
+  ],
+  "why": "the overlay is asked for a call's last target alone: a link that is not the call's last target is written through unjudged"
+ },
+ {
+  "id": "shred-flag-z-eats-the-operand",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "    \"shred\": (\"-n\", \"--iterations\", \"-s\", \"--size\", \"--random-source\"),",
+  "new": "    \"shred\": (\"-n\", \"--iterations\", \"-s\", \"--size\", \"--random-source\", \"-z\"),",
+  "tests": [
+   "tests/unit/test_co_final_product_303_round.py::test_a_shred_flag_that_takes_no_value_eats_no_operand[-z]"
+  ],
+  "why": "the flag -z of shred, which takes no value, is read as an option with a value: the file behind it is dropped as that value, and a shred of a base file is a write no wall sees"
+ },
+ {
+  "id": "shred-flag-f-eats-the-operand",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "    \"shred\": (\"-n\", \"--iterations\", \"-s\", \"--size\", \"--random-source\"),",
+  "new": "    \"shred\": (\"-n\", \"--iterations\", \"-s\", \"--size\", \"--random-source\", \"-f\"),",
+  "tests": [
+   "tests/unit/test_co_final_product_303_round.py::test_a_shred_flag_that_takes_no_value_eats_no_operand[-f]"
+  ],
+  "why": "the flag -f of shred, which takes no value, is read as an option with a value: the file behind it is dropped as that value, and a shred of a base file is a write no wall sees"
+ },
+ {
+  "id": "shred-flag-v-eats-the-operand",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "    \"shred\": (\"-n\", \"--iterations\", \"-s\", \"--size\", \"--random-source\"),",
+  "new": "    \"shred\": (\"-n\", \"--iterations\", \"-s\", \"--size\", \"--random-source\", \"-v\"),",
+  "tests": [
+   "tests/unit/test_co_final_product_303_round.py::test_a_shred_flag_that_takes_no_value_eats_no_operand[-v]"
+  ],
+  "why": "the flag -v of shred, which takes no value, is read as an option with a value: the file behind it is dropped as that value, and a shred of a base file is a write no wall sees"
+ },
+ {
+  "id": "shred-flag-x-eats-the-operand",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "    \"shred\": (\"-n\", \"--iterations\", \"-s\", \"--size\", \"--random-source\"),",
+  "new": "    \"shred\": (\"-n\", \"--iterations\", \"-s\", \"--size\", \"--random-source\", \"-x\"),",
+  "tests": [
+   "tests/unit/test_co_final_product_303_round.py::test_a_shred_flag_that_takes_no_value_eats_no_operand[-x]"
+  ],
+  "why": "the flag -x of shred, which takes no value, is read as an option with a value: the file behind it is dropped as that value, and a shred of a base file is a write no wall sees"
+ },
+ {
+  "id": "shred-flag-zero-eats-the-operand",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "    \"shred\": (\"-n\", \"--iterations\", \"-s\", \"--size\", \"--random-source\"),",
+  "new": "    \"shred\": (\"-n\", \"--iterations\", \"-s\", \"--size\", \"--random-source\", \"--zero\"),",
+  "tests": [
+   "tests/unit/test_co_final_product_303_round.py::test_a_shred_flag_that_takes_no_value_eats_no_operand[--zero]"
+  ],
+  "why": "the flag --zero of shred, which takes no value, is read as an option with a value: the file behind it is dropped as that value, and a shred of a base file is a write no wall sees"
+ },
+ {
+  "id": "shred-flag-force-eats-the-operand",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "    \"shred\": (\"-n\", \"--iterations\", \"-s\", \"--size\", \"--random-source\"),",
+  "new": "    \"shred\": (\"-n\", \"--iterations\", \"-s\", \"--size\", \"--random-source\", \"--force\"),",
+  "tests": [
+   "tests/unit/test_co_final_product_303_round.py::test_a_shred_flag_that_takes_no_value_eats_no_operand[--force]"
+  ],
+  "why": "the flag --force of shred, which takes no value, is read as an option with a value: the file behind it is dropped as that value, and a shred of a base file is a write no wall sees"
+ },
+ {
+  "id": "shred-flag-verbose-eats-the-operand",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "    \"shred\": (\"-n\", \"--iterations\", \"-s\", \"--size\", \"--random-source\"),",
+  "new": "    \"shred\": (\"-n\", \"--iterations\", \"-s\", \"--size\", \"--random-source\", \"--verbose\"),",
+  "tests": [
+   "tests/unit/test_co_final_product_303_round.py::test_a_shred_flag_that_takes_no_value_eats_no_operand[--verbose]"
+  ],
+  "why": "the flag --verbose of shred, which takes no value, is read as an option with a value: the file behind it is dropped as that value, and a shred of a base file is a write no wall sees"
+ },
+ {
+  "id": "shred-flag-exact-eats-the-operand",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "    \"shred\": (\"-n\", \"--iterations\", \"-s\", \"--size\", \"--random-source\"),",
+  "new": "    \"shred\": (\"-n\", \"--iterations\", \"-s\", \"--size\", \"--random-source\", \"--exact\"),",
+  "tests": [
+   "tests/unit/test_co_final_product_303_round.py::test_a_shred_flag_that_takes_no_value_eats_no_operand[--exact]"
+  ],
+  "why": "the flag --exact of shred, which takes no value, is read as an option with a value: the file behind it is dropped as that value, and a shred of a base file is a write no wall sees"
+ },
+ {
+  "id": "shred-flag-remove-eats-the-operand",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "    \"shred\": (\"-n\", \"--iterations\", \"-s\", \"--size\", \"--random-source\"),",
+  "new": "    \"shred\": (\"-n\", \"--iterations\", \"-s\", \"--size\", \"--random-source\", \"--remove\"),",
+  "tests": [
+   "tests/unit/test_co_final_product_303_round.py::test_a_shred_flag_that_takes_no_value_eats_no_operand[--remove]"
+  ],
+  "why": "the flag --remove of shred, which takes no value, is read as an option with a value: the file behind it is dropped as that value, and a shred of a base file is a write no wall sees"
+ },
+ {
+  "id": "walk-named-readings-at-the-own-place-alone",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "        for reading in readings:\n            found.extend(_read(seg, reading, at))",
+  "new": "        for reading in readings:\n            found.extend(_read(seg, reading))",
+  "tests": [
+   "tests/hooks/test_walls_write_shell.py::test_every_branch_of_the_walk_keeps_its_refusal[named_target_behind_a_move]"
+  ],
+  "why": "the readings of an unplaced segment through the names the command gave are read at the segment's own place alone, never at its candidate placements: a write behind a move whose target is a name passes"
+ }
+]

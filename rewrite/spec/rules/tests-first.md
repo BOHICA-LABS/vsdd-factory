@@ -103,8 +103,8 @@ The rule blocks only what it can positively read as a violation, and passes, sil
 cannot read (a name the command gives a value the reader cannot know still names no file): treating each command it cannot read as the violation it could be cannot be made complete
 and blocks ordinary work, while the guarantee here is measured, not parsed. What it reads is a write
 whose target it sees — a redirect (also after a here-document opener), `tee`, `sed -i`, `perl -pi`,
-`cp`, `mv`, `rm`, `touch`, `dd`'s `of=`, `git checkout` or `git restore` of a path, and `git rm`/`git
-mv` by their operands (`unlink` and `shred -u` are not among the writes this list reads, ORCH-856) —
+`cp`, `mv`, `rm`, `unlink`, `shred`, `touch`, `dd`'s `of=`, `git checkout` or `git restore` of a path, and `git rm`/`git
+mv` by their operands —
 held as a frozen test after red or as product source before red, through a
 wrapper the parser's wrapper table knows, after a `cd` its parse threads, and inside whatever a
 segment runs within itself, where the parser reads it — a subshell, a `$(…)` or backtick span, and
@@ -155,8 +155,8 @@ here-string, a substitution), an operator form (`${X%.py}`), an ANSI-quoted valu
 `cd "$D"` before a relative target, a loop's list, an array element (`X[0]=`), the positional
 parameters, `trap`, `python3 -c`, the folded statement's own words of a `function NAME {` body
 (the parse folds them into the header's words; the constructs they open are read), an appending
-assignment inside a loop, a `&` before a newline and a `case` inside a subshell (both lost by the
-parse), `source` of a file that sets the name, a `pushd <dir>` before a relative target (ORCH-879),
+assignment inside a loop, a `case` inside a subshell (lost by the
+parse), `source` of a file that sets the name, a `cd` or `pushd` to a word the reader cannot read whole before a relative target (ORCH-879),
 and a value that names an unset name beside a walled literal (`X="$P$EMPTY"`: the unset name
 resolves to nothing and the reading is dropped with it). The reading is bounded: a made literal
 is never longer than a path can be — 4,096 characters, the largest of the platforms' PATH_MAX;
@@ -188,8 +188,9 @@ side's duplicates are dropped first and the rest is fitted as one set by the sam
 newest made literal of the united set is the walk's last distinct one, so a walled literal the
 newer set holds is kept where the older set holds a duplicate of it, and the count a name holds
 never grows with a form's steps (r4-C2-1, ORCH-1039, r7). The union's limits, said with rows
-that answer as the tree before the sixth pass answers them: a union fits an older copy past
-thirty-one made literals to its first thirty-one and its newest (B04, B09), a union right
+that answer as the tree before the sixth pass answers them: a union fits the made literals of
+its two sides, an older copy's and a newer one's alike, to the first thirty-one and the newest
+(B04, B09), a union right
 after an unfitted step fits the own growth to fifteen beside the newest (A10, A13), and a copy
 into a name that already holds the readings' count of made literals reads the first literal of
 its one name (R4a to R4d, P4); a walled

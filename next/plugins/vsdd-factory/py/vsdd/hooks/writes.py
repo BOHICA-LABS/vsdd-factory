@@ -40,8 +40,10 @@ _MAX_EXPANDED = 200
 
 #: Programs whose non-option arguments the call writes into (or, for ``rm``,
 #: destroys): the write-scope rule's check 4 list at slice depth (finding
-#: WR-walls-write-F2-2 adds the installer and archiver forms).
-_WHOLE_ARG_WRITERS = ("tee", "rm", "touch", "truncate", "patch")
+#: WR-walls-write-F2-2 adds the installer and archiver forms). ``unlink``
+#: deletes its operand and ``shred`` overwrites it in place — with ``-u`` it
+#: removes it — so both are read wherever ``rm`` is (the finding ORCH-856).
+_WHOLE_ARG_WRITERS = ("tee", "rm", "unlink", "shred", "touch", "truncate", "patch")
 
 #: Options of the argument writers that take a separate value; the value is
 #: never a path (``truncate -s 0``, ``sed -e 's,x,y,'``, ``touch -r ref``),
@@ -52,6 +54,7 @@ _VALUE_OPTIONS = {
     "perl": ("-e", "-E"),
     "touch": ("-r", "--reference", "-d", "--date", "-t"),
     "git": ("-s", "--source"),
+    "shred": ("-n", "--iterations", "-s", "--size", "--random-source"),
 }
 
 #: Perl's short options that eat the rest of the word as their value
@@ -167,10 +170,18 @@ class ThreadedSegment(Segment):
     ``names``, the name/value pairs the command itself gave as literals
     before it, for the names the segment's words mention — one pair for
     every literal a name may hold when the words are expanded, a name
-    standing in as many pairs as it has literals (ORCH-616, ORCH-746). Every rule that walks ``ctx.command``
-    reads the same objects as today with one field more."""
+    standing in as many pairs as it has literals (ORCH-616, ORCH-746). In
+    ``placements``, the candidate directories an unplaced segment's targets
+    are judged at beside the working directory (ORCH-879), empty for a
+    segment with a place of its own; in ``links``, the ``(landing, target)``
+    pairs of the links an earlier segment of the same command makes — the
+    landing where the link will stand, the target where a write through it
+    lands, both normalised (ORCH-954). Every rule that walks
+    ``ctx.command`` reads the same objects as today with the fields more."""
 
     names: tuple[tuple[str, str], ...] = ()
+    placements: tuple[str, ...] = ()
+    links: tuple[tuple[str, str], ...] = ()
 
 
 def thread_names(command):
@@ -188,7 +199,10 @@ def thread_names(command):
     replace. A literal the command gives as typed text is never dropped, and
     of the literals the reader makes none is longer than a path can be
     (U1); a value that names one name once keeps every literal of that
-    name, a value of several names is read in the readings' shape, an
+    name, unless the assigned name already holds the readings' count of
+    made literals: then the copy reads the first literal of its one name
+    (R4a to R4d, P4); a value of several names is read in the readings'
+    shape, an
     own-growth value crosses every literal the name holds while the name
     holds fewer than sixteen own-growth ones, and past the sixteen extends
     every literal the name holds by the value's first reading — the step
@@ -218,7 +232,9 @@ def thread_names(command):
 def _thread_command(command, names=None):
     level = _Level(command.segments, {})
     _run(level, 0, len(command.segments), dict(names or {}), ())
-    return Command(text=command.text, segments=_built(level), opaque=command.opaque)
+    return Command(text=command.text,
+                   segments=_built(level, _Walk()),
+                   opaque=command.opaque)
 
 
 class _Level:
@@ -280,13 +296,19 @@ class _Level:
         self.ends = {}
 
 
-def _built(level):
+def _built(level, walk):
+    """Build the threaded segments of one level, the annotation walk fused
+    in: the names a segment sees exist only here (``level.seen``), so the
+    candidate placements and the links are annotated as the build goes, the
+    segment's own place, move and link applied before its interior is
+    walked and behind its own answer."""
     built = []
     for index, segment in enumerate(level.segments):
         held = level.seen[index] or {}
+        placements, links = walk.annotate(segment, _literals(held))
         inner = segment.inner
         if index in level.inner:
-            inner = _built(level.inner[index])
+            inner = _built(level.inner[index], walk)
         built.append(ThreadedSegment(
             text=segment.text,
             joiner=segment.joiner,
@@ -300,8 +322,200 @@ def _built(level):
             names=tuple((name, text) for name, values in held.items()
                         if name != _FROZEN
                         for text in dict.fromkeys(head for head, _made in values)),
+            placements=placements,
+            links=links,
         ))
     return tuple(built)
+
+
+def _literals(held):
+    """``{name: (literal, ...)}`` of the pairs a threading state holds, the
+    made markers dropped: the shape ``_readings`` and ``_expand`` read."""
+    return {name: [head for head, _made in values]
+            for name, values in held.items() if name != _FROZEN}
+
+
+#: The moves whose literal target the walk reads: ``popd`` and ``cd -`` name
+#: no directory, and a bare ``cd`` names the home only the shell expands
+#: (the read wall's reading, fix-walls-rule-r2-C1-1).
+_MOVE_BUILTINS = ("cd", "pushd")
+
+
+class _Walk:
+    """The annotation state of one threading pass: the directories the
+    command has been placed in, the ones its moves resolve to at those
+    places, and the ``(landing, target)`` pairs of the links its earlier
+    segments make. The walk mirrors the read wall's
+    (rules/read_walls.py::_walked, the one rule of fix-walls-rule-C2-1, R1):
+    the candidates are every directory the command has been placed in or
+    moved to; ``popd`` and ``cd -`` add nothing and take nothing away."""
+
+    __slots__ = ("placed", "moves", "links")
+
+    def __init__(self):
+        self.placed = []
+        self.moves = []
+        self.links = ()
+
+    def annotate(self, segment, held):
+        """The ``(placements, links)`` one segment's targets are read
+        against, the state advanced past it: its own place joins the placed
+        directories, its move the candidates, its link the overlay — each
+        behind the answer, so a segment sees only what stands before it."""
+        candidates: tuple = ()
+        if not segment.where:
+            seen: dict = {}
+            for one in [*self.placed, *self.moves]:
+                if one:
+                    seen.setdefault(one, None)
+            candidates = tuple(seen)
+        annotated = self.links
+        if segment.where and segment.where not in self.placed:
+            self.placed.append(segment.where)
+        if segment.program in _MOVE_BUILTINS:
+            _grow_moves(segment, held, self.placed, self.moves)
+        self.links = (*self.links, *_link_made(segment, held, candidates))
+        return (candidates, annotated)
+
+
+def _grow_moves(segment, held, placed, moves):
+    """The candidate placements one move adds: the directory the move's
+    first operand names — ``--`` and the option words of ``cd`` and
+    ``pushd`` read past (ORCH-879) — expanded through the names the command
+    gave, as the reader expands a write target, resolved at every candidate,
+    each one that exists joining the set. ``cd -`` and a word the reader
+    cannot read whole — a substitution, a tilde spelling, a stack rotation —
+    names none, and ``pushd -n`` changes no directory (the read wall's
+    R2 reading)."""
+    word = _move_word(segment)
+    if not word:
+        return
+    for reading in _readings(segment, held):
+        name = _expand(word, reading)
+        if not name or "$" in name or "`" in name:
+            continue
+        if name.startswith(("~", "-", "+")):
+            continue
+        for base in [*placed, *moves]:
+            text = name if os.path.isabs(name) else os.path.join(base, name)
+            if os.path.isdir(text):
+                absolute = os.path.abspath(text)
+                if absolute not in moves:
+                    moves.append(absolute)
+
+
+def _move_word(segment):
+    """The move's first operand: ``--`` ends the options, the option words
+    of ``cd`` and ``pushd`` (``-L``, ``-P``, ``-e``, ``-@``) are read past,
+    and a lone ``-`` (``cd -``) is no directory. ``pushd -n`` pushes the
+    name onto the stack alone: the shell keeps the directory it stands in
+    (ORCH-879)."""
+    if segment.program == "pushd" and any(arg == "-n" for arg in segment.args):
+        return ""
+    end = False
+    for arg in segment.args:
+        if not end:
+            if arg == "--":
+                end = True
+                continue
+            if arg.startswith("-") and len(arg) > 1:
+                continue
+            if arg == "-":
+                continue
+        return arg
+    return ""
+
+
+def _link_made(segment, held, candidates):
+    """The ``(landing, target)`` pairs one segment makes links at
+    (ORCH-954): ``ln`` — with ``-s`` a symbolic link, without it a hard one
+    — ``link``, and ``cp`` with ``-l`` or ``-s``, in the one-link shapes:
+    ``-t``'s directory with one source, or two operands, a destination that
+    exists as a directory taking the source's base name beside it. The
+    landing is read at the segment's place, or at every candidate placement
+    of an unplaced segment; the target is where a write through the link
+    lands: the source read at the segment's place for a hard link and for
+    ``-r``, at the landing's directory otherwise. Every word is expanded
+    through the names the command gave, as ``_read`` expands a target, and
+    every pair is normalised with ``os.path.normpath``; a word in which one
+    reference stays unknown — a glob among them — makes no entry, the
+    doubtful case the write-scope page names beside its standing-link
+    sentence."""
+    program = os.path.basename(segment.program) if segment.program else ""
+    if program not in ("ln", "link", "cp"):
+        return ()
+    args = list(segment.args)
+    letters, longs = _option_letters(args)
+    if program == "cp":
+        if not ((letters & {"l", "s"}) or longs & {"link", "symbolic",
+                                                   "symbolic-link"}):
+            return ()
+    symbolic = "s" in letters or bool(longs & {"symbolic", "symbolic-link"})
+    relative = program != "cp" and ("r" in letters or "relative" in longs)
+    to_dir = _option_value(args, _TARGET_DIR_OPTIONS)
+    trimmed = _without_option_value(args, _TARGET_DIR_OPTIONS)
+    places = tuple(candidates) or ((segment.where,) if segment.where else ())
+    pairs: list[tuple[str, str]] = []
+    for reading in _readings(segment, held):
+        words = [_expand(word, reading) for word in trimmed]
+        if any(not word or "$" in word or "`" in word for word in words):
+            continue
+        head = None
+        if to_dir is not None:
+            head = _expand(to_dir, reading)
+            if not head or "$" in head or "`" in head:
+                continue
+        operands = _operands(words)
+        if head is not None:
+            if len(operands) != 1:
+                continue  # a directory of several links: no one name is made
+            shapes = [(operands[0],
+                       os.path.join(head, os.path.basename(operands[0])))]
+        elif len(operands) == 2:
+            shapes = [(operands[0], operands[1])]
+        else:
+            continue
+        for source, destination in shapes:
+            if _unread_word(source) or _unread_word(destination):
+                continue
+            for place in places:
+                landing = destination
+                if to_dir is None and _is_dir(destination, place):
+                    landing = os.path.join(destination, os.path.basename(source))
+                landing = landing if os.path.isabs(landing) else (
+                    os.path.join(place, landing) if place else "")
+                if not landing:
+                    continue
+                base = place if (not symbolic or relative) else os.path.dirname(landing)
+                target = source if os.path.isabs(source) else (
+                    os.path.join(base, source) if base else "")
+                if not target:
+                    continue
+                pair = (os.path.normpath(landing), os.path.normpath(target))
+                if pair not in pairs:
+                    pairs.append(pair)
+    return tuple(pairs)
+
+
+def _option_letters(args):
+    """The short letters and the long names of a call's options: the flags a
+    link maker reads its ``-s``, ``-r``, ``-l`` and their long spellings
+    from."""
+    letters: set = set()
+    longs: set = set()
+    for arg in args:
+        if arg.startswith("--"):
+            longs.add(arg[2:].split("=", 1)[0])
+        elif arg.startswith("-") and len(arg) > 1:
+            letters.update(arg[1:])
+    return letters, longs
+
+
+def _unread_word(word):
+    """A word the reader cannot read whole: a substitution or a glob."""
+    if "$" in word or "`" in word:
+        return True
+    return any(mark in word for mark in _GLOB_MARKS)
 
 
 def _heads(segment):
@@ -1150,8 +1364,9 @@ def _values(value, names, name=None):
     sure own-growth step that names a second name is fitted (A09b) — every
     other name it references at its first reading (U4, X1). A
     value that names one name once keeps every literal of that name until
-    the name already holds the readings' count of made literals, where the
-    copy reads the first literal of its one name (U2b); a value that names
+    the assigned name already holds the readings' count of made literals,
+    where the copy reads the first literal of its one name (U2b); a value
+    that names
     several names, or one name more than once, is read in
     the readings' shape (every literal of each referenced name once, the
     others at their first), and only what passes the readings' count then
@@ -1201,7 +1416,8 @@ def _values(value, names, name=None):
             return ()  # a name the reader cannot know: nothing resolves
         texts = [text for text, _kind in held]
         # every other name at its first reading; a copy's one name and the
-        # name's own growth, every literal they hold (X1)
+        # name's own growth, every literal they hold — and past the readings'
+        # count a copy's one name is cut to its first literal as well (X1)
         if first_only and not (
                 own_head and (match.group(1) or match.group(2)) == name):
             texts = texts[:1]
@@ -1210,7 +1426,11 @@ def _values(value, names, name=None):
     kind = "" if own_head else "m"
     made = [(out, kind) for out in dict.fromkeys(outs)]
     if kind == "m" and copy and not first_only:
-        # a copy cannot multiply: every literal of the one name named once
+        # a copy cannot multiply: every literal of the one name named once.
+        # The ``not first_only`` is redundant with the cut above — past the
+        # count a copy's one reference is cut to its first literal, so both
+        # branches return that one literal; kept for the tree's wording
+        # (r7-C2-4)
         return tuple(made)
     if kind == "" and copy:
         # the name's own growth alone, ``$X`` or ``${X}`` the one name named
@@ -1357,21 +1577,84 @@ def _targets(seg: Segment) -> list[str]:
     """The segment's write targets: the reading as typed united with the
     reading through the names the command assigned, typed first — a
     resolution only adds targets, so no answer of any rule turns from
-    refused to passed (ORCH-616, bound d)."""
+    refused to passed (ORCH-616, bound d). An unplaced segment's targets are
+    read at every candidate placement (ORCH-879), and a write whose target
+    is a name an earlier segment of the command makes a link at is read
+    beside the name at the link's target (ORCH-954)."""
     held = _held(seg)
-    typed = _read(seg, {})
-    if not held:
-        return _clean(typed)
-    found = list(typed)
-    for reading in _readings(seg, held):
-        found.extend(_read(seg, reading))
+    readings = _readings(seg, held) if held else ()
+    found: list[str] = []
+    for at in _placements(seg):
+        found.extend(_read(seg, {}, at))
+        for reading in readings:
+            found.extend(_read(seg, reading, at))
+    found.extend(_linked(found, seg))
     return _clean(found)
 
 
-def _read(seg: Segment, names) -> list[str]:
-    """The write targets of ``seg``, its words read against ``names``."""
+def _placements(seg: Segment) -> tuple:
+    """The places the segment's targets are read at: its own when the parse
+    gave it one, else the candidate placements the threading gathered
+    (ORCH-879), and the segment's own reading when no threading ran."""
+    if seg.where:
+        return (None,)
+    threaded = getattr(seg, "placements", ())
+    return tuple(threaded) if threaded else (None,)
+
+
+def _linked(found: list[str], seg: Segment) -> list[str]:
+    """The targets a write through a link the command itself makes reaches
+    beside the name (ORCH-954): each later write target is resolved through
+    the overlay by its longest landing prefix — a path at or beneath a
+    landing, so every spelling of one place meets one entry — and the write
+    is judged at the link's target as well, the path beneath the landing
+    carried beneath the target. A call that acts on the link itself —
+    ``rm``, ``unlink``, ``shred`` with ``-u``, ``git rm``, ``mv``'s source —
+    meets an exact landing without the link's target; a path beneath a
+    landing, a directory link, resolves for every call. A resolution only
+    adds targets, so the wall only narrows."""
+    links = getattr(seg, "links", ())
+    if not links or not found:
+        return []
+    program = os.path.basename(seg.program) if seg.program else ""
+    on_the_link_itself = (
+        program in ("rm", "unlink", "mv", "git")
+        or (program == "shred" and _shred_removes(seg.args))
+    )
+    out: list[str] = []
+    for target in found:
+        norm = os.path.normpath(target)
+        best: tuple[str, str] | None = None
+        for landing, pointed in links:
+            if norm == landing or norm.startswith(landing + os.sep):
+                if best is None or len(landing) > len(best[0]):
+                    best = (landing, pointed)
+        if best is None:
+            continue
+        beneath = norm[len(best[0]):].lstrip(os.sep)
+        if not beneath and on_the_link_itself:
+            continue
+        out.append(os.path.normpath(os.path.join(best[1], beneath)) if beneath
+                   else best[1])
+    return out
+
+
+def _shred_removes(args):
+    """Whether a shred call carries the remove letter: ``-u``,
+    ``--remove``, or a bundle that holds ``u`` (``-uzn3``)."""
+    for arg in args:
+        if arg == "-u" or arg.startswith("--remove"):
+            return True
+        if arg.startswith("-") and not arg.startswith("--") and "u" in arg[1:]:
+            return True
+    return False
+
+
+def _read(seg: Segment, names, where=None) -> list[str]:
+    """The write targets of ``seg``, its words read against ``names`` at
+    ``where`` — the segment's own when no place is given."""
     found: list[str] = []
-    where = seg.where or ""
+    where = where if where is not None else (seg.where or "")
     for redirect in seg.redirects:
         target = _redirect_target(redirect.op, _expand(redirect.target, names))
         if target:

@@ -1,0 +1,32 @@
+[
+ {
+  "id": "co-final-product-303-C2-1",
+  "origin": "co-final-product-303, confirmation",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "problem": "Caused by the fix of co-final-product-303-C1-2 (1). ::_linked counts `shred` with -u (::_shred_removes) among the calls that act on the link itself, and so drops the link's target. But shred -u overwrites the file it names through the link and then removes only the name. Measured with GNU shred 9.4 in a scratch folder: `ln -s ../tally/units.py tools/sc2.py && shred -u tools/sc2.py` left tally/units.py at 0 bytes and removed tools/sc2.py alone. Through the real hook for devops under source:create@toolchain (the round's create_only fixture), `ln -s ../tally/units.py tools/sc5.py && shred -u tools/sc5.py` and the same with `shred -zu` exit 0, rule alone and whole registry. The round-1 mark c15f523e refused both write-scopes/create_only. The two-call form, `shred -u tools/sl1.py` through a standing link, is refused create_only on the mark. The C1-2 proposal that named shred -u was itself wrong on this point. Not on the path of ordinary use.",
+  "proposed_resolution": "In writes.py::_linked, take shred out of on_the_link_itself (a shred call writes the file through the link whatever its -u). Remove ::_shred_removes if nothing else reads it, and correct the docstring of ::_linked. Add a test in next/tests/unit/test_co_final_product_303_round.py through the real hook: the -u and -zu commands above answer write-scopes/create_only for devops, while rm, unlink, git rm and mv's source of the link still exit 0. Add a break row in next/tests/unit/co_final_product_303_breaks.json that puts shred -u back into the exclusion.",
+  "packages": ["H3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-303-C2-2",
+  "origin": "co-final-product-303, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/test_co_final_product_303_round.py",
+  "problem": "Caused by the fix's tests. Two of them hold their break only when run alone. (1) test_the_two_call_form_holds_as_it_stood plants tools/sc2.py -> ../tally/units.py in the module-scoped create_only worktree. The later case [link_made_unplaced] (`pushd tools >/dev/null && ln -s ../tally/units.py sc2.py && printf ... > sc2.py`) is then refused through that standing link. With the break orch-954-unplaced-registration applied in a scratch export of the mark, the whole round file passes (31 passed), while the case run alone fails. So in the round's own pytest line the case guards nothing. (2) The row orch-954-overlay-unnormalised names [double_slash_landing], which passes under that row's break (1 passed): the // spelling stands in the write target, which ::_linked normalises, not in the landing. The row is held only by its [dot_slash_landing] test.",
+  "proposed_resolution": "(1) Give the [link_made_unplaced] command a name no other test plants (for example sc-unplaced.py), or give the two-call test its own name. Then check that the row orch-954-unplaced-registration is held when the whole round file runs. (2) Drop [double_slash_landing] from the row orch-954-overlay-unnormalised, and add a row that breaks `norm = os.path.normpath(target)` to `norm = target` in ::_linked, naming that case. Both rows held by the breaks tool.",
+  "packages": ["H3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-303-C2-3",
+  "origin": "co-final-product-303, confirmation",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "problem": "Not caused by the fix: the base cffa3cac answers the same. ::_option_value and ::_without_option_value do not read a -t bundled after other letters (`-ft DIR`, `-st DIR`). ::_copy_like then reads the last operand as the destination, and ::_link_made, which reuses ::_option_value, does the same. Through the real hook on the mark: `cp -ft .factory/demo /tmp/a.txt` exits 0 for the main session and the implementer, rule alone and whole registry, while `cp -t .factory/demo /tmp/a.txt` is refused write-scopes/shell_state_write. For devops under the create-only grant, `cp -ft tally /tmp/units.py` and `mv -ft tally /tmp/units.py` exit 0 while `cp -t tally /tmp/units.py` answers create_only. `ln -st tools ../tally/units.py && printf x > tools/units.py` exits 0 (ORCH-954 (a)); in a scratch folder it rewrites tally/units.py. Not on the path of ordinary use.",
+  "proposed_resolution": "In writes.py::_option_value and ::_without_option_value, read a short-option bundle whose last letter is t (`-[A-Za-z]*t`) as -t with the next word as its value, and a bundle `-<letters>t<dir>` as a fused value. Do this for the programs whose -t takes a directory (cp, mv, ln, install). rsync's -t is --times and takes no value. Add reader tests in next/tests/hooks/test_writes.py (`cp -ft d s` reads d/s; `ln -st d s` makes the landing d/s). Add tests through the real hook: the state-directory form is refused shell_state_write for main and the implementer, and the create-only forms answer create_only for devops. Add a break row for each reading.",
+  "packages": ["H3"],
+  "on_slice_path": false
+ }
+]

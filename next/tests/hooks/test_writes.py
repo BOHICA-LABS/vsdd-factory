@@ -111,7 +111,7 @@ def test_destination_directory_is_optional(tmp_path):
 
 
 def test_globs_expand(tmp_path):
-    base = _project(tmp_path)
+    _project(tmp_path)  # the fixture's files the globs land on
     got = run(tmp_path, "rm build/*.o src/*.o")
     assert sorted(os.path.basename(path) for path in got) == ["one.o", "two.o"]
     # A glob with no hits contributes nothing and never raises.
@@ -119,7 +119,7 @@ def test_globs_expand(tmp_path):
 
 
 def test_expansions_and_unknown_where(tmp_path):
-    base = _project(tmp_path)
+    _project(tmp_path)  # the fixture's files the expansions read beside
     # A word holding an expansion is left out.
     assert run(tmp_path, "echo $msg > $out") == []
     assert run(tmp_path, "echo hi > `mktemp`") == []
@@ -133,3 +133,54 @@ def test_never_raises():
     parsed = parse("cd somewhere && ((unclosed", "/proj")
     for segment in parsed.segments:
         write_targets(segment)
+
+
+# --- the delete and overwrite words of the reader (ORCH-856) -------------------
+
+
+def test_unlink_and_shred_are_read_as_rm(tmp_path):
+    """``unlink <path>`` is read as ``rm <path>`` is, and ``shred`` — with
+    ``-u`` a remove, without it an in-place overwrite — at every place the
+    reader reads rm (the finding ORCH-856): the file operand is a write
+    target of the call."""
+    base = _project(tmp_path)
+    join = os.path.join
+    for command in (
+        "unlink gone.txt",
+        "unlink -- gone.txt",
+        "shred gone.txt",
+        "shred -u gone.txt",
+        "shred -uzn3 gone.txt",
+    ):
+        assert run(tmp_path, command) == [join(base, "gone.txt")], command
+
+
+def test_unlink_of_many_operands(tmp_path):
+    """Like rm, every non-option operand is the call's target."""
+    base = _project(tmp_path)
+    got = run(tmp_path, "unlink one.o src/two.o")
+    assert got == [os.path.join(base, "one.o"), os.path.join(base, "src", "two.o")]
+
+
+def test_unlink_words_hold_no_options_but_strip_those_they_have(tmp_path):
+    """A lone ``-`` and an option word are no file; the operands are."""
+    base = _project(tmp_path)
+    assert run(tmp_path, "shred - quiet.txt") == [os.path.join(base, "quiet.txt")]
+    assert run(tmp_path, "unlink -") == []
+
+
+def test_shreds_value_options_are_no_paths(tmp_path):
+    """``shred``'s value options — ``-n``, ``--iterations``, ``-s``,
+    ``--size``, ``--random-source`` — take a value that is no path, so the
+    file operand stands alone (the residual C1-2 (2)): ``shred -n 3 x``
+    reads ``x``, never ``<cwd>/3``."""
+    base = _project(tmp_path)
+    join = os.path.join
+    for command in (
+        "shred -n 3 gone.txt",
+        "shred --iterations 3 gone.txt",
+        "shred -s 10 gone.txt",
+        "shred --size 10 gone.txt",
+        "shred --random-source /dev/urandom gone.txt",
+    ):
+        assert run(tmp_path, command) == [join(base, "gone.txt")], command
