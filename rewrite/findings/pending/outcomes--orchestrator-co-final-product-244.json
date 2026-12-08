@@ -1,0 +1,26 @@
+[
+ {
+  "id": "fix-green-judge-request-effect-r3-C2-2",
+  "outcome": "fixed",
+  "what_was_done": "The greenfield judge's tag reader (next/tests/e2e/proofs/green_checks.py::_tag_commit) loses its parameter `peel` and the branch behind it (`if not peel: return one, \"\", False`), which no caller reached since the third pass of fix-green-judge-request-effect made feature_delta peel too; its docstring now says that every caller asks the peel. In the unit's table the why of FER47 no longer claims the inverse, and FER49 is anchored on the reader's own peel. NO ANSWER OF THE JUDGE MOVES, measured by the report's fork on one export of the base c322493a and one of the last mark 5d8737ec: the 83 worlds of the amended bound tool of fix-green-judge-request-effect (335 cells), the third pass's report plays (1,438 cells, the plays' own random folder names and commit ids masked), the three released trees in clones of the legs' projects (7 cells) and the seventeen kept records (255 cells) answer on the mark as on the base, cell for cell; 0 differ. THE WHOLE SUITE OF THE JOINED TREE 9b9d7f4d5b5523dd44464a5b26d0d0017a0a65a1 (co-final-product-244-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 20475, 'skipped': 53, 'xfailed': 6} failed 0.",
+  "where": "next/tests/e2e/proofs/green_checks.py::_tag_commit (line 1391 on the seal; its two callers at lines 1265 and 1551); next/tests/unit/fix_green_judge_request_effect_breaks.json rows FER47 and FER49"
+ },
+ {
+  "id": "ORCH-1330",
+  "outcome": "fixed",
+  "what_was_done": "The replacement test's hollow line is gone from test_feature_delta_follows_no_replacement_ref (feature_delta has one OK return, `the feature runs in delta scope on <baseline>`, which cannot hold the words `does not resolve`: a line that asked for their absence on an OK row measured nothing), the stale docstring of the tag reader is set right, and a new test holds the direction the old one did not: test_feature_effect_replaced_tag_object_still_stands replaces the annotated tag's own object by a twin that names a commit without the urls table, shows by two controls that a peel which honours replacements reaches that commit and that the judge's does not, and asks that the effect still stands at the tag. The row FER58 (the judge's peel without --no-replace-objects) names the new test; the report's fork laid FER58 by hand and saw the new test red by its own assertion with the judge's sentence `the table project.urls does not stand in pyproject.toml at the tag v0.1.1`. THE WHOLE SUITE OF THE JOINED TREE 9b9d7f4d5b5523dd44464a5b26d0d0017a0a65a1 (co-final-product-244-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 20475, 'skipped': 53, 'xfailed': 6} failed 0.",
+  "where": "next/tests/unit/test_fix_green_judge_request_effect.py::test_feature_effect_replaced_tag_object_still_stands (line 903 on the seal) and ::test_feature_delta_follows_no_replacement_ref (line 1679); next/tests/unit/fix_green_judge_request_effect_breaks.json row FER58; next/tests/e2e/proofs/green_checks.py::_tag_commit (the docstring)"
+ },
+ {
+  "id": "co-final-product-244-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "The first pass's new test needed the constant NO_URLS_PROJECT, which the test file both took from tests.unit.test_proof_green_checks and defined itself further down (ruff F811, a name defined twice, caused by the first fixer): the import line is removed and the file's own definition stands alone. ruff with its default rules over the two changed Python files says `All checks passed!` on the last mark. THE WHOLE SUITE OF THE JOINED TREE 9b9d7f4d5b5523dd44464a5b26d0d0017a0a65a1 (co-final-product-244-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 20475, 'skipped': 53, 'xfailed': 6} failed 0.",
+  "where": "next/tests/unit/test_fix_green_judge_request_effect.py (the import block from tests.unit.test_proof_green_checks at line 23; the constant at line 1135)"
+ },
+ {
+  "id": "co-final-product-244-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "Three more hollow lines of the same kind as ORCH-1330's (`\"does not resolve\" not in <the OK row's text>`) are made equalities that measure the judge's own sentence: each now asks that the text equals `the feature runs in delta scope on '0.1.0'`. THE WHOLE SUITE OF THE JOINED TREE 9b9d7f4d5b5523dd44464a5b26d0d0017a0a65a1 (co-final-product-244-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 20475, 'skipped': 53, 'xfailed': 6} failed 0.",
+  "where": "next/tests/unit/test_fix_green_judge_request_effect.py lines 1246, 1434 and 1521 on the seal"
+ }
+]
