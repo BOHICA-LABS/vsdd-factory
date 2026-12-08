@@ -1,74 +1,54 @@
 [
  {
-  "id": "ORCH-697",
-  "unit": "fix-holdout-git-wall"
- },
- {
-  "id": "fix-holdout-git-wall-C1-1",
-  "unit": "fix-holdout-git-wall"
- },
- {
   "id": "fix-holdout-git-wall-C1-3",
-  "unit": "fix-holdout-git-wall"
- },
- {
-  "id": "fix-holdout-git-wall-C2-1",
-  "unit": "fix-holdout-git-wall"
- },
- {
-  "id": "fix-holdout-git-wall-C2-2",
-  "unit": "fix-holdout-git-wall"
- },
- {
-  "id": "fix-holdout-git-wall-C2-3",
-  "unit": "fix-holdout-git-wall"
- },
- {
-  "id": "ORCH-859",
-  "unit": "fix-holdout-git-wall"
- },
- {
-  "id": "ORCH-860",
-  "unit": "fix-holdout-git-wall"
- },
- {
-  "id": "ORCH-861",
-  "unit": "fix-holdout-git-wall"
- },
- {
-  "id": "ORCH-862",
-  "unit": "fix-holdout-git-wall"
- },
- {
-  "id": "ORCH-863",
-  "unit": "fix-holdout-git-wall"
+  "unit": "close-out"
  },
  {
   "id": "ORCH-864",
   "unit": "close-out"
  },
  {
-  "id": "ORCH-865",
-  "unit": "fix-holdout-git-wall"
+  "id": "fix-holdout-git-wall-r4-C1-2",
+  "unit": "close-out"
  },
  {
-  "id": "ORCH-866",
-  "unit": "fix-holdout-git-wall"
+  "id": "fix-holdout-git-wall-r4-C2-2",
+  "unit": "close-out"
  },
  {
-  "id": "ORCH-867",
-  "unit": "fix-holdout-git-wall"
+  "id": "fix-holdout-git-wall-r5-C1-2",
+  "unit": "close-out"
  },
  {
-  "id": "ORCH-868",
-  "unit": "fix-holdout-git-wall"
+  "id": "fix-holdout-git-wall-r5-C2-3",
+  "unit": "close-out"
  },
  {
-  "id": "ORCH-869",
-  "unit": "fix-holdout-git-wall"
+  "id": "fix-holdout-git-wall-r5-C2-4",
+  "unit": "close-out"
  },
  {
-  "id": "ORCH-870",
-  "unit": "fix-holdout-git-wall"
+  "id": "fix-holdout-git-wall-r5-C2-5",
+  "unit": "close-out"
+ },
+ {
+  "id": "ORCH-1533",
+  "unit": "close-out"
+ },
+ {
+  "id": "ORCH-1534",
+  "unit": "spec-round"
+ },
+ {
+  "id": "ORCH-1537",
+  "unit": "close-out"
+ },
+ {
+  "id": "ORCH-1538",
+  "unit": "close-out"
+ },
+ {
+  "id": "ORCH-1539",
+  "unit": "close-out"
  }
 ]

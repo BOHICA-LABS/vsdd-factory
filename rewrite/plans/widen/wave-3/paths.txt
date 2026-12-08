@@ -9123,3 +9123,7 @@ co-final-product-277  hunk rewrite/spec/commands/release.md
 # A path line owed by co-final-product-335 (the report's fork, 2026-12-08), in add_paths.py's form: python3 -B U/.orch/add_paths.py 3 U/.orch/co-final-product-335-join/paths-owed-at-the-report.txt
 # ONE FILE STANDS OUTSIDE THE UNIT'S LINES (unit.sh scope): the page of the start command, changed by the round's second pass for its first confirmer's entry co-final-product-335-C1-1 (the page said the row-2 answer without the judgement the code now asks). Nobody else holds the page (holders_of.py at the report).
 co-final-product-335  hunk rewrite/spec/commands/env-start.md
+
+# A path line owed by co-final-product-333 only if its further pass is ruled with (prop Y2) (the report's fork, 2026-12-08), in add_paths.py's form: python3 -B U/.orch/add_paths.py 3 U/.orch/co-final-product-333-join/paths-owed-only-under-the-ruling-of-the-second-pass.txt
+# THE LANDED TABLE OF ANOTHER ROUND WHOSE ROW THE UNIT'S SECOND PASS LEFT UNABLE TO APPLY (co-final-product-333-C2-1: fix_review_data_breaks.json::rider-used; its `old` alone is anchored again). Nobody holds the table (holders_of.py at 13:04 on 2026-12-08: no worktree changes it and no path line of a unit that stands or is to be cut names it).
+co-final-product-333  hunk next/tests/unit/fix_review_data_breaks.json
