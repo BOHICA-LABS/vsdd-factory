@@ -1,0 +1,32 @@
+[
+  {
+    "id": "co-final-product-290-C2-1",
+    "origin": "co-final-product-290, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/units.py::dependents_sentence",
+    "problem": "What is left of co-final-product-290-C1-1 part (4); the fix did not cause it. The narrowed catch `except (ArtifactError, StoreError):  # a corrupt artefact names no dependent` / `return \"\"` is a branch that no test reaches, and the read inside it cannot raise either fault. catalogue.entries(root, \"story\") raises ArtifactError only for a kind the registry lacks, and story is a shipped kind. catalogue.index swallows the cache's OSError and ValueError, catalogue._entry 'never raises: a bad file is an unreadable entry', and nothing on that path raises StoreError. Measured in a scratch export of refs/widen/co-final-product-290/last: with the catch's `return \"\"` changed to `raise AssertionError(\"the catch was reached\")`, tests/unit/test_co_final_product_290_round.py, test_fix_wave_descoped_pending.py, test_fix_frame_descope_pr.py and test_survey_build_units.py gave 69 passed. The catch is dead code that, if it ever fired, would silence D2's sentence.",
+    "proposed_resolution": "In surveys/units.py::dependents_sentence, remove the try/except around the `entries(root, \"story\")` comprehension, along with the two imports only it uses (ArtifactError, StoreError). A fault of the shipped registry then surfaces as it does for every other catalogue reader. Keep the grammar guard and the sentence as they are. No new test is needed, because the branch no longer exists. Afterwards run tests/unit/test_co_final_product_290_round.py and tests/lint, and run_breaks over next/tests/unit/co_final_product_290_breaks.json; the row ORCH-1467-D2-cycle-filter's anchor is unaffected and must still stand once.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-290-C2-2",
+    "origin": "co-final-product-290, confirmation",
+    "severity": "minor",
+    "where": "rewrite/findings/outcomes/co-final-product-290.json",
+    "problem": "Caused by the fix of co-final-product-290-C1-2: the round's own outcome record of ORCH-1467 was not brought level with it. Its what_was_done still says 'three rows whose anchors my wording moved stand again — co_final_product_54_breaks.json::cofp54-dependencies-open-cycle-read re-anchored (id, why and tests unchanged; its file's function is this round's line)' and 'Red first held mechanically: the round's table of breaks, three rows, every one held by run_breaks.' On the tree now, next/tests/unit/co_final_product_54_breaks.json is byte for byte the base c020e44f's: git diff --name-status c020e44f 09ec8734 does not name it, and cmp against git show c020e44f:<file> is equal. Its row anchors on the base loop, which stands once, and it was never re-anchored. The round's table, next/tests/unit/co_final_product_290_breaks.json, holds five rows. The record's where line also calls co_final_product_54_breaks.json 'the round's other table', but it is co-final-product-54's table (wave-3/paths.txt line 5567), not this round's.",
+    "proposed_resolution": "Amend rewrite/findings/outcomes/co-final-product-290.json. Replace the re-anchor sentence with: 'co_final_product_54_breaks.json::cofp54-dependencies-open-cycle-read stands unchanged from the base c020e44f: _dependencies keeps the base loop it anchors on verbatim (once) and reads the descope in a second pass after that loop (co-final-product-290-C1-2); team_records_breaks.json's tr-team-off-published and tr-terminal-settle-commits-nothing needed no edit.' Write 'five rows' for 'three rows'. In the where line write 'co-final-product-54's table next/tests/unit/co_final_product_54_breaks.json, untouched, 1/1 held'. Then check that the file parses as a JSON array.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-290-C2-3",
+    "origin": "co-final-product-290, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_co_final_product_290_round.py::test_a_hotfix_story_of_another_cycle_is_not_named",
+    "problem": "The test added by the fix of co-final-product-290-C1-1 says in its docstring 'the hotfix story waits on its dependency as on the base (ruling D4)' but asserts nothing about it. That is the D4 bound in the direction where a story of another cycle depends on a story this cycle descoped. The behaviour holds: in a scratch play on the mark, after the terminal descope and the wave survey, preconditions.check(root, 'story', subject='S-8.01', cycle=<the hotfix cycle>) answers (False, 'waiting on S-9.01'), while S-9.02 answers (True, ''). The test does not hold it, though. The only test of D1's cycle filter is test_outside_cycle_descoped_dependency_answers_as_on_the_base, which covers the other direction.",
+    "proposed_resolution": "At the end of test_a_hotfix_story_of_another_cycle_is_not_named, add an assertion that the hotfix story's dependencies_delivered row answers (False, 'waiting on S-9.01') when it is asked with cycle=hot: preconditions.check(ns.root, 'story', subject=OUTER, cycle=hot, hooks_alive=None), the row named 'dependencies_delivered'. Break: in state/preconditions.py::_dependencies's second pass, change `== str(cycle)` to `!= \"\\x00\"`. The new assertion must be red, as test_outside_cycle_descoped_dependency_answers_as_on_the_base already is. Add the test to that row's tests if a row is added for the filter.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  }
+]

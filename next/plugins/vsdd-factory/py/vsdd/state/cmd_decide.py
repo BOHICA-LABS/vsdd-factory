@@ -19,6 +19,7 @@ from .decisions import (
     UNPUBLISHED_MESSAGE,
     parse_decide,
     record_location,
+    resolve_decision,
     settle_decision,
     team_use_on,
     unpublished_ids,
@@ -45,7 +46,15 @@ def _answer(decision, error: str, message: str, choices, published: bool,
     every settlement that is not such an approval, answer exactly as
     before: the guard on ``error`` keeps the ``unpublished`` refusal of a
     closing sync, whose record already carries the count, saying the
-    refusal's own words (co-final-product-190-C1-2)."""
+    refusal's own words (co-final-product-190-C1-2). A descope road's
+    settlement answers with the dependents' sentence in ``message`` (ORCH-1467),
+    carried on the record as the transient ``_descoped_note`` and lifted here;
+    the count's guard never fires for it, a descope record counting no open
+    findings."""
+    if isinstance(decision, dict):
+        note = decision.pop("_descoped_note", "")
+        if error == "" and not message and isinstance(note, str):
+            message = note
     answer = {
         "decision": decision,
         "error": error,
@@ -98,6 +107,16 @@ def _run(inv, args) -> Reply:
         # settle (3.2; WR-team-records-13): the path is the one the closing
         # sync flushes, the id the one the list is read by.
         record_path, qualified = record_location(inv.root, ident)
+    # The settled decision's cycle, resolved as the settle itself resolves
+    # it (a bare id prefers the open record; an ambiguity refuses the settle
+    # below) and captured before the settle, whose record then reads
+    # rejected: the descope's answer names the dependents of THIS cycle
+    # (ORCH-1467).
+    settled_cycle = ""
+    try:
+        settled_cycle, _bare = resolve_decision(inv.root, ident)
+    except StoreError:
+        pass
     try:
         record = settle_decision(inv.root, ident, choice, pairs, note, session_id="")
     except DecisionRefused as exc:
@@ -111,6 +130,26 @@ def _run(inv, args) -> Reply:
             None, exc.code, str(exc), [], False, sync_state,
         ))
     _log(log, "decision.recorded", decision=record.get("id", ""), choice=choice)
+    # (D2) of ORCH-1467: nothing of a descope is silent. The roads to a
+    # descope are the unit decisions whose rejected settle takes the story
+    # out of the cycle — the `descope` choice of a `blocked`, `finding` or
+    # `spec-gap` decision, a `merge` decision's `reject`; the survey's unit
+    # step descopes the story at its next run. The answer names, in one
+    # sentence, the stories of the cycle that named the descoped one as a
+    # dependency, and says only that they no longer wait on it once the
+    # survey has taken it out (ORCH-1609: at the settle nothing is taken out
+    # yet, so the words promise no admission).
+    kind, _, unit = str(record.get("id", "") or "").partition(".")
+    if record.get("status") == "rejected" and unit and kind in (
+            "blocked", "finding", "spec-gap", "merge"):
+        # The sentence is the one helper's (surveys.units.
+        # dependents_sentence): the survey's own descope answers with it
+        # word for word, so no second definition can drift (ORCH-1467).
+        from .surveys.units import dependents_sentence
+
+        note = dependents_sentence(inv.root, settled_cycle, unit)
+        if note:
+            record["_descoped_note"] = note
     if team:
         return _publish(inv, log, record, qualified, record_path)
     # ORCH-184: the terminal settle commits its own record through the flush

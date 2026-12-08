@@ -189,9 +189,13 @@ def admit_units(root, cycle: str, stories, run: str, *, wait: int, retry: str = 
             answer = descope(root, cycle, story, blocking, config=config)
             if answer.get("state") == "descoped":
                 # row 8: the story is closed, in no unit list; a worktree
-                # the removal could not take is loud (WR-survey-build-14)
+                # the removal could not take is loud (WR-survey-build-14),
+                # and the answer's sentence names the stories that named
+                # the descoped one as a dependency (ORCH-1467, D2)
                 if answer.get("error"):
                     notes.append(answer["error"])
+                if answer.get("note"):
+                    notes.append(answer["note"])
                 continue
             notes.append(answer.get("error") or f"story {story} was kept")
             continue
@@ -220,6 +224,68 @@ def admit_units(root, cycle: str, stories, run: str, *, wait: int, retry: str = 
             continue
         units.append(build(root, cycle, story))
     return {"units": units, "notes": notes, "pending": pending}
+
+
+def dependents_sentence(root, cycle: str, story: str, road: str = "settle") -> str:
+    """The one sentence of ORCH-1467 (D2): the stories of ``cycle`` that name
+    ``story`` in ``depends_on`` — ``''`` when the id is no story or no story
+    of the cycle names it. Answered by ``vsdd decide``'s settle of a descope
+    road and by the survey's own descope, so both name the dependents in the
+    same words (the sentence is defined here, once). ORCH-1609: the sentence
+    says what then happens and nothing more — it names only the dependents
+    that are neither delivered (a merged delivery) nor descoped themselves
+    (:func:`_settled`), and it says of them only that they no longer wait
+    on the descoped one, never that they are admitted: at the settle (road
+    ``"settle"``, the default) the survey has taken nothing out yet, so the
+    words are conditional; the survey's own answer (road ``"survey"``) speaks
+    after the mark."""
+    from ...project import STORY_GRAMMAR
+
+    if not STORY_GRAMMAR.fullmatch(story):
+        return ""
+    from ..catalogue import entries
+
+    dependents = sorted(
+        str(one.id) for one in entries(root, "story")
+        if str(one.frontmatter.get("cycle", "") or "") == str(cycle)
+        and story in [str(dep) for dep in
+                      (one.frontmatter.get("depends_on") or [])]
+        and not _settled(root, one)
+    )
+    if not dependents:
+        return ""
+    names = ", ".join(dependents[:-1])
+    names = (f"{names} and {dependents[-1]}"
+             if len(dependents) > 1 else dependents[0])
+    many = len(dependents) > 1
+    verb = "name" if many else "names"
+    wait = "wait" if many else "waits"
+    if road == "survey":
+        return (f"{names} {verb} {story} as a dependency and no longer "
+                f"{wait} on it.")
+    pronoun = "they" if many else "it"
+    return (f"{names} {verb} {story} as a dependency: once the wave survey "
+            f"has taken {story} out, {pronoun} no longer {wait} on it.")
+
+
+def _settled(root, one) -> bool:
+    """Whether the dependent ``one`` stands to be admitted no longer:
+    delivered (a merged delivery, by the row's own reader
+    :func:`decisions.story_done`) or descoped itself (by
+    :func:`catalogue.story_descoped`, a merged delivery winning) —
+    ORCH-1609's filter, the readers the dependency row itself asks. A
+    dependent whose closure cannot be read counts as unsettled, and the
+    sentence names it: a written settle never fails for the sentence's
+    sake (co-final-product-290-r2-C1-2)."""
+    from ..catalogue import story_descoped
+    from ..decisions import story_done
+    from ..store import StoreCorrupt
+
+    try:
+        done = story_done(root, one.id)
+    except StoreCorrupt:
+        done = False
+    return bool(done or story_descoped(root, one))
 
 
 def descope(root, cycle: str, story: str, decision, *, config) -> dict:
@@ -286,7 +352,17 @@ def descope(root, cycle: str, story: str, decision, *, config) -> dict:
     except worktrees.WorktreeError as exc:
         # 5.2: a worktree a killed descope left stays
         error = f"the worktree could not be removed: {exc}"
+    # (D2) of ORCH-1467: nothing of a descope is silent. The survey's own
+    # answer names, in one sentence, the stories of the cycle that named the
+    # descoped one as a dependency and say that they no longer wait on it
+    # (ORCH-1609: the mark stands by then, so the words speak outright) —
+    # the settle road's sentence of the decide command and of the typed road
+    # is conditional; every road to a descope passes through this function,
+    # and the sentence is the one :func:`dependents_sentence` composes.
+    note = dependents_sentence(root, str(cycle), story, road="survey")
     answer = {"state": "descoped"}
+    if note:
+        answer["note"] = note
     if error:
         answer["error"] = error
     return answer

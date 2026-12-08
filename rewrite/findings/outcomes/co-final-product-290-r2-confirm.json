@@ -1,0 +1,14 @@
+[
+  {
+    "id": "co-final-product-290-C1-5",
+    "outcome": "not-fixed",
+    "what_was_done": "The append is built and its break row (ORCH-1467-D2-typed-append) holds, and the form B the measure chose stands (my own cold plays on a 2000-story specification: form A 0.974, 0.987, 1.079 s, so not under one second in each of three; form B 0.258 to 0.317 s). But the guards the ruling (E2) names have no test that fails on their break, measured in a scratch export of b239c449 through the queue over the round file and tests/hooks/test_rules_order_decisions.py: the status guard removed (the fixed sentence then appended to a typed retry, direct, open-spike, waive, amend or approve) -> 32 passed; the story-grammar guard removed (the sentence then appended to `merge.maintain reject`, a real road of row_maintain.py, and to a flag's merge decision of flags/lifecycle.py) -> 32 passed; the kind guard and the `not cycle` guard removed -> 32 passed. test_a_typed_retry_names_no_dependent asserts only that MESSAGE and S-9.02 are absent, which the fixed sentence never holds, so it cannot notice the status guard going. The built product answers rightly today (played: every typed non-descope settle and `merge.maintain reject` append nothing).",
+    "where": "next/tests/unit/test_co_final_product_290_round.py::test_a_typed_retry_names_no_dependent; next/plugins/vsdd-factory/py/vsdd/rules/decisions.py::_dependents_sentence; next/tests/unit/co_final_product_290_breaks.json"
+  },
+  {
+    "id": "co-final-product-290-C2-2",
+    "outcome": "not-fixed",
+    "what_was_done": "The re-anchor sentence was replaced as asked, and co_final_product_54_breaks.json is the base's byte for byte. But the count was changed in the wrong sentence. The record now says 'five rows whose anchors my wording moved stand again' before it names three landed rows, none of which moved. 'the round's table of breaks, three rows, every one held by run_breaks', the sentence the finding quoted, still stands. The table holds nine rows as this pass leaves it: run_breaks reads 9 of 9 held. The where line still says '5/5 held by run_breaks' and 'eleven tests', and the round file holds 15 test functions (19 tests collected).",
+    "where": "rewrite/findings/outcomes/co-final-product-290.json"
+  }
+]

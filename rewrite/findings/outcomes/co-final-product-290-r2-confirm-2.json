@@ -1,0 +1,8 @@
+[
+  {
+    "id": "co-final-product-290-r2-C1-1",
+    "outcome": "not-fixed",
+    "what_was_done": "Fixed in part only. The quoted fixed sentence in rewrite/spec/commands/decide.md is now word for word what the hook appends. I played it on d93f532b through the hook entry: 'vsdd-factory: decision blocked.S-9.01 is recorded: descope -- not wanted. the stories that named S-9.01 as a dependency no longer wait on it once the wave survey has taken it out; that survey names them. next: ...'. The page's reason sentence was added too. (1) But the clause the finding quoted as false still opens the sentence: 'The same sentence is answered where the person types the decision in the session: the hook that captures the typed command appends, behind the recorded one, the fixed sentence ...'. The typed road does not answer the same sentence as the settle or the survey. It answers the fixed one, and the page says itself a line later that this one 'names no story', so the paragraph contradicts itself. (2) rewrite/spec/rules/decisions.md step 5 now says that such a decision 'carries the dependents' sentence after the recorded one ([[command:decide]])'. In decide.md's words, the dependents' sentence is the one that names the stories (`S-9.02 and S-9.04 name S-9.01 ...`). Step 5 does not say that the typed context carries the fixed sentence, which names no story. The edit also left a broken short line ('   is paused at this decision'). Spec lint: 0 problems. Sizes: decide.md 6216 bytes, decisions.md 8167 bytes.",
+    "where": "rewrite/spec/commands/decide.md (the paragraph on a settle that takes the unit out of the cycle, its last two sentences); rewrite/spec/rules/decisions.md (step 5)"
+  }
+]

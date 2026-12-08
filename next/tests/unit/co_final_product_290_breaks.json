@@ -1,0 +1,185 @@
+[
+ {
+  "id": "ORCH-1467-D1",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/preconditions.py",
+  "old": "                and story_descoped(root, entry)):\n            still.append(dep)",
+  "new": "                and False):\n            still.append(dep)",
+  "tests": [
+   "tests/unit/test_co_final_product_290_round.py::test_descoped_dependency_admits_the_dependents_and_names_them"
+  ],
+  "why": "The descope read gone from the dependency row: the row waits on a story of the cycle the person descoped for ever, and the world test's row assertions fail."
+ },
+ {
+  "id": "ORCH-1467-D2-decide",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/cmd_decide.py",
+  "old": "        note = decision.pop(\"_descoped_note\", \"\")\n        if error == \"\" and not message and isinstance(note, str):\n            message = note",
+  "new": "        note = decision.pop(\"_descoped_note\", \"\")\n        if False and not message and isinstance(note, str):\n            message = note",
+  "tests": [
+   "tests/unit/test_co_final_product_290_round.py::test_descoped_dependency_admits_the_dependents_and_names_them",
+   "tests/unit/test_co_final_product_290_round.py::test_every_road_answers_the_dependents"
+  ],
+  "why": "The descope's answer silenced again: the settle answers with an empty message and the dependents are named nowhere, which the world and roads tests fail on."
+ },
+ {
+  "id": "ORCH-1467-D2-survey",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/units.py",
+  "old": "                if answer.get(\"note\"):\n                    notes.append(answer[\"note\"])",
+  "new": "                if False and answer.get(\"note\"):\n                    notes.append(answer[\"note\"])",
+  "tests": [
+   "tests/unit/test_co_final_product_290_round.py::test_descoped_dependency_admits_the_dependents_and_names_them"
+  ],
+  "why": "The survey's own answer silent again: the descope's sentence never reaches the wave survey's notes, and the world test's notes assertion fails."
+ },
+ {
+  "id": "ORCH-1467-D2-status-guard",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/cmd_decide.py",
+  "old": "    if record.get(\"status\") == \"rejected\" and unit and kind in (\n            \"blocked\", \"finding\", \"spec-gap\", \"merge\"):",
+  "new": "    if unit and kind in (\n            \"blocked\", \"finding\", \"spec-gap\", \"merge\"):",
+  "tests": [
+   "tests/unit/test_co_final_product_290_round.py::test_non_descope_choices_answer_without_the_sentence"
+  ],
+  "why": "The status guard gone: a settle of a blocked decision that is no descope — `retry`, `direct`, `skip`, an `open-spike` — answers 'S-9.02 and S-9.03 name S-9.01 as a dependency: once the wave survey has taken S-9.01 out, they no longer wait on it.' although nothing was descoped, which the guards test fails on."
+ },
+ {
+  "id": "ORCH-1467-D2-cycle-filter",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/units.py",
+  "old": "        if str(one.frontmatter.get(\"cycle\", \"\") or \"\") == str(cycle)",
+  "new": "        if str(one.frontmatter.get(\"cycle\", \"\") or \"\") != \"\\x00\"",
+  "tests": [
+   "tests/unit/test_co_final_product_290_round.py::test_a_hotfix_story_of_another_cycle_is_not_named"
+  ],
+  "why": "The one cycle filter gone from the shared helper (the decide road and the survey road compose their sentence here): a story of another open cycle — a hotfix's — that names the descoped one is named as admitted, while D1 keeps it waiting, which the hotfix test fails on."
+ },
+ {
+  "id": "ORCH-1467-D4-another-dependency-still-owed",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/preconditions.py",
+  "old": "    if still:\n        return False, \"waiting on \" + \", \".join(still)\n    return True, \"\"\n",
+  "new": "    if still and len(still) == len(waiting):\n        return False, \"waiting on \" + \", \".join(still)\n    return True, \"\"\n",
+  "tests": [
+   "tests/unit/test_co_final_product_290_round.py::test_a_descoped_dependency_beside_an_open_one_admits_nothing"
+  ],
+  "why": "One descoped dependency admits the story over another that is still owed: the forbidden direction of (D4). The story that names the descoped first story and the open third is admitted, and the mixed test fails on its row assertion, the first it reaches (its story-survey assertion behind it fails too once the row assertion is taken out)."
+ },
+ {
+  "id": "ORCH-1467-D4-row-cycle-filter",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/preconditions.py",
+  "old": "                and str(entry.frontmatter.get(\"cycle\", \"\") or \"\") == str(cycle)\n",
+  "new": "                and str(entry.frontmatter.get(\"cycle\", \"\") or \"\") != \"\\x00\"\n",
+  "tests": [
+   "tests/unit/test_co_final_product_290_round.py::test_outside_cycle_descoped_dependency_answers_as_on_the_base",
+   "tests/unit/test_co_final_product_290_round.py::test_a_hotfix_story_of_another_cycle_is_not_named"
+  ],
+  "why": "The row's own cycle filter gone: a dependency descoped in another cycle admits the story, and a story of the hotfix cycle is admitted over this cycle's descoped story; both directions of (D4) fail their tests (co-final-product-290-C2-3)."
+ },
+ {
+  "id": "ORCH-1609-unsettled-filter",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/units.py",
+  "old": "        and not _settled(root, one)\n",
+  "new": "        and True\n",
+  "tests": [
+   "tests/unit/test_co_final_product_290_round.py::test_a_delivered_and_a_descoped_dependent_are_named_nowhere"
+  ],
+  "why": "The unsettled filter gone from the shared helper (ORCH-1609): a dependent that holds a merged delivery and one that carries the descoped mark itself are named in the settle's answer and in the survey's notes again, which the dependents-states test fails on."
+ },
+ {
+  "id": "ORCH-1467-D2-typed-append",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/decisions.py",
+  "old": "    if dependents:",
+  "new": "    if False and dependents:",
+  "tests": [
+   "tests/unit/test_co_final_product_290_round.py::test_a_typed_descope_names_the_dependents",
+   "tests/unit/test_co_final_product_290_round.py::test_a_fault_on_the_helper_never_fails_the_hook_closed"
+  ],
+  "why": "The typed road's append dropped (co-final-product-290-C1-5): the settle's sentence is no longer composed behind the recorded sentence, a typed descope names no dependent, and the fault's fixed sentence answers nowhere, which the typed tests fail on."
+ },
+ {
+  "id": "ORCH-1467-D2-typed-status-guard",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/decisions.py",
+  "old": "    if (str(settled.get(\"status\", \"\")) != \"rejected\" or not unit or not cycle\n            or kind not in _SETTLE_ROADS):\n        return \"\"",
+  "new": "    if not unit or not cycle or kind not in _SETTLE_ROADS:\n        return \"\"",
+  "tests": [
+   "tests/unit/test_co_final_product_290_round.py::test_a_typed_non_descope_names_no_dependent"
+  ],
+  "why": "The typed road's status guard gone (co-final-product-290-C1-5): the fixed sentence is appended behind a settle that is no descope — a typed retry, direct, open-spike, a finding's direct, a spec-gap's amend or a merge's approve — though nothing was descoped, which the typed non-descope test fails on."
+ },
+ {
+  "id": "ORCH-1467-D2-typed-grammar-guard",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/decisions.py",
+  "old": "    if not STORY_GRAMMAR.fullmatch(unit):\n        return \"\"\n    return _FIXED_SENTENCE.format(story=unit)",
+  "new": "    if not STORY_GRAMMAR.fullmatch(unit):\n        pass\n    return _FIXED_SENTENCE.format(story=unit)",
+  "tests": [
+   "tests/unit/test_co_final_product_290_round.py::test_a_typed_merge_maintain_names_no_dependent"
+  ],
+  "why": "The typed road's story-grammar guard gone (co-final-product-290-C1-5): the fixed sentence is appended behind a `merge.maintain reject` — row_maintain.py's batch decision — and behind a flag's merge decision of flags/lifecycle.py, whose units fit no story, which the merge.maintain test fails on."
+ },
+ {
+  "id": "ORCH-1609-unreadable-dependent",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/units.py",
+  "old": "    try:\n        done = story_done(root, one.id)\n    except StoreCorrupt:\n        done = False\n    return bool(done or story_descoped(root, one))",
+  "new": "    done = story_done(root, one.id)\n    return bool(done or story_descoped(root, one))",
+  "tests": [
+   "tests/unit/test_co_final_product_290_round.py::test_an_unreadable_dependent_is_named_and_the_settle_stands"
+  ],
+  "why": "The unreadable-dependent guard gone (co-final-product-290-r2-C1-2): the filter asks a dependent's closures through story_done, a closure that cannot be read raises StoreCorrupt past the settle, whose record stands but whose answer is the internal error, which the unreadable-closure test fails on."
+ },
+ {
+  "id": "ORCH-1467-D4-stop-pointer-read-as-the-mark",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/catalogue.py",
+  "old": "    return bool(record.get(\"descoped\")\n                and not (record.get(\"delivery\") or {}).get(\"merged_sha\"))",
+  "new": "    return bool((record.get(\"descoped\") or record.get(\"decision\"))\n                and not (record.get(\"delivery\") or {}).get(\"merged_sha\"))",
+  "tests": [
+   "tests/unit/test_co_final_product_290_round.py::test_no_other_key_of_the_closure_is_the_descope_mark"
+  ],
+  "why": "The one reader made to take the stop's pointer for the descope mark (co-final-product-290-X1, the reviewer's r04): a dependency stopped with its decision still open then reads as descoped, its dependent's row answers met, and the every-key test fails on its row assertion."
+ },
+ {
+  "id": "ORCH-1467-D4-two-descoped-beside-one-owed",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/preconditions.py",
+  "old": "    if still:\n        return False, \"waiting on \" + \", \".join(still)\n    return True, \"\"\n",
+  "new": "    if still and 2 * len(still) >= len(waiting):\n        return False, \"waiting on \" + \", \".join(still)\n    return True, \"\"\n",
+  "tests": [
+   "tests/unit/test_co_final_product_290_round.py::test_descoped_dependencies_beside_one_still_owed_admit_nothing"
+  ],
+  "why": "The row made to count (co-final-product-290-X1, the reviewer's m07): a story is held back only while at least half of its unmet dependencies are still owed, so two or three descoped dependencies beside one that is still owed admit it, and the test of more than two dependencies fails on its row assertion in every case."
+ },
+ {
+  "id": "ORCH-1467-D4-reader-fault-answers-descoped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/catalogue.py",
+  "old": "            RecursionError, OSError):\n        return False\n    record = closure or {}",
+  "new": "            RecursionError, OSError):\n        return True\n    record = closure or {}",
+  "tests": [
+   "tests/unit/test_co_final_product_290_round.py::test_a_dependency_with_no_file_or_no_closure_is_still_owed"
+  ],
+  "why": "The one reader's fault catch made to answer descoped (co-final-product-290-X1, the reviewer's r01): a dependency of the cycle that has a story file and no closure then reads as descoped, the fourth story's row answers met, and the unadmitted case fails on its row assertion."
+ },
+ {
+  "id": "ORCH-1467-D4-second-read-skips-a-missing-file",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/preconditions.py",
+  "old": "        except ArtifactError:\n            entry = None\n",
+  "new": "        except ArtifactError:\n            continue\n",
+  "tests": [
+   "tests/unit/test_co_final_product_290_round.py::test_a_dependency_with_no_file_or_no_closure_is_still_owed"
+  ],
+  "why": "The row's second read made to pass over a dependency whose story file does not load (co-final-product-290-X1, the reviewer's m08): a dependency with no story file is then owed by nobody, the fourth story's row answers met, and the absent case fails on its row assertion."
+ },
+ {
+  "id": "ORCH-1467-D4-a-count-of-descoped-outweighs-one-owed",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/preconditions.py",
+  "old": "    if still:\n        return False, \"waiting on \" + \", \".join(still)\n    return True, \"\"\n",
+  "new": "    if still and 4 * len(still) >= len(waiting):\n        return False, \"waiting on \" + \", \".join(still)\n    return True, \"\"\n",
+  "tests": [
+   "tests/unit/test_co_final_product_290_round.py::test_no_count_of_descoped_dependencies_outweighs_one_still_owed"
+  ],
+  "why": "The row made to count at a higher mark (co-final-product-290-X1, the class behind the reviewer's m07): a story is held back only while at least a quarter of its unmet dependencies are still owed, so four or more descoped dependencies beside one that is still owed admit it; the tests of two, three and four dependencies stay green, and the test of every count from one to twelve fails on its list of wrong rows."
+ },
+ {
+  "id": "ORCH-1467-D4-a-closed-closure-read-as-the-mark",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/catalogue.py",
+  "old": "    return bool(record.get(\"descoped\")\n                and not (record.get(\"delivery\") or {}).get(\"merged_sha\"))",
+  "new": "    return bool((record.get(\"descoped\") or record.get(\"state\") == \"closed\")\n                and not (record.get(\"delivery\") or {}).get(\"merged_sha\"))",
+  "tests": [
+   "tests/unit/test_co_final_product_290_round.py::test_no_other_key_of_the_closure_is_the_descope_mark"
+  ],
+  "why": "The one reader made to take a closed closure for the descope mark (co-final-product-290-X1, the class behind the reviewer's r04): a dependency whose closure was closed with no mark and no merged delivery then reads as descoped, its dependent's row answers met, and the test fails on its last row assertion."
+ }
+]

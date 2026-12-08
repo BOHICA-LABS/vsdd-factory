@@ -1,0 +1,62 @@
+[
+  {
+    "id": "co-final-product-290-C1-1",
+    "origin": "co-final-product-290, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/cmd_decide.py::_run; next/plugins/vsdd-factory/py/vsdd/state/surveys/units.py::descope",
+    "problem": "The dependents' sentence of ORCH-1467 (D2) has guards that no test reaches, and it is written in two places. Each break below was made in a scratch export of refs/widen/co-final-product-290/last and run through the queue against tests/unit/test_co_final_product_290_round.py. (1) The status guard in cmd_decide._run, `if record.get(\"status\") == \"rejected\" and unit and kind in (`, changed to `if unit and kind in (`: 8 passed. Without the guard, a `retry`, `direct`, `skip` or `open-spike` settle of blocked.<s>, where other stories name <s> as a dependency, would answer `... are admitted without it.` although nothing was descoped. (2) The cycle filter in cmd_decide._run, `== settled_cycle`, changed to `!= \"\\x00\"`: 8 passed. (3) The cycle filter in surveys/units.py::descope, `== str(cycle)` (the dependents' list), changed the same way: 8 passed. Without these filters, a story of another open cycle that names the descoped story (a hotfix cycle beside the feature cycle) would be named as admitted, while D1 correctly keeps it waiting. (4) The sentence is built twice from copied code: cmd_decide._run (about lines 140-165) and units.descope (about lines 298-320). The two copies agree today but are a second definition [K8]. Each copy has an `except Exception` ('a corrupt artefact names no dependent') that no test reaches; when it fires, the answer is silent.",
+    "proposed_resolution": "Write one helper with a public name in state/surveys/units.py, for example `dependents_sentence(root, cycle: str, story: str) -> str`, which returns '' or the sentence. Call it from both cmd_decide._run and units.descope. Narrow its catch to the faults catalogue.entries raises (ArtifactError, StoreError), or remove the catch. Add tests to next/tests/unit/test_co_final_product_290_round.py: (a) on the round's world, `vsdd decide blocked.S-9.01 retry -- go` and `... direct -- x` typed at a terminal each answer message ''; (b) a story of a hotfix cycle (tests.unit.survey_build_project.open_hotfix) whose depends_on names S-9.01 is named neither in the descope's decide answer nor in the wave survey's notes, while S-9.02 and S-9.03 are named. Add a row to next/tests/unit/co_final_product_290_breaks.json for each guard (the status guard and each cycle filter), each measured red by run_breaks.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-290-C1-2",
+    "origin": "co-final-product-290, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/co_final_product_54_breaks.json",
+    "problem": "The round changed a file outside its lines. next/tests/unit/co_final_product_54_breaks.json is co-final-product-54's own table (rewrite/plans/widen/wave-3/paths.txt line 5567). It is not among co-final-product-290's lines (paths.txt lines 8306-8314). The round changed the `old` and `new` of its row cofp54-dependencies-open-cycle-read. The launch notes say a row in a table outside the lines is kept able to apply by leaving its anchored text in place, or is named and left alone. The account does report the change, and the re-anchored row holds: applied in a scratch export, test_a_dependency_delivered_in_an_earlier_cycle_is_met fails; without the break, tests/unit/test_co_final_product_54_round.py gives 3 passed.",
+    "proposed_resolution": "Either the orchestrating session rules the table onto this round's lines (the re-anchor is correct and holds), or the fixer restores the table to the base c020e44f and rewrites state/preconditions.py::_dependencies so that the base's anchored text `    waiting = []\\n    for dep in meta.get(\"depends_on\") or []:\\n        dep = str(dep)\\n        if not story_done(root, dep):\\n            waiting.append(dep)\\n` appears exactly once, with the descope read applied after that loop (`waiting = [dep for dep in waiting if not <descoped story of this cycle>(dep)]`). The fixer then re-anchors only its own row ORCH-1467-D1 and has run_breaks measure both tables held.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-290-C1-3",
+    "origin": "co-final-product-290, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/commands/decide.md; rewrite/spec/topics/story-admission.md",
+    "problem": "Two of the round's new page sentences say more than the code does. (1) commands/decide.md says 'the survey's unit step writes the descope ... The survey's own answer names them in the same words'. Only the wave survey's unit step (state/surveys/units.py::admit_units) passes the sentence on. When state/surveys/row_units.py::child_stories descopes a story on a rejected merge decision (the checkpoint row of a story-serving frame), it drops descope()'s `note`, so on that road no survey answer names the dependents. (2) topics/story-admission.md says 'A dependency whose story belongs to another cycle, and a descope whose decision is not settled, are answered as unmet'. This reads as if every dependency of another cycle were unmet. In fact a dependency delivered in any cycle is met: decisions.story_done reads every cycle, and tests/unit/test_co_final_product_54_round.py::test_a_dependency_delivered_in_an_earlier_cycle_is_met holds it.",
+    "proposed_resolution": "decide.md: replace the last sentence with 'The wave survey's unit step names them in the same words.' and keep it that way until child_stories passes the note on (co-final-product-290-C1-6). story-admission.md: 'A dependency descoped in another cycle, and a descope whose decision is not settled, are answered as unmet; a dependency delivered in any cycle is met.' Then run spec_lint: 0 problems.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-290-C1-4",
+    "origin": "co-final-product-290, confirmation",
+    "severity": "minor",
+    "where": "rewrite/findings/outcomes/co-final-product-290.json",
+    "problem": "The outcome record of ORCH-1467 says D2 answers 'every descope road'. That is not true of the road the packet's settle line names first (state/packets.py::settle_line: 'type /vsdd-factory:decide <id> <choice> in the session'). Typed in the session, `/vsdd-factory:decide blocked.<s> descope` is settled by rules/decisions.py through settle_decision and answered by rules/decisions.py::_context. Played on the mark's world, it answers `vsdd-factory: decision blocked.S-9.01 recorded: descope` and names no dependent. The record names neither that road nor its file. Three of the record's named remainders have no package: (a) the packet line in state/story_unit.py::build, (c) the words of the story row in tables/preconditions.toml, and (d) passing the note on in row_units.child_stories and feature._descope_out.",
+    "proposed_resolution": "Amend the record. D2 holds for the terminal `vsdd decide` road and for the wave survey's answer. The typed road (rules/decisions.py::_context, package H7) is left, with the sentence it owes, word for word, from the one helper: `S-9.02 and S-9.03 name S-9.01 as a dependency and are admitted without it.` (co-final-product-290-C1-5). Remainders (a), (c) and (d) name package S3 (co-final-product-290-C1-6). For feature._descope_out, say that dropping the note is correct, because the frame's descope takes the dependents out too.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-290-C1-5",
+    "origin": "co-final-product-290, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/decisions.py::_context",
+    "problem": "ORCH-1467 (D2) on the typed road. A person types `/vsdd-factory:decide blocked.<s> descope -- <note>` in the session, the road the packet's settle line names first. The answer names none of the stories that name <s> as a dependency. Played on the mark (base c020e44f plus co-final-product-290-1) on the round's world (S-9.02 and S-9.03 each name S-9.01), with the decisions rule run in process through tests.hooks.runner_helpers.run_hook: exit 0, the record reads rejected, systemMessage is `vsdd-factory: decision blocked.S-9.01 recorded: descope`, additionalContext is `vsdd-factory: decision blocked.S-9.01 is recorded: descope -- not wanted. next: {...}`, and neither S-9.02 nor S-9.03 appears. The terminal road (state/cmd_decide.py::_run) answers the sentence, and the wave survey's notes name the stories at the next survey. The file is not on co-final-product-290's lines.",
+    "proposed_resolution": "In rules/decisions.py::_context, append the dependents' one sentence after the recorded sentence. Build it with the one helper the terminal road uses (co-final-product-290-C1-1). Append it only for a settled, rejected decision of kind blocked, finding, spec-gap or merge whose unit fits the story grammar. Test: on the round's world (tests.unit.wave_project with deps S-9.02 and S-9.03 naming S-9.01, an open blocked.S-9.01), a typed descope through the decisions rule answers `S-9.02 and S-9.03 name S-9.01 as a dependency and are admitted without it.` in additionalContext, and a typed `retry` does not. Break: drop the append.",
+    "packages": ["H7"],
+    "on_slice_path": true
+  },
+  {
+    "id": "co-final-product-290-C1-6",
+    "origin": "co-final-product-290, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/story_unit.py::build; next/plugins/vsdd-factory/py/vsdd/state/surveys/row_units.py::child_stories; rewrite/spec/tables/preconditions.toml; rewrite/spec/topics/human-stops.md",
+    "problem": "The round measured and named these parts of ORCH-1467 (D2), but could not make them because their files are not on its lines. (1) The packet of a story admitted over a descoped dependency has no line saying so. The story's unit record is built in state/story_unit.py::build. Played on the mark after the descope and the wave survey, the unit records of S-9.02 and S-9.03 mention neither S-9.01 nor a descope, so the agent that builds a story whose dependency was taken out is not told. (2) state/surveys/row_units.py::child_stories drops descope()'s `note` on the rejected-merge road, so no survey answer there names the dependents. (3) In rewrite/spec/tables/preconditions.toml, the story row's words `its dependencies are delivered` are out of date now that a descoped dependency of the cycle counts as met. (4) The no-honest-red paragraph of rewrite/spec/topics/human-stops.md does not say what a descope does to the stories that named the descoped one.",
+    "proposed_resolution": "(1) In story_unit.py::build, for each depends_on story of the unit's cycle that catalogue.story_descoped answers true for, write one line into the unit, word for word from the round's return: `admitted over a descoped dependency: <the descoped story's id> was descoped by the person's settled decision, and this story stands by its own gates.` Test: on the round's world, the wave survey's unit for S-9.02 carries the line, and a unit with no descoped dependency carries none. Break: drop the line. (2) In row_units.child_stories, after the descope, append answer['note'] to ctx.errors, or to the survey's notes, as admit_units does. Test: a rejected merge.<s> taken out at the checkpoint row names the dependents. Break: drop the append. (3) In preconditions.toml, change the story row's words to `its dependencies are delivered, or a dependency of the cycle a person descoped`. (4) In human-stops.md, add, in the no-honest-red paragraph: `the descope is the one choice that does not end at the same stop: the stories of the cycle that named the descoped one as a dependency are admitted without it, and the descope's answer names them.`",
+    "packages": ["S3"],
+    "on_slice_path": true
+  }
+]

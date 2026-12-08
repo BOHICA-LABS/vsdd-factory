@@ -29,6 +29,20 @@ inside its four-second deadline on a specification of any size. The next survey 
 Choices map to statuses ("`approve` maps to the status `approved`, `revise` and `hold` to `revise`, `drop`,
 `reject` and `descope` to `rejected`").
 
+A settle that takes the unit out of the cycle — the `descope` choice of a `blocked`, `finding` or
+`spec-gap` decision, a `merge` decision's `reject` — is answered with the stories of the cycle that
+named the unit as a dependency: the stories that are neither delivered nor descoped themselves. The
+sentence says what then happens and nothing more, and never says that they are admitted — their rows
+still owe every other dependency ([[topic:story-admission]]). At the settle, before the wave survey has
+taken the unit out, the words are conditional: `S-9.02 and S-9.04 name S-9.01 as a dependency: once the
+wave survey has taken S-9.01 out, they no longer wait on it.` The survey's unit step, after it writes
+the descope, answers them outright: `S-9.02 and S-9.04 name S-9.01 as a dependency and no longer wait
+on it.` The same sentence is answered where the person types the decision in the session: the hook that
+captures the typed command appends, behind the recorded one, the fixed sentence `the stories that named
+<story> as a dependency no longer wait on it once the wave survey has taken it out; that survey names
+them.` It names no story because the hook reads no catalogue inside its four-second deadline; the wave
+survey's unit step names them.
+
 A review a close judges can stop at its cap with findings open — then the packet's summary names the cap and
 the count, and the approval is not bare. The close that opens the decision is the run of the decision's cycle
 that was live when the decision opened, an amendment's close among them. Where it cannot be told, the gate

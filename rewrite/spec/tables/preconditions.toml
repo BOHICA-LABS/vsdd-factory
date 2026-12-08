@@ -26,7 +26,7 @@ beyond_common = "The plan is ready; the baseline check passed; every earlier wav
 
 [[precondition]]
 workflow = "story"
-beyond_common = "The specification is approved; the story is admitted (it is in an open wave, or a fast route or a fix round admitted it); its dependencies are delivered; [commands] is configured"
+beyond_common = "The specification is approved; the story is admitted (it is in an open wave, or a fast route or a fix round admitted it); its dependencies are delivered, or a dependency of the cycle a person descoped; [commands] is configured"
 note = "standalone"
 
 [[precondition]]

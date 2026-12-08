@@ -37,7 +37,10 @@ only by the tool's checkpoint and settled only by a person.
    choice or key), the rule blocks. The person sees the reason, with the choices where the id was
    ambiguous, and nothing reaches the model.
 5. If it succeeds, the rule returns context for the model: the decision id, the choice, and the next
-   command from the status function. If `local/driver.json` says the driver is paused at this decision
+   command from the status function. A settled, rejected `blocked`, `finding`, `spec-gap` or `merge`
+   decision whose unit fits the story grammar carries the dependents' sentence after the recorded one
+   ([[command:decide]]); a settle that is no descope carries none. If `local/driver.json` says the driver
+   is paused at this decision
    in this session, the context adds: "The driver was paused at this decision. Resume the driver loop:
    start the command in `next` with the Workflow tool and continue." That is what lets a person approve
    and walk away without typing `/vsdd-factory:drive` again. It logs `decision.recorded`.

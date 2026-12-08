@@ -1,0 +1,32 @@
+[
+  {
+    "id": "co-final-product-290-r2-C1-1",
+    "origin": "co-final-product-290-r2, confirmation",
+    "severity": "major",
+    "where": "rewrite/spec/commands/decide.md",
+    "problem": "The fix caused this. The paragraph brought level for ORCH-1609 ends: 'The same sentence is answered where the person types the decision in the session: the hook that captures the typed command appends it beside the recorded one.' That is false. The typed road (rules/decisions.py::_dependents_sentence, form B by the measure) appends the fixed sentence `the stories that named <story> as a dependency no longer wait on it once the wave survey has taken it out; that survey names them.`, which names no story. Played on b239c449 through the hook entry: `blocked.S-9.01 descope -- not wanted` gives the context 'vsdd-factory: decision blocked.S-9.01 is recorded: descope -- not wanted. the stories that named S-9.01 as a dependency no longer wait on it once the wave survey has taken it out; that survey names them.', while the terminal answers 'S-9.02 and S-9.03 name S-9.01 as a dependency: once the wave survey has taken S-9.01 out, they no longer wait on it.'. The rule's own page, rewrite/spec/rules/decisions.md (step 5 and the paragraph on the context after the recorded sentence), owns what the rule's context carries and does not name the added sentence at all. A finding marked fixed (ORCH-1609, whose fix includes this paragraph; co-final-product-290-C1-5, the typed road) was about it.",
+    "proposed_resolution": "In rewrite/spec/commands/decide.md, replace the last sentence of the paragraph with what the hook does: where the person types the decision in the session, the hook that captures the typed command appends, behind the recorded sentence, the fixed sentence `the stories that named S-9.01 as a dependency no longer wait on it once the wave survey has taken it out; that survey names them.`. It names no story because the hook reads no catalogue inside its four-second deadline, and the wave survey's unit step names them. In rewrite/spec/rules/decisions.md step 5, the spec file that owns the rule's context, add that a settled, rejected blocked, finding, spec-gap or merge decision whose unit fits the story grammar carries that sentence after the recorded sentence. Run the spec lint (0 problems) and `wc -c` both pages before and after.",
+    "packages": ["H7", "S4"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-290-r2-C1-2",
+    "origin": "co-final-product-290-r2, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/units.py",
+    "problem": "The fix caused this: the ORCH-1609 filter together with the catch C2-1 removed. dependents_sentence now asks decisions.story_done(root, one.id) of every dependent, and story_done reads the dependent's closure in every cycle through closure_read, which raises StoreCorrupt for a closure that does not parse. Nothing catches it any more. cmd_decide._run calls the helper after settle_decision has written the record. Played on b239c449 through the real dispatcher in the round's world, with .factory/cycles/c-1/units/story.S-9.02.json made unparseable: `vsdd decide blocked.S-9.01 descope -- not wanted` exits 2 with 'decide: internal error: StoreCorrupt: ...story.S-9.02.json: does not parse ... This is a fault of the factory's own code: report it as it stands and stop'. Yet blocked.S-9.01.json then reads status rejected, choice descope, and the flush that commits it never ran. With the filter taken out in the same export (`and not _unsettled(root, one)` -> `and True`, the reading of `since`), the same world exits 0 and answers the sentence. surveys/units.py::descope calls the same helper after the mark and after the worktree removal, so the same raise can reach it.",
+    "proposed_resolution": "A fault of the sentence's read never fails a settle that is already written, the rule the typed road keeps. Take the dependent's delivery through a read that cannot raise for one unreadable record. One way: catch StoreCorrupt around story_done inside _unsettled and treat that dependent as unsettled, so it is named. Another: catch StoreError at cmd_decide._run's call and at descope's call, and answer without the sentence. Do not add back the dead catch around entries(). Test in next/tests/unit/test_co_final_product_290_round.py: in the round's world, write story.S-9.02.json as text that does not parse; `vsdd decide blocked.S-9.01 descope -- not wanted` exits 0, the record reads rejected, and the answer is the settle's own. Add a break row that drops the guard.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-290-r2-C1-3",
+    "origin": "co-final-product-290-r2, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/units.py",
+    "problem": "Two texts of the round's own files say the opposite of what the code does, or pin words the product no longer prints. (1) surveys/units.py::_unsettled. Its docstring says it answers 'Whether the dependent one still stands to be admitted: neither delivered ... nor descoped itself', but it returns bool(story_done(...) or story_descoped(...)), which is True for a dependent that IS delivered or descoped. The caller filters with `and not _unsettled(root, one)`, so the behaviour is right while the name and the docstring are inverted, and the next reader who trusts the name drops the `not`. (2) next/tests/unit/test_co_final_product_290_round.py::test_non_descope_choices_answer_without_the_sentence still asserts `\"admitted without it\" not in json.dumps(data)`. The product no longer prints those words, so the assertion cannot fail. The guard is still held by `data.get(\"message\") == \"\"`, and the row ORCH-1467-D2-status-guard holds.",
+    "proposed_resolution": "(1) Rename _unsettled to _settled, or keep the name and return `not (...)` with the call site `and _unsettled(root, one)`, so that name, docstring and return agree. Re-anchor ORCH-1609-unsettled-filter, changing `old` and `new` only. Run the rows lint. (2) Bring the negative pin level with the words now printed: assert `\"no longer wait\" not in json.dumps(data)`.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  }
+]

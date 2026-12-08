@@ -1,0 +1,22 @@
+[
+  {
+    "id": "co-final-product-290-r2-C2-1",
+    "origin": "co-final-product-290-r2, confirmation",
+    "severity": "minor",
+    "where": "rewrite/findings/outcomes/co-final-product-290.json",
+    "problem": "The class of co-final-product-290-C2-2 is not closed: the ORCH-1467 record still says things that no longer stand. It was caused by this pass. Its fixes of co-final-product-290-C2-1, ORCH-1609, co-final-product-290-C1-5 and co-final-product-290-C1-6 part (3) changed what the record describes, and the record was not brought level with them. The C2-2 fix corrected only the two counts it was given. On d93f532b: (1) the where line still says 'surveys/units.py::dependents_sentence (the one helper, amended by co-final-product-290-C1-1: the sentence is defined once, its catch narrowed to ArtifactError and StoreError)'. The tree's dependents_sentence holds no try/except and imports neither name, because C2-1 took them out. (2) what_was_done still gives `S-9.02 and S-9.03 name S-9.01 as a dependency and are admitted without it.` as the sentence the settle's answer carries, and as the sentence the typed road owes 'word for word'. The settle now answers `S-9.02 and S-9.03 name S-9.01 as a dependency: once the wave survey has taken S-9.01 out, they no longer wait on it.` The typed road appends the fixed sentence (played on d93f532b). (3) what_was_done says the typed road 'is left for its holder (package H7, co-final-product-290-C1-5)', but this unit built it. (4) It says rewrite/spec/tables/preconditions.toml was '(read, unchanged)' and that its words 'deserve' the descoped clause, but the table's story row carries that clause now. The file parses as a JSON array.",
+    "proposed_resolution": "Change the approach rather than patch words: make one pass over ORCH-1467's record against the tree as the unit leaves it. In the where line, replace '(the one helper, amended by co-final-product-290-C1-1: the sentence is defined once, its catch narrowed to ArtifactError and StoreError)' with '(the one helper: the sentence is defined once; its catch taken out by co-final-product-290-C2-1; its filter and words ORCH-1609's)'. At the end of what_was_done, add one sentence: 'AMENDED (co-final-product-290-r2): the settle's and the survey's words are ORCH-1609's (`<names> name <story> as a dependency: once the wave survey has taken <story> out, they no longer wait on it.` and `... and no longer wait on it.`), the typed road appends the fixed sentence of co-final-product-290-C1-5, and the story row of rewrite/spec/tables/preconditions.toml carries the words of co-final-product-290-C1-6 part (3).' Then check that the file parses as a JSON array.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-290-r2-C2-2",
+    "origin": "co-final-product-290-r2, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/decisions.py",
+    "problem": "The comment on _FIXED_SENTENCE (lines 39 to 41 on d93f532b) says the sentence is 'what the hook answers for a fault of the read — the record stands by then'. This is left over from form A: the measure chose form B (co-final-product-290-C1-5), so the typed road reads no catalogue and has no read that could fault. It appends the fixed sentence behind every settled, rejected descope road. The docstring of _dependents_sentence a few lines below says so ('answers the fixed sentence always ... and reads no catalogue'), so the module's two texts contradict each other. Behaviour is right. Played: a typed `blocked.S-9.01 descope` appends the fixed sentence, and a typed `merge.maintain reject` appends nothing.",
+    "proposed_resolution": "Reword the comment on _FIXED_SENTENCE in rules/decisions.py to what the code does. For example: 'The sentence that names no story (co-final-product-290-C1-5, ORCH-1609): what the typed road appends behind the recorded sentence of a settled, rejected descope road. The hook reads no catalogue for it, and the wave survey names the stories.' No anchored text of a break row stands in those comment lines, so no row moves. Run the rows lint (tests/lint/test_breaks_rows_stand.py).",
+    "packages": ["H7"],
+    "on_slice_path": false
+  }
+]

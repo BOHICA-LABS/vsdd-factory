@@ -32,6 +32,17 @@ _PAUSED_RESUME = (
 
 _DRIVER_SESSION = "sess_decision_selftest"
 
+#: The roads to a descope: the unit decisions whose rejected settle takes
+#: the story out of the cycle (ORCH-1467, D2).
+_SETTLE_ROADS = ("blocked", "finding", "spec-gap", "merge")
+
+#: The sentence that names no story (co-final-product-290-C1-5, ORCH-1609):
+#: what the hook answers for a fault of the read — the record stands by
+#: then, and the hook never fails closed for the sentence's sake.
+_FIXED_SENTENCE = ("the stories that named {story} as a dependency no longer "
+                   "wait on it once the wave survey has taken it out; that "
+                   "survey names them.")
+
 
 def check(ctx, cfg):
     """Settle one typed decision, or refuse it with the line that fixes it."""
@@ -233,12 +244,13 @@ def _settle(ctx, root, ident, choice, values, note, qualified: str = ""):
 def _context(ctx, root, settled, note: str = "", tail_note: str = "",
              qualified: str = "") -> tuple[str, str]:
     """The model's context: the decision, the choice and the next command;
-    the typed note, held after the recorded sentence; the publish note of a
-    settlement on a team clone; the driver's resume line when the flag
-    pauses at this decision in this session (rules/decisions.md step 5,
-    word for word). A fault in the next command or the driver read is told
-    after ``next:``, which the context always carries (the finding
-    WR-rules-order-14)."""
+    the typed note, held after the recorded sentence; the dependents'
+    sentence of a descope road behind it (:func:`_dependents_sentence`);
+    the publish note of a settlement on a team clone; the driver's resume
+    line when the flag pauses at this decision in this session
+    (rules/decisions.md step 5, word for word). A fault in the next command
+    or the driver read is told after ``next:``, which the context always
+    carries (the finding WR-rules-order-14)."""
     ident = str(settled.get("id", ""))
     choice = str(settled.get("choice", ""))
     pairs = " ".join(
@@ -261,8 +273,41 @@ def _context(ctx, root, settled, note: str = "", tail_note: str = "",
         tail = f"{tail} {paused.reason}"
     elif paused:
         tail = f"{tail} {paused}"
-    return (f"vsdd-factory: decision {ident} is recorded: {recorded}. {tail}",
-            system)
+    recorded_line = f"vsdd-factory: decision {ident} is recorded: {recorded}."
+    dependents = _dependents_sentence(settled, qualified)
+    if dependents:
+        recorded_line = f"{recorded_line} {dependents}"
+    return (f"{recorded_line} {tail}", system)
+
+
+def _dependents_sentence(settled, qualified: str) -> str:
+    """The dependents' words of the descope roads (ORCH-1467, D2; the words
+    ORCH-1609), appended behind the recorded sentence for the decision typed
+    in the session. Only for a settled, rejected decision of kind
+    ``blocked``, ``finding``, ``spec-gap`` or ``merge`` whose unit fits the
+    story grammar and whose cycle the typed id resolved to; ``""`` for
+    every other settle (a `retry`, a `direct`, a `skip` — nothing was
+    descoped). The form is decided once by the measure (the ruling to
+    co-final-product-290-C1-5): the hook's whole call with the helper's
+    read, on a specification of two thousand stories with the catalogue's
+    index cold, took 4.004, 4.004 and 4.007 s at the runner's own four-second
+    deadline — the helper's read alone 0.752, 0.755 and 0.783 s cold and
+    0.507, 0.509 and 0.512 s warm (measured 2026-12-08) — so the typed road
+    answers the fixed sentence always, which names no story, and reads no
+    catalogue: the hook reads no clock and no count of stories at run time,
+    and it never fails closed for the sentence's sake (the wave survey, at
+    its own leisure, names the stories)."""
+    ident = str(settled.get("id", ""))
+    kind, _, unit = ident.partition(".")
+    cycle = str(qualified or "").rpartition("@")[2]
+    if (str(settled.get("status", "")) != "rejected" or not unit or not cycle
+            or kind not in _SETTLE_ROADS):
+        return ""
+    from ..project import STORY_GRAMMAR
+
+    if not STORY_GRAMMAR.fullmatch(unit):
+        return ""
+    return _FIXED_SENTENCE.format(story=unit)
 
 
 def _next_command(root):

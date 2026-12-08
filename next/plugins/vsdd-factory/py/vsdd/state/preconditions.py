@@ -879,7 +879,8 @@ def _row_story_admitted(root, cycle: str, subject: str) -> tuple[bool, str]:
 
 
 def _row_dependencies_delivered(root, cycle: str, subject: str) -> tuple[bool, str]:
-    """Every ``depends_on`` story holds ``delivery.merged_sha``."""
+    """Every ``depends_on`` story holds ``delivery.merged_sha``, or is a
+    story of the cycle a person descoped (ORCH-1467)."""
     if not cycle:
         return False, "no cycle is open"
     return _dependencies(root, cycle, subject)
@@ -1172,16 +1173,25 @@ def admissible_row(root, cycle: str, story: str) -> tuple[bool, str]:
 
 
 def _dependencies(root, cycle: str, story: str) -> tuple[bool, str]:
-    """The closure of every ``depends_on`` story holds ``delivery.merged_sha``.
+    """The closure of every ``depends_on`` story holds ``delivery.merged_sha``,
+    or the dependency is a story of the cycle a person descoped (ORCH-1467).
 
     The one predicate is ``decisions.story_done`` (WB-catalogue-3): a
     dependency a cycle closed earlier has delivered meets the stories that
     name it, as the plan gate and the schedule already hold
-    (WR-gate-plan-4, D11). The import sits in the function beside the
-    file's other row imports."""
+    (WR-gate-plan-4, D11). A dependency that is open, blocked, failed or not
+    yet delivered still holds the story back; the one further answer is the
+    descope, read by the one reader the plan gate's cover check asks
+    (:func:`catalogue.story_descoped` — the closure mark the survey's
+    descope writes, a merged delivery winning, every fault of the read no):
+    a story of the cycle a person descoped is no longer owed by the cycle,
+    and the story that names it is admitted and stands or falls by its own
+    gates. A dependency whose own cycle is another answers as on the base.
+    The imports sit in the function beside the file's other row imports."""
     if not cycle:
         return False, "no cycle is open"
     from .artifacts import ArtifactError, load_artifact
+    from .catalogue import story_descoped
     from .decisions import story_done
 
     try:
@@ -1193,8 +1203,26 @@ def _dependencies(root, cycle: str, story: str) -> tuple[bool, str]:
         dep = str(dep)
         if not story_done(root, dep):
             waiting.append(dep)
-    if waiting:
-        return False, "waiting on " + ", ".join(waiting)
+    # ORCH-1467 (D1), read after the base loop the row's break anchors on:
+    # the one further answer is a dependency that is a story of THIS cycle
+    # the person descoped — the closure mark the survey's descope writes,
+    # read by the one reader the plan gate's cover check asks
+    # (:func:`catalogue.story_descoped`, a merged delivery winning, every
+    # fault of the read no); a dependency open, blocked, failed, not yet
+    # delivered, of another cycle, or descoped without a settled decision
+    # still holds the story back, as on the base.
+    still = []
+    for dep in waiting:
+        try:
+            entry = load_artifact(root, dep)
+        except ArtifactError:
+            entry = None
+        if not (entry is not None
+                and str(entry.frontmatter.get("cycle", "") or "") == str(cycle)
+                and story_descoped(root, entry)):
+            still.append(dep)
+    if still:
+        return False, "waiting on " + ", ".join(still)
     return True, ""
 
 
