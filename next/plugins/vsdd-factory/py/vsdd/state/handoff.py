@@ -137,17 +137,19 @@ def hand_off(root, cycle: str, story: str, *, strict: bool = False) -> dict:
     try:
         record = _latest_red(root, story)
     except Exception as exc:  # a fault of the read is failed; corrupt rises
-        return _result("failed", story, branch=branch, error=str(exc))
+        return _result("failed", story, branch=branch, uncommitted=uncommitted,
+                       error=str(exc))
     if record is not None:
         try:
             red = _copy_red(root, cycle, story, record)
         except StoreCorrupt:
             raise  # a tracked copy that cannot be read is loud (5.1)
         except Exception as exc:  # noqa: BLE001 — hand_off answers, never raises
-            return _result("failed", story, branch=branch, error=str(exc))
+            return _result("failed", story, branch=branch,
+                           uncommitted=uncommitted, error=str(exc))
     if not ahead:
         return _result("nothing", story, ok=True, branch=branch, red=red,
-                       pushed=head)
+                       pushed=head, uncommitted=uncommitted)
 
     # The push: the branch's own name, judged by the delivery push (T-REMOTE).
     from .remotes import branch_remote
@@ -155,7 +157,8 @@ def hand_off(root, cycle: str, story: str, *, strict: bool = False) -> dict:
     try:
         choice = branch_remote(root, branch)
     except Exception as exc:  # noqa: BLE001
-        return _result("failed", story, branch=branch, red=red, error=str(exc))
+        return _result("failed", story, branch=branch, red=red,
+                       uncommitted=uncommitted, error=str(exc))
     remote = str(getattr(choice, "remote", ""))
     if not choice.ok:
         return _result(
@@ -180,7 +183,7 @@ def hand_off(root, cycle: str, story: str, *, strict: bool = False) -> dict:
             )
     except Exception as exc:  # noqa: BLE001 — hand_off answers, never raises
         return _result("failed", story, branch=branch, red=red, remote=remote,
-                       error=str(exc))
+                       uncommitted=uncommitted, error=str(exc))
     try:
         from .cycles import closure_update
 
@@ -190,7 +193,7 @@ def hand_off(root, cycle: str, story: str, *, strict: bool = False) -> dict:
         closure_update(root, cycle, "story", story, mutate)
     except Exception as exc:  # noqa: BLE001 — a store refusal is a failed hand-off
         return _result("failed", story, branch=branch, red=red, remote=remote,
-                       error=str(exc))
+                       uncommitted=uncommitted, error=str(exc))
     return _result("handed", story, ok=True, red=red, branch=branch,
                    remote=remote, pushed=head, uncommitted=uncommitted)
 

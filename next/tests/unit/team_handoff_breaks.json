@@ -483,8 +483,8 @@
   {
     "id": "wr3-nothing-skips-the-copy",
     "file": "next/plugins/vsdd-factory/py/vsdd/state/handoff.py",
-    "old": "    if not ahead:\n        return _result(\"nothing\", story, ok=True, branch=branch, red=red,\n                       pushed=head)",
-    "new": "    if not ahead:\n        return _result(\"nothing\", story, ok=True, branch=branch, pushed=head)",
+    "old": "    if not ahead:\n        return _result(\"nothing\", story, ok=True, branch=branch, red=red,\n                       pushed=head, uncommitted=uncommitted)",
+    "new": "    if not ahead:\n        return _result(\"nothing\", story, ok=True, branch=branch,\n                       pushed=head, uncommitted=uncommitted)",
     "tests": [
       "tests/unit/test_team_handoff_push.py::test_h_red_after_the_push_still_travels"
     ],
@@ -639,5 +639,15 @@
       "tests/lint/test_lint_xref.py::TestMentionExamples::test_a_design_command_passes_while_the_build_runs_alone"
     ],
     "why": "widen-team-handoff-r5 (ORCH-622; the earlier anchoring, kept by r5-C1-1): the mention is built from name, so the design stand-in and the mention must agree; with the stand-in holding ('claim', 'release') while the name stays made up, the build-alone assertion fails on the mention it can no longer match"
+  },
+  {
+    "id": "cfp421-nothing-drops-uncommitted",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/handoff.py",
+    "old": "    if not ahead:\n        return _result(\"nothing\", story, ok=True, branch=branch, red=red,\n                       pushed=head, uncommitted=uncommitted)",
+    "new": "    if not ahead:\n        return _result(\"nothing\", story, ok=True, branch=branch, red=red,\n                       pushed=head)",
+    "tests": [
+      "tests/unit/test_team_handoff_push.py::test_h_nothing_after_loose_edits_names_the_paths"
+    ],
+    "why": "the nothing answer of a worktree that holds uncommitted files names them (spec commands/checkpoint.md: story worktrees holding uncommitted changes, with their paths); dropped, the plainest case — edits and no new commit — is reported as nothing uncommitted (finding co-final-spec-28-C2-1)"
   }
 ]

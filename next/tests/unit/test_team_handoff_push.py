@@ -403,3 +403,108 @@ def test_h_off_the_rows_are_absent_and_the_mint_says_off(team_pair):  # noqa: F8
     answer = handoff.release(ns.origin, f"story.{STORY}", CYCLE)
     assert answer["state"] == "off" and answer["ok"] is False
 
+
+def test_h_nothing_after_loose_edits_names_the_paths(team_pair):  # noqa: F811
+    """The checkpoint's `uncommitted` row is the story worktrees holding
+    uncommitted changes, with their paths: a story handed once, a loose
+    file written in its worktree, the second hand-off answers `nothing`
+    (no commit beyond the pushed head) and still names the paths —
+    through the row, the story stands under `uncommitted` and nothing
+    under `not_pushed` (finding co-final-spec-28-C2-1)."""
+    from vsdd.state import handoff
+    from vsdd.state.surveys import row_team_records
+
+    ns = team_pair
+    first = handoff.hand_off(ns.origin, CYCLE, STORY)
+    assert first["ok"] is True and first["state"] == "handed", first
+    # edits in the worktree, no commit beyond the pushed head
+    (ns.tree / "loose.txt").write_text("loose\n", encoding="utf-8")
+    # the direct answer: `nothing`, and the paths stand in it
+    again = handoff.hand_off(ns.origin, CYCLE, STORY)
+    assert again["ok"] is True and again["state"] == "nothing", again
+    assert again["pushed"] == ns.head
+    assert "loose.txt" in again["uncommitted"], again
+    # through the real checkpoint row: listed with its path, not refused
+    ctx = scaffold(ns)
+    row_team_records.checkpoint_handoff(ctx)
+    assert ctx.output["not_pushed"] == []
+    dirty = [one for one in ctx.output["uncommitted"] if one["story"] == STORY]
+    assert dirty and dirty[0]["paths"], ctx.output["uncommitted"]
+    assert any("loose.txt" in path for path in dirty[0]["paths"])
+
+
+def test_h_failed_answers_after_the_read_carry_the_paths(team_pair):  # noqa: F811
+    """Every answer of a worktree that holds uncommitted files names
+    them: the `failed` answers returned after the worktree's paths were
+    read — the red read, the copy write, the upstream choice, the push
+    and the closure write — carry them too; an answer returned before the
+    paths are read carries none, as before (finding
+    co-final-spec-28-C2-1)."""
+    from vsdd.delivery import remote as delivery_remote
+    from vsdd.state import cycles, handoff, remotes
+
+    ns = team_pair
+    assert handoff.hand_off(ns.origin, CYCLE, STORY)["ok"] is True
+    # a commit beyond the pushed head (the branch is ahead), a loose file
+    # beside it: the worktree holds uncommitted paths from here on
+    (ns.tree / "more.txt").write_text("more\n", encoding="utf-8")
+    git(ns.tree, "add", "more.txt")
+    git(ns.tree, "-c", "user.name=A", "-c", "user.email=a@example.invalid",
+        "commit", "-qm", "more")
+    (ns.tree / "loose.txt").write_text("loose\n", encoding="utf-8")
+
+    def raise_read(*_a, **_k):
+        raise RuntimeError("boom read")
+
+    def raise_copy(*_a, **_k):
+        raise RuntimeError("boom copy")
+
+    def raise_choice(*_a, **_k):
+        raise RuntimeError("boom choice")
+
+    def raise_push(*_a, **_k):
+        raise RuntimeError("boom push")
+
+    def raise_closure(*_a, **_k):
+        raise RuntimeError("boom closure")
+
+    # the red read fails (hand_off reads it before anything moves)
+    with pytest.MonkeyPatch.context() as mp:
+        mp.setattr(gate_evidence, "evidence_records", raise_read)
+        answer = handoff.hand_off(ns.origin, CYCLE, STORY)
+    assert answer["ok"] is False and answer["state"] == "failed", answer
+    assert "boom read" in answer["error"], answer
+    assert "loose.txt" in answer["uncommitted"], answer
+    # the copy's write fails (the red record exists; the write refuses)
+    with pytest.MonkeyPatch.context() as mp:
+        mp.setattr(handoff, "_copy_red", raise_copy)
+        answer = handoff.hand_off(ns.origin, CYCLE, STORY)
+    assert answer["ok"] is False and answer["state"] == "failed", answer
+    assert "boom copy" in answer["error"], answer
+    assert "loose.txt" in answer["uncommitted"], answer
+    # the upstream choice fails (the branch is ahead, so the row runs)
+    with pytest.MonkeyPatch.context() as mp:
+        mp.setattr(remotes, "branch_remote", raise_choice)
+        answer = handoff.hand_off(ns.origin, CYCLE, STORY)
+    assert answer["ok"] is False and answer["state"] == "failed", answer
+    assert "boom choice" in answer["error"], answer
+    assert "loose.txt" in answer["uncommitted"], answer
+    # the push raises (the upstream judged fine, the push faults)
+    with pytest.MonkeyPatch.context() as mp:
+        mp.setattr(delivery_remote, "push", raise_push)
+        answer = handoff.hand_off(ns.origin, CYCLE, STORY)
+    assert answer["ok"] is False and answer["state"] == "failed", answer
+    assert "boom push" in answer["error"], answer
+    assert "loose.txt" in answer["uncommitted"], answer
+    # the closure's write fails (the push was taken, the record write not)
+    with pytest.MonkeyPatch.context() as mp:
+        mp.setattr(cycles, "closure_update", raise_closure)
+        answer = handoff.hand_off(ns.origin, CYCLE, STORY)
+    assert answer["ok"] is False and answer["state"] == "failed", answer
+    assert "boom closure" in answer["error"], answer
+    assert "loose.txt" in answer["uncommitted"], answer
+    # an answer returned before the paths are read carries none, as before
+    none = handoff.hand_off(ns.origin, "c-absent", STORY)
+    assert none["ok"] is False and none["state"] == "failed", none
+    assert none["uncommitted"] == []
+
