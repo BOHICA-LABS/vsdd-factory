@@ -523,5 +523,115 @@
       "tests/unit/test_hub_run_due.py::test_examples"
     ],
     "why": "co-final-product-278-r3-C2-1's red-first device: the hand record written one place later is the one latest record (spec.z@c-1, a settled revise), the newest place is no longer shared, and the test's own assertion that the order reads spec@c-1, `rejected`, latest turns red"
+  },
+  {
+    "id": "c227r2-done-step-empty-again",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/repos.py",
+    "old": "    if answer.get(\"kind\") == \"done\":\n        return \"nothing is due at the hub\"",
+    "new": "    return \"\"  # the break: the done step empty again",
+    "tests": [
+      "tests/unit/test_hub_run_repos.py::test_remedies"
+    ],
+    "why": "widen-hub-run-r2-C2-1, the done step empty again: a hub that kept topology=single after its cycle closed is refused with 'no command re-opens the decision: ' and nothing after it, a remedy that names no step — the route rows' literal text fails"
+  },
+  {
+    "id": "c227r2-survey-refuses-default-back",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/repos.py",
+    "old": "    if brief_refusal:\n        raise _Refused(_M4 + brief_refusal)",
+    "new": "    if brief_refusal:\n        raise _Refused(_M4 + \"run /vsdd-factory:brief\")  # the break: the default back",
+    "tests": [
+      "tests/unit/test_hub_run_repos.py::test_a_corrupt_brief_record_is_named_no_flow"
+    ],
+    "why": "widen-hub-run-r2-C2-2, the default brief remedy back: a brief decision whose record the store cannot read is answered run /vsdd-factory:brief, a flow whose survey refuses the same state — the corrupt-record leg names the decisions and no flow, and fails under it"
+  },
+  {
+    "id": "c401-stale-left-out-of-the-accepted-set",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/brief.py",
+    "old": "    if state in (\"drop\", \"rejected\"):  # the brief's drop choice settles rejected\n        return (\"the brief was dropped; close the cycle: vsdd cycle close \"\n                f\"--cycle {cycle_id}\")\n    return \"\"\n",
+    "new": "    if state in (\"drop\", \"rejected\"):  # the brief's drop choice settles rejected\n        return (\"the brief was dropped; close the cycle: vsdd cycle close \"\n                f\"--cycle {cycle_id}\")\n    return f\"the brief decision is {state}\"  # the break: stale out, revise and none with it\n",
+    "tests": [
+      "tests/unit/test_hub_run_repos.py::test_the_brief_answers_agree_with_the_checkpoint"
+    ],
+    "why": "co-final-product-401-C1-1, the stale state left out of the accepted set: a brief decision the brief was edited after — left open or approved — reads stale, its checkpoint accepts the state and opens the decision again, while the split answers 'the spec survey refuses: the brief decision is stale' and names no flow — the agreement leg's stale worlds fail under it"
+  },
+  {
+    "id": "c401-rejected-put-back-into-the-accepted-set",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/brief.py",
+    "old": "    if state in (\"drop\", \"rejected\"):  # the brief's drop choice settles rejected\n        return (\"the brief was dropped; close the cycle: vsdd cycle close \"\n                f\"--cycle {cycle_id}\")\n",
+    "new": "    return \"\"  # the break: rejected settled again, the refusal gone\n",
+    "tests": [
+      "tests/unit/test_hub_run_repos.py::test_the_brief_answers_agree_with_the_checkpoint"
+    ],
+    "why": "co-final-product-401-C1-1, the rejected state put back into the accepted set: a brief decision settled drop (status rejected) is refused by its checkpoint ('the brief was dropped; close the cycle: vsdd cycle close --cycle <id>'), while the split names /vsdd-factory:brief again, the flow that refuses the same state — the agreement leg's rejected world fails under it"
+  },
+  {
+    "id": "c401r2-other-kind-out-of-the-home",
+    "why": "co-final-product-401-C2-1, the other-kind refusal out of the one home: a feature cycle open where the product cycle closed is answered run /vsdd-factory:brief again, the flow whose own checkpoint refuses with 'cycle feature-1 is open' — the agreement leg's feature-open world fails under it",
+    "old": "    if others:\n        return f\"cycle {others[0].get('id', '')} is open\"",
+    "new": "    if others and False:  # the break: the other kind not refused at the home\n        return f\"cycle {others[0].get('id', '')} is open\"",
+    "tests": [
+      "tests/unit/test_hub_run_repos.py::test_the_brief_answers_agree_with_the_checkpoint"
+    ],
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/brief.py"
+  },
+  {
+    "id": "c401r2-short-circuit-back",
+    "why": "co-final-product-401-C2-1, the empty-detail short-circuit put back: an approved brief beside a hotfix cycle answers run /vsdd-factory:brief again before the checkpoint's own refusal is read — the agreement leg's approved-beside-hotfix world fails under it",
+    "old": "    if settles:\n        raise _Refused(_M4 + \"run /vsdd-factory:brief\")",
+    "new": "    if settles or brief_detail == \"\":  # the break: the empty-detail short-circuit back\n        raise _Refused(_M4 + \"run /vsdd-factory:brief\")",
+    "tests": [
+      "tests/unit/test_hub_run_repos.py::test_the_brief_answers_agree_with_the_checkpoint"
+    ],
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/repos.py"
+  },
+  {
+    "id": "c401r2-approved-refusal-gone",
+    "why": "co-final-product-401-C2-1, the approved refusal out of the one home: an approved brief beside a hotfix cycle is answered run /vsdd-factory:brief again, the flow whose own checkpoint would refuse the state — the agreement leg's approved-beside-hotfix world fails under it",
+    "old": "    if state == \"approved\":\n        return \"a brief decision is already approved\"",
+    "new": "    if state and False:  # the break: the approved refusal gone\n        return \"a brief decision is already approved\"",
+    "tests": [
+      "tests/unit/test_hub_run_repos.py::test_the_brief_answers_agree_with_the_checkpoint"
+    ],
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/brief.py"
+  },
+  {
+    "id": "c401r2-route-python-text-back",
+    "why": "ORCH-2052, Python's text of a truth value back: the amendment answer renders amend=True again, which the feature workflow's own parser refuses when typed back — the step test's amend answer fails under it",
+    "old": "            if isinstance(value, (list, dict)):\n                continue\n            step += f\" {key}={_as_typed(value)}\"",
+    "new": "            step += f\" {key}={value}\"",
+    "tests": [
+      "tests/unit/test_hub_run_repos.py::test_the_route_step_names_every_arg_and_a_done_step"
+    ],
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/repos.py"
+  },
+  {
+    "id": "c401r2-as-typed-false-python-text",
+    "why": "co-final-product-401-r2-C1-2, the false spelling out of _as_typed: the amendment answer renders amend=False in Python's own text, which the feature workflow's parser does not read typed — the step test's amend=false answer fails under it",
+    "old": "    if value is False:\n        return \"false\"",
+    "new": "    return value  # the break: Python's text of a false value back",
+    "tests": [
+      "tests/unit/test_hub_run_repos.py::test_the_route_step_names_every_arg_and_a_done_step"
+    ],
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/repos.py"
+  },
+  {
+    "id": "c401r2-route-list-skip-out",
+    "why": "co-final-product-401-r2-C1-2, the list-and-mapping skip out: the wave answer's spikes list is rendered into the step, spikes=['s-1'], where the workflow reads typed values alone — the step test's wave answer fails under it",
+    "old": "            if isinstance(value, (list, dict)):\n                continue",
+    "new": "            if isinstance(value, (list, dict)) and False:  # the break: the list-and-mapping skip out\n                continue",
+    "tests": [
+      "tests/unit/test_hub_run_repos.py::test_the_route_step_names_every_arg_and_a_done_step"
+    ],
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/repos.py"
+  },
+  {
+    "id": "c401r2-checkpoint-sentence-one-home",
+    "why": "co-final-product-401-C2-1, the checkpoint's sentence changed in one home alone: open_brief's own other-kind check, the copy that runs first, answers another sentence than the one home the split reads — the agreement leg's feature-open world fails under it",
+    "old": "        return result(False, \"\", False, f\"cycle {others[0].get('id', '')} is open\")",
+    "new": "        return result(False, \"\", False, f\"cycle {others[0].get('id', '')} is already open\")  # the break: the checkpoint's sentence changed in one home alone",
+    "tests": [
+      "tests/unit/test_hub_run_repos.py::test_the_brief_answers_agree_with_the_checkpoint"
+    ],
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/brief.py"
   }
 ]

@@ -145,7 +145,7 @@
   {
     "id": "r2c12-validate-free-catch-gone",
     "file": "next/plugins/vsdd-factory/py/vsdd/gates/repos.py",
-    "old": "    except OSError as exc:\n        # a member folder whose .git cannot be reached is the\n        # could-not-be-read refusal under every interpreter\n        # (co-final-product-140-r2-C1-2). A link that names itself —\n        # ELOOP — is named the member's .git, the link to repair; every\n        # other error of the read is named the member folder, whose\n        # search permission the read wanted — a .git named there could\n        # not be given it while the folder lacks its search, and the\n        # remedy as written would not end in a split\n        # (co-final-product-140-r2-C2-3)\n        if exc.errno == errno.ELOOP:\n            raise _unreadable(path / \".git\") from exc\n        raise _unreadable(path) from exc",
+    "old": "    except OSError as exc:\n        # a member folder whose .git cannot be reached is the\n        # could-not-be-read refusal under every interpreter\n        # (co-final-product-140-r2-C1-2). One rule, every error of the\n        # read: the path named is the first folder on the way to the\n        # .git, the link's own way included, whose lookup errs — the\n        # member folder where the read wanted the folder's search, the\n        # .git itself where its link's way errs on it, a link that\n        # names itself among them — so the remedy carried out on the\n        # path named ends in a split or in another, true refusal, never\n        # the same sentence again (held by\n        # tests/unit/test_co_final_product_140_round.py::\n        # test_the_unreadable_remedy_as_written_ends_in_a_split and\n        # tests/unit/test_co_final_product_140_round.py::\n        # test_the_remedy_ends_in_a_split_or_in_another_true_refusal)\n        # (co-final-product-140-r2-C2-3, co-final-product-227-C2-1)\n        raise _unreadable(_nearest_unsearchable(root, path / \".git\")) from exc",
     "new": "    # the break: the catch taken away, the PermissionError left standing",
     "tests": [
       "tests/unit/test_co_final_product_140_round.py::test_a_member_folder_without_search_permission_is_refused"
@@ -235,7 +235,7 @@
   {
     "id": "c2r3-gitdir-named-as-folder",
     "file": "next/plugins/vsdd-factory/py/vsdd/gates/repos.py",
-    "old": "        if exc.errno == errno.ELOOP:\n            raise _unreadable(path / \".git\") from exc\n        raise _unreadable(path) from exc",
+    "old": "        raise _unreadable(_nearest_unsearchable(root, path / \".git\")) from exc",
     "new": "        raise _unreadable(path) from exc  # the break: the folder named again",
     "tests": [
       "tests/unit/test_co_final_product_140_round.py::test_the_unreadable_remedy_as_written_ends_in_a_split"
@@ -255,7 +255,7 @@
   {
     "id": "c2r3b-git-named-for-eaccess",
     "file": "next/plugins/vsdd-factory/py/vsdd/gates/repos.py",
-    "old": "    except OSError as exc:\n        # a member folder whose .git cannot be reached is the\n        # could-not-be-read refusal under every interpreter\n        # (co-final-product-140-r2-C1-2). A link that names itself —\n        # ELOOP — is named the member's .git, the link to repair; every\n        # other error of the read is named the member folder, whose\n        # search permission the read wanted — a .git named there could\n        # not be given it while the folder lacks its search, and the\n        # remedy as written would not end in a split\n        # (co-final-product-140-r2-C2-3)\n        if exc.errno == errno.ELOOP:\n            raise _unreadable(path / \".git\") from exc\n        raise _unreadable(path) from exc",
+    "old": "    except OSError as exc:\n        # a member folder whose .git cannot be reached is the\n        # could-not-be-read refusal under every interpreter\n        # (co-final-product-140-r2-C1-2). One rule, every error of the\n        # read: the path named is the first folder on the way to the\n        # .git, the link's own way included, whose lookup errs — the\n        # member folder where the read wanted the folder's search, the\n        # .git itself where its link's way errs on it, a link that\n        # names itself among them — so the remedy carried out on the\n        # path named ends in a split or in another, true refusal, never\n        # the same sentence again (held by\n        # tests/unit/test_co_final_product_140_round.py::\n        # test_the_unreadable_remedy_as_written_ends_in_a_split and\n        # tests/unit/test_co_final_product_140_round.py::\n        # test_the_remedy_ends_in_a_split_or_in_another_true_refusal)\n        # (co-final-product-140-r2-C2-3, co-final-product-227-C2-1)\n        raise _unreadable(_nearest_unsearchable(root, path / \".git\")) from exc",
     "new": "    except OSError as exc:\n        raise _unreadable(path / \".git\") from exc  # the break: the .git named for every error",
     "tests": [
       "tests/unit/test_co_final_product_140_round.py::test_the_unreadable_remedy_as_written_ends_in_a_split",
@@ -292,5 +292,16 @@
       "tests/unit/test_co_final_product_140_round.py::test_an_objects_file_names_no_repository"
     ],
     "why": "co-final-product-227-C1-1, the folder test of ::_bare_marker broken to return True: an ancestor whose objects marker is a file is named a repository, and the place sentence is answered by the lies-in-the-repository sentence instead — a plain folder of the hub named what it is not"
+  },
+  {
+    "id": "c227-folder-named-for-eaccess-again",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/repos.py",
+    "old": "    except OSError as exc:\n        # a member folder whose .git cannot be reached is the\n        # could-not-be-read refusal under every interpreter\n        # (co-final-product-140-r2-C1-2). One rule, every error of the\n        # read: the path named is the first folder on the way to the\n        # .git, the link's own way included, whose lookup errs — the\n        # member folder where the read wanted the folder's search, the\n        # .git itself where its link's way errs on it, a link that\n        # names itself among them — so the remedy carried out on the\n        # path named ends in a split or in another, true refusal, never\n        # the same sentence again (held by\n        # tests/unit/test_co_final_product_140_round.py::\n        # test_the_unreadable_remedy_as_written_ends_in_a_split and\n        # tests/unit/test_co_final_product_140_round.py::\n        # test_the_remedy_ends_in_a_split_or_in_another_true_refusal)\n        # (co-final-product-140-r2-C2-3, co-final-product-227-C2-1)\n        raise _unreadable(_nearest_unsearchable(root, path / \".git\")) from exc",
+    "new": "    except OSError as exc:\n        # the break: the member folder named for every error of\n        # the read again, the .git link's own way unwalked\n        if exc.errno == errno.ELOOP:\n            raise _unreadable(path / \".git\") from exc\n        raise _unreadable(path) from exc",
+    "tests": [
+      "tests/unit/test_co_final_product_140_round.py::test_the_validation_reads_crossed_answer_the_ruled_verdict",
+      "tests/unit/test_co_final_product_140_round.py::test_the_unreadable_remedy_as_written_ends_in_a_split"
+    ],
+    "why": "co-final-product-227-C2-1, the member folder named for every error of the .git stat again: a member whose .git is a link that leads through a folder without search permission is refused with the folder named, no link and searchable already, so the remedy carried out on the path named changes nothing and the same command again answers the same sentence — the grid's dotgit-stat EACCES cell and the zero-link worlds of the remedy test name the .git and fail under it"
   }
 ]

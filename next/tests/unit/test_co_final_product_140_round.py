@@ -1619,11 +1619,13 @@ def test_the_validation_reads_crossed_answer_the_ruled_verdict(
     if (site, errno_name) in _GRID_REFUSED:
         assert code == 1, (out, err)
         assert "internal error" not in out + err, (out, err)
-        # the .git stat's refusal names the member's .git for a link that
-        # names itself (ELOOP, the link to repair), the member folder for
-        # the read's other errors (co-final-product-140-r2-C2-3)
+        # the .git stat's refusal names the first folder on the way to
+        # the .git whose lookup errs — the .git itself in this world (the
+        # stand-in spent, the helper's ask of the .git errs as the read
+        # did), the link to repair for ELOOP and every other error alike
+        # (co-final-product-140-r2-C2-3, co-final-product-227-C2-1)
         if site == "dotgit-stat":
-            named = member / ".git" if errno_name == "ELOOP" else member
+            named = member / ".git"
         else:
             named = member
         assert data["error"] == (
@@ -1687,20 +1689,27 @@ def test_the_members_first_stat_failing_once_is_refused(tmp_path, monkeypatch):
 
 @pytest.mark.parametrize("world", ["mode0600-own-repository",
                                    "repos-no-search",
-                                   "git-names-itself"])
+                                   "git-names-itself",
+                                   "zero-link-born",
+                                   "zero-link-unborn"])
 def test_the_unreadable_remedy_as_written_ends_in_a_split(tmp_path, world):
     """The remedy the could-not-be-read sentence names, carried out AS
     WRITTEN (co-final-product-140-r2-C2-3, the ruling's words; the second
     round's way (1)): read and search permission given to the path the
-    sentence names, in all three worlds — a member folder at mode 0600
+    sentence names, in all five worlds — a member folder at mode 0600
     with an own repository, whose read permission alone was there already
     and the command refused again; ``repos/`` itself without search
     permission, whose own stat errs through the folder on the way, named
-    by the shallowest folder whose lookup errs; and the named link
-    repaired where the member's ``.git`` names itself; the same command
+    by the shallowest folder whose lookup errs; the named link
+    repaired where the member's ``.git`` names itself; and the member's
+    own repository — born and unborn — whose ``.git`` is a link that
+    leads through a folder without search permission, named the ``.git``
+    and ended in a split once the link is repaired
+    (co-final-product-227-C2-1); the same command
     again ends in a split made."""
     hub = make_with_split(tmp_path / f"hub-{world}", third=True)
     member = hub / "repos" / "app"
+    zero = None  # world (d)'s closed folder on the .git link's way
     if world == "mode0600-own-repository":
         member = _born(member, _branch(hub))
         watched = member  # the .git stat's EACCES: the folder named
@@ -1709,15 +1718,30 @@ def test_the_unreadable_remedy_as_written_ends_in_a_split(tmp_path, world):
         watched = hub / "repos"
         watched.mkdir(exist_ok=True)  # the member itself is not there yet
         mode_before = watched.stat().st_mode & 0o777
-    else:
+    elif world == "git-names-itself":
         member.mkdir(parents=True, exist_ok=True)
         watched = member / ".git"
         os.symlink(watched, watched)  # a link that names itself
+    else:
+        # world (d), born and unborn: the member's own repository whose
+        # .git is a link to its git directory <hub>/zero/gd, the folder
+        # zero without search permission
+        # (co-final-product-227-C2-1)
+        member = (_born if world == "zero-link-born" else _unborn)(
+            member, _branch(hub))
+        zero = hub / "zero"
+        zero.mkdir()
+        os.rename(member / ".git", zero / "gd")
+        os.symlink(zero / "gd", member / ".git")
+        watched = member / ".git"  # the link, named: its way errs on it
+        mode_before = zero.stat().st_mode & 0o777
     try:
         if world == "mode0600-own-repository":
             member.chmod(0o600)  # read, no search
         elif world == "repos-no-search":
             watched.chmod(0o600)  # read, no search
+        elif zero is not None:
+            zero.chmod(0o600)  # no search on the link's way
         code, out, err = _split(hub, tmp_path)
         assert code == 1, (out, err)
         assert "internal error" not in out + err, (out, err)
@@ -1734,8 +1758,14 @@ def test_the_unreadable_remedy_as_written_ends_in_a_split(tmp_path, world):
             member.chmod(0o700)
         elif world == "repos-no-search":
             watched.chmod(0o700)
-        else:
+        elif world == "git-names-itself":
             os.unlink(member / ".git")
+        else:
+            # the link repaired: the folder's search given back, the git
+            # directory moved into the member, the link gone
+            zero.chmod(0o700)
+            os.unlink(member / ".git")
+            os.rename(zero / "gd", member / ".git")
         code, out, err = _split(hub, tmp_path)
         assert code == 0, (out, err)
         data = json.loads(out)
@@ -1747,6 +1777,85 @@ def test_the_unreadable_remedy_as_written_ends_in_a_split(tmp_path, world):
             member.chmod(mode_before)
         elif world == "repos-no-search":
             watched.chmod(mode_before)
+        elif zero is not None:
+            zero.chmod(mode_before)
+
+
+def test_the_remedy_ends_in_a_split_or_in_another_true_refusal(tmp_path):
+    """The comment's whole claim, held by the worlds where the remedy is
+    carried out as written on the path named and the same command again
+    answers a DIFFERENT, true refusal — never the same sentence again
+    (co-final-product-401-C1-2, ORCH-1955's rule for a comment that says
+    what always happens): (a) a member folder at mode 0600 holding one
+    file and no ``.git``, named by the ``.git`` stat's error and, its
+    search given back, refused with the holds-files sentence; (b) a born
+    member whose ``.git`` links to a git directory outside the hub
+    through a folder without search permission, named the link and, the
+    folder's search given back, refused with the git-directory-outside
+    sentence."""
+    hub = make_with_split(tmp_path / "hub-holds-files", third=True)
+    member = hub / "repos" / "app"
+    member.mkdir(parents=True)
+    (member / "notes.txt").write_text("a person's file\n", encoding="utf-8")
+    watched = member
+    mode_before = member.stat().st_mode & 0o777
+    try:
+        member.chmod(0o600)  # read, no search: the .git stat's EACCES
+        code, out, err = _split(hub, tmp_path)
+        assert code == 1, (out, err)
+        data = json.loads(out)
+        assert data["error"] == (
+            f"repos split: the path {watched} could not be read:"
+            f" {_UNREADABLE_TAIL}"
+        ), data
+        member.chmod(0o700)  # the remedy, carried out as written
+        code, out, err = _split(hub, tmp_path)
+        assert code == 1, (out, err)
+        assert "internal error" not in out + err, (out, err)
+        data = json.loads(out)
+        assert data["ok"] is False, data
+        # another, true refusal — the same sentence never again
+        assert data["error"] == (
+            f"repos split: {member} holds files and is no git repository:"
+            " move them or name another member"
+        ), data
+        assert "could not be read" not in data["error"], data
+    finally:
+        member.chmod(mode_before)
+
+    hub = make_with_split(tmp_path / "hub-zero-outside", third=True)
+    member = _born(hub / "repos" / "app", _branch(hub))
+    zero = tmp_path / "outside" / "zero"
+    zero.mkdir(parents=True)
+    os.rename(member / ".git", zero / "gd")  # the git directory, outside
+    os.symlink(zero / "gd", member / ".git")  # the member's .git, a link
+    watched = member / ".git"
+    mode_before = zero.stat().st_mode & 0o777
+    try:
+        zero.chmod(0o600)  # no search on the link's own way
+        code, out, err = _split(hub, tmp_path)
+        assert code == 1, (out, err)
+        assert "internal error" not in out + err, (out, err)
+        data = json.loads(out)
+        assert data["error"] == (
+            f"repos split: the path {watched} could not be read:"
+            f" {_UNREADABLE_TAIL}"
+        ), data
+        zero.chmod(0o700)  # the search given back, the remedy carried out
+        code, out, err = _split(hub, tmp_path)
+        assert code == 1, (out, err)
+        assert "internal error" not in out + err, (out, err)
+        data = json.loads(out)
+        assert data["ok"] is False, data
+        # another, true refusal — the same sentence never again
+        assert data["error"] == (
+            f"repos split: the git directory {watched} lies outside"
+            f" the hub: move the repository under repos/app, or name"
+            " another member"
+        ), data
+        assert "could not be read" not in data["error"], data
+    finally:
+        zero.chmod(mode_before)
 
 # ---- co-final-product-227-C1-1: the places guard's reads, crossed ----------
 

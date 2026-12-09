@@ -1,0 +1,10 @@
+[
+ {
+  "id": "c401-repair-baseline-record-not-written",
+  "file": "next/tests/unit/test_hub_run_repos.py",
+  "old": "        create(hub, \"ingest\", head=heads[name], repo=name)\n",
+  "new": "        pass  # the break: the closure closed by hand, no record written\n",
+  "tests": ["tests/unit/test_hub_run_repos.py::test_remedies"],
+  "why": "The cell `approved-single, the cycle closed` means the route's done answer in a world whose members hold their baseline; a member holds it only where its closed standing closure has its record: with the record's writing taken out the helper's own reading of the one reader names both members and the test fails."
+ }
+]

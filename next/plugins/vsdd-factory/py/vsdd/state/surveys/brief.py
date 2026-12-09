@@ -81,6 +81,16 @@ def open_brief(root, *, session: str = "", run: str = "", assessment: str = "") 
     except StoreError as exc:
         return result(False, "", False, f"the brief cannot be digested: {exc}")
 
+    # The checkpoint's own refusals, asked before the first write: the ask
+    # reads, it writes nothing, opens no cycle and no decision; that this
+    # ask and the close's own answers agree, state for state, is what
+    # tests/unit/test_hub_run_repos.py::
+    # test_the_brief_answers_agree_with_the_checkpoint holds
+    # (co-final-product-401-C2-1).
+    refusal = brief_refusal(root)
+    if refusal:
+        return result(False, "", False, refusal)
+
     opened = None
     if not products:
         # The baseline is read before anything is written, so a record that
@@ -106,15 +116,6 @@ def open_brief(root, *, session: str = "", run: str = "", assessment: str = "") 
             return result(False, "", False, f"the cycle could not open: {exc}")
 
     cycle_id = products[0].get("id", "") if products else opened.get("id", "")
-    state = _brief_state(root, str(cycle_id))
-    if state == "approved":
-        return result(False, "", False, "a brief decision is already approved")
-    if state in ("drop", "rejected"):  # the brief's drop choice settles rejected
-        return result(
-            False, "", False,
-            "the brief was dropped; close the cycle: vsdd cycle close "
-            f"--cycle {cycle_id}",
-        )
 
     packet = _packet(file_digest, assessment)
     try:
@@ -141,6 +142,54 @@ def open_brief(root, *, session: str = "", run: str = "", assessment: str = "") 
                   cycle=str(cycle_id))
 
 
+def brief_refusal(root) -> str:
+    """What the brief flow's own close — :func:`open_brief`, the
+    ``checkpoint brief`` the ``/vsdd-factory:brief`` remedy ends with —
+    refuses before it opens the decision, asked without writing: the one
+    home of the checkpoint's refusals of the cycles and of the ``brief``
+    decision's state (co-final-product-401-C2-1). ``""`` where the
+    checkpoint goes on and opens the decision — no cycle of a kind other
+    than product or hotfix open, and the open product cycle's ``brief``
+    decision absent, ``open``, settled ``revise``, or one that reads
+    ``stale`` after the brief was edited — and otherwise the checkpoint's
+    own sentence: a cycle of another kind open, an ``approved`` decision,
+    a settled ``drop`` (status ``rejected``), and a decision record the
+    store cannot read, named by the store's own words and the record's
+    path (a typed refusal, never the exit-2 internal error: ORCH-2053, as
+    for the baseline record since ORCH-934). The refusals of the brief
+    file and of the baseline record are not this function's: the flow's
+    own work cures them, where they stand. :func:`open_brief` asks it
+    before its first write and the gate reads it through
+    :func:`brief_settles`, so neither drifts from the close; the leg
+    tests/unit/test_hub_run_repos.py::
+    test_the_brief_answers_agree_with_the_checkpoint holds the answers
+    against the close, state for state."""
+    from ..cycles import cycles_open
+    from ..store import StoreError
+
+    open_cycles = cycles_open(root)
+    others = [
+        c for c in open_cycles
+        if str(c.get("kind", "")) not in ("product", "hotfix")
+    ]
+    if others:
+        return f"cycle {others[0].get('id', '')} is open"
+    products = [c for c in open_cycles if c.get("kind") == "product"]
+    if not products:
+        return ""
+    cycle_id = str(products[0].get("id", "") or "")
+    try:
+        state = _brief_state(root, cycle_id)
+    except StoreError as exc:
+        return f"the decisions cannot be read: {exc}"
+    if state == "approved":
+        return "a brief decision is already approved"
+    if state in ("drop", "rejected"):  # the brief's drop choice settles rejected
+        return ("the brief was dropped; close the cycle: vsdd cycle close "
+                f"--cycle {cycle_id}")
+    return ""
+
+
 def _brief_state(root, cycle_id: str) -> str:
     """The open product cycle's ``brief`` decision's state: ``""`` absent,
     else the decision's read: ``approved``, ``drop``, ``revise`` or
@@ -150,6 +199,27 @@ def _brief_state(root, cycle_id: str) -> str:
     for qualified, _record in decisions_list(root, cycle=cycle_id, kind="brief"):
         return decision_status(root, qualified) or "open"
     return ""
+
+
+def brief_settles(root, cycle_id) -> tuple[bool, str]:
+    """What the brief flow's own close — :func:`open_brief`, the
+    ``checkpoint brief`` the ``/vsdd-factory:brief`` remedy ends with —
+    does with the cycle's ``brief`` state: the gate's ask
+    (co-final-product-401-C1-1), read at the one home of what the
+    checkpoint refuses, :func:`brief_refusal`. ``(True, '')`` where the
+    checkpoint accepts the state and opens the decision again — the
+    decision absent (``''``), ``open``, settled ``revise``, or one that
+    reads ``stale`` after the brief was edited — and ``(False,
+    <refusal>)`` where it refuses, the checkpoint's own sentence: a
+    settled ``drop`` (status ``rejected``) and an ``approved`` one among
+    them, a cycle of another kind than product or hotfix open, and a
+    decision record the store cannot read, the store's own words with the
+    record's path."""
+    del cycle_id  # the one home reads the store itself
+    refusal = brief_refusal(root)
+    if refusal:
+        return False, refusal
+    return True, ""
 
 
 def _packet_summary(root, cycle: str, ident: str) -> str:

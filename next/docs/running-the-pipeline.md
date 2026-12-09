@@ -128,7 +128,8 @@ split, synthesize, contracts or integrate — and the run carries that stage's
 steps: the split makes the members from the approved specification, the
 synthesize stage holds the amendment that re-opens the specification, the
 contracts stage measures the members' contracts, and the integrate stage
-closes the wave over every member's part.
+brings the members up together and runs the integration gate over their
+trees; when it passes, the run names `/vsdd-factory:verify`.
 
 ## Where a run stops
 

@@ -32,8 +32,12 @@ amendment, and its close opens the `spec` packet (`needs_human` with `spec` open
 [[workflow:multi]]). A decision stored approved without the split's topology while the
 `synthesize` row does not hold: no command re-opens the decision, and M4 says so and names the
 hub's route's own answer, read as it stands (`vsdd.state.route.next_step`) — a workflow answer as
-`run /vsdd-factory:<command>` with its `stage=<stage>` (the `multi` workflow's `contracts` stage
-only while that stage's row is due), a human answer by its reason:
+`run /vsdd-factory:<command>` followed by every argument of the answer as `<key>=<value>`, each
+value as the workflow reads it typed — a truth value as `true` or `false`, every other scalar by
+its text (ORCH-2052) — an argument whose value is a list or a mapping not rendered, in the
+answer's order (the `multi` workflow's `contracts` stage only while that stage's row is due), a
+`done` answer as a fixed line that names no flow (`nothing is due at the hub`), a human answer by
+its reason (widen-hub-run-r2-C2-1):
 `repos split: no approved spec decision chose topology=split: no command re-opens the decision:
 <the route's answer>`. Everything else —
 no decision, one stale, revised or rejected — is named a step that opens or re-opens the decision,
@@ -45,8 +49,33 @@ approved spec decision chose topology=split: run /vsdd-factory:spec` where the `
 preconditions hold (a cycle open with its brief approved); else the step the `brief_approved`
 refusal leads to: while the cycle's `brief` decision stands open and unapproved, the refusal names
 it for the person to settle — `repos split: no approved spec decision chose topology=split: the
-brief decision is open: vsdd decide brief approve` — and where no brief decision is open for the
-cycle, `repos split: no approved spec decision chose topology=split: run /vsdd-factory:brief`.
+brief decision is open: vsdd decide brief approve` — and where the brief flow's own checkpoint
+accepts the cycle's `brief` state (co-final-product-401-C1-1), the state read beside the flow's
+own close, the refusal names `/vsdd-factory:brief`, no single open cycle of the hub's own among it
+— no `brief` decision open for the cycle, one settled `revise`, or one that reads `stale` because
+the brief was edited after the decision — `repos split: no approved spec decision chose
+topology=split: run /vsdd-factory:brief`. A `brief` decision settled `drop` (status `rejected`)
+the checkpoint refuses with its own sentence, and the refusal answers the same and names no flow:
+`repos split: no approved spec decision chose topology=split: the brief was dropped; close the
+cycle: vsdd cycle close --cycle <id>`. Where the state is one the flow's own close refuses, the
+refusal answers the close's own sentence and names no flow (co-final-product-401-C2-1): the
+decision `approved` — beside an open hotfix cycle among the worlds — and a cycle of a kind other
+than product or hotfix open, whose sentence is the close's `cycle <id> is open`. State and
+sentence are read at the one home of what the close refuses,
+`vsdd.state.surveys.brief.brief_refusal`, which the close itself asks before its first write; that
+the split's answer and the checkpoint's agree, state for state, is what
+`tests/unit/test_hub_run_repos.py::test_the_brief_answers_agree_with_the_checkpoint` holds
+(co-final-product-401-C2-1). Every other unmet detail of the
+`brief_approved` row is answered at the brief flow's own home, the checkpoint's one answer deciding
+(co-final-product-401-r2-C1-1): where the checkpoint accepts the cycle's state, the refusal names
+the flow — `repos split: no approved spec decision chose topology=split: run /vsdd-factory:brief` —
+and where the checkpoint refuses, its own sentence and no flow named. A `brief` decision record
+the store cannot read is answered with the
+store's own words and the record's path — the same sentence the close refuses with, at exit 1,
+where the close's old answer was the exit-2 internal error (ORCH-2053), no flow named by either:
+`repos split: no approved spec decision chose topology=split: the decisions cannot be read:
+<fault>`; the open cycles' own fault is answered
+`the open cycles cannot be read: <fault>`, no flow named.
 
 A new member: `git init -b <branches.integration> repos/<name>`, a first empty commit, the member's
 exclude line in the hub's `.git/info/exclude`; then one append of all the new `[[repo]]` entries,
@@ -96,7 +125,11 @@ member folder or its `.git` that cannot be stated, a place of the first commit i
 that cannot be searched, where the guard asks which repository holds it (ORCH-1267) — give it read and
 search permission or repair the link, then run the same command again (exit 1, before anything is made);
 a place the guard cannot state for want of a permission is judged by its path as spelled, as on the base
-(co-final-product-140-r2-C2-1, co-final-product-140-r2-C2-5). Where git itself
+(co-final-product-140-r2-C2-1, co-final-product-140-r2-C2-5). The `.git` stat's own error names the first folder on the way to the `.git`, the
+link's own way included, whose lookup errs — the `.git` where its link's way errs on
+it, the member folder where the read wanted the folder's search (co-final-product-227-C2-1) —
+the remedy carried out on the path named ends in a split or in another, true refusal, never
+the same sentence again. Where git itself
 refuses the split's first commit, the refusal is git's own and can leave the attempt's files — the index,
 the commit message file, loose objects — in the member's own git directory; nothing is written outside it
 (ORCH-1268).

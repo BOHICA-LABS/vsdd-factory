@@ -99,10 +99,12 @@ def _validate_free(root: Path, name: str) -> None:
     the grammar (``bad_name``, M5), the path free — the member folder and
     its ``.git`` are read once by :func:`os.stat`, and a read that errs is
     the could-not-be-read refusal, the path named, under every interpreter
-    (co-final-product-140-r2-C1-2; the member's ``.git`` for a link that
-    names itself, the member folder where the read wanted its search, the
-    nearest unsearchable folder on the way otherwise,
-    co-final-product-140-r2-C2-3) — a directory that holds
+    (co-final-product-140-r2-C1-2; the first folder on the way to the
+    ``.git`` whose lookup errs, the link's own way included — the member's
+    ``.git`` where its link's way errs on it, a link that names itself
+    among them, the member folder where the read wanted the folder's
+    search — co-final-product-140-r2-C2-3, co-final-product-227-C2-1) — a
+    directory that holds
     files and no ``.git`` directory is refused, an empty one is free, a
     repository there is adopted (5.3), a member whose ``.git`` is a file is
     refused with a sentence of its own (ORCH-949), a folder whose real path
@@ -164,16 +166,20 @@ def _validate_free(root: Path, name: str) -> None:
     except OSError as exc:
         # a member folder whose .git cannot be reached is the
         # could-not-be-read refusal under every interpreter
-        # (co-final-product-140-r2-C1-2). A link that names itself —
-        # ELOOP — is named the member's .git, the link to repair; every
-        # other error of the read is named the member folder, whose
-        # search permission the read wanted — a .git named there could
-        # not be given it while the folder lacks its search, and the
-        # remedy as written would not end in a split
-        # (co-final-product-140-r2-C2-3)
-        if exc.errno == errno.ELOOP:
-            raise _unreadable(path / ".git") from exc
-        raise _unreadable(path) from exc
+        # (co-final-product-140-r2-C1-2). One rule, every error of the
+        # read: the path named is the first folder on the way to the
+        # .git, the link's own way included, whose lookup errs — the
+        # member folder where the read wanted the folder's search, the
+        # .git itself where its link's way errs on it, a link that
+        # names itself among them — so the remedy carried out on the
+        # path named ends in a split or in another, true refusal, never
+        # the same sentence again (held by
+        # tests/unit/test_co_final_product_140_round.py::
+        # test_the_unreadable_remedy_as_written_ends_in_a_split and
+        # tests/unit/test_co_final_product_140_round.py::
+        # test_the_remedy_ends_in_a_split_or_in_another_true_refusal)
+        # (co-final-product-140-r2-C2-3, co-final-product-227-C2-1)
+        raise _unreadable(_nearest_unsearchable(root, path / ".git")) from exc
     if member_dot_git is not None and stat.S_ISREG(member_dot_git.st_mode):
         # ORCH-949, before anything is made: the member's .git is a FILE —
         # a worktree's, a submodule's, or a repository whose git directory
@@ -280,8 +286,19 @@ def _decision_stands(root: Path) -> None:
     decision); ``spec`` where the ``spec`` survey's own preconditions hold
     (a cycle open with its brief approved); else the ``brief_approved``
     refusal's own next: an open ``brief`` decision is named for the person
-    to settle (:data:`_BRIEF_OPEN`), else ``brief``."""
+    to settle (:data:`_BRIEF_OPEN`); every other unmet detail asks the
+    brief flow's own home (co-final-product-401-C1-1) at the one home of
+    what the flow's checkpoint refuses, :func:`vsdd.state.surveys.brief.
+    brief_refusal`, read through the ``brief_settles`` predicate —
+    ``brief`` where the checkpoint accepts the cycle's brief state (no
+    ``brief`` decision open for the cycle, one settled ``revise``, one
+    that reads ``stale``, no cycle open at all), and where it
+    refuses, its own sentence and no flow named: one settled ``drop``,
+    an ``approved`` decision, a cycle of another kind than product or
+    hotfix open, and a record the store cannot read, answered with the
+    store's own words and the record's path (co-final-product-401-C2-1)."""
     from ..state.decisions import decision_status, latest_decision
+    from ..state.surveys.brief import brief_settles
 
     latest = latest_decision(root, "spec")
     if latest is not None:
@@ -299,40 +316,71 @@ def _decision_stands(root: Path) -> None:
             raise _Refused(_M4 + _NO_REOPEN + _route_step(root))
     if _member_without_baseline(root):
         raise _Refused(_M4 + "run /vsdd-factory:ingest")
-    accepts, brief_detail = _spec_accepts(root)
+    accepts, brief_detail, cycle_id = _spec_accepts(root)
     if accepts:
         raise _Refused(_M4 + "run /vsdd-factory:spec")
     if brief_detail == "the brief decision is open":
         raise _Refused(_M4 + _BRIEF_OPEN)
-    raise _Refused(_M4 + "run /vsdd-factory:brief")
+    # every state that reaches the tail is answered at the brief flow's
+    # own home (co-final-product-401-r2-C1-1): the flow named where the
+    # checkpoint accepts the cycle's brief state, the checkpoint's own
+    # sentence where it refuses
+    settles, brief_refusal = brief_settles(root, cycle_id)
+    if settles:
+        raise _Refused(_M4 + "run /vsdd-factory:brief")
+    if brief_refusal:
+        raise _Refused(_M4 + brief_refusal)
 
 
 def _route_step(root: Path) -> str:
     """The hub route's own answer for this state, read without writing
     (:func:`vsdd.state.route.next_step`): a workflow answer is shown as
-    ``run /vsdd-factory:<command>``, with ``stage=<s>`` when the answer
-    names a stage; a human answer by its reason (WR-hub-run-11)."""
+    ``run /vsdd-factory:<command>`` followed by every argument of the
+    answer as ``<key>=<value>``, each value as the workflow reads it
+    typed (ORCH-2052), in the answer's order (widen-hub-run-r2-C2-1); a
+    ``done`` answer — the hub is owed nothing — by a fixed line that
+    names no flow; a human answer by its reason (WR-hub-run-11)."""
     from ..state.route import next_step
 
     answer = next_step(root)
     args = answer.get("args") or {}
     if answer.get("kind") == "workflow":
         step = f"run /vsdd-factory:{answer.get('command', '')}"
-        stage = str(args.get("stage", "") or "")
-        if stage:
-            step += f" stage={stage}"
+        for key, value in args.items():
+            # a list or a mapping (a human answer's decisions, the
+            # spikes) is not rendered: a human answer is printed by its
+            # reason
+            if isinstance(value, (list, dict)):
+                continue
+            step += f" {key}={_as_typed(value)}"
         return step
+    if answer.get("kind") == "done":
+        return "nothing is due at the hub"
     return str(args.get("reason", "") or "")
 
 
-def _spec_accepts(root: Path) -> tuple[bool, str]:
+def _as_typed(value):
+    """An argument's value as the workflow's own parser reads it typed
+    (ORCH-2052: the feature workflow's ``amend``, whose parser reads
+    ``true`` and ``false`` alone): a truth value by its lower-case
+    spelling, every other scalar by its text."""
+    if value is True:
+        return "true"
+    if value is False:
+        return "false"
+    return value
+
+
+def _spec_accepts(root: Path) -> tuple[bool, str, str]:
     """Whether the ``spec`` survey accepts the state: its frame's own
     precondition rows — ``cycle_open`` and ``brief_approved`` — read met,
     read without beginning a run, the route's ``could run`` form of
     :func:`vsdd.state.preconditions.check` (WR-hub-run-11). The second
     answer is the ``brief_approved`` row's detail when that row is the one
     unmet: the survey's own refusal text, which the remedy must agree
-    with."""
+    with. The third is the one open cycle's id, ``''`` where no single
+    open cycle stands — the cycle the brief flow's own answer is asked
+    about (co-final-product-401-C1-1)."""
     from ..state import preconditions
     from ..state.cycles import cycles_open
     from ..state.store import StoreError
@@ -346,7 +394,7 @@ def _spec_accepts(root: Path) -> tuple[bool, str]:
         # survey's read, so no command is named.
         raise _Refused(_M4 + f"the open cycles cannot be read: {exc}")
     if len(open_cycles) != 1:
-        return False, ""
+        return False, "", ""
     cycle = str(open_cycles[0].get("id", "") or "")
     rows = preconditions.check(root, "spec", cycle=cycle, hooks_alive=None)
     unmet_brief = next((row for row in rows
@@ -355,7 +403,7 @@ def _spec_accepts(root: Path) -> tuple[bool, str]:
     met = all(row["met"] for row in rows
               if row["name"] in ("cycle_open", "brief_approved"))
     detail = "" if unmet_brief is None else str(unmet_brief.get("detail", "") or "")
-    return met, detail
+    return met, detail, cycle
 
 
 def _synthesize_holds(root: Path) -> bool:
@@ -1015,15 +1063,24 @@ def _first_commit_places_guard(root: Path, directory: Path, name: str) -> None:
 
 def _nearest_unsearchable(root: Path, path: Path) -> Path:
     """The shallowest folder on the way from the hub's root to ``path``
-    that cannot be searched: looking a name up inside a folder wants that
+    that cannot be searched, the link's own way included — a ``path``
+    that is a link is itself named where its own lookup errs, never a
+    folder its way lies through, because the lookup of ``<link>/.``
+    follows the link: looking a name up inside a folder wants that
     folder's search permission alone, so each folder on the way is asked
     for the lookup of one name inside it — ``<folder>/.`` spelled as a
     string, where a ``pathlib`` join would drop the dot — and the first
     whose lookup errs is named, the remedy the could-not-be-read sentence
     names carried out on the path it names, then the same command again,
-    a split made (co-final-product-140-r2-C2-3: ``repos/`` itself without
+    a split made or another, true refusal, never the same sentence again
+    (co-final-product-140-r2-C2-3: ``repos/`` itself without
     search — the member's own path named there answers a chmod the person
-    cannot make)."""
+    cannot make; co-final-product-227-C2-1: the member's ``.git`` named
+    where its link's way errs on it). Held by
+    tests/unit/test_co_final_product_140_round.py::
+    test_the_unreadable_remedy_as_written_ends_in_a_split and
+    tests/unit/test_co_final_product_140_round.py::
+    test_the_remedy_ends_in_a_split_or_in_another_true_refusal."""
     folder = root
     candidates = [root]
     for part in path.relative_to(root).parts:
@@ -1047,10 +1104,11 @@ def _unreadable(path: Path) -> _Refused:
     ruling; a link that leads back to itself repaired among them; the
     words ruled by the orchestrating session, 14:36 on 2026-12-07,
     co-final-product-140-r2-C2-3: read and search). What is named is a
-    path the remedy can be carried out on: the member's ``.git`` where a
-    link that names itself errs, the member folder where the read wanted
-    its search, the nearest folder on the way whose search is wanted
-    otherwise (:func:`_nearest_unsearchable`) — never the
+    path the remedy can be carried out on: the member's ``.git`` where
+    its link's way errs on it, the member folder where the read wanted
+    its search, the nearest folder on the way to the ``.git`` whose
+    lookup errs otherwise (:func:`_nearest_unsearchable`,
+    co-final-product-227-C2-1) — never the
     outside-the-hub sentence, which would be untrue of a link inside the
     hub."""
     return _Refused(

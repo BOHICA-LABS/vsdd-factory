@@ -1,0 +1,8 @@
+[
+  {
+    "id": "co-final-product-401-C1-2",
+    "outcome": "not-fixed",
+    "what_was_done": "The two places the finding named are fixed: the comment of the .git-stat catch in gates/repos.py::_validate_free (line 175) and rewrite/spec/commands/repos-split.md (line 115) now read 'ends in a split or in another, true refusal, never the same sentence again'; the docstring of ::_nearest_unsearchable says a link is itself named where its own lookup errs; rows r2c12-validate-free-catch-gone, c2r3b-git-named-for-eaccess and c227-folder-named-for-eaccess-again apply and hold (the 140 table run whole: 30 of 30 held); the new test test_the_remedy_ends_in_a_split_or_in_another_true_refusal is green and fails when the holds-files check is skipped (measured in an export of the mark). Still wrong: the same overclaim stands a third time, in the docstring the fix edited. ::_nearest_unsearchable (gates/repos.py lines 1048-1051) still ends '... the first whose lookup errs is named, the remedy the could-not-be-read sentence names carried out on the path it names, then the same command again, a split made (co-final-product-140-r2-C2-3: ...)'. That is untrue in this finding's world (a): the member folder at mode 0600 holding a file is the path this helper names, and after the remedy the same command answers the holds-files refusal (the new test's own first world). The sentence stood on the base (line 1024). Also, under ORCH-1955 a comment that says what never happens names the test that holds it; the new comment and the spec sentence name finding ids only. Words only; off the path of ordinary use.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/repos.py (::_nearest_unsearchable docstring; ::_validate_free .git-stat comment)"
+  }
+]

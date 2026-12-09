@@ -120,19 +120,60 @@ _BRIEF_OPEN = ("repos split: no approved spec decision chose topology=split: "
 _NOREOPEN_ROUTE = ("repos split: no approved spec decision chose topology=split: "
                    "no command re-opens the decision: ")
 _NOREOPEN = _NOREOPEN_ROUTE + "run /vsdd-factory:multi stage=contracts"
+_NOREOPEN_STEADY = (_NOREOPEN_ROUTE
+                    + "the lines to add to factory.toml: [commands] test = "
+                      "<the project's test command> and test_report = "
+                      "<the project's test_report command>")
+_NOREOPEN_DONE = _NOREOPEN_ROUTE + "nothing is due at the hub"
+
+#: The literal answers of the hub route in the states the route rows
+#: build (widen-hub-run-r2-C2-1): the route rows pin them literally, not
+#: only the test's copy of the rendering.
+_ROUTE_LITERALS = {
+    "approved-single, no consumed interface": _NOREOPEN_STEADY,
+    "approved-single, the contracts gate passed": _NOREOPEN_STEADY,
+    "approved-single, the cycle closed": _NOREOPEN_DONE,
+}
 
 
 def _route_remedy(step: dict) -> str:
     """The route's answer rendered as M4's step is printed — the test's own
     rendering, never the code's (WR-hub-run-11): a workflow answer as
-    ``run /vsdd-factory:<command>`` with its ``stage=<s>`` when it names
-    one, a human answer by its reason."""
+    ``run /vsdd-factory:<command>`` followed by every argument of the
+    answer as ``<key>=<value>``, in the answer's order; a ``done`` answer
+    by the fixed line that names no flow; a human answer by its reason
+    (widen-hub-run-r2-C2-1)."""
     if step.get("kind") == "workflow":
         args = step.get("args") or {}
-        stage = str(args.get("stage", "") or "")
-        return ("run /vsdd-factory:" + str(step.get("command", ""))
-                + (f" stage={stage}" if stage else ""))
+        rendered = "run /vsdd-factory:" + str(step.get("command", ""))
+        for key, value in args.items():
+            rendered += f" {key}={value}"
+        return rendered
+    if step.get("kind") == "done":
+        return "nothing is due at the hub"
     return str((step.get("args") or {}).get("reason", ""))
+
+
+def _end_runs(hub) -> None:
+    """Every live run lock of the hub, ended: the contracts gate the row
+    runs begins one (``run_id_of``), and the route answer the row asserts
+    is the steady state's, never the live-lock line
+    (widen-hub-run-r2-C2-1)."""
+    from vsdd.state import locks
+
+    for entry in locks.lock_entries(hub):
+        run = str(entry.get("run", "") or "")
+        if run:
+            locks.lock_release(hub, run=run)
+
+
+def _close_cycle(hub) -> None:
+    """The standing cycle closed (the hub after its release, a hub that
+    kept ``topology=single``): the state whose route answer is ``done``
+    (widen-hub-run-r2-C2-1)."""
+    from vsdd.state import cycles
+
+    cycles.cycle_close(hub, "c-1", version="1.0.0")
 
 
 def _ss02_alone(hub) -> None:
@@ -172,6 +213,26 @@ def _baseline_members(hub, names) -> None:
         cycles.closure_update(hub, cycles.STANDING, "ingest", name, close_it)
 
 
+def _baseline_records(hub, names) -> None:
+    """Every named member's ``ingest`` baseline record, written at the
+    member's head beside its closed standing closure: the member holds
+    its baseline as the one reader of that fact reads it
+    (:func:`vsdd.state.surveys.feature.members_without_baseline`: the
+    closure closed WITH its record). A closure closed by hand alone is
+    read unbaselined there, and a route that asks that reader names the
+    member's ingest where a cell means the ``done`` answer — the world,
+    never the pinned sentence, is what is brought level
+    (co-final-product-401-r2, the meeting with co-final-product-298)."""
+    from vsdd.gates.baseline import create
+    from vsdd.state import hub as state_hub
+    from vsdd.state.surveys.feature import members_without_baseline
+
+    heads = state_hub.hub_heads(hub)
+    for name in sorted(names):
+        create(hub, "ingest", head=heads[name], repo=name)
+    assert members_without_baseline(hub) == (), members_without_baseline(hub)
+
+
 def _open_brief(hub) -> None:
     """The open cycle's ``brief`` decision, typed and left open, every
     member baselined (the ingest row holds no more)."""
@@ -187,8 +248,10 @@ def test_remedies(tmp_path):
     it (p::remedies, WR-hub-run-11), a table over the states: no decision,
     one open, one open but stale, one approved with ``topology=single``
     with and without ``synthesize`` due, one revised, one rejected, no
-    decision with every member baselined, and that state with the cycle's
-    brief approved. A decide remedy is played through the real command; a
+    decision with every member baselined, that state with the cycle's
+    brief approved, the hub's steady state with the contracts gate passed
+    and the run it began ended, and a single-topology hub after its cycle
+    closed (widen-hub-run-r2-C2-1). A decide remedy is played through the real command; a
     stage remedy through the real survey and checkpoint, to the close; a
     flow remedy names a step whose survey accepts the state, read first
     through the real dispatcher with a caller marker — the named flow's
@@ -272,7 +335,16 @@ def test_remedies(tmp_path):
                       open_spec(hub, "keep the hub whole"),
                       settle(hub, "approve", {"topology": "single"},
                              "keep the hub whole"),
-                      baseline(hub, {"api", "web"}), _pass_contracts(hub)),
+                      baseline(hub, {"api", "web"}), _pass_contracts(hub),
+                      _end_runs(hub)),
+         _NOREOPEN_ROUTE, "noreopen-route"),
+        ("approved-single, the cycle closed",
+         lambda hub: (subsystem_and_contract_files(hub), _ss02_alone(hub),
+                      open_spec(hub, "keep the hub whole"),
+                      settle(hub, "approve", {"topology": "single"},
+                             "keep the hub whole"),
+                      baseline(hub, {"api", "web"}),
+                      _baseline_records(hub, ("api", "web")), _close_cycle(hub)),
          _NOREOPEN_ROUTE, "noreopen-route"),
         ("a brief decision open", _open_brief, _BRIEF_OPEN, "brief-open"),
         ("revise", lambda hub: (subsystem_and_contract_files(hub), open_spec(hub),
@@ -297,10 +369,19 @@ def test_remedies(tmp_path):
         if kind == "noreopen-route":
             # the remedy's step is the hub route's own answer as it stands
             # (WR-hub-run-11: never a fixed stage), rendered by the test
+            # and pinned literally, not the test's copy of the rendering
+            # alone (widen-hub-run-r2-C2-1)
             from vsdd.state.route import next_step
 
             expected = remedy + _route_remedy(next_step(hub))
             assert data["error"] == expected, (name, data["error"], expected)
+            assert data["error"] == _ROUTE_LITERALS[name], (name, data["error"])
+            assert not data["error"].endswith(": "), (name, data["error"])
+            if name == "approved-single, the contracts gate passed":
+                # the run the gate began is ended before the split: the
+                # steady state's answer, never the live-lock line
+                assert "a run lock is held by a live run" \
+                    not in data["error"], (name, data["error"])
         else:
             assert data["error"] == remedy, (name, data["error"])
         if kind == "decide":
@@ -350,6 +431,269 @@ def test_remedies(tmp_path):
                 (name, out)
         else:
             _play_flow(hub, tmp_path, name, kind.split(":", 1)[1])
+
+
+def test_the_route_step_names_every_arg_and_a_done_step(monkeypatch):
+    """The no-reopen remedy's step is the route's whole answer
+    (widen-hub-run-r2-C2-1): a workflow answer renders every argument as
+    ``<key>=<value>`` in the answer's order — the wave answer's ``repo``
+    beside its ``cycle``, dropped by the stage-only rendering — and a
+    ``done`` answer, the hub owed nothing, names no flow: a fixed line,
+    never the empty step. A false argument is spelled as the workflow
+    reads it typed, ``false`` (ORCH-2052), and a list argument, the
+    spikes, is not rendered (co-final-product-401-r2-C1-2)."""
+    from vsdd.gates import repos
+    from vsdd.state import route as route_module
+
+    def wave_answer(root, **kwargs):
+        return {"kind": "workflow", "command": "wave",
+                "args": {"cycle": "c-1", "repo": "api"}}
+
+    monkeypatch.setattr(route_module, "next_step", wave_answer)
+    assert repos._route_step(Path("/hub")) == (
+        "run /vsdd-factory:wave cycle=c-1 repo=api")
+
+    def amend_answer(root, **kwargs):
+        return {"kind": "workflow", "command": "feature",
+                "args": {"amend": True}}
+
+    monkeypatch.setattr(route_module, "next_step", amend_answer)
+    # a truth value as the workflow's own parser reads it typed
+    # (ORCH-2052): the feature workflow reads `true` and `false` alone
+    assert repos._route_step(Path("/hub")) == (
+        "run /vsdd-factory:feature amend=true")
+
+    def amend_false_answer(root, **kwargs):
+        return {"kind": "workflow", "command": "feature",
+                "args": {"amend": False}}
+
+    monkeypatch.setattr(route_module, "next_step", amend_false_answer)
+    # the false spelling too (co-final-product-401-r2-C1-2): Python's own
+    # text, `False`, is not what the workflow's parser reads typed
+    assert repos._route_step(Path("/hub")) == (
+        "run /vsdd-factory:feature amend=false")
+
+    def wave_spikes_answer(root, **kwargs):
+        return {"kind": "workflow", "command": "wave",
+                "args": {"cycle": "c-1", "spikes": ["s-1"], "repo": "api"}}
+
+    monkeypatch.setattr(route_module, "next_step", wave_spikes_answer)
+    # a list argument is not rendered (co-final-product-401-r2-C1-2): the
+    # spikes are no typed value the workflow's parser reads back
+    assert repos._route_step(Path("/hub")) == (
+        "run /vsdd-factory:wave cycle=c-1 repo=api")
+
+    def done_answer(root, **kwargs):
+        return {"kind": "done", "command": "", "args": {}}
+
+    monkeypatch.setattr(route_module, "next_step", done_answer)
+    assert repos._route_step(Path("/hub")) == "nothing is due at the hub"
+
+
+def test_a_corrupt_brief_record_is_named_no_flow(tmp_path):
+    """The unmet ``brief_approved`` detail no flow settles is answered as
+    the store's own words, the record named, and names no flow
+    (widen-hub-run-r2-C2-2; co-final-product-401-C2-1): a ``brief``
+    decision whose record the store cannot read — the record overwritten
+    by hand, no monkeypatch — is refused with 'the decisions cannot be
+    read: ...', the same sentence the brief flow's own checkpoint answers
+    at their one home, never the brief remedy, which would refuse the
+    same state again."""
+    hub = make(tmp_path)
+    _open_brief(hub)
+    record = (hub / ".factory" / "cycles" / "c-1" / "decisions"
+              / "brief.json")
+    record.write_text("{ not json", encoding="utf-8")
+    code, out, err = vsdd(hub, "repos", "split", "--json", key=SESSION,
+                          tmp=tmp_path)
+    assert code == 1, (out, err)
+    data = json.loads(out)
+    assert data["ok"] is False, data
+    assert data["error"].startswith(
+        "repos split: no approved spec decision chose topology=split: "
+        "the decisions cannot be read: "), data
+    assert "the decisions cannot be read" in data["error"], data
+    assert "/vsdd-factory" not in data["error"], data
+
+
+def test_the_brief_answers_agree_with_the_checkpoint(tmp_path):
+    """The split's brief answers against the brief flow's own close, state
+    for state (co-final-product-401-C1-1): every world built fresh, on a
+    draft ``vsdd new brief`` stamps and ``vsdd validate`` passes, the
+    cycle's ``brief`` decision opened with the draft's file and digest,
+    api and web baselined. The leg plays ``vsdd checkpoint brief --json``
+    for real and asserts that ``/vsdd-factory:brief`` is named exactly
+    where the checkpoint accepts the state — every state but the open
+    one, where the split names the decision for the person to settle (the
+    decide line, WR-hub-run-11) while the checkpoint would open the
+    decision again. Stale — the brief edited after the decision, left
+    open or approved — is the checkpoint's to accept, and is named
+    ``/vsdd-factory:brief`` again; a settled ``drop`` (status
+    ``rejected``) is answered with the checkpoint's own refusal, no flow
+    named; a record the store cannot read is answered with the store's own
+    words and the record's path, the same sentence the checkpoint answers
+    at their one home, exit 1 (ORCH-2053); and a state the checkpoint
+    refuses — the decision ``approved`` beside a hotfix cycle, a cycle of
+    another kind than product or hotfix open — is answered with the
+    checkpoint's own sentence and no flow named
+    (co-final-product-401-C2-1)."""
+    from vsdd.state.decisions import (decision_open, decision_status,
+                                      settle_decision)
+    from vsdd.state.digests import digest
+
+    brief_rel = ".factory/specs/product/brief.md"
+
+    def baseline(hub):
+        from vsdd.state import cycles
+
+        for name in ("api", "web"):
+            def close_it(record: dict) -> None:
+                record["state"] = "closed"
+
+            cycles.closure_update(hub, cycles.STANDING, "ingest", name,
+                                  close_it)
+
+    def draft(hub):
+        code, out, err = vsdd(hub, "new", "brief", "--json", key=SESSION,
+                              tmp=tmp_path)
+        assert code == 0, (out, err)
+        code, out, err = vsdd(hub, "validate", "--json", key=SESSION,
+                              tmp=tmp_path)
+        assert code == 0, (out, err)
+
+    def build(hub):
+        """The confirm finding's world: the hub with api and web
+        baselined, the draft stamped and valid, the cycle's ``brief``
+        decision opened with the draft's file and digest."""
+        baseline(hub)
+        draft(hub)
+        decision_open(hub, cycle="c-1", kind="brief", packet="brief",
+                      files=[brief_rel], digest=digest([brief_rel], root=hub),
+                      reason="brief the cycle")
+
+    def edit(hub):
+        brief = hub / brief_rel
+        brief.write_text(brief.read_text(encoding="utf-8") + "\nedited.\n",
+                         encoding="utf-8")
+
+    def record(hub):
+        return (hub / ".factory" / "cycles" / "c-1" / "decisions"
+                / "brief.json")
+
+    def second_cycle(hub, kind):
+        from vsdd.state.cycles import cycle_open
+        from vsdd.state.requests import request_new
+
+        request = request_new(hub, title="a second cycle",
+                              body="change the thing\n")
+        return cycle_open(hub, kind=kind, title="the " + kind,
+                          request=request["id"])
+
+    def feature_after_close(hub):
+        from vsdd.state.cycles import cycle_close
+
+        baseline(hub)
+        cycle_close(hub, "c-1", version="1.0.0")
+        second_cycle(hub, "feature")
+
+    worlds = (
+        ("none", lambda hub: (baseline(hub), draft(hub))),
+        ("open", build),
+        ("revise", lambda hub: (build(hub),
+                                settle_decision(hub, "brief", "revise", {},
+                                                "rework", SESSION))),
+        ("rejected", lambda hub: (build(hub),
+                                  settle_decision(hub, "brief", "drop", {},
+                                                  "dropped", SESSION))),
+        ("stale-left-open", lambda hub: (build(hub), edit(hub))),
+        ("stale-after-approval",
+         lambda hub: (build(hub),
+                      settle_decision(hub, "brief", "approve", {}, "ok",
+                                      SESSION),
+                      edit(hub))),
+        ("unreadable", lambda hub: (build(hub),
+                                    record(hub).write_text("{ not json",
+                                                           encoding="utf-8"))),
+        ("unreadable-bytes", lambda hub: (build(hub),
+                                          record(hub).write_bytes(
+                                              b"\xff\xfe not utf-8"))),
+        ("approved-beside-hotfix",
+         lambda hub: (build(hub),
+                      settle_decision(hub, "brief", "approve", {}, "ok",
+                                      SESSION),
+                      second_cycle(hub, "hotfix"))),
+        ("feature-open", feature_after_close),
+        ("hotfix-alone",
+         lambda hub: (baseline(hub), draft(hub), second_cycle(hub, "hotfix"))),
+    )
+    for name, make_world in worlds:
+        hub = make(tmp_path / name, cycles=name != "hotfix-alone")
+        make_world(hub)
+        code, out, err = vsdd(hub, "repos", "split", "--json", key=SESSION,
+                              tmp=tmp_path)
+        assert code == 1, (name, out, err)
+        data = json.loads(out)
+        assert data["ok"] is False, (name, data)
+        error = data["error"]
+        code_cp, out_cp, err_cp = vsdd(hub, "checkpoint", "brief", "--json",
+                                       key=SESSION, tmp=tmp_path)
+        close = json.loads(out_cp)
+        if name == "open":
+            # the decide line: the decision named for the person to settle,
+            # while the checkpoint would open the decision again
+            assert error == _BRIEF_OPEN, (name, error)
+            assert close["ok"] is True, (name, out_cp)
+            continue
+        if name.startswith("unreadable"):
+            # the store's own words at the one home of what the checkpoint
+            # refuses: the split and the checkpoint answer the same typed
+            # refusal, the record's path named, no flow named by either —
+            # the checkpoint's old exit-2 internal error is now its ask of
+            # the same home, exit 1 (ORCH-2053)
+            assert error.startswith(
+                "repos split: no approved spec decision chose topology=split:"
+                " the decisions cannot be read: "
+            ), (name, error)
+            assert "/vsdd-factory" not in error, (name, error)
+            assert code_cp == 1, (name, out_cp, err_cp)
+            assert close["ok"] is False, (name, out_cp)
+            assert error[len("repos split: no approved spec decision chose "
+                             "topology=split: "):] \
+                == str(close["error"]), (name, error, out_cp)
+            continue
+        if name == "approved-beside-hotfix" or name == "feature-open":
+            # the one home's answer on both sides: the split's refusal is
+            # the checkpoint's own sentence, no flow named, where the
+            # flow's own close refuses the state
+            # (co-final-product-401-C2-1)
+            refusal = error[len("repos split: no approved spec decision "
+                                "chose topology=split: "):]
+            assert refusal == str(close["error"]), (name, error, out_cp)
+            assert "/vsdd-factory" not in error, (name, error)
+            assert close["ok"] is False, (name, out_cp)
+            continue
+        if name == "rejected":
+            # the checkpoint's own refusal, no flow named: never
+            # /vsdd-factory:brief, whose close refuses the same state
+            assert error == (
+                "repos split: no approved spec decision chose topology=split:"
+                " the brief was dropped; close the cycle: vsdd cycle close"
+                " --cycle c-1"
+            ), (name, error)
+            assert "/vsdd-factory" not in error, (name, error)
+            assert close["ok"] is False, (name, out_cp)
+            assert "the brief was dropped" in str(close["error"]), (name, out_cp)
+            continue
+        # none, revise, stale-left-open, stale-after-approval: the flow's
+        # remedy, named exactly where its checkpoint accepts the state
+        assert error == _BRIEF, (name, error)
+        assert close["ok"] is True and close["status"] == "needs_human", \
+            (name, out_cp)
+        # the stale decision is re-opened by the close the remedy names:
+        # the state the split's answer was read from stands no more
+        if name.startswith("stale-"):
+            opened = close["decisions"][0]["id"]
+            assert decision_status(hub, opened) == "open", (name, out_cp)
 
 
 def _survey_error(out: str) -> str:
