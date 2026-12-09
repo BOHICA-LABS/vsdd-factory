@@ -26,6 +26,7 @@ hub, as the landed tests of the two shapes do.
 
 from __future__ import annotations
 
+import inspect
 import json
 import os
 import pytest
@@ -737,15 +738,47 @@ def test_the_stand_in_takes_what_path_stat_takes(tmp_path, monkeypatch):
     string (the bare name, or a dotted one that ends in it) only as the
     argument a call of the helper follows, no keyword argument and no
     assigned attribute bears it, and every call of the helper is handed
-    ``Path.stat`` first. Not seen by the walk, each measured to fail a
-    guard on Python 3.11 by the TypeError while this file passes on
-    3.14: a name made at run time and a stand-in laid from another
-    file, which a walk of this file's source cannot see in general; and
-    three forms a walk could see and this one does not: the helper's
-    name bound anew inside a guard, ``Path`` shadowed inside a guard by
-    a narrower class so that the helper is handed that class's ``stat``
-    under the spelling ``Path.stat``, and a ``setattr`` over an
-    attribute of ``Path.stat`` such as its ``__code__``."""
+    ``Path.stat`` first. Two families bind beside those, the class of
+    the second look, one mutant a cell and every cell walked by the
+    same rules: the two names the walk relies on, the helper's and
+    ``Path``, may be bound only where the module binds them (no stored
+    or deleted name, nested def or class, argument, import alias or
+    ``except ... as`` of either name), and the real method may not be
+    narrowed in place: nothing stored on or deleted from an attribute
+    of ``.stat``, and an attribute load that ends in ``.stat`` stands
+    only as a call's own func, as the base of a further attribute
+    load, as the helper's first argument or as an argument of a call
+    named ``signature`` (``inspect.signature`` in this file) — as an
+    assigned or walrus value, a keyword's value, a container's element
+    or the argument of any other call, named or keyed, it reads as a
+    narrowing. Every site that lays the stand-in binds
+    ``inspect.signature(Path.stat)`` with ``follow_symlinks=False``
+    twice, before the laying and while it stands. Each binding reads
+    what stands at its own line and nothing laid behind it; what
+    stands above a binding it refuses on 3.14 and 3.11 alike: above
+    the first, a narrow stand-in laid through the ``pathlib`` module by
+    a name made at run time, which the helper would wrap; above the
+    second, the method's code narrowed in place, and a narrow form laid
+    over the helper's stand-in by a name or a dotted target made at run
+    time. Seen by the walk, each measured to fail a guard on Python
+    3.11 by the TypeError while this file passed on 3.14 before it: the
+    helper's name bound anew inside a guard, ``Path`` shadowed inside a
+    guard by a narrower class so that the helper is handed that class's
+    ``stat`` under the spelling ``Path.stat``, and a ``setattr`` over an
+    attribute of ``Path.stat`` such as its ``__code__``, by position or
+    by keyword, direct or through an alias. NOT HELD on 3.14, by the
+    walk or by a binding, each measured to leave this test and the
+    guard green on 3.14 and to fail the guard on 3.11 by the TypeError:
+    between a site's first binding and its laying, a narrow stand-in
+    laid by a function of another module, or the method's code narrowed
+    through a name made at run time; behind the second binding, a
+    narrow stand-in laid by a function of another module; between the
+    bindings, the method's own ``__setattr__`` called on it (the base
+    of a further attribute load stands), or the method handed to a call
+    named ``signature`` that is not ``inspect``'s. And what no walk of
+    this file's source can see: a stand-in laid and wrapped wholly
+    inside another file's own source. On 3.11 the hosted measure reads
+    these, the leg unit (ubuntu-latest, py3.11, unit-1)."""
     import ast
     import stat
     import types
@@ -757,8 +790,13 @@ def test_the_stand_in_takes_what_path_stat_takes(tmp_path, monkeypatch):
     named = tmp_path / "named" / "nothing-stands-here"
     planted = types.SimpleNamespace(st_mode=0o100644)
     itself, pointed = os.lstat(link), os.stat(plain)
+    # the two bindings every laying site makes: the signature of the
+    # method as it stands before the laying, and of the stand-in once it
+    # is laid — the docstring tells what each refuses and what neither does
+    inspect.signature(Path.stat).bind_partial(follow_symlinks=False)
     monkeypatch.setattr(Path, "stat", _stat_standing_in(
         Path.stat, "/named/nothing-stands-here", lambda: planted))
+    inspect.signature(Path.stat).bind_partial(follow_symlinks=False)
     asks = {"link, not followed": (link, {"follow_symlinks": False}),
             "link, plainly": (link, {}),
             "named, not followed": (named, {"follow_symlinks": False}),
@@ -783,26 +821,271 @@ def test_the_stand_in_takes_what_path_stat_takes(tmp_path, monkeypatch):
         return isinstance(node, ast.Call) and \
             getattr(node.func, "id", "") == helper
 
-    nodes = list(ast.walk(ast.parse(
-        Path(__file__).read_text(encoding="utf-8"))))
-    followed = {id(before) for node in nodes if isinstance(node, ast.Call)
-                for before, arg in zip(node.args, node.args[1:]) if made(arg)}
-    astray = []
-    for node in nodes:
-        if isinstance(node, ast.Constant) and isinstance(node.value, str):
-            found = id(node) not in followed and (
-                node.value == method or node.value.endswith("." + method))
-        elif isinstance(node, ast.Attribute):
-            found = node.attr == method and not isinstance(node.ctx, ast.Load)
-        elif isinstance(node, ast.keyword):
-            found = node.arg == method
-        else:
-            found = made(node) and [ast.unparse(arg) for arg
-                                    in node.args[:1]] != ["Path." + method]
-        if found:
-            astray.append(node.lineno)
+    # the dotted chain of an attribute node, innermost name last
+    def chained(node):
+        parts = []
+        while isinstance(node, ast.Attribute):
+            parts.append(node.attr)
+            node = node.value
+        return list(reversed(parts))
+
+    names = (helper, "Path")
+
+    # the walk over one tree: where the method's name stands astray, where
+    # either name is bound anew than where the module binds it, and where
+    # the real method is narrowed in place
+    def scan(tree):
+        nodes = list(ast.walk(tree))
+        followed = {id(before) for node in nodes if isinstance(node, ast.Call)
+                    for before, arg in zip(node.args, node.args[1:])
+                    if made(arg)}
+        own_def = None
+        for node in tree.body:
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) \
+                    and node.name == helper and own_def is None:
+                own_def = id(node)
+        # the module binds Path by its own bare import of it
+        own_alias = {id(one) for node in tree.body
+                     if isinstance(node, ast.ImportFrom)
+                     for one in node.names
+                     if one.name == "Path" and one.asname is None}
+        # where the real method may stand as a value: as a call's own
+        # func, as the base of a further attribute load, as the helper's
+        # first argument, or as the argument of inspect.signature. An
+        # attribute load that ends in the method's name anywhere else —
+        # an assigned or walrus value, a keyword's value, a container's
+        # element, another call's argument, named or keyed alike — reads
+        # as a narrowing of the real method in place.
+        standing = set()
+        for node in nodes:
+            if isinstance(node, ast.Call):
+                standing.add(id(node.func))
+                if made(node) and node.args:
+                    standing.add(id(node.args[0]))
+                if isinstance(node.func, ast.Attribute) \
+                        and node.func.attr == "signature":
+                    for one in node.args:
+                        standing.add(id(one))
+                    for one in node.keywords:
+                        standing.add(id(one.value))
+            elif isinstance(node, ast.Attribute):
+                standing.add(id(node.value))
+        astray, bound, narrowed = [], [], []
+        for node in nodes:
+            if isinstance(node, ast.Constant) and isinstance(node.value, str):
+                found = id(node) not in followed and (
+                    node.value == method
+                    or node.value.endswith("." + method))
+                if found:
+                    astray.append(node.lineno)
+            elif isinstance(node, ast.keyword):
+                if node.arg == method:
+                    astray.append(node.lineno)
+            elif isinstance(node, ast.Call):
+                if made(node) and [ast.unparse(arg) for arg in
+                                   node.args[:1]] != ["Path." + method]:
+                    astray.append(node.lineno)
+            elif isinstance(node, ast.Attribute):
+                if isinstance(node.ctx, ast.Load):
+                    if chained(node)[-1:] == [method] \
+                            and id(node) not in standing:
+                        narrowed.append(node.lineno)
+                elif node.attr == method:
+                    astray.append(node.lineno)
+                elif method in chained(node)[:-1]:
+                    narrowed.append(node.lineno)
+            elif isinstance(node, ast.Subscript):
+                if isinstance(node.ctx, (ast.Store, ast.Del)) and \
+                        method in chained(node.value):
+                    narrowed.append(node.lineno)
+            elif isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef,
+                                   ast.ClassDef)):
+                if node.name in names and id(node) != own_def:
+                    bound.append((node.name, node.lineno))
+            elif isinstance(node, ast.Name):
+                if node.id in names and isinstance(
+                        node.ctx, (ast.Store, ast.Del)):
+                    bound.append((node.id, node.lineno))
+            elif isinstance(node, ast.arg):
+                if node.arg in names:
+                    bound.append((node.arg, node.lineno))
+            elif isinstance(node, ast.alias):
+                if (node.asname or node.name) in names \
+                        and id(node) not in own_alias:
+                    bound.append((node.asname or node.name, node.lineno))
+            elif isinstance(node, ast.ExceptHandler):
+                if node.name in names:
+                    bound.append((node.name, node.lineno))
+            elif isinstance(node, (ast.MatchAs, ast.MatchStar)):
+                if node.name in names:
+                    bound.append((node.name, node.lineno))
+            elif isinstance(node, ast.MatchMapping):
+                if node.rest in names:
+                    bound.append((node.rest, node.lineno))
+        return astray, bound, narrowed
+
+    astray, bound, narrowed = scan(ast.parse(
+        Path(__file__).read_text(encoding="utf-8")))
     assert astray == [], \
         f"Path.stat laid over by other than {helper}(Path.stat, ...): {astray}"
+    assert bound == [], \
+        f"a name of the walk bound anew in this file: {bound}"
+    assert narrowed == [], \
+        f"the real Path.stat narrowed in place: {narrowed}"
+
+    # the class, one mutant a cell: the ways either name can be bound anew
+    # in this file and the ways the real method can be narrowed in place
+    # that the walk reads (the docstring names the ways it does not), each
+    # cell walked by the same rules this walk lays on the file. The
+    # cells that carry a stand-in of self alone put the TypeError back under
+    # 3.11 with the unbroken file green on the worker's Python; the table of
+    # breaks holds a row of its own for the four the second look found (H1,
+    # H2, P1, X1), for the run-time forms the guards' own signature holds
+    # (R1, R2 and the dotted target made at run time), and for the keyword,
+    # alias and wrap-around-the-helper forms the second cure added (E1, E2
+    # and E3, which is the O1 kind). A cell that cannot put the TypeError
+    # back is named as left out; a harmless form the walk flags is named
+    # and not loosened.
+    cells = (
+        ("bound anew, guard 3, a nested def (H1)",
+         "def guard():\n    def _stat_standing_in(real, suffix, answer):\n"
+         "        return real\n", "bound"),
+        ("bound anew, guard 3, a plain assignment (H2)",
+         "def guard():\n    _stat_standing_in = maker\n", "bound"),
+        ("bound anew, guard 3, an annotated assignment",
+         "def guard():\n    _stat_standing_in: object = maker\n", "bound"),
+        ("bound anew, guard 3, a walrus",
+         "def guard():\n    made = (_stat_standing_in := maker)\n", "bound"),
+        ("bound anew, guard 3, a tuple target",
+         "def guard():\n    narrow, _stat_standing_in = maker, maker\n",
+         "bound"),
+        ("bound anew, guard 3, a star target (the list is no callable)",
+         "def guard():\n    first, *_stat_standing_in = (maker,)\n", "bound"),
+        ("bound anew, guard 3, a for target",
+         "def guard():\n    for _stat_standing_in in (maker,):\n        pass\n",
+         "bound"),
+        ("bound anew, guard 3, a with-as (left out of the rows: the "
+         "context's value is no stand-in)",
+         "def guard():\n    with opener() as _stat_standing_in:\n        pass\n",
+         "bound"),
+        ("bound anew, guard 3, a comprehension's target",
+         "wound = [one for _stat_standing_in in (maker,)]\n", "bound"),
+        ("bound anew, guard 3, a del (left out of the rows: a del lays no "
+         "stand-in)",
+         "def guard():\n    del _stat_standing_in\n", "bound"),
+        ("bound anew, guard 3, a def's argument",
+         "def guard(_stat_standing_in=None):\n    return _stat_standing_in\n",
+         "bound"),
+        ("bound anew, guard 3, a lambda's argument",
+         "keep = lambda _stat_standing_in=None: None\n", "bound"),
+        ("bound anew, guard 3, a keyword-only starred argument",
+         "def guard(*args, _stat_standing_in=None, **kwargs):\n    return args\n",
+         "bound"),
+        ("bound anew, guard 3, a starred argument",
+         "def guard(*_stat_standing_in):\n    return _stat_standing_in\n",
+         "bound"),
+        ("bound anew, guard 3, an import alias (left out of the rows: the "
+         "module is no stand-in)",
+         "import functools as _stat_standing_in\n", "bound"),
+        ("bound anew, guard 3, a from-import's alias",
+         "from types import SimpleNamespace as Path\n", "bound"),
+        ("bound anew, guard 3, a nested bare from-import",
+         "def elsewhere():\n    from pathlib import Path\n    return Path\n",
+         "bound"),
+        ("bound anew, guard 3, an except-as (left out of the rows: the "
+         "bound exception is no stand-in)",
+         "try:\n    pass\nexcept OSError as _stat_standing_in:\n    pass\n",
+         "bound"),
+        ("bound anew, guard 3, a match's capture (left out of the rows: the "
+         "capture binds no stand-in)",
+         "match one:\n    case _stat_standing_in:\n        pass\n", "bound"),
+        ("bound anew, a global with a later store",
+         "def widen():\n    global _stat_standing_in\n"
+         "    _stat_standing_in = maker\n", "bound"),
+        ("bound anew, a nonlocal with a later store",
+         "def outer():\n    _stat_standing_in = maker\n"
+         "    def inner():\n        nonlocal _stat_standing_in\n"
+         "        _stat_standing_in = maker\n    inner()\n", "bound"),
+        ("bound anew at module level a second time",
+         "def _stat_standing_in(real, suffix, answer):\n    return real\n\n"
+         "def _stat_standing_in(real, suffix, answer):\n    return real\n",
+         "bound"),
+        ("bound anew, guard 3, Path shadowed by a narrower class (P1)",
+         "import pathlib\nwide = pathlib.Path.stat\n\n"
+         "class Path(type(pathlib.Path())):\n    def stat(self):\n"
+         "        return wide(self)\n", "bound"),
+        ("narrowed in place, guard 3, a setattr over the code (X1)",
+         "monkeypatch.setattr(Path.stat, \"__code__\", made.__code__)\n",
+         "narrowed"),
+        ("narrowed in place, guard 3, a keyword setattr over the code (E1)",
+         "monkeypatch.setattr(target=Path.stat, name=\"__code__\", "
+         "value=made.__code__)\n", "narrowed"),
+        ("narrowed in place, guard 3, the method aliased and narrowed (E2)",
+         "def guard():\n    real = Path.stat\n"
+         "    monkeypatch.setattr(real, \"__code__\", made.__code__)\n",
+         "narrowed"),
+        ("narrowed in place, the code assigned",
+         "Path.stat.__code__ = made.__code__\n", "narrowed"),
+        ("narrowed in place, the defaults assigned",
+         "Path.stat.__defaults__ = ()\n", "narrowed"),
+        ("narrowed in place, the keyword defaults assigned",
+         "Path.stat.__kwdefaults__ = {}\n", "narrowed"),
+        ("narrowed in place, the wrapper assigned",
+         "Path.stat.__wrapped__ = made\n", "narrowed"),
+        ("narrowed in place, the dict assigned",
+         "Path.stat.__dict__[\"laid\"] = made\n", "narrowed"),
+        ("narrowed in place, guard 3, a delattr",
+         "delattr(Path.stat, \"__code__\")\n", "narrowed"),
+        ("narrowed in place, the builtin setattr",
+         "setattr(Path.stat, \"__code__\", made.__code__)\n", "narrowed"),
+        ("narrowed in place, mock.patch.object over the method",
+         "import unittest.mock\n"
+         "unittest.mock.patch.object(Path.stat, \"__code__\", "
+         "made.__code__)\n", "narrowed"),
+        ("narrowed in place, object.__setattr__",
+         "object.__setattr__(Path.stat, \"__code__\", made.__code__)\n",
+         "narrowed"),
+        ("narrowed in place, handed to functools.wraps",
+         "import functools\nfunctools.wraps(Path.stat)\n", "narrowed"),
+        ("narrowed in place, handed to update_wrapper",
+         "import functools\nfunctools.update_wrapper(laid, Path.stat)\n",
+         "narrowed"),
+        ("harmless and green, the signature the guards bind",
+         "seen = inspect.signature(Path.stat).bind_partial(\n"
+         "    follow_symlinks=False)\n", "green"),
+        ("harmless and green (B1), the stand-in taking the keyword by name",
+         "def fake_stat(self, follow_symlinks=True):\n"
+         "    return real_stat(self, follow_symlinks=follow_symlinks)\n",
+         "green"),
+        ("harmless and green (K5), the dotted string before the helper",
+         "monkeypatch.setattr(\"pathlib.Path.stat\", _stat_standing_in(\n"
+         "    Path.stat, one, two))\n", "green"),
+        ("harmless and flagged by design (K1), a keyword-only argument",
+         "made = _stat_standing_in(Path.stat, one, two, stat=three)\n",
+         "astray"),
+        ("harmless and flagged by design (K2), the helper's value to "
+         "setattr as a keyword",
+         "monkeypatch.setattr(Path, \"stat\", value=_stat_standing_in("
+         "Path.stat, one, two))\n", "astray"),
+        ("harmless and flagged by design (K3), a message that ends in the "
+         "method's name",
+         "said = \"a message that ends in .stat\"\n", "astray"),
+        ("harmless and flagged by design (K4), a wide os.stat through the "
+         "helper",
+         "made = _stat_standing_in(os.stat, one, two)\n", "astray"),
+        ("bound anew, an augmented assignment (left out of the rows: a "
+         "callable does not add)",
+         "def guard():\n    _stat_standing_in += one\n", "bound"),
+        ("left out, the module's own import again (the same object binds)",
+         "from pathlib import Path\n", "green"),
+    )
+    for said, source, look in cells:
+        touched = scan(ast.parse(source))
+        if look == "green":
+            assert not any(touched), (said, touched)
+        else:
+            assert dict(zip(("astray", "bound", "narrowed"),
+                            touched))[look], (said, touched)
 
 
 def test_a_chain_ending_in_a_packed_line_with_no_id_is_unmeasured(tmp_path):
@@ -852,9 +1135,12 @@ def test_a_regular_ref_file_makes_the_ref_stand(tmp_path, monkeypatch):
     root = project(tmp_path)
     branch = SH.site(root).branch
     _drop_branch(root, branch)
+    # the two bindings, as at every laying site (see the walk test)
+    inspect.signature(Path.stat).bind_partial(follow_symlinks=False)
     monkeypatch.setattr(Path, "stat", _stat_standing_in(
         Path.stat, f"refs/heads/{branch}",
         lambda: types.SimpleNamespace(st_mode=0o100644)))
+    inspect.signature(Path.stat).bind_partial(follow_symlinks=False)
     outcome = PC.choice(root)
     _is_the_unmeasured_head(outcome, "a regular ref file")
     assert "reads no commit id" in outcome.metrics["unmeasured"][0], \
@@ -880,8 +1166,11 @@ def test_an_erroring_stat_does_not_read_the_ref_absent(tmp_path,
     def barred():
         raise PermissionError(13, "stat barred")
 
+    # the two bindings, as at every laying site (see the walk test)
+    inspect.signature(Path.stat).bind_partial(follow_symlinks=False)
     monkeypatch.setattr(Path, "stat", _stat_standing_in(
         Path.stat, f"refs/heads/{branch}", barred))
+    inspect.signature(Path.stat).bind_partial(follow_symlinks=False)
     outcome = PC.choice(root)
     _is_the_unmeasured_head(outcome, "an erroring stat")
     assert "reads no commit id" in outcome.metrics["unmeasured"][0], \
@@ -1079,9 +1368,12 @@ def test_a_short_target_whose_path_stands_is_unmeasured(tmp_path,
     _git(root, "checkout", "-q", "--detach")
     _git(root, "symbolic-ref", f"refs/heads/{branch}", "cfp122-short")
     assert not (Path(root) / ".git" / "cfp122-short").exists()
+    # the two bindings, as at every laying site (see the walk test)
+    inspect.signature(Path.stat).bind_partial(follow_symlinks=False)
     monkeypatch.setattr(Path, "stat", _stat_standing_in(
         Path.stat, "/.git/cfp122-short",
         lambda: types.SimpleNamespace(st_mode=0o100644)))
+    inspect.signature(Path.stat).bind_partial(follow_symlinks=False)
     outcome = PC.choice(root)
     _is_the_unmeasured_head(outcome, "a short target whose path stands")
     assert "cfp122-short" in outcome.metrics["unmeasured"][0], outcome.metrics

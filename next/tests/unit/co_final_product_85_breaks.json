@@ -221,7 +221,7 @@
   "tests": [
    "tests/unit/test_co_final_product_85_round.py::test_the_stand_in_takes_what_path_stat_takes"
   ],
-  "why": "ORCH-1608: the stand-in laid over Path.stat takes what the method takes; narrowed to self alone it refuses the follow_symlinks keyword that pathlib's own lstat and is_symlink hand Path.stat on Python 3.11 to 3.13, and the three guards of the standing question end in a TypeError before any assertion there. The named test asks the stand-in with the keyword on every Python, so the row turns it red on the worker's Python too, by its first assertion."
+  "why": "ORCH-1608: the stand-in laid over Path.stat takes what the method takes; narrowed to self alone it refuses the follow_symlinks keyword that pathlib's own lstat and is_symlink hand Path.stat on Python 3.11 to 3.13, and the three guards of the standing question end in a TypeError before any assertion there. The named test asks the stand-in with the keyword on every Python, so the row turns it red on the worker's Python too: by its first assertion as the unit landed, and since co-final-product-347 one statement earlier, at the test's own second binding of the stand-in's signature, which refuses the narrow form before the asks are made; the first assertion stands and reads the row red where that binding is taken out."
  },
 {
   "id": "orch-1608-the-stand-in-drops-the-callers-arguments",
@@ -266,11 +266,111 @@
  {
   "id": "orch-1608-a-guard-lays-its-own-by-a-keyword",
   "file": "next/tests/unit/test_co_final_product_85_round.py",
-  "old": "    monkeypatch.setattr(Path, \"stat\", _stat_standing_in(\n        Path.stat, \"/.git/cfp122-short\",\n        lambda: types.SimpleNamespace(st_mode=0o100644)))\n    outcome = PC.choice(root)\n    _is_the_unmeasured_head(outcome, \"a short target whose path stands\")\n",
-  "new": "    real_stat = Path.stat\n\n    def fake_stat(self):\n        if str(self).endswith(\"/.git/cfp122-short\"):\n            return types.SimpleNamespace(st_mode=0o100644)\n        return real_stat(self)\n\n    from unittest import mock\n    with mock.patch.multiple(Path, stat=fake_stat):\n        outcome = PC.choice(root)\n    _is_the_unmeasured_head(outcome, \"a short target whose path stands\")\n",
+  "old": "    monkeypatch.setattr(Path, \"stat\", _stat_standing_in(\n        Path.stat, \"/.git/cfp122-short\",\n        lambda: types.SimpleNamespace(st_mode=0o100644)))\n    inspect.signature(Path.stat).bind_partial(follow_symlinks=False)\n    outcome = PC.choice(root)\n    _is_the_unmeasured_head(outcome, \"a short target whose path stands\")\n",
+  "new": "    real_stat = Path.stat\n\n    def fake_stat(self):\n        if str(self).endswith(\"/.git/cfp122-short\"):\n            return types.SimpleNamespace(st_mode=0o100644)\n        return real_stat(self)\n\n    from unittest import mock\n    with mock.patch.multiple(Path, stat=fake_stat):\n        inspect.signature(Path.stat).bind_partial(follow_symlinks=False)\n        outcome = PC.choice(root)\n    _is_the_unmeasured_head(outcome, \"a short target whose path stands\")\n",
   "tests": [
    "tests/unit/test_co_final_product_85_round.py::test_the_stand_in_takes_what_path_stat_takes"
   ],
-  "why": "ORCH-1608: no keyword argument bears the method's name in the file. With a guard laying a stand-in of its own that takes self alone through mock.patch.multiple(Path, stat=...), that guard fails on Python 3.11 by the TypeError and passes on the worker's Python; the named test's walk finds the keyword: red on the worker's Python too."
+  "why": "ORCH-1608: no keyword argument bears the method's name in the file. With a guard laying a stand-in of its own that takes self alone through mock.patch.multiple(Path, stat=...), that guard fails on Python 3.11 by the TypeError and passes on the worker's Python (so it stood before co-final-product-347; since that round the row spans the guard's second binding, kept inside the patch, and with the row laid the guard is red on the worker's Python too, at that binding); the named test's walk finds the keyword: red on the worker's Python too."
+ },
+ {
+  "id": "orch-1738-the-helpers-name-bound-anew-by-a-nested-def",
+  "file": "next/tests/unit/test_co_final_product_85_round.py",
+  "old": "    monkeypatch.setattr(Path, \"stat\", _stat_standing_in(\n        Path.stat, \"/.git/cfp122-short\",\n        lambda: types.SimpleNamespace(st_mode=0o100644)))\n    inspect.signature(Path.stat).bind_partial(follow_symlinks=False)\n",
+  "new": "    def _stat_standing_in(real_stat, suffix, answer):\n        def fake_stat(self):\n            if str(self).endswith(suffix):\n                return answer()\n            return real_stat(self)\n\n        return fake_stat\n\n    monkeypatch.setattr(Path, \"stat\", _stat_standing_in(\n        Path.stat, \"/.git/cfp122-short\",\n        lambda: types.SimpleNamespace(st_mode=0o100644)))\n    inspect.signature(Path.stat).bind_partial(follow_symlinks=False)\n",
+  "tests": [
+   "tests/unit/test_co_final_product_85_round.py::test_the_stand_in_takes_what_path_stat_takes"
+  ],
+  "why": "ORCH-1738, the second look's H1: the helper's name bound anew inside guard 3, by a nested def whose stand-in takes self alone, hid from the walk, so that guard failed on Python 3.11 by the TypeError (pathlib's own lstat hands follow_symlinks) while the file passed on the worker's Python. Since the cure the walk reads the name bound anew: the named test is red on the worker's Python too, at the walk's own assertion; the guard itself, with the row laid on the cured file, is red on 3.14 and 3.11 alike at its own second binding, whose signature refuses the keyword."
+ },
+ {
+  "id": "orch-1738-the-helpers-name-bound-anew-by-an-assignment",
+  "file": "next/tests/unit/test_co_final_product_85_round.py",
+  "old": "    monkeypatch.setattr(Path, \"stat\", _stat_standing_in(\n        Path.stat, \"/.git/cfp122-short\",\n        lambda: types.SimpleNamespace(st_mode=0o100644)))\n    inspect.signature(Path.stat).bind_partial(follow_symlinks=False)\n",
+  "new": "    def narrow(real_stat, suffix, answer):\n        def fake_stat(self):\n            if str(self).endswith(suffix):\n                return answer()\n            return real_stat(self)\n\n        return fake_stat\n\n    _stat_standing_in = narrow\n\n    monkeypatch.setattr(Path, \"stat\", _stat_standing_in(\n        Path.stat, \"/.git/cfp122-short\",\n        lambda: types.SimpleNamespace(st_mode=0o100644)))\n    inspect.signature(Path.stat).bind_partial(follow_symlinks=False)\n",
+  "tests": [
+   "tests/unit/test_co_final_product_85_round.py::test_the_stand_in_takes_what_path_stat_takes"
+  ],
+  "why": "ORCH-1738, the second look's H2: the helper's name bound anew inside guard 3, by an assignment to a maker whose stand-in takes self alone, hid from the walk, so that guard failed on Python 3.11 by the TypeError (pathlib's own lstat hands follow_symlinks) while the file passed on the worker's Python. Since the cure the walk reads the name bound anew: the named test is red on the worker's Python too, at the walk's own assertion; the guard itself, with the row laid on the cured file, is red on 3.14 and 3.11 alike at its own second binding, whose signature refuses the keyword."
+ },
+ {
+  "id": "orch-1738-path-shadowed-by-a-narrower-class",
+  "file": "next/tests/unit/test_co_final_product_85_round.py",
+  "old": "    assert not (Path(root) / \".git\" / \"cfp122-short\").exists()\n    # the two bindings, as at every laying site (see the walk test)\n    inspect.signature(Path.stat).bind_partial(follow_symlinks=False)\n    monkeypatch.setattr(Path, \"stat\", _stat_standing_in(\n        Path.stat, \"/.git/cfp122-short\",\n        lambda: types.SimpleNamespace(st_mode=0o100644)))\n    inspect.signature(Path.stat).bind_partial(follow_symlinks=False)\n",
+  "new": "    import pathlib\n    wide = pathlib.Path.stat\n\n    class Path(type(pathlib.Path())):\n        def stat(self):\n            return wide(self)\n\n    # the two bindings, as at every laying site (see the walk test);\n    # Path is shadowed here, so both are spelled over pathlib.Path\n    inspect.signature(pathlib.Path.stat).bind_partial(follow_symlinks=False)\n    assert not (Path(root) / \".git\" / \"cfp122-short\").exists()\n    monkeypatch.setattr(pathlib.Path, \"stat\", _stat_standing_in(\n        Path.stat, \"/.git/cfp122-short\",\n        lambda: types.SimpleNamespace(st_mode=0o100644)))\n    inspect.signature(pathlib.Path.stat).bind_partial(follow_symlinks=False)\n",
+  "tests": [
+   "tests/unit/test_co_final_product_85_round.py::test_the_stand_in_takes_what_path_stat_takes"
+  ],
+  "why": "ORCH-1738, the second look's P1: Path shadowed inside guard 3 by a narrower class whose stat takes self alone, handed to the helper under the counted spelling Path.stat, hid from the walk (the helper's call still reads Path.stat), so that guard failed on Python 3.11 by the TypeError while the file passed on the worker's Python. Since the cure the walk reads the class bound anew: the named test is red on the worker's Python too, at the walk's own assertion, and on 3.11 the guard fails by the TypeError as before. Re-anchored in the round's second pass: the class is laid before every read of the local name, so the guard does not end in an UnboundLocalError, and both bindings are spelled over pathlib.Path — the first reads pathlib's own method, not the shadowed class's stat the helper is handed, and the second the helper's stand-in, so neither refuses and the guard stays green on the worker's Python; the id and tests stand."
+ },
+ {
+  "id": "orch-1738-a-setattr-over-an-attribute-of-path-stat",
+  "file": "next/tests/unit/test_co_final_product_85_round.py",
+  "old": "    monkeypatch.setattr(Path, \"stat\", _stat_standing_in(\n        Path.stat, \"/.git/cfp122-short\",\n        lambda: types.SimpleNamespace(st_mode=0o100644)))\n    inspect.signature(Path.stat).bind_partial(follow_symlinks=False)\n",
+  "new": "    def fake_stat(self):\n        if str(self).endswith(\"/.git/cfp122-short\"):\n            return __import__(\"types\").SimpleNamespace(st_mode=0o100644)\n        return os.stat(self)\n\n    monkeypatch.setattr(Path.stat, \"__code__\", fake_stat.__code__)\n    inspect.signature(Path.stat).bind_partial(follow_symlinks=False)\n",
+  "tests": [
+   "tests/unit/test_co_final_product_85_round.py::test_the_stand_in_takes_what_path_stat_takes"
+  ],
+  "why": "ORCH-1738, the second look's X1: the real method narrowed in place by a setattr over its __code__ with the code of a function of self alone hid from the walk (Path.stat stood there only as a load), so that guard failed on Python 3.11 by the TypeError while the file passed on the worker's Python. Since the cure the walk reads the real method handed to a call that is no helper: the named test is red on the worker's Python too, at the walk's own assertion; the guard itself, with the row laid on the cured file, is red on 3.14 and 3.11 alike at the binding that stands behind the narrowing, whose signature refuses the keyword."
+ },
+ {
+  "id": "orch-1738-a-name-made-by-string-addition",
+  "file": "next/tests/unit/test_co_final_product_85_round.py",
+  "old": "    monkeypatch.setattr(Path, \"stat\", _stat_standing_in(\n        Path.stat, \"/.git/cfp122-short\",\n        lambda: types.SimpleNamespace(st_mode=0o100644)))\n    inspect.signature(Path.stat).bind_partial(follow_symlinks=False)\n",
+  "new": "    monkeypatch.setattr(Path, \"stat\", _stat_standing_in(\n        Path.stat, \"/.git/cfp122-short\",\n        lambda: types.SimpleNamespace(st_mode=0o100644)))\n    def narrow(self):\n        if str(self).endswith(\"/.git/cfp122-short\"):\n            return types.SimpleNamespace(st_mode=0o100644)\n        return os.stat(self)\n\n    monkeypatch.setattr(Path, \"st\" + \"at\", narrow)\n    inspect.signature(Path.stat).bind_partial(follow_symlinks=False)\n",
+  "tests": [
+   "tests/unit/test_co_final_product_85_round.py::test_a_short_target_whose_path_stands_is_unmeasured"
+  ],
+  "why": "ORCH-1738, the second look's R1, a kind no walk of the file's source can see in general: the narrow stand-in laid by a name made at run time (\"st\" + \"at\") left no string for the walk to read, so guard 3 failed on Python 3.11 by the TypeError while the file passed on the worker's Python. The guards' own signature holds it: bound with follow_symlinks=False while a stand-in is laid, it refuses the narrow form on 3.14 and 3.11 alike, so the named guard's test is red on the worker's Python too, at the check. Held as the row lays it, above the guard's second binding."
+ },
+ {
+  "id": "orch-1738-a-name-read-off-the-method",
+  "file": "next/tests/unit/test_co_final_product_85_round.py",
+  "old": "    monkeypatch.setattr(Path, \"stat\", _stat_standing_in(\n        Path.stat, \"/.git/cfp122-short\",\n        lambda: types.SimpleNamespace(st_mode=0o100644)))\n    inspect.signature(Path.stat).bind_partial(follow_symlinks=False)\n",
+  "new": "    monkeypatch.setattr(Path, \"stat\", _stat_standing_in(\n        Path.stat, \"/.git/cfp122-short\",\n        lambda: types.SimpleNamespace(st_mode=0o100644)))\n    def narrow(self):\n        if str(self).endswith(\"/.git/cfp122-short\"):\n            return types.SimpleNamespace(st_mode=0o100644)\n        return os.stat(self)\n\n    monkeypatch.setattr(Path, os.stat.__name__, narrow)\n    inspect.signature(Path.stat).bind_partial(follow_symlinks=False)\n",
+  "tests": [
+   "tests/unit/test_co_final_product_85_round.py::test_a_short_target_whose_path_stands_is_unmeasured"
+  ],
+  "why": "ORCH-1738, the second look's R2, a kind no walk of the file's source can see in general: the narrow stand-in laid by a name read off the real method at run time (os.stat.__name__) left no string for the walk to read, so guard 3 failed on Python 3.11 by the TypeError while the file passed on the worker's Python. The guards' own signature holds it: bound with follow_symlinks=False while a stand-in is laid, it refuses the narrow form on 3.14 and 3.11 alike, so the named guard's test is red on the worker's Python too, at the check. Held as the row lays it, above the guard's second binding."
+ },
+ {
+  "id": "orch-1738-a-dotted-target-made-at-run-time",
+  "file": "next/tests/unit/test_co_final_product_85_round.py",
+  "old": "    monkeypatch.setattr(Path, \"stat\", _stat_standing_in(\n        Path.stat, \"/.git/cfp122-short\",\n        lambda: types.SimpleNamespace(st_mode=0o100644)))\n    inspect.signature(Path.stat).bind_partial(follow_symlinks=False)\n",
+  "new": "    monkeypatch.setattr(Path, \"stat\", _stat_standing_in(\n        Path.stat, \"/.git/cfp122-short\",\n        lambda: types.SimpleNamespace(st_mode=0o100644)))\n    def narrow(self):\n        if str(self).endswith(\"/.git/cfp122-short\"):\n            return types.SimpleNamespace(st_mode=0o100644)\n        return os.stat(self)\n\n    monkeypatch.setattr(\"pathlib.Path.\" + os.stat.__name__, narrow)\n    inspect.signature(Path.stat).bind_partial(follow_symlinks=False)\n",
+  "tests": [
+   "tests/unit/test_co_final_product_85_round.py::test_a_short_target_whose_path_stands_is_unmeasured"
+  ],
+  "why": "ORCH-1738, the second look's run-time kinds in a dotted form: the narrow stand-in laid through a target built at run time (the string \"pathlib.Path.\" joined with the method's name read off os.stat) left no readable trace in the guard's own laying, so guard 3 failed on Python 3.11 by the TypeError while the file passed on the worker's Python. The guards' own signature holds it: bound with follow_symlinks=False while a stand-in is laid, it refuses the narrow form on 3.14 and 3.11 alike, so the named guard's test is red on the worker's Python too, at the check. Held as the row lays it, above the guard's second binding. Renamed in the round's second pass, a stand-in laid from another file it is not — the laying stands in this file's own guard, and the row's proper O1 kind is the wrap-around-the-helper row orch-1738-a-narrow-stand-in-wrapped-by-the-helper: the id and why say what the row does now."
+ },
+ {
+  "id": "orch-1738-the-method-narrowed-through-a-keyword-setattr",
+  "file": "next/tests/unit/test_co_final_product_85_round.py",
+  "old": "    monkeypatch.setattr(Path, \"stat\", _stat_standing_in(\n        Path.stat, \"/.git/cfp122-short\",\n        lambda: types.SimpleNamespace(st_mode=0o100644)))\n    inspect.signature(Path.stat).bind_partial(follow_symlinks=False)\n",
+  "new": "    def narrow(self):\n        return os.stat(self)\n\n    monkeypatch.setattr(target=Path.stat, name=\"__code__\",\n                        value=narrow.__code__)\n    monkeypatch.setattr(Path, \"stat\", _stat_standing_in(\n        Path.stat, \"/.git/cfp122-short\",\n        lambda: types.SimpleNamespace(st_mode=0o100644)))\n    inspect.signature(Path.stat).bind_partial(follow_symlinks=False)\n",
+  "tests": [
+   "tests/unit/test_co_final_product_85_round.py::test_the_stand_in_takes_what_path_stat_takes"
+  ],
+  "why": "ORCH-1738, the confirmer's E1: the real method narrowed in place by a setattr spelled in the keyword form (target=Path.stat, name=..., value=...), whose call rule the round's first cure read from the positional arguments alone, hid from the walk, so that guard failed on Python 3.11 by the TypeError while the file passed on the worker's Python. Since the second cure the walk reads the values of the keywords beside the arguments: the named test is red on the worker's Python too, at the walk's own assertion, and on 3.11 the guard fails by the TypeError as before."
+ },
+ {
+  "id": "orch-1738-the-method-narrowed-through-an-alias",
+  "file": "next/tests/unit/test_co_final_product_85_round.py",
+  "old": "    monkeypatch.setattr(Path, \"stat\", _stat_standing_in(\n        Path.stat, \"/.git/cfp122-short\",\n        lambda: types.SimpleNamespace(st_mode=0o100644)))\n    inspect.signature(Path.stat).bind_partial(follow_symlinks=False)\n",
+  "new": "    def narrow(self):\n        return os.stat(self)\n\n    real = Path.stat\n    monkeypatch.setattr(real, \"__code__\", narrow.__code__)\n    monkeypatch.setattr(Path, \"stat\", _stat_standing_in(\n        Path.stat, \"/.git/cfp122-short\",\n        lambda: types.SimpleNamespace(st_mode=0o100644)))\n    inspect.signature(Path.stat).bind_partial(follow_symlinks=False)\n",
+  "tests": [
+   "tests/unit/test_co_final_product_85_round.py::test_the_stand_in_takes_what_path_stat_takes"
+  ],
+  "why": "ORCH-1738, the confirmer's E2: the real method aliased to a name inside the guard (real = Path.stat) and narrowed through the alias escaped the first cure's call rule, which read only an attribute load standing as an argument, so that guard failed on Python 3.11 by the TypeError while the file passed on the worker's Python. Since the second cure the walk reads the real method as an assigned value among the positions it may not stand in: the named test is red on the worker's Python too, at the walk's own assertion, and on 3.11 the guard fails by the TypeError as before."
+ },
+ {
+  "id": "orch-1738-a-narrow-stand-in-wrapped-by-the-helper",
+  "file": "next/tests/unit/test_co_final_product_85_round.py",
+  "old": "    inspect.signature(Path.stat).bind_partial(follow_symlinks=False)\n    monkeypatch.setattr(Path, \"stat\", _stat_standing_in(\n        Path.stat, \"/.git/cfp122-short\",\n        lambda: types.SimpleNamespace(st_mode=0o100644)))\n",
+  "new": "    import pathlib\n\n    def narrow(self):\n        if str(self).endswith(\"/.git/cfp122-short\"):\n            return types.SimpleNamespace(st_mode=0o100644)\n        return os.stat(self)\n\n    monkeypatch.setattr(pathlib.Path, os.stat.__name__, narrow)\n    inspect.signature(Path.stat).bind_partial(follow_symlinks=False)\n    monkeypatch.setattr(Path, \"stat\", _stat_standing_in(\n        Path.stat, \"/.git/cfp122-short\",\n        lambda: types.SimpleNamespace(st_mode=0o100644)))\n",
+  "tests": [
+   "tests/unit/test_co_final_product_85_round.py::test_a_short_target_whose_path_stands_is_unmeasured"
+  ],
+  "why": "ORCH-1738, the confirmer's E3, the second look's O1 kind met at the helper's own laying: a narrow stand-in laid just before the guard lays the helper's, spelled with no readable trace (the method's name read off os.stat, the target named by the pathlib module), so no walk of this file's source sees it, and the helper then wraps the narrow method. The site's first binding holds it: before the laying the guard binds the signature of what the helper is about to wrap with follow_symlinks=False, and that refuses the narrow form on 3.14 and 3.11 alike, so the named guard's test is red on the worker's Python too, at the check. Held as the row lays it, above the first binding: the same stand-in laid between the first binding and the helper's laying is held by neither binding (the docstring's list). Added in the round's second pass, when every laying site came to bind twice."
  }
 ]

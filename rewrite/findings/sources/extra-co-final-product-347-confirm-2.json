@@ -1,0 +1,12 @@
+[
+ {
+  "id": "co-final-product-347-C2-1",
+  "origin": "co-final-product-347, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/test_co_final_product_85_round.py",
+  "problem": "Caused by the fix of co-final-product-347-C1-1 (2). The table renamed the row orch-1738-a-stand-in-laid-from-another-file to orch-1738-a-dotted-target-made-at-run-time. Its why now says the row is not a stand-in laid from another file, and that the O1 kind is the row orch-1738-a-narrow-stand-in-wrapped-by-the-helper. The comment over the cells (lines 930-937) still says the table holds rows 'for the three run-time forms the guards' own signature holds (R1, R2, O1)'. So it names the dotted-target row O1 again, and the record of the forms still says other than the rows do. Tests alone; every row holds.",
+  "proposed_resolution": "In the comment above cells in test_the_stand_in_takes_what_path_stat_takes, write the three run-time rows as R1, R2 and the dotted target made at run time. Name the wrap-around-the-helper row (E3) as the O1 kind, as the two rows' whys say. This is a comment only: no code line moves, which ast.dump of the file before and after shows. The breaks tool over next/tests/unit/co_final_product_85_breaks.json still holds every row.",
+  "packages": ["H2", "tests"],
+  "on_slice_path": false
+ }
+]

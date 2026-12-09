@@ -1,0 +1,22 @@
+[
+ {
+  "id": "co-final-product-347-C1-1",
+  "origin": "co-final-product-347, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/co_final_product_85_breaks.json and next/tests/unit/test_co_final_product_85_round.py",
+  "problem": "Caused by the fix: the round's record of its forms says other than they do (tests alone; every row still holds). (1) Row orch-1738-path-shadowed-by-a-narrower-class puts the check line above class Path, so in guard 3 Path is a local read before it is bound. Laid on the cured file, guard 3 fails by 'UnboundLocalError: cannot access local variable Path' at line 1294 on 3.14.10 and 3.11.17 alike (measured), not 'on 3.11 the guard fails by the TypeError as before' as the row's why says. Against the cured file the row is not P1. (2) Row orch-1738-a-stand-in-laid-from-another-file lays its stand-in in this file, by monkeypatch.setattr(\"pathlib.Path.\" + os.stat.__name__, narrow): that is a third name made at run time, not a stand-in laid from another file. (3) The cell labelled '(K2), the helper's value to setattr' (line 989) is a positional setattr, said 'harmless and green'. The reviewer's K2 is the value= keyword form, and the cured walk flags it: monkeypatch.setattr(Path, \"stat\", value=_stat_standing_in(Path.stat, ...)) in guard 3 fails at the astray assertion on 3.14 and 3.11 (measured). The rider asks the round to name K2 as a harmless form that the walk flags. (4) The rider names these ways with no cell of their own: the builtin setattr, mock.patch.object with .stat as the object, nonlocal with a later store, and a starred argument (*name; the cell 'a keyword-only starred argument', line 933, is keyword-only). Cells that cannot put the TypeError back (del, except-as, import-as, with-as, the match capture) are not named as left out with why.",
+  "proposed_resolution": "(1) Row P1's new text keeps the check after the laying, spelled over pathlib.Path: inspect.signature(pathlib.Path.stat).bind_partial(follow_symlinks=False). Then guard 3 is green on 3.14 and fails on 3.11 by the TypeError, while the walk still fails. Measured with the confirmer's own form (Path made by type(), the check spelled over pathlib.Path): guard 3 green on 3.14; on 3.11 '<lambda>() got an unexpected keyword argument follow_symlinks'; the walk red on both. Else its why says what it does. (2) Rename row O1 and its why as a dotted target built at run time, or make it a true O1: a function of another file that lays the stand-in over the helper's, held at the check (measured red). (3) The K2 cell takes the value= form with the look 'astray'. (4) A cell for each named way, and a comment on each cell that cannot put the TypeError back saying why. The file can be played under 3.11 and 3.15 by putting the venv's pure-Python site-packages on PYTHONPATH for uv's interpreter, through the queue.",
+  "packages": ["H2", "tests"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-347-C1-2",
+  "origin": "co-final-product-347, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/test_co_final_product_85_round.py",
+  "problem": "Caused by the fix: the landed assertion `assert astray == []` no longer reads a stored or deleted attribute named stat. On the base, `found = node.attr == method and not isinstance(node.ctx, ast.Load)` fed astray. The cure moves that node to the new narrowed list (lines 850-854). No assertion was deleted or skipped, and the test as a whole stays red for every landed row (the breaks tool held all 26). But landed row orch-1608-a-guard-assigns-its-own-stand-in (Path.stat = fake_stat) now fails at 'the real Path.stat narrowed in place: [1302]', where on the base it failed at 'Path.stat laid over by other than _stat_standing_in(Path.stat, ...)' (measured on 3.14). That row lays a stand-in over Path.stat; it does not narrow the real method in place. So the reach of the landed assertion is narrowed, and its new message misnames the row.",
+  "proposed_resolution": "In scan(), keep a stored or deleted Attribute whose attr is the method's name in astray, as the base had it. The narrowed list takes only a store or delete on an attribute of .stat (method in chained(node)[:-1]) and the Subscript store. Then row orch-1608-a-guard-assigns-its-own-stand-in fails at the astray assertion again, and the cells keep their looks (the __code__/__defaults__/__dict__ cells stay 'narrowed').",
+  "packages": ["H2", "tests"],
+  "on_slice_path": false
+ }
+]
