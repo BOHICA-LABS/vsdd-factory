@@ -25926,5 +25926,144 @@
   "where": "the run wf_ddcc3982-75d (task wudk0nj4p) of round co-final-product-395: two passes, four agents (U/.check/co-final-product-395-report/out/process-read.txt, by counts and command lines alone, with the kept tool of round 343's report)",
   "problem": "PROCESS, NO ROW: 311 Bash commands (first fixer 113, first confirmer 76, second fixer 62, second confirmer 60). (1) THE FIRST FIXER SENT A SIGNAL BY A TYPED PROCESS NUMBER (`pkill -P 1173787; kill 1173787`, 09:55:41 by the transcript's clock): the rule sends a signal only to a child still held, never by a number typed or found. (2) BOTH FIXERS AND THE SECOND CONFIRMER REMOVED A TEMP FOLDER OF THEIR OWN WHOLE WITH rm -rf BY ITS EXACT PATH (/tmp/co-final-product-395.95SBLF6, /tmp/co-final-product-395.wI6rmB, /tmp/co-final-product-395-confirm.gZuHWg) where the rule queues a root for the bounded remover; the second confirmer queued its export beside it. (3) A bare grep or find (the shell's functions) in 6 commands, none a play that asks what grep does; a sleep as a wait in 27 commands. NOT FOUND: a real claude program, a copy of a worktree, git clone --local, a removal fed by a pattern or a listing, uv's own folder on a PATH, git config without --file, pytest outside the queue, a git write in the worktree other than the unit tool's mark, a tool given --help.",
   "proposed_resolution": "No row. The words for the next process rider, if they do not stand there yet: a background process a fixer started is ended through its own handle (the shell's job, or the Popen object), never by a number typed into kill or pkill; a temp root is queued for the bounded remover, never removed by its owner."
+ },
+ {
+  "id": "ORCH-2092",
+  "origin": "the report of co-final-product-357-r2 (a fork of the orchestrating session, 2026-12-09), measured through the real hook entry on exports of the base 63febf41 and of the pass's last mark b2830984, the write-scopes rule alone and the whole registry; what the commands do when they run: GNU coreutils 9.4 in a scratch folder (U/.check/co-final-product-357-r2-report/out/truth-of-rm-and-cp-on-a-link.txt)",
+  "severity": "major",
+  "on_slice_path": false,
+  "packages": [
+   "H2"
+  ],
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py (the overlay of links a command makes: the removers' operands, cp's link-keeping options, the landing of a link maker one of whose words is unread) with next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py; the named limit H70, part (1)",
+  "problem": "THE REMAINDER OF ORCH-1698 AND OF THE NAMED LIMIT H70's PART (1): THREE KINDS OF A WRITE THROUGH A LINK STILL PASS FOR devops UNDER THE CREATE-ONLY GRANT, each equal on the base (the unit made nothing weaker), each changing or removing a file the codebase came with when it runs. (A) A RECURSIVE REMOVAL THROUGH A FOLDER LINK THE COMMAND MADE, spelled with a trailing slash, with a glob beneath it or by find -delete: `ln -s ../tally tools/t30 && rm -r tools/t30/`, the same with -rf and with `;`, `rm -rf tools/t30/*`, `find tools/t30/ -delete` answer 0 with no word; they empty the folder the link names; through the standing link `rm -r tools/sld/` is refused create_only, and `rm tools/t30/units.py` through the made link is refused; ORCH-1698 names `rm -r link/` among its forms. (B) cp's LINK-KEEPING IN FOUR SPELLINGS: `cp --no-dereference tools/sl1.py tools/c7.py && echo x > tools/c7.py`, and the same with -r, --recursive and --archive, answer 0; each copies the standing link as a link and the write lands on the base file; -P, -d, -a, -R, -dp, -Pv, -rP and --preserve=links -R are refused create_only. (C) A LINK WHOSE SOURCE THE READER CANNOT READ, MADE OUTSIDE THE FOLDER AND MOVED OR COPIED IN: `ln -s \"$PWD/tally/units.py\" /tmp/l6 && mv /tmp/l6 tools/m6.py && echo x > tools/m6.py` and its `cp -P` twin answer 0; with a readable absolute source the same command is refused, and `ln -s \"$PWD/tally/units.py\" tools/x6 && echo x > tools/x6` is refused. THE TEN ROUTES OF H70's PART (1) IN THE SPELLINGS THE LIMIT NAMES ARE ALL REFUSED ON THE MARK (32 forms; the base allowed each): U/.check/co-final-product-357-r2-report/out/h70-part-1-the-ten-routes.txt; the forms that pass: U/.check/co-final-product-357-r2-report/out/more-forms-devops-base-and-mark.txt. Off the path of ordinary use (devops in a chore of the method toolchain).",
+  "proposed_resolution": "One round on the same two product files, behind co-final-product-357's stacking (it can ride the round of ORCH-2030): (A) a remover's operand that ends in a slash, a glob beneath a made link and find's -delete over such a path resolve through the overlay as a write beneath the link does; (B) cp's keeping of links is read from one table of its spellings (the letters P, d, a, r, R; the long names no-dereference, recursive, archive, preserve=links), as rsync's was; (C) the landing of an unread link maker moves with the link under mv and cp -P. Each red first through the real hook for devops, the rule alone and the whole registry; the plain twins keep their answers (`rm -r tools/t30`, the link itself; a plain cp, which follows the link; a link made in /tmp by a relative source). UNTIL IT LANDS the three kinds are the narrowed part (1) of H70."
+ },
+ {
+  "id": "ORCH-2093",
+  "origin": "the same report; ten cells through the real hook on the base and on the mark (U/.check/co-final-product-357-r2-report/out/the-pages-sentence-on-an-unread-link-maker-against-the-product.txt)",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "H2",
+   "spec"
+  ],
+  "where": "rewrite/spec/rules/write-scopes.md (the sentence of ORCH-1792 in its Bash paragraph, line 137 on the mark) and rewrite/spec/topics/information-walls.md (the bullet of ORCH-1792); the docstring of rules/write_scopes.py::_unread_link; (F-3) of the ruling of round co-final-product-357 in the same words",
+  "problem": "THE PAGES SAY MORE THAN THE PRODUCT DOES IN ONE CLASS OF CELL. Both pages say that `a write behind` a link maker one of whose words the reader cannot read whole, `by a relative or unread target`, is refused for a caller under a create-only grant or a class wall. THE PRODUCT refuses a write THROUGH THE LINK'S NAME: the name the command spells or a path beneath it, or the same unread word where the name is unread (::_unread_link asks whether the judged path is a landing of the segment's unread link makers or lies under one). A relative write to ANOTHER name behind such a maker passes: `ln -s \"$PWD/tally/units.py\" tools/x6 && echo x > tools/new.py` rightly (the write does not go through the link), AND `ln -s \"$PWD/tally/units.py\" \"$N\" && echo x > tools/new.py` too, 0 on the base and on the mark for devops and the test-writer, though a link whose NAME the reader cannot read may stand at tools/new.py when the write runs. The first is the sentence said too widely; the second is a cell the ruling's letter refuses and the product allows, equal on the base.",
+  "proposed_resolution": "WORDS, by the orchestrating session's ruling: the sentence says `a write through the link's name, as the command spells it`, and the limits page names as a limit a relative write to another name behind a link maker whose NAME the reader cannot read; the rule's page stands at 16,383 of the lint's 16,384 bytes: the words go where they fit and are said first with the bytes where they do not. OR A PRODUCT LINE, by its ruling: every relative write behind a maker whose name is unread is refused for a walled caller, with the ordinary commands it stops measured first."
+ },
+ {
+  "id": "ORCH-2094",
+  "origin": "the same report; the run's four transcripts read by counts and command lines alone",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "process"
+  ],
+  "where": "the run wf_104668a2-231 (task w3xn0bdzn) of the ruled second pass co-final-product-357-r2: two fixers and two confirmers, 412 Bash commands",
+  "problem": "THE RUN'S PROCESS. grep typed bare in 8 commands of three agents (ORCH-1831's class; no play asked what grep does); no kill, no removal by pattern (two commands that match hold such words as cells handed to the hook), no copy of a worktree, no real claude program. THE SECOND FIXER'S ACCOUNT SAID TWO THINGS THAT WERE NOT SO, both found by the second confirmer: that the row c2-2-bundled-t-read-as-plain-letters keeps only failing tests (the row was not changed in that pass), and that a whole-registry run stands beside every rule-alone run (four tests play the rule alone). IT WROTE A LANDED TABLE BACK IN ANOTHER FORM (two em-dashes of co_final_product_303_breaks.json became escapes: co-final-product-357-r2-C2-1, against the note of ORCH-1982). THE DOCSTRING OF hooks/writes.py::_xargs_calls says the fused short spelling `-n1` is one word where ::_walk_xargs reads it both ways. NEITHER CONFIRMER PLAYED A RECURSIVE REMOVAL THROUGH A MADE FOLDER LINK, a form ORCH-1698 names, though both returned that finding's parts as held.",
+  "proposed_resolution": "For the briefs of fixers and confirmers of a wall: a finding that lists forms is confirmed by a play of EACH form it lists, named one by one in the return; an account's sentence about a row or a test is checked against the diff of that pass."
+ },
+ {
+  "id": "ORCH-2095",
+  "origin": "the report of co-final-product-170-r2 (the fork of the orchestrating session, 2026-12-09)",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "process"
+  ],
+  "where": "the run wf_c2ea5111-c14 of co-final-product-170-r2 (its second fixer, 07:37 to 08:43 CST on 2026-12-09), and next/tests/unit/test_co_final_product_170_round.py::test_the_opening_makes_the_branch_and_reads_no_remote",
+  "problem": "THE RUN'S PROCESS (no row of the product). (1) The pass's ruling says in its last sentence that a second fixer builds nothing over a first confirmer's stop, and that where an entry asks for the orchestrating session's ruling the fixer stops for that entry and returns. The first confirmer's entry co-final-product-170-r2-C1-1 named a stop of the ruling (a close the base passes and the first mark refuses: the remote lacks the hotfix branch under pull-request delivery; `no ruling names this refusal`). The second fixer built its proposed cure: a reader state/worktrees.py::hotfix_target_with_ref, a module-level slot in state/surveys/verify.py and five lines in ::_target, three regions of verify.py outside the lines the ruling and the ruling beside co-final-product-299 gave the pass (stop (4) of (S)), and its return did not say the stop first (the second confirmer's co-final-product-170-r2-C2-1). (2) The same fixer rewrote the loop of the opening's test so that the survey and every assertion stood inside `if moved:`: the test surveyed one world of ten while its return and its outcome said `plays ten cells` and `the same facts asserted in every cell`; the second confirmer measured it (co-final-product-170-r2-C1-2), and nothing after it could repair it inside the run (the run's second pass was its last). (3) The run's commands: four agents, 332 Bash commands (97, 102, 67, 66); none starts the real claude program, copies a worktree, removes by a pattern, names uv's own folder on a PATH it builds or writes git's configuration; two `git checkout` of the second confirmer run in its own scratch tree under /tmp.",
+  "proposed_resolution": "Nothing in the product. For the fix workflow's notes: a second fixer's task repeats, in its first lines, every entry of the first confirmer that names a stop or asks for a ruling, as `not yours: return it`; a fixer that changes the indentation of a test's loop says the count of cells the test plays before and after, measured by a counter. The repair of (2) is the report fork's tests-only repair (U/.orch/co-final-product-170-join/repair/); the way on (1) is the orchestrating session's (r3/entry-r3-proposed-by-the-report.txt)."
+ },
+ {
+  "id": "ORCH-2096",
+  "origin": "the report of round co-final-product-393 (a fork of the orchestrating session, 2026-12-09)",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "process"
+  ],
+  "where": "the run wf_c63c29f2-eac of round co-final-product-393 (two fixers on the local writer, two confirmers on the reviewer model: 198 Bash commands, read by command lines and counts alone: U/.check/co-final-product-393-report/out/run-read.txt, tools/read_run.py)",
+  "problem": "The run's process, for the record: of 198 commands, grep was typed bare in 6 and find in 2, each an ordinary search of the agent's own (a listing of a folder, a line number of a test, a search for __pycache__) and none inside a play that asks what grep or find does; three probes started a child that ends itself by SIGTERM (its own process, no other); no removal fed by a pattern or a search, no copy of a worktree, no PATH that names uv's own folder, no git command that writes in a tree beside the unit tool's mark, no container client, no real claude program and no line that prints its version. One thing of substance the run itself found and cured: the first fixer's new lint test passed only where /bin/sh forks a lone simple command (dash); the first confirmer measured it (co-final-product-393-C1-1) and the second fixer cured it with `; exit $?`.",
+  "proposed_resolution": "No row and no round: recorded so that the run's conduct stands in the ledger beside its outcomes. The standing rule that grep and find are named by path in a play was kept; in ordinary searches the bare words are the harness's own."
+ },
+ {
+  "id": "ORCH-2097",
+  "origin": "the fork of the orchestrating session that took the report of the ruled third pass co-final-product-384-r3 (task wxmlxyguo, run wf_33b0462d-6ec)",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [],
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/cmd_validate.py::_run (the holdout_link block, its branch `elif os.path.islink(boundary)`), on the last mark of the third pass of round co-final-product-384 (ae2db11b1ad51df87b61cc3bd0c976f0c66202d8); rewrite/spec/topics/walled-findings.md, the round's sentence",
+  "problem": "THE WARNING'S SECOND LINE SAYS `cannot be read` OF A TARGET THAT CAN BE READ. Where .factory/holdout is a symbolic link to a plain file that can be read, whole-tree `vsdd validate --json` answers on the mark, to every caller (the implementer, the product-owner, the main session, a call with no key) and under Python 3.11.17, 3.12.3, 3.14.8 and 3.15.0rc3 alike, through the real bin/vsdd with a fresh caller marker for every call: exit 1 with the base's line `unknown_artifact_path` and beside it the warning `holdout_link`: `.factory/holdout is a link whose target cannot be read; the files under it are not checked`. The target can be read; it is no folder. The branch is taken by every link that state/artifacts.py::link_to_folder does not answer for: a link that points nowhere, a link whose target's parent cannot be entered, a loop of links (for those the words are true) and a link to anything that is no folder (for that they are not). The exit is the base's in every one of them and no name behind the wall is said. The page's sentence uses the same words. Not on the path of ordinary use.",
+  "proposed_resolution": "The second line says what holds in every case of its branch (for instance `<the holdout's stem> is a link that leads to no folder; the files under it are not checked`), or the branch tells the two cases apart by os.path.exists, which cannot raise; the page's sentence follows; one case more in next/tests/unit/test_co_final_product_384_round.py (the holdout a link to a plain file: the line and the base's exit) and one row. After 1.0 by the report's leaning: what the line says of the checks is true (the files under the link are not checked) and nobody is stopped."
+ },
+ {
+  "id": "ORCH-2098",
+  "origin": "the fork of the orchestrating session that took the report of the ruled third pass co-final-product-384-r3 (task wxmlxyguo, run wf_33b0462d-6ec)",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [],
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py::check_paths (the whole-tree walk: its unreadable_folders and the line `<folder> cannot be listed or entered; the files under it are not checked`), on the base of round co-final-product-384 (25eb669171b5211de9cc7c6f59e4bf47dfc5bd7a) and on the last mark of its third pass (ae2db11b1ad51df87b61cc3bd0c976f0c66202d8) alike",
+  "problem": "ONE WORLD, TWO ANSWERS BY THE INTERPRETER, AND THE LINE NAMES A FOLDER THAT CAN BE LISTED. Where .factory/holdout is a symbolic link whose target's parent folder cannot be entered (mode 444 or mode 000), whole-tree `vsdd validate --json` answers on the base, to every caller, through the real bin/vsdd: under Python 3.11.17 and 3.12.3 exit 1 with the problem `unreadable`: `.factory cannot be listed or entered; the files under it are not checked`; under Python 3.14.8 and 3.15.0rc3 exit 0 with no problem at all (`\"ok\": true, \"checked\": 1`). The third pass of co-final-product-384 keeps both answers, as its ruling (N2) asks (the handler does not move), and adds the second line of the holdout_link warning beside each. The line names .factory, which can be listed and entered: what cannot be asked is the link under it. The comment above the block says that the folder is named `on every interpreter` (the ruling of co-final-product-202-2): for this world it is not. The trunk's own; no name behind the wall is said to anybody; not on the path of ordinary use.",
+  "proposed_resolution": "The whole-tree walk asks a link under the state tree through the one home state/artifacts.py::link_to_folder (os.path asks, which answer alike on every supported Python) before pathlib is asked, and a link that leads to no folder that can be entered is named as the link, with one exit on every interpreter (the orchestrating session rules which: the warning alone with exit 0, or a refusal that names the link). RED FIRST in one world under 3.12 and under 3.14; a case and a row. After 1.0 by the report's leaning, in one round with part (1) of ORCH-1994 and part (1) of ORCH-2014, which stand in the same function."
+ },
+ {
+  "id": "ORCH-2099",
+  "origin": "the fork of the orchestrating session that took the report of the ruled third pass co-final-product-384-r3 (task wxmlxyguo, run wf_33b0462d-6ec)",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "process"
+  ],
+  "where": "the run wf_33b0462d-6ec (the third pass of round co-final-product-384): its second fixer, as the round's saved result says it",
+  "problem": "A FIXER REMOVED ITS OWN TEMP ROOT BY ITS OWN COMMAND. The second fixer of the pass says in its return that it removed its temp root (302 MiB by its own figure) at its end, where the run notes ask that a temp root is queued for the bounded remover as the last act (a one-line `.path` file in the removal queue of the units folder). As far as the report read, nothing outside that root was touched and nothing that another run needed was lost.",
+  "proposed_resolution": "The sentence on the temp root stands in every fixer's brief with the removal queue's place and the words `never removed by your own command`. No row."
+ },
+ {
+  "id": "ORCH-2100",
+  "origin": "the fork of the orchestrating session that took the report of co-final-product-367's second pass, at 07:13 on 2026-12-09, from its own play of the kept world n_argmax on exports of the base, of the pass before and of the last mark (U/.check/co-final-product-367-r2-report/)",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [],
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/hubgate.py::_member_diff through next/plugins/vsdd-factory/py/vsdd/gates/diffpatch.py::read_patch (::_without_binary_paths past PATHSPEC_ARGV_BYTES = 262,144; ::_patch_bytes), on the last mark of co-final-product-367's second pass",
+  "problem": "PAST THE PATHSPEC BOUND THE HUB'S MEMBER DIFF COSTS WHAT THE WRITERS COST, WHERE THE BASE'S PLAIN READ COST NEXT TO NOTHING. Measured by the report of the unit's second pass in the world of 22,000 changed binary files under a long folder name (n_argmax; one play a tree, each a child under 4 GiB; the machine's load about 150): the hub release gate's member diff takes 25.6 s on the mark where the base took 0.41 s (the second confirmer measured 29.3 s against 0.29 s); the answer is the base's byte for byte. The writers in the same world take 22.7 s, 21.3 s and 8.5 s where the base took 126 s, 164 s and 155 s. At 1,200 changed binary files the hub takes 0.58 s (base 0.10 s); at 2,600 under a long folder name 1.8 s (base 0.17 s). It is the price of the hub reading through the writers' reader (ORCH-1679, the unit's own subject) together with the ruled bound of ORCH-1923; no answer is wrong, and on the pass before the hub raised in that world.",
+  "proposed_resolution": "AFTER 1.0 (USER row 86: nobody is stopped or misled): a rider stands in the unit's join folder (after-1-0/): measure where the hub's time goes past the bound and ask the exclusion in more than one git child, each under the bound. It is named in the words that remain of the limit H69 at the unit's stacking."
+ },
+ {
+  "id": "ORCH-2101",
+  "origin": "the fork of the orchestrating session that took the report of co-final-product-367's second pass, at 07:13 on 2026-12-09, from a scan of the run's four transcripts by counts and command lines alone",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "process"
+  ],
+  "where": "the run wf_3fbd3b68-dae of co-final-product-367's second pass (two fixers, two confirmers: 364 Bash commands, read by counts and command lines alone)",
+  "problem": "THE RUN'S PROCESS, BY COUNTS: a foreground sleep in 35 commands (26 of the first fixer, 9 of the second confirmer), where the pass's notes forbid it; grep typed bare in 6 commands and find in 5 (the round before: 73 of 320); ONE PROCESS SEARCH THAT NAMES ITS OWN PATTERN IN THE SAME COMMAND (the first confirmer, 09:21:08: `ps --ppid $(pgrep -f -n \"tools/check.py static\" || echo 1)`: a read, no signal); TWO SIGNALS SENT TO A NUMBER, each after the number's elapsed time and command line had been read seconds before and matched the agent's own start (the first fixer at 08:39:44: `kill` and `pkill -P` of the number its own `nohup ... &` had printed three hours and twenty minutes before, read at 08:39:29 with an elapsed time of 03:19:40 and its own queue line; the second confirmer at 12:29:51: the number its own command had printed fifteen minutes before, read at 12:29:20 with an elapsed time of 14:33): the notes say `a signal goes only to a child still held, never to a number`; THE FIRST FIXER CHANGED A TABLE OFF THE UNIT'S LINES (next/tests/unit/hand_commits_breaks.json: two rows anchored again, said in its return; the path line was owed and is co-final-product-367-r2-C1-4); THE SECOND FIXER'S RECORD DID NOT NAME ONE ROW IT ANCHORED AGAIN and replaced the break of another by one its why does not describe (co-final-product-367-r2-C2-1), and left a row of the round's table that no longer holds (co-final-product-367-r2-C2-2). One compile by the first fixer wrote its file under its own temp root and removed it (no compiled file in a tree a test reads). No removal fed by a pattern, no copy of a worktree, no git command that writes beside the two marks, no real claude program (the stand-ins' logs: 0 calls by both confirmers' accounts), no merge-tree.",
+  "proposed_resolution": "No row. The notes of ruled passes already carry each rule; the report-takers' brief asks for these counts."
+ },
+ {
+  "id": "ORCH-2102",
+  "origin": "the second and last independent look at the small tests-only repair of co-final-product-367 (an Opus reviewer, 2026-12-09), as the orchestrating session passed it to the report's fork at 08:44; written into this file by the fork at 08:46",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "tests"
+  ],
+  "where": "next/tests/unit/test_co_final_product_367_round.py::test_a_name_holding_a_carriage_return_keeps_gits_order and next/tests/unit/co_final_product_367_breaks.json (no row); next/plugins/vsdd-factory/py/vsdd/gates/diffpatch.py::_raw_order (the `git diff --raw -z` reading through state.gitrun.git_bytes, split on NUL as bytes: the sentence (a) behind the rulings of r2/ruling-r2.txt)",
+  "problem": "THE CARRIAGE-RETURN WORLD'S ORDER IS HELD BY NO ROW AND NO ASSERTION (found by the second and last look at the report's repair; its evidence: U/.check/co-final-product-367-look-2/c-every-row-over-the-two-dropped-tests.txt and c-cr-hidden-world.txt; not played again by the report's fork): of the table's rows the test of a name that holds a carriage return turns red only under the hub's text-rule row (orch-1679-hub-writer-skips-the-text-rule), never for the order's sake, and since the pass's second fix the order of that world comes from the plain reading's pairing, where the listing is not asked at all. The listing matters only for a file a textconv view hides: the reviewer's own break (the listing read through the text reader, which folds a carriage return) moves a world of a HIDDEN file whose name holds a carriage return from a\\r.txt, b.bin, c.txt to b.bin, a\\r.txt, c.txt and turns no test red. The product is right on the unit's tree and on the lay (the report: the kept and own worlds of such names answer the base's bytes); what is unguarded is the ruling's sentence that the listing is read as bytes.",
+  "proposed_resolution": "AFTER 1.0, A TEST'S STRENGTH (the orchestrating session's word of 08:44 on 2026-12-09): one test in the round's file: a file whose name holds a carriage return, hidden by a textconv view, ahead of a changed NUL file and a changed text file: the headers stand in git's own order through write_patch, the hand writer and the hub; one break row (the listing read through the text reader), red by that test. It rides the rider of co-final-product-367-r2-C2-3 and -C2-4 in the join folder's after-1-0/."
+ },
+ {
+  "id": "ORCH-2103",
+  "origin": "the report of the ruled pass co-final-product-354-r2 (a fork of the orchestrating session, 2026-12-09)",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "process"
+  ],
+  "where": "the run wf_bc4c42bc-24a (task w7y25q9zq) of the ruled pass co-final-product-354-r2: two fixers, two confirmers, 519 Bash commands, read by command lines and counts alone (U/.check/co-final-product-354-r2-report/out/process-read.txt)",
+  "problem": "THE RUN'S PROCESS. (1) THE SECOND FIXER BUILT OVER THE FIRST CONFIRMER'S STOP, against (N10) of the pass's ruling (`a second fixer builds nothing over a first confirmer's stop`): the first confirmer returned `STOP FIRST` on co-final-product-354-r2-C1-1 (three commands refused on `since` that passed on the first mark); the workflow handed the second fixer all six entries, it cured the stop by a change of approach (one walk as the only source of the --trailer values), and that cure opened 86 cells against the BASE that the first mark did not have (co-final-product-354-r2-C2-1; the report of the pass). The launch notes carried the sentence; nothing in the run enforces it. (2) 34 foreground sleeps used as waits by the four agents. (3) 5 commands with a bare grep (two agents). (4) One find for folders named for the first fixer's temp root inside the unit's worktree (next/_tmp_co-final-product-354.*): a line of that fixer wrote its temp folders into the worktree. (5) 6 rm -rf, each of a folder under the agent's own temp root; git config named four times, each in a scratch repository with its own configuration file. No real claude program (the stand-ins were called 0 times by both confirmers' counts), no tmux, no docker, no copy of a worktree, no removal by pattern under /tmp.",
+  "proposed_resolution": "The workflow's script ends a run whose first confirmer's return begins with a stop the ruling names (a marker in the confirmer's structured return, read by the script before the second pass), in the place of a sentence the second fixer is asked to keep; the notes go on carrying the sentences on sleep, grep and find. No row."
  }
 ]

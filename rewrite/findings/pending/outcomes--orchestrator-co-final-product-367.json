@@ -1,0 +1,110 @@
+[
+ {
+  "id": "ORCH-1679",
+  "outcome": "fixed",
+  "what_was_done": "gates/hubgate.py::_member_diff reads its member's diff through gates/diffpatch.py::read_patch, the two prefixes in every argv form, and the writers' text rule has one home, ::patch_text, which ::write_patch, the hand writer and the hub call. The hub is no longer blind where an attribute or a diff driver keeps a file out of git's plain diff (measured by the report of the second pass on exports of the base ac90f078 and of the last mark 618009bc, 95 worlds (the 61 kept, the 18 own, 13 further and the three large ones), each a child of its own): in 23 worlds with an attribute or a driver the hub's text shows the file's own changed lines where it showed git's one line, a view's rewritten lines or nothing (a committed `*.txt binary`: 276 -> 293 characters with the changed line; .git/info/attributes: 112 -> 129; a case-only change behind a lowering textconv view: 0 -> 132); no NUL count rises in any of 380 cells; in worlds without an attribute the hub's text moves in two cells and in both by git's own carriage returns alone, as the orchestrating session's ruling (N4) names them. THE WHOLE SUITE OF THE JOINED TREE fc8651a573f9abcdd2e3f9bb760dbeb4d76b3a04 (co-final-product-367-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30220, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/hubgate.py::_member_diff; next/plugins/vsdd-factory/py/vsdd/gates/diffpatch.py::patch_text, ::write_patch, ::read_patch; next/tests/unit/test_co_final_product_367_round.py; next/tests/unit/co_final_product_367_breaks.json"
+ },
+ {
+  "id": "ORCH-1678",
+  "outcome": "fixed",
+  "what_was_done": "A changed binary file is no longer read whole by the patch's writers: the blob's first 8,000 bytes by a bounded read, the sizes by one `git cat-file --batch-check` child a call, the blobs at or under 1,048,576 bytes through one `--batch` child a call, and the --text reading asked without the binary paths. Measured by the report of the second pass on exports of the base ac90f078 and of the last mark 618009bc, 95 worlds (the 61 kept, the 18 own, 13 further and the three large ones), each a child of its own: one changed NUL file of 100 MiB costs ::write_patch 0.40 to 0.41 s and 222 to 224 MiB where the base takes 2.89 s and 618 MiB, the patch byte for byte the same (226 bytes); every writer cell of every world is the base's. The hand writer's `--root` branch has its test (a commit with no parent; the counted stand-in holds that the --text call begins `diff-tree --root`). THE NAMED LIMIT H69 LEAVES THE LIST AT THE STACKING (named-limit-words-after-the-r2-report.txt). THE WHOLE SUITE OF THE JOINED TREE fc8651a573f9abcdd2e3f9bb760dbeb4d76b3a04 (co-final-product-367-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30220, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/diffpatch.py::_blob_head, ::_blob_sizes, ::_blob_heads, ::_prefetch, ::_without_binary_paths, ::read_patch; next/tests/unit/test_co_final_product_307_round.py::test_the_hand_writers_root_branch_leaves_the_added_path_out; next/tests/unit/test_co_final_product_367_round.py"
+ },
+ {
+  "id": "co-final-product-367-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "The excluded sections stand in git's own order: each --text section pairs with its section of git's plain reading by its header line and takes that section's place, free excluded and surplus sections keep their own places, and only a section a textconv view hides takes its place from one `git diff --raw -z` reading of the range (read as bytes, split on NUL, a rename keyed by its destination, the listing asked behind the argv's own configuration words). The equal-sides rule has its own test. Measured by the report of the second pass on exports of the base ac90f078 and of the last mark 618009bc, 95 worlds (the 61 kept, the 18 own, 13 further and the three large ones), each a child of its own: the gate patch's sections stand in git's order in the same worlds on the base and on the mark (74 of 79 kept and own worlds, the five others being textconv worlds on both trees; 12 of 13 further worlds; 3 of 3 large ones), and the order worlds (a diff order file, a rename whose header is quoted on one side, a NUL file replaced by a symlink and the reverse, a name that holds a carriage return, a renamed binary with a change, a folder in a file's place, three diff settings of the caller) answer the base's bytes in every cell. THE WHOLE SUITE OF THE JOINED TREE fc8651a573f9abcdd2e3f9bb760dbeb4d76b3a04 (co-final-product-367-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30220, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/diffpatch.py::_patch_bytes, ::_raw_order, ::_printed_path; next/tests/unit/test_co_final_product_367_round.py; next/tests/unit/co_final_product_367_breaks.json"
+ },
+ {
+  "id": "co-final-product-367-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "The two rows of the 47 table whose broken text failed only by a NameError start their `new` with the read_patch call again and are red by their own assertions (the first round's second pass; confirmed). The table whole by the breaks tool at this report: 5 of 5 held. THE WHOLE SUITE OF THE JOINED TREE fc8651a573f9abcdd2e3f9bb760dbeb4d76b3a04 (co-final-product-367-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30220, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/tests/unit/co_final_product_47_breaks.json (rows wb-flags-core-7-strip-dropped, c2-1-non-utf8-through-the-text-rule)"
+ },
+ {
+  "id": "co-final-product-367-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "Parts (2) and (3) were fixed and confirmed in the first round. PART (1) IS RULED BY THE ORCHESTRATING SESSION ((N4) of r2/ruling-r2.txt, way (a)): the text rule has one home and the hub's text is what the writers' file holds: git's own carriage returns stand where a member's diff is not UTF-8. Measured at this report: four hub cells move by carriage returns alone (t_nul_at_8000: 18,246 characters with 70 where the base had none; n_latin1_crlf: 129 -> 132; a_nul_diffattr and x_typ_diff_symlink in worlds with an attribute); with the carriage returns folded each is the base's text. The owner's entry says it. THE WHOLE SUITE OF THE JOINED TREE fc8651a573f9abcdd2e3f9bb760dbeb4d76b3a04 (co-final-product-367-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30220, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/hubgate.py::_member_diff, ::joined_release (docstring); next/plugins/vsdd-factory/py/vsdd/gates/diffpatch.py::patch_text; next/tests/unit/test_co_final_product_367_round.py"
+ },
+ {
+  "id": "co-final-product-367-C1-4",
+  "outcome": "fixed",
+  "what_was_done": "state/handcommits.py::_write_patch takes its body from gates.diffpatch.patch_text(raw) and keeps its head lines and its trailing newline; no other line of the file moved. Measured at this report: both hand-writer cells of all 95 worlds are the base's byte for byte. The break row c1-4-the-hand-writer-skips-the-text-rule holds; the two landed rows of next/tests/unit/hand_commits_breaks.json that were anchored on the removed lines were anchored again (co-final-product-367-r2-C1-4). THE WHOLE SUITE OF THE JOINED TREE fc8651a573f9abcdd2e3f9bb760dbeb4d76b3a04 (co-final-product-367-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30220, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/handcommits.py::_write_patch; next/tests/unit/co_final_product_307_breaks.json; next/tests/unit/hand_commits_breaks.json"
+ },
+ {
+  "id": "co-final-product-367-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "The landed row duplicate-headers-paired-last-first of the 307 table has its own break back (pop(0) -> pop()), id, why and tests as landed; its test gained a second world by assertions added alone (a NUL file under a committed `diff` attribute replaced by a symlink, beside a changed NUL file), so the restored row turns it red; the placement swap has a row of its own in the 367 table. The 307 table whole by the breaks tool at this report: 24 of 24 held. THE WHOLE SUITE OF THE JOINED TREE fc8651a573f9abcdd2e3f9bb760dbeb4d76b3a04 (co-final-product-367-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30220, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/tests/unit/co_final_product_307_breaks.json; next/tests/unit/test_co_final_product_307_round.py::test_a_nul_file_replaced_by_a_symlink_pairs_duplicate_headers; next/tests/unit/co_final_product_367_breaks.json"
+ },
+ {
+  "id": "ORCH-1922",
+  "outcome": "fixed",
+  "what_was_done": "At the exclusion's own seat alone an object the store answers `missing` for means `not excluded`: the path is read as the base read it; every other seat keeps ORCH-1677's ruling (a fault of the blob read rises). Measured at this report: the two submodule worlds (a submodule's changed NUL file, with and without diff.submodule=diff) answer the base's bytes in all four cells, where the pass before raised. THE WHOLE SUITE OF THE JOINED TREE fc8651a573f9abcdd2e3f9bb760dbeb4d76b3a04 (co-final-product-367-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30220, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/diffpatch.py::read_patch, ::_unheld, ::_blob_sizes; next/tests/unit/test_co_final_product_367_round.py::test_a_submodules_own_binary_keeps_the_bases_bytes"
+ },
+ {
+  "id": "ORCH-1923",
+  "outcome": "fixed",
+  "what_was_done": "The exclusion names pathspecs only while their bytes (each with its terminator and a pointer's eight) fit 262,144; the paths beyond are read as the base read them; a start fault of a git child leaves the reader as state.gitrun.GitError, in gates/diffpatch.py alone. Measured at this report: the world of 22,000 changed binary files answers the base's bytes in all four cells and raises nowhere (the pass before ended by OSError in all four); a world of 2,600 under a long folder name, which crosses the bound, answers the base's bytes. Both parts have tests and rows (the start fault's wrap; the bound weighed against an absolute 262,144). THE WHOLE SUITE OF THE JOINED TREE fc8651a573f9abcdd2e3f9bb760dbeb4d76b3a04 (co-final-product-367-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30220, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/diffpatch.py::_without_binary_paths, ::read_patch; next/tests/unit/test_co_final_product_367_round.py"
+ },
+ {
+  "id": "ORCH-1924",
+  "outcome": "fixed",
+  "what_was_done": "The blobs' sizes are read by one `git cat-file --batch-check` child a call of ::read_patch, the blobs at or under 1,048,576 bytes through one `--batch` child a call (each body drained whole, only its first 8,000 bytes kept), a larger blob by a bounded read through a child of its own. Measured at this report at 1,200 changed binary files: the hub's member diff 0.58 s (the pass before 3.61 s; the base 0.10 s), the gate's writer 0.74 s (the pass before 3.84 s; the base 3.71 s); files at and over the bound answer the base's bytes. Past the pathspec bound the hub's cost is a finding of this report (ORCH-2100, after 1.0). THE WHOLE SUITE OF THE JOINED TREE fc8651a573f9abcdd2e3f9bb760dbeb4d76b3a04 (co-final-product-367-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30220, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/diffpatch.py::_batch_check_child, ::_blob_sizes, ::_blob_heads, ::_prefetch; next/tests/unit/test_co_final_product_367_round.py"
+ },
+ {
+  "id": "co-final-product-367-r2-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "::_raw_order skips the argv's leading `-c key=value` words and puts `--raw -z` behind the subcommand word, so round co-final-product-369's argv forms no longer make the reader raise. Measured at this report under that round's argv forms as they stood on 2026-12-08 and as they stand in its worktree today (one word more, `--ignore-submodules=none`): 95 of 95 worlds answer the base's bytes and the base's `git patch-id --verbatim` under both, no fault. THE WHOLE SUITE OF THE JOINED TREE fc8651a573f9abcdd2e3f9bb760dbeb4d76b3a04 (co-final-product-367-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30220, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/diffpatch.py::_raw_order; next/tests/unit/test_co_final_product_367_round.py::test_round_369s_argv_forms_read_the_order_worlds"
+ },
+ {
+  "id": "co-final-product-367-r2-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "The placement was rebuilt on the plain reading's own order; no header is parsed for the pairing, which cures the rename whose header is quoted on one side. Measured at this report: the quoted rename's worlds (the kept one and one further, whose new name holds a quote) answer the base's bytes in every cell. THE WHOLE SUITE OF THE JOINED TREE fc8651a573f9abcdd2e3f9bb760dbeb4d76b3a04 (co-final-product-367-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30220, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/diffpatch.py::_patch_bytes; next/tests/unit/test_co_final_product_367_round.py"
+ },
+ {
+  "id": "co-final-product-367-r2-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "::_blob_heads drains every body whole to keep the stream aligned and keeps only its first 8,000 bytes, dropping the rest in chunks of 64 KiB; its test and row stand. The second confirmer measured 200 changed files of one megabyte at 18 MiB of peak memory (the base 766 MiB). THE WHOLE SUITE OF THE JOINED TREE fc8651a573f9abcdd2e3f9bb760dbeb4d76b3a04 (co-final-product-367-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30220, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/diffpatch.py::_blob_heads; next/tests/unit/test_co_final_product_367_round.py::test_the_prefetch_keeps_only_the_head_of_each_body"
+ },
+ {
+  "id": "co-final-product-367-r2-C1-4",
+  "outcome": "fixed",
+  "what_was_done": "Two landed rows of next/tests/unit/hand_commits_breaks.json (hc-write-patch-notutf8-strict in `old`, hc-write-patch-cr-rule in `old` and `new`) were anchored again by the pass's first fixer, because (T9) took the lines they were anchored on out of state/handcommits.py::_write_patch; id, why and tests are as landed; both hold by the breaks tool at this report (2 of 2). The table stood on no line of the unit: the orchestrating session added the path line at 07:43 on 2026-12-09 (its word to the report's fork). THE WHOLE SUITE OF THE JOINED TREE fc8651a573f9abcdd2e3f9bb760dbeb4d76b3a04 (co-final-product-367-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30220, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/tests/unit/hand_commits_breaks.json (rows hc-write-patch-notutf8-strict, hc-write-patch-cr-rule)"
+ },
+ {
+  "id": "co-final-product-367-r2-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "By the report's small tests-only repair (the table alone, `new` alone): the row c1-1-the-counting-placement-back has the break its why describes again (in its own world the reader then answers b.bin, a.txt, c.txt where git answers a.txt, b.bin, c.txt; the pass's break answered a.txt, c.txt, b.bin); held by the breaks tool. The repair's record names the two rows the second pass anchored again without naming them (this one, and orch-1677-position-pairing-back of the 307 table, `old` alone). The second and last look at the repair answered CONFIRMED (U/.check/co-final-product-367-look-2/). THE WHOLE SUITE OF THE JOINED TREE fc8651a573f9abcdd2e3f9bb760dbeb4d76b3a04 (co-final-product-367-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30220, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/tests/unit/co_final_product_367_breaks.json (row c1-1-the-counting-placement-back); rewrite/findings/outcomes/co-final-product-367-repair.json"
+ },
+ {
+  "id": "co-final-product-367-r2-C2-2",
+  "outcome": "fixed",
+  "what_was_done": "By the same repair, in its second form: the row t1-the-raw-order-dropped (the pass's own row, on no trunk) did not hold on the pass's last mark (measured red first by the breaks tool on the table as the pass left it: not_held 1). Its `new` now drops the listing and ranks the plain sections by the paths their headers print; its `tests` are the two the break turns red (the order-file test and the quoted-rename test) and its `why` says what the break does (the first look found the first form's four tests and its why claiming more than the break does; the second form is the reviewer's measured cure, checked against the report's own plays). The order-file world then answers a.bin, z.txt where git answers z.txt, a.bin; the quoted rename's world the rename, a.bin, z.txt where git answers a.bin, the rename, z.txt. The table whole by the breaks tool after the second form: 21 breaks, 21 held. The second and last look at the repair answered CONFIRMED (U/.check/co-final-product-367-look-2/), with one note on this row's why, levelled in words alone before the seal. THE WHOLE SUITE OF THE JOINED TREE fc8651a573f9abcdd2e3f9bb760dbeb4d76b3a04 (co-final-product-367-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30220, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/tests/unit/co_final_product_367_breaks.json (row t1-the-raw-order-dropped: `new`, `tests`, `why`)"
+ },
+ {
+  "id": "co-final-product-367-r2-C2-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "NOT BUILT; A TEST'S STRENGTH WHERE THE PRODUCT IS RIGHT (the report's leaning by USER row 86; the orchestrating session's to rule): the subtraction that brings a hidden section's listing rank onto the plain scale in ::_patch_bytes is guarded by no test (the second confirmer: 80 tests pass with it dropped). The report played the confirmer's world (two files hidden by a textconv view ahead of a changed NUL file) and two more hidden worlds on the base and on the mark: every writer cell is the base's. Its rider stands in the join folder's after-1-0/. THE WHOLE SUITE OF THE JOINED TREE fc8651a573f9abcdd2e3f9bb760dbeb4d76b3a04 (co-final-product-367-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30220, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/diffpatch.py::_patch_bytes; next/tests/unit/test_co_final_product_367_round.py"
+ },
+ {
+  "id": "co-final-product-367-r2-C2-4",
+  "outcome": "left-for-builder",
+  "what_was_done": "NOT BUILT; a branch of ::_raw_order that no caller of the product reaches (an argv that names no `diff` or `diff-tree` word) is reached by no test. The same rider as co-final-product-367-r2-C2-3. THE WHOLE SUITE OF THE JOINED TREE fc8651a573f9abcdd2e3f9bb760dbeb4d76b3a04 (co-final-product-367-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30220, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/diffpatch.py::_raw_order"
+ }
+]
