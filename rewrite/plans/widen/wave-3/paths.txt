@@ -9613,3 +9613,12 @@ co-final-product-387  hunk next/tests/unit/co_final_product_351_breaks.json
 # ONE PATH LINE FOR co-final-product-367-r2, PROPOSED BY THE FORK THAT TOOK THE ROUND'S REPORT (2026-12-08), FOR THE ORCHESTRATING SESSION'S READING, OWED ONLY UNDER WAY (a) OF (Q7) OF r2/entry-r2-proposed-by-the-report.txt; in add_paths.py's form: python3 -B U/.orch/add_paths.py 3 U/.orch/co-final-product-367-join/r2/paths-for-the-pass.PROPOSED-not-for-add-paths-before-my-reading.txt
 # THE HOLDERS AT 21:59 ON 2026-12-08 (U/.orch/sweeps/holders_of.py): next/plugins/vsdd-factory/py/vsdd/state/handcommits.py ((prop T9), co-final-product-367-C1-4: ::_write_patch takes its body from gates.diffpatch.patch_text, AND NO OTHER LINE): changed in the worktree of co-final-product-307 (landed, its worktree not yet dropped), which holds a path line on it; nobody in flight changes it.
 co-final-product-367  hunk next/plugins/vsdd-factory/py/vsdd/state/handcommits.py
+
+# The round co-final-product-388 (2026-12-08; a last round of the close-out, cut from the stack's top): what the record left to the close-out in product files and their tests: two method texts on the path of a real ingest and of a project with flags on, the copy reader of the launch record, the lint of the test plugins, and the entries their holders have freed.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+co-final-product-388  own  rewrite/findings/outcomes/co-final-product-388*.json
+co-final-product-388  own  next/tests/unit/test_co_final_product_388_round.py
+co-final-product-388  own  next/tests/unit/co_final_product_388_breaks.json
+co-final-product-388  hunk next/tests/e2e/proofs/green_checks.py
+co-final-product-388  hunk next/tests/unit/test_proof_green_checks.py
+co-final-product-388  hunk next/tests/unit/proof_green_breaks.json
