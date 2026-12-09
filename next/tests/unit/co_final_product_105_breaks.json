@@ -284,5 +284,25 @@
    "tests/unit/test_co_final_product_105_round.py::test_the_needs_spike_words_are_one_truth_in_row_and_own_read"
   ],
   "why": "the row's words untied from the own read's: unit_outcome's needs-spike detail changes where surveys.outcome's _child_step_reason keeps the row's constant, so the row's detail is no longer the step's naming line over the words the naming block's own read answers and the tie test reads the disagreement (CO-FINAL-PRODUCT-321-C1-2)"
+ },
+ {
+  "id": "orch1795-the-needs-spike-answer-above-the-wall",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/outcome.py",
+  "old": "    if _walled_loop(held.get(\"step\") or {}, held):\n        return WALL_LINE",
+  "new": "    if str(held.get(\"status\", \"\") or \"\") == \"needs_spike\":\n        return \"a spike is owed\"\n    if _walled_loop(held.get(\"step\") or {}, held):\n        return WALL_LINE",
+  "tests": [
+   "tests/unit/test_co_final_product_105_round.py::test_a_walled_needs_spike_newer_attempt_answers_the_wall"
+  ],
+  "why": "the needs-spike answer moved above the wall's branch: a newer attempt of the walled step that is still the scenario reviewer's and needs a spike — with or without a blocked reason of its own — answers the row's words where the mark answers the wall's line, and the second child's line reads a spike is owed where the wall stands (ORCH-1795, B2)"
+ },
+ {
+  "id": "orch1795-the-answer-for-every-status-but-blocked",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/outcome.py",
+  "old": "    if str(held.get(\"status\", \"\") or \"\") == \"needs_spike\":\n        return \"a spike is owed\"",
+  "new": "    if str(held.get(\"status\", \"\") or \"\") != \"blocked\":\n        return \"a spike is owed\"",
+  "tests": [
+   "tests/unit/test_co_final_product_105_round.py::test_a_plain_newer_attempt_done_failed_or_skipped_answers_no_words"
+  ],
+  "why": "the answer given for every status but blocked: a newer attempt of a plain agent that is done, failed or skipped answers the row's words where the mark answers the step's name alone, an untrue sentence in a person's packet (ORCH-1795, B3)"
  }
 ]

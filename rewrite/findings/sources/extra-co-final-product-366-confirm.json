@@ -1,0 +1,12 @@
+[
+ {
+  "id": "co-final-product-366-C1-1",
+  "origin": "co-final-product-366, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/test_co_final_product_105_round.py::test_a_plain_newer_attempt_done_failed_or_skipped_answers_no_words",
+  "problem": "Caused by this round's fix. The new case for ORCH-1795 part (2) does not stand in the world the rider names (the world of test_a_newer_attempt_between_the_reads_prints_the_own_read_alone), and its docstring describes a world it does not build. The test records the second child's first implement attempt as agent_type=plain (vsdd-factory:implementer), where that world and the report's probe (U/.check/co-final-product-321-report/tools/test_zz_cfp321_done.py, which records it as agent_type=walled for every form) record it as the scenario reviewer's. The docstring still says 'A NEWER attempt of the walled implement step' and cites the probe's 'done, failed and skipped by implementer' forms in plays/done-mark.json as this world. So for a done, failed or skipped newer attempt the test does not hold the probe's measured property, that the walled earlier record's reason ('the walled reason in the packet': false) stays out of the packet: SECOND_STEP_REASON is a plain reason in this test. The B3 cover holds: break row orch1795-the-answer-for-every-status-but-blocked is red at the done form (line 1228), and the confirmer's own break `in (\"needs_spike\", \"skipped\")` is red at the skipped form. Only the world and the text depart.",
+  "proposed_resolution": "Tests alone. In test_a_plain_newer_attempt_done_failed_or_skipped_answers_no_words, record the second child's first implement attempt as the scenario reviewer's (agent_type=\"vsdd-factory:scenario-reviewer\" in its story_progress.step call), as the rider's world and the probe's three forms have it. Keep every assertion: SECOND_STEP_REASON then stands for the walled record's reason. The confirmer made this change in a scratch export of refs/widen/co-final-product-366/last: 2 passed on the mark, and red under row orch1795-the-answer-for-every-status-but-blocked at the done form by the `wanted in packet` assertion. Change no row: its `old` is product text. If the plain original is kept instead, the docstring must stop calling the step walled and stop citing the probe's forms as this world.",
+  "packages": ["tests"],
+  "on_slice_path": false
+ }
+]
