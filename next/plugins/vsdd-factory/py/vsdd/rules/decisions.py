@@ -14,6 +14,7 @@ logs ``decision.refused`` with the decision, the choice and the code.
 from __future__ import annotations
 
 import json
+import os
 
 from ..hooks.model import Block, Context
 
@@ -91,12 +92,12 @@ def check(ctx, cfg):
     # nothing else would commit it, and the state directory is clean after
     # the settle that status's own check calls clean. A fault of the commit
     # is a problem of status, never of the settlement (it never raises).
-    # ORCH-1742: the flush is partial — the settled decision's own cycle's
-    # tree, and the settle's request file — so the pile of uncommitted state
-    # files the measure rode in on (the story files under stories/, thousands
-    # of them, checked and committed by the whole flush) no longer rides the
-    # hook's call; what stands beside the settle is left for the next whole
-    # flush.
+    # ORCH-1742: the flush is partial — the settled decision's own record
+    # and packet, the subject's unit record, and the settle's request file
+    # (ORCH-1876: no more than that — the cycle's whole tree would still
+    # carry a pile of uncommitted records past the deadline) — so the pile
+    # of uncommitted state files no longer rides the hook's call; what
+    # stands beside the settle is left for the next whole flush.
     try:
         from ..state.commits import flush
 
@@ -121,35 +122,70 @@ def check(ctx, cfg):
 
 
 def _settlement_files(root, settled, qualified: str) -> tuple[str, ...]:
-    """ORCH-1742: the state-relative paths the typed road's flush commits —
-    the settled decision's own cycle's tree (the record the settle wrote
-    and its packet, and the cycle's other records: what the whole flush
-    committed at the typed settle before this partial one did, held by the
-    landed settle test of ORCH-184), and the request files a settled
-    ``spec-gap amend`` or ``blocked open-spike`` leaves behind (a freshly
-    minted one, and the same decision's active requests the settle drops;
-    with team use on the settle mints no request — the next sync's
+    """ORCH-1742, narrowed by ORCH-1876: the state-relative paths the typed
+    road's flush commits — the settled decision's own record and packet
+    (the record the settle wrote; the packet the open wrote, standing
+    uncommitted beside it in the world the landed settle test of ORCH-184
+    pins), the subject's unit record (the closure the subject's own
+    workflow wrote, uncommitted in that same world), and the request files
+    a settled ``spec-gap amend`` or ``blocked open-spike`` leaves behind (a
+    freshly minted one, and the same decision's active requests the settle
+    drops; with team use on the settle mints no request — the next sync's
     reconcile does, D3 — and the clone record never leaves the clone,
-    T-LOCAL). The pile of uncommitted files the measure spoke of stands
-    outside these paths and is left exactly as it stood, for the next whole
-    flush. The cycle's tree is named first, and only the request listing
-    sits under the guard: a fault of the request store (a request file
-    that does not parse, co-final-product-356-C1-2) costs the request half
-    alone, and the cycle's records are committed all the same, the way
-    ``settle_decision``'s own guard around the sync keeps the record; where
-    the cycle's tree itself cannot be named, nothing is committed here and
-    the next whole flush commits what the settle wrote, as every flush
-    fault leaves it today."""
+    T-LOCAL). ORCH-1876: the cycle's whole tree is NOT named — with some
+    thousands of uncommitted records under cycles/<cycle>/ (a plan's
+    admissions written with no flush between them) the call still passed
+    the hook's four-second deadline's end and the session showed the typed
+    decision as blocked while it stood recorded; the call's work no longer
+    grows with the pile, and the cycle's other records wait for the next
+    whole flush, which commits them as it always did. Only the two listings
+    sit under guards, and each costs its half alone — the settlement's own
+    files are committed all the same, the way ``settle_decision``'s own
+    guard around the sync keeps the record: a fault of the request store
+    (a request file that does not parse, co-final-product-356-C1-2) costs
+    the request half, a fault of the units tree (a cycle with no units tree
+    to list) the unit-record half. The unit-record half raises no refusal
+    of its own (co-final-product-381-C1-1): the suffix is the subject as it
+    stands — the tail of the bare id the settle already validated — read
+    against the listed names and never built into a path, where
+    ``safe_segment`` of the subject alone would refuse ids it accepts
+    whole (``blocked._x``) and empty the flush; where the units tree
+    cannot be listed, the unit record waits for the next whole flush, as
+    every flush fault leaves it today."""
     cycle = qualified.rpartition("@")[2] if qualified else ""
     if not cycle:
         return ()
     from ..state.store import StoreError, safe_segment
 
-    own = [f"cycles/{safe_segment(cycle)}/"]
+    bare = str(settled.get("id", ""))
+    if not bare:
+        return ()
+    seg = safe_segment(cycle)
+    own = [
+        f"cycles/{seg}/decisions/{safe_segment(bare)}.json",
+        f"cycles/{seg}/decisions/{safe_segment(bare)}.md",
+    ]
+    subject = bare.partition(".")[2]
+    if subject:
+        # The suffix is the subject as it stands — the tail of the bare id
+        # the settle already validated (co-final-product-381-C1-1) — read
+        # against the listed names and never built into a path:
+        # ``safe_segment`` of the subject alone refuses ids it accepts
+        # whole (``blocked._x``), and the refusal would empty the flush.
+        try:
+            from ..state.cycles import cycle_dir
+
+            units = cycle_dir(root, seg) / "units"
+            own.extend(
+                f"cycles/{seg}/units/{name}"
+                for name in sorted(os.listdir(units))
+                if name.endswith(f".{subject}.json")
+            )
+        except OSError:
+            pass
     try:
         from ..state.requests import requests_list
 
-        bare = str(settled.get("id", ""))
         for one in requests_list(root, cycle=cycle):
             ident = str(one.get("id", ""))
             if ident and str(one.get("decision", "")) == bare:

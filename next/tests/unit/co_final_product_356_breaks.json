@@ -29,5 +29,35 @@
       "tests/unit/test_co_final_product_356_round.py::test_the_settle_commits_its_record_beside_a_request_that_does_not_parse"
     ],
     "why": "co-final-product-356-C1-2: a fault of the request read (a request file that does not parse raises StoreCorrupt) costs the request half alone — the single wide guard this row puts back returned () for the whole listing, threw the cycle's tree away with it, and the typed call committed nothing while the settle succeeded"
+  },
+  {
+    "id": "orch-1876-typed-road-names-the-cycles-whole-tree",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/decisions.py",
+    "old": "    own = [\n        f\"cycles/{seg}/decisions/{safe_segment(bare)}.json\",\n        f\"cycles/{seg}/decisions/{safe_segment(bare)}.md\",\n    ]",
+    "new": "    own = [f\"cycles/{seg}/\"]",
+    "tests": [
+      "tests/unit/test_co_final_product_356_round.py::test_the_typed_call_leaves_the_cycles_other_records_uncommitted"
+    ],
+    "why": "ORCH-1876: the typed road's partial flush names less than the cycle's whole tree — the settled decision's record and packet (the subject's unit record and the request files beside them) — so a pile of uncommitted unit records under cycles/<cycle>/ no longer rides the call, whose time stops growing with the pile (measured through the hook entry on the base 33354c05: 3.98 s at 4,004 records, the deadline passed at 6,004 with nothing committed); this row names the cycle's whole tree again and the round test's pile assert goes red"
+  },
+  {
+    "id": "c1-1-units-half-suffix-raising-form",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/decisions.py",
+    "old": "                if name.endswith(f\".{subject}.json\")",
+    "new": "                if name.endswith(f\".{safe_segment(subject)}.json\")",
+    "tests": [
+      "tests/unit/test_co_final_product_356_round.py::test_a_fault_of_the_units_half_leaves_the_record_committed"
+    ],
+    "why": "co-final-product-381-C1-1: the unit-record half's suffix is the subject as it stands — the tail of the bare id the settle already validated, compared and never built into a path; this row puts the raising form back, whose ``safe_segment`` of the subject alone raises StoreRefused (no OSError, so the half's guard does not hold it) where the whole id is a safe segment and the subject is not (``blocked._x``, opened through decision_open, which validates the id), the flush is given nothing, and the two-world test's first world goes red with the settle's own record and packet uncommitted"
+  },
+  {
+    "id": "c1-1-units-half-guard-raises",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/decisions.py",
+    "old": "        except OSError:\n            pass",
+    "new": "        except OSError:\n            raise",
+    "tests": [
+      "tests/unit/test_co_final_product_356_round.py::test_a_fault_of_the_units_half_leaves_the_record_committed"
+    ],
+    "why": "co-final-product-381-C1-1: the OSError guard costs a fault of the units tree the unit-record half alone, the settlement's own files committing all the same; this row makes the branch raise again, a cycle with no units tree to list empties the whole flush (the rise rides past it into the caller's broad handler), and the two-world test's second world goes red with the settle's own record and packet uncommitted"
   }
 ]
