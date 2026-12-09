@@ -952,8 +952,8 @@
  {
   "id": "fhgw3-mend-interior",
   "file": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py",
-  "old": "    second = shell.second_reading(command) if command is not None else None\n    if second is not None and not any(one is segment for one in shell.walk(second)):\n        return None",
-  "new": "    if False:\n        return None",
+  "old": "    second, walked, exported, condemned = _command_judgments(ctx, command)\n    if second is not None and id(segment) not in walked:\n        return None",
+  "new": "    second, walked, exported, condemned = _command_judgments(ctx, command)\n    if False:\n        return None",
   "tests": [
    "tests/hooks/test_fix_holdout_git_wall.py::test_a_form_inside_a_subshell_answers_as_its_plain_twin",
    "tests/hooks/test_fix_holdout_git_wall.py::test_every_cell_answers_as_ruled[core-s24-imp]"
@@ -1063,8 +1063,8 @@
  {
   "id": "fhgw4-mended-verb-branch",
   "file": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py",
-  "old": "    second = shell.second_reading(command) if command is not None else None\n    if second is not None and not any(one is segment for one in shell.walk(second)):\n        return None",
-  "new": "    if second is not None:\n        return None",
+  "old": "    second, walked, exported, condemned = _command_judgments(ctx, command)\n    if second is not None and id(segment) not in walked:\n        return None",
+  "new": "    second, walked, exported, condemned = _command_judgments(ctx, command)\n    if second is not None:\n        return None",
   "tests": [
    "tests/hooks/test_fix_holdout_git_wall.py::test_an_interior_with_an_object_answers_as_its_plain_twin"
   ],
@@ -1231,7 +1231,7 @@
  {
   "id": "fhgw4-second-blind-peeled",
   "file": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py",
-  "old": "    if second is not None and not any(one is segment for one in shell.walk(second)):\n        return None",
+  "old": "    if second is not None and id(segment) not in walked:\n        return None",
   "new": "    if second is not None:\n        return None",
   "tests": [
    "tests/hooks/test_fix_holdout_git_wall.py::test_an_interior_the_second_reading_is_blind_to_answers_as_its_plain_twin",

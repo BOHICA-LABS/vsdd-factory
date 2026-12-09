@@ -1,0 +1,12 @@
+[
+ {
+  "id": "cfp410-judgments-per-segment",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py",
+  "old": "    second, walked, exported, condemned = _command_judgments(ctx, command)\n    if second is not None and id(segment) not in walked:\n        return None",
+  "new": "    second = shell.second_reading(command) if command is not None else None\n    walked = frozenset(map(id, shell.walk(second))) if second is not None else frozenset()\n    exported = gitrev.exported_names(command.segments if command is not None else ())\n    condemned = gitrev.function_rule(command) if command is not None else None\n    if second is not None and id(segment) not in walked:\n        return None",
+  "tests": [
+   "tests/unit/test_co_final_product_410_round.py::test_the_command_judgments_run_once_a_hook_call"
+  ],
+  "why": "ORCH-2023: the command's judgments go back inside the per-segment walk — the whole command read again for every segment — and the count test reads one judgment a segment instead of one a hook call"
+ }
+]

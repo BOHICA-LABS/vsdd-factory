@@ -1,0 +1,12 @@
+[
+ {
+  "id": "co-final-product-410-C1-1",
+  "origin": "co-final-product-410, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py",
+  "problem": "The docstring of the new ::_command_judgments (ORCH-2023's fix) makes negative claims: 'a second command of the same context cannot read the first's', 'nothing outlives the call: no module name, no attribute of a module, a class or a function, no lru_cache', 'a refusal is never turned into a pass to save time'. It names no test beside them. The round's notes (the ORCH-1955 rule of 00:24 on 2026-12-09) require a comment that says what cannot be or never happens to name, beside it, a test that holds it. The claims are true. The confirmer broke the code in a scratch tree of the mark cd91cf77. A constant cache key turns test_a_second_command_of_one_context_reads_not_the_first_s_judgments red. A store kept at module level turns test_the_command_judgments_run_once_a_hook_call and the second-command test red with KeyError 'read-walls.command'. Under that module-level store, test_no_state_between_hook_calls, the test named for this claim, stays green: its only check before the call is that a fresh context's _cache lacks the key.",
+  "proposed_resolution": "No product line changes. In the docstring of read_walls.py::_command_judgments, name the test that holds each claim. For the key: tests/unit/test_co_final_product_410_round.py::test_a_second_command_of_one_context_reads_not_the_first_s_judgments. For the store being the call's own: ::test_the_command_judgments_run_once_a_hook_call, which reads the entry in ctx._cache. For 'no answer moves': tests/hooks/test_fix_holdout_git_wall.py::test_every_cell_answers_as_ruled. Make test_no_state_between_hook_calls hold its own claim: after each of its two hook calls, assert that the context's own _cache['read-walls.command'] holds exactly one entry, for that context's command. The break is a module-level store in place of getattr(ctx, '_cache', None), and that test turns red under it.",
+  "packages": ["B7"],
+  "on_slice_path": false
+ }
+]

@@ -1248,6 +1248,46 @@ def _same_or_below(inner: Path, outer: Path) -> bool:
 # --- Bash (5.4 S1) -----------------------------------------------------------------
 
 
+def _command_judgments(ctx, command):
+    """The judgments of the whole command, not of one segment, made once a
+    hook call and handed to the per-segment walk (ORCH-2023): the second
+    reading with the identities of its walked segments (a set built once,
+    where the walk ran again for every segment), the exported names, and the
+    function rule's answer. They ride in the call's own context under the
+    command's identity — the entry holds the command itself, so its id stays
+    its own and a second command of the same context cannot read the first's
+    — and nothing outlives the call: no module name, no attribute of a
+    module, a class or a function, no ``lru_cache``. A context without the
+    call's store (a hand-built one) keeps nothing: it computes afresh. The
+    answers are the judgments' own: hoisting them moves no answer, and a
+    refusal is never turned into a pass to save time. Each claim is held by
+    a test: the key, by
+    tests/unit/test_co_final_product_410_round.py::test_a_second_command_of_one_context_reads_not_the_first_s_judgments;
+    the store being the call's own, by
+    tests/unit/test_co_final_product_410_round.py::test_the_command_judgments_run_once_a_hook_call
+    and tests/unit/test_co_final_product_410_round.py::test_no_state_between_hook_calls;
+    no answer moving, by
+    tests/hooks/test_fix_holdout_git_wall.py::test_every_cell_answers_as_ruled."""
+    if command is None:
+        return None, frozenset(), (), None
+    from ..hooks import gitrev
+
+    def made():
+        second = shell.second_reading(command)
+        walked = frozenset(map(id, shell.walk(second))) if second is not None else frozenset()
+        return second, walked, gitrev.exported_names(command.segments), \
+            gitrev.function_rule(command), command
+
+    store = getattr(ctx, "_cache", None)
+    if store is None:
+        return made()[:4]
+    found = store.setdefault("read-walls.command", {}).get(id(command))
+    if found is None:
+        found = made()
+        store["read-walls.command"][id(command)] = found
+    return found[0], found[1], found[2], found[3]
+
+
 def _git_revisions(ctx, row, segment, candidates, unplaced, whole) -> Block | None:
     """ORCH-697, row 72 (B): for a caller walled from the holdout (the joined
     list of :func:`_deny_list`), a git call that names a revision other than a
@@ -1268,8 +1308,8 @@ def _git_revisions(ctx, row, segment, candidates, unplaced, whole) -> Block | No
     from ..hooks import gitcmd, gitrev
 
     command = ctx.command
-    second = shell.second_reading(command) if command is not None else None
-    if second is not None and not any(one is segment for one in shell.walk(second)):
+    second, walked, exported, condemned = _command_judgments(ctx, command)
+    if second is not None and id(segment) not in walked:
         return None
     project = ctx.project
     root = _project_root(ctx)
@@ -1280,13 +1320,11 @@ def _git_revisions(ctx, row, segment, candidates, unplaced, whole) -> Block | No
         hub = project is not None and is_hub(ctx.config)
     except Exception:
         hub = False
-    exported = gitrev.exported_names(command.segments if command is not None else ())
     call = gitcmd.read(segment)
     # (G2): the command defines a function whose words hold git, and the keyword is used or
     # a redirecting name is assigned — the body's placements no reading follows, so the
     # command's git calls are refused as unread (the fifth round's closed rule); a definition
     # segment of its own is refused with the keyword's words, its body's call hiding in it
-    condemned = gitrev.function_rule(command) if command is not None else None
     if condemned is not None and (call is not None
                                   or getattr(segment, "program", "") == "function"):
         return _block(
