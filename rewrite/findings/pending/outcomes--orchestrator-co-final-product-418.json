@@ -1,0 +1,56 @@
+[
+ {
+  "id": "co-final-product-299-r2-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "FIXED, confirmed by both confirmers and played by the report: the close rule's comment reads from the one predicate; in a standard cycle the line for a story whose blocking decision is settled (a typed descope; a merge settled reject) says `run /vsdd-factory:verify: its first step takes the story out`, and the next verification's first step does (the report's play: the release close passes behind it in every such cell); the gate's page names the forms by the decision's state. THE WHOLE SUITE OF THE JOINED TREE 9df2f4d576c2cfaadb8bc83e9363c6a1557e8d49 (co-final-product-418-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30825, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py; rewrite/spec/commands/gate-release.md"
+ },
+ {
+  "id": "co-final-product-299-r3-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "FIXED, confirmed by both confirmers and played by the report: the verify close and the way-out line decide from the story's blocking decision alone (state/story_unit.py::unit_decisions): an open decision of any kind is handed as it stands with its own descope and no blocked decision is opened beside it; a decision stored rejected is left settled. THE THREE CELLS WHOSE VERDICTS MOVE AGAINST THE LEVEL THE UNIT STANDS ON ARE THESE (an open finding or spec-gap decision under the closure's pointer, and the same beside a descoped blocked decision): the person's descope of the handed decision takes the story out at the next verification and the release close passes, where the level asked in a loop. The limit's cell (the pointer names a decision settled with another choice) answers as before and is said on rewrite/spec/workflows/verify.md. THE WHOLE SUITE OF THE JOINED TREE 9df2f4d576c2cfaadb8bc83e9363c6a1557e8d49 (co-final-product-418-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30825, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py; next/tests/unit/test_co_final_product_299_round.py; next/tests/unit/co_final_product_299_breaks.json; rewrite/spec/workflows/verify.md"
+ },
+ {
+  "id": "ORCH-1695",
+  "outcome": "fixed",
+  "what_was_done": "FIXED IN ITS NAMED CELLS (ruled way (a), words): on a fast route the verify survey's refusal names each open story and the step that works there: the story's own run where no decision of the story stands (it opens: exit 0 in the report's play), and the open decision's own descope where one stands; a merge decision is offered no descope (the kind filter has its test and its row). The row's verdict moves in no cell (65 cells played on the level and on the mark). WHAT IS LEFT rides co-final-product-418-C2-1: with a decision open the named run answers a wait, and the offered descope leads where no step takes the story out; there the clause now says so and names no step (the second fixer's way, ruled in by the orchestrating session after the fact). THE WHOLE SUITE OF THE JOINED TREE 9df2f4d576c2cfaadb8bc83e9363c6a1557e8d49 (co-final-product-418-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30825, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/preconditions.py; next/tests/unit/test_co_final_product_418_round.py"
+ },
+ {
+  "id": "ORCH-1834",
+  "outcome": "fixed",
+  "what_was_done": "FIXED IN ITS NAMED CELLS: on a fast route the way-out line of the gate and of the release frame's close names the story's own run and no longer the verify step, which is refused there (on the level a refused step is named in 52 of the report's 65 cells, on the mark in 15, each a wait of the story's run that names the next step); the maintenance kind is held by the differential. Where the story's blocking decision is settled rejected, and on a hotfix kind, the line names no step and says that none takes the story out (the second fixer's way (b), built over the first confirmer's asking for a ruling and ruled in by the orchestrating session after the fact); the cure rides co-final-product-418-C2-1. THE ORCHESTRATING SESSION'S WORD OF 2026-12-09 (U/.orch/co-final-product-418-join/word-on-the-report.txt): the last mark is the unit; the limit lines are ruled in after the fact (the seal's record: rewrite/findings/outcomes/co-final-product-418-seal.json; the process finding ORCH-2154). SEALED AS 98764028ba43ac43c2cc1af7aa2cba89e9a0d6f2. THE WHOLE SUITE OF THE JOINED TREE 9df2f4d576c2cfaadb8bc83e9363c6a1557e8d49 (co-final-product-418-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30825, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py; next/tests/unit/test_co_final_product_418_round.py; rewrite/spec/commands/gate-release.md"
+ },
+ {
+  "id": "co-final-product-418-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "FIXED (words), confirmed by the second confirmer: the limit's sentence on rewrite/spec/workflows/verify.md says that the pointer's decision is settled, that answering it again answers not_open, that the next verification hands the story into its run again and its close asks nothing; the stale comment above the way-out helper's opening branch is gone. THE WHOLE SUITE OF THE JOINED TREE 9df2f4d576c2cfaadb8bc83e9363c6a1557e8d49 (co-final-product-418-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30825, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "rewrite/spec/workflows/verify.md; next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py"
+ },
+ {
+  "id": "co-final-product-418-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "FIXED (tests), confirmed by the second confirmer and by the breaks tool on the worktree (59 of 59 held) and by hand on the lay: the standing-open branch of the close's opener has its test (the limit cell's second close before the person answers hands the same record, its stamp unchanged) and its row. THE WHOLE SUITE OF THE JOINED TREE 9df2f4d576c2cfaadb8bc83e9363c6a1557e8d49 (co-final-product-418-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30825, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/tests/unit/test_co_final_product_299_round.py; next/tests/unit/co_final_product_299_breaks.json"
+ },
+ {
+  "id": "co-final-product-418-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "NOT FIXED (a major; the level's own, not caused by the round): on a fast route the descope that the product's own line offers is taken and then no step of the cycle takes the story out: the gate and the release close refuse and only `vsdd cycle close` ends the cycle. Played by the report: 12 cells reach it by the offer, 12 start there, the hotfix kind's 13 all end so; on the level all 52 fast-route cells end so behind a line that names the refused verify step. Carried by the round behind the unit (the story's own run takes a story out whose blocking decision is stored rejected: the rider: for-leftovers/, placed at the stacking); a named limit of 1.0 until it lands. BY THE ORCHESTRATING SESSION'S WORD (W3): one small close-out round behind the unit's stacking; if it is not stacked at the cut the limit is entered in the report's proposed words. THE WHOLE SUITE OF THE JOINED TREE 9df2f4d576c2cfaadb8bc83e9363c6a1557e8d49 (co-final-product-418-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30825, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/story.py::_story_waits; next/plugins/vsdd-factory/py/vsdd/state/preconditions.py::_open_story_clause; next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py::_story_way_out"
+ },
+ {
+  "id": "co-final-product-418-C2-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "NOT FIXED (minor; caused by the second pass): the limit lines read wrong inside the sentences that carry them: on a hotfix kind with a decision open the clause says that no step takes the story out and then offers a descope; the gate appends `, then measure again` and the release close ` before the cycle is closed` behind a line that names no step; a docstring of the differential says every named step does not refuse where its open legs assert the run's wait. Carried by the round behind the unit. THE WHOLE SUITE OF THE JOINED TREE 9df2f4d576c2cfaadb8bc83e9363c6a1557e8d49 (co-final-product-418-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30825, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/preconditions.py; next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py; next/tests/unit/test_co_final_product_418_round.py"
+ },
+ {
+  "id": "ORCH-2155",
+  "outcome": "left-for-builder",
+  "what_was_done": "NOT FIXED (minor, words; found by the report): three page sentences say otherwise than the product on the unit: verify.md says the fast route's refusal names the story's run where that run answers, or the open decision's descope, and the product names both where a decision stands open, the run answering a wait; gate-release.md says the run answers where the blocking decision is settled with a choice that is no descope and no reject, and under a spec-gap settled amend it waits on the amendment; and its paragraph opens with the descope `is the way out`, which on a fast route it is not. A spec entry by the orchestrating session's word (W4), cut behind the round of co-final-product-418-C2-1 (the rider: for-leftovers/). THE WHOLE SUITE OF THE JOINED TREE 9df2f4d576c2cfaadb8bc83e9363c6a1557e8d49 (co-final-product-418-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30825, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "rewrite/spec/workflows/verify.md; rewrite/spec/commands/gate-release.md"
+ }
+]
