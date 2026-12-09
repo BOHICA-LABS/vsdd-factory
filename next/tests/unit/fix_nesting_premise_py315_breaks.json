@@ -1,0 +1,12 @@
+[
+  {
+    "id": "orch-2106-the-walk-taken-out",
+    "file": "next/tests/unit/test_co_final_product_403_round.py",
+    "old": "    depth = NESTING_DEPTH\n    while depth <= NESTING_CAP:\n",
+    "new": "    return NESTING_DEPTH  # the walk taken out: the rider's fixed depth again\n    depth = NESTING_DEPTH\n    while depth <= NESTING_CAP:\n",
+    "tests": [
+      "tests/unit/test_co_final_product_403_round.py::test_the_nesting_is_measured_under_a_larger_stack"
+    ],
+    "why": "The repair of ORCH-2106 taken out: the nesting is the rider's fixed 100,000 brackets again, whatever the running parser takes. Under CPython 3.14 and newer the parser is bound by the stack's size limit: in the test's own child, whose stack limit is 16 MiB (a hosted runner's shape), 100,000 brackets parse, the child prints `loads 100000`, and the test that asks for a depth that parser cannot take fails. Under CPython 3.11 to 3.13 the recursion limit decides and 100,000 brackets are refused at any stack: there this break changes nothing and the row is not held; it is measured under the unit's own interpreter (3.14)."
+  }
+]
