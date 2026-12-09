@@ -9503,3 +9503,22 @@ co-final-product-250  own  rewrite/findings/outcomes/co-final-product-250*.json
 co-final-product-250  own  next/tests/unit/test_co_final_product_250_round.py
 co-final-product-250  own  next/tests/unit/co_final_product_250_breaks.json
 co-final-product-250  hunk next/plugins/vsdd-factory/py/vsdd/state/packets.py
+
+# The round co-final-product-380 (2026-12-08; a last round of the close-out, cut from the stack's top): what the record left to the close-out in product files and their tests: two method texts on the path of a real ingest and of a project with flags on, the copy reader of the launch record, the lint of the test plugins, and the entries their holders have freed.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+co-final-product-380  own  rewrite/findings/outcomes/co-final-product-380*.json
+co-final-product-380  own  next/tests/unit/test_co_final_product_380_round.py
+co-final-product-380  own  next/tests/unit/co_final_product_380_breaks.json
+co-final-product-380  hunk next/tests/unit/test_co_final_product_284_round.py
+co-final-product-380  hunk next/tests/unit/co_final_product_284_breaks.json
+
+# The fourth pass of co-final-product-286 (ruled at 20:35 on 2026-12-08: U/.orch/co-final-product-286-join/r4/ruling-r4.txt, (N6) and (N8)): the one line owed under every way, the lines of (Q1)(a) and the line of (Q3)(a). Proposed by the report's fork; added by the orchestrating session with add_paths.py 3.
+co-final-product-286  hunk next/tests/unit/team_handoff_breaks.json
+co-final-product-286  hunk next/plugins/vsdd-factory/py/vsdd/state/checkpoint.py
+co-final-product-286  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/steps.py
+co-final-product-286  hunk next/plugins/vsdd-factory/py/vsdd/state/locks.py
+co-final-product-286  hunk rewrite/spec/schemas/run-record.schema.json
+co-final-product-286  hunk next/plugins/vsdd-factory/schemas/run-record.schema.json
+co-final-product-286  hunk rewrite/spec/records/run.md
+co-final-product-286  hunk rewrite/spec/topics/run-lock.md
+co-final-product-286  hunk next/tests/unit/test_co_final_product_105_round.py
