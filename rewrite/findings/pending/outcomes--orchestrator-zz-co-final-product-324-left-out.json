@@ -1,0 +1,182 @@
+[
+ {
+  "id": "co-final-product-30-C1-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "THE UNIT co-final-product-324 IS LEFT OUT OF 1.0: THE ORCHESTRATING SESSION RULED SO ON THE REPORT OF ITS THIRD AND LAST PASS ((N9) of that pass's ruling; the director's answer on USER row 153; the named limit H82). STAYS OPEN ON THE TRUNK AS IT STANDS TODAY, NAMED: a here-string fed to a shell is read by no Bash rule: point (1) of the limit. Measured open on the unit's base (the pushed trunk's reader) by the report of the third pass; refused on the unit's last mark.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py; U/.orch/co-final-product-324-join/r3/README-r3-report.txt; the named limit: r3/left-out-READY-after-the-r3-report/named-limits-words.txt"
+ },
+ {
+  "id": "ORCH-1759",
+  "outcome": "left-for-builder",
+  "what_was_done": "THE UNIT co-final-product-324 IS LEFT OUT OF 1.0: THE ORCHESTRATING SESSION RULED SO ON THE REPORT OF ITS THIRD AND LAST PASS ((N9) of that pass's ruling; the director's answer on USER row 153; the named limit H82). STAYS OPEN ON THE TRUNK AS IT STANDS TODAY, NAMED: a here-string fed to a shell in its further spellings and where its text holds a compound: points (1) and (6). Measured open on the unit's base (the pushed trunk's reader) by the report of the third pass; refused on the unit's last mark.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py; U/.orch/co-final-product-324-join/r3/README-r3-report.txt; the named limit: r3/left-out-READY-after-the-r3-report/named-limits-words.txt"
+ },
+ {
+  "id": "ORCH-1758",
+  "outcome": "left-for-builder",
+  "what_was_done": "THE UNIT co-final-product-324 IS LEFT OUT OF 1.0: THE ORCHESTRATING SESSION RULED SO ON THE REPORT OF ITS THIRD AND LAST PASS ((N9) of that pass's ruling; the director's answer on USER row 153; the named limit H82). STAYS OPEN ON THE TRUNK AS IT STANDS TODAY, NAMED: a here-document or a here-string with its descriptor written out, fed to a shell: point (2). Measured open on the unit's base (the pushed trunk's reader) by the report of the third pass; refused on the unit's last mark.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py; U/.orch/co-final-product-324-join/r3/README-r3-report.txt; the named limit: r3/left-out-READY-after-the-r3-report/named-limits-words.txt"
+ },
+ {
+  "id": "ORCH-1688",
+  "outcome": "left-for-builder",
+  "what_was_done": "THE UNIT co-final-product-324 IS LEFT OUT OF 1.0: THE ORCHESTRATING SESSION RULED SO ON THE REPORT OF ITS THIRD AND LAST PASS ((N9) of that pass's ruling; the director's answer on USER row 153; the named limit H82). STAYS OPEN ON THE TRUNK AS IT STANDS TODAY, NAMED: the running shell reads its standard input through source, dot and eval: point (3). Measured open on the unit's base (the pushed trunk's reader) by the report of the third pass; refused on the unit's last mark.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py; U/.orch/co-final-product-324-join/r3/README-r3-report.txt; the named limit: r3/left-out-READY-after-the-r3-report/named-limits-words.txt"
+ },
+ {
+  "id": "ORCH-1938",
+  "outcome": "left-for-builder",
+  "what_was_done": "THE UNIT co-final-product-324 IS LEFT OUT OF 1.0: THE ORCHESTRATING SESSION RULED SO ON THE REPORT OF ITS THIRD AND LAST PASS ((N9) of that pass's ruling; the director's answer on USER row 153; the named limit H82). STAYS OPEN ON THE TRUNK AS IT STANDS TODAY, NAMED: a shell with two inputs is read by one of them: point (4). Measured open on the unit's base (the pushed trunk's reader) by the report of the third pass; refused on the unit's last mark.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py; U/.orch/co-final-product-324-join/r3/README-r3-report.txt; the named limit: r3/left-out-READY-after-the-r3-report/named-limits-words.txt"
+ },
+ {
+  "id": "ORCH-1939",
+  "outcome": "left-for-builder",
+  "what_was_done": "THE UNIT co-final-product-324 IS LEFT OUT OF 1.0: THE ORCHESTRATING SESSION RULED SO ON THE REPORT OF ITS THIRD AND LAST PASS ((N9) of that pass's ruling; the director's answer on USER row 153; the named limit H82). STAYS OPEN ON THE TRUNK AS IT STANDS TODAY, NAMED: --rcfile read as a carrier of -c: point (5). Measured open on the unit's base (the pushed trunk's reader) by the report of the third pass; refused on the unit's last mark.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py; U/.orch/co-final-product-324-join/r3/README-r3-report.txt; the named limit: r3/left-out-READY-after-the-r3-report/named-limits-words.txt"
+ },
+ {
+  "id": "fix-gate-guard-depth-r3-C1-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "THE UNIT co-final-product-324 IS LEFT OUT OF 1.0: THE ORCHESTRATING SESSION RULED SO ON THE REPORT OF ITS THIRD AND LAST PASS ((N9) of that pass's ruling; the director's answer on USER row 153; the named limit H82). STAYS OPEN ON THE TRUNK AS IT STANDS TODAY, NAMED: an ANSI-C word leaves a subshell or process substitution interior unread: point (7). Measured open on the unit's base (the pushed trunk's reader) by the report of the third pass; refused on the unit's last mark.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py; U/.orch/co-final-product-324-join/r3/README-r3-report.txt; the named limit: r3/left-out-READY-after-the-r3-report/named-limits-words.txt"
+ },
+ {
+  "id": "fix-gate-guard-depth-r3-C1-4",
+  "outcome": "left-for-builder",
+  "what_was_done": "THE UNIT co-final-product-324 IS LEFT OUT OF 1.0: THE ORCHESTRATING SESSION RULED SO ON THE REPORT OF ITS THIRD AND LAST PASS ((N9) of that pass's ruling; the director's answer on USER row 153; the named limit H82). STAYS OPEN ON THE TRUNK AS IT STANDS TODAY, NAMED: the two further kinds of an unread interior on the gate guard page's open list: beside point (7). Measured open on the unit's base (the pushed trunk's reader) by the report of the third pass; refused on the unit's last mark.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py; U/.orch/co-final-product-324-join/r3/README-r3-report.txt; the named limit: r3/left-out-READY-after-the-r3-report/named-limits-words.txt"
+ },
+ {
+  "id": "ORCH-1314",
+  "outcome": "left-for-builder",
+  "what_was_done": "THE UNIT co-final-product-324 IS LEFT OUT OF 1.0: THE ORCHESTRATING SESSION RULED SO ON THE REPORT OF ITS THIRD AND LAST PASS ((N9) of that pass's ruling; the director's answer on USER row 153; the named limit H82). STAYS OPEN ON THE TRUNK AS IT STANDS TODAY, NAMED: a line continuation inside || hides a move: point (8). Measured open on the unit's base (the pushed trunk's reader) by the report of the third pass; refused on the unit's last mark.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py; U/.orch/co-final-product-324-join/r3/README-r3-report.txt; the named limit: r3/left-out-READY-after-the-r3-report/named-limits-words.txt"
+ },
+ {
+  "id": "co-final-product-324-r2-C2-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "THE UNIT co-final-product-324 IS LEFT OUT OF 1.0: THE ORCHESTRATING SESSION RULED SO ON THE REPORT OF ITS THIRD AND LAST PASS ((N9) of that pass's ruling; the director's answer on USER row 153; the named limit H82). STAYS OPEN ON THE TRUNK AS IT STANDS TODAY, NAMED: the open list of a shell fed with text (a for loop in a here-string; the -c reading of a for loop; parts (b) to (f)): point (6) and the rider in for-leftovers/, not placed. Measured open on the unit's base (the pushed trunk's reader) by the report of the third pass; refused on the unit's last mark.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py; U/.orch/co-final-product-324-join/r3/README-r3-report.txt; the named limit: r3/left-out-READY-after-the-r3-report/named-limits-words.txt"
+ },
+ {
+  "id": "ORCH-1316",
+  "outcome": "left-for-builder",
+  "what_was_done": "THE UNIT co-final-product-324 IS LEFT OUT OF 1.0: THE ORCHESTRATING SESSION RULED SO ON THE REPORT OF ITS THIRD AND LAST PASS ((N9) of that pass's ruling; the director's answer on USER row 153; the named limit H82). ITS && HALF, WHICH THIS UNIT WAS TO MAKE, READS REFUSED ON THE TRUNK TODAY IN THE ONE FORM THE REPORT PLAYED (`cd .factory && { echo x > factory.toml; }`: refused for all five callers on the base, since co-final-product-303 judges a write at every candidate placement): what else of it stands open was not measured by this report.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py; U/.orch/co-final-product-324-join/r3/README-r3-report.txt; the named limit: r3/left-out-READY-after-the-r3-report/named-limits-words.txt"
+ },
+ {
+  "id": "co-final-product-324-r2-confirm-X1",
+  "outcome": "left-for-builder",
+  "what_was_done": "THE UNIT co-final-product-324 IS LEFT OUT OF 1.0: THE ORCHESTRATING SESSION RULED SO ON THE REPORT OF ITS THIRD AND LAST PASS ((N9) of that pass's ruling; the director's answer on USER row 153; the named limit H82). Not the unit's: two landed break rows of fix-gate-guard-depth (uv-walk-not-descended, uv-parse-not-walked) are not held on the base, on `since` or on either mark: a test's strength; its rider stands NOT PLACED in the unit's for-leftovers/.",
+  "where": "next/tests/hooks/fix_gate_guard_depth_breaks.json"
+ },
+ {
+  "id": "co-final-product-324-C1-1",
+  "outcome": "rejected",
+  "what_was_done": "THE UNIT co-final-product-324 IS LEFT OUT OF 1.0: THE ORCHESTRATING SESSION RULED SO ON THE REPORT OF ITS THIRD AND LAST PASS ((N9) of that pass's ruling; the director's answer on USER row 153; the named limit H82). NEVER TRUE OF THE TRUNK: it names lines, cells or tests of the unit's own passes, which leave with the unit; a later round of the reader reads it in the unit's records.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py; U/.orch/co-final-product-324-join/r3/README-r3-report.txt; the named limit: r3/left-out-READY-after-the-r3-report/named-limits-words.txt"
+ },
+ {
+  "id": "co-final-product-324-C1-2",
+  "outcome": "rejected",
+  "what_was_done": "THE UNIT co-final-product-324 IS LEFT OUT OF 1.0: THE ORCHESTRATING SESSION RULED SO ON THE REPORT OF ITS THIRD AND LAST PASS ((N9) of that pass's ruling; the director's answer on USER row 153; the named limit H82). NEVER TRUE OF THE TRUNK: it names lines, cells or tests of the unit's own passes, which leave with the unit; a later round of the reader reads it in the unit's records.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py; U/.orch/co-final-product-324-join/r3/README-r3-report.txt; the named limit: r3/left-out-READY-after-the-r3-report/named-limits-words.txt"
+ },
+ {
+  "id": "ORCH-1757",
+  "outcome": "rejected",
+  "what_was_done": "THE UNIT co-final-product-324 IS LEFT OUT OF 1.0: THE ORCHESTRATING SESSION RULED SO ON THE REPORT OF ITS THIRD AND LAST PASS ((N9) of that pass's ruling; the director's answer on USER row 153; the named limit H82). NEVER TRUE OF THE TRUNK: it names lines, cells or tests of the unit's own passes, which leave with the unit; a later round of the reader reads it in the unit's records.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py; U/.orch/co-final-product-324-join/r3/README-r3-report.txt; the named limit: r3/left-out-READY-after-the-r3-report/named-limits-words.txt"
+ },
+ {
+  "id": "co-final-product-324-r2-C1-1",
+  "outcome": "rejected",
+  "what_was_done": "THE UNIT co-final-product-324 IS LEFT OUT OF 1.0: THE ORCHESTRATING SESSION RULED SO ON THE REPORT OF ITS THIRD AND LAST PASS ((N9) of that pass's ruling; the director's answer on USER row 153; the named limit H82). NEVER TRUE OF THE TRUNK: it names lines, cells or tests of the unit's own passes, which leave with the unit; a later round of the reader reads it in the unit's records.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py; U/.orch/co-final-product-324-join/r3/README-r3-report.txt; the named limit: r3/left-out-READY-after-the-r3-report/named-limits-words.txt"
+ },
+ {
+  "id": "co-final-product-324-r2-C1-2",
+  "outcome": "rejected",
+  "what_was_done": "THE UNIT co-final-product-324 IS LEFT OUT OF 1.0: THE ORCHESTRATING SESSION RULED SO ON THE REPORT OF ITS THIRD AND LAST PASS ((N9) of that pass's ruling; the director's answer on USER row 153; the named limit H82). NEVER TRUE OF THE TRUNK: it names lines, cells or tests of the unit's own passes, which leave with the unit; a later round of the reader reads it in the unit's records.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py; U/.orch/co-final-product-324-join/r3/README-r3-report.txt; the named limit: r3/left-out-READY-after-the-r3-report/named-limits-words.txt"
+ },
+ {
+  "id": "co-final-product-324-r2-C1-3",
+  "outcome": "rejected",
+  "what_was_done": "THE UNIT co-final-product-324 IS LEFT OUT OF 1.0: THE ORCHESTRATING SESSION RULED SO ON THE REPORT OF ITS THIRD AND LAST PASS ((N9) of that pass's ruling; the director's answer on USER row 153; the named limit H82). NEVER TRUE OF THE TRUNK: it names lines, cells or tests of the unit's own passes, which leave with the unit; a later round of the reader reads it in the unit's records.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py; U/.orch/co-final-product-324-join/r3/README-r3-report.txt; the named limit: r3/left-out-READY-after-the-r3-report/named-limits-words.txt"
+ },
+ {
+  "id": "co-final-product-324-r2-C1-4",
+  "outcome": "rejected",
+  "what_was_done": "THE UNIT co-final-product-324 IS LEFT OUT OF 1.0: THE ORCHESTRATING SESSION RULED SO ON THE REPORT OF ITS THIRD AND LAST PASS ((N9) of that pass's ruling; the director's answer on USER row 153; the named limit H82). NEVER TRUE OF THE TRUNK: it names lines, cells or tests of the unit's own passes, which leave with the unit; a later round of the reader reads it in the unit's records.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py; U/.orch/co-final-product-324-join/r3/README-r3-report.txt; the named limit: r3/left-out-READY-after-the-r3-report/named-limits-words.txt"
+ },
+ {
+  "id": "co-final-product-324-r2-C2-1",
+  "outcome": "rejected",
+  "what_was_done": "THE UNIT co-final-product-324 IS LEFT OUT OF 1.0: THE ORCHESTRATING SESSION RULED SO ON THE REPORT OF ITS THIRD AND LAST PASS ((N9) of that pass's ruling; the director's answer on USER row 153; the named limit H82). NEVER TRUE OF THE TRUNK: it names lines, cells or tests of the unit's own passes, which leave with the unit; a later round of the reader reads it in the unit's records.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py; U/.orch/co-final-product-324-join/r3/README-r3-report.txt; the named limit: r3/left-out-READY-after-the-r3-report/named-limits-words.txt"
+ },
+ {
+  "id": "STOP-co-final-product-324-r2-1",
+  "outcome": "rejected",
+  "what_was_done": "THE UNIT co-final-product-324 IS LEFT OUT OF 1.0: THE ORCHESTRATING SESSION RULED SO ON THE REPORT OF ITS THIRD AND LAST PASS ((N9) of that pass's ruling; the director's answer on USER row 153; the named limit H82). NEVER TRUE OF THE TRUNK: it names lines, cells or tests of the unit's own passes, which leave with the unit; a later round of the reader reads it in the unit's records.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py; U/.orch/co-final-product-324-join/r3/README-r3-report.txt; the named limit: r3/left-out-READY-after-the-r3-report/named-limits-words.txt"
+ },
+ {
+  "id": "STOP-co-final-product-324-r2-2",
+  "outcome": "rejected",
+  "what_was_done": "THE UNIT co-final-product-324 IS LEFT OUT OF 1.0: THE ORCHESTRATING SESSION RULED SO ON THE REPORT OF ITS THIRD AND LAST PASS ((N9) of that pass's ruling; the director's answer on USER row 153; the named limit H82). NEVER TRUE OF THE TRUNK: it names lines, cells or tests of the unit's own passes, which leave with the unit; a later round of the reader reads it in the unit's records.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py; U/.orch/co-final-product-324-join/r3/README-r3-report.txt; the named limit: r3/left-out-READY-after-the-r3-report/named-limits-words.txt"
+ },
+ {
+  "id": "ORCH-1937",
+  "outcome": "rejected",
+  "what_was_done": "THE UNIT co-final-product-324 IS LEFT OUT OF 1.0: THE ORCHESTRATING SESSION RULED SO ON THE REPORT OF ITS THIRD AND LAST PASS ((N9) of that pass's ruling; the director's answer on USER row 153; the named limit H82). NEVER TRUE OF THE TRUNK: it names lines, cells or tests of the unit's own passes, which leave with the unit; a later round of the reader reads it in the unit's records.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py; U/.orch/co-final-product-324-join/r3/README-r3-report.txt; the named limit: r3/left-out-READY-after-the-r3-report/named-limits-words.txt"
+ },
+ {
+  "id": "ORCH-1940",
+  "outcome": "rejected",
+  "what_was_done": "THE UNIT co-final-product-324 IS LEFT OUT OF 1.0: THE ORCHESTRATING SESSION RULED SO ON THE REPORT OF ITS THIRD AND LAST PASS ((N9) of that pass's ruling; the director's answer on USER row 153; the named limit H82). NEVER TRUE OF THE TRUNK: it names lines, cells or tests of the unit's own passes, which leave with the unit; a later round of the reader reads it in the unit's records.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py; U/.orch/co-final-product-324-join/r3/README-r3-report.txt; the named limit: r3/left-out-READY-after-the-r3-report/named-limits-words.txt"
+ },
+ {
+  "id": "STOP-co-final-product-324-r3-1",
+  "outcome": "rejected",
+  "what_was_done": "THE UNIT co-final-product-324 IS LEFT OUT OF 1.0: THE ORCHESTRATING SESSION RULED SO ON THE REPORT OF ITS THIRD AND LAST PASS ((N9) of that pass's ruling; the director's answer on USER row 153; the named limit H82). NEVER TRUE OF THE TRUNK: it names lines, cells or tests of the unit's own passes, which leave with the unit; a later round of the reader reads it in the unit's records.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py; U/.orch/co-final-product-324-join/r3/README-r3-report.txt; the named limit: r3/left-out-READY-after-the-r3-report/named-limits-words.txt"
+ },
+ {
+  "id": "STOP-co-final-product-324-r3-2",
+  "outcome": "rejected",
+  "what_was_done": "THE UNIT co-final-product-324 IS LEFT OUT OF 1.0: THE ORCHESTRATING SESSION RULED SO ON THE REPORT OF ITS THIRD AND LAST PASS ((N9) of that pass's ruling; the director's answer on USER row 153; the named limit H82). NEVER TRUE OF THE TRUNK: it names lines, cells or tests of the unit's own passes, which leave with the unit; a later round of the reader reads it in the unit's records.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py; U/.orch/co-final-product-324-join/r3/README-r3-report.txt; the named limit: r3/left-out-READY-after-the-r3-report/named-limits-words.txt"
+ },
+ {
+  "id": "co-final-product-324-r3-C1-1",
+  "outcome": "rejected",
+  "what_was_done": "THE UNIT co-final-product-324 IS LEFT OUT OF 1.0: THE ORCHESTRATING SESSION RULED SO ON THE REPORT OF ITS THIRD AND LAST PASS ((N9) of that pass's ruling; the director's answer on USER row 153; the named limit H82). NEVER TRUE OF THE TRUNK: it names lines, cells or tests of the unit's own passes, which leave with the unit; a later round of the reader reads it in the unit's records.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py; U/.orch/co-final-product-324-join/r3/README-r3-report.txt; the named limit: r3/left-out-READY-after-the-r3-report/named-limits-words.txt"
+ },
+ {
+  "id": "co-final-product-324-r3-C2-1",
+  "outcome": "rejected",
+  "what_was_done": "THE UNIT co-final-product-324 IS LEFT OUT OF 1.0: THE ORCHESTRATING SESSION RULED SO ON THE REPORT OF ITS THIRD AND LAST PASS ((N9) of that pass's ruling; the director's answer on USER row 153; the named limit H82). NEVER TRUE OF THE TRUNK: it names lines, cells or tests of the unit's own passes, which leave with the unit; a later round of the reader reads it in the unit's records.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py; U/.orch/co-final-product-324-join/r3/README-r3-report.txt; the named limit: r3/left-out-READY-after-the-r3-report/named-limits-words.txt"
+ },
+ {
+  "id": "ORCH-2107",
+  "outcome": "rejected",
+  "what_was_done": "THE UNIT co-final-product-324 IS LEFT OUT OF 1.0: THE ORCHESTRATING SESSION RULED SO ON THE REPORT OF ITS THIRD AND LAST PASS ((N9) of that pass's ruling; the director's answer on USER row 153; the named limit H82). NEVER TRUE OF THE TRUNK: it names lines, cells or tests of the unit's own passes, which leave with the unit; a later round of the reader reads it in the unit's records.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py; U/.orch/co-final-product-324-join/r3/README-r3-report.txt; the named limit: r3/left-out-READY-after-the-r3-report/named-limits-words.txt"
+ },
+ {
+  "id": "ORCH-2108",
+  "outcome": "rejected",
+  "what_was_done": "THE UNIT co-final-product-324 IS LEFT OUT OF 1.0: THE ORCHESTRATING SESSION RULED SO ON THE REPORT OF ITS THIRD AND LAST PASS ((N9) of that pass's ruling; the director's answer on USER row 153; the named limit H82). NEVER TRUE OF THE TRUNK: it names lines, cells or tests of the unit's own passes, which leave with the unit; a later round of the reader reads it in the unit's records.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py; U/.orch/co-final-product-324-join/r3/README-r3-report.txt; the named limit: r3/left-out-READY-after-the-r3-report/named-limits-words.txt"
+ }
+]
