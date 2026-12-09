@@ -1,0 +1,12 @@
+[
+  {
+    "id": "co-final-spec-32-C1-1",
+    "origin": "co-final-spec-32, confirmation",
+    "severity": "minor",
+    "where": "rewrite/findings/outcomes/co-final-spec-32.json",
+    "problem": "The unit's outcome record states two things that are not true of the tree. The pages it describes are right. (1) The entry ORCH-2078 says the row's `commands` is consulted 'only at those two places' in next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py (lines 1472-1474 and 2216-2227). A third place exists: _wave_caller, line 2323, `if \"git-commit\" not in (row.get(\"commands\") or ())`, whose docstring says 'a `*` does not count'. The rider's point (1) asked for each such place. The page's conclusion still holds: the auto-allow page names no family for that form. Its bullet 'The new reads of a builder's row' sends G-WHO to [[topic:tool-call-approval]], and line 89 there says the star does not count. (2) The entry ORCH-2061 cites next/plugins/vsdd-factory/py/vsdd/state/surveys/spec.py line 18 (decision=\"spec\") as the decision the feature checkpoint opens. That line belongs to the spec frame. The feature frame's own is surveys/feature.py line 23 (decision=\"spec\"), and its close rule is feature.py lines 828-852.",
+    "proposed_resolution": "Correct the two sentences in rewrite/findings/outcomes/co-final-spec-32.json, with no page change. In ORCH-2078's what_was_done, name the third place (auto_allow.py _wave_caller, line 2323: no star), say which page holds that form's words (topics/tool-call-approval.md line 89, through the auto-allow bullet 'The new reads of a builder's row'), and say that no form of the auto-allow page asks for a family where the rule takes no star. In ORCH-2061's what_was_done, cite surveys/feature.py line 23 and close_rule (lines 828-852) in place of surveys/spec.py line 18. Check that the file still parses as a JSON array.",
+    "packages": ["spec"],
+    "on_slice_path": false
+  }
+]

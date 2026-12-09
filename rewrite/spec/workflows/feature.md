@@ -129,7 +129,9 @@ ingest whose `spec` decision is approved, or an import). With `amend`: a cycle i
   `evolve-properties` (verification-properties), `evolve-clones` (clone-assessment) and
   `evolve-port` (port-assessment); the product-owner `evolve-scenarios` (holdout-scenarios); the
   ux-designer `evolve-ux` (ux-spec) for UI. The first evolve step is named `evolve`, so
-  `revise stage=evolve` clears it and the later ones (D9). Each of the six later tasks is told
+  `revise stage=evolve` clears it and the later ones (D9). The checkpoint does not check that a run
+  entered the stages a revise cleared: it opens the decision for a run that played the review alone
+  (a named limit of 1.0). Each of the six later tasks is told
   that, if the change analysis shows nothing of its part changes, it writes nothing.
 - Skip rules: `evolve-properties` and `evolve-scenarios` run only when this run's delta data does
   not hold `contracts_changed` and `contracts_added` as arrays of length 0; `evolve-ux` only when

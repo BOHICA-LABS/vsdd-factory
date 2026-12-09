@@ -79,5 +79,5 @@ rejected = ["descope"]
 note = """retry runs the blocked step once more with your note as guidance and keeps every stage that is done; the note is the next run's config.guidance, and for a story the story unit's guidance, which the story script hands every builder and reviewer of the run as the person's direction (never beside a finding decision, whose pair the script reads as a direct). \
 open-spike writes a spike request ([[artifact:change-request]]); the unit waits until that spike is closed. \
 skip leaves the blocked step out and goes on, listed only for a step the script may leave out and refused with the packet's own words otherwise. \
-direct writes the frame again from its first stage with your note in every task. descope takes the unit out of the cycle"""
+direct runs the unit once more with your note in every task of the run that follows: the frame from its first stage, the story with every stage it has delivered kept, the passes already used still count toward the cap. descope takes the unit out of the cycle"""
 

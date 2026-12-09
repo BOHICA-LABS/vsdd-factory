@@ -103,8 +103,8 @@ holds the waves after it ([[workflow:wave]]).
   runs the blocked step once more with your note as guidance and keeps every stage that is done (the
   note is the next run's `config.guidance`, and for a story the story unit's `guidance`, which the story
   script hands every builder and reviewer of the run as the person's direction — never beside a
-  `finding` decision, whose pair the script reads as a direct); `direct -- <guidance>` writes the frame again from its
-  first stage with your note in every task; `descope` takes the unit out of the cycle. On the feature
+  `finding` decision, whose pair the script reads as a direct); `direct -- <guidance>` runs the unit once more with
+  your note in every task of the run that follows; `descope` takes the unit out of the cycle. On the feature
   frame's `blocked.feature` decision of a fast route (trivial, bugfix, hotfix), or of a cycle whose
   route was never written, `descope` takes the cycle's undelivered stories out by the story rule at
   the next feature survey; a story already merged goes on to its release, and a cycle whose every

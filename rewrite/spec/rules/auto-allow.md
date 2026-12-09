@@ -94,17 +94,17 @@ The forms, at the scope the row names, are:
 - `git` (`core`): `git [-C <dir>] <sub>` with the git table's subcommand and options (`GIT` in
   `py/vsdd/rules/auto_allow.py`; the writes `add`, `commit`, `rm`, `mv` and `restore` are family
   `git-commit`, judged by `merge-guard`; the reads `status`, `diff` and `log` are `git-read`; the
-  row `log` takes the flags `--decorate` and `--first-parent` and the count `--skip=<n>`, whose
-  digits are ASCII digits),
-  every operand inside the worktree, and for `rm`, `mv` and `restore` a literal path of a file —
-  no pathspec magic (an operand starting `:`), no empty word, no glob
-  character (`*`, `?`, `[`, `\`; git's glob spans `/`), and no folder, which `rm`, `mv` and
-  `restore` remove or rename whole — `rm` of one takes `-r`, a flag the row lacks, and a
-  `mv` destination that is a folder gets none. No write verb's operand, in any reading — in
-  `add` and `commit` after a pathspec's magic too — nor the `-C` folder holds a part named `.git`,
-  case-folded (`.gitignore` and friends are not it); the rest of the git form's readings — the
-  index overlaid with HEAD, the folder that must stand on the disk, the rest — stand in
-  [[topic:tool-call-approval]].
+  row `log` takes the flags `--decorate` and `--first-parent` and the count `--skip=<n>`,
+  ASCII digits),
+  the row's `commands` holding the family or `*`, every operand inside the worktree, and for
+  `rm`, `mv` and `restore` a literal path of a file — no pathspec magic (an operand starting `:`),
+  no empty word, no glob character (`*`, `?`, `[`, `\`; git's glob spans `/`), and no folder, which
+  `rm`, `mv` and `restore` remove or rename whole — `rm` of one takes `-r`, a flag the row lacks,
+  and a `mv` destination that is a folder gets none. No write verb's operand, in any reading (in
+  `add` and `commit` after a pathspec's magic too) nor the folder such a call runs in (a `-C`
+  folder as typed and resolved, a leading `cd`; no link followed) holds a part named `.git`,
+  case-folded; the git form's other readings (the index overlaid with HEAD, the folder that must
+  stand on the disk, the rest) stand in [[topic:tool-call-approval]].
   Limit: `the worktree` is a story or spike worktree of the project — the hook knows no caller's
   story, so a second story's operands read as inside (case row `git-rm-other-story`). An
   operand on the disk reads from the disk: where the index holds a folder under a file's name,
@@ -135,8 +135,8 @@ What decision D4 lists, made to work unattended.
   `Write`: the target and the resolved file both lie in a story or spike worktree of the project or
   under `<root>/.factory`, with `write-scopes` and `gate-guard` judging. A builder's scratch file
   is approved too: an `Edit` or `Write` whose target lies under the temporary directory, in no
-  project, by a plugin agent whose row grants `git-commit`, with `write-scopes` and `gate-guard`
-  judging, and a `Read` of such a file with `read-walls` and `secrets` judging; a shell command on
+  project, by a plugin agent whose row grants `git-commit` or `*`, with `write-scopes` and
+  `gate-guard` judging, and a `Read` of such a file with `read-walls` and `secrets` judging; a shell command on
   it still asks. The architect's change analysis is approved too: a `Write` that creates a file
   under the temporary directory, in no project, by the row `vsdd-factory:architect`, while the
   project's one live run is of the workflow `feature`, with `write-scopes` and `gate-guard`
@@ -152,7 +152,7 @@ What decision D4 lists, made to work unattended.
   against the whole text's calls when the string carries its own leading `cd`
   (finding `P3OPS-15`).
 - `git add`, `commit`, `rm`, `mv`, `restore`, `status`, `diff` and `log` inside those worktrees, as
-  the git form of "How a command is read" gives them, the row's `commands` holding the family,
+  the git form of "How a command is read" gives them, the row's `commands` holding the family or `*`,
   and `merge-guard` judging every write verb of the table ([[topic:rule-model]]).
 - A `vsdd` call the caller's row grants, including for the main session `vsdd driver`,
   `vsdd checkpoint brief` and `vsdd note`, which the driver and the brief skill run.
