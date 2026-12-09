@@ -1,0 +1,42 @@
+[
+  {
+    "id": "co-final-product-314-r2-C1-1",
+    "origin": "co-final-product-314-r2, confirmation",
+    "severity": "major",
+    "where": "next/tests/unit/test_co_final_product_314_round.py::test_the_record_survives_where_the_base_kept_it (and ::_flaky_world_measured)",
+    "problem": "Caused by the fix of ORCH-1730. The test passes only under a short temp root. World g13 holds 253 identities of 30 bytes, and the record also carries the project's own path (diff_patch). Under a longer TMPDIR the record at 253 identities with pad 0 is already over the 7,989-byte target, so the helper sheds one identity and the test fails `assert len(record[\"flaky\"]) == 253` (252). Measured on the mark: the round's pytest line with TMPDIR=/tmp/co-final-product-314-confirm.iewGxS/tmp (41 characters) gives `1 failed, 1787 passed, 13 skipped`, and that test is the failure; alone with the same TMPDIR it fails again; alone with TMPDIR=/tmp/r21L0v (11 characters) it passes. Under a temp root that long, the breaks tool's control run of C13 fails too, so C13 is not judged. The hosted macOS legs run under TMPDIR=/var/folders/<..>/T/ (about 49 characters) and will very likely be red.",
+    "proposed_resolution": "Make g13 hold its 253 identities under any temp root. Give the identities a shorter name (for example `tests.f.C{i:03d}`, about 27 bytes in the record), so that 253 of them plus the longest temp path the suite meets leave room for the pad to bring the record without `checks` to 7,989 bytes. Solve the pad from the probe and never shed identities in this test. Keep `len(record[\"flaky\"]) == 253` and `record[\"flaky\"] == names`. Check it once under a TMPDIR of at least 60 characters and once under one of at most 12. The breaks row C13 then stays red by it.",
+    "packages": ["B7"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-314-r2-C1-2",
+    "origin": "co-final-product-314-r2, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_co_final_product_314_round.py::_flaky_world_measured and ::test_a_row_of_twenty_or_fewer_gains_its_count_line",
+    "problem": "Two tests of the fix do not measure what they say. (1) In _flaky_world_measured, `size = st_size - _checks_bytes(checks)` keeps the 10 bytes of `,\"checks\":` inside the size. Where the map stays, the record without `checks` is therefore 10 bytes smaller than the step the walk names. Measured on the mark: a kept record of 7,999 bytes whose map is 89 bytes is a record of 7,900 bytes without `checks`; the helper reads 7,910. So the walk's steps 2,100, 1,000, 100 and 45, where `checks` stays, play the cap less 2,110, 1,010, 110 and 55, not the figures of ruling (T1)(3), and the docstring sentence `whose record without checks measures target bytes` is false there. (2) test_a_row_of_twenty_or_fewer_gains_its_count_line hands _failed_check_rows finding dicts, while the job hands it spoken strings (`linty R01 <path>:<line>`). Each entry becomes `str(dict)` cut to 200 bytes, not one of the `ten findings of 199 characters` its docstring names.",
+    "proposed_resolution": "(1) Measure the record without `checks` the way the store encodes it: `len(json.dumps({k: v for k, v in record.items() if k != \"checks\"}, separators=(\",\", \":\"), ensure_ascii=False).encode(\"utf-8\"))`, or subtract `_checks_bytes(checks) + len(',\"checks\":')`. Then assert `out[\"size\"] == target` at every step. (2) Hand the spoken forms `f\"linty R{i:02d} {path}:{i}\"` (199 ASCII characters) to _failed_check_rows. Keep the assertions as they are.",
+    "packages": ["B7"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-314-r2-C1-3",
+    "origin": "co-final-product-314-r2, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py::_measured (the shedding loop's conditions)",
+    "problem": "Caused by the fix. Three conditions of the new loop that no behavioural test turns, each broken by hand in an export of the mark and the round's whole file run through the queue. (K9) `if exc.code == \"over_cap\" and checks:` changed to `if checks:`: 1 failed, 15 passed, and the one failure is test_the_breaks_table_stands_in_its_file, the anchor test of row C13; no test of the behaviour turns. (K10) `if record.get(\"checks\") is not None:` changed to `if True:`: the same, only the anchor test of row C15. The condition is dead, because the `checks` truthiness tested above already implies it. (K11) `checks = record.get(\"checks\") if gate == \"green\" else None` changed to `checks = record.get(\"checks\")`: 16 of 16 pass. This mutant is equivalent, because a red record carries no `checks`.",
+    "proposed_resolution": "In gatelib.py::_measured, drop the dead `record.get(\"checks\") is not None` test and the redundant `if gate == \"green\" else None`. Move the shedding step into one helper the loop calls, for example `_shed_checks(record) -> bool`: one step of the ruled order, False when nothing is left to shed. Guard the retry as `exc.code == \"over_cap\" and gate == \"green\" and _shed_checks(record)`. Add a direct test of the helper on a map that mixes a row with `new` and a row without it (this test also guards ORCH-1730's KeyError). Add a test that the retry does not shed on another refusal code: call the loop's body with a writer that raises StoreRefused(\"schema_invalid\") once, and assert the refusal is answered at once and `checks` is untouched.",
+    "packages": ["B7"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-314-r2-C1-4",
+    "origin": "co-final-product-314-r2, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/records/evidence.md (the failed green record's sentence)",
+    "problem": "The page says a failed green record carries `new` `for each findings check (lint, format_check, scan)`. The green gate never runs `scan`: gatelib.py GREEN_COMMANDS is build, test, lint, format_check, ui_check and docs_check, and _with_baseline skips a part whose command is not in `codes`. So no green record can carry a `scan` row; the page says more than is built. In my worlds only `lint` and `format_check` rows ever carried `new`. The fixer followed sentence D of the ruling taken at 11:44 (`names all three, or none by name, and never two of them`). That sentence's premise, that scan's report is read for findings at this gate, does not hold on the tree.",
+    "proposed_resolution": "Take sentence D's other way: name none of the checks, for example `and, for each check whose report is read for findings, new, the findings that are new against the baseline`. Run spec_lint (0 problems). Or the orchestrating session rules again on sentence D.",
+    "packages": ["S2a"],
+    "on_slice_path": false
+  }
+]

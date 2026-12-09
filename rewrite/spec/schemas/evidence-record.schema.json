@@ -64,7 +64,7 @@
           "exit": { "type": "integer" }
         }
       },
-      "description": "Wave and release records: what the judge wrote per check. A wave record's checks hold passed, seconds and exit, with the check's own counts beside them; a release record's checks hold passed, stamp, run and rows. The record carries base, route, patch_id and flaky."
+      "description": "Wave and release records: what the judge wrote per check. A wave record's checks hold passed, seconds and exit, with the check's own counts beside them, and a failed green record's checks: passed, exit and new. A release record's checks hold passed, stamp, run and rows. The record carries base, route, patch_id and flaky."
     },
     "metrics": {
       "type": "object",

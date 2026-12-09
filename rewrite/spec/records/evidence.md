@@ -26,7 +26,14 @@ because evidence is not kept (see [[record:closure]] and [[topic:evidence-lookup
 `base`, the base the wave measured from — the stories' delivery base that is an ancestor of all the others,
 else the head — `table`, the names of its check table, `checks`, what the judge wrote per check,
 `skipped`, the checks of the table that did not run, each with the reason that held it, and
-`failed`, its capped failure lines ([[command:gate-wave]]). The report of a base
+`failed`, its capped failure lines ([[command:gate-wave]]). A failed `green` record carries `checks` in
+the wave form: the names of the checks that failed, `passed` beside the command's `exit` where one
+ran, and, for each check whose report is read for findings, `new`, the findings that are new
+against the baseline, bounded to nineteen named entries and one `and <n> more` line, twenty in all;
+where the store refuses the whole record, the map gives way within what the record's cap leaves —
+named entries first, then the lists, then the map — so that a failed record is never lost to its
+`checks`; a passing record carries no `checks`, and no verdict moves
+(ORCH-1620, ruling (E2)(b) of 2026-12-08; ORCH-1730, ruling (T1) of 2026-12-08). The report of a base
 commit, `local/evidence/_base/<sha12>.xml`, is kept beside the records and is not a record.
 
 The sweep keeps each command check's output beside its record, and each check's sweep data under

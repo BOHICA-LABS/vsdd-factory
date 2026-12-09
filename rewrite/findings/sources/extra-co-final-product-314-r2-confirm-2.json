@@ -1,0 +1,12 @@
+[
+  {
+    "id": "co-final-product-314-r2-C2-1",
+    "origin": "co-final-product-314-r2, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+    "problem": "Caused by the fix, as the proposal of co-final-product-314-r2-C1-3 worded it. The retry's guard in ::_measured is `exc.code == \"over_cap\" and gate == \"green\" and _shed_checks(record)`. The term `gate == \"green\"` is equivalent: only ::_green sets `checks`, so a red or refreeze record never carries it, `_shed_checks` answers False for it, and the red branch below answers as before. It is K11's equivalence of r2-C1-3, moved from `record.get(\"checks\") if gate == \"green\" else None` into the guard. Measured on a git-archive export of the mark 46e82ad1 through the queue: with the term dropped (`if exc.code == \"over_cap\" and _shed_checks(record):`) the round's file reads 1 failed, 18 passed, the one failure test_the_breaks_table_stands_in_its_file (`C13: the old text stands 0 times`); tests/unit/test_gate_red.py with tests/unit/test_gate_green.py read 36 passed. No behavioural test turns the term. Off the path of ordinary use.",
+    "proposed_resolution": "In gatelib.py::_measured drop the term, `if exc.code == \"over_cap\" and _shed_checks(record):`, and bring break row C13 level on its old and new alone (its id, why and test stand; run it red again by test_the_record_survives_where_the_base_kept_it). Or, if the orchestrating session wants the term kept as a guard against a future red record that carries a map, keep it, say in the comment above the loop that it is equivalent today because a red record holds no `checks`, and record it as accepted.",
+    "packages": ["B7"],
+    "on_slice_path": false
+  }
+]

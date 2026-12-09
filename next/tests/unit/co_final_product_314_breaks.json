@@ -1,0 +1,146 @@
+[
+  {
+    "id": "C1",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+    "old": "        record[\"checks\"] = checks",
+    "new": "        record[\"checks\"] = {}",
+    "tests": ["tests/unit/test_co_final_product_314_round.py::test_failed_green_record_names_the_new_lint_findings"],
+    "why": "A map emptied before it is kept leaves the failed record with checks but no rows, so the failed gate's evidence names no check again and the record's own test of the lint row fails."
+  },
+  {
+    "id": "C2",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+    "old": "    new_findings = metrics.pop(\"_new_findings\", {})",
+    "new": "    new_findings = {}",
+    "tests": ["tests/unit/test_co_final_product_314_round.py::test_failed_green_record_names_the_new_lint_findings", "tests/unit/test_co_final_product_314_round.py::test_many_new_findings_are_bounded"],
+    "why": "The findings that are new against the baseline are dropped before the record is built, so the failed record names the lint check but not the findings, which is the part of ruling (E2)(b) the row must keep."
+  },
+  {
+    "id": "C3",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+    "old": "    return \"static\"",
+    "new": "    return \"\"",
+    "tests": ["tests/unit/test_co_final_product_314_round.py::test_failed_green_record_names_the_static_block"],
+    "why": "A static failure line that no check claims is then claimed by no one, so a gate that failed before its commands ran keeps a record that names no check at all."
+  },
+  {
+    "id": "C4",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+    "old": "            row[\"exit\"] = codes[name]",
+    "new": "            row.pop(\"exit\", None)",
+    "tests": ["tests/unit/test_co_final_product_314_round.py::test_failed_green_record_names_the_new_lint_findings", "tests/unit/test_co_final_product_314_round.py::test_failed_green_record_names_a_failing_test"],
+    "why": "The row loses the measured exit code it carries in the wave record's form, so a reader of the failed record no longer sees how the check failed."
+  },
+  {
+    "id": "C5",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+    "old": "        lines = lines[:ITEMS_MAX - 1] + [f\"and {more} more\"]",
+    "new": "        lines = lines[:ITEMS_MAX - 1]",
+    "tests": ["tests/unit/test_co_final_product_314_round.py::test_many_new_findings_are_bounded"],
+    "why": "The cut drops the count line, so twenty-five new findings read nineteen names and no word about the six that were cut from the failed record."
+  },
+  {
+    "id": "C6",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+    "old": "CHECKS_BYTES = 2_000",
+    "new": "CHECKS_BYTES = 2_000_000",
+    "tests": ["tests/unit/test_co_final_product_314_round.py::test_the_budget_holds_two_report_parts_under_the_cap", "tests/unit/test_co_final_product_314_round.py::test_cjk_paths_are_cut_by_bytes"],
+    "why": "The budget gone, two rows of 30 findings of 199 characters answer a map of about 7,800 bytes and a record of 8,139, so the store refuses the evidence with over_cap and the gate keeps no record; one CJK row overflows the cap the same way."
+  },
+  {
+    "id": "C7",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+    "old": "ITEM_CUT = 200",
+    "new": "ITEM_CUT = 100000",
+    "tests": ["tests/unit/test_co_final_product_314_round.py::test_cjk_paths_are_cut_by_bytes"],
+    "why": "The byte cut gone, an entry of 199 CJK characters stays 573 UTF-8 bytes where the store measures bytes, so the row's kept named entries pass the 200-byte bound only in characters and the CJK test reads entries the cap-sized budget was sized against."
+  },
+  {
+    "id": "C8",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+    "old": "    if line.startswith(\"commands.\") and \" exited \" in line:",
+    "new": "    if False and line.startswith(\"commands.\") and \" exited \" in line:",
+    "tests": ["tests/unit/test_co_final_product_314_round.py::test_the_tests_refusal_line_names_the_tests_row"],
+    "why": "The tests part's refusal line (the suite exits 0 over failing cases, ORCH-683's way (A)) is claimed by no matcher and falls to the static block, whose row then stands in the record where the tests row belongs."
+  },
+  {
+    "id": "C9",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+    "old": "    if line.startswith(\"F-ON: \"):",
+    "new": "    if False and line.startswith(\"F-ON: \"):",
+    "tests": ["tests/unit/test_co_final_product_314_round.py::test_the_flags_suite_line_names_the_tests_row"],
+    "why": "The flags' suite lines are the story's own tests failing with the override on, and unmapped they fall to the static block instead of the tests row."
+  },
+  {
+    "id": "C10",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+    "old": "    return {row.name: row.command for row in _bl.PARTS}",
+    "new": "    return {row.name: row.name for row in _bl.PARTS}",
+    "tests": ["tests/unit/test_co_final_product_314_round.py::test_the_budget_holds_two_report_parts_under_the_cap"],
+    "why": "Keyed by the part's name, the format part's new findings speak a `format` row while the findings themselves ride `format_check`, so the map grows a format row beside format_check and the budget test's exact keys miss."
+  },
+  {
+    "id": "C11",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+    "old": "        more = int(items[-1][len(\"and \"):-len(\" more\")]) + 1",
+    "new": "        more = int(items[-1][len(\"and \"):-len(\" more\")])",
+    "tests": ["tests/unit/test_co_final_product_314_round.py::test_the_budget_holds_two_report_parts_under_the_cap", "tests/unit/test_co_final_product_314_round.py::test_cjk_paths_are_cut_by_bytes", "tests/unit/test_co_final_product_314_round.py::test_a_row_of_twenty_or_fewer_gains_its_count_line"],
+    "why": "The rewritten count line covers one entry fewer than left, so a row's count no longer covers every entry that left and the named-plus-count assertions read one short."
+  },
+  {
+    "id": "C12",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+    "old": "        items.append(\"and 1 more\")",
+    "new": "        pass",
+    "tests": ["tests/unit/test_co_final_product_314_round.py::test_a_row_of_twenty_or_fewer_gains_its_count_line"],
+    "why": "The branch that appends the first count line appends nothing, so a row of nineteen or fewer findings that loses entries to the bound ends on a named entry and speaks no count of what left."
+  },
+  {
+    "id": "C13",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+    "old": "            if exc.code == \"over_cap\" and gate == \"green\" and _shed_checks(record):",
+    "new": "            if False and exc.code == \"over_cap\" and gate == \"green\" and _shed_checks(record):",
+    "tests": ["tests/unit/test_co_final_product_314_round.py::test_the_record_survives_where_the_base_kept_it"],
+    "why": "The job's bounding of the whole record gone, the store refuses a failed record whose non-`checks` parts stand under the cap, the gate answers the refusal in the place of the failure, and no record is kept (ORCH-1730's world g13, ruling (T1))."
+  },
+  {
+    "id": "C14",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+    "old": "    if any(\"new\" in row for row in checks.values()):",
+    "new": "    if False and any(\"new\" in row for row in checks.values()):",
+    "tests": ["tests/unit/test_co_final_product_314_round.py::test_the_walk_of_the_band_keeps_every_record"],
+    "why": "The `new` lists' leaving gone, a two-part world whose rows with their count lines alone do not fit sheds the whole map where the ruling's order keeps the two rows without their lists (the walk's step at 100 bytes)."
+  },
+  {
+    "id": "C15",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+    "old": "    del record[\"checks\"]",
+    "new": "    return False",
+    "tests": ["tests/unit/test_co_final_product_314_round.py::test_the_walk_of_the_band_keeps_every_record"],
+    "why": "The map's leaving gone, a one-row world whose whole map does not fit in the room the cap leaves leaves the gate answering the store's refusal with no record kept (the walk's step at 10 bytes)."
+  },
+  {
+    "id": "C16",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+    "old": "            row.pop(\"new\", None)",
+    "new": "            del row[\"new\"]",
+    "tests": ["tests/unit/test_co_final_product_314_round.py::test_a_mixed_map_sheds_whole_rows_without_a_key_error"],
+    "why": "The shedding step reads `new` where a mixed map also holds a row without it (a `test` row beside a findings row), so the job dies of KeyError: 'new' in the band, the gate answers the crash in the place of the failure, and no record is kept (ORCH-1730, the mixed world's steps in the band)."
+  },
+  {
+    "id": "C17",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+    "old": "    del record[\"checks\"]\n    return True",
+    "new": "    del record[\"checks\"]\n    record[\"patch_id\"] = \"\"\n    return True",
+    "tests": ["tests/unit/test_co_final_product_314_round.py::test_the_record_survives_where_the_base_kept_it", "tests/unit/test_co_final_product_314_round.py::test_the_walk_of_the_band_keeps_every_record", "tests/unit/test_co_final_product_314_round.py::test_a_mixed_map_sheds_whole_rows_without_a_key_error"],
+    "why": "The map's leaving takes the record's patch id with it: something else of the record moves to make room, which the ruling forbids; the kept record without `checks` no longer holds the id the gate's own home answers for the story's diff (ORCH-1730, the band's steps where the map leaves)."
+  },
+  {
+    "id": "C18",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+    "old": "        return True\n    del record[\"checks\"]",
+    "new": "        return True\n    del record[\"checks\"]\n    record[\"diff_patch\"] = record[\"diff_patch\"][-30:]",
+    "tests": ["tests/unit/test_co_final_product_314_round.py::test_the_record_survives_where_the_base_kept_it", "tests/unit/test_co_final_product_314_round.py::test_the_walk_of_the_band_keeps_every_record", "tests/unit/test_co_final_product_314_round.py::test_a_mixed_map_sheds_whole_rows_without_a_key_error"],
+    "why": "The map's leaving cuts the record's `diff_patch` short: the kept record without `checks` no longer names the patch the gate wrote beside it. The answer's `diff_patch`, being the record's own, is cut the same; the red is the cut path against the path of the patch that stands beside the record (ORCH-1730, the band's steps where the map leaves)."
+  }
+]

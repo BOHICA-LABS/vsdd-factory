@@ -1,0 +1,32 @@
+[
+  {
+    "id": "co-final-product-314-C2-1",
+    "origin": "co-final-product-314, confirmation",
+    "severity": "major",
+    "where": "next/tests/unit/test_co_final_product_314_round.py",
+    "problem": "Caused by the fix of ORCH-1620. No test fails when the budget's count rewrite breaks, which is a part of ORCH-1620's fix ('rewrite that list's `and <n> more` count'). Measured by breaking a scratch export of refs/widen/co-final-product-314/last and running the whole round test file through the queue. (1) `more = int(items[-1][len(\"and \"):-len(\" more\")]) + 1` with the ` + 1` removed in _drop_one_named: all 13 round tests pass (exit 0), although each dropped entry then goes uncounted. (2) `items.append(\"and 1 more\")` replaced by `pass` (the branch for a list over budget that had no count line yet, that is, a row of 19 or fewer findings): all 13 pass. No test reaches that branch, because both budget tests use rows of 30 findings that already end in a count line. The code is right on the mark. Direct calls of _failed_check_rows: two rows of 30 findings of 199 characters give lint 4 named + `and 26 more` and format_check 5 named + `and 25 more`; two rows of 10 give 4 + `and 6 more` and 5 + `and 5 more`; the map is 1,935 bytes. So nothing is wrong today. What is missing is a test that would see the count go wrong. Not on the path of ordinary use: no verdict reads the count.",
+    "proposed_resolution": "In next/tests/unit/test_co_final_product_314_round.py: (a) in test_the_budget_holds_two_report_parts_under_the_cap, for each row assert `len(new) - 1 + int(new[-1].split()[1]) == 30` (the count covers every entry the budget dropped), and the same with 30 in test_cjk_paths_are_cut_by_bytes; (b) add a test, by a direct call of vsdd.gates.gatelib._failed_check_rows (or through the launcher on _two_report_world), with lint and format_check each carrying 10 findings of 199 ASCII characters: each row ends with `and <n> more`, named + n == 10, and gatelib._checks_bytes(rows) <= gatelib.CHECKS_BYTES. Add break rows to next/tests/unit/co_final_product_314_breaks.json. C11: old `        more = int(items[-1][len(\"and \"):-len(\" more\")]) + 1`, new the same without ` + 1`, red by (a). C12: old `        items.append(\"and 1 more\")`, new `        pass`, red by (b).",
+    "packages": ["B7"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-314-C2-2",
+    "origin": "co-final-product-314, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+    "problem": "Three small leftovers beside the fix. (1) A fourth place still states the old figure that ORCH-1620 part (3) corrected in three others. The docstring of next/tests/unit/test_co_final_product_314_round.py::test_many_new_findings_are_bounded says `at most 20 named findings on the row, each cut to 200 characters`, but the code keeps nineteen named entries and one count line, cut by UTF-8 bytes. This wording comes from pass 1. (2) Caused by the fix: in _failed_check_of the new `commands.` branch guards with `if name: return name`. Its false branch is reached by no line any gate writes: the only line of that form is `commands.test exited 0 and its report names failing cases: ...`. So it is dead code. (3) Caused by the fix: the `import json` hunk at the module head (line 13) lies outside the round's named lines (::_green, ::_green_commands, ::_with_baseline, the line helpers, ::_failed) of a file two rounds at work also hold (co-final-product-238 and co-final-product-301). It is one more place a replay can conflict.",
+    "proposed_resolution": "(1) The docstring reads `at most nineteen named findings and one ``and <n> more`` line, twenty in all, each cut to 200 UTF-8 bytes; 25 new findings read 19 names and the count`. (2) In _failed_check_of, return `line[len(\"commands.\"):].split(\" \", 1)[0]` without the guard, or match only the one written form (`commands.test exited 0 and its report names failing cases: ` -> `test`). The tests test_the_tests_refusal_line_names_the_tests_row and break C8 stand. (3) Move the import into _checks_bytes as a local `import json`, the way the module already imports `baseline` inside its functions, so the hunk stays inside the round's lines.",
+    "packages": ["B7"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-314-C2-3",
+    "origin": "co-final-product-314, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/baseline.py",
+    "problem": "Not caused by this unit; the same on the base b0e328d2. The green gate's job crashes when a SARIF report names a ruleId that holds a lone surrogate (JSON `\"ruleId\": \"R\\udc80\"`, valid JSON and accepted by read_sarif). Measured through the real launcher on test_baseline_green's world, with the head's findings.json naming that rule beside the base's R1. Both the base and the mark answer code 1 with ok false and the failure `the job crashed: UnicodeEncodeError: 'utf-8' codec can't encode character '\\udc80' in position 7: surrogates not allowed`, evidence empty and no record kept. Position 7 is the surrogate in the finding's identity `linty|R\\udc80|src/mod.py|...`. read_sarif itself answers the finding: a direct call returned the identity `linty|R\\udc80|src/mod.py|`. So the crash comes later, where the identity is encoded. The reader is a closed surface whose docstring says anything else is ReportError, never a crash.",
+    "proposed_resolution": "In next/plugins/vsdd-factory/py/vsdd/gates/baseline.py, _sarif_finding and _sarif_tool: a ruleId or driver name that does not encode as UTF-8 (`text.encode('utf-8')` raising UnicodeEncodeError) raises ReportError(`<report>: a result's ruleId is not UTF-8`). The gate then answers its `no readable lint report` line, as for any other unreadable report. Test: a SARIF with that ruleId read by read_sarif raises ReportError, and through the launcher the green gate answers ok true with passed false, no `job crashed` line, and a kept record. Break: remove the check; red by the launcher test.",
+    "packages": ["B7"],
+    "on_slice_path": false
+  }
+]

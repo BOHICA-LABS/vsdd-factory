@@ -1,0 +1,42 @@
+[
+  {
+    "id": "co-final-product-314-C1-1",
+    "origin": "co-final-product-314, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+    "problem": "_failed_check_of (added by ORCH-1620's fix) works out a check's name by reading the failure text again. Two line forms the gate writes land on `static` even though the static block did not fail. (1) `commands.test exited 0 and its report names failing cases: <note>`: the refusal line _with_baseline writes in refusal_lines['test'] when the suite exits 0 against a baseline whose tests part is mode `exit` with a nonzero exit. A direct call, _failed_check_rows(['commands.test exited 0 and its report names failing cases: x'], {'test': 0}, {}), answers {'static': {'passed': False}}. (2) The flags' `F-ON: ...` lines that flags.suite() adds after the commands (story_checks.py lines 1673-1708), from the suite's run with the override: _failed_check_of('F-ON: tests.mod::Suite::test_x fails with the flag on', {'test': 0, 'lint': 0}) answers 'static'. Next to them, `if not name: continue` in _failed_check_rows can never run, because the classifier always returns a name, and the second loop's row.setdefault('exit', codes[name]) is redundant, because a new finding's line has already claimed the row.",
+    "proposed_resolution": "In _failed_check_of, map `commands.<name> exited ` to <name>, next to _line_command's own form (or key the row by refusal_lines' key where the line is written). Map `F-ON: ` to `test` (the suite run with the flag override), or to a `flags` row if the record page settles that. Remove the unreachable branch and the redundant setdefault. Tests in next/tests/unit/test_co_final_product_314_round.py: a direct call of _failed_check_rows on each line form asserting the row's name; a row in next/tests/unit/co_final_product_314_breaks.json for each claim, red by its test.",
+    "packages": ["B7"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-314-C1-2",
+    "origin": "co-final-product-314, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+    "problem": "The format part's new findings reach the `format_check` row through `_PART_COMMANDS = {'lint': 'lint', 'format': 'format_check', 'scan': 'scan'}` (gatelib.py, above ITEMS_MAX) and through row.command in _with_baseline. _PART_COMMANDS spells baseline.PARTS' name-to-command rows a second time, and no test covers a format_check row. My break `named.setdefault(name, []).append(spoken)` (keyed by the part's name instead of its command) passes all 8 round tests; under it the record holds a `format` row next to `format_check`.",
+    "proposed_resolution": "Derive _PART_COMMANDS from _bl.PARTS ({row.name: row.command for row in _bl.PARTS}, imported lazily as _with_baseline imports baseline). Add a test through the real launcher where lint and format_check both carry new findings (format_check = the fake lint writing build/format.sarif, format_report sarif:build/format.sarif, set before name_baseline), asserting the format_check row's `new`. ORCH-1620's two-row test of the byte budget can serve. Add a break row that keys the row by the part's name, red by that test.",
+    "packages": ["B7"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-314-C1-3",
+    "origin": "co-final-product-314, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/records/evidence.md",
+    "problem": "The round changed rewrite/spec/records/evidence.md, which is outside its lines. The co-final-product-314 lines of wave-3/paths.txt name the outcome files, the two new test files, and hunks of gatelib.py and gate_wave.py, and the round's notes put every page outside the round (`every page (a sentence a page owes comes back word for word in your return)`). The fixer's account reports the change. The added sentence also carries a wrong figure (`twenty named entries plus one and <n> more line`; the code keeps nineteen names and the count line; see ORCH-1620 part 3). Next to it, the shipped schema's `checks` description, `Wave and release records: what the judge wrote per check`, no longer covers the failed green record.",
+    "proposed_resolution": "The orchestrating session rules on the page. Either the sentence stays under the rule that admits the spec file owning a fact the fix changes, corrected to nineteen named entries and one `and <n> more` line inside the byte budget ORCH-1620's next pass builds, or the hunk is removed and the sentence is carried word for word in the round's return for the page's package (S2a). The schema description (next/plugins/vsdd-factory/schemas/evidence-record.schema.json and its design copy rewrite/spec/schemas/evidence-record.schema.json) adds `and a failed green record's checks: passed, exit and new` in S2a's round.",
+    "packages": ["S2a"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-314-C1-4",
+    "origin": "co-final-product-314, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py",
+    "problem": "The wave half of ruling (E2)(b) is not built. A failed wave record names its failed checks (built on the base: treejob._judge_all writes a row per check with `passed`; the round's test_failed_wave_record_names_its_checks pins it), but its `checks.lint` row names no finding that is new against the baseline. The identities exist only inside gate_wave._lint_baseline, at `verdict = bl.judge_findings(record.parts['lint'], exit_code=_lint_exit(ran), now=now)` (line 2083 on b0e328d2), whose failure line carries only the counts (`lint fails on what the baseline does not list: <n> new, <m> failed`). That function belongs to round co-final-product-249, and the rider stops this half there. co-final-product-314's fixer stopped it as the rider asks, so this unit's change did not cause the gap.",
+    "proposed_resolution": "After co-final-product-249 lands: one line in _lint_baseline writes the spoken findings of verdict.new (`<tool> <rule> <path>:<line>`, the green rows' wording) into metrics['new'], bounded by bytes the way ORCH-1620's green rows will be. The line rides into the record's lint row through treejob._judge_all's **dict(answer.metrics). Test through the wave worker (test_gate_wave_job's delivered/_work, with a named baseline and one new lint finding) asserting checks.lint.new; a break row that removes the line, red by that test. No verdict, exit status or answer of the wave gate moves.",
+    "packages": ["B7"],
+    "on_slice_path": false
+  }
+]

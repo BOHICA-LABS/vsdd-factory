@@ -1,0 +1,8 @@
+[
+  {
+    "id": "co-final-product-314-C1-3",
+    "outcome": "not-fixed",
+    "what_was_done": "The figure in the page's sentence is corrected and confirmed: rewrite/spec/records/evidence.md now says nineteen named entries and one `and <n> more` line, twenty in all, within the byte budget, which is what _bounded_row_items and _bound_checks keep (direct calls on the mark: 19 findings give 19 entries and no count line; 20 give 19 and `and 1 more`). Two parts are still open, both for the page's package S2a and neither on the path of ordinary use. (1) The schema half of the finding is undone. The `checks` description in next/plugins/vsdd-factory/schemas/evidence-record.schema.json and in rewrite/spec/schemas/evidence-record.schema.json still reads `Wave and release records: what the judge wrote per check`. The finding itself sends that half to S2a's round, but the fixer's outcome marks C1-3 `fixed` and records no remainder entry, so without this entry the half would be dropped. (2) The sentence says the record carries `new` `for lint`, but the code writes `new` on every findings row. _with_baseline keys `named` by row.command for lint, format and scan, so format_check and scan rows carry `new` too, and the round's own test_the_budget_holds_two_report_parts_under_the_cap asserts checks.format_check.new. So the page says less than the code does.",
+    "where": "rewrite/spec/records/evidence.md; next/plugins/vsdd-factory/schemas/evidence-record.schema.json; rewrite/spec/schemas/evidence-record.schema.json"
+  }
+]

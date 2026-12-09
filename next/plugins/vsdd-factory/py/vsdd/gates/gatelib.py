@@ -638,16 +638,30 @@ def _measured(ctx: jobs.JobContext, spec: dict) -> dict:
         # record itself always carries the whole patch (plan gates.md 3.3),
         # so it is written before the record is.
         record["diff_patch"] = write_patch(ctx.root, spec["story"], spec["base"], head, tree=tree)
-    try:
-        evidence_write(ctx.root, record, log=log, report=tree / report_rel)
-    except StoreRefused as exc:
-        if exc.code == "over_cap" and gate == "red":
-            raise _failed(
-                [f"the red record is over its cap ({len(record['tests'])} new tests): "
-                 "split the story"],
-                metrics,
-            ) from exc
-        raise _failed([f"the evidence record was refused: {exc.code}: {exc}"], metrics) from exc
+    # ORCH-1730, ruling (T1): the bound of ``checks`` is decided here, where
+    # the record is whole, against the store's own measure: while the store
+    # refuses the whole record with ``over_cap``, the map gives way — the
+    # named entries of the longest ``new`` list first (the count line
+    # rewritten, as today), then every ``new`` list, each row keeping
+    # ``passed`` and ``exit``, then the map itself. Nothing else of the
+    # record moves to make room, and a record that is over the cap without
+    # ``checks`` is answered below in the base's words. Another refusal code
+    # is answered as it is: nothing is shed for it (the record reached the
+    # writer whole).
+    while True:
+        try:
+            evidence_write(ctx.root, record, log=log, report=tree / report_rel)
+            break
+        except StoreRefused as exc:
+            if exc.code == "over_cap" and gate == "green" and _shed_checks(record):
+                continue
+            if exc.code == "over_cap" and gate == "red":
+                raise _failed(
+                    [f"the red record is over its cap ({len(record['tests'])} new tests): "
+                     "split the story"],
+                    metrics,
+                ) from exc
+            raise _failed([f"the evidence record was refused: {exc.code}: {exc}"], metrics) from exc
     _commit_made_event(ctx, spec)
     if gate == "green":
         extra["diff_patch"] = record["diff_patch"]
@@ -1364,6 +1378,7 @@ def _green(ctx, spec: dict, report_rel: str, outputs: list[str]):
     config = spec["config"]
     metrics: dict = {"tests": 0, "failed": 0, "skipped": [], "seconds": 0.0, "baseline": ""}
     static: list[str] = []
+    codes: dict = {}
     flags = _flag_gate(ctx, spec, report_rel, outputs)
     if flags is not None:
         flags._green = True
@@ -1407,6 +1422,7 @@ def _green(ctx, spec: dict, report_rel: str, outputs: list[str]):
         if applied is not None:
             failures, flaky, applied_name = applied
             passed = not failures
+    new_findings = metrics.pop("_new_findings", {})
     record = {
         "gate": "green",
         "subject": story,
@@ -1417,6 +1433,14 @@ def _green(ctx, spec: dict, report_rel: str, outputs: list[str]):
     }
     if flaky:
         record["flaky"] = flaky
+    if not passed:
+        # (E2)(b) of ORCH-1620: a failed gate's kept evidence names its
+        # failed checks and, for lint, the findings that are new against the
+        # baseline, in the form the wave record's ``checks`` map uses; the
+        # passing record keeps its shape, and no verdict moves.
+        checks = _failed_check_rows(failures, codes, new_findings)
+        if checks:
+            record["checks"] = checks
     from ..state.cycles import cycle_read
 
     baseline = (cycle_read(root, spec["cycle"]) or {}).get("baseline", "")
@@ -1440,6 +1464,185 @@ def _line_command(name: str, code: int) -> str:
     """The failure line of one command's exit code, as ``_green_commands``
     writes it."""
     return f"commands.{name} failed (exit {code})"
+
+
+#: The gate's command for a findings part of the baseline: ``_with_baseline``
+#: speaks the part's name in its ``new <name> finding`` additions and its
+#: report-lost lines, while a row names the command, as the gate's own
+#: command failure lines do. The name-to-command rows are derived from
+#: ``baseline.PARTS``, not spelled a second time (the round's C1-2); the
+#: import is lazy because the checks package imports this module back.
+def _part_commands() -> dict:
+    from . import baseline as _bl
+
+    return {row.name: row.command for row in _bl.PARTS}
+
+#: The bound of a row's ``new`` findings (ORCH-1620): at most ``ITEMS_MAX``
+#: entries of ``ITEM_CUT`` UTF-8 bytes each, with one final ``and <n> more``
+#: line that carries the count — nineteen named entries and the count line,
+#: twenty in all, the ``capped_failures`` idiom at a tighter cut. The whole
+#: ``checks`` map is bounded to ``CHECKS_BYTES`` encoded bytes as well (the
+#: rider on ruling (E2)(b): a record stays under its caps): while the map is
+#: over budget, the last named entry of the longest row's list leaves and the
+#: count line is rewritten, so a failed record with many new findings keeps
+#: its place under the evidence store's 8,000-byte cap. ``CHECKS_BYTES`` is
+#: the map's ordinary budget only: where the record is whole, the green job
+#: bounds ``checks`` once more against the store's own measure (ORCH-1730,
+#: ruling (T1)).
+ITEMS_MAX = 20
+ITEM_CUT = 200
+CHECKS_BYTES = 2_000
+
+
+def _bounded_row_items(items) -> list[str]:
+    """At most ``ITEMS_MAX`` entries, each cut to ``ITEM_CUT`` UTF-8 bytes,
+    one final ``and <n> more`` line carrying the count of the rest."""
+    lines = [_cut_bytes(str(one)) for one in items]
+    if len(lines) > ITEMS_MAX - 1:
+        more = len(lines) - (ITEMS_MAX - 1)
+        lines = lines[:ITEMS_MAX - 1] + [f"and {more} more"]
+    return lines
+
+
+def _cut_bytes(text: str) -> str:
+    """``text`` cut to at most ``ITEM_CUT`` UTF-8 bytes — the store measures
+    bytes, and a cut by characters can still multiply them (a CJK path is
+    about three bytes a character) — never mid-character."""
+    return text.encode("utf-8")[:ITEM_CUT].decode("utf-8", errors="ignore")
+
+
+def _is_more_line(one: str) -> bool:
+    """True for the ``and <n> more`` count line ``_bounded_row_items`` writes."""
+    return (one.startswith("and ") and one.endswith(" more")
+            and one[len("and "):-len(" more")].isdigit())
+
+
+def _checks_bytes(checks: dict) -> int:
+    """The size of the ``checks`` map encoded, as the store measures the
+    record it rides in."""
+    import json
+
+    return len(json.dumps(checks, separators=(",", ":"),
+                          ensure_ascii=False).encode("utf-8"))
+
+
+def _drop_one_named(checks: dict) -> bool:
+    """Drop the last named entry of the longest ``new`` list, the ``and <n>
+    more`` count rewritten to cover it; False when no named entry is left.
+    Every row keeps its ``passed`` and ``exit``: only named entries move."""
+    longest = None
+    for name, row in checks.items():
+        items = row.get("new") or []
+        named = len(items) - (1 if items and _is_more_line(items[-1]) else 0)
+        if named and (longest is None or len(checks[longest]["new"]) < len(items)):
+            longest = name
+    if longest is None:
+        return False
+    items = checks[longest]["new"]
+    tail = 1 if _is_more_line(items[-1]) else 0
+    del items[len(items) - tail - 1]
+    if tail:
+        more = int(items[-1][len("and "):-len(" more")]) + 1
+        items[-1] = f"and {more} more"
+    else:
+        items.append("and 1 more")
+    return True
+
+
+def _bound_checks(checks: dict) -> dict:
+    """The map bounded to ``CHECKS_BYTES`` encoded bytes (the rider on
+    ruling (E2)(b): no answer of a gate moves; a record stays under its
+    caps). While the map is over budget, named entries leave from the end of
+    the longest ``new`` list and the count line is rewritten; a list that
+    holds no named entry any more is left, and so is every row."""
+    while _checks_bytes(checks) > CHECKS_BYTES and _drop_one_named(checks):
+        pass
+    return checks
+
+
+def _shed_checks(record: dict) -> bool:
+    """One step of the ruled order of ORCH-1730 (ruling (T1)) against the
+    record's own ``checks`` map — the named entries of the longest ``new``
+    list first (the count line rewritten, as today), then every ``new`` list,
+    each row keeping ``passed`` and ``exit``, then the map itself — and
+    False when nothing is left to shed, so the caller answers the store's
+    refusal in the base's words. A row without ``new`` (a ``test`` row, a
+    ``static`` row, a findings row whose command failed naming nothing) is
+    left as it stands; only rows that hold one lose it."""
+    checks = record.get("checks")
+    if not checks:
+        return False
+    if _drop_one_named(checks):
+        return True
+    if any("new" in row for row in checks.values()):
+        for row in checks.values():
+            row.pop("new", None)
+        return True
+    del record["checks"]
+    return True
+
+
+def _failed_check_of(line: str, codes: dict) -> str:
+    """The name of the check a kept failure line names — the suite, a
+    command, a findings part — or the static block, when no generated form
+    claims the line. The generated forms are spelled once: the two helpers
+    above, the additions and report-lost lines ``_with_baseline``
+    writes, its refusal lines, and the flags' suite (``F-ON:``)."""
+    if line.startswith("failed: "):
+        return "test"
+    for name, code in codes.items():
+        exact = _line_command(name, code)
+        if line == exact or line.startswith(exact + ": "):
+            return name
+    if line.startswith("commands.") and " exited " in line:
+        # ``commands.<name> exited 0 and its report names failing cases:``,
+        # the tests part's refusal line ``_with_baseline`` writes when a
+        # mode-`exit` part's suite exits 0 over failing cases (ORCH-683's
+        # way (A)) — the word after ``commands.`` names the command, as the
+        # exit lines above do.
+        return line[len("commands."):].split(" ", 1)[0]
+    if line.startswith("new ") and " finding: " in line:
+        part = line[len("new "):line.index(" finding: ")]
+        return _part_commands().get(part, "static")
+    if line.startswith("no readable ") and " report at " in line:
+        part = line[len("no readable "):line.index(" report at ")]
+        return _part_commands().get(part, "static")
+    if line.startswith("F-ON: "):
+        # the flags' suite runs the story's own tests with the override, so
+        # its failures belong to the tests row
+        return "test"
+    for prefix in ("the test command wrote no JUnit report",
+                   "the suite's second run wrote no JUnit report",
+                   "frozen test did not run: ",
+                   "frozen test did not pass: "):
+        if line.startswith(prefix):
+            return "test"
+    return "static"
+
+
+def _failed_check_rows(failures: list[str], codes: dict, new_findings: dict) -> dict:
+    """The checks a failed green gate names, in the form the wave record's
+    ``checks`` map uses (``treejob._judge_all`` writes that form: one row per
+    check, ``passed`` beside ``exit`` and the judge's own counts) — the
+    product's part (b) of the orchestrating session's ruling (E2) (ORCH-1620):
+    the record of a failed gate gains the names of the checks that failed
+    and, for lint, the findings that are new against the baseline, and no
+    verdict, exit status or answer moves. ``failures`` is the gate's final
+    failure lines, the comparison's survivors included; a line no check
+    claims is the static block's. ``new_findings`` carries the named new
+    findings by check name, as ``_with_baseline`` measured them against the
+    baseline, and the whole map is bounded to ``CHECKS_BYTES`` encoded
+    bytes."""
+    rows: dict = {}
+    for line in failures:
+        name = _failed_check_of(line, codes)
+        rows.setdefault(name, {"passed": False})
+    for name, items in (new_findings or {}).items():
+        rows.setdefault(name, {"passed": False})["new"] = _bounded_row_items(items)
+    for name, row in rows.items():
+        if name in codes:
+            row["exit"] = codes[name]
+    return _bound_checks(rows)
 
 
 def _baseline_prepare(ctx, spec: dict, metrics: dict):
@@ -1514,6 +1717,7 @@ def _with_baseline(ctx, spec: dict, record, failures: list[str], cases: dict,
     inherited = 0
     refusal_lines: dict[str, str] = {}
     fixed: list[str] = []
+    named: dict[str, list[str]] = {}
     failing_now = [one.identity for one in cases.values() if one.failed or one.harness_error]
 
     tests_part = record.parts.get("tests")
@@ -1634,9 +1838,11 @@ def _with_baseline(ctx, spec: dict, record, failures: list[str], cases: dict,
         for identity in verdict.new:
             found = by_identity.get(identity)
             if found is not None:
-                additions.append(
-                    f"new {name} finding: {found.tool} {found.rule} {found.path}:{found.line}"
-                )
+                spoken = f"{found.tool} {found.rule} {found.path}:{found.line}"
+                additions.append(f"new {name} finding: {spoken}")
+                # (E2)(b) of ORCH-1620: the new findings ride named, under
+                # the part's command, into the failed record's checks row.
+                named.setdefault(row.command, []).append(spoken)
         if verdict.note:
             notes.append(verdict.note)
 
@@ -1665,6 +1871,10 @@ def _with_baseline(ctx, spec: dict, record, failures: list[str], cases: dict,
     metrics["inherited"] = inherited
     metrics["fixed"] = fixed
     metrics["notes"] = [one for one in notes if one]
+    if named:
+        # a private key ``_green`` pops (the ``_cases``/``_codes`` way):
+        # nothing rides into a passing record or a passing result
+        metrics["_new_findings"] = named
     return built, flaky, record.name
 
 
