@@ -1,0 +1,12 @@
+[
+  {
+    "id": "co-final-product-420-C1-1",
+    "origin": "co-final-product-420, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_co_final_product_150_round.py::test_two_hundred_thousand_labels_answer_under_a_time_bound",
+    "problem": "Caused by the fix of ORCH-2059. The flattening count added beside the growth bound counts every call of status_rule_errors.one_line made anywhere in the whole briefing (status_origin, packets and hub also take one_line by a late import, so their calls are counted too), and holds the total at exactly the measured figure, assert len(flatten_calls) <= 3 * 3 * 2 (18 measured, no margin). The guard it stands for, from ::test_only_what_is_printed_is_flattened, is about the spike section only, and that test scopes its count to status_spike_labels.problems. So the new count also pins that no other section of the briefing flattens a line in a freshly made project. Failure scenario: a later unit adds a briefing row for a fresh project whose text goes through one_line, as status_origin.problems does for its rows. Then flatten_calls is 18 + 9 per added call, and the test turns red while the spike row is right. This is the ORCH-69 kind of pin, a count of something later units add to. Measured on the mark 40656e81: 18 calls without the break, under Python 3.11 and 3.15; 900,021 calls under the flattening break.",
+    "proposed_resolution": "In that test, count only the calls that flatten one of the world's own labels. Build label_set = set(many_labels) | set(hundred_labels) | {LONG_Q % 1}, then assert sum(1 for t in flatten_calls if t in label_set) == 0: every label is printable whole, so none is flattened. Keep or drop the whole-briefing total, but if it stays, scope it the same way. Fix the docstring's 'at most two calls a briefing' to match. Break: _printed flattening every label again (form = _one_line(label) in status_spike_labels._printed) makes the scoped count 900,003 (three briefings each over 200,000, 100,000 and 1 labels) and turns the test red. A briefing row added elsewhere that calls one_line leaves the test green.",
+    "packages": ["tests"],
+    "on_slice_path": false
+  }
+]

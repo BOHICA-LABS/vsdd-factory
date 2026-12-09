@@ -943,28 +943,60 @@ def test_the_schema_names_the_row_s_keys(tmp_path):
 def test_two_hundred_thousand_labels_answer_under_a_time_bound(tmp_path):
     """The ruling (Y3), the report's world h19: with 200,000 distinct unread
     labels in today's file the briefing still answers, and only what is
-    printed is worked on — the best of three runs against the best of three
-    with five labels. Measured on this tree at the writing of the pass
-    (co-final-product-150-r2, 2026-12-07): about 7.95 s against 0.04 s; the
-    read of the 200,000-line file is the core's own and is not this pass's,
-    and the bound leaves the machine its load.
+    printed is worked on.
 
-    The bound (ORCH-1917, 2026-12-09, on base 7d96772bb) holds no seconds
-    against the machine's clock: the many-labels briefing is held to fifty
-    times the test's own best read of the 200,000-line events file — the
-    core's own cost — taken best of three at the same minute. Measured there
-    through the queue, the briefing ran 5.27 to 5.41 s against a read of
-    0.117 to 0.121 s, a ratio of 43.6 to 46.1 (load was heavy and the ratio
-    held); fifty reads holds a margin above that, and the briefing that
-    works on labels it does not print — _printed flattening every label
-    again, the break test_only_what_is_printed_is_flattened names — passes
-    the bound: flattening the 200,000 labels costs about 1.35 s (measured,
-    6.7 µs a label), and the broken briefing rides past fifty reads."""
+    The bound (ORCH-2059, 2026-12-09, on base 95cb8756) is a growth measure
+    that no disk enters: the best of three briefings over 200,000 labels is
+    held under three times the best of three briefings over 100,000 labels
+    built the same way in the same test at the same minute — linear growth
+    is two times — and each figure is read as at least 0.05 s. The read of
+    the events file left the bound with the old one. That old bound
+    (ORCH-1917, fifty times the test's own best read of the 200,000-line
+    events file) failed on the hosted runners on every run — check/17, run
+    48308659712: the briefing 3.60 s against a read of 0.043 s, 83 times the
+    read, under Python 3.11, and 3.99 s against 0.056 s, 71 times the read,
+    under Python 3.15 — because the briefing's cost is the processor's, so a
+    machine with a fast disk fails a multiple of a read. Measured on this
+    machine (the Linux worker, 2026-12-09), alone: the briefings over
+    100,000 and over 200,000 labels 3.00 s and 6.47 s, a growth of 2.15; the
+    test whole 20.1 to 21.4 s. Beside three queue lines of this very file:
+    2.73 s and 5.91 s, a growth of 2.17. Under a heavy suite's load the
+    200,000-label briefing ran 10.27 to 10.96 s against a read of 0.197 to
+    0.213 s — 52 to 56 times the read, which is what reddened the old bound
+    here, with no fault of the product. The hosted runs measured no briefing
+    over 100,000 labels, so the new bound's health on the runners shows on
+    the next check branch.
+
+    Beside the growth bound the test holds the flattening's own count, read
+    through the seam test_only_what_is_printed_is_flattened uses (the one
+    flattener, ``status_rule_errors.one_line``): the counter hears the whole
+    briefing, but the assertion is scoped to the world's own labels. Every
+    label of the three worlds is printable whole, so no call of the
+    flattener may carry one of them, and the count of calls whose text is
+    one of the world's own labels reads zero (measured on this tree for
+    co-final-product-420-C1-1, 2026-12-09). The count is not held over the
+    flattener's other calls: status_origin, packets and hub take the
+    flattener by a late import too, and a briefing row that a later unit
+    adds there must not turn this red (the ORCH-69 kind of pin). The count
+    is beside the growth bound because the break that test's docstring names
+    (every label flattened again, ``form = _one_line(label)``) adds only
+    about 6.7 µs a label (measured, about 1.35 s over 200,000): a growth of
+    about 2.6, which still stands inside the three-times bound on every
+    machine measured, so the growth bound alone does not turn the break red
+    — and flattening every label again puts one of the world's own labels on
+    about 900,003 calls (three briefings over 200,000, 100,000 and 1
+    labels), which turns the scoped count red on any machine, with no clock
+    and no disk in it."""
     import time
 
+    from vsdd.state import status_rule_errors
+
     many_labels = ["spike many %06d " % i + "x" * 80 for i in range(200000)]
+    hundred_labels = ["spike many %06d " % i + "x" * 80 for i in range(100000)]
     many = _world(tmp_path, {NEWEST: [_ev(label) for label in many_labels]},
                   name="many")
+    hundred = _world(tmp_path, {NEWEST: [_ev(label) for label in hundred_labels]},
+                     name="hundred")
     few = _world(tmp_path, {NEWEST: [_ev(LONG_Q % 1)]}, name="few")
 
     def timed(root, code_expected: str, forms):
@@ -985,18 +1017,35 @@ def test_two_hundred_thousand_labels_answer_under_a_time_bound(tmp_path):
                     assert len(line) <= 400 or forced, len(line)
         return best, text
 
-    few_seconds, _few_text = timed(few, "Problem: the spike-bounds rule cannot read 1 spike label",
-                                  [LONG_Q % 1])
-    many_seconds, _many_text = timed(many, "Problem: the spike-bounds rule cannot read 200000 spike labels",
-                                    sorted(many_labels))
-    many_file = Path(many) / ".factory" / "local" / "events" / (NEWEST + ".jsonl")
-    read_best = None
-    for _ in range(3):
-        start = time.perf_counter()
-        many_file.read_text(encoding="utf-8")
-        spent = time.perf_counter() - start
-        read_best = spent if read_best is None else min(read_best, spent)
-    assert many_seconds <= read_best * 50.0, (read_best, few_seconds, many_seconds)
+    flatten_calls: list[str] = []
+    real_one_line = status_rule_errors.one_line
+
+    def counted_one_line(text):
+        flatten_calls.append(text)
+        return real_one_line(text)
+
+    status_rule_errors.one_line = counted_one_line
+    try:
+        few_seconds, _few_text = timed(few, "Problem: the spike-bounds rule cannot read 1 spike label",
+                                       [LONG_Q % 1])
+        hundred_seconds, _hundred_text = timed(
+            hundred, "Problem: the spike-bounds rule cannot read 100000 spike labels",
+            sorted(hundred_labels))
+        many_seconds, _many_text = timed(many, "Problem: the spike-bounds rule cannot read 200000 spike labels",
+                                         sorted(many_labels))
+    finally:
+        status_rule_errors.one_line = real_one_line
+
+    assert many_seconds >= 0.05, many_seconds
+    assert hundred_seconds >= 0.05, hundred_seconds
+    assert many_seconds <= 3.0 * hundred_seconds, (hundred_seconds, many_seconds)
+    label_set = set(many_labels) | set(hundred_labels) | {LONG_Q % 1}
+    own_label_flattens = sum(1 for text in flatten_calls if text in label_set)
+    assert own_label_flattens == 0, own_label_flattens
+    print("growth: hundred=%.3fs many=%.3fs ratio=%.2f flatten_calls=%d "
+          "own_label_flattens=%d"
+          % (hundred_seconds, many_seconds, many_seconds / hundred_seconds,
+             len(flatten_calls), own_label_flattens))
 
 
 def test_only_what_is_printed_is_flattened(monkeypatch):
