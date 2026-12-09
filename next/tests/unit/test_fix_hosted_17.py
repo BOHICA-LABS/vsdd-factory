@@ -18,6 +18,23 @@ the cut nearest the halves that keeps every pattern live; the part collected
 asserted: no count of the collected files or of the parts is pinned in this
 file, only the shape of the cut.
 
+The split of 2026-12-09 (ORCH-1969): the hosted macOS leg of ``unit-1`` of run
+48234731037 was cancelled at the bound of 75 minutes with its pytest line at 96
+per cent, the whole part projecting to about 79 minutes there. The cut stands
+inside the ``test_c`` names, by the digits behind ``test_co_final_product_``:
+unit-1 keeps the names before ``test_c``, the ``test_c`` names with a character
+other than ``o`` behind ``test_c``, the ``test_co`` names with a character
+other than ``_`` behind ``test_co``, the ``test_co_`` names with a character
+other than ``f`` behind the underscore, and the product's ``1*`` files;
+``unit-7`` takes
+the ``2*`` products; ``unit-8`` the ``3*`` to ``9*`` products and the seed ``r``
+(``test_co_final_product_round.py``) with the ``test_d`` names. Measured on the
+run's log against the collection of the tree it built (3,422 cases in 235
+files): unit-1 about 24.2 minutes of that leg, unit-7 about 22.5, unit-8 about
+32.6, each inside half the bound (37.5). Recorded here as measured, not
+asserted: no count of the collected files or of the parts is pinned in this
+file, only the shape of the cuts.
+
 This file is read alone in a fresh process, as a hosted leg runs it by its own
 name's part: it imports no module of ``tests/lint`` and reads ``ci.yml``
 through ``tests.tree`` and ``yaml`` itself. The landed rules of the split live
@@ -71,6 +88,84 @@ EDGE_OF_TEST_FI = (
     "tests/unit/test_fix.py",
     "tests/unit/test_fix_.py",
     "tests/unit/test_fiz.py",
+)
+
+#: The words of the split of 2026-12-09, part by part: unit-1 keeps the names
+#: before ``test_c``, the ``test_c`` names with a character other than ``o``
+#: behind ``test_c``, the ``test_co`` names with a character other than ``_``
+#: behind ``test_co``, the ``test_co_`` names with a character other than
+#: ``f`` behind the underscore, and the product's ``1*`` files; ``unit-7``
+#: takes the ``2*`` products; ``unit-8`` the ``3*`` to ``9*`` products and the
+#: seed ``r`` with the ``test_d`` names.
+WORDS_OF_TEST_C_AND_THE_FIRST_PRODUCT_DIGIT = [
+    "tests/unit/test_[!c-z]*.py",
+    "tests/unit/test_c[!o]*.py",
+    "tests/unit/test_co[!_]*.py",
+    "tests/unit/test_co_[!f]*.py",
+    "tests/unit/test_co_final_product_1*.py",
+]
+WORDS_OF_THE_SECOND_PRODUCT_DIGIT = ["tests/unit/test_co_final_product_2*.py"]
+WORDS_OF_THE_LAST_PRODUCT_DIGITS_AND_TEST_D = [
+    "tests/unit/test_co_final_product_[3-9r]*.py",
+    "tests/unit/test_d*.py",
+]
+
+#: The names the cut of 2026-12-09 leaves in no part, said by name with its
+#: reason, as the ruling of the split asks: a character behind ``test_c`` or
+#: behind ``test_co`` that no word of the three parts takes — the ``.`` of
+#: ``test_c.py`` and ``test_co.py`` (the ``[!c-z]`` and the ``[!o]`` take the
+#: ``.``), and every ``test_co_f`` name other than a ``test_co_final_product``
+#: word with a digit from 1 to 9 or an ``r`` behind ``product_`` (unit-1's
+#: ``[!_]`` takes no underscore and its ``[!f]`` no ``f`` behind it: the
+#: ``_f`` of ``test_co_f.py``, the families of ``test_co_fix_1.py`` and
+#: ``test_co_final_spec_27_round.py``, the no-tail
+#: ``test_co_final_product.py`` and ``test_co_final_product_0.py`` among
+#: them). One more name of the kind stands in no part and is not held by the
+#: tuple below: ``tests/unit/test_co_.py``, with nothing behind the underscore
+#: (unit-1's ``[!_]`` takes no underscore, and behind the underscore its
+#: ``[!f]`` would take the ``.`` and leave no ``.py``); L1 holds it as it holds
+#: every file of the tree. ``tests/unit/test_f.py`` and
+#: ``tests/unit/test_.py``, the names the cut of 2026-12-07 already leaves
+#: out, stay out; L1 turns red the day any of the files appears.
+LEFT_IN_NO_PART_BY_THE_2026_12_09_CUT = (
+    "tests/unit/test_c.py",
+    "tests/unit/test_co.py",
+    "tests/unit/test_co_f.py",
+    "tests/unit/test_co_fix_1.py",
+    "tests/unit/test_co_final_spec_27_round.py",
+    "tests/unit/test_co_final_product.py",
+    "tests/unit/test_co_final_product_0.py",
+)
+
+#: The families at the edges of the cut of 2026-12-09: the character behind
+#: ``test_c`` (``o`` or not) and behind ``test_co`` (``_f``, another with the
+#: underscore, none at all), and the character behind ``test_co_final_product_``
+#: (``1``, ``2``, ``3`` to ``9``, ``r``) decide the part. A name of a family
+#: left out of every part fails the family loop of the test below; a name taken
+#: by two parts fails it as a twice-covered name.
+EDGE_OF_TEST_C_NOT_O = (
+    "tests/unit/test_ca.py",
+    "tests/unit/test_cz.py",
+    "tests/unit/test_c0.py",
+    "tests/unit/test_cI.py",
+)
+EDGE_OF_TEST_CO_WITHOUT_UNDERSCORE = (
+    "tests/unit/test_comb.py",
+    "tests/unit/test_cone.py",
+    "tests/unit/test_cof.py",
+    "tests/unit/test_coffee.py",
+    "tests/unit/test_coux.py",
+)
+EDGE_OF_TEST_CO_UNDERSCORE_NOT_F = (
+    "tests/unit/test_co_ax.py",
+    "tests/unit/test_co_z9.py",
+    "tests/unit/test_co_0.py",
+)
+EDGE_OF_THE_PRODUCT_DIGITS = (
+    "tests/unit/test_co_final_product_102.py",
+    "tests/unit/test_co_final_product_2.py",
+    "tests/unit/test_co_final_product_31.py",
+    "tests/unit/test_co_final_product_round.py",
 )
 
 
@@ -163,6 +258,56 @@ def test_the_edge_family_of_the_cut_falls_in_one_part_each() -> None:
         assert _hits(relpath, parts) == [rest], f"{relpath} belongs with test_f[!i]*"
     for relpath in EDGE_OF_TEST_FI:
         assert _hits(relpath, parts) == [fi], f"{relpath} belongs with test_fi*"
+
+
+def test_unit_1_is_split_inside_the_test_c_names() -> None:
+    """The words of the split of 2026-12-09 stand in the table of parts: one
+    part keeps the names before ``test_c`` beside the product's ``1*`` files,
+    one takes the ``2*`` products, one the ``3*`` to ``9*`` products and the
+    ``test_d`` names."""
+    parts = _parts()
+    _part_with_words(parts, WORDS_OF_TEST_C_AND_THE_FIRST_PRODUCT_DIGIT)
+    _part_with_words(parts, WORDS_OF_THE_SECOND_PRODUCT_DIGIT)
+    _part_with_words(parts, WORDS_OF_THE_LAST_PRODUCT_DIGITS_AND_TEST_D)
+
+
+def test_the_edge_families_of_the_2026_12_09_cut_fall_in_one_part_each() -> None:
+    """The families at the edges of the cut of 2026-12-09, named name by name:
+    every one falls in exactly one part, the ``test_co_final_product_1*`` names
+    and every ``test_c`` name the cut keeps with unit-1, the ``2*`` products in
+    the part of the second digit, the ``3*`` to ``9*`` and ``r`` products and
+    the ``test_d`` names in the last part; no name of a family is left in no
+    part. The names the cut leaves in no part stand in
+    LEFT_IN_NO_PART_BY_THE_2026_12_09_CUT, said by name with their reason, and
+    stay in no part; that loop heads the test, so a break that gives a name to
+    a part fails there and not beside."""
+    parts = _parts()
+    for relpath in LEFT_IN_NO_PART_BY_THE_2026_12_09_CUT:
+        hit = _hits(relpath, parts)
+        assert hit == [], \
+            (f"{relpath} is to stay in no part (LEFT_IN_NO_PART_BY_THE_2026_12_09_CUT), "
+             f"and {hit} takes it: no word of the three parts takes the character behind "
+             "test_c, behind test_co or behind test_co_final_product_ in it, as the "
+             "comment of the matrix says")
+    keep = _part_with_words(parts, WORDS_OF_TEST_C_AND_THE_FIRST_PRODUCT_DIGIT)
+    second = _part_with_words(parts, WORDS_OF_THE_SECOND_PRODUCT_DIGIT)
+    last = _part_with_words(parts, WORDS_OF_THE_LAST_PRODUCT_DIGITS_AND_TEST_D)
+    for relpath in (EDGE_OF_TEST_C_NOT_O + EDGE_OF_TEST_CO_WITHOUT_UNDERSCORE
+                    + EDGE_OF_TEST_CO_UNDERSCORE_NOT_F + EDGE_OF_THE_PRODUCT_DIGITS):
+        hit = _hits(relpath, parts)
+        assert len(hit) == 1, \
+            f"{relpath} falls in {hit or 'no'} part: the cut leaves no name of the family out"
+    for relpath in EDGE_OF_TEST_C_NOT_O + EDGE_OF_TEST_CO_WITHOUT_UNDERSCORE \
+            + EDGE_OF_TEST_CO_UNDERSCORE_NOT_F + ("tests/unit/test_co_final_product_102.py",):
+        assert _hits(relpath, parts) == [keep], \
+            f"{relpath} belongs with the names unit-1 keeps"
+    for relpath in ("tests/unit/test_co_final_product_2.py",):
+        assert _hits(relpath, parts) == [second], f"{relpath} belongs with the 2* products"
+    for relpath in ("tests/unit/test_co_final_product_31.py",
+                    "tests/unit/test_co_final_product_round.py",
+                    "tests/unit/test_deltas.py"):
+        assert _hits(relpath, parts) == [last], \
+            f"{relpath} belongs with the last digits and the test_d names"
 
 
 def test_no_parts_words_match_nothing() -> None:

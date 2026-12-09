@@ -52,5 +52,25 @@
       "tests/unit/test_fix_hosted_17.py::test_the_edge_family_of_the_cut_falls_in_one_part_each"
     ],
     "why": "a word of another part takes the name left in no part: with tests/unit/test_f.p[y] in the hooks words the file falls in the hooks part too, and the test's first assertion, the LEFT_IN_NO_PART loop, turns red"
+  },
+  {
+    "id": "fix-hosted-17-b06",
+    "file": "next/.github/workflows/ci.yml",
+    "old": "            tests: \"tests/unit/test_co_final_product_[3-9r]*.py tests/unit/test_d*.py\"",
+    "new": "            tests: \"tests/unit/test_co_final_product_[03-9r]*.py tests/unit/test_d*.py\"",
+    "tests": [
+      "tests/unit/test_fix_hosted_17.py::test_the_edge_families_of_the_2026_12_09_cut_fall_in_one_part_each"
+    ],
+    "why": "the digit 0 widened into the last part's word: test_co_final_product_0.py, a name the test says stands in no part (LEFT_IN_NO_PART_BY_THE_2026_12_09_CUT), is then covered, and its left-out loop turns red while the coverage of the parts (L1) stays green"
+  },
+  {
+    "id": "fix-hosted-17-b07",
+    "file": "next/.github/workflows/ci.yml",
+    "old": "            tests: \"tests/unit/test_[!c-z]*.py tests/unit/test_c[!o]*.py tests/unit/test_co[!_]*.py tests/unit/test_co_[!f]*.py tests/unit/test_co_final_product_1*.py\"",
+    "new": "            tests: \"tests/unit/test_[!c-z]*.py tests/unit/test_c[!o]*.py tests/unit/test_co[!_f]*.py tests/unit/test_co_[!f]*.py tests/unit/test_co_final_product_1*.py\"",
+    "tests": [
+      "tests/unit/test_fix_hosted_17.py::test_the_edge_families_of_the_2026_12_09_cut_fall_in_one_part_each"
+    ],
+    "why": "the f put back behind the underscore in unit-1's narrowing: the test pins unit-1's words exactly, so it turns red at that pin (`exactly one part holds the words`) before its family loop is reached; with the pinned words brought level with the break as well, test_cof.py, a name the edge family holds with unit-1 (EDGE_OF_TEST_CO_WITHOUT_UNDERSCORE), falls in no part and the family loop turns red; L1 stays green both times (measured on an export of the mark on 2026-12-09)"
   }
 ]

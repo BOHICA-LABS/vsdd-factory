@@ -1,0 +1,12 @@
+[
+  {
+    "id": "co-final-product-399-C2-1",
+    "origin": "co-final-product-399, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/fix_hosted_17_breaks.json",
+    "problem": "Caused by this round's fix. The new row fix-hosted-17-b07 puts unit-1's word back to tests/unit/test_co[!_f]*.py. Its why says that test_cof.py then 'falls in no part again, and the family loop turns red'. Measured in a git archive export of refs/widen/co-final-product-399/last (7745519b): the named test, tests/unit/test_fix_hosted_17.py::test_the_edge_families_of_the_2026_12_09_cut_fall_in_one_part_each, is red, but at line 288 (keep = _part_with_words(...)) with 'exactly one part holds the words [...]: []'. The test pins unit-1's words exactly, so the family loop (lines 291 to 295) is never reached. With the pinned list WORDS_OF_TEST_C_AND_THE_FIRST_PRODUCT_DIGIT put back as well, the same test is red at the family loop ('tests/unit/test_cof.py falls in no part: the cut leaves no name of the family out'), and L1 stays green. So the guard exists; the row just does not measure it. Any change to unit-1's words reddens line 288, so the row would be held by that line whatever the edge loop did. The breaks tool counts it held by exit 1 alone (7 of 7 held). The row's why misleads a reader of the table about which assertion guards test_cof.py. Minor; a comment of a table, not on the path of ordinary use.",
+    "proposed_resolution": "In next/tests/unit/test_fix_hosted_17.py, test_the_edge_families_of_the_2026_12_09_cut_fall_in_one_part_each: move the family loop ('for relpath in (EDGE_OF_TEST_C_NOT_O + EDGE_OF_TEST_CO_WITHOUT_UNDERSCORE + EDGE_OF_TEST_CO_UNDERSCORE_NOT_F + EDGE_OF_THE_PRODUCT_DIGITS): ... assert len(hit) == 1') up, so that it stands right after the left-out loop and before the three _part_with_words calls. No assertion changes and no row moves. Probed in a scratch export: the file stays green (7 passed), and b07 as written is then red at the family loop with 'tests/unit/test_cof.py falls in no part'. b06 still reddens the left-out loop, which stays first. Check: run the breaks tool over next/tests/unit/fix_hosted_17_breaks.json (7 held) and read b07's failure message: it must name test_cof.py and not 'exactly one part holds the words'.",
+    "packages": ["ci"],
+    "on_slice_path": false
+  }
+]

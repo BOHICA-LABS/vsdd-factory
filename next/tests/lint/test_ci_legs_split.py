@@ -184,6 +184,9 @@ def test_L6_a_new_file_falls_in_one_part() -> None:
         "tests/unit/test_0new.py",
         "tests/unit/test_Enew.py",
         "tests/hooks/test_zz_new.py",
+        "tests/unit/test_comark.py",
+        "tests/unit/test_co_axle.py",
+        "tests/unit/test_co_final_product_7_case.py",
     ] + collected_files()
     for relpath in scratch_listing:
         hit = covering_parts(relpath, parts)

@@ -1,0 +1,14 @@
+[
+  {
+    "id": "co-final-product-399-C1-1",
+    "outcome": "not-fixed",
+    "what_was_done": "Class not closed. Parts (1) to (3) are made and measured: unit-1's word is tests/unit/test_co[!_]*.py (ci.yml, the unit-1 row); the 'unit-1 keeps' clause states the words' own rule in the matrix comment, the module docstring and the WORDS comment; test_cof.py, test_coffee.py and test_cofactor.py fall in unit-1; test_co_fix_1.py, test_co_fresh.py, test_co_final.py, test_co_final_spec_27_round.py, test_co_final_tests_1.py, test_co_final_product_.py, test_co_final_product_0.py and test_co_final_product_x.py fall in no part, as the new texts say (each measured with the tests' own fnmatch rule against the matrix). Part (4), the class itself ('the cut leaves more names in no part than the matrix comment, the page and the test say'), still holds by one name: tests/unit/test_co_.py, with nothing behind test_co_, falls in no part. unit-1's test_co[!_]*.py takes no underscore, and its test_co_[!f]*.py needs one character before .py. An enumeration of every name test_<stem><x>.py, where stem is each literal prefix of the cut's words from '' to 'co_final_product_' and x is every string of zero to two printable characters, finds exactly this one name in no part outside the stated family, and none in two parts. None of the four texts names it: the matrix comment of next/.github/workflows/ci.yml, the comment of LEFT_IN_NO_PART_BY_THE_2026_12_09_CUT and the tuple in next/tests/unit/test_fix_hosted_17.py, and the paragraph of rewrite/spec/packaging/ci.md ('A name that ends inside one of the new cuts ...'). So the outcome 'fixed' is not true in part (4). That is major by the checklist's rule, but it is not on the path of ordinary use: L1 turns red the day such a file lands. It is left for the builder; the resolution is in still_open.",
+    "where": "next/.github/workflows/ci.yml"
+  },
+  {
+    "id": "co-final-product-399-C1-2",
+    "outcome": "not-fixed",
+    "what_was_done": "Not fixed, as the finding's own resolution foresaw, and the fixer's reason holds: neither file is on co-final-product-399's lines (wave-3/paths.txt names neither), and git diff 828b3374 shows both unchanged. Both sentences stand as the first confirmation found them: (1) next/tests/unit/test_co_final_product_85_round.py line 781 reads 'these, the leg unit (ubuntu-latest, py3.11, unit-1).', while the file falls in unit-8 alone; (2) next/tests/lint/test_ci_workflow.py line 1249, comment (10c), says 'the five patterns the workflow's own include rows hold', while two of its loop's words (tests/unit/test_[!e-z]*.py and tests/unit/test_[e-f]*.py) are held by no include row. The (10c) assertions pass in this round's pytest set. Left for close-out.",
+    "where": "next/tests/unit/test_co_final_product_85_round.py"
+  }
+]

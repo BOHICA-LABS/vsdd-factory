@@ -1,0 +1,20 @@
+[
+ {
+  "id": "co-final-product-399-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "WORDS ALONE, by the fork that took the round's report (2026-12-09), after it measured the question that decides the entry: on a git archive export of the round's last mark 7745519b each name the cut leaves in no part was laid as an empty file into tests/unit, one at a time (test_co_fix_1.py, test_co_fresh.py, test_co_final.py, test_co_final_spec_27_round.py, test_co_final_tests_1.py, test_co_final_product_.py, test_co_final_product_0.py, test_co_final_product_x.py, test_c.py, test_co.py, test_co_f.py, test_co_final_product.py, test_co_.py, test_.py): each is refused by three tests with `<path> falls in no part` (tests/lint/test_ci_legs_split.py::test_L1_every_collected_file_in_exactly_one_part and ::test_L6_a_new_file_falls_in_one_part, tests/unit/test_fix_hosted_17.py::test_every_test_file_is_in_exactly_one_part); a name that falls in a part passes and runs there (test_Capital_case.py, test_co_final_product_10_case.py and test_cofactor.py in unit-1, test_d_.py in unit-8). So no file of such a name can go unrun past the lint; what the second confirmer left of the entry was one name the texts did not say, tests/unit/test_co_.py. THE TEXTS NOW SAY IT AND SAY THAT THE LINT REFUSES SUCH A FILE: the matrix comment of next/.github/workflows/ci.yml (the workflow parses to the same object before and after), the comment above LEFT_IN_NO_PART_BY_THE_2026_12_09_CUT in next/tests/unit/test_fix_hosted_17.py (the tuple itself is unchanged and the comment says that it does not hold the name; the syntax tree without docstrings is the same before and after) and the paragraph of rewrite/spec/packaging/ci.md (14,394 bytes of 16,384). No word of a part, no assertion and no row's old or new moved.",
+  "where": "next/.github/workflows/ci.yml (the comment above the unit-1 row); next/tests/unit/test_fix_hosted_17.py (the comment above LEFT_IN_NO_PART_BY_THE_2026_12_09_CUT); rewrite/spec/packaging/ci.md (the paragraph on the split of 2026-12-09)"
+ },
+ {
+  "id": "co-final-product-399-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "WORDS ALONE, by the same fork: the why of the row fix-hosted-17-b07 says what was measured on an export of the mark: under the row's break the named test is red at its pin of unit-1's words (line 205, `exactly one part holds the words ...: []`) before its family loop is reached; with the pinned words brought level with the break as well it is red at the family loop (line 294, `tests/unit/test_cof.py falls in no part: the cut leaves no name of the family out`); L1 is green both times. The table is equal as JSON but for that one why; the row's old, new, file and tests did not move.",
+  "where": "next/tests/unit/fix_hosted_17_breaks.json (the row fix-hosted-17-b07, its why)"
+ },
+ {
+  "id": "co-final-product-399-C1-2",
+  "outcome": "not-fixed",
+  "what_was_done": "Both sentences stand in files off the unit's lines (next/tests/unit/test_co_final_product_85_round.py line 781, a docstring that names the leg unit-1 where the file now falls in unit-8; next/tests/lint/test_ci_workflow.py line 1249, a comment that says five patterns of the include rows where two of its loop's words are held by no row): words alone, no test turns on either; left for a builder with a rider in the join folder's for-leftovers.",
+  "where": "next/tests/unit/test_co_final_product_85_round.py:781; next/tests/lint/test_ci_workflow.py:1249"
+ }
+]

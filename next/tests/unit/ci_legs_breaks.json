@@ -36,7 +36,7 @@
   {
     "id": "ci-legs-b04",
     "file": "next/.github/workflows/ci.yml",
-    "old": "        exclude:\n          # macOS runs the ten parts on the floor Python only (CI-10): a\n          # second Python there is ten more legs of about 34 to 43 minutes\n          # (the macOS legs of check/10), and ubuntu already holds the newest\n          # stable CPython.\n          - os: macos-latest\n            python: \"3.15\"",
+    "old": "        exclude:\n          # macOS runs the twelve parts on the floor Python only (CI-10): a\n          # second Python there is twelve more legs of about 34 to 43 minutes\n          # (the macOS legs of check/10), and ubuntu already holds the newest\n          # stable CPython.\n          - os: macos-latest\n            python: \"3.15\"",
     "new": "        exclude: []",
     "tests": [
       "tests/lint/test_ci_legs_split.py::test_L4_the_ruled_matrix",
@@ -58,8 +58,8 @@
   {
     "id": "ci-legs-b06",
     "file": "next/.github/workflows/ci.yml",
-    "old": "          - part: unit-1\n            tests: \"tests/unit/test_[!e-z]*.py\"",
-    "new": "          - part: unit-1\n            os: ubuntu-latest\n            tests: \"tests/unit/test_[!e-z]*.py\"",
+    "old": "          - part: unit-1\n            tests: \"tests/unit/test_[!c-z]*.py tests/unit/test_c[!o]*.py tests/unit/test_co[!_]*.py tests/unit/test_co_[!f]*.py tests/unit/test_co_final_product_1*.py\"",
+    "new": "          - part: unit-1\n            os: ubuntu-latest\n            tests: \"tests/unit/test_[!c-z]*.py tests/unit/test_c[!o]*.py tests/unit/test_co[!_]*.py tests/unit/test_co_[!f]*.py tests/unit/test_co_final_product_1*.py\"",
     "tests": [
       "tests/lint/test_ci_legs_split.py::test_L3_same_words_on_both_systems",
       "tests/lint/test_ci_workflow.py::test_check_names"
@@ -216,5 +216,15 @@
       "tests/lint/test_ci_workflow.py::test_hooks_parts_of_the_2026_12_08_split"
     ],
     "why": "the four hooks parts merged back into the one part whose macOS leg of hosted run 48047563029 filled the bound of 75 and was cancelled: the pin of the split of 2026-12-08 (ORCH-1634) reddens"
+  },
+  {
+    "id": "ci-legs-b22",
+    "file": "next/.github/workflows/ci.yml",
+    "old": "          - part: unit-7\n            tests: \"tests/unit/test_co_final_product_2*.py\"",
+    "new": "          - part: unit-7\n            tests: \"tests/unit/test_co_final_product_[12]*.py\"",
+    "tests": [
+      "tests/lint/test_ci_legs_split.py::test_L1_every_collected_file_in_exactly_one_part"
+    ],
+    "why": "the new part's glob widened down one digit: unit-1 and unit-7 both take the test_co_final_product_1* files, a file in two parts — the round's own break (ORCH-1969)"
   }
 ]
