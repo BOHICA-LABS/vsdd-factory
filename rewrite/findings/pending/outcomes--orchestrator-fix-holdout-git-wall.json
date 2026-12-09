@@ -288,12 +288,6 @@
   "where": "next/tests/hooks/test_fix_session_link_attribution.py (lines 196 and 641)"
  },
  {
-  "id": "ORCH-1537",
-  "outcome": "left-for-builder",
-  "what_was_done": "major: the release-notes method gives the technical writer a read the wall refuses (a range by a tag, an id or a branch). BY THE RULING ON THE (Z7) READING, (Y0) and (Y1): a round of words on methods/release-notes.md, cut on the stack's top (the technical writer reads the range in HEAD's own decorated first-parent log and then in HEAD forms; no line of the wall); fix-holdout-git-wall IS NOT STACKED BEFORE THAT ROUND IS STACKED. Its rider with the measured forms: U/.orch/fix-holdout-git-wall-join/r5/for-leftovers/rider-orch-1537-...txt. THE WHOLE SUITE OF THE JOINED TREE 78ad7eefb2e1fcfd1b210fb8764a535c4bd5af23 (fix-holdout-git-wall-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 27583, 'skipped': 53, 'xfailed': 14} failed 0.",
-  "where": "next/plugins/vsdd-factory/methods/release-notes.md"
- },
- {
   "id": "ORCH-1538",
   "outcome": "left-for-builder",
   "what_was_done": "minor: twelve lines the tool prints name a git command the main session can no longer run once the wall is joined, and none says it is a person's (the gate's range repro also for the implementer and the test writer). BY (Y3): one round of words on the tool's printed lines behind the unit's stacking, with ORCH-1539; until it lands the wall's named limit and the owner's entry name them ((Y4)). THE WHOLE SUITE OF THE JOINED TREE 78ad7eefb2e1fcfd1b210fb8764a535c4bd5af23 (fix-holdout-git-wall-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 27583, 'skipped': 53, 'xfailed': 14} failed 0.",

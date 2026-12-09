@@ -40,10 +40,6 @@
   "unit": "spec-round"
  },
  {
-  "id": "ORCH-1537",
-  "unit": "close-out"
- },
- {
   "id": "ORCH-1538",
   "unit": "close-out"
  },
