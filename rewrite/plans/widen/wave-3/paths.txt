@@ -10191,3 +10191,9 @@ fix-chmod-path-macos  own  rewrite/findings/sources/extra-fix-chmod-path-macos*.
 
 # co-final-product-298, ONE PATH LINE (the orchestrating session, 13:51 on 2026-12-09): the landed test that pins the contracts row's inventory sentence of ingest.js is levelled, tests alone, after the batch's suite read it red on the joined tree.
 co-final-product-298  hunk next/tests/unit/test_ingest_tasks_products.py
+
+# co-final-product-396, ONE PATH LINE (the orchestrating session, 15:51 on 2026-12-09; owed by the report of its second pass): the landed row baseline-named-guard-dropped of the release table was anchored again where ::version_of came to read its two conditions through a shared helper; no other unit holds the file.
+co-final-product-396  hunk next/tests/unit/release_breaks.json
+
+# co-final-product-302, ONE PATH LINE (the orchestrating session, 15:51 on 2026-12-09; owed by the round's report): the reader removed_of_latest stands in state/gate_evidence.py; co-final-product-369, which holds a hunk line of the same file, is stacked, and the unit is replayed onto the stack's top before its second pass.
+co-final-product-302  hunk next/plugins/vsdd-factory/py/vsdd/state/gate_evidence.py

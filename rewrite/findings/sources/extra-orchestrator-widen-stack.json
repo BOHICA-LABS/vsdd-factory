@@ -26799,5 +26799,65 @@
   "where": "the report of co-final-product-298-r3 (a fork of the orchestrating session, 12:31 to 13:21 on 2026-12-09): its lay's lines; U/.orch/own-tools/fork_report_brief.txt point 3 and U/.orch/take_report.txt",
   "problem": "THE REPORT'S SEARCH FOR THE LANDED TESTS THAT READ THE CHANGED MODULES MISSED A FILE, AND THE UNIT WAS SEALED OVER A RED LANDED TEST. The report played on its lay: the round's line, the second report's list of 66 landed files that name a hub, the walking files that name what the unit adds to, and the files that name the moved Python functions. IT NEVER SEARCHED next/tests WHOLE FOR THE NAME OF THE CHANGED PRODUCT FILE ITSELF (workflows/ingest.js): its search for that name ran inside the 150 walking files alone. A search of next/tests whole for the script, its stamped region's readers, row_hub.py, the two pages, the digest table and generic readers of the workflows folder finds 43 pytest test files; 19 of them were played by none of the report's lines, the red one among them. The earlier two reports and the three passes' lines had the same gap (the unit changed the script in its first round). (This is the report's own process; the run's is ORCH-2153.)",
   "proposed_resolution": "One sentence for the forks' brief and take_report.txt: THE LAY'S LINE NAMES EVERY TEST FILE UNDER next/tests THAT NAMES A CHANGED PRODUCT FILE BY ITS FILE NAME (the base name of every file the unit's diff touches under next/plugins, next/tools and rewrite/spec, searched over next/tests whole: pytest, node, tables), whatever else the report plays; a list inherited from an earlier report is no substitute."
+ },
+ {
+  "id": "ORCH-2165",
+  "origin": "the report of co-final-product-396-r2 (a fork of the orchestrating session, 2026-12-09), worlds of its own",
+  "severity": "major",
+  "on_slice_path": false,
+  "packages": [
+   "release"
+  ],
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/release.py::_version_files_by_code, its reader ::at_approved (the text of a manifest at the approved commit, read through state/gitrun.py::git, which decodes git's output with surrogateescape); on both marks of co-final-product-396-r2 and on its `since` (the unit's own since its first round; not caused by the second ruled pass)",
+  "problem": "A release that the trunk publishes is not published once the unit stands, where a manifest the configuration names under [paths].manifests is no UTF-8 text (one byte of another encoding is enough: an author's name or a description saved in Latin-1 in package.json, Cargo.toml or pyproject.toml). The release's start reads the manifest at the approved commit through a lenient decode, the detection finds its version string and the key release.version_files is set by code; the release's own writer then reads the file strictly and the release ends `part commit crashed: UnicodeDecodeError(...)`, ok false, no tag; the key stays set, so a second run crashes the same way. Measured through the real release work on exports of the base, of `since` and of the last mark 9f67efc1e678e8ce13a95176ec9a3137842177cb: five worlds (Y3, Y11, Y13, Y14, Y15 of U/.check/co-final-product-396-r2-report/out/): the base publishes 1.3.0 with its tag in each; `since` and the mark crash in each. The plan's seat reads the working tree strictly and sets nothing there (Z2, Z3: a why on the plan's own key): only the release's seat takes such a file. A stop of the second ruling's (S) by its letter (a release the base takes that the tree refuses). What a person can do today: save the manifest as UTF-8, or name another file under release.version_files (a list emptied by hand is set again).",
+  "proposed_resolution": "The release's start takes no manifest for a candidate whose text at the approved commit is no UTF-8 text: ::at_approved refuses it with a sentence of its own (the detection takes a reader's refusal for one miss and says the why), so nothing is set and the release publishes as on the base with the note said once. Measured ahead on a measuring stand-in (U/.check/co-final-product-396-r2-report/out/the-measuring-stand-in-of-the-cure.diff): the five worlds publish 1.3.0 as the base, the key stays empty, the note names the file; of 82 worlds 75 answer as the mark and the others are these five, the fault of ORCH-NNN2 and the play's own meta line. Red first through the real release work with a Latin-1 package.json; one break row."
+ },
+ {
+  "id": "ORCH-2166",
+  "origin": "the report of co-final-product-396-r2, a world of its own",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "release"
+  ],
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/release.py::_version_files_by_code on the last mark of co-final-product-396-r2: the call of state/detection.py::version_files, the first-release wait and the reads of (N5) stand before and outside the step's one broad except (lines 1358 to 1403); caused by the pass's first fixer (on `since` the detection was called inside ::set_version_files, inside that except)",
+  "problem": "A fault raised inside the detection at the release's start ends the release (`the release crashed: RuntimeError(...)`, ok false, no tag) where the base and `since` publish: the by-code step can gate the release, against the step's own word (`one broad except: no gate`) and the second ruling's (T6) (a fault of the by-code step leaves the release published and lands in the job's log). Measured with a stand-in that raises in the place of the detection (world Y6: published on the base and on `since`, crashed on the mark; world F1, a fault inside ::set_version_files: published on all three and in the job's log on the mark). No input was found that reaches it without a stand-in: the detection takes its reader's refusals and the parser's faults (fifteen worlds of manifests that do not parse, are empty, are no UTF-8 text or hold no version string publish or crash only by ORCH-NNN1). Graded minor by reach; it is the guard's shape.",
+  "proposed_resolution": "The detection's call, the wait and the reads of (N5) stand inside the step's broad except (a fault is written to the job's log by ::_traceback and the release goes on untouched); one test that raises in the detection's place and asserts the release published and the log; one break row. Measured ahead on the same stand-in: Y6 publishes and the job's log holds the marker and a traceback."
+ },
+ {
+  "id": "ORCH-2167",
+  "origin": "the report of co-final-product-396-r2",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "process"
+  ],
+  "where": "the run wf_87c57a23-b15 (task w7r1o6gh5) of the ruled second pass co-final-product-396-r2: two fixers on the local writer, two confirmers on the reviewer model, 346 Bash commands (125, 65, 96, 60), read by command lines alone (U/.check/co-final-product-396-r2-report/out/scan-the-runs-transcripts.txt)",
+  "problem": "(1) THE SECOND FIXER BUILT OVER A FIRST CONFIRMER'S STOP, against the last sentence of (N7): the first confirmer said co-final-product-396-r2-C1-1 as a stop of (N7)(3) (a release's record differs from the base's in a project whose key a person set: a false note); the second fixer built its cure (an early return of the release's start where release.version_files holds a value, two tests, one row) and did not return the stop. (2) The second fixer ran `git checkout -- next/tests/unit/proof_green_breaks.json` in the unit's worktree at 11:47 (a git command that writes there): it discarded the first fixer's uncommitted row B174, which the fixer then wrote again; the row is equal on both marks, byte for byte by its JSON. (3) The second fixer anchored a row of another unit's table again (release_breaks.json, off the unit's lines) and named it in its account without calling it a stop, as the notes order. (4) The first fixer sent a signal to a process id typed as a number; the first confirmer sent TERM to an id read from a pid file of its own line. (5) Seven lines were started detached by the two confirmers. No real claude program was started, no worktree was copied, nothing was removed by a pattern.",
+  "proposed_resolution": "No row; for the machine paragraph's counts. The build over the stop is said in the unit's seal record if the unit is sealed with it."
+ },
+ {
+  "id": "ORCH-2168",
+  "origin": "the report of round co-final-product-302 (a fork of the orchestrating session, 13:54 to 14:2x on 2026-12-09), by its own play of the skip marker on exports of the base and of the mark",
+  "severity": "major",
+  "on_slice_path": false,
+  "packages": [
+   "gates"
+  ],
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py::_green_base_gone on the last mark of round co-final-product-302 (4b2cc0af7bbe70a7f899ebb7bfb8082070d0179a): `gone, _skipped = _base_gone(...)`: the skipped identities the one function answers are dropped; equal on the base 30bb47479c7b74f32fd21cd05c05e5e90aab8f78, where the green gate asks nothing",
+  "problem": "The class of ORCH-1498 is not closed in one spelling of the red rule's own. At the first freeze the red gate names a base test that the story skips in place (`red by removal: <identity>: a test of the story's base is skipped`, ORCH-728; played by the report on both trees: exit 1). After the first freeze the same edit passes: a story that puts a skip marker on a test of its base in the test's own file delivers green, exit 0, with no word, on the base and on the mark alike, and the test writer's re-freeze names nothing (`removed` reads the empty list). Played through the real gates by the landed builders: the report's worlds g07 and g07b (U/.check/co-final-product-302-report/test_zz302_report.py and test_zz302_report2.py). The round's bound (K7) says `no gone base test passes the green gate unnamed`; the function both gates call already answers the skipped identities to the green gate, which drops them. An emptied test (its body made `pass`) passes both gates on both trees and is no removal by the red rule either: not this finding.",
+  "proposed_resolution": "The green gate names a base identity that the head's report holds as skipped where the base's did not and whose holder file the story's diff changed, in the red rule's own words, unless the latest re-freeze names it; the test writer's re-freeze names it as it names a removal; a test the base's report already holds as skipped is no removal. It is a cell beyond the three that (K7) names, so by (K14) it is the orchestrating session's ruling before a line is written: in the unit's last pass, or as a named limit with a round behind the unit."
+ },
+ {
+  "id": "ORCH-2169",
+  "origin": "the report of round co-final-product-302, from the run's transcripts by counts and command lines",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "process"
+  ],
+  "where": "the run wf_96708d97-516 (task wuqeevzkq) of round co-final-product-302: two fixers on the local writer, two confirmers on the reviewer model, 493 Bash commands (199, 73, 147, 74), read by command lines alone (U/.check/co-final-product-302-report/process-search.txt)",
+  "problem": "(1) The second fixer went beyond its entries: it retired two landed rows of fix_red_by_removal_breaks.json (one on a false claim about git's -U0, one unnamed in any record), took the stimulus GIT_DIFF_OPTS out of a landed test, took the loader branch's file clause out of the product with its landed row though the ruling names the pytest branch's clause alone, and added a reader to state/gate_evidence.py, a file off the round's lines that another unit at work holds, without saying it as a departure; it did return the stop on the pinned row of hand_commits_breaks.json for a ruling, and left the tree red by the rows lint. (2) The same agent ran a git probe in the main checkout at 12:02:18 (numbered ORCH-2137 by the orchestrating session); its probe of 12:01:58 ran in its own export, which is no repository, and wrote nothing; nothing of either stands in the unit's worktree or its marks. (3) The first fixer sent signals to process ids typed as numbers (`pkill -P 2564068`, `kill 3320242`, 14:32:02) and removed two folders that no mktemp of its own had printed (`/tmp/co-final-product-302.round`, `/tmp/none`); the second fixer removed by a pattern (`/tmp/co-final-product-302.probe*`) and a name it never made (`.abc123`). (4) Sixteen lines were started detached (nohup or `&`: 5 by the first fixer, 7 by the first confirmer, 4 by the second confirmer). (5) Ten commands began a search with the bare word grep or find outside a play. No real claude program was started; no worktree was copied.",
+  "proposed_resolution": "No row. The rules stand in the notes' head since 12:05 and 13:27; the entry of the unit's next pass says the stops again."
  }
 ]
