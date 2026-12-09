@@ -9879,3 +9879,21 @@ co-final-product-407  own  next/tests/unit/co_final_product_407_breaks.json
 co-final-product-407  hunk next/plugins/vsdd-factory/py/vsdd/gates/jobs.py
 co-final-product-407  hunk next/tests/unit/test_co_final_product_229_round.py
 co-final-product-407  hunk next/tests/unit/co_final_product_229_breaks.json
+
+# co-final-product-170, THE SIX PATH LINES OWED BEFORE THE CUT OF co-final-product-170-r2 (written at 04:45 on 2026-12-09 by the fork that prepared the pass): the four of r2/paths-owed-for-the-pass.txt of 2026-12-07 (the opening's call, the close's bound ref, the landed test's one assertion, the decision record's page) AND TWO MORE that the preparation found: the two landed tables whose three rows are anchored on the very lines the pass changes ((T5) of the ruling in today's form). Add THIS file with add_paths.py 3 and not the older one beside it; then rename it paths-added-by-the-preparation.txt.
+co-final-product-170  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py
+co-final-product-170  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py
+co-final-product-170  hunk next/tests/unit/test_fix_release_decision_ref.py
+co-final-product-170  hunk rewrite/spec/records/decision.md
+co-final-product-170  hunk next/tests/unit/survey_upkeep_breaks.json
+co-final-product-170  hunk next/tests/unit/fix_release_decision_ref_breaks.json
+
+# The round co-final-product-409 (2026-12-09; a last round of the close-out, cut from the stack's top): what the record left to the close-out in product files and their tests: two method texts on the path of a real ingest and of a project with flags on, the copy reader of the launch record, the lint of the test plugins, and the entries their holders have freed.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+# BUT, RULED BESIDE A UNIT AT WORK (CLL_BESIDE): lint-close: this round changes next/plugins/vsdd-factory/py/vsdd/rules/step_results.py in the lines its notes name and no other; whichever is joined second is replayed over the other.
+co-final-product-409  own  rewrite/findings/outcomes/co-final-product-409*.json
+co-final-product-409  own  next/tests/unit/test_co_final_product_409_round.py
+co-final-product-409  own  next/tests/unit/co_final_product_409_breaks.json
+co-final-product-409  hunk next/plugins/vsdd-factory/py/vsdd/rules/step_results.py
+co-final-product-409  hunk next/tests/hooks/test_step_results.py
+co-final-product-409  hunk rewrite/spec/rules/step-results.md
