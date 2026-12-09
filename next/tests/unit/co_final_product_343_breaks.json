@@ -56,5 +56,76 @@
       "tests/unit/test_e2e_probe.py::test_the_driver_record_answers_an_unreadable_payload_quietly"
     ],
     "why": "The driver's own record reads the capture through the quiet readers again without answering a payload that stands and cannot be read as no payload (co-final-product-343-C1-2): one unreadable payload beside a readable one raises out of the record of the session that has ended, and the record is not written."
+  },
+  {
+    "id": "orc1862-result-unreadable-no-result-again",
+    "file": "next/tests/e2e/probe.py",
+    "old": "    raw = _read_quiet(attempt_dir / RESULT)\n    if raw:",
+    "new": "    try:\n        raw = _read_quiet(attempt_dir / RESULT)\n    except OSError:\n        raw = \"\"\n    if raw:",
+    "tests": [
+      "tests/unit/test_co_final_product_343_round.py::test_green_judge_names_the_fault_of_a_record[result000]"
+    ],
+    "why": "An attempt's result.json that stands and cannot be read is no result again (ORCH-1862, the report's m09): the collection answers no fault and the judge no longer names it by the one guard -- the result the attempt answered with is read by nobody."
+  },
+  {
+    "id": "orc1862-command-unreadable-no-recorded-home-again",
+    "file": "next/tests/e2e/probe.py",
+    "old": "    recorded = _json_quiet(attempt_dir / \"command.json\")\n    home = recorded.get",
+    "new": "    try:\n        recorded = _json_quiet(attempt_dir / \"command.json\")\n    except OSError:\n        recorded = None\n    home = recorded.get",
+    "tests": [
+      "tests/unit/test_co_final_product_343_round.py::test_green_judge_names_the_fault_of_a_record[command000]"
+    ],
+    "why": "A command.json that stands and cannot be read is no recorded home again (ORCH-1862, the report's m10): the collection swallows the fault and the judge answers without naming what it could not read."
+  },
+  {
+    "id": "orc1862-command-isdir-read-empty-again",
+    "file": "next/tests/e2e/probe.py",
+    "old": "    except (FileNotFoundError, NotADirectoryError):\n        return \"\"",
+    "new": "    except (FileNotFoundError, NotADirectoryError, IsADirectoryError):\n        return \"\"",
+    "tests": [
+      "tests/unit/test_co_final_product_343_round.py::test_green_judge_names_the_fault_of_a_record[command_isdir]"
+    ],
+    "why": "A folder standing in a file's place is read as the empty text again (ORCH-1862, the report's m01): a command.json that is a folder reads as no recorded home instead of the fault of the collection the one guard names."
+  },
+  {
+    "id": "orc1862-result-link-loop-read-empty-again",
+    "file": "next/tests/e2e/probe.py",
+    "old": "    except (FileNotFoundError, NotADirectoryError):\n        return \"\"",
+    "new": "    except (FileNotFoundError, NotADirectoryError):\n        return \"\"\n    except OSError as fault:\n        if fault.errno == 40:\n            return \"\"\n        raise",
+    "tests": [
+      "tests/unit/test_co_final_product_343_round.py::test_green_judge_names_the_fault_of_a_record[result_loop]"
+    ],
+    "why": "A loop of two links is read as the empty text again (ORCH-1862, the report's m03): a result.json that is a link leading back to itself reads as absent, where the product raises the fault of the collection the one guard answers."
+  },
+  {
+    "id": "orc1862-collections-payload-loop-quiet-again",
+    "file": "next/tests/e2e/probe.py",
+    "old": "            parsed = _json_quiet(path)\n            if isinstance(parsed, dict):\n                attempt.payloads.append(parsed)",
+    "new": "            try:\n                parsed = _json_quiet(path)\n            except OSError:\n                continue\n            if isinstance(parsed, dict):\n                attempt.payloads.append(parsed)",
+    "tests": [
+      "tests/unit/test_co_final_product_343_round.py::test_brown_judge_names_an_unreadable_payload",
+      "tests/unit/test_e2e_probe.py::test_the_collections_own_payload_loop_stays_loud"
+    ],
+    "why": "The collection's own payload loop is quiet again (ORCH-1862, the report's m08): a payload that stands and cannot be read is read as no payload, the brownfield judge -- the one judge that reads the payloads -- answers by what is left, and no line raises the fault of the collection the one guard answers."
+  },
+  {
+    "id": "orc1862-transcript-link-to-file-not-carried",
+    "file": "next/tests/e2e/probe.py",
+    "old": "        else:\n            yield path\n",
+    "new": "        elif not entry.is_symlink():\n            yield path\n",
+    "tests": [
+      "tests/unit/test_co_final_product_343_round.py::test_green_judge_reads_a_transcript_that_is_a_link_to_a_file"
+    ],
+    "why": "The view no longer carries a link to a file (ORCH-1862, the report's m12, of the forbidden kind): a transcript that is a link to a file is read by nobody and the judge passes a run that holds a refusal."
+  },
+  {
+    "id": "orc1862-file-in-a-folders-place-raises",
+    "file": "next/tests/e2e/probe.py",
+    "old": "    except (FileNotFoundError, NotADirectoryError):\n        return \"\"",
+    "new": "    except FileNotFoundError:\n        return \"\"",
+    "tests": [
+      "tests/unit/test_co_final_product_343_round.py::test_read_quiet_reads_a_file_in_a_folders_place_as_empty"
+    ],
+    "why": "A file standing in a folder's place on the way to a record raises again (ORCH-1862, the report's m02): the one quiet reader reads an absent record as the empty text, and the record whose lookup fails on a folder of the way with it."
   }
 ]

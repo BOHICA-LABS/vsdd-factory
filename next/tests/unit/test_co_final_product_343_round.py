@@ -282,3 +282,94 @@ def test_brown_judge_keeps_its_answer_behind_links(tmp_path):
     report = BC.judge(run)
     assert report["ok"], report["checks"]
     assert _row(report, "record")["text"] == "the record is a brownfield run's"
+
+
+# -- ORCH-1862: one case a mutant, the report's mutants as the rows' texts --
+
+
+@pytest.mark.parametrize("fault",
+                         ["result000", "command000", "command_isdir",
+                          "result_loop"])
+def test_green_judge_names_the_fault_of_a_record(tmp_path, fault):
+    """An attempt's result.json that stands and cannot be read, a
+    command.json that stands and cannot be read, a command.json that is a
+    folder and a result.json that is a loop of two links: each is a fault
+    of the collection, answered by the one guard (the report's mutants m09,
+    m10, m01 and m03)."""
+    run, _platform = _green_world(_green_tmp(tmp_path, "w"), "refused")
+    attempt = run / "attempt-7"
+    if fault == "result000":
+        (attempt / "result.json").chmod(0o000)
+        undo = (attempt / "result.json", 0o644)
+    elif fault == "command000":
+        (attempt / "command.json").write_text("{}", encoding="utf-8")
+        (attempt / "command.json").chmod(0o000)
+        undo = (attempt / "command.json", 0o644)
+    elif fault == "command_isdir":
+        (attempt / "command.json").mkdir()
+        undo = None
+    else:  # result_loop: result.json -> l1 -> result.json
+        (attempt / "l1").symlink_to(attempt / "result.json")
+        (attempt / "result.json").unlink()
+        (attempt / "result.json").symlink_to(attempt / "l1")
+        undo = None
+    try:
+        report = GC.judge(run)
+    finally:
+        if undo is not None:
+            undo[0].chmod(undo[1])
+    assert not report["ok"], report["checks"]
+    assert report["failed"] == ["record"]
+    reason = _row(report, "record")["text"]
+    assert reason.startswith(f"{GUARD}: "), reason
+
+
+def test_brown_judge_names_an_unreadable_payload(tmp_path):
+    """Attempt 2's captured payload of mode 000: the brownfield judge, the
+    one judge that reads the payloads, names the fault in its one guard's
+    sentence and is not ok (the report's mutant m08)."""
+    run, _platform = _brown_world(tmp_path / "b-payload")
+    payload = (run / "attempt-2" / "hooks" / "PreToolUse"
+               / "StructuredOutput-1.json")
+    payload.chmod(0o000)
+    try:
+        report = BC.judge(run)
+    finally:
+        payload.chmod(0o644)
+    assert not report["ok"], report["checks"]
+    text = _row(report, "record")["text"]
+    assert "cannot be read" in text, text
+    assert "[Errno 13] Permission denied" in text, text
+
+
+def test_green_judge_reads_a_transcript_that_is_a_link_to_a_file(tmp_path):
+    """A transcript that is a link to a file is carried by the view and
+    read: the refusal is answered with the reference's own row, and the
+    view carries the link's path (the report's mutant m12, of the forbidden
+    kind -- a judge would pass a run that holds a refusal)."""
+    run, platform = _green_world(_green_tmp(tmp_path, "w"), "refused")
+    transcript = platform / "subagents" / "agent-a-story.jsonl"
+    beside = platform.parent / "agent-a-story-beside.jsonl"
+    shutil.move(str(transcript), str(beside))
+    transcript.symlink_to(beside)
+    _view_equals_the_copy(platform, tmp_path / "copy")
+    report = GC.judge(run)
+    assert not report["ok"], report["checks"]
+    assert _row(report, PROMPTS_WAVE)["text"] == (
+        "1 prompt(s) above the ceiling of 0 given (the aim is 0); "
+        "by class: a read program 1")
+
+
+def test_read_quiet_reads_a_file_in_a_folders_place_as_empty(tmp_path):
+    """A file standing in a folder's place on the way to a record: the
+    record reads as absent, the empty text (the report's mutant m02), and
+    the record that stands is still read."""
+    from tests.e2e.probe import _read_quiet
+
+    platform = tmp_path / "platform"
+    (platform / "workflows").mkdir(parents=True)
+    (platform / "workflows" / "wf_one.json").write_text("{}", encoding="utf-8")
+    (platform / "subagents").write_text("a file in the folder's place",
+                                        encoding="utf-8")
+    assert _read_quiet(platform / "subagents" / "agent-one.jsonl") == ""
+    assert _read_quiet(platform / "workflows" / "wf_one.json") == "{}"

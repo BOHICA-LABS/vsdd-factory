@@ -3543,6 +3543,69 @@ def test_platform_view_keeps_an_absent_folder_quiet(tmp_path):
     assert _platform_view([tmp_path / "gone"]) == {}
 
 
+def test_session_folders_names_an_unlistable_folder(tmp_path):
+    """A projects folder, or a project's folder, that stands and cannot be
+    listed is a fault of the collection (ORCH-1860): it raises, it does not
+    read as if it held nothing. A home, a projects folder or a session's
+    folder that is absent stays quiet."""
+    from tests.e2e.probe import _session_folders
+
+    home = tmp_path / "home"
+    projects = home / "projects"
+    project = projects / "p1"
+    session = project / "sess-1"
+    session.mkdir(parents=True)
+    assert _session_folders(home, "sess-1") == [session]
+    assert _session_folders(home, "gone") == []
+    assert _session_folders(tmp_path / "no-home", "sess-1") == []
+    assert _session_folders(home, "") == []
+    projects.chmod(0o000)
+    try:
+        with pytest.raises(OSError):
+            _session_folders(home, "sess-1")
+    finally:
+        projects.chmod(0o755)
+    project.chmod(0o000)
+    try:
+        with pytest.raises(OSError):
+            _session_folders(home, "sess-1")
+    finally:
+        project.chmod(0o755)
+
+
+def test_the_capture_walk_carries_a_linked_event_folder(tmp_path):
+    """The collection's payload loop walks the capture as the platform's
+    view is walked (ORCH-1860): an event's folder that is a link is read
+    where the link stands, as the copy copies it, and a folder that cannot
+    be listed is a fault of the collection, raised."""
+    from tests.e2e.probe import _attempt_from_dir
+
+    attempt = tmp_path / "attempt-1"
+    event = attempt / "hooks" / "PreToolUse"
+    event.mkdir(parents=True)
+    (event / "Bash-1.json").write_text(
+        json.dumps({"hook_event_name": "PreToolUse", "agent_id": "a-1"}),
+        encoding="utf-8")
+
+    def payloads() -> list:
+        return _attempt_from_dir(attempt, attempt, killed=False).payloads
+
+    assert payloads() == [{"hook_event_name": "PreToolUse", "agent_id": "a-1"}]
+    beside = attempt / "hooks" / "PreToolUse-beside"
+    shutil.move(str(event), str(beside))
+    event.symlink_to(beside, target_is_directory=True)
+    # the payload at the link's path AND at its own path, as the copy's
+    # copytree writes it (co-final-product-343-C1-1)
+    assert payloads() == [{"hook_event_name": "PreToolUse", "agent_id": "a-1"},
+                          {"hook_event_name": "PreToolUse", "agent_id": "a-1"}]
+    beside.chmod(0o000)
+    try:
+        with pytest.raises(OSError):
+            payloads()
+    finally:
+        beside.chmod(0o755)
+
+
 def test_read_quiet_split_of_absence_and_fault(tmp_path):
     """The one quiet reader reads a missing file -- and a file under a
     missing folder -- as the empty text, and raises for a file that stands
@@ -3605,9 +3668,10 @@ def test_the_driver_record_answers_an_unreadable_payload_quietly(tmp_path):
     """The driver's own record of an attempt reads the capture through the
     quiet readers: a payload that stands and cannot be read is no payload
     there (co-final-product-343-C1-2), so the first write of the attempt's
-    entry stands (ORCH-1570). Not asserted here: that the collection's own
-    payload loop stays loud (ORCH-1862), and what the driver's read of the
-    attempt behind that first write leaves unwritten (ORCH-1859)."""
+    entry stands (ORCH-1570). That the collection's own payload loop stays
+    loud is asserted by the test that follows (ORCH-1862). Not asserted
+    here: what the driver's read of the attempt behind that first write
+    leaves unwritten (ORCH-1859)."""
     from tests.e2e.probe import _captured_agent_starts, _session_id_of
 
     capture = tmp_path / "hooks" / "pre"
@@ -3628,6 +3692,24 @@ def test_the_driver_record_answers_an_unreadable_payload_quietly(tmp_path):
         assert _session_id_of(tmp_path, None) == "s-1"
     finally:
         unreadable.chmod(0o644)
+
+
+def test_the_collections_own_payload_loop_stays_loud(tmp_path):
+    """The collection's own payload loop raises for a payload that stands
+    and cannot be read -- a fault of the collection, answered by the
+    judges' one guard -- while the driver's record above answers the same
+    payload quietly (ORCH-1862)."""
+    run_dir = tmp_path / "run"
+    event = run_dir / "attempt-1" / "hooks" / "PreToolUse"
+    event.mkdir(parents=True)
+    (event / "Bash-1.json").write_text("{}", encoding="utf-8")
+    (event / "Bash-2.json").write_text("{}", encoding="utf-8")
+    (event / "Bash-1.json").chmod(0o000)
+    try:
+        with pytest.raises(OSError):
+            collect(run_dir)
+    finally:
+        (event / "Bash-1.json").chmod(0o644)
 
 
 def _layout(tmp_path: Path, name: str, files: dict, links: dict) -> Path:

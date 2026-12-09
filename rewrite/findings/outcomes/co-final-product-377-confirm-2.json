@@ -1,0 +1,8 @@
+[
+  {
+    "id": "co-final-product-377-C1-2",
+    "outcome": "not-fixed",
+    "what_was_done": "Still open, and the fixer was right to leave it, as the finding's own proposed fix says (`Not for this unit's next pass: leave it to ORCH-1859's round`; rider R2). next/tests/e2e/probe.py did not change between the marks 399f109a and bd041c42. On the last mark, ::run_attempt (line 472) still calls `_attempt_from_dir(run_dir, attempt_dir, killed=killed, entries=_attempt_entries(_run_record(run_dir)))` with copy left at True and no quiet keyword, after the first write of run.json (line 467). Two readers on that path are loud since ORCH-1860: ::_session_folders (lines 1693-1704) raises for a projects folder or a project's folder that stands and cannot be listed, and the capture loop (line 1487, through ::_walk_platform_view) raises for a hooks or event folder that cannot be listed. A raise at either place leaves the entry's agent_count and origin unwritten. That fails closed: a lost origin reads not_stored. Minor, off the path of ordinary use. Left for the builder: ORCH-1859's round (package E4) builds the keyword for the driver's own read, which answers quietly at the payload loop, the capture walk's listing and ::_session_folders' two listings, while collect() and the judges' collection stay loud. Its tests: (a) another project's folder of mode 000 under the recorded home, and (b) attempt-n/hooks/PreToolUse of mode 000. In each, run_attempt returns with `origin` in the entry while collect(run_dir) raises PermissionError, and each test gets a break row that makes the driver's read loud again at its seat.",
+    "where": "next/tests/e2e/probe.py"
+  }
+]

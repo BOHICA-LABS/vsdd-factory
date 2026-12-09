@@ -1479,8 +1479,14 @@ def _attempt_from_dir(run_dir: Path, attempt_dir: Path, *, killed: bool,
     attempt.watch_error = str(entry.get("watch_error") or "")
     capture = attempt_dir / "hooks"
     if capture.exists():
-        for path in sorted(capture.rglob("*.json")):
-            if path.name == "_meta.json":
+        # The capture is walked as the platform's view is walked
+        # (co-final-product-343): a linked event's folder is entered as the
+        # copy enters it, a cycle is cut by the walk's own ancestry, and a
+        # folder that cannot be listed is a fault of the collection,
+        # raised -- the judges' one guard answers (ORCH-1860).
+        for path in _walk_platform_view(capture, frozenset()):
+            if path.name == "_meta.json" \
+                    or not fnmatch.fnmatch(path.name, "*.json"):
                 continue
             parsed = _json_quiet(path)
             if isinstance(parsed, dict):
@@ -1673,13 +1679,20 @@ def _session_folders(home: Path, session_id: str) -> list[Path]:
     NAME, compared by equality with the names of every project's folder:
     never a pattern, so an id of ``*``, ``?*``, ``[a-z]*`` or ``../x``
     matches no folder at all, where a glob copied every project's sessions
-    into the attempt."""
+    into the attempt.
+
+    A projects folder, or a project's folder, that stands and cannot be
+    listed is a fault of the collection, raised to the caller (ORCH-1860):
+    a refusal inside such a home is read by the judges' guard, never passed
+    over -- the platform's view raises for one of its folders the same way.
+    A home, a projects folder or a session's folder that is absent stays
+    quiet, as the missing folder of the way does in :func:`_read_quiet`."""
     if not session_id or "/" in session_id or "\\" in session_id:
         return []
     projects = Path(home) / "projects"
     try:
         owned = sorted(projects.iterdir())
-    except OSError:
+    except (FileNotFoundError, NotADirectoryError):
         return []
     folders = []
     for project in owned:
@@ -1687,7 +1700,7 @@ def _session_folders(home: Path, session_id: str) -> list[Path]:
             continue
         try:
             named = sorted(project.iterdir())
-        except OSError:
+        except FileNotFoundError:
             continue
         folders.extend(folder for folder in named
                        if folder.name == session_id and folder.is_dir())

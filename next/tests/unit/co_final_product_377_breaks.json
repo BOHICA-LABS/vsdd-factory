@@ -1,0 +1,36 @@
+[
+  {
+    "id": "orc1860-projects-listing-swallows-unlistable-again",
+    "file": "next/tests/e2e/probe.py",
+    "old": "    try:\n        owned = sorted(projects.iterdir())\n    except (FileNotFoundError, NotADirectoryError):\n        return []",
+    "new": "    try:\n        owned = sorted(projects.iterdir())\n    except OSError:\n        return []",
+    "tests": [
+      "tests/unit/test_co_final_product_377_round.py::test_green_judge_raises_for_an_unlistable_home[projects]",
+      "tests/unit/test_e2e_probe.py::test_session_folders_names_an_unlistable_folder"
+    ],
+    "why": "The projects folder's listing swallows every OSError again (ORCH-1860): a claude home whose projects folder stands and cannot be listed reads as if it held no session folder, the attempt's platform is empty and a refusal in the session's transcript is read by nobody -- the greenfield judge answers ok where the run holds a refusal."
+  },
+  {
+    "id": "orc1860-project-listing-swallows-unlistable-again",
+    "file": "next/tests/e2e/probe.py",
+    "old": "        try:\n            named = sorted(project.iterdir())\n        except FileNotFoundError:\n            continue",
+    "new": "        try:\n            named = sorted(project.iterdir())\n        except OSError:\n            continue",
+    "tests": [
+      "tests/unit/test_co_final_product_377_round.py::test_green_judge_raises_for_an_unlistable_home[project]",
+      "tests/unit/test_e2e_probe.py::test_session_folders_names_an_unlistable_folder"
+    ],
+    "why": "One project's folder's listing swallows every OSError again (ORCH-1860): a project's folder that stands and cannot be listed reads as if it held no session folder, and a judge answers ok for a run whose claude home it could not list. Only the absent folder keeps its quiet continue in the cured text."
+  },
+  {
+    "id": "orc1860-capture-walked-by-rglob-again",
+    "file": "next/tests/e2e/probe.py",
+    "old": "        for path in _walk_platform_view(capture, frozenset()):",
+    "new": "        for path in sorted(capture.rglob(\"*.json\")):",
+    "tests": [
+      "tests/unit/test_co_final_product_377_round.py::test_brown_judge_names_an_unlistable_event_folder",
+      "tests/unit/test_co_final_product_377_round.py::test_brown_judge_reads_the_linked_event_folder",
+      "tests/unit/test_e2e_probe.py::test_the_capture_walk_carries_a_linked_event_folder"
+    ],
+    "why": "The collection's payload loop walks the capture with ``rglob`` again (ORCH-1860): a folder that cannot be listed reads as if it held nothing and raises nothing, and an event's folder that is a link is entered by no walk, so the brownfield judge -- the one judge that reads the payloads -- answers by what is left instead of its one guard's sentence."
+  }
+]
