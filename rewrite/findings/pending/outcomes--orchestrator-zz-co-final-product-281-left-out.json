@@ -1,0 +1,182 @@
+[
+ {
+  "id": "ORCH-1433",
+  "outcome": "left-for-builder",
+  "what_was_done": "NOT HAD IN 1.0: A NAMED LIMIT (H75 of U/.orch/leftovers/named-limits-of-1-0/LIST.txt; its words: named-limit-words.txt beside this file). Its cure, the unit co-final-product-281 (a finding whose quoted text stands in the cited file is grounded behind its citation and stored with the quote's own lines), was left out after five passes: the third pass's report found that the cure handed a caller its own wall row keeps from the cited file the line where a quoted text stands in it (ORCH-1739); the fourth pass composed the read walls' answer and each look found one more form in which the composed answer differs from the real Read's; the fifth pass, the last by the answer on USER row 133, asks the read walls' own check and holds every cell of that rule (0 forbidden in 768, 3,160 and 792 cells where the read walls refuse the Read; a fault of the check keeps the trunk's answer), and its report found the condition of the answer's term (3) met where ANOTHER gate refuses the Read: an env file of the reviewed tree (the secrets gate, every caller: 20 cells told a line, 11 pairs the standing of the text) and a spike runner with no open ledger entry (23 of 31 class worlds) (ORCH-2010); and a step result with findings on about a thousand files passes the hook's four-second limit on the cure (ORCH-2011). ON THE TRUNK THE STATE STANDS AS FOUND by the first real import leg: a reviewer's finding whose cited lines lie outside the file is refused once with the file's line count and, returned again, stored with grounded: false, so it does not block, though its quoted text stands in the file.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/step_results.py::_grounding; next/plugins/vsdd-factory/py/vsdd/grounding.py::ground"
+ },
+ {
+  "id": "ORCH-1581",
+  "outcome": "left-for-builder",
+  "what_was_done": "NOT THIS UNIT'S: THE TRUNK'S OWN, equal on the base and on every mark of the unit (the grounding answers any caller about a file inside the holdout wall: a name, a line count, a text and its line; for a miss inside the file its hint names the line to every caller). Its rider stands in U/.orch/co-final-product-281-join/for-leftovers/ and was to be placed at the unit's stacking: with the unit left out it is placed by the orchestrating session's hand, for a round of the close-out that holds rules/step_results.py and grounding.py alone (no unit at work holds them once this unit is out).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/grounding.py::ground; next/plugins/vsdd-factory/py/vsdd/rules/step_results.py::_grounding"
+ },
+ {
+  "id": "co-final-product-281-C1-1",
+  "outcome": "rejected",
+  "what_was_done": "THE UNIT co-final-product-281 IS LEFT OUT OF 1.0: WAY (a) OF USER ROW 133 CAME TO STAND AFTER THE REPORT OF ITS FIFTH AND LAST PASS (U/.orch/co-final-product-281-join/r5/README-r5-report.txt; term (3) of the director's answer on that row); THE FINDING IS OF THAT UNIT'S OWN CHANGE: it describes a tree that never joins, and nothing of it stands on the trunk.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/grounding.py"
+ },
+ {
+  "id": "co-final-product-281-C1-2",
+  "outcome": "rejected",
+  "what_was_done": "THE UNIT co-final-product-281 IS LEFT OUT OF 1.0: WAY (a) OF USER ROW 133 CAME TO STAND AFTER THE REPORT OF ITS FIFTH AND LAST PASS (U/.orch/co-final-product-281-join/r5/README-r5-report.txt; term (3) of the director's answer on that row); THE FINDING IS OF THAT UNIT'S OWN CHANGE: it describes a tree that never joins, and nothing of it stands on the trunk.",
+  "where": "next/tests/unit/test_co_final_product_281_round.py"
+ },
+ {
+  "id": "co-final-product-281-C1-3",
+  "outcome": "rejected",
+  "what_was_done": "THE UNIT co-final-product-281 IS LEFT OUT OF 1.0: WAY (a) OF USER ROW 133 CAME TO STAND AFTER THE REPORT OF ITS FIFTH AND LAST PASS (U/.orch/co-final-product-281-join/r5/README-r5-report.txt; term (3) of the director's answer on that row); THE FINDING IS OF THAT UNIT'S OWN CHANGE: it describes a tree that never joins, and nothing of it stands on the trunk.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/step_results.py; next/plugins/vsdd-factory/py/vsdd/grounding.py"
+ },
+ {
+  "id": "co-final-product-281-C1-4",
+  "outcome": "rejected",
+  "what_was_done": "THE UNIT co-final-product-281 IS LEFT OUT OF 1.0: WAY (a) OF USER ROW 133 CAME TO STAND AFTER THE REPORT OF ITS FIFTH AND LAST PASS (U/.orch/co-final-product-281-join/r5/README-r5-report.txt; term (3) of the director's answer on that row); THE FINDING IS OF THAT UNIT'S OWN CHANGE: it describes a tree that never joins, and nothing of it stands on the trunk.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/step_results.py"
+ },
+ {
+  "id": "co-final-product-281-C2-1",
+  "outcome": "rejected",
+  "what_was_done": "THE UNIT co-final-product-281 IS LEFT OUT OF 1.0: WAY (a) OF USER ROW 133 CAME TO STAND AFTER THE REPORT OF ITS FIFTH AND LAST PASS (U/.orch/co-final-product-281-join/r5/README-r5-report.txt; term (3) of the director's answer on that row); THE FINDING IS OF THAT UNIT'S OWN CHANGE: it describes a tree that never joins, and nothing of it stands on the trunk.",
+  "where": "next/tests/unit/test_grounding.py"
+ },
+ {
+  "id": "co-final-product-281-r3-C1-1",
+  "outcome": "rejected",
+  "what_was_done": "THE UNIT co-final-product-281 IS LEFT OUT OF 1.0: WAY (a) OF USER ROW 133 CAME TO STAND AFTER THE REPORT OF ITS FIFTH AND LAST PASS (U/.orch/co-final-product-281-join/r5/README-r5-report.txt; term (3) of the director's answer on that row); THE FINDING IS OF THAT UNIT'S OWN CHANGE: it describes a tree that never joins, and nothing of it stands on the trunk.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/grounding.py::_ground_pair"
+ },
+ {
+  "id": "co-final-product-281-r3-C1-2",
+  "outcome": "rejected",
+  "what_was_done": "THE UNIT co-final-product-281 IS LEFT OUT OF 1.0: WAY (a) OF USER ROW 133 CAME TO STAND AFTER THE REPORT OF ITS FIFTH AND LAST PASS (U/.orch/co-final-product-281-join/r5/README-r5-report.txt; term (3) of the director's answer on that row); THE FINDING IS OF THAT UNIT'S OWN CHANGE: it describes a tree that never joins, and nothing of it stands on the trunk.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/grounding.py; next/plugins/vsdd-factory/py/vsdd/rules/step_results.py::_hand_back"
+ },
+ {
+  "id": "co-final-product-281-r3-C1-3",
+  "outcome": "rejected",
+  "what_was_done": "THE UNIT co-final-product-281 IS LEFT OUT OF 1.0: WAY (a) OF USER ROW 133 CAME TO STAND AFTER THE REPORT OF ITS FIFTH AND LAST PASS (U/.orch/co-final-product-281-join/r5/README-r5-report.txt; term (3) of the director's answer on that row); THE FINDING IS OF THAT UNIT'S OWN CHANGE: it describes a tree that never joins, and nothing of it stands on the trunk.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/grounding.py"
+ },
+ {
+  "id": "co-final-product-281-r3-C1-4",
+  "outcome": "rejected",
+  "what_was_done": "THE UNIT co-final-product-281 IS LEFT OUT OF 1.0: WAY (a) OF USER ROW 133 CAME TO STAND AFTER THE REPORT OF ITS FIFTH AND LAST PASS (U/.orch/co-final-product-281-join/r5/README-r5-report.txt; term (3) of the director's answer on that row); THE FINDING IS OF THAT UNIT'S OWN CHANGE: it describes a tree that never joins, and nothing of it stands on the trunk.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/step_results.py::_store"
+ },
+ {
+  "id": "co-final-product-281-r3-C2-1",
+  "outcome": "rejected",
+  "what_was_done": "THE UNIT co-final-product-281 IS LEFT OUT OF 1.0: WAY (a) OF USER ROW 133 CAME TO STAND AFTER THE REPORT OF ITS FIFTH AND LAST PASS (U/.orch/co-final-product-281-join/r5/README-r5-report.txt; term (3) of the director's answer on that row); THE FINDING IS OF THAT UNIT'S OWN CHANGE: it describes a tree that never joins, and nothing of it stands on the trunk.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/grounding.py::stored_lines; next/plugins/vsdd-factory/py/vsdd/rules/step_results.py::_rewritten"
+ },
+ {
+  "id": "co-final-product-281-r3-C2-2",
+  "outcome": "rejected",
+  "what_was_done": "THE UNIT co-final-product-281 IS LEFT OUT OF 1.0: WAY (a) OF USER ROW 133 CAME TO STAND AFTER THE REPORT OF ITS FIFTH AND LAST PASS (U/.orch/co-final-product-281-join/r5/README-r5-report.txt; term (3) of the director's answer on that row); THE FINDING IS OF THAT UNIT'S OWN CHANGE: it describes a tree that never joins, and nothing of it stands on the trunk.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/step_results.py (_HOLDOUT_READERS)"
+ },
+ {
+  "id": "co-final-product-281-r3-C2-3",
+  "outcome": "rejected",
+  "what_was_done": "THE UNIT co-final-product-281 IS LEFT OUT OF 1.0: WAY (a) OF USER ROW 133 CAME TO STAND AFTER THE REPORT OF ITS FIFTH AND LAST PASS (U/.orch/co-final-product-281-join/r5/README-r5-report.txt; term (3) of the director's answer on that row); THE FINDING IS OF THAT UNIT'S OWN CHANGE: it describes a tree that never joins, and nothing of it stands on the trunk.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/step_results.py (words)"
+ },
+ {
+  "id": "ORCH-1582",
+  "outcome": "rejected",
+  "what_was_done": "THE UNIT co-final-product-281 IS LEFT OUT OF 1.0: WAY (a) OF USER ROW 133 CAME TO STAND AFTER THE REPORT OF ITS FIFTH AND LAST PASS (U/.orch/co-final-product-281-join/r5/README-r5-report.txt; term (3) of the director's answer on that row); THE FINDING IS OF THAT UNIT'S OWN CHANGE: it describes a tree that never joins, and nothing of it stands on the trunk.",
+  "where": "rewrite/spec/rules/step-results.md; rewrite/spec/topics/grounding.md"
+ },
+ {
+  "id": "ORCH-1739",
+  "outcome": "rejected",
+  "what_was_done": "THE UNIT co-final-product-281 IS LEFT OUT OF 1.0: WAY (a) OF USER ROW 133 CAME TO STAND AFTER THE REPORT OF ITS FIFTH AND LAST PASS (U/.orch/co-final-product-281-join/r5/README-r5-report.txt; term (3) of the director's answer on that row); THE FINDING IS OF THAT UNIT'S OWN CHANGE: it describes a tree that never joins, and nothing of it stands on the trunk.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/step_results.py::_grounding, ::_read_walled, ::_hand_back"
+ },
+ {
+  "id": "ORCH-1740",
+  "outcome": "rejected",
+  "what_was_done": "THE UNIT co-final-product-281 IS LEFT OUT OF 1.0: WAY (a) OF USER ROW 133 CAME TO STAND AFTER THE REPORT OF ITS FIFTH AND LAST PASS (U/.orch/co-final-product-281-join/r5/README-r5-report.txt; term (3) of the director's answer on that row); THE FINDING IS OF THAT UNIT'S OWN CHANGE: it describes a tree that never joins, and nothing of it stands on the trunk.",
+  "where": "rewrite/spec/registry.d/co-final-product-281.toml"
+ },
+ {
+  "id": "co-final-product-281-r4-C1-1",
+  "outcome": "rejected",
+  "what_was_done": "THE UNIT co-final-product-281 IS LEFT OUT OF 1.0: WAY (a) OF USER ROW 133 CAME TO STAND AFTER THE REPORT OF ITS FIFTH AND LAST PASS (U/.orch/co-final-product-281-join/r5/README-r5-report.txt; term (3) of the director's answer on that row); THE FINDING IS OF THAT UNIT'S OWN CHANGE: it describes a tree that never joins, and nothing of it stands on the trunk.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/step_results.py::_grounding, ::_holdout_ask"
+ },
+ {
+  "id": "co-final-product-281-r4-C1-2",
+  "outcome": "rejected",
+  "what_was_done": "THE UNIT co-final-product-281 IS LEFT OUT OF 1.0: WAY (a) OF USER ROW 133 CAME TO STAND AFTER THE REPORT OF ITS FIFTH AND LAST PASS (U/.orch/co-final-product-281-join/r5/README-r5-report.txt; term (3) of the director's answer on that row); THE FINDING IS OF THAT UNIT'S OWN CHANGE: it describes a tree that never joins, and nothing of it stands on the trunk.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/step_results.py::_read_walled, ::_cited_location"
+ },
+ {
+  "id": "co-final-product-281-r4-C1-3",
+  "outcome": "rejected",
+  "what_was_done": "THE UNIT co-final-product-281 IS LEFT OUT OF 1.0: WAY (a) OF USER ROW 133 CAME TO STAND AFTER THE REPORT OF ITS FIFTH AND LAST PASS (U/.orch/co-final-product-281-join/r5/README-r5-report.txt; term (3) of the director's answer on that row); THE FINDING IS OF THAT UNIT'S OWN CHANGE: it describes a tree that never joins, and nothing of it stands on the trunk.",
+  "where": "next/tests/unit/test_co_final_product_281_round.py; next/tests/unit/co_final_product_281_breaks.json"
+ },
+ {
+  "id": "co-final-product-281-r4-C2-1",
+  "outcome": "rejected",
+  "what_was_done": "THE UNIT co-final-product-281 IS LEFT OUT OF 1.0: WAY (a) OF USER ROW 133 CAME TO STAND AFTER THE REPORT OF ITS FIFTH AND LAST PASS (U/.orch/co-final-product-281-join/r5/README-r5-report.txt; term (3) of the director's answer on that row); THE FINDING IS OF THAT UNIT'S OWN CHANGE: it describes a tree that never joins, and nothing of it stands on the trunk.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/step_results.py::_read_walled, ::_under_state, ::_judged_form"
+ },
+ {
+  "id": "co-final-product-281-r4-C2-2",
+  "outcome": "rejected",
+  "what_was_done": "THE UNIT co-final-product-281 IS LEFT OUT OF 1.0: WAY (a) OF USER ROW 133 CAME TO STAND AFTER THE REPORT OF ITS FIFTH AND LAST PASS (U/.orch/co-final-product-281-join/r5/README-r5-report.txt; term (3) of the director's answer on that row); THE FINDING IS OF THAT UNIT'S OWN CHANGE: it describes a tree that never joins, and nothing of it stands on the trunk.",
+  "where": "next/tests/unit/co_final_product_281_breaks.json (row r3c13-the-dressing-spells-no-replace)"
+ },
+ {
+  "id": "co-final-product-281-r4-C2-3",
+  "outcome": "rejected",
+  "what_was_done": "THE UNIT co-final-product-281 IS LEFT OUT OF 1.0: WAY (a) OF USER ROW 133 CAME TO STAND AFTER THE REPORT OF ITS FIFTH AND LAST PASS (U/.orch/co-final-product-281-join/r5/README-r5-report.txt; term (3) of the director's answer on that row); THE FINDING IS OF THAT UNIT'S OWN CHANGE: it describes a tree that never joins, and nothing of it stands on the trunk.",
+  "where": "rewrite/spec/topics/grounding.md"
+ },
+ {
+  "id": "co-final-product-281-r5-C1-1",
+  "outcome": "rejected",
+  "what_was_done": "THE UNIT co-final-product-281 IS LEFT OUT OF 1.0: WAY (a) OF USER ROW 133 CAME TO STAND AFTER THE REPORT OF ITS FIFTH AND LAST PASS (U/.orch/co-final-product-281-join/r5/README-r5-report.txt; term (3) of the director's answer on that row); THE FINDING IS OF THAT UNIT'S OWN CHANGE: it describes a tree that never joins, and nothing of it stands on the trunk.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/step_results.py"
+ },
+ {
+  "id": "co-final-product-281-r5-C1-2",
+  "outcome": "rejected",
+  "what_was_done": "THE UNIT co-final-product-281 IS LEFT OUT OF 1.0: WAY (a) OF USER ROW 133 CAME TO STAND AFTER THE REPORT OF ITS FIFTH AND LAST PASS (U/.orch/co-final-product-281-join/r5/README-r5-report.txt; term (3) of the director's answer on that row); THE FINDING IS OF THAT UNIT'S OWN CHANGE: it describes a tree that never joins, and nothing of it stands on the trunk.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/step_results.py"
+ },
+ {
+  "id": "co-final-product-281-r5-C1-3",
+  "outcome": "rejected",
+  "what_was_done": "THE UNIT co-final-product-281 IS LEFT OUT OF 1.0: WAY (a) OF USER ROW 133 CAME TO STAND AFTER THE REPORT OF ITS FIFTH AND LAST PASS (U/.orch/co-final-product-281-join/r5/README-r5-report.txt; term (3) of the director's answer on that row); THE FINDING IS OF THAT UNIT'S OWN CHANGE: it describes a tree that never joins, and nothing of it stands on the trunk.",
+  "where": "next/tests/unit/test_co_final_product_281_round.py"
+ },
+ {
+  "id": "co-final-product-281-r5-C2-1",
+  "outcome": "rejected",
+  "what_was_done": "THE UNIT co-final-product-281 IS LEFT OUT OF 1.0: WAY (a) OF USER ROW 133 CAME TO STAND AFTER THE REPORT OF ITS FIFTH AND LAST PASS (U/.orch/co-final-product-281-join/r5/README-r5-report.txt; term (3) of the director's answer on that row); THE FINDING IS OF THAT UNIT'S OWN CHANGE: it describes a tree that never joins, and nothing of it stands on the trunk.",
+  "where": "next/tests/unit/test_co_final_product_281_round.py"
+ },
+ {
+  "id": "ORCH-2010",
+  "outcome": "rejected",
+  "what_was_done": "THE REPORT'S OWN FINDING OF THE FIFTH PASS (the reader question asks the read walls alone): THE UNIT co-final-product-281 IS LEFT OUT OF 1.0: WAY (a) OF USER ROW 133 CAME TO STAND AFTER THE REPORT OF ITS FIFTH AND LAST PASS (U/.orch/co-final-product-281-join/r5/README-r5-report.txt; term (3) of the director's answer on that row); THE FINDING IS OF THAT UNIT'S OWN CHANGE: it describes a tree that never joins, and nothing of it stands on the trunk. It stands in the orchestrating session's sources file for whoever takes the unit up again (after 1.0, or by the owner's word: way (b) of USER row 133).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/step_results.py"
+ },
+ {
+  "id": "ORCH-2011",
+  "outcome": "rejected",
+  "what_was_done": "THE REPORT'S OWN FINDING OF THE FIFTH PASS (the cost of one ask a cited path): THE UNIT co-final-product-281 IS LEFT OUT OF 1.0: WAY (a) OF USER ROW 133 CAME TO STAND AFTER THE REPORT OF ITS FIFTH AND LAST PASS (U/.orch/co-final-product-281-join/r5/README-r5-report.txt; term (3) of the director's answer on that row); THE FINDING IS OF THAT UNIT'S OWN CHANGE: it describes a tree that never joins, and nothing of it stands on the trunk. It stands in the orchestrating session's sources file for whoever takes the unit up again (after 1.0, or by the owner's word: way (b) of USER row 133).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/step_results.py"
+ },
+ {
+  "id": "ORCH-2012",
+  "outcome": "rejected",
+  "what_was_done": "THE REPORT'S OWN FINDING OF THE FIFTH PASS (the timed test in a loaded line): THE UNIT co-final-product-281 IS LEFT OUT OF 1.0: WAY (a) OF USER ROW 133 CAME TO STAND AFTER THE REPORT OF ITS FIFTH AND LAST PASS (U/.orch/co-final-product-281-join/r5/README-r5-report.txt; term (3) of the director's answer on that row); THE FINDING IS OF THAT UNIT'S OWN CHANGE: it describes a tree that never joins, and nothing of it stands on the trunk. It stands in the orchestrating session's sources file for whoever takes the unit up again (after 1.0, or by the owner's word: way (b) of USER row 133).",
+  "where": "next/tests/unit/test_co_final_product_281_round.py"
+ }
+]

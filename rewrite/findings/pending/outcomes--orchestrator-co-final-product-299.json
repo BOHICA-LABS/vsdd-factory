@@ -178,5 +178,17 @@
   "outcome": "left-for-builder",
   "what_was_done": "Not fixed, by the orchestrating session's word of 06:48 on 2026-12-09 (the last mark is the unit): where the story's blocking decision is an open decision of another kind than blocked, the verify close opens blocked.<story> beside it and names its descope, which no survey reads; the open decision's own descope works and no line names it. Its cure, without a write of the closure's pointer, rides the round of ORCH-1695 with ORCH-1834 and co-final-product-299-r2-C1-2 at this unit's stacking (its rider); a named limit if that round is not stacked at the cut. THE WHOLE SUITE OF THE JOINED TREE 9711d01f8ee54684c1462837f2977721570194e7 (co-final-product-299-join-and-suite.txt): counts (the suite's bins with the time-bound test(s) counted as read alone: 2 moved from failed to passed; written by flaky_time_note.py for the orchestrating session): {'passed': 30140, 'skipped': 52, 'xfailed': 12} failed 0.",
   "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py"
+ },
+ {
+  "id": "co-final-product-299-join-X2",
+  "outcome": "left-for-builder",
+  "what_was_done": "CARRIED BY ORCH-1893, a row of this record (left for a builder, unit close-out): the cells of the verify survey's descope that no test of the unit holds (the pull request closed, state closed and the stamp, the kept story with the refusal's sentence, the claim held elsewhere, a worktree that could not be removed); the question it left for a ruling, whether the verify survey's answer carries the dependents' sentence, was ruled and built in the third pass (ORCH-1904, fixed in this record; what is left of it is ORCH-2034, after 1.0). The fork's own record co-final-product-299-join-repair.json names this id not-fixed and no row of this record named it; this row is added at the landing of the forty-one by the orchestrating session's word, so that the ledger's last word on it is the owner's and reads as its carrier's.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py::_admit_into_run (read, not changed); next/tests/unit/test_co_final_product_299_round.py (the tests round's)"
+ },
+ {
+  "id": "co-final-product-299-r2-X6",
+  "outcome": "left-for-builder",
+  "what_was_done": "CARRIED BY ORCH-1870, a row of this record (left for a builder, unit close-out): a blocked decision a person settled `direct`: one cell in each of three tests with a row for each, as the independent reviewer's second and last look wrote the cure. The fork's own record co-final-product-299-r2-words.json names this id not-fixed and no row of this record named it; this row is added at the landing of the forty-one by the orchestrating session's word, so that the ledger's last word on it is the owner's and reads as its carrier's.",
+  "where": "next/tests/unit/test_co_final_product_299_round.py (three tests); next/tests/unit/co_final_product_299_breaks.json (three rows to come)"
  }
 ]

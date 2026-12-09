@@ -1,0 +1,14 @@
+[
+ {
+  "id": "ORCH-1468",
+  "outcome": "left-for-builder",
+  "what_was_done": "NOT HAD IN 1.0: A NAMED LIMIT (H78 of U/.orch/leftovers/named-limits-of-1-0/LIST.txt; its words: named-limit-words.txt beside this file). Its cure, the unit co-final-product-286 (the stuck rule counts no run and opens nothing again while a decision the unit waits on reads open; a settling starts the count again; one reading for the walked count and the stored count), was left out after four passes. The fourth and last pass, under the answer on USER row 132, holds the kept grid whole (0 forbidden of 640 a home; a decision named while it reads open in 0 of 1,320 plays where the trunk does so in 308 and 260; the two homes part in 0 where the trunk's part in 277; its grid equal to the third pass's cell for cell) and the 308 kept plays of the third report (a killed run is counted by no plain end and by no take-over); its report found the condition of the answer's term (3) met in one class of world: a frame's close decision approved inside a run whose checkpoint assessed and died before its release, or whose run was never ended: the pass's two homes part by one run where the trunk's agree (forty of forty plays for five frames: co-final-product-286-r4-C1-3). ON THE TRUNK THE RULE STANDS AS THE FIRST REAL LEGS MET IT: the limit's five points.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/stuck.py, state/unit_outcome.py::failed_runs, state/surveys/outcome.py::failed_runs as the pushed trunk has them; the unit's worktree U/co-final-product-286 and its marks stay (the last: refs/widen/co-final-product-286/last); U/.orch/co-final-product-286-join/r4/README-r4-report.txt"
+ },
+ {
+  "id": "ORCH-1493",
+  "outcome": "left-for-builder",
+  "what_was_done": "NOT HAD IN 1.0: THE SAME NAMED LIMIT AS ORCH-1468 (its points (3) and (4): a frame called stuck at its next run after its close was approved where that run enters no new stage; two runs in which nothing was owed counted though other work stood between). Its cure was the same unit, left out for the reason said in the row of ORCH-1468.",
+  "where": "as the row of ORCH-1468"
+ }
+]
