@@ -1,0 +1,22 @@
+[
+  {
+    "id": "co-final-product-364-C2-1",
+    "origin": "co-final-product-364, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_co_final_product_364_round.py",
+    "problem": "The round's tests hold less than the rules they name. The product is right on the mark, and this pass's fix caused the gap. (1) test_a_caller_write_into_its_load_poisons_no_reader replays only a top-level write (table['change-request'] = row) and never a write into a nested value. A confirmer's break in a scratch export of the mark, `return copy.deepcopy(table)` -> `return copy.copy(table)` in policy/__init__.py::load, leaves all 7 tests of the round's file green (7 passed), and the ordered bound line green too (52 passed). On that break a nested write such as t = P.load('artifacts'); t['change-request']['frontmatter'].pop('decision') reaches the kept parse and every later reader. On the mark such a write is kept out: a probe found 'decision' still in the next load. (2) test_one_flush_parses_the_table_at_most_once was loosened this pass from 'artifacts.toml parsed at most once' (the first mark's `parses <= 1`) to 'all parses <= len(P.TABLES)', which is 3. On the mark one flush over 8 story files makes 8 policy.load('artifacts') calls and parses one table once (a confirmer's probe: parses per table {'artifacts': 1}). So a kept parse that re-reads artifacts.toml up to three times in a flush still passes the test that says 'at most once'. Not on the path of ordinary use: no caller in the tree writes a nested value, and the per-story defect (8 parses) still fails the bound.",
+    "proposed_resolution": "In next/tests/unit/test_co_final_product_364_round.py: (1) in test_a_caller_write_into_its_load_poisons_no_reader, or in a new test beside it, add a nested write: t = P.load('artifacts'); t['change-request']['frontmatter'].pop('decision'); t['change-request']['frontmatter'].pop('spike'). Then assert that P.load('artifacts')['change-request']['frontmatter'] still holds both keys. Add row B5-shallow-copy to next/tests/unit/co_final_product_364_breaks.json: old `    return copy.deepcopy(table)\\n`, new `    return copy.copy(table)\\n`; the new assertion must fail on it. (2) Make _CountingToml.loads count per table: map the text it is given to a table name with {(P.POLICY_DIR / f'{n}.toml').read_text(): n for n in P.TABLES}. Then assert that the artifacts table is parsed at least once and every table at most once (B1 keeps failing it). Change no product line.",
+    "packages": ["B7"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-364-C2-2",
+    "origin": "co-final-product-364, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_co_final_product_364_round.py",
+    "problem": "A stale sentence left by this pass's fix. The docstring of test_a_rewritten_table_is_read_anew (lines 111-113) still says 'the kept entry is keyed by the table file's path with its size and its time of change'. The key is now (str(path), data), the file's path and its own bytes (policy/__init__.py::load, line 53). The module docstring and the loader's own docstrings were brought in step; this one was not.",
+    "proposed_resolution": "Reword the docstring of test_a_rewritten_table_is_read_anew in next/tests/unit/test_co_final_product_364_round.py to say the kept entry is keyed by the table file's path and its own bytes. Change no assertion.",
+    "packages": ["B7"],
+    "on_slice_path": false
+  }
+]

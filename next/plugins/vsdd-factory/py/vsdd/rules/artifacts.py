@@ -123,7 +123,11 @@ def story_method_problems(rel: str, text: str, *, root: Path | None = None) -> l
     stand): no problem when a key is absent or empty — the kind's own method
     stands — no problem when the key names a method of that stage's agent
     with a shipped file, one problem a key otherwise, each of the code
-    ``frontmatter_invalid``."""
+    ``frontmatter_invalid``. The shipped table it reads is kept by the
+    loader against the table file's own bytes, and every reader is handed
+    its own copy (ORCH-1797): a flush that calls here for every story file
+    parses the table once, a table whose file has changed is read anew, and
+    no reader's write reaches another."""
     root = root if root is not None else _plugin_root()
     from ..frontmatter import FrontmatterError, split as split_frontmatter
     from ..policy import load as load_policy

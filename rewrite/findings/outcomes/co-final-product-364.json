@@ -1,0 +1,8 @@
+[
+  {
+    "id": "ORCH-1797",
+    "outcome": "fixed",
+    "what_was_done": "AS THE ROUND'S FIRST PASS BUILT IT, AND REPLACED BY ITS SECOND PASS (the kept parse is keyed by the table file's path and its own bytes, and every caller is handed its own copy: rewrite/findings/outcomes/co-final-product-364-2.json; the first pass's key by size and time of change missed a rewrite of equal size, and its kept dict, handed out by reference, took a landed fixture's write): The shipped policy table is parsed once a process and kept in vsdd.policy._PARSED keyed by the table file's own identity (its path with its size and its mtime_ns), so story_method_problems' per-story-file load answers from the kept parse while a table whose file has changed is read anew; the story check's docstring says so at the reader. Measured on the base 2ccef32f: one whole-tree check_paths over 8 story files made 8 vsdd.policy.load calls and 8 real tomllib parses of artifacts.toml; after the fix the same flush makes 8 load calls and at most 1 parse, and no answer moves (0 problems on base and after; kept parse equals an independent fresh read for all three tables; every caller of policy.load audited read-only).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/policy/__init__.py (load, _PARSED), next/plugins/vsdd-factory/py/vsdd/rules/artifacts.py (story_method_problems docstring); tests in next/tests/unit/test_co_final_product_364_round.py (red-first: the parse count bound fails on the base with 8 parses), breaks rows in next/tests/unit/co_final_product_364_breaks.json (B1-kept-parse-gone, B2-key-forgets-the-file)"
+  }
+]

@@ -1,0 +1,42 @@
+[
+  {
+    "id": "B1-kept-parse-gone",
+    "file": "next/plugins/vsdd-factory/py/vsdd/policy/__init__.py",
+    "old": "    cached = _PARSED.get(name)\n    if cached is not None and cached[0] == key:\n        table = cached[1]\n    else:\n        table = tomllib.loads(data.decode())\n        _PARSED[name] = (key, table)\n",
+    "new": "    table = tomllib.loads(data.decode())\n    _PARSED[name] = (key, table)\n",
+    "tests": [
+      "tests/unit/test_co_final_product_364_round.py::test_one_flush_parses_the_table_at_most_once"
+    ],
+    "why": "the kept parse taken out of the loader: a flush of story files parses the shipped tables anew for every story file, and the count bound of the round's test fails"
+  },
+  {
+    "id": "B2-key-forgets-the-file",
+    "file": "next/plugins/vsdd-factory/py/vsdd/policy/__init__.py",
+    "old": "    key = (str(path), data)\n",
+    "new": "    key = (str(path),)\n",
+    "tests": [
+      "tests/unit/test_co_final_product_364_round.py::test_a_rewritten_table_is_read_anew"
+    ],
+    "why": "the kept parse keyed by the path alone: a table whose file has changed answers from its old text, so the rewrite case of the round's test fails"
+  },
+  {
+    "id": "B3-kept-dict-handed-out",
+    "file": "next/plugins/vsdd-factory/py/vsdd/policy/__init__.py",
+    "old": "    return copy.deepcopy(table)\n",
+    "new": "    return table\n",
+    "tests": [
+      "tests/unit/test_co_final_product_364_round.py::test_a_caller_write_into_its_load_poisons_no_reader"
+    ],
+    "why": "the kept dict handed to every caller without its own copy: a caller's write into what its load returned lands in the kept parse, and the next load and every later reader answer from the caller's mutation"
+  },
+  {
+    "id": "B4-key-by-size-alone",
+    "file": "next/plugins/vsdd-factory/py/vsdd/policy/__init__.py",
+    "old": "    key = (str(path), data)\n",
+    "new": "    key = (str(path), len(data))\n",
+    "tests": [
+      "tests/unit/test_co_final_product_364_round.py::test_a_same_size_rewrite_is_read_anew"
+    ],
+    "why": "the kept parse keyed by the file's size instead of its bytes: a same-size rewrite is missed, the defect the first independent check measured stale 79 of 200 times"
+  }
+]

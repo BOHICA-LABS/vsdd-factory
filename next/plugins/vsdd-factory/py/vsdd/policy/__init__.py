@@ -19,6 +19,7 @@ Each is the single definition of its facts: the design files under
 
 from __future__ import annotations
 
+import copy
 import tomllib
 from pathlib import Path
 from typing import Any
@@ -29,14 +30,34 @@ POLICY_DIR = Path(__file__).resolve().parent
 
 TABLES = ("artifacts", "classes", "walls")
 
+#: One kept parse a table, keyed by the table file's own bytes: a table that
+#: has changed (a test or a person rewriting the file) answers from its new
+#: text, read anew, and every caller is handed its own copy of the kept
+#: table (ORCH-1797: a flush read the shipped table once per story file).
+_PARSED: dict[str, tuple[tuple[str, bytes], dict[str, Any]]] = {}
+
 
 def load(name: str) -> dict[str, Any]:
-    """Parse one shipped table by name; ``KeyError`` for an unknown name."""
+    """Parse one shipped table by name; ``KeyError`` for an unknown name.
+
+    The parse is kept once a process against the table file's own bytes: the
+    story check reads the table for every story file a flush judges, and the
+    file is parsed once for them all; a table whose file has changed — its
+    bytes differ — is parsed anew. Every caller is handed its own copy of
+    the kept table, so a caller's write into what it got never reaches
+    another reader (ORCH-1797)."""
     if name not in TABLES:
         raise KeyError(f"unknown policy table {name!r}; the shipped tables are {TABLES}")
     path = POLICY_DIR / f"{name}.toml"
-    with path.open("rb") as handle:
-        return tomllib.load(handle)
+    data = path.read_bytes()
+    key = (str(path), data)
+    cached = _PARSED.get(name)
+    if cached is not None and cached[0] == key:
+        table = cached[1]
+    else:
+        table = tomllib.loads(data.decode())
+        _PARSED[name] = (key, table)
+    return copy.deepcopy(table)
 
 
 def load_all() -> dict[str, dict[str, Any]]:

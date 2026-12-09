@@ -1,0 +1,8 @@
+[
+  {
+    "id": "ORCH-1797",
+    "outcome": "not-fixed",
+    "what_was_done": "The parse count is cured (confirmer's own count, one whole-tree check_paths over 20 story files: base 20 parses of artifacts.toml, mark 1, 0 problems on both; the round's test is red on the base with 8 parses; breaks B1 and B2 each fail their test). But the resolution's bound, that no answer of any reader of policy.load moves, fails, and the account's 'every caller of policy.load audited read-only' is false. (1) policy/__init__.py::load hands every caller the one kept dict by reference. The landed fixture tests/unit/test_cycles_support.py::request_row writes table['change-request'] = row into what policy.load('artifacts') returns. On the base that write stayed in its own fresh parse. On the mark it lands in vsdd.policy._PARSED and outlives the block, so every later registry build in the process compiles change-request without decision/spike and refuses every request that carries them ('CR-001.md: decision: unknown key for a change-request; spike: unknown key for a change-request'). Measured on the same ordered line, tests/unit/test_cycles_requests.py followed by 21 later request-writing files: base 458 passed, 1 skipped; mark 17 failed, 441 passed, 1 skipped (test_survey_plan_request.py 2, test_survey_story_routes.py 3, test_survey_story_settle.py 8, test_team_mint_requests.py 4). (2) The changed-file guard holds by size only. Dropping st_mtime_ns from the key fails none of the round's five tests, and with the shipped key (path, size, mtime_ns) a same-size rewrite (max_bytes = 10 then 20) answered stale 79 of 200 times on this ext4 disk (coarse timestamps).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/policy/__init__.py"
+  }
+]
