@@ -1707,15 +1707,20 @@ def published_row(root, result) -> None:
 def amendment_live(project) -> bool:
     """Whether a live run holds an amendment whose lock entry — its own, or
     its parent's when it is a child (decision D5) — is not stale (decision
-    D8). A killed amendment run must not leave the set unlocked."""
+    D8), and whose request still holds (ORCH-1492, ruled r3 (R8)): a
+    request set ``done`` or ``dropped`` while its amendment run lives ends
+    the run's leave to write the approved set at once. A killed amendment
+    run must not leave the set unlocked."""
     from . import locks as locks_store
     from . import runs as runs_store
+    from .surveys.feature import amendment_leave
 
     for record in runs_store.runs_list(project, live=True):
         if not record.get("amendment"):
             continue
         entry = locks_store.lock_holder(project, record.get("id", ""))
-        if entry is not None and not locks_store.lock_is_stale(project, entry):
+        if entry is not None and not locks_store.lock_is_stale(project, entry) \
+                and amendment_leave(project, record):
             return True
     return False
 

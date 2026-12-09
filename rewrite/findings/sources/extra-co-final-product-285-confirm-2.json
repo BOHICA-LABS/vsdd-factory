@@ -1,0 +1,22 @@
+[
+ {
+  "id": "co-final-product-285-C2-1",
+  "origin": "co-final-product-285, confirmation",
+  "severity": "minor",
+  "where": "rewrite/spec/records/closure.md; next/plugins/vsdd-factory/schemas/closure-record.schema.json (stages); next/plugins/vsdd-factory/py/vsdd/state/surveys/settle.py (REOPENED, _clear_amendment)",
+  "problem": "Caused by the fix. The fix writes a new value into a tracked record, and no spec page names it. _clear_amendment rewrites a feature closure's stage entry from state `done` to state `reopened` and keeps its `at`. Measured: after `vsdd survey feature --amend` on the leg's world, every first-run entry reads ('<stage>', 'reopened', '<old at>'). An entry the amendment run does not re-enter stays `reopened` after the closure closes again (five evolve stages in the kill case). records/closure.md and the schema's stages description say nothing of a stage entry that is not done. They also do not say that the readers which count done skip it while the stuck rule's walk still reads its `at`.",
+  "proposed_resolution": "If ORCH-1492's resolution keeps the `reopened` state, add one sentence to records/closure.md beside 'The stage entries are in the order the stages finished ...': 'An amendment's settle (settle._clear_amendment) rewrites a feature closure's entry of a stage it reopens to state `reopened`, keeping its `at`. Such an entry is no stage done for the survey, the checkpoint or the stuck rule's progress, and its `at` still counts in the runless walk. The next checkpoint that measures the stage done writes it anew.' Mirror it in the schema's stages description. If the resolution drops the state, drop the sentence too. Test: a page-reading test like test_the_page_says_the_nothing_owed_answer asserts the sentence, with settle.REOPENED named in it. Break: the sentence removed (red).",
+  "packages": ["S3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-285-C2-2",
+  "origin": "co-final-product-285, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/settle.py (_clear_amendment); next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py (_amendment_holds)",
+  "problem": "Caused by the fix: two branches it added are reached by no test. (1) _clear_amendment reopens a closed closure (state open; closed and decision popped). In a scratch export of the mark, the break `was_closed = False` leaves all 13 tests of test_co_final_product_285_round.py passing. (2) _amendment_holds has `except StoreRefused: settled = \"\"`, which answers 'every request holds'. decision_read refuses only when the record is gone, and the is_file() guard just before it has ruled that out, so the branch is reached only by a race. No test reaches it.",
+  "proposed_resolution": "(1) In test_co_final_product_285_round.py, after the amendment survey, assert that closure_read(root, cyc, 'feature', '') has state 'open' and holds neither 'closed' nor 'decision'. After the amendment run's checkpoint, assert that it reads closed again with the new spec pointer. Break: `was_closed = False` in _clear_amendment (red). (2) Remove the try/except in _amendment_holds and let the store's refusal rise, as own_spec_status's read beside it does. Or keep the branch and test it by monkeypatching plan.own_spec_settled to raise StoreRefused, asserting the hold. Break: the except clause removed (red).",
+  "packages": ["S3"],
+  "on_slice_path": false
+ }
+]

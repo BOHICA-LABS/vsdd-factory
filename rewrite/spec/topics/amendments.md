@@ -17,15 +17,27 @@ open wave can run, the route returns `feature` with `amend: true` ([[table:route
 
 That run is not queued: its survey takes every `spec-gap` decision settled `amend` in the cycle as
 its request, so one run covers the wave's gaps, holds the amendment that unlocks the specification
-set for the planners, and ends at decision `spec`. When the amended specification is approved, `plan`
-runs in delta scope: the story-writer re-traces the stories the change analysis names, the plan gate
-runs again, and the waiting stories are released into the open or a trailing wave.
+set for the planners, and ends at decision `spec`. An amendment run that entered no stage — of its
+own, and of no run of the cycle begun at or after the request's receipt — opens no `spec` decision
+and marks no request done: its checkpoint answers `partial` with the one sentence "the amendment
+owed nothing: no stage was entered in this run, so no spec decision is opened". A stage entry the
+amendment reopens reads `reopened` until the amendment's run finishes it: it keeps its first stamp
+and counts for nothing. The review the amendment owes is one a run entered since the later of the
+request's receipt and the newest settled `revise` or `hold` of the cycle's `spec` decision: a
+person's `revise` of the amended set owes the review again. When the amended specification is
+approved, `plan` runs in delta scope: the
+story-writer re-traces the stories the change analysis names, the plan gate runs again, and the
+waiting stories are released into the open or a trailing wave.
 
 Inside the `feature` run with `amend: true`, the survey opens nothing: it runs inside the open cycle,
 takes every `spec-gap` decision settled `amend` as its request, and marks the run as holding the
 amendment ([[workflow:feature]]). An amendment run unlocks the whole specification set for the
 planner roles, and the next `spec` decision approves the amended set. The approved specification set
-is locked again from that approval ([[topic:human-stops]]).
+is locked again from that approval ([[topic:human-stops]]). A person who drops an amendment request
+while its run lives ends that run's leave to write the set; the run's next write of a set file is
+refused by the lock. The gap's decision stays settled and a dropped request stays dropped: a further
+amendment needs a new `spec-gap` decision settled `amend`; otherwise let the run end, and the set
+stays locked.
 
 In 1.0 this is a wave's shape only: a fast-route cycle writes no amendment. A specification gap met
 there — the feature frame's own or a child story's — is answered by `descope` and the change filed

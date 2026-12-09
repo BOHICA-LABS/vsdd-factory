@@ -1,0 +1,62 @@
+[
+ {
+  "id": "co-final-product-285-r3-C1-1",
+  "origin": "co-final-product-285-r3, confirmation",
+  "severity": "blocker",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py (_review_entered, close_rule); next/plugins/vsdd-factory/py/vsdd/state/surveys/settle.py (_amend_review_checkpoint, _amend_review)",
+  "problem": "Caused by the fix of ORCH-1637. The amendment's review is asked for by a step name that the real feature script never writes. feature._review_entered counts the review only where `\"review\" in final_stages(...)` for a run begun at or after the newest active request's receipt. That needs a final done step record named exactly `review`. The real script's review loop records review-<part>-l<loop>-p<pass> and review-ui-l1-p<pass> instead, with method review-specs or ui-review (workflows/feature.js, the step() calls of the review loop; tests/workflows/feature.test.mjs:340-341 assert those names). The stage `review` is done only through the verdict overlay (row_stages._stages_row). Only the tests' stand-in, spp.step_record(..., \"review\"), writes the bare name. So in every real amendment run, _amend_review_checkpoint takes review out of the measurement and close_rule answers AMEND_REVIEW_OWED. The amended specification never reaches decision `spec`, and every following run owes the review again. Measured with my play c_real_review_names, once on an export of the mark and once on an export of `since`. It uses the round's world, with the verdict stood in as converged, as the round's tests stand it in. The amendment run plays delta, the seven evolve stages, and two review passes recorded as the script records them (review-architecture-l1-p1 and -p2, method review-specs, loop 1). On the mark, `vsdd checkpoint feature` answers exit 1, status partial, error \"the amendment's review is owed: no run begun at or after the request's receipt entered it\", and spec@<cyc> stays approved. On `since` it answers exit 0, needs_human, and spec is open. A first run with the same records and no amendment opens spec on both trees (c_real_review_names_noamend). (2) The same class, there before this pass (the round's second pass): settle._amend_review, the survey's answer row, judges on done.stages's `review`, which real run records never carry. So a killed amendment run whose review loop finished is owed the review again on resume. The round's (iii), 'the resume plays no review twice', holds only with the stand-in.",
+  "proposed_resolution": "Ask one predicate, 'the amendment's review was entered', from close_rule, _amend_review_checkpoint and _amend_review. It holds where a run of the cycle's feature frame, begun at or after the newest active request's receipt, has a done final step record of the frame's review loop. Such a record is one whose step method is among the review methods the verdict counts for the feature perimeter, read from vsdd.state.verdicts' perimeter row and not retyped (review-specs, and ui-review where counted), or the stand-in name `review`. Add tests to test_co_final_product_285_round.py. (a) The amendment run records its review loop as the script does: review-architecture-l1-p1 and -p2, method review-specs, loop and pass, review-data. Use the real verdict, with no stand-in, as test_survey_build_frames.py::test_the_feature_close_consumes_the_real_verdict stores it. Its checkpoint opens spec. (b) The same records in a run begun before the receipt give AMEND_REVIEW_OWED. (c) A killed run's finished review loop is not owed again on the resume's survey. Break: put the predicate back to `\"review\" in entered` (red in a and c).",
+  "packages": ["S3"],
+  "on_slice_path": true
+ },
+ {
+  "id": "co-final-product-285-r3-C1-2",
+  "origin": "co-final-product-285-r3, confirmation",
+  "severity": "major",
+  "where": "next/tests/unit/test_co_final_product_285_round.py; next/tests/unit/co_final_product_285_breaks.json (feature._mark_amendment's route check)",
+  "problem": "Not built, and the outcome file does not say so. The ruling's sentence for this pass reads: 'THE ROUTE'S CHECK IS HELD BY A TEST TOO: one world in the round's file, a cycle on a fast route (bugfix) with no amendment request: a feature survey's run is not marked and artifact_lock.write_lock answers the set's lock for each set file; ONE break row: the route's check dropped from feature._mark_amendment.' No test of the round's file names a fast route, and the table has no route row. My break removes the two lines `if str(cycle.get(\"route\", \"standard\")) != \"standard\": return` from feature._mark_amendment. With it, every one of these stays green (exit 0): test_co_final_product_285_round.py (all but its two twenty-world plays), test_artifacts_rule_lock.py, test_state_decisions.py, test_records_locks_pred.py and tests/cross/test_records_locks__catalogue.py. Under the same break the report measured that on a fast route each live run is marked and the set files unlock (U/.check/co-final-product-285-report/r3-maker/route-check-break). The lock opens wider and no test fails.",
+  "proposed_resolution": "Build it as ruled. A world in test_co_final_product_285_round.py: a feature cycle whose route is bugfix, with no amendment request. A feature survey's live run reads run_read(...)['amendment'] falsy, and write_lock answers not None for each of LEAVE_CELLS. Add one break row to co_final_product_285_breaks.json that drops the route check from feature._mark_amendment and names that test.",
+  "packages": ["S3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-285-r3-C1-3",
+  "origin": "co-final-product-285-r3, confirmation",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py (amendment_leave); next/tests/unit/test_co_final_product_285_round.py",
+  "problem": "Caused by the fix: the first condition of feature.amendment_leave is held by no test. My break removes the two lines `if own_spec_status(project, cycle_id) != \"approved\": return True`. With it, test_co_final_product_285_round.py (but its two twenty-world plays) and the four lock files (test_artifacts_rule_lock.py, test_state_decisions.py, test_records_locks_pred.py, tests/cross/test_records_locks__catalogue.py) stay green (exit 0). test_the_taken_over_run_keeps_its_leave never needs the condition: its cycle holds no amendment request, so the third clause (`not requests_list(...)`) keeps the leave anyway. The ruled reading says the second condition is asked ONLY where the cycle's own spec decision reads approved. Nothing holds that reading in a cycle that holds a done or dropped amendment request. There, without the line, a run marked by the base's mark (no approved spec decision of its own) loses the base's leave. (The third clause is held, by the landed test_l_locks, test_spec_locked_examples, test_guidance_locked_examples and test_new_contract_refuses_while_locked.)",
+  "proposed_resolution": "Add a test to test_co_final_product_285_round.py. Its world has CR-002 dropped by request_set. The cycle's own spec decision is then made not approved (decision_open spec and settle revise, as test_the_taken_over_run_keeps_its_leave does). A feature survey's live run is marked (run_read amendment true), and write_lock answers None for each of LEAVE_CELLS, as on the base. Add a break row that drops the first condition and names that test.",
+  "packages": ["S3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-285-r3-C1-4",
+  "origin": "co-final-product-285-r3, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/test_co_final_product_285_round.py:916 (test_the_approval_boundary_twenty_times_over)",
+  "problem": "Caused by the fix: the default ruff rule set finds one new problem in an edited file of a wave-3 unit. Running `uv run --no-sync ruff check --no-cache tests/unit/test_co_final_product_285_round.py` from next/ prints `F401 vsdd.state.decisions.decision_status imported but unused` at 916:38. The same file at `since` (4dd1a995) answers 'All checks passed!'.",
+  "proposed_resolution": "Drop decision_status from the import at line 916, or assert on it as the revise boundary test does. Then the default ruff line answers 'All checks passed!' for the file.",
+  "packages": ["S3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-285-r3-C1-5",
+  "origin": "co-final-product-285-r3, confirmation",
+  "severity": "minor",
+  "where": "rewrite/spec/topics/amendments.md (the dropped-request sentence)",
+  "problem": "The page's new sentence gives a remedy that the store refuses: '...and what the person does then is settle the gap again, or let the run end.' Played on the mark (drop_then_settle_again). The amendment run is live and CR-002 is dropped by request_set. Settling the gap again (settle_decision spec-gap.W-01 amend, the store call `vsdd decide` makes) is refused: \"'spec-gap.W-01@feature-1' is approved, not open. It was settled amend at <t>\". request_set CR-002 active is refused: 'dropped cannot become active'. `vsdd survey feature --amend` answers gap_amended: 'no amendment request is active'. The page's first half holds: the dropped request ends the leave, and the set's writes are refused (16 cells, as on the base). The words follow the ruling's own parenthesis, so the owner of the ruling may prefer to keep them.",
+  "proposed_resolution": "Name a step that runs, or say that none does. For example: 'the gap's decision stays settled and a dropped request stays dropped: a further amendment needs a new spec-gap decision settled amend; otherwise let the run end, and the set stays locked'. Pin it with the page-reading test test_the_page_says_the_reopened_state_and_the_dropped_request. If the ruling's words are to stand, record that ruling.",
+  "packages": ["S3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-285-r3-C1-6",
+  "origin": "co-final-product-285-r3, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/test_co_final_product_285_round.py (test_the_revise_boundary_twenty_times_over, test_the_approval_boundary_twenty_times_over)",
+  "problem": "Caused by the fix of ORCH-1639: two tests that build twenty fresh worlds each were added to the suite. Measured alone through the queue with --durations: 90.21 s and 88.19 s. Every other test of the file takes 2 to 6 s, and the whole file takes 225 s. Each of the two repeats what the single boundary test beside it already holds after its 1.1 s wait (test_the_revise_after_the_amendment_keeps_its_stages, test_the_approval_ends_the_amendment_hold). The ruling asked for each to be 'played alone twenty times before it counts', which is a measurement for the fixer's return, not twenty worlds in every run of the suite and of the hosted legs.",
+  "proposed_resolution": "Remove the two twenty-world tests, and keep the twenty plays as the fixer's measured count in the outcome file. Or, if a repeated guard is wanted, cut each to the boundary it measures (one settle a whole second after the stamp, asserted by stamps) rather than twenty full worlds. Keep the single boundary tests as they stand.",
+  "packages": ["S3"],
+  "on_slice_path": false
+ }
+]

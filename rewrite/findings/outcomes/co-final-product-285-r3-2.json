@@ -1,0 +1,50 @@
+[
+  {
+    "id": "co-final-product-285-r3-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "One predicate, 'the amendment's review was entered', asked by close_rule, settle._amend_review and settle._amend_review_checkpoint alike through feature._review_entered. The predicate holds where a run of the cycle's feature frame begun at or after the newest active request's receipt holds a final done record of the review loop: a record whose step method is among the review methods the verdict counts for the feature's perimeter, read from vsdd.state.verdicts' PERIMETERS row through WORKFLOW_PERIMETER ('review-specs', 'ui-review', 'review-scenarios' — never retyped), or whose stage is the stand-in name 'review'; the walk is steps.final_records with steps.cut_retry, this run walked with the rest under the same start filter. Feature._amend_review in settle.py now asks the predicate instead of done.stages' 'review', so a killed amendment run whose review loop finished is not owed the review again on resume (part (2)). Tests: test_the_amendment_plays_its_review_loop_as_the_script_does (a: the loop recorded as the script does, review-architecture-l1-p1/-p2 with method review-specs and the record shape test_survey_build_frames.py::test_the_feature_close_consumes_the_real_verdict stores, plus a delta record; its checkpoint opens spec), test_the_review_loop_before_the_receipt_is_owed_again (b: the same records in a run begun before the receipt give AMEND_REVIEW_OWED and spec stays approved), test_the_finished_review_loop_is_not_owed_again_on_resume (c: the killed run's finished loop keeps the review in the resumed survey's answer and the resumed checkpoint opens spec). Break rows: co-final-product-285-r3-2-review-method-half (the method half dropped: red), co-final-product-285-r3-2-review-start-filter (the start filter dropped: red), and the re-anchored co-final-product-285-r2-review-question-dropped (the whole walk back to '\"review\" in entered': red).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py (_review_entered, _review_loop_entered), next/plugins/vsdd-factory/py/vsdd/state/surveys/settle.py (_amend_review); tests in next/tests/unit/test_co_final_product_285_round.py; break rows in next/tests/unit/co_final_product_285_breaks.json"
+  },
+  {
+    "id": "ORCH-1637",
+    "outcome": "fixed",
+    "what_was_done": "Part (iv) has its test: test_the_second_gap_waits_for_its_own_run plays the ruled world — the first amendment run plays delta and evolve, then a second spec-gap decision (W-02) is settled amend while the run lives (receipt strictly after the run's start, one 1.1 s wait); the live run plays the rest of REOPENED and its checkpoint answers AMEND_REVIEW_OWED and opens no spec (spec stays approved); 'vsdd survey plan' and 'vsdd checkpoint plan' leave both CR-002 and CR-003 active (no request marked done that no run begun at or after its receipt analysed); the next --amend run plays its owed review (bare stage, its survey owing the review) and its checkpoint opens spec; after the approval and the plan's checkpoint both requests read done. The run's own final stage records stand as the script writes them and the survey's own answer names what is owed, through the real commands. Break row: co-final-product-285-r3-2-review-start-filter (the start filter dropped from _review_entered: the live run then opens spec — red).",
+    "where": "test_the_second_gap_waits_for_its_own_run in next/tests/unit/test_co_final_product_285_round.py; break row in next/tests/unit/co_final_product_285_breaks.json"
+  },
+  {
+    "id": "ORCH-1492",
+    "outcome": "fixed",
+    "what_was_done": "The finishing order is held by a test in the one-run world: test_the_one_run_closure_stores_the_finishing_order asserts, after the amendment run's checkpoint, that the closure's stored stage order restricted to REOPENED equals the playing order — evolve-properties before evolve-clones, unlike name order (REOPENED is already the finishing order the _played helper writes). With the break `return sorted(done)` in steps._amendment_finish_order the stored order becomes name order and the assertion is red. (The world of the ruling's second sentence — the next survey's measured done after 'spec revise stage=evolve-clones' — stays covered by test_the_revise_after_the_amendment_keeps_its_stages, whose kept set holds evolve-properties.) Break row: co-final-product-285-r3-2-finish-order-sorted.",
+    "where": "test_the_one_run_closure_stores_the_finishing_order in next/tests/unit/test_co_final_product_285_round.py; break row co-final-product-285-r3-2-finish-order-sorted in next/tests/unit/co_final_product_285_breaks.json"
+  },
+  {
+    "id": "co-final-product-285-r3-C1-2",
+    "outcome": "fixed",
+    "what_was_done": "The route's check is held by a test: test_the_fast_route_run_is_not_marked builds a feature cycle whose route record reads bugfix (cycle_write) with no amendment request — a feature survey's live run record reads amendment false and artifact_lock.write_lock answers the set's lock for each of LEAVE_CELLS — and the same fast-route cycle with an active amendment request (the round's own _world with the route flipped), where the route's check alone keeps the run unmarked and the set locked. Break row: co-final-product-285-r3-2-route-check, which removes `if str(cycle.get(\"route\", \"standard\")) != \"standard\": return` from feature._mark_amendment and names that test.",
+    "where": "test_the_fast_route_run_is_not_marked in next/tests/unit/test_co_final_product_285_round.py; break row co-final-product-285-r3-2-route-check in next/tests/unit/co_final_product_285_breaks.json"
+  },
+  {
+    "id": "co-final-product-285-r3-C1-3",
+    "outcome": "fixed",
+    "what_was_done": "The leave's first condition is held by a test: test_the_dropped_request_keeps_the_base_leave drops CR-002 with request_set, opens a spec decision and settles it revise (as test_the_taken_over_run_keeps_its_leave does, so the cycle's own spec decision does not read approved), and then a feature survey's live run is marked (amendment true), decisions.amendment_live answers true, and write_lock answers None for each of LEAVE_CELLS — the base's mark keeps the base's leave although the cycle's request store holds a dropped amendment request. Break row: co-final-product-285-r3-2-leave-first-condition, which removes `if own_spec_status(project, cycle_id) != \"approved\": return True` from feature.amendment_leave and names that test.",
+    "where": "test_the_dropped_request_keeps_the_base_leave in next/tests/unit/test_co_final_product_285_round.py; break row co-final-product-285-r3-2-leave-first-condition in next/tests/unit/co_final_product_285_breaks.json"
+  },
+  {
+    "id": "co-final-product-285-r3-C1-4",
+    "outcome": "fixed",
+    "what_was_done": "decision_status was carried out of the file with the twenty-world tests, whose removal the next entry records; the import line of the revise boundary test — the only place that still carried it unused — is gone with them. `uv run --no-sync ruff check --no-cache tests/unit/test_co_final_product_285_round.py` from next/ answers clean (default rules and --select F821,F822, both all-green).",
+    "where": "next/tests/unit/test_co_final_product_285_round.py (the file whole, after the removal)"
+  },
+  {
+    "id": "co-final-product-285-r3-C1-5",
+    "outcome": "fixed",
+    "what_was_done": "The page's dropped-request sentence now names what the store answers: 'The gap's decision stays settled and a dropped request stays dropped: a further amendment needs a new `spec-gap` decision settled `amend`; otherwise let the run end, and the set stays locked.' The refused remedies the finding measured ('settle the gap again', 'request_set ... active') are out. Pinned by extending test_the_page_says_the_reopened_state_and_the_dropped_request with the three sentence fragments. spec_lint: 0 problems; the page stands at 3,072 bytes (the mark's was 2,580, the r3 pass's additions among them).",
+    "where": "rewrite/spec/topics/amendments.md; test_the_page_says_the_reopened_state_and_the_dropped_request in next/tests/unit/test_co_final_product_285_round.py"
+  },
+  {
+    "id": "co-final-product-285-r3-C1-6",
+    "outcome": "fixed",
+    "what_was_done": "The two twenty-world tests (test_the_revise_boundary_twenty_times_over, test_the_approval_boundary_twenty_times_over — measured at 90.21 s and 88.19 s alone by the confirmer, in worlds each repeating what the neighbouring single test holds) are removed from the file; the suite's time-bound cover is the two kept tests with their 1.1 s waits, test_the_revise_after_the_amendment_keeps_its_stages and test_the_approval_ends_the_amendment_hold. The twenty-alone plays before it counts, this pass's measure through the queue: each of the two tests played alone 20 times on this tree, 40 plays all green (0 red, no retry), the log of the exits kept by this pass. The files that stay hold no world-count: the 'twenty fresh worlds' wording went out with the removed tests.",
+    "where": "next/tests/unit/test_co_final_product_285_round.py (the two tests removed, imports of the removed bodies carried out with them); the twenty-play record: 20 plays of test_the_revise_after_the_amendment_keeps_its_stages and 20 of test_the_approval_ends_the_amendment_hold, each exit 0, this tree, 2026-12-08"
+  }
+]

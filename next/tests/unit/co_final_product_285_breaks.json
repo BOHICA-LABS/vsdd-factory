@@ -1,0 +1,297 @@
+[
+ {
+  "id": "orch-1492-amendment-record-point",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/done.py",
+  "old": "        if point > stamp and str(record.get(\"start\", \"\")) < point:\n            continue  # a run begun before the amendment's receipt lends nothing",
+  "new": "        if False and point > stamp and str(record.get(\"start\", \"\")) < point:\n            continue  # a run begun before the amendment's receipt lends nothing",
+  "tests": [
+   "tests/unit/test_co_final_product_285_round.py::test_records_after_the_amendment_point_count"
+  ],
+  "why": "with the record filter dead, a run begun before the amendment request was received lends its stages to the survey's done again, so the amendment run owes nothing and the wave's gap loop persists - ORCH-1492 (U1-1)"
+ },
+ {
+  "id": "orch-1492-amendment-entry-point",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/done.py",
+  "old": "        if reopened:\n            at = str(entry.get(\"at\", \"\") or \"\")\n            if str(stage) in AMENDMENT_STAGES and at and not at > reopened:\n                continue",
+  "new": "        if False and reopened:\n            at = str(entry.get(\"at\", \"\") or \"\")\n            if str(stage) in AMENDMENT_STAGES and at and not at > reopened:\n                continue",
+  "tests": [
+   "tests/unit/test_co_final_product_285_round.py::test_the_closure_hides_pre_receipt_entries_without_a_survey"
+  ],
+  "why": "with the closure-entry filter dead, a read with no settle of the frame behind it - the amendment's clearance has not rewritten the entries - counts the closed first run's stage entries done across the amendment's receipt - ORCH-1492 (U1-1)"
+ },
+ {
+  "id": "orch-1492-amendment-mark-approved",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py",
+  "old": "    if own_spec_status(ctx.root, cycle_id) == \"approved\" \\\n            and not _amendment_holds(ctx.root, cycle_id):\n        return",
+  "new": "    if own_spec_status(ctx.root, cycle_id) == \"approved\":\n        return",
+  "tests": [
+   "tests/unit/test_co_final_product_285_round.py::test_the_run_record_holds_the_amendment_and_the_set_unlocks"
+  ],
+  "why": "with the mark withheld again at an approved spec decision, the run record reads amendment false and the specification set stays locked for the amendment's own planner writes - ORCH-1492 (U1-3)"
+ },
+ {
+  "id": "orch-1492-frame-names-amendment-request",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py",
+  "old": "        named = _newest_amendment(ctx.root, ctx.feature_cycle)\n        if named:\n            ctx.request_id = named",
+  "new": "        # the frame's request names no amendment request (the break)",
+  "tests": [
+   "tests/unit/test_co_final_product_285_round.py::test_the_frame_names_the_amendment_request"
+  ],
+  "why": "without the amend branch's naming, the frame's request falls back to the cycle's first request, so the reopened tasks open with the wrong change request and the review reads the wrong CR path - ORCH-1492 (U1-2)"
+ },
+ {
+  "id": "orch-1492-frame-amendment-waiting",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py",
+  "old": "                and (\n                    own_spec_status(ctx.root, ctx.cycle) != \"approved\"\n                    or waiting\n                )",
+  "new": "                and own_spec_status(ctx.root, ctx.cycle) != \"approved\"",
+  "tests": [
+   "tests/unit/test_co_final_product_285_round.py::test_the_resumed_amendment_is_marked_and_owed"
+  ],
+  "why": "with the waiting key out of the frame's amendment, a resumed amendment run (sent without --amend) reads amendment false and the script takes the route relay instead of the amendment's standard route - ORCH-1492 (U1-2, U1-3)"
+ },
+ {
+  "id": "orch-1492-no-stage-no-decision",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py",
+  "old": "    if _amendments_active(ctx.root, ctx.cycle) and not _entered_stages(ctx):\n        ctx.errors.append(NOTHING_OWED)\n        return False",
+  "new": "    if False and _amendments_active(ctx.root, ctx.cycle) and not _entered_stages(ctx):\n        ctx.errors.append(NOTHING_OWED)\n        return False",
+  "tests": [
+   "tests/unit/test_co_final_product_285_round.py::test_a_run_that_entered_no_stage_opens_no_spec_decision"
+  ],
+  "why": "with the guard dead, the checkpoint of an amendment run that entered no stage opens the spec decision over the unchanged specification and the answer carries no sentence - ORCH-1492 (U1-4)"
+ },
+ {
+  "id": "orch-1492-review-overlay-unmade",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/settle.py",
+  "old": "    done = ctx.output.get(\"done\")\n    if isinstance(done, list):\n        done[:] = [name for name in done if name != \"review\"]",
+  "new": "    done = ctx.output.get(\"done\")\n    if isinstance(done, list):\n        return",
+  "tests": [
+   "tests/unit/test_co_final_product_285_round.py::test_the_amendment_survey_reopens_the_pages_stages"
+  ],
+  "why": "with the answer-row dead, the review verdict's overlay leaves review in the survey's done and the script skips the review loop over the amended specification - ORCH-1492 (U1-1)"
+ },
+ {
+  "id": "orch-1492-amendment-clearance",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/settle.py",
+  "old": "    _clear_revised(ctx)\n    _clear_amendment(ctx)",
+  "new": "    _clear_revised(ctx)",
+  "tests": [
+   "tests/unit/test_co_final_product_285_round.py::test_the_killed_amendment_resume_opens_spec",
+   "tests/unit/test_co_final_product_285_round.py::test_the_revise_after_the_amendment_keeps_its_stages"
+  ],
+  "why": "with the amendment's clearance dead, the closure keeps the pre-receipt entries and their at stamps, the assess step sees no progress and opens blocked.feature after a kill, and a later revise finds every amendment stage owed again - ORCH-1492 (U1-1), the closure side"
+ },
+ {
+  "id": "co-final-product-285-c1-1-entered-walk",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py",
+  "old": "    point = amendment_point(ctx.root, ctx.cycle)\n    if not point:\n        return False\n    for record in runs_list(ctx.root, workflow=ctx.frame.workflow,\n                            subject=ctx.subject):\n        if str(record.get(\"cycle\", \"\")) != ctx.cycle:\n            continue\n        if str(record.get(\"start\", \"\")) < point:\n            continue\n        entered = final_stages(ctx.root, str(record.get(\"id\", \"\")), steps_list)\n        if AMENDMENT_STAGES.intersection(entered):",
+  "new": "    point = \"\"\n    if not point:\n        return False\n    for record in runs_list(ctx.root, workflow=ctx.frame.workflow,\n                            subject=ctx.subject):\n        if str(record.get(\"cycle\", \"\")) != ctx.cycle:\n            continue\n        if str(record.get(\"start\", \"\")) < point:\n            continue\n        entered = final_stages(ctx.root, str(record.get(\"id\", \"\")), steps_list)\n        if AMENDMENT_STAGES.intersection(entered):",
+  "tests": [
+   "tests/unit/test_co_final_product_285_round.py::test_the_retry_after_a_stuck_amendment_opens_spec"
+  ],
+  "why": "with the walk dead, the guard asks this run's records alone, and the run after a retry of a killed amendment run that entered every stage answers the nothing-owed sentence instead of opening the spec decision - co-final-product-285-C1-1"
+ },
+ {
+  "id": "co-final-product-285-c1-2-approval-comparison",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py",
+  "old": "    settled = own_spec_settled(root, cycle_id)",
+  "new": "    settled = \"\"  # the comparison dropped",
+  "tests": [
+   "tests/unit/test_co_final_product_285_round.py::test_the_approval_ends_the_amendment_hold"
+  ],
+  "why": "with D10's comparison dropped, every active amendment request holds every later run, so a run after the amended specification's approval still reads amendment true and the specification set stays unlocked - co-final-product-285-C1-2"
+ },
+ {
+  "id": "co-final-product-285-r1-in-place-write-back",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/steps.py",
+  "old": "                continue  # not new, same verdict: the stored entry keeps its at\n            if isinstance(held, dict) and held.get(\"state\", \"\") == \"reopened\":\n                stages.pop(name)  # it takes the place it finished in\n            stages[name] = {",
+  "new": "                continue  # not new, same verdict: the stored entry keeps its at\n            stages[name] = {",
+  "tests": [
+   "tests/unit/test_co_final_product_285_round.py::test_the_revise_after_the_amendment_keeps_its_stages"
+  ],
+  "why": "with the take-out dropped, an entry the checkpoint re-stamps keeps the place the first run gave it and a stage new to the amendment run is appended behind the review, so the revise at the review clears it and the next survey owes it again - ORCH-1492 ruled r3 (R1)"
+ },
+ {
+  "id": "co-final-product-285-r1-order-run-own-records-first",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/steps.py",
+  "old": "        plan = ordered\n        if finish and any(isinstance(stages.get(name), dict)\n                          and stages[name].get(\"state\", \"\") == \"reopened\"\n                          for name in ordered):\n            plan = finish",
+  "new": "        plan = ordered",
+  "tests": [
+   "tests/unit/test_co_final_product_285_round.py::test_the_kill_resumes_store_the_finishing_order"
+  ],
+  "why": "with the order back to this run's own records first and the lent ones sorted, a resumed run's review is stored before the stages the killed run finished, and the revise at the review clears them - ORCH-1492 ruled r3 (R1), the kill variant"
+ },
+ {
+  "id": "co-final-product-285-r2-review-question-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py",
+  "old": "    for run_id, record in records.items():\n        if str(record.get(\"start\", \"\")) < point:\n            continue\n        if _review_loop_entered(ctx.root, run_id, steps_list):\n            return True\n    return False",
+  "new": "    return True  # the walk's stage dropped",
+  "tests": [
+   "tests/unit/test_co_final_product_285_round.py::test_the_amendment_that_plays_no_review_opens_no_spec",
+   "tests/unit/test_co_final_product_285_round.py::test_a_run_that_entered_no_stage_opens_no_spec_decision"
+  ],
+  "why": "with the review question dropped from the walk, an amendment run that plays every owed stage but the review opens the spec decision over the amended set no review judged, and the nothing-owed checkpoint stamps the review - ORCH-1637 ruled r3 (R2)"
+ },
+ {
+  "id": "co-final-product-285-r2-checkpoint-stamp-back",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/settle.py",
+  "old": "    measured = ctx.measured.get(\"done\")\n    if isinstance(measured, list):\n        measured[:] = [name for name in measured if name != \"review\"]",
+  "new": "    measured = ctx.measured.get(\"done\")\n    if isinstance(measured, list):\n        return",
+  "tests": [
+   "tests/unit/test_co_final_product_285_round.py::test_a_run_that_entered_no_stage_opens_no_spec_decision",
+   "tests/unit/test_co_final_product_285_round.py::test_the_amendment_that_plays_no_review_opens_no_spec"
+  ],
+  "why": "with the checkpoint row dead, the verdict's overlay's review stands in the measurement and checkpoint_closure stamps a review entry no run since the receipt entered - ORCH-1637 ruled r3 (R2), the stamp put back"
+ },
+ {
+  "id": "co-final-product-285-r8-second-condition-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py",
+  "old": "    if _amendment_holds(project, cycle_id):\n        return True\n    return not requests_list(project, cycle=cycle_id, kind=\"amendment\")",
+  "new": "    if _amendment_holds(project, cycle_id):\n        return True\n    return True  # the second condition dropped",
+  "tests": [
+   "tests/unit/test_co_final_product_285_round.py::test_the_dropped_request_ends_the_amendment_leave"
+  ],
+  "why": "with the second condition dropped, the leave of a live marked run stands after the person has set its request done or dropped, and the sixteen cells let a planner write the approved set - ORCH-1492 ruled r3 (R8)"
+ },
+ {
+  "id": "co-final-product-285-r8-second-condition-every-marked-run",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py",
+  "old": "    if own_spec_status(project, cycle_id) != \"approved\":\n        return True\n    if _amendment_holds(project, cycle_id):\n        return True\n    return not requests_list(project, cycle=cycle_id, kind=\"amendment\")",
+  "new": "    return _amendment_holds(project, cycle_id)",
+  "tests": [
+   "tests/unit/test_co_final_product_285_round.py::test_the_taken_over_run_keeps_its_leave"
+  ],
+  "why": "with the second condition asked of every marked run, a run marked because its cycle holds no approved spec decision of its own loses the base's leave, and its planners' cells refuse - ruled r3 (R8)"
+ },
+ {
+  "id": "co-final-product-285-r5-amendments-active-every-cycle",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py",
+  "old": "    return amendments_active(root, cycle_id) if cycle_id else []",
+  "new": "    from ..requests import requests_list\n\n    return requests_list(root, kind=\"amendment\", status=\"active\")",
+  "tests": [
+   "tests/unit/test_co_final_product_285_round.py::test_another_cycles_amendment_marks_nothing"
+  ],
+  "why": "with the cycle's match dropped, another cycle's active amendment request marks this cycle's plain run and its frame, and the set's writes meet no lock - ORCH-1638 ruled r3 (R5)"
+ },
+ {
+  "id": "co-final-product-285-r5-amendment-point-every-cycle",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/done.py",
+  "old": "    for record in amendments_active(root, cycle):",
+  "new": "    from ..requests import requests_list\n\n    for record in requests_list(root, kind=\"amendment\", status=\"active\"):",
+  "tests": [
+   "tests/unit/test_co_final_product_285_round.py::test_another_cycles_amendment_marks_nothing"
+  ],
+  "why": "with the point asked over every cycle, another cycle's active amendment request moves this cycle's point, the survey's done is measured owed again and the closure's entries are rewritten - ORCH-1638 ruled r3 (R5)"
+ },
+ {
+  "id": "co-final-product-285-r4-clearance-was-closed-false",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/settle.py",
+  "old": "    if not clear:\n        return\n    was_closed = str(closure.get(\"state\", \"\")) == \"closed\"\n\n    def mutate(record: dict) -> None:\n        held = record.get(\"stages\") or {}\n        for name in clear:\n            entry = held.get(name)",
+  "new": "    if not clear:\n        return\n    was_closed = False\n\n    def mutate(record: dict) -> None:\n        held = record.get(\"stages\") or {}\n        for name in clear:\n            entry = held.get(name)",
+  "tests": [
+   "tests/unit/test_co_final_product_285_round.py::test_the_amendment_clearance_reopens_a_closed_closure"
+  ],
+  "why": "with the reopen branch dead, an amendment settled into a closed cycle leaves the feature closure closed and the amendment run's stages are stamped into a closed record - ruled r3 (R4)"
+ },
+ {
+  "id": "co-final-product-285-r4-hold-except-removed",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py",
+  "old": "        try:\n            settled = own_spec_settled(root, cycle_id)\n        except StoreRefused:\n            settled = \"\"  # no readable approval of its own: every one holds",
+  "new": "        settled = own_spec_settled(root, cycle_id)",
+  "tests": [
+   "tests/unit/test_co_final_product_285_round.py::test_the_amendment_holds_while_its_approval_cannot_be_read"
+  ],
+  "why": "with the branch dead, a cycle whose own spec approval cannot be read ends the hold instead of holding every active amendment request, and the read rises out of the hold - ruled r3 (R4)"
+ },
+ {
+  "id": "co-final-product-285-r3-2-review-method-half",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py",
+  "old": "        if cut_retry(name) == \"review\":\n            return True\n        if str((record.get(\"step\") or {}).get(\"method\", \"\") or \"\") in methods:\n            return True\n    return False",
+  "new": "        if cut_retry(name) == \"review\":\n            return True\n    return False",
+  "tests": [
+   "tests/unit/test_co_final_product_285_round.py::test_the_amendment_plays_its_review_loop_as_the_script_does",
+   "tests/unit/test_co_final_product_285_round.py::test_the_finished_review_loop_is_not_owed_again_on_resume"
+  ],
+  "why": "with the method half of the predicate dropped, the review loop's own records (review-<part>-l<loop>-p<pass>, method review-specs or ui-review) enter nothing and the predicate is the stand-in bare name alone - the old 'review in entered' reading - so the amendment that played its loop answers AMEND_REVIEW_OWED and opens no spec decision, and the resumed answer loses the review - co-final-product-285-r3-C1-1"
+ },
+ {
+  "id": "co-final-product-285-r3-2-review-start-filter",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py",
+  "old": "    for run_id, record in records.items():\n        if str(record.get(\"start\", \"\")) < point:\n            continue\n        if _review_loop_entered(ctx.root, run_id, steps_list):\n            return True\n    return False",
+  "new": "    for run_id, record in records.items():\n        if _review_loop_entered(ctx.root, run_id, steps_list):\n            return True\n    return False",
+  "tests": [
+   "tests/unit/test_co_final_product_285_round.py::test_the_review_loop_before_the_receipt_is_owed_again",
+   "tests/unit/test_co_final_product_285_round.py::test_the_second_gap_waits_for_its_own_run"
+  ],
+  "why": "with the start filter dropped from the review walk, a run begun before the newest active request's receipt lends its review loop, so the owed review counts done and the second gap's live run opens the spec decision - ORCH-1637 ruled r3 (R2), part (iv)"
+ },
+ {
+  "id": "co-final-product-285-r3-2-finish-order-sorted",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/steps.py",
+  "old": "    from ..runs import run_read, runs_list\n    from ..steps import steps_list\n    from .done import final_stages\n",
+  "new": "    from ..runs import run_read, runs_list\n    from ..steps import steps_list\n    from .done import final_stages\n\n    return sorted(done)",
+  "tests": [
+   "tests/unit/test_co_final_product_285_round.py::test_the_one_run_closure_stores_the_finishing_order"
+  ],
+  "why": "with the finishing order back to the name sort, the closure stores evolve-clones before evolve-properties and a later revise of one stage clears what the amendment finished before it - ORCH-1492 ruled r3 (R1), the one-run order held by a test"
+ },
+ {
+  "id": "co-final-product-285-r3-2-route-check",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py",
+  "old": "    if str(cycle.get(\"route\", \"standard\")) != \"standard\":\n        return\n    if own_spec_status(ctx.root, cycle_id) == \"approved\" \\",
+  "new": "    if own_spec_status(ctx.root, cycle_id) == \"approved\" \\",
+  "tests": [
+   "tests/unit/test_co_final_product_285_round.py::test_the_fast_route_run_is_not_marked"
+  ],
+  "why": "with the route's check dropped from the mark, a fast route's run is marked where an active amendment request stands and the set unlocks for its planners - the round's co-final-product-285-r3-C1-2, ruled r3 (the route's check held by a test)"
+ },
+ {
+  "id": "co-final-product-285-r3-2-leave-first-condition",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py",
+  "old": "    cycle_id = str(record.get(\"cycle\", \"\") or \"\")\n    if own_spec_status(project, cycle_id) != \"approved\":\n        return True\n    if _amendment_holds(project, cycle_id):\n        return True",
+  "new": "    cycle_id = str(record.get(\"cycle\", \"\") or \"\")\n    if _amendment_holds(project, cycle_id):\n        return True",
+  "tests": [
+   "tests/unit/test_co_final_product_285_round.py::test_the_dropped_request_keeps_the_base_leave"
+  ],
+  "why": "with the leave's first condition removed, the second condition is asked of every marked run, and a run marked by the base's mark (no approved spec decision of its own) whose cycle holds a dropped amendment request loses the base's leave - the round's co-final-product-285-r3-C1-3, ruled r3 (R8)"
+ },
+ {
+  "id": "co-final-product-285-r4-revise-point-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py",
+  "old": "    stamp = revise_point(ctx.root, ctx.cycle,\n                         ctx.subject or ctx.frame.workflow,\n                         ctx.frame.workflow, ctx.frame.decision)\n    if stamp > point:\n        point = stamp",
+  "new": "    pass  # the revise point dropped from the predicate",
+  "tests": [
+   "tests/unit/test_co_final_product_285_round.py::test_the_revise_of_the_amended_set_owes_the_review"
+  ],
+  "why": "with the revise point dropped from the predicate, the review counts from the request's receipt alone, so a person's revise of the amended set is ignored and the next run is told the review is done - ruled r4 (W1)"
+ },
+ {
+  "id": "co-final-product-285-r4-later-point-made-earlier",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py",
+  "old": "    if stamp > point:\n        point = stamp",
+  "new": "    if stamp < point:\n        point = stamp",
+  "tests": [
+   "tests/unit/test_co_final_product_285_round.py::test_the_revise_of_the_amended_set_owes_the_review"
+  ],
+  "why": "with the later point made the earlier, a settled revise never moves the point past the receipt, so the revise of the amended set is ignored and the review reads done from the pre-revise run - ruled r4 (W1)"
+ },
+ {
+  "id": "co-final-product-285-r4-review-status-check-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py",
+  "old": "        if record.get(\"status\", \"\") != \"done\":\n            continue",
+  "new": "        # the status check dropped",
+  "tests": [
+   "tests/unit/test_co_final_product_285_round.py::test_the_blocked_review_record_is_owed_at_the_checkpoint"
+  ],
+  "why": "with the status check dropped from the review loop's walk, a blocked review record counts as the review entered, and the spec decision is opened over an amended set whose reviewer refused - ruled r4 (W2)"
+ },
+ {
+  "id": "co-final-product-285-r4-reopened-condition-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/steps.py",
+  "old": "        if finish and any(isinstance(stages.get(name), dict)\n                          and stages[name].get(\"state\", \"\") == \"reopened\"\n                          for name in ordered):\n            plan = finish  # the reopened entries re-stamp in finishing order",
+  "new": "        if finish:\n            plan = finish  # the reopened condition dropped",
+  "tests": [
+   "tests/unit/test_co_final_product_285_round.py::test_the_closure_without_a_reopened_entry_keeps_the_runs_own_order"
+  ],
+  "why": "with the reopened condition dropped, a closure with no reopened entry is stamped in the finishing order, not the run's own final done records first - ruled r4 (W2)"
+ }
+]

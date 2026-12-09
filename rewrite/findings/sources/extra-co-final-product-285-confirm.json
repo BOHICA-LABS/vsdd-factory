@@ -1,0 +1,42 @@
+[
+ {
+  "id": "co-final-product-285-C1-1",
+  "origin": "co-final-product-285, confirmation",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py (close_rule, _entered_stages)",
+  "problem": "Caused by the fix. The checkpoint's new guard (an active amendment request and no stage entered closes nothing, NOTHING_OWED) asks only the current run's own final records (_entered_stages: final_stages(ctx.root, ctx.run_id, ...)). The survey, however, counts as done the stages of any run of the cycle begun after the amendment's receipt. After a kill of an amendment run that entered every stage, every later run finds those stages done, enters nothing, and can never close. Measured in a scratch export of the mark through the real survey, checkpoint and decide. Run B plays every amendment stage and its lock is aged (the kill). Run C's checkpoint opens blocked.feature (stuck, 2 runs). The person settles retry ('keeps every stage that is done'). Run E's checkpoint answers ok false, status partial, 'the amendment owed nothing: no stage was entered in this run, so no spec decision is opened'. Run F's checkpoint opens blocked.feature again, and run G's survey is refused waiting on it. Spec stays approved and CR-002 active throughout, so retry loops without end. Only direct (the survey then owes every stage again) or descope leaves. The same kill with no amendment (a first feature run) closes after retry: the next run's checkpoint opens spec, needs_human.",
+  "proposed_resolution": "Judge 'entered' by the amendment's own point, not by this run alone. feature.py::_entered_stages answers true when a final done record of a stage in done.AMENDMENT_STAGES stands in the current run or in any run of the cycle's feature frame begun at or after done.amendment_point(root, cycle) (runs_list(workflow='feature') filtered by cycle and start, the walk done.stages makes). Test in test_co_final_product_285_round.py: the amendment run plays every stage; the lock is aged; the resumed run's checkpoint opens blocked.feature; settle retry; the next run's checkpoint opens spec (needs_human) and CR-002 stays active. The landed test_a_run_that_entered_no_stage_opens_no_spec_decision stays green. Break: _entered_stages back to the current run's final_stages alone (the new test goes red).",
+  "packages": ["S3"],
+  "on_slice_path": true
+ },
+ {
+  "id": "co-final-product-285-C1-2",
+  "origin": "co-final-product-285, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py (_mark_amendment, frame_config)",
+  "problem": "Caused by the fix. The specification lock is opened wider than (U1-3)'s 'locked again from the next approval of spec'. An amendment request stays active until the plan checkpoint marks it done (plan.checkpoint_closure, D10), and _mark_amendment and frame_config now mark any feature run as holding the amendment while it is active, even after the amended spec was approved. Measured in a scratch export of the mark. The amendment run's checkpoint opens spec, and spec is approved; amendments_active still answers ['CR-002'], and write_lock(contract) answers the set lock. Then `vsdd survey feature` answers frame.amendment true, the run record's amendment reads true, and write_lock(.factory/specs/product/contracts/1.01/BC-1.01.010.md) answers None while that run lives. The base answered amendment false and kept the set lock there.",
+  "proposed_resolution": "An active amendment request reopens the approval only while it is newer than the cycle's own spec settlement: in _mark_amendment and in frame_config's waiting, count only the active amendment requests whose received is not before plan.own_spec_settled(root, cycle). This is D10's comparison, the one plan.checkpoint_closure makes. Test: after the amendment run's checkpoint and the approval of spec, `vsdd survey feature` leaves the run record's amendment false and write_lock(contract) not None. Break: drop the comparison (red).",
+  "packages": ["S3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-285-C1-3",
+  "origin": "co-final-product-285, confirmation",
+  "severity": "minor",
+  "where": "rewrite/spec/topics/amendments.md (held by co-final-product-241); next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py::NOTHING_OWED",
+  "problem": "The fix made a page sentence stale, and the fixer named no sentence as owed. topics/amendments.md says the amendment run 'ends at decision `spec`'. The build now ends an amendment run that entered no stage with no decision: its checkpoint answers ok false, status partial, with 'the amendment owed nothing: no stage was entered in this run, so no spec decision is opened'. No page says so. spec_lint answers 0 problems because it does not measure this.",
+  "proposed_resolution": "For the next spec call, after '... and ends at decision `spec`.' in topics/amendments.md, add, word for word: 'An amendment run that entered no stage opens no `spec` decision and marks no request done: its checkpoint answers `partial` with the one sentence \"the amendment owed nothing: no stage was entered in this run, so no spec decision is opened\".' Fit the word 'entered' to co-final-product-285-C1-1's resolution once that resolution is built.",
+  "packages": ["S3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-285-C1-4",
+  "origin": "co-final-product-285, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/feature_route.py (the amendment_held branch); rewrite/spec/commands/feature-route.md",
+  "problem": "Not this unit's file, and not caused by its change; met while measuring (U1-5)'s 'after the approval the plan's survey in delta scope names what the analysis names', which the fixer left unmeasured. In a run that holds the amendment, `vsdd feature route --run <id> --delta-file <file>` validates the change analysis and stores nothing: the page's row 'The run holds the amendment: standard, amendment: true; cycle.json untouched', and its 'touches nothing'. Measured in a scratch export of the mark: the amendment run's call with contracts_added [BC-1.01.010] answers ok, passed, route standard and amendment true, and the cycle's feature closure's delta is the same before and after. So the amendment's change analysis never reaches what the plan's delta scope is handed. The story-writer gets the stored (first request's) analysis, and the spec packet's analysis line is the first request's. The plan gate's own coverage reads the changed files since the cycle opened (gate_plan.cover_contracts), so it still demands the amendment's new contract, but only through a gate failure.",
+  "proposed_resolution": "In gates/feature_route.py, a run that holds the amendment stores the analysis it was given where the plan's delta scope reads it, and leaves cycle.json untouched (CL-R1). The page must say whether it replaces or joins the first analysis. commands/feature-route.md's row 'The run holds the amendment' then says so. Test: the amendment run's feature route with a delta file naming contracts_added [BC-1.01.010] leaves the closure naming it. Break: the store skipped in the amendment branch (red).",
+  "packages": ["G5"],
+  "on_slice_path": true
+ }
+]

@@ -1,0 +1,14 @@
+[
+ {
+  "id": "ORCH-1637",
+  "outcome": "not-fixed",
+  "what_was_done": "Parts (i), (ii) and (iii) hold and are tested; part (iv) has no test. (iv) is the world where a second gap is settled amend while the first amendment's run lives. The ruling asks for a test that plays on through the plan's survey and checkpoint, the next amendment run, the approval and the plan's checkpoint, and the outcome file says the world was played. But no test of test_co_final_product_285_round.py settles a second gap: there is no W-02, no CR-003 and no `survey plan` in the file. I played it on an export of the mark (c_second_amend_on). The live run's checkpoint answers exit 1 with AMEND_REVIEW_OWED, and spec stays approved. After `vsdd survey plan` and its checkpoint, CR-002 and CR-003 read active. After the next amendment run's checkpoint (spec open), the approval and the plan's checkpoint, both read done. On `since` the same live run's checkpoint opened spec. The behaviour holds, but no test holds it. Separately, the review predicate this fix added asks for a step name the real feature script never writes; that new problem is filed as co-final-product-285-r3-C1-1.",
+  "where": "next/tests/unit/test_co_final_product_285_round.py"
+ },
+ {
+  "id": "ORCH-1492",
+  "outcome": "not-fixed",
+  "what_was_done": "Both parts behave as ruled, and every break row holds. (1) Played on the mark (k_o1_order, k_kill_order). The one-run closure stores delta, evolve, evolve-architecture, evolve-properties, evolve-clones, evolve-port, evolve-scenarios, evolve-ux, review, checks. After spec revise stage=review, the next survey's measured done holds evolve-ux and no review. In the kill variant, done holds delta, evolve and evolve-ux and no review. (2) On the mark, the 16 cells of p_request_done_live and p_request_dropped_live equal the base's, refused with artifacts/artifact_frozen. The live run whose request is active keeps its 8 cells. The taken-over run keeps the base's 8 cells. STILL OPEN: no test holds the finishing order itself. My break `return sorted(done)` in steps._amendment_finish_order writes the entries in name order, and test_co_final_product_285_round.py stays green (exit 0). `review` sorts after every delta and evolve name, so the two revise-at-review tests cannot tell name order from finishing order. A revise of an earlier stage would tell them apart. For example, with name order, `spec revise stage=evolve-clones` also clears evolve-properties, which the amendment finished before evolve-clones.",
+  "where": "next/tests/unit/test_co_final_product_285_round.py; next/plugins/vsdd-factory/py/vsdd/state/surveys/steps.py (_amendment_finish_order)"
+ }
+]

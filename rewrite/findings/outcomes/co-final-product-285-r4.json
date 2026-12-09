@@ -1,0 +1,20 @@
+[
+  {
+    "id": "co-final-product-285-r3-C2-1",
+    "outcome": "fixed",
+    "what_was_done": "Ruled r4 (W1), in next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py::_review_entered alone: a run counts only where it began at or after the later of done.amendment_point(root, cycle) and done.revise_point(root, cycle, ctx.subject or ctx.frame.workflow, ctx.frame.workflow, ctx.frame.decision), read through the readers done.stages itself uses (subject-or-workflow for the unit, the frame's decision); a resume after a kill, with no revise, keeps the receipt alone. The checkpoint's sentence AMEND_REVIEW_OWED is brought level (speaks of the later of the request's receipt and the newest settled revise or hold) and pinned word for word by test_the_owed_sentence_speaks_of_the_later_point; rewrite/spec/topics/amendments.md says the point in one sentence (3300 bytes, was 3072). Red first: worlds (i) and (ii) red on `since` (the answer kept `review` after the revise), green after the fix; the kill variant (iii) stays green as test_the_finished_review_loop_is_not_owed_again_on_resume. Two break rows: the revise point dropped from the predicate; the later point made the earlier. No line of row_stages.py, done.py or verdicts.py.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py::_review_entered and AMEND_REVIEW_OWED; tests/unit/test_co_final_product_285_round.py::test_the_revise_of_the_amended_set_owes_the_review, ::test_the_revise_naming_evolve_owes_the_stages_and_the_review, ::test_the_owed_sentence_speaks_of_the_later_point, ::test_the_page_says_the_review_counts_from_the_later_point; rewrite/spec/topics/amendments.md"
+  },
+  {
+    "id": "co-final-product-285-r3-C2-2",
+    "outcome": "fixed",
+    "what_was_done": "Ruled r4 (W2), tests alone, no product line: test_the_blocked_review_record_is_owed_at_the_checkpoint stores the amendment run's one review record review-architecture-l1-p1 (method review-specs) as `blocked` and asserts the checkpoint's error carries AMEND_REVIEW_OWED and spec@<cycle> reads approved; test_the_closure_without_a_reopened_entry_keeps_the_runs_own_order checkpoints a run whose closure holds no `reopened` entry among the stages it writes (every entry cleared by a `spec` revise stage=delta) and asserts the stored order is the run's own final done records first ([evolve-ux, delta, checks]). Two break rows: the status check removed from feature._review_loop_entered; the `reopened` condition dropped from steps.checkpoint_closure.",
+    "where": "next/tests/unit/test_co_final_product_285_round.py::test_the_blocked_review_record_is_owed_at_the_checkpoint and ::test_the_closure_without_a_reopened_entry_keeps_the_runs_own_order; next/tests/unit/co_final_product_285_breaks.json rows co-final-product-285-r4-review-status-check-dropped and co-final-product-285-r4-reopened-condition-dropped"
+  },
+  {
+    "id": "co-final-product-285-r3-C2-3",
+    "outcome": "fixed",
+    "what_was_done": "Ruled r4 (W3), the words: test_the_second_gap_waits_for_its_own_run's docstring and the comment before the second amendment run now say the run plays the stand-in review alone (this world's script stand-in writes no delta or evolve stage, which its survey's answer keeps owing) instead of claiming the survey is owed the review only. Every assertion stays as it stood.",
+    "where": "next/tests/unit/test_co_final_product_285_round.py::test_the_second_gap_waits_for_its_own_run (docstring and comment)"
+  }
+]

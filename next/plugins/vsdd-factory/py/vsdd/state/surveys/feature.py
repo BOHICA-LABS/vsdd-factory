@@ -380,6 +380,13 @@ def survey_request(ctx) -> None:
         if len(open_cycles) != 1:
             return  # cycle_open and gap_amended rows report it
         ctx.feature_cycle = str(open_cycles[0].get("id", ""))
+        # The frame's request names the active amendment request, never the
+        # cycle's first one (ORCH-1492's (U1-2)); the tasks of the reopened
+        # stages are handed it with the amendment's own sentence the script
+        # adds beside it.
+        named = _newest_amendment(ctx.root, ctx.feature_cycle)
+        if named:
+            ctx.request_id = named
         _mark_amendment(ctx)
         return
     chosen = _choose(ctx, text, open_cycles)
@@ -644,17 +651,92 @@ def _queued_config(ctx, ident: str) -> dict:
     }
 
 
+def _amendments_active(root, cycle_id: str) -> list:
+    """The cycle's active amendment requests, through the one typed query
+    (WR-survey-story-C1-4 part 2), empty when no cycle is named."""
+    from ..requests import amendments_active
+
+    return amendments_active(root, cycle_id) if cycle_id else []
+
+
+def _newest_amendment(root, cycle_id: str) -> str:
+    """The id of the cycle's newest active amendment request — the one
+    whose receipt the amendment's point is read from (ORCH-1492's (U1-2));
+    ``""`` when none stands. Equal stamps take the later number: the list
+    is number-ordered (WR-survey-story-C1-4)."""
+    newest, ident = "", ""
+    for record in _amendments_active(root, cycle_id):
+        received = str(record.get("received", "") or "")
+        if received >= newest:
+            newest, ident = received, str(record.get("id", ""))
+    return ident
+
+
+def _amendment_holds(root, cycle_id: str) -> bool:
+    """Whether an active amendment request of the cycle still reopens the
+    frame: D10's comparison, the one ``plan.checkpoint_closure`` marks the
+    request done by (co-final-product-285-C1-2). A request whose receipt is
+    before the cycle's own ``spec`` approval's settled stamp waits for the
+    plan checkpoint to mark it done, and holds no run — the approval is
+    what reopened the specification set, and the set is locked again from
+    it. With no approval standing every active request holds."""
+    from ..cycles import cycle_dir
+    from ..store import StoreRefused
+    from .plan import own_spec_settled
+
+    settled = ""
+    if cycle_id and (cycle_dir(root, cycle_id) / "decisions" / "spec.json").is_file():
+        try:
+            settled = own_spec_settled(root, cycle_id)
+        except StoreRefused:
+            settled = ""  # no readable approval of its own: every one holds
+    return any(str(record.get("received", "") or "") >= settled
+               for record in _amendments_active(root, cycle_id))
+
+
+def amendment_leave(project, record: dict) -> bool:
+    """The leave a live run whose record holds the amendment's mark holds on
+    the approved specification set (ORCH-1492, ruled r3 (R8)). Where the
+    run's cycle's own ``spec`` decision does not read approved — the base's
+    mark, a run taken over before any approval — the leave stands; where
+    the approval stands, it stands while an active amendment request of the
+    cycle holds (:func:`_amendment_holds`): a request set ``done`` or
+    ``dropped`` while its run lives ends the leave at once, and the set's
+    lock answers as on the base. A cycle whose approval stands but whose
+    request store holds no amendment request at all — no ``amend``
+    settlement ever wrote one — is no cycle of an active amendment: the run
+    carries the base's mark beside it and keeps the base's leave ((N7): no
+    cell of a cycle with no active amendment request moves)."""
+    from ..cycles import own_spec_status
+    from ..requests import requests_list
+
+    cycle_id = str(record.get("cycle", "") or "")
+    if own_spec_status(project, cycle_id) != "approved":
+        return True
+    if _amendment_holds(project, cycle_id):
+        return True
+    return not requests_list(project, cycle=cycle_id, kind="amendment")
+
+
 def _mark_amendment(ctx) -> None:
     """P3REQ-08: the survey marks the run as holding the amendment when the
     cycle's route is ``standard`` and the cycle has no approved ``spec``
-    decision of its own."""
+    decision of its own — and also where an active amendment request stands
+    in the cycle (ORCH-1492's (U1-3)): a settled ``spec-gap`` ``amend``
+    reopens that approval, and the run record's amendment is what the
+    specification lock reads while the run holds it. The reopened approval
+    is held only while the request is newer than the approval's settled
+    stamp (co-final-product-285-C1-2): after the amended specification's
+    approval the request waits for the plan checkpoint, and marks no
+    run."""
     from ..cycles import cycle_read, own_spec_status
 
     cycle_id = getattr(ctx, "feature_cycle", "") or ctx.cycle
     cycle = cycle_read(ctx.root, cycle_id) or {}
     if str(cycle.get("route", "standard")) != "standard":
         return
-    if own_spec_status(ctx.root, cycle_id) == "approved":
+    if own_spec_status(ctx.root, cycle_id) == "approved" \
+            and not _amendment_holds(ctx.root, cycle_id):
         return
     ctx.amendment_mark = True
 
@@ -666,12 +748,17 @@ def scope(ctx) -> str:
 
 
 def frame_config(ctx) -> dict:
-    """The feature frame's ``config.frame`` keys (3.1)."""
+    """The feature frame's ``config.frame`` keys (3.1). With an active
+    amendment request in the cycle the request key names the newest one —
+    the cycle's first request is not the amendment's (ORCH-1492's (U1-2)) —
+    and the amendment key reads true although the cycle's own ``spec``
+    decision reads approved: that approval is what the amendment reopens."""
     from ..cycles import cycle_read, own_spec_status
 
     cycle = cycle_read(ctx.root, ctx.cycle) or {}
     amend = bool(ctx.texts.get("amend"))
     route = str(cycle.get("route", "") or "")
+    waiting = _amendment_holds(ctx.root, str(cycle.get("id", "") or ""))
     return {
         "request": str(getattr(ctx, "request_id", "") or cycle.get("request", "")),
         "queued": False,
@@ -680,7 +767,10 @@ def frame_config(ctx) -> dict:
             amend
             or (
                 route == "standard"
-                and own_spec_status(ctx.root, ctx.cycle) != "approved"
+                and (
+                    own_spec_status(ctx.root, ctx.cycle) != "approved"
+                    or waiting
+                )
             )
         ),
         "intent": ctx.texts.get("intent", ""),
@@ -718,13 +808,42 @@ def cycle_baseline(root, cycle: dict) -> str:
     return stored if stored else baseline_of(root)
 
 
+#: The sentence the checkpoint of an amendment run that entered no stage
+#: answers with (ORCH-1492's (U1-4)): no ``spec`` decision opens over a
+#: specification no stage of the amendment entered, and no request is
+#: marked done by one.
+NOTHING_OWED = ("the amendment owed nothing: no stage was entered in this "
+                "run, so no spec decision is opened")
+
+#: The sentence the checkpoint of an amendment run that played every owed
+#: stage but the review answers with (ORCH-1637, ruled r3 (R2); the point
+#: brought level, ruled r4 (W1)): the review of an amendment is one that a
+#: run since the later of the request's receipt and the newest settled
+#: revise or hold entered.
+AMEND_REVIEW_OWED = ("the amendment's review is owed: no run begun at or "
+                     "after the later of the request's receipt and the "
+                     "newest settled revise or hold entered it")
+
+
 def close_rule(ctx) -> bool:
     """D8: a standard or ``--amend`` feature closes like ``spec``; a fast
-    route when every story closure of the cycle is merged, one at least."""
+    route when every story closure of the cycle is merged, one at least.
+    An amendment run — an active amendment request stands in the cycle —
+    that entered no stage closes nothing: the answer carries
+    :data:`NOTHING_OWED` (ORCH-1492's (U1-4)). The review such a run closes
+    by is one a run since the request's receipt entered (ORCH-1637, ruled
+    r3 (R2)): where none stands, the answer carries
+    :data:`AMEND_REVIEW_OWED` and nothing closes."""
     cycle = _cycle(ctx)
     route = str(cycle.get("route", "standard") or "standard")
     if route in ("trivial", "bugfix", "hotfix"):
         return _fast_close(ctx)
+    if _amendments_active(ctx.root, ctx.cycle) and not _entered_stages(ctx):
+        ctx.errors.append(NOTHING_OWED)
+        return False
+    if _amendments_active(ctx.root, ctx.cycle) and not _review_entered(ctx):
+        ctx.errors.append(AMEND_REVIEW_OWED)
+        return False
     done = set(ctx.measured.get("done", []))
     if "review" not in done:
         return False
@@ -732,6 +851,100 @@ def close_rule(ctx) -> bool:
         if stage not in done:
             return False
     return True
+
+
+def _entered_stages(ctx) -> bool:
+    """Whether the amendment's stages were entered: a final done record of
+    a stage in :data:`done.AMENDMENT_STAGES` stands in this run, or in any
+    run of the cycle's feature frame begun at or after the amendment's
+    receipt — ``runs_list`` filtered by cycle and start, the walk
+    ``done.stages`` makes (co-final-product-285-C1-1). A kill of an
+    amendment run that entered the stages leaves every later run nothing to
+    enter, and the owed stages count as entered all the same."""
+    from ..runs import runs_list
+    from ..steps import steps_list
+    from .done import AMENDMENT_STAGES, amendment_point, final_stages
+
+    if AMENDMENT_STAGES.intersection(final_stages(ctx.root, ctx.run_id, steps_list)):
+        return True
+    point = amendment_point(ctx.root, ctx.cycle)
+    if not point:
+        return False
+    for record in runs_list(ctx.root, workflow=ctx.frame.workflow,
+                            subject=ctx.subject):
+        if str(record.get("cycle", "")) != ctx.cycle:
+            continue
+        if str(record.get("start", "")) < point:
+            continue
+        entered = final_stages(ctx.root, str(record.get("id", "")), steps_list)
+        if AMENDMENT_STAGES.intersection(entered):
+            return True
+    return False
+
+
+def _review_entered(ctx) -> bool:
+    """Whether the review of the amendment was entered: a final done record
+    of the review loop stands in a run of the cycle's feature frame begun
+    at or after the later of the newest active request's receipt and the
+    newest settled revise or hold of the cycle's own ``spec`` decision
+    (ORCH-1637, ruled r3 (R2); r4 (W1)) — the walk :func:`_entered_stages`
+    makes, asked for the one stage, this run walked with the rest, its own
+    start under the same filter. The record is the review loop's own
+    (:func:`_review_loop_entered`): the script's review loop records
+    ``review-<part>-l<loop>-p<pass>`` and never the bare stage, which only
+    the verdict overlay counts."""
+    from ..runs import run_read, runs_list
+    from ..steps import steps_list
+    from .done import amendment_point, revise_point
+
+    point = amendment_point(ctx.root, ctx.cycle)
+    if not point:
+        return False
+    # Ruled r4 (W1): the review counts from the later of the request's
+    # receipt and the newest settled revise or hold, read through the
+    # readers done.stages itself uses — a person's ``spec`` revise of the
+    # amended set re-owes the review in the one predicate the close rule,
+    # the answer row and the checkpoint row ask.
+    stamp = revise_point(ctx.root, ctx.cycle,
+                         ctx.subject or ctx.frame.workflow,
+                         ctx.frame.workflow, ctx.frame.decision)
+    if stamp > point:
+        point = stamp
+    records: dict[str, dict] = {}
+    for record in runs_list(ctx.root, workflow=ctx.frame.workflow,
+                            subject=ctx.subject):
+        if str(record.get("cycle", "")) != ctx.cycle:
+            continue
+        records[str(record.get("id", ""))] = record
+    mine = run_read(ctx.root, ctx.run_id)
+    if mine is not None:
+        records[str(mine.get("id", ""))] = mine
+    for run_id, record in records.items():
+        if str(record.get("start", "")) < point:
+            continue
+        if _review_loop_entered(ctx.root, run_id, steps_list):
+            return True
+    return False
+
+
+def _review_loop_entered(root, run_id: str, steps_list) -> bool:
+    """Whether the run holds a final done record of the review loop: a
+    record whose step method is among the review methods the verdict counts
+    for the feature's perimeter — read from the verdicts' perimeter row,
+    never retyped — or whose stage is the stand-in name ``review``
+    (co-final-product-285-r3-C1-1; ORCH-1637, ruled r3 (R2))."""
+    from ..steps import cut_retry, final_records
+    from ..verdicts import PERIMETERS, WORKFLOW_PERIMETER
+
+    methods = frozenset(PERIMETERS[WORKFLOW_PERIMETER["feature"]].methods)
+    for name, record in final_records(root, run_id):
+        if record.get("status", "") != "done":
+            continue
+        if cut_retry(name) == "review":
+            return True
+        if str((record.get("step") or {}).get("method", "") or "") in methods:
+            return True
+    return False
 
 
 def _cycle(ctx) -> dict:

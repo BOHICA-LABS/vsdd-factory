@@ -1,0 +1,42 @@
+[
+ {
+  "id": "co-final-product-285-r3-C2-1",
+  "origin": "co-final-product-285-r3, confirmation",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py",
+  "problem": "Caused by the fix of co-final-product-285-r3-C1-1 part (2). settle._amend_review, the survey's answer row, now keeps the overlay's `review` wherever feature._review_entered holds, and _review_entered counts every run begun at or after the newest active request's receipt. It ignores the newest settled revise or hold. On 13099c94 (and on `since`) the row judged on done.stages, which counts from the later of the receipt and done.revise_point. So after a person's `spec revise stage=review` of the amended set, the answer moved from owed to done, against the ruling's head ('every answer it moves against since moves to owed, to not closed or to refused'). Played on the mark (verdict stood in as converged, as the round's file does; the records are the script's real names). World: _world, wait 1.1 s, amend run B plays delta, the seven evolve stages and review-architecture-l1-p1/-p2 (method review-specs), checkpoint (spec open), wait 1.1 s, settle_decision spec@cyc revise stage=review. The next `vsdd survey feature` answers done [checks, delta, evolve, evolve-architecture, evolve-clones, evolve-port, evolve-properties, evolve-scenarios, evolve-ux, review, review-architecture-l1-p1, review-architecture-l1-p2], so the review is not owed. That run plays nothing, and its `vsdd checkpoint feature` answers exit 0, needs_human, decisions [spec]: spec is opened again and no review was replayed. The same world with 13099c94's answer row (stages()-based) answers done without `review`, so the review is owed. The round's file holds no test of the survey's answer after a revise in an amendment cycle: test_the_revise_after_the_amendment_keeps_its_stages reads done.stages, not the answer.",
+  "proposed_resolution": "Ask the predicate from the later of the two points done.stages counts from: in feature._review_entered (or in one helper that close_rule, _amend_review_checkpoint and _amend_review share), a run counts only when it began at or after max(done.amendment_point(root, cycle), done.revise_point(root, cycle, subject or workflow, workflow, frame.decision)). A resume after a kill, with no revise, keeps the receipt alone (test (c) stays green). Where a revise names the review, the checkpoint answers AMEND_REVIEW_OWED until a run begun after the revise enters the loop. Its sentence may then say 'at or after the request's receipt or the newest revise'. Pin any change of it in its test. Test in test_co_final_product_285_round.py: the world above. The next survey's answer done holds no `review`, and that run's checkpoint without a review loop opens no spec decision. Break: the revise point dropped from the predicate (red).",
+  "packages": ["S3"],
+  "on_slice_path": true
+ },
+ {
+  "id": "co-final-product-285-r3-C2-2",
+  "origin": "co-final-product-285-r3, confirmation",
+  "severity": "major",
+  "where": "next/tests/unit/test_co_final_product_285_round.py",
+  "problem": "A new condition of the fix of co-final-product-285-r3-C1-1 is held by no test. feature._review_loop_entered skips a record whose status is not `done` (`if record.get(\"status\", \"\") != \"done\": continue`). With that line removed in a scratch export of the mark, the round's whole file stays green (29 passed in 57.68s). The condition is right and it matters. Played on the mark (verdict stood in as converged): the amendment run plays delta and the seven evolve stages, and its one review record is review-architecture-l1-p1, method review-specs, status blocked. Its checkpoint answers exit 1, partial, AMEND_REVIEW_OWED, and spec stays approved. The same world with the condition removed answers exit 0, needs_human, and spec is opened, over an amended set whose reviewer refused.",
+  "proposed_resolution": "Tests only. In test_co_final_product_285_round.py, after _world: wait 1.1 s, the --amend survey, the run plays delta and the evolve stages, and one review-loop record review-architecture-l1-p1 (method review-specs, loop 1, pass 1) is stored with status `blocked`. The checkpoint answers AMEND_REVIEW_OWED and spec@cyc reads approved. Add a break row to co_final_product_285_breaks.json that removes the status check from _review_loop_entered and names that test.",
+  "packages": ["S3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-285-r3-C2-3",
+  "origin": "co-final-product-285-r3, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/test_co_final_product_285_round.py",
+  "problem": "In test_the_second_gap_waits_for_its_own_run, the docstring and the comment say the next amendment run 'plays what its survey owes - the review'. Its survey owes more than that. Played on the mark, the same steps up to that survey give done [checks] and request CR-003: delta, the evolve stages and the review are all owed, because run B began before CR-003's receipt and lends nothing. The test plays only the stand-in `review`, so the world it asserts ends with CR-003 marked done by the plan's checkpoint, though no run begun at or after CR-003's receipt played the change analysis. The assertions hold, and no product line is wrong.",
+  "proposed_resolution": "In the test, play what the answer owes: the stages of REOPENED that the answer's done does not hold, read from the --amend survey's JSON, in REOPENED's order. Or correct the docstring and the comment to say that the run plays the stand-in review alone. Keep the assertions.",
+  "packages": ["S3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-285-r3-C2-4",
+  "origin": "co-final-product-285-r3, confirmation",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_stages.py",
+  "problem": "Not this unit's lines (row_stages.py is ruled 'no line' for co-final-product-285), and not caused by it: met while measuring co-final-product-285-r3-C2-1. In a feature cycle with no amendment request, the person's `spec revise stage=review` is undone by the verdict overlay. row_stages._stages_row adds `review` whenever the verdict of the loop's records closes, and it does not read the revise point. done.stages has dropped the review entry by then (D3: 'the run's measurement then redoes the cleared stages'). Measured on the mark with the verdict stood in as converged: a first feature run records its evolve stages and the review loop review-architecture-l1-p1/-p2 (method review-specs), and its checkpoint opens spec. After 1.1 s, spec@cyc is settled revise stage=review. The next `vsdd survey feature` answers done with `review` in it, so the script's todo('review') is false and no review is replayed. Under the real verdict, the same two records converge (tests/unit/test_survey_build_frames.py::test_the_feature_close_consumes_the_real_verdict), so the same answer is expected there. That was not measured: in the confirmer's play of the round's _project with those two records, the real verdict answered 'the review verdict is failed (no_result)' at the first checkpoint.",
+  "proposed_resolution": "The package that owns row_stages.py (S3) measures this with the real verdict first. If it holds: in row_stages._stages_row, for the spec and feature frames, add `review` only when a review-loop record of a run begun at or after done.revise_point(...) stands, or when no settled revise or hold names the review. Test: the world above. The survey's answer after the revise holds no `review`. Break: the revise check dropped (red).",
+  "packages": ["S3"],
+  "on_slice_path": true
+ }
+]

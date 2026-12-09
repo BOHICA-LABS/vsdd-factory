@@ -5,8 +5,11 @@ A stage is the ``step.name`` of a final done record, ``-retry<n>`` cut.
 Done records of the run count; so do the closure's stored entries, an
 earlier run of the same workflow and unit that ended without a checkpoint,
 and — never — records of runs started before the newest settled ``revise``
-or ``hold`` of the unit, or another unit's records. A gated stage is done
-only when its registered gate, measured now, passes.
+or ``hold`` of the unit, or another unit's records. For the feature frame
+with an active amendment request in the cycle the same point lifts to the
+newest active amendment request's receipt (ORCH-1492): the survey counts as
+done only the stage entries made after it. A gated stage is done only when
+its registered gate, measured now, passes.
 """
 
 from __future__ import annotations
@@ -14,6 +17,30 @@ from __future__ import annotations
 from ..store import root_of
 
 __all__: list[str] = []  # the facade lists only state-api names
+
+#: The stages the two pages name for an amendment
+#: (rewrite/spec/workflows/feature.md "delta and route", "evolve (standard
+#: route)", "checks, review (standard route)"; rewrite/spec/topics/
+#: amendments.md "the story-writer re-traces the stories the change analysis
+#: names"): the change analysis in its amendment form, the stages that write
+#: the specification set, their reviews and checks. A stage the pages do not
+#: name is not reopened by an amendment: the survey's own stage opens
+#: nothing for one (the page: "its survey opens nothing"), the close is no
+#: agent stage of the run (the frame's close rule runs it), and the
+#: fast-route stages never meet one — a run the survey marks as holding the
+#: amendment is always on the standard route (CL-R1).
+AMENDMENT_STAGES = frozenset({
+    "delta",
+    "evolve",
+    "evolve-architecture",
+    "evolve-properties",
+    "evolve-clones",
+    "evolve-port",
+    "evolve-scenarios",
+    "evolve-ux",
+    "checks",
+    "review",
+})
 
 
 def stages(root, frame, cycle: str, subject: str, *, run: str, wait: int = 0,
@@ -35,15 +62,30 @@ def stages(root, frame, cycle: str, subject: str, *, run: str, wait: int = 0,
 
     done: set[str] = set()
     closure = closure_read(root, cycle, frame.workflow, subject) or {}
+    # ORCH-1492: for the feature frame with an active amendment request in
+    # the cycle, one point from which done is counted, read beside the
+    # revise's by the same mechanism — the newest active amendment request's
+    # receipt. Stage entries and run records made before it lend nothing,
+    # so the amendment run owes again what the amendment changes.
+    reopened = ""
+    if frame.workflow == "feature" and cycle:
+        reopened = amendment_point(root, cycle)
     for stage, entry in (closure.get("stages") or {}).items():
-        if isinstance(entry, dict) and entry.get("state") == "done" and _holds(entry, root):
-            done.add(str(stage))
+        if not (isinstance(entry, dict) and entry.get("state") == "done"
+                and _holds(entry, root)):
+            continue
+        if reopened:
+            at = str(entry.get("at", "") or "")
+            if str(stage) in AMENDMENT_STAGES and at and not at > reopened:
+                continue
+        done.add(str(stage))
 
     from ..runs import run_read, runs_list
     from ..steps import steps_list
 
     stamp = revise_point(root, cycle, subject or frame.workflow, frame.workflow,
                          frame.decision)
+    point = stamp if stamp > reopened else reopened
     candidates: dict[str, dict] = {}
     for record in runs_list(root, workflow=frame.workflow, subject=subject):
         if str(record.get("cycle", "")) != cycle:
@@ -55,6 +97,8 @@ def stages(root, frame, cycle: str, subject: str, *, run: str, wait: int = 0,
     for record in candidates.values():
         if stamp and str(record.get("start", "")) < stamp:
             continue
+        if point > stamp and str(record.get("start", "")) < point:
+            continue  # a run begun before the amendment's receipt lends nothing
         # A run this unit's checkpoint closed (WR-wf-maintain-C2-1) lends the
         # next survey nothing while the closure stands closed: by id in the
         # closure's closed_runs, bounded by closed_since
@@ -250,6 +294,26 @@ def revise_point(root, cycle: str, unit: str, workflow: str, decision: str = "")
         settled = str(record.get("settled", "") or "")
         if settled > newest:
             newest = settled
+    return newest
+
+
+def amendment_point(root, cycle: str) -> str:
+    """The received stamp of the newest active amendment request of the
+    cycle, ``""`` when none stands — the point from which done is counted
+    for the feature frame's amendment run, read beside
+    :func:`revise_point` by the same mechanism (ORCH-1492): a settled
+    ``spec-gap`` ``amend`` reopens the stages the two pages name, and the
+    survey counts as done only the entries made after its request's
+    receipt. Reads the one typed query, cycle-scoped
+    (:func:`requests.amendments_active`); the request store's own errors
+    rise, as the stores' do."""
+    from ..requests import amendments_active
+
+    newest = ""
+    for record in amendments_active(root, cycle):
+        received = str(record.get("received", "") or "")
+        if received > newest:
+            newest = received
     return newest
 
 

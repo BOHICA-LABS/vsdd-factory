@@ -28,13 +28,68 @@ REOPEN_PACKET_HEAD = (
 
 def _settle(ctx) -> None:
     """The mark (CL-R2, P3REQ-08), the revise clearance (D3), the
-    toolchain, the idea selection (RI-2), and the stale specification
-    opened again (D9)."""
+    amendment clearance (ORCH-1492), the toolchain, the idea selection
+    (RI-2), and the stale specification opened again (D9)."""
     _mark_amendment(ctx)
     _clear_revised(ctx)
+    _clear_amendment(ctx)
     _apply_toolchain(ctx)
     _apply_selection(ctx)
     reopen_stale_spec(ctx)
+
+
+def _amend_review(ctx) -> None:
+    """ORCH-1492: the review stage of an amendment run is owed again — the
+    two pages name the reviews and checks among the stages an amendment
+    runs again — but the review verdict's overlay
+    (:func:`row_stages._stages_row`) reads ``review`` done from the
+    pre-amendment records. This row is an answer row: the survey's answer
+    step copied the done measurement, and this row unmakes the overlay's
+    stage from the copy, so the script the answer is handed plays the
+    review loop over the amended set. The one predicate — the amendment's
+    review was entered (:func:`feature._review_entered`, the review loop's
+    records of a run begun at or after the receipt, whose step method is
+    one the verdict counts) — decides: where such a run entered the review
+    loop — a resume after a kill plays no review twice — the measured
+    review stands and nothing is taken out. The checkpoint's own
+    measurement keeps the overlay untouched: there the verdict is the
+    close's judge (ORCH-754), and the close is what stores the amendment's
+    verdict after the review this run played."""
+    if ctx.frame.workflow != "feature":
+        return
+    from .done import amendment_point
+
+    if not amendment_point(ctx.root, ctx.cycle):
+        return
+    from .feature import _review_entered
+
+    if _review_entered(ctx):
+        return
+    done = ctx.output.get("done")
+    if isinstance(done, list):
+        done[:] = [name for name in done if name != "review"]
+
+
+def _amend_review_checkpoint(ctx) -> None:
+    """ORCH-1637, ruled r3 (R2): at the checkpoint the review of an
+    amendment counts only where a run begun at or after the newest active
+    request's receipt entered it. The row runs behind the verdict's overlay
+    (:func:`row_stages._stages_row`, which adds the review the
+    pre-amendment verdict lends) and before the close: it takes ``review``
+    out of the checkpoint's measurement, so the close rule answers by its
+    own line and ``checkpoint_closure`` stamps no ``review`` entry.
+    ``checks`` is stamped as its gate measures it."""
+    if ctx.frame.workflow != "feature":
+        return
+    from .feature import _amendments_active, _review_entered
+
+    if not _amendments_active(ctx.root, ctx.cycle):
+        return
+    if _review_entered(ctx):
+        return
+    measured = ctx.measured.get("done")
+    if isinstance(measured, list):
+        measured[:] = [name for name in measured if name != "review"]
 
 
 def _clear_revised(ctx) -> None:
@@ -106,6 +161,62 @@ def _revise_stages(records, settled: str) -> set:
         if stage:
             names.add(stage)
     return names
+
+
+#: The state of a closure entry the amendment has reopened: no longer
+#: ``done`` for every reader that counts done (the survey, the assess
+#: step's progress, the checkpoint's keep-stored-at rule), with the ``at``
+#: kept — the runless streak's history stands, so the runs that earned the
+#: entries are not recounted as runless.
+REOPENED = "reopened"
+
+
+def _clear_amendment(ctx) -> None:
+    """ORCH-1492's closure side, by the revise's own mechanism
+    (:func:`_clear_revised`): for the feature frame, where
+    :func:`done.amendment_point` answers a point, the closure entries of
+    :data:`done.AMENDMENT_STAGES` whose ``at`` is not after the point leave
+    the done set — rewritten from ``done`` to :data:`REOPENED`, their
+    ``at`` kept — and a closed closure is reopened (state ``open``;
+    ``closed`` and ``decision`` popped), as the revise's clearance clears
+    and reopens. The checkpoint then stamps the re-entered stages anew (the
+    keep-stored-at rule reads ``done`` entries alone), the assess step's
+    progress reads a re-entered stage as new, and a later revise keeps the
+    amendment's entries. A closure whose every done entry is younger than
+    the point — the amendment's own work, stamped by its checkpoint — is
+    left as it stands: closed stays closed."""
+    if ctx.frame.workflow != "feature":
+        return
+    from ..cycles import closure_read, closure_update
+    from .done import AMENDMENT_STAGES, amendment_point
+
+    point = amendment_point(ctx.root, ctx.cycle)
+    if not point:
+        return
+    closure = closure_read(ctx.root, ctx.cycle, ctx.frame.workflow, ctx.subject) or {}
+    clear: list = []
+    for name, entry in (closure.get("stages") or {}).items():
+        if not isinstance(entry, dict) or entry.get("state", "") != "done":
+            continue
+        at = str(entry.get("at", "") or "")
+        if name in AMENDMENT_STAGES and at and not at > point:
+            clear.append(name)
+    if not clear:
+        return
+    was_closed = str(closure.get("state", "")) == "closed"
+
+    def mutate(record: dict) -> None:
+        held = record.get("stages") or {}
+        for name in clear:
+            entry = held.get(name)
+            if isinstance(entry, dict):
+                entry["state"] = REOPENED
+        if was_closed:
+            record["state"] = "open"
+            record.pop("closed", None)
+            record.pop("decision", None)
+
+    closure_update(ctx.root, ctx.cycle, ctx.frame.workflow, ctx.subject, mutate)
 
 
 def _mark_amendment(ctx) -> None:
@@ -404,5 +515,8 @@ def held_by(root, cycle: str, story: str) -> dict | None:
 
 ROWS = [
     Row("survey", "settle", "settle_shared", _settle),
+    Row("survey", "answer", "amend_review", _amend_review),
     Row("checkpoint", "assess", "reopen_stale_spec", _checkpoint_reopen),
+    Row("checkpoint", "assess", "amend_review_checkpoint",
+        _amend_review_checkpoint),
 ]

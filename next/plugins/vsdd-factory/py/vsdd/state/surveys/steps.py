@@ -558,18 +558,54 @@ def checkpoint_decide(ctx) -> None:
             )
 
 
+def _amendment_finish_order(ctx, point: str, done: set) -> list:
+    """The stage names in the order the stages finished across the cycle's
+    feature runs begun at or after the amendment's receipt — the runs by
+    start, each run's final done records in their stored order, the gated
+    stages behind them (ORCH-1492, ruled r3 (R1)). Asked by
+    :func:`checkpoint_closure` only where the closure holds a ``reopened``
+    entry to replace: a closure whose cycle held no amendment is written as
+    the base writes it."""
+    from ..runs import run_read, runs_list
+    from ..steps import steps_list
+    from .done import final_stages
+
+    records: dict[str, dict] = {}
+    for record in runs_list(ctx.root, workflow=ctx.frame.workflow,
+                            subject=ctx.subject):
+        if str(record.get("cycle", "")) != ctx.cycle:
+            continue
+        records[str(record.get("id", ""))] = record
+    mine = run_read(ctx.root, ctx.run_id)
+    if mine is not None:
+        records[str(mine.get("id", ""))] = mine
+    names: list[str] = []
+    for run_id, record in sorted(
+        records.items(),
+        key=lambda item: (str(item[1].get("start", "")), item[0]),
+    ):
+        if str(record.get("start", "")) < point:
+            continue
+        for name in final_stages(ctx.root, run_id, steps_list):
+            if name in done and name not in names:
+                names.append(name)
+    return names + sorted(done - set(names))
+
+
 def checkpoint_closure(ctx) -> None:
     """One ``closure_update``: the stage entries, each new or changed one
     stamped with its ``at`` (D3 reads them), the new ones written in the
-    order of the run's final done records (WR-survey-plan-C1-6); a close
-    adds ``state: closed``, ``closed`` and the decision pointer (3.2).
-    Only a stage the measurement says is done is written (D2,
-    WR-survey-plan-C2-1): a gated stage whose gate measured failed, or is
-    not registered, is stored no entry."""
+    order of the run's final done records (WR-survey-plan-C1-6); where the
+    entry an amendment reopened stands, the entries take the order the
+    stages finished across the runs since the receipt (ORCH-1492, ruled r3
+    (R1)); a close adds ``state: closed``, ``closed`` and the decision
+    pointer (3.2). Only a stage the measurement says is done is written
+    (D2, WR-survey-plan-C2-1): a gated stage whose gate measured failed, or
+    is not registered, is stored no entry."""
     from ..cycles import closure_update
     from ..store import now as now_stamp
     from ..steps import steps_list
-    from .done import final_stages
+    from .done import amendment_point, final_stages
 
     closed = getattr(ctx, "closed", False)
     stamp = now_stamp()
@@ -577,13 +613,22 @@ def checkpoint_closure(ctx) -> None:
     done = set(ctx.measured.get("done", []))
     raw = final_stages(ctx.root, ctx.run_id, steps_list)
     ordered = [name for name in raw if name in done] + sorted(done - set(raw))
+    point = amendment_point(ctx.root, ctx.cycle)
+    finish = _amendment_finish_order(ctx, point, done) if point else []
 
     def mutate(record: dict) -> None:
         stages = record.setdefault("stages", {})
-        for name in ordered:
+        plan = ordered
+        if finish and any(isinstance(stages.get(name), dict)
+                          and stages[name].get("state", "") == "reopened"
+                          for name in ordered):
+            plan = finish  # the reopened entries re-stamp in finishing order
+        for name in plan:
             held = stages.get(name)
             if isinstance(held, dict) and held.get("state", "") == "done":
                 continue  # not new, same verdict: the stored entry keeps its at
+            if isinstance(held, dict) and held.get("state", "") == "reopened":
+                stages.pop(name)  # it takes the place it finished in
             stages[name] = {
                 "state": "done", "sha": "", "artifacts": [], "at": stamp,
             }
