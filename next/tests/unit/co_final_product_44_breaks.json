@@ -611,8 +611,8 @@
  {
   "id": "cfp101-r4-page-digits-unicode-back",
   "file": "next/plugins/vsdd-factory/py/vsdd/gates/baseline.py",
-  "old": "                rf\"baseline-page\\.{re.escape(name)}-{re.escape(part)}-([0-9]{{3}})\\.json\",",
-  "new": "                rf\"baseline-page\\.{re.escape(name)}-{re.escape(part)}-(\\d{{3}})\\.json\",",
+  "old": "                rf\"baseline-page\\.{re.escape(name)}-{re.escape(part)}-([0-9]{{3}}|[1-9][0-9]{{3,}})\\.json\",",
+  "new": "                rf\"baseline-page\\.{re.escape(name)}-{re.escape(part)}-(\\d{{3}}|[1-9][0-9]{{3,}})\\.json\",",
   "tests": [
    "tests/unit/test_co_final_product_44_round.py::test_a_page_name_of_non_ascii_digits_is_no_page_of_the_record"
   ],
@@ -621,8 +621,8 @@
  {
   "id": "cfp101-r4-repair-reader-other-digits-back",
   "file": "next/plugins/vsdd-factory/py/vsdd/gates/baseline.py",
-  "old": "                rf\"baseline-page\\.{re.escape(name)}-{re.escape(part)}-([0-9]{{3}})\\.json\",",
-  "new": "                rf\"baseline-page\\.{re.escape(name)}-{re.escape(part)}-([0-9０-９]{{3}})\\.json\",",
+  "old": "                rf\"baseline-page\\.{re.escape(name)}-{re.escape(part)}-([0-9]{{3}}|[1-9][0-9]{{3,}})\\.json\",",
+  "new": "                rf\"baseline-page\\.{re.escape(name)}-{re.escape(part)}-([0-9０-９]{{3}}|[1-9][0-9]{{3,}})\\.json\",",
   "tests": [
    "tests/unit/test_co_final_product_44_round.py::test_a_stray_page_of_other_digits_leaves_the_record_readable",
    "tests/unit/test_co_final_product_44_round.py::test_a_stray_page_never_stands_in_for_a_real_page"

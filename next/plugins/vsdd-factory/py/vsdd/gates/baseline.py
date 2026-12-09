@@ -591,9 +591,12 @@ def _pages_of(root, name: str, part: str, repo: str = "") -> list[dict]:
             # so the reader and the record's filter
             # (state/preconditions._of_the_writer) take the same names — a
             # page a person named with non-ASCII digits is no page of the
-            # record (co-final-product-101-r4-C1-5)
+            # record (co-final-product-101-r4-C1-5). Three digits, the
+            # writer's padding; from page 1,000 on four and more that do
+            # not begin with 0, as the writer's own {number:03d} writes
+            # them (ORCH-1419): any other name is no page.
             match = re.fullmatch(
-                rf"baseline-page\.{re.escape(name)}-{re.escape(part)}-([0-9]{{3}})\.json",
+                rf"baseline-page\.{re.escape(name)}-{re.escape(part)}-([0-9]{{3}}|[1-9][0-9]{{3,}})\.json",
                 path.name,
             )
             if not match:
@@ -1623,12 +1626,25 @@ def read_sarif(path, tree) -> list[Finding]:
     return findings
 
 
+def _encodable(text: str, path, sentence: str) -> None:
+    """A name the report carries must survive the identity's own UTF-8
+    digest (``ident``): a lone surrogate parses from valid JSON and yet
+    crashes every encoding of it — refused here, so the reader stays a
+    closed surface whose answers are ReportError, never a crash
+    (co-final-product-314-C2-3)."""
+    try:
+        text.encode("utf-8")
+    except UnicodeEncodeError as exc:
+        raise ReportError(f"{path}: {sentence}") from exc
+
+
 def _sarif_tool(run: dict, path) -> str:
     tool = run.get("tool") or {}
     driver = tool.get("driver") or {} if isinstance(tool, dict) else {}
     name = driver.get("name") if isinstance(driver, dict) else None
     if not isinstance(name, str) or not name:
         raise ReportError(f"{path}: a run names no tool")
+    _encodable(name, path, "a run's driver name is not UTF-8")
     return name
 
 
@@ -1638,8 +1654,12 @@ def _sarif_finding(path, tool: str, result, tree) -> Finding:
     rule = result.get("ruleId")
     if not isinstance(rule, str) or not rule:
         raise ReportError(f"{path}: a result names no ruleId")
+    _encodable(rule, path, "a result's ruleId is not UTF-8")
     line, where = _sarif_location(path, result, tree)
     identity = f"{tool}|{rule}|{where}|{_line_hash(path, tree, where, line)}"
+    # the composed identity asked once, at the boundary: every field of it
+    # must survive the digest's UTF-8 encoding, wherever a later field enters
+    _encodable(identity, path, "a result's identity is not UTF-8")
     return Finding(tool=tool, rule=rule, path=where, line=line, identity=identity)
 
 
@@ -1670,6 +1690,20 @@ def _sarif_location(path, result: dict, tree) -> tuple[int, str]:
 
 
 def _uri_path(uri: str, tree, path) -> str:
+    """The uri as a path in the tree: a ``file:`` URI resolved under it, a
+    relative one kept inside it, both percent-decoded. The boundary rule for
+    the identity's third name sits here: a uri whose text or whose ``%hh``
+    pairs do not decode as UTF-8 is :class:`ReportError` — the
+    :class:`UnicodeError` the percent-decoder raises otherwise would crash
+    every digest of the identity later (co-final-product-314-C2-3 through
+    the uri, held open by the round's check co-final-product-402-C1-1)."""
+    try:
+        return _uri_path_decoded(uri, tree, path)
+    except UnicodeError as exc:
+        raise ReportError(f"{path}: a location's uri is not UTF-8") from exc
+
+
+def _uri_path_decoded(uri: str, tree, path) -> str:
     if _SARIF_URI_RE.match(uri):
         rest = uri[len("file://"):]
         candidate = Path(_percent_decode(rest))

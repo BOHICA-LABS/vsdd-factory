@@ -14,7 +14,10 @@ object (fields in [[schema:baseline]]). Tracked. A cycle's `cycle.json` names it
 the hotfix opening writes — names the standing `release` record ([`cycle.json`'s `baseline`](#read)). Its
 lists are too long for one closure record, which is
 capped at 16,000 bytes, so each list is cut into page records — closures of workflow `baseline-page`,
-subject `<name>-<part>-<NNN>` — at a member `subject <name>.<repo>-<part>-<NNN>`, for the member's
+subject `<name>-<part>-<NNN>`, the page's number padded to three digits, from page 1,000 on written
+with four and more digits and no leading zero, the reader taking exactly those names the writer writes
+(ASCII digits alone, matched whole; a name in any other spelling is no page of the record) — at a
+member `subject <name>.<repo>-<part>-<NNN>`, for the member's
 records sit beside the single project's — closure state `baseline-page` — written before the summary and
 read only
 when the summary counts them; a page beyond the summary's count is not counted.

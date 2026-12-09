@@ -1,0 +1,42 @@
+[
+ {
+  "id": "co-final-product-402-C1-1",
+  "origin": "co-final-product-402, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/baseline.py::_uri_path, ::_percent_decode (reached from ::_sarif_finding through ::_sarif_location); the docstrings of ::read_sarif and the new ::_encodable",
+  "problem": "CLASS NOT CLOSED (the class of co-final-product-314-C2-3: a string of a SARIF report that is not UTF-8 crashes the gate's job where read_sarif promises ReportError). Not caused by this round's fix, which made the two names its entry asks for (ruleId, driver name); the third name the identity carries, the result's artifact uri, still crashes. Measured on the unit's mark c795cb82 in a scratch export, read_sarif called in process: uri `src/\\udc80.py` raises UnicodeEncodeError (in _percent_decode, `text[index].encode(\"utf-8\")`); uri `src/%80.py` raises UnicodeDecodeError ('utf-8' codec can't decode byte 0x80 in position 4, at `out.decode(\"utf-8\")`); uri `file://<tree>/src/%ff.py` raises UnicodeDecodeError; uri `file://<tree>/src/\\udc80.py` raises UnicodeEncodeError. Every caller catches ReportError alone (gates/gatelib.py around line 1799, gates/gate_wave.py around line 2184, gates/checks/scan.py around line 94, the baseline take through _measure_sarif). Through the real launcher on the round's own world (test_baseline_green's, the head's findings.json naming R2 at path `src/%80.py`, resp. `src/\\udc80.py`, beside R1): code 1, ok false, failures [`the job crashed: UnicodeDecodeError: 'utf-8' codec can't decode byte 0x80 in position 4: invalid start byte; log: ...`] (resp. `UnicodeEncodeError: 'utf-8' codec can't encode character '\\udc80' in position 0`), evidence empty, no record kept; the same world with path `src/mod.py` answers ok true. The new _encodable's docstring (`so the reader stays a closed surface whose answers are ReportError, never a crash`) and read_sarif's (`Anything else is ReportError`) say what these plays refute.",
+  "proposed_resolution": "One rule at the reader's boundary in place of a check per field: in gates/baseline.py::_uri_path, a UnicodeError raised by _percent_decode (decode of the percent bytes, encode of a lone surrogate) becomes ReportError(f\"{path}: a location's uri is not UTF-8\"); and read_sarif's loop turns any other UnicodeError raised while a run or a result is read into ReportError (or _encodable is asked once of the composed identity in _sarif_finding, which then covers tool, rule and where alike). Test: a differential over every string field of the grammar (driver name, ruleId, a relative uri holding a lone surrogate, a relative uri `%80`, a file uri `%ff`, a file uri holding a lone surrogate), each answering ReportError and the sane report reading as today; and the launcher play with uri `src/%80.py` answering code 1, ok true, passed false, the `no readable lint report at build/lint.sarif` line and a kept record. Break row: the uri's catch removed, red by the launcher play.",
+  "packages": ["B7"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-402-C1-2",
+  "origin": "co-final-product-402, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/test_co_final_product_402_round.py::test_the_reader_takes_the_writers_page_names_alone, ::test_a_part_of_a_thousand_and_one_pages_reads_whole (the cure's pattern in next/plugins/vsdd-factory/py/vsdd/gates/baseline.py::_pages_of)",
+  "problem": "The cure's open end is held by no test. My break beside the row cfp402-reader-pattern-three-digits-back, in a scratch export of the mark c795cb82: `[1-9][0-9]{{3,}}` replaced by `[1-9][0-9]{{3}}` (four digits exactly) in _pages_of's pattern; both tests the row names pass (pytest exit 0 through the queue). So a regression that makes every page from 10,000 on no page of the record again (a part of more than 3,999,600 items written and never read, ORCH-1419's defect one size up) would pass the round's tests. My other break beside the same row (`[0-9]{{4,}}`, a leading zero allowed) is held by test_the_reader_takes_the_writers_page_names_alone.",
+  "proposed_resolution": "Add a five-digit cell: in test_the_reader_takes_the_writers_page_names_alone (or a test beside it), hand-made pages 1 to 10,001 in the record's own envelope, written under the line's temp folder in memory, read whole by _pages_of; and a break row `[1-9][0-9]{{3,}}` -> `[1-9][0-9]{{3}}` in next/tests/unit/co_final_product_402_breaks.json, red by that cell.",
+  "packages": ["G2"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-402-C1-3",
+  "origin": "co-final-product-402, confirmation",
+  "severity": "minor",
+  "where": "rewrite/findings/outcomes/co-final-product-402.json (the entry ORCH-1419, what_was_done)",
+  "problem": "The outcome record says of the re-anchored row cfp101-r4-page-digits-unicode-back `\\\\d in both alternatives`; the row's `new` in next/tests/unit/co_final_product_44_breaks.json reads `(\\\\d{{3}}|[1-9][0-9]{{3,}})`: \\d in the three-digit alternative alone. The row itself is right (it keeps what it held on the base, the three-digit names; held by its test test_a_page_name_of_non_ascii_digits_is_no_page_of_the_record, by the breaks tool and by my own run); the record's sentence is not true of the tree.",
+  "proposed_resolution": "The sentence in the ORCH-1419 entry of rewrite/findings/outcomes/co-final-product-402.json reads `cfp101-r4-page-digits-unicode-back: \\\\d in the three-digit alternative, the four-and-more alternative as the cure writes it`.",
+  "packages": ["G2"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-402-C1-4",
+  "origin": "co-final-product-402, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/preconditions.py::_of_the_writer (docstring)",
+  "problem": "FOREIGN, NOT CAUSED BY co-final-product-402 (the round did not change state/preconditions.py). The docstring of _of_the_writer gives the page file's form as `baseline-page.<name>-<part>-<three digits>.json`; the function judges by page_subject's round trip, which takes `-1000.json` and every longer number without a leading zero (the writer's own `{number:03d}`), and the reader of gates/baseline.py::_pages_of now takes the same names (ORCH-1419). The code is right and agrees with the reader; the docstring says three digits.",
+  "proposed_resolution": "The docstring reads `baseline-page.<name>-<part>-<NNN>.json`, the number as page_subject writes it (three digits, from page 1,000 on four and more with no leading zero), as rewrite/spec/records/baseline.md now says.",
+  "packages": ["S3"],
+  "on_slice_path": false
+ }
+]

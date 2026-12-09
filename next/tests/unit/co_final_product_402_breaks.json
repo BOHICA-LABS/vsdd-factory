@@ -1,0 +1,55 @@
+[
+ {
+  "id": "cfp402-surrogate-ruleid-check-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/baseline.py",
+  "old": "    _encodable(rule, path, \"a result's ruleId is not UTF-8\")",
+  "new": "    pass  # the break: the surrogate check is removed (co-final-product-314-C2-3)",
+  "tests": [
+   "tests/unit/test_co_final_product_402_round.py::test_sarif_refuses_a_rule_id_with_a_lone_surrogate",
+   "tests/unit/test_co_final_product_402_round.py::test_the_green_gate_answers_the_unreadable_report_and_keeps_its_record"
+  ],
+  "why": "the check is out: a SARIF whose ruleId holds a lone surrogate is read, and the green gate's job crashes where the identity is encoded — through the launcher code 1 with ok false, evidence empty and no record kept — where the reader's own docstring promises ReportError, never a crash (co-final-product-314-C2-3)"
+ },
+ {
+  "id": "cfp402-surrogate-driver-check-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/baseline.py",
+  "old": "    _encodable(name, path, \"a run's driver name is not UTF-8\")",
+  "new": "    pass  # the break: the check removed (co-final-product-314-C2-3)",
+  "tests": [
+   "tests/unit/test_co_final_product_402_round.py::test_sarif_refuses_a_driver_name_with_a_lone_surrogate"
+  ],
+  "why": "the driver name's check is out: a run whose tool driver name holds a lone surrogate is read, and the finding's identity crashes at its encoding later, where the reader promises a refusal (co-final-product-314-C2-3, both halves)"
+ },
+ {
+  "id": "cfp402-reader-pattern-three-digits-back",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/baseline.py",
+  "old": "                rf\"baseline-page\\.{re.escape(name)}-{re.escape(part)}-([0-9]{{3}}|[1-9][0-9]{{3,}})\\.json\",",
+  "new": "                rf\"baseline-page\\.{re.escape(name)}-{re.escape(part)}-([0-9]{{3}})\\.json\",",
+  "tests": [
+   "tests/unit/test_co_final_product_402_round.py::test_a_part_of_a_thousand_and_one_pages_reads_whole",
+   "tests/unit/test_co_final_product_402_round.py::test_the_reader_takes_the_writers_page_names_alone"
+  ],
+  "why": "the reader's pattern takes a page's number as exactly three digits again: the writer's pages from 1,000 on (its {number:03d} writes four digits and more, no leading zero) are no pages of the record, and a part of more than 399,600 items is written and can never be read — every read answers corrupt until the part is measured again with fewer items (ORCH-1419)"
+ },
+ {
+  "id": "cfp402-uri-catch-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/baseline.py",
+  "old": "    try:\n        return _uri_path_decoded(uri, tree, path)\n    except UnicodeError as exc:\n        raise ReportError(f\"{path}: a location's uri is not UTF-8\") from exc",
+  "new": "    return _uri_path_decoded(uri, tree, path)",
+  "tests": [
+   "tests/unit/test_co_final_product_402_round.py::test_every_string_field_that_decodes_as_no_utf8_answers_report_error",
+   "tests/unit/test_co_final_product_402_round.py::test_the_green_gate_answers_an_undecodable_uri_report"
+  ],
+  "why": "the uri's catch is out: a location's uri whose text or whose percent escapes decode as no UTF-8 raises the percent-decoder's UnicodeError out of read_sarif, and the green gate's job crashes with evidence empty and no record kept, where the reader promises ReportError (co-final-product-402-C1-1, the uri half of co-final-product-314-C2-3)"
+ },
+ {
+  "id": "cfp402-reader-pattern-four-digits-cap-back",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/baseline.py",
+  "old": "[1-9][0-9]{{3,}}",
+  "new": "[1-9][0-9]{{3}}",
+  "tests": [
+   "tests/unit/test_co_final_product_402_round.py::test_the_reader_takes_the_writers_page_names_alone"
+  ],
+  "why": "the reader's pattern caps a page's number at four digits: pages from 10,000 on are no pages of the record, and the items they hold are written and never read — a cap no test below five digits can see, the check's own break (co-final-product-402-C1-2)"
+ }
+]
