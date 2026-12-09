@@ -7,6 +7,7 @@ from pathlib import Path
 
 from vsdd.project import (
     classify_worktree,
+    compiled_class_globs,
     containing_worktree,
     detect,
     find_project_root,
@@ -14,6 +15,7 @@ from vsdd.project import (
     has_legacy_state,
     is_initialised,
     main_checkout,
+    path_class,
     read_branch,
 )
 
@@ -400,3 +402,34 @@ class TestFinderOnUnreadableStateDir:
             os.chmod(state_dir, 0o755)
         # readable again: the root is found
         assert find_project_root(root) == root
+
+
+class TestCompiledClassGlobs:
+    """The walls' class reader, compiling every class's globs before the
+    first class is asked (the round co-final-product-136), with the odd
+    ``[paths]`` value the loader never passes held to the answer the base's
+    per-class loop gave (the finding ORCH-1343, measured on the base
+    841177c3, 2026-12-08: the reader raised ``TypeError`` where the base
+    answered ``tests``)."""
+
+    def test_a_later_class_that_is_no_list_passes_over(self):
+        """A class whose configured value is no list contributes no globs,
+        and the classes before it keep their own."""
+        rows = compiled_class_globs(
+            None, {"paths": {"tests": ["tests/**"], "source": 7}})
+        by_name = dict(rows)
+        assert by_name["source"] == []
+        assert by_name["tests"], "the tests class's own globs compiled"
+        assert by_name["tests"][0].fullmatch("tests/unit/x.py")
+
+    def test_path_class_answers_tests_where_a_later_class_holds_a_number(
+            self, tmp_path):
+        """The measured cell: a tests file is answered ``tests`` though a
+        LATER class of the precedence holds a number, which no configuration
+        the loader passes can carry — ``config.py`` refuses such a table at
+        the load, and ``hooks/paths.py`` hands the loaded configuration
+        over; the reader is asked here with the odd table by hand."""
+        root = make_project(tmp_path)
+        data = {"paths": {"tests": ["tests/**"], "source": 7}}
+        assert path_class(root / "tests" / "x.py", root=root,
+                          config=dict(data)) == "tests"

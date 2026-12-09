@@ -50,7 +50,7 @@
  {
   "id": "fwbp-r2-as-spelled-answer-stands",
   "file": "next/plugins/vsdd-factory/py/vsdd/project.py",
-  "old": "    worktree = containing_worktree(path, root=root)\n    if worktree is not None and _slot_is_link(path, root):\n        worktree = None\n    if worktree is None:\n        # fix-worktree-by-place-r2-C2-1: the path is first spelled anew under\n        # the root's own spelling and the place of THAT is asked, so a link\n        # inside one worktree to another worktree of the project names the\n        # caller's own worktree however the root is spelled — the place as\n        # spelled, never the place resolved past every link of the path.\n        respelled = _under_root_spelling(path, root)\n        if respelled is not None:\n            worktree = containing_worktree(respelled, root=root)\n            if worktree is not None and _slot_is_link(respelled, root):\n                worktree = None\n        if worktree is None:\n",
+  "old": "    worktree = containing_worktree(path, root=root)\n    if worktree is not None and _slot_is_link(worktree, root):\n        worktree = None\n    if worktree is None:\n        # fix-worktree-by-place-r2-C2-1: the path is first spelled anew under\n        # the root's own spelling and the place of THAT is asked, so a link\n        # inside one worktree to another worktree of the project names the\n        # caller's own worktree however the root is spelled — the place as\n        # spelled, never the place resolved past every link of the path.\n        respelled = _under_root_spelling(path, root)\n        if respelled is not None:\n            worktree = containing_worktree(respelled, root=root)\n            if worktree is not None and _slot_is_link(worktree, root):\n                worktree = None\n        if worktree is None:\n",
   "new": "    worktree = containing_worktree(path, root=root)\n    if True:\n        worktree = None\n        if worktree is None:\n",
   "tests": [
    "tests/hooks/test_fix_worktree_by_place_link.py::test_g4_with_a_plain_folder_the_as_spelled_answer_stands"
@@ -80,7 +80,7 @@
  {
   "id": "fwbp-r2c2-respelling-dropped",
   "file": "next/plugins/vsdd-factory/py/vsdd/project.py",
-  "old": "        respelled = _under_root_spelling(path, root)\n        if respelled is not None:\n            worktree = containing_worktree(respelled, root=root)\n            if worktree is not None and _slot_is_link(respelled, root):\n                worktree = None\n",
+  "old": "        respelled = _under_root_spelling(path, root)\n        if respelled is not None:\n            worktree = containing_worktree(respelled, root=root)\n            if worktree is not None and _slot_is_link(worktree, root):\n                worktree = None\n",
   "new": "        respelled = None\n",
   "tests": [
    "tests/hooks/test_fix_worktree_by_place_link.py::test_c2_a_link_into_the_other_storys_worktree_answers_by_the_callers_own_place"
@@ -101,7 +101,7 @@
  {
   "id": "fwbp-r2c2-under-root-skip-dropped",
   "file": "next/plugins/vsdd-factory/py/vsdd/project.py",
-  "old": "        abs_path = os.path.abspath(path)\n        abs_root = os.path.abspath(root)\n        under_root = abs_root if abs_root.endswith(os.sep) else abs_root + os.sep\n        if abs_path == abs_root or abs_path.startswith(under_root):\n            return None\n",
+  "old": "        abs_path = os.path.abspath(path)\n        abs_root = os.path.abspath(root)\n        # the separator appended only where missing, the join's own work: no\n        # arm of a conditional stands here for a root the caller spelled\n        # with a trailing separator, which after ``abspath`` is the\n        # filesystem root alone (co-final-product-117-C2-1)\n        under_root = os.path.join(abs_root, \"\")\n        if abs_path == abs_root or abs_path.startswith(under_root):\n            return None\n",
   "new": "        abs_path = os.path.abspath(path)\n        abs_root = os.path.abspath(root)\n",
   "tests": [
    "tests/hooks/test_fix_worktree_by_place_link.py::test_c1_a_main_checkout_path_pays_no_walk_in_the_respeller"
@@ -131,8 +131,8 @@
  {
   "id": "fwbp-r2-slot-islink-guard-dropped",
   "file": "next/plugins/vsdd-factory/py/vsdd/project.py",
-  "old": "    if worktree is not None and _slot_is_link(path, root):\n        worktree = None\n",
-  "new": "    if False:\n        worktree = None\n",
+  "old": "    worktree = containing_worktree(path, root=root)\n    if worktree is not None and _slot_is_link(worktree, root):\n        worktree = None\n",
+  "new": "    worktree = containing_worktree(path, root=root)\n    if False:\n        worktree = None\n",
   "tests": [
    "tests/hooks/test_fix_worktree_by_place_link.py::test_r2_a_slot_that_is_a_symbolic_link_names_no_worktree_by_its_spelling"
   ],
@@ -141,8 +141,8 @@
  {
   "id": "fwbp-r2-holder-realpath-rule-reverted",
   "file": "next/plugins/vsdd-factory/py/vsdd/project.py",
-  "old": "        holder = os.path.join(anchor, *holder_parts)\n        spelled = os.path.join(os.path.realpath(root), \".worktrees\",\n                               *holder_parts)\n        return os.path.realpath(holder) != spelled\n",
-  "new": "        return os.path.islink(os.path.join(anchor, parts[0]))\n",
+  "old": "        spelled = os.path.join(os.path.realpath(root), \".worktrees\",\n                               *holder_parts)\n        return os.path.realpath(holder) != spelled\n",
+  "new": "        return os.path.islink(os.path.join(os.path.abspath(root), \".worktrees\", holder_parts[0]))\n",
   "tests": [
    "tests/hooks/test_fix_worktree_by_place_link.py::test_r2_when_the_worktrees_directory_is_a_link_names_none_by_its_spelling",
    "tests/hooks/test_fix_worktree_by_place_link.py::test_r2_the_integration_member_a_link_out_names_no_worktree"
@@ -170,13 +170,77 @@
   "why": "a resolution that fails inside the helper read as a spelling to trust (the check co-final-product-117-r2-C1-2's second reading): the forged slot S-1.05 is named a story worktree by its spelling where the fix answers none"
  },
  {
-  "id": "fwbp-r2-no-slot-branch-return-true",
+  "id": "fwbp-r2c2-holder-derived-anew",
   "file": "next/plugins/vsdd-factory/py/vsdd/project.py",
-  "old": "        if parts[0] in (\".\", \"..\"):\n            return False\n",
-  "new": "        if parts[0] in (\".\", \"..\"):\n            return True\n",
+  "old": "        holder = worktree.path\n",
+  "new": "        holder = Path(worktree.path).parent\n",
   "tests": [
-   "tests/hooks/test_fix_worktree_by_place_link.py::test_r2_the_slot_helper_names_no_slot_outside_the_worktrees"
+   "tests/hooks/test_fix_worktree_by_place_link.py::test_r2_the_integration_member_a_link_out_names_no_worktree"
   ],
-  "why": "the no-slot branch inverted (the check co-final-product-117-r2-C1-2): a path of the project's own tree, named under no .worktrees slot, is answered as a spelling to distrust, so a caller that asked the helper beside detect's guard would drop a place the question as spelled holds"
+  "why": "the holder derived anew from the Worktree, its member folder dropped by the break's parent step: the integration member that is a link out is named an integration worktree again and the integration-member test turns red in both spellings, where the fix answers no worktree (co-final-product-117-r2-C2-1)"
+ },
+ {
+  "id": "fwbp-orch1064-known-root-as-spelled",
+  "file": "next/plugins/vsdd-factory/py/vsdd/project.py",
+  "old": "    if asked != root and str(asked).startswith(str(root) + os.sep):\n        node = root\n        while True:\n            parent = node.parent\n            try:\n                same = os.path.samefile(parent, root)\n            except (OSError, ValueError):\n                same = False\n            if (same\n                    and str(asked).startswith(str(parent) + os.sep)):\n                # the inner startswith is implied by the outer one for every\n                # ancestor but ``/`` (a spelled ancestor of the stop lies\n                # above the stop, hence above nothing the asked path is\n                # under); at ``/`` the doubled separator never matches an\n                # ``abspath``.\n                return parent\n            if parent == node:\n                break\n            node = parent\n    return root\n",
+  "new": "    return root\n",
+  "tests": [
+   "tests/hooks/test_fix_worktree_by_place_link.py::test_orch_1064_a_link_to_the_hubs_root_inside_a_story_worktree_gets_no_permit",
+   "tests/hooks/test_fix_worktree_by_place_link.py::test_r2c1_a_hub_link_dotted_behind_another_link_gets_no_permit",
+   "tests/hooks/test_fix_worktree_by_place_link.py::test_r3_hub_links_of_every_spelling_answer_the_hub",
+   "tests/hooks/test_fix_worktree_by_place_link.py::test_r3_2_a_link_above_the_hubs_root_answers_the_hub"
+  ],
+  "why": "the comparison of places dropped, the walk's stop answered always: a link to the hub's root inside a member's story worktree is answered as the walk's stop again — plainly spelled, dotted, trailed, a `..` behind another link, a chain of links, or a stop whose spelling runs through a link above it — the place through it names the other story's worktree, and the git forms through the link answer allow for the implementer and the main session where the fix answers none (ORCH-1064, the ruling's way (a), re-made on the rule of the third pass with the guard of co-final-product-257-r3-C1-1 removed: the row's old anchor of the guard and the search is gone)"
+ },
+ {
+  "id": "fwbp-orch1766-redirect-unconditioned",
+  "file": "next/plugins/vsdd-factory/py/vsdd/project.py",
+  "old": "    if asked != root and str(asked).startswith(str(root) + os.sep):\n",
+  "new": "    if True:\n",
+  "tests": [
+   "tests/hooks/test_fix_worktree_by_place_link.py::test_r3_the_nearest_same_place_ancestor_is_answered"
+  ],
+  "why": "the redirect's condition dropped, the ancestor search taken for the asked path that IS the walk's stop too: at a link whose nearest same-place ancestor lies above it (<p>/alias/docs2/leaf, a link to the project, under <p>/alias -> <p>), the finder answers the ancestor <p>/alias where the fix answers the walk's stop, the link itself, whose place as spelled under the answer names no caller's worktree (ORCH-1766's condition of today — the asked path is not the stop itself and lies below it as spelled — re-made on the rule of the third pass)"
+ },
+ {
+  "id": "fwbp-orch1766-samefile-error-reads-yes",
+  "file": "next/plugins/vsdd-factory/py/vsdd/project.py",
+  "old": "            try:\n                same = os.path.samefile(parent, root)\n            except (OSError, ValueError):\n                same = False\n",
+  "new": "            try:\n                same = os.path.samefile(parent, root)\n            except (OSError, ValueError):\n                same = True\n",
+  "tests": [
+   "tests/hooks/test_fix_worktree_by_place_link.py::test_r3_a_failed_comparison_of_places_reads_no[oserror]",
+   "tests/hooks/test_fix_worktree_by_place_link.py::test_r3_a_failed_comparison_of_places_reads_no[valueerror]"
+  ],
+  "why": "an error of the comparison of places read as yes (ORCH-1766, part 2, re-made on the rule of the third pass): where every comparison of an ancestor against the place fails — the comparison-error test makes each fail, an OSError and a ValueError — the first ancestor below the asked path is read as the place and the finder answers it (<p>/d, which holds no factory.toml) where the fix reads the error as no and answers the walk's stop, the link that holds it"
+ },
+ {
+  "id": "fwbp-r3-ancestor-farthest",
+  "file": "next/plugins/vsdd-factory/py/vsdd/project.py",
+  "old": "        node = root\n        while True:\n            parent = node.parent\n            try:\n                same = os.path.samefile(parent, root)\n            except (OSError, ValueError):\n                same = False\n            if (same\n                    and str(asked).startswith(str(parent) + os.sep)):\n                # the inner startswith is implied by the outer one for every\n                # ancestor but ``/`` (a spelled ancestor of the stop lies\n                # above the stop, hence above nothing the asked path is\n                # under); at ``/`` the doubled separator never matches an\n                # ``abspath``.\n                return parent\n            if parent == node:\n                break\n            node = parent\n",
+  "new": "        node = root\n        marked = None\n        while True:\n            parent = node.parent\n            try:\n                same = os.path.samefile(parent, root)\n            except (OSError, ValueError):\n                same = False\n            if (same\n                    and str(asked).startswith(str(parent) + os.sep)):\n                marked = parent\n            if parent == node:\n                break\n            node = parent\n        return marked if marked is not None else root\n",
+  "tests": [
+   "tests/hooks/test_fix_worktree_by_place_link.py::test_r3_the_nearest_same_place_ancestor_is_answered"
+  ],
+  "why": "the farthest ancestor taken for the nearest: where the place the stop leads to occurs twice in the stop's spelled ancestry (<p>/alias/docs2/leaf -> <p> under <p>/alias -> <p>: both <p>/alias and <p> are the place), the finder answers <p>, the farthest, where the fix answers the nearest, <p>/alias — the spelling the asked path is under, whose place as spelled under it names no caller's worktree (the ruling (X1)'s `the nearest ancestor ... the nearest first`; re-made on the line the guard's removal left, the loop of the search)"
+ },
+ {
+  "id": "fwbp-r3-islink-guard-restored",
+  "file": "next/plugins/vsdd-factory/py/vsdd/project.py",
+  "old": "    if asked != root and str(asked).startswith(str(root) + os.sep):\n",
+  "new": "    if not os.path.islink(root):\n        return root\n    if asked != root and str(asked).startswith(str(root) + os.sep):\n",
+  "tests": [
+   "tests/hooks/test_fix_worktree_by_place_link.py::test_r3_2_a_link_above_the_hubs_root_answers_the_hub"
+  ],
+  "why": "the second pass's guard of the stop's being a link restored (co-final-product-257-r3-C1-1, the ruling's way (a) taken back): where the walk's stop is no link but its spelling runs through one above it, the guard answers the stop's own spelling again — at a hub, a link `<t1>/up -> <hub>/..` spells the hub `<t1>/up/hub`, no link, and a link `<t1>/slash -> /` spells it through the filesystem root; the finder answers that spelling and not the hub, and the git forms through the link answer allow for the implementer and the main session where the fix answers the hub and no permit, plain and under a linked temp folder alike"
+ },
+ {
+  "id": "fwbp-r3-below-the-stop-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/project.py",
+  "old": "    if asked != root and str(asked).startswith(str(root) + os.sep):\n",
+  "new": "    if asked != root:\n",
+  "tests": [
+   "tests/hooks/test_fix_worktree_by_place_link.py::test_r3_2_pointer_worlds_keep_their_spelling"
+  ],
+  "why": "the below-the-stop half of the rule's condition dropped (co-final-product-257-r3-C1-2): a story worktree whose pointer spells the main checkout through a link that stands inside the project (`alias -> q`; the world named `outside` lays its link `out-link` inside its project too: W9 itself, a link that lies outside the project's tree, is held by no test: the rider of co-final-product-257-r3-C1-2) — the asked path spelled under the project's real root while the walk's stop is the pointer's through-link spelling: the ancestor search is taken for a path that does not lie below the stop as spelled, the finder answers the project's plainly spelled root where it must keep the pointer's spelling, against the base's and the mark's answer, plain and under a linked temp folder alike"
  }
 ]

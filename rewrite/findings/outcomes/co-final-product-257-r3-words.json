@@ -1,0 +1,20 @@
+[
+ {
+  "id": "co-final-product-257-r3-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "RULED, NO LINE MOVED: the orchestrating session's word on the third pass's report (U/.orch/co-final-product-257-join/r3/word-on-the-r3-report.txt, 04:59 on 2026-12-09, (Q1) way (a)): THE PASS'S LAST MARK IS THE UNIT, and that sentence is the ruling on co-final-product-257-r3-C1-1 which the finder's docstring, its comment, the test test_r3_2_a_link_above_the_hubs_root_answers_the_hub and the row fwbp-r3-islink-guard-restored cite: the nearest same-place ancestor is searched for every walk's stop the asked path lies below, a link or not. Measured by the report (U/.check/co-final-product-257-r3-report/out/class-compare.txt): against the mark before the pass, 26 further cells a spelling turn from the permit's allow to no word (the forms through a link above the hub's root); no cell is weaker than the unit's base in 1,044 cells a spelling.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/project.py::find_project_root (unchanged by this record)"
+ },
+ {
+  "id": "co-final-product-257-r3-C1-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "WORDS ALONE, by the fork of the orchestrating session that took the pass's report (2026-12-09), and the rest left: (1) the docstring of test_r3_2_pointer_worlds_keep_their_spelling said `a project q2 with a link out-link -> q2 OUTSIDE the project's own subtree (<q2>/out-link)`; the world named outside lays its link inside its project. AFTER: `and a second project, the world named outside, with a link out-link to its own root that stands INSIDE that project too (<outside>/out-link): W9 itself, a link that lies outside the project's tree, is held by no test (the rider of co-final-product-257-r3-C1-2); each world holds a story worktree S-3.01 whose pointer text spells the git directory through the link.` The why of the row fwbp-r3-below-the-stop-dropped said `through a link — inside the project (alias -> q) or outside it (out-link -> q2) —`; AFTER: `through a link that stands inside the project (alias -> q; the world named outside lays its link out-link inside its project too: W9 itself, a link that lies outside the project's tree, is held by no test: the rider of co-final-product-257-r3-C1-2) —`. The syntax tree of the test file without docstrings is the same before and after; the table is equal as JSON but for that one why. LEFT FOR A BUILDER, AFTER 1.0 BY THE ORCHESTRATING SESSION'S WORD ((Q2)): the test that holds W9 itself; the product answers there as the unit's base (the report's probe). (2) The inner clause no row can reach stays with its comment ((Q3)).",
+  "where": "next/tests/hooks/test_fix_worktree_by_place_link.py::test_r3_2_pointer_worlds_keep_their_spelling (docstring); next/tests/hooks/fix_worktree_by_place_link_breaks.json (one why)"
+ },
+ {
+  "id": "co-final-product-257-r3-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "WORDS ALONE, part (3), the page's sentence, levelled with the ruled way: BEFORE: `the root of a path below a link that is the walk's stop is the nearest ancestor of the link, as spelled, that is the same place as the link leads to, and where no ancestor is the place, the link — the walk's own answer, which holds the project's state — stands. At a hub, a link inside a member's story worktree to the hub's root — spelled plainly or relatively,` AFTER: `where the asked path lies below the walk's stop as spelled, the root is the nearest ancestor of the stop, as spelled, that is the same place as the stop leads to — the stop a link, or its spelling running through a link above it — and where no ancestor is the place, the walk's stop, which holds the project's state, stands. At a hub, a link inside a member's story worktree to the hub's root or to a folder above it — spelled plainly or relatively,`. The page: 8,379 to 8,466 bytes of the lint's 16,384; spec_lint.py: 0 problems. Parts (1) and (2), the two test docstrings, were fixed by the pass's second fixer.",
+  "where": "rewrite/spec/topics/worktrees.md (the paragraph on the place a path names)"
+ }
+]

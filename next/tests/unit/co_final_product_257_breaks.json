@@ -1,0 +1,13 @@
+[
+ {
+  "id": "cfp257-class-globs-non-list-raises",
+  "file": "next/plugins/vsdd-factory/py/vsdd/project.py",
+  "old": "        value = (data.get(section) or {}).get(key, []) if isinstance(data, dict) else []\n        # A value that is no list passes over, as the base's loop passed it\n        # over: the loop read a class only where no earlier class's globs had\n        # matched, so a later class holding no list was read never and the\n        # answer stood (the finding ORCH-1343). No configuration the loader\n        # passes reaches this: config.py refuses such a table at the load,\n        # and hooks/paths.py hands the loaded configuration over.\n        globs = value if isinstance(value, list) else []\n        rows.append((name, [glob_regex(str(one)) for one in globs]))\n",
+  "new": "        globs = (data.get(section) or {}).get(key, []) if isinstance(data, dict) else []\n        rows.append((name, [glob_regex(str(one)) for one in globs]))\n",
+  "tests": [
+   "tests/unit/test_project.py::TestCompiledClassGlobs::test_a_later_class_that_is_no_list_passes_over",
+   "tests/unit/test_project.py::TestCompiledClassGlobs::test_path_class_answers_tests_where_a_later_class_holds_a_number"
+  ],
+  "why": "the value that is no list handed to the compiling loop again: a later class of the precedence holding a number raises TypeError where the fix passes it over and the answer `tests` stands (the finding ORCH-1343, measured raising on the base 841177c3, 2026-12-08)"
+ }
+]

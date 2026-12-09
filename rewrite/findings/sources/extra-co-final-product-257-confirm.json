@@ -1,0 +1,32 @@
+[
+ {
+  "id": "co-final-product-257-C1-1",
+  "origin": "co-final-product-257, confirmation",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/py/vsdd/project.py::find_project_root (the redirect's relative-target arm and its `asked == known` disjunct); next/tests/hooks/test_fix_worktree_by_place_link.py::test_orch_1064_a_link_to_the_hubs_root_inside_a_story_worktree_gets_no_permit; next/tests/hooks/fix_worktree_by_place_link_breaks.json",
+  "problem": "Caused by the fix of ORCH-1064. No test reaches two parts of the redirect the fix added to find_project_root. (1) The relative-target arm `else Path(os.path.normpath(os.path.join(root.parent, spelled))))`: the only test, test_orch_1064_..., makes the link with an absolute target (`(t1 / \"hubl\").symlink_to(hub, ...)`). Break measured in a scratch export of the mark 100d38f0: the arm replaced by `else Path(os.path.normpath(spelled)))`, then tests/hooks/test_fix_worktree_by_place_link.py, tests/unit/test_project.py, tests/unit/test_co_final_product_257_round.py and tests/hooks/test_find_root.py, run through the queue: 88 passed, 2 skipped, the same as the unbroken control. Under that break, a play through the real runner (the landed make_hub and worktrees.create_story, extended scope) with the link spelled relative, `<t1>/hubl -> ../..` (what `ln -s ../.. hubl` makes), answers allow again for K2b: `git -C <t1>/hubl/.worktrees/S-1.02 add -A` and `commit -m x` answer `allow: vsdd-factory hook: auto-allow (extended): git`, and `cd <that place> && cat README.md` answers `allow: ... (extended): read`, for the implementer, the test-writer and the main session, plain and linked: 18 cells. With the fix they answer none. (2) The disjunct `asked == known`: dropping it (`(False or str(asked)...`) fails none of the same tests (88 passed, 2 skipped). The walk makes it reachable only where the textual join differs from the link's real target.",
+  "proposed_resolution": "Parametrize test_orch_1064_a_link_to_the_hubs_root_inside_a_story_worktree_gets_no_permit over the link's target, spelled absolute (`hub`) and relative (`Path(\"..\", \"..\")`). Keep every assertion for both spellings: detect's place is S-1.01 by realpath, the K2b forms answer none for IMP and the main session, and K0, K1c, K3c and K6 keep their allow. Add a break row fwbp-orch1064-relative-target-unjoined to next/tests/hooks/fix_worktree_by_place_link_breaks.json: old `                 else Path(os.path.normpath(os.path.join(root.parent, spelled))))\\n`, new `                 else Path(os.path.normpath(spelled)))\\n`, naming the relative cells. They must turn red on it. Remove the `asked == known or` disjunct (the condition keeps `asked != root and str(asked).startswith(str(known) + os.sep)`), or give it a test that reaches it and a break row.",
+  "packages": ["S1"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-257-C1-2",
+  "origin": "co-final-product-257, confirmation",
+  "severity": "major",
+  "where": "next/tests/hooks/fix_worktree_by_place_link_breaks.json, row fwbp-r2-holder-realpath-rule-reverted",
+  "problem": "Caused by the re-anchoring that came with the fix of co-final-product-117-r2-C2-1. The re-anchored row's `old` now holds the lines that define `holder` and `holder_parts`, while its `new` (`return os.path.islink(os.path.join(os.path.abspath(root), \".worktrees\", holder_parts[0]))`) still names `holder_parts`. The broken helper therefore raises `NameError: name 'holder_parts' is not defined` (project.py:718), which the helper's `except (OSError, ValueError)` does not catch, in every call that reaches it. Measured in a scratch export of the mark 100d38f0: under the row, the 4 cells of its two tests fail, and all 4 fail by NameError. The row is red because of a crash, so it cannot show whether the tests guard the realpath rule: a check that passes without measuring. The guard itself is real. A well-formed revert, which keeps the `holder` and `holder_parts` lines and returns `os.path.islink` of the first part, fails the same 4 cells by AssertionError (S-1.05 is named a story worktree).",
+  "proposed_resolution": "Anchor the row again by its old and new alone, keeping its id, why and tests. Old: `        spelled = os.path.join(os.path.realpath(root), \".worktrees\",\\n                               *holder_parts)\\n        return os.path.realpath(holder) != spelled\\n`. New: `        return os.path.islink(os.path.join(os.path.abspath(root), \".worktrees\", holder_parts[0]))\\n`. Then confirm with the breaks tool that the row turns its two tests red in both spellings by AssertionError, not by NameError.",
+  "packages": ["S1"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-257-C1-3",
+  "origin": "co-final-product-257, confirmation",
+  "severity": "minor",
+  "where": "rewrite/spec/topics/worktrees.md ('How a call's place is read', the sentence the fix added); next/plugins/vsdd-factory/py/vsdd/project.py::_slot_is_link (docstring)",
+  "problem": "Caused by the fixes of ORCH-1064 and co-final-product-117-r2-C2-1: two sentences say something other than what the code does. (1) The spec sentence the fix added ends 'so the forms through the link get no permit the direct spelling does not give'. That is the reasoning ruling R1 rejected ('that the direct spelling gives the same callers the same allow (K1c) names a second way in, it does not make the first one right'), and it understates the behaviour. Through the real runner the forms through the link get no permit at all: none for the implementer, the test-writer and the main session. The direct spelling of S-1.02 keeps its allow. (2) The first sentence of the _slot_is_link docstring still says 'Whether the place containing_worktree names from the spelling of ``path`` fails to hold'. The fix removed the parameter `path`; the helper now takes the Worktree.",
+  "proposed_resolution": "(1) In rewrite/spec/topics/worktrees.md, write the end of the sentence as 'so the forms through the link get no permit, at a hub as in a single project (the ruling on fix-worktree-by-place-r2-C2-1 closed at a hub, ORCH-1064)', then run spec_lint. (2) In project.py::_slot_is_link, begin the docstring 'Whether the holder of ``worktree`` — the Worktree containing_worktree named from a path's spelling — fails to hold by that spelling'. No answer moves, and no break row is anchored on either text: grep next/tests/**/*_breaks.json for both texts before the change.",
+  "packages": ["S1"],
+  "on_slice_path": false
+ }
+]

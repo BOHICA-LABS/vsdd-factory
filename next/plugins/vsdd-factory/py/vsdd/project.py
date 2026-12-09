@@ -205,7 +205,32 @@ def find_project_root(start: Path | str, home: Path | str | None = None) -> Path
     resolved, so for a pointer whose path is absolute the returned root
     compares equal to the string path the launcher hands over in
     ``VSDD_FACTORY_ROOT`` (a relative pointer is handed over unnormalised by
-    the shell twin, fix-git-forms-r3-C2-1).
+    the shell twin, fix-git-forms-r3-C2-1) — including the pointer world W9,
+    a story worktree whose own pointer spells the main checkout through a
+    link that lies outside the project's tree: the asked path lies under the
+    pointer's spelling no more, the walk's stop — the link's own spelling,
+    which holds the ``factory.toml`` — stands, and the project is named by
+    the folder that answer spells. One rule is read after
+    the walk, and the link's target text is never read: where the asked
+    path lies below the walk's stop as spelled, the root is the nearest
+    ancestor of the stop, as spelled, that is the same place the stop leads
+    to (``os.path.samefile``, a failed comparison read as no) — the same
+    place in the spelling the asked path is under, so it holds the
+    ``factory.toml`` the walk found — and where no ancestor is the place,
+    the walk's stop, as the base answered. The stop need not itself be a
+    symbolic link: a stop whose spelling runs through a link above it (a
+    link ``up -> <hub>/..`` inside a story worktree, the asked path below
+    ``<t1>/up/hub``) answers the link's place by its nearest same-place
+    ancestor, the hub as the asked path is spelled — where the second
+    pass's guard answered the stop's own spelling (the ruling on
+    co-final-product-257-r3-C1-1). At a hub this closes the
+    class of ORCH-1064 for every spelling: a link inside a member's story
+    worktree to the hub's root — plain, relative, with a trailing separator
+    or a dot part, a ``..`` behind another link, or a chain of links — roots
+    the walk at the hub, and the forms through it get no permit (the ruling
+    on co-final-product-257-r2-C1-1; the ORCH-1766 redirect this rule
+    replaces answered the target's text made normal, and only where that
+    text was the place the stop leads to).
 
     ``None`` outside a factory project: the hooks stay silent there
     (decision D24). A ``home`` of ``None`` means ``$HOME`` (finding SL1-48):
@@ -217,6 +242,46 @@ def find_project_root(start: Path | str, home: Path | str | None = None) -> Path
     to 3.13 where ``os.path`` answers ``False`` (finding
     ci-longname-C1-1).
     """
+    root = _nearest_initialised_root(start, home)
+    if root is None:
+        return None
+    asked = Path(os.path.abspath(start))
+    # co-final-product-257-r2-C1-1, the ruling (X1): the target's text is
+    # not read. The root of a path below a link is the nearest ancestor of
+    # the link, as spelled, that is the same place as the link leads to
+    # (os.path.samefile, a failed comparison read as no); where none is, the
+    # walk's stop, which holds the factory.toml, as the base answered. The
+    # search runs for every walk's stop the asked path lies below, link or
+    # not: a stop whose spelling runs through a link above it answers that
+    # link's place — the nearest same-place ancestor, a plain folder (the
+    # ruling on co-final-product-257-r3-C1-1).
+    if asked != root and str(asked).startswith(str(root) + os.sep):
+        node = root
+        while True:
+            parent = node.parent
+            try:
+                same = os.path.samefile(parent, root)
+            except (OSError, ValueError):
+                same = False
+            if (same
+                    and str(asked).startswith(str(parent) + os.sep)):
+                # the inner startswith is implied by the outer one for every
+                # ancestor but ``/`` (a spelled ancestor of the stop lies
+                # above the stop, hence above nothing the asked path is
+                # under); at ``/`` the doubled separator never matches an
+                # ``abspath``.
+                return parent
+            if parent == node:
+                break
+            node = parent
+    return root
+
+
+def _nearest_initialised_root(start: Path | str,
+                              home: Path | str | None) -> Path | None:
+    """The walk of :func:`find_project_root`: the nearest ancestor of
+    ``start`` (or the main checkout a linked-worktree pointer at one names)
+    holding an initialised ``.factory/factory.toml``."""
     current = Path(os.path.abspath(start))
     if os.path.isfile(current):
         current = current.parent
@@ -625,7 +690,11 @@ def _under_root_spelling(path: Path | str, root: Path | str) -> str | None:
     try:
         abs_path = os.path.abspath(path)
         abs_root = os.path.abspath(root)
-        under_root = abs_root if abs_root.endswith(os.sep) else abs_root + os.sep
+        # the separator appended only where missing, the join's own work: no
+        # arm of a conditional stands here for a root the caller spelled
+        # with a trailing separator, which after ``abspath`` is the
+        # filesystem root alone (co-final-product-117-C2-1)
+        under_root = os.path.join(abs_root, "")
         if abs_path == abs_root or abs_path.startswith(under_root):
             return None
         real_root = os.path.realpath(root)
@@ -651,14 +720,18 @@ def _under_root_spelling(path: Path | str, root: Path | str) -> str | None:
         return None
 
 
-def _slot_is_link(path: Path | str, root: Path | str) -> bool:
-    """Whether the place :func:`containing_worktree` names from the spelling
-    of ``path`` fails to hold by that spelling (ORCH-1063; the check
-    co-final-product-117-r2-C1-1).
+def _slot_is_link(worktree: Worktree, root: Path | str) -> bool:
+    """Whether the holder of ``worktree`` — the :class:`Worktree`
+    :func:`containing_worktree` named from a path's spelling — fails to hold
+    by that spelling (ORCH-1063; the check co-final-product-117-r2-C1-1).
 
     Asked by :func:`detect` where a question of place has named a worktree
-    by its spelling. One measured rule instead of a link test of one
-    component: the holder that question names — the slot
+    by its spelling, handed the very :class:`Worktree` that question
+    returned: the holder judged is ``worktree.path``, the one
+    :func:`containing_worktree` built, whose member rule is that function's
+    alone — the helper derives no part of the holder a second time (the
+    finding co-final-product-117-r2-C2-1). One measured rule instead of a
+    link test of one component: the holder — the slot
     ``<root>/.worktrees/<first part>``, with the member repository appended
     for ``_integration/<repo>`` — is taken by its spelling only where its
     resolved place IS the spelled one,
@@ -674,27 +747,15 @@ def _slot_is_link(path: Path | str, root: Path | str) -> bool:
     ``.worktrees`` that is a link out of the project names none by its
     place under the root either, its story rows refused as project code in
     either spelling of the root (the spec's worktrees page, "How a call's
-    place is read"). ``False`` where the spelling names no slot at all —
-    the path as spelled does not lie under the root's own ``.worktrees`` —
-    and, never raising, ``True`` where a question fails (an ``OSError``, or
-    a ``ValueError``: a NUL among the bytes ``realpath`` refuses), the
-    spelling then naming none as well. The parts mirror
-    :func:`containing_worktree`'s computation, so the holder judged is the
-    very one that function named."""
+    place is read"). ``False`` where the holder's spelling is the spelled
+    one it is named by, and, never raising, ``True`` where a question
+    fails (an ``OSError``, or a ``ValueError``: a NUL among the bytes
+    ``realpath`` refuses, a holder spelled outside the root's own
+    ``.worktrees``), the spelling then naming none as well."""
     try:
-        anchor = os.path.join(os.path.abspath(root), ".worktrees")
-        current = os.path.abspath(path)
-        if os.path.isfile(current):
-            current = os.path.dirname(current)
-        parts = os.path.relpath(current, anchor).split(os.sep)
-        if parts[0] in (".", ".."):
-            return False
-        holder_parts = [parts[0]]
-        classified = classify_worktree(parts[0])
-        if (classified is not None and classified.kind == "integration"
-                and len(parts) >= 2 and not parts[1].startswith(".")):
-            holder_parts.append(parts[1])
-        holder = os.path.join(anchor, *holder_parts)
+        holder = worktree.path
+        holder_parts = Path(holder).relative_to(
+            Path(os.path.abspath(root)) / ".worktrees").parts
         spelled = os.path.join(os.path.realpath(root), ".worktrees",
                                *holder_parts)
         return os.path.realpath(holder) != spelled
@@ -742,7 +803,7 @@ def detect(path: Path | str) -> Project | None:
     # re-spelled one alike: there the resolved question answers alone (of
     # two answers the narrower stands).
     worktree = containing_worktree(path, root=root)
-    if worktree is not None and _slot_is_link(path, root):
+    if worktree is not None and _slot_is_link(worktree, root):
         worktree = None
     if worktree is None:
         # fix-worktree-by-place-r2-C2-1: the path is first spelled anew under
@@ -753,7 +814,7 @@ def detect(path: Path | str) -> Project | None:
         respelled = _under_root_spelling(path, root)
         if respelled is not None:
             worktree = containing_worktree(respelled, root=root)
-            if worktree is not None and _slot_is_link(respelled, root):
+            if worktree is not None and _slot_is_link(worktree, root):
                 worktree = None
         if worktree is None:
             # ORCH-766: the same question with both sides resolved — a root named
@@ -847,7 +908,14 @@ def compiled_class_globs(stop: str | None, data: dict,
             break
         from_config = classes.get(name, {}).get("from_config", "")
         section, _, key = from_config.partition(".")
-        globs = (data.get(section) or {}).get(key, []) if isinstance(data, dict) else []
+        value = (data.get(section) or {}).get(key, []) if isinstance(data, dict) else []
+        # A value that is no list passes over, as the base's loop passed it
+        # over: the loop read a class only where no earlier class's globs had
+        # matched, so a later class holding no list was read never and the
+        # answer stood (the finding ORCH-1343). No configuration the loader
+        # passes reaches this: config.py refuses such a table at the load,
+        # and hooks/paths.py hands the loaded configuration over.
+        globs = value if isinstance(value, list) else []
         rows.append((name, [glob_regex(str(one)) for one in globs]))
     return rows
 

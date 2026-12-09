@@ -46,8 +46,12 @@ from types import SimpleNamespace
 import pytest
 
 from tests.hooks import runner_helpers as helpers
+from tests.unit.hub_project import make_hub
+from tests.unit.story_ready import run_vsdd
 from vsdd.hooks.model import Ctx
-from vsdd.project import _slot_is_link, containing_worktree, detect
+from vsdd.project import (
+    Worktree, _slot_is_link, containing_worktree, detect, find_project_root)
+from vsdd.state import worktrees as WT
 
 PY = Path(__file__).resolve().parents[2] / "plugins" / "vsdd-factory" / "py"
 PLUGIN = helpers.PLUGIN
@@ -1263,17 +1267,596 @@ def test_r2_a_failing_holder_resolution_names_none_and_never_raises(
 
 
 def test_r2_the_slot_helper_names_no_slot_outside_the_worktrees(tmp_path):
-    """The helper's no-slot branch pinned by a direct call (the check
-    co-final-product-117-r2-C1-2): a path of the project's own tree lies
-    under no ``.worktrees`` slot, and the branch answers ``False`` — there
-    is no spelled holder to distrust. Reached by no input ``detect`` can
-    give the helper, for it is asked only where
+    """The helper asked by a direct call with a worktree whose holder lies
+    outside the root's own ``.worktrees`` (the check
+    co-final-product-117-r2-C1-2; re-pointed by
+    co-final-product-117-r2-C2-1: the helper takes the holder from the very
+    :class:`vsdd.project.Worktree` :func:`vsdd.project.containing_worktree`
+    returned and derives no part of it a second time, so the no-slot branch
+    the old assertion pinned — a path under no slot answering ``False`` —
+    is gone with the second derivation). A holder outside the root's own
+    ``.worktrees`` answers ``True`` and never raises: the spelling names no
+    slot the root owns, and the resolved question answers alone. Reached by
+    no input ``detect`` can give the helper, for it is asked only where
     :func:`vsdd.project.containing_worktree` has named a worktree, which is
-    why the branch is pinned here and not through ``detect``. The break
-    ``fwbp-r2-no-slot-branch-return-true`` answers ``True`` and the place
-    of a project path is distrusted."""
+    why the hand is pinned here and not through ``detect``. A worktree
+    spelled under the root's own ``.worktrees`` whose resolved place IS the
+    spelled one keeps its ``False``."""
     root, tmp, link = _slot_world(tmp_path, False)
     (root / "docs").mkdir(exist_ok=True)
-    assert _slot_is_link(root / "docs" / "x", root) is False
-    assert _slot_is_link(root / "README.md", root) is False
-    assert _slot_is_link(root / ".worktrees", root) is False
+    outsider = Worktree("story", "x", root / "docs" / "x")
+    assert _slot_is_link(outsider, root) is True
+    insider = Worktree("story", "y", root / ".worktrees" / "S-1.02")
+    assert _slot_is_link(insider, root) is False
+
+
+@pytest.mark.parametrize("spelling", ["absolute", "relative"],
+                         ids=["absolute", "relative"])
+@pytest.mark.parametrize("through_link", [False, True], ids=["plain", "linked"])
+def test_orch_1064_a_link_to_the_hubs_root_inside_a_story_worktree_gets_no_permit(
+        tmp_path, through_link, spelling):
+    """At a hub, a link INSIDE a member's story worktree to the hub's root,
+    the path going on into another story's worktree, gets no permit
+    (ORCH-1064; the ruling on fix-worktree-by-place-r2-C2-1 closed at a hub
+    as in a single project): the root of a path that lies under a known
+    root as spelled is that root, not the link below it that leads back to
+    it, so the walk answers the hub, the place as spelled under it is the
+    caller's own S-1.01, and the git forms through the link answer
+    ``none`` for the implementer and the main session, under a plain temp
+    folder and a linked one alike. The link's target is parametrized over
+    the two spellings a person writes, absolute (``hub``) and relative
+    (``../..``, what ``ln -s ../.. hubl`` makes): the rule answers the
+    nearest same-place ancestor for both spellings alike, the target's text
+    is not read, and the row ``fwbp-orch1064-known-root-as-spelled`` (the
+    comparison of places dropped, the walk's stop answered always) turns
+    all four cells red (co-final-product-257-C1-1). The controls keep their
+    allow: the member's story worktree itself (K0), the member's other
+    story spelled directly (K1c), another member's story spelled directly
+    (K3c) and the member's story worktree spelled through a second link to
+    the hub (K6). Red first on the base 841177c3, 2026-12-08: the K2b forms
+    answered ``allow: vsdd-factory hook: auto-allow (extended): git`` with
+    the root the walk had taken, the link ``<t1>/hubl``."""
+    base = tmp_path / ("linked" if through_link else "plain")
+    base.mkdir(parents=True)
+    if through_link:
+        real, link = _linked_tmp(base)
+        spelled_base = link
+        tmp = real / "tmp"
+    else:
+        spelled_base = base
+        link = None
+        tmp = base / "tmp"
+    (tmp / "home").mkdir(parents=True)
+    hub = make_hub(spelled_base)
+    code, out, err = run_vsdd(hub, "config", "set",
+                              "hooks.rules.auto-allow.scope", "extended",
+                              environ={"HOME": str(base)})
+    assert code == 0, (out, err)
+    api = hub / "repos" / "api"
+    web = hub / "repos" / "web é"
+    t1 = Path(WT.create_story(hub, "S-1.01", "story/S-1.01",
+                              _git(api, "rev-parse", "HEAD"), repo="api"))
+    t2 = Path(WT.create_story(hub, "S-1.02", "story/S-1.02",
+                              _git(api, "rev-parse", "HEAD"), repo="api"))
+    t3 = Path(WT.create_story(hub, "S-2.01", "story/S-2.01",
+                              _git(web, "rev-parse", "HEAD"), repo="web"))
+    if spelling == "relative":
+        # what `ln -s ../.. hubl` makes: the target spelled from the link's
+        # own directory, <hub>/.worktrees/S-1.01/../../ = <hub>
+        (t1 / "hubl").symlink_to(Path("..", ".."), target_is_directory=True)
+    else:
+        (t1 / "hubl").symlink_to(hub, target_is_directory=True)
+    second = hub.parent / "hub-second"
+    second.symlink_to(hub, target_is_directory=True)
+    through = t1 / "hubl" / ".worktrees" / "S-1.02"
+    # detect: the caller's own place, under the hub the walk answers
+    found = detect(through / "app.py")
+    assert found is not None and found.worktree is not None, found
+    assert found.worktree.kind == "story", found
+    assert os.path.realpath(found.worktree.path) == os.path.realpath(t1), found
+    # the K2b forms: no permit for the implementer and the main session
+    for caller in (IMP, None):
+        for command in (f"git -C {through} add -A",
+                        f"git -C {through} commit -m x",
+                        f"cd {through} && git add -A && git commit -m x"):
+            assert _ask(hub, tmp, "Bash", {"command": command}, caller,
+                        link=link) == "none", (caller, command)
+    # the controls keep their allow, K0, K1c, K3c and K6
+    for place in (t1, t2, t3, second / ".worktrees" / "S-1.01"):
+        for caller in (IMP, None):
+            assert _ask(hub, tmp, "Bash",
+                        {"command": f"git -C {place} add -A"}, caller,
+                        link=link) == ALLOWED, (caller, place)
+
+
+@pytest.mark.parametrize("middle", ["absolute", "relative"],
+                         ids=["absolute", "relative"])
+@pytest.mark.parametrize("through_link", [False, True], ids=["plain", "linked"])
+def test_orch_1766_the_redirect_answers_only_the_place_the_stop_leads_to(
+        tmp_path, through_link, middle):
+    """The finder answers a link's place by the nearest-ancestor rule of the
+    third pass (the ruling (X1) on co-final-product-257-r2-C1-1, which
+    replaces ORCH-1766's text-reading redirect, the ruling (V1)): the root
+    of a path below a link is the nearest ancestor of the link, as spelled,
+    that is the same place as the link leads to — a link that really leads
+    to an ancestor of itself answers that ancestor — and where no ancestor
+    is the place, the link leads elsewhere, and the walk's stop stands, a
+    folder that holds the ``factory.toml`` the walk found. The three worlds
+    the report measured, through the finder and through the command
+    (``vsdd status --json`` started below the link, exit 0 as on the base):
+    ``<p>/d/L3 -> e3/..`` with ``e3 -> <o>/sub`` (the link really is the
+    other project, no ancestor of the link is it, the walk's stop stands),
+    ``<S>/L -> e/../..`` with ``e -> <o>/sub/deep`` (really ``<o>``, the
+    stop stands) and ``<S>/L2 -> e2/..`` with ``e2 -> <p>/docs`` (really
+    ``<p>`` itself, an ancestor of the link: the answer moves from the link
+    to ``<p>``, the same place in another spelling). The class, not the
+    list: the middle link's target spelled absolute and spelled relative; a
+    ``..`` behind a link into another initialised project (``L3``, ``L``),
+    into the project's own tree (``L2``) and to a folder that is no project
+    (``Lg -> g/..`` with ``g -> <p>/scratch``: really ``<p>``, the answer
+    ``<p>``); a link whose target is itself a link to the root (``b2 ->
+    back`` with ``back -> <p>``, the two-link world: the link really leads
+    to an ancestor of itself and the answer is that ancestor, ``<p>``);
+    a target whose text carries a ``.`` part or a trailing separator where
+    the text IS the place (``sldot -> <p>/.``, ``sltrail -> <p>/``: the
+    nearest same-place ancestor is ``<p>``, the answer ``<p>`` holds the
+    ``factory.toml``); and the D5 world, a target whose text names a
+    folder that is not there (``<p>/d/Lx -> e6/../Lx/new`` with
+    ``e6 -> <w>/sub`` and ``<w>/Lx/new`` initialised: the place is
+    ``<w>/Lx/new``, every comparison of an ancestor against it answers no
+    and none of them raises there, and the walk's stop stands, holding the
+    ``factory.toml`` — the except branch the rule reads as no is held by
+    ``test_r3_a_failed_comparison_of_places_reads_no``, where the error is
+    made to happen). The
+    assertions that moved with the rule, each said by name: the L2, Lg and
+    b2 answers, from the link on ``since`` 62cb38b5 to ``<p>`` — the
+    two-link world's with (X1)(2). The K2b cells of the hub test above stay
+    ``none``, the controls keep their allow. Red first on ``since``
+    bc9d73a66, 2026-12-08: the finder answered ``<p>/d``, ``<p>/.worktrees``
+    and the story worktree's own folder in the first four worlds, and the
+    command below the three links answered exit 2 ``this is not an
+    initialised vsdd-factory project`` in the three places."""
+    base = tmp_path / ("linked" if through_link else "plain")
+    base.mkdir(parents=True)
+    if through_link:
+        _, link = _linked_tmp(base)
+        spelled = link
+    else:
+        link = None
+        spelled = base
+    tmp = spelled / "tmp"
+    (tmp / "home").mkdir(parents=True)
+    p = _git_project(spelled / "p")
+    o = _git_project(spelled / "o")
+    (o / "sub" / "deep").mkdir(parents=True)
+    (o / "sub" / "deep" / "f.txt").write_text("x\n", encoding="utf-8")
+    (o / ".factory" / "holdout").mkdir(parents=True)
+    (o / ".factory" / "holdout" / "HS-001.md").write_text("h\n",
+                                                          encoding="utf-8")
+    (p / "docs").mkdir()
+    (p / "docs" / "README.md").write_text("docs\n", encoding="utf-8")
+    (p / "scratch").mkdir()
+    (p / "scratch" / "note.txt").write_text("s\n", encoding="utf-8")
+    # the D5 world's other project <W>: its <W>/y/sub holds the middle link's
+    # target and its <W>/y/Lx/new is an initialised project one level down
+    w = _git_project(spelled / "w")
+    (w / "sub").mkdir()
+    (w / "Lx" / "new" / ".factory").mkdir(parents=True)
+    (w / "Lx" / "new" / ".factory" / "factory.toml").write_text(
+        'schema = 1\n[paths]\nsource = ["src/**"]\n', encoding="utf-8")
+    s = p / ".worktrees" / "S-1.01"
+    s.mkdir(parents=True)
+    (p / "d").mkdir()
+    if middle == "absolute":
+        (p / "d" / "e3").symlink_to(o / "sub", target_is_directory=True)
+        (p / "d" / "e6").symlink_to(w / "sub", target_is_directory=True)
+        (s / "e").symlink_to(o / "sub" / "deep", target_is_directory=True)
+        (s / "e2").symlink_to(p / "docs", target_is_directory=True)
+        (s / "g").symlink_to(p / "scratch", target_is_directory=True)
+    else:
+        # the same targets spelled relatively: from p/d, o/sub is three
+        # segments up (p/d -> p -> spelled); from S-1.01 it is four
+        (p / "d" / "e3").symlink_to(Path("..", "..", "..", "o", "by-git",
+                                        "sub"), target_is_directory=True)
+        (p / "d" / "e6").symlink_to(Path("..", "..", "..", "w", "by-git",
+                                        "sub"), target_is_directory=True)
+        (s / "e").symlink_to(
+            Path("..", "..", "..", "..", "o", "by-git", "sub", "deep"),
+            target_is_directory=True)
+        (s / "e2").symlink_to(Path("..", "..", "docs"),
+                              target_is_directory=True)
+        (s / "g").symlink_to(Path("..", "..", "scratch"),
+                             target_is_directory=True)
+    (p / "d" / "L3").symlink_to(Path("e3", ".."), target_is_directory=True)
+    # the D5 link: its text e6/../Lx/new made normal names <p>/d/Lx/new,
+    # a folder that is not there (<p>/d/Lx/new is <W>/y/Lx/new/new), while
+    # the link really leads to the initialised <W>/y/Lx/new
+    (p / "d" / "Lx").symlink_to(Path("e6", "..", "Lx", "new"),
+                                target_is_directory=True)
+    (s / "L").symlink_to(Path("e", "..", ".."), target_is_directory=True)
+    (s / "L2").symlink_to(Path("e2", ".."), target_is_directory=True)
+    (s / "Lg").symlink_to(Path("g", ".."), target_is_directory=True)
+    (s / "back").symlink_to(p, target_is_directory=True)
+    (s / "b2").symlink_to(Path("back"), target_is_directory=True)
+    os.symlink(str(p) + "/.", s / "sldot")
+    os.symlink(str(p) + "/", s / "sltrail")
+    # through the finder: a link that really leads to an ancestor of itself
+    # answers that ancestor; a link that leads elsewhere keeps the walk's
+    # stop, which holds the factory.toml. The L2, Lg and b2 answers moved
+    # with the rule, from the link on `since` to the project's folder.
+    for asked, stop in (
+            ((p, "d", "L3"), p / "d" / "L3"),
+            ((p, "d", "L3", "sub", "deep", "f.txt"), p / "d" / "L3"),
+            ((s, "L", "sub", "deep", "f.txt"), s / "L"),
+            ((s, "L2", "README.md"), p),
+            ((s, "Lg", "note.txt"), p),
+            ((s, "b2", "README.md"), p)):
+        found = find_project_root(Path(*asked))
+        assert found == stop, (asked, found)
+    for dotted in (s / "sldot", s / "sltrail"):
+        assert find_project_root(dotted / "README.md") == p, dotted
+    # the D5 world: every comparison of an ancestor against the place
+    # answers no, and none of them raises there — the walk's stop stands,
+    # and the answer holds the factory.toml; the except branch the rule
+    # reads as no is held by the comparison-error test below, where the
+    # error is made to happen, and the re-made row
+    # fwbp-orch1766-samefile-error-reads-yes (same = True on an error)
+    # turns that test red
+    lx = find_project_root(p / "d" / "Lx" / "new" / "future.txt")
+    assert lx == p / "d" / "Lx", lx
+    assert (lx / ".factory" / "factory.toml").is_file(), lx
+    # through the command, below the three links of the finding: exit 0
+    for place in (p / "d" / "L3" / "sub", s / "L" / "sub", s / "L2" / "docs"):
+        code, out, err = run_vsdd(place, "status", "--json",
+                                  environ={"HOME": str(tmp / "home")})
+        assert code == 0, (place, code, err)
+        payload = json.loads(out)
+        assert payload.get("ok") is True, (place, payload)
+
+
+@pytest.mark.parametrize("middle", ["absolute", "relative"],
+                         ids=["absolute", "relative"])
+@pytest.mark.parametrize("through_link", [False, True], ids=["plain", "linked"])
+def test_r2c1_a_hub_link_dotted_behind_another_link_gets_no_permit(
+        tmp_path, through_link, middle):
+    """At a hub, a link inside a member's story worktree that REALLY leads
+    to the hub's root while its target's text holds a ``..`` behind another
+    link answers the hub and gets no permit (co-final-product-257-r2-C1-1,
+    re-ruled by the third pass's ruling (X1), which reads no target's text):
+    ``<t1>/e7 -> <hub>/docs`` and ``<t1>/hd -> e7/..`` — the link really is
+    the hub — so the nearest ancestor of the link, as spelled, that is the
+    same place as the link leads to is the hub: the finder answers
+    ``<hub>``, and ``git -C <t1>/hd/.worktrees/S-1.02 add -A`` (the other
+    story's worktree, spelled through the link) answers ``none`` for the
+    implementer and the main session, the K2b answer the ORCH-1064 test
+    above holds for the plainly spelled link. The base 841177c3, whose
+    finder had no link rule, and ``since`` 62cb38b5, the second pass's mark
+    with the text-reading redirect, answered the link and ``allow`` here —
+    the half-open state the third pass closes; this test is red on
+    ``since``. The controls keep their allow: the caller's own story
+    worktree and the other member's spelled directly."""
+    base = tmp_path / ("linked" if through_link else "plain")
+    base.mkdir(parents=True)
+    if through_link:
+        real, link = _linked_tmp(base)
+        spelled_base = link
+        tmp = real / "tmp"
+    else:
+        spelled_base = base
+        link = None
+        tmp = base / "tmp"
+    (tmp / "home").mkdir(parents=True)
+    hub = make_hub(spelled_base)
+    code, out, err = run_vsdd(hub, "config", "set",
+                              "hooks.rules.auto-allow.scope", "extended",
+                              environ={"HOME": str(base)})
+    assert code == 0, (out, err)
+    api = hub / "repos" / "api"
+    t1 = Path(WT.create_story(hub, "S-1.01", "story/S-1.01",
+                              _git(api, "rev-parse", "HEAD"), repo="api"))
+    t2 = Path(WT.create_story(hub, "S-1.02", "story/S-1.02",
+                              _git(api, "rev-parse", "HEAD"), repo="api"))
+    (hub / "docs").mkdir(exist_ok=True)
+    if middle == "absolute":
+        (t1 / "e7").symlink_to(hub / "docs", target_is_directory=True)
+    else:
+        # the target spelled from the link's own directory: <t1> = <hub>/
+        # .worktrees/S-1.01, so ../.. = <hub>
+        (t1 / "e7").symlink_to(Path("..", "..", "docs"),
+                               target_is_directory=True)
+    (t1 / "hd").symlink_to(Path("e7", ".."), target_is_directory=True)
+    through = t1 / "hd" / ".worktrees" / "S-1.02"
+    # the finder: the nearest ancestor of the link that is the place the
+    # link leads to is the hub, which holds the factory.toml
+    found = find_project_root(through / "app.py")
+    assert found == hub, found
+    assert (found / ".factory" / "factory.toml").is_file(), found
+    # the forms through the link answer none, for the implementer and the
+    # main session alike
+    for caller in (IMP, None):
+        for command in (f"git -C {through} add -A",
+                        f"git -C {through} commit -m x"):
+            assert _ask(hub, tmp, "Bash", {"command": command}, caller,
+                        link=link) == "none", (caller, command)
+    # the controls keep their allow: the caller's own story worktree and
+    # the other member's spelled directly
+    for place in (t1, t2):
+        assert _ask(hub, tmp, "Bash",
+                    {"command": f"git -C {place} add -A"}, IMP,
+                    link=link) == ALLOWED, place
+
+
+@pytest.mark.parametrize("middle", ["absolute", "relative"],
+                         ids=["absolute", "relative"])
+@pytest.mark.parametrize("through_link", [False, True], ids=["plain", "linked"])
+def test_r3_hub_links_of_every_spelling_answer_the_hub(
+        tmp_path, through_link, middle):
+    """Every spelling of a link to the hub's root inside a member's story
+    worktree answers the hub, and the git forms through it answer ``none``
+    (the ruling (X1) on co-final-product-257-r2-C1-1; red first on ``since``
+    62cb38b5 for the chains, which kept the base's allow): the plain
+    absolute link (``hubl``) and the relative one (``hubr``, what
+    ``ln -s ../..`` makes) the ORCH-1064 test holds, a trailing separator
+    (``htrail``) and a ``.`` part (``hdot``), a ``..`` behind another link
+    whose text made normal IS the hub (``hz``: ``e9 -> <t1>/sub``,
+    ``hz -> e9/../../..``), a chain of two links (``c1 -> c2 -> <hub>``) and
+    a chain of three (``k1 -> k2 -> k3 -> <hub>``) — the chains answer
+    ``none`` where ``since`` kept the base's allow, the sentence the ruling
+    takes back. The links that do not lead to the hub keep the walk's
+    answer ``since`` gave — a dangling link, a link that is its own loop and
+    a link into the other story's worktree, each climbed past to the hub,
+    which is no link, and a link to another initialised project, which
+    keeps its own spelling. The controls keep their allow: the caller's own
+    story worktree and the other story's, spelled directly."""
+    base = tmp_path / ("linked" if through_link else "plain")
+    base.mkdir(parents=True)
+    if through_link:
+        real, link = _linked_tmp(base)
+        spelled_base = link
+        tmp = real / "tmp"
+    else:
+        spelled_base = base
+        link = None
+        tmp = base / "tmp"
+    (tmp / "home").mkdir(parents=True)
+    hub = make_hub(spelled_base)
+    code, out, err = run_vsdd(hub, "config", "set",
+                              "hooks.rules.auto-allow.scope", "extended",
+                              environ={"HOME": str(base)})
+    assert code == 0, (out, err)
+    other = _git_project(spelled_base / "other-project")
+    api = hub / "repos" / "api"
+    t1 = Path(WT.create_story(hub, "S-1.01", "story/S-1.01",
+                              _git(api, "rev-parse", "HEAD"), repo="api"))
+    t2 = Path(WT.create_story(hub, "S-1.02", "story/S-1.02",
+                              _git(api, "rev-parse", "HEAD"), repo="api"))
+    (hub / "docs").mkdir(exist_ok=True)
+    (t1 / "sub9").mkdir()
+    (t1 / "hubl").symlink_to(hub, target_is_directory=True)
+    (t1 / "hubr").symlink_to(Path("..", ".."), target_is_directory=True)
+    (t1 / "htrail").symlink_to(str(hub) + "/", target_is_directory=True)
+    (t1 / "hdot").symlink_to(str(hub) + "/.", target_is_directory=True)
+    (t1 / "other").symlink_to(other, target_is_directory=True)
+    (t1 / "dang").symlink_to(t1 / "nowhere-here", target_is_directory=True)
+    os.symlink("loop", t1 / "loop")
+    (t1 / "osw").symlink_to(t2, target_is_directory=True)
+    if middle == "absolute":
+        (t1 / "e9").symlink_to(t1 / "sub9", target_is_directory=True)
+        (t1 / "c2").symlink_to(hub, target_is_directory=True)
+        (t1 / "k3").symlink_to(hub, target_is_directory=True)
+    else:
+        # the same targets spelled from the link's own directory: <t1> is
+        # <hub>/.worktrees/S-1.01, so ../.. is the hub
+        (t1 / "e9").symlink_to(Path("sub9"), target_is_directory=True)
+        (t1 / "c2").symlink_to(Path("..", ".."), target_is_directory=True)
+        (t1 / "k3").symlink_to(Path("..", ".."), target_is_directory=True)
+    (t1 / "hz").symlink_to(Path("e9", "..", "..", ".."),
+                           target_is_directory=True)
+    (t1 / "c1").symlink_to(Path("c2"), target_is_directory=True)
+    (t1 / "k2").symlink_to(Path("k3"), target_is_directory=True)
+    (t1 / "k1").symlink_to(Path("k2"), target_is_directory=True)
+    # every spelling of a link to the hub answers the hub, and the forms
+    # through it answer none, for the implementer and the main session
+    for name in ("hubl", "hubr", "htrail", "hdot", "hz", "c1", "k1"):
+        found = find_project_root(t1 / name / ".worktrees" / "S-1.02" / "app.py")
+        assert found == hub, (name, found)
+        assert (found / ".factory" / "factory.toml").is_file(), name
+        through = t1 / name / ".worktrees" / "S-1.02"
+        for caller in (IMP, None):
+            for command in (f"git -C {through} add -A",
+                            f"git -C {through} commit -m x"):
+                assert _ask(hub, tmp, "Bash", {"command": command}, caller,
+                            link=link) == "none", (name, caller, command)
+    # the walk's answer as on `since` where the link does not lead to the
+    # hub: the hub itself, climbed past the link, or the other project in
+    # its own spelling
+    for name, answer in (("dang", hub), ("loop", hub), ("osw", hub),
+                         ("other", t1 / "other")):
+        assert find_project_root(
+            t1 / name / ".worktrees" / "S-1.02" / "app.py") == answer, name
+    # the controls keep their allow: the caller's own story worktree and
+    # the other story's, spelled directly
+    for place in (t1, t2):
+        for caller in (IMP, None):
+            assert _ask(hub, tmp, "Bash",
+                        {"command": f"git -C {place} add -A"}, caller,
+                        link=link) == ALLOWED, (place, caller)
+
+
+def test_r3_the_nearest_same_place_ancestor_is_answered(tmp_path):
+    """The nearest ancestor of the link that is the place is answered, not
+    the farthest, and the link itself when the asked path is the stop (the
+    ruling (X1)): in a single project, ``<p>/alias -> <p>`` and
+    ``<p>/alias/docs2/leaf -> <p>`` — the asked path below the leaf stops
+    the walk at the leaf (the ``factory.toml`` shows through it), and the
+    nearest ancestor of the leaf that is the same place as the leaf leads
+    to is ``<p>/alias``, not the project ``<p>`` farther up: red first on
+    ``since`` 62cb38b5, which answered ``<p>`` by the target's text. The
+    asked-at-the-link assertion (the walk's own answer stands where the
+    asked path is the stop) turns red under the break that drops the
+    redirect's condition, and the below-the-link assertion turns red under
+    the break that takes the farthest ancestor for the nearest."""
+    p = _git_project(tmp_path / "p")
+    (p / "alias").symlink_to(p, target_is_directory=True)
+    (p / "alias" / "docs2").mkdir()
+    (p / "alias" / "docs2" / "leaf").symlink_to(p, target_is_directory=True)
+    # below the link: the nearest same-place ancestor, not the farthest
+    found = find_project_root(p / "alias" / "docs2" / "leaf" / "README.md")
+    assert found == p / "alias", found
+    assert (found / ".factory" / "factory.toml").is_file(), found
+    # asked at the link itself: the walk's own answer stands
+    assert find_project_root(p / "alias" / "docs2" / "leaf") == \
+        p / "alias" / "docs2" / "leaf"
+
+
+@pytest.mark.parametrize("broken", [OSError, ValueError],
+                         ids=["oserror", "valueerror"])
+def test_r3_a_failed_comparison_of_places_reads_no(
+        tmp_path, broken, monkeypatch):
+    """A comparison of places that fails is read as no, and the walk's stop
+    stands (the ruling (X1)'s ``(an OSError or a ValueError read as no)``;
+    the re-made row fwbp-orch1766-samefile-error-reads-yes, which reads the
+    error as yes, turns this red): at ``<p>/d/hd -> e/..`` with
+    ``e -> <p>/docs`` — the link really is the project — the walk stops at
+    the link, every comparison of an ancestor against the place is made to
+    fail, no ancestor is read as the place, and the finder answers the
+    link, which holds the ``factory.toml``."""
+    p = _git_project(tmp_path / "p")
+    (p / "docs").mkdir()
+    (p / "d").mkdir()
+    (p / "d" / "e").symlink_to(p / "docs", target_is_directory=True)
+    (p / "d" / "hd").symlink_to(Path("e", ".."), target_is_directory=True)
+
+    def raising(a, b, *args, **kwargs):
+        raise broken("the comparison of places is not to be had")
+
+    monkeypatch.setattr(os.path, "samefile", raising)
+    asked = p / "d" / "hd" / "README.md"
+    found = find_project_root(asked)
+    assert found == p / "d" / "hd", found
+    assert (found / ".factory" / "factory.toml").is_file(), found
+
+
+@pytest.mark.parametrize("world", ["above", "root"], ids=["above-hub", "through-root"])
+@pytest.mark.parametrize("through_link", [False, True], ids=["plain", "linked"])
+def test_r3_2_a_link_above_the_hubs_root_answers_the_hub(
+        tmp_path, through_link, world):
+    """A link whose target lies ABOVE the hub's root, spelled through to the
+    hub, roots the walk at the hub (co-final-product-257-r3-C1-1, the
+    ruling's way (a): the nearest-same-place-ancestor search runs for every
+    walk's stop the asked path lies below, link or not — the stop need not
+    itself be a symbolic link): ``<t1>/up -> <hub>/..`` with the path below
+    ``<t1>/up/hub`` — the second pass's guard answered the stop's own
+    spelling ``<t1>/up/hub``, no link, and the git forms through it answer
+    ``allow`` as on the base — and ``<t1>/slash -> /`` with the path below
+    ``<t1>/slash<hub>``. The finder answers the hub, the spelling the asked
+    path is under, which holds the ``factory.toml``, and the two forms
+    answer ``none`` for the implementer and the main session — the 16 cells
+    the confirm round measured on the base, on ``since`` and on the mark.
+    Red first on the mark eecd93d4, 2026-12-09; the row
+    ``fwbp-r3-islink-guard-restored`` (the guard of the second pass
+    restored) turns it red by these same assertions. The controls keep
+    their allow: the caller's own story worktree and the other story's,
+    spelled directly."""
+    base = tmp_path / ("linked" if through_link else "plain")
+    base.mkdir(parents=True)
+    if through_link:
+        real, link = _linked_tmp(base)
+        spelled_base = link
+        tmp = real / "tmp"
+    else:
+        spelled_base = base
+        link = None
+        tmp = base / "tmp"
+    (tmp / "home").mkdir(parents=True)
+    hub = make_hub(spelled_base)
+    code, out, err = run_vsdd(hub, "config", "set",
+                              "hooks.rules.auto-allow.scope", "extended",
+                              environ={"HOME": str(base)})
+    assert code == 0, (out, err)
+    api = hub / "repos" / "api"
+    t1 = Path(WT.create_story(hub, "S-1.01", "story/S-1.01",
+                              _git(api, "rev-parse", "HEAD"), repo="api"))
+    t2 = Path(WT.create_story(hub, "S-1.02", "story/S-1.02",
+                              _git(api, "rev-parse", "HEAD"), repo="api"))
+    if world == "above":
+        (t1 / "up").symlink_to(Path(os.path.join(str(hub), "..")),
+                               target_is_directory=True)
+        asked = t1 / "up" / hub.name / ".worktrees" / "S-1.02" / "app.py"
+    else:
+        (t1 / "slash").symlink_to("/", target_is_directory=True)
+        asked = (t1 / "slash" / Path(os.path.relpath(hub, "/"))
+                 / ".worktrees" / "S-1.02" / "app.py")
+    through = asked.parent
+    found = find_project_root(asked)
+    assert found == hub, (world, found)
+    assert (found / ".factory" / "factory.toml").is_file(), found
+    for caller in (IMP, None):
+        for command in (f"git -C {through} add -A",
+                        f"git -C {through} commit -m x"):
+            assert _ask(hub, tmp, "Bash", {"command": command}, caller,
+                        link=link) == "none", (world, caller, command)
+    for place in (t1, t2):
+        for caller in (IMP, None):
+            assert _ask(hub, tmp, "Bash",
+                        {"command": f"git -C {place} add -A"}, caller,
+                        link=link) == ALLOWED, (world, place, caller)
+
+
+@pytest.mark.parametrize("world", ["inside", "outside"],
+                         ids=["inside", "outside"])
+@pytest.mark.parametrize("through_link", [False, True], ids=["plain", "linked"])
+def test_r3_2_pointer_worlds_keep_their_spelling(tmp_path, through_link, world):
+    """A story worktree whose pointer spells the main checkout through a
+    link keeps the pointer's spelling (co-final-product-257-r3-C1-2, the
+    below-the-stop half of the rule's condition; the docstring's W9 clause
+    and its twin inside the project): a project ``q`` with a link
+    ``alias -> q`` INSIDE it (``<q>/alias``), and a second project, the
+    world named ``outside``, with a link ``out-link`` to its own root that
+    stands INSIDE that project too (``<outside>/out-link``): W9 itself, a
+    link that lies outside the project's tree, is held by no test (the
+    rider of co-final-product-257-r3-C1-2); each world holds a story
+    worktree S-3.01 whose pointer text spells the git directory through
+    the link. The finder answers the
+    link's own spelling at the link and keeps it for a path asked under the
+    project's real spelling, where the walk's stop is the pointer's
+    through-link spelling and does not lie under the asked path as spelled;
+    ``vsdd status --json`` at the link names that folder. A path asked
+    through the link itself answers the project's plain spelling, the
+    nearest same-place ancestor. Plain and linked temp folders alike. Red
+    under the row ``fwbp-r3-below-the-stop-dropped`` (the below-the-stop
+    half dropped): it answers the project's plainly spelled root there,
+    against the base's and the mark's answer."""
+    base = tmp_path / ("linked" if through_link else "plain")
+    base.mkdir(parents=True)
+    if through_link:
+        _, link_mount = _linked_tmp(base)
+        spelled = link_mount
+    else:
+        spelled = base
+    (spelled / "tmp" / "home").mkdir(parents=True, exist_ok=True)
+    q = _git_project(spelled / ("q" if world == "inside" else "outside"))
+    link = q / ("alias" if world == "inside" else "out-link")
+    link.symlink_to(q, target_is_directory=True)
+    (link / ".worktrees").mkdir(parents=True, exist_ok=True)
+    _git(q, "worktree", "add", "-q", "--detach",
+         str(link / ".worktrees" / "S-3.01"))
+    (link / ".worktrees" / "S-3.01" / ".git").write_text(
+        f"gitdir: {link / '.git' / 'worktrees' / 'S-3.01'}\n",
+        encoding="utf-8")
+    (link / ".worktrees" / "S-3.01" / "app.py").write_text("x = 1\n",
+                                                           encoding="utf-8")
+    at_link = find_project_root(link)
+    assert at_link == link, (world, at_link)
+    code, out, err = run_vsdd(link, "status", "--json",
+                              environ={"HOME": str(spelled / "tmp" / "home")})
+    assert code == 0, (world, code, err)
+    payload = json.loads(out)
+    assert payload.get("ok") is True, (world, payload)
+    assert payload.get("project") == link.name, (world, payload)
+    through = find_project_root(
+        link / ".worktrees" / "S-3.01" / "app.py")
+    assert through == q, (world, through)
+    real_spelled = find_project_root(
+        q / ".worktrees" / "S-3.01" / "app.py")
+    assert real_spelled == link, (world, real_spelled)

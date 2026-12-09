@@ -28,7 +28,18 @@ Paths, from the blueprint's name table:
 The hooks judge a tool call by the place its path names: a path under `.worktrees/<id>/` is that
 story's worktree. The place is asked of the path as spelled, of the path re-spelled under the
 root's own spelling, and, where both name nothing, of both sides resolved; the asking is
-`vsdd.project.detect`'s. Where symbolic links enter, one measured rule stands: the holder a
+`vsdd.project.detect`'s. The root the questions are asked under is found the same way, and the
+link's target text is not read: where the asked path lies below the walk's stop as spelled, the
+root is the nearest ancestor of the stop, as spelled, that is the same place as the stop leads
+to — the stop a link, or its spelling running through a link above it — and where no ancestor is
+the place, the walk's stop, which holds the project's state, stands. At a hub,
+a link inside a member's story worktree to the hub's root or to a folder above it — spelled
+plainly or relatively, with a trailing separator or a dot part, a `..` behind another link, or a
+chain of links — roots the
+walk at the hub, and the place as spelled under it is the caller's own worktree's, so the forms
+through the link get no permit, at a hub as in a single project (the ruling on
+co-final-product-257-r2-C1-1; fix-worktree-by-place-r2-C2-1 and ORCH-1766 closed at a hub,
+ORCH-1064). Where symbolic links enter, one measured rule stands: the holder a
 question names — the slot `.worktrees/<first part>/`, with the member repository appended for
 `_integration/<repo>/` — is taken by its spelling only where its resolved place is the spelled one
 (`realpath(holder) == realpath(root)/.worktrees/<holder parts>`). Where the comparison fails — a
