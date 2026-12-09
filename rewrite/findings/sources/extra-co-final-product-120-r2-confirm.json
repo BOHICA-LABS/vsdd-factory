@@ -1,0 +1,52 @@
+[
+  {
+    "id": "co-final-product-120-r2-C1-1",
+    "origin": "co-final-product-120-r2, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_events.py::TestNoteAddHoldsTheBaseFloor::test_texts_the_base_changes_are_refused_as_secret",
+    "problem": "Caused by this pass. The (Z7) test passes on `since`, so it does not hold the note's check for the kind the first round let through. Its texts are not of the (Z2) kinds. 'login --password' + NBSP + <cred> + ' done' holds blanks, so since's inexact guard opened and since masked it. 'auth header Bearer' + LF + <token> has no header, so since's token rule masked it. Played through note_add on archive exports: all three texts are refused on since, as on the mark. '--password' + NBSP + <cred> and '--password' + CR + <cred>, with no blank, are taken on since and refused on the mark. The fixer's record says RED FIRST was kept for note_add; that is not true of this test.",
+    "proposed_resolution": "In test_events.py::TestNoteAddHoldsTheBaseFloor, use texts of the (Z2) kinds: a flag and its value parted by each \\s character other than a blank, a tab and a line feed, in a text with no blank, tab or line feed; and 'Authorization: x Bearer' + LF + a made-up token of 16 or more characters. Each is built from parts and refused with the code secret. Break row: the guard put back (the form of r2-skip-guard-not-exact) lists this test, which must then go red.",
+    "packages": ["H1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-120-r2-C1-2",
+    "origin": "co-final-product-120-r2, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/co_final_product_120_breaks.json (row c1-5-opening-quote-ignored and the why of six moved rows)",
+    "problem": "Caused by this pass. The re-anchored row c1-5-opening-quote-ignored no longer breaks its own test. Its new text (`if False:`) makes every header's opener a single quote, where since's row made it none (`opener = \"\"`). Its own test, test_blank_after_a_word_quote_does_not_end_the_value, then passes: run_breaks reads '1 failed, 1 passed', and by hand in a scratch clone 13 tests fail, the row's own test not among them. With the opener set to none, as since's row meant, the row's test fails. The fixer added test_closing_quote_stays_visible to the row's tests and rewrote its why. The notes say a moved row keeps its id, why and tests, and its tests still turn red. The why of five more moved rows was also changed: c99c2-flag-eq-lookahead-dropped, c1-2-header-blank-walk-back, c1-3-flag-lookahead-terminator, c1-5-closing-quote-masked, and orch985-header-value-back-to-one-word (reworded). Only c1-2-auth-user-skip-guard-dropped, c1-2-flag-space-skip-guard-dropped and c1-5-carriage-return-masked were to gain one clause.",
+    "proposed_resolution": "Anchor c1-5-opening-quote-ignored so that the opener is none. Old: '        if opener:\\n            span = _header_value_span(text, match.end(), line_end, opener)'. New: the same two lines with '        opener = \"\"' put before them. Measured: test_blank_after_a_word_quote_does_not_end_the_value goes red (14 failed). Put back its tests list (that one test) and its why to since's text, and put back the why of the five other moved rows to their since text.",
+    "packages": ["H1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-120-r2-C1-3",
+    "origin": "co-final-product-120-r2, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/events.py (_opening_quote, _stage_cuts, _flag_space_cuts); next/tests/unit/test_events.py (_covered)",
+    "problem": "Dead code after this pass. events.py::_opening_quote has no caller in the product; only the test helper _header_tree_stage calls it, and only the break row r2-floor-test-drives-a-stage-copy reaches that helper, through _pipeline. The 'tail' branch of _stage_cuts is dead: every caller passes 'value' or 'all'. In _flag_space_cuts, `if value_end == value_start:` cannot be reached: the blank run stops at a character that is not white space, and the base's value grammar always takes at least one character there. test_events.py::_covered has no caller.",
+    "proposed_resolution": "Remove the 'tail' branch of _stage_cuts and the unreachable branch of _flag_space_cuts. Remove _opening_quote from events.py, and move the opener rule that the break row's stage copy needs into test_events.py::_header_tree_stage. Remove _covered. The test file then stops importing _opening_quote.",
+    "packages": ["H1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-120-r2-C1-4",
+    "origin": "co-final-product-120-r2, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/events.py::_header_value_span (the emptiness judgment of the quoted-argument path); next/tests/unit/test_events.py::TestHeaderArgumentEnds",
+    "problem": "Caused by this pass (C1-5's \\s emptiness judgment). In _header_value_span, the quoted-argument path judges emptiness with a branch that no test reaches. Break in a scratch clone of the mark: replace `if _FIRST_NON_SPACE_RE.search(text, value_start, end) is None` with `if text[value_start:end].strip(\" \\t\") == \"\"`. tests/unit/test_events.py gives 107 passed. Yet redact(\"echo 'see the authorization:\" + VT) then masks the VT, and vsdd note refuses that note, which the base takes; that breaks (Z4) in the quoted path. The tree is right today: the base and the mark both leave \"echo 'see the authorization:\" + VT and 'echo \"see the cookie:' + NBSP unchanged.",
+    "proposed_resolution": "Add a test to TestHeaderArgumentEnds. Each \\s kind alone behind a header's colon, inside an unclosed single-quoted and an unclosed double-quoted argument, answers unchanged and is taken by note_add. \"curl -H 'Authorization:\" + VT + \"' url\" answers the base's answer. Add a break row anchored on _header_value_span's emptiness line (the strip of blank and tab) that turns this test red.",
+    "packages": ["H1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-120-r2-C1-5",
+    "origin": "co-final-product-120-r2, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/events.py::redact (open list for the redactor)",
+    "problem": "Not caused by this unit, and no weaker than the base. Open list for the redactor, one case: a header whose whole value is the scheme word, with the credential on the next line. 'Authorization: Bearer' + LF + <A24>, d120's kinds scheme-then-LF and scheme-then-CRLF (136 lines each, equal on both trees), answers 'Authorization: <redacted>' + LF + <A24> on the base and on the mark. 'Cookie: Bearer' + CR + LF + <A25> answers 'Cookie: <redacted>' + CR + LF + <A25> on both. The cause: the base's one-word header rule takes 'Bearer' before the token rule Bearer\\s+[A-Za-z0-9._-]{16,} runs, and the value pass ends at the line.",
+    "proposed_resolution": "A ruling first, because this masks wider than ORCH-985's ruling. Then, in events.py::_redact_spans, run TOKEN_PATTERNS over the text as given as well and add their spans to the union _rebuild masks. Add a test for each header name with LF and CR+LF before a made-up token built from parts, and a break row that takes the union out.",
+    "packages": ["H1"],
+    "on_slice_path": false
+  }
+]

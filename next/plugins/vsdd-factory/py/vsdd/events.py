@@ -23,6 +23,7 @@ project root to the main checkout (``project.py``) before writing here.
 
 from __future__ import annotations
 
+import bisect
 import json
 import os
 import re
@@ -107,22 +108,337 @@ _TYPE_RE = re.compile(r"[a-z0-9][a-z0-9_-]*(\.[a-z0-9][a-z0-9_-]*)+")
 # PASSWORD="correct horse battery staple" loses nothing but its name.
 _SECRET_VALUE = r'(?:"[^"]*"|\'[^\']*\'|\S+)'
 
+# The possessive lookahead after the boundary makes a long run of name words
+# cheap (co-final-product-99-C2-2): it walks the run once, and only lets a
+# match start when the run ends in '=' — which any match needs anyway, since
+# the name classes never take '='. Without it a run with no '=' anywhere
+# backtracks the name stars at every position the boundary admits.
 SECRET_NAME_RE = re.compile(
-    rf"(?i)\b([A-Z0-9_]*(?:KEY|TOKEN|SECRET|PASSWORD|PASSWD|CREDENTIAL|AUTHORIZATION|COOKIE)[A-Z0-9_]*)=({_SECRET_VALUE})"
+    rf"(?i)\b(?=[A-Z0-9_]*+=)([A-Z0-9_]*(?:KEY|TOKEN|SECRET|PASSWORD|PASSWD|CREDENTIAL|AUTHORIZATION|COOKIE)[A-Z0-9_]*)=({_SECRET_VALUE})"
 )
-# "--password hunter2" (the value is the next word, quoted values included)
+# "--password hunter2" (the value is the next word, quoted values included).
+# The possessive run of name characters never gives characters back for the
+# blank that follows, so a long run of dashes and name words is walked once
+# (co-final-product-99-C2-2).
 FLAG_SPACE_SECRET_RE = re.compile(
-    rf"(?i)(--(?:password|token|secret|api-key)[-\w]*\s+){_SECRET_VALUE}"
+    rf"(?i)(--(?:password|token|secret|api-key)[-\w]*+\s+){_SECRET_VALUE}"
 )
 # "--password=hunter2", "--api-token=hunter2": any flag whose name carries
 # password, token or secret, with the value after '='.
+# The possessive lookahead behind the flag's dashes makes a long run of
+# flag-name words cheap (co-final-product-99-C2-2): the rule otherwise starts
+# at every dash and backtracks both name stars where no '=' ends the run. The
+# lookahead walks the run once, and only lets a match start when the run ends
+# in '=' — which any match needs anyway, since '[-\w]' never takes '='.
 FLAG_EQ_SECRET_RE = re.compile(
-    rf"(?i)(--?[-\w]*(?:password|token|secret)[-\w]*=){_SECRET_VALUE}"
+    rf"(?i)(--?(?=[-\w]*+=)[-\w]*(?:password|token|secret)[-\w]*=){_SECRET_VALUE}"
 )
-AUTH_USER_RE = re.compile(r"(?i)(-u\s*[^\s:@/]+:)(\S+)")
-HEADER_SECRET_RE = re.compile(
-    rf"(?i)((?:x-)?(?:api-key|authorization|cookie|auth-token)\s*:\s*){_SECRET_VALUE}"
+AUTH_USER_RE = re.compile(r"(?i)(-u\s*[^\s:@/]++:)(\S+)")
+
+#: The marker every stage writes, and its length (the per-character
+#: projection of :func:`_apply_cuts` is grown by exactly this many entries).
+_MARK = "<redacted>"
+_MARK_LEN = len(_MARK)
+
+# One-pass walkers for the stages whose regex degenerates on a run of its own
+# characters (co-final-product-120-C1-2): the compiled classes walk each run
+# once at C speed, and the candidate loops never re-walk a run they have
+# already failed. Their answers are the rules' own, proved by test (the
+# scan-equality and differential tests in tests/unit/test_events.py).
+_HAS_SPACE_RE = re.compile(r"\s")
+_FIRST_NON_SPACE_RE = re.compile(r"\S")
+_BLANK_RUN_RE = re.compile(r"\s*")
+_NON_SPACE_RUN_RE = re.compile(r"\S*")
+_SEG_RUN_RE = re.compile(r"[^\s:@/]*")  # AUTH_USER_RE's value class
+_FLAG_TAIL_RE = re.compile(r"[-\w]*")  # the flag rule's tail run
+_FLAG_WORD_RE = re.compile(r"password|token|secret|api-key", re.IGNORECASE)
+# the assignment rule's own three words -- its :data:`FLAG_SPACE_SECRET_RE`
+# sibling takes ``api-key`` after ``--`` outright, this one does not
+_FLAG_EQ_WORD_RE = re.compile(r"password|token|secret", re.IGNORECASE)
+
+
+def _flag_space_cuts(text: str) -> list[tuple[int, int]]:
+    """The value spans :data:`FLAG_SPACE_SECRET_RE` masks, walked once: at
+    each ``--word`` candidate the tail run, its blank run and the value are
+    read with one anchored match each, and a failed candidate skips every
+    later start inside the run it already crossed. Equal answers to the
+    rule's own :meth:`re.Pattern.sub`."""
+    cuts: list[tuple[int, int]] = []
+    pos = 0
+    n = len(text)
+    while True:
+        p = text.find("--", pos)
+        if p == -1:
+            return cuts
+        word = _FLAG_WORD_RE.match(text, p + 2)
+        if word is None:
+            pos = p + 1
+            continue
+        run_end = _FLAG_TAIL_RE.match(text, word.end()).end()
+        blanks_end = _BLANK_RUN_RE.match(text, run_end).end()
+        if blanks_end == run_end:
+            # no blank directly behind the run: no match from any start
+            # inside it - every such start shares this run end
+            pos = run_end if run_end > p + 1 else p + 1
+            continue
+        value_start = blanks_end
+        if value_start >= n:
+            pos = n
+            continue
+        # the value grammar is the base's: a quoted string whole, or one
+        # non-space run — it always takes at least one character, because
+        # the blank run stops at a character that is not white space
+        value_end = _secret_value_end(text, value_start)
+        cuts.append((value_start, value_end))
+        pos = value_end
+
+
+def _secret_value_end(text: str, value_start: int) -> int:
+    """The end of the base's value grammar at ``value_start``: a quoted
+    string whole (whose close is searched, and which may hold a newline), or
+    one non-space run. ``value_start`` itself when no value stands there."""
+    if value_start >= len(text):
+        return value_start
+    head = text[value_start]
+    if head == '"' or head == "'":
+        close = text.find(head, value_start + 1)
+        if close != -1:
+            return close + 1
+    return _NON_SPACE_RUN_RE.match(text, value_start).end()
+
+
+def _flag_eq_cuts(text: str) -> list[tuple[int, int]]:
+    """The value spans :data:`FLAG_EQ_SECRET_RE` masks, walked once: at each
+    dash candidate the keyword is sought inside the run (the rule's
+    lookahead lets a keyword stand deeper in it), the run's end must carry
+    the ``=``, and the value is read by the base's grammar. A failed
+    candidate skips every later start inside the run it already crossed.
+    Equal answers to the rule's own :meth:`re.Pattern.sub`."""
+    cuts: list[tuple[int, int]] = []
+    pos = 0
+    n = len(text)
+    while True:
+        p = text.find("-", pos)
+        if p == -1:
+            return cuts
+        j = p + 2 if text[p + 1:p + 2] == "-" else p + 1
+        run_end = _FLAG_TAIL_RE.match(text, j).end()
+        if run_end >= n or text[run_end] != "=":
+            # the '=' must stand at the run's end: no later start inside the
+            # run answers differently
+            pos = run_end if run_end > p + 1 else p + 1
+            continue
+        if _FLAG_EQ_WORD_RE.search(text, j, run_end) is None:
+            # no keyword stands in the run - the rule is case-insensitive
+            # (co-final-product-120-C2-1: a plain find of the lower-case
+            # words missed PASSWORD and read weaker than the rule), and the
+            # cut does not name it: only its presence gates the match
+            pos = run_end if run_end > p + 1 else p + 1
+            continue
+        value_start = run_end + 1
+        value_end = _secret_value_end(text, value_start)
+        if value_end == value_start:
+            pos = run_end + 1 if run_end + 1 > p + 1 else p + 1
+            continue
+        cuts.append((value_start, value_end))
+        pos = value_end
+
+
+def _auth_user_cuts(text: str) -> list[tuple[int, int]]:
+    """The value spans :data:`AUTH_USER_RE` masks, walked once: at each
+    ``-u`` candidate the blank run, the segment up to its first terminator
+    (a space, ``:``, ``@`` or ``/``) and the value are read with one anchored
+    match each, and a failed candidate skips every later start inside the
+    segment it already crossed — save a ``-u`` that ends where the segment
+    meets a blank, whose own blank run may still reach a colon. The next
+    ``-u`` and the next ``-U`` are kept from the last search and sought
+    again only when they have fallen behind the walk — a search whose
+    candidate is absent is never paid for twice
+    (co-final-product-120-C1-2). Equal answers to the rule's own
+    :meth:`re.Pattern.sub`."""
+    cuts: list[tuple[int, int]] = []
+    pos = 0
+    n = len(text)
+    nxt_u: int | None = None  # the next '-u' of the last search; -1 when none is left
+    nxt_U: int | None = None  # the next '-U', the same
+    while True:
+        if nxt_u is not None and nxt_u != -1 and nxt_u < pos:
+            nxt_u = None
+        if nxt_U is not None and nxt_U != -1 and nxt_U < pos:
+            nxt_U = None
+        if nxt_u is None:
+            nxt_u = text.find("-u", pos)
+        if nxt_U is None:
+            nxt_U = text.find("-U", pos)
+        p = nxt_u
+        q = nxt_U
+        if q != -1 and (p == -1 or q < p):
+            p = q
+        if p == -1:
+            return cuts
+        seg_start = _BLANK_RUN_RE.match(text, p + 2).end()
+        seg_end = _SEG_RUN_RE.match(text, seg_start).end()
+        if seg_end < n and text[seg_end] == ":" and seg_end > seg_start:
+            value_start = seg_end + 1
+            value_end = _NON_SPACE_RUN_RE.match(text, value_start).end()
+            if value_end > value_start:
+                cuts.append((value_start, value_end))
+                pos = value_end
+                continue
+        # failed: every later start inside the crossed segment shares its
+        # fate - unless the segment ends at a blank, where a `-u` that ends
+        # exactly there begins its own blank run and can reach a colon the
+        # failed candidate never saw (co-final-product-120-C2-1: '-u -u   '
+        # before a url: the base's second candidate matches, the first
+        # failed at its blank). Starts earlier inside the segment keep their
+        # segment's end and fail with it.
+        pos = seg_end
+        if seg_end < n and text[seg_end].isspace() and seg_end - 2 > p + 1:
+            pos = seg_end - 2
+# ORCH-985: the value of a secret-bearing header is masked to the header's own
+# end — the end of the line, or the quote that closes the argument the header
+# stands in — not one word of it. So "Authorization: Bearer <credential>"
+# loses the scheme word and the credential together, and a cookie header
+# loses every name=value pair.
+#
+# The base's own one-word rule is kept as the floor
+# (co-final-product-120-C1-1): its span is unioned with the new one, so every
+# character it masked is masked still. Its quoted alternative reaches past a
+# newline and holds a trailing blank inside the mask, and its \s* behind the
+# colon reaches the next line's first word — spans the new rule must not give
+# back.
+_HEADER_FLOOR_RE = re.compile(
+    rf"(?i)((?:x-)?(?:api-key|authorization|cookie|auth-token)\s*:\s*)({_SECRET_VALUE})"
 )
+# The new rule's prefix: the header's name, the colon, the blanks behind it.
+# Blanks only — \s* behind the colon would cross the newline and hang the mask
+# on the next line (co-final-product-120-C1-5); the next line's word is the
+# floor's to mask, and the floor does.
+_HEADER_PREFIX_RE = re.compile(
+    r"(?i)(?:x-)?(?:api-key|authorization|cookie|auth-token)\s*:[ \t]*"
+)
+
+
+def _argument_closes(text: str, line_start: int, line_end: int):
+    """The stops of the shell-word reader on one line, read once
+    (co-final-product-120-C1-2): the positions where a scan for a
+    double-quoted argument's close stands still — every double quote a
+    backslash does not hide — and where a scan for a single-quoted
+    argument's close does — every single quote the shell's ``'\\''`` idiom
+    does not step over. A scan begun anywhere on the line walks the same
+    stops from the next one behind its start on, so each header's close is
+    the first stop behind its value's first character in its own list."""
+    doubles: list[int] = []
+    i = line_start
+    while i < line_end:
+        c = text[i]
+        if c == "\\":
+            i += 2
+            continue
+        if c == '"':
+            doubles.append(i)
+        i += 1
+    singles: list[int] = []
+    i = line_start
+    while i < line_end:
+        if text.startswith("'\\''", i):
+            i += 4
+            continue
+        if text[i] == "'":
+            singles.append(i)
+        i += 1
+    return doubles, singles
+
+
+def _header_value_span(text: str, value_start: int, trimmed_end: int):
+    """The span of the value behind a secret-bearing header's colon, or
+    ``None`` when the value is white space alone — judged with the base's
+    own class, ``\\s`` (co-final-product-120-C1-5). The value runs to the
+    quote that closes the argument the header stands in — read once a line
+    as the shell reads it (:func:`_argument_closes`), the closing quote
+    itself staying visible, so the logged command keeps its quotes balanced
+    — else to the end of the line. That end arrives as ``trimmed_end``,
+    already without its trailing blanks, tabs and carriage returns: read
+    once for each distinct end of the line and shared by every header that
+    ends there (co-final-product-120-C1-2); the span keeps them outside the
+    mask, and where the shared trim reaches behind the value's first
+    character the span ends there."""
+    end = trimmed_end if trimmed_end > value_start else value_start
+    if _FIRST_NON_SPACE_RE.search(text, value_start, end) is None:
+        return None
+    return value_start, end
+
+
+def _header_extra_spans(text: str) -> list[tuple[int, int]]:
+    """The value-to-the-end spans the pass behind :func:`redact`'s base
+    pipeline masks (ORCH-985), read on the text as given: for every
+    secret-bearing header, from the first character behind the colon's
+    blanks to the quote that closes the argument the header stands in, else
+    to the end of the line. What each line asks — its start, its end, its
+    end without the trailing blanks for each distinct end, and the stops of
+    the shell-word reader — is computed once per line and reused for every
+    header on it: a header reuses its argument's close and the trimmed end
+    of the line or of its own argument's close, instead of walking the line
+    again (co-final-product-120-C1-2, co-final-product-120-C1-5)."""
+    spans: list[tuple[int, int]] = []
+    line_start = 0
+    line_end = -1
+    trims: dict[int, int] = {}
+    double_at = single_at = -1
+    cursor = 0
+    search_from = 0
+    doubles: list[int] = []
+    singles: list[int] = []
+    while True:
+        match = _HEADER_PREFIX_RE.search(text, search_from)
+        if match is None:
+            return spans
+        if match.start() >= line_end:
+            line_start = text.rfind("\n", 0, match.start()) + 1
+            line_end = text.find("\n", match.end())
+            if line_end == -1:
+                line_end = len(text)
+            trims = {}
+            double_at = single_at = -1
+            cursor = line_start
+            doubles, singles = _argument_closes(text, line_start, line_end)
+        while cursor < match.start():
+            c = text[cursor]
+            if c == '"':
+                double_at = cursor
+            elif c == "'":
+                single_at = cursor
+            cursor += 1
+        if double_at >= single_at:
+            opener = '"' if double_at != -1 else ""
+        else:
+            opener = "'"
+        if opener:
+            # the argument's close, from the stops the line's reader read
+            # once: the first stop behind the value's first character
+            stops = doubles if opener == '"' else singles
+            at = bisect.bisect_left(stops, match.end())
+            closer = stops[at] if at < len(stops) else -1
+        else:
+            closer = -1
+        # the end without its trailing blanks, tabs and carriage returns,
+        # read once for each distinct end of the line — the quote that
+        # closes an argument, or the line's end for one that is not closed
+        # — and reused by every header that shares it
+        # (co-final-product-120-C1-2)
+        end = closer if closer != -1 else line_end
+        trimmed = trims.get(end)
+        if trimmed is None:
+            trimmed = end
+            while trimmed > 0 and text[trimmed - 1] in " \t\r":
+                trimmed -= 1
+            trims[end] = trimmed
+        span = _header_value_span(text, match.end(), trimmed)
+        if span:
+            spans.append(span)
+        search_from = match.end()
+
+
 TOKEN_PATTERNS = (
     re.compile(r"ghp_[A-Za-z0-9]{20,}"),
     re.compile(r"github_pat_[A-Za-z0-9_]{20,}"),
@@ -151,21 +467,129 @@ class EventError(ValueError):
     """An event is outside the log's schema and was not written."""
 
 
-def redact(text: str) -> str:
-    """Mask secret-shaped assignments, flags, headers and common token formats.
+def _stage_cuts(cur: str, pattern, which: str) -> list[tuple[int, int]]:
+    """The spans one regex stage replaces: the value group where the rule
+    keeps its name group, the whole match for the token rules."""
+    cuts: list[tuple[int, int]] = []
+    for m in pattern.finditer(cur):
+        if which == "value":
+            s, e = m.span(2)
+        else:
+            s, e = m.span()
+        if e > s:
+            cuts.append((s, e))
+    return cuts
 
-    A value is matched as a quoted string (whole, spaces included) or one
-    non-space run, so ``PASSWORD="correct horse battery staple"`` loses
-    nothing but its name.
+
+def _apply_cuts(cur: str, orig: list[int], covered: list[tuple[int, int]], cuts):
+    """One stage's work: every span in ``cuts`` — sorted, disjoint — becomes
+    the marker. ``orig`` carries, per character of ``cur``, its index in the
+    text as given (a marker's characters carry where the marker starts), and
+    ``covered`` records, in the text's own coordinates, the characters the
+    replacement erases."""
+    out: list[str] = []
+    new_orig: list[int] = []
+    pos = 0
+    for s, e in cuts:
+        out.append(cur[pos:s])
+        new_orig.extend(orig[pos:s])
+        covered.append((orig[s], orig[e - 1] + 1))
+        out.append(_MARK)
+        new_orig.extend(orig[s:s + 1] * _MARK_LEN)
+        pos = e
+    out.append(cur[pos:])
+    new_orig.extend(orig[pos:])
+    return "".join(out), new_orig
+
+
+def _base_pipeline(text: str):
+    """The base's pipeline, computed whole and in the base's order: the name
+    rule, the two flag rules, the user rule, the base's one-word header rule
+    and the token patterns (the tree's possessive forms and one-pass scans,
+    whose answers are the base's). Returns the pipeline's answer and, in the
+    text's own coordinates, the characters each stage erased
+    (co-final-product-120-C2-1). Every stage runs behind an exact guard —
+    the rule's own class, demanded by the rule itself — so a run of a
+    pattern's own characters costs one pass and no guard can weaken an
+    answer (co-final-product-99-C2-2, co-final-product-120-C1-2)."""
+    cur = text
+    orig = list(range(len(text)))
+    covered: list[tuple[int, int]] = []
+
+    def stage(pattern, which: str) -> None:
+        nonlocal cur, orig
+        cuts = _stage_cuts(cur, pattern, which)
+        if cuts:
+            cur, orig = _apply_cuts(cur, orig, covered, cuts)
+
+    stage(SECRET_NAME_RE, "value")
+    if _HAS_SPACE_RE.search(cur):
+        cuts = _flag_space_cuts(cur)
+        if cuts:
+            cur, orig = _apply_cuts(cur, orig, covered, cuts)
+    if "=" in cur:
+        cuts = _flag_eq_cuts(cur)
+        if cuts:
+            cur, orig = _apply_cuts(cur, orig, covered, cuts)
+    if ":" in cur:
+        cuts = _auth_user_cuts(cur)
+        if cuts:
+            cur, orig = _apply_cuts(cur, orig, covered, cuts)
+    stage(_HEADER_FLOOR_RE, "value")
+    for token in TOKEN_PATTERNS:
+        stage(token, "all")
+    return cur, covered
+
+
+def _rebuild(text: str, spans: list[tuple[int, int]]) -> str:
+    """The text with every span in ``spans`` masked. The base's answer shows
+    a character exactly where these spans leave it standing, so the rebuilt
+    answer can show no character the base masked."""
+    merged: list[list[int]] = []
+    for start, end in sorted(spans):
+        if merged and start <= merged[-1][1]:
+            if end > merged[-1][1]:
+                merged[-1][1] = end
+        else:
+            merged.append([start, end])
+    out: list[str] = []
+    pos = 0
+    for start, end in merged:
+        out.append(text[pos:start])
+        out.append(_MARK)
+        pos = end
+    out.append(text[pos:])
+    return "".join(out)
+
+
+def redact(text: str) -> str:
+    """Mask secret-shaped assignments, flags, headers and common token
+    formats.
+
+    The base's pipeline runs whole and first — the name rule, the two flag
+    rules, the user rule, the base's one-word header rule and the token
+    patterns — and the value-to-the-end pass then works on that answer,
+    masking every secret-bearing header's value from the first character
+    behind its colon to the quote that closes its argument, else to its
+    line's end, on top of what the pipeline masked: whatever the base's
+    whole pipeline masks is masked, and the header's value is masked on top
+    of it (co-final-product-120-C2-1). A value is matched as a quoted
+    string (whole, spaces included) or one non-space run, so
+    ``PASSWORD="correct horse battery staple"`` loses nothing but its name.
     """
-    masked = SECRET_NAME_RE.sub(lambda m: f"{m.group(1)}=<redacted>", text)
-    masked = FLAG_SPACE_SECRET_RE.sub(lambda m: f"{m.group(1)}<redacted>", masked)
-    masked = FLAG_EQ_SECRET_RE.sub(lambda m: f"{m.group(1)}<redacted>", masked)
-    masked = AUTH_USER_RE.sub(lambda m: f"{m.group(1)}<redacted>", masked)
-    masked = HEADER_SECRET_RE.sub(lambda m: f"{m.group(1)}<redacted>", masked)
-    for pattern in TOKEN_PATTERNS:
-        masked = pattern.sub("<redacted>", masked)
-    return masked
+    return _redact_spans(text)[0]
+
+
+def _redact_spans(text: str) -> tuple[str, list[tuple[int, int]]]:
+    """The answer :func:`redact` returns, with the spans of the text as given
+    it masks: the base pipeline's own, and the value pass's on top of them.
+    The differential test in tests/unit/test_events.py reads the second
+    half."""
+    answer, covered = _base_pipeline(text)
+    extra = _header_extra_spans(text)
+    if not extra:
+        return answer, covered
+    return _rebuild(text, covered + extra), covered + extra
 
 
 def redact_values(value: object, secrets) -> object:

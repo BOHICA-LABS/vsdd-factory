@@ -1,0 +1,14 @@
+[
+  {
+    "id": "co-final-product-120-C1-2",
+    "outcome": "not-fixed",
+    "what_was_done": "Parts (1) and (2) are cured for the shapes the fixer measured, but not for the last shape that part (1) names. Measured, each in a child under 4 GiB and 60 s, on archive exports of base 422fda17, the previous mark 5c2c0c34 and the mark 7e25e3de, at 20,000 / 100,000 / 1,000,000 characters. Cured: 'curl -H \"' + 'Cookie: x ' repeated takes 0.012 / 0.062 / 0.60 s (base 0.0038 / 0.020 / 0.21). ':' + '-u ' repeated takes 0.0084 / 0.044 / 0.43 s (base 0.0055 / 0.026 / 0.25), and '-U ' runs the same. Every one of the report's 18 shapes answers 1,000,000 characters in 0.82 s or less. NOT CURED: the quoted path still trims once per header. _header_value_span walks the ' \\t\\r' run back from the closer, or from the line's end, for every header whose argument is quoted. The unquoted path's trimmed_end is computed once a line, but the quoted path's is not. Measured on the mark: '\"' + 'Cookie: x ' repeated + blanks takes 0.54 / 13.3 / >60 s (since 1.50 / 31.9 / >60; base 0.0035 / 0.015 / 0.15). The same closed before a url takes 0.54 / 13.2 / >60 (base 0.0031 / 0.0145 / 0.14). With tabs it takes 0.56 / 13.8 / >60, with blank-CR pairs 0.62 / 13.8 / >60, and single-quoted 0.54 / 13.4 s at 20,000 / 100,000. The base answers 1,000,000 characters in 0.15 s and the mark does not answer in 60 s, so the shape is slower under the ruling's growth reading. Part (3): test_generated_header_timing_grid's trailing-blanks kind is unquoted only, so no grid case reads this shape (0.54 s at 20,000, over its 0.5 s bound). In co-final-product-120-2.json the C1-2 entry says 'so nothing walks the blank run at every position', which is false of the quoted path.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/events.py::_header_value_span, ::_header_extra_spans; next/tests/unit/test_events.py::TestRedactorCostsOnLongRuns::test_generated_header_timing_grid; rewrite/findings/outcomes/co-final-product-120-2.json"
+  },
+  {
+    "id": "co-final-product-120-r2-C1-5",
+    "outcome": "not-fixed",
+    "what_was_done": "Unchanged, as the fixer said. The finding's first step is a ruling, and no ruling was given. Measured on archive exports, each in a bounded child: 'Authorization: Bearer'+LF+<A25>, 'Cookie: Bearer'+CR+LF+<A25> and 'X-Api-Key: Bearer '+LF+<A25> give the same answer on base 422fda17 and on the mark: the header's value is masked and the token on the next line stands. So the mark is no weaker than the base. The owner is the orchestrating session, which must rule first.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/events.py::_redact_spans"
+  }
+]

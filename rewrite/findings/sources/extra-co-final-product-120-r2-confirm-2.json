@@ -1,0 +1,22 @@
+[
+  {
+    "id": "co-final-product-120-r2-C2-1",
+    "origin": "co-final-product-120-r2, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/events.py::_closing_quote; next/tests/unit/test_events.py::_header_tree_stage; next/tests/unit/co_final_product_120_breaks.json (r2-per-argument-close); rewrite/findings/outcomes/co-final-product-120-2.json (C1-5 entry)",
+    "problem": "Dead code, caused by this round's C1-2 fix. It is the same class r2-C1-3 named for _opening_quote. events.py::_closing_quote has no product caller now. _header_extra_spans takes each argument's close from the stops that _argument_closes reads once a line (bisect_left), and _header_value_span takes that closer as given. Only three things still use _closing_quote: the test helper test_events.py::_header_tree_stage, which only row r2-floor-test-drives-a-stage-copy reaches, the import in test_events.py, and the 'new' text of row r2-per-argument-close. Row r2-shell-reader-naive now breaks _argument_closes, not _closing_quote. Two texts still name _closing_quote as the reader that runs: the docstring of _header_value_span, and the C1-5 entry of rewrite/findings/outcomes/co-final-product-120-2.json ('the quote-backslash-quote-quote idiom inside single quotes is stepped over - _closing_quote', and its where). The reader that runs is _argument_closes.",
+    "proposed_resolution": "Remove _closing_quote from events.py and move its body into test_events.py beside _header_tree_stage, as was done for _opening_quote. Re-anchor row r2-per-argument-close by its 'new' text alone, keeping its id, why and tests. The new text is a per-header reader built from the product's own helper: '            doubles, singles = _argument_closes(text, match.end(), line_end)' then 'stops = doubles if opener == \"\\\"\" else singles' and 'closer = stops[0] if stops else -1'. Its test test_generated_header_timing_grid must still turn red. Make _header_value_span's docstring name _argument_closes alone. In co-final-product-120-2.json, make the C1-5 entry's sentence and its where name _argument_closes (with _header_extra_spans) in place of _closing_quote.",
+    "packages": ["H1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-120-r2-C2-2",
+    "origin": "co-final-product-120-r2, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/events.py::_header_extra_spans (at = bisect.bisect_left(stops, match.end())); next/tests/unit/test_events.py::TestHeaderArgumentEnds",
+    "problem": "No test reaches a condition that this round's C1-2 fix added: a closing quote that stands at the value's first position, directly behind the colon and its blanks. Break, in a scratch clone of the mark: bisect.bisect_left changed to bisect.bisect_right in _header_extra_spans. tests/unit/test_events.py still gives 136 passed. Under that break 'curl -H \"Authorization:\" <url>' answers 'curl -H \"Authorization:<redacted>', so the url behind the closing quote is masked. \"curl -H 'Authorization: ' <url>\" answers \"curl -H 'Authorization: <redacted>\", and 'curl -H \"Cookie:<TAB>\" url' answers 'curl -H \"Cookie:<TAB><redacted>'. The base and the mark both answer 'curl -H \"Authorization:<redacted> <url>': the base's one-word rule takes the closing quote and the url stands. The mark is right today, and nothing holds it there.",
+    "proposed_resolution": "Add a test to TestHeaderArgumentEnds. Cover a header whose closing quote stands directly behind the colon, with nothing, a blank and a tab between, in single and in double quotes, each with a url behind. Each answers exactly the frozen base's answer (_base_redact), with the url standing. Add a break row to next/tests/unit/co_final_product_120_breaks.json that changes '            at = bisect.bisect_left(stops, match.end())' to bisect_right, with that test as its test, and see that it turns red.",
+    "packages": ["H1"],
+    "on_slice_path": false
+  }
+]

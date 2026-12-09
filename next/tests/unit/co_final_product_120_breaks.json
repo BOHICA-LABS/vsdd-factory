@@ -1,0 +1,300 @@
+[
+  {
+    "id": "orch985-header-value-back-to-one-word",
+    "file": "next/plugins/vsdd-factory/py/vsdd/events.py",
+    "old": "def _header_extra_spans(text: str) -> list[tuple[int, int]]:",
+    "new": "def _header_extra_spans(text: str) -> list[tuple[int, int]]:\n    return []  # the value back to one word: the base floor alone masks",
+    "tests": [
+      "tests/unit/test_events.py::TestHeaderValuesAreMaskedToTheirEnd::test_scheme_word_and_credential_masked_together",
+      "tests/unit/test_events.py::TestHeaderValuesAreMaskedToTheirEnd::test_cookie_header_loses_every_pair"
+    ],
+    "why": "The header rule back to one run of non-space characters behind the colon: the authorization header's credential behind its scheme word stands whole again and a cookie header keeps its later pairs, so the scheme and cookie tests go red for that reason. The new-rule span is dropped and only the base floor masks, so the redaction still runs and the failure is the leak, not a crash."
+  },
+  {
+    "id": "c99c2-flag-eq-lookahead-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/events.py",
+    "old": "        cuts = _flag_eq_cuts(cur)",
+    "new": "        cuts = [(m.end(1), m.end()) for m in re.compile(r\"(?i)(--?[-\\w]*(?:password|token|secret)[-\\w]*=)(?:\\\"[^\\\"]*\\\"|'[^']*'|\\S+)\").finditer(cur)]",
+    "tests": [
+      "tests/unit/test_events.py::TestRedactorCostsOnLongRuns::test_flag_run_behind_an_assignment_returns_promptly[--password]",
+      "tests/unit/test_events.py::TestRedactorCostsOnLongRuns::test_flag_run_behind_an_assignment_returns_promptly[-token]"
+    ],
+    "why": "The flag rule's possessive lookahead taken out: on a line that carries an '=' and a '=less run of the rule's own characters the rule then backtracks both name stars at every start, which measured 15-18 s at 8,000 characters against 0.04 s with the lookahead (2026-12-06), so the 0.5 s timing bound goes red. The round's test replaces the landed row's pure-run input: a run of the rule's own characters with no '=' anywhere is now skipped by the stage's guard and can no longer show this break."
+  },
+  {
+    "id": "c99c2-secret-name-lookahead-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/events.py",
+    "old": "    rf\"(?i)\\b(?=[A-Z0-9_]*+=)([A-Z0-9_]*(?:KEY|TOKEN|SECRET|PASSWORD|PASSWD|CREDENTIAL|AUTHORIZATION|COOKIE)[A-Z0-9_]*)=({_SECRET_VALUE})\"",
+    "new": "    rf\"(?i)\\b([A-Z0-9_]*(?:KEY|TOKEN|SECRET|PASSWORD|PASSWD|CREDENTIAL|AUTHORIZATION|COOKIE)[A-Z0-9_]*)=({_SECRET_VALUE})\"",
+    "tests": [
+      "tests/unit/test_events.py::TestRedactorCostsOnLongRuns::test_long_secret_name_word_run_returns_promptly"
+    ],
+    "why": "The name rule's possessive lookahead taken out: the name stars backtrack on a run whose end carries no '=', which measured 2.1 s for 'KEY' repeated to 24,000 characters on the base (422fda17) against about 0.003 s with the lookahead, so the 0.5 s timing bound goes red."
+  },
+  {
+    "id": "c1-1-quoted-first-floor-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/events.py",
+    "old": "    rf\"(?i)((?:x-)?(?:api-key|authorization|cookie|auth-token)\\s*:\\s*)({_SECRET_VALUE})\"",
+    "new": "    rf\"(?i)((?:x-)?(?:api-key|authorization|cookie|auth-token)\\s*:\\s*)(\\S+)\"",
+    "tests": [
+      "tests/unit/test_events.py::TestHeaderValueKeepsTheBaseFloor::test_quoted_value_with_a_newline_is_whole",
+      "tests/unit/test_events.py::TestHeaderValueKeepsTheBaseFloor::test_other_quote_inside_a_quoted_value_across_a_newline",
+      "tests/unit/test_events.py::TestHeaderValueKeepsTheBaseFloor::test_trailing_blank_inside_the_quotes_is_masked"
+    ],
+    "why": "The floor's quoted-first value alternative replaced by one run of non-space characters: a quoted value that reaches past a newline (or holds a trailing blank inside its quotes) is then only partly masked, so the newline, other-quote and trailing-blank floor tests go red. co-final-product-120-C1-1's break row."
+  },
+  {
+    "id": "c1-2-header-blank-walk-back",
+    "file": "next/plugins/vsdd-factory/py/vsdd/events.py",
+    "old": "            trimmed = end\n            while trimmed > 0 and text[trimmed - 1] in \" \\t\\r\":\n                trimmed -= 1",
+    "new": "            trimmed = match.end() + re.search(r\"(.+?)([ \\t]*)(\\n|$)\", text[match.end():line_end]).end(1)",
+    "tests": [
+      "tests/unit/test_events.py::TestRedactorCostsOnLongRuns::test_blank_run_after_a_header_value_returns_promptly[20000]"
+    ],
+    "why": "The span end computed the round-one way — a lazy value whose blank group walks the rest of the blank run at every value length: 'Authorization: x' followed by 20,000 blanks and 'y' measured 8.9 s on the round-one tree against 0.003 s on this round's, so the 0.5 s timing bound goes red. co-final-product-120-C1-2's blank-group break row."
+  },
+  {
+    "id": "c1-2-auth-user-skip-guard-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/events.py",
+    "old": "    if \":\" in cur:\n        cuts = _auth_user_cuts(cur)",
+    "new": "    if True:\n        cuts = [(m.start(2), m.end(2)) for m in AUTH_USER_RE.finditer(cur)]",
+    "tests": [
+      "tests/unit/test_events.py::TestRedactorCostsOnLongRuns::test_user_flag_run_returns_promptly[8000]",
+      "tests/unit/test_events.py::TestRedactorCostsOnLongRuns::test_user_flag_run_returns_promptly[20000]"
+    ],
+    "why": "The user rule's skip-guard dropped: without it the rule rescans every '-u' start of a run of its own characters (a possessive quantifier alone still eats the rest of the run at every start, which measured 0.6 s at 8,000 and about 4 s at 20,000), so the timing-grid bound goes red. co-final-product-120-C1-2's row for the user rule. Re-anchored by co-final-product-120-C2-1: the one-pass scan of _auth_user_cuts now does the guard's work, so the row takes the scan back and puts the rescanning regex in."
+  },
+  {
+    "id": "c1-2-flag-space-skip-guard-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/events.py",
+    "old": "    if _HAS_SPACE_RE.search(cur):\n        cuts = _flag_space_cuts(cur)",
+    "new": "    if True:\n        cuts = [(m.end(1), m.end()) for m in FLAG_SPACE_SECRET_RE.finditer(cur)]",
+    "tests": [
+      "tests/unit/test_events.py::TestRedactorCostsOnLongRuns::test_space_flag_run_returns_promptly[8000]",
+      "tests/unit/test_events.py::TestRedactorCostsOnLongRuns::test_space_flag_run_returns_promptly[20000]"
+    ],
+    "why": "The blank flag rule's skip-guard dropped: without it the rule rescans every '--t' start of a run of its own characters (which measured 1.2 s at 8,000 and several seconds at 20,000 with no blank anywhere in the line), so the timing-grid bound goes red. co-final-product-120-C1-2's row for the blank flag rule. Re-anchored by co-final-product-120-C2-1: the one-pass scan of _flag_space_cuts now does the guard's work, so the row takes the scan back and puts the rescanning regex in."
+  },
+  {
+    "id": "c1-3-flag-lookahead-terminator",
+    "file": "next/plugins/vsdd-factory/py/vsdd/events.py",
+    "old": "        if run_end >= n or text[run_end] != \"=\":",
+    "new": "        if run_end >= n or text[run_end] != \":\":",
+    "tests": [
+      "tests/unit/test_events.py::TestRedactorCostsOnLongRuns::test_flag_eq_forms_only_the_flag_rule_masks"
+    ],
+    "why": "The flag rule's lookahead terminator changed from '=' to ':': forms only the flag rule masks ('--password-file=', '--token-path=', '-secret-x=') then match nothing — a run of name characters never carries a colon — so the values stand whole and the test goes red. co-final-product-120-C1-3's break row."
+  },
+  {
+    "id": "c1-5-opening-quote-ignored",
+    "file": "next/plugins/vsdd-factory/py/vsdd/events.py",
+    "old": "            closer = stops[at] if at < len(stops) else -1",
+    "new": "            closer = -1  # the argument's own quote no longer ends the value",
+    "tests": [
+      "tests/unit/test_events.py::TestHeaderArgumentEnds::test_blank_after_a_word_quote_does_not_end_the_value"
+    ],
+    "why": "The argument's opening quote no longer judged: the value runs to the end of the line instead of stopping at the quote that closes the argument, the url behind it is swallowed and the logged command loses its balance, so the argument-end test goes red. co-final-product-120-C1-5's case-1 row."
+  },
+  {
+    "id": "c1-5-carriage-return-masked",
+    "file": "next/plugins/vsdd-factory/py/vsdd/events.py",
+    "old": "            while trimmed > 0 and text[trimmed - 1] in \" \\t\\r\":\n                trimmed -= 1",
+    "new": "            while trimmed > 0 and text[trimmed - 1] in \" \\t\":\n                trimmed -= 1",
+    "tests": [
+      "tests/unit/test_events.py::TestHeaderArgumentEnds::test_carriage_return_stays_outside_the_mask"
+    ],
+    "why": "The carriage return taken back into the mask: a CRLF line's <CR><LF> comes back as <LF> and the line's shape changes, so the carriage-return test goes red. co-final-product-120-C1-5's case-2 row. Re-anchored by co-final-product-120-C2-1: the place that keeps the carriage return outside the mask is now the value pass's per-line trim, so the row anchors there."
+  },
+  {
+    "id": "c1-5-prefix-crosses-newline",
+    "file": "next/plugins/vsdd-factory/py/vsdd/events.py",
+    "old": "    r\"(?i)(?:x-)?(?:api-key|authorization|cookie|auth-token)\\s*:[ \\t]*\"",
+    "new": "    r\"(?i)(?:x-)?(?:api-key|authorization|cookie|auth-token)\\s*:\\s*\"",
+    "tests": [
+      "tests/unit/test_events.py::TestHeaderArgumentEnds::test_blanks_behind_the_colon_do_not_cross_the_newline"
+    ],
+    "why": "The blanks behind the colon widened back to \\s*: the value hangs on the next line and 'Authorization:<LF>GET /x' loses '/x', which the base masked one word of, so the test goes red. co-final-product-120-C1-5's case-3 row."
+  },
+  {
+    "id": "c1-5-empty-value-masked",
+    "file": "next/plugins/vsdd-factory/py/vsdd/events.py",
+    "old": "        if span:\n            spans.append(span)",
+    "new": "        span = span or (match.end(), line_end)  # an empty value is masked too\n        spans.append(span)",
+    "tests": [
+      "tests/unit/test_events.py::TestHeaderArgumentEnds::test_only_blanks_behind_the_colon_masks_nothing"
+    ],
+    "why": "An empty value masked after all: 'see the authorization:  ' — blanks only behind the colon — comes back changed, and vsdd note, which refuses a note redact would change, refuses a note the base took, so the empty-value test goes red. co-final-product-120-C1-5's case-4 row."
+  },
+  {
+    "id": "c1-5-closing-quote-masked",
+    "file": "next/plugins/vsdd-factory/py/vsdd/events.py",
+    "old": "            closer = stops[at] if at < len(stops) else -1",
+    "new": "            closer = stops[at] + 1 if at < len(stops) else -1  # the closing quote is part of the mask again",
+    "tests": [
+      "tests/unit/test_events.py::TestHeaderArgumentEnds::test_closing_quote_stays_visible"
+    ],
+    "why": "The closing quote taken back into the mask: the logged command carries an unbalanced quote, so the closing-quote test goes red. co-final-product-120-C1-5's case-5 row."
+  },
+  {
+    "id": "r2-skip-guard-not-exact",
+    "file": "next/plugins/vsdd-factory/py/vsdd/events.py",
+    "old": "    if _HAS_SPACE_RE.search(cur):",
+    "new": "    if \" \" in cur or \"\\t\" in cur or \"\\n\" in cur:",
+    "tests": [
+      "tests/unit/test_events.py::TestHeaderValueKeepsTheBaseFloor::test_base_floor_differential",
+      "tests/unit/test_events.py::TestNoteAddHoldsTheBaseFloor::test_texts_the_base_changes_are_refused_as_secret"
+    ],
+    "why": "The first round's guard put back in place of the exact one: a flag and its value parted by a white-space character that is no blank, tab or line feed — a carriage return, a vertical tab, a form feed, a no-break space or a wide space — skips the blank-flag rule, the value stands on the tree where the base masked it, and the differential's separator rows go red. co-final-product-120-C2-1's row for the guard (Z2)."
+  },
+  {
+    "id": "r2-value-pass-before-token-patterns",
+    "file": "next/plugins/vsdd-factory/py/vsdd/events.py",
+    "old": "    answer, covered = _base_pipeline(text)\n    extra = _header_extra_spans(text)",
+    "new": "    answer, covered = _base_pipeline(_rebuild(text, _header_extra_spans(text)))\n    extra = []",
+    "tests": [
+      "tests/unit/test_events.py::TestHeaderValueKeepsTheBaseFloor::test_base_floor_differential"
+    ],
+    "why": "The header value pass moved back in front of the token patterns: masking a header's value to its line end takes the word Bearer away before the token patterns run, so the token behind the header's line stands on the tree where the base masked it, and the differential's Bearer-anchor rows go red. co-final-product-120-C2-1's row for the stage order (Z2)."
+  },
+  {
+    "id": "r2-floor-test-drives-a-stage-copy",
+    "file": "next/tests/unit/test_events.py",
+    "old": "            out, spans = _redact_spans(line)",
+    "new": "            out, spans = _pipeline(line, \"tree\"), None  # a stage copy, not redact",
+    "tests": [
+      "tests/unit/test_events.py::TestHeaderValueKeepsTheBaseFloor::test_base_floor_differential"
+    ],
+    "why": "The differential's tree side made to drive a copy of the stages instead of redact itself: the copy unions the header spans before the token patterns and runs no guards, so the Bearer-anchor and separator rows of its own corpus turn the test's canary red. co-final-product-120-C2-1's row for the test (Z2)."
+  },
+  {
+    "id": "r2-flag-eq-scan-taken-back",
+    "file": "next/plugins/vsdd-factory/py/vsdd/events.py",
+    "old": "    if \"=\" in cur:\n        cuts = _flag_eq_cuts(cur)",
+    "new": "    if True:\n        cuts = [(m.end(1), m.end()) for m in FLAG_EQ_SECRET_RE.finditer(cur)]",
+    "tests": [
+      "tests/unit/test_events.py::TestRedactorCostsOnLongRuns::test_generated_timing_grid"
+    ],
+    "why": "The flag rule's one-pass scan taken back: the plain regex rescans every dash start of a run of its own characters once the '=' guard is open, which measured 5.9 s at 20,000 characters of '--token' plus its run behind '=', so the timing grid's 0.5 s bound goes red. co-final-product-120-C1-2's row for the flag rule's scan cure (Z3), added with the scan."
+  },
+  {
+    "id": "r2-per-header-line-work",
+    "file": "next/plugins/vsdd-factory/py/vsdd/events.py",
+    "old": "        if match.start() >= line_end:\n            line_start = text.rfind(\"\\n\", 0, match.start()) + 1\n            line_end = text.find(\"\\n\", match.end())",
+    "new": "        if True:\n            line_start = text.rfind(\"\\n\", 0, match.start()) + 1\n            line_end = text.find(\"\\n\", match.end())\n            trims = {}",
+    "tests": [
+      "tests/unit/test_events.py::TestRedactorCostsOnLongRuns::test_many_headers_on_one_line_returns_promptly[40000]",
+      "tests/unit/test_events.py::TestRedactorCostsOnLongRuns::test_many_headers_before_a_blank_run_returns_promptly[40000]"
+    ],
+    "why": "The per-line work of the header pass put back to per header: every header on a line then walks the line for its start, its end and its end without the trailing blanks, and a line of many headers before a blank run goes quadratic, so the two many-headers timing tests go red at 40,000 characters. co-final-product-120-C1-2's row for the once-a-line work (Z3)."
+  },
+  {
+    "id": "r2-shell-reader-naive",
+    "file": "next/plugins/vsdd-factory/py/vsdd/events.py",
+    "old": "        if c == \"\\\\\":\n            i += 2\n            continue",
+    "new": "        if c == \"\\\\\":\n            i += 1\n            continue",
+    "tests": [
+      "tests/unit/test_events.py::TestHeaderArgumentEnds::test_escaped_double_quote_does_not_end_the_value"
+    ],
+    "why": "The argument's end read by the first same-kind quote again: a backslash-escaped double quote inside a double-quoted argument then closes it, the second half of the value stands where the shell's word continues, and the escaped-quote test goes red. co-final-product-120-C1-5's row for the shell-word reader (Z4), added with the reader."
+  },
+  {
+    "id": "r2-emptiness-by-blank-and-tab",
+    "file": "next/plugins/vsdd-factory/py/vsdd/events.py",
+    "old": "    if _FIRST_NON_SPACE_RE.search(text, value_start, end) is None:",
+    "new": "    if text[value_start:end].strip(\" \\t\\r\") == \"\":",
+    "tests": [
+      "tests/unit/test_events.py::TestHeaderArgumentEnds::test_white_space_alone_behind_the_colon_masks_nothing"
+    ],
+    "why": "Emptiness judged by blanks and tabs alone: a header whose value is white space of another \\s kind — a vertical tab, a form feed, a no-break space or a wide space — is then masked where the base masked nothing, and vsdd note refuses a note the base took, so the white-space-alone tests go red. co-final-product-120-C1-5's row for the base's emptiness class (Z4), added with the judgment."
+  },
+  {
+    "id": "r2-token-spans-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/events.py",
+    "old": "    return _rebuild(text, covered + extra), covered + extra",
+    "new": "    return _rebuild(text, [s for s in covered if not text.startswith(\"Bearer\", s[0])] + extra), covered + extra",
+    "tests": [
+      "tests/unit/test_events.py::TestHeaderValueKeepsTheBaseFloor::test_base_floor_differential"
+    ],
+    "why": "The rebuild dropping the token rule's spans: the base pipeline's Bearer-anchored spans are filtered out of the mask while the span list still claims them, so the token on the line after a header's Bearer stands where the base masked it. The differential binds the spans to redact's own answer — the text with exactly the claimed spans masked, computed in the test — so the answer the break gives no longer matches and the test goes red. co-final-product-120-C2-1's row for the span-answer binding (Z2)."
+  },
+  {
+    "id": "r2-user-find-cache-taken-back",
+    "file": "next/plugins/vsdd-factory/py/vsdd/events.py",
+    "old": "        if nxt_u is None:\n            nxt_u = text.find(\"-u\", pos)\n        if nxt_U is None:\n            nxt_U = text.find(\"-U\", pos)",
+    "new": "        nxt_u = text.find(\"-u\", pos)\n        nxt_U = text.find(\"-U\", pos)  # the cache taken back: a search at every candidate",
+    "tests": [
+      "tests/unit/test_events.py::TestRedactorCostsOnLongRuns::test_generated_timing_grid"
+    ],
+    "why": "The user rule's cached searches taken back: '-u' and '-U' are sought anew at every candidate, and where the candidates never answer — a run of '-u ' behind a colon, or a '-U ' run — each search walks to the text's end, which measured 0.089 s at 20,000 and over 60 s at 1,000,000 characters against the base's 0.060 and 0.49, so the timing grid's ratio bound goes red. co-final-product-120-C1-2's row for the cached search."
+  },
+  {
+    "id": "r2-per-argument-close",
+    "file": "next/plugins/vsdd-factory/py/vsdd/events.py",
+    "old": "            at = bisect.bisect_left(stops, match.end())\n            closer = stops[at] if at < len(stops) else -1",
+    "new": "            doubles, singles = _argument_closes(text, match.end(), line_end)\n            stops = doubles if opener == '\"' else singles\n            closer = stops[0] if stops else -1  # the reader again, once a header",
+    "tests": [
+      "tests/unit/test_events.py::TestRedactorCostsOnLongRuns::test_generated_header_timing_grid"
+    ],
+    "why": "The argument's close put back to per header: every header's value then walks its line for the quote that closes its argument, and a line of many headers inside one quoted argument goes quadratic, which measured 2.05 s at 20,000 and over 60 s at 1,000,000 characters against the base's 0.048, so the header grid's 0.5 s bound goes red. co-final-product-120-C1-2's row for the once-a-line shell-word reader."
+  },
+  {
+    "id": "c2-2-unquoted-trim-cut-to-cr",
+    "file": "next/plugins/vsdd-factory/py/vsdd/events.py",
+    "old": "            trimmed = end\n            while trimmed > 0 and text[trimmed - 1] in \" \\t\\r\":",
+    "new": "            trimmed = end\n            while trimmed > 0 and text[trimmed - 1] in \"\\r\":",
+    "tests": [
+      "tests/unit/test_events.py::TestHeaderArgumentEnds::test_trailing_blanks_and_tabs_stay_outside_the_mask"
+    ],
+    "why": "The unquoted trim's set cut to the carriage return: the trailing blanks and tabs of a header's line come back inside the mask, so the trailing-blank test goes red. co-final-product-120-C2-2's row for the unquoted trim (Z5)."
+  },
+  {
+    "id": "c2-2-quoted-trim-cut-to-cr",
+    "file": "next/plugins/vsdd-factory/py/vsdd/events.py",
+    "old": "            while trimmed > 0 and text[trimmed - 1] in \" \\t\\r\":\n                trimmed -= 1\n            trims[end] = trimmed",
+    "new": "            while trimmed > 0 and text[trimmed - 1] in \"\\r\":\n                trimmed -= 1\n            trims[end] = trimmed",
+    "tests": [
+      "tests/unit/test_events.py::TestHeaderArgumentEnds::test_quoted_value_trailing_blank_stays_outside_the_mask"
+    ],
+    "why": "The quoted value's trim set cut to the carriage return: the blanks and tabs before a quoted value's closing quote come back inside the mask, and an unclosed quoted argument loses its trailing blanks and tabs, so the quoted-trailing test goes red. co-final-product-120-C2-2's row for _header_value_span's trim (Z5)."
+  },
+  {
+    "id": "r2-quoted-emptiness-by-blank-and-tab",
+    "file": "next/plugins/vsdd-factory/py/vsdd/events.py",
+    "old": "    if _FIRST_NON_SPACE_RE.search(text, value_start, end) is None:",
+    "new": "    if text[value_start:end].strip(\" \\t\") == \"\":",
+    "tests": [
+      "tests/unit/test_events.py::TestHeaderArgumentEnds::test_white_space_alone_in_a_quoted_argument_masks_nothing"
+    ],
+    "why": "The quoted path's emptiness judged by blanks and tabs alone: a value of another \\s kind alone behind the colon is then masked where the base masked nothing, and vsdd note refuses a note the base took, so the quoted white-space-alone test goes red. co-final-product-120-r2-C1-4's row, on _header_value_span's emptiness line."
+  },
+  {
+    "id": "r3-trim-memo-taken-back",
+    "file": "next/plugins/vsdd-factory/py/vsdd/events.py",
+    "old": "        trimmed = trims.get(end)",
+    "new": "        trimmed = None  # the memo taken back: a trim per header",
+    "tests": [
+      "tests/unit/test_events.py::TestRedactorCostsOnLongRuns::test_generated_header_timing_grid"
+    ],
+    "why": "The trim's memo taken back to a trim per header: every header then walks the blank run back from its argument's close or from the line's end, and a line of many headers in a quoted argument before a run of blanks, tabs or blank-CR pairs goes quadratic - measured on this tree without the memo, 0.54 s at 20,000 characters and 2.18 s at 40,000 for unclosed-dq-then-blanks, where the memo answers the grid whole in 2.6 s - so the header grid's 0.5 s bound goes red at its quoted-then-blanks kinds. co-final-product-120-C1-2's row of round co-final-product-120-r3 (X2)."
+  },
+  {
+    "id": "r3-closer-bisect-right",
+    "file": "next/plugins/vsdd-factory/py/vsdd/events.py",
+    "old": "            at = bisect.bisect_left(stops, match.end())",
+    "new": "            at = bisect.bisect_right(stops, match.end())  # the closer one stop behind the value",
+    "tests": [
+      "tests/unit/test_events.py::TestHeaderArgumentEnds::test_closing_quote_directly_behind_the_colon_url_stands"
+    ],
+    "why": "The closer's lookup moved from the first stop at the value's first character to the first one behind it: a header whose closing quote stands directly behind the colon - nothing, a blank or a tab between - then finds no close, the span runs to the line's end and the url behind the closing quote is masked where the base and the mark keep it ('curl -H \"Authorization:\" <url>' answers 'curl -H \"Authorization:<redacted>'), so the behind-the-colon test goes red. co-final-product-120-r2-C2-2's row (X3)."
+  },
+  {
+    "id": "r3-trim-memo-keyed-by-line",
+    "file": "next/plugins/vsdd-factory/py/vsdd/events.py",
+    "old": "        trimmed = trims.get(end)\n        if trimmed is None:\n            trimmed = end\n            while trimmed > 0 and text[trimmed - 1] in \" \\t\\r\":\n                trimmed -= 1\n            trims[end] = trimmed",
+    "new": "        trimmed = trims.get(0)\n        if trimmed is None:\n            trimmed = end\n            while trimmed > 0 and text[trimmed - 1] in \" \\t\\r\":\n                trimmed -= 1\n            trims[0] = trimmed",
+    "tests": [
+      "tests/unit/test_events.py::TestHeaderArgumentEnds::test_two_headers_on_one_line_each_masked_to_its_own_end"
+    ],
+    "why": "The trim's memo keyed to one slot for the whole line instead of the end each header's value runs to: the second header on the line then takes the first header's trimmed end, which stands behind its own value's first character, its span is dropped and only the base floor's one run masks ('curl -H \"Authorization: Bearer <A>\" -H \"Cookie: n=<B>; m=<C>\" <url>' answers '... \"Cookie: <redacted> m=<C>\" <url>', the last credential atom showing), so the two-headers-on-one-line test goes red. co-final-product-120-r3-C1-1's row, on the trim's memo of _header_extra_spans."
+  }
+]

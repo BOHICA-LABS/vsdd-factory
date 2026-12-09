@@ -1,0 +1,8 @@
+[
+  {
+    "id": "co-final-product-120-r2-C2-1",
+    "outcome": "not-fixed",
+    "what_was_done": "The main part of (X4) is not in the tree. def _closing_quote still stands in next/plugins/vsdd-factory/py/vsdd/events.py at lines 322-349 (28 lines), on the mark 178e6036 and in the worktree alike. The diff 95e9ab1c..178e6036 of events.py has four hunks, at lines 380, 404, 427 and 448, and none at 322. The function has no product caller: in next/ the only call of the name is test_events.py:840, and it reaches the test file's own copy at test_events.py:794. The fixer's account and its record rewrite/findings/outcomes/co-final-product-120-r3.json (where: '::_closing_quote removed') both say the function was removed, so the outcome 'fixed' is false in this part. That is major by the checklist, and it is off the path of ordinary use. The other parts hold. The body was copied beside _header_tree_stage; its docstring writes the idiom as '\\\\'' where the product writes '\\'', and the test copy is the one that renders right. The test file no longer imports the name, so no test passes because the product still exports it. Row r2-per-argument-close was re-anchored by its new text alone, with id, why and tests unchanged; run_breaks.py held it in 36.15 s. _header_value_span's docstring and the C1-5 entry of co-final-product-120-2.json (its sentence and its where) now name _argument_closes. One test comment is also stale: test_events.py:1193 says '_header_value_span's own trim', but since this pass the trim is the per-end memo in _header_extra_spans.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/events.py (::_closing_quote, lines 322-349); next/tests/unit/test_events.py:1193 (comment)"
+  }
+]
