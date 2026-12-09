@@ -1,0 +1,13 @@
+[
+  {
+    "id": "wr-agents-product-f1-1-quoting-words-restored",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/gate_guard.py",
+    "old": "    \"tool_only\": (\n        \"Run it alone: vsdd -C <dir> <subcommand> ..., an argument holding a \"\n        \"space or any character other than A-Z, a-z, 0-9 and _@%+=:,./- in \"\n        \"single quotes (a double-quoted argument is refused); no cd, pipe or \"\n        \"redirect.\"\n    ),",
+    "new": "    \"tool_only\": \"Run it alone: vsdd -C <dir> <subcommand> ..., no cd, pipe or redirect.\",",
+    "tests": [
+      "tests/unit/test_co_final_product_408_round.py::test_double_quoted_argument_refused_and_the_line_names_quoting",
+      "tests/unit/test_co_final_product_408_round.py::test_bare_unsafe_root_refused_and_single_quoted_twin_passes"
+    ],
+    "why": "the tool_only refusal's fix line without the quoting clause sends an agent whose call already is alone to the wrong change; widened by co-final-product-408-C1-1 to name the whole bare-word set (a bare word holding any character other than A-Z, a-z, 0-9 and _@%+=:,./- is refused too); the round's refusal tests hold the wording verbatim"
+  }
+]

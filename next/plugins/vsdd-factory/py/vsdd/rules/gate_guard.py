@@ -106,7 +106,15 @@ SELFTEST_CASES: tuple[dict, ...] = (
 _FIX_LINES = {
     "person_only": "Ask the person to run it themselves.",
     "not_granted": "",
-    "tool_only": "Run it alone: vsdd -C <dir> <subcommand> ..., no cd, pipe or redirect.",
+    # tool_only's quoting words are held verbatim by
+    # tests/unit/test_co_final_product_408_round.py (WR-agents-product-F1-1,
+    # widened to the whole bare-word set by co-final-product-408-C1-1).
+    "tool_only": (
+        "Run it alone: vsdd -C <dir> <subcommand> ..., an argument holding a "
+        "space or any character other than A-Z, a-z, 0-9 and _@%+=:,./- in "
+        "single quotes (a double-quoted argument is refused); no cd, pipe or "
+        "redirect."
+    ),
     "vsdd_variable": "Run it without that assignment.",
     "tool_bypass": "Call the tool by name: vsdd <subcommand>.",
     "claude_cli": "Tell the person what you wanted to change.",

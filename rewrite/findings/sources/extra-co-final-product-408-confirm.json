@@ -1,0 +1,12 @@
+[
+  {
+    "id": "co-final-product-408-C1-1",
+    "origin": "co-final-product-408, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/gate_guard.py (_FIX_LINES['tool_only'], lines 111-115)",
+    "problem": "The tool_only fix line now gives one reason to single-quote: 'an argument with a space in single quotes (a double-quoted argument is refused)'. The grammar it explains (hooks/caller.py ARGUMENT_PATTERN: a bare word of A-Za-z0-9_@%+=:,./- or a single-quoted string) also refuses a bare argument that holds no space but holds another character outside that set, a non-ASCII letter above all. Measured on the fixed tree through the real hook (tests.hooks.runner_helpers.run_hook, whole registry), caller vsdd-factory:clerk, `vsdd -C <root> validate`: root <tmp>/projé/factory-project bare -> exit 10 gate-guard/tool_only with the new line, single-quoted -> exit 0; root <tmp>/proj$x/factory-project, the same. An agent in a project under such a path (a home such as /home/josé) whose call is already alone and holds no space is sent to a line that does not tell it what to change. This is the finding's class (the line does not name the quoting the grammar requires), covered for the space and the double quote only. The fix did not cause it: the base's line named no quoting at all. The methods' shared sentence ('a path with a space in single quotes; a double-quoted argument is refused', methods/*.md) has the same gap and is not this unit's file.",
+    "proposed_resolution": "H6: in rules/gate_guard.py, _FIX_LINES['tool_only'] names the whole bare-word set, for instance 'Run it alone: vsdd -C <dir> <subcommand> ..., an argument holding a space or any character other than A-Z, a-z, 0-9 and _@%+=:,./- in single quotes (a double-quoted argument is refused); no cd, pipe or redirect.' Keep the opening 'Run it alone:' (tests/hooks/test_gate_guard_subcommands.py::test_s6_fix_lines_work), and change no verdict. Extend tests/unit/test_co_final_product_408_round.py: a bare root that holds 'é' and no space is refused as tool_only with the line verbatim, and its single-quoted twin passes. Anchor the break row of co_final_product_408_breaks.json again (its old and new only). The methods' shared sentence moves with it in the package that owns methods/*.md, or the difference is recorded there.",
+    "packages": ["H6"],
+    "on_slice_path": false
+  }
+]

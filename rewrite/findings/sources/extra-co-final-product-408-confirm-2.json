@@ -1,0 +1,22 @@
+[
+  {
+    "id": "co-final-product-408-C2-1",
+    "origin": "co-final-product-408, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/gate_guard.py (_FIX_LINES['tool_only']); next/tests/unit/test_co_final_product_408_round.py",
+    "problem": "Caused by the fix of co-final-product-408-C1-1. The tool_only fix line now restates by hand the bare-word set of the argument grammar ('any character other than A-Z, a-z, 0-9 and _@%+=:,./-'), which is defined once in hooks/caller.py (_SAFE, read by ARGUMENT_PATTERN and CALL_TEXT_RE). No test ties the line's set to the grammar: the round's tests hold the line verbatim (FIX_LINE) and the verdicts of two characters outside the set ('é', '$') only. If the grammar changes, the line becomes wrong and no test fails. Measured in a git-archive export of refs/widen/co-final-product-408/last: with _SAFE changed to r\"A-Za-z0-9_%+=:,./-\" (the '@' dropped), tests/unit/test_co_final_product_408_round.py gives '3 passed', while the line still tells an agent that a bare '@' is accepted, which the grammar then refuses.",
+    "proposed_resolution": "H6: in next/tests/unit/test_co_final_product_408_round.py add a differential test over the printable ASCII characters 0x21-0x7e plus 'é': for each character c, vsdd.hooks.caller.CALL_TEXT_RE.fullmatch('vsdd -C a%sb validate' % c) matches exactly when c is in the set the line names (A-Z, a-z, 0-9 and the run after 'and ' in FIX_LINE, parsed from the line itself). Break: drop '@' from caller._SAFE, and the test goes red. Another way: build the set clause of _FIX_LINES['tool_only'] from one public constant that caller.py also uses. No verdict changes.",
+    "packages": ["H6"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-408-C2-X1",
+    "origin": "co-final-product-408, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/methods/*.md (the shared P1 id sentence and the P3 check sentence, e.g. methods/intake.md lines 7 and 23); pinned by next/tests/lint/test_agents_product_files.py (P1_ID_CLAUSE near line 101, the P3 text near line 175)",
+    "problem": "Not caused by co-final-product-408, and not on its lines. The methods' shared sentences tell a planner 'a path with a space in single quotes; a double-quoted argument is refused'. The argument grammar (hooks/caller.py _SAFE) also refuses a bare path that holds no space but holds another character outside A-Za-z0-9_@%+=:,./-, such as a non-ASCII letter or '$'. Measured through the shipped launcher (py/launch.sh hook gate) on the last mark of co-final-product-408: for all five tool_only callers, a bare root <tmp>/projé/factory-project or <tmp>/proj$x/factory-project exits 2 with gate-guard/tool_only, and the single-quoted twin exits 0. A planner in such a project that follows its method writes the bare form and is refused once. The guard's fix line, after co-final-product-408-C1-1, then names the whole set, so the next call works. The method text says less than the grammar requires.",
+    "proposed_resolution": "H6 (owner of methods/*.md and of tests/lint/test_agents_product_files.py): widen the P1 id clause and the P3 check sentence the same way as the guard's line, for instance 'a path holding a space or any character other than A-Z, a-z, 0-9 and _@%+=:,./- in single quotes; a double-quoted argument is refused', in every method that carries them, and move P1_ID_CLAUSE and the P3 text of the lint with them. Or record in the spec page of the methods that the method names the space only and that the guard's line names the rest. Test: the lint's pins hold the new words. Break: the old words, and the lint goes red.",
+    "packages": ["H6"],
+    "on_slice_path": false
+  }
+]
