@@ -467,5 +467,25 @@
       "tests/unit/test_co_final_product_294_round.py::TestTheStatesOfADecision::test_every_pair_of_the_states_of_the_two_decisions[release-of-a-named-cycle]"
     ],
     "why": "Another open cycle's blocked.<frame> settled descope is read as the driven cycle's hold where the driven cycle holds no record of the id: in the pair test's first world the decision beside settled descope answers the person's line while the mark answers the walk's answer (the answer's own decision absent) — the cell at (none, descope) fails; the walk's +product rows pass it too, the pair test did not, until its loops were split (co-final-product-339-C1-1)."
+  },
+  {
+    "id": "orch1821-a-standing-settlement-beside-the-same-id-open",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/route.py",
+    "old": "        blocked = _open_blocked_frames(root, cycle)\n        if blocked:",
+    "new": "        blocked = _open_blocked_frames(root, cycle)\n        if not blocked and cycle == STANDING:\n            from .decisions import decision_status as _status\n            from .decisions import decisions_list as _listed\n            _own = {q.rsplit(\"@\", 1)[0]: r for q, r in\n                    _listed(root, kind=\"blocked\", cycle=cycle)}\n            for one in cycles_open(root):\n                other = str(one.get(\"id\", \"\"))\n                for qualified, _record in _listed(root,\n                                                  kind=\"blocked\",\n                                                  cycle=other):\n                    bare = qualified.split(\"@\", 1)[0]\n                    if (_own.get(bare, {}).get(\"choice\")\n                            == \"retry\"\n                            and _status(root, qualified)\n                            == \"open\"):\n                        blocked = [bare]\n                        break\n                if blocked:\n                    break\n        if blocked:",
+    "tests": [
+      "tests/unit/test_co_final_product_294_round.py::TestTheStatesOfADecision::test_the_hubs_multi_row_in_all_49_pairs_of_the_two_decisions"
+    ],
+    "why": "The answer's own decision — the standing cycle's, whose survey the hub's ``multi`` answer reads — settled retry is made to hold where the same id stands open on the open cycle beside: in the hub of the split run the route answers the person's line at the pair (retry, open) where the mark answers {workflow multi, stage contracts} — a settled question raised again; the hub row's pair test fails at its own pair, the last of the row's 49 pairs the close-out left unasserted (ORCH-1821; the measure of the fork that brought the docstring level, U/.check/co-final-product-339-words)."
+  },
+  {
+    "id": "orch1821-b-standing-record-while-the-beside-holds-none",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/route.py",
+    "old": "        blocked = _open_blocked_frames(root, cycle)\n        if blocked:",
+    "new": "        blocked = _open_blocked_frames(root, cycle)\n        if not blocked and cycle == STANDING and command == \"multi\":\n            from .decisions import decisions_list as _listed\n            _held = {q.split(\"@\", 1)[0]\n                     for one in cycles_open(root)\n                     for q, _r in _listed(root, kind=\"blocked\",\n                                          cycle=str(one.get(\"id\", \"\")))}\n            for qualified, _record in _listed(root, kind=\"blocked\",\n                                              cycle=cycle):\n                bare = qualified.split(\"@\", 1)[0]\n                if bare not in _held:\n                    blocked = [bare]\n                    break\n        if blocked:",
+    "tests": [
+      "tests/unit/test_co_final_product_294_round.py::TestTheStatesOfADecision::test_the_hubs_multi_row_in_all_49_pairs_of_the_two_decisions"
+    ],
+    "why": "The standing cycle's own ``blocked.plan`` record is read as a hold where no open cycle holds the same id: in the hub of the split run, with the product cycle's ``blocked.plan`` never written, the route answers the person's line at the six pairs (open and each word, ``none``) where the mark answers {workflow multi, stage contracts} — the hub row's pair test fails at its own pair (open, none), the second world's first (ORCH-1821's second pass, the close-out's last round)."
   }
 ]

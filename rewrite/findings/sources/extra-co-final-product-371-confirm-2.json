@@ -1,0 +1,12 @@
+[
+  {
+    "id": "co-final-product-371-C2-1",
+    "origin": "co-final-product-371, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/co_final_product_294_breaks.json",
+    "problem": "Caused by the second pass's fix of ORCH-1821. The break row orch1821-b-standing-record-while-the-beside-holds-none is wider than the condition ORCH-1821's proposed fix gave it and than the outcome record rewrite/findings/outcomes/co-final-product-371-2.json says it has. The record says the row's new text acts 'when cycle == STANDING and command == 'multi' and cycles_open(root) is non-empty'. The row's text is `if not blocked and cycle == STANDING and command == \"multi\":` with no check on cycles_open(root): with no cycle open, _held is empty, so every blocked record of the standing cycle is read as a hold. Measured in a git-archive scratch tree of refs/widen/co-final-product-371/last, through the queue: on the 43-pair test file of 1616da43 the whole round file is red under the row (1 failed, 77 passed) through TestTheCycleTheHoldReads::test_no_cycle_open_no_command_is_held ('AssertionError: multi', the answer the person's line 'the decisions: blocked.plan'). So the proposed fix's 'the whole file stays green under that break today' does not hold for the row as written. On the mark the row fails two tests of the file (2 failed, 76 passed): the new test at ('open', 'none') and that older test. The row is still HELD through the test it names, and it was NOT HELD against the 43-pair test (1 passed), so the guard of the six pairs stands. Not on the path of ordinary use: no product line moves.",
+    "proposed_resolution": "Tests alone, in next/tests/unit/co_final_product_294_breaks.json, row orch1821-b-standing-record-while-the-beside-holds-none. Change only its `new` (its id, old, tests and why stay): `if not blocked and cycle == STANDING and command == \"multi\":` becomes `if not blocked and cycle == STANDING and command == \"multi\" \\\n                and cycles_open(root):` (cycles_open is imported at the head of _held_by_decision). Measured in scratch with that form: on the 43-pair file of 1616da43 the whole round file passes (78 passed); on the mark only TestTheStatesOfADecision::test_the_hubs_multi_row_in_all_49_pairs_of_the_two_decisions fails, at ('open', 'none') (1 failed, 77 passed). Then run the table whole with rewrite/tools/run_breaks.py (47 held). Correct the clause of the next outcome record so that it describes the row as it stands.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  }
+]

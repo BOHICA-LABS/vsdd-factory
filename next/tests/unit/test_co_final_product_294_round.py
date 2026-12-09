@@ -920,7 +920,9 @@ class TestTheStatesOfADecision:
     state a decision of the cycle beside can stand in, against each answer;
     every pair of the two decisions' states for the two answers that name
     the hotfix cycle with the product cycle beside, and the standing
-    cycle's own decision of another id beside the answer's own."""
+    cycle's own decision of another id beside the answer's own; all 49
+    pairs for the hub's ``multi`` row, whose answer reads the standing
+    cycle beside the product cycle."""
 
     def test_a_named_cycles_settled_frame_beside_the_others_open_one(
             self, tmp_path):
@@ -971,7 +973,9 @@ class TestTheStatesOfADecision:
         the hotfix cycle with the product cycle beside, by
         test_every_pair_of_the_states_of_the_two_decisions, which passes
         all 49 in worlds of its own; the hub's ``multi`` row, whose
-        answer reads the standing cycle, is walked in its 15 pairs alone.
+        answer reads the standing cycle, is walked in its 15 pairs here
+        and in all 49 of its pairs by
+        test_the_hubs_multi_row_in_all_49_pairs_of_the_two_decisions.
         The P2 family is among the pairs:
         the answer's own decision open beside the same id settled
         ``retry``, ``direct``, ``descope`` or ``skip`` answers the
@@ -1077,6 +1081,65 @@ class TestTheStatesOfADecision:
                    line if own_state == "open" else walked)
         root = build(tmp_path / "own-alone")
         own = _cycle_of(root, "hotfix")
+        for own_state in states:
+            put(root, own, own_state)
+            at(own_state, "none", line if own_state == "open" else walked)
+
+    def test_the_hubs_multi_row_in_all_49_pairs_of_the_two_decisions(
+            self, tmp_path):
+        """All 49 pairs of the two decisions' states for the hub's
+        ``multi`` row, taken as
+        test_every_pair_of_the_states_of_the_two_decisions takes the two
+        named-cycle rows: the decision beside (the product cycle's
+        ``blocked.plan``, the hub's one open cycle) through its seven
+        states against each state of the answer's own, whose survey the
+        multi answer reads — the standing cycle's. A second world of its
+        own takes the answer's own through its six written states with
+        the decision beside never written — a record written is never
+        absent again, so the six pairs (open and each word, ``none``)
+        need a world where the product cycle's ``blocked.plan`` is never
+        written. Measured on the base 5e7c3563 on 2026-12-08, one world
+        and fresh worlds alike: the answer is the walk's own
+        ``{workflow multi, stage contracts}`` in every one of the 49
+        pairs — the row holds no person's line, and the state of the
+        decision beside moves nothing; the states walk held 15 of the
+        pairs, this holds the row's 49 (red under the breaks
+        orch1821-a-standing-settlement-beside-the-same-id-open, at its
+        own pair (retry, open), and
+        orch1821-b-standing-record-while-the-beside-holds-none, at its
+        own pair (open, none))."""
+        row = WALKS["hub-multi+product"]
+        build, kind, beside_kind, subject, walked, held = row
+        root = build(tmp_path)
+        own = _cycle_named(root, kind)
+        other = _cycle_named(root, beside_kind)
+        line = _line(f"blocked.{subject}") if held else walked
+        states = ("open",) + tuple(word for word, _o, _v, _n in WORDS)
+
+        def put(root, cycle, state):
+            if state == "open":
+                _open(root, cycle, subject)
+                return
+            opening, values, note = next(
+                (o, v, n) for w, o, v, n in WORDS if w == state)
+            _open(root, cycle, subject, **opening)
+            _settle(root, cycle, subject, state, values, note)
+
+        def at(own_state, other_state, want):
+            assert _next(root) == want, (own_state, other_state)
+
+        at("none", "none", walked)
+        for other_state in states:
+            put(root, other, other_state)
+            at("none", other_state, walked)
+        for other_state in states:
+            put(root, other, other_state)
+            for own_state in states:
+                put(root, own, own_state)
+                at(own_state, other_state,
+                   line if own_state == "open" else walked)
+        root = build(tmp_path / "own-alone")
+        own = _cycle_named(root, kind)
         for own_state in states:
             put(root, own, own_state)
             at(own_state, "none", line if own_state == "open" else walked)
