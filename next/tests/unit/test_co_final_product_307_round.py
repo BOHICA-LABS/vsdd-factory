@@ -52,7 +52,13 @@ from pathlib import Path
 import pytest
 
 from tests.unit.test_verdicts_rest_review import _ready, _vsdd
-from vsdd.gates.diffpatch import _sections, read_patch, write_patch
+from vsdd.gates.diffpatch import (
+    NUL_PROBE_BYTES,
+    _holds_nul,
+    _sections,
+    read_patch,
+    write_patch,
+)
 from vsdd.state import gitrun
 from vsdd.state.gate_evidence import patch_id
 from vsdd.state.handcommits import _write_patch
@@ -139,6 +145,76 @@ def _blob(seed: int, size: int, nul_at: int = 0) -> bytes:
 
 def _text_lines(count: int) -> str:
     return "".join(f"line {i}\n" for i in range(count))
+
+
+class _FakeBatchChild:
+    """A stand-in ``git cat-file --batch`` child (the bounded blob read of
+    ORCH-1678): the query lands in ``sent``, the header answers from the
+    planted ``answer`` — ``None`` answers ``<oid> missing`` — and
+    ``stdout.read`` hands the body out, its byte count kept in
+    ``read_total``."""
+
+    def __init__(self, answer):
+        self.answer = answer
+        self.sent = b""
+        self.read_total = 0
+        self.oid = ""
+        self.body = b""
+        self.mark = 0
+        self.missing = False
+
+    # the stdin side
+    def write(self, data):
+        self.sent += data
+
+    def flush(self):
+        pass
+
+    def close(self):
+        if self.oid == "" and self.sent:
+            self.oid = self.sent.strip().decode("ascii", "replace")
+            body = self.answer(self.oid)
+            self.missing = body is None
+            self.body = b"" if body is None else body
+
+    # the stdout side
+    def readline(self):
+        if self.missing:
+            return self.oid.encode("ascii") + b" missing\n"
+        return (self.oid.encode("ascii") + b" blob "
+                + str(len(self.body)).encode() + b"\n")
+
+    def read(self, n=-1):
+        rest = self.body[self.mark:]
+        take = rest if n < 0 else rest[:n]
+        self.mark += len(take)
+        self.read_total += len(take)
+        return take
+
+    def wait(self):
+        return 0
+
+    @property
+    def stdin(self):
+        return self
+
+    @property
+    def stdout(self):
+        return self
+
+
+def _batch_serves(answer):
+    """A stand-in ``gitrun.cat_file_batch``: it opens a child whose every
+    blob query is answered with ``answer(oid)``; the opener and the opened
+    children come back."""
+    opened: list = []
+
+    def open_child(tree):
+        child = _FakeBatchChild(answer)
+        opened.append(child)
+        return child
+
+    return open_child, opened
 
 
 def test_a_gitattributes_of_the_story_s_own_tree_does_not_blind_the_patch(tmp_path):
@@ -849,13 +925,13 @@ def test_a_fault_of_the_blob_read_rises(monkeypatch, tmp_path):
               b"@@ -1 +1 @@\n-raw\n+fold\n")
 
     def faulty(tree, *args):
-        if args[:2] == ("cat-file", "blob"):
-            raise GitError("fatal: not a valid object name", 128, "")
         if "--text" in args:
             return forced
         return plain
 
     monkeypatch.setattr(gitrun, "git_bytes", faulty)
+    open_child, _opened = _batch_serves(lambda oid: None)  # <oid> missing
+    monkeypatch.setattr(gitrun, "cat_file_batch", open_child)
     with pytest.raises(GitError):
         read_patch(tmp_path,
                    ("diff", "--no-color", "--no-ext-diff", "a", "b"),
@@ -909,7 +985,7 @@ def test_the_filtered_reading_is_asked_once_a_call(monkeypatch):
                 b"Binary files a/two.bin and b/two.bin differ\n")
     seen = []
 
-    def fake(tree, *args):
+    def dispatched(tree, *args):
         seen.append(args)
         if "--text" in args:
             return forced
@@ -917,19 +993,17 @@ def test_the_filtered_reading_is_asked_once_a_call(monkeypatch):
             return filtered
         return plain
 
-    def blobish(tree, *args):
+    def blobish(oid: str):
         # The blobs of the two NUL-bearing files (3333333, 5555555, ...)
         # hold a NUL byte; the hidden text file's blobs (7777777, ...)
         # hold none — git's own heuristic, so its section is no concern
-        # of the further reading.
-        return b"\x00" if args[-1][:1] in ("3", "5") else b"text"
-
-    def dispatched(tree, *args):
-        if args[:2] == ("cat-file", "blob"):
-            return blobish(tree, *args)
-        return fake(tree, *args)
+        # of the further reading. Answered through the bounded read's
+        # ``cat-file --batch`` child (ORCH-1678).
+        return b"\x00" if oid[:1] in ("3", "5") else b"text"
 
     monkeypatch.setattr(gitrun, "git_bytes", dispatched)
+    open_child, _opened = _batch_serves(blobish)
+    monkeypatch.setattr(gitrun, "cat_file_batch", open_child)
     merged = read_patch("tree",
                         ("diff", "--no-color", "--no-ext-diff", "a", "b"),
                         ("diff", "--no-color", "--no-ext-diff", "--text",
@@ -1111,8 +1185,12 @@ def test_a_nul_file_replaced_by_a_symlink_pairs_duplicate_headers(tmp_path):
     and the new symlink's — and the ``--text`` reading folds the deleted
     file's raw content in their place. The pairing by header lines keeps
     them in order, first to first, and the patch is the base's through
-    both writers, no NUL in it: paired last to first (``rivals.pop()``),
-    the deleted file's raw fold takes the symlink's slot."""
+    both writers, no NUL in it: the deleted section once, the symlink's
+    own line present. A second world repeats the replacement under a
+    committed ``typ.bin diff`` attribute beside a changed NUL pic.png —
+    the free excluded sections stand at the place git's own listing gives
+    their path, where the counting placement put them after git's own
+    remainders and the symlink's line was lost."""
     world = tmp_path / "world-typechange"
     world.mkdir()
     subprocess.run(["git", "init", "-q", "-b", "main", str(world)], check=True)
@@ -1153,6 +1231,38 @@ def test_a_nul_file_replaced_by_a_symlink_pairs_duplicate_headers(tmp_path):
     root_patch = Path(_write_patch(root, root_commit, STORY, git_at=mini)).read_bytes()
     assert b"+somewhere.typ" in root_patch  # plumbing shows the stored target
     assert b"\x00" not in root_patch
+
+    second = tmp_path / "world-typechange-diffattr"
+    second.mkdir()
+    subprocess.run(["git", "init", "-q", "-b", "main", str(second)], check=True)
+    (second / ".gitattributes").write_text("typ.bin diff\n", encoding="utf-8")
+    (second / "typ.bin").write_bytes(_blob(14, 3_000))
+    (second / "pic.png").write_bytes(_blob(15, 10_240))
+    base_s = _commit_all(second, "the seed")
+    _git(second, "rm", "-q", "typ.bin")
+    (second / "typ.bin").symlink_to("somewhere.typ")
+    (second / "pic.png").write_bytes(_blob(16, 10_240))
+    head_s = _commit_all(second, "the story")
+
+    data_s = _read(second, base_s, head_s)
+    # the base's bytes: git's own words for the range, the writers' one
+    # text rule applied — under the `diff` attribute the deleted file's
+    # fold carries bytes no UTF-8, whose patch keeps git's carriage
+    # returns, the rule's raw branch
+    from vsdd.gates.diffpatch import patch_text
+    expected_s = patch_text(gitrun.git_bytes(
+        second, "diff", "--no-color", "--no-ext-diff", base_s, head_s))
+    assert data_s == expected_s
+    assert data_s.count(b"deleted file mode") == 1  # the deleted section once
+    assert (data_s.index(b"deleted file mode")
+            < data_s.index(b"+somewhere.typ"))  # the symlink's own line after
+
+    hand_s = Path(_write_patch(root, head_s, STORY, git_at=second)).read_bytes()
+    parent_s = _git(second, "rev-parse", "HEAD~")
+    assert (hand_s.split(b"\n", 4)[4]
+            == patch_text(gitrun.git_bytes(
+                second, "diff", "--no-color", "--no-ext-diff",
+                parent_s, head_s)) + b"\n")
 
 
 def test_a_binary_true_driver_refuses_the_filter_but_not_the_text_rule(
@@ -1212,13 +1322,16 @@ def test_a_missing_filtered_answer_raises_not_falls_back(monkeypatch):
              b"--- a/stayed\n+++ b/stayed\n@@ -1 +1 @@\n-old\n+new\n")
 
     def dispatched(tree, *args):
-        if args[:2] == ("cat-file", "blob"):
-            return b"\x00"  # the file holds a NUL: its section is unresolved
         if "--text" in args:
             return forced
         return plain  # the plain and the further reading alike: no lost.bin
 
+    def blobish(oid: str):
+        return b"\x00"  # the file holds a NUL: its section is unresolved
+
     monkeypatch.setattr(gitrun, "git_bytes", dispatched)
+    open_child, _opened = _batch_serves(blobish)
+    monkeypatch.setattr(gitrun, "cat_file_batch", open_child)
     with pytest.raises(ValueError):
         read_patch("tree",
                    ("diff", "--no-color", "--no-ext-diff", "a", "b"),
@@ -1272,3 +1385,173 @@ def test_the_base_preamble_stands_ahead_of_the_forced_one(monkeypatch):
                         ("diff", "--no-color", "--no-ext-diff", "--text",
                          "--no-textconv", "a", "b"))
     assert merged == b"a plain preamble\na forced preamble\n" + section
+
+
+def test_the_blob_read_is_bounded(monkeypatch):
+    """ORCH-1678, the blob read's bound: the probe takes the size from the
+    stand-in child's header line, reads at most :data:`NUL_PROBE_BYTES`
+    bytes of the body — never the whole blob — and ends the child through
+    its own handle. A blob a hundred times the bound costs eight thousand
+    bytes read, no more."""
+    blob = b"\x00" + b"payload\n" * 100_000  # a hundred times the bound
+    open_child, opened = _batch_serves(lambda oid: blob)
+    monkeypatch.setattr(gitrun, "cat_file_batch", open_child)
+
+    holds = _holds_nul("tree", "abcdef1", {})
+    assert holds is True
+    assert len(opened) == 1
+    assert opened[0].read_total == NUL_PROBE_BYTES
+
+
+def test_the_text_reading_leaves_the_binary_path_out(monkeypatch, tmp_path):
+    """ORCH-1678, the reading's bound: a NUL-bearing file of half a
+    megabyte whose section in git's own words is the one ``Binary files``
+    line keeps that line in the patch — and its content never crosses the
+    pipe: the ``--text`` reading is asked without its path (counted on the
+    captured readings), the text neighbour keeps its own lines, and the
+    patch is the base's byte for byte."""
+    world = tmp_path / "world-wide"
+    world.mkdir()
+    subprocess.run(["git", "init", "-q", "-b", "main", str(world)], check=True)
+    (world / "wide.bin").write_bytes(_blob(21, 512_000))
+    (world / "c.txt").write_text("one\ntwo\n", encoding="utf-8")
+    base = _commit_all(world, "the seed")
+    (world / "wide.bin").write_bytes(_blob(22, 512_000))
+    (world / "c.txt").write_text("one\ntwo\nthree\n", encoding="utf-8")
+    head = _commit_all(world, "the story")
+
+    crossed = []
+    real = gitrun.git_bytes
+
+    def counting(tree, *args, **kwargs):
+        out = real(tree, *args, **kwargs)
+        if "--text" in args:
+            crossed.append(len(out))
+        return out
+
+    monkeypatch.setattr(gitrun, "git_bytes", counting)
+    data = _read(world, base, head)
+    assert data == _readers_bytes(world, base, head)
+    assert b"Binary files a/wide.bin and b/wide.bin differ" in data
+    assert b"\x00" not in data
+    assert b"+three" in data
+    # the fold of the half-megabyte file never ran: its content never
+    # crossed the pipe, a fraction of its size captured on the way
+    assert sum(crossed) < 8 * NUL_PROBE_BYTES
+
+
+def test_the_added_nul_files_reading_leaves_its_path_out(monkeypatch, tmp_path):
+    """ORCH-1678, the added file: a NUL-bearing file the story adds — its
+    section carries ``new file mode`` — of half a megabyte beside a text
+    change, no attribute anywhere: the patch is the base's byte for byte,
+    git's one ``Binary files /dev/null and b/<file> differ`` line in it,
+    and the file's content never crosses the pipe — the ``--text`` reading
+    is asked without its path, which the section's ``new file mode`` line
+    had excluded never (the confirm's measure: a 4 MiB added file's whole
+    4,210,856 bytes captured, the same as the base)."""
+    world = tmp_path / "world-add-wide"
+    world.mkdir()
+    subprocess.run(["git", "init", "-q", "-b", "main", str(world)], check=True)
+    (world / "a.txt").write_text("one\ntwo\n", encoding="utf-8")
+    base = _commit_all(world, "the seed")
+    (world / "new.png").write_bytes(_blob(31, 512_000))
+    (world / "a.txt").write_text("one\ntwo\nthree\n", encoding="utf-8")
+    head = _commit_all(world, "the story")
+
+    crossed = []
+    real = gitrun.git_bytes
+
+    def counting(tree, *args, **kwargs):
+        out = real(tree, *args, **kwargs)
+        if "--text" in args:
+            crossed.append(len(out))
+        return out
+
+    monkeypatch.setattr(gitrun, "git_bytes", counting)
+    data = _read(world, base, head)
+    assert data == _readers_bytes(world, base, head)
+    assert b"Binary files /dev/null and b/new.png differ" in data
+    assert b"\x00" not in data
+    assert b"+three" in data
+    assert sum(crossed) < 8 * NUL_PROBE_BYTES
+
+
+def test_the_deleted_nul_files_reading_leaves_its_path_out(monkeypatch, tmp_path):
+    """ORCH-1678, the deleted file: a NUL-bearing file the story deletes —
+    its section carries ``deleted file mode`` — of half a megabyte beside
+    a text change, no attribute anywhere: the patch is the base's byte for
+    byte, git's one ``Binary files a/<file> and /dev/null differ`` line in
+    it, and the file's content never crosses the pipe (the confirm's
+    measure: a 4 MiB deleted file's whole 4,210,946 bytes captured, the
+    same as the base)."""
+    world = tmp_path / "world-del-wide"
+    world.mkdir()
+    subprocess.run(["git", "init", "-q", "-b", "main", str(world)], check=True)
+    (world / "logo.png").write_bytes(_blob(33, 512_000))
+    (world / "a.txt").write_text("one\ntwo\n", encoding="utf-8")
+    base = _commit_all(world, "the seed")
+    (world / "logo.png").unlink()
+    (world / "a.txt").write_text("one\ntwo\nthree\n", encoding="utf-8")
+    head = _commit_all(world, "the story")
+
+    crossed = []
+    real = gitrun.git_bytes
+
+    def counting(tree, *args, **kwargs):
+        out = real(tree, *args, **kwargs)
+        if "--text" in args:
+            crossed.append(len(out))
+        return out
+
+    monkeypatch.setattr(gitrun, "git_bytes", counting)
+    data = _read(world, base, head)
+    assert data == _readers_bytes(world, base, head)
+    assert b"Binary files a/logo.png and /dev/null differ" in data
+    assert b"\x00" not in data
+    assert b"+three" in data
+    assert sum(crossed) < 8 * NUL_PROBE_BYTES
+
+
+def test_the_hand_writers_root_branch_leaves_the_added_path_out(
+        monkeypatch, tmp_path):
+    """ORCH-1678, the hand writer's ``diff-tree --root`` branch: a
+    parentless commit whose tree adds a half-megabyte NUL-bearing file
+    beside a text file — the branch knows only added files, every section
+    of it carrying ``new file mode`` — and the file's content never
+    crosses the pipe, where the ``new file mode`` line had the section
+    excluded never and the fold crossed the whole body. The commit has no
+    parent — a fresh ``git init`` world, as the mini worlds below have
+    theirs — so ``_write_patch`` takes its ``diff-tree --root`` branch,
+    whose ``--text`` call the counting stand-in names: it begins with
+    ``diff-tree`` and ``--root`` (T5), where a stand-in on the tree
+    ``_ready`` makes had left the branch to its parent half alone."""
+    root, _tree, _tbase, _run = _ready(tmp_path)
+    world = tmp_path / "world-root-branch"
+    world.mkdir()
+    subprocess.run(["git", "init", "-q", "-b", "main", str(world)], check=True)
+    (world / "wide.bin").write_bytes(_blob(32, 512_000))
+    (world / "c.txt").write_text("one\ntwo\n", encoding="utf-8")
+
+    crossed = []
+    beginnings = []
+    real = gitrun.git_bytes
+
+    def counting(where, *args, **kwargs):
+        out = real(where, *args, **kwargs)
+        if "--text" in args:
+            crossed.append(len(out))
+            beginnings.append(tuple(args[:2]))
+        return out
+
+    monkeypatch.setattr(gitrun, "git_bytes", counting)
+    root_commit = _commit_all(world, "the root commit")
+    data = Path(_write_patch(root, root_commit, STORY,
+                             git_at=world)).read_bytes()
+    want = _roots_body(world, root_commit)
+    # the hand writer's file carries the four head lines before the diff
+    assert data.split(b"\n", 4)[4] == want + b"\n"
+    assert b"Binary files /dev/null and b/wide.bin differ" in data
+    assert b"\x00" not in data
+    assert sum(crossed) < 8 * NUL_PROBE_BYTES
+    assert beginnings, "the --text reading was asked"
+    assert beginnings[0][:2] == ("diff-tree", "--root")

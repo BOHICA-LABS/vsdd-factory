@@ -199,9 +199,13 @@ def joined_release(sites: list, results: list, head: str) -> dict:
     union in the first member's order), ``metrics.needs`` (true where a
     member's is), ``metrics.holdout_batches`` and ``metrics.holdout`` (the
     first member's that has a batch), ``metrics.base`` (SHA-1 of the sorted
-    ``<name> <base>`` lines) and ``diff_patch`` — one text of each member's
-    ``git diff --src-prefix=a/<name>/ --dst-prefix=b/<name>/ <base> <sha>``
-    run in its directory, ``""`` when one cannot be made. Every finding's
+    ``<name> <base>`` lines) and ``diff_patch`` — one text of each
+    member's diff, read through
+    :func:`gates.diffpatch.read_patch` with the member's two prefixes (the
+    ``--src-prefix=a/<name>/`` and ``--dst-prefix=b/<name>/`` in every argv
+    form it hands git) and made text by the writers' one rule
+    :func:`gates.diffpatch.patch_text`, ``""`` when one cannot be made.
+    Every finding's
     ``location.path`` gains ``<name>/`` and its key the same in its path
     field: ``<category>:<name>/<path>:<clause>``. ``results[i]`` is
     ``sites[i]``'s measurement."""
@@ -272,18 +276,36 @@ def _member_finding(made: dict, name: str) -> dict:
 
 def _member_diff(site, one: dict, name: str) -> str | None:
     """The member's diff with the member's prefixes (P5), run in its
-    directory; ``None`` when it cannot be made."""
+    directory; ``None`` when it cannot be made. Read through
+    :func:`gates.diffpatch.read_patch` — the two prefixes in every argv
+    form, git's own words and the ``--text --no-textconv`` words — so no
+    attribute of the member's tree blinds the release review's patch
+    (ORCH-1679): a member's text file an attribute calls binary shows its
+    lines, no textconv view stands in the joined patch, and a NUL file
+    keeps git's one ``Binary files`` line. The writers' text rule
+    (:func:`gates.diffpatch.patch_text`) turns the bytes into the patch
+    text; a git fault answers ``None``, and so does a reading whose two
+    halves disagree — :func:`gates.diffpatch.read_patch` raises
+    :exc:`ValueError` there, and the hub's own rule is that one member's
+    unreadable diff costs the patch, never the union of the metrics."""
     from ..state import gitrun
+    from .diffpatch import patch_text, read_patch
 
     base = str(one.get("base", "") or "")
     sha = str(one.get("sha", "") or "")
     if not base or not sha:
         return None
+    src = f"--src-prefix=a/{name}/"
+    dst = f"--dst-prefix=b/{name}/"
     try:
-        return gitrun.git(site.git, "diff", f"--src-prefix=a/{name}/",
-                          f"--dst-prefix=b/{name}/", base, sha)
-    except gitrun.GitError:
+        raw = read_patch(
+            site.git,
+            ("diff", "--no-color", "--no-ext-diff", src, dst, base, sha),
+            ("diff", "--no-color", "--no-ext-diff", "--text", "--no-textconv",
+             src, dst, base, sha))
+    except (gitrun.GitError, ValueError):
         return None
+    return patch_text(raw).decode("utf-8", "surrogateescape")
 
 
 def repo_refusal(command: str, root) -> str:

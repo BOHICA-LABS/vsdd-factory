@@ -1,0 +1,8 @@
+[
+ {
+  "id": "co-final-product-367-r2-C1-4",
+  "outcome": "not-fixed",
+  "what_was_done": "Still open, and no fixer can close it: it waits on a ruling by the orchestrating session. next/tests/unit/hand_commits_breaks.json differs from since (0785cf84) in two rows that this pass's first fixer anchored again: hc-write-patch-notutf8-strict in `old`, and hc-write-patch-cr-rule in `old` and `new`. No co-final-product-367 line of wave-3/paths.txt names the file. In the main checkout's paths file, lines 9353 to 9360 and 9615 name diffpatch.py, hubgate.py, handcommits.py, the 367 and 307 test files, the 367, 307 and 47 tables, and the record. This pass's second fixer did not touch the file. Both rows hold: run_breaks.py --only the two rows gives 2 breaks, 2 held. Every decoded id, why and tests is as on since. The record co-final-product-367-r2-2.json now names hc-write-patch-notutf8-strict, hc-write-patch-cr-rule and c1-1-the-counting-placement-back. Owed: the orchestrating session adds `co-final-product-367  hunk next/tests/unit/hand_commits_breaks.json` to wave-3/paths.txt (M4 has nothing in flight on the file), or it takes the two rows' re-anchoring as its own.",
+  "where": "next/tests/unit/hand_commits_breaks.json"
+ }
+]

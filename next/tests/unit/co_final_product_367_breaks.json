@@ -1,0 +1,215 @@
+[
+ {
+  "id": "orch-1679-members-diff-blind-again",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/hubgate.py",
+  "old": "    try:\n        raw = read_patch(\n            site.git,\n            (\"diff\", \"--no-color\", \"--no-ext-diff\", src, dst, base, sha),\n            (\"diff\", \"--no-color\", \"--no-ext-diff\", \"--text\", \"--no-textconv\",\n             src, dst, base, sha))\n    except (gitrun.GitError, ValueError):\n        return None",
+  "new": "    try:\n        return gitrun.git(site.git, \"diff\", src, dst, base, sha)\n    except gitrun.GitError:\n        return None",
+  "tests": [
+   "tests/unit/test_co_final_product_367_round.py::test_a_committed_binary_attribute_hides_no_member_line",
+   "tests/unit/test_co_final_product_367_round.py::test_info_attributes_hide_no_member_line",
+   "tests/unit/test_co_final_product_367_round.py::test_a_hiding_textconv_leaves_no_member_change_unreviewed"
+  ],
+  "why": "The hub's joined release diff is composed with git's plain words again (ORCH-1679): a member's text file that a committed attribute, the member's .git/info/attributes or a hiding textconv driver speaks of reads 'Binary files ... differ' or nothing at all, and a member's change is missing from the patch the release review reads."
+ },
+ {
+  "id": "orch-1679-hub-writer-skips-the-text-rule",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/hubgate.py",
+  "old": "    return patch_text(raw).decode(\"utf-8\", \"surrogateescape\")",
+  "new": "    return raw.decode(\"utf-8\", \"surrogateescape\")",
+  "tests": [
+   "tests/unit/test_co_final_product_367_round.py::test_the_hubs_patch_takes_the_writers_text_rule"
+  ],
+  "why": "The hub's writer stops calling the writers' one text rule (ORCH-1679's one home in gates/diffpatch.py::patch_text): the joined release diff keeps git's carriage returns and its final newline, bytes no single-repository patch file carries in the same world."
+ },
+ {
+  "id": "c1-1-the-quoted-side-is-taken-verbatim",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/diffpatch.py",
+  "old": "        side = _c_unquote(second)",
+  "new": "        side = second[1:-1]",
+  "tests": [
+   "tests/unit/test_co_final_product_367_round.py::test_quoted_and_spaced_nul_names_stand_once_and_move_not_a_byte"
+  ],
+  "why": "The quoted side is stripped of its enclosing quotes and taken verbatim, git's escapes undecoded: the pathspec names a path with backslash escapes in it, excludes nothing, and every quoted NUL file's section stands twice — the 'Binary files' line and the header both doubled in the patch (C1-1's part 1)."
+ },
+ {
+  "id": "c1-1-the-header-pairing-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/diffpatch.py",
+  "old": "        partners = excluded_by_header.get(header)",
+  "new": "        partners = None",
+  "tests": [
+   "tests/unit/test_co_final_product_367_round.py::test_a_pathspec_that_excludes_nothing_adds_no_second_section"
+  ],
+  "why": "A --text section whose header equals an excluded section's header is no longer paired with it: where a pathspec excludes nothing the excluded section is placed by its path AND the unpaired --text fold is answered from the further reading, so the section stands twice (C1-1's part 2)."
+ },
+ {
+  "id": "c1-1-the-counting-placement-back",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/diffpatch.py",
+  "old": "    placements: dict = {}\n    for section in free:\n        placements.setdefault(_slot(plain_index_of[id(section)]),\n                              []).append(section)",
+  "new": "    placements: dict = {}\n    for section in free:\n        own = plain_index_of[id(section)]\n        position = sum(1 for seen, rank in zip(anchors, hidden)\n                       if rank is None and seen is not None and seen < own)\n        placements.setdefault(position, []).append(section)",
+  "tests": [
+   "tests/unit/test_co_final_product_367_round.py::test_the_excluded_section_stands_in_gits_order"
+  ],
+  "why": "Each excluded section is put back after as many --text sections as were paired with git's own words before it (C1-1's part 3, the counting placement): where a hiding textconv took a.txt out of git's own words ahead of the excluded NUL file, the excluded section is placed before the --text sections git orders before it — b.bin, a.txt, c.txt where git answers a.txt, b.bin, c.txt."
+ },
+ {
+  "id": "c1-3-the-valueerror-catch-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/hubgate.py",
+  "old": "    except (gitrun.GitError, ValueError):\n        return None",
+  "new": "    except gitrun.GitError:\n        return None",
+  "tests": [
+   "tests/unit/test_co_final_product_367_round.py::test_a_disagreeing_member_reading_costs_the_patch_not_the_union"
+  ],
+  "why": "ValueError is dropped from the catch (C1-3's part 2): read_patch's 'the readings disagree' leaves _member_diff uncaught, and a member's unreadable diff empties the whole joined release answer where the hub's rule is that it costs the patch, never the union of the metrics."
+ },
+ {
+  "id": "t1-the-raw-order-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/diffpatch.py",
+  "old": "    order: dict = _raw_order(tree, base_argv) if free else {}",
+  "new": "    order: dict = {}\n    plain_index_of = {id(s): i for i, s in enumerate(sorted(\n        plain_sections, key=lambda s: _printed_path(s, src, dst) or b\"\"))}",
+  "tests": [
+   "tests/unit/test_co_final_product_367_round.py::test_diff_order_file_keeps_gits_order",
+   "tests/unit/test_co_final_product_367_round.py::test_a_quoted_rename_keeps_gits_order"
+  ],
+  "why": "The plain sections are ranked by the paths their headers print and one `git diff --raw -z` reading of the range is asked no more (T1, N1): diff.orderFile's z.txt stands where its printed path puts it, a.bin, z.txt where git answers z.txt, a.bin; a rename's mixed quoted header, from which ::_printed_path reads no path, ranks as the empty word and stands first, the rename, a.bin, z.txt where git answers a.bin, the rename, z.txt; and those two order worlds do not answer the base's bytes."
+ },
+ {
+  "id": "t2-the-missing-answer-excludes",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/diffpatch.py",
+  "old": "        if (not _unheld(section, missing)\n                and _binary_section(tree, section, cache)):",
+  "new": "        if _binary_section(tree, section, cache):",
+  "tests": [
+   "tests/unit/test_co_final_product_367_round.py::test_a_submodules_own_binary_keeps_the_bases_bytes"
+  ],
+  "why": "At the exclusion's own seat a missing answer excludes again (ORCH-1922): the section of a submodule's own NUL file, whose index line names blobs of the submodule's store, is taken out of the --text reading, and the blob read of an id no repository holds raises 'git cat-file: object ... not found' where the base wrote its patch — the writers raise and the hub's joined patch is empty."
+ },
+ {
+  "id": "t3-the-pathspec-bound-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/diffpatch.py",
+  "old": "        if cost > budget:\n            break\n        budget -= cost\n        specs.append(spec)",
+  "new": "        specs.append(spec)",
+  "tests": [
+   "tests/unit/test_co_final_product_367_round.py::test_the_pathspecs_stop_at_the_argument_bound"
+  ],
+  "why": "Every binary path's pathspec is named again, the argument list unbudgeted (ORCH-1923): a world of many thousands of changed files spawns `git diff` with an argv the system refuses — `OSError: [Errno 7] Argument list too long`, no GitError any caller wraps — where the bound keeps the spawn alive and the paths beyond it are read as on the base."
+ },
+ {
+  "id": "t6-the-equal-sides-loop-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/diffpatch.py",
+  "old": "    for at, here in enumerate(rest):\n        if here != 0x20:\n            continue\n        first, second = rest[:at], rest[at + 1:]\n        if (first.startswith(src) and second.startswith(dst)\n                and first[len(src):] == second[len(dst):]):\n            return second[len(dst):]",
+  "new": "",
+  "tests": [
+   "tests/unit/test_co_final_product_367_round.py::test_the_equal_sides_rule_names_the_folders_path"
+  ],
+  "why": "The equal-sides rule of _printed_path is dropped and the rfind fallback kept (C1-1's part b): a folder path's header splits at its last space, the exclusion names the top-level `y.bin` where `x b/y.bin` changed, y.bin's --text fold is hidden and its section excluded, and the patch answers two `Binary files` lines and no changed line where the base's bytes carry the change."
+ },
+ {
+  "id": "t7-the-free-placements-after-the-remainders",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/diffpatch.py",
+  "old": "    parts.extend(placements.get(len(forced_sections), ()))\n    for remains in plain_by_header.values():\n        parts.extend(remains)",
+  "new": "    placements: dict = {}\n    for section in free:\n        placements.setdefault(len(forced_sections), []).append(section)",
+  "tests": [
+   "tests/unit/test_co_final_product_307_round.py::test_a_nul_file_replaced_by_a_symlink_pairs_duplicate_headers"
+  ],
+  "why": "The free excluded sections stand after git's own remainders instead of before them (C2-1's second world): where a replacement leaves a surplus section under the duplicate header, the symlink's line lands behind the sections the --text reading lacks and the patch no longer answers the base's bytes."
+ },
+ {
+  "id": "r2-c1-1-the-raw-argv-back",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/diffpatch.py",
+  "old": "    words = list(base_argv)\n    at = 0\n    while at < len(words) and words[at] not in (\"diff\", \"diff-tree\"):\n        at += 1\n    if at == len(words):\n        return {}\n    head = words[:at + 1]\n    rest = [\"-r\" if arg == \"-p\" else arg for arg in words[at + 1:]]\n    fields = gitrun.git_bytes(\n        tree, *head, \"--raw\", \"-z\", *rest).split(b\"\\0\")",
+  "new": "    argv: list = []\n    for arg in base_argv:\n        argv.append(\"-r\" if arg == \"-p\" else arg)\n    fields = gitrun.git_bytes(\n        tree, *argv[:1], \"--raw\", \"-z\", *argv[1:]).split(b\"\\0\")",
+  "tests": [
+   "tests/unit/test_co_final_product_367_round.py::test_round_369s_argv_forms_read_the_order_worlds"
+  ],
+  "why": "The order reading takes base_argv's first word for git's subcommand again (co-final-product-367-r2-C1-1): `git -c --raw -z ...` is no git argv, and every world that leaves a free excluded section — any range with a changed NUL file — raises GitError in read_patch where round co-final-product-369's argv forms open with configuration words."
+ },
+ {
+  "id": "r2-c1-1-free-sections-before-the-surplus",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/diffpatch.py",
+  "old": "    for bucket in placements.values():\n        bucket.sort(key=lambda s: plain_index_of[id(s)])",
+  "new": "",
+  "tests": [
+   "tests/unit/test_co_final_product_367_round.py::test_a_symlink_replaced_by_a_nul_file_keeps_gits_order"
+  ],
+  "why": "The free excluded sections are appended before the surplus plain sections whatever the plain reading's order says (co-final-product-367-C1-1): a typechange's deleted section is surplus and its new-file section free, and the pair answers new-file-first where git answers deleted, new."
+ },
+ {
+  "id": "r2-c1-1-the-rename-keyed-by-its-source",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/diffpatch.py",
+  "old": "        if words[4][:1] in (b\"R\", b\"C\") and at < len(fields):\n            path = fields[at]  # the destination names the section\n            at += 1",
+  "new": "        if words[4][:1] in (b\"R\", b\"C\") and at < len(fields):\n            pass",
+  "tests": [
+   "tests/unit/test_co_final_product_367_round.py::test_a_renamed_file_beside_a_nul_file_keeps_gits_order"
+  ],
+  "why": "The listing keys a rename by its source again (co-final-product-367-C1-1): the destination field is left unread, the rename's place names a path no --text section prints, and a hidden file's place on the plain scale loses the rename's own weight — the destination names the section, and the plain pairing rests on it."
+ },
+ {
+  "id": "r2-c1-2-the-places-through-the-printed-paths",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/diffpatch.py",
+  "old": "    for section in forced_sections:\n        header = section.split(b\"\\n\", 1)[0]\n        partners = excluded_by_header.get(header, [])\n        at = partner_at.get(header, 0)\n        if at < len(partners):\n            partner_at[header] = at + 1\n            anchors.append(plain_index_of[id(partners[at])])\n            hidden.append(None)\n            continue\n        rivals = plain_by_header.get(header, [])\n        at = rival_at.get(header, 0)\n        if at < len(rivals):\n            rival_at[header] = at + 1\n            anchors.append(plain_index_of[id(rivals[at])])\n            hidden.append(None)\n            continue",
+  "new": "    for section in forced_sections:\n        path = _printed_path(section, src, dst)\n        anchors.append(order.get(path) if path is not None else None)\n        hidden.append(None)",
+  "tests": [
+   "tests/unit/test_co_final_product_367_round.py::test_a_quoted_renamed_file_keeps_gits_order"
+  ],
+  "why": "Every --text section's place is taken through _printed_path and the listing again (co-final-product-367-r2-C1-2): a mixed quoted and unquoted rename header answers no path there, its anchor drops, and the free excluded section stands before the rename where git orders the rename first — the pairing by header line, not the printed paths, is what stands."
+ },
+ {
+  "id": "orch-1923-the-start-fault-wrap-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/diffpatch.py",
+  "old": "    except OSError as exc:\n        # ORCH-1923: a git child whose argv the system refuses, or whose\n        # start fails otherwise, is the module's own git fault, which every\n        # caller already wraps.\n        raise gitrun.GitError(",
+  "new": "    except ArithmeticError as exc:\n        # ORCH-1923: a git child whose argv the system refuses, or whose\n        # start fails otherwise, is the module's own git fault, which every\n        # caller already wraps.\n        raise gitrun.GitError(",
+  "tests": [
+   "tests/unit/test_co_final_product_367_round.py::test_a_start_fault_of_a_git_child_leaves_the_reader_a_git_error"
+  ],
+  "why": "The start fault of a git child is no longer wrapped (ORCH-1923): OSError passes read_patch unwrapped, no caller turns it into the store's refusal, and the writers and the hub gate end by a traceback where a GitError costs the patch alone."
+ },
+ {
+  "id": "orch-1923-the-bound-raised",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/diffpatch.py",
+  "old": "PATHSPEC_ARGV_BYTES = 262_144",
+  "new": "PATHSPEC_ARGV_BYTES = 16_777_216",
+  "tests": [
+   "tests/unit/test_co_final_product_367_round.py::test_the_pathspecs_stop_at_the_argument_bound"
+  ],
+  "why": "The pathspec budget is raised past the system's argument limit again (ORCH-1923): 16 MiB of pathspecs pass this worker's 2 MiB spawn and macOS's 1 MiB never, and the 22,000-file world ends by OSError where the held constant of 262,144 keeps the argv inside both."
+ },
+ {
+  "id": "orch-1924-the-size-bound-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/diffpatch.py",
+  "old": "        elif size <= BATCH_HEAD_BYTES:\n            small.append(ident)",
+  "new": "        elif size >= 0:\n            small.append(ident)",
+  "tests": [
+   "tests/unit/test_co_final_product_367_round.py::test_the_bounded_read_takes_the_blobs_above_the_bound"
+  ],
+  "why": "Every blob the store holds is drained whole through the one --batch child again (ORCH-1924): a blob above BATCH_HEAD_BYTES loses its bounded read through a child of its own, and the 100 MiB world pays the 2.47 s and 630 MiB the constant's own comment measures."
+ },
+ {
+  "id": "orch-1924-the-prefetch-call-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/diffpatch.py",
+  "old": "    _prefetch(tree, oneliners, cache, missing)",
+  "new": "    pass  # the prefetch dropped: a bounded child a blob read them",
+  "tests": [
+   "tests/unit/test_co_final_product_367_round.py::test_the_bounded_read_takes_the_blobs_above_the_bound"
+  ],
+  "why": "The prefetch is dropped altogether (ORCH-1924): no batch-check child sizes the candidates and no --batch child drains the small ones, and every blob is read by a bounded child of its own again — a child a blob at the hub's member diff."
+ },
+ {
+  "id": "r2-c1-3-the-whole-body-kept",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/diffpatch.py",
+  "old": "                got += len(chunk)\n                if len(body) < NUL_PROBE_BYTES:\n                    body += chunk[:NUL_PROBE_BYTES - len(body)]",
+  "new": "                got += len(chunk)\n                body += chunk",
+  "tests": [
+   "tests/unit/test_co_final_product_367_round.py::test_the_prefetch_keeps_only_the_head_of_each_body"
+  ],
+  "why": "The whole drained body is kept again (co-final-product-367-r2-C1-3): the heads grow with the changed binary files' count times their size, where the reader held 8,000 bytes a blob on since — 200 changed files of a megabyte held 200 MiB, and about 2,000 would hold about 4 GiB."
+ },
+ {
+  "id": "r2-t1-the-hidden-sections-listing-rank-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/diffpatch.py",
+  "old": "        path = _printed_path(section, src, dst)\n        hidden.append(order.get(path) if (order and path is not None)\n                      else None)",
+  "new": "        path = _printed_path(section, src, dst)\n        hidden.append(None)",
+  "tests": [
+   "tests/unit/test_co_final_product_367_round.py::test_the_excluded_section_stands_in_gits_order"
+  ],
+  "why": "The listing's rank is dropped where a --text section pairs with no plain section (co-final-product-367-r2, on t1): a file a textconv view hides takes no place from one `git diff --raw -z` reading of the range, and the excluded NUL file stands before the hidden section where git orders the hidden file first. On this pass's tree the four order worlds' order lives in the plain pairing, so this row, not t1-the-raw-order-dropped, is where the listing's guard stands."
+ }
+]

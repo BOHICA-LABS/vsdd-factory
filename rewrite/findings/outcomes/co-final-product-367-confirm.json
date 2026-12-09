@@ -1,0 +1,8 @@
+[
+ {
+  "id": "ORCH-1678",
+  "outcome": "not-fixed",
+  "what_was_done": "Part (1), the bounded blob read, is fixed and its tests hold (gates/diffpatch.py::_blob_head; a 32 MiB modified NUL file: pre-307 tree 0.15 s / 99 MiB, base ac90f078 0.69 s / 146 MiB, mark 0.16 s / 101 MiB). Part (2) is fixed only for a modified file. ::_binary_oneliner accepts only index, old mode, new mode and dissimilarity index lines before the 'Binary files' line, so a section carrying 'new file mode' or 'deleted file mode' is never excluded. The --text reading therefore still folds an added or deleted NUL file whole. Measured on the mark: a 4 MiB added NUL file has 4,210,856 bytes captured from the --text reading (the same as the base); a 4 MiB deleted one has 4,210,946. The hand writer's diff-tree --root branch has only added files, so it is never helped. The hub's member diff, which read no content on its base, now captures 4,210,884 bytes for the same added file. The '/dev/null names no path' branch of ::_without_binary_paths, which its docstring promises, cannot be reached.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/diffpatch.py::_binary_oneliner, ::_without_binary_paths, ::read_patch"
+ }
+]

@@ -1,0 +1,42 @@
+[
+ {
+  "id": "co-final-product-367-r2-C2-1",
+  "origin": "co-final-product-367-r2, confirmation",
+  "severity": "major",
+  "where": "next/tests/unit/co_final_product_367_breaks.json",
+  "problem": "Caused by this pass's second fix ((T0), (T10), (S)). Two landed rows were anchored again, and neither the account nor the record says so as (T10) asks. (1) c1-1-the-counting-placement-back is one of the round's six rows ((T0)). Its `new` was replaced by another break. On since and on r2-1 its `new` put each excluded section after as many --text sections as were paired before it, which is the counting placement its why names. On the mark its `new` is `paired_count = sum(1 for seen in anchors if seen is not None)`, with every free section placed there, that is after every --text section. Measured in the row's own world (a.txt under a hiding textconv, b.bin a NUL file, c.txt) through hubgate._member_diff: the row's break answers a.txt, c.txt, b.bin; its why says the counting placement answered b.bin, a.txt, c.txt. The row still holds (test_the_excluded_section_stands_in_gits_order fails on it), but its break is no longer the one its why names. The notes' (S) lists that as a stop. The record co-final-product-367-r2-2.json says only that its `old` moved. (2) orch-1677-position-pairing-back, a landed row of next/tests/unit/co_final_product_307_breaks.json, was anchored again in `old`: its `old` now begins at `unresolved: dict = {}` where r2-1's began at `plain_by_header: dict = {}`. Its `new`, why and tests are as landed; it holds (2 of 2 tests fail on it) and means what it meant. Neither the account nor the record names it.",
+  "proposed_resolution": "In next/tests/unit/co_final_product_367_breaks.json, row c1-1-the-counting-placement-back: keep id, why, tests and `old`. Set `new` to the counting placement on the new code: `    placements: dict = {}\\n    for section in free:\\n        own = plain_index_of[id(section)]\\n        position = sum(1 for seen, rank in zip(anchors, hidden)\\n                       if rank is None and seen is not None and seen < own)\\n        placements.setdefault(position, []).append(section)\\n`. Measured in a scratch tree of the mark: it holds (test_the_excluded_section_stands_in_gits_order fails), and the world answers b.bin, a.txt, c.txt as the why says. Then name both re-anchored rows in the record co-final-product-367-r2*.json: c1-1-the-counting-placement-back (`old` and `new`) and orch-1677-position-pairing-back (`old`).",
+  "packages": ["E3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-367-r2-C2-2",
+  "origin": "co-final-product-367-r2, confirmation",
+  "severity": "major",
+  "where": "next/tests/unit/co_final_product_367_breaks.json",
+  "problem": "Caused by this pass's fix of co-final-product-367-C1-1. The row t1-the-raw-order-dropped was added by this pass's first fixer and held at the first confirmation. It does not hold on the mark. Under the change of approach the order comes from the plain reading's pairing, and the --raw -z listing places only a --text section that pairs with no plain section. So the row's break (`order: dict = {}`) moves none of its four order worlds. run_breaks.py on the table gives 21 breaks, 20 held, 1 not held, exit 1. Applied by hand in a scratch tree of the mark, its four tests give `4 passed`. The fixer named the row for the orchestrating session but left the table red, and check (2) of the notes asks that every added row hold.",
+  "proposed_resolution": "Anchor the row again in `old` and `new` alone ((T10)), keeping id, why and tests. `old`: `    placements: dict = {}\\n    for section in free:\\n        placements.setdefault(_slot(plain_index_of[id(section)]),\\n                              []).append(section)\\n`. `new`: the printed-path placement the why names, `    placements: dict = {}\\n    for section in free:\\n        own = _printed_path(section, src, dst) or b\"\"\\n        position = len(forced_sections)\\n        for number, seen in enumerate(forced_sections):\\n            if (_printed_path(seen, src, dst) or b\"\") > own:\\n                position = number\\n                break\\n        placements.setdefault(position, []).append(section)\\n`. Measured in a scratch tree of the mark: it holds, and test_diff_order_file_keeps_gits_order and test_a_quoted_rename_keeps_gits_order fail. The other way is for the orchestrating session to rule the row out, since it is this pass's own and r2-t1-the-hidden-sections-listing-rank-dropped already guards the listing.",
+  "packages": ["E3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-367-r2-C2-3",
+  "origin": "co-final-product-367-r2, confirmation",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/diffpatch.py",
+  "problem": "Caused by this pass's fix of co-final-product-367-C1-1. One new condition has no test: the mapping of a hidden --text section's listing rank onto the plain scale, `anchors[at] = rank - sum(1 for other in ranked if other < rank)` in _patch_bytes. With it replaced by `anchors[at] = rank`, 80 tests of the 367, 307, diffpatch and 47 files pass. Measured world, which has a textconv and so is not a row of ordinary use: `*.txt diff=lower`; a.txt Apple->APPLE and b.txt Berry->BERRY, both hidden from git's own words; c.bin a changed 20,000-byte NUL file; d.dat changed. Git's order is a.txt, b.txt, c.bin, d.dat, and the mark's write_patch and hubgate._member_diff answer it. With the break both answer a.txt, c.bin, b.txt, d.dat.",
+  "proposed_resolution": "Add a test in tests/unit/test_co_final_product_367_round.py that runs this world through write_patch, the hand writer's parent branch and hubgate._member_diff and asserts: the section headers stand in git's own order (that of `git diff --raw --no-textconv` of the range), c.bin keeps its one `Binary files` line, and a.txt's and b.txt's changed lines are present. Break row in next/tests/unit/co_final_product_367_breaks.json: `            anchors[at] = rank - sum(1 for other in ranked if other < rank)` -> `            anchors[at] = rank`.",
+  "packages": ["E3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-367-r2-C2-4",
+  "origin": "co-final-product-367-r2, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/diffpatch.py",
+  "problem": "Caused by this pass's fix of co-final-product-367-r2-C1-1. No test reaches the branch of _raw_order that answers no order for an argv naming no `diff` or `diff-tree` word (`if at == len(words): return {}`). With the branch made to raise AssertionError, all 290 tests of the 367, 307, diffpatch, 47, hub_gates and hand_commits_gates/items/list/rows files pass. No caller in the product hands read_patch such an argv.",
+  "proposed_resolution": "Test the branch or remove it (checklist, reviewer step 7). To test it: in tests/unit/test_co_final_product_367_round.py, call diffpatch._raw_order(<a world>, ('log', '--oneline')) under a counted stand-in on gitrun.git_bytes, and assert {} with no git child started; break row `        return {}` -> `        raise AssertionError(\"reached\")`. To remove it: drop the branch, and say in _raw_order's docstring that base_argv always names its subcommand.",
+  "packages": ["E3"],
+  "on_slice_path": false
+ }
+]

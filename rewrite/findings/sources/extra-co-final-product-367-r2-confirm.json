@@ -1,0 +1,42 @@
+[
+ {
+  "id": "co-final-product-367-r2-C1-1",
+  "origin": "co-final-product-367-r2, confirmation",
+  "severity": "blocker",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/diffpatch.py::_raw_order",
+  "problem": "Caused by this pass (T1). _raw_order builds its argv as argv[:1] + ('--raw', '-z') + argv[1:], which takes base_argv's first word for git's subcommand. Round co-final-product-369 hands read_patch a base_argv that opens with configuration words (-c core.quotePath=true -c diff.suppressBlankEmpty=false -c diff.submodule=short -c diff.orderFile=/dev/null diff --no-color ...); its patch id is computed over read_patch's bytes. Under those forms the mark runs `git -c --raw -z core.quotePath=true -c ...` and raises GitError in every world that leaves a free excluded section, that is any range with a changed NUL file. Measured with the report's kept pid369.py and run369.sh, only the temp root changed: 34 of 79 worlds raise on the mark (b_change, b_add, b_delete, b_two, n_thousand_bin, n_order_file, n_nul_to_symlink, n_rename_quoted, x_typ_diff_symlink among them), where the base and since answer bytes and a `git patch-id --verbatim` (b_change: 355 bytes, id e7af40e9 on base and since). The bound of the notes asks for the base's bytes in every world under round 369's argv forms. Once round 369 joins, its patch id, and with it the gate evidence of every delivery that changes a binary file, fails.",
+  "proposed_resolution": "In gates/diffpatch.py::_raw_order, insert '--raw' and '-z' after git's subcommand word, not after argv[0]: skip the leading '-c <key=value>' pairs (and any other global option) to find the subcommand ('diff' or 'diff-tree'), keep every configuration word ahead of it so the listing obeys the same diff.orderFile, rename and quotePath settings, and turn '-p' into '-r' only after the subcommand. Test in tests/unit/test_co_final_product_367_round.py: round 369's BASE_ARGV and TEXT_ARGV forms (copied from pid369.py) through read_patch in a world with a changed NUL file beside a text change, the order worlds and the symlink world; each answers git's own words for the range with no GitError. Break row: the argv[:1] form back.",
+  "packages": ["E3"],
+  "on_slice_path": true
+ },
+ {
+  "id": "co-final-product-367-r2-C1-2",
+  "origin": "co-final-product-367-r2, confirmation",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/diffpatch.py::_patch_bytes (forced_places, _slot)",
+  "problem": "A regression caused by this pass, in a world without an attribute: the forbidden direction of (N8). The mark keys every --text section through _printed_path, which answers None for a mixed quoted and unquoted rename header (`diff --git \"a/\\303\\251t\\303\\251.txt\" b/0.txt`); _slot skips a section with no place, so a free excluded section that git orders after such a rename is put before it. World: a.bin, a modified 20,000-byte NUL file; été.txt renamed to 0.txt with no content change; z.txt modified; no attribute. Base and since answer rename, a.bin, z.txt (write_patch 329 bytes, sha 933571bc); the mark answers a.bin, rename, z.txt (329 bytes, sha 5e220cdb), and the same through the hand writer's parent branch (330 bytes, 8ee6389e on base and since, 5095ec63 on the mark) and the hub's joined_release (369 characters, 0a4c5a8e against 05476ed4). The same holds when the renamed file is also modified. The fixer's own rename world (été.txt to e.txt) passes only because the rename sorts after a.bin. A rename of a file with a non-ASCII name beside a changed binary file is ordinary in a project whose names are not ASCII; only the order and with it the patch id move, the lines are the same.",
+  "proposed_resolution": "The change of approach that also closes co-final-product-367-C1-1 (1): place sections by the plain reading's own order, which is git's order for every path it carries, typechange pairs included, with no header parsed. Pair each --text section with its plain section by header line (duplicate headers in order) and give it that plain section's index; free excluded and surplus plain sections are plain sections and keep their own index. Only a --text section that pairs with no plain section (a file a textconv view hides) takes the place the --raw -z listing gives its path. Emit stably by key. Tests in tests/unit/test_co_final_product_367_round.py: this world, with and without the content change, through write_patch, the hand writer and hubgate._member_diff, giving the base's bytes. Break row: forced_places taken through _printed_path again.",
+  "packages": ["E3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-367-r2-C1-3",
+  "origin": "co-final-product-367-r2, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/diffpatch.py::_blob_heads",
+  "problem": "Caused by this pass (ORCH-1924, T8). _blob_heads drains each blob at or under BATCH_HEAD_BYTES (1 MiB) whole to keep the batch child's stream aligned, which is right, but it stores the whole body (`heads[ident] = b\"\".join(chunks)`) for every id until the call returns; _prefetch reads only the first NUL_PROBE_BYTES. Memory then grows with the number of changed binary files times their size, where since held 8,000 bytes a blob. World: 200 changed NUL files of 1,000,000 bytes beside a text change, no attribute. read_patch's peak RSS is 18 MiB on since and 389-394 MiB on the mark, at the same time (1.2-1.9 s) and with the same bytes (22,705, sha b087d4e0). About 2,000 such files would need about 4 GiB. No answer moves; it is a cost.",
+  "proposed_resolution": "In gates/diffpatch.py::_blob_heads keep only body[:NUL_PROBE_BYTES] of each blob and read the rest of the body in bounded chunks that are dropped, so memory per call is bounded by NUL_PROBE_BYTES times the ids plus one chunk. Test: a counted stand-in for gitrun.cat_file_batch that serves 1 MiB bodies for many ids and asserts that every kept head is at most NUL_PROBE_BYTES long (or measures the reader's peak in a bounded child). Break row: the whole body kept again.",
+  "packages": ["E3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-367-r2-C1-4",
+  "origin": "co-final-product-367-r2, confirmation",
+  "severity": "major",
+  "where": "next/tests/unit/hand_commits_breaks.json; next/tests/unit/co_final_product_367_breaks.json",
+  "problem": "An unreported change to a file off the unit's lines, and re-anchored rows the return does not name. (T9)'s change to state/handcommits.py::_write_patch removed the lines two rows of the hand-commits table were anchored on, and the fixer re-anchored them: hc-write-patch-notutf8-strict (`old` only) and hc-write-patch-cr-rule (`old` and `new`; the new break, `body = raw[:-1] if raw.endswith(b\"\\n\") else raw`, means the same as the old one). next/tests/unit/hand_commits_breaks.json stands on no line of co-final-product-367 in wave-3/paths.txt, and the notes say a file off the lines that an entry turns out to need is named, measured and left. Neither the fixer's account nor its record mentions the file. The row c1-1-the-counting-placement-back of the 367 table was also re-anchored (`old` only), and (T10) asks for every such row in the return's first lines; the account names none. Checked: every decoded id, why and tests of the three tables is as on `since`; the encoding-only changes (an em dash written as \\u2014) move no value; both hand-commit rows are held by the breaks tool (2 of 2) and the 367 row too.",
+  "proposed_resolution": "The orchestrating session rules on the change: it adds `co-final-product-367  hunk next/tests/unit/hand_commits_breaks.json` to wave-3/paths.txt (its owner, M4, has nothing in flight on the file) or takes the two rows' re-anchoring as its own. The unit's record (rewrite/findings/outcomes/co-final-product-367-r2*.json) names the three re-anchored rows: hc-write-patch-notutf8-strict, hc-write-patch-cr-rule and c1-1-the-counting-placement-back. Nothing in the product moves.",
+  "packages": ["E3", "M4"],
+  "on_slice_path": false
+ }
+]

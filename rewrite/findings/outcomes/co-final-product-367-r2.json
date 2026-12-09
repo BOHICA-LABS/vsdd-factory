@@ -1,0 +1,44 @@
+[
+ {
+  "id": "ORCH-1922",
+  "outcome": "fixed",
+  "what_was_done": "At the exclusion's own seat alone, an object the cat-file child answers `missing` for now means not excluded: read_patch's exclusion loop consults the new _unheld (the section's index ids against the prefetch's missing set) before _binary_section, so the --text reading is asked for the path as the base asked it and the pairing decides as on the base; every other seat keeps ORCH-1677's ruling and a fault of the blob read rises. The missing set is filled by the prefetch's one `git cat-file --batch-check` child (ORCH-1924's T8 work), skipping all-zero ids; batch-check in a dead or planted tree answers nothing and the ids keep the slow bounded read. Red first in the world c_submodule_diff_binary (a submodule with a changed NUL file, diff.submodule=diff, no attribute), built in the round test and answered by write_patch, the hand writer's parent branch and hubgate._member_diff with the base's bytes.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/diffpatch.py (_unheld, _prefetch, read_patch's exclusion seat); next/tests/unit/test_co_final_product_367_round.py::test_a_submodules_own_binary_keeps_the_bases_bytes; break row t2-the-missing-answer-excludes in next/tests/unit/co_final_product_367_breaks.json"
+ },
+ {
+  "id": "ORCH-1923",
+  "outcome": "fixed",
+  "what_was_done": "]._without_binary_paths names `:(exclude,top,literal)` pathspecs only while their bytes, each with its terminator and a pointer's eight, fit the new PATHSPEC_ARGV_BYTES of 262,144; the paths beyond are not excluded and are read as on the base. A start fault of a git child leaves read_patch as state.gitrun.GitError: read_patch is now a thin wrapper that turns OSError (an argument list too long among them) into gitrun.GitError, in gates/diffpatch.py alone; no line of state/gitrun.py moved. Red first by a counting stand-in over 22,000 planted binary sections (the --text argv stays under the bound where `since` named every path) and a real world at the bound's edge (1,800 changed NUL files, every pathspec named, the base's bytes).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/diffpatch.py (PATHSPEC_ARGV_BYTES, _without_binary_paths, the read_patch wrapper); next/tests/unit/test_co_final_product_367_round.py::test_the_pathspecs_stop_at_the_argument_bound, ::test_the_pathspecs_at_the_bounds_edge_answer_the_bases_bytes; break row t3-the-pathspec-bound-dropped in next/tests/unit/co_final_product_367_breaks.json"
+ },
+ {
+  "id": "co-final-product-367-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "Part (a) by (T1)/(N1): read_patch takes its order from git and never from printed paths or counts - one `git diff --raw -z` of base_argv's own configuration words and range (_raw_order, read through state.gitrun.git_bytes and split on NUL as bytes, a rename keyed by its destination, a `diff-tree --root -p` form turned into its `-r --raw -z` form), every section keyed by its path's index in that listing, a typechange's two sections keeping the plain reading's own order, free excluded sections and plain surplus sections emitted stably by key; _printed_path serves the pathspec alone. Red first in the four order worlds (diff.orderFile, a quoted rename's mixed header, a NUL file replaced by a symlink beside z.txt, and a name holding a carriage return), each through write_patch, the hand writer's parent branch and hubgate._member_diff with the base's bytes. Part (b) by (T6): the equal-sides rule's test - a modified NUL `x b/y.bin` beside a top-level `y.bin` text change under a committed `y.bin binary` gives the base's bytes with the changed line through all three writers.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/diffpatch.py (_raw_order, read_patch's placement); next/tests/unit/test_co_final_product_367_round.py::test_diff_order_file_keeps_gits_order, ::test_a_quoted_rename_keeps_gits_order, ::test_a_nul_file_replaced_by_a_symlink_keeps_gits_order, ::test_a_name_holding_a_carriage_return_keeps_gits_order, ::test_the_equal_sides_rule_names_the_folders_path; break rows t1-the-raw-order-dropped and t6-the-equal-sides-loop-dropped in next/tests/unit/co_final_product_367_breaks.json"
+ },
+ {
+  "id": "ORCH-1678",
+  "outcome": "fixed",
+  "what_was_done": "By (T5): test_the_hand_writers_root_branch_leaves_the_added_path_out now commits in a fresh `git init` world whose commit has no parent, so state/handcommits.py::_write_patch takes its diff-tree --root branch; the counting stand-in asserts that the --text call's argv begins with `diff-tree` and `--root`; the byte and capture assertions stay. One break row was added: the root branch's read asked without the exclusion, which turns the test red.",
+  "where": "next/tests/unit/test_co_final_product_307_round.py::test_the_hand_writers_root_branch_leaves_the_added_path_out; break row orch-1678-the-root-branch-read-without-the-exclusion in next/tests/unit/co_final_product_307_breaks.json"
+ },
+ {
+  "id": "co-final-product-367-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "By (T7), whole: the landed row duplicate-headers-paired-last-first takes its own break back (`old` `plain_section = rivals.pop(0)`, `new` `plain_section = rivals.pop()`, id, why and tests as landed); test_a_nul_file_replaced_by_a_symlink_pairs_duplicate_headers gained a second world by assertions added alone - a NUL typ.bin under a committed `typ.bin diff` attribute replaced by a symlink beside a changed NUL pic.png, through write_patch and the hand writer the base's bytes, the deleted section once and the symlink's line after it - and the restored row turns it red; the round's placement swap got its own row in the 367 table (t7-the-free-placements-after-the-remainders, why: the free excluded sections stand after git's own remainders); the test's docstring is corrected.",
+  "where": "next/tests/unit/co_final_product_307_breaks.json (duplicate-headers-paired-last-first restored; orch-1678-the-root-branch-read-without-the-exclusion added); next/tests/unit/co_final_product_367_breaks.json (t7-the-free-placements-after-the-remainders); next/tests/unit/test_co_final_product_307_round.py::test_a_nul_file_replaced_by_a_symlink_pairs_duplicate_headers"
+ },
+ {
+  "id": "ORCH-1924",
+  "outcome": "fixed",
+  "what_was_done": "By (T8)/(N5), way (a): the blobs' sizes are read by one `git cat-file --batch-check` child a call of read_patch (_blob_sizes), the blobs at or under BATCH_HEAD_BYTES of 1,048,576 through one `git cat-file --batch` child a call (_blob_heads), and a larger blob keeps _blob_head's bounded read through a child of its own; the prefetch fills the cache once per call over the sections' index lines. Measured on this machine: hubgate._member_diff at 1,200 changed binary paths answers in 0.236 s (best of 3) where `since` measured 0.997 s, the answers identical in size; write_patch no slower; the 100 MiB world 0.66-0.89 s on `since` and 0.74-1.13 s on the mark, peak RSS 221-224 MiB on both, the spread the disk's own. Red first by a counted stand-in: 1,200 planted binary sections start two children (check and batch) where thousands started on `since`.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/diffpatch.py (BATCH_HEAD_BYTES, _batch_check_child, _blob_sizes, _blob_heads, _prefetch); next/tests/unit/test_co_final_product_367_round.py::test_the_blob_probes_cost_two_children_a_call"
+ },
+ {
+  "id": "co-final-product-367-C1-4",
+  "outcome": "fixed",
+  "what_was_done": "By (T9)/(N7): state/handcommits.py::_write_patch takes its body from gates.diffpatch.patch_text(raw) and keeps its head lines and its trailing newline as they are; no other line of the file moved. The file stays byte for byte what it wrote on `since` - the rule is the same fold - held by the landed hand-commit tests unchanged. One break row was added: patch_text(raw) replaced by raw, red in test_the_hand_writer_reads_the_carriage_return_world.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/handcommits.py::_write_patch; break row c1-4-the-hand-writer-skips-the-text-rule in next/tests/unit/co_final_product_307_breaks.json"
+ }
+]

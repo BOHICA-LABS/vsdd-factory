@@ -18,7 +18,7 @@
  {
   "id": "orch-1558-nul-sections-folded-into-the-text-read",
   "file": "next/plugins/vsdd-factory/py/vsdd/gates/diffpatch.py",
-  "old": "    cache: dict = {}\n    unresolved: dict = {}\n    parts: list = []\n    if plain_head != forced_head:\n        parts.append(plain_head)\n    parts.append(forced_head)\n    for section in forced_sections:\n        header = section.split(b\"\\n\", 1)[0]\n        rivals = plain_by_header.get(header)\n        if rivals:\n            plain_section = rivals.pop(0)\n            if (plain_section != section\n                    and _binary_section(tree, plain_section, cache)):\n                parts.append(plain_section)\n            else:\n                parts.append(section)\n            continue\n        if _binary_section(tree, section, cache):\n            slot = len(parts)\n            parts.append(None)\n            unresolved.setdefault(header, []).append((slot, section))\n        else:\n            parts.append(section)\n    if unresolved:\n        _, filtered_sections = _sections(\n            gitrun.git_bytes(tree, *base_argv, \"--no-textconv\"))\n        spare: dict = {}\n        for section in filtered_sections:\n            spare.setdefault(section.split(b\"\\n\", 1)[0], []).append(section)\n        for header, slots in unresolved.items():\n            for position, section in slots:\n                answers = spare.get(header)\n                if not answers:\n                    raise ValueError(\n                        \"read_patch: the --no-textconv reading answers no\"\n                        \" section for \" + header.decode(\"utf-8\", \"replace\")\n                        + \": the readings disagree, and the writer cannot\"\n                        \" tell what it would write\")\n                parts[position] = answers.pop(0)\n    for remains in plain_by_header.values():\n        parts.extend(remains)\n    return b\"\".join(parts)",
+  "old": "    unresolved: dict = {}\n    parts: list = []\n    if plain_head != forced_head:\n        parts.append(plain_head)\n    parts.append(forced_head)\n    for number, section in enumerate(forced_sections):\n        parts.extend(placements.get(number, ()))\n        header = section.split(b\"\\n\", 1)[0]\n        partners = excluded_by_header.get(header)\n        if partners:\n            parts.append(partners.pop(0))\n            continue\n        rivals = plain_by_header.get(header)\n        if rivals:\n            plain_section = rivals.pop(0)\n            if (plain_section != section\n                    and _binary_section(tree, plain_section, cache)):\n                parts.append(plain_section)\n            else:\n                parts.append(section)\n            continue\n        if _binary_section(tree, section, cache):\n            slot = len(parts)\n            parts.append(None)\n            unresolved.setdefault(header, []).append((slot, section))\n        else:\n            parts.append(section)\n    if unresolved:\n        _, filtered_sections = _sections(\n            gitrun.git_bytes(tree, *base_argv, \"--no-textconv\"))\n        spare: dict = {}\n        for section in filtered_sections:\n            spare.setdefault(section.split(b\"\\n\", 1)[0], []).append(section)\n        for header, slots in unresolved.items():\n            for position, section in slots:\n                answers = spare.get(header)\n                if not answers:\n                    raise ValueError(\n                        \"read_patch: the --no-textconv reading answers no\"\n                        \" section for \" + header.decode(\"utf-8\", \"replace\")\n                        + \": the readings disagree, and the writer cannot\"\n                        \" tell what it would write\")\n                parts[position] = answers.pop(0)\n    parts.extend(placements.get(len(forced_sections), ()))\n    for remains in plain_by_header.values():\n        parts.extend(remains)\n    return b\"\".join(parts)",
   "new": "    return forced",
   "tests": [
    "tests/unit/test_co_final_product_307_round.py::test_a_truly_binary_file_keeps_gits_one_binary_line",
@@ -76,7 +76,7 @@
   "id": "orch-1677-position-pairing-back",
   "file": "next/plugins/vsdd-factory/py/vsdd/gates/diffpatch.py",
   "why": "The two readings pair by position again, and a count or header that fails to pair hands the whole --text reading (ORCH-1677): where a hiding textconv takes a section out of git's own words the NUL file's content folds raw into the patch.",
-  "old": "    plain_by_header: dict = {}\n    for section in plain_sections:\n        plain_by_header.setdefault(section.split(b\"\\n\", 1)[0], []).append(section)\n    cache: dict = {}\n    unresolved: dict = {}\n    parts: list = []\n    if plain_head != forced_head:\n        parts.append(plain_head)\n    parts.append(forced_head)\n    for section in forced_sections:\n        header = section.split(b\"\\n\", 1)[0]\n        rivals = plain_by_header.get(header)\n        if rivals:\n            plain_section = rivals.pop(0)\n            if (plain_section != section\n                    and _binary_section(tree, plain_section, cache)):\n                parts.append(plain_section)\n            else:\n                parts.append(section)\n            continue\n        if _binary_section(tree, section, cache):\n            slot = len(parts)\n            parts.append(None)\n            unresolved.setdefault(header, []).append((slot, section))\n        else:\n            parts.append(section)\n    if unresolved:\n        _, filtered_sections = _sections(\n            gitrun.git_bytes(tree, *base_argv, \"--no-textconv\"))\n        spare: dict = {}\n        for section in filtered_sections:\n            spare.setdefault(section.split(b\"\\n\", 1)[0], []).append(section)\n        for header, slots in unresolved.items():\n            for position, section in slots:\n                answers = spare.get(header)\n                if not answers:\n                    raise ValueError(\n                        \"read_patch: the --no-textconv reading answers no\"\n                        \" section for \" + header.decode(\"utf-8\", \"replace\")\n                        + \": the readings disagree, and the writer cannot\"\n                        \" tell what it would write\")\n                parts[position] = answers.pop(0)\n    for remains in plain_by_header.values():\n        parts.extend(remains)\n    return b\"\".join(parts)",
+  "old": "    unresolved: dict = {}\n    parts: list = []\n    if plain_head != forced_head:\n        parts.append(plain_head)\n    parts.append(forced_head)\n    for number, section in enumerate(forced_sections):\n        parts.extend(placements.get(number, ()))\n        header = section.split(b\"\\n\", 1)[0]\n        partners = excluded_by_header.get(header)\n        if partners:\n            parts.append(partners.pop(0))\n            continue\n        rivals = plain_by_header.get(header)\n        if rivals:\n            plain_section = rivals.pop(0)\n            if (plain_section != section\n                    and _binary_section(tree, plain_section, cache)):\n                parts.append(plain_section)\n            else:\n                parts.append(section)\n            continue\n        if _binary_section(tree, section, cache):\n            slot = len(parts)\n            parts.append(None)\n            unresolved.setdefault(header, []).append((slot, section))\n        else:\n            parts.append(section)\n    if unresolved:\n        _, filtered_sections = _sections(\n            gitrun.git_bytes(tree, *base_argv, \"--no-textconv\"))\n        spare: dict = {}\n        for section in filtered_sections:\n            spare.setdefault(section.split(b\"\\n\", 1)[0], []).append(section)\n        for header, slots in unresolved.items():\n            for position, section in slots:\n                answers = spare.get(header)\n                if not answers:\n                    raise ValueError(\n                        \"read_patch: the --no-textconv reading answers no\"\n                        \" section for \" + header.decode(\"utf-8\", \"replace\")\n                        + \": the readings disagree, and the writer cannot\"\n                        \" tell what it would write\")\n                parts[position] = answers.pop(0)\n    parts.extend(placements.get(len(forced_sections), ()))\n    for remains in plain_by_header.values():\n        parts.extend(remains)\n    return b\"\".join(parts)",
   "new": "    cache: dict = {}\n    parts: list = []\n    if plain_head != forced_head:\n        parts.append(plain_head)\n    parts.append(forced_head)\n    if len(plain_sections) != len(forced_sections):\n        return forced\n    for position, section in enumerate(forced_sections):\n        plain_section = plain_sections[position]\n        if (plain_section.split(b\"\\n\", 1)[0]\n                != section.split(b\"\\n\", 1)[0]):\n            return forced\n        if (plain_section != section\n                and _binary_section(tree, plain_section, cache)):\n            parts.append(plain_section)\n        else:\n            parts.append(section)\n    return b\"\".join(parts)",
   "tests": [
    "tests/unit/test_co_final_product_307_round.py::test_a_hiding_textconv_leaves_the_true_lines_beside_a_nul_file",
@@ -111,10 +111,11 @@
   "id": "c2-1-probe-the-whole-blob",
   "file": "next/plugins/vsdd-factory/py/vsdd/gates/diffpatch.py",
   "why": "The probe reads the whole blob instead of its first 8,000 bytes: a NUL byte beyond the bound turns a section binary that the bound leaves to the --text words, and the changed line an attribute-blinded text file showed is lost.",
-  "old": "        cache[ident] = b\"\\x00\" in head[:NUL_PROBE_BYTES]",
-  "new": "        cache[ident] = b\"\\x00\" in head",
+  "old": "        head = _blob_head(tree, ident)\n        cache[ident] = b\"\\x00\" in head[:NUL_PROBE_BYTES]",
+  "new": "        cache[ident] = b\"\\x00\" in gitrun.git_bytes(tree, \"cat-file\", \"blob\", ident)",
   "tests": [
-   "tests/unit/test_co_final_product_307_round.py::test_the_probe_bound_of_eight_thousand_bytes"
+   "tests/unit/test_co_final_product_307_round.py::test_the_probe_bound_of_eight_thousand_bytes",
+   "tests/unit/test_co_final_product_307_round.py::test_the_blob_read_is_bounded"
   ]
  },
  {
@@ -141,8 +142,8 @@
   "id": "c2-1-fault-of-the-blob-read-swallowed",
   "file": "next/plugins/vsdd-factory/py/vsdd/gates/diffpatch.py",
   "why": "The catch is put back over the blob read: a fault of the cat-file read is swallowed as a 'no NUL' answer where the ruling has it rise (ORCH-1677's (Q4)(a)), and the planted-fault test meets no fault.",
-  "old": "    if ident not in cache:\n        head = gitrun.git_bytes(tree, \"cat-file\", \"blob\", ident)\n        cache[ident] = b\"\\x00\" in head[:NUL_PROBE_BYTES]\n    return cache[ident]",
-  "new": "    if ident not in cache:\n        try:\n            head = gitrun.git_bytes(tree, \"cat-file\", \"blob\", ident)\n        except Exception:\n            cache[ident] = False\n        else:\n            cache[ident] = b\"\\x00\" in head[:NUL_PROBE_BYTES]\n    return cache[ident]",
+  "old": "        if len(fields) != 3:\n            raise gitrun.GitError(\n                \"git cat-file: object \" + ident + \" not found\", 128, \"\")",
+  "new": "        if len(fields) != 3:\n            return b\"\"",
   "tests": [
    "tests/unit/test_co_final_product_307_round.py::test_a_fault_of_the_blob_read_rises"
   ]
@@ -216,5 +217,47 @@
    "tests/unit/test_co_final_product_307_round.py::test_the_base_preamble_stands_ahead_of_the_forced_one"
   ],
   "why": "What stands before the first header in the base reading is dropped: where the two readings' preambles differ, the base form's is lost, where the reader keeps it ahead of the --text form's own (co-final-product-307-r3-C1-1; no world off the stand-ins reaches the branch)."
+ },
+ {
+  "id": "orch-1678-text-read-folds-the-binary-path-again",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/diffpatch.py",
+  "old": "    forced = gitrun.git_bytes(tree, *_without_binary_paths(text_argv, excluded))",
+  "new": "    forced = gitrun.git_bytes(tree, *text_argv)",
+  "tests": [
+   "tests/unit/test_co_final_product_307_round.py::test_the_text_reading_leaves_the_binary_path_out"
+  ],
+  "why": "The --text reading is asked for every changed path again (ORCH-1678's exclusion dropped): a NUL-bearing file's whole content folds into the reading as patch lines in the gate's own process, half a megabyte captured where git's one 'Binary files' line and the text neighbour's few hundred bytes stood."
+ },
+ {
+  "id": "orch-1678-added-and-deleted-nul-files-fold-again",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/diffpatch.py",
+  "old": "    return all(line.startswith(b\"index \")\n               or line.startswith(b\"old mode \")\n               or line.startswith(b\"new file mode \")\n               or line.startswith(b\"deleted file mode \")\n               or line.startswith(b\"new mode \")\n               or line.startswith(b\"dissimilarity index \")\n               for line in body[:-1])",
+  "new": "    return all(line.startswith(b\"index \")\n               or line.startswith(b\"old mode \")\n               or line.startswith(b\"new mode \")\n               or line.startswith(b\"dissimilarity index \")\n               for line in body[:-1])",
+  "tests": [
+   "tests/unit/test_co_final_product_307_round.py::test_the_added_nul_files_reading_leaves_its_path_out",
+   "tests/unit/test_co_final_product_307_round.py::test_the_deleted_nul_files_reading_leaves_its_path_out",
+   "tests/unit/test_co_final_product_307_round.py::test_the_hand_writers_root_branch_leaves_the_added_path_out"
+  ],
+  "why": "The section of a file the diff adds or deletes is no git binary oneliner again (ORCH-1678's 'new file mode' and 'deleted file mode' lines dropped from the acceptance): the --text reading is asked with the added or deleted NUL-bearing file's path, its whole content folds into the reading as patch lines in the gate's own process, half a megabyte captured where git's one 'Binary files' line with /dev/null on the empty side stood."
+ },
+ {
+  "id": "orch-1678-the-root-branch-read-without-the-exclusion",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/handcommits.py",
+  "old": "            (\"diff-tree\", \"--root\", \"-p\", \"--no-commit-id\", \"--no-color\",\n             commit),\n            (\"diff-tree\", \"--root\", \"-p\", \"--no-commit-id\", \"--no-color\",\n             \"--text\", \"--no-textconv\", commit))",
+  "new": "            (\"diff-tree\", \"--root\", \"-p\", \"--no-commit-id\", \"--no-color\",\n             commit),\n            (\"diff-tree\", \"--root\", \"-p\", \"--no-commit-id\", \"--no-color\",\n             commit))",
+  "tests": [
+   "tests/unit/test_co_final_product_307_round.py::test_the_hand_writers_root_branch_leaves_the_added_path_out"
+  ],
+  "why": "The root branch's read is asked without the exclusion (ORCH-1678's T5): no --text reading runs for a parentless commit, so the added NUL-bearing file's whole body folds into the fold the equal readings keep, the captured capture bound holds vacuously, and the stand-in names no --text call beginning with `diff-tree` and `--root` where the test holds the branch must ask one."
+ },
+ {
+  "id": "c1-4-the-hand-writer-skips-the-text-rule",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/handcommits.py",
+  "old": "        body = patch_text(raw)",
+  "new": "        body = raw",
+  "tests": [
+   "tests/unit/test_co_final_product_307_round.py::test_the_hand_writer_reads_the_carriage_return_world"
+  ],
+  "why": "The hand writer keeps git's raw bytes again (C1-4, T9): its body no longer comes from the one home in gates/diffpatch.py::patch_text, so git's carriage returns and its final newline stand in the hand commit's patch where the writers' one rule folds every \\r\\n and lone \\r and takes one final newline off."
  }
 ]

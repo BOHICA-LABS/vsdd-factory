@@ -1497,7 +1497,7 @@ def _write_patch(root, commit: str, evidence: str, git_at=None) -> str:
     patch is written once. Answers the path."""
     from .gate_evidence import evidence_dir
     from .store import write_via_tmp
-    from ..gates.diffpatch import read_patch
+    from ..gates.diffpatch import patch_text, read_patch
 
     root = root_of(root)
     where = git_at if git_at else root
@@ -1529,22 +1529,14 @@ def _write_patch(root, commit: str, evidence: str, git_at=None) -> str:
              "--text", "--no-textconv", commit))
     target = evidence_dir(root, evidence) / f"hand.{commit[:12]}.patch"
     if not target.exists():
-        try:
-            diff = raw.decode("utf-8")
-        except UnicodeDecodeError:
-            # Not UTF-8 (a Latin-1 legacy source, a cp1252 fixture): the
-            # strict text write raised here (co-final-product-47-C1-1), so
-            # git's bytes are kept, one final newline off — the form
-            # gates/diffpatch.py writes (WB-flags-core-7's rule).
-            body = raw[:-1] if raw.endswith(b"\n") else raw
-        else:
-            # The text reader's own rule (WB-flags-core-7): every \r\n and
-            # every lone \r a \n, one final newline off — git()'s answer
-            # again, so the file is byte for byte the strict encode's.
-            diff = diff.replace("\r\n", "\n").replace("\r", "\n")
-            if diff.endswith("\n"):
-                diff = diff[:-1]
-            body = diff.encode("utf-8")
+        # ORCH-1679's one home of the writers' text rule
+        # (co-final-product-367-C1-4): the body is
+        # :func:`gates.diffpatch.patch_text`'s — a diff that decodes as
+        # UTF-8 with every \r\n and every lone \r a \n and one final
+        # newline off, git's own bytes with one final newline off where it
+        # does not — and the head lines and the trailing newline are as
+        # they were.
+        body = patch_text(raw)
         write_via_tmp(target, head_lines.encode("utf-8", "surrogateescape")
                       + b"\n" + body + b"\n")
     return str(target)

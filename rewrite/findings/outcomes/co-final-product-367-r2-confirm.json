@@ -1,0 +1,20 @@
+[
+ {
+  "id": "co-final-product-367-C1-1",
+  "outcome": "not-fixed",
+  "what_was_done": "The three named worlds and the carriage-return world now answer the base's bytes (n_order_file, n_rename_quoted, n_nul_to_symlink EQUAL in all four cells of the kept probe; the four order tests and the equal-sides test pass; rows t1 and t6 held), but the class is not closed and the order is still not git's own in every world without an attribute. (1) A symlink replaced by a NUL file (typ.bin a symlink in the seed, a 3,000-byte NUL file in the story, beside z.txt; again with a.txt before it): base answers `deleted file mode 120000` then `new file mode 100644`; since and the mark answer the new file first, then the deleted symlink, through write_patch (396 bytes, other sha), the hand writer and the hub. The free excluded section is placed before the surplus plain section regardless of the plain reading's order, so a typechange's two sections keep their order only when the deleted side is the NUL one. (2) The rename-destination key of _raw_order has no test: with `path = fields[at]  # the destination names the section` replaced by `pass`, 183 tests of the 367, 307, diffpatch, 47, hub_gates and hand_commits_list files pass, while a world with b.txt renamed to c.txt beside a changed NUL m.bin and z.txt then answers m.bin, rename, z.txt where base, since and the unbroken mark answer rename, m.bin, z.txt. (3) The mark still maps every --text section to its place through _printed_path, which answers None for a mixed quoted header; that is the regression recorded as co-final-product-367-r2-C1-2. Under round 369's argv forms _raw_order raises; see co-final-product-367-r2-C1-1.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/diffpatch.py (_patch_bytes placement, _raw_order); next/tests/unit/test_co_final_product_367_round.py"
+ },
+ {
+  "id": "ORCH-1923",
+  "outcome": "not-fixed",
+  "what_was_done": "The behaviour is cured: n_argmax (22,000 changed NUL files under a 105-character folder) answers the base's bytes in all four cells (gate 11,946,115 B, hand-parent 11,946,228, hand-root 9,856,236, hub 12,298,131), no OSError, 26.5 s against the base's 91.5 s; row t3 held. Two parts of (N3) have no test that fails on their break: (a) the start-fault wrap of read_patch: `except OSError as exc:` replaced by `except ArithmeticError as exc:` leaves 183 tests of the 367, 307, diffpatch, 47, hub_gates and hand_commits_list files green, so nothing holds that a start fault of a git child leaves the reader as state.gitrun.GitError; (b) the bound's value: PATHSPEC_ARGV_BYTES = 262_144 raised to 16_777_216 leaves the 367 file green (20 passed), since both bound tests compare the argv against the constant itself; at that value the 22,000-file world passes this worker's 2 MiB limit again.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/diffpatch.py (read_patch, PATHSPEC_ARGV_BYTES); next/tests/unit/test_co_final_product_367_round.py"
+ },
+ {
+  "id": "ORCH-1924",
+  "outcome": "not-fixed",
+  "what_was_done": "The cost figures of (T8) are met on this machine: n_thousand_bin's hub member diff 0.635 s (since 4.822 s), write_patch 1.059 s (since 4.780 s), big_100's read_patch 0.33-0.39 s and 16-18 MiB on both trees; the counted stand-in test exists and turns red when the prefetch call is dropped. One part has no test: the branch that leaves a blob above BATCH_HEAD_BYTES to _blob_head's bounded read. With `elif size <= BATCH_HEAD_BYTES:` replaced by `elif size >= 0:` (every blob drained whole through the batch child), the 73 tests of the 367, 307, diffpatch and 47 files pass, where the constant's own comment measures that draining at 2.47 s and 630 MiB for the 100 MiB world. No break row guards ORCH-1924 at all. The fix also holds every small blob's whole body in memory; that is recorded as co-final-product-367-r2-C1-3.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/diffpatch.py (_prefetch, _blob_heads); next/tests/unit/test_co_final_product_367_round.py; next/tests/unit/co_final_product_367_breaks.json"
+ }
+]
