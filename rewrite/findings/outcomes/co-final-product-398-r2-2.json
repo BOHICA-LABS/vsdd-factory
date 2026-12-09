@@ -1,0 +1,14 @@
+[
+ {
+  "id": "co-final-product-398-r2-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "Four road tests added on _scenario_only_world in next/tests/unit/test_co_final_product_398_round.py, covering the three untested conditions of ::_capped_other_loop: (1) test_the_waive_is_taken_when_the_close_was_settled_by_revise — the close settled `spec revise -- redo the review` first, then the waive on finding.spec answers exit 0 approved and `vsdd status` names no `Waiting on you`; (2) test_the_waive_is_taken_when_the_close_was_settled_by_drop — the same behind `spec drop` (status rejected); (3) test_a_waive_where_no_close_decision_stands_is_taken — the world with no spec decision in the finding decision's cycle (the close record taken out; the finding decision built with the store's own opener), where the empty text is answered and the waive is taken; (4) test_a_waive_beside_a_damaged_close_record_answers_the_store_s_fault — a spec.json that does not parse: the waive answers the store's `corrupt` fault naming spec.json and finding.spec stays open with nothing written. Three break rows added to next/tests/unit/co_final_product_398_breaks.json, each red by its named test through the breaks tool (10 of 10 held, 0 control failures): c398-capped-road-missing-close-reads-open (the unknown leg replaced by close={\"status\": \"open\"}), c398-capped-road-fault-swallowed (the except block replaced by `except Exception: return \"\"`), c398-capped-road-settled-is-approved (`!= \"open\"` read as `== \"approved\"`).",
+  "where": "next/tests/unit/test_co_final_product_398_round.py (four new tests); next/tests/unit/co_final_product_398_breaks.json (three new rows); no product byte moved — the conditions already held in next/plugins/vsdd-factory/py/vsdd/state/decisions.py"
+ },
+ {
+  "id": "co-final-product-398-r2-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "Docstring of ::_capped_other_loop reworded only: the universal 'never refused when typed back' claim now says what the round's tests hold and names them (test_behind_the_approved_close_the_leftover_waive_is_taken and test_the_feature_frame_s_road_names_the_close_s_decision); the team case is named — with team use on a close approve settled here and not yet published reads open through the D1 view (_view), so there the named approve answers `unpublished` with `vsdd sync` as its remedy and the waive is taken after the sync; and REVIEW_LOOPS is referenced with :data: instead of :func:. Whether the unpublished world should print the sentence at all is left to the orchestrating session's ruling on (T1)'s reader, as the finding proposes.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/decisions.py, ::_capped_other_loop docstring"
+ }
+]

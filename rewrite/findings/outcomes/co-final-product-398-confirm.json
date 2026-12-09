@@ -1,0 +1,14 @@
+[
+ {
+  "id": "ORCH-1912",
+  "outcome": "not-fixed",
+  "what_was_done": "Fixed in the spec frame only; two parts still open. (1) finding.feature, which the finding names: the feature frame's close decision is `spec` (surveys/feature.py FRAME decision=\"spec\"), but _capped_other_loop formats the workflow name, so the refusal reads 'waive names spec:no-such-key, which is not open: the scenario review's findings are settled on the close's decision, feature approve -- <why the open findings are accepted>' (the same for the walled word walled:3a1aab7ec3a9). Measured on the last mark 95379977 through the real bin/vsdd in the landed world of tests/unit/test_fix_feature_close_packet.py::_feature_world (own loop clean in 1 pass, scenario loop capped over one walled finding, finding.feature opened): `vsdd decide feature approve -- accepted at the cap` answers exit 1 `unknown: no decision 'feature'` (also `feature@feature-1`), while `spec approve -- accepted at the cap` answers exit 0 'approved with 1 finding open'. The line the product prints names a step the product refuses; no test plays the feature frame. (2) The bound of the refusal is held by no test: with the cap condition of _capped_other_loop replaced by `if True:` (refuse wherever the frame has another loop, converged or not), all 126 tests of test_co_final_product_398_round.py, test_co_final_product_161_round.py, test_co_final_product_190_round.py, test_fix_spec_close_packet.py, test_fix_feature_close_packet.py and test_fix_spec_closes_on_failed_scenarios.py pass. The spec-frame part holds: rows c398-capped-scenario-road-refusal-out and c398-capped-scenario-road-command-renamed each turn both spec-frame tests red.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/decisions.py::_capped_other_loop; next/tests/unit/test_co_final_product_398_round.py"
+ },
+ {
+  "id": "ORCH-1878",
+  "outcome": "not-fixed",
+  "what_was_done": "The product cure holds: row c398-utf8-request-reads-as-unparsed turns the reader test and the typed-decision test red (the typed call answers 'The decision store failed (UnicodeDecodeError: ...)' again), and my own break, a decode error read as an absent file, turns the reader test red. One part has no test that fails without it: test_status_names_a_request_file_that_is_no_utf8 passes with the fix's break applied. In its world .factory/requests/ is untracked, so the `validate_failed` problem names `.factory/requests/CR-904.md` on the base too. Measured with the bad file committed in the state repository: with the break, the `unreadable` problem reads 'cannot read <root>/.factory/requests: 'utf-8' codec can't decode byte 0xff ...' and the file is named nowhere; on the mark it reads '<root>/.factory/requests/CR-904.md: cannot be read: ...'.",
+  "where": "next/tests/unit/test_co_final_product_398_round.py::test_status_names_a_request_file_that_is_no_utf8; next/tests/unit/co_final_product_398_breaks.json"
+ }
+]

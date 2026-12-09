@@ -297,8 +297,10 @@ def _next_id(project) -> str:
 
 def _read_path(path: Path) -> dict | None:
     """The request record at ``path``; ``None`` when the file is absent,
-    ``StoreCorrupt`` when it does not parse or validate (5.1's row: a list
-    never skips it)."""
+    ``StoreCorrupt`` when it does not read, parse or validate (5.1's row: a
+    list never skips it). A file that is no UTF-8 text is one of these: the
+    store's own fault named with the file (ORCH-1878), taken by every place
+    that takes a request which does not parse."""
     from ..frontmatter import FrontmatterError, split
     from .store import StoreCorrupt
 
@@ -306,7 +308,7 @@ def _read_path(path: Path) -> dict | None:
         text = path.read_text(encoding="utf-8")
     except FileNotFoundError:
         return None
-    except OSError as exc:
+    except (OSError, UnicodeDecodeError) as exc:
         raise StoreCorrupt("corrupt", f"{path}: cannot be read: {exc}") from exc
     try:
         meta, body = split(text)

@@ -1,0 +1,22 @@
+[
+ {
+  "id": "co-final-product-398-r2-C1-1",
+  "origin": "co-final-product-398-r2, confirmation",
+  "severity": "major",
+  "where": "next/tests/unit/test_co_final_product_398_round.py; next/tests/unit/co_final_product_398_breaks.json (the guarded code: next/plugins/vsdd-factory/py/vsdd/state/decisions.py::_capped_other_loop)",
+  "problem": "A part of the ruled fix (T1, bound (b)) has no test that fails on its break. Three conditions the fix added to decisions.py::_capped_other_loop turn no test of the round file when they are broken. (1) The close decision is absent from the judged cycle (the `unknown` branch answers \"\"). Break: replace `return \"\"  # no close decision stands in the judged cycle` with `close = {\"status\": \"open\"}`. The round file still reads 9 passed. (2) A fault of the close's read is raised. Break: replace the `except StoreRefused as exc: if exc.code != \"unknown\": raise; return \"\"` block with `except Exception: return \"\"`. 9 passed. (3) A close settled some way other than approve (revise, drop) is treated as settled. Break: `if close.get(\"status\", \"\") != \"open\":` -> `== \"approved\":`. 9 passed. The behaviour itself is right on the fixer's tree. The confirmer played it through the real bin/vsdd on a pty in the round's spec world: after `spec revise -- <guidance>` the waive is exit 0, approved, and nothing waits; after `spec drop` the same; with the close's record gone, exit 0, approved; with the close's record damaged, the store's own `corrupt` fault, and finding.spec is left open. On the mark 7f133d95 all four were refused bad_key with the road's sentence. Only the approve road is guarded today (rows c398-capped-road-close-state-unread and c398-capped-road-cycle-dropped, both held).",
+  "proposed_resolution": "In test_co_final_product_398_round.py, add road tests on _scenario_only_world through the real launcher. (a) `spec revise -- <guidance>`, then `finding.spec waive key=<walled word> -- <why>`: exit 0, approved, and `vsdd status` shows no 'Waiting on you'. (b) The same after `spec drop`. (c) A world with no close decision in the judged cycle, built with the store's own opener (for example finding.spec opened in a cycle that holds no spec decision): the waive is taken. (d) The close's record damaged: the waive answers the store's `corrupt` fault, and finding.spec stays open with nothing written. Add three rows to co_final_product_398_breaks.json, one for each of the breaks above, each red by its new test.",
+  "packages": ["S3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-398-r2-C1-2",
+  "origin": "co-final-product-398-r2, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/decisions.py::_capped_other_loop (its docstring)",
+  "problem": "The docstring the fix rewrote (T2) claims more than any test holds: '... the waive is taken as on the base, so the command the sentence names is never refused when typed back (the ruled second pass, 2026-12-09)'. No test is named beside that universal claim (the ORCH-1955 rule). It is held only in the two worlds of the round's tests. Reading the lines, it fails at least here: with team use on, a close approve settled on this clone and not yet published reads `open` through decision_read's view (decisions.py::_view, lines 409-426). The refusal then stands, and the named `spec approve -- ...` answers `unpublished` (decision_settle, lines 830-834), naming `vsdd sync`. A spec decision gone stale answers `stale` (lines 837-838). This was read, not played. It also writes `:func:` for vsdd.state.surveys.packet.REVIEW_LOOPS, which is data.",
+  "proposed_resolution": "Reword the sentence to what is measured. In the specification's and the feature frame's worlds, every command the sentence names is taken when typed back: name test_behind_the_approved_close_the_leftover_waive_is_taken and test_the_feature_frame_s_road_names_the_close_s_decision. Say that a close settled here and not yet published reads open through the reader's view (D1), so there the named approve answers `unpublished` with its `vsdd sync` remedy, and the waive is taken once the remote holds the close. Write `:data:` for REVIEW_LOOPS. Words alone; no line of code moves. If the orchestrating session rules that the unpublished world must not print the sentence, that is a ruling on (T1)'s reader and not this entry's.",
+  "packages": ["S3"],
+  "on_slice_path": false
+ }
+]

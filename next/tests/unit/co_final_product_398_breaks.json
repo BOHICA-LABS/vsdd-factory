@@ -1,0 +1,14 @@
+[
+ {
+  "id": "c398-utf8-request-reads-as-unparsed",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/requests.py",
+  "old": "    except (OSError, UnicodeDecodeError) as exc:\n",
+  "new": "    except OSError as exc:\n",
+  "tests": [
+   "tests/unit/test_co_final_product_398_round.py::test_a_request_file_that_is_no_utf8_is_the_store_s_own_fault",
+   "tests/unit/test_co_final_product_398_round.py::test_a_typed_decision_beside_a_request_file_that_is_no_utf8_is_answered_and_committed",
+   "tests/unit/test_co_final_product_398_round.py::test_status_names_a_request_file_that_is_no_utf8"
+  ],
+  "why": "ORCH-1878: the decode leg gone — a request file that holds a byte that is no UTF-8 raises the raw codec fault again, which is no store error, so the settle's sync does not take it and the typed call answers exit 10, 'The decision store failed', telling the person to type again a decision that stands recorded while nothing is committed; and the status's unreadable problem names the store's folder, no longer the damaged file."
+ }
+]

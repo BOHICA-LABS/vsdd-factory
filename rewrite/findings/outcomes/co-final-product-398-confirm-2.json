@@ -1,0 +1,8 @@
+[
+ {
+  "id": "co-final-product-398-C1-2",
+  "outcome": "not-fixed",
+  "what_was_done": "Still open, and rightly not this round's: ruling R3 holds the round to no page and ORCH-1911 is the spec round co-final-spec-26's (package S4). The page stands as at base (git diff 106ab755 -- rewrite/spec/ is empty): rewrite/spec/topics/decisions.md, the passage that ends 'the settle judges no word. A word settled there stays among the unit's waivers and waives a finding of that key raised later.', still says nothing of the refusal the code now makes. Measured on the mark 7f133d95 through bin/vsdd: at finding.spec (spec frame) and finding.feature@feature-1 (feature frame), own loop clean and the scenario loop at its cap with one walled finding, a waive key=spec:no-such-key, a waive of the walled word and a waive-coverage item=BC-9 each answer exit 1 bad_key '<choice> names <word>, which is not open: the scenario review's findings are settled on the close's decision, spec approve -- <why the open findings are accepted>'. Left for S4 (co-final-spec-26): one sentence after 'the settle judges no word.' saying that at a judged frame's decision whose own loops hold nothing open, while another loop of the frame stands at its cap with a finding open, a waive or waive-coverage is refused bad_key naming the close's decision '<FRAME.decision> approve -- <why the open findings are accepted>' (spec for the spec and feature frames, the only frames with a second loop); then python3 -B rewrite/tools/spec_lint.py shows 0 problems (it shows 0 now).",
+  "where": "rewrite/spec/topics/decisions.md"
+ }
+]

@@ -1,0 +1,22 @@
+[
+ {
+  "id": "co-final-product-398-C1-1",
+  "origin": "co-final-product-398, confirmation",
+  "severity": "major",
+  "where": "next/tests/unit/co_final_product_161_breaks.json",
+  "problem": "The fix changed a landed table that is outside the unit's lines, and nothing reports it. wave-3/paths.txt gives co-final-product-398 its outcome record, its own test file and table, and a hunk in each of state/requests.py and state/decisions.py. The fix changed row c161-nothing-uncovered-taken of next/tests/unit/co_final_product_161_breaks.json: `old` went from '    if not named or not (open_keys or open_items):\\n        return\\n' to '    if not (open_keys or open_items):\\n', and `new` from '    if not open_items:\\n        return\\n' to '    if not open_items:\\n'. It did so because splitting the guard in _waive_open_settle_check removed the anchored text. The launch's ruling (R2) says the landed rows anchored in the two files stay as they stand, and a cure that cannot stand without a byte of an anchor is to be said FIRST. Neither the fixer's account nor rewrite/findings/outcomes/co-final-product-398.json names the change. Measured: the re-anchored row applies exactly once and still turns tests/unit/test_co_final_product_161_round.py::test_waive_coverage_refused_when_nothing_is_uncovered red, so no guard is lost; the fault is the file and the missing report. Off the path of ordinary use.",
+  "proposed_resolution": "Restore next/tests/unit/co_final_product_161_breaks.json to the base 106ab755 byte for byte. In decisions.py::_waive_open_settle_check, keep the anchored lines '    if not named or not (open_keys or open_items):\\n        return\\n' standing and put the ORCH-1912 check before them: 'if named and not (open_keys or open_items): settled = _capped_other_loop(project, unit); if settled: raise StoreRefused(\"bad_key\", ...)'. Row c161-nothing-uncovered-taken then applies unchanged and still turns its test red, and row c398-capped-scenario-road-refusal-out still anchors once. Run both tables whole with the breaks tool. If the orchestrating session keeps the re-anchor instead, the outcome record names the row, its old and new text, and the reason.",
+  "packages": ["S3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-398-C1-2",
+  "origin": "co-final-product-398, confirmation",
+  "severity": "minor",
+  "where": "rewrite/spec/topics/decisions.md",
+  "problem": "The ORCH-1912 fix made a spec sentence stale. topics/decisions.md (lines 31-38) defines the verdicts behind a judged frame's decision as the loops whose waivers are the decision's own, and the fixed `scenarios` loop is not one of them. It then says that where no verdict behind the decision holds anything open, the settle judges no word and a word settled there stays among the unit's waivers. In ORCH-1912's world (finding.spec or finding.feature, own loop clean, scenario loop at its cap with a finding open) the code now refuses every waive `bad_key` and names the close's approve. No page says so. The ruling (R3) forbids this round to change a page and gives ORCH-1911 (the pages' words on a waive where nothing is open) to the spec round co-final-spec-26.",
+  "proposed_resolution": "In the spec round that holds ORCH-1911 (co-final-spec-26), add one sentence to rewrite/spec/topics/decisions.md after the sentence 'Where no verdict behind the decision holds anything open ... the settle judges no word.' The sentence: at a judged frame's decision whose own loops hold nothing open while another loop of the frame stands at its cap with a finding open, a `waive` or `waive-coverage` is refused `bad_key`, naming the close's decision `<decision> approve -- <why the open findings are accepted>`, where that finding is settled. Use the decision's id (`spec` for the spec, feature and ingest frames), not the workflow name. Check it with rewrite/tools/spec_lint.py (0 problems).",
+  "packages": ["S4"],
+  "on_slice_path": false
+ }
+]
