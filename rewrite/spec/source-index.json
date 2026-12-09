@@ -94,6 +94,7 @@
   "agents/verifier.md",
   "rules/read-walls.md",
   "rules/write-scopes.md",
+  "topics/git-wall.md",
   "topics/information-walls.md",
   "topics/tool-sets.md"
  ],
@@ -1100,6 +1101,7 @@
   "topics/method-files.md"
  ],
  "agents-skills.md#2.9": [
+  "topics/git-wall.md",
   "topics/information-walls.md",
   "topics/seams-agents.md"
  ],
@@ -1188,6 +1190,7 @@
   "rules/gate-guard.md",
   "rules/read-walls.md",
   "rules/write-scopes.md",
+  "topics/git-wall.md",
   "topics/information-walls.md"
  ],
  "hooks.md#2.8": [
@@ -1229,6 +1232,7 @@
   "rules/read-walls.md",
   "rules/write-scopes.md",
   "topics/ancestor-searches.md",
+  "topics/git-wall.md",
   "topics/grep-glob-readings.md",
   "topics/information-walls.md"
  ],
