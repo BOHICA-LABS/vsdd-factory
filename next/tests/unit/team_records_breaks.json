@@ -455,7 +455,7 @@
   {
     "id": "tr-typed-settle-commits-nothing",
     "file": "next/plugins/vsdd-factory/py/vsdd/rules/decisions.py",
-    "old": "    try:\n        from ..state.commits import flush\n\n        flush(root, f\"decide {str(settled.get('id', ''))}\")\n    except Exception:\n        pass\n",
+    "old": "    try:\n        from ..state.commits import flush\n\n        flush(root, f\"decide {str(settled.get('id', ''))}\",\n              paths=_settlement_files(root, settled, qualified))\n    except Exception:\n        pass\n",
     "new": "",
     "tests": [
       "tests/unit/test_co_final_product_7_round.py::test_a_typed_settlement_commits_its_record"

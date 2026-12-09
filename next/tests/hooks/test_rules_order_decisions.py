@@ -380,3 +380,50 @@ def test_differential():
         assert want == got and want_err == got_err, text
         agreed += 1 if want is not None else 0
     assert agreed, "the seeds never reached the store's tuple"
+
+
+def test_a_typed_settle_commits_its_record_alone(tmp_path):
+    """ORCH-1742: the typed road's flush commits the settled decision's
+    own cycle's records and nothing outside that tree (the name's `alone`
+    is the pile's side: no file of the pile rides the call). Beside story
+    files that stand uncommitted (written as a step writes them, never
+    committed), the call commits the decision's record with its cycle's
+    other uncommitted records and leaves the pile exactly as it stood; the
+    whole flush it made before
+    carried the pile onto the hook's four-second deadline (the sweep of
+    2026-12-08, play m1: 4.014 s at 1,003 stories, exit 10,
+    runner_timeout, the record reading ``rejected`` all the same). No clock
+    here: the seconds are the report's measure."""
+    from tests.unit import wave_project
+    from tests.unit.gate_project import STORY
+    from vsdd.state.decisions import BLOCKED_REASONS, decision_open
+    from vsdd.state.gitrun import git
+
+    ns = wave_project.make(tmp_path / "w", [STORY, "S-9.02", "S-9.03"],
+                           deps={"S-9.02": [STORY], "S-9.03": [STORY]})
+    for i in range(3):
+        wave_project._story_file(ns.root, f"S-40.{i + 1:02d}", cycle=ns.cycle,
+                                 deps=[STORY])
+
+    def porcelain():
+        return git(ns.root / ".factory", "status", "--porcelain", check=True,
+                   timeout=10).splitlines()
+
+    decision_open(ns.root, cycle=ns.cycle, kind="blocked",
+                  packet="# blocked\n\nStuck.\n", subject=STORY,
+                  reason=BLOCKED_REASONS[0])
+    before = porcelain()
+    record_lines = [one for one in before if "/decisions/" in one]
+    assert record_lines, before
+    # the pile the measure spoke of: the uncommitted files outside the
+    # settled decision's own cycle's tree (the story files under stories/)
+    pile_before = [one for one in before if "cycles/" not in one]
+    assert pile_before, before
+
+    code, err, _rendered = call(str(ns.root),
+                                f"blocked.{STORY} descope -- not wanted")
+    assert code == 0, err
+    after = porcelain()
+    assert not [one for one in after if "/decisions/" in one], after
+    pile_after = [one for one in after if "cycles/" not in one]
+    assert pile_after == pile_before, after

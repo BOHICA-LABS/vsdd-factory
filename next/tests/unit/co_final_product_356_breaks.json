@@ -1,0 +1,33 @@
+[
+  {
+    "id": "orch-1742-typed-road-flushed-the-whole-state",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/decisions.py",
+    "old": "        flush(root, f\"decide {str(settled.get('id', ''))}\",\n              paths=_settlement_files(root, settled, qualified))",
+    "new": "        flush(root, f\"decide {str(settled.get('id', ''))}\")",
+    "tests": [
+      "tests/hooks/test_rules_order_decisions.py::test_a_typed_settle_commits_its_record_alone",
+      "tests/unit/test_co_final_product_356_round.py::test_the_settles_request_file_commits_with_its_record"
+    ],
+    "why": "ORCH-1742: the typed road's flush is partial — the settled decision's own cycle's records and the settle's request file; the whole flush it made before carried the pile of uncommitted state files (the story files the world stands beside the settle) through the hook's call, which ends at the four-second deadline at about a thousand stories — the person is told the call was blocked while the descope they typed stands recorded (measured 2026-12-08: 4.014 s at 1,003 stories, exit 10, decisions/runner_timeout, three plays)"
+  },
+  {
+    "id": "orch-1742-settlement-request-half-unguarded",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/decisions.py",
+    "old": "                own.append(f\"requests/{ident}.md\")",
+    "new": "                pass",
+    "tests": [
+      "tests/unit/test_co_final_product_356_round.py::test_the_settles_request_file_commits_with_its_record"
+    ],
+    "why": "co-final-product-356-C1-1: the request half of _settlement_files — the request file a settled spec-gap amend or blocked open-spike leaves behind — is guarded by the round test, which now judges the porcelain path itself (``?? requests/``), so a line that drops the request listing leaves the request store uncommitted and the test goes red"
+  },
+  {
+    "id": "orch-1742-request-fault-drops-the-cycle-tree",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/decisions.py",
+    "old": "    except StoreError:\n        pass\n    return tuple(own)",
+    "new": "    except Exception:\n        return ()\n    return tuple(own)",
+    "tests": [
+      "tests/unit/test_co_final_product_356_round.py::test_the_settle_commits_its_record_beside_a_request_that_does_not_parse"
+    ],
+    "why": "co-final-product-356-C1-2: a fault of the request read (a request file that does not parse raises StoreCorrupt) costs the request half alone — the single wide guard this row puts back returned () for the whole listing, threw the cycle's tree away with it, and the typed call committed nothing while the settle succeeded"
+  }
+]

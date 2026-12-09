@@ -1,0 +1,32 @@
+[
+  {
+    "id": "co-final-product-356-C1-1",
+    "origin": "co-final-product-356, confirmation",
+    "severity": "major",
+    "where": "next/tests/unit/test_co_final_product_356_round.py",
+    "problem": "CAUSED BY THE FIX: the request half of ORCH-1742's cure (rules/decisions.py::_settlement_files, the line `own.append(f\"requests/{ident}.md\")`) has no test that fails without it and no row of breaks. test_the_settles_request_file_commits_with_its_record asserts `not [one for one in after if \"/requests/\" in one]`, but `git -C .factory status --porcelain` prints the request store relative to .factory, with no slash before it (`?? requests/`, `?? requests/CR-001.md`), so the assertion can never match; the pile comparison filters `requests/` out as well. Measured by the confirmer in a scratch export of refs/widen/co-final-product-356/last, through the queue: break B3 (that line replaced by `pass`) leaves the open-spike request uncommitted (porcelain after the call: ['?? requests/', '?? stories/E-9/S-9.02.md', '?? stories/E-9/S-9.03.md']) and the round test, the hook test test_a_typed_settle_commits_its_record_alone and the ORCH-184 pin all pass (3 passed in 4.51s). On the mark itself the request IS committed (probe: porcelain after ['?? stories/E-9/S-9.02.md', '?? stories/E-9/S-9.03.md']): the code is right, the guard is missing. The rider required a failing test and a break row for every product line changed.",
+    "proposed_resolution": "In next/tests/unit/test_co_final_product_356_round.py::test_the_settles_request_file_commits_with_its_record, judge the porcelain path, not a slashed substring: `assert not [one for one in after if one[3:].startswith(\"requests/\")], after` (porcelain lines are `XY <path>` relative to .factory). Add one row to next/tests/unit/co_final_product_356_breaks.json: file next/plugins/vsdd-factory/py/vsdd/rules/decisions.py, old `                own.append(f\"requests/{ident}.md\")`, new `                pass`, tests [that round test]; measure it red with the breaks tool before keeping it.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-356-C1-2",
+    "origin": "co-final-product-356, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/decisions.py",
+    "problem": "CAUSED BY THE FIX: _settlement_files wraps the cycle's own path and the request listing in one `except Exception: return ()`, so a fault of the request read throws away the cycle path too and the typed call commits nothing. requests_list raises StoreCorrupt for any request file that does not parse (it never skips one), and settle_decision swallows the same fault around settlement_sync (`except StoreError: pass`), so the settle succeeds and then the flush is given (). Measured by the confirmer (scratch export of the last mark, through the queue): a typed `blocked.S-9.01 descope -- not wanted` beside `.factory/requests/CR-900.md` holding `no frontmatter here` answers exit 0 and leaves ['?? cycles/c-1/decisions/blocked.S-9.01.json', '?? cycles/c-1/decisions/blocked.S-9.01.md']; the same probe with the base's whole flush put back (break row orch-1742-typed-road-flushed-the-whole-state) passes: the record is committed. ORCH-184's promise (the hook's call commits the record) and the new sentences of rewrite/spec/commands/decide.md and rewrite/spec/rules/decisions.md are weaker than written on that path; status's uncommitted check names the repair and the next whole flush heals it.",
+    "proposed_resolution": "In rules/decisions.py::_settlement_files build `own = [f\"cycles/{safe_segment(cycle)}/\"]` first and guard only the request listing (`except StoreError:` return tuple(own) as it stands), so a fault of the request store costs the request half alone. Test in next/tests/unit/test_co_final_product_356_round.py: a typed descope beside a request file that does not parse; after the call no porcelain line under `cycles/<cycle>/decisions/`. Break row in next/tests/unit/co_final_product_356_breaks.json that puts the one wide guard back (the request fault returns ()), measured red.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-356-C1-3",
+    "origin": "co-final-product-356, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/records/decision.md",
+    "problem": "NOT THIS UNIT'S, NOT CAUSED BY ITS CHANGE (stale since ORCH-184, which made the hook's call and the terminal's decide commit their record; this round's ruling kept it to the two pages it names): three spec sentences still say a later survey commits a settled decision's record. rewrite/spec/records/decision.md line 65: `The next survey commits the record.`; rewrite/spec/topics/human-stops.md line 173: `In a session, settling writes the decision record and nothing else; the next survey commits it.`; rewrite/spec/workflows/spec.md line 208: `the next survey commits the settled record.` The two pages this round changed now say the hook's own call commits it.",
+    "proposed_resolution": "A spec round brings the three sentences level with rewrite/spec/rules/decisions.md step 3 as this round left it: the typed settle's call commits the record (a partial flush of the decision's own cycle's records and the settle's request file), the terminal's `vsdd decide` commits its own, and what stands beside the settle waits for the next whole flush. spec_lint stays at 0 problems.",
+    "packages": ["S2a", "W4"],
+    "on_slice_path": false
+  }
+]

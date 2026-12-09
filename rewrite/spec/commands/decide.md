@@ -25,7 +25,10 @@ Settling: "`settle_decision` writes the decision record and nothing else (with o
 `spec-gap amend` and `blocked open-spike`, also the request file, written after the record; the survey
 holds the waiting unit while that request is active): it does not promote any file, it does not run git — but for one `git rev-parse`
 on a `release` decision — and it returns in a few milliseconds, which is what lets the hook that captures a typed decision stay
-inside its four-second deadline on a specification of any size. The next survey commits the record."
+inside its four-second deadline on a specification of any size. The hook's own call then commits the
+record through a partial flush of the decision's own cycle's records and the settle's request file, so
+that no other uncommitted file rides the call; what stands beside the settle waits for the next whole
+flush."
 Choices map to statuses ("`approve` maps to the status `approved`, `revise` and `hold` to `revise`, `drop`,
 `reject` and `descope` to `rejected`").
 

@@ -91,10 +91,17 @@ def check(ctx, cfg):
     # nothing else would commit it, and the state directory is clean after
     # the settle that status's own check calls clean. A fault of the commit
     # is a problem of status, never of the settlement (it never raises).
+    # ORCH-1742: the flush is partial — the settled decision's own cycle's
+    # tree, and the settle's request file — so the pile of uncommitted state
+    # files the measure rode in on (the story files under stories/, thousands
+    # of them, checked and committed by the whole flush) no longer rides the
+    # hook's call; what stands beside the settle is left for the next whole
+    # flush.
     try:
         from ..state.commits import flush
 
-        flush(root, f"decide {str(settled.get('id', ''))}")
+        flush(root, f"decide {str(settled.get('id', ''))}",
+              paths=_settlement_files(root, settled, qualified))
     except Exception:
         pass
 
@@ -111,6 +118,45 @@ def check(ctx, cfg):
     ctx.log("decision.recorded", "info",
             decision=str(settled.get("id", "")), choice=str(settled.get("choice", "")))
     return Context(text=text, system=system)
+
+
+def _settlement_files(root, settled, qualified: str) -> tuple[str, ...]:
+    """ORCH-1742: the state-relative paths the typed road's flush commits —
+    the settled decision's own cycle's tree (the record the settle wrote
+    and its packet, and the cycle's other records: what the whole flush
+    committed at the typed settle before this partial one did, held by the
+    landed settle test of ORCH-184), and the request files a settled
+    ``spec-gap amend`` or ``blocked open-spike`` leaves behind (a freshly
+    minted one, and the same decision's active requests the settle drops;
+    with team use on the settle mints no request — the next sync's
+    reconcile does, D3 — and the clone record never leaves the clone,
+    T-LOCAL). The pile of uncommitted files the measure spoke of stands
+    outside these paths and is left exactly as it stood, for the next whole
+    flush. The cycle's tree is named first, and only the request listing
+    sits under the guard: a fault of the request store (a request file
+    that does not parse, co-final-product-356-C1-2) costs the request half
+    alone, and the cycle's records are committed all the same, the way
+    ``settle_decision``'s own guard around the sync keeps the record; where
+    the cycle's tree itself cannot be named, nothing is committed here and
+    the next whole flush commits what the settle wrote, as every flush
+    fault leaves it today."""
+    cycle = qualified.rpartition("@")[2] if qualified else ""
+    if not cycle:
+        return ()
+    from ..state.store import StoreError, safe_segment
+
+    own = [f"cycles/{safe_segment(cycle)}/"]
+    try:
+        from ..state.requests import requests_list
+
+        bare = str(settled.get("id", ""))
+        for one in requests_list(root, cycle=cycle):
+            ident = str(one.get("id", ""))
+            if ident and str(one.get("decision", "")) == bare:
+                own.append(f"requests/{ident}.md")
+    except StoreError:
+        pass
+    return tuple(own)
 
 
 def _where(root, ident: str) -> str:

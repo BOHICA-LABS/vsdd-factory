@@ -32,7 +32,9 @@ only by the tool's checkpoint and settled only by a person.
    ambiguous, that the choice and its keys are valid for the kind, and that the digest of what is being
    approved still matches. Then it writes the decision record, and nothing else: it promotes no file
    and runs no git, so the call takes milliseconds on a specification of any size and stays far inside
-   the rule's four-second deadline. The next survey commits the record.
+   the rule's four-second deadline. The rule's own call then commits the record through a partial
+   flush of the decision's own cycle's records and the settle's request file, so that no other
+   uncommitted file rides the call; what stands beside the settle waits for the next whole flush.
 4. If the function refuses (no such decision, an ambiguous id, already settled, stale digest, unknown
    choice or key), the rule blocks. The person sees the reason, with the choices where the id was
    ambiguous, and nothing reaches the model.
