@@ -69,7 +69,7 @@ RUNS = {"brown-ingest": 1, "brown-bare": 2, "brown-import": 3, "brown-hub": 4}
 SCRIPT_DIGESTS = {
     "brown-ingest": "9068a42850fe46d7c33552dea0411fb6017590f2466b650585f6881b0c45ad8d",
     "brown-bare": "c1fa8b05beeba3246814b5652a70dd7611eab585a122e5cc69e141f4392cac7f",
-    "brown-import": "f75193f66f691fcf1676ee13019c37ca6dbf6dca3402418a2f2fc97221efbdd9",
+    "brown-import": "95a7e675457baf1b495b9e0749fe26c9c241a435ffd6a13a05241bce9a50ab3e",
     "brown-hub": "fcf6fad20c8c292871e331f77374128c064921cd69a364b9ea4d1fe6da09bc74",
 }
 #: Where the judge reads the tree's own scripts from ((J7.1)): the tree's
@@ -1090,13 +1090,19 @@ def _the_last_cycle(root) -> dict:
 
 
 def check_import_feature_delivered(evidence) -> PR.Result:
-    """B10: the imported feature took a route of the four words, delivered."""
+    """B10: the imported feature took a route of the four words, and a story
+    of the cycle was admitted, delivered, with its merge on the target; a
+    cycle that admitted no story answers not ok (ORCH-1432), for the walk
+    over no story is not a delivery."""
     root = evidence.project
     from vsdd.gates import planlib
+    from vsdd.state import worktrees as WT
 
     try:
         cycle = _the_last_cycle(root)
         delta = _delta(root, str(cycle.get("id", "")))
+        config = _config(root)
+        integration = _integration_head(root, config)
     except _CannotMeasure as exc:
         return _unmeasurable("import_feature_delivered", str(exc))
     cycle_id = str(cycle.get("id", ""))
@@ -1104,15 +1110,25 @@ def check_import_feature_delivered(evidence) -> PR.Result:
     if route not in ROUTES:
         return _no("import_feature_delivered",
                    f"the stored route reads {route!r}, one of {ROUTES} is owed")
+    delivered_seen = False
     for story in planlib.stories_of(root, cycle_id):
         if str(story["meta"].get("kind", "")) == "chore":
             continue
         if not planlib.admitted_by(root, cycle_id, str(story["id"])):
             continue
-        done, _closure = delivered(root, str(story["id"]))
+        done, closure = delivered(root, str(story["id"]))
         if not done:
             return _no("import_feature_delivered",
                        f"the admitted story {story['id']} is not delivered")
+        merged = str((closure.get("delivery") or {}).get("merged_sha", ""))
+        if not merged or not WT.is_ancestor(root, merged, integration):
+            return _no("import_feature_delivered",
+                       f"the story {story['id']}'s merge {merged[:8]} is off the "
+                       "integration branch")
+        delivered_seen = True
+    if not delivered_seen:
+        return _no("import_feature_delivered",
+                   f"the cycle {cycle_id} admitted no story")
     return _ok("import_feature_delivered", f"the route is {route} and the story delivered")
 
 

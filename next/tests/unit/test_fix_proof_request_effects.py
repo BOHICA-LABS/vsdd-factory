@@ -79,7 +79,8 @@ EXPECTED_EFFECTS = {
 
 #: Every row of every script as the base holds it: (proof, id, act, text).
 #: Made once from the base, before the round's change; the loaded scripts
-#: must answer it row for row.
+#: must answer it row for row. ORCH-1431's ruling (I1) added the two
+#: brown-import command rows after the base b2e87baa.
 BASE_ROWS = [
     ("green", "setup", "session", "/vsdd-factory:setup"),
     ("green", "extended", "reply", "extended"),
@@ -117,6 +118,8 @@ BASE_ROWS = [
     ("brown-hub", "delivery", "terminal", "vsdd config set delivery.mode local"),
     ("brown-hub", "feature", "session", "/vsdd-factory:feature Add the median to the summary and show it in the report intent=feature"),
     ("brown-import", "import", "terminal", "vsdd import --auto-allow extended"),
+    ("brown-import", "test", "terminal", "vsdd config set commands.test 'uv run --no-project python tools/junit_runner.py'"),
+    ("brown-import", "test-report", "terminal", "vsdd config set commands.test_report junit:build/junit.xml"),
 ]
 
 #: The sources the effect never reaches (read as text, never edited).

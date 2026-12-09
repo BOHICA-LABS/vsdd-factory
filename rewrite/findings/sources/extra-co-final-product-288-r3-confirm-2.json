@@ -1,0 +1,12 @@
+[
+ {
+  "id": "co-final-product-288-r3-C2-1",
+  "origin": "co-final-product-288-r3, confirmation",
+  "severity": "minor",
+  "where": "next/tests/e2e/proofs/brown_checks.py",
+  "problem": "Only one arm of the stood-word choice is held by a test. This is the condition this pass changed in ::_green_road (line 758, `if first_failed or refused else`). The fix did not cause it: on the r3-1 mark the false arm of `if first_failed else` was not held either. The true arm ('a later green gate of <S> at <sha> passed, where the mark's file still stood') is held by test_new_lint_stood_pass, test_new_lint_named_fail_then_named_pass_while_stood, test_new_lint_reads_both_stores and test_new_lint_stood_word_behind_a_refused_failure. The false arm is the sentence for a pass where the mark's file stood and no failed green record of the subject came before it: 'a green gate of <S> at <sha> passed, where the mark's file stood'. No test asserts it. test_new_lint_wave_road_meets_a_stood_pass, test_new_lint_named_pass_at_the_mark_is_the_stood_word and test_new_lint_pass_before_the_first_failure_is_the_stood_word assert only 'did not fail on it', and both sentences contain those words. Measured in a git-archive export of the mark 77ec931e (refs/widen/co-final-product-288/last), made a one-commit repository, through the queue: the break `if first_failed or refused else` -> `if True else` parses, and tests/unit/test_proof_brown_checks.py tests/unit/test_co_final_product_288_round.py answer '81 passed in 250.50s'. The broken judge then tells a pass at the mark with no earlier gate that it is 'a later green gate ... where the mark's file still stood'. The answer stays not ok, so only the sentence misleads. Off the path of ordinary use.",
+  "proposed_resolution": "In next/tests/unit/test_proof_brown_checks.py, test_new_lint_pass_before_the_first_failure_is_the_stood_word and test_new_lint_wave_road_meets_a_stood_pass also assert `\"still stood\" not in answer[\"text\"]` and that the text names the pass at the mark (`f\"a green gate of S-two at {mark[:8]} passed\"`, and S-wave for the second). Add one row to next/tests/unit/proof_brown_breaks.json: old `                        if first_failed or refused else`, new `                        if True else`, held by test_new_lint_pass_before_the_first_failure_is_the_stood_word and red by its own assertion. No line of the judge moves.",
+  "packages": ["E4"],
+  "on_slice_path": false
+ }
+]

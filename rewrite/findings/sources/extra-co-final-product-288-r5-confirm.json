@@ -1,0 +1,22 @@
+[
+  {
+    "id": "co-final-product-288-r5-C1-1",
+    "origin": "co-final-product-288-r5, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_proof_brown_checks.py; next/tests/unit/proof_brown_breaks.json",
+    "problem": "Caused by this pass's fix (ORCH-1914). The removal took bytes that ruling (T1) does not name, in two of the unit's files. (1) next/tests/unit/test_proof_brown_checks.py lost the trunk's own section header of B3, the four lines `# ------...` / `# B3, run 1` / two blank lines that stand right above `def test_new_lint` on 25eb669171 and on `since` 0f9497f8. They are gone on the mark 0b9f1550: `git diff 25eb669171 0b9f1550 -- next/tests/unit/test_proof_brown_checks.py` shows a hunk `@@ -1334,10 +1335,6 @@` that deletes them, beside the three places that stay (import ast, the two staying tests, the digest line). (2) next/tests/unit/proof_brown_breaks.json lost its final line feed: `since` and the base end in `]\\n`, the mark ends in `]` (`git diff 0f9497f8 0b9f1550` shows `\\ No newline at end of file`), so the table's diff against the base gains a change on its last line. Neither moves a test, a row or a result: 169 of 169 rows held, the round's line 2030 passed and 13 skipped, every row equal to `since`'s as JSON and in order. So the defect is cosmetic and not on the path of ordinary use. The fixer's account does not report either change.",
+    "proposed_resolution": "Put back, from `git show 25eb669171:next/tests/unit/test_proof_brown_checks.py` and never retyped, the four lines of the B3 section header right above `def test_new_lint`. Put back the final line feed of next/tests/unit/proof_brown_breaks.json. Done when `git diff 25eb669171 -- next/tests/unit/test_proof_brown_checks.py` shows only the `import ast` line, the two staying tests (test_the_hand_commits_fixture_defines_no_name, test_import_feature_delivered_needs_an_admitted_story) and the digest line of test_script_digests_are_the_rulings; when `git diff 0f9497f8 -- next/tests/unit/proof_brown_breaks.json` shows deleted lines only; and when both breaks tables are still whole (169 and 5) by run_breaks.py. No test or row is owed: nothing is guarded.",
+    "packages": ["E4"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-288-r5-C1-2",
+    "origin": "co-final-product-288-r5, confirmation",
+    "severity": "minor",
+    "where": "rewrite/findings/outcomes/co-final-product-288-r5.json",
+    "problem": "The pass's record gives ORCH-1460 the outcome `not-fixed`. The entry's letter under ruling (T3) says the record carries it with the outcome `left-for-builder`, with the round of ORCH-1620 as its unit. The legend of rewrite/tools/findings.py reads `not-fixed` as 'a fix was tried and a check found it incomplete' and `left-for-builder` as 'the design was settled and the code must now follow it'. No fix was tried in this pass, as ruled. Both words are in findings.py's ACTIVE set, so ORCH-1460 stays open either way and nothing is lost. But the ledger's word misstates what happened. The entry's what_was_done already opens with 'left-for-builder:' and names USER row 136 and the round of ORCH-1620.",
+    "proposed_resolution": "In rewrite/findings/outcomes/co-final-product-288-r5.json, set the ORCH-1460 entry's \"outcome\" to \"left-for-builder\" and leave its what_was_done and where unchanged. Check: the file parses as a JSON array, and ORCH-1914's entry is unchanged. No code moves and no test is owed.",
+    "packages": ["E4"],
+    "on_slice_path": false
+  }
+]

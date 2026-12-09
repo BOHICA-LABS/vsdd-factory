@@ -12,6 +12,7 @@ hub-state they skip, naming it, until ``vsdd.state.hub`` imports, while
 
 from __future__ import annotations
 
+import ast
 import json
 import os
 import shutil
@@ -1394,6 +1395,30 @@ def test_new_lint(tmp_path):
     assert answer["ok"] is False and "findings trimmed" in answer["text"]
 
 
+def test_the_hand_commits_fixture_defines_no_name():
+    """ORCH-1459, ruling (E1) way (A): the file the mark row commits by hand
+    holds what the proof needs of it -- one new lint finding where the mark
+    stands, the unused import -- and nothing a contract would have to
+    cover: the module's top level is the docstring expression followed by
+    import statements and nothing else, so no name of any kind is defined
+    (an annotated name, a tuple target, an augmented assignment, a for or
+    a with name among them)."""
+    from tests.e2e.proofs import projects as PJ
+
+    text = (PJ.RECIPES["brownfield"] / "audit.txt").read_text(encoding="utf-8")
+    body = ast.parse(text).body
+    assert body, "the fixture parses to no statements"
+    first = body[0]
+    assert isinstance(first, ast.Expr) and isinstance(first.value, ast.Constant) \
+        and isinstance(first.value.value, str), \
+        "the fixture's first statement is not the docstring"
+    for node in body[1:]:
+        assert isinstance(node, (ast.Import, ast.ImportFrom)), \
+            f"the hand commit's fixture defines at its top level: {node}"
+    # the lint finding stands: the import nothing uses
+    assert "import sys" in text, text
+
+
 def test_round_real(tmp_path, monkeypatch):
     """The seam `round_real`: a real `gate wave` on `wave_project`, its lint
     command failing, and B3's reader reads the failed /lint round the real
@@ -1953,6 +1978,56 @@ def test_import_feature_delivered(tmp_path):
                    .pop("route"))
     answer = _result_of(BC.judge(w.run_dir), "import_feature_delivered")
     assert answer["ok"] is False and "''" in answer["text"]
+
+
+def test_import_feature_delivered_needs_an_admitted_story(tmp_path):
+    """ORCH-1432: the check answers ok only where a story of the imported
+    feature's cycle is recorded delivered with a merge on the target; a
+    cycle that holds a delta and admitted no story answers not ok, with the
+    one sentence -- the walk over no story is not a delivery."""
+    from vsdd.state.cycles import closure_update, cycle_close
+    from vsdd.state.requests import request_new
+
+    w = world3(tmp_path)
+    # a delivered admission on the integration branch is the ok it was
+    answer = _result_of(BC.judge(w.run_dir), "import_feature_delivered")
+    assert answer["ok"] is True, answer["text"]
+
+    # a merge off the integration branch is not a delivery on the target:
+    # a real commit of the project that stands on no integration branch
+    # (a commit-tree of HEAD's tree with HEAD as parent), then a sha git
+    # does not hold, which is off the branch the same way
+    from vsdd.state.cycles import closure_update as cu
+
+    tree = _git(w.root, "rev-parse", "HEAD^{tree}")
+    head = _git(w.root, "rev-parse", "HEAD")
+    off_branch = _git(w.root, "commit-tree", tree, "-p", head,
+                      "-m", "merged off the integration branch")
+    cu(w.root, "c-import", "story", "S-9.01", lambda record: record["delivery"]
+       .update({"merged_sha": off_branch}))
+    answer = _result_of(BC.judge(w.run_dir), "import_feature_delivered")
+    assert answer["ok"] is False and "off the integration branch" in answer["text"], \
+        answer["text"]
+    cu(w.root, "c-import", "story", "S-9.01", lambda record: record["delivery"]
+       .update({"merged_sha": "f" * 40}))
+    answer = _result_of(BC.judge(w.run_dir), "import_feature_delivered")
+    assert answer["ok"] is False and "off the integration branch" in answer["text"], \
+        answer["text"]
+    cu(w.root, "c-import", "story", "S-9.01", lambda record: record["delivery"]
+       .update({"merged_sha": head}))
+
+    # the red core: a last cycle with a delta and no admitted story
+    request = str(request_new(w.root, title="the second epic",
+                              body="queued by the import")["id"])
+    _open_cycle(w.root, "c-import-2", request=request, baseline="0.9.0",
+                route="standard")
+    closure_update(w.root, "c-import-2", "feature", "", lambda record: record.update(
+        {"delta": {"route": "standard", "readiness": [], "contracts_changed": [],
+                   "contracts_added": [], "cross_repo": [], "run": "wf_world"}}))
+    cycle_close(w.root, "c-import-2", version="0.9.1")
+    answer = _result_of(BC.judge(w.run_dir), "import_feature_delivered")
+    assert answer["ok"] is False, answer["text"]
+    assert "admitted no story" in answer["text"], answer["text"]
 
 
 # --------------------------------------------------------------------------
@@ -4975,7 +5050,7 @@ def test_script_digests_are_the_rulings():
     assert BC.SCRIPT_DIGESTS == {
         "brown-ingest": "9068a42850fe46d7c33552dea0411fb6017590f2466b650585f6881b0c45ad8d",
         "brown-bare": "c1fa8b05beeba3246814b5652a70dd7611eab585a122e5cc69e141f4392cac7f",
-        "brown-import": "f75193f66f691fcf1676ee13019c37ca6dbf6dca3402418a2f2fc97221efbdd9",
+        "brown-import": "95a7e675457baf1b495b9e0749fe26c9c241a435ffd6a13a05241bce9a50ab3e",
         "brown-hub": "fcf6fad20c8c292871e331f77374128c064921cd69a364b9ea4d1fe6da09bc74",
     }
 

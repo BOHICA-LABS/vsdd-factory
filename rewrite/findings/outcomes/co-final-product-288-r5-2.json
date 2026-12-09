@@ -1,0 +1,14 @@
+[
+  {
+    "id": "co-final-product-288-r5-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "Both bytes the finding names are back. (1) The trunk's own B3 section header - the four lines `# ` + 74 dashes / `# B3, run 1` / two blank lines, 91 bytes - was taken from `git show 25eb669171:next/tests/unit/test_proof_brown_checks.py` (never retyped; the segment's sha256 is 3768dacf5c23cfd72377dcbb22182297089741ef58de1fd6fefa1138f823bbcf) and spliced byte for byte right above `def test_new_lint(tmp_path):`, verified by a tool against the base's five-line region (1337-1341 on 25eb669171), not by eye. Done-conditions hold: `git diff 25eb669171 -- next/tests/unit/test_proof_brown_checks.py` now shows exactly the `import ast` line, the two staying tests (test_the_hand_commits_fixture_defines_no_name, test_import_feature_delivered_needs_an_admitted_story) and the digest line of test_script_digests_are_the_rulings - the header-deletion hunk (@@ -1334,10 +1335,6 @@) is gone; and against the mark 0b9f1550 the file's only change is the 91-byte insertion. (2) The final line feed of next/tests/unit/proof_brown_breaks.json is back: the file ends `]\\n` as on `since` and on the base; `git diff 0f9497f8 -- next/tests/unit/proof_brown_breaks.json` shows deleted lines only (191 deleted, no `+` content lines, no `\\ No newline at end of file`); against the mark 0b9f1550 its only change is the appended line feed. No test and no row was added or changed: nothing is guarded, as the finding says (\"No test or row is owed\") and as ruling (T1)/(S) of the pass requires (this pass adds no test and no row). Both breaks tables checked whole after the change (run_breaks.py: 169/169 and 5/5).",
+    "where": "next/tests/unit/test_proof_brown_checks.py (four header lines restored above def test_new_lint); next/tests/unit/proof_brown_breaks.json (final line feed restored); checks: git diff 25eb669171 -- next/tests/unit/test_proof_brown_checks.py, git diff 0f9497f8 -- next/tests/unit/proof_brown_breaks.json, rewrite/tools/run_breaks.py on both tables, and the round's pytest line"
+  },
+  {
+    "id": "co-final-product-288-r5-C1-2",
+    "outcome": "fixed",
+    "what_was_done": "In rewrite/findings/outcomes/co-final-product-288-r5.json the ORCH-1460 entry's \"outcome\" was set to \"left-for-builder\" (was \"not-fixed\"), leaving what_was_done and where byte-identical to what the pass's mark 0b9f1550 carries, verified against `git show 0b9f1550:` by a tool. Checked as the finding asks: the file parses as a JSON array of two entries, and ORCH-1914's entry is unchanged in every field. No code moves and no test is owed (the finding says so).",
+    "where": "rewrite/findings/outcomes/co-final-product-288-r5.json (ORCH-1460 entry, outcome field only)"
+  }
+]

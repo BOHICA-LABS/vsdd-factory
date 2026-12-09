@@ -1,0 +1,73 @@
+[
+ {
+  "id": "import-script-two-rows-lost",
+  "file": "next/tests/e2e/proofs/scripts/brown-import.toml",
+  "old": "  [[phase.open]]\n  id = \"test\"\n  act = \"terminal\"\n  text = \"\"\"vsdd config set commands.test 'uv run --no-project python tools/junit_runner.py'\"\"\"\n\n  [[phase.open]]\n  id = \"test-report\"\n  act = \"terminal\"\n  text = \"\"\"vsdd config set commands.test_report junit:build/junit.xml\"\"\"",
+  "new": "  [[phase.open]]\n  id = \"test\"\n  act = \"terminal\"\n  text = \"\"\"vsdd config set paths.tests '[\"tests/**\"]'\"\"\"",
+  "tests": [
+   "tests/unit/test_co_final_product_288_round.py::test_the_import_script_holds_the_persons_two_command_rows",
+   "tests/unit/test_co_final_product_288_round.py::test_the_import_scripts_digest_moves_with_it"
+  ],
+  "why": "the import proof's script loses the person's two command rows (ORCH-1431): the leg stops needs_person right after the specification's approval, and the digest no longer answers the tree's own script"
+ },
+ {
+  "id": "audit-fixture-gains-a-name",
+  "file": "next/tests/e2e/fixtures/brownfield/audit.txt",
+  "old": "import sys\n",
+  "new": "import sys\n\n\ndef note(text):\n    \"\"\"One audited note.\"\"\"\n    return f\"[audit] {text}\"\n",
+  "tests": [
+   "tests/unit/test_proof_brown_checks.py::test_the_hand_commits_fixture_defines_no_name"
+  ],
+  "why": "the hand commit's fixture defines a name a caller could use again (ORCH-1459): the wave's review opens spec-gap and the proof stops needs_person in every run"
+ },
+ {
+  "id": "audit-fixture-gains-an-annotated-name",
+  "file": "next/tests/e2e/fixtures/brownfield/audit.txt",
+  "old": "import sys\n",
+  "new": "import sys\n\nMARK: str = \"[audit]\"\n",
+  "tests": [
+   "tests/unit/test_proof_brown_checks.py::test_the_hand_commits_fixture_defines_no_name"
+  ],
+  "why": "the hand commit's fixture defines an annotated module-level name (ORCH-1459), which a collector of function and bare-Name targets read as no name: the module's top level must be the docstring and the imports and nothing else"
+ },
+ {
+  "id": "bc-mean-exception-unnamed",
+  "file": "next/tests/e2e/fixtures/legacy-tally/BC-mean.txt",
+  "old": "- an empty sequence raises `ValueError`\n\n## Error Taxonomy\n- `ValueError` with a message naming `mean()` when the sequence is empty;",
+  "new": "- an empty sequence raises",
+  "tests": [
+   "tests/unit/test_co_final_product_288_round.py::test_the_recipe_contracts_say_what_the_samples_code_does[BC-mean.txt-mean]"
+  ],
+  "why": "the delivered contract no longer says what the sample's code raises (ORCH-1470): the review sharpens it and the plan owes a story that cannot go red"
+ },
+ {
+  "id": "bc-variance-exception-unnamed",
+  "file": "next/tests/e2e/fixtures/legacy-tally/BC-variance.txt",
+  "old": "- an empty sequence raises `ValueError`\n\n## Error Taxonomy\n- `ValueError` with a message naming `variance()` when the sequence is empty;",
+  "new": "- an empty sequence raises",
+  "tests": [
+   "tests/unit/test_co_final_product_288_round.py::test_the_recipe_contracts_say_what_the_samples_code_does[BC-variance.txt-variance]"
+  ],
+  "why": "the delivered contract no longer says what the sample's code raises (ORCH-1470): the review sharpens it and the plan owes a story that cannot go red"
+ },
+ {
+  "id": "record-accepts-the-trunks-import-script",
+  "file": "next/tests/e2e/proofs/brown_checks.py",
+  "old": "        return _unmeasurable(\"record\", str(exc))\n",
+  "new": "        return _unmeasurable(\"record\", str(exc))\n    _s = record.get(\"script\")\n    if (str(record.get(\"proof\", \"\")) == \"brown-import\" and isinstance(_s, dict)\n            and _s.get(\"sha256\") == \"f75193f66f691fcf1676ee13019c37ca6dbf6dca3402418a2f2fc97221efbdd9\"\n            and isinstance(_s.get(\"path\"), str) and _own_script(_s[\"path\"], \"brown-import\")\n            and _HEXDIGITS.fullmatch(str(record.get(\"commit\", \"\")))):\n        return _ok(\"record\", \"the record is a brownfield run's\")\n",
+  "tests": [
+   "tests/unit/test_co_final_product_288_round.py::test_a_record_that_names_the_trunks_import_script_is_refused"
+  ],
+  "why": "check_record answers ok for a record that names the trunk's import script, by lines of its own beside the table's one digest (ORCH-2001; term (2) of the reading on USER row 136: one script, never both): a leg played from the script without the person's two rows would pass as this tree's proof"
+ },
+ {
+  "id": "record-accepts-the-digest-of-the-file-it-names",
+  "file": "next/tests/e2e/proofs/brown_checks.py",
+  "old": "    expected = SCRIPT_DIGESTS[named]\n",
+  "new": "    expected = SCRIPT_DIGESTS[named]\n    if (isinstance(path, str) and _own_script(path, named) and isinstance(digest, str)\n            and Path(path).is_file()\n            and digest == __import__('hashlib').sha256(Path(path).read_bytes()).hexdigest()):\n        return _ok(\"record\", \"the record is a brownfield run's\")\n",
+  "tests": [
+   "tests/unit/test_co_final_product_288_round.py::test_a_record_that_names_the_trunks_import_script_is_refused"
+  ],
+  "why": "check_record also answers ok where the record's digest is the sha256 of the file it names at a checkout's own place, the table left as it stands (ORCH-2001; the look's break g3): a leg played from the trunk's import script names the trunk checkout's file with that file's own digest and would pass as this tree's proof: one script, never both"
+ }
+]

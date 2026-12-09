@@ -398,8 +398,8 @@
  {
   "id": "target-head-fetches",
   "file": "next/tests/e2e/proofs/brown_checks.py",
-  "old": "        integration = _integration_head(root, config)\n",
-  "new": "        _branch, integration = WT.target_head(root, config)\n",
+  "old": "        config = _config(root)\n        integration = _integration_head(root, config)\n    except _CannotMeasure as exc:\n        return _unmeasurable(\"fast_story_delivered\", str(exc))",
+  "new": "        config = _config(root)\n        _branch, integration = WT.target_head(root, config)\n    except _CannotMeasure as exc:\n        return _unmeasurable(\"fast_story_delivered\", str(exc))",
   "tests": [
    "tests/unit/test_proof_brown_checks.py::test_starts_nothing"
   ],
@@ -1676,5 +1676,35 @@
    "tests/unit/test_proof_brown_checks.py::test_request_effects_answer_scrutiny"
   ],
   "why": "the reader of the child's answer stops refusing an answer whose parse recurses: the RecursionError leaves the reader and the check answers 'not measurable: RecursionError(...)' where it said 'the child left no answer' (ORCH-1367: held by the test's stand-in on every interpreter and every stack)"
+ },
+ {
+  "id": "b10-no-admission-passes",
+  "file": "next/tests/e2e/proofs/brown_checks.py",
+  "old": "    if not delivered_seen:\n        return _no(\"import_feature_delivered\",\n                   f\"the cycle {cycle_id} admitted no story\")",
+  "new": "    if False and not delivered_seen:\n        return _no(\"import_feature_delivered\",\n                   f\"the cycle {cycle_id} admitted no story\")",
+  "tests": [
+   "tests/unit/test_proof_brown_checks.py::test_import_feature_delivered_needs_an_admitted_story"
+  ],
+  "why": "B10 walks an empty loop and reads ok where the cycle admitted no story, the vacuous pass ORCH-1432 measured"
+ },
+ {
+  "id": "b10-merge-off-target-unread",
+  "file": "next/tests/e2e/proofs/brown_checks.py",
+  "old": "        if not merged or not WT.is_ancestor(root, merged, integration):\n            return _no(\"import_feature_delivered\",",
+  "new": "        if False and (not merged or not WT.is_ancestor(root, merged, integration)):\n            return _no(\"import_feature_delivered\",",
+  "tests": [
+   "tests/unit/test_proof_brown_checks.py::test_import_feature_delivered_needs_an_admitted_story"
+  ],
+  "why": "B10 reads a delivery whose merge is off the integration branch as delivered, where the ruling (I2) asks the merge on the target"
+ },
+ {
+  "id": "b10-merge-compared-to-itself",
+  "file": "next/tests/e2e/proofs/brown_checks.py",
+  "old": "\n        if not merged or not WT.is_ancestor(root, merged, integration):\n            return _no(\"import_feature_delivered\",",
+  "new": "\n        if not merged or not WT.is_ancestor(root, merged, merged):\n            return _no(\"import_feature_delivered\",",
+  "tests": [
+   "tests/unit/test_proof_brown_checks.py::test_import_feature_delivered_needs_an_admitted_story"
+  ],
+  "why": "B10 compares the delivered merge with itself, so a merge off the integration branch reads as on the target: the comparison the check means is unread"
  }
 ]

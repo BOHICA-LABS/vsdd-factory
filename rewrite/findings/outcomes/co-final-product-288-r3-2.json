@@ -1,0 +1,20 @@
+[
+ {
+  "id": "co-final-product-288-r3-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "The three unheld conditions of the green road are now held by tests, no line of the judge moving. (1) In next/tests/unit/test_proof_brown_checks.py::test_new_lint_earliest_failed_record_decides the part-(1) world through BC.judge: no wave road, a failed green at the mark whose record names no check, a named lint failure at a later head where tally/audit.py still stands, a pass where the file changed -- asserted not ok with 'names no check' and 'is not read'; the row b3-earliest-failed-record-decides (guard back to `elif at_mark and not first_failed:`) turns the world ok, the forbidden direction, red by the test's own assertion. (2) test_new_lint_merged_records_keep_store_order: the part-(2) world through BC.judge -- the live store holds a named failure at the mark and a pass where the file changed, the kept copy the pass alone -- asserted ok with the mark's sha; the row b3-roads-order-unsorted (`records.sort(key=_record_stamp)` -> `records = list(records)`) makes it not ok ('no later green gate passed'), red by the assertion. (3) test_roads_records_pair_a_record_in_both_stores_once: a direct assertion that BC._roads_records([second, first], [first, second]) returns the two records once, in (seq, at) order; the row b3-roads-pairing-double-counts (`seen`/filter -> `records = kept + live`) returns four, red by the assertion. All three tests measured green before the rows were written and each row is red by its test's own assertion (run_breaks.py: 182 of 182 held). The row b3-earliest-failed-record-decides carries the reading in its `new`, as the round's letter asks.",
+  "where": "next/tests/unit/test_proof_brown_checks.py (test_new_lint_earliest_failed_record_decides, test_new_lint_merged_records_keep_store_order, test_roads_records_pair_a_record_in_both_stores_once), next/tests/unit/proof_brown_breaks.json (rows b3-earliest-failed-record-decides, b3-roads-order-unsorted, b3-roads-pairing-double-counts)"
+ },
+ {
+  "id": "co-final-product-288-r3-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "In next/tests/e2e/proofs/brown_checks.py::_green_road the stood word is now chosen on `first_failed or refused` (was `if first_failed else`, line 758): the sentence says 'still stood' whenever a failed green record of the subject at a head where the mark's file stood came before the pass, whether that record names its checks or not. test_new_lint_stood_word_behind_a_refused_failure holds both worlds -- (1) a failed green at the mark naming no check and (2) one naming {suite: failed}, each followed by a pass at a later head where tally/audit.py stands byte for byte -- each asserted not ok and 'still stood'; red before the fix ('a green gate of S-quiet at d2207e17 passed, where the mark's file stood: ...'), green after. The row b3-stood-word-only-behind-a-named-failure puts the choice back to `if first_failed else` and is red by the test's own assertion (run_breaks.py: held). No other assertion or record of a standing test moved.",
+  "where": "next/tests/e2e/proofs/brown_checks.py (_green_road, one line), next/tests/unit/test_proof_brown_checks.py (test_new_lint_stood_word_behind_a_refused_failure), next/tests/unit/proof_brown_breaks.json (row b3-stood-word-only-behind-a-named-failure)"
+ },
+ {
+  "id": "co-final-product-288-r3-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "The page's run-1 limit is qualified to where it holds: '... no green record the product writes today names its checks -- so, where no wave round failed on /lint where the mark stood, the check answers not ok, and no ingest leg whose wave gate did not fail on /lint at the mark passes it before that round stands on the tree the leg plays.' -- the wave road's ok answer (a wave round failed on /lint at the mark and a later round done) is no longer contradicted. wc -c before 6689, after 6801 (the 16,384-byte limit untouched); rewrite/tools/spec_lint.py answers 0 problems. No other sentence of the page moved.",
+  "where": "rewrite/spec/packaging/proof-brownfield.md (run 1, the limit sentence)"
+ }
+]

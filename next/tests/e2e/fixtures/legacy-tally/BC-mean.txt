@@ -21,7 +21,11 @@ the arithmetic mean of a sequence of numbers
 - pure
 
 ## Edge Cases
-- an empty sequence raises
+- an empty sequence raises `ValueError`
+
+## Error Taxonomy
+- `ValueError` with a message naming `mean()` when the sequence is empty;
 
 ## Canonical Test Vectors
 - mean([1, 2, 3]) is 2
+- mean([]) raises ValueError

@@ -1,8 +1,5 @@
-"""The module a later proof commits by hand (brown-ingest's mark row)."""
+"""The module a later proof commits by hand (brown-ingest's mark row): one
+new lint finding where the mark stands, and nothing a contract would have
+to cover."""
 
 import sys
-
-
-def note(text):
-    """One audited note: the text, stamped with the day's audit mark."""
-    return f"[audit] {text}"

@@ -14,15 +14,23 @@ started as `tests/e2e/proofs/run.py <name>`: `brown-ingest`, `brown-bare`, `brow
 1. `brown-ingest`: `tally` with its tests and one known lint failure and no factory state: `setup`, `ingest`, approval of the
    recovered baseline, a standard-route feature through to release, then a bug fix. Its lint failure is
    reported as SARIF: a part measured only as a failed exit status cannot fail a later gate
-   ([[record:baseline]]). After the baseline is approved a person pushes one commit with a new lint
-   failure: the wave gate of the feature fails on it and passes once it is fixed.
+   ([[record:baseline]]). After the baseline is approved a person pushes one commit made by hand, whose
+   lint failure is new and whose content is nothing a contract would have to cover: the wave gate of
+   the feature fails on it and passes once it is fixed. A limit today: the judge's check reads the
+   wave's gates alone, so a leg in which the story's own green gate meets the failure first and its
+   builder cures it there answers not ok on this check (ORCH-1460, open; its cure comes with ORCH-1620
+   in a round of its own).
 2. `brown-bare`: the same package with no tests and no CI, where a person types the test command, its report and the
    tests glob before the first run, as in `brown-ingest`: the first run schedules the harness and CI chore stories.
    The recipe plants two defects in two functions of two modules: `spread()` answers an empty input with the
    builtin's message, and `label()` leaves a zero value out. The first bug fix is asked for the first, the second for
    the second, and they are apart so that no fix of the first can meet the second request before it is typed. The
    second cycle schedules no CI story (P3REQ-03).
-3. `brown-import`: an import fixture cut from `vantage` or `opnrynkr`: `vsdd import`, then one feature.
+3. `brown-import`: an import fixture cut from `vantage` or `opnrynkr`: `vsdd import`; an imported
+   project's `[commands]` are empty, so after the import the person sets the test command and its
+   report, as run 2 types them; then one feature. Its two delivered contracts are brought level with
+   the sample's code by hand, so this run does not meet the seam where a review sharpens a delivered
+   contract, and does not show that seam cured.
 4. `brown-hub`: a two-repository hub with a change that crosses both. Both repositories exist
    beforehand; one `ingest` run measures a baseline for each (P3REQ-05). Its members deliver locally:
    the pull request double serves one repository, so this run shows the hub's gates and scripts, not a

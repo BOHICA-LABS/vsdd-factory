@@ -41,3 +41,13 @@ caps = "drive"
   expect = ["condition=ready", "next=workflow"]
   effect = { under = "tally", find = "median", call = "median([1, 2, 3])", equals = 2 }
 
+  [[phase.open]]
+  id = "test"
+  act = "terminal"
+  text = """vsdd config set commands.test 'uv run --no-project python tools/junit_runner.py'"""
+
+  [[phase.open]]
+  id = "test-report"
+  act = "terminal"
+  text = """vsdd config set commands.test_report junit:build/junit.xml"""
+

@@ -1,0 +1,32 @@
+[
+  {
+    "id": "co-final-product-288-C1-1",
+    "origin": "co-final-product-288, confirmation",
+    "severity": "major",
+    "where": "next/tests/unit/test_fix_proof_request_effects.py",
+    "problem": "Caused by this round's fix of ORCH-1431. brown-import.toml's two new rows turn the landed test tests/unit/test_fix_proof_request_effects.py::test_the_typed_text_is_the_bases red. It is in the round's own measured pytest set: '1 failed, 2019 passed, 13 skipped, 1 xfailed'. It is red again when run alone through the queue ('1 failed in 0.63s'). The message is 'Left contains 2 more items, first extra item: ('test', 'terminal', \"vsdd config set commands.test 'uv run --no-project python tools/junit_runner.py'\")'. BASE_ROWS holds one row for brown-import (the import row); the loaded script now holds three. The file is not on the round's lines; the fixer named the pin and left it, so the commit cannot land on a green suite.",
+    "proposed_resolution": "The orchestrating session gives the round a hunk of next/tests/unit/test_fix_proof_request_effects.py. BASE_ROWS gains, right after ('brown-import', 'import', 'terminal', 'vsdd import --auto-allow extended'), two rows, word for word as the script holds them: ('brown-import', 'test', 'terminal', \"vsdd config set commands.test 'uv run --no-project python tools/junit_runner.py'\") and ('brown-import', 'test-report', 'terminal', 'vsdd config set commands.test_report junit:build/junit.xml'). The table's comment says that ORCH-1431's ruling (I1) added them after the base b2e87baa. No other row and no assertion moves, and the test then holds the new rows byte for byte.",
+    "packages": ["E4"],
+    "on_slice_path": true
+  },
+  {
+    "id": "co-final-product-288-C1-2",
+    "origin": "co-final-product-288, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_proof_brown_checks.py",
+    "problem": "ORCH-1459's test test_the_hand_commits_fixture_defines_no_name collects only FunctionDef, AsyncFunctionDef, ClassDef and Assign targets that are bare Names. An annotated assignment, which is a public name a caller could use, passes it. The confirmer's break that adds 'MARK: str = \"[audit]\"' after 'import sys' in next/tests/e2e/fixtures/brownfield/audit.txt gives '1 passed'; the plain 'MARK = ...' is caught. Tuple targets, augmented assignments and for or with names are unread too. The fixture itself is right today.",
+    "proposed_resolution": "In test_the_hand_commits_fixture_defines_no_name, assert that the module's top level is exactly the docstring expression followed by ast.Import or ast.ImportFrom nodes and nothing else, rather than listing the definition kinds. Add a row to next/tests/unit/co_final_product_288_breaks.json that appends 'MARK: str = \"[audit]\"' to the fixture and is held by that test.",
+    "packages": ["E4"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-288-C1-3",
+    "origin": "co-final-product-288, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_proof_brown_checks.py",
+    "problem": "ORCH-1432's test test_import_feature_delivered_needs_an_admitted_story tests 'a merge on the target' with merged_sha 'f'*40, a commit git does not hold, and git refuses every is_ancestor call on it. So the comparison with the integration head is not measured. The confirmer's break in check_import_feature_delivered (brown_checks.py) that compares the merge with itself, 'WT.is_ancestor(root, merged, merged)', passes the test ('1 passed'). The check's code is right today.",
+    "proposed_resolution": "In the test, set the story closure's delivery.merged_sha to a real commit of the world's project that is not on the integration branch: a commit on a side branch made in the test, for example git commit-tree of HEAD's tree with HEAD as parent. Assert 'off the integration branch' for it, and keep 'f'*40 as a second case. Add a row to next/tests/unit/proof_brown_breaks.json that replaces 'WT.is_ancestor(root, merged, integration)' in B10 with a comparison against the merge itself, held by that test.",
+    "packages": ["E4"],
+    "on_slice_path": false
+  }
+]
