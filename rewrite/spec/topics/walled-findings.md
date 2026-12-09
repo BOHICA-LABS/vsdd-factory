@@ -42,6 +42,31 @@ own wall predicate: `walled()` and the spec workflow's `placeOf` cut such a path
 the first form and shows the second, while the tool's predicate holds both; every ordinary holdout
 path is held.
 
+The state's two readers of artifacts fold the same way ([[command:validate]], [[command:status]]):
+a caller who may not read `holdout` has `vsdd validate` answer one `holdout_walled` error — the
+count and the wall's word, `N file(s) or folder(s) inside the holdout wall fail their checks; the
+product-owner runs: vsdd validate`, where a folder that cannot be listed counts with the files and
+is called no file — and `vsdd status` fold the same files in its `validate_failed` line and its
+`uncommitted_state` line by the same rule: a path stands behind the wall by its name or by where it
+resolves, the uncommitted line judges each entry by its own record of `git status --porcelain=v1
+-z` (a rename's or a copy's original path judged with its record's new name), and a problem whose
+message names a holdout place while its own path lies outside the wall — the lock's
+`lock_unreadable` at `.factory` — folds with the others. A check that cannot measure because an
+error's text names a holdout place answers `check_failed` with `the <id> check could not run: `
+and the gate's refusal line, the error's class and the folder alone, and the remedy that gives the
+folder its read and search permission again; where the status's route cannot be computed over such
+an error, the Next line's reason and the route's problem carry the wall's word, and the full text
+is put back for a caller whose wall admits `holdout` by the status command, which alone sees it.
+Where the walled spikes' place cannot be read, `status` answers one `spikes_unreadable` line on
+every Python: the wall's word for a caller the wall does not admit and, for one it admits, the
+folder named alone project-relative with a remedy that works. No answer to a caller the wall does
+not admit carries a path, a word of a problem's text or an absolute place of what lies behind the
+wall, and a caller the wall admits reads the full forms — in every world but two, where `status`
+still prints the interpreter's error with the folder's own place, and no scenario's name, to every
+caller: a holdout folder that is itself a link (co-final-product-275-C2-4), and a walled spikes
+folder that stands and cannot be listed (ORCH-1844); each is cured by the round that follows this
+one, or is a named limit of 1.0 where that round does not land.
+
 ## A walled spike
 
 Decision D40, answer 11 ([[doc:decisions-later-2]]): built in wave 3 of the widening. When a spike is

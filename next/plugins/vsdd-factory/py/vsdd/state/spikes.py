@@ -205,12 +205,84 @@ def _scan_place(directory: Path, rel_dir: str) -> list[tuple[str, dict]]:
     return found
 
 
-def _entries(project) -> list[dict]:
+def _walled_place(project, unreadable: list[str] | None) -> list[tuple[str, dict]]:
+    """The walled place's entries, asked without raising for the caller that
+    judges (ORCH-1383): when ``unreadable`` is a list, the ask of a place
+    whose parent cannot be entered refuses with an ``OSError`` under 3.11 to
+    3.13 where 3.14 answers False, so the ask is put the way
+    :func:`vsdd.state.artifacts.tree_rels` puts its own — the ``OSError`` is
+    heard, the place is recorded once in ``unreadable`` (the folder named
+    alone, project-relative, the interpreter's text and the absolute path
+    carried in no answer) and the place answers as empty. A place that is
+    absent answers an empty one, no fault. Without the list the reader
+    answers as the base does (the round-2 finding co-final-product-275-C1-1,
+    WR-spike-walled-4: nothing is silently an empty ledger): a place that
+    stands and cannot be listed raises :class:`StoreCorrupt` naming it, and
+    a place that stands and is no directory, or whose entries cannot all be
+    read, raises as before — the answer the base gives wherever its own ask
+    does not refuse, read under 3.11 to 3.13 as the 3.14 answer of an
+    absent place when the ask itself refuses."""
+    directory = _walled_dir(project)
+    try:
+        standing = directory.is_dir()
+    except OSError:
+        standing = None  # the ask itself refuses: judged by the stat below
+    if standing is False:
+        try:
+            directory.stat()
+        except (FileNotFoundError, NotADirectoryError):
+            return []  # absent between the asks: an empty place, no fault
+        except OSError:
+            standing = None  # the place cannot be asked about: recorded below
+        else:
+            raise StoreCorrupt("corrupt", f"{directory}: is not a directory")
+    if standing is None:
+        # the ask itself refuses: the 3.14 answer of the base, an absent
+        # place, recorded where a caller judges
+        if unreadable is not None and WALLED_DIR not in unreadable:
+            unreadable.append(WALLED_DIR)
+        return []
+    try:
+        names = sorted(entry.name for entry in os.scandir(directory))
+    except OSError as exc:
+        if unreadable is None:
+            # no caller judges the reading: the ledger's reading failing is
+            # the answer, the raise the base's _scan_place gives a standing
+            # place whose listing cannot be read
+            raise StoreCorrupt(
+                "corrupt", f"{directory}: cannot be listed: {exc}") from exc
+        # the place stands and cannot be listed: recorded once, answers empty
+        if WALLED_DIR not in unreadable:
+            unreadable.append(WALLED_DIR)
+        return []
+    found: list[tuple[str, dict]] = []
+    for name in names:
+        if not name.endswith(".md") or not ID_RE.fullmatch(name[:-3]):
+            continue
+        path = directory / name
+        try:
+            # newline='' keeps the file's carriage returns exact, so a text
+            # section's round trip is the file's, not read_text's translation
+            # (finding WR-registers-spikes-C1-2, part 4) — the same reading
+            # :func:`_scan_place` gives the public place.
+            with open(path, encoding="utf-8", newline="") as handle:
+                text = handle.read()
+        except OSError as exc:
+            raise StoreCorrupt("corrupt", f"{path}: cannot be read: {exc}") from exc
+        found.append((name[:-3], parse_entry(text, f"{WALLED_DIR}/{name[:-3]}.md")))
+    return found
+
+
+def _entries(project, unreadable: list[str] | None = None) -> list[dict]:
     """The full entries of both places by identifier — the one reader the
     commands share; the public readers seal what it returns. One identifier
-    in both places is the ledger's reading failing."""
+    in both places is the ledger's reading failing. The walled place is
+    asked without raising (ORCH-1383): a place the walk cannot enter —
+    where 3.11 to 3.13 raise out of the ask and 3.14 answers False — is
+    recorded once in ``unreadable``, named alone, and answers as empty, the
+    walk :func:`vsdd.state.artifacts.tree_rels` gives."""
     found = _scan_place(ledger_dir(project), _LEDGER)
-    found += _scan_place(_walled_dir(project), WALLED_DIR)
+    found += _walled_place(project, unreadable)
     seen: dict[str, dict] = {}
     for identifier, entry in found:
         if identifier in seen:
@@ -328,15 +400,23 @@ def _public_names(project) -> set[str]:
     }
 
 
-def spikes_list(project, *, open_only: bool = False, named_only: bool = False) -> list[dict]:
+def spikes_list(project, *, open_only: bool = False, named_only: bool = False,
+                unreadable: list[str] | None = None) -> list[dict]:
     """Every ledger entry by identifier, both places (decision D1); a walled
     entry sealed (decision D3). ``[]`` when there is no ledger yet.
 
     A file that does not parse, or that carries no ``id``, raises
     :class:`StoreCorrupt` naming the path — nothing is silently dropped. Files
     whose stem is no ledger identifier are not ledger entries and are skipped.
+    A walled place whose listing cannot be read is no raise only for the
+    caller that judges: when ``unreadable`` is a list, it is recorded there
+    once, the folder named alone (ORCH-1383); without the list the place
+    raises :class:`StoreCorrupt`, as the base reads it.
     """
-    entries = [sealed(entry) if entry_walled(entry) else entry for entry in _entries(project)]
+    entries = [
+        sealed(entry) if entry_walled(entry) else entry
+        for entry in _entries(project, unreadable)
+    ]
     if open_only:
         entries = [entry for entry in entries if not entry["verdict"]]
     if named_only:

@@ -1,0 +1,441 @@
+[
+ {
+  "id": "co-final-product-275-orch-1291-fold-home-pass-through",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py",
+  "old": "    if reads_holdout(inv):\n        return [one for _path, one in items], []\n    shown: list = []\n    walled: list = []\n    for path, one in items:\n        if resolves_behind_holdout(root, path):\n            walled.append(one)\n        else:\n            shown.append(one)\n    return shown, walled",
+  "new": "    return [one for _path, one in items], []",
+  "tests": [
+   "tests/unit/test_co_final_product_275_round.py::test_validate_folds_the_holdout_for_a_walled_caller",
+   "tests/unit/test_co_final_product_275_round.py::test_status_folds_the_walled_files_in_validate_failed",
+   "tests/unit/test_co_final_product_275_round.py::test_the_link_into_the_holdout_folds"
+  ],
+  "why": "ORCH-1291, the ruling (Y1), the fold's home answered as a pass-through: every item is shown and nothing is folded, so the two printers name a file inside the holdout, and its problems, to a caller the wall does not admit -- the base's leak, the link world's with it. RED with the home a pass-through, through the real bin/vsdd."
+ },
+ {
+  "id": "co-final-product-275-orch-1291-validate-fold-ask-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/cmd_validate.py",
+  "old": "    problems, walled = artifacts.fold_behind_holdout(\n        root, [(_judged_path(root, problem), problem) for problem in problems],\n        inv)\n    if walled:\n        problems.append(\n            artifacts.Problem(\n                artifacts.holdout_stem(),\n                \"holdout_walled\",\n                artifacts.holdout_wall_word(len({p.rel for p in walled})),\n                \"error\",\n            )\n        )",
+  "new": "",
+  "tests": [
+   "tests/unit/test_co_final_product_275_round.py::test_validate_folds_the_holdout_for_a_walled_caller"
+  ],
+  "why": "ORCH-1291 at the printer: with the ask out, `vsdd validate` composes its problems without the fold and answers the walled file's path, its problems' words and the walled scenario's id in clear to a caller the wall does not admit, and no holdout_walled line stands. RED with the ask out."
+ },
+ {
+  "id": "co-final-product-275-orch-962-status-fold-ask-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/status_checks.py",
+  "old": "    _shown, walled = fold_behind_holdout(\n        root, [(item.rel, item) for item in problems], inv)\n    problems = _shown",
+  "new": "    walled = []",
+  "tests": [
+   "tests/unit/test_co_final_product_275_round.py::test_status_folds_the_walled_files_in_validate_failed",
+   "tests/unit/test_co_final_product_275_round.py::test_status_names_the_others_and_counts_the_walled"
+  ],
+  "why": "ORCH-962, the fold seen from the status's validate_failed line, asked no more: every changed file is named as today, the walled one's path and its checks' words in clear, and no wall's word is counted. RED with the ask out, through the real bin/vsdd and in process."
+ },
+ {
+  "id": "co-final-product-275-orch-1291-uncommitted-fold-ask-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/status_checks.py",
+  "old": "    fold = not reads_holdout(inv)\n    records = _porcelain_records(root) if fold else None",
+  "new": "    fold, records = False, None",
+  "tests": [
+   "tests/unit/test_co_final_product_275_round.py::test_the_tracked_holdout_folds_in_the_uncommitted_line",
+   "tests/unit/test_co_final_product_275_round.py::test_the_quoted_names_and_renames_fold_in_the_uncommitted_line"
+  ],
+  "why": "ORCH-1291, part 1 of the round-2 check: the uncommitted line asked no porcelain line by the fold, so where the holdout is TRACKED on the state branch the line names the holdout files in clear ('M holdout/HS-77.md') to a caller the wall does not admit -- the implementer's and the main session's own readings on the mark. RED with the ask out, through the real bin/vsdd."
+ },
+ {
+  "id": "co-final-product-275-orch-1291-resolve-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py",
+  "old": "    path = os.path.realpath(os.path.join(base, rel_posix))\n    return path.startswith(stem + os.sep)",
+  "new": "    return behind_holdout(rel_posix)",
+  "tests": [
+   "tests/unit/test_co_final_product_275_round.py::test_the_link_into_the_holdout_folds"
+  ],
+  "why": "ORCH-1291, part 2 of the round-2 check, the fold judges a problem's file lexically again: a state file that is a symbolic link to a holdout file stands outside the wall by its name, and its problems and its own name print to a caller the wall does not admit. RED with the resolve out, through the real bin/vsdd."
+ },
+ {
+  "id": "co-final-product-275-orch-1291-hearing-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/status_checks.py",
+  "old": "        except Exception as exc:\n            line = _walled_error_line(exc, inv)\n            if line is None:",
+  "new": "        except Exception as exc:\n            line = None\n            if line is None:",
+  "tests": [
+   "tests/unit/test_co_final_product_275_round.py::test_the_validate_check_hears_a_refused_walled_file",
+   "tests/unit/test_co_final_product_275_round.py::test_the_checks_handler_hears_the_wall_for_every_check"
+  ],
+  "why": "ORCH-1291, part 3 of the round-2 check, the hearing out: an OSError of the validate check that names the holdout re-raises for every caller, and the walled caller reads the interpreter's error with the file's absolute place in the check_failed line (the base's leak under 3.11 to 3.13) instead of the gate's refusal line. RED with the hearing out, under the staged ask."
+ },
+ {
+  "id": "co-final-product-275-orch-1383-walled-place-raises-again",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/spikes.py",
+  "old": "    try:\n        standing = directory.is_dir()\n    except OSError:\n        standing = None  # the ask itself refuses: judged by the stat below",
+  "new": "    standing = directory.is_dir()",
+  "tests": [
+   "tests/unit/test_co_final_product_275_round.py::test_the_spikes_reader_names_the_walled_place_once",
+   "tests/unit/test_co_final_product_275_round.py::test_the_spikes_check_folds_the_place_it_cannot_enter"
+  ],
+  "why": "ORCH-1383, the tolerant ask taken back out: the walled place's own `is_dir` refuses with the OSError 3.11 to 3.13 answer, the ask leaves spikes_list by the interpreter's error, and the status manufactures its check_failed line -- the reader records no folder. RED with the raise in, under the staged ask."
+ },
+ {
+  "id": "co-final-product-275-c1-1-unlistable-branch-answers-empty",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/spikes.py",
+  "old": "        if unreadable is None:\n            # no caller judges the reading: the ledger's reading failing is\n            # the answer, the raise the base's _scan_place gives a standing\n            # place whose listing cannot be read\n            raise StoreCorrupt(\n                \"corrupt\", f\"{directory}: cannot be listed: {exc}\") from exc\n        # the place stands and cannot be listed: recorded once, answers empty\n        if WALLED_DIR not in unreadable:",
+  "new": "        # the place stands and cannot be listed: recorded once, answers empty\n        if unreadable is not None and WALLED_DIR not in unreadable:",
+  "tests": [
+   "tests/unit/test_spike_walled_ledger.py::test_corrupt",
+   "tests/unit/test_co_final_product_275_round.py::test_the_walled_place_raises_without_a_judging_caller"
+  ],
+  "why": "The round's finding C1-1 (co-final-product-275), the unlistable branch answers [] whatever the caller passes: a standing walled place whose listing cannot be read is silently an empty ledger for every reader without an `unreadable` list (spikes_list plain, named_entry, spike_entry, the surveys, status_fix, the hooks' runner_entry), and nothing is silently an empty ledger (WR-spike-walled-4) is undone -- the landed test_corrupt of the spike-walled table DID NOT RAISE StoreCorrupt on the first pass's mark. RED with the raise out."
+ },
+ {
+  "id": "co-final-product-275-orch-1383-spikes-unreadable-line-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/status_checks.py",
+  "old": "    for folder in unreadable:\n        if behind_holdout(folder) and not reads_holdout(inv):\n            found.append(\n                _problem(\n                    \"spikes_unreadable\",\n                    \"1 place inside the holdout wall cannot be read; the \"\n                    \"product-owner runs: vsdd status\",\n                    \"the product-owner gives the folder read and search \"\n                    \"permission again, then runs vsdd status again\",\n                )\n            )\n        else:\n            found.append(\n                _problem(\n                    \"spikes_unreadable\",\n                    f\"{folder} cannot be entered; the walled spikes are \"\n                    \"not checked\",\n                    \"give the folder read and search permission again, \"\n                    \"then run vsdd status again\",\n                )\n            )",
+  "new": "",
+  "tests": [
+   "tests/unit/test_co_final_product_275_round.py::test_the_spikes_check_folds_the_place_it_cannot_enter"
+  ],
+  "why": "ORCH-1383 at the status: the reader records the walled place and the check says nothing of it -- the folder named once, the fold's wall's word, the cure-worded remedy, are gone, and no answer tells a caller the place could not be read. RED with the emission out, under the staged ask."
+ },
+ {
+  "id": "co-final-product-275-c1-4-remedy-words-back",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/status_checks.py",
+  "old": "                    \"the product-owner gives the folder read and search \"\n                    \"permission again, then runs vsdd status again\",",
+  "new": "                    \"restore the place from git, then run vsdd status again\",",
+  "tests": [
+   "tests/unit/test_co_final_product_275_round.py::test_the_spikes_check_folds_the_place_it_cannot_enter"
+  ],
+  "why": "The round's finding C1-4 (co-final-product-275), the base's remedy words back: the fault is a folder whose mode was taken away, and git keeps no folder modes, so `restore the place from git` does not cure it -- the remedy must give the folder its read and search permission again. RED with the base's words back."
+ },
+ {
+  "id": "co-final-product-275-orch-1462-criterion-refusal-words-back",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py",
+  "old": "            reason = \"; \".join(faults)\n            problems.append(\n                Problem(\n                    rel,\n                    \"criterion_contract\",\n                    f\"{text!r} is not an '### AC-N (<contract>)' heading\"\n                    + (f\": {reason}.\" if reason else \".\")\n                    + closing,\n                    \"error\",\n                )\n            )",
+  "new": "            problems.append(\n                Problem(\n                    rel,\n                    \"criterion_contract\",\n                    f\"{text!r} is not an '### AC-N (<contract>)' heading\",\n                    \"error\",\n                )\n            )",
+  "tests": [
+   "tests/unit/test_co_final_product_275_round.py::test_the_criterion_refusal_names_what_stands_behind_the_bracket",
+   "tests/unit/test_co_final_product_275_round.py::test_the_criterion_refusal_words_the_lines_own_fault"
+  ],
+  "why": "ORCH-1462, the base's words put back: the refusal quotes the line and says no more -- it does not name what stands behind the bracket, nor that the heading line ends with it, and gives no heading as it must read -- the words nineteen writes in under four minutes could not follow. RED with the base's words back, on the spellings the leg's agent wrote."
+ },
+ {
+  "id": "co-final-product-275-x1-a-call-with-no-key-reads-behind-the-wall",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py",
+  "old": "    return _reads(inv)",
+  "new": "    return _reads(inv) or not inv.caller_key",
+  "tests": [
+   "tests/unit/test_co_final_product_275_round.py::test_the_fold_holds_for_a_record_one_path_and_a_call_with_no_key"
+  ],
+  "why": "The report's repair (co-final-product-275-X1), the home's own ask widened: a call that carries no caller key reads behind the wall whether or not a terminal stands behind it, where rule R1 admits it on a terminal alone -- `vsdd validate` and `vsdd status` run with no key and no terminal print the record's path and its problem. Every test of the round stayed green under it; the new test's second caller reads the wall's word."
+ },
+ {
+  "id": "co-final-product-275-x1-a-record-behind-the-wall-is-shown",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py",
+  "old": "        if resolves_behind_holdout(root, path):\n            walled.append(one)",
+  "new": "        if resolves_behind_holdout(root, path) and not str(path).endswith(\".json\"):\n            walled.append(one)",
+  "tests": [
+   "tests/unit/test_co_final_product_275_round.py::test_the_fold_holds_for_a_record_one_path_and_a_call_with_no_key"
+  ],
+  "why": "The report's repair (co-final-product-275-X1), the fold lets a JSON file behind the wall through: a JSON file under .factory/holdout/evaluations (its name fits no artifact kind: the registry reads it as an unknown artifact path) is named with its problem to a caller the wall does not admit. The round's worlds held scenario files alone, and every test stayed green under it."
+ },
+ {
+  "id": "co-final-product-275-x1-only-a-scenarios-name-is-behind-the-wall",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py",
+  "old": "    rel_posix = str(rel).replace(\"\\\\\", \"/\")\n    if behind_holdout(rel_posix):\n        return True\n    path = os.path.realpath(os.path.join(base, rel_posix))\n    return path.startswith(stem + os.sep)",
+  "new": "    rel_posix = str(rel).replace(\"\\\\\", \"/\")\n    path = os.path.realpath(os.path.join(base, rel_posix))\n    return path.startswith(stem + os.sep + \"HS-\")",
+  "tests": [
+   "tests/unit/test_co_final_product_275_round.py::test_the_fold_holds_for_a_record_one_path_and_a_call_with_no_key"
+  ],
+  "why": "The report's repair (co-final-product-275-X1), the wall's reach cut back to paths whose first part under the holdout begins HS-: a file in a folder of another name under it (holdout/evaluations/...), and any file of another name directly under it, is shown. Every test of the round stayed green under it. The break is the first form's again, laid on the pass's code: the pass's first round had anchored the row again with a `new` that compared the relative path with the absolute stem and so walled no path at all."
+ },
+ {
+  "id": "co-final-product-275-x1-one-uncommitted-path-is-named",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/status_checks.py",
+  "old": "    if walled:\n        word = (f\"{len(walled)} path(s) inside the holdout wall hold \"",
+  "new": "    if len(walled) == 1:\n        shown, walled = shown + walled, []\n        detail = \", \".join(shown[:5])\n        text = f\"the state directory holds uncommitted changes: {detail}\"\n    if walled:\n        word = (f\"{len(walled)} path(s) inside the holdout wall hold \"",
+  "tests": [
+   "tests/unit/test_co_final_product_275_round.py::test_the_fold_holds_for_a_record_one_path_and_a_call_with_no_key"
+  ],
+  "why": "The report's repair (co-final-product-275-X1), the uncommitted line folds only where several paths stand behind the wall: one path alone is printed as the base printed it. The round's test of the tracked holdout holds two paths, and every test stayed green under it."
+ },
+ {
+  "id": "co-final-product-275-r2-name-arm-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py",
+  "old": "    rel_posix = str(rel).replace(\"\\\\\", \"/\")\n    if behind_holdout(rel_posix):\n        return True",
+  "new": "    rel_posix = str(rel).replace(\"\\\\\", \"/\")",
+  "tests": [
+   "tests/unit/test_co_final_product_275_round.py::test_the_holdout_link_out_folds"
+  ],
+  "why": "The pass's (G1), the name's arm out: a holdout file that is a link to a file outside the holdout is judged by where it resolves alone, and the round's leak stands again -- the walled caller reads 'HS-82' and its problems. RED with the name's arm out, through the real bin/vsdd."
+ },
+ {
+  "id": "co-final-product-275-r2-record-paths-quoted-again",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/status_checks.py",
+  "old": "    fold = not reads_holdout(inv)\n    records = _porcelain_records(root) if fold else None",
+  "new": "    fold = not reads_holdout(inv)\n    records = ([[\".factory/\" + _porcelain_path(line).rstrip(\"/\")] for line in lines]\n               if fold else None)",
+  "tests": [
+   "tests/unit/test_co_final_product_275_round.py::test_the_quoted_names_and_renames_fold_in_the_uncommitted_line"
+  ],
+  "why": "The pass's (G2), the record's paths read from the C-quoted porcelain line again: a quoted name is judged at '.factory/\"holdout/...' and shown -- the report's world (c2) stands again. RED with the quoted paths back, through the real bin/vsdd."
+ },
+ {
+  "id": "co-final-product-275-r2-rename-other-end-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/status_checks.py",
+  "old": "        if ((flag[0] in (\"R\", \"C\") or flag[1] in (\"R\", \"C\"))\n                and index < len(records)):\n            # the paired original path follows each R or C record, whichever\n            # column holds the letter\n            paths.append(\".factory/\" + records[index].rstrip(\"/\"))\n            index += 1",
+  "new": "        if ((flag[0] in (\"R\", \"C\") or flag[1] in (\"R\", \"C\"))\n                and index < len(records)):\n            index += 1",
+  "tests": [
+   "tests/unit/test_co_final_product_275_round.py::test_the_quoted_names_and_renames_fold_in_the_uncommitted_line"
+  ],
+  "why": "The pass's (G2), the rename's other end dropped: a staged rename out of the holdout is judged by its destination alone and shown with the holdout file's name in clear ('R holdout/HS-77.md -> fromhold.md'). RED with the original path's arm out, through the real bin/vsdd."
+ },
+ {
+  "id": "co-final-product-275-r2-lock-message-fold-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/cmd_validate.py",
+  "old": "    problems, walled = artifacts.fold_behind_holdout(\n        root, [(_judged_path(root, problem), problem) for problem in problems],\n        inv)",
+  "new": "    problems, walled = artifacts.fold_behind_holdout(\n        root, [(problem.rel, problem) for problem in problems], inv)",
+  "tests": [
+   "tests/unit/test_co_final_product_275_round.py::test_the_lock_problem_folds_when_its_message_names_the_wall"
+  ],
+  "why": "The pass's (G3)(b), the message arm out: a problem whose message names a place under the wall while its own path lies outside it -- the lock's lock_unreadable at .factory -- is shown with the holdout file's absolute place in its text. RED with the message arm out, under the staged ask."
+ },
+ {
+  "id": "co-final-product-275-r2-route-lines-base",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/status_report.py",
+  "old": "        line = _holdout_place_line(exc)\n        base_reason =",
+  "new": "        line = None\n        base_reason =",
+  "tests": [
+   "tests/unit/test_co_final_product_275_round.py::test_the_route_raised_line_carries_the_walls_word"
+  ],
+  "why": "The pass's (G11), the route's lines left as the base's: the Next line's reason and the route's problem carry the interpreter's text with a holdout file's absolute place to a caller the wall does not admit, in the status and in the session's briefing. RED with the wall's word out, under the staged ask."
+ },
+ {
+  "id": "co-final-product-275-r2-route-key-leaks",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/status_report.py",
+  "old": "        _ROUTE_FULL_PRIVATE.append({\n            \"reason\": base_reason,\n            \"problem\": base_problem,\n            \"shown_reason\": shown_reason,\n            \"shown_text\": shown_problem[\"text\"],\n            \"shown_detail\": shown_problem.get(\"detail\"),\n        })",
+  "new": "        _ROUTE_FULL_PRIVATE.append({\n            \"reason\": base_reason,\n            \"problem\": base_problem,\n            \"shown_reason\": shown_reason,\n            \"shown_text\": shown_problem[\"text\"],\n            \"shown_detail\": shown_problem.get(\"detail\"),\n        })\n        obj[_ROUTE_FAULT_FULL] = problems[-1]",
+  "tests": [
+   "tests/unit/test_co_final_product_275_round.py::test_the_route_raised_line_carries_the_walls_word"
+  ],
+  "why": "The pass's sentence A, the key left in the object every caller reads: the status command restores the full text for an admitted caller, but the object answered to every reader -- the briefing's among them -- carries the holdout place under the private key. RED by the test's own assertion that the object holds no private key."
+ },
+ {
+  "id": "co-final-product-275-r2-criterion-tail-branch-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py",
+  "old": "                else:\n                    # a line with no bracket: the reason names the missing\n                    # form and the words after the id, once — no bracket\n                    # named where the line holds none\n                    faults.append(\"the line holds no '(<contract>)' after \"\n                                  \"the id\")",
+  "new": "                else:\n                    tail = (beyond.rpartition(\")\")[2] if \")\" in beyond\n                            else beyond.rpartition(\"]\")[2])\n                    if tail.strip():\n                        faults.append(f\"the words {tail.strip()!r} \"\n                                      \"follow the bracket\")",
+  "tests": [
+   "tests/unit/test_co_final_product_275_round.py::test_the_criterion_refusal_advises_a_working_heading"
+  ],
+  "why": "The pass's (G6), the ']' tail branch taken out: a line that holds no bracket is told 'the words ... follow the bracket', naming a bracket the line does not hold and repeating the words it already named. RED with the tail's words back, on the no-bracket spelling."
+ },
+ {
+  "id": "co-final-product-275-r2-criterion-listed-contract-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py",
+  "old": "                elif listed:\n                    # the line holds no contract the story lists: the reason\n                    # says so and the advised heading carries the story's\n                    # contract — or one of them, where the story lists\n                    # several — so writing the advice answers no second\n                    # refusal (the pass's (G6); 540 of the round's 1,852\n                    # twice-refused advices)\n                    faults.append(\"the line names none of the story's \"\n                                  f\"contracts ({', '.join(listed)})\")\n                    heading = (f\"{heading} ({listed[0]})\" if len(listed) == 1\n                               else f\"{heading} (one of {', '.join(listed)})\")",
+  "new": "",
+  "tests": [
+   "tests/unit/test_co_final_product_275_round.py::test_the_criterion_refusal_advises_a_working_heading"
+  ],
+  "why": "The pass's (G6), the listed-contract fallback taken out: the advised heading is the bare id again, and writing it draws the criterion's own second refusal ('names none of the story's contracts') at once. RED with the fallback out, on the three no-contract spellings."
+ },
+ {
+  "id": "co-final-product-275-r2-warning-passes-the-fold",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/cmd_validate.py",
+  "old": "    problems, walled = artifacts.fold_behind_holdout(\n        root, [(_judged_path(root, problem), problem) for problem in problems],\n        inv)",
+  "new": "    _items = [(problem.rel, problem) for problem in problems\n              if problem.severity == \"error\"]\n    problems, walled = artifacts.fold_behind_holdout(root, _items, inv)",
+  "tests": [
+   "tests/unit/test_co_final_product_275_round.py::test_the_fold_takes_a_walled_file_s_warning"
+  ],
+  "why": "The pass's (G8), the report's one unheld mutant: the fold made for errors alone lets a walled file's warning through, and the criterion_unread warning names the story that is a link into the holdout, its path and its words, to a caller the wall does not admit. RED with the warnings exempted, through the real bin/vsdd."
+ },
+ {
+  "id": "co-final-product-275-r2-standing-none-raises-without-a-list",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/spikes.py",
+  "old": "    if standing is None:\n        # the ask itself refuses: the 3.14 answer of the base, an absent\n        # place, recorded where a caller judges\n        if unreadable is not None and WALLED_DIR not in unreadable:\n            unreadable.append(WALLED_DIR)\n        return []",
+  "new": "    if standing is None:\n        if unreadable is None:\n            raise StoreCorrupt(\"corrupt\", f\"{directory}: cannot be listed\")\n        if WALLED_DIR not in unreadable:\n            unreadable.append(WALLED_DIR)\n        return []",
+  "tests": [
+   "tests/unit/test_co_final_product_275_round.py::test_the_plain_reader_of_a_refused_walled_ask_answers_absent"
+  ],
+  "why": "The pass's (G4), the plain reader's branch raising where no list is passed: spikes_list with no list, and spike_entry and named_entry where they read the walled place, leave by the interpreter's error under 3.11 to 3.13 where the ruled answer is the 3.14 answer of an absent place. RED with the raise in, under the staged ask."
+ },
+ {
+  "id": "co-final-product-275-r2-2-y-column-pairing-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/status_checks.py",
+  "old": "        if ((flag[0] in (\"R\", \"C\") or flag[1] in (\"R\", \"C\"))\n                and index < len(records)):\n            # the paired original path follows each R or C record, whichever\n            # column holds the letter\n            paths.append(\".factory/\" + records[index].rstrip(\"/\"))\n            index += 1",
+  "new": "        if flag[0] in (\"R\", \"C\") and index < len(records):\n            # the paired original path follows each R/C record\n            paths.append(\".factory/\" + records[index].rstrip(\"/\"))\n            index += 1",
+  "tests": [
+   "tests/unit/test_co_final_product_275_round.py::test_the_worktree_rename_and_the_copy_fold_in_the_uncommitted_line"
+  ],
+  "why": "The second check's part 1 on ORCH-1291, the Y column's pairing dropped: a worktree rename's record ('XY new\\0old\\0', the Y column R) pairs no original path, the stream's records shift, and the holdout's own entry is judged by the wrong record and shown. RED through the real bin/vsdd."
+ },
+ {
+  "id": "co-final-product-275-r2-2-alignment-guard-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/status_checks.py",
+  "old": "    aligned = records is not None and len(records) == len(lines)",
+  "new": "    aligned = records is not None",
+  "tests": [
+   "tests/unit/test_co_final_product_275_round.py::test_the_uncommitted_line_folds_everything_when_the_records_disagree"
+  ],
+  "why": "The second check's fail-closed arm on ORCH-1291 taken out: where the -z records and the printed lines ever disagree in number, the ask leaves by the wrong record's index instead of folding every entry."
+ },
+ {
+  "id": "co-final-product-275-r2-2-sections-handler-line-none",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/cmd_status.py",
+  "old": "            line = _walled_error_line(exc, inv)",
+  "new": "            line = None",
+  "tests": [
+   "tests/unit/test_co_final_product_275_round.py::test_the_sections_handler_hears_the_wall"
+  ],
+  "why": "The second check's part 1 on ORCH-1649, the (G11) line at the sections' loop left as the base's: a walled caller reads the interpreter's text with the holdout file's place in the section's check_failed line. RED with the wall's word out of the handler."
+ },
+ {
+  "id": "co-final-product-275-r2-2-restore-clear-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/cmd_status.py",
+  "old": "            problem.clear()\n            problem.update(full[\"problem\"])",
+  "new": "            pass",
+  "tests": [
+   "tests/unit/test_co_final_product_275_round.py::test_the_route_raised_line_carries_the_walls_word"
+  ],
+  "why": "The second check's part 2 on ORCH-1649, the admitted caller's problem restore taken out: the command keeps the wall's word where the base prints 'the route raised: [Errno 13] ...'. RED by the restored problem's own assertion."
+ },
+ {
+  "id": "co-final-product-275-r2-2-machine-detail-arm-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/status_report.py",
+  "old": "            dict(base_problem, detail=line)",
+  "new": "            dict(base_problem)",
+  "tests": [
+   "tests/unit/test_co_final_product_275_round.py::test_the_machine_fault_s_detail_carries_the_walls_word"
+  ],
+  "why": "The second check's part 3 on ORCH-1649, the machine arm of the route's fold taken out: a git fault whose text names a holdout place rides with the interpreter's detail, the absolute place, to every reader. RED on the walled object's detail."
+ },
+ {
+  "id": "co-final-product-275-r2-2-object-carries-the-full",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/status_report.py",
+  "old": "        _ROUTE_FULL_PRIVATE.append({",
+  "new": "        obj[_ROUTE_FAULT_FULL] = ({",
+  "tests": [
+   "tests/unit/test_co_final_product_275_round.py::test_the_route_fault_s_full_text_rides_in_no_object"
+  ],
+  "why": "The second check's r2-C1-1, the text stored in the object again: the channel empty, the object every builder answers carries the key with the holdout place. RED by the test's own no-key assertion and its drained channel."
+ },
+ {
+  "id": "co-final-product-275-r2-2-lock-row-condition-true",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/status_checks.py",
+  "old": "        if answer[0][\"fix\"] == _VALIDATE_FIX_BASE:",
+  "new": "        if True:",
+  "tests": [
+   "tests/unit/test_co_final_product_275_round.py::test_the_lock_row_s_fix_stands_over_the_folds_word"
+  ],
+  "why": "The second check's part 1 on r2-C2-1, the condition made True: the fold's word replaces a lock row's fix sentence, whose run the status names. RED on the lock sentence's assertion."
+ },
+ {
+  "id": "co-final-product-275-r2-2-dangling-fix-names-again",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/status_checks.py",
+  "old": "                if all((Path(root) / item.rel).is_file() for item in walled)",
+  "new": "                if True",
+  "tests": [
+   "tests/unit/test_co_final_product_275_round.py::test_the_folded_fix_promises_the_reading_where_validate_sees_not"
+  ],
+  "why": "The second check's part 5 on r2-C2-1, the naming promised in the dangling world: the folded fix says `vsdd validate, which names each one` where the product-owner's own validate names no dangling link (its walk sees it not, measured). RED through the real bin/vsdd."
+ },
+ {
+  "id": "co-final-product-275-x2-a-reviewer-s-row-reads-behind-the-wall",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/planlib.py",
+  "old": "    if row.spike:\n        return False\n    denied = row.get(\"read_deny\", [])",
+  "new": "    if str(marker.get(\"agent_type\", \"\")).endswith(\"-reviewer\"):\n        return True\n    if row.spike:\n        return False\n    denied = row.get(\"read_deny\", [])",
+  "tests": [
+   "tests/unit/test_co_final_product_275_round.py::test_the_wall_admits_by_the_row_for_every_row_and_every_key"
+  ],
+  "why": "The repair's further form (the independent reviewer's first look, its break K1): rule R1 admits every agent whose type ends in -reviewer; the code reviewer, the security reviewer and the UI reviewer, each denied the holdout by its row, then read the scenario's path and its three problems in vsdd validate. Every test of the round and of the pass stayed green under it; the walk over every row of the wall table reads the fold for each of the three."
+ },
+ {
+  "id": "co-final-product-275-x2-the-spike-row-reads-behind-the-wall",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/planlib.py",
+  "old": "    if row.spike:\n        return False\n    denied = row.get(\"read_deny\", [])",
+  "new": "    if row.spike:\n        return True\n    denied = row.get(\"read_deny\", [])",
+  "tests": [
+   "tests/unit/test_co_final_product_275_round.py::test_the_wall_admits_by_the_row_for_every_row_and_every_key"
+  ],
+  "why": "The repair's further form (the reviewer's break K2): the spike row is admitted behind the holdout wall where rule R1 denies it; the spike runner then reads the scenario's path and problems. Every test of the round and of the pass stayed green under it; the walk reads the fold for the spike runner's row."
+ },
+ {
+  "id": "co-final-product-275-x2-an-agent-type-with-no-row-reads-behind-the-wall",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/planlib.py",
+  "old": "    if row.spike:\n        return False\n    denied = row.get(\"read_deny\", [])",
+  "new": "    if row.name == \"other\" and str(marker.get(\"agent_type\", \"\")) != \"other\":\n        return True\n    if row.spike:\n        return False\n    denied = row.get(\"read_deny\", [])",
+  "tests": [
+   "tests/unit/test_co_final_product_275_round.py::test_the_wall_admits_by_the_row_for_every_row_and_every_key"
+  ],
+  "why": "The repair's further form (the reviewer's break K3): an agent type that has no row in the wall table is admitted behind the holdout wall, where rule R1 judges it by the row `other`, which denies the holdout. Every test of the round and of the pass stayed green under it; the walk's key of an agent type with no row reads the fold."
+ },
+ {
+  "id": "co-final-product-275-x2-the-product-owner-alone-is-admitted",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/planlib.py",
+  "old": "    return \"holdout\" not in (denied if isinstance(denied, list) else [])",
+  "new": "    return str(marker.get(\"agent_type\", \"\")) == \"vsdd-factory:product-owner\"",
+  "tests": [
+   "tests/unit/test_co_final_product_275_round.py::test_the_wall_admits_by_the_row_for_every_row_and_every_key"
+  ],
+  "why": "The repair's further form (the reviewer's break K4): of the callers that carry a key the product-owner alone is admitted; the holdout evaluator and the scenario reviewer, whose rows hold no holdout in read_deny, then read the wall's word where the base printed them the scenario's three problems. Every test of the round and of the pass stayed green under it; the walk reads the base's lines for each row that rule R1 admits."
+ },
+ {
+  "id": "co-final-product-275-x2-a-key-with-no-marker-reads-behind-the-wall",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/planlib.py",
+  "old": "    if not marker:\n        return False\n",
+  "new": "    if not marker:\n        return True\n",
+  "tests": [
+   "tests/unit/test_co_final_product_275_round.py::test_the_wall_admits_by_the_row_for_every_row_and_every_key"
+  ],
+  "why": "The repair's further form (the reviewer's break K7): a key that names no marker is admitted behind the holdout wall; a made-up key, and a key whose marker was already read once, then read the scenario's path and problems. Every test of the round and of the pass stayed green under it; the walk's well-formed key with no marker and its key used a second time read the fold."
+ },
+ {
+  "id": "co-final-product-275-x2-the-project-s-place-taken-as-it-is-written",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py",
+  "old": "    base = os.path.realpath(root)\n    stem = os.path.join(base, *holdout_stem().split(\"/\"))",
+  "new": "    base = os.path.abspath(root)\n    stem = os.path.join(base, *holdout_stem().split(\"/\"))",
+  "tests": [
+   "tests/unit/test_co_final_product_275_round.py::test_the_wall_holds_however_the_project_s_place_is_named"
+  ],
+  "why": "The repair's further form (the reviewer's break W3, laid on the pass's code): the project's place is taken as it is written and not where it resolves; asked through a symbolic link to the project, a state file that is a link into the holdout is then judged outside the wall and its problems are shown under the link's own name. Every test of the round and of the pass stayed green under it; the test asks through the linked place."
+ },
+ {
+  "id": "co-final-product-275-x2-the-uncommitted-detail-joins-every-entry",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/status_checks.py",
+  "old": "    detail = \", \".join(shown[:5])",
+  "new": "    detail = \", \".join([one.strip() for one in lines][:5])",
+  "tests": [
+   "tests/unit/test_co_final_product_275_round.py::test_the_worktree_rename_and_the_copy_fold_in_the_uncommitted_line"
+  ],
+  "why": "The repair's further form (the reviewer's break U1): the uncommitted line's detail joins every porcelain line, the walled entries among them, beside the wall's count; a caller the wall does not admit then reads the entries behind the wall in clear. The pass's own test of the worktree rename and the copy turns red under it (it searches the answer for the scenario's name and finds `holdout/HS-77.md` in the detail); the first form's tests did not."
+ },
+ {
+  "id": "co-final-product-275-x2-the-uncommitted-count-is-of-every-entry",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/status_checks.py",
+  "old": "        word = (f\"{len(walled)} path(s) inside the holdout wall hold \"",
+  "new": "        word = (f\"{len(lines)} path(s) inside the holdout wall hold \"",
+  "tests": [
+   "tests/unit/test_co_final_product_275_round.py::test_the_worktree_rename_and_the_copy_fold_in_the_uncommitted_line"
+  ],
+  "why": "The repair's further form (the reviewer's break U5, a wrong answer and no forbidden cell): the wall's count in the uncommitted line is of every entry, the shown ones among them. The pass's own test of the worktree rename and the copy turns red under it (one entry is shown and two are behind the wall: the line it pins says 2 path(s), and under the break it says 3)."
+ },
+ {
+  "id": "co-final-product-275-x2-a-path-is-walled-only-while-a-file-stands",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py",
+  "old": "    if behind_holdout(rel_posix):\n        return True\n    path = os.path.realpath(os.path.join(base, rel_posix))\n    return path.startswith(stem + os.sep)",
+  "new": "    if behind_holdout(rel_posix) and os.path.lexists(os.path.join(base, rel_posix)):\n        return True\n    path = os.path.realpath(os.path.join(base, rel_posix))\n    return path.startswith(stem + os.sep) and os.path.lexists(path)",
+  "tests": [
+   "tests/unit/test_co_final_product_275_round.py::test_the_quoted_names_and_renames_fold_in_the_uncommitted_line",
+   "tests/unit/test_co_final_product_275_round.py::test_the_lock_problem_folds_when_its_message_names_the_wall"
+  ],
+  "why": "The repair's further form (the reviewer's break W6, laid on both arms of the pass's code): a path is behind the wall only while a file stands at it; the old end of a staged rename out of the holdout, and the place a lock's message names, are then judged outside the wall and shown. The pass's own tests of the quoted names and renames and of the lock's message turn red under it."
+ },
+ {
+  "id": "co-final-product-275-x2-a-quote-behind-the-stem-names-no-place",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py",
+  "old": "        if after >= len(rest) or rest[after] in (\"/\", \"'\", '\"', \" \", \"(\",\n                                                 \")\", \"[\", \"]\", \"\\t\"):",
+  "new": "        if after >= len(rest) or rest[after] in (\"/\", \" \", \"(\",\n                                                 \")\", \"[\", \"]\", \"\\t\"):",
+  "tests": [
+   "tests/unit/test_co_final_product_275_round.py::test_an_error_names_the_holdout_behind_every_boundary_the_ruling_lists"
+  ],
+  "why": "The repair's further form (a break of the fork's own walk of the class): a quote behind the stem names no holdout place; the place line then answers nothing for the interpreter's `Permission denied: '<root>/.factory/holdout'` (measured in process), and the one handler of a check that cannot run prints the base's line to every caller. Every test of the round and of the pass stayed green under it, and no cell of the kept play moved (192 cells under Python 3.11); the test holds each boundary the pass's sentence C lists."
+ }
+]

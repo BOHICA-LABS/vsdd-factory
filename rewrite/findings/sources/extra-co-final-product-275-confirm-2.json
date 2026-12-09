@@ -1,0 +1,42 @@
+[
+ {
+  "id": "co-final-product-275-C2-1",
+  "origin": "co-final-product-275, confirmation",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py",
+  "problem": "CAUSED BY THE FIX OF ORCH-1291 PART 2. artifacts.resolves_behind_holdout judges a path by its real path alone: 'return path.startswith(stem + os.sep)'. Its docstring says a path that cannot be resolved is judged lexically by behind_holdout; no code does that. So a file that stands behind the wall by its name, but resolves outside it, is shown. The case: .factory/holdout/HS-82.md is a symbolic link to ../notes/hs82.md, whose frontmatter is short. Through the real bin/vsdd on the mark b04b9192, the implementer's and the main session caller's 'vsdd validate --json' print '.factory/holdout/HS-82.md frontmatter_invalid | status is required', '... contracts is required' and \"id_mismatch | 'HS-82' does not match the holdout-scenario identifier pattern\". These stand beside the holdout_walled line for HS-77. The validate_failed line of 'vsdd status --json' names the same three problems. The pass-1 fold judged paths by name and folded this file. The spec gate's _walled, whose rule the fold is to follow (Y1), walls it. This undoes a fold the earlier check confirmed. It is off the path of ordinary use: it needs a link inside the holdout.",
+  "proposed_resolution": "In artifacts.resolves_behind_holdout, write 'return behind_holdout(rel) or path.startswith(stem + os.sep)': a path is behind the wall when its name lies under the holdout or its real path does. Make the docstring say so. Test in test_co_final_product_275_round.py, through bin/vsdd, with the holdout file that links out. The implementer must read no 'HS-82' in validate or status, and validate's holdout_walled must count 2. The product-owner must read the base's answer. Break row in co_final_product_275_breaks.json: the clause that judges the name taken out; the new test turns red.",
+  "packages": ["S3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-275-C2-2",
+  "origin": "co-final-product-275, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py",
+  "problem": "PART 1 IS CAUSED BY THE FIX OF ORCH-1462: the reason's new clauses, in _check_criteria's refusal. Measured in process on the mark, with the story's contracts [BC-1.01.005]. (1) A heading with no bracket, '### AC-1: Title', is told \"the words ': Title' stand between the id and the bracket; the words ': Title' follow the bracket. The heading line ends with the bracket\". That names a bracket the line does not hold, and the same words twice. The cause: with no ')' the tail is beyond.rpartition(\"]\")[2], which is the whole text when there is no ']' either. (2) A line that holds no contract the story lists ('AC-1: Title', 'AC-1: Title (...)', 'AC-1: Title (BC-9.99.999)') is advised '### AC-1'. Written, that heading draws \"AC-1 names none of the story's contracts (BC-1.01.005)\" at once. This is the second refusal ORCH-1462 cured for the spellings that hold a listed contract. (3) 'AC-X: Title' is advised '### AC-N', which, written, draws the same refusal again. (4) The square-bracket reason is not pinned by a test. With the tail computed as beyond.rpartition(\")\")[2] alone, spelling 1's reason gains \"the words ': Median under the odd/even rule [BC-1.01.005]' follow the bracket\", and test_the_criterion_refusal_words_the_lines_own_fault stays green.",
+  "proposed_resolution": "In _check_criteria's refusal: (1) Name a bracket fault only where the line holds a bracket ('(' or '['). For a line with none, say that the line holds no '(<contract>)' after the id and that the words after the id go on the next line, naming them once. Compute the tail only from a bracket the line holds. (2) Where the line holds no listed contract and the story lists one, advise '### <id> (<that contract>)'. Where the story lists several, advise '### <id> (<one of a, b>)'. Either way the advice, written, answers no criterion_contract. (3) Where 'AC-' is not followed by a number, say the id needs a number. Tests: for 'AC-1: Title', 'AC-1: Title (BC-9.99.999)' and 'AC-1: Title (...)' with contracts [BC-1.01.005], the message names no bracket the line lacks and no words twice, and the advised heading, written, answers no criterion_contract. For spelling 1, 'follow the bracket' is not in the reason. Break rows: the tail's ']' branch taken out, which turns spelling 1's new assertion red; the listed-contract fallback taken out, which turns the bracketless test red.",
+  "packages": ["H3"],
+  "on_slice_path": true
+ },
+ {
+  "id": "co-final-product-275-C2-3",
+  "origin": "co-final-product-275, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/status_checks.py",
+  "problem": "CAUSED BY THE FIX OF ORCH-1291 PART 3. For a caller the wall does not admit, the validate check that cannot measure, because a walled file refuses the ask, now answers code validate_failed with the gate's refusal line. Measured through bin/vsdd at 0o444: 'PermissionError: .factory/holdout: a file inside the holdout cannot be read'. The admitted caller reads check_failed. rewrite/spec/commands/status.md (the checks paragraph) still says every check 'that cannot measure answers check_failed naming itself'. The new paragraph of rewrite/spec/topics/walled-findings.md names validate_failed, uncommitted_state and spikes_unreadable, but not this answer.",
+  "proposed_resolution": "Choose one and pin it in test_co_final_product_275_round.py::test_the_validate_check_hears_a_refused_walled_file. Either keep the checks' code: in status_checks._check_validate's OSError branch, answer check_failed with 'the validate check could not run: ' followed by the gate's refusal line, and keep its fix sentence, so the spec sentence stands. Or keep validate_failed and add one sentence to topics/walled-findings.md, with the exception in commands/status.md: the walled caller's validate check that cannot measure answers validate_failed with the gate's refusal line, the error's class and the folder alone. Run spec_lint after.",
+  "packages": ["S3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-275-C2-4",
+  "origin": "co-final-product-275, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py",
+  "problem": "THE BASE'S OWN, met while measuring ORCH-1291's link class; the fix did not cause it. Where .factory/holdout is itself a symbolic link to a folder outside .factory, the base and the mark answer the same, through bin/vsdd. (1) 'vsdd status --json' prints to every caller, the implementer and the main session's caller among them, \"validate_failed | 1 changed file(s) fail their checks: .factory/holdout: unreadable: .factory/holdout cannot be read or decoded: [Errno 21] Is a directory: '<absolute project root>/.factory/holdout'\". That is the interpreter's text with the absolute place. (2) 'vsdd validate --json' exits 0 with no problem: nothing under the link is checked, and nothing says so. Off the path of ordinary use: the product makes no linked holdout.",
+  "proposed_resolution": "In artifacts.check_paths, or check_text's reading, answer a changed path that is a link to a folder with one line that names the path alone, never the interpreter's text or the absolute place: for example 'unreadable: <rel> is a link to a folder; the files under it are not checked'. Have whole-tree validate name a linked holdout folder in the same way instead of passing it in silence. Test through bin/vsdd with the holdout folder a link, as the implementer and the product-owner. Break row: the link's own line taken out.",
+  "packages": ["S3"],
+  "on_slice_path": false
+ }
+]

@@ -130,11 +130,32 @@ def _mount_problem(condition: str) -> dict | None:
 # ------------------------------------------------------------------ object ---
 
 
+#: The one-slot private channel of the route's full texts (the pass's
+#: sentence A): :func:`_next_part` lays them here — the object it builds
+#: carries no key — and :func:`state.cmd_status.run`, the command that
+#: holds the caller, drains it. One status computation a process runs; no
+#: other reader of the object is handed the text by any other way.
+_ROUTE_FULL_PRIVATE: list = []
+
+
+def take_route_fault() -> dict | None:
+    """The route's full texts, handed to the status command alone (the
+    pass's sentence A): the object every builder answers holds no key, and
+    draining here empties the channel, so nothing rides in it once the
+    command has the text."""
+    if not _ROUTE_FULL_PRIVATE:
+        return None
+    return _ROUTE_FULL_PRIVATE.pop(0)
+
+
 def status(root, *, events_dir=None, now=None) -> dict:
     """The status object, every key always present (plan 3.1). Never
     raises, writes or starts a process; a part that cannot read comes back
     empty with an ``unreadable`` problem, a section that raises with
-    ``section_failed``."""
+    ``section_failed``. Where the route's error names a holdout place, the
+    object is built with the wall's word and the full texts ride beside it
+    on the private channel :func:`take_route_fault` drains — the object
+    any caller reads carries no key (the pass's sentence A)."""
     root = root_of(root)
     obj = _object(root, events_dir=events_dir, now=now)
     fit(obj)
@@ -844,35 +865,84 @@ def _push_part(obj: dict, root: Path, problems: list[dict]) -> None:
     )
 
 
+#: The key the route's full texts would ride under were they kept in the
+#: object — they are not: :func:`_next_part` lays them straight onto the
+#: one-slot private channel (:func:`take_route_fault` drains it) and clears
+#: the channel at its own start, so every builder of the object — the
+#: command's :func:`status`, and any builder beside it, the round behind
+#: co-final-product-144's among them — answers an object with no key, and
+#: :func:`state.cmd_status.run`, the command that holds the caller, alone
+#: receives the full texts (the pass's sentence A; the pass's second
+#: check, r2-C1-1). The name stands for the tests that assert its absence.
+_ROUTE_FAULT_FULL = "_route_fault_full"
+
+
 def _next_part(obj: dict, root: Path, problems: list[dict]) -> None:
     from .route import next_step
 
+    # the channel is this computation's: a fault of an earlier
+    # computation in the same process must not survive this one
+    _ROUTE_FULL_PRIVATE.clear()
     try:
         obj["next"] = next_step(root)
     except Exception as exc:
         words, machine = _route_fault(exc, root)
+        # (G11), through (G3)(a)'s one home: where the route's error names
+        # a place at or under the holdout, the object carries the wall's
+        # word — the gate's refusal line, the error's class and the folder
+        # alone — and the full text rides under the private key (the pass's
+        # sentence A); every other error, and the answer to a caller the
+        # wall admits (restored by the command), is the base's text.
+        from .artifacts import names_holdout_place
+        from .status_checks import _holdout_place_line
+
+        line = _holdout_place_line(exc)
+        base_reason = f"the route could not be computed: {words}"
+        base_problem = (
+            {
+                "code": "section_failed",
+                "text": "the route could not be computed; the cause is on the Next line",
+                "fix": "vsdd status --json carries the full error",
+                "detail": str(exc),
+            }
+            if machine
+            else {
+                "code": "section_failed",
+                "text": f"the route raised: {exc}",
+                "fix": "vsdd status",
+            }
+        )
+        if line is None:
+            obj["next"] = {
+                "kind": "human",
+                "command": "",
+                "args": {"reason": base_reason},
+            }
+            problems.append(base_problem)
+            return
+        shown_reason = (
+            f"the route could not be computed: {line}"
+            if names_holdout_place(words)
+            else base_reason
+        )
+        shown_problem = (
+            dict(base_problem, detail=line)
+            if machine
+            else dict(base_problem, text=f"the route raised: {line}")
+        )
         obj["next"] = {
             "kind": "human",
             "command": "",
-            "args": {"reason": f"the route could not be computed: {words}"},
+            "args": {"reason": shown_reason},
         }
-        if machine:
-            # A subprocess fault's own text ("Command '['git', ...]'
-            # returned ...") is machine text: the briefing says the cause
-            # once, in words on the Next line, and the raw error rides in
-            # ``detail``, which vsdd status --json prints (STACK-status-1).
-            problems.append(
-                {
-                    "code": "section_failed",
-                    "text": "the route could not be computed; the cause is on the Next line",
-                    "fix": "vsdd status --json carries the full error",
-                    "detail": str(exc),
-                }
-            )
-        else:
-            problems.append(
-                {"code": "section_failed", "text": f"the route raised: {exc}", "fix": "vsdd status"}
-            )
+        problems.append(shown_problem)
+        _ROUTE_FULL_PRIVATE.append({
+            "reason": base_reason,
+            "problem": base_problem,
+            "shown_reason": shown_reason,
+            "shown_text": shown_problem["text"],
+            "shown_detail": shown_problem.get("detail"),
+        })
 
 
 def _route_fault(exc: BaseException, root: Path) -> tuple[str, bool]:

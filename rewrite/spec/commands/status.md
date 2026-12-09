@@ -60,7 +60,10 @@ with the terminal remedy (D11). The checks are the section table's core rows, 10
 `validate`, `uncommitted`, `unpushed`, `lock`, `jobs`, `spikes`, `caps` (a record file past the byte limit its
 `[caps]` row sets), `unclassed`, `counts` (the deferred register, warned past the deferred-item row's `max_files` (40)), `commands`, `toolchain` and `hub`
 (member repositories are not checked yet); each is silent when clean, and one that cannot measure answers
-`check_failed` naming itself. The repairs, in order — `mount` first, a mount that cannot be repaired leaves
+`check_failed` naming itself — where the error's text names a place at or under the holdout, a caller the
+wall does not admit reads `check_failed` with the gate's refusal line, the error's class and the folder
+alone, and the remedy that gives the folder its read and search permission again
+([[topic:walled-findings]]). The repairs, in order — `mount` first, a mount that cannot be repaired leaves
 the rest `skipped` — are `lock`, `story_worktrees`, `spike_worktrees`, `runs`, `jobs`, `evidence`, `tmp`,
 `catalogue`, then the flush; every repair observes, then acts, and a proof that fails gives `kept` with the
 reason. Later units add a section row apiece: the table is the one extension point. The `survey_build`

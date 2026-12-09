@@ -26,6 +26,7 @@ Registry-cell grammar, decided in the plan (decision 7):
 
 from __future__ import annotations
 
+import fnmatch
 import functools
 import os
 import re
@@ -51,6 +52,10 @@ _EXT_RE = re.compile(r"\.([A-Za-z0-9]+)$")
 _PAREN_ALT_RE = re.compile(r"^(.*)\.\(([^()]*)\)$")
 _WORD_PLACEHOLDER_RE = re.compile(r"<[^<>]*>")
 _AC_HEADING_RE = re.compile(r"^(AC-\d+)\s*(?:\(([^()]*)\))?$")
+#: The head of the same form, unanchored: what a refused heading holds
+#: beyond the form, read so the refusal can name the heading as it must
+#: appear (ORCH-1462). Never takes a heading the strict pattern refuses.
+_AC_LOOSE_HEAD_RE = re.compile(r"(AC-\d+)\s*(?:\(([^()]*)\))?")
 # The token of an `### AC-<N> (...)` heading's parenthesis: `_check_criteria`
 # cuts the parenthesis with it (co-final-product-36-C2-1). `contracts_listed`
 # reads it only to judge that each part parted by white space or semicolons
@@ -1053,12 +1058,86 @@ def _check_criteria(rel: str, frontmatter: dict, body: str) -> list[Problem]:
             acs.append((match.group(1), match.group(2) or ""))
         else:
             # `### AC-1: Title (...)` escapes both the contract check and the
-            # uniqueness check silently, so it is flagged outright.
+            # uniqueness check silently, so it is flagged outright. The
+            # reason names what the line holds beyond the form — words
+            # between the id and the bracket, a square bracket for the round
+            # one, words after the bracket — and that the heading line ends
+            # with the bracket, and gives the heading as it must read: the
+            # id and the first of the line's contract tokens the story's
+            # contracts list holds, so following the advice answers no
+            # second refusal (ORCH-1462: the refusal a story-writer can
+            # follow on the first turn, after nineteen writes the base's
+            # words could not cure).
+            loose = _AC_LOOSE_HEAD_RE.match(text)
+            heading = "AC-N"
+            beyond = text
+            faults: list[str] = []
+            listed = [str(item) for item in contracts] if contracts else []
+            if loose is not None:
+                heading = loose.group(1)
+                beyond = text[len(loose.group(1)):]
+                named = next(
+                    (token for token in _CONTRACT_TOKEN_RE.findall(beyond)
+                     if token in listed),
+                    "",
+                )
+                if named:
+                    heading = f"{heading} ({named})"
+                elif listed:
+                    # the line holds no contract the story lists: the reason
+                    # says so and the advised heading carries the story's
+                    # contract — or one of them, where the story lists
+                    # several — so writing the advice answers no second
+                    # refusal (the pass's (G6); 540 of the round's 1,852
+                    # twice-refused advices)
+                    faults.append("the line names none of the story's "
+                                  f"contracts ({', '.join(listed)})")
+                    heading = (f"{heading} ({listed[0]})" if len(listed) == 1
+                               else f"{heading} (one of {', '.join(listed)})")
+                if "(" in beyond or "[" in beyond:
+                    # a bracket fault is named only where the line holds a
+                    # bracket, and the tail is computed from a bracket the
+                    # line holds (the pass's (G6))
+                    head = beyond.split("(", 1)[0].split("[", 1)[0].strip()
+                    if head:
+                        faults.append(f"the words {head!r} stand between the "
+                                      "id and the bracket")
+                    if "[" in beyond:
+                        faults.append("the bracket is a square one, where the "
+                                      "form takes a round one")
+                    tail = (beyond.rpartition(")")[2] if ")" in beyond
+                            else beyond.rpartition("]")[2])
+                    if tail.strip():
+                        faults.append(
+                            f"the words {tail.strip()!r} follow the bracket")
+                else:
+                    # a line with no bracket: the reason names the missing
+                    # form and the words after the id, once — no bracket
+                    # named where the line holds none
+                    faults.append("the line holds no '(<contract>)' after "
+                                  "the id")
+                    if beyond.strip():
+                        faults.append(f"the words {beyond.strip()!r} "
+                                      "follow the id")
+                closing = (" The heading line ends with the bracket; the "
+                           "criterion's words go on the next line. Write "
+                           f"the heading alone as '### {heading}'.")
+            else:
+                # an id without a number: the reason says so, and the advice
+                # is the form, not a literal the rule refuses (the pass's
+                # (G6); 1,312 of the twice-refused advices were '### AC-N')
+                fault_id = text.split(":", 1)[0].strip()
+                faults.append(f"the id {fault_id!r} holds no number")
+                closing = (" The heading line ends with the bracket; the "
+                           "criterion's words go on the next line.")
+            reason = "; ".join(faults)
             problems.append(
                 Problem(
                     rel,
                     "criterion_contract",
-                    f"{text!r} is not an '### AC-N (<contract>)' heading",
+                    f"{text!r} is not an '### AC-N (<contract>)' heading"
+                    + (f": {reason}." if reason else ".")
+                    + closing,
                     "error",
                 )
             )
@@ -1709,6 +1788,24 @@ def _items_in_tree(root, rels: list[str], problems=None) -> dict[str, dict[str, 
     return found
 
 
+def _kind_reaches(kind) -> list[tuple[str, list[str]]]:
+    """Each alternative's fixed stem with the glob segments under it, the
+    ``<word>`` placeholders read as ``*``: what :func:`_kind_stems` stems
+    the kind from, with the alternative's own segments kept beside the
+    stem, so a caller can ask whether the kind's glob can name a path below
+    a given folder. The file pattern is the last segment."""
+    reaches: list[tuple[str, list[str]]] = []
+    for alternative in _alternatives(kind.raw_glob, f"[{kind.name}]"):
+        starred = _WORD_PLACEHOLDER_RE.sub("*", alternative)
+        head = starred.split("*", 1)[0]
+        folder = head.rsplit("/", 1)[0] if "/" in head else ""
+        if not folder:
+            continue
+        segments = starred.split("/")[len(folder.split("/")):]
+        reaches.append((folder, segments))
+    return reaches
+
+
 def _kind_stems(kind) -> list[str]:
     """The fixed stems of a kind's glob: the whole folder each alternative's
     fixed head names, cut at the last ``/`` before the first wildcard (the
@@ -1717,31 +1814,46 @@ def _kind_stems(kind) -> list[str]:
     alternative without a wildcard is a fixed file, and its stem is its
     parent folder. A file of the kind can stand only under a stem."""
     stems: list[str] = []
-    for alternative in _alternatives(kind.raw_glob, f"[{kind.name}]"):
-        head = _WORD_PLACEHOLDER_RE.sub("*", alternative).split("*", 1)[0]
-        folder = head.rsplit("/", 1)[0] if "/" in head else ""
-        if folder and folder not in stems:
-            stems.append(folder)
+    for stem, _segments in _kind_reaches(kind):
+        if stem not in stems:
+            stems.append(stem)
     return stems
 
 
 def _refused_places(folders: list[str], kind) -> list[str]:
-    """The refused folders where a file of ``kind`` could stand — a folder
-    that is an ancestor of, or lies inside, a fixed stem of the kind's glob
-    (the pass co-final-product-202-r2's ruling (R3)). Every other refused
-    folder is ``validate``'s: the allocator answers as if it were not
-    there."""
-    stems = _kind_stems(kind)
-    return [
-        folder
-        for folder in folders
-        if any(
-            folder == stem
-            or folder.startswith(stem + "/")
-            or stem.startswith(folder + "/")
-            for stem in stems
-        )
-    ]
+    """The refused folders where a file of ``kind`` could stand, and so a
+    place the allocator must refuse beside: a folder that is a fixed stem of
+    the kind's glob or an ancestor of one; and a folder inside a stem that
+    the kind's glob can reach below — its segments match the glob's first
+    segments under the stem (a ``*`` matches one segment, a ``**`` any run),
+    and at least one segment — the file's — lies beyond it (the pass
+    co-final-product-202-r2's ruling (R3) narrowed by its round-2 finding
+    C2-1: beside a refused folder the glob cannot reach into, the allocator
+    answers as the readable tree does). Every other refused folder is
+    ``validate``'s."""
+    reaches = _kind_reaches(kind)
+    stems = [stem for stem, _segments in reaches]
+    out: list[str] = []
+    for folder in folders:
+        if any(folder == stem or stem.startswith(folder + "/")
+               for stem in stems):
+            out.append(folder)  # a stem, or an ancestor of one
+            continue
+        for stem, segments in reaches:
+            if not folder.startswith(stem + "/"):
+                continue
+            below = folder[len(stem) + 1:].split("/")
+            depth = len(below)
+            if any(one == "**" for one in segments[:depth + 1]):
+                out.append(folder)
+                break
+            if depth < len(segments) and all(
+                fnmatch.fnmatchcase(below[index], segments[index])
+                for index in range(depth)
+            ):
+                out.append(folder)
+                break
+    return out
 
 
 def next_id(tree, kind: str, group: str = "") -> str:
@@ -2189,10 +2301,150 @@ def changed_paths(root, *, deletions: bool = False) -> list[str]:
         if not record:
             continue
         flag, name = record[:2], record[3:]
-        if flag[0] in ("R", "C") and index < len(records):
-            index += 1  # the paired original path follows each R/C record
+        # the paired original path follows each R or C record, whichever
+        # column of the XY flag holds the letter (a worktree rename's Y
+        # column among them, the pass's second check on ORCH-1291)
+        if ((flag[0] in ("R", "C") or flag[1] in ("R", "C"))
+                and index < len(records)):
+            index += 1
         if flag == "??" or any(mark in flag for mark in "MATC"):
             changed.append(".factory/" + name)
         elif deletions and "D" in flag:
             changed.append(".factory/" + name)
     return changed
+
+
+# ------------------------------------------------ the holdout wall's fold ---
+# ORCH-1291, the ruling (Y1) of the orchestrating session: what stands behind
+# the holdout wall is folded for a caller the wall does not admit — a count
+# and the wall's word, no name, no word of a problem's text, no absolute
+# place — and one rule stands once, here, in the module both printers already
+# read and the state layer's other readers reach without importing a survey
+# (state/surveys is another round's file): the gate's own judgement is asked,
+# never copied. The flush's refusal sentence folds by the same ruling's
+# precedent (state/commits.py, co-final-product-154-r3).
+
+
+def holdout_stem() -> str:
+    """The wall's stem — the boundary itself, what lies under it is folded —
+    the gate's own constant asked, never copied (the round-2 finding's one
+    home: the gate ``gates/gate_spec.py`` holds ``_HOLDOUT_REL``, and the
+    printers ask it here rather than keep a second spelling). The import is
+    asked inside, as :func:`reads_holdout` asks the gate's judgement."""
+    from ..gates.gate_spec import _HOLDOUT_REL
+
+    return _HOLDOUT_REL.rstrip("/")
+
+
+def behind_holdout(rel: str) -> bool:
+    """Whether a project-relative path stands behind the holdout wall: the
+    spec gate's own rule asked (:func:`gates.gate_spec._walled` — strictly
+    under ``.factory/holdout/``, so the wall's own folder is not behind it; a
+    fault may name the folder alone, the one answer the walls print at the
+    boundary). Ask, not copy: the predicate stands once, in the gate (the
+    round-2 finding's part 4; the state layer's one question,
+    :func:`state.steps.under_holdout`, reads the boundary folder as inside, a
+    rejected row's case, and the gate's rule is that one narrowed to the
+    strictly-under case)."""
+    from ..gates.gate_spec import _walled
+
+    return _walled(str(rel).replace("\\", "/"))
+
+
+def resolves_behind_holdout(root, rel) -> bool:
+    """Whether the FILE a project-relative path names stands behind the
+    wall, by the path as it is written — the name alone, no file system
+    asked, :func:`behind_holdout` — or by where it resolves: a rel judged
+    behind by its name folds however a link swings it (a holdout file that
+    is a link out of the holdout folds with its name), and a rel whose real
+    path lies under ``<root>/.factory/holdout`` folds with the file it
+    names (the round-2 finding's part 2, the link world; the pass's (G1):
+    the two answers are ORed)."""
+    base = os.path.realpath(root)
+    stem = os.path.join(base, *holdout_stem().split("/"))
+    rel_posix = str(rel).replace("\\", "/")
+    if behind_holdout(rel_posix):
+        return True
+    path = os.path.realpath(os.path.join(base, rel_posix))
+    return path.startswith(stem + os.sep)
+
+
+def names_holdout_place(text: str) -> bool:
+    """Whether a text names a place at or under the holdout wall: the stem
+    stands in it as whole path parts, behind the stem a ``/``, a quote, a
+    blank, a bracket or the text's end, the place relative or behind the
+    project's (the pass's sentence C). An error that names
+    ``.factory/holdout-notes/x.md`` — a folder outside the wall whose name
+    only begins like the holdout's — names no holdout place."""
+    stem = holdout_stem()
+    rest = str(text)
+    index = rest.find(stem)
+    while index >= 0:
+        after = index + len(stem)
+        if after >= len(rest) or rest[after] in ("/", "'", '"', " ", "(",
+                                                 ")", "[", "]", "\t"):
+            return True
+        index = rest.find(stem, index + 1)
+    return False
+
+
+def names_place_under_holdout(text: str) -> bool:
+    """Whether a text names a place strictly UNDER the holdout wall: the
+    stem stands in it as whole path parts and a ``/`` follows it, the
+    place relative or behind the project's. The boundary folder's own
+    fault — ``.factory/holdout cannot be listed`` — names the wall's
+    edge alone, the one answer the walls print at the boundary, and names
+    no place under it (the pass's (G3)(b), whose letter is `under`, while
+    (G3)(a)'s home hears `at or under`). A backslash names no folder of
+    the wall: the product runs on macOS and Linux, where a backslash is
+    the file name's own letter (the pass's second check, r2-C2-1)."""
+    stem = holdout_stem()
+    rest = str(text)
+    return rest.find(stem + "/") >= 0
+
+
+def reads_holdout(inv) -> bool:
+    """Whether the call's caller may read behind the holdout wall: the spec
+    gate's own judgement (:func:`gates.planlib.reads_holdout`, rule R1 of
+    RESOLUTIONS-gates.md 4) asked once here, so every printer folds by one
+    rule and no printer keeps a copy. The import is asked inside: gates read
+    state, and a module-level tie would close the two layers on each other.
+    A call with no caller context (``inv`` is None, the in-process stand-in
+    of a test) reads as the terminal's own call does."""
+    if inv is None:
+        return True
+    from ..gates.planlib import reads_holdout as _reads
+
+    return _reads(inv)
+
+
+def fold_behind_holdout(root, items, inv) -> tuple[list, list]:
+    """The wall's fold: ``items`` is a list of ``(path, one)`` pairs, the
+    answer is two lists — the ``one``s whose file is not behind the holdout
+    wall, in order, and the ones that are, each judged by
+    :func:`resolves_behind_holdout` with this call's root. A caller the wall
+    admits reads everything shown and nothing folded — byte for byte the
+    answer the base prints. What the shown ones print is the caller's own: a
+    name, a word of a problem's text and an absolute place of what lies
+    behind the wall stand only in the shown ones."""
+    if reads_holdout(inv):
+        return [one for _path, one in items], []
+    shown: list = []
+    walled: list = []
+    for path, one in items:
+        if resolves_behind_holdout(root, path):
+            walled.append(one)
+        else:
+            shown.append(one)
+    return shown, walled
+
+
+def holdout_wall_word(count: int) -> str:
+    """The wall's word for a folded count of checked files: the count and
+    the wall's word, and no name, no word of a problem's text, no absolute
+    place (ORCH-1291; the same sentence ORCH-962 folds into the status's
+    ``validate_failed`` line). Where a folder that cannot be listed is
+    among what the count holds (ORCH-1650), the word calls it no file:
+    ``file(s) or folder(s)`` is true in both worlds."""
+    return (f"{count} file(s) or folder(s) inside the holdout wall fail "
+            "their checks; the product-owner runs: vsdd validate")

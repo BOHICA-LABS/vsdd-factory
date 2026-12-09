@@ -13,6 +13,22 @@ def _configure(parser) -> None:
     parser.add_argument("paths", nargs="*", help="state files to check, relative to the root")
 
 
+def _judged_path(root, problem) -> str:
+    """The path the fold judges a problem by (the pass's (G3)(b)): its own
+    file's, or the holdout's own when the problem's MESSAGE names a place
+    strictly under the wall while its path lies outside it — the lock's
+    ``lock_unreadable`` at ``.factory``. The boundary folder's own
+    ``unreadable`` problem names the wall's edge alone, the answer the
+    walls print at the boundary, and is not folded for it. The judged
+    path is the fold's alone and never printed."""
+    from .artifacts import (holdout_stem, names_place_under_holdout,
+                            resolves_behind_holdout)
+
+    if names_place_under_holdout(str(problem.message)) and not resolves_behind_holdout(root, problem.rel):
+        return holdout_stem() + "/message"
+    return problem.rel
+
+
 def _run(inv, args) -> Reply:
     from . import artifacts
 
@@ -109,6 +125,33 @@ def _run(inv, args) -> Reply:
             seen.add(key)
             merged.append(problem)
     problems = merged
+    # ORCH-1291, the ruling (Y1): what stands behind the holdout wall is
+    # folded for a caller the wall does not admit — a count and the wall's
+    # word, no name, no word of a problem's text, no absolute place. One
+    # home, asked with this call's caller and this call's root (each
+    # problem's file judged where it resolves, the link world with it); a
+    # caller the wall admits reads the answer the base printed, byte for
+    # byte. The folded problem keeps the gate's own precedence: the answer
+    # still fails, and says who may see the findings it folded.
+    # (G3)(b) of the pass: a problem whose MESSAGE names a place under the
+    # wall while its own path lies outside it folds with the others — the
+    # one measured carrier on the unit's own files is the lock's
+    # ``lock_unreadable`` at ``.factory`` (state/artifact_lock._unreadable,
+    # the state walk's fault whose text carries a holdout file's absolute
+    # place under 3.11 to 3.13); the judged path is the wall's own and
+    # never printed.
+    problems, walled = artifacts.fold_behind_holdout(
+        root, [(_judged_path(root, problem), problem) for problem in problems],
+        inv)
+    if walled:
+        problems.append(
+            artifacts.Problem(
+                artifacts.holdout_stem(),
+                "holdout_walled",
+                artifacts.holdout_wall_word(len({p.rel for p in walled})),
+                "error",
+            )
+        )
     errors = [p for p in problems if p.severity == "error"]
     warnings = [p for p in problems if p.severity == "warning"]
     return Reply(

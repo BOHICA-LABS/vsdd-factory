@@ -74,7 +74,7 @@
  {
   "id": "co-final-product-202-r2-allocator-stem-test-out",
   "file": "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py",
-  "old": "    stems = _kind_stems(kind)\n    return [\n        folder\n        for folder in folders\n        if any(\n            folder == stem\n            or folder.startswith(stem + \"/\")\n            or stem.startswith(folder + \"/\")\n            for stem in stems\n        )\n    ]",
+  "old": "    reaches = _kind_reaches(kind)\n    stems = [stem for stem, _segments in reaches]\n    out: list[str] = []\n    for folder in folders:\n        if any(folder == stem or stem.startswith(folder + \"/\")\n               for stem in stems):\n            out.append(folder)  # a stem, or an ancestor of one\n            continue\n        for stem, segments in reaches:\n            if not folder.startswith(stem + \"/\"):\n                continue\n            below = folder[len(stem) + 1:].split(\"/\")\n            depth = len(below)\n            if any(one == \"**\" for one in segments[:depth + 1]):\n                out.append(folder)\n                break\n            if depth < len(segments) and all(\n                fnmatch.fnmatchcase(below[index], segments[index])\n                for index in range(depth)\n            ):\n                out.append(folder)\n                break",
   "new": "    return list(folders)",
   "tests": [
    "tests/unit/test_co_final_product_202_round.py::test_allocator_answers_a_refused_folder_outside_the_kind",
@@ -85,8 +85,8 @@
  {
   "id": "co-final-product-202-r2-kind-stem-cut-back-to-the-first-wildcard",
   "file": "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py",
-  "old": "    for alternative in _alternatives(kind.raw_glob, f\"[{kind.name}]\"):\n        head = _WORD_PLACEHOLDER_RE.sub(\"*\", alternative).split(\"*\", 1)[0]\n        folder = head.rsplit(\"/\", 1)[0] if \"/\" in head else \"\"\n        if folder and folder not in stems:\n            stems.append(folder)",
-  "new": "    for alternative in _alternatives(kind.raw_glob, f\"[{kind.name}]\"):\n        stem = _WORD_PLACEHOLDER_RE.sub(\"*\", alternative).split(\"*\", 1)[0]\n        stem = stem.rstrip(\"/\")\n        if stem and stem not in stems:\n            stems.append(stem)",
+  "old": "    for alternative in _alternatives(kind.raw_glob, f\"[{kind.name}]\"):\n        starred = _WORD_PLACEHOLDER_RE.sub(\"*\", alternative)\n        head = starred.split(\"*\", 1)[0]\n        folder = head.rsplit(\"/\", 1)[0] if \"/\" in head else \"\"\n        if not folder:\n            continue",
+  "new": "    for alternative in _alternatives(kind.raw_glob, f\"[{kind.name}]\"):\n        starred = _WORD_PLACEHOLDER_RE.sub(\"*\", alternative)\n        folder = starred.split(\"*\", 1)[0].rstrip(\"/\")\n        if not folder:\n            continue",
   "tests": [
    "tests/unit/test_co_final_product_202_round.py::test_allocator_names_a_refused_story_folder_instead_of_minting"
   ],
@@ -95,8 +95,8 @@
  {
   "id": "co-final-product-202-r2-ancestor-clause-out",
   "file": "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py",
-  "old": "        if any(\n            folder == stem\n            or folder.startswith(stem + \"/\")\n            or stem.startswith(folder + \"/\")\n            for stem in stems\n        )",
-  "new": "        if any(\n            folder == stem\n            or folder.startswith(stem + \"/\")\n            for stem in stems\n        )",
+  "old": "        if any(folder == stem or stem.startswith(folder + \"/\")\n               for stem in stems):\n            out.append(folder)  # a stem, or an ancestor of one\n            continue",
+  "new": "        if any(folder == stem for stem in stems):\n            out.append(folder)  # a stem, and no ancestor of one\n            continue",
   "tests": [
    "tests/unit/test_co_final_product_202_round.py::test_allocator_names_a_refused_ancestor_of_the_kind"
   ],
@@ -154,5 +154,25 @@
    "tests/unit/test_co_final_product_202_round.py::test_tree_rels_sorts_a_listing_before_it_walks_on"
   ],
   "why": "The pass's finding C1-3, part 3, the listing's sort out: the order in which the walk records two folders whose listings refuse is the sorted listing's (the stack pops the last sibling pushed first), not the order the file system hands the entries in -- with the sort out and a listing stood in in reverse name order the walk pops `analysis` first and the recorded order turns. RED with the sort out."
+ },
+ {
+  "id": "co-final-product-202-r2-c2-1-reach-test-replaced",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py",
+  "old": "        for stem, segments in reaches:\n            if not folder.startswith(stem + \"/\"):\n                continue\n            below = folder[len(stem) + 1:].split(\"/\")\n            depth = len(below)\n            if any(one == \"**\" for one in segments[:depth + 1]):\n                out.append(folder)\n                break\n            if depth < len(segments) and all(\n                fnmatch.fnmatchcase(below[index], segments[index])\n                for index in range(depth)\n            ):\n                out.append(folder)\n                break",
+  "new": "        for stem, segments in reaches:\n            if folder.startswith(stem + \"/\"):\n                out.append(folder)\n                break",
+  "tests": [
+   "tests/unit/test_co_final_product_202_round.py::test_allocator_answers_a_refused_folder_the_glob_cannot_reach"
+  ],
+  "why": "The round's finding C2-1 (co-final-product-275), the reach test replaced by folder.startswith(stem + '/'): every refused folder INSIDE a stem refuses again, beside folders the kind's glob cannot reach below -- the subsystem's glob puts no file under a subfolder of .factory/specs/architecture, 'flags' does not match E-*, a folder below the contract's <group> folder holds no contract -- and the allocator refuses answers the readable tree gives (SS-02, HS-002, E-2, S-1.02, BC-1.01.002, CAP-002 beside the five refusals at once, at 0o000 and at 0o444). RED with the reach test replaced."
+ },
+ {
+  "id": "co-final-product-275-c1-3-double-star-clause-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py",
+  "old": "            if any(one == \"**\" for one in segments[:depth + 1]):\n                out.append(folder)\n                break",
+  "new": "            if False and any(one == \"**\" for one in segments[:depth + 1]):\n                out.append(folder)\n                break",
+  "tests": [
+   "tests/unit/test_co_final_product_202_round.py::test_the_double_star_clause_counts_where_the_glob_reaches"
+  ],
+  "why": "The round's finding C1-3 (co-final-product-275), the `**` clause of _refused_places out: no folder below a stem counts by the glob's reach any more -- beside a refused design-system subfolder the allocator mints an id the unreadable file there may already hold. Reached by no allocator call (the one `**` glob, design-system's, has no mint), so the test asks _refused_places directly with registry().kinds['design-system']: the refused '.factory/specs/ux/design-system/a/b' counts, the refused '.factory/specs/ux/other' does not. RED with the clause out."
  }
 ]

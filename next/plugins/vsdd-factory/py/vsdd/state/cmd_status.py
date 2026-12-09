@@ -33,6 +33,7 @@ def run(inv, args) -> Reply:
         raise Refuse("--fix takes no --wave: the repairs are not a wave's")
     root = _root_of(inv)
     obj = status_report.status(root, events_dir=_events_dir(inv, root))
+    obj = _restore_route_fault(obj, inv)
     error = ""
     ok = True
     if obj["condition"] == "none":
@@ -74,6 +75,37 @@ def run(inv, args) -> Reply:
         data=obj,
         text=_text(obj, session, repairs, wave_view, report_lines),
     )
+
+
+def _restore_route_fault(obj: dict, inv) -> dict:
+    """The pass's sentence A: the object is built with the wall's word
+    where the route's error names a holdout place; the command that holds
+    the caller puts the full text back for a caller the wall admits. The
+    full text reaches the command by :func:`status_report.take_route_fault`,
+    the one-slot channel no other reader of the object is handed — the
+    object this command reads carries no key — and a caller the wall does
+    not admit keeps the wall's word."""
+    full = status_report.take_route_fault()
+    if full is None:
+        return obj
+    from .artifacts import reads_holdout
+
+    if not reads_holdout(inv):
+        return obj
+    next_args = ((obj.get("next") or {}).get("args") or {})
+    if next_args.get("reason") == full["shown_reason"]:
+        next_args["reason"] = full["reason"]
+    for problem in obj.get("problems", []):
+        if problem.get("code") != "section_failed":
+            continue
+        if problem.get("text") == full["shown_text"] and (
+            full["shown_detail"] is None
+            or problem.get("detail") == full["shown_detail"]
+        ):
+            problem.clear()
+            problem.update(full["problem"])
+            break
+    return obj
 
 
 def _root_of(inv) -> Path:
@@ -138,7 +170,13 @@ def _repairs(root, obj: dict) -> list[dict]:
 def _section_checks(root, obj: dict, inv) -> list[dict]:
     """One loop over the section rows, each in a try (plan 3.3): a row's
     ``checks`` joins the problems; a row that raises answers
-    ``check_failed`` naming the section, never silence."""
+    ``check_failed`` naming the section, never silence. Where the error's
+    text names a place at or under the holdout, a caller the wall does not
+    admit reads the wall's word through (G3)(a)'s one home (the pass's
+    (G11)); every other error, and every admitted caller's error, reads
+    the base's line."""
+    from .status_checks import _WALL_REMEDY, _walled_error_line
+
     problems: list[dict] = []
     for section in status_report.SECTIONS:
         module = status_report.verbs_of(section)
@@ -148,13 +186,23 @@ def _section_checks(root, obj: dict, inv) -> list[dict]:
         try:
             problems.extend(checks(root, obj, inv))
         except Exception as exc:
-            problems.append(
-                {
-                    "code": "check_failed",
-                    "text": f"the {section.id} section's checks could not run: {exc}",
-                    "fix": "fix what it names, then run vsdd status again",
-                }
-            )
+            line = _walled_error_line(exc, inv)
+            if line is None:
+                problems.append(
+                    {
+                        "code": "check_failed",
+                        "text": f"the {section.id} section's checks could not run: {exc}",
+                        "fix": "fix what it names, then run vsdd status again",
+                    }
+                )
+            else:
+                problems.append(
+                    {
+                        "code": "check_failed",
+                        "text": f"the {section.id} section's checks could not run: {line}",
+                        "fix": _WALL_REMEDY,
+                    }
+                )
     return problems
 
 

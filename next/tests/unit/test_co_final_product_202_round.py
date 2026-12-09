@@ -903,3 +903,96 @@ def test_tree_rels_sorts_a_listing_before_it_walks_on(tmp_path, monkeypatch):
         got = artifacts.tree_rels(tmp_path, folders)
     assert got == [], got
     assert folders == [HOLDOUT, ".factory/analysis"], folders
+
+
+@pytest.mark.parametrize("mode", [0o000, 0o444])
+def test_allocator_answers_a_refused_folder_the_glob_cannot_reach(
+        tmp_path, mode):
+    """The round co-final-product-202-r2's finding C2-1, the round
+    co-final-product-275's fix: a refused folder inside a stem of the kind's
+    glob that the kind's glob cannot reach below — a subfolder of
+    ``.factory/specs/architecture`` where the subsystem's glob puts no file
+    below a subfolder, ``holdout/evaluations`` for the holdout scenario,
+    ``stories/flags`` ('flags' does not match ``E-*``), a folder below the
+    contract's ``<group>`` folder, a folder below the domain — is no place a
+    file of the kind could stand, and the allocator answers as the readable
+    tree does. The narrowing the earlier pass confirmed, that the wider
+    stem test undid. All five worlds are laid in one tree and every ask is
+    read beside the other four refusals: no kind's answer leans on another
+    kind's folder being readable. RED with the reach test replaced by
+    ``folder.startswith(stem + '/')``, at both modes, wherever the process
+    is not root."""
+    _skip_if_root()
+    from vsdd.state import artifacts
+
+    architecture = tmp_path / ".factory" / "specs" / "architecture"
+    (architecture / "decisions").mkdir(parents=True)
+    (architecture / "SS-01.md").write_text(
+        "---\nid: SS-01\ntitle: the shape\nstatus: draft\n---\n# SS-01\n",
+        encoding="utf-8")
+    (architecture / "decisions" / "x.md").write_text("# x\n", encoding="utf-8")
+    hold = tmp_path / ".factory" / "holdout"
+    (hold / "evaluations" / "c1").mkdir(parents=True)
+    (hold / "HS-001.md").write_text("---\nid: HS-001\n---\n# x\n",
+                                    encoding="utf-8")
+    (hold / "evaluations" / "c1" / "u.json").write_text("{}\n",
+                                                        encoding="utf-8")
+    stories = tmp_path / ".factory" / "stories"
+    (stories / "E-1").mkdir(parents=True)
+    (stories / "E-1" / "epic.md").write_text("---\nid: E-1\n---\n# e\n",
+                                             encoding="utf-8")
+    (stories / "E-1" / "S-1.01.md").write_text("---\nid: S-1.01\n---\n# s\n",
+                                               encoding="utf-8")
+    (stories / "flags").mkdir()
+    (stories / "flags" / "n.md").write_text("# n\n", encoding="utf-8")
+    contracts = tmp_path / ".factory" / "specs" / "product" / "contracts" / "1.01"
+    (contracts / "sub").mkdir(parents=True)
+    (contracts / "BC-1.01.001.md").write_text(
+        "---\nid: \"BC-1.01.001\"\ntitle: Contract\nstatus: draft\n"
+        "subsystem: SS-01\norigin: new\n---\n\n## Behavior\n\nIt ingests.\n",
+        encoding="utf-8")
+    (contracts / "sub" / "z.md").write_text("# z\n", encoding="utf-8")
+    domain = tmp_path / ".factory" / "specs" / "product" / "domain"
+    (domain / "old").mkdir(parents=True)
+    (domain / "SS-01.md").write_text(
+        "---\ndomain: S-01\n---\n\n# the domain\n\n## CAP-001: it ingests\n",
+        encoding="utf-8")
+    (domain / "old" / "y.md").write_text("# y\n", encoding="utf-8")
+
+    refused = (architecture / "decisions", hold / "evaluations",
+               stories / "flags", contracts / "sub", domain / "old")
+    for folder in refused:
+        os.chmod(folder, mode)
+    try:
+        assert artifacts.next_id(tmp_path, "subsystem") == "SS-02"
+        assert artifacts.next_id(tmp_path, "holdout-scenario") == "HS-002"
+        assert artifacts.next_id(tmp_path, "epic") == "E-2"
+        assert artifacts.next_id(tmp_path, "story", "1") == "S-1.02"
+        assert artifacts.next_id(tmp_path, "contract", "1.01") == "BC-1.01.002"
+        item = artifacts.registry().items.get("capability")
+        if item is None:
+            pytest.skip("no capability item in this registry")
+        assert artifacts._item_ids(tmp_path, item) == ["CAP-001"]
+        assert artifacts.next_id(tmp_path, "capability") == "CAP-002"
+    finally:
+        for folder in refused:
+            os.chmod(folder, 0o755)
+
+
+def test_the_double_star_clause_counts_where_the_glob_reaches():
+    """The round co-final-product-275's finding C1-3: the ``**`` clause of
+    ``_refused_places`` is reached by no allocator call — the one ``**``
+    glob, the design-system's, has no mint, so ``next_id`` and ``_item_ids``
+    never ask it — and the clause is asked directly: a refused folder below
+    the design-system stem, where the glob's ``**`` can name a path, counts,
+    and a refused folder beside the stem does not. RED with the clause out
+    (then no folder below the stem counts, whatever its depth)."""
+    from vsdd.state import artifacts
+
+    kind = artifacts.registry().kinds.get("design-system")
+    if kind is None:
+        pytest.skip("no design-system kind in this registry")
+    counted = artifacts._refused_places(
+        [".factory/specs/ux/design-system/a/b", ".factory/specs/ux/other"],
+        kind)
+    assert counted == [".factory/specs/ux/design-system/a/b"], counted

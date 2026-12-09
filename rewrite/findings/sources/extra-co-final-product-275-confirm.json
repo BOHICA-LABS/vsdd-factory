@@ -1,0 +1,42 @@
+[
+ {
+  "id": "co-final-product-275-C1-1",
+  "origin": "co-final-product-275, confirmation",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/spikes.py (_walled_place, _entries, spikes_list)",
+  "problem": "CAUSED BY THE FIX OF ORCH-1383. A walled spikes place (.factory/holdout/evaluations/_spikes) that stands and cannot be listed now answers as an EMPTY ledger to every caller that passes no `unreadable` list. The same holds for a place whose ask refuses. On the base, _scan_place raised StoreCorrupt('<place>: cannot be listed: ...'), by finding WR-spike-walled-4: 'nothing is silently an empty ledger'. The callers that now read an empty walled ledger in silence: spikes_list, named_entry, spike_entry, the surveys (state/surveys/units.py, row_release.py, row_scan.py) and status_fix. Through spike_entry they include the hooks' runner_entry (hooks/admissions.py): the spike-bounds rule's ledger_unreadable block, and the read walls' join of the entry's read_deny (rules/read_walls.py::_deny_list), which now reads an empty list for such a runner. MEASURED: the landed test tests/unit/test_spike_walled_ledger.py::test_corrupt is RED on the mark: 'Failed: DID NOT RAISE <class StoreCorrupt>' at line 244, `spikes_lib.spikes_list(root)` with the walled place at 0o000; 1 failed, 6 passed. It is GREEN on the base ee83e795: 7 passed. Both runs went through the queue. The round's pytest line does not hold that file, so the fixer did not see it. The full check of the landing commit will be red.",
+  "proposed_resolution": "In state/spikes.py::_walled_place, record and answer empty ONLY when the caller passes `unreadable` (the status's _check_spikes). With `unreadable is None`, answer as the base did. A place that stands and cannot be listed raises StoreCorrupt('corrupt', f'{directory}: cannot be listed: {exc}'), the base's own text. Under 3.11 to 3.13, where the ask of a place whose parent cannot be entered raises an OSError, read it as the 3.14 answer the base gave there (an absent place). Tests: tests/unit/test_spike_walled_ledger.py::test_corrupt green and unchanged, with the three ORCH-1383 tests still green. Break row: the unlistable branch answers [] whatever the caller passes; test_corrupt turns red.",
+  "packages": ["S3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-275-C1-2",
+  "origin": "co-final-product-275, confirmation",
+  "severity": "major",
+  "where": "next/tests/unit/co_final_product_16_breaks.json; next/tests/unit/test_status_checks.py",
+  "problem": "Two files the round changed are outside co-final-product-275's lines in rewrite/plans/widen/wave-3/paths.txt (lines 8335 to 8343 of the main checkout; git diff --name-only ee83e795). (1) next/tests/unit/co_final_product_16_breaks.json is round co-final-product-16's table. The `old` and `new` of four rows (cfp16-validate-line-prints-the-record-repr-again, -counts-problems-as-files-again, -bound-shows-every-problem-again, -counts-every-changed-file-again) were re-anchored onto the new text of status_checks.py::_check_validate. The fixer's account does not report it. The notes make such a row a stop for the wording: keep the anchored text standing, or name the row and its table. The re-anchored rows hold (the breaks tool: 7 of 7). (2) next/tests/unit/test_status_checks.py has three ORCH-1383 tests added. The rider names that file, but the rule sends a test to the round's own file when the named file is not on the lines; the round's rows co-final-product-275-orch-1383-* point at it. (3) Byte-level drift in the landed tables: co_final_product_202_breaks.json and co_final_product_16_breaks.json lost their final newline, and six `why` fields of the 202 table moved from \\u2014 escapes to literal characters (JSON-equal: only the moved rows' old and new differ).",
+  "proposed_resolution": "Keep the co_final_product_16 anchors standing in state/status_checks.py::_check_validate. Name the shown list `problems` and keep the base's `detail = \"; \".join(f\"{item.rel}: {item.code}: {item.message}\" for item in problems[:5])` and its count line byte for byte. Then restore co_final_product_16_breaks.json to the base byte for byte, or, where that cannot be done, restore it and name the four rows to the orchestrating session for that table's holder. Move the three spikes tests into next/tests/unit/test_co_final_product_275_round.py. Re-point the `tests` of the two orch-1383 rows of co_final_product_275_breaks.json to them, and restore test_status_checks.py to the base byte for byte. Restore the final newline of both landed tables. Check: git diff --name-only ee83e795 lists only files on the round's lines, and the breaks tool holds every row of the 275, 202 and 16 tables.",
+  "packages": ["S3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-275-C1-3",
+  "origin": "co-final-product-275, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py (_refused_places)",
+  "problem": "The reach test's `**` clause is reached by no caller and no test. `if any(one == \"**\" for one in segments[:depth + 1])` serves only a kind or item whose glob holds `**`, and the one such glob, design-system's '.factory/specs/ux/design-system/**', has no mint, so next_id and _item_ids never ask it. Measured: with the clause broken to `if False:` in an export of the mark, tests/unit/test_co_final_product_202_round.py and tests/unit/test_co_final_product_78_round.py stay green (54 passed). The checklist asks that a branch no test reaches be tested or removed.",
+  "proposed_resolution": "Add a direct test of artifacts._refused_places with registry().kinds['design-system']: a refused '.factory/specs/ux/design-system/a/b' counts, a refused '.factory/specs/ux/other' does not. Add a break row in next/tests/unit/co_final_product_202_breaks.json: the `**` clause out, the new test red. Or remove the clause and say so in the outcome.",
+  "packages": ["G5"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-275-C1-4",
+  "origin": "co-final-product-275, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/status_checks.py (_check_spikes); rewrite/spec/commands/status.md; rewrite/spec/commands/validate.md",
+  "problem": "(1) The new spikes_unreadable problem's fix reads 'restore the folder from git, then run vsdd status again' for an admitted caller, and 'restore the place from git, ...' for a walled one. The fault it answers is a folder that cannot be listed or entered, which is a mode taken away. git keeps no folder modes, so restoring from git does not cure it. (2) The spec pages do not say what the fix now prints. commands/status.md says a check 'that cannot measure answers check_failed naming itself', but the spikes check that cannot read the walled place answers the new code spikes_unreadable. Neither commands/validate.md (Output) nor commands/status.md nor topics/walled-findings.md says that a caller the wall does not admit reads what stands behind the holdout folded: validate's one holdout_walled error at .factory/holdout, and the status's '<n> file(s) inside the holdout wall fail their checks; the product-owner runs: vsdd validate'.",
+  "proposed_resolution": "In _check_spikes, word the fix as the cure: give the folder read and search permission again, then run vsdd status again; a walled caller is told that the product-owner does it. Add one sentence to rewrite/spec/commands/validate.md (Output) and to commands/status.md, or to topics/walled-findings.md: the fold, its code and its sentence, and that spikes_unreadable stands where the walled spikes' place cannot be read. Run spec_lint after.",
+  "packages": ["S3"],
+  "on_slice_path": false
+ }
+]

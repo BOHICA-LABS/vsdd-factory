@@ -1,0 +1,14 @@
+[
+ {
+  "id": "ORCH-1291",
+  "outcome": "not-fixed",
+  "what_was_done": "Part 1 holds for the index column only, and the class stays open on the same mechanism (a second case: class not closed). (1) A WORKTREE rename record shifts the -z parse by one record. state/status_checks.py::_porcelain_records pairs the original path only where flag[0] is R or C; git also writes 'XY PATH\\0ORIG\\0' where the Y column is R (a moved file added with `git add -N`). Measured through the real bin/vsdd on the mark 79f94720 (and the same on the base ee83e795): a story_ready project, holdout/HS-001.md and a-old.md committed in .factory, then `mv a-old.md a-new.md`, `git add -N a-new.md` and a line appended to holdout/HS-001.md. `git status --porcelain` prints [' R a-old.md -> a-new.md', ' M holdout/HS-001.md']; the -z listing prints [' R a-new.md', 'a-old.md', ' M holdout/HS-001.md']. 'a-old.md' is read as a record of its own (flag 'a-', name 'ld.md'), the holdout entry is paired with it and shown, and the implementer's `vsdd status --json` reads 'the state directory holds uncommitted changes: R a-old.md -> a-new.md, M holdout/HS-001.md'. (2) A copy record (C) is reached by no test: with ('R',) alone in the pairing, test_co_final_product_275_round.py stays green (33 passed). Every other red-first world of (G2) is closed: through bin/vsdd under Python 3.12.3 and 3.11.17, the worlds tracked+blank, +nonascii, +linefeed, +control, +quote, +arrow, rename-into and rename-out leave no name, word or place in any walled answer, and the owner's line equals the base's.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/status_checks.py"
+ },
+ {
+  "id": "ORCH-1649",
+  "outcome": "not-fixed",
+  "what_was_done": "The leak is closed in every world played: holdout-dir-444, eval-dir-444, -000 and -111 under Python 3.12.3 (the launcher's own) and 3.11.17 pinned, with walled_mark_leak_cells 0 and the route's lines, the commands check, validate's lock_unreadable and the brief hook all carrying the wall's word. Three parts of the cure are reached by no test. (1) The walled branch of state/cmd_status.py::_section_checks (the (G11) line the ruling named) has no test: with `line = None` in its handler, test_co_final_product_275_round.py, test_status_checks.py and test_co_final_product_43_round.py stay green (67 passed). (2) The admitted caller's problem restore in cmd_status.py::_restore_route_fault has no test: with `problem.clear(); problem.update(full[\"problem\"])` taken out, the round's file stays green (33 passed). An admitted caller's Problems line would then read the wall's word where the base prints 'the route raised: [Errno 13] ...', and no test turns. (3) The machine arm of status_report.py::_next_part's fold (`dict(base_problem, detail=line) if machine`) has no test (with the detail kept as the base's: 33 passed).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/cmd_status.py"
+ }
+]

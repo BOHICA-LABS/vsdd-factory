@@ -1,0 +1,8 @@
+[
+ {
+  "id": "co-final-product-275-X1",
+  "outcome": "fixed",
+  "what_was_done": "The report's tests-only repair (a fork of the orchestrating session, 2026-12-08). Four breaks of the fold's forbidden direction left every test of the round's line green (U/.check/co-final-product-275-report/out/own-mutants-of-the-fold.txt): a call with no caller key admitted without a terminal; a JSON record behind the wall shown; the wall's reach cut back to names that begin HS-; one uncommitted path behind the wall named where two fold. ONE TEST through the real bin/vsdd, tests/unit/test_co_final_product_275_round.py::test_the_fold_holds_for_a_record_one_path_and_a_call_with_no_key (a tracked holdout with one new evaluation record, as the implementer and as a call with no key and no terminal: validate answers the one holdout_walled error with the count of two, the status's validate_failed line the wall's word for one file and its uncommitted line the wall's word for one path; no name, no word of the record's problem, no absolute place), and FOUR ROWS in the round's table (co-final-product-275-x1-...), each red by that test's own assertion. No product line, no page and no landed test moved.",
+  "where": "next/tests/unit/test_co_final_product_275_round.py (one test appended, 54 lines); next/tests/unit/co_final_product_275_breaks.json (four rows appended)"
+ }
+]

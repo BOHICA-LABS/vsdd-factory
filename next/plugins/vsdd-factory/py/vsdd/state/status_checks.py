@@ -41,20 +41,35 @@ _CHECK_IDS = (
 
 def checks(root, obj: dict, inv) -> list[dict]:
     """The command's checks, each named, each bounded, each loud when it
-    cannot measure. The problems join the object's (plan 3.2)."""
+    cannot measure. The problems join the object's (plan 3.2). A check
+    that cannot measure because an error's text names the holdout answers
+    the wall's word for a caller the wall does not admit — ``check_failed``
+    with the gate's refusal line, the one home of (G3)(a) for every check
+    (the pass's sentence B); every other error, and every error of a
+    caller the wall admits, reads the base's line."""
     problems: list[dict] = []
     for check_id in _CHECK_IDS:
         runner = globals()[f"_check_{check_id}"]
         try:
             found = runner(root, obj, inv)
         except Exception as exc:
-            found = [
-                {
-                    "code": "check_failed",
-                    "text": f"the {check_id} check could not run: {exc}",
-                    "fix": "fix what it names, then run vsdd status again",
-                }
-            ]
+            line = _walled_error_line(exc, inv)
+            if line is None:
+                found = [
+                    {
+                        "code": "check_failed",
+                        "text": f"the {check_id} check could not run: {exc}",
+                        "fix": "fix what it names, then run vsdd status again",
+                    }
+                ]
+            else:
+                found = [
+                    {
+                        "code": "check_failed",
+                        "text": f"the {check_id} check could not run: {line}",
+                        "fix": _WALL_REMEDY,
+                    }
+                ]
         problems.extend(found)
     return problems
 
@@ -114,12 +129,61 @@ def _decisions_parse(root, decisions_list) -> None:
         del qualified
 
 
-def _check_validate(root, obj, inv) -> list[dict]:  # noqa: ARG001
+#: The remedy a check's walled ``check_failed`` line carries: the folder's
+#: read and search permission given back, which alone cures the fault (git
+#: keeps no folder modes; C1-4 of the round-2 check).
+_WALL_REMEDY = ("the product-owner gives the folder read and search "
+                "permission again")
+
+
+def _walled_error_line(exc, inv) -> str | None:
+    """The wall's word for a measuring error that names the holdout: the
+    spec gate's own refusal line asked — the error's class and the folder
+    alone, no file's name, no subfolder's name, no absolute path
+    (:func:`gates.gate_spec._refusal_line`, the one home of that wording;
+    ORCH-1291's part the round-2 check reopened, the ``PermissionError`` of
+    ``commits.refused_paths`` under 3.11 to 3.13) — asked for a caller the
+    wall does not admit. ``None`` when the error names no holdout place, or
+    when the caller may read behind the wall — the base's own answer
+    stands, the checks' one ``check_failed`` handler."""
+    from .artifacts import reads_holdout
+
+    # one judgement for one call: ``reads_holdout`` reads ``inv is None``
+    # as the terminal's own call (the in-process stand-in of a test and a
+    # call with no caller at hand read as it does), so the one home answers
+    # two ways for one call no more (the pass's second check, r2-C2-1)
+    if reads_holdout(inv):
+        return None
+    return _holdout_place_line(exc)
+
+
+def _holdout_place_line(exc) -> str | None:
+    """The gate's refusal line when the error's text names a place at or
+    under the holdout — absolute or relative, the stem as whole path parts
+    (the pass's sentence C) — and ``None`` when it names none. The one
+    home's place test and wording, asked with no caller at hand by the
+    object's builders beside :func:`_walled_error_line` (the route's lines,
+    the pass's sentence A)."""
+    from .artifacts import names_holdout_place
+
+    if not names_holdout_place(str(exc)):
+        return None
+    from ..gates.gate_spec import _refusal_line
+
+    return _refusal_line(exc, {})
+
+
+def _check_validate(root, obj, inv) -> list[dict]:
     from ..config import load
-    from .artifacts import changed_paths, check_paths
+    from .artifacts import changed_paths, check_paths, fold_behind_holdout, holdout_wall_word
     from .commits import refused_paths
 
     config = load(root / ".factory" / "factory.toml")
+    # an OSError out of ``changed_paths``, ``check_paths`` or
+    # ``refused_paths`` — the check cannot measure — rises to the checks'
+    # one handler (:func:`checks`): the pass's sentence B, the walled
+    # caller's ``check_failed`` with the gate's refusal line the one home
+    # of (G3)(a), this check's own hearing no more.
     rels = changed_paths(root)
     if not rels:
         return []
@@ -140,11 +204,21 @@ def _check_validate(root, obj, inv) -> list[dict]:  # noqa: ARG001
     # continue the run — so the base line, the remedy that works, stands,
     # lock or no lock. A dangling reference alone never answers here.
     refused = bool(refused_paths(root, rels, cfg))
+    # ORCH-962, the ruling (Y1), one cure with ORCH-1291: a changed file
+    # behind the holdout wall is folded for a caller the wall does not
+    # admit — counted, the wall's word, no name and no word of its checks —
+    # and the others named as today. A caller the wall admits, and every
+    # caller where no changed file stands behind the wall, reads what the
+    # base printed, byte for byte. One home, asked with this call's caller
+    # and root; the shown list keeps the base's name.
+    _shown, walled = fold_behind_holdout(
+        root, [(item.rel, item) for item in problems], inv)
+    problems = _shown
     # One line per problem, as `vsdd validate` prints it (never the dataclass's
     # repr), and the count is of the distinct files (co-final-product-8-r2-O1):
     # two problems on one file are one file to fix.
     detail = "; ".join(f"{item.rel}: {item.code}: {item.message}" for item in problems[:5])
-    return [
+    answer = [
         _problem(
             "validate_failed",
             f"{len({item.rel for item in problems})} changed file(s) fail their "
@@ -152,6 +226,25 @@ def _check_validate(root, obj, inv) -> list[dict]:  # noqa: ARG001
             _VALIDATE_FIX_BASE if refused else _validate_fix(obj),
         )
     ]
+    if walled:
+        word = holdout_wall_word(len({item.rel for item in walled}))
+        body = answer[0]["text"]
+        answer[0]["text"] = f"{body}. {word}" if problems else word
+        # ORCH-1650, the pass's (G7): the folded line's fix says who can
+        # see the files — `vsdd validate names each one` is not so for a
+        # caller the wall does not admit. An admitted caller's fix, and
+        # the lock-row sentences, stay as they are. Where a walled item is
+        # no standing file — a dangling link, a link loop — validate's walk
+        # names it not (measured, the pass's second check on ORCH-1650's
+        # neighbour): the fix then promises the reading, not the naming.
+        if answer[0]["fix"] == _VALIDATE_FIX_BASE:
+            answer[0]["fix"] = (
+                "the product-owner runs vsdd validate, which names each "
+                "one; fix or waive the files, then flush"
+                if all((Path(root) / item.rel).is_file() for item in walled)
+                else "the product-owner runs vsdd validate and reads the "
+                "holdout; fix or waive the files, then flush")
+    return answer
 
 
 #: The fix with no run lock standing (ORCH-197 part 3: the base line, byte
@@ -218,7 +311,8 @@ def _validate_fix(obj) -> str:
     )
 
 
-def _check_uncommitted(root, obj, inv) -> list[dict]:  # noqa: ARG001
+def _check_uncommitted(root, obj, inv) -> list[dict]:
+    from .artifacts import reads_holdout, resolves_behind_holdout
     from .gitrun import git
 
     # a git fault raises and the check's one handler answers check_failed
@@ -227,7 +321,36 @@ def _check_uncommitted(root, obj, inv) -> list[dict]:  # noqa: ARG001
     lines = [line for line in status.splitlines() if line.strip()]
     if not lines:
         return []
-    detail = ", ".join(line.strip() for line in lines[:5])
+    # ORCH-1291, the uncommitted line asked by the same fold, part 1 of the
+    # round-2 check, the pass's ruling (G2): each ENTRY is judged by its
+    # own record of `git status --porcelain=v1 -z`, parsed as
+    # `artifacts.changed_paths` parses the stream — names never C-quoted,
+    # an R or C record followed by the original path it is paired with —
+    # and an entry folds when ANY path of its record stands behind the
+    # wall by (G1)'s name-or-resolution. A quoted name, a staged rename
+    # and a copy are judged by the true name. What is printed for an entry
+    # shown is today's text (the printed v1 line), so a caller the wall
+    # admits — and every caller in a state with no holdout entry — reads
+    # the base's line byte for byte: the records are asked for a walled
+    # caller only, paired with the printed lines by order (one entry is
+    # one record in both listings). The count is of entries.
+    fold = not reads_holdout(inv)
+    records = _porcelain_records(root) if fold else None
+    # Fail closed (the pass's (G2), the residual check's part 1): the
+    # printed listing and the -z stream answer one record a line, in one
+    # order; where their numbers ever disagree, no entry is judged by the
+    # wrong record — every entry folds, and the count is of entries.
+    aligned = records is not None and len(records) == len(lines)
+    shown: list[str] = []
+    walled: list[str] = []
+    for index, line in enumerate(lines):
+        entry = line.strip()
+        if fold and (not aligned or any(resolves_behind_holdout(root, path)
+                                        for path in records[index])):
+            walled.append(entry)
+        else:
+            shown.append(entry)
+    detail = ", ".join(shown[:5])
     # ORCH-184: a typed settlement commits its own record, so where the
     # only change is decision records the remedy is the repair alone — no
     # command is half way through.
@@ -238,13 +361,52 @@ def _check_uncommitted(root, obj, inv) -> list[dict]:  # noqa: ARG001
     )
     remedy = ("/vsdd-factory:status --fix" if only_decisions else
               "/vsdd-factory:status --fix, or finish the command that stopped midway")
+    text = f"the state directory holds uncommitted changes: {detail}"
+    if walled:
+        word = (f"{len(walled)} path(s) inside the holdout wall hold "
+                "uncommitted changes; the product-owner runs: vsdd status")
+        text = f"{text}. {word}" if shown else word
     return [
         _problem(
             "uncommitted_state",
-            f"the state directory holds uncommitted changes: {detail}",
+            text,
             f"run {remedy}",
         )
     ]
+
+
+def _porcelain_records(root) -> list[list[str]]:
+    """The project-relative paths each entry of the state worktree's
+    `git status --porcelain=v1 -z` names, the stream parsed as
+    :func:`artifacts.changed_paths` parses it: records NUL-separated, names
+    never C-quoted, an R or C record — in EITHER column of the XY flag, a
+    worktree rename's among them (git writes `XY new\\0old\\0` where the Y
+    column is R too, the pass's second check on ORCH-1291) — followed by
+    the original path it is paired with. One record answers one porcelain
+    line, in the same order (measured: the two listings of one state agree
+    entry for entry)."""
+    from .gitrun import git
+
+    raw = git(root / ".factory", "status", "--porcelain=v1", "-z",
+              check=True, timeout=CHECK_SECONDS)
+    records = raw.split("\0")
+    out: list[list[str]] = []
+    index = 0
+    while index < len(records):
+        record = records[index]
+        index += 1
+        if not record:
+            continue
+        flag, name = record[:2], record[3:].rstrip("/")
+        paths = [".factory/" + name]
+        if ((flag[0] in ("R", "C") or flag[1] in ("R", "C"))
+                and index < len(records)):
+            # the paired original path follows each R or C record, whichever
+            # column holds the letter
+            paths.append(".factory/" + records[index].rstrip("/"))
+            index += 1
+        out.append(paths)
+    return out
 
 
 def _porcelain_path(line: str) -> str:
@@ -318,13 +480,16 @@ def _check_jobs(root, obj, inv) -> list[dict]:  # noqa: ARG001
     ]
 
 
-def _check_spikes(root, obj, inv) -> list[dict]:  # noqa: ARG001
+def _check_spikes(root, obj, inv) -> list[dict]:
     from ..project import main_checkout
+    from .artifacts import behind_holdout, reads_holdout
     from .spikes import spikes_list, worktree_rel
 
     root_path = Path(root)
     found: list[dict] = []
-    for entry in spikes_list(root_path, open_only=True, named_only=True):
+    unreadable: list[str] = []
+    for entry in spikes_list(root_path, open_only=True, named_only=True,
+                             unreadable=unreadable):
         name = str(entry.get("name", "") or entry.get("id", ""))
         if not name:
             continue
@@ -340,6 +505,34 @@ def _check_spikes(root, obj, inv) -> list[dict]:  # noqa: ARG001
                 "vsdd spike close " + name,
             )
         )
+    # ORCH-1383: the walled place's ask refused — the raise 3.11 to 3.13
+    # answers where a folder cannot be entered — and the status manufactured
+    # two problem lines of its own, the interpreter's error with the place
+    # inside the holdout. The reader asks without raising and names the
+    # folder once; by the same fold as the two printers (ORCH-1291) a caller
+    # the wall does not admit reads the wall's word alone: no place, no
+    # interpreter's error, no absolute path.
+    for folder in unreadable:
+        if behind_holdout(folder) and not reads_holdout(inv):
+            found.append(
+                _problem(
+                    "spikes_unreadable",
+                    "1 place inside the holdout wall cannot be read; the "
+                    "product-owner runs: vsdd status",
+                    "the product-owner gives the folder read and search "
+                    "permission again, then runs vsdd status again",
+                )
+            )
+        else:
+            found.append(
+                _problem(
+                    "spikes_unreadable",
+                    f"{folder} cannot be entered; the walled spikes are "
+                    "not checked",
+                    "give the folder read and search permission again, "
+                    "then run vsdd status again",
+                )
+            )
     return found
 
 

@@ -1,0 +1,14 @@
+[
+ {
+  "id": "ORCH-1291",
+  "outcome": "not-fixed",
+  "what_was_done": "Parts 2 to 4 hold, measured through the real bin/vsdd on the mark b04b9192: the link world folds in validate and in both status lines for the implementer and the main session's caller, and the product-owner reads the base; at .factory/holdout 0o444 the walled callers read 'validate_failed | PermissionError: .factory/holdout: a file inside the holdout cannot be read' and the owner reads the base's check_failed byte for byte; behind_holdout asks gate_spec._walled and holdout_stem asks _HOLDOUT_REL. Part 1 holds for plain names only. _check_uncommitted judges '.factory/' + _porcelain_path(line) of 'git status --porcelain' without -z. (1a) A holdout file whose name git C-quotes, one with a space or a non-ASCII letter, is shown. With the holdout tracked and HS-79é.md and 'HS-80 copy.md' new, the implementer and spp.caller_key read 'the state directory holds uncommitted changes: ?? \"holdout/HS-79\\303\\251.md\", ?? \"holdout/HS-80 copy.md\"'. (1b) A staged rename into the holdout is shown: both walled callers read 'R  notes/draft.md -> holdout/HS-81.md'. The resolves_behind_holdout docstring says a rename's two ends are judged lexically; no code does that. (2') The link test asserts validate's answer only, so no test holds the status side of the link world.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/status_checks.py"
+ },
+ {
+  "id": "co-final-product-275-C1-1",
+  "outcome": "not-fixed",
+  "what_was_done": "The listing branch is cured. With the walled place at 0o000, spikes_list(root) raises StoreCorrupt('<place>: cannot be listed: ...'). tests/unit/test_spike_walled_ledger.py::test_corrupt is green on the mark, the row co-final-product-275-c1-1-unlistable-branch-answers-empty is HELD, and a break of the message is HELD. One part of the fix is reached by no test: under 3.11 to 3.13, a plain reader (no unreadable list) whose ask of the place refuses should read the 3.14 answer of an absent place. To measure it, 'if unreadable is None: raise StoreCorrupt(\"corrupt\", \"staged\")' was put first in the 'standing is None' branch of spikes._walled_place. test_co_final_product_275_round.py and test_spike_walled_ledger.py stayed green (26 passed).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/spikes.py"
+ }
+]
