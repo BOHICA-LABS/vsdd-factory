@@ -9863,3 +9863,19 @@ co-final-product-406  hunk next/tests/unit/proof_drivers_breaks.json
 co-final-product-375  hunk next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py
 co-final-product-375  hunk rewrite/spec/rules/merge-guard.md
 co-final-product-375  hunk rewrite/spec/topics/merge-guard-limit.md
+
+# The round co-final-product-408 (2026-12-09; a last round of the close-out, cut from the stack's top): what the record left to the close-out in product files and their tests: two method texts on the path of a real ingest and of a project with flags on, the copy reader of the launch record, the lint of the test plugins, and the entries their holders have freed.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+co-final-product-408  own  rewrite/findings/outcomes/co-final-product-408*.json
+co-final-product-408  own  next/tests/unit/test_co_final_product_408_round.py
+co-final-product-408  own  next/tests/unit/co_final_product_408_breaks.json
+co-final-product-408  hunk next/plugins/vsdd-factory/py/vsdd/rules/gate_guard.py
+
+# The round co-final-product-407 (2026-12-09; a last round of the close-out, cut from the stack's top): what the record left to the close-out in product files and their tests: two method texts on the path of a real ingest and of a project with flags on, the copy reader of the launch record, the lint of the test plugins, and the entries their holders have freed.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+co-final-product-407  own  rewrite/findings/outcomes/co-final-product-407*.json
+co-final-product-407  own  next/tests/unit/test_co_final_product_407_round.py
+co-final-product-407  own  next/tests/unit/co_final_product_407_breaks.json
+co-final-product-407  hunk next/plugins/vsdd-factory/py/vsdd/gates/jobs.py
+co-final-product-407  hunk next/tests/unit/test_co_final_product_229_round.py
+co-final-product-407  hunk next/tests/unit/co_final_product_229_breaks.json

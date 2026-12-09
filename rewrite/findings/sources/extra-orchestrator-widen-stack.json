@@ -24862,5 +24862,117 @@
   "where": "next/tests/unit/test_orch_1382_round.py (::test_the_ask_answers_the_kind_whatever_way_the_record_is_asked, the ghost test's two staged ends, and ::test_a_leftover_is_selected_whatever_a_record_no_test_can_make_says) and next/tests/unit/orch_1382_breaks.json, as round co-final-product-385 leaves them (its words mark b5bbfebd35423d5b205d0a55a269e4dd4405b1ce); the product line they guard: next/plugins/vsdd-factory/py/vsdd/state/surveys/row_leftovers.py::_is_file",
   "problem": "TESTS ALONE, THE PRODUCT IS RIGHT: WHAT IS LEFT OF ORCH-1752 AFTER ROUND co-final-product-385 (the id itself is taken by that round, so a cut passes a rider under it over). The ghost test stages a regular file's record at two ends of every field so that a further condition on the selection's ask is refused at one end; its low end answers 0 for the three times and the blocks, so a condition spelled with a fallback (`st_ctime_ns or time.time_ns()`, `st_ctime or time.time()`, `st_blocks or 0`) reads the low end as no answer and passes, and passes the high end where that end meets it (a status change in 2100; 1 << 30 of blocks under a ceiling of 2**40 bytes). Measured at the round's take on the stack's top with the unit's two files laid in, through the queue: a status change in the last day in the ns form and in the float form, and a tebibyte ceiling on the blocks with `or 0`, each leave the round's file at 16 passed; the same ceiling spelled plainly is red only by the staged test's TypeError. If such a line shipped, a leftover whose status changed more than a day ago or one of more than a tebibyte would be missing from the run's leftovers row with every test green.",
   "proposed_resolution": "AFTER 1.0 (the take's leaning by USER row 86: a test's strength alone where the product is right; the orchestrating session's word was asked at the take). One tests round on the two files, by the rider in U/.orch/co-final-product-385-join/for-leftovers/: the staging answers the times and the fields beyond the ten at ends a fallback cannot read as no answer and that lie on both sides of a bound; red first by the four measured spellings; a row a family; the three texts the take levelled to say NOT HELD brought level again."
+ },
+ {
+  "id": "ORCH-2001",
+  "origin": "the seal step of the report of co-final-product-288-r5 (a fork of the orchestrating session; task wnrgfpkis, run wf_732d8c2c-017), measuring term (2) of the reading on USER row 136",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "E4"
+  ],
+  "where": "next/tests/e2e/proofs/brown_checks.py::check_record (the comparison of a record's script digest with the table's entry) and ::SCRIPT_DIGESTS; next/tests/unit/test_co_final_product_288_round.py (the unit's own file, where the test belongs)",
+  "problem": "NO TEST JUDGES A RECORD THAT NAMES THE TRUNK'S IMPORT SCRIPT (tests alone; the judge's answer is right: it refuses such a record in all 26 worlds the report made and on the kept import leg). Term (2) of the director's reading on USER row 136 is held through the table: a table given both digests turns test_script_digests_are_the_rulings and test_the_import_scripts_digest_moves_with_it red. A break that leaves the table as it stands and lets check_record answer ok for a record whose script digest is the trunk's f75193f66f691fcf1676ee13019c37ca6dbf6dca3402418a2f2fc97221efbdd9, by lines of its own, passes the judge's two test files and the rows lint whole (73 passed).",
+  "proposed_resolution": "Tests alone, on the unit's own line: one test in the round's file that makes the import world, writes the trunk's digest into its record's script entry, and asserts `record` not ok with both digests in the sentence; red first against the break kept in U/.check/co-final-product-288-r5-report/out/break-A-the-behaviour-alone.txt (its text: tools/the-two-breaks-of-the-seal-step.txt). The orchestrating session's word whether it comes before the join (a small repair and a new seal) or rides with ORCH-1996 in the round of ORCH-1620; no row of its own is written."
+ },
+ {
+  "id": "ORCH-2002",
+  "origin": "the journal take of the spec round co-final-spec-29 (a fork of the orchestrating session, 2026-12-09), from both confirmers' entries on widen-hand-commits-r1-C2-3 and the round's own outcome record",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "spec"
+  ],
+  "where": "rewrite/spec/tables/team-branch-checks.toml line 63 (the cell `unmeasured` of T-BRANCH; nobody at work holds the file: python3 -B U/.orch/sweeps/holders_of.py at 04:14 on 2026-12-09)",
+  "problem": "PART (1) OF widen-hand-commits-r1-C2-3, LEFT BY THE SPEC ROUND co-final-spec-29 BECAUSE THE SENTENCE STANDS OFF ITS LINES: the cell still reads `A hand commit made in the story's worktree on the holder's own clone. It is a commit of that story like any other, and the review loop covers it as new commits`. Since ORCH-626 the product does otherwise: the survey of the run that runs the story writes such a commit, where no step of the story recorded it, into delivery.hand_commits (state/handcommits.py::note_unrecorded; the round's parts (3) and (4) say so on rewrite/spec/topics/team-delivery.md lines 99 to 117 and in T-ITEMS's reads cell, both confirmed twice). A reader of the table is told that the check cannot see what the product now records.",
+  "proposed_resolution": "ONE CELL, WORDS ALONE, in a spec call (the text the round's first fixer left, read against the code by both confirmers): `A commit made in the story's worktree on the holder's own clone that no step of the story recorded: the survey of the run that runs the story writes it into delivery.hand_commits (T-ITEMS); one made between two steps of a live run is the next step's head and is not named.` Then spec_lint and the two lint files."
+ },
+ {
+  "id": "ORCH-2003",
+  "origin": "the journal take of the spec round co-final-spec-29 (a fork of the orchestrating session, 2026-12-09), from both confirmers' entries on widen-hand-commits-r1-C2-3 and the round's own outcome record",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "S3"
+  ],
+  "where": "next/plugins/vsdd-factory/schemas/closure-record.schema.json line 77 (the description of delivery.hand_commits in the shipped schema; the copy under rewrite/spec/schemas is a pointer page under ORCH-1020 and cannot carry it; the file's one path line is co-final-product-152's, a unit left out of 1.0; the rider of ORCH-1989, co-final-product-369's, names two other descriptions of the same file for a small product round)",
+  "problem": "PART (2) OF widen-hand-commits-r1-C2-3, LEFT BY THE SPEC ROUND co-final-spec-29 BECAUSE THE TEXT IS A SHIPPED FILE'S AND THE ROUND CHANGES PAGES OF THE DESIGN ALONE: the description still reads `The commits that reached the story branch from outside this clone, in the order brought in, each id once, never cut (T-BRANCH).` Since ORCH-626 the list also holds the commits on the story branch that no step of the story recorded, written by the survey of the run that runs the story. The shipped schema says less than the field holds.",
+  "proposed_resolution": "ONE DESCRIPTION, WORDS ALONE, in the small product round that holds the shipped schema's descriptions (the round of ORCH-1989's rider, if it is cut; else a round of its own after 1.0): `The commits that reached the story branch from outside this clone, in the order brought in, and the commits on the story branch that no step of the story recorded, written by the survey of the run that runs the story (T-BRANCH, T-ITEMS); each id once, never cut.` Then tools/build.py, tests/lint/test_seam_2_schema_names.py and the readers of the schema; /usr/bin/grep -rn 'reached the story branch from outside' rewrite/spec next/plugins/vsdd-factory/schemas then answers no stale sentence."
+ },
+ {
+  "id": "ORCH-2004",
+  "origin": "the report of round co-final-product-250 (a fork of the orchestrating session, 2026-12-09), measured by its play U/.check/co-final-product-250-report/tools/test_play250.py; the notes: U/.check/co-final-product-250-report/out/ (::test_wall, reader-notes-wall-worlds.txt)",
+  "severity": "major",
+  "on_slice_path": false,
+  "packages": [
+   "S3",
+   "W7"
+  ],
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/packets.py::verify_stuck_lines, the line `The last review pass left open (blocking only): <keys>.` (on the last mark of co-final-product-250, 8aee38fa; not on the trunk; no product code calls the reader)",
+  "problem": "THE READER PRINTS A WALLED FINDING'S KEY IN CLEAR WHERE THE PACKET'S LINE BESIDE IT PRINTS THE WALLED KEY ALONE. The line is read from verdicts.public_verdict, which hides a key only where the counted verdict's walled set holds it; the packet's line (state/surveys/packet.py::_stuck_lines) hides a key that ANY review record of the workflow walls (ORCH-810, ORCH-906, ORCH-992) and hides every key on a store fault. Asked directly in two store states of a verify run with the gate's rounds measured, the records stored through the real store_step: (1) a blocked record of pass 1 holds the key under .factory/holdout/ and the done record of pass 2 holds it at a plain place; (2) one pass, the done record plain and a blocked record walled. In both the verdict reads blocked (spec_gap) with an empty walled set, the reader answers `The last review pass left open (blocking only): holdout:HS-005:quokka-of-a-generator.` and the packet's line answers `- the last review pass left open: walled:3dbb51338a3a`. Wired as the fixers' line has it, the stuck packet of the verify unit would carry the key in clear (topics/walled-findings.md). NOT PLAYED: a run sequence that opens the stuck packet in these two states.",
+  "proposed_resolution": "The left-open line leaves the reader; the wiring's round makes `blocking only` in state/surveys/packet.py::_stuck_lines, where the wall is: the keys it has found are filtered to the verdict's blocking keys before the wall's mapping (the proposed entry's (Q2)(a) and (prop T2): U/.orch/co-final-product-250-join/r2/entry-r2-proposed-by-the-report.txt). Red first by the two store states; kept as tests that no line of the reader holds the key."
+ },
+ {
+  "id": "ORCH-2005",
+  "origin": "the report of round co-final-product-250 (a fork of the orchestrating session, 2026-12-09), measured by its play U/.check/co-final-product-250-report/tools/test_play250.py; the notes: U/.check/co-final-product-250-report/out/ (::test_w4_ten_blocking_and_one_advisory[False], reader-notes-mark.txt)",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "S3",
+   "W7"
+  ],
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/packets.py::verify_stuck_lines, the same line (on the last mark of co-final-product-250; unwired)",
+  "problem": "THE READER SAYS `none` WHERE THE VERDICT HAS NO RESULT AND THE LAST PASS'S RECORD HOLDS FINDINGS. Asked directly in a verify run whose done review record of pass 1 holds ten high findings and one low (stored through the real store_step; read again from the record's file) and whose gate measured no round: verdicts.verdict reads failed (no_result) with passes 1, public_verdict's three lists are empty, the reader answers `The last review pass left open (blocking only): none.`, and the packet's line answers `- the last review pass left open: blk:00, ... blk:07 (3 more)`; each checkpoint of that state answers `the review verdict is failed (no_result): the cycle is not verified`. With the round measured the reader's line is right (eight keys and `(2 more)`; the advisory key is not among them). MINOR AS MEASURED: in six runs of that state the stuck packet did not open; a major if a run sequence opens it there (not played).",
+  "proposed_resolution": "With ORCH-NNN1: the line leaves the reader, and the wiring's round leaves the packet's line as it is where the verdict has no result ((prop T2) of the proposed entry)."
+ },
+ {
+  "id": "ORCH-2006",
+  "origin": "the report of round co-final-product-250 (a fork of the orchestrating session, 2026-12-09), measured by its play U/.check/co-final-product-250-report/tools/test_play250.py; the notes: U/.check/co-final-product-250-report/out/ (::test_w1_stale and ::test_failsoft, reader-notes-mark.txt)",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "S3",
+   "W7"
+  ],
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/packets.py::verify_stuck_lines, the loop over the closure's candidates (on the last mark of co-final-product-250; unwired)",
+  "problem": "A CLOSURE RECORD THAT CANNOT BE READ IS TOLD AS `The verify unit is not closed.` A fault of cycles.closure_read (StoreError, OSError, ValueError) sets the closure to nothing, and the reader then says the unit is not closed and goes on to the hold lines. Asked directly in the played stale world after the stuck packet had opened: the record units/verify.json read `state closed` with its stamp; spoiled by hand (`{not json`), the reader answers `The verify unit is not closed.`; the same with closure_read standing in a StoreError. Where the release decision's record does not parse the reader rightly says nothing of it, and with the bound ref deleted it says `reads stale` without the ref's facts.",
+  "proposed_resolution": "A read fault takes the closed line out, and the hold lines with it; `not closed` is said only of a record that was read or that does not stand ((prop T1) of the proposed entry). Red first by the spoiled record; one break row."
+ },
+ {
+  "id": "ORCH-2007",
+  "origin": "the report of round co-final-product-250 (a fork of the orchestrating session, 2026-12-09): the hosted-shape line on the lay, U/.check/co-final-product-250-report/out/hosted-311.txt and hosted-315.txt",
+  "severity": "major",
+  "on_slice_path": false,
+  "packages": [
+   "S3"
+  ],
+  "where": "next/tests/unit/test_co_final_product_250_round.py::test_the_verify_packets_choices_are_the_bases, line 338 (on the last mark of co-final-product-250)",
+  "problem": "THE ROUND'S OWN TEST IS RED ON THE LAY OVER THE STACK'S TOP: THE UNIT CANNOT BE JOINED AS IT STANDS. The test asserts the base's words of the `direct` choice of a blocked decision (`writes the frame again from its first stage`); co-final-product-373, the stack's first level (c7e8817a442c32842ccf5125339e1ff229d111ad), changed that effect in state/decisions.py to `runs the unit once more with your note in every task of the run that follows`. On the lay (a git archive export of the top 468cf6f23c4ed1ae2a1bb7cd0d0d640fe416c347 with the unit's three files laid over) the round's line reads 1 failed, 258 passed under 3.11.17 and under 3.15.0rc3, the one red this test; on the export of the mark (the base's tree) the test passes. Nobody of the run played the lay.",
+  "proposed_resolution": "Tests only: the assertion reads the `direct` effect from the product's own choice table at test time, so that it holds on the unit's base and on the top; the other four assertions stand ((prop T4) of the proposed entry)."
+ },
+ {
+  "id": "ORCH-2008",
+  "origin": "the fork of the orchestrating session that took the report of co-final-product-332-r2 (task wc237d1hc, run wf_fd28abde-809), 2026-12-09: the run's transcripts read by command lines alone",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "process"
+  ],
+  "where": "the run wf_fd28abde-809 (co-final-product-332-r2), its first fixer (agent a38112a5, 1,223 Bash commands between 15:14 and 19:25 CST on 2026-12-08)",
+  "problem": "A FIXER SENT SIGNALS TO PROCESS IDS IT FOUND BY A NAME. Five commands between 17:16 and 17:35 CST on 2026-12-08: `PID=$(pgrep -f \"test_co_final_product_332_round.py\" | head -5); for p in $PID; do kill $p; done`; `PIDS=$(pgrep -f \"pytest -q -p no:cacheprovider -rfX tests/unit/test_co_final_product_332_round\"); ... kill $p`; and three `kill` commands on numbers read from an earlier search's output (one of them `kill -INT`). A name pattern matches every process of the one user whose command line holds the file's name: another session's line, a join's scratch-lay line that names the unit's test file, the search's own shell. Every session on the worker runs as the same user and process ids come round again. What the signals hit was not established: the ids are gone. Beside it, from the command lines alone (count_commands.py and a second count; U/.check/co-final-product-332-r2-report/out/commands-of-the-run.txt and commands-of-the-run-named.txt): that fixer ran 95 `pgrep -f` searches and 9 bare sleeps; the four agents together ran 1,583 commands, 36 lines through the queue, 16 single named tests outside it (allowed), no pytest file outside it, no real claude and no real gh, no copy of a worktree (both exports were `git archive | tar`), one mktemp root an agent, and one `rm -rf`, the second fixer's, of its own temp root by its exact path.",
+  "proposed_resolution": "The notes every pass carries say it by name: a signal goes only to a child the agent still holds; `pgrep -f` feeds no `kill`; a line that may hang is started under `timeout` and left to it. (prop V6) of r3/entry-r3-proposed-by-the-report.txt carries the sentence for this unit; the generator's standing notes are the orchestrating session's."
+ },
+ {
+  "id": "ORCH-2009",
+  "origin": "the fork of the orchestrating session that took the report of co-final-product-332-r2 (task wc237d1hc, run wf_fd28abde-809), 2026-12-09: the diff of the two pages read line by line",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "S3",
+   "spec"
+  ],
+  "where": "rewrite/spec/commands/story-deliver.md and rewrite/spec/commands/checkpoint.md, as the unit co-final-product-332 holds them at its last mark ed697fbebea4750c33d15888a2977a375b16f1b9 (against its label seal 04aeed0fdd35cce6457406145ab1e84c9441596d)",
+  "problem": "THE SECOND PASS PAID FOR ITS OWN SENTENCES BY SAYING LANDED SENTENCES OF OTHER PARAGRAPHS SHORTER, AND FOUR OF THE CUTS DROP A FACT OR A SOURCE. story-deliver.md stands at 16,378 bytes of its cap of 16,384 on the last mark (16,374 on the first, 16,360 on the label seal): six bytes are left for every later unit. Between the label seal and the last mark about twenty sentences outside the unit's own paragraphs were shortened. Most keep their sense. These do not, read by me in the diff (U/.check/co-final-product-332-r2-report/out/diff-since-mark-spec.txt): (1) story-deliver.md, `([[command:gate-plan]] reads the same fact through vsdd.delivery.checks.ci_required)` became `reads the same fact`: the reader's name is gone; (2) story-deliver.md, the examples of project-relative text lost `.worktrees/_integration`; (3) story-deliver.md, `([[command:doctor]], \"The integration and release branches\")` lost the section's name; (4) checkpoint.md, the sources of the quoted digest sentence lost `[[record:decision]]`, and decision D7's bullet lost the sentence that states the one-reading rule's effect (the next bullet states it). The confirmers' entry r2-C1-6 names two shortenings; it does not name these. No lint read them red on the lay.",
+  "proposed_resolution": "Under way (a) of (Q1) of r3/entry-r3-proposed-by-the-report.txt the clause `judged before the merge and before any push` leaves the page and about forty bytes return: (prop V5) forbids the pass any further shortening outside its own paragraphs. The four dropped facts go back where the cap allows, in the pass (story-deliver.md) or in a spec round (checkpoint.md, which this unit's third pass does not touch); or the orchestrating session rules that they are not missed. co-final-product-369's fixer named story-deliver.md as a page that still says `git patch-id` bare: with six bytes left that word has no room there until this unit's clause leaves."
  }
 ]
