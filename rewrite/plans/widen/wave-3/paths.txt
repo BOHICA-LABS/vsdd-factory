@@ -9905,3 +9905,12 @@ co-final-spec-30  hunk rewrite/spec/commands/decide.md
 co-final-spec-30  hunk rewrite/spec/rules/decisions.md
 co-final-spec-30  hunk rewrite/spec/topics/workflow-arguments.md
 co-final-spec-30  hunk rewrite/spec/tables/team-branch-checks.toml
+
+# The round co-final-product-411 (2026-12-09; a last round of the close-out, cut from the stack's top): what the record left to the close-out in product files and their tests: two method texts on the path of a real ingest and of a project with flags on, the copy reader of the launch record, the lint of the test plugins, and the entries their holders have freed.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+co-final-product-411  own  rewrite/findings/outcomes/co-final-product-411*.json
+co-final-product-411  own  next/tests/unit/test_co_final_product_411_round.py
+co-final-product-411  own  next/tests/unit/co_final_product_411_breaks.json
+co-final-product-411  hunk next/plugins/vsdd-factory/py/vsdd/state/verdicts.py
+co-final-product-411  hunk next/plugins/vsdd-factory/py/vsdd/state/convergence.py
+co-final-product-411  hunk next/tests/unit/co_final_product_326_breaks.json
