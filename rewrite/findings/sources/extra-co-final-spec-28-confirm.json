@@ -1,0 +1,12 @@
+[
+  {
+    "id": "co-final-spec-28-C1-1",
+    "origin": "co-final-spec-28, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/commands/checkpoint.md",
+    "problem": "CAUSED BY THE FIX: two passages of 'What it does' were reworded inside their quotation marks, so the marks now present as a source's words what no source says. (1) Lines 55-58 quote rewrite/history/design-v1/state.md:1380, which reads '...pushes, releases the lock, and returns `next`. The `release` checkpoint closes the cycle. The `discover` assess checkpoint opens the cycle with the `brief` decision.' The page now has '...releases the lock and returns `next`. The `release` checkpoint closes the cycle; the `discover` assess checkpoint opens it with the `brief` decision.' (2) Lines 62-63 are quoted as one passage: 'The command closes the units the evidence supports, opens a decision packet per blocked unit; its object is the workflow's result, a few hundred bytes a run.' The source, pipeline.md:357-360, holds no such sentence. No lint compares quotes (rewrite/tools/spec_lint.py has no quote rule) and no test reads the page, so nothing reports it. The rider of ORCH-1956 calls a sentence that stands in quotation marks 'a quotation of a source'.",
+    "proposed_resolution": "In rewrite/spec/commands/checkpoint.md, drop the four quotation marks around the two reworded passages: the one before 'Turns the run's step records', the one after 'opens it with the `brief` decision.', the one before 'The command closes the units' and the one after 'a few hundred bytes a run.'. The words then stand as the page's own (-4 bytes; tried in a scratch tree beside ORCH-1956's repairs: 14,757 bytes, spec lint 0, the three sibling pages lay over it cleanly). Alternatively, restore the state.md:1380 wording verbatim where the bytes allow. Spec round, no test; held by the spec lint and by reading each passage against its source.",
+    "packages": ["spec"],
+    "on_slice_path": false
+  }
+]

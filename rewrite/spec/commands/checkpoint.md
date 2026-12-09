@@ -52,31 +52,28 @@ which a child gained a stage entry is not counted, nor any run before it.
 
 ## What it does
 
-"Turns the run's step records and evidence into closures and decisions, writes holdout evaluations (with any
+Turns the run's step records and evidence into closures and decisions, writes holdout evaluations (with any
 walled findings), retires research reports a step superseded, stops products the run started, flushes,
-pushes, releases the lock, and returns `next`. The `release` checkpoint closes the cycle. The `discover`
-assess checkpoint opens the cycle with the `brief` decision." The `release` frame assesses no unit: an
-unpublished release closes nothing and says so with M8 (`cycle <c> is not released: run
+pushes, releases the lock and returns `next`. The `release` checkpoint closes the cycle; the `discover`
+assess checkpoint opens it with the `brief` decision. The `release` frame assesses no unit: an
+unpublished release closes nothing, answering M8 (`cycle <c> is not released: run
 /vsdd-factory:release again`, exit 1, `partial`), whatever its records returned.
 
-"The command reads the step records and evidence of the run, closes the units the
-evidence supports, opens a decision packet for each blocked unit, saves state, releases the lock, removes
-expired spike worktrees and returns `status`, `progress`, the decisions it opened and `next`. That object is
-the workflow's return value, so the main session receives a few hundred bytes per run." "Every return after
-a successful survey goes through the checkpoint, which releases it, including on failure."
+The command closes the units the evidence supports, opens a decision packet per blocked unit;
+its object is the workflow's result, a few hundred bytes a run.
 
-Three judgements run with the machine's own (wave 3, RW S1f; finding WI-1). A `discover` scan's
-`register` stage counts for the close when the run holds final `done` records of the three scoring
-steps and every candidate of the final `done` `synthesize` record is in the idea registry by the
-registry's key — never by the script's word; a candidate withheld holds the close loudly ("run
+Three judgements run with the machine's own (wave 3, RW S1f; WI-1). A `discover` scan's
+`register` stage counts for the close when the run holds the three scoring steps' final `done`
+records and every candidate of the final `done` `synthesize` record is in the idea registry by the
+registry's key — never the script's word; a withheld candidate holds the close loudly ("run
 /vsdd-factory:discover again"). A `spike` run's stage is its ledger entry: the checkpoint answers
-`ok` when the entry of this run carries a verdict, or, for a named spike, a session line of the run.
-At a project ingest close whose recovered contract ids differ from the baseline record's, the record
-is recreated with them under the baseline's lock and its approval guard, and the parts are measured
-again; each low-confidence line of the `synthesis` record — the sentence quoted to the end of its
-line, wherever on the line it stands —, each `critical` finding of the `security` record and each
-part of the baseline join the `spec` packet, and an absent record or key is named, never an empty
-section. The expired spike worktrees are removed at the release step (P3REQ-12).
+`ok` when this run's entry carries a verdict, or, for a named spike, a session line of the run. At a project
+ingest close whose recovered contract ids differ from the baseline's, the record
+is recreated with them under the baseline's lock and approval guard and the parts measured
+again; each low-confidence `synthesis` line — its sentence quoted to the line's end, wherever it
+stands —, each `critical` `security` finding and each baseline part join the `spec` packet, and an
+absent record or key is named, never an empty section. The expired spike worktrees are removed at
+the release step (P3REQ-12).
 
 Digest computation for the decisions it opens: "`vsdd checkpoint` computes the digest of what is being
 decided (the specification file set for `spec`, the commit for `release`), over the files exactly as they
@@ -112,28 +109,27 @@ notification for each decision this call opened; a failure is a `notify.failed` 
 
 ## Writes
 
-Closure records ([[record:closure]]), decision records and packets ([[record:decision]]), holdout
-evaluations ([[record:holdout-evaluation]]), `cycle.json` close fields or its opening, retirement of
-superseded research, the state push, releasing the lock ([[record:lock]]).
+Closure records ([[record:closure]]), decisions and packets ([[record:decision]]), holdout
+evaluations ([[record:holdout-evaluation]]), `cycle.json`'s close or opening, retiring superseded
+research, the state push, the lock's release ([[record:lock]]).
 
 ## Output and failure cases
 
-`status`, `progress`, the decisions opened and `next` ([[schema:checkpoint-result]], and
-`next` is the workflow result's next object). With `--outcome failed` the run closes as failed, which the
-next run retries.
+`status`, `progress`, the decisions opened and `next` ([[schema:checkpoint-result]]). `--outcome
+failed` closes the run as failed; the next run retries.
 
 ## At a hub (built by the widening; plan widen/wave-4/hub-state.md 3.6)
 
-`checkpoint multi` answers `status: partial` and `next`, closes no unit and opens no decision: the close is
-the hub's due stage's, and `done` answers only when the route's `multi` stage has closed the cycle. The `feature` checkpoint's close is held while a repository of the cycle's
-`feature` closure `delta.cross_repo` list has no admitted story — the hold names the member whose story
-is owed (row 11 of the plan's ordinary use).
+`checkpoint multi` answers `status: partial` and `next`, closes no unit, opens no decision: the close is
+the hub's due stage's, `done` only when the route's `multi` stage has closed the cycle. The `feature` close
+holds while a repository of the cycle's `feature` closure `delta.cross_repo` list has no admitted
+story — the hold names the member owing the story (row 11 of the plan's ordinary use).
 
 ## The frame's close (built by the widening; plan wave-2 survey-plan.md)
 
-Every workflow but `story` closes through the frame: the steps run, stages, assess, decide, closure,
-notify, flush, push, release, answer; the six keys of the result print on every path and exit 2 is
-the usage refusal's, as for the survey. Decisions of the build:
+Every workflow but `story` closes through the frame: run, stages, assess, decide, closure, notify,
+flush, push, release, answer; the six result keys print on every path, exit 2 is the usage
+refusal's, as for the survey. The build's decisions:
 
 - D8 (the close rules). `spec`, a `feature` on the standard route or with `--amend`, and an `ingest`
   of the project: `review` and each gated stage done, and the `spec` decision opens with the
@@ -185,29 +181,27 @@ the flag section of the `release` packet ([[topic:flag-lifecycle]], [[topic:flag
 
 ## Team use (decision D33; built when the build widens)
 
-Not on the thin slice path. The checkpoint writes the tracked copy of the red record and pushes the
-branch of each story in flight under the branch's own name (T-HANDOFF), removes the claims its run no
-longer needs (T-RELEASE), and publishes through the sync. Its result gains the three keys `sync` (the
-sync's outcome: state, remote, head, remote_head, pushed, error), `not_pushed` (each story whose
-hand-off the remote did not take, with its state and error) and `uncommitted` (each story worktree
-that holds uncommitted changes, with their paths) — the hand-off row after `closure` and the sync row
-after `push` set them, and with team use off the rows answer nothing: the result then carries `sync`
-as `null` and the two lists empty (how the three keys then stand in
-[[schema:checkpoint-result]] — optional, written so by every writer — is ORCH-133's ruling, owed by
-team-claims' round; until it lands, the shipped schema still lists them as required). When the sync
-does not end `synced`
-the run is ended all the same, and the next sync publishes ([[table:work-claim-checks]],
+Not on the thin slice path. The checkpoint writes the red record's tracked copy, pushes each
+story in flight's branch under the branch's own name (T-HANDOFF), removes the claims its run no
+longer needs (T-RELEASE) and publishes through the sync. Its result gains `sync` (state, remote,
+head, remote_head, pushed, error), `not_pushed` (stories the hand-off could not push, with
+state and error) and `uncommitted` (story worktrees holding uncommitted changes, with their paths) — the
+hand-off row after `closure` and the sync row after `push` set them; with team use off the rows
+answer nothing: `sync` then `null`, lists empty (their standing in
+[[schema:checkpoint-result]] — optional, every writer so — is ORCH-133's ruling, owed by
+team-claims' round; the shipped schema lists them required until then). A sync not ending
+`synced` still ends the run; the next sync publishes ([[table:work-claim-checks]],
 [[command:sync]]).
 
 ## Shipped scripts only (decision D36; built when the build widens)
 
-Not on the thin slice path. The checkpoint gains no check of its own. It is refused like every run
-command when its caller is not a step of a run judged shipped, and the step records it reads were
+Not on the thin slice path. The checkpoint gains no check of its own: it is refused like every run
+command when its caller is not a step of a judged-shipped run, and the step records it reads were
 stored only for such steps (O-RUN and O-STORE in [[table:script-origin-checks]]).
 
-The promise above that every return after a successful survey goes through the checkpoint, which
-releases the lock, stands. A run is judged at its launch, so a plugin rebuilt or updated under an open
-run does not turn its checkpoint away ([[packaging:workflow-manifest]]); and a run that was never
-judged shipped holds no lock, because its survey opened none. Where the verdict of an open run does
-turn to a refusal, because the session's records are gone, the lock is released as for a run that
-died: at the session's end, or when it goes stale ([[topic:run-lock]]).
+Every return after a successful survey still goes through the checkpoint, failure included,
+releasing the lock. A run is judged at launch, so a plugin rebuilt or updated under an open
+run does not turn its checkpoint away ([[packaging:workflow-manifest]]); a run never
+judged shipped holds no lock: its survey opened none. Where an open run's verdict turns
+to a refusal — the session's records gone — the lock is released as for a run that
+died: at the session's end or when it goes stale ([[topic:run-lock]]).
