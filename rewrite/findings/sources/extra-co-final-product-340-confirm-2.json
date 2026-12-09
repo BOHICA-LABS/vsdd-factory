@@ -1,0 +1,12 @@
+[
+ {
+  "id": "co-final-product-340-C2-1",
+  "origin": "co-final-product-340, confirmation",
+  "severity": "minor",
+  "where": "rewrite/findings/outcomes/co-final-product-340-2.json",
+  "problem": "Caused by the fix of ORCH-1710 part (3), in the account alone; the tests are right. The second pass's outcome corrects the split as the finding asked (356 qualifying cells, 171 still refused under their mutant) and then adds: 'the count of cells git writes the value whole for becomes 529'. That number is wrong. The first pass's account (rewrite/findings/outcomes/co-final-product-340.json) gives 527 such cells = 354 that turn + 173 still refused, and the walk's 731 cells = 78 left out (git reads a key) + 126 left out (the name runs on) + 527. The two no-break-space colon cells were already among the 527: the fixer's own words file them among the 173 ('171 ... (173 - 2)'). So 356 + 171 = 527, and 529 would make the walk 733 cells. The ledger would carry a false total for the class.",
+  "proposed_resolution": "No code and no test. When the orchestrating session builds the ledger from this unit's outcomes, the sentence in rewrite/findings/outcomes/co-final-product-340-2.json, entry ORCH-1710, part (3), is read as 'the count of cells git writes the value whole for stays 527 (356 that turn under their one mutant + 171 still refused; the 731 cells walked = 78 + 126 + 527)', or that outcome text is corrected to say so before it is ingested.",
+  "packages": ["H2", "tests"],
+  "on_slice_path": false
+ }
+]

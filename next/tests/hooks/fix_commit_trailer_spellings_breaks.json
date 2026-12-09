@@ -780,5 +780,1752 @@
    "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-word-name-under-the-co-author-key-vsdd-factory:implementer]"
   ],
   "why": "a reading of the co-author key's value by its first word alone finds no name in the first word of a two-word name, and the co-author line git writes for the equals spelling passes (the walk of the repair's third form)"
+ },
+ {
+  "id": "ORCH-1710-SLIP-precedence",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch == \"-\"):",
+  "new": "            if not blanks and (ch.isascii() and ch.isalnum()) or ch == \"-\":",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[hyphen-behind-a-blank-once-the-colon-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[hyphen-behind-a-blank-once-the-colon-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[hyphen-behind-a-blank-twice-the-colon-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[hyphen-behind-a-blank-twice-the-colon-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[hyphen-behind-a-blank-once-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[hyphen-behind-a-blank-once-the-equals-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[hyphen-behind-a-blank-twice-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[hyphen-behind-a-blank-twice-the-equals-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[reviewer-a-hyphen-behind-a-blank-before-the-colon-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[reviewer-a-hyphen-behind-a-blank-before-the-colon-vsdd-factory:implementer]"
+  ],
+  "why": "a precedence slip reads the hyphen into the key's run behind a blank where git writes the value whole, and the name-first command with a hyphen behind a blank passes where the round refuses it (the finding's P1) (the class walk of ORCH-1710)"
+ },
+ {
+  "id": "ORCH-1710-SLIP-isspace",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "            if ch == \" \" or ch == \"\\t\":",
+  "new": "            if ch.isspace():",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[reviewer-a-no-break-space-before-the-colon-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[reviewer-a-no-break-space-before-the-colon-vsdd-factory:implementer]"
+  ],
+  "why": "a str.isspace reading of the blanks' clause swallows the blanks outside ASCII before the separator, the key-run split reads a key where git writes the value whole, and the name-first command passes where the round refuses it (the finding's P2) (the class walk of ORCH-1710)"
+ },
+ {
+  "id": "ORCH-1710-SLIP-isprintable",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch == \"-\"):",
+  "new": "            if not blanks and (ch.isprintable() or ch == \"-\"):",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-an-exclamation-mark-behind-it-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-an-exclamation-mark-behind-it-the-equals-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-double-quote-behind-it-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-double-quote-behind-it-the-equals-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-hash-behind-it-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-hash-behind-it-the-equals-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-dollar-sign-behind-it-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-dollar-sign-behind-it-the-equals-vsdd-factory:implementer]"
+  ],
+  "why": "a str.isprintable reading of the run's class takes the character into the key's run, the key-run split reads a key where git writes the value whole, and the name-first command passes where the round refuses it (the class walk of ORCH-1710)"
+ },
+ {
+  "id": "ORCH-1710-SLIP-s",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "            if ch == \" \" or ch == \"\\t\":",
+  "new": "            if re.match(r\"\\s\", ch):",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-file-separator-before-the-colon-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-file-separator-before-the-colon-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-file-separator-before-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-file-separator-before-the-equals-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-group-separator-before-the-colon-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-group-separator-before-the-colon-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-group-separator-before-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-group-separator-before-the-equals-vsdd-factory:implementer]"
+  ],
+  "why": "a \\s reading of the blanks' clause swallows every blank beside the blank and the tab that the literals keep, the key-run split reads a key where git writes the value whole, and the name-first command passes where the round refuses it (the class walk of ORCH-1710)"
+ },
+ {
+  "id": "ORCH-1710-SLIP-w",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch == \"-\"):",
+  "new": "            if not blanks and (ch.isalnum() or ch == \"_\" or ch == \"-\"):",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-an-underscore-behind-it-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-an-underscore-behind-it-vsdd-factory:implementer]"
+  ],
+  "why": "a \\w reading of the run's class takes the character into the key's run, the key-run split reads a key where git writes the value whole, and the name-first command passes where the round refuses it (the class walk of ORCH-1710)"
+ },
+ {
+  "id": "ORCH-1710-B-a-backslash",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "            if ch == \" \" or ch == \"\\t\":",
+  "new": "            if ch == \" \" or ch == \"\\t\" or ch == '\\\\':",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-backslash-before-the-colon-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-backslash-before-the-colon-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-backslash-before-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-backslash-before-the-equals-vsdd-factory:implementer]"
+  ],
+  "why": "a splitter whose blanks' clause takes a-backslash for a blank swallows it before the separator, reads a key where git writes the value whole, and the name-first command passes where the round refuses it (the class walk of ORCH-1710, the blank kind)"
+ },
+ {
+  "id": "ORCH-1710-B-a-bar",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "            if ch == \" \" or ch == \"\\t\":",
+  "new": "            if ch == \" \" or ch == \"\\t\" or ch == '|':",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-bar-before-the-colon-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-bar-before-the-colon-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-bar-before-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-bar-before-the-equals-vsdd-factory:implementer]"
+  ],
+  "why": "a splitter whose blanks' clause takes a-bar for a blank swallows it before the separator, reads a key where git writes the value whole, and the name-first command passes where the round refuses it (the class walk of ORCH-1710, the blank kind)"
+ },
+ {
+  "id": "ORCH-1710-B-a-caret",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "            if ch == \" \" or ch == \"\\t\":",
+  "new": "            if ch == \" \" or ch == \"\\t\" or ch == '^':",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-caret-before-the-colon-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-caret-before-the-colon-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-caret-before-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-caret-before-the-equals-vsdd-factory:implementer]"
+  ],
+  "why": "a splitter whose blanks' clause takes a-caret for a blank swallows it before the separator, reads a key where git writes the value whole, and the name-first command passes where the round refuses it (the class walk of ORCH-1710, the blank kind)"
+ },
+ {
+  "id": "ORCH-1710-B-a-closing-brace",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "            if ch == \" \" or ch == \"\\t\":",
+  "new": "            if ch == \" \" or ch == \"\\t\" or ch == '}':",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-closing-brace-before-the-colon-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-closing-brace-before-the-colon-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-closing-brace-before-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-closing-brace-before-the-equals-vsdd-factory:implementer]"
+  ],
+  "why": "a splitter whose blanks' clause takes a-closing-brace for a blank swallows it before the separator, reads a key where git writes the value whole, and the name-first command passes where the round refuses it (the class walk of ORCH-1710, the blank kind)"
+ },
+ {
+  "id": "ORCH-1710-B-a-closing-bracket",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "            if ch == \" \" or ch == \"\\t\":",
+  "new": "            if ch == \" \" or ch == \"\\t\" or ch == ']':",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-closing-bracket-before-the-colon-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-closing-bracket-before-the-colon-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-closing-bracket-before-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-closing-bracket-before-the-equals-vsdd-factory:implementer]"
+  ],
+  "why": "a splitter whose blanks' clause takes a-closing-bracket for a blank swallows it before the separator, reads a key where git writes the value whole, and the name-first command passes where the round refuses it (the class walk of ORCH-1710, the blank kind)"
+ },
+ {
+  "id": "ORCH-1710-B-a-closing-parenthesis",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "            if ch == \" \" or ch == \"\\t\":",
+  "new": "            if ch == \" \" or ch == \"\\t\" or ch == ')':",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-closing-parenthesis-before-the-colon-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-closing-parenthesis-before-the-colon-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-closing-parenthesis-before-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-closing-parenthesis-before-the-equals-vsdd-factory:implementer]"
+  ],
+  "why": "a splitter whose blanks' clause takes a-closing-parenthesis for a blank swallows it before the separator, reads a key where git writes the value whole, and the name-first command passes where the round refuses it (the class walk of ORCH-1710, the blank kind)"
+ },
+ {
+  "id": "ORCH-1710-B-a-comma",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "            if ch == \" \" or ch == \"\\t\":",
+  "new": "            if ch == \" \" or ch == \"\\t\" or ch == ',':",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-comma-before-the-colon-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-comma-before-the-colon-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-comma-before-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-comma-before-the-equals-vsdd-factory:implementer]"
+  ],
+  "why": "a splitter whose blanks' clause takes a-comma for a blank swallows it before the separator, reads a key where git writes the value whole, and the name-first command passes where the round refuses it (the class walk of ORCH-1710, the blank kind)"
+ },
+ {
+  "id": "ORCH-1710-B-a-dollar-sign",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "            if ch == \" \" or ch == \"\\t\":",
+  "new": "            if ch == \" \" or ch == \"\\t\" or ch == '$':",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-dollar-sign-before-the-colon-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-dollar-sign-before-the-colon-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-dollar-sign-before-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-dollar-sign-before-the-equals-vsdd-factory:implementer]"
+  ],
+  "why": "a splitter whose blanks' clause takes a-dollar-sign for a blank swallows it before the separator, reads a key where git writes the value whole, and the name-first command passes where the round refuses it (the class walk of ORCH-1710, the blank kind)"
+ },
+ {
+  "id": "ORCH-1710-B-a-dot",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "            if ch == \" \" or ch == \"\\t\":",
+  "new": "            if ch == \" \" or ch == \"\\t\" or ch == '.':",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-dot-before-the-colon-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-dot-before-the-colon-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-dot-before-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-dot-before-the-equals-vsdd-factory:implementer]"
+  ],
+  "why": "a splitter whose blanks' clause takes a-dot for a blank swallows it before the separator, reads a key where git writes the value whole, and the name-first command passes where the round refuses it (the class walk of ORCH-1710, the blank kind)"
+ },
+ {
+  "id": "ORCH-1710-B-a-double-quote",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "            if ch == \" \" or ch == \"\\t\":",
+  "new": "            if ch == \" \" or ch == \"\\t\" or ch == '\"':",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-double-quote-before-the-colon-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-double-quote-before-the-colon-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-double-quote-before-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-double-quote-before-the-equals-vsdd-factory:implementer]"
+  ],
+  "why": "a splitter whose blanks' clause takes a-double-quote for a blank swallows it before the separator, reads a key where git writes the value whole, and the name-first command passes where the round refuses it (the class walk of ORCH-1710, the blank kind)"
+ },
+ {
+  "id": "ORCH-1710-B-a-figure-space",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "            if ch == \" \" or ch == \"\\t\":",
+  "new": "            if ch == \" \" or ch == \"\\t\" or ch == '\\u2007':",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-figure-space-before-the-colon-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-figure-space-before-the-colon-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-figure-space-before-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-figure-space-before-the-equals-vsdd-factory:implementer]"
+  ],
+  "why": "a splitter whose blanks' clause takes a-figure-space for a blank swallows it before the separator, reads a key where git writes the value whole, and the name-first command passes where the round refuses it (the class walk of ORCH-1710, the blank kind)"
+ },
+ {
+  "id": "ORCH-1710-B-a-file-separator",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "            if ch == \" \" or ch == \"\\t\":",
+  "new": "            if ch == \" \" or ch == \"\\t\" or ch == '\\x1c':",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-file-separator-before-the-colon-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-file-separator-before-the-colon-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-file-separator-before-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-file-separator-before-the-equals-vsdd-factory:implementer]"
+  ],
+  "why": "a splitter whose blanks' clause takes a-file-separator for a blank swallows it before the separator, reads a key where git writes the value whole, and the name-first command passes where the round refuses it (the class walk of ORCH-1710, the blank kind)"
+ },
+ {
+  "id": "ORCH-1710-B-a-form-feed",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "            if ch == \" \" or ch == \"\\t\":",
+  "new": "            if ch == \" \" or ch == \"\\t\" or ch == '\\x0c':",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-form-feed-before-the-colon-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-form-feed-before-the-colon-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-form-feed-before-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-form-feed-before-the-equals-vsdd-factory:implementer]"
+  ],
+  "why": "a splitter whose blanks' clause takes a-form-feed for a blank swallows it before the separator, reads a key where git writes the value whole, and the name-first command passes where the round refuses it (the class walk of ORCH-1710, the blank kind)"
+ },
+ {
+  "id": "ORCH-1710-B-a-four-per-em-space",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "            if ch == \" \" or ch == \"\\t\":",
+  "new": "            if ch == \" \" or ch == \"\\t\" or ch == '\\u2005':",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-four-per-em-space-before-the-colon-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-four-per-em-space-before-the-colon-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-four-per-em-space-before-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-four-per-em-space-before-the-equals-vsdd-factory:implementer]"
+  ],
+  "why": "a splitter whose blanks' clause takes a-four-per-em-space for a blank swallows it before the separator, reads a key where git writes the value whole, and the name-first command passes where the round refuses it (the class walk of ORCH-1710, the blank kind)"
+ },
+ {
+  "id": "ORCH-1710-B-a-greater-than-sign",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "            if ch == \" \" or ch == \"\\t\":",
+  "new": "            if ch == \" \" or ch == \"\\t\" or ch == '>':",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-greater-than-sign-before-the-colon-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-greater-than-sign-before-the-colon-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-greater-than-sign-before-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-greater-than-sign-before-the-equals-vsdd-factory:implementer]"
+  ],
+  "why": "a splitter whose blanks' clause takes a-greater-than-sign for a blank swallows it before the separator, reads a key where git writes the value whole, and the name-first command passes where the round refuses it (the class walk of ORCH-1710, the blank kind)"
+ },
+ {
+  "id": "ORCH-1710-B-a-group-separator",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "            if ch == \" \" or ch == \"\\t\":",
+  "new": "            if ch == \" \" or ch == \"\\t\" or ch == '\\x1d':",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-group-separator-before-the-colon-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-group-separator-before-the-colon-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-group-separator-before-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-group-separator-before-the-equals-vsdd-factory:implementer]"
+  ],
+  "why": "a splitter whose blanks' clause takes a-group-separator for a blank swallows it before the separator, reads a key where git writes the value whole, and the name-first command passes where the round refuses it (the class walk of ORCH-1710, the blank kind)"
+ },
+ {
+  "id": "ORCH-1710-B-a-hair-space",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "            if ch == \" \" or ch == \"\\t\":",
+  "new": "            if ch == \" \" or ch == \"\\t\" or ch == '\\u200a':",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-hair-space-before-the-colon-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-hair-space-before-the-colon-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-hair-space-before-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-hair-space-before-the-equals-vsdd-factory:implementer]"
+  ],
+  "why": "a splitter whose blanks' clause takes a-hair-space for a blank swallows it before the separator, reads a key where git writes the value whole, and the name-first command passes where the round refuses it (the class walk of ORCH-1710, the blank kind)"
+ },
+ {
+  "id": "ORCH-1710-B-a-hash",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "            if ch == \" \" or ch == \"\\t\":",
+  "new": "            if ch == \" \" or ch == \"\\t\" or ch == '#':",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-hash-before-the-colon-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-hash-before-the-colon-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-hash-before-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-hash-before-the-equals-vsdd-factory:implementer]"
+  ],
+  "why": "a splitter whose blanks' clause takes a-hash for a blank swallows it before the separator, reads a key where git writes the value whole, and the name-first command passes where the round refuses it (the class walk of ORCH-1710, the blank kind)"
+ },
+ {
+  "id": "ORCH-1710-B-a-less-than-sign",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "            if ch == \" \" or ch == \"\\t\":",
+  "new": "            if ch == \" \" or ch == \"\\t\" or ch == '<':",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-less-than-sign-before-the-colon-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-less-than-sign-before-the-colon-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-less-than-sign-before-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-less-than-sign-before-the-equals-vsdd-factory:implementer]"
+  ],
+  "why": "a splitter whose blanks' clause takes a-less-than-sign for a blank swallows it before the separator, reads a key where git writes the value whole, and the name-first command passes where the round refuses it (the class walk of ORCH-1710, the blank kind)"
+ },
+ {
+  "id": "ORCH-1710-B-a-line-separator",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "            if ch == \" \" or ch == \"\\t\":",
+  "new": "            if ch == \" \" or ch == \"\\t\" or ch == '\\u2028':",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-line-separator-before-the-colon-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-line-separator-before-the-colon-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-line-separator-before-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-line-separator-before-the-equals-vsdd-factory:implementer]"
+  ],
+  "why": "a splitter whose blanks' clause takes a-line-separator for a blank swallows it before the separator, reads a key where git writes the value whole, and the name-first command passes where the round refuses it (the class walk of ORCH-1710, the blank kind)"
+ },
+ {
+  "id": "ORCH-1710-B-a-medium-mathematical-space",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "            if ch == \" \" or ch == \"\\t\":",
+  "new": "            if ch == \" \" or ch == \"\\t\" or ch == '\\u205f':",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-medium-mathematical-space-before-the-colon-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-medium-mathematical-space-before-the-colon-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-medium-mathematical-space-before-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-medium-mathematical-space-before-the-equals-vsdd-factory:implementer]"
+  ],
+  "why": "a splitter whose blanks' clause takes a-medium-mathematical-space for a blank swallows it before the separator, reads a key where git writes the value whole, and the name-first command passes where the round refuses it (the class walk of ORCH-1710, the blank kind)"
+ },
+ {
+  "id": "ORCH-1710-B-a-narrow-no-break-space",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "            if ch == \" \" or ch == \"\\t\":",
+  "new": "            if ch == \" \" or ch == \"\\t\" or ch == '\\u202f':",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-narrow-no-break-space-before-the-colon-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-narrow-no-break-space-before-the-colon-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-narrow-no-break-space-before-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-narrow-no-break-space-before-the-equals-vsdd-factory:implementer]"
+  ],
+  "why": "a splitter whose blanks' clause takes a-narrow-no-break-space for a blank swallows it before the separator, reads a key where git writes the value whole, and the name-first command passes where the round refuses it (the class walk of ORCH-1710, the blank kind)"
+ },
+ {
+  "id": "ORCH-1710-B-a-next-line",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "            if ch == \" \" or ch == \"\\t\":",
+  "new": "            if ch == \" \" or ch == \"\\t\" or ch == '\\x85':",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-next-line-before-the-colon-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-next-line-before-the-colon-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-next-line-before-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-next-line-before-the-equals-vsdd-factory:implementer]"
+  ],
+  "why": "a splitter whose blanks' clause takes a-next-line for a blank swallows it before the separator, reads a key where git writes the value whole, and the name-first command passes where the round refuses it (the class walk of ORCH-1710, the blank kind)"
+ },
+ {
+  "id": "ORCH-1710-B-a-no-break-space",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "            if ch == \" \" or ch == \"\\t\":",
+  "new": "            if ch == \" \" or ch == \"\\t\" or ch == '\\xa0':",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-no-break-space-before-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-no-break-space-before-the-equals-vsdd-factory:implementer]"
+  ],
+  "why": "a splitter whose blanks' clause takes a-no-break-space for a blank swallows it before the separator, reads a key where git writes the value whole, and the name-first command passes where the round refuses it (the class walk of ORCH-1710, the blank kind)"
+ },
+ {
+  "id": "ORCH-1710-B-a-paragraph-separator",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "            if ch == \" \" or ch == \"\\t\":",
+  "new": "            if ch == \" \" or ch == \"\\t\" or ch == '\\u2029':",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-paragraph-separator-before-the-colon-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-paragraph-separator-before-the-colon-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-paragraph-separator-before-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-paragraph-separator-before-the-equals-vsdd-factory:implementer]"
+  ],
+  "why": "a splitter whose blanks' clause takes a-paragraph-separator for a blank swallows it before the separator, reads a key where git writes the value whole, and the name-first command passes where the round refuses it (the class walk of ORCH-1710, the blank kind)"
+ },
+ {
+  "id": "ORCH-1710-B-a-percent-sign",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "            if ch == \" \" or ch == \"\\t\":",
+  "new": "            if ch == \" \" or ch == \"\\t\" or ch == '%':",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-percent-sign-before-the-colon-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-percent-sign-before-the-colon-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-percent-sign-before-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-percent-sign-before-the-equals-vsdd-factory:implementer]"
+  ],
+  "why": "a splitter whose blanks' clause takes a-percent-sign for a blank swallows it before the separator, reads a key where git writes the value whole, and the name-first command passes where the round refuses it (the class walk of ORCH-1710, the blank kind)"
+ },
+ {
+  "id": "ORCH-1710-B-a-plus-sign",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "            if ch == \" \" or ch == \"\\t\":",
+  "new": "            if ch == \" \" or ch == \"\\t\" or ch == '+':",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-plus-sign-before-the-colon-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-plus-sign-before-the-colon-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-plus-sign-before-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-plus-sign-before-the-equals-vsdd-factory:implementer]"
+  ],
+  "why": "a splitter whose blanks' clause takes a-plus-sign for a blank swallows it before the separator, reads a key where git writes the value whole, and the name-first command passes where the round refuses it (the class walk of ORCH-1710, the blank kind)"
+ },
+ {
+  "id": "ORCH-1710-B-a-punctuation-space",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "            if ch == \" \" or ch == \"\\t\":",
+  "new": "            if ch == \" \" or ch == \"\\t\" or ch == '\\u2008':",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-punctuation-space-before-the-colon-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-punctuation-space-before-the-colon-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-punctuation-space-before-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-punctuation-space-before-the-equals-vsdd-factory:implementer]"
+  ],
+  "why": "a splitter whose blanks' clause takes a-punctuation-space for a blank swallows it before the separator, reads a key where git writes the value whole, and the name-first command passes where the round refuses it (the class walk of ORCH-1710, the blank kind)"
+ },
+ {
+  "id": "ORCH-1710-B-a-question-mark",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "            if ch == \" \" or ch == \"\\t\":",
+  "new": "            if ch == \" \" or ch == \"\\t\" or ch == '?':",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-question-mark-before-the-colon-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-question-mark-before-the-colon-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-question-mark-before-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-question-mark-before-the-equals-vsdd-factory:implementer]"
+  ],
+  "why": "a splitter whose blanks' clause takes a-question-mark for a blank swallows it before the separator, reads a key where git writes the value whole, and the name-first command passes where the round refuses it (the class walk of ORCH-1710, the blank kind)"
+ },
+ {
+  "id": "ORCH-1710-B-a-record-separator",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "            if ch == \" \" or ch == \"\\t\":",
+  "new": "            if ch == \" \" or ch == \"\\t\" or ch == '\\x1e':",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-record-separator-before-the-colon-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-record-separator-before-the-colon-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-record-separator-before-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-record-separator-before-the-equals-vsdd-factory:implementer]"
+  ],
+  "why": "a splitter whose blanks' clause takes a-record-separator for a blank swallows it before the separator, reads a key where git writes the value whole, and the name-first command passes where the round refuses it (the class walk of ORCH-1710, the blank kind)"
+ },
+ {
+  "id": "ORCH-1710-B-a-semicolon",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "            if ch == \" \" or ch == \"\\t\":",
+  "new": "            if ch == \" \" or ch == \"\\t\" or ch == ';':",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-semicolon-before-the-colon-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-semicolon-before-the-colon-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-semicolon-before-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-semicolon-before-the-equals-vsdd-factory:implementer]"
+  ],
+  "why": "a splitter whose blanks' clause takes a-semicolon for a blank swallows it before the separator, reads a key where git writes the value whole, and the name-first command passes where the round refuses it (the class walk of ORCH-1710, the blank kind)"
+ },
+ {
+  "id": "ORCH-1710-B-a-single-quote",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "            if ch == \" \" or ch == \"\\t\":",
+  "new": "            if ch == \" \" or ch == \"\\t\" or ch == \"'\":",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-single-quote-before-the-colon-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-single-quote-before-the-colon-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-single-quote-before-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-single-quote-before-the-equals-vsdd-factory:implementer]"
+  ],
+  "why": "a splitter whose blanks' clause takes a-single-quote for a blank swallows it before the separator, reads a key where git writes the value whole, and the name-first command passes where the round refuses it (the class walk of ORCH-1710, the blank kind)"
+ },
+ {
+  "id": "ORCH-1710-B-a-six-per-em-space",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "            if ch == \" \" or ch == \"\\t\":",
+  "new": "            if ch == \" \" or ch == \"\\t\" or ch == '\\u2006':",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-six-per-em-space-before-the-colon-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-six-per-em-space-before-the-colon-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-six-per-em-space-before-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-six-per-em-space-before-the-equals-vsdd-factory:implementer]"
+  ],
+  "why": "a splitter whose blanks' clause takes a-six-per-em-space for a blank swallows it before the separator, reads a key where git writes the value whole, and the name-first command passes where the round refuses it (the class walk of ORCH-1710, the blank kind)"
+ },
+ {
+  "id": "ORCH-1710-B-a-slash",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "            if ch == \" \" or ch == \"\\t\":",
+  "new": "            if ch == \" \" or ch == \"\\t\" or ch == '/':",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-slash-before-the-colon-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-slash-before-the-colon-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-slash-before-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-slash-before-the-equals-vsdd-factory:implementer]"
+  ],
+  "why": "a splitter whose blanks' clause takes a-slash for a blank swallows it before the separator, reads a key where git writes the value whole, and the name-first command passes where the round refuses it (the class walk of ORCH-1710, the blank kind)"
+ },
+ {
+  "id": "ORCH-1710-B-a-thin-space",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "            if ch == \" \" or ch == \"\\t\":",
+  "new": "            if ch == \" \" or ch == \"\\t\" or ch == '\\u2009':",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-thin-space-before-the-colon-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-thin-space-before-the-colon-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-thin-space-before-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-thin-space-before-the-equals-vsdd-factory:implementer]"
+  ],
+  "why": "a splitter whose blanks' clause takes a-thin-space for a blank swallows it before the separator, reads a key where git writes the value whole, and the name-first command passes where the round refuses it (the class walk of ORCH-1710, the blank kind)"
+ },
+ {
+  "id": "ORCH-1710-B-a-three-per-em-space",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "            if ch == \" \" or ch == \"\\t\":",
+  "new": "            if ch == \" \" or ch == \"\\t\" or ch == '\\u2004':",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-three-per-em-space-before-the-colon-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-three-per-em-space-before-the-colon-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-three-per-em-space-before-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-three-per-em-space-before-the-equals-vsdd-factory:implementer]"
+  ],
+  "why": "a splitter whose blanks' clause takes a-three-per-em-space for a blank swallows it before the separator, reads a key where git writes the value whole, and the name-first command passes where the round refuses it (the class walk of ORCH-1710, the blank kind)"
+ },
+ {
+  "id": "ORCH-1710-B-a-tilde",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "            if ch == \" \" or ch == \"\\t\":",
+  "new": "            if ch == \" \" or ch == \"\\t\" or ch == '~':",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-tilde-before-the-colon-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-tilde-before-the-colon-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-tilde-before-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-tilde-before-the-equals-vsdd-factory:implementer]"
+  ],
+  "why": "a splitter whose blanks' clause takes a-tilde for a blank swallows it before the separator, reads a key where git writes the value whole, and the name-first command passes where the round refuses it (the class walk of ORCH-1710, the blank kind)"
+ },
+ {
+  "id": "ORCH-1710-B-a-unit-separator",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "            if ch == \" \" or ch == \"\\t\":",
+  "new": "            if ch == \" \" or ch == \"\\t\" or ch == '\\x1f':",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-unit-separator-before-the-colon-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-unit-separator-before-the-colon-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-unit-separator-before-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-unit-separator-before-the-equals-vsdd-factory:implementer]"
+  ],
+  "why": "a splitter whose blanks' clause takes a-unit-separator for a blank swallows it before the separator, reads a key where git writes the value whole, and the name-first command passes where the round refuses it (the class walk of ORCH-1710, the blank kind)"
+ },
+ {
+  "id": "ORCH-1710-B-a-vertical-tab",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "            if ch == \" \" or ch == \"\\t\":",
+  "new": "            if ch == \" \" or ch == \"\\t\" or ch == '\\x0b':",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-vertical-tab-before-the-colon-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-vertical-tab-before-the-colon-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-vertical-tab-before-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-vertical-tab-before-the-equals-vsdd-factory:implementer]"
+  ],
+  "why": "a splitter whose blanks' clause takes a-vertical-tab for a blank swallows it before the separator, reads a key where git writes the value whole, and the name-first command passes where the round refuses it (the class walk of ORCH-1710, the blank kind)"
+ },
+ {
+  "id": "ORCH-1710-B-an-ampersand",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "            if ch == \" \" or ch == \"\\t\":",
+  "new": "            if ch == \" \" or ch == \"\\t\" or ch == '&':",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-an-ampersand-before-the-colon-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-an-ampersand-before-the-colon-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-an-ampersand-before-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-an-ampersand-before-the-equals-vsdd-factory:implementer]"
+  ],
+  "why": "a splitter whose blanks' clause takes an-ampersand for a blank swallows it before the separator, reads a key where git writes the value whole, and the name-first command passes where the round refuses it (the class walk of ORCH-1710, the blank kind)"
+ },
+ {
+  "id": "ORCH-1710-B-an-asterisk",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "            if ch == \" \" or ch == \"\\t\":",
+  "new": "            if ch == \" \" or ch == \"\\t\" or ch == '*':",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-an-asterisk-before-the-colon-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-an-asterisk-before-the-colon-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-an-asterisk-before-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-an-asterisk-before-the-equals-vsdd-factory:implementer]"
+  ],
+  "why": "a splitter whose blanks' clause takes an-asterisk for a blank swallows it before the separator, reads a key where git writes the value whole, and the name-first command passes where the round refuses it (the class walk of ORCH-1710, the blank kind)"
+ },
+ {
+  "id": "ORCH-1710-B-an-at-sign",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "            if ch == \" \" or ch == \"\\t\":",
+  "new": "            if ch == \" \" or ch == \"\\t\" or ch == '@':",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-an-at-sign-before-the-colon-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-an-at-sign-before-the-colon-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-an-at-sign-before-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-an-at-sign-before-the-equals-vsdd-factory:implementer]"
+  ],
+  "why": "a splitter whose blanks' clause takes an-at-sign for a blank swallows it before the separator, reads a key where git writes the value whole, and the name-first command passes where the round refuses it (the class walk of ORCH-1710, the blank kind)"
+ },
+ {
+  "id": "ORCH-1710-B-an-em-quad",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "            if ch == \" \" or ch == \"\\t\":",
+  "new": "            if ch == \" \" or ch == \"\\t\" or ch == '\\u2001':",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-an-em-quad-before-the-colon-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-an-em-quad-before-the-colon-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-an-em-quad-before-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-an-em-quad-before-the-equals-vsdd-factory:implementer]"
+  ],
+  "why": "a splitter whose blanks' clause takes an-em-quad for a blank swallows it before the separator, reads a key where git writes the value whole, and the name-first command passes where the round refuses it (the class walk of ORCH-1710, the blank kind)"
+ },
+ {
+  "id": "ORCH-1710-B-an-em-space",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "            if ch == \" \" or ch == \"\\t\":",
+  "new": "            if ch == \" \" or ch == \"\\t\" or ch == '\\u2003':",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-an-em-space-before-the-colon-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-an-em-space-before-the-colon-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-an-em-space-before-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-an-em-space-before-the-equals-vsdd-factory:implementer]"
+  ],
+  "why": "a splitter whose blanks' clause takes an-em-space for a blank swallows it before the separator, reads a key where git writes the value whole, and the name-first command passes where the round refuses it (the class walk of ORCH-1710, the blank kind)"
+ },
+ {
+  "id": "ORCH-1710-B-an-en-quad",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "            if ch == \" \" or ch == \"\\t\":",
+  "new": "            if ch == \" \" or ch == \"\\t\" or ch == '\\u2000':",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-an-en-quad-before-the-colon-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-an-en-quad-before-the-colon-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-an-en-quad-before-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-an-en-quad-before-the-equals-vsdd-factory:implementer]"
+  ],
+  "why": "a splitter whose blanks' clause takes an-en-quad for a blank swallows it before the separator, reads a key where git writes the value whole, and the name-first command passes where the round refuses it (the class walk of ORCH-1710, the blank kind)"
+ },
+ {
+  "id": "ORCH-1710-B-an-en-space",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "            if ch == \" \" or ch == \"\\t\":",
+  "new": "            if ch == \" \" or ch == \"\\t\" or ch == '\\u2002':",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-an-en-space-before-the-colon-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-an-en-space-before-the-colon-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-an-en-space-before-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-an-en-space-before-the-equals-vsdd-factory:implementer]"
+  ],
+  "why": "a splitter whose blanks' clause takes an-en-space for a blank swallows it before the separator, reads a key where git writes the value whole, and the name-first command passes where the round refuses it (the class walk of ORCH-1710, the blank kind)"
+ },
+ {
+  "id": "ORCH-1710-B-an-exclamation-mark",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "            if ch == \" \" or ch == \"\\t\":",
+  "new": "            if ch == \" \" or ch == \"\\t\" or ch == '!':",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-an-exclamation-mark-before-the-colon-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-an-exclamation-mark-before-the-colon-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-an-exclamation-mark-before-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-an-exclamation-mark-before-the-equals-vsdd-factory:implementer]"
+  ],
+  "why": "a splitter whose blanks' clause takes an-exclamation-mark for a blank swallows it before the separator, reads a key where git writes the value whole, and the name-first command passes where the round refuses it (the class walk of ORCH-1710, the blank kind)"
+ },
+ {
+  "id": "ORCH-1710-B-an-ideographic-space",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "            if ch == \" \" or ch == \"\\t\":",
+  "new": "            if ch == \" \" or ch == \"\\t\" or ch == '\\u3000':",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-an-ideographic-space-before-the-colon-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-an-ideographic-space-before-the-colon-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-an-ideographic-space-before-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-an-ideographic-space-before-the-equals-vsdd-factory:implementer]"
+  ],
+  "why": "a splitter whose blanks' clause takes an-ideographic-space for a blank swallows it before the separator, reads a key where git writes the value whole, and the name-first command passes where the round refuses it (the class walk of ORCH-1710, the blank kind)"
+ },
+ {
+  "id": "ORCH-1710-B-an-ogham-space-mark",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "            if ch == \" \" or ch == \"\\t\":",
+  "new": "            if ch == \" \" or ch == \"\\t\" or ch == '\\u1680':",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-an-ogham-space-mark-before-the-colon-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-an-ogham-space-mark-before-the-colon-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-an-ogham-space-mark-before-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-an-ogham-space-mark-before-the-equals-vsdd-factory:implementer]"
+  ],
+  "why": "a splitter whose blanks' clause takes an-ogham-space-mark for a blank swallows it before the separator, reads a key where git writes the value whole, and the name-first command passes where the round refuses it (the class walk of ORCH-1710, the blank kind)"
+ },
+ {
+  "id": "ORCH-1710-B-an-opening-brace",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "            if ch == \" \" or ch == \"\\t\":",
+  "new": "            if ch == \" \" or ch == \"\\t\" or ch == '{':",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-an-opening-brace-before-the-colon-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-an-opening-brace-before-the-colon-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-an-opening-brace-before-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-an-opening-brace-before-the-equals-vsdd-factory:implementer]"
+  ],
+  "why": "a splitter whose blanks' clause takes an-opening-brace for a blank swallows it before the separator, reads a key where git writes the value whole, and the name-first command passes where the round refuses it (the class walk of ORCH-1710, the blank kind)"
+ },
+ {
+  "id": "ORCH-1710-B-an-opening-bracket",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "            if ch == \" \" or ch == \"\\t\":",
+  "new": "            if ch == \" \" or ch == \"\\t\" or ch == '[':",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-an-opening-bracket-before-the-colon-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-an-opening-bracket-before-the-colon-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-an-opening-bracket-before-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-an-opening-bracket-before-the-equals-vsdd-factory:implementer]"
+  ],
+  "why": "a splitter whose blanks' clause takes an-opening-bracket for a blank swallows it before the separator, reads a key where git writes the value whole, and the name-first command passes where the round refuses it (the class walk of ORCH-1710, the blank kind)"
+ },
+ {
+  "id": "ORCH-1710-B-an-opening-parenthesis",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "            if ch == \" \" or ch == \"\\t\":",
+  "new": "            if ch == \" \" or ch == \"\\t\" or ch == '(':",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-an-opening-parenthesis-before-the-colon-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-an-opening-parenthesis-before-the-colon-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-an-opening-parenthesis-before-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-an-opening-parenthesis-before-the-equals-vsdd-factory:implementer]"
+  ],
+  "why": "a splitter whose blanks' clause takes an-opening-parenthesis for a blank swallows it before the separator, reads a key where git writes the value whole, and the name-first command passes where the round refuses it (the class walk of ORCH-1710, the blank kind)"
+ },
+ {
+  "id": "ORCH-1710-B-an-underscore",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "            if ch == \" \" or ch == \"\\t\":",
+  "new": "            if ch == \" \" or ch == \"\\t\" or ch == '_':",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-an-underscore-before-the-colon-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-an-underscore-before-the-colon-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-an-underscore-before-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-an-underscore-before-the-equals-vsdd-factory:implementer]"
+  ],
+  "why": "a splitter whose blanks' clause takes an-underscore for a blank swallows it before the separator, reads a key where git writes the value whole, and the name-first command passes where the round refuses it (the class walk of ORCH-1710, the blank kind)"
+ },
+ {
+  "id": "ORCH-1710-K-a-backslash",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch == \"-\"):",
+  "new": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch == \"-\" or ch == '\\\\'):",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-a-backslash-at-the-colon-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-a-backslash-at-the-colon-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-backslash-behind-it-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-backslash-behind-it-the-equals-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-a-backslash-at-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-a-backslash-at-the-equals-vsdd-factory:implementer]"
+  ],
+  "why": "a splitter whose key run takes a-backslash for a key's character reads a key where git writes the value whole, and the name-first command passes where the round refuses it (the class walk of ORCH-1710, the key kind)"
+ },
+ {
+  "id": "ORCH-1710-K-a-bar",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch == \"-\"):",
+  "new": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch == \"-\" or ch == '|'):",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-a-bar-at-the-colon-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-a-bar-at-the-colon-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-bar-behind-it-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-bar-behind-it-the-equals-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-a-bar-at-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-a-bar-at-the-equals-vsdd-factory:implementer]"
+  ],
+  "why": "a splitter whose key run takes a-bar for a key's character reads a key where git writes the value whole, and the name-first command passes where the round refuses it (the class walk of ORCH-1710, the key kind)"
+ },
+ {
+  "id": "ORCH-1710-K-a-blank",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch == \"-\"):",
+  "new": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch == \"-\" or ch == ' '):",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-blank-behind-it-the-colon-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-blank-behind-it-the-colon-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-a-blank-at-the-colon-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-a-blank-at-the-colon-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[inside-a-name-a-blank-at-the-colon-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[inside-a-name-a-blank-at-the-colon-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-blank-behind-it-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-blank-behind-it-the-equals-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-a-blank-at-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-a-blank-at-the-equals-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[inside-a-name-a-blank-at-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[inside-a-name-a-blank-at-the-equals-vsdd-factory:implementer]"
+  ],
+  "why": "a splitter whose key run takes a-blank for a key's character reads a key where git writes the value whole, and the name-first command passes where the round refuses it (the class walk of ORCH-1710, the key kind)"
+ },
+ {
+  "id": "ORCH-1710-K-a-caret",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch == \"-\"):",
+  "new": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch == \"-\" or ch == '^'):",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-a-caret-at-the-colon-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-a-caret-at-the-colon-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-caret-behind-it-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-caret-behind-it-the-equals-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-a-caret-at-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-a-caret-at-the-equals-vsdd-factory:implementer]"
+  ],
+  "why": "a splitter whose key run takes a-caret for a key's character reads a key where git writes the value whole, and the name-first command passes where the round refuses it (the class walk of ORCH-1710, the key kind)"
+ },
+ {
+  "id": "ORCH-1710-K-a-closing-brace",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch == \"-\"):",
+  "new": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch == \"-\" or ch == '}'):",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-a-closing-brace-at-the-colon-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-a-closing-brace-at-the-colon-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-closing-brace-behind-it-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-closing-brace-behind-it-the-equals-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-a-closing-brace-at-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-a-closing-brace-at-the-equals-vsdd-factory:implementer]"
+  ],
+  "why": "a splitter whose key run takes a-closing-brace for a key's character reads a key where git writes the value whole, and the name-first command passes where the round refuses it (the class walk of ORCH-1710, the key kind)"
+ },
+ {
+  "id": "ORCH-1710-K-a-closing-bracket",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch == \"-\"):",
+  "new": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch == \"-\" or ch == ']'):",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-a-closing-bracket-at-the-colon-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-a-closing-bracket-at-the-colon-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-closing-bracket-behind-it-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-closing-bracket-behind-it-the-equals-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-a-closing-bracket-at-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-a-closing-bracket-at-the-equals-vsdd-factory:implementer]"
+  ],
+  "why": "a splitter whose key run takes a-closing-bracket for a key's character reads a key where git writes the value whole, and the name-first command passes where the round refuses it (the class walk of ORCH-1710, the key kind)"
+ },
+ {
+  "id": "ORCH-1710-K-a-closing-parenthesis",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch == \"-\"):",
+  "new": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch == \"-\" or ch == ')'):",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-a-closing-parenthesis-at-the-colon-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-a-closing-parenthesis-at-the-colon-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-closing-parenthesis-behind-it-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-closing-parenthesis-behind-it-the-equals-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-a-closing-parenthesis-at-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-a-closing-parenthesis-at-the-equals-vsdd-factory:implementer]"
+  ],
+  "why": "a splitter whose key run takes a-closing-parenthesis for a key's character reads a key where git writes the value whole, and the name-first command passes where the round refuses it (the class walk of ORCH-1710, the key kind)"
+ },
+ {
+  "id": "ORCH-1710-K-a-comma",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch == \"-\"):",
+  "new": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch == \"-\" or ch == ','):",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-a-comma-at-the-colon-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-a-comma-at-the-colon-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-comma-behind-it-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-comma-behind-it-the-equals-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-a-comma-at-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-a-comma-at-the-equals-vsdd-factory:implementer]"
+  ],
+  "why": "a splitter whose key run takes a-comma for a key's character reads a key where git writes the value whole, and the name-first command passes where the round refuses it (the class walk of ORCH-1710, the key kind)"
+ },
+ {
+  "id": "ORCH-1710-K-a-dollar-sign",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch == \"-\"):",
+  "new": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch == \"-\" or ch == '$'):",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-a-dollar-sign-at-the-colon-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-a-dollar-sign-at-the-colon-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-dollar-sign-behind-it-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-dollar-sign-behind-it-the-equals-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-a-dollar-sign-at-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-a-dollar-sign-at-the-equals-vsdd-factory:implementer]"
+  ],
+  "why": "a splitter whose key run takes a-dollar-sign for a key's character reads a key where git writes the value whole, and the name-first command passes where the round refuses it (the class walk of ORCH-1710, the key kind)"
+ },
+ {
+  "id": "ORCH-1710-K-a-dot",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch == \"-\"):",
+  "new": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch == \"-\" or ch == '.'):",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-a-dot-at-the-colon-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-a-dot-at-the-colon-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-dot-behind-it-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-dot-behind-it-the-equals-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-a-dot-at-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-a-dot-at-the-equals-vsdd-factory:implementer]"
+  ],
+  "why": "a splitter whose key run takes a-dot for a key's character reads a key where git writes the value whole, and the name-first command passes where the round refuses it (the class walk of ORCH-1710, the key kind)"
+ },
+ {
+  "id": "ORCH-1710-K-a-double-quote",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch == \"-\"):",
+  "new": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch == \"-\" or ch == '\"'):",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-a-double-quote-at-the-colon-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-a-double-quote-at-the-colon-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-double-quote-behind-it-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-double-quote-behind-it-the-equals-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-a-double-quote-at-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-a-double-quote-at-the-equals-vsdd-factory:implementer]"
+  ],
+  "why": "a splitter whose key run takes a-double-quote for a key's character reads a key where git writes the value whole, and the name-first command passes where the round refuses it (the class walk of ORCH-1710, the key kind)"
+ },
+ {
+  "id": "ORCH-1710-K-a-figure-space",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch == \"-\"):",
+  "new": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch == \"-\" or ch == '\\u2007'):",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-figure-space-behind-it-the-colon-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-figure-space-behind-it-the-colon-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-a-figure-space-at-the-colon-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-a-figure-space-at-the-colon-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[inside-a-name-a-figure-space-at-the-colon-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[inside-a-name-a-figure-space-at-the-colon-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-figure-space-behind-it-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-figure-space-behind-it-the-equals-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-a-figure-space-at-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-a-figure-space-at-the-equals-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[inside-a-name-a-figure-space-at-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[inside-a-name-a-figure-space-at-the-equals-vsdd-factory:implementer]"
+  ],
+  "why": "a splitter whose key run takes a-figure-space for a key's character reads a key where git writes the value whole, and the name-first command passes where the round refuses it (the class walk of ORCH-1710, the key kind)"
+ },
+ {
+  "id": "ORCH-1710-K-a-file-separator",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch == \"-\"):",
+  "new": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch == \"-\" or ch == '\\x1c'):",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-file-separator-behind-it-the-colon-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-file-separator-behind-it-the-colon-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-a-file-separator-at-the-colon-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-a-file-separator-at-the-colon-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[inside-a-name-a-file-separator-at-the-colon-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[inside-a-name-a-file-separator-at-the-colon-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-file-separator-behind-it-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-file-separator-behind-it-the-equals-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-a-file-separator-at-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-a-file-separator-at-the-equals-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[inside-a-name-a-file-separator-at-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[inside-a-name-a-file-separator-at-the-equals-vsdd-factory:implementer]"
+  ],
+  "why": "a splitter whose key run takes a-file-separator for a key's character reads a key where git writes the value whole, and the name-first command passes where the round refuses it (the class walk of ORCH-1710, the key kind)"
+ },
+ {
+  "id": "ORCH-1710-K-a-form-feed",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch == \"-\"):",
+  "new": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch == \"-\" or ch == '\\x0c'):",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-form-feed-behind-it-the-colon-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-form-feed-behind-it-the-colon-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-a-form-feed-at-the-colon-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-a-form-feed-at-the-colon-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[inside-a-name-a-form-feed-at-the-colon-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[inside-a-name-a-form-feed-at-the-colon-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-form-feed-behind-it-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-form-feed-behind-it-the-equals-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-a-form-feed-at-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-a-form-feed-at-the-equals-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[inside-a-name-a-form-feed-at-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[inside-a-name-a-form-feed-at-the-equals-vsdd-factory:implementer]"
+  ],
+  "why": "a splitter whose key run takes a-form-feed for a key's character reads a key where git writes the value whole, and the name-first command passes where the round refuses it (the class walk of ORCH-1710, the key kind)"
+ },
+ {
+  "id": "ORCH-1710-K-a-four-per-em-space",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch == \"-\"):",
+  "new": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch == \"-\" or ch == '\\u2005'):",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-four-per-em-space-behind-it-the-colon-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-four-per-em-space-behind-it-the-colon-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-a-four-per-em-space-at-the-colon-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-a-four-per-em-space-at-the-colon-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[inside-a-name-a-four-per-em-space-at-the-colon-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[inside-a-name-a-four-per-em-space-at-the-colon-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-four-per-em-space-behind-it-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-four-per-em-space-behind-it-the-equals-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-a-four-per-em-space-at-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-a-four-per-em-space-at-the-equals-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[inside-a-name-a-four-per-em-space-at-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[inside-a-name-a-four-per-em-space-at-the-equals-vsdd-factory:implementer]"
+  ],
+  "why": "a splitter whose key run takes a-four-per-em-space for a key's character reads a key where git writes the value whole, and the name-first command passes where the round refuses it (the class walk of ORCH-1710, the key kind)"
+ },
+ {
+  "id": "ORCH-1710-K-a-greater-than-sign",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch == \"-\"):",
+  "new": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch == \"-\" or ch == '>'):",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-a-greater-than-sign-at-the-colon-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-a-greater-than-sign-at-the-colon-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-greater-than-sign-behind-it-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-greater-than-sign-behind-it-the-equals-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-a-greater-than-sign-at-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-a-greater-than-sign-at-the-equals-vsdd-factory:implementer]"
+  ],
+  "why": "a splitter whose key run takes a-greater-than-sign for a key's character reads a key where git writes the value whole, and the name-first command passes where the round refuses it (the class walk of ORCH-1710, the key kind)"
+ },
+ {
+  "id": "ORCH-1710-K-a-group-separator",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch == \"-\"):",
+  "new": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch == \"-\" or ch == '\\x1d'):",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-group-separator-behind-it-the-colon-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-group-separator-behind-it-the-colon-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-a-group-separator-at-the-colon-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-a-group-separator-at-the-colon-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[inside-a-name-a-group-separator-at-the-colon-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[inside-a-name-a-group-separator-at-the-colon-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-group-separator-behind-it-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-group-separator-behind-it-the-equals-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-a-group-separator-at-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-a-group-separator-at-the-equals-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[inside-a-name-a-group-separator-at-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[inside-a-name-a-group-separator-at-the-equals-vsdd-factory:implementer]"
+  ],
+  "why": "a splitter whose key run takes a-group-separator for a key's character reads a key where git writes the value whole, and the name-first command passes where the round refuses it (the class walk of ORCH-1710, the key kind)"
+ },
+ {
+  "id": "ORCH-1710-K-a-hair-space",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch == \"-\"):",
+  "new": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch == \"-\" or ch == '\\u200a'):",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-hair-space-behind-it-the-colon-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-hair-space-behind-it-the-colon-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-a-hair-space-at-the-colon-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-a-hair-space-at-the-colon-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[inside-a-name-a-hair-space-at-the-colon-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[inside-a-name-a-hair-space-at-the-colon-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-hair-space-behind-it-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-hair-space-behind-it-the-equals-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-a-hair-space-at-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-a-hair-space-at-the-equals-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[inside-a-name-a-hair-space-at-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[inside-a-name-a-hair-space-at-the-equals-vsdd-factory:implementer]"
+  ],
+  "why": "a splitter whose key run takes a-hair-space for a key's character reads a key where git writes the value whole, and the name-first command passes where the round refuses it (the class walk of ORCH-1710, the key kind)"
+ },
+ {
+  "id": "ORCH-1710-K-a-hash",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch == \"-\"):",
+  "new": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch == \"-\" or ch == '#'):",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-a-hash-at-the-colon-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-a-hash-at-the-colon-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-hash-behind-it-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-hash-behind-it-the-equals-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-a-hash-at-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-a-hash-at-the-equals-vsdd-factory:implementer]"
+  ],
+  "why": "a splitter whose key run takes a-hash for a key's character reads a key where git writes the value whole, and the name-first command passes where the round refuses it (the class walk of ORCH-1710, the key kind)"
+ },
+ {
+  "id": "ORCH-1710-K-a-less-than-sign",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch == \"-\"):",
+  "new": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch == \"-\" or ch == '<'):",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-a-less-than-sign-at-the-colon-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-a-less-than-sign-at-the-colon-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-less-than-sign-behind-it-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-less-than-sign-behind-it-the-equals-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-a-less-than-sign-at-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-a-less-than-sign-at-the-equals-vsdd-factory:implementer]"
+  ],
+  "why": "a splitter whose key run takes a-less-than-sign for a key's character reads a key where git writes the value whole, and the name-first command passes where the round refuses it (the class walk of ORCH-1710, the key kind)"
+ },
+ {
+  "id": "ORCH-1710-K-a-line-separator",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch == \"-\"):",
+  "new": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch == \"-\" or ch == '\\u2028'):",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-line-separator-behind-it-the-colon-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-line-separator-behind-it-the-colon-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-a-line-separator-at-the-colon-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-a-line-separator-at-the-colon-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[inside-a-name-a-line-separator-at-the-colon-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[inside-a-name-a-line-separator-at-the-colon-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-line-separator-behind-it-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-line-separator-behind-it-the-equals-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-a-line-separator-at-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-a-line-separator-at-the-equals-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[inside-a-name-a-line-separator-at-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[inside-a-name-a-line-separator-at-the-equals-vsdd-factory:implementer]"
+  ],
+  "why": "a splitter whose key run takes a-line-separator for a key's character reads a key where git writes the value whole, and the name-first command passes where the round refuses it (the class walk of ORCH-1710, the key kind)"
+ },
+ {
+  "id": "ORCH-1710-K-a-medium-mathematical-space",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch == \"-\"):",
+  "new": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch == \"-\" or ch == '\\u205f'):",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-medium-mathematical-space-behind-it-the-colon-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-medium-mathematical-space-behind-it-the-colon-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-a-medium-mathematical-space-at-the-colon-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-a-medium-mathematical-space-at-the-colon-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[inside-a-name-a-medium-mathematical-space-at-the-colon-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[inside-a-name-a-medium-mathematical-space-at-the-colon-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-medium-mathematical-space-behind-it-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-medium-mathematical-space-behind-it-the-equals-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-a-medium-mathematical-space-at-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-a-medium-mathematical-space-at-the-equals-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[inside-a-name-a-medium-mathematical-space-at-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[inside-a-name-a-medium-mathematical-space-at-the-equals-vsdd-factory:implementer]"
+  ],
+  "why": "a splitter whose key run takes a-medium-mathematical-space for a key's character reads a key where git writes the value whole, and the name-first command passes where the round refuses it (the class walk of ORCH-1710, the key kind)"
+ },
+ {
+  "id": "ORCH-1710-K-a-narrow-no-break-space",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch == \"-\"):",
+  "new": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch == \"-\" or ch == '\\u202f'):",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-narrow-no-break-space-behind-it-the-colon-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-narrow-no-break-space-behind-it-the-colon-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-a-narrow-no-break-space-at-the-colon-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-a-narrow-no-break-space-at-the-colon-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[inside-a-name-a-narrow-no-break-space-at-the-colon-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[inside-a-name-a-narrow-no-break-space-at-the-colon-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-narrow-no-break-space-behind-it-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-narrow-no-break-space-behind-it-the-equals-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-a-narrow-no-break-space-at-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-a-narrow-no-break-space-at-the-equals-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[inside-a-name-a-narrow-no-break-space-at-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[inside-a-name-a-narrow-no-break-space-at-the-equals-vsdd-factory:implementer]"
+  ],
+  "why": "a splitter whose key run takes a-narrow-no-break-space for a key's character reads a key where git writes the value whole, and the name-first command passes where the round refuses it (the class walk of ORCH-1710, the key kind)"
+ },
+ {
+  "id": "ORCH-1710-K-a-next-line",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch == \"-\"):",
+  "new": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch == \"-\" or ch == '\\x85'):",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-next-line-behind-it-the-colon-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-next-line-behind-it-the-colon-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-a-next-line-at-the-colon-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-a-next-line-at-the-colon-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[inside-a-name-a-next-line-at-the-colon-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[inside-a-name-a-next-line-at-the-colon-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-next-line-behind-it-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-next-line-behind-it-the-equals-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-a-next-line-at-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-a-next-line-at-the-equals-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[inside-a-name-a-next-line-at-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[inside-a-name-a-next-line-at-the-equals-vsdd-factory:implementer]"
+  ],
+  "why": "a splitter whose key run takes a-next-line for a key's character reads a key where git writes the value whole, and the name-first command passes where the round refuses it (the class walk of ORCH-1710, the key kind)"
+ },
+ {
+  "id": "ORCH-1710-K-a-no-break-space",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch == \"-\"):",
+  "new": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch == \"-\" or ch == '\\xa0'):",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-a-no-break-space-at-the-colon-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-a-no-break-space-at-the-colon-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[inside-a-name-a-no-break-space-at-the-colon-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[inside-a-name-a-no-break-space-at-the-colon-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-no-break-space-behind-it-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-no-break-space-behind-it-the-equals-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-a-no-break-space-at-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-a-no-break-space-at-the-equals-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[inside-a-name-a-no-break-space-at-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[inside-a-name-a-no-break-space-at-the-equals-vsdd-factory:implementer]"
+  ],
+  "why": "a splitter whose key run takes a-no-break-space for a key's character reads a key where git writes the value whole, and the name-first command passes where the round refuses it (the class walk of ORCH-1710, the key kind)"
+ },
+ {
+  "id": "ORCH-1710-K-a-paragraph-separator",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch == \"-\"):",
+  "new": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch == \"-\" or ch == '\\u2029'):",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-paragraph-separator-behind-it-the-colon-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-paragraph-separator-behind-it-the-colon-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-a-paragraph-separator-at-the-colon-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-a-paragraph-separator-at-the-colon-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[inside-a-name-a-paragraph-separator-at-the-colon-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[inside-a-name-a-paragraph-separator-at-the-colon-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-paragraph-separator-behind-it-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-paragraph-separator-behind-it-the-equals-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-a-paragraph-separator-at-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-a-paragraph-separator-at-the-equals-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[inside-a-name-a-paragraph-separator-at-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[inside-a-name-a-paragraph-separator-at-the-equals-vsdd-factory:implementer]"
+  ],
+  "why": "a splitter whose key run takes a-paragraph-separator for a key's character reads a key where git writes the value whole, and the name-first command passes where the round refuses it (the class walk of ORCH-1710, the key kind)"
+ },
+ {
+  "id": "ORCH-1710-K-a-percent-sign",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch == \"-\"):",
+  "new": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch == \"-\" or ch == '%'):",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-a-percent-sign-at-the-colon-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-a-percent-sign-at-the-colon-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-percent-sign-behind-it-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-percent-sign-behind-it-the-equals-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-a-percent-sign-at-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-a-percent-sign-at-the-equals-vsdd-factory:implementer]"
+  ],
+  "why": "a splitter whose key run takes a-percent-sign for a key's character reads a key where git writes the value whole, and the name-first command passes where the round refuses it (the class walk of ORCH-1710, the key kind)"
+ },
+ {
+  "id": "ORCH-1710-K-a-plus-sign",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch == \"-\"):",
+  "new": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch == \"-\" or ch == '+'):",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-a-plus-sign-at-the-colon-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-a-plus-sign-at-the-colon-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-plus-sign-behind-it-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-plus-sign-behind-it-the-equals-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-a-plus-sign-at-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-a-plus-sign-at-the-equals-vsdd-factory:implementer]"
+  ],
+  "why": "a splitter whose key run takes a-plus-sign for a key's character reads a key where git writes the value whole, and the name-first command passes where the round refuses it (the class walk of ORCH-1710, the key kind)"
+ },
+ {
+  "id": "ORCH-1710-K-a-punctuation-space",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch == \"-\"):",
+  "new": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch == \"-\" or ch == '\\u2008'):",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-punctuation-space-behind-it-the-colon-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-punctuation-space-behind-it-the-colon-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-a-punctuation-space-at-the-colon-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-a-punctuation-space-at-the-colon-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[inside-a-name-a-punctuation-space-at-the-colon-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[inside-a-name-a-punctuation-space-at-the-colon-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-punctuation-space-behind-it-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-punctuation-space-behind-it-the-equals-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-a-punctuation-space-at-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-a-punctuation-space-at-the-equals-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[inside-a-name-a-punctuation-space-at-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[inside-a-name-a-punctuation-space-at-the-equals-vsdd-factory:implementer]"
+  ],
+  "why": "a splitter whose key run takes a-punctuation-space for a key's character reads a key where git writes the value whole, and the name-first command passes where the round refuses it (the class walk of ORCH-1710, the key kind)"
+ },
+ {
+  "id": "ORCH-1710-K-a-question-mark",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch == \"-\"):",
+  "new": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch == \"-\" or ch == '?'):",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-a-question-mark-at-the-colon-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-a-question-mark-at-the-colon-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-question-mark-behind-it-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-question-mark-behind-it-the-equals-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-a-question-mark-at-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-a-question-mark-at-the-equals-vsdd-factory:implementer]"
+  ],
+  "why": "a splitter whose key run takes a-question-mark for a key's character reads a key where git writes the value whole, and the name-first command passes where the round refuses it (the class walk of ORCH-1710, the key kind)"
+ },
+ {
+  "id": "ORCH-1710-K-a-record-separator",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch == \"-\"):",
+  "new": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch == \"-\" or ch == '\\x1e'):",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-record-separator-behind-it-the-colon-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-record-separator-behind-it-the-colon-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-a-record-separator-at-the-colon-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-a-record-separator-at-the-colon-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[inside-a-name-a-record-separator-at-the-colon-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[inside-a-name-a-record-separator-at-the-colon-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-record-separator-behind-it-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-record-separator-behind-it-the-equals-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-a-record-separator-at-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-a-record-separator-at-the-equals-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[inside-a-name-a-record-separator-at-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[inside-a-name-a-record-separator-at-the-equals-vsdd-factory:implementer]"
+  ],
+  "why": "a splitter whose key run takes a-record-separator for a key's character reads a key where git writes the value whole, and the name-first command passes where the round refuses it (the class walk of ORCH-1710, the key kind)"
+ },
+ {
+  "id": "ORCH-1710-K-a-semicolon",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch == \"-\"):",
+  "new": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch == \"-\" or ch == ';'):",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-a-semicolon-at-the-colon-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-a-semicolon-at-the-colon-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-semicolon-behind-it-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-semicolon-behind-it-the-equals-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-a-semicolon-at-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-a-semicolon-at-the-equals-vsdd-factory:implementer]"
+  ],
+  "why": "a splitter whose key run takes a-semicolon for a key's character reads a key where git writes the value whole, and the name-first command passes where the round refuses it (the class walk of ORCH-1710, the key kind)"
+ },
+ {
+  "id": "ORCH-1710-K-a-single-quote",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch == \"-\"):",
+  "new": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch == \"-\" or ch == \"'\"):",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-a-single-quote-at-the-colon-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-a-single-quote-at-the-colon-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-single-quote-behind-it-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-single-quote-behind-it-the-equals-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-a-single-quote-at-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-a-single-quote-at-the-equals-vsdd-factory:implementer]"
+  ],
+  "why": "a splitter whose key run takes a-single-quote for a key's character reads a key where git writes the value whole, and the name-first command passes where the round refuses it (the class walk of ORCH-1710, the key kind)"
+ },
+ {
+  "id": "ORCH-1710-K-a-six-per-em-space",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch == \"-\"):",
+  "new": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch == \"-\" or ch == '\\u2006'):",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-six-per-em-space-behind-it-the-colon-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-six-per-em-space-behind-it-the-colon-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-a-six-per-em-space-at-the-colon-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-a-six-per-em-space-at-the-colon-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[inside-a-name-a-six-per-em-space-at-the-colon-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[inside-a-name-a-six-per-em-space-at-the-colon-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-six-per-em-space-behind-it-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-six-per-em-space-behind-it-the-equals-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-a-six-per-em-space-at-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-a-six-per-em-space-at-the-equals-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[inside-a-name-a-six-per-em-space-at-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[inside-a-name-a-six-per-em-space-at-the-equals-vsdd-factory:implementer]"
+  ],
+  "why": "a splitter whose key run takes a-six-per-em-space for a key's character reads a key where git writes the value whole, and the name-first command passes where the round refuses it (the class walk of ORCH-1710, the key kind)"
+ },
+ {
+  "id": "ORCH-1710-K-a-slash",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch == \"-\"):",
+  "new": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch == \"-\" or ch == '/'):",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-a-slash-at-the-colon-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-a-slash-at-the-colon-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-slash-behind-it-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-slash-behind-it-the-equals-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-a-slash-at-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-a-slash-at-the-equals-vsdd-factory:implementer]"
+  ],
+  "why": "a splitter whose key run takes a-slash for a key's character reads a key where git writes the value whole, and the name-first command passes where the round refuses it (the class walk of ORCH-1710, the key kind)"
+ },
+ {
+  "id": "ORCH-1710-K-a-tab",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch == \"-\"):",
+  "new": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch == \"-\" or ch == '\\t'):",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-tab-behind-it-the-colon-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-tab-behind-it-the-colon-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-a-tab-at-the-colon-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-a-tab-at-the-colon-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[inside-a-name-a-tab-at-the-colon-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[inside-a-name-a-tab-at-the-colon-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-tab-behind-it-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-tab-behind-it-the-equals-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-a-tab-at-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-a-tab-at-the-equals-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[inside-a-name-a-tab-at-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[inside-a-name-a-tab-at-the-equals-vsdd-factory:implementer]"
+  ],
+  "why": "a splitter whose key run takes a-tab for a key's character reads a key where git writes the value whole, and the name-first command passes where the round refuses it (the class walk of ORCH-1710, the key kind)"
+ },
+ {
+  "id": "ORCH-1710-K-a-thin-space",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch == \"-\"):",
+  "new": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch == \"-\" or ch == '\\u2009'):",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-thin-space-behind-it-the-colon-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-thin-space-behind-it-the-colon-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-a-thin-space-at-the-colon-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-a-thin-space-at-the-colon-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[inside-a-name-a-thin-space-at-the-colon-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[inside-a-name-a-thin-space-at-the-colon-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-thin-space-behind-it-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-thin-space-behind-it-the-equals-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-a-thin-space-at-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-a-thin-space-at-the-equals-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[inside-a-name-a-thin-space-at-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[inside-a-name-a-thin-space-at-the-equals-vsdd-factory:implementer]"
+  ],
+  "why": "a splitter whose key run takes a-thin-space for a key's character reads a key where git writes the value whole, and the name-first command passes where the round refuses it (the class walk of ORCH-1710, the key kind)"
+ },
+ {
+  "id": "ORCH-1710-K-a-three-per-em-space",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch == \"-\"):",
+  "new": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch == \"-\" or ch == '\\u2004'):",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-three-per-em-space-behind-it-the-colon-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-three-per-em-space-behind-it-the-colon-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-a-three-per-em-space-at-the-colon-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-a-three-per-em-space-at-the-colon-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[inside-a-name-a-three-per-em-space-at-the-colon-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[inside-a-name-a-three-per-em-space-at-the-colon-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-three-per-em-space-behind-it-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-three-per-em-space-behind-it-the-equals-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-a-three-per-em-space-at-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-a-three-per-em-space-at-the-equals-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[inside-a-name-a-three-per-em-space-at-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[inside-a-name-a-three-per-em-space-at-the-equals-vsdd-factory:implementer]"
+  ],
+  "why": "a splitter whose key run takes a-three-per-em-space for a key's character reads a key where git writes the value whole, and the name-first command passes where the round refuses it (the class walk of ORCH-1710, the key kind)"
+ },
+ {
+  "id": "ORCH-1710-K-a-tilde",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch == \"-\"):",
+  "new": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch == \"-\" or ch == '~'):",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-a-tilde-at-the-colon-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-a-tilde-at-the-colon-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-tilde-behind-it-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-tilde-behind-it-the-equals-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-a-tilde-at-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-a-tilde-at-the-equals-vsdd-factory:implementer]"
+  ],
+  "why": "a splitter whose key run takes a-tilde for a key's character reads a key where git writes the value whole, and the name-first command passes where the round refuses it (the class walk of ORCH-1710, the key kind)"
+ },
+ {
+  "id": "ORCH-1710-K-a-unit-separator",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch == \"-\"):",
+  "new": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch == \"-\" or ch == '\\x1f'):",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-unit-separator-behind-it-the-colon-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-unit-separator-behind-it-the-colon-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-a-unit-separator-at-the-colon-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-a-unit-separator-at-the-colon-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[inside-a-name-a-unit-separator-at-the-colon-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[inside-a-name-a-unit-separator-at-the-colon-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-unit-separator-behind-it-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-unit-separator-behind-it-the-equals-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-a-unit-separator-at-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-a-unit-separator-at-the-equals-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[inside-a-name-a-unit-separator-at-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[inside-a-name-a-unit-separator-at-the-equals-vsdd-factory:implementer]"
+  ],
+  "why": "a splitter whose key run takes a-unit-separator for a key's character reads a key where git writes the value whole, and the name-first command passes where the round refuses it (the class walk of ORCH-1710, the key kind)"
+ },
+ {
+  "id": "ORCH-1710-K-a-vertical-tab",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch == \"-\"):",
+  "new": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch == \"-\" or ch == '\\x0b'):",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-vertical-tab-behind-it-the-colon-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-vertical-tab-behind-it-the-colon-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-a-vertical-tab-at-the-colon-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-a-vertical-tab-at-the-colon-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[inside-a-name-a-vertical-tab-at-the-colon-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[inside-a-name-a-vertical-tab-at-the-colon-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-vertical-tab-behind-it-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-a-vertical-tab-behind-it-the-equals-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-a-vertical-tab-at-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-a-vertical-tab-at-the-equals-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[inside-a-name-a-vertical-tab-at-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[inside-a-name-a-vertical-tab-at-the-equals-vsdd-factory:implementer]"
+  ],
+  "why": "a splitter whose key run takes a-vertical-tab for a key's character reads a key where git writes the value whole, and the name-first command passes where the round refuses it (the class walk of ORCH-1710, the key kind)"
+ },
+ {
+  "id": "ORCH-1710-K-an-ampersand",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch == \"-\"):",
+  "new": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch == \"-\" or ch == '&'):",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-an-ampersand-at-the-colon-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-an-ampersand-at-the-colon-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-an-ampersand-behind-it-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-an-ampersand-behind-it-the-equals-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-an-ampersand-at-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-an-ampersand-at-the-equals-vsdd-factory:implementer]"
+  ],
+  "why": "a splitter whose key run takes an-ampersand for a key's character reads a key where git writes the value whole, and the name-first command passes where the round refuses it (the class walk of ORCH-1710, the key kind)"
+ },
+ {
+  "id": "ORCH-1710-K-an-asterisk",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch == \"-\"):",
+  "new": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch == \"-\" or ch == '*'):",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-an-asterisk-at-the-colon-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-an-asterisk-at-the-colon-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-an-asterisk-behind-it-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-an-asterisk-behind-it-the-equals-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-an-asterisk-at-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-an-asterisk-at-the-equals-vsdd-factory:implementer]"
+  ],
+  "why": "a splitter whose key run takes an-asterisk for a key's character reads a key where git writes the value whole, and the name-first command passes where the round refuses it (the class walk of ORCH-1710, the key kind)"
+ },
+ {
+  "id": "ORCH-1710-K-an-at-sign",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch == \"-\"):",
+  "new": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch == \"-\" or ch == '@'):",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-an-at-sign-at-the-colon-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-an-at-sign-at-the-colon-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-an-at-sign-behind-it-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-an-at-sign-behind-it-the-equals-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-an-at-sign-at-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-an-at-sign-at-the-equals-vsdd-factory:implementer]"
+  ],
+  "why": "a splitter whose key run takes an-at-sign for a key's character reads a key where git writes the value whole, and the name-first command passes where the round refuses it (the class walk of ORCH-1710, the key kind)"
+ },
+ {
+  "id": "ORCH-1710-K-an-em-quad",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch == \"-\"):",
+  "new": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch == \"-\" or ch == '\\u2001'):",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-an-em-quad-behind-it-the-colon-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-an-em-quad-behind-it-the-colon-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-an-em-quad-at-the-colon-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-an-em-quad-at-the-colon-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[inside-a-name-an-em-quad-at-the-colon-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[inside-a-name-an-em-quad-at-the-colon-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-an-em-quad-behind-it-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-an-em-quad-behind-it-the-equals-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-an-em-quad-at-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-an-em-quad-at-the-equals-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[inside-a-name-an-em-quad-at-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[inside-a-name-an-em-quad-at-the-equals-vsdd-factory:implementer]"
+  ],
+  "why": "a splitter whose key run takes an-em-quad for a key's character reads a key where git writes the value whole, and the name-first command passes where the round refuses it (the class walk of ORCH-1710, the key kind)"
+ },
+ {
+  "id": "ORCH-1710-K-an-em-space",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch == \"-\"):",
+  "new": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch == \"-\" or ch == '\\u2003'):",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-an-em-space-behind-it-the-colon-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-an-em-space-behind-it-the-colon-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-an-em-space-at-the-colon-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-an-em-space-at-the-colon-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[inside-a-name-an-em-space-at-the-colon-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[inside-a-name-an-em-space-at-the-colon-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-an-em-space-behind-it-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-an-em-space-behind-it-the-equals-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-an-em-space-at-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-an-em-space-at-the-equals-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[inside-a-name-an-em-space-at-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[inside-a-name-an-em-space-at-the-equals-vsdd-factory:implementer]"
+  ],
+  "why": "a splitter whose key run takes an-em-space for a key's character reads a key where git writes the value whole, and the name-first command passes where the round refuses it (the class walk of ORCH-1710, the key kind)"
+ },
+ {
+  "id": "ORCH-1710-K-an-en-quad",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch == \"-\"):",
+  "new": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch == \"-\" or ch == '\\u2000'):",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-an-en-quad-behind-it-the-colon-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-an-en-quad-behind-it-the-colon-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-an-en-quad-at-the-colon-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-an-en-quad-at-the-colon-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[inside-a-name-an-en-quad-at-the-colon-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[inside-a-name-an-en-quad-at-the-colon-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-an-en-quad-behind-it-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-an-en-quad-behind-it-the-equals-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-an-en-quad-at-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-an-en-quad-at-the-equals-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[inside-a-name-an-en-quad-at-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[inside-a-name-an-en-quad-at-the-equals-vsdd-factory:implementer]"
+  ],
+  "why": "a splitter whose key run takes an-en-quad for a key's character reads a key where git writes the value whole, and the name-first command passes where the round refuses it (the class walk of ORCH-1710, the key kind)"
+ },
+ {
+  "id": "ORCH-1710-K-an-en-space",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch == \"-\"):",
+  "new": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch == \"-\" or ch == '\\u2002'):",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-an-en-space-behind-it-the-colon-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-an-en-space-behind-it-the-colon-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-an-en-space-at-the-colon-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-an-en-space-at-the-colon-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[inside-a-name-an-en-space-at-the-colon-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[inside-a-name-an-en-space-at-the-colon-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-an-en-space-behind-it-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-an-en-space-behind-it-the-equals-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-an-en-space-at-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-an-en-space-at-the-equals-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[inside-a-name-an-en-space-at-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[inside-a-name-an-en-space-at-the-equals-vsdd-factory:implementer]"
+  ],
+  "why": "a splitter whose key run takes an-en-space for a key's character reads a key where git writes the value whole, and the name-first command passes where the round refuses it (the class walk of ORCH-1710, the key kind)"
+ },
+ {
+  "id": "ORCH-1710-K-an-exclamation-mark",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch == \"-\"):",
+  "new": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch == \"-\" or ch == '!'):",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-an-exclamation-mark-at-the-colon-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-an-exclamation-mark-at-the-colon-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-an-exclamation-mark-behind-it-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-an-exclamation-mark-behind-it-the-equals-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-an-exclamation-mark-at-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-an-exclamation-mark-at-the-equals-vsdd-factory:implementer]"
+  ],
+  "why": "a splitter whose key run takes an-exclamation-mark for a key's character reads a key where git writes the value whole, and the name-first command passes where the round refuses it (the class walk of ORCH-1710, the key kind)"
+ },
+ {
+  "id": "ORCH-1710-K-an-ideographic-space",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch == \"-\"):",
+  "new": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch == \"-\" or ch == '\\u3000'):",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-an-ideographic-space-behind-it-the-colon-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-an-ideographic-space-behind-it-the-colon-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-an-ideographic-space-at-the-colon-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-an-ideographic-space-at-the-colon-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[inside-a-name-an-ideographic-space-at-the-colon-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[inside-a-name-an-ideographic-space-at-the-colon-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-an-ideographic-space-behind-it-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-an-ideographic-space-behind-it-the-equals-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-an-ideographic-space-at-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-an-ideographic-space-at-the-equals-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[inside-a-name-an-ideographic-space-at-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[inside-a-name-an-ideographic-space-at-the-equals-vsdd-factory:implementer]"
+  ],
+  "why": "a splitter whose key run takes an-ideographic-space for a key's character reads a key where git writes the value whole, and the name-first command passes where the round refuses it (the class walk of ORCH-1710, the key kind)"
+ },
+ {
+  "id": "ORCH-1710-K-an-ogham-space-mark",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch == \"-\"):",
+  "new": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch == \"-\" or ch == '\\u1680'):",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-an-ogham-space-mark-behind-it-the-colon-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-an-ogham-space-mark-behind-it-the-colon-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-an-ogham-space-mark-at-the-colon-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-an-ogham-space-mark-at-the-colon-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[inside-a-name-an-ogham-space-mark-at-the-colon-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[inside-a-name-an-ogham-space-mark-at-the-colon-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-an-ogham-space-mark-behind-it-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-an-ogham-space-mark-behind-it-the-equals-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-an-ogham-space-mark-at-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-an-ogham-space-mark-at-the-equals-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[inside-a-name-an-ogham-space-mark-at-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[inside-a-name-an-ogham-space-mark-at-the-equals-vsdd-factory:implementer]"
+  ],
+  "why": "a splitter whose key run takes an-ogham-space-mark for a key's character reads a key where git writes the value whole, and the name-first command passes where the round refuses it (the class walk of ORCH-1710, the key kind)"
+ },
+ {
+  "id": "ORCH-1710-K-an-opening-brace",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch == \"-\"):",
+  "new": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch == \"-\" or ch == '{'):",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-an-opening-brace-at-the-colon-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-an-opening-brace-at-the-colon-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-an-opening-brace-behind-it-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-an-opening-brace-behind-it-the-equals-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-an-opening-brace-at-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-an-opening-brace-at-the-equals-vsdd-factory:implementer]"
+  ],
+  "why": "a splitter whose key run takes an-opening-brace for a key's character reads a key where git writes the value whole, and the name-first command passes where the round refuses it (the class walk of ORCH-1710, the key kind)"
+ },
+ {
+  "id": "ORCH-1710-K-an-opening-bracket",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch == \"-\"):",
+  "new": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch == \"-\" or ch == '['):",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-an-opening-bracket-at-the-colon-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-an-opening-bracket-at-the-colon-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-an-opening-bracket-behind-it-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-an-opening-bracket-behind-it-the-equals-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-an-opening-bracket-at-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-an-opening-bracket-at-the-equals-vsdd-factory:implementer]"
+  ],
+  "why": "a splitter whose key run takes an-opening-bracket for a key's character reads a key where git writes the value whole, and the name-first command passes where the round refuses it (the class walk of ORCH-1710, the key kind)"
+ },
+ {
+  "id": "ORCH-1710-K-an-opening-parenthesis",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch == \"-\"):",
+  "new": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch == \"-\" or ch == '('):",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-an-opening-parenthesis-at-the-colon-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-an-opening-parenthesis-at-the-colon-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-an-opening-parenthesis-behind-it-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-an-opening-parenthesis-behind-it-the-equals-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-an-opening-parenthesis-at-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-an-opening-parenthesis-at-the-equals-vsdd-factory:implementer]"
+  ],
+  "why": "a splitter whose key run takes an-opening-parenthesis for a key's character reads a key where git writes the value whole, and the name-first command passes where the round refuses it (the class walk of ORCH-1710, the key kind)"
+ },
+ {
+  "id": "ORCH-1710-K-an-underscore",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch == \"-\"):",
+  "new": "            if not blanks and ((ch.isascii() and ch.isalnum()) or ch == \"-\" or ch == '_'):",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-an-underscore-at-the-colon-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-an-underscore-at-the-colon-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-an-underscore-behind-it-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[name-first-an-underscore-behind-it-the-equals-vsdd-factory:implementer]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-an-underscore-at-the-equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[two-names-apart-an-underscore-at-the-equals-vsdd-factory:implementer]"
+  ],
+  "why": "a splitter whose key run takes an-underscore for a key's character reads a key where git writes the value whole, and the name-first command passes where the round refuses it (the class walk of ORCH-1710, the key kind)"
  }
 ]

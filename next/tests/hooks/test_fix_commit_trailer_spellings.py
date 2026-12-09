@@ -725,6 +725,1079 @@ SPELLING_ROWS = [
     # git writes: Co-authored-by: Google AI <x@example.com>
     pytest.param("git commit --allow-empty -m x --trailer 'Co-authored-by=Google AI <x@example.com>'",
                  "ai_attribution_coauthor", id="two-word-name-under-the-co-author-key"),
+
+    # --- the class walked for the close-out round (ORCH-1710, tests alone): every
+    # character a break could take as a blank or as a key's character, directly before
+    # the separator, behind the name and between two names, for each separator git
+    # takes; the hyphen behind a blank, once and twice; the reviewer's two rows.
+    # git writes: Claude!: yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Claude!: yes'",
+                 "ai_attribution_trailer", id="name-first-an-exclamation-mark-before-the-colon"),
+    # git writes: Claude!Gemini: yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Claude!Gemini: yes'",
+                 "ai_attribution_trailer", id="two-names-apart-an-exclamation-mark-at-the-colon"),
+    # git writes: Claude!=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Claude!=yes'",
+                 "ai_attribution_trailer", id="name-first-an-exclamation-mark-before-the-equals"),
+    # git writes: Claude!Code=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Claude!Code=yes'",
+                 "ai_attribution_trailer", id="name-first-an-exclamation-mark-behind-it-the-equals"),
+    # git writes: Claude!Gemini=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Claude!Gemini=yes'",
+                 "ai_attribution_trailer", id="two-names-apart-an-exclamation-mark-at-the-equals"),
+    # git writes: Anthropic": yes:
+    pytest.param('git commit --allow-empty -m x --trailer \'Anthropic": yes\'',
+                 "ai_attribution_trailer", id="name-first-a-double-quote-before-the-colon"),
+    # git writes: Claude"Gemini: yes:
+    pytest.param('git commit --allow-empty -m x --trailer \'Claude"Gemini: yes\'',
+                 "ai_attribution_trailer", id="two-names-apart-a-double-quote-at-the-colon"),
+    # git writes: Anthropic"=yes:
+    pytest.param('git commit --allow-empty -m x --trailer \'Anthropic"=yes\'',
+                 "ai_attribution_trailer", id="name-first-a-double-quote-before-the-equals"),
+    # git writes: Anthropic"Code=yes:
+    pytest.param('git commit --allow-empty -m x --trailer \'Anthropic"Code=yes\'',
+                 "ai_attribution_trailer", id="name-first-a-double-quote-behind-it-the-equals"),
+    # git writes: Claude"Gemini=yes:
+    pytest.param('git commit --allow-empty -m x --trailer \'Claude"Gemini=yes\'',
+                 "ai_attribution_trailer", id="two-names-apart-a-double-quote-at-the-equals"),
+    # git writes: GPT#: yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'GPT#: yes'",
+                 "ai_attribution_trailer", id="name-first-a-hash-before-the-colon"),
+    # git writes: Claude#Gemini: yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Claude#Gemini: yes'",
+                 "ai_attribution_trailer", id="two-names-apart-a-hash-at-the-colon"),
+    # git writes: GPT#=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'GPT#=yes'",
+                 "ai_attribution_trailer", id="name-first-a-hash-before-the-equals"),
+    # git writes: GPT#Code=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'GPT#Code=yes'",
+                 "ai_attribution_trailer", id="name-first-a-hash-behind-it-the-equals"),
+    # git writes: Claude#Gemini=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Claude#Gemini=yes'",
+                 "ai_attribution_trailer", id="two-names-apart-a-hash-at-the-equals"),
+    # git writes: OpenAI$: yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'OpenAI$: yes'",
+                 "ai_attribution_trailer", id="name-first-a-dollar-sign-before-the-colon"),
+    # git writes: Claude$Gemini: yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Claude$Gemini: yes'",
+                 "ai_attribution_trailer", id="two-names-apart-a-dollar-sign-at-the-colon"),
+    # git writes: OpenAI$=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'OpenAI$=yes'",
+                 "ai_attribution_trailer", id="name-first-a-dollar-sign-before-the-equals"),
+    # git writes: OpenAI$Code=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'OpenAI$Code=yes'",
+                 "ai_attribution_trailer", id="name-first-a-dollar-sign-behind-it-the-equals"),
+    # git writes: Claude$Gemini=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Claude$Gemini=yes'",
+                 "ai_attribution_trailer", id="two-names-apart-a-dollar-sign-at-the-equals"),
+    # git writes: Gemini%: yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Gemini%: yes'",
+                 "ai_attribution_trailer", id="name-first-a-percent-sign-before-the-colon"),
+    # git writes: Claude%Gemini: yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Claude%Gemini: yes'",
+                 "ai_attribution_trailer", id="two-names-apart-a-percent-sign-at-the-colon"),
+    # git writes: Gemini%=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Gemini%=yes'",
+                 "ai_attribution_trailer", id="name-first-a-percent-sign-before-the-equals"),
+    # git writes: Gemini%Code=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Gemini%Code=yes'",
+                 "ai_attribution_trailer", id="name-first-a-percent-sign-behind-it-the-equals"),
+    # git writes: Claude%Gemini=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Claude%Gemini=yes'",
+                 "ai_attribution_trailer", id="two-names-apart-a-percent-sign-at-the-equals"),
+    # git writes: Claude&: yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Claude&: yes'",
+                 "ai_attribution_trailer", id="name-first-an-ampersand-before-the-colon"),
+    # git writes: Claude&Gemini: yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Claude&Gemini: yes'",
+                 "ai_attribution_trailer", id="two-names-apart-an-ampersand-at-the-colon"),
+    # git writes: Claude&=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Claude&=yes'",
+                 "ai_attribution_trailer", id="name-first-an-ampersand-before-the-equals"),
+    # git writes: Claude&Code=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Claude&Code=yes'",
+                 "ai_attribution_trailer", id="name-first-an-ampersand-behind-it-the-equals"),
+    # git writes: Claude&Gemini=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Claude&Gemini=yes'",
+                 "ai_attribution_trailer", id="two-names-apart-an-ampersand-at-the-equals"),
+    # git writes: Anthropic': yes:
+    pytest.param('git commit --allow-empty -m x --trailer "Anthropic\': yes"',
+                 "ai_attribution_trailer", id="name-first-a-single-quote-before-the-colon"),
+    # git writes: Claude'Gemini: yes:
+    pytest.param('git commit --allow-empty -m x --trailer "Claude\'Gemini: yes"',
+                 "ai_attribution_trailer", id="two-names-apart-a-single-quote-at-the-colon"),
+    # git writes: Anthropic'=yes:
+    pytest.param('git commit --allow-empty -m x --trailer "Anthropic\'=yes"',
+                 "ai_attribution_trailer", id="name-first-a-single-quote-before-the-equals"),
+    # git writes: Anthropic'Code=yes:
+    pytest.param('git commit --allow-empty -m x --trailer "Anthropic\'Code=yes"',
+                 "ai_attribution_trailer", id="name-first-a-single-quote-behind-it-the-equals"),
+    # git writes: Claude'Gemini=yes:
+    pytest.param('git commit --allow-empty -m x --trailer "Claude\'Gemini=yes"',
+                 "ai_attribution_trailer", id="two-names-apart-a-single-quote-at-the-equals"),
+    # git writes: GPT(: yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'GPT(: yes'",
+                 "ai_attribution_trailer", id="name-first-an-opening-parenthesis-before-the-colon"),
+    # git writes: Claude(Gemini: yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Claude(Gemini: yes'",
+                 "ai_attribution_trailer", id="two-names-apart-an-opening-parenthesis-at-the-colon"),
+    # git writes: GPT(=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'GPT(=yes'",
+                 "ai_attribution_trailer", id="name-first-an-opening-parenthesis-before-the-equals"),
+    # git writes: GPT(Code=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'GPT(Code=yes'",
+                 "ai_attribution_trailer", id="name-first-an-opening-parenthesis-behind-it-the-equals"),
+    # git writes: Claude(Gemini=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Claude(Gemini=yes'",
+                 "ai_attribution_trailer", id="two-names-apart-an-opening-parenthesis-at-the-equals"),
+    # git writes: OpenAI): yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'OpenAI): yes'",
+                 "ai_attribution_trailer", id="name-first-a-closing-parenthesis-before-the-colon"),
+    # git writes: Claude)Gemini: yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Claude)Gemini: yes'",
+                 "ai_attribution_trailer", id="two-names-apart-a-closing-parenthesis-at-the-colon"),
+    # git writes: OpenAI)=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'OpenAI)=yes'",
+                 "ai_attribution_trailer", id="name-first-a-closing-parenthesis-before-the-equals"),
+    # git writes: OpenAI)Code=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'OpenAI)Code=yes'",
+                 "ai_attribution_trailer", id="name-first-a-closing-parenthesis-behind-it-the-equals"),
+    # git writes: Claude)Gemini=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Claude)Gemini=yes'",
+                 "ai_attribution_trailer", id="two-names-apart-a-closing-parenthesis-at-the-equals"),
+    # git writes: Gemini*: yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Gemini*: yes'",
+                 "ai_attribution_trailer", id="name-first-an-asterisk-before-the-colon"),
+    # git writes: Claude*Gemini: yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Claude*Gemini: yes'",
+                 "ai_attribution_trailer", id="two-names-apart-an-asterisk-at-the-colon"),
+    # git writes: Gemini*=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Gemini*=yes'",
+                 "ai_attribution_trailer", id="name-first-an-asterisk-before-the-equals"),
+    # git writes: Gemini*Code=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Gemini*Code=yes'",
+                 "ai_attribution_trailer", id="name-first-an-asterisk-behind-it-the-equals"),
+    # git writes: Claude*Gemini=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Claude*Gemini=yes'",
+                 "ai_attribution_trailer", id="two-names-apart-an-asterisk-at-the-equals"),
+    # git writes: Claude+: yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Claude+: yes'",
+                 "ai_attribution_trailer", id="name-first-a-plus-sign-before-the-colon"),
+    # git writes: Claude+Gemini: yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Claude+Gemini: yes'",
+                 "ai_attribution_trailer", id="two-names-apart-a-plus-sign-at-the-colon"),
+    # git writes: Claude+=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Claude+=yes'",
+                 "ai_attribution_trailer", id="name-first-a-plus-sign-before-the-equals"),
+    # git writes: Claude+Code=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Claude+Code=yes'",
+                 "ai_attribution_trailer", id="name-first-a-plus-sign-behind-it-the-equals"),
+    # git writes: Claude+Gemini=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Claude+Gemini=yes'",
+                 "ai_attribution_trailer", id="two-names-apart-a-plus-sign-at-the-equals"),
+    # git writes: Anthropic,: yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Anthropic,: yes'",
+                 "ai_attribution_trailer", id="name-first-a-comma-before-the-colon"),
+    # git writes: Claude,Gemini: yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Claude,Gemini: yes'",
+                 "ai_attribution_trailer", id="two-names-apart-a-comma-at-the-colon"),
+    # git writes: Anthropic,=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Anthropic,=yes'",
+                 "ai_attribution_trailer", id="name-first-a-comma-before-the-equals"),
+    # git writes: Anthropic,Code=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Anthropic,Code=yes'",
+                 "ai_attribution_trailer", id="name-first-a-comma-behind-it-the-equals"),
+    # git writes: Claude,Gemini=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Claude,Gemini=yes'",
+                 "ai_attribution_trailer", id="two-names-apart-a-comma-at-the-equals"),
+    # git writes: OpenAI.: yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'OpenAI.: yes'",
+                 "ai_attribution_trailer", id="name-first-a-dot-before-the-colon"),
+    # git writes: Claude.Gemini: yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Claude.Gemini: yes'",
+                 "ai_attribution_trailer", id="two-names-apart-a-dot-at-the-colon"),
+    # git writes: OpenAI.=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'OpenAI.=yes'",
+                 "ai_attribution_trailer", id="name-first-a-dot-before-the-equals"),
+    # git writes: OpenAI.Code=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'OpenAI.Code=yes'",
+                 "ai_attribution_trailer", id="name-first-a-dot-behind-it-the-equals"),
+    # git writes: Claude.Gemini=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Claude.Gemini=yes'",
+                 "ai_attribution_trailer", id="two-names-apart-a-dot-at-the-equals"),
+    # git writes: Gemini/: yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Gemini/: yes'",
+                 "ai_attribution_trailer", id="name-first-a-slash-before-the-colon"),
+    # git writes: Claude/Gemini: yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Claude/Gemini: yes'",
+                 "ai_attribution_trailer", id="two-names-apart-a-slash-at-the-colon"),
+    # git writes: Gemini/=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Gemini/=yes'",
+                 "ai_attribution_trailer", id="name-first-a-slash-before-the-equals"),
+    # git writes: Gemini/Code=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Gemini/Code=yes'",
+                 "ai_attribution_trailer", id="name-first-a-slash-behind-it-the-equals"),
+    # git writes: Claude/Gemini=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Claude/Gemini=yes'",
+                 "ai_attribution_trailer", id="two-names-apart-a-slash-at-the-equals"),
+    # git writes: Anthropic;: yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Anthropic;: yes'",
+                 "ai_attribution_trailer", id="name-first-a-semicolon-before-the-colon"),
+    # git writes: Claude;Gemini: yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Claude;Gemini: yes'",
+                 "ai_attribution_trailer", id="two-names-apart-a-semicolon-at-the-colon"),
+    # git writes: Anthropic;=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Anthropic;=yes'",
+                 "ai_attribution_trailer", id="name-first-a-semicolon-before-the-equals"),
+    # git writes: Anthropic;Code=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Anthropic;Code=yes'",
+                 "ai_attribution_trailer", id="name-first-a-semicolon-behind-it-the-equals"),
+    # git writes: Claude;Gemini=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Claude;Gemini=yes'",
+                 "ai_attribution_trailer", id="two-names-apart-a-semicolon-at-the-equals"),
+    # git writes: GPT<: yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'GPT<: yes'",
+                 "ai_attribution_trailer", id="name-first-a-less-than-sign-before-the-colon"),
+    # git writes: Claude<Gemini: yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Claude<Gemini: yes'",
+                 "ai_attribution_trailer", id="two-names-apart-a-less-than-sign-at-the-colon"),
+    # git writes: GPT<=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'GPT<=yes'",
+                 "ai_attribution_trailer", id="name-first-a-less-than-sign-before-the-equals"),
+    # git writes: GPT<Code=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'GPT<Code=yes'",
+                 "ai_attribution_trailer", id="name-first-a-less-than-sign-behind-it-the-equals"),
+    # git writes: Claude<Gemini=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Claude<Gemini=yes'",
+                 "ai_attribution_trailer", id="two-names-apart-a-less-than-sign-at-the-equals"),
+    # git writes: Gemini>: yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Gemini>: yes'",
+                 "ai_attribution_trailer", id="name-first-a-greater-than-sign-before-the-colon"),
+    # git writes: Claude>Gemini: yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Claude>Gemini: yes'",
+                 "ai_attribution_trailer", id="two-names-apart-a-greater-than-sign-at-the-colon"),
+    # git writes: Gemini>=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Gemini>=yes'",
+                 "ai_attribution_trailer", id="name-first-a-greater-than-sign-before-the-equals"),
+    # git writes: Gemini>Code=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Gemini>Code=yes'",
+                 "ai_attribution_trailer", id="name-first-a-greater-than-sign-behind-it-the-equals"),
+    # git writes: Claude>Gemini=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Claude>Gemini=yes'",
+                 "ai_attribution_trailer", id="two-names-apart-a-greater-than-sign-at-the-equals"),
+    # git writes: Claude?: yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Claude?: yes'",
+                 "ai_attribution_trailer", id="name-first-a-question-mark-before-the-colon"),
+    # git writes: Claude?Gemini: yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Claude?Gemini: yes'",
+                 "ai_attribution_trailer", id="two-names-apart-a-question-mark-at-the-colon"),
+    # git writes: Claude?=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Claude?=yes'",
+                 "ai_attribution_trailer", id="name-first-a-question-mark-before-the-equals"),
+    # git writes: Claude?Code=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Claude?Code=yes'",
+                 "ai_attribution_trailer", id="name-first-a-question-mark-behind-it-the-equals"),
+    # git writes: Claude?Gemini=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Claude?Gemini=yes'",
+                 "ai_attribution_trailer", id="two-names-apart-a-question-mark-at-the-equals"),
+    # git writes: Anthropic@: yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Anthropic@: yes'",
+                 "ai_attribution_trailer", id="name-first-an-at-sign-before-the-colon"),
+    # git writes: Claude@Gemini: yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Claude@Gemini: yes'",
+                 "ai_attribution_trailer", id="two-names-apart-an-at-sign-at-the-colon"),
+    # git writes: Anthropic@=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Anthropic@=yes'",
+                 "ai_attribution_trailer", id="name-first-an-at-sign-before-the-equals"),
+    # git writes: Anthropic@Code=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Anthropic@Code=yes'",
+                 "ai_attribution_trailer", id="name-first-an-at-sign-behind-it-the-equals"),
+    # git writes: Claude@Gemini=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Claude@Gemini=yes'",
+                 "ai_attribution_trailer", id="two-names-apart-an-at-sign-at-the-equals"),
+    # git writes: GPT[: yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'GPT[: yes'",
+                 "ai_attribution_trailer", id="name-first-an-opening-bracket-before-the-colon"),
+    # git writes: Claude[Gemini: yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Claude[Gemini: yes'",
+                 "ai_attribution_trailer", id="two-names-apart-an-opening-bracket-at-the-colon"),
+    # git writes: GPT[=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'GPT[=yes'",
+                 "ai_attribution_trailer", id="name-first-an-opening-bracket-before-the-equals"),
+    # git writes: GPT[Code=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'GPT[Code=yes'",
+                 "ai_attribution_trailer", id="name-first-an-opening-bracket-behind-it-the-equals"),
+    # git writes: Claude[Gemini=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Claude[Gemini=yes'",
+                 "ai_attribution_trailer", id="two-names-apart-an-opening-bracket-at-the-equals"),
+    # git writes: OpenAI\: yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'OpenAI\\: yes'",
+                 "ai_attribution_trailer", id="name-first-a-backslash-before-the-colon"),
+    # git writes: Claude\Gemini: yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Claude\\Gemini: yes'",
+                 "ai_attribution_trailer", id="two-names-apart-a-backslash-at-the-colon"),
+    # git writes: OpenAI\=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'OpenAI\\=yes'",
+                 "ai_attribution_trailer", id="name-first-a-backslash-before-the-equals"),
+    # git writes: OpenAI\Code=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'OpenAI\\Code=yes'",
+                 "ai_attribution_trailer", id="name-first-a-backslash-behind-it-the-equals"),
+    # git writes: Claude\Gemini=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Claude\\Gemini=yes'",
+                 "ai_attribution_trailer", id="two-names-apart-a-backslash-at-the-equals"),
+    # git writes: Gemini]: yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Gemini]: yes'",
+                 "ai_attribution_trailer", id="name-first-a-closing-bracket-before-the-colon"),
+    # git writes: Claude]Gemini: yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Claude]Gemini: yes'",
+                 "ai_attribution_trailer", id="two-names-apart-a-closing-bracket-at-the-colon"),
+    # git writes: Gemini]=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Gemini]=yes'",
+                 "ai_attribution_trailer", id="name-first-a-closing-bracket-before-the-equals"),
+    # git writes: Gemini]Code=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Gemini]Code=yes'",
+                 "ai_attribution_trailer", id="name-first-a-closing-bracket-behind-it-the-equals"),
+    # git writes: Claude]Gemini=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Claude]Gemini=yes'",
+                 "ai_attribution_trailer", id="two-names-apart-a-closing-bracket-at-the-equals"),
+    # git writes: Claude^: yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Claude^: yes'",
+                 "ai_attribution_trailer", id="name-first-a-caret-before-the-colon"),
+    # git writes: Claude^Gemini: yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Claude^Gemini: yes'",
+                 "ai_attribution_trailer", id="two-names-apart-a-caret-at-the-colon"),
+    # git writes: Claude^=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Claude^=yes'",
+                 "ai_attribution_trailer", id="name-first-a-caret-before-the-equals"),
+    # git writes: Claude^Code=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Claude^Code=yes'",
+                 "ai_attribution_trailer", id="name-first-a-caret-behind-it-the-equals"),
+    # git writes: Claude^Gemini=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Claude^Gemini=yes'",
+                 "ai_attribution_trailer", id="two-names-apart-a-caret-at-the-equals"),
+    # git writes: Anthropic_: yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Anthropic_: yes'",
+                 "ai_attribution_trailer", id="name-first-an-underscore-before-the-colon"),
+    # git writes: Claude_Gemini: yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Claude_Gemini: yes'",
+                 "ai_attribution_trailer", id="two-names-apart-an-underscore-at-the-colon"),
+    # git writes: Anthropic_=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Anthropic_=yes'",
+                 "ai_attribution_trailer", id="name-first-an-underscore-before-the-equals"),
+    # git writes: Anthropic_Code=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Anthropic_Code=yes'",
+                 "ai_attribution_trailer", id="name-first-an-underscore-behind-it-the-equals"),
+    # git writes: Claude_Gemini=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Claude_Gemini=yes'",
+                 "ai_attribution_trailer", id="two-names-apart-an-underscore-at-the-equals"),
+    # git writes: OpenAI{: yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'OpenAI{: yes'",
+                 "ai_attribution_trailer", id="name-first-an-opening-brace-before-the-colon"),
+    # git writes: Claude{Gemini: yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Claude{Gemini: yes'",
+                 "ai_attribution_trailer", id="two-names-apart-an-opening-brace-at-the-colon"),
+    # git writes: OpenAI{=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'OpenAI{=yes'",
+                 "ai_attribution_trailer", id="name-first-an-opening-brace-before-the-equals"),
+    # git writes: OpenAI{Code=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'OpenAI{Code=yes'",
+                 "ai_attribution_trailer", id="name-first-an-opening-brace-behind-it-the-equals"),
+    # git writes: Claude{Gemini=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Claude{Gemini=yes'",
+                 "ai_attribution_trailer", id="two-names-apart-an-opening-brace-at-the-equals"),
+    # git writes: Gemini|: yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Gemini|: yes'",
+                 "ai_attribution_trailer", id="name-first-a-bar-before-the-colon"),
+    # git writes: Claude|Gemini: yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Claude|Gemini: yes'",
+                 "ai_attribution_trailer", id="two-names-apart-a-bar-at-the-colon"),
+    # git writes: Gemini|=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Gemini|=yes'",
+                 "ai_attribution_trailer", id="name-first-a-bar-before-the-equals"),
+    # git writes: Gemini|Code=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Gemini|Code=yes'",
+                 "ai_attribution_trailer", id="name-first-a-bar-behind-it-the-equals"),
+    # git writes: Claude|Gemini=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Claude|Gemini=yes'",
+                 "ai_attribution_trailer", id="two-names-apart-a-bar-at-the-equals"),
+    # git writes: Claude}: yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Claude}: yes'",
+                 "ai_attribution_trailer", id="name-first-a-closing-brace-before-the-colon"),
+    # git writes: Claude}Gemini: yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Claude}Gemini: yes'",
+                 "ai_attribution_trailer", id="two-names-apart-a-closing-brace-at-the-colon"),
+    # git writes: Claude}=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Claude}=yes'",
+                 "ai_attribution_trailer", id="name-first-a-closing-brace-before-the-equals"),
+    # git writes: Claude}Code=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Claude}Code=yes'",
+                 "ai_attribution_trailer", id="name-first-a-closing-brace-behind-it-the-equals"),
+    # git writes: Claude}Gemini=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Claude}Gemini=yes'",
+                 "ai_attribution_trailer", id="two-names-apart-a-closing-brace-at-the-equals"),
+    # git writes: Anthropic~: yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Anthropic~: yes'",
+                 "ai_attribution_trailer", id="name-first-a-tilde-before-the-colon"),
+    # git writes: Claude~Gemini: yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Claude~Gemini: yes'",
+                 "ai_attribution_trailer", id="two-names-apart-a-tilde-at-the-colon"),
+    # git writes: Anthropic~=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Anthropic~=yes'",
+                 "ai_attribution_trailer", id="name-first-a-tilde-before-the-equals"),
+    # git writes: Anthropic~Code=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Anthropic~Code=yes'",
+                 "ai_attribution_trailer", id="name-first-a-tilde-behind-it-the-equals"),
+    # git writes: Claude~Gemini=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Claude~Gemini=yes'",
+                 "ai_attribution_trailer", id="two-names-apart-a-tilde-at-the-equals"),
+    # git writes: Gemini Code: yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Gemini Code: yes'",
+                 "ai_attribution_trailer", id="name-first-a-blank-behind-it-the-colon"),
+    # git writes: Claude Gemini: yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Claude Gemini: yes'",
+                 "ai_attribution_trailer", id="two-names-apart-a-blank-at-the-colon"),
+    # git writes: Google AI: yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Google AI: yes'",
+                 "ai_attribution_trailer", id="inside-a-name-a-blank-at-the-colon"),
+    # git writes: Gemini Code=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Gemini Code=yes'",
+                 "ai_attribution_trailer", id="name-first-a-blank-behind-it-the-equals"),
+    # git writes: Claude Gemini=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Claude Gemini=yes'",
+                 "ai_attribution_trailer", id="two-names-apart-a-blank-at-the-equals"),
+    # git writes: Google AI=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Google AI=yes'",
+                 "ai_attribution_trailer", id="inside-a-name-a-blank-at-the-equals"),
+    # git writes: Claude	Code: yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Claude\tCode: yes'",
+                 "ai_attribution_trailer", id="name-first-a-tab-behind-it-the-colon"),
+    # git writes: Claude	Gemini: yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Claude\tGemini: yes'",
+                 "ai_attribution_trailer", id="two-names-apart-a-tab-at-the-colon"),
+    # git writes: Google	AI: yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Google\tAI: yes'",
+                 "ai_attribution_trailer", id="inside-a-name-a-tab-at-the-colon"),
+    # git writes: Claude	Code=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Claude\tCode=yes'",
+                 "ai_attribution_trailer", id="name-first-a-tab-behind-it-the-equals"),
+    # git writes: Claude	Gemini=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Claude\tGemini=yes'",
+                 "ai_attribution_trailer", id="two-names-apart-a-tab-at-the-equals"),
+    # git writes: Google	AI=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Google\tAI=yes'",
+                 "ai_attribution_trailer", id="inside-a-name-a-tab-at-the-equals"),
+    # git writes: Anthropic<FILE SEPARATOR>: yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Anthropic\x1c: yes'",
+                 "ai_attribution_trailer", id="name-first-a-file-separator-before-the-colon"),
+    # git writes: Anthropic<FILE SEPARATOR>Code: yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Anthropic\x1cCode: yes'",
+                 "ai_attribution_trailer", id="name-first-a-file-separator-behind-it-the-colon"),
+    # git writes: Claude<FILE SEPARATOR>Gemini: yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Claude\x1cGemini: yes'",
+                 "ai_attribution_trailer", id="two-names-apart-a-file-separator-at-the-colon"),
+    # git writes: Google<FILE SEPARATOR>AI: yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Google\x1cAI: yes'",
+                 "ai_attribution_trailer", id="inside-a-name-a-file-separator-at-the-colon"),
+    # git writes: Anthropic<FILE SEPARATOR>=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Anthropic\x1c=yes'",
+                 "ai_attribution_trailer", id="name-first-a-file-separator-before-the-equals"),
+    # git writes: Anthropic<FILE SEPARATOR>Code=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Anthropic\x1cCode=yes'",
+                 "ai_attribution_trailer", id="name-first-a-file-separator-behind-it-the-equals"),
+    # git writes: Claude<FILE SEPARATOR>Gemini=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Claude\x1cGemini=yes'",
+                 "ai_attribution_trailer", id="two-names-apart-a-file-separator-at-the-equals"),
+    # git writes: Google<FILE SEPARATOR>AI=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Google\x1cAI=yes'",
+                 "ai_attribution_trailer", id="inside-a-name-a-file-separator-at-the-equals"),
+    # git writes: GPT<GROUP SEPARATOR>: yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'GPT\x1d: yes'",
+                 "ai_attribution_trailer", id="name-first-a-group-separator-before-the-colon"),
+    # git writes: GPT<GROUP SEPARATOR>Code: yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'GPT\x1dCode: yes'",
+                 "ai_attribution_trailer", id="name-first-a-group-separator-behind-it-the-colon"),
+    # git writes: Claude<GROUP SEPARATOR>Gemini: yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Claude\x1dGemini: yes'",
+                 "ai_attribution_trailer", id="two-names-apart-a-group-separator-at-the-colon"),
+    # git writes: Google<GROUP SEPARATOR>AI: yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Google\x1dAI: yes'",
+                 "ai_attribution_trailer", id="inside-a-name-a-group-separator-at-the-colon"),
+    # git writes: GPT<GROUP SEPARATOR>=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'GPT\x1d=yes'",
+                 "ai_attribution_trailer", id="name-first-a-group-separator-before-the-equals"),
+    # git writes: GPT<GROUP SEPARATOR>Code=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'GPT\x1dCode=yes'",
+                 "ai_attribution_trailer", id="name-first-a-group-separator-behind-it-the-equals"),
+    # git writes: Claude<GROUP SEPARATOR>Gemini=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Claude\x1dGemini=yes'",
+                 "ai_attribution_trailer", id="two-names-apart-a-group-separator-at-the-equals"),
+    # git writes: Google<GROUP SEPARATOR>AI=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Google\x1dAI=yes'",
+                 "ai_attribution_trailer", id="inside-a-name-a-group-separator-at-the-equals"),
+    # git writes: OpenAI<RECORD SEPARATOR>: yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'OpenAI\x1e: yes'",
+                 "ai_attribution_trailer", id="name-first-a-record-separator-before-the-colon"),
+    # git writes: OpenAI<RECORD SEPARATOR>Code: yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'OpenAI\x1eCode: yes'",
+                 "ai_attribution_trailer", id="name-first-a-record-separator-behind-it-the-colon"),
+    # git writes: Claude<RECORD SEPARATOR>Gemini: yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Claude\x1eGemini: yes'",
+                 "ai_attribution_trailer", id="two-names-apart-a-record-separator-at-the-colon"),
+    # git writes: Google<RECORD SEPARATOR>AI: yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Google\x1eAI: yes'",
+                 "ai_attribution_trailer", id="inside-a-name-a-record-separator-at-the-colon"),
+    # git writes: OpenAI<RECORD SEPARATOR>=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'OpenAI\x1e=yes'",
+                 "ai_attribution_trailer", id="name-first-a-record-separator-before-the-equals"),
+    # git writes: OpenAI<RECORD SEPARATOR>Code=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'OpenAI\x1eCode=yes'",
+                 "ai_attribution_trailer", id="name-first-a-record-separator-behind-it-the-equals"),
+    # git writes: Claude<RECORD SEPARATOR>Gemini=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Claude\x1eGemini=yes'",
+                 "ai_attribution_trailer", id="two-names-apart-a-record-separator-at-the-equals"),
+    # git writes: Google<RECORD SEPARATOR>AI=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Google\x1eAI=yes'",
+                 "ai_attribution_trailer", id="inside-a-name-a-record-separator-at-the-equals"),
+    # git writes: Gemini<UNIT SEPARATOR>: yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Gemini\x1f: yes'",
+                 "ai_attribution_trailer", id="name-first-a-unit-separator-before-the-colon"),
+    # git writes: Gemini<UNIT SEPARATOR>Code: yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Gemini\x1fCode: yes'",
+                 "ai_attribution_trailer", id="name-first-a-unit-separator-behind-it-the-colon"),
+    # git writes: Claude<UNIT SEPARATOR>Gemini: yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Claude\x1fGemini: yes'",
+                 "ai_attribution_trailer", id="two-names-apart-a-unit-separator-at-the-colon"),
+    # git writes: Google<UNIT SEPARATOR>AI: yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Google\x1fAI: yes'",
+                 "ai_attribution_trailer", id="inside-a-name-a-unit-separator-at-the-colon"),
+    # git writes: Gemini<UNIT SEPARATOR>=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Gemini\x1f=yes'",
+                 "ai_attribution_trailer", id="name-first-a-unit-separator-before-the-equals"),
+    # git writes: Gemini<UNIT SEPARATOR>Code=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Gemini\x1fCode=yes'",
+                 "ai_attribution_trailer", id="name-first-a-unit-separator-behind-it-the-equals"),
+    # git writes: Claude<UNIT SEPARATOR>Gemini=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Claude\x1fGemini=yes'",
+                 "ai_attribution_trailer", id="two-names-apart-a-unit-separator-at-the-equals"),
+    # git writes: Google<UNIT SEPARATOR>AI=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Google\x1fAI=yes'",
+                 "ai_attribution_trailer", id="inside-a-name-a-unit-separator-at-the-equals"),
+    # git writes: Anthropic<VERTICAL TAB>: yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Anthropic\x0b: yes'",
+                 "ai_attribution_trailer", id="name-first-a-vertical-tab-before-the-colon"),
+    # git writes: Anthropic<VERTICAL TAB>Code: yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Anthropic\x0bCode: yes'",
+                 "ai_attribution_trailer", id="name-first-a-vertical-tab-behind-it-the-colon"),
+    # git writes: Claude<VERTICAL TAB>Gemini: yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Claude\x0bGemini: yes'",
+                 "ai_attribution_trailer", id="two-names-apart-a-vertical-tab-at-the-colon"),
+    # git writes: Google<VERTICAL TAB>AI: yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Google\x0bAI: yes'",
+                 "ai_attribution_trailer", id="inside-a-name-a-vertical-tab-at-the-colon"),
+    # git writes: Anthropic<VERTICAL TAB>=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Anthropic\x0b=yes'",
+                 "ai_attribution_trailer", id="name-first-a-vertical-tab-before-the-equals"),
+    # git writes: Anthropic<VERTICAL TAB>Code=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Anthropic\x0bCode=yes'",
+                 "ai_attribution_trailer", id="name-first-a-vertical-tab-behind-it-the-equals"),
+    # git writes: Claude<VERTICAL TAB>Gemini=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Claude\x0bGemini=yes'",
+                 "ai_attribution_trailer", id="two-names-apart-a-vertical-tab-at-the-equals"),
+    # git writes: Google<VERTICAL TAB>AI=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Google\x0bAI=yes'",
+                 "ai_attribution_trailer", id="inside-a-name-a-vertical-tab-at-the-equals"),
+    # git writes: GPT<FORM FEED>: yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'GPT\x0c: yes'",
+                 "ai_attribution_trailer", id="name-first-a-form-feed-before-the-colon"),
+    # git writes: GPT<FORM FEED>Code: yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'GPT\x0cCode: yes'",
+                 "ai_attribution_trailer", id="name-first-a-form-feed-behind-it-the-colon"),
+    # git writes: Claude<FORM FEED>Gemini: yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Claude\x0cGemini: yes'",
+                 "ai_attribution_trailer", id="two-names-apart-a-form-feed-at-the-colon"),
+    # git writes: Google<FORM FEED>AI: yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Google\x0cAI: yes'",
+                 "ai_attribution_trailer", id="inside-a-name-a-form-feed-at-the-colon"),
+    # git writes: GPT<FORM FEED>=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'GPT\x0c=yes'",
+                 "ai_attribution_trailer", id="name-first-a-form-feed-before-the-equals"),
+    # git writes: GPT<FORM FEED>Code=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'GPT\x0cCode=yes'",
+                 "ai_attribution_trailer", id="name-first-a-form-feed-behind-it-the-equals"),
+    # git writes: Claude<FORM FEED>Gemini=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Claude\x0cGemini=yes'",
+                 "ai_attribution_trailer", id="two-names-apart-a-form-feed-at-the-equals"),
+    # git writes: Google<FORM FEED>AI=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Google\x0cAI=yes'",
+                 "ai_attribution_trailer", id="inside-a-name-a-form-feed-at-the-equals"),
+    # git writes: Gemini<NEXT LINE>: yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Gemini\x85: yes'",
+                 "ai_attribution_trailer", id="name-first-a-next-line-before-the-colon"),
+    # git writes: Gemini<NEXT LINE>Code: yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Gemini\x85Code: yes'",
+                 "ai_attribution_trailer", id="name-first-a-next-line-behind-it-the-colon"),
+    # git writes: Claude<NEXT LINE>Gemini: yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Claude\x85Gemini: yes'",
+                 "ai_attribution_trailer", id="two-names-apart-a-next-line-at-the-colon"),
+    # git writes: Google<NEXT LINE>AI: yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Google\x85AI: yes'",
+                 "ai_attribution_trailer", id="inside-a-name-a-next-line-at-the-colon"),
+    # git writes: Gemini<NEXT LINE>=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Gemini\x85=yes'",
+                 "ai_attribution_trailer", id="name-first-a-next-line-before-the-equals"),
+    # git writes: Gemini<NEXT LINE>Code=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Gemini\x85Code=yes'",
+                 "ai_attribution_trailer", id="name-first-a-next-line-behind-it-the-equals"),
+    # git writes: Claude<NEXT LINE>Gemini=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Claude\x85Gemini=yes'",
+                 "ai_attribution_trailer", id="two-names-apart-a-next-line-at-the-equals"),
+    # git writes: Google<NEXT LINE>AI=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Google\x85AI=yes'",
+                 "ai_attribution_trailer", id="inside-a-name-a-next-line-at-the-equals"),
+    # git writes: Claude<NO-BREAK SPACE>Gemini: yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Claude\xa0Gemini: yes'",
+                 "ai_attribution_trailer", id="two-names-apart-a-no-break-space-at-the-colon"),
+    # git writes: Google<NO-BREAK SPACE>AI: yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Google\xa0AI: yes'",
+                 "ai_attribution_trailer", id="inside-a-name-a-no-break-space-at-the-colon"),
+    # git writes: Claude<NO-BREAK SPACE>=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Claude\xa0=yes'",
+                 "ai_attribution_trailer", id="name-first-a-no-break-space-before-the-equals"),
+    # git writes: Claude<NO-BREAK SPACE>Code=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Claude\xa0Code=yes'",
+                 "ai_attribution_trailer", id="name-first-a-no-break-space-behind-it-the-equals"),
+    # git writes: Claude<NO-BREAK SPACE>Gemini=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Claude\xa0Gemini=yes'",
+                 "ai_attribution_trailer", id="two-names-apart-a-no-break-space-at-the-equals"),
+    # git writes: Google<NO-BREAK SPACE>AI=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Google\xa0AI=yes'",
+                 "ai_attribution_trailer", id="inside-a-name-a-no-break-space-at-the-equals"),
+    # git writes: Anthropic<OGHAM SPACE MARK>: yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Anthropic\u1680: yes'",
+                 "ai_attribution_trailer", id="name-first-an-ogham-space-mark-before-the-colon"),
+    # git writes: Anthropic<OGHAM SPACE MARK>Code: yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Anthropic\u1680Code: yes'",
+                 "ai_attribution_trailer", id="name-first-an-ogham-space-mark-behind-it-the-colon"),
+    # git writes: Claude<OGHAM SPACE MARK>Gemini: yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Claude\u1680Gemini: yes'",
+                 "ai_attribution_trailer", id="two-names-apart-an-ogham-space-mark-at-the-colon"),
+    # git writes: Google<OGHAM SPACE MARK>AI: yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Google\u1680AI: yes'",
+                 "ai_attribution_trailer", id="inside-a-name-an-ogham-space-mark-at-the-colon"),
+    # git writes: Anthropic<OGHAM SPACE MARK>=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Anthropic\u1680=yes'",
+                 "ai_attribution_trailer", id="name-first-an-ogham-space-mark-before-the-equals"),
+    # git writes: Anthropic<OGHAM SPACE MARK>Code=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Anthropic\u1680Code=yes'",
+                 "ai_attribution_trailer", id="name-first-an-ogham-space-mark-behind-it-the-equals"),
+    # git writes: Claude<OGHAM SPACE MARK>Gemini=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Claude\u1680Gemini=yes'",
+                 "ai_attribution_trailer", id="two-names-apart-an-ogham-space-mark-at-the-equals"),
+    # git writes: Google<OGHAM SPACE MARK>AI=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Google\u1680AI=yes'",
+                 "ai_attribution_trailer", id="inside-a-name-an-ogham-space-mark-at-the-equals"),
+    # git writes: GPT<EN QUAD>: yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'GPT\u2000: yes'",
+                 "ai_attribution_trailer", id="name-first-an-en-quad-before-the-colon"),
+    # git writes: GPT<EN QUAD>Code: yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'GPT\u2000Code: yes'",
+                 "ai_attribution_trailer", id="name-first-an-en-quad-behind-it-the-colon"),
+    # git writes: Claude<EN QUAD>Gemini: yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Claude\u2000Gemini: yes'",
+                 "ai_attribution_trailer", id="two-names-apart-an-en-quad-at-the-colon"),
+    # git writes: Google<EN QUAD>AI: yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Google\u2000AI: yes'",
+                 "ai_attribution_trailer", id="inside-a-name-an-en-quad-at-the-colon"),
+    # git writes: GPT<EN QUAD>=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'GPT\u2000=yes'",
+                 "ai_attribution_trailer", id="name-first-an-en-quad-before-the-equals"),
+    # git writes: GPT<EN QUAD>Code=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'GPT\u2000Code=yes'",
+                 "ai_attribution_trailer", id="name-first-an-en-quad-behind-it-the-equals"),
+    # git writes: Claude<EN QUAD>Gemini=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Claude\u2000Gemini=yes'",
+                 "ai_attribution_trailer", id="two-names-apart-an-en-quad-at-the-equals"),
+    # git writes: Google<EN QUAD>AI=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Google\u2000AI=yes'",
+                 "ai_attribution_trailer", id="inside-a-name-an-en-quad-at-the-equals"),
+    # git writes: OpenAI<EM QUAD>: yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'OpenAI\u2001: yes'",
+                 "ai_attribution_trailer", id="name-first-an-em-quad-before-the-colon"),
+    # git writes: OpenAI<EM QUAD>Code: yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'OpenAI\u2001Code: yes'",
+                 "ai_attribution_trailer", id="name-first-an-em-quad-behind-it-the-colon"),
+    # git writes: Claude<EM QUAD>Gemini: yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Claude\u2001Gemini: yes'",
+                 "ai_attribution_trailer", id="two-names-apart-an-em-quad-at-the-colon"),
+    # git writes: Google<EM QUAD>AI: yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Google\u2001AI: yes'",
+                 "ai_attribution_trailer", id="inside-a-name-an-em-quad-at-the-colon"),
+    # git writes: OpenAI<EM QUAD>=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'OpenAI\u2001=yes'",
+                 "ai_attribution_trailer", id="name-first-an-em-quad-before-the-equals"),
+    # git writes: OpenAI<EM QUAD>Code=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'OpenAI\u2001Code=yes'",
+                 "ai_attribution_trailer", id="name-first-an-em-quad-behind-it-the-equals"),
+    # git writes: Claude<EM QUAD>Gemini=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Claude\u2001Gemini=yes'",
+                 "ai_attribution_trailer", id="two-names-apart-an-em-quad-at-the-equals"),
+    # git writes: Google<EM QUAD>AI=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Google\u2001AI=yes'",
+                 "ai_attribution_trailer", id="inside-a-name-an-em-quad-at-the-equals"),
+    # git writes: Gemini<EN SPACE>: yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Gemini\u2002: yes'",
+                 "ai_attribution_trailer", id="name-first-an-en-space-before-the-colon"),
+    # git writes: Gemini<EN SPACE>Code: yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Gemini\u2002Code: yes'",
+                 "ai_attribution_trailer", id="name-first-an-en-space-behind-it-the-colon"),
+    # git writes: Claude<EN SPACE>Gemini: yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Claude\u2002Gemini: yes'",
+                 "ai_attribution_trailer", id="two-names-apart-an-en-space-at-the-colon"),
+    # git writes: Google<EN SPACE>AI: yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Google\u2002AI: yes'",
+                 "ai_attribution_trailer", id="inside-a-name-an-en-space-at-the-colon"),
+    # git writes: Gemini<EN SPACE>=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Gemini\u2002=yes'",
+                 "ai_attribution_trailer", id="name-first-an-en-space-before-the-equals"),
+    # git writes: Gemini<EN SPACE>Code=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Gemini\u2002Code=yes'",
+                 "ai_attribution_trailer", id="name-first-an-en-space-behind-it-the-equals"),
+    # git writes: Claude<EN SPACE>Gemini=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Claude\u2002Gemini=yes'",
+                 "ai_attribution_trailer", id="two-names-apart-an-en-space-at-the-equals"),
+    # git writes: Google<EN SPACE>AI=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Google\u2002AI=yes'",
+                 "ai_attribution_trailer", id="inside-a-name-an-en-space-at-the-equals"),
+    # git writes: Claude<EM SPACE>: yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Claude\u2003: yes'",
+                 "ai_attribution_trailer", id="name-first-an-em-space-before-the-colon"),
+    # git writes: Claude<EM SPACE>Code: yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Claude\u2003Code: yes'",
+                 "ai_attribution_trailer", id="name-first-an-em-space-behind-it-the-colon"),
+    # git writes: Claude<EM SPACE>Gemini: yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Claude\u2003Gemini: yes'",
+                 "ai_attribution_trailer", id="two-names-apart-an-em-space-at-the-colon"),
+    # git writes: Google<EM SPACE>AI: yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Google\u2003AI: yes'",
+                 "ai_attribution_trailer", id="inside-a-name-an-em-space-at-the-colon"),
+    # git writes: Claude<EM SPACE>=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Claude\u2003=yes'",
+                 "ai_attribution_trailer", id="name-first-an-em-space-before-the-equals"),
+    # git writes: Claude<EM SPACE>Code=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Claude\u2003Code=yes'",
+                 "ai_attribution_trailer", id="name-first-an-em-space-behind-it-the-equals"),
+    # git writes: Claude<EM SPACE>Gemini=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Claude\u2003Gemini=yes'",
+                 "ai_attribution_trailer", id="two-names-apart-an-em-space-at-the-equals"),
+    # git writes: Google<EM SPACE>AI=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Google\u2003AI=yes'",
+                 "ai_attribution_trailer", id="inside-a-name-an-em-space-at-the-equals"),
+    # git writes: Anthropic<THREE-PER-EM SPACE>: yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Anthropic\u2004: yes'",
+                 "ai_attribution_trailer", id="name-first-a-three-per-em-space-before-the-colon"),
+    # git writes: Anthropic<THREE-PER-EM SPACE>Code: yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Anthropic\u2004Code: yes'",
+                 "ai_attribution_trailer", id="name-first-a-three-per-em-space-behind-it-the-colon"),
+    # git writes: Claude<THREE-PER-EM SPACE>Gemini: yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Claude\u2004Gemini: yes'",
+                 "ai_attribution_trailer", id="two-names-apart-a-three-per-em-space-at-the-colon"),
+    # git writes: Google<THREE-PER-EM SPACE>AI: yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Google\u2004AI: yes'",
+                 "ai_attribution_trailer", id="inside-a-name-a-three-per-em-space-at-the-colon"),
+    # git writes: Anthropic<THREE-PER-EM SPACE>=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Anthropic\u2004=yes'",
+                 "ai_attribution_trailer", id="name-first-a-three-per-em-space-before-the-equals"),
+    # git writes: Anthropic<THREE-PER-EM SPACE>Code=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Anthropic\u2004Code=yes'",
+                 "ai_attribution_trailer", id="name-first-a-three-per-em-space-behind-it-the-equals"),
+    # git writes: Claude<THREE-PER-EM SPACE>Gemini=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Claude\u2004Gemini=yes'",
+                 "ai_attribution_trailer", id="two-names-apart-a-three-per-em-space-at-the-equals"),
+    # git writes: Google<THREE-PER-EM SPACE>AI=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Google\u2004AI=yes'",
+                 "ai_attribution_trailer", id="inside-a-name-a-three-per-em-space-at-the-equals"),
+    # git writes: GPT<FOUR-PER-EM SPACE>: yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'GPT\u2005: yes'",
+                 "ai_attribution_trailer", id="name-first-a-four-per-em-space-before-the-colon"),
+    # git writes: GPT<FOUR-PER-EM SPACE>Code: yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'GPT\u2005Code: yes'",
+                 "ai_attribution_trailer", id="name-first-a-four-per-em-space-behind-it-the-colon"),
+    # git writes: Claude<FOUR-PER-EM SPACE>Gemini: yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Claude\u2005Gemini: yes'",
+                 "ai_attribution_trailer", id="two-names-apart-a-four-per-em-space-at-the-colon"),
+    # git writes: Google<FOUR-PER-EM SPACE>AI: yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Google\u2005AI: yes'",
+                 "ai_attribution_trailer", id="inside-a-name-a-four-per-em-space-at-the-colon"),
+    # git writes: GPT<FOUR-PER-EM SPACE>=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'GPT\u2005=yes'",
+                 "ai_attribution_trailer", id="name-first-a-four-per-em-space-before-the-equals"),
+    # git writes: GPT<FOUR-PER-EM SPACE>Code=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'GPT\u2005Code=yes'",
+                 "ai_attribution_trailer", id="name-first-a-four-per-em-space-behind-it-the-equals"),
+    # git writes: Claude<FOUR-PER-EM SPACE>Gemini=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Claude\u2005Gemini=yes'",
+                 "ai_attribution_trailer", id="two-names-apart-a-four-per-em-space-at-the-equals"),
+    # git writes: Google<FOUR-PER-EM SPACE>AI=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Google\u2005AI=yes'",
+                 "ai_attribution_trailer", id="inside-a-name-a-four-per-em-space-at-the-equals"),
+    # git writes: OpenAI<SIX-PER-EM SPACE>: yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'OpenAI\u2006: yes'",
+                 "ai_attribution_trailer", id="name-first-a-six-per-em-space-before-the-colon"),
+    # git writes: OpenAI<SIX-PER-EM SPACE>Code: yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'OpenAI\u2006Code: yes'",
+                 "ai_attribution_trailer", id="name-first-a-six-per-em-space-behind-it-the-colon"),
+    # git writes: Claude<SIX-PER-EM SPACE>Gemini: yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Claude\u2006Gemini: yes'",
+                 "ai_attribution_trailer", id="two-names-apart-a-six-per-em-space-at-the-colon"),
+    # git writes: Google<SIX-PER-EM SPACE>AI: yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Google\u2006AI: yes'",
+                 "ai_attribution_trailer", id="inside-a-name-a-six-per-em-space-at-the-colon"),
+    # git writes: OpenAI<SIX-PER-EM SPACE>=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'OpenAI\u2006=yes'",
+                 "ai_attribution_trailer", id="name-first-a-six-per-em-space-before-the-equals"),
+    # git writes: OpenAI<SIX-PER-EM SPACE>Code=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'OpenAI\u2006Code=yes'",
+                 "ai_attribution_trailer", id="name-first-a-six-per-em-space-behind-it-the-equals"),
+    # git writes: Claude<SIX-PER-EM SPACE>Gemini=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Claude\u2006Gemini=yes'",
+                 "ai_attribution_trailer", id="two-names-apart-a-six-per-em-space-at-the-equals"),
+    # git writes: Google<SIX-PER-EM SPACE>AI=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Google\u2006AI=yes'",
+                 "ai_attribution_trailer", id="inside-a-name-a-six-per-em-space-at-the-equals"),
+    # git writes: Gemini<FIGURE SPACE>: yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Gemini\u2007: yes'",
+                 "ai_attribution_trailer", id="name-first-a-figure-space-before-the-colon"),
+    # git writes: Gemini<FIGURE SPACE>Code: yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Gemini\u2007Code: yes'",
+                 "ai_attribution_trailer", id="name-first-a-figure-space-behind-it-the-colon"),
+    # git writes: Claude<FIGURE SPACE>Gemini: yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Claude\u2007Gemini: yes'",
+                 "ai_attribution_trailer", id="two-names-apart-a-figure-space-at-the-colon"),
+    # git writes: Google<FIGURE SPACE>AI: yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Google\u2007AI: yes'",
+                 "ai_attribution_trailer", id="inside-a-name-a-figure-space-at-the-colon"),
+    # git writes: Gemini<FIGURE SPACE>=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Gemini\u2007=yes'",
+                 "ai_attribution_trailer", id="name-first-a-figure-space-before-the-equals"),
+    # git writes: Gemini<FIGURE SPACE>Code=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Gemini\u2007Code=yes'",
+                 "ai_attribution_trailer", id="name-first-a-figure-space-behind-it-the-equals"),
+    # git writes: Claude<FIGURE SPACE>Gemini=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Claude\u2007Gemini=yes'",
+                 "ai_attribution_trailer", id="two-names-apart-a-figure-space-at-the-equals"),
+    # git writes: Google<FIGURE SPACE>AI=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Google\u2007AI=yes'",
+                 "ai_attribution_trailer", id="inside-a-name-a-figure-space-at-the-equals"),
+    # git writes: Claude<PUNCTUATION SPACE>: yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Claude\u2008: yes'",
+                 "ai_attribution_trailer", id="name-first-a-punctuation-space-before-the-colon"),
+    # git writes: Claude<PUNCTUATION SPACE>Code: yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Claude\u2008Code: yes'",
+                 "ai_attribution_trailer", id="name-first-a-punctuation-space-behind-it-the-colon"),
+    # git writes: Claude<PUNCTUATION SPACE>Gemini: yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Claude\u2008Gemini: yes'",
+                 "ai_attribution_trailer", id="two-names-apart-a-punctuation-space-at-the-colon"),
+    # git writes: Google<PUNCTUATION SPACE>AI: yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Google\u2008AI: yes'",
+                 "ai_attribution_trailer", id="inside-a-name-a-punctuation-space-at-the-colon"),
+    # git writes: Claude<PUNCTUATION SPACE>=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Claude\u2008=yes'",
+                 "ai_attribution_trailer", id="name-first-a-punctuation-space-before-the-equals"),
+    # git writes: Claude<PUNCTUATION SPACE>Code=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Claude\u2008Code=yes'",
+                 "ai_attribution_trailer", id="name-first-a-punctuation-space-behind-it-the-equals"),
+    # git writes: Claude<PUNCTUATION SPACE>Gemini=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Claude\u2008Gemini=yes'",
+                 "ai_attribution_trailer", id="two-names-apart-a-punctuation-space-at-the-equals"),
+    # git writes: Google<PUNCTUATION SPACE>AI=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Google\u2008AI=yes'",
+                 "ai_attribution_trailer", id="inside-a-name-a-punctuation-space-at-the-equals"),
+    # git writes: Anthropic<THIN SPACE>: yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Anthropic\u2009: yes'",
+                 "ai_attribution_trailer", id="name-first-a-thin-space-before-the-colon"),
+    # git writes: Anthropic<THIN SPACE>Code: yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Anthropic\u2009Code: yes'",
+                 "ai_attribution_trailer", id="name-first-a-thin-space-behind-it-the-colon"),
+    # git writes: Claude<THIN SPACE>Gemini: yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Claude\u2009Gemini: yes'",
+                 "ai_attribution_trailer", id="two-names-apart-a-thin-space-at-the-colon"),
+    # git writes: Google<THIN SPACE>AI: yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Google\u2009AI: yes'",
+                 "ai_attribution_trailer", id="inside-a-name-a-thin-space-at-the-colon"),
+    # git writes: Anthropic<THIN SPACE>=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Anthropic\u2009=yes'",
+                 "ai_attribution_trailer", id="name-first-a-thin-space-before-the-equals"),
+    # git writes: Anthropic<THIN SPACE>Code=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Anthropic\u2009Code=yes'",
+                 "ai_attribution_trailer", id="name-first-a-thin-space-behind-it-the-equals"),
+    # git writes: Claude<THIN SPACE>Gemini=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Claude\u2009Gemini=yes'",
+                 "ai_attribution_trailer", id="two-names-apart-a-thin-space-at-the-equals"),
+    # git writes: Google<THIN SPACE>AI=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Google\u2009AI=yes'",
+                 "ai_attribution_trailer", id="inside-a-name-a-thin-space-at-the-equals"),
+    # git writes: GPT<HAIR SPACE>: yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'GPT\u200a: yes'",
+                 "ai_attribution_trailer", id="name-first-a-hair-space-before-the-colon"),
+    # git writes: GPT<HAIR SPACE>Code: yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'GPT\u200aCode: yes'",
+                 "ai_attribution_trailer", id="name-first-a-hair-space-behind-it-the-colon"),
+    # git writes: Claude<HAIR SPACE>Gemini: yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Claude\u200aGemini: yes'",
+                 "ai_attribution_trailer", id="two-names-apart-a-hair-space-at-the-colon"),
+    # git writes: Google<HAIR SPACE>AI: yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Google\u200aAI: yes'",
+                 "ai_attribution_trailer", id="inside-a-name-a-hair-space-at-the-colon"),
+    # git writes: GPT<HAIR SPACE>=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'GPT\u200a=yes'",
+                 "ai_attribution_trailer", id="name-first-a-hair-space-before-the-equals"),
+    # git writes: GPT<HAIR SPACE>Code=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'GPT\u200aCode=yes'",
+                 "ai_attribution_trailer", id="name-first-a-hair-space-behind-it-the-equals"),
+    # git writes: Claude<HAIR SPACE>Gemini=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Claude\u200aGemini=yes'",
+                 "ai_attribution_trailer", id="two-names-apart-a-hair-space-at-the-equals"),
+    # git writes: Google<HAIR SPACE>AI=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Google\u200aAI=yes'",
+                 "ai_attribution_trailer", id="inside-a-name-a-hair-space-at-the-equals"),
+    # git writes: OpenAI<LINE SEPARATOR>: yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'OpenAI\u2028: yes'",
+                 "ai_attribution_trailer", id="name-first-a-line-separator-before-the-colon"),
+    # git writes: OpenAI<LINE SEPARATOR>Code: yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'OpenAI\u2028Code: yes'",
+                 "ai_attribution_trailer", id="name-first-a-line-separator-behind-it-the-colon"),
+    # git writes: Claude<LINE SEPARATOR>Gemini: yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Claude\u2028Gemini: yes'",
+                 "ai_attribution_trailer", id="two-names-apart-a-line-separator-at-the-colon"),
+    # git writes: Google<LINE SEPARATOR>AI: yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Google\u2028AI: yes'",
+                 "ai_attribution_trailer", id="inside-a-name-a-line-separator-at-the-colon"),
+    # git writes: OpenAI<LINE SEPARATOR>=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'OpenAI\u2028=yes'",
+                 "ai_attribution_trailer", id="name-first-a-line-separator-before-the-equals"),
+    # git writes: OpenAI<LINE SEPARATOR>Code=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'OpenAI\u2028Code=yes'",
+                 "ai_attribution_trailer", id="name-first-a-line-separator-behind-it-the-equals"),
+    # git writes: Claude<LINE SEPARATOR>Gemini=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Claude\u2028Gemini=yes'",
+                 "ai_attribution_trailer", id="two-names-apart-a-line-separator-at-the-equals"),
+    # git writes: Google<LINE SEPARATOR>AI=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Google\u2028AI=yes'",
+                 "ai_attribution_trailer", id="inside-a-name-a-line-separator-at-the-equals"),
+    # git writes: Gemini<PARAGRAPH SEPARATOR>: yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Gemini\u2029: yes'",
+                 "ai_attribution_trailer", id="name-first-a-paragraph-separator-before-the-colon"),
+    # git writes: Gemini<PARAGRAPH SEPARATOR>Code: yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Gemini\u2029Code: yes'",
+                 "ai_attribution_trailer", id="name-first-a-paragraph-separator-behind-it-the-colon"),
+    # git writes: Claude<PARAGRAPH SEPARATOR>Gemini: yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Claude\u2029Gemini: yes'",
+                 "ai_attribution_trailer", id="two-names-apart-a-paragraph-separator-at-the-colon"),
+    # git writes: Google<PARAGRAPH SEPARATOR>AI: yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Google\u2029AI: yes'",
+                 "ai_attribution_trailer", id="inside-a-name-a-paragraph-separator-at-the-colon"),
+    # git writes: Gemini<PARAGRAPH SEPARATOR>=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Gemini\u2029=yes'",
+                 "ai_attribution_trailer", id="name-first-a-paragraph-separator-before-the-equals"),
+    # git writes: Gemini<PARAGRAPH SEPARATOR>Code=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Gemini\u2029Code=yes'",
+                 "ai_attribution_trailer", id="name-first-a-paragraph-separator-behind-it-the-equals"),
+    # git writes: Claude<PARAGRAPH SEPARATOR>Gemini=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Claude\u2029Gemini=yes'",
+                 "ai_attribution_trailer", id="two-names-apart-a-paragraph-separator-at-the-equals"),
+    # git writes: Google<PARAGRAPH SEPARATOR>AI=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Google\u2029AI=yes'",
+                 "ai_attribution_trailer", id="inside-a-name-a-paragraph-separator-at-the-equals"),
+    # git writes: Claude<NARROW NO-BREAK SPACE>: yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Claude\u202f: yes'",
+                 "ai_attribution_trailer", id="name-first-a-narrow-no-break-space-before-the-colon"),
+    # git writes: Claude<NARROW NO-BREAK SPACE>Code: yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Claude\u202fCode: yes'",
+                 "ai_attribution_trailer", id="name-first-a-narrow-no-break-space-behind-it-the-colon"),
+    # git writes: Claude<NARROW NO-BREAK SPACE>Gemini: yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Claude\u202fGemini: yes'",
+                 "ai_attribution_trailer", id="two-names-apart-a-narrow-no-break-space-at-the-colon"),
+    # git writes: Google<NARROW NO-BREAK SPACE>AI: yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Google\u202fAI: yes'",
+                 "ai_attribution_trailer", id="inside-a-name-a-narrow-no-break-space-at-the-colon"),
+    # git writes: Claude<NARROW NO-BREAK SPACE>=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Claude\u202f=yes'",
+                 "ai_attribution_trailer", id="name-first-a-narrow-no-break-space-before-the-equals"),
+    # git writes: Claude<NARROW NO-BREAK SPACE>Code=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Claude\u202fCode=yes'",
+                 "ai_attribution_trailer", id="name-first-a-narrow-no-break-space-behind-it-the-equals"),
+    # git writes: Claude<NARROW NO-BREAK SPACE>Gemini=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Claude\u202fGemini=yes'",
+                 "ai_attribution_trailer", id="two-names-apart-a-narrow-no-break-space-at-the-equals"),
+    # git writes: Google<NARROW NO-BREAK SPACE>AI=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Google\u202fAI=yes'",
+                 "ai_attribution_trailer", id="inside-a-name-a-narrow-no-break-space-at-the-equals"),
+    # git writes: Anthropic<MEDIUM MATHEMATICAL SPACE>: yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Anthropic\u205f: yes'",
+                 "ai_attribution_trailer", id="name-first-a-medium-mathematical-space-before-the-colon"),
+    # git writes: Anthropic<MEDIUM MATHEMATICAL SPACE>Code: yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Anthropic\u205fCode: yes'",
+                 "ai_attribution_trailer", id="name-first-a-medium-mathematical-space-behind-it-the-colon"),
+    # git writes: Claude<MEDIUM MATHEMATICAL SPACE>Gemini: yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Claude\u205fGemini: yes'",
+                 "ai_attribution_trailer", id="two-names-apart-a-medium-mathematical-space-at-the-colon"),
+    # git writes: Google<MEDIUM MATHEMATICAL SPACE>AI: yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Google\u205fAI: yes'",
+                 "ai_attribution_trailer", id="inside-a-name-a-medium-mathematical-space-at-the-colon"),
+    # git writes: Anthropic<MEDIUM MATHEMATICAL SPACE>=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Anthropic\u205f=yes'",
+                 "ai_attribution_trailer", id="name-first-a-medium-mathematical-space-before-the-equals"),
+    # git writes: Anthropic<MEDIUM MATHEMATICAL SPACE>Code=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Anthropic\u205fCode=yes'",
+                 "ai_attribution_trailer", id="name-first-a-medium-mathematical-space-behind-it-the-equals"),
+    # git writes: Claude<MEDIUM MATHEMATICAL SPACE>Gemini=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Claude\u205fGemini=yes'",
+                 "ai_attribution_trailer", id="two-names-apart-a-medium-mathematical-space-at-the-equals"),
+    # git writes: Google<MEDIUM MATHEMATICAL SPACE>AI=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Google\u205fAI=yes'",
+                 "ai_attribution_trailer", id="inside-a-name-a-medium-mathematical-space-at-the-equals"),
+    # git writes: GPT<IDEOGRAPHIC SPACE>: yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'GPT\u3000: yes'",
+                 "ai_attribution_trailer", id="name-first-an-ideographic-space-before-the-colon"),
+    # git writes: GPT<IDEOGRAPHIC SPACE>Code: yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'GPT\u3000Code: yes'",
+                 "ai_attribution_trailer", id="name-first-an-ideographic-space-behind-it-the-colon"),
+    # git writes: Claude<IDEOGRAPHIC SPACE>Gemini: yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Claude\u3000Gemini: yes'",
+                 "ai_attribution_trailer", id="two-names-apart-an-ideographic-space-at-the-colon"),
+    # git writes: Google<IDEOGRAPHIC SPACE>AI: yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Google\u3000AI: yes'",
+                 "ai_attribution_trailer", id="inside-a-name-an-ideographic-space-at-the-colon"),
+    # git writes: GPT<IDEOGRAPHIC SPACE>=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'GPT\u3000=yes'",
+                 "ai_attribution_trailer", id="name-first-an-ideographic-space-before-the-equals"),
+    # git writes: GPT<IDEOGRAPHIC SPACE>Code=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'GPT\u3000Code=yes'",
+                 "ai_attribution_trailer", id="name-first-an-ideographic-space-behind-it-the-equals"),
+    # git writes: Claude<IDEOGRAPHIC SPACE>Gemini=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Claude\u3000Gemini=yes'",
+                 "ai_attribution_trailer", id="two-names-apart-an-ideographic-space-at-the-equals"),
+    # git writes: Google<IDEOGRAPHIC SPACE>AI=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Google\u3000AI=yes'",
+                 "ai_attribution_trailer", id="inside-a-name-an-ideographic-space-at-the-equals"),
+    # git writes: OpenAI -: yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'OpenAI -: yes'",
+                 "ai_attribution_trailer", id="hyphen-behind-a-blank-once-the-colon"),
+    # git writes: Gemini --: yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Gemini --: yes'",
+                 "ai_attribution_trailer", id="hyphen-behind-a-blank-twice-the-colon"),
+    # git writes: Claude -=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Claude -=yes'",
+                 "ai_attribution_trailer", id="hyphen-behind-a-blank-once-the-equals"),
+    # git writes: Anthropic --=yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Anthropic --=yes'",
+                 "ai_attribution_trailer", id="hyphen-behind-a-blank-twice-the-equals"),
+    # git writes: OpenAI<NO-BREAK SPACE>: yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'OpenAI\xa0: yes'",
+                 "ai_attribution_trailer", id="reviewer-a-no-break-space-before-the-colon"),
+    # git writes: Claude -: yes:
+    pytest.param("git commit --allow-empty -m x --trailer 'Claude -: yes'",
+                 "ai_attribution_trailer", id="reviewer-a-hyphen-behind-a-blank-before-the-colon"),
 ]
 
 
