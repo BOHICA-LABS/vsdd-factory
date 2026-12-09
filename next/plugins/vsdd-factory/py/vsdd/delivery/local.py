@@ -549,15 +549,23 @@ def drop_intent(root, story: str) -> None:
 
 
 def carries_trailer(root, commit: str, story: str, *, home=None) -> bool:
-    """Whether ``commit``'s message carries the story's trailer line.
-    ``home`` is the directory the git call runs at (D6: ``None`` is the
-    project root, as today)."""
+    """Whether ``commit``'s message carries the story's trailer, as git
+    reads a message's trailers (ORCH-1406): the key matches without case
+    and with a blank before the colon, and git trims a value of blanks,
+    tabs and line ends. A value adopts only where it is the story's id
+    whole, byte for byte: a value that holds the id and more does not, a
+    folded continuation does not, and the reader itself trims nothing.
+    The values arrive NUL-separated, read as bytes. ``home`` is the
+    directory the git call runs at (D6: ``None`` is the root)."""
     try:
-        body = gitrun.git(home if home is not None else root,
-                          "show", "-s", "--format=%B", commit)
+        raw = gitrun.git_bytes(
+            home if home is not None else root, "show", "-s",
+            f"--format=%(trailers:key={TRAILER},valueonly,"
+            f"separator=%x00)%x00", commit)
     except gitrun.GitError:
         return False
-    return f"{TRAILER}: {story}" in body.splitlines()
+    values = raw.removesuffix(b"\n").split(b"\x00")
+    return bool(story) and any(v == story.encode("utf-8") for v in values)
 
 
 def trailer_commit(root, base: str, branch: str, story: str, *, home=None) -> str:

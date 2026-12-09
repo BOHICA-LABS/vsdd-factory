@@ -1,0 +1,34 @@
+[
+  {
+    "id": "B1-trailer-reader-takes-any-line-of-the-message",
+    "file": "next/plugins/vsdd-factory/py/vsdd/delivery/local.py",
+    "old": "    try:\n        raw = gitrun.git_bytes(\n            home if home is not None else root, \"show\", \"-s\",\n            f\"--format=%(trailers:key={TRAILER},valueonly,\"\n            f\"separator=%x00)%x00\", commit)\n    except gitrun.GitError:\n        return False\n    values = raw.removesuffix(b\"\\n\").split(b\"\\x00\")\n    return bool(story) and any(v == story.encode(\"utf-8\") for v in values)",
+    "new": "    try:\n        body = gitrun.git(home if home is not None else root,\n                          \"show\", \"-s\", \"--format=%B\", commit)\n    except gitrun.GitError:\n        return False\n    return f\"{TRAILER}: {story}\" in body.splitlines()",
+    "tests": [
+      "tests/unit/test_co_final_product_422_round.py::test_reader_takes_a_trailer_not_any_line_of_the_message",
+      "tests/unit/test_co_final_product_422_round.py::test_persons_body_line_is_refused_a_trailer_proper_is_adopted",
+      "tests/unit/test_co_final_product_422_round.py::test_hub_members_body_line_is_no_adoption_the_standing_merge_is"
+    ],
+    "why": "ORCH-1406: with the reader back to any line of the message that equals the trailer's text, a body line with words after it and no trailer block is a naming again, and the person's commit is adopted in the single project and at the hub member."
+  },
+  {
+    "id": "B2-values-cut-at-more-than-a-newline",
+    "file": "next/plugins/vsdd-factory/py/vsdd/delivery/local.py",
+    "old": "    values = raw.removesuffix(b\"\\n\").split(b\"\\x00\")\n    return bool(story) and any(v == story.encode(\"utf-8\") for v in values)",
+    "new": "    values = raw.decode(\"utf-8\", \"surrogateescape\").split(\"\\x00\")\n    return any(story == v.split(\"\\n\")[0].strip() for v in values)",
+    "tests": [
+      "tests/unit/test_co_final_product_422_round.py::test_reader_takes_a_trailer_not_any_line_of_the_message"
+    ],
+    "why": "co-final-product-422-r2 (T4), a faithful reversal: the comparison of `since` (43faa683, the round's last mark) put back — the value decoded, its first line taken and stripped. A value that holds the id and a character str.strip() takes for a blank that git does not trim (a no-break space behind or before it, the ideographic space, the unit separator, a vertical tab, a form feed), or a folded continuation behind it, is taken as naming the story after all: each refused row of the r2 reader test fails by its own assertion, while the trailer proper is still adopted."
+  },
+  {
+    "id": "B3-values-cut-at-every-splitlines-separator",
+    "file": "next/plugins/vsdd-factory/py/vsdd/delivery/local.py",
+    "old": "    values = raw.removesuffix(b\"\\n\").split(b\"\\x00\")\n    return bool(story) and any(v == story.encode(\"utf-8\") for v in values)",
+    "new": "    values = raw.decode(\"utf-8\", \"surrogateescape\").split(\"\\x00\")\n    return any(story in v.splitlines() for v in values)",
+    "tests": [
+      "tests/unit/test_co_final_product_422_round.py::test_reader_takes_a_trailer_not_any_line_of_the_message"
+    ],
+    "why": "co-final-product-422-r2 (T4): the cut at every separator str.splitlines answers to, put back over the NUL-split values. A value that holds the id and one of the separators (a vertical tab, a form feed, the file, group and record separators, a NEL, a line or paragraph separator, a lone carriage return) folds into a piece that is the id, so each of the nine value_* rows and the folded-continuation rows fails; the trailer proper is still adopted."
+  }
+]

@@ -1,0 +1,12 @@
+[
+  {
+    "id": "co-final-product-422-r2-C2-1",
+    "origin": "co-final-product-422-r2, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_co_final_product_422_round.py (docstring of test_reader_takes_a_trailer_not_any_line_of_the_message, lines 104-108)",
+    "problem": "Caused by the fix of r2-C1-1 (2), in its words only; no row and no assertion is wrong. The new docstring says the base 'answered True only of the body line, the value_* rows and a VT, FF or folded continuation behind the id' and names the measurement ('measured on 64fc3564, 2026-12-09, with the same worlds'). Over the test's own refused list the base also answered True of two more rows: subject_only_trailer and trailer_glued_under_prose. Measured by a per-row play of each tree's reader over the rows read from the test function by ast, committed with `git commit -q --allow-empty -m` as the test commits them, on git 2.43.0: base True for body_line_words_after, subject_only_trailer, trailer_glued_under_prose, the nine value_* rows, vt_behind, ff_behind and folded_continuation_behind; base False for the other refused rows; `since` and the mark False for subject_only_trailer and trailer_glued_under_prose. The module docstring of the same file already counts both among the newly refused ('the subject's line alone, a line glued under a prose paragraph'), so the two texts of one file differ. Not on the path: a docstring.",
+    "proposed_resolution": "Words only; no row and no assertion moves; the words carry no break. In the docstring of test_reader_takes_a_trailer_not_any_line_of_the_message, say the base answered True of the body line, the subject's line alone, the line glued under prose, the value_* rows and a VT, FF or folded continuation behind the id (its str.splitlines() read each such line or piece as a line of its own), and refused the no-break-space, U+3000, U+001F and lower-key rows. Check the sentence against a per-row play of the base's reader over the test's rows.",
+    "packages": ["G4a"],
+    "on_slice_path": false
+  }
+]
