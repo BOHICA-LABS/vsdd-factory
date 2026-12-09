@@ -1,0 +1,8 @@
+[
+  {
+    "id": "co-final-product-394-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "In ::_grid's docstring the false parenthetical '(the head-and-tail pairs that hold no ``.factory`` segment are never shown)' is replaced by the fact that holds: '(beside the tail ``holdout/HS-1.md`` a climbing head places the path under the holdout itself, and ::shown never shows it)'. Docstring only: no assertion, list entry, table row or product line moved. Measured before and after the edit through the real ::shown, sliced from spec.js's tables:spec block the way the file's driver slices it, over the second grid's 58 paths taken from the real _grid(): exactly six paths hold no .factory segment and ::shown shows each of them — a/../specs/product/P-1.md, specs/../specs/product/P-1.md, a/../specs/architecture/A-1.md, specs/../specs/architecture/A-1.md, a/../specs/ux/U-1.md, specs/../specs/ux/U-1.md (::placeOf resolves the climb to specs/<part>/...), which is the old parenthetical's falsity — and the three climbing heads beside the tail holdout/HS-1.md (a/../holdout/HS-1.md, .factory/x/../holdout/HS-1.md, specs/../holdout/HS-1.md) answer shown=false, ::placeOf resolving the climb to holdout/HS-1.md itself. The rest of the added docstring holds as measured (all six P-5 spellings shown=true). A prose sentence has no structural catch-test and the finding scoped the cure to the docstring alone, naming this measurement and the queue's 2 passed as the check; the queue line is in this round's checks.",
+    "where": "next/tests/unit/test_co_final_product_373_round.py::_grid docstring"
+  }
+]

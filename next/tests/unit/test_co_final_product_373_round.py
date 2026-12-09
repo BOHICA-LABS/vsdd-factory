@@ -209,7 +209,11 @@ def _grid() -> list[list[list[str]]]:
     and empty-segment atoms — a `..` climb, a doubled slash, a `./` — whose
     heads and tails the first grid lacks, so that the resolution of dot
     segments and the drop of empty ones have discriminating paths of their
-    own."""
+    own. The `..` climb's clause is held by the tail
+    ``holdout/.factory/specs/product/P-5.md``: each climbing head reads masked
+    beside it and unmasked when the climb's pop breaks, and ::shown shows every
+    spelling it makes (beside the tail ``holdout/HS-1.md`` a climbing head
+    places the path under the holdout itself, and ::shown never shows it)."""
     heads = [
         "", ".", ".factory", ".Factory", ".FACTORY", "sub", "holdout",
         "Holdout", "HOLDOUT", "holdouts", "sub/.factory", ".factory/holdout",
@@ -225,6 +229,7 @@ def _grid() -> list[list[list[str]]]:
         "", "specs/product/P-1.md", "specs/architecture/A-1.md", "specs/ux/U-1.md",
         "holdout/HS-1.md", ".factory/specs/product/P-2.md",
         "sub/.factory/specs/product/P-3.md", "x/../.factory/specs/product/P-4.md",
+        "holdout/.factory/specs/product/P-5.md",
     ]
     return [
         _deal(heads, tails, [*SPELLINGS, *NEAR]),

@@ -1,0 +1,8 @@
+[
+  {
+    "id": "co-final-product-373-C2-1",
+    "outcome": "fixed",
+    "what_was_done": "In _grid the tail 'holdout/.factory/specs/product/P-5.md' joined dot_tails, so the second grid's generated paths now carry the `..` climb into the wall: 6 heads x 9 tails + 4 = 58 paths, dealt 20/19/19, under the step record's cap of 50 (counted on the base before the change: 6 x 8 + 4 = 52, chunks 18/17/17). The _grid docstring now says the `..` climb's clause is held by that tail. DOTSEG stayed beside the grid and no assertion, row or product line moved. Measured through the queue: unbroken the file reads 2 passed; under the row cfp373-wall-dotdot's break (the `..` pop of spec.js::wallSegs) laid by hand on a scratch export of ded76e02 with DOTSEG taken out of the grid's other entries, the file is red 2 of 2 and the named-not-expected list holds exactly the generated a/../holdout/.factory/specs/product/P-5.md, .factory/x/../holdout/.factory/specs/product/P-5.md and specs/../holdout/.factory/specs/product/P-5.md — while the base file under the same break and measure passed 2 of 2 before the change. The node test next/tests/workflows/spec_shown_path_wall.test.mjs is untouched and no pytest line names it: the change is in the pytest differential only.",
+    "where": "next/tests/unit/test_co_final_product_373_round.py::_grid (dot_tails and its docstring); tests test_the_generated_grid_against_the_rule and test_whatever_the_tool_reads_inside_the_wall_is_hidden"
+  }
+]
