@@ -1,0 +1,22 @@
+[
+ {
+  "id": "co-final-product-374-C1-1",
+  "origin": "co-final-product-374, confirmation",
+  "severity": "major",
+  "where": "next/tests/unit/test_co_final_product_374_round.py; rewrite/spec/commands/checkpoint.md",
+  "problem": "Caused by the fix. Two of the fix's own texts pin the default-revise defect of co-final-product-285-r3-C2-4 as if it were right. (1) test_a_revise_that_names_no_stage_leaves_the_review_standing asserts that after `spec revise -- redo the work` (no stage) the survey's done holds `review`. The product reads that settlement as stage=review (settle._revise_stages and steps._revise default to `review`; measured: config.revise = {stage: review}), done.stages drops the review, and the run is then granted `spec` again with no review played. (2) The sentence the fix added to rewrite/spec/commands/checkpoint.md, 'a settlement that names no stage clears no review', contradicts topics/human-stops.md lines 38 and 185, workflows/spec.md 209, topics/resume.md 28, topics/spec-lock.md 54 and topics/workflow-shape.md 61, all of which say a revise or hold reopens 'by default from the review stage'.",
+  "proposed_resolution": "With the code fix of co-final-product-285-r3-C2-4 (row_stages._review_stands: no `named` exemption, or a settlement's stage read as `values.stage or \"review\"`): rewrite the test as the default-revise world, asserting the survey done holds no review, done.stages agrees, a run that plays nothing gets checkpoint `partial`, the spec decision stays `revise` and the closure is not closed. It is red on the current mark, and a break row that puts the exemption back turns it red. Reword the checkpoint.md sentence to: 'in `spec` and `feature` the verdict's `review` stands in the done set past a settled `revise`, `hold` or `direct` of the unit only where a review-loop record of a run begun at or after the settlement stands; a settlement's stage, named or by default the review, is always the review or a stage before it, since the two frames stage nothing after the review loop. The other frames keep the verdict's word alone.' Then run spec_lint for 0 problems.",
+  "packages": ["S3"],
+  "on_slice_path": true
+ },
+ {
+  "id": "co-final-product-374-C1-2",
+  "origin": "co-final-product-374, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_stages.py",
+  "problem": "Caused by the fix. No test reaches the branch of _review_record_stands that adds the row's own run (`mine = run_read(ctx.root, ctx.run_id)` and its three lines). With that block removed in a scratch tree of the last mark, all five tests of next/tests/unit/test_co_final_product_374_round.py still pass, because the row's own run is already one of the runs_list(workflow, subject) rows of the cycle that the loop above reads.",
+  "proposed_resolution": "Either remove the block, since the runs_list walk of this cycle already holds the row's run, or add a world in the round file where the row's own run is not among this cycle's runs_list rows and a review-loop record of it alone makes `review` stand. The world must be red with the block removed, and the removal becomes a row of next/tests/unit/co_final_product_374_breaks.json.",
+  "packages": ["S3"],
+  "on_slice_path": false
+ }
+]

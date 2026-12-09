@@ -27,7 +27,11 @@ the frames with a perimeter — the `review_verdict` and `stages` rows read it b
 a reference ingest, which runs no review and closes with no decision, is not judged — the frame's
 own mode, a subject that names no member of a hub; a member's project run has a review, and its
 records carry the member's name, so the row judges it),
-never by a step's name; a reference ingest's survey and checkpoint measure no gate — at a hub, a
+never by a step's name. In `spec` and `feature` the row's `review` stands past a settled
+`revise`, `hold` or `direct` of the unit, whatever stage it names, only where a review-loop
+record of a run begun at or after it stands. `scenarios` too, past one naming it. A reference
+ingest's
+survey and checkpoint measure no gate — at a hub, a
 reference whose clone stands under the hub's own `.reference/`, or outside the hub and its
 members reached from there, and in no member's folder, while an entry under `.reference/` that
 leads into the hub's own tree or to a member's folder asks the gate; at a single project, every

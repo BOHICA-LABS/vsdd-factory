@@ -1,0 +1,14 @@
+[
+ {
+  "id": "co-final-product-374-r3-C2-1",
+  "origin": "co-final-product-374-r3, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_stages.py (::_scenario_close_owed, the branch `if line not in faults: faults.append(line)`); next/tests/unit/test_co_final_product_374_round.py; next/tests/unit/co_final_product_374_breaks.json",
+  "problem": "The fix of co-final-product-374-r3-C1-3 (2) caused this. The pass-on branch of ::_scenario_close_owed's own fault list is reached by no test, and its one caller cannot reach it. ::_stages_row's closes loop asks ::_loop_owed of every loop in `others`, with `faults`, before the helper is called. It reads the same verdict and the same items. So every line the helper collects in `mine` already stands in `faults`, and `faults.append(line)` never runs. Measured on an export of the mark 84bf9990: with the append made `pass`, the round file, test_fix_spec_closes_on_failed_scenarios and test_survey_plan_done gave 63 passed and 1 failed. The one failure was the timing failure of co-final-product-374-r3-C1-2 (2), which has nothing to do with this break. test_the_close_owed_fault_is_named_once passed. The only guarded half is the once-filter: with the filter dropped, or with the asks written straight into `faults`, that test fails.",
+  "proposed_resolution": "Either test the branch directly or remove it. To test it: in the world of test_the_close_owed_fault_is_named_once (gate_spec.items stood in as None), take `others` from ::_other_loops and call ::_scenario_close_owed(ctx, others, faults) with an empty `faults`. Assert that it answers True and that `faults` holds `the scenarios items cannot be read: the scenarios review is owed its end` exactly once. Add break row r3-close-owed-pass-on, which makes the append `pass`, red by that test. To remove it: drop the merge and state in the helper's docstring that the closes loop has already named every fault of these asks.",
+  "packages": [
+   "W5"
+  ],
+  "on_slice_path": false
+ }
+]

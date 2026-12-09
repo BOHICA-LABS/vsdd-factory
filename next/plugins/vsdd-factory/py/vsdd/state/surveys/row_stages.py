@@ -190,21 +190,310 @@ def _stages_row(ctx) -> None:
         if _loop_owed(ctx, other, other_at, faults) \
                 and not verdict_closes(other, _perimeter(ctx)):
             closes = False
+    owed = _scenario_close_owed(ctx, others, faults)
     if faults:
         ctx.errors.extend(faults)  # 5.1: named; the stage answers not done
-    if closes:
-        done = ctx.measured.setdefault("done", [])
-        if "review" not in done:
+    done = ctx.measured.setdefault("done", [])
+    if _review_stands(ctx):
+        if closes and "review" not in done:
             done.append("review")
+    elif "review" in done and not _review_stage_played(ctx):
+        # No record of the frame's own review loop of a run begun at or
+        # after the settlement stands (ORCH-1967): a `review` done.stages
+        # counted from the closure's kept entry leaves the done set too —
+        # a `review` a run's own final stage record earns stays.
+        done[:] = [one for one in done if one != "review"]
+    if owed:
+        # co-final-product-374-r2-C1-2's survey half: the close is held
+        # with `the scenario review has no pass on record since the
+        # person's revise`, and the written workflow plays the scenario
+        # loop only inside the review's block (workflows/spec.js:
+        # `if (todo('review'))`) — `review` leaves the done set, the
+        # verdict's, the closure's kept entry and a run's own alike, so
+        # the hold's sentence is true: the next run enters the review
+        # block and runs the scenario review.
+        done[:] = [one for one in done if one != "review"]
     if ctx.frame.workflow == "spec":
         for name in _intake_covers(ctx.root, ctx.run_id):
             if name not in ctx.measured.setdefault("done", []):
                 ctx.measured["done"].append(name)
         for _name, _other_at, other in others:
-            if verdict_closes(other, _perimeter(ctx)):
+            if _other_loop_stands(ctx, other):
                 done = ctx.measured.setdefault("done", [])
                 if "scenarios" not in done:
                     done.append("scenarios")
+
+
+def _review_stands(ctx) -> bool:
+    """Whether the verdict's ``review`` may stand in the done set (the rider
+    of co-final-product-285-r3-C2-4). A settled ``revise``, ``hold`` or
+    ``direct`` of the unit clears the run's measurement (D3: the run's
+    measurement then redoes the cleared stages) — ``done.stages`` answers
+    it, and where no record of the frame's own review loop of a later run
+    stands, a ``review`` it counts from the closure's kept entry leaves the
+    done set with it, a ``review`` a run's own final stage record earns
+    staying (ORCH-1967). For the ``spec`` and ``feature`` frames the verdict's
+    ``review`` stands, past such a settlement, only where a record of the
+    frame's own review loop — a ``review-`` step whose subject is the
+    unit's, never the scenario loop's ``scenarios`` (ORCH-1968) — of a run
+    of this cycle begun at or after ``done.revise_point`` stands; the one
+    exception keeps the cap's road open: where the frame's own loop stands
+    at its cap with the person's granted pass spent (``_own_loop_at_cap``),
+    a scenario-loop record of a run begun at or after the settlement stands
+    for the review too. Whatever stage the settlement names, named or by
+    default the review, the standing of the ``review`` rests on the run
+    walk alone, and where no such record stands the row takes a ``review``
+    ``done.stages`` counted out of the done set as well (ORCH-1967); while
+    the scenario close is owed (``_scenario_close_owed``) the row holds no
+    ``review`` in the done set at all. The other frames keep the verdict's
+    word alone."""
+    if ctx.frame.workflow not in ("spec", "feature"):
+        return True
+    cycle = getattr(ctx, "cycle", "")
+    if not cycle:
+        return True
+    from .done import revise_point
+
+    unit = getattr(ctx, "subject", "") or ctx.frame.workflow
+    stamp = revise_point(ctx.root, cycle, unit, ctx.frame.workflow,
+                         ctx.frame.decision)
+    if not stamp:
+        return True
+    return _review_record_stands(ctx, stamp)
+
+
+def _review_stage_played(ctx) -> bool:
+    """Whether a final done ``review`` stage record of a run of this cycle
+    begun at or after the settlement — the row's own run among them —
+    stands: a ``review`` done.stages counted from such a record is the
+    run's own walked work and stays in the done set; only a ``review``
+    counted from the closure's kept entry leaves when no record of the
+    frame's own review loop stands (ORCH-1967)."""
+    from ..runs import runs_list
+    from ..steps import steps_list
+    from .done import _final_done, revise_point
+
+    cycle = getattr(ctx, "cycle", "")
+    if not cycle:
+        return True
+    unit = getattr(ctx, "subject", "") or ctx.frame.workflow
+    stamp = revise_point(ctx.root, cycle, unit, ctx.frame.workflow,
+                         ctx.frame.decision)
+    ids = [str(getattr(ctx, "run_id", "") or "")]
+    for record in runs_list(ctx.root, workflow=ctx.frame.workflow,
+                            subject=getattr(ctx, "subject", "")):
+        if str(record.get("cycle", "")) != cycle:
+            continue  # this unit's records, not another cycle's (plan 3.5)
+        started = str(record.get("start", "") or "")
+        if stamp and started and started < stamp:
+            continue
+        ids.append(str(record.get("id", "")))
+    for run_id in ids:
+        if run_id and "review" in _final_done(ctx.root, run_id, steps_list):
+            return True
+    return False
+
+
+def _review_record_stands(ctx, stamp: str) -> bool:
+    """A record of the frame's OWN review loop of a run begun at or after
+    ``stamp`` stands — the run walk ``done.stages`` itself reads, this
+    cycle's runs of the frame's workflow and subject, a record's step name
+    one of the review loops' (the ``review-`` prefixed step names every
+    loop's passes carry) and its step's subject the unit's own, never the
+    scenario loop's ``scenarios``: the scenario loop beside the frame's own
+    is ``_other_loops``' row, and its records stand for its own verdict,
+    not for the frame's review (ORCH-1968). The one exception keeps the
+    cap's road open: where the frame's own loop stands at its cap with the
+    person's granted pass spent (:func:`._own_loop_at_cap`), the script
+    plays no pass of it any more, and a scenario-loop record of a run begun
+    at or after the settlement stands for the review too (ORCH-1968's cap
+    world: without it a cycle whose loop is at its cap never reaches the
+    person again). The walk holds the row's own run: the checkpoint reads
+    the run's cycle, subject and workflow off the run record itself and a
+    survey creates its run in the cycle it answers, so no reading of the
+    row's own run beside the walk answers a record the walk does not
+    hold."""
+    from ..runs import runs_list
+    from ..steps import steps_list
+
+    cycle = getattr(ctx, "cycle", "")
+    subject = getattr(ctx, "subject", "")
+    candidates: list[str] = []
+    for record in runs_list(ctx.root, workflow=ctx.frame.workflow,
+                            subject=subject):
+        if str(record.get("cycle", "")) != cycle:
+            continue  # this unit's records, not another cycle's (plan 3.5)
+        started = str(record.get("start", "") or "")
+        if stamp and started and started < stamp:
+            continue
+        candidates.append(str(record.get("id", "")))
+    for run_id in candidates:
+        for record in steps_list(ctx.root, run_id):
+            step = record.get("step") or {}
+            name = str(step.get("name", "") or "")
+            if not name.startswith("review-"):
+                continue
+            if str(step.get("subject", "") or "") == "scenarios":
+                continue  # the scenario loop's record, not the frame's own
+            return True
+    return _own_loop_at_cap(ctx) and _scenario_record_stands(ctx, stamp)
+
+
+def _own_loop_at_cap(ctx) -> bool:
+    """Whether the frame's own review loop stands at its cap and the
+    person's granted pass is spent (ORCH-1968's cap road):
+    ``verdicts.rounds_used`` at or past ``verdicts.cap_of`` with
+    :func:`._person_pass_stands` False — while the grant stands the pass is
+    still to be played, and a loop under its cap can play one."""
+    from .. import verdicts
+    from ..store import StoreRefused
+
+    read_at, _waivers_at = _judge_subject(ctx)
+    try:
+        rounds = verdicts.rounds_used(ctx.root, read_at,
+                                      workflow=ctx.frame.workflow)
+    except (StoreRefused, ValueError):
+        return False
+    if rounds < verdicts.cap_of(ctx.root, ctx.frame.workflow):
+        return False
+    return not _person_pass_stands(ctx)
+
+
+#: The ``spec`` stages the written workflow lists at or before ``scenarios``
+#: (workflows/spec.js's ``STAGES``, tied to this table by
+#: test_scenarios_redo_ties_the_workflow_stages):
+#: a settlement naming one of them owes the scenario loop's own work again,
+#: so the scenario verdict's ``scenarios`` stands in the done set only past
+#: a record of that loop's step of a run begun at or after the settlement
+#: (ORCH-1967). A settlement naming a stage after ``scenarios`` — ``ux``,
+#: ``checks``, the review, the default — leaves the verdict's
+#: ``scenarios`` standing.
+SCENARIOS_REDO = frozenset({
+    "intake", "domain", "contracts", "architecture", "feasibility",
+    "assessments", "scenarios",
+})
+
+
+def _scenarios_stands(ctx) -> bool:
+    """Whether the scenario verdict's ``scenarios`` may stand in the done
+    set (ORCH-1967, the ``spec`` frame's overlay). With no settlement of
+    the unit standing, it stands by the verdict alone. Where a settled
+    ``revise``, ``hold`` or ``direct`` names ``scenarios`` — or a stage the
+    written workflow lists before it (``SCENARIOS_REDO``) — it stands only
+    where a run of this cycle begun at or after that settlement holds the
+    scenario loop's step record again, as the frame's own ``review`` stands
+    only past a record of its own loop; the settlement that owes the loop
+    is the newest one naming it, whatever later settlements name
+    (ORCH-2104)."""
+    stamp = _scenario_stamp(ctx)
+    if not stamp:
+        return True
+    return _scenario_record_stands(ctx, stamp)
+
+
+def _scenario_stamp(ctx) -> str:
+    """The newest settled ``revise``, ``hold`` or ``direct`` that owes the
+    scenario loop its end — one naming ``scenarios`` or a stage the written
+    workflow lists before it (``SCENARIOS_REDO``) — or ``''`` where no
+    settlement stands or none names the loop (ORCH-1967;
+    co-final-product-374-r2-C1-2). The newest settlement NAMING the loop:
+    a later settlement that names another stage or none — a ``direct``
+    settled on the unit's blocked decision reads as the review — lifts
+    nothing, so the loop stays owed until a run has replayed it since the
+    person's word (ORCH-2104). Two naming settlements cannot stand at once
+    through the decision store: the ``stage`` key rides the unit's own
+    ``spec`` decision alone, and that decision's second settle replaces its
+    record — the newest of the naming records is then the person's last
+    word that names (co-final-product-374-r3-C1-3, shown by
+    test_two_settlements_name_through_the_units_own_decision)."""
+    cycle = getattr(ctx, "cycle", "")
+    if not cycle:
+        return ""
+    from .done import revise_records
+
+    unit = getattr(ctx, "subject", "") or ctx.frame.workflow
+    records = revise_records(ctx.root, cycle, unit, ctx.frame.workflow,
+                             ctx.frame.decision)
+    newest = ""
+    for _qualified, record in records:
+        stage = str((record.get("values") or {}).get("stage", "") or "review")
+        if stage not in SCENARIOS_REDO:
+            continue  # a settlement naming another stage or none is not owed
+        settled = str(record.get("settled", "") or "")
+        if settled > newest:
+            newest = settled
+    return newest
+
+
+def _other_loop_stands(ctx, other) -> bool:
+    """Whether a review loop beside the frame's own (:func:`._other_loops`,
+    the scenario loop) stands in the done set and counts for the close
+    (ORCH-754; co-final-product-374-r2-C1-2): its verdict closes, and —
+    where the newest settlement owes the scenario loop its end — a run
+    begun at or after the settlement holds the scenario loop's step record
+    again, as the frame's own ``review`` stands only past a record of its
+    own loop."""
+    from ..unit_outcome import verdict_closes
+
+    if not verdict_closes(other, _perimeter(ctx)):
+        return False
+    return _scenarios_stands(ctx)
+
+
+def _scenario_record_stands(ctx, stamp: str) -> bool:
+    """A scenario-loop step record of a run begun at or after ``stamp``
+    stands — the same walk ``_review_record_stands`` reads, the step's
+    subject the scenario loop's own ``scenarios`` and its name one of the
+    review loops'."""
+    from ..runs import runs_list
+    from ..steps import steps_list
+
+    cycle = getattr(ctx, "cycle", "")
+    subject = getattr(ctx, "subject", "")
+    for record in runs_list(ctx.root, workflow=ctx.frame.workflow,
+                            subject=subject):
+        if str(record.get("cycle", "")) != cycle:
+            continue  # this unit's records, not another cycle's (plan 3.5)
+        started = str(record.get("start", "") or "")
+        if stamp and started and started < stamp:
+            continue
+        for step in steps_list(ctx.root, str(record.get("id", ""))):
+            named = step.get("step") or {}
+            if str(named.get("subject", "") or "") == "scenarios" \
+                    and str(named.get("name", "") or "").startswith("review-"):
+                return True
+    return False
+
+
+def _scenario_close_owed(ctx, others, faults: list) -> bool:
+    """Whether :func:`._other_loop_holds` holds the close with `the
+    scenario review has no pass on record since the person's revise`: a
+    loop beside the frame's own is owed its end (:func:`._loop_owed`), the
+    settlement owes the scenario loop its end (:func:`._scenario_stamp`)
+    and no run of this cycle has replayed the loop since (:func:
+    `._scenario_record_stands`). The survey's done set follows the close
+    (co-final-product-374-r2-C1-2's survey half): while this answers True
+    the row holds no `review` in the done set, so the next run's survey
+    leaves the review block to do, as the close's hold line asks; the
+    block's passes then answer to the scenario loop's own count,
+    :func:`._scenario_rounds`, read beside this rule
+    (co-final-product-374-r3-C1-1). A fault of the reads is named in
+    `faults` (5.1), never swallowed, once: the asks this helper makes
+    beside the closes loop are read into a list of their own and only a
+    line the closes loop has not named is passed on
+    (co-final-product-374-r3-C1-3)."""
+    stamp = _scenario_stamp(ctx)
+    if not stamp or _scenario_record_stands(ctx, stamp):
+        return False
+    mine: list = []
+    owed = False
+    for _name, read_at, other in others:
+        if _loop_owed(ctx, other, read_at, mine):
+            owed = True
+    for line in mine:
+        if line not in faults:
+            faults.append(line)
+    return owed
 
 
 def _other_loops(ctx, faults: list) -> list:
@@ -397,6 +686,17 @@ def _other_loop_holds(ctx, unit: str) -> None:
     for loop, read_at, other in _other_loops(ctx, ctx.hold):
         if not _loop_owed(ctx, other, read_at, ctx.hold):
             continue
+        stamp = _scenario_stamp(ctx)
+        if stamp and not _scenario_record_stands(ctx, stamp):
+            # co-final-product-374-r2-C1-2: the settlement owes the
+            # scenario loop its end and no run has replayed it — the close
+            # holds, whatever the loop's records before the person's word
+            # answered, so the person is never asked to approve scenarios
+            # no review read since the revise.
+            ctx.hold.append(
+                f"the {loop} review has no pass on record since the "
+                f"person's revise: the next run runs the {loop} review")
+            return
         if verdict_closes(other, _perimeter(ctx)):
             continue
         reason = str(other.get("reason", "") or "")

@@ -1,0 +1,268 @@
+[
+ {
+  "id": "c2-4-revise-check",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_stages.py",
+  "old": "    done = ctx.measured.setdefault(\"done\", [])\n    if _review_stands(ctx):\n        if closes and \"review\" not in done:\n            done.append(\"review\")\n    elif \"review\" in done and not _review_stage_played(ctx):\n        # No record of the frame's own review loop of a run begun at or\n        # after the settlement stands (ORCH-1967): a `review` done.stages\n        # counted from the closure's kept entry leaves the done set too \u2014\n        # a `review` a run's own final stage record earns stays.\n        done[:] = [one for one in done if one != \"review\"]",
+  "new": "    done = ctx.measured.setdefault(\"done\", [])\n    if closes:\n        done = ctx.measured.setdefault(\"done\", [])\n        if \"review\" not in done:\n            done.append(\"review\")",
+  "tests": [
+   "tests/unit/test_co_final_product_374_round.py::test_a_settled_revise_of_the_review_takes_the_review_out_of_the_answer",
+   "tests/unit/test_co_final_product_374_round.py::test_a_settled_revise_of_a_stage_before_the_review_owes_it_again"
+  ],
+  "why": "The person's `spec` revise was undone by the verdict's overlay: the survey's answer held `review` again from the loop's old records alone, so the review loop was not replayed and a run that played nothing was granted `spec` (co-final-product-285-r3-C2-4). Anchored again by the pass's reanchoring: the block now holds the reader's answer for `spec` and `feature` and takes a closure-counted `review` out of the done set where no record stands (ORCH-1967)."
+ },
+ {
+  "id": "c2-4-default-revise-clears",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_stages.py",
+  "old": "    from .done import revise_point\n\n    unit = getattr(ctx, \"subject\", \"\") or ctx.frame.workflow\n    stamp = revise_point(ctx.root, cycle, unit, ctx.frame.workflow,\n                         ctx.frame.decision)\n    if not stamp:\n        return True\n    return _review_record_stands(ctx, stamp)",
+  "new": "    from .done import revise_point, revise_records\n\n    unit = getattr(ctx, \"subject\", \"\") or ctx.frame.workflow\n    stamp = revise_point(ctx.root, cycle, unit, ctx.frame.workflow,\n                         ctx.frame.decision)\n    if not stamp:\n        return True\n    named = any(str((record.get(\"values\") or {}).get(\"stage\", \"\") or \"\")\n                for _qualified, record in\n                revise_records(ctx.root, ctx.cycle, unit, ctx.frame.workflow,\n                               ctx.frame.decision))\n    if not named:  # no settled revise or hold names the review or before it\n        return True\n    return _review_record_stands(ctx, stamp)",
+  "tests": [
+   "tests/unit/test_co_final_product_374_round.py::test_a_revise_that_names_no_stage_clears_the_review",
+   "tests/unit/test_co_final_product_374_round.py::test_the_spec_frames_default_revise_clears_the_review_too"
+  ],
+  "why": "The `named` exemption put back: a settled revise that names no stage \u2014 the form the product reads as stage=review (`settle._revise_stages`, `steps._revise`: `... or \"review\"`) \u2014 would again leave the verdict's `review` standing with no review-loop record past the settlement (co-final-product-285-r3-C2-4, the default revise)."
+ },
+ {
+  "id": "c2-4-spec-frame-guarded",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_stages.py",
+  "old": "    if ctx.frame.workflow not in (\"spec\", \"feature\"):\n        return True",
+  "new": "    if ctx.frame.workflow not in (\"feature\",):\n        return True",
+  "tests": [
+   "tests/unit/test_co_final_product_374_round.py::test_the_spec_frames_default_revise_clears_the_review_too"
+  ],
+  "why": "The frames tuple narrowed to `(\"feature\",)`: the spec frame's survey would again answer the verdict's `review` past a settled revise of the unit with no review-loop record past the settlement (co-final-product-285-r3-C2-4, part (2): the spec frame's side)."
+ },
+ {
+  "id": "r2-review-leaves-done",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_stages.py",
+  "old": "    if _review_stands(ctx):\n        if closes and \"review\" not in done:\n            done.append(\"review\")\n    elif \"review\" in done and not _review_stage_played(ctx):\n        # No record of the frame's own review loop of a run begun at or\n        # after the settlement stands (ORCH-1967): a `review` done.stages\n        # counted from the closure's kept entry leaves the done set too \u2014\n        # a `review` a run's own final stage record earns stays.\n        done[:] = [one for one in done if one != \"review\"]",
+  "new": "    if _review_stands(ctx):\n        if closes and \"review\" not in done:\n            done.append(\"review\")",
+  "tests": [
+   "tests/unit/test_co_final_product_374_round.py::test_a_settled_revise_of_scenarios_keeps_the_review_and_the_scenarios"
+  ],
+  "why": "The removal dropped: past `spec revise stage=scenarios` with both loops converged the closure's kept `review` entry counts in done.stages, and the survey would hand `review` again although no record of the frame's own review loop of a run begun at or after the settlement stands (ORCH-1967). A review a run's own final stage record earns stays (the run walk done.stages reads, test_survey_plan_done's T7)."
+ },
+ {
+  "id": "r2-scenarios-overlay-gated",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_stages.py",
+  "old": "        for _name, _other_at, other in others:\n            if _other_loop_stands(ctx, other):\n                done = ctx.measured.setdefault(\"done\", [])\n                if \"scenarios\" not in done:\n                    done.append(\"scenarios\")",
+  "new": "        for _name, _other_at, other in others:\n            if verdict_closes(other, _perimeter(ctx)):\n                done = ctx.measured.setdefault(\"done\", [])\n                if \"scenarios\" not in done:\n                    done.append(\"scenarios\")",
+  "tests": [
+   "tests/unit/test_co_final_product_374_round.py::test_a_settled_revise_of_scenarios_keeps_the_review_and_the_scenarios",
+   "tests/unit/test_co_final_product_374_round.py::test_a_settled_revise_of_a_stage_before_the_scenarios_keeps_them"
+  ],
+  "why": "The settlement gate dropped: the scenario verdict's `scenarios` would be added from the old scenario verdict alone after a settled `spec revise` that names `scenarios` or a stage the workflow lists before it, skipping the person's word whole (ORCH-1967)."
+ },
+ {
+  "id": "r2-scenarios-redo-set",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_stages.py",
+  "old": "SCENARIOS_REDO = frozenset({\n    \"intake\", \"domain\", \"contracts\", \"architecture\", \"feasibility\",\n    \"assessments\", \"scenarios\",\n})",
+  "new": "SCENARIOS_REDO = frozenset({\n    \"scenarios\",\n})",
+  "tests": [
+   "tests/unit/test_co_final_product_374_round.py::test_a_settled_revise_of_a_stage_before_the_scenarios_keeps_them"
+  ],
+  "why": "The set narrowed to `scenarios` alone: a settlement naming `contracts` \u2014 a stage the written workflow lists before `scenarios` (workflows/spec.js's `STAGES`) \u2014 would leave the scenario verdict's `scenarios` standing from the old verdict, though done.stages counts none of it (the ruled sentence of the pass)."
+ },
+ {
+  "id": "r2-own-loop-subject",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_stages.py",
+  "old": "            step = record.get(\"step\") or {}\n            name = str(step.get(\"name\", \"\") or \"\")\n            if not name.startswith(\"review-\"):\n                continue\n            if str(step.get(\"subject\", \"\") or \"\") == \"scenarios\":\n                continue  # the scenario loop's record, not the frame's own\n            return True",
+  "new": "            step = record.get(\"step\") or {}\n            name = str(step.get(\"name\", \"\") or \"\")\n            if not name.startswith(\"review-\"):\n                continue\n            return True",
+  "tests": [
+   "tests/unit/test_co_final_product_374_round.py::test_a_scenario_loop_record_alone_does_not_open_the_spec_decision",
+   "tests/unit/test_co_final_product_374_round.py::test_a_scenario_loop_record_alone_grants_no_spec_in_the_feature_frame"
+  ],
+  "why": "The subject test dropped: the reader would again count the scenario loop's records (step subject `scenarios`) as records of the frame's own review loop, and a run that stored one scenario record alone after a default revise would be granted `spec` with the closure closed (ORCH-1968)."
+ },
+ {
+  "id": "r2-scenario-record-needed",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_stages.py",
+  "old": "def _scenario_record_stands(ctx, stamp: str) -> bool:",
+  "new": "def _scenario_record_stands(ctx, stamp: str) -> bool:\n    return True",
+  "tests": [
+   "tests/unit/test_co_final_product_374_round.py::test_a_settled_revise_of_scenarios_keeps_the_review_and_the_scenarios",
+   "tests/unit/test_co_final_product_374_round.py::test_a_settled_revise_of_a_stage_before_the_scenarios_keeps_them"
+  ],
+  "why": "The scenario record walk dropped: the scenario verdict's `scenarios` would stand past a settlement that names it on the verdict alone, with no run begun at or after the settlement holding the scenario loop's step record again (ORCH-1967, the second half)."
+ },
+ {
+  "id": "r2-scenario-stamp-guard",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_stages.py",
+  "old": "        if stage not in SCENARIOS_REDO:\n            continue  # a settlement naming another stage or none is not owed",
+  "new": "        if False:\n            continue  # a settlement naming another stage or none is not owed",
+  "tests": [
+   "tests/unit/test_co_final_product_374_round.py::test_the_bound_hands_scenarios_past_settlements_that_do_not_name_them"
+  ],
+  "why": "The `SCENARIOS_REDO` membership guard dropped: `_scenario_stamp` would stamp every settlement, and a default or `stage=review` revise \u2014 a stage the written workflow lists after `scenarios` \u2014 would gate the scenario verdict's `scenarios` on a replay no run owes, so the survey would stop handing `scenarios` (the bound's cell; co-final-product-374-r2-C1-1 (1))."
+ },
+ {
+  "id": "r2-scenarios-redo-widened",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_stages.py",
+  "old": "SCENARIOS_REDO = frozenset({\n    \"intake\", \"domain\", \"contracts\", \"architecture\", \"feasibility\",\n    \"assessments\", \"scenarios\",\n})",
+  "new": "SCENARIOS_REDO = frozenset({\n    \"intake\", \"domain\", \"contracts\", \"architecture\", \"feasibility\",\n    \"assessments\", \"scenarios\", \"ux\", \"checks\", \"review\",\n})",
+  "tests": [
+   "tests/unit/test_co_final_product_374_round.py::test_the_bound_hands_scenarios_past_settlements_that_do_not_name_them"
+  ],
+  "why": "The table widened with `ux`, `checks` and review: a settlement naming one of those stages after `scenarios` would gate the scenario verdict's `scenarios` on a replay, and the survey would stop handing `scenarios` after a default or `stage=review` revise (co-final-product-374-r2-C1-1 (1))."
+ },
+ {
+  "id": "r2-scenarios-redo-tie",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_stages.py",
+  "old": "SCENARIOS_REDO = frozenset({\n    \"intake\", \"domain\", \"contracts\", \"architecture\", \"feasibility\",\n    \"assessments\", \"scenarios\",\n})",
+  "new": "SCENARIOS_REDO = frozenset({\n    \"intake\", \"domain\", \"contracts\", \"feasibility\",\n    \"assessments\", \"scenarios\",\n})",
+  "tests": [
+   "tests/unit/test_co_final_product_374_round.py::test_scenarios_redo_ties_the_workflow_stages"
+  ],
+  "why": "`architecture` dropped from the table: the comment's tie to workflows/spec.js's `STAGES` (the stages at or before `scenarios`) would break alone \u2014 a settlement naming `architecture` would stop owing the scenario loop its end (co-final-product-374-r2-C1-1 (2))."
+ },
+ {
+  "id": "r2-scenario-record-subject",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_stages.py",
+  "old": "        for step in steps_list(ctx.root, str(record.get(\"id\", \"\"))):\n            named = step.get(\"step\") or {}\n            if str(named.get(\"subject\", \"\") or \"\") == \"scenarios\" \\\n                    and str(named.get(\"name\", \"\") or \"\").startswith(\"review-\"):\n                return True",
+  "new": "        for step in steps_list(ctx.root, str(record.get(\"id\", \"\"))):\n            named = step.get(\"step\") or {}\n            if str(named.get(\"name\", \"\") or \"\").startswith(\"review-\"):\n                return True",
+  "tests": [
+   "tests/unit/test_co_final_product_374_round.py::test_an_own_loop_record_alone_keeps_no_scenarios_past_a_scenarios_revise"
+  ],
+  "why": "The step's subject test dropped: a record of the frame's own loop alone (step subject `''`) would stand for the scenario loop's replay past `spec revise stage=scenarios`, and the close would be judged by a loop the person's word owes and no run has replayed (co-final-product-374-r2-C1-1 (3))."
+ },
+ {
+  "id": "r2-scenario-record-name",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_stages.py",
+  "old": "        for step in steps_list(ctx.root, str(record.get(\"id\", \"\"))):\n            named = step.get(\"step\") or {}\n            if str(named.get(\"subject\", \"\") or \"\") == \"scenarios\" \\\n                    and str(named.get(\"name\", \"\") or \"\").startswith(\"review-\"):\n                return True",
+  "new": "        for step in steps_list(ctx.root, str(record.get(\"id\", \"\"))):\n            named = step.get(\"step\") or {}\n            if str(named.get(\"subject\", \"\") or \"\") == \"scenarios\":\n                return True",
+  "tests": [
+   "tests/unit/test_co_final_product_374_round.py::test_a_non_review_named_scenario_record_keeps_no_scenarios"
+  ],
+  "why": "The `review-` name test dropped: the scenario rewrite's record (subject `scenarios`, name `fix-scenarios-l1-p1`) would stand for the scenario loop's review, and the close would be judged by a loop no review read (co-final-product-374-r2-C1-1 (3))."
+ },
+ {
+  "id": "r2-review-stage-start",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_stages.py",
+  "old": "        started = str(record.get(\"start\", \"\") or \"\")\n        if stamp and started and started < stamp:\n            continue\n        ids.append(str(record.get(\"id\", \"\")))",
+  "new": "        started = str(record.get(\"start\", \"\") or \"\")\n        ids.append(str(record.get(\"id\", \"\")))",
+  "tests": [
+   "tests/unit/test_co_final_product_374_round.py::test_a_review_record_of_a_run_before_the_settlement_earns_nothing"
+  ],
+  "why": "The start filter dropped: a final done `review` stage record of a run begun before the person's settlement would earn the `review` its place in the done set, and the survey would hand the review the settlement cleared (co-final-product-374-r2-C1-1 (4))."
+ },
+ {
+  "id": "r2-review-stage-cycle",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_stages.py",
+  "old": "        if str(record.get(\"cycle\", \"\")) != cycle:\n            continue  # this unit's records, not another cycle's (plan 3.5)\n        started = str(record.get(\"start\", \"\") or \"\")\n        if stamp and started and started < stamp:\n            continue\n        ids.append(str(record.get(\"id\", \"\")))",
+  "new": "        started = str(record.get(\"start\", \"\") or \"\")\n        if stamp and started and started < stamp:\n            continue\n        ids.append(str(record.get(\"id\", \"\")))",
+  "tests": [
+   "tests/unit/test_co_final_product_374_round.py::test_a_review_record_of_another_cycle_earns_nothing"
+  ],
+  "why": "The cycle filter dropped: a final done `review` stage record of another cycle's run would earn the `review` its place in this cycle's done set (co-final-product-374-r2-C1-1 (4))."
+ },
+ {
+  "id": "r2-review-stage-own-run",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_stages.py",
+  "old": "    ids = [str(getattr(ctx, \"run_id\", \"\") or \"\")]",
+  "new": "    ids = []",
+  "tests": [
+   "tests/unit/test_co_final_product_374_round.py::test_the_rows_own_runs_review_record_is_kept"
+  ],
+  "why": "The row's own run read dropped: a run resumed past the person's settlement would lose the `review` its own walk earned \u2014 the function reads the row's run before the run walk (co-final-product-374-r2-C1-1 (4))."
+ },
+ {
+  "id": "r2-review-stage-no-cycle",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_stages.py",
+  "old": "    cycle = getattr(ctx, \"cycle\", \"\")\n    if not cycle:\n        return True\n    unit = getattr(ctx, \"subject\", \"\") or ctx.frame.workflow\n    stamp = revise_point(ctx.root, cycle, unit, ctx.frame.workflow,\n                         ctx.frame.decision)\n    ids = [str(getattr(ctx, \"run_id\", \"\") or \"\")]",
+  "new": "    cycle = getattr(ctx, \"cycle\", \"\")\n    if not cycle:\n        return False\n    unit = getattr(ctx, \"subject\", \"\") or ctx.frame.workflow\n    stamp = revise_point(ctx.root, cycle, unit, ctx.frame.workflow,\n                         ctx.frame.decision)\n    ids = [str(getattr(ctx, \"run_id\", \"\") or \"\")]",
+  "tests": [
+   "tests/unit/test_co_final_product_374_round.py::test_review_stage_played_without_a_cycle_answers_true"
+  ],
+  "why": "The cycle-less answer flipped: where no cycle stands the row removes nothing \u2014 the function answers True, or the row would take a `review` out of a done set no settlement spoke to (co-final-product-374-r2-C1-1 (4), the branch the one caller hides)."
+ },
+ {
+  "id": "r2-scenario-close-hold",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_stages.py",
+  "old": "        stamp = _scenario_stamp(ctx)\n        if stamp and not _scenario_record_stands(ctx, stamp):\n            # co-final-product-374-r2-C1-2: the settlement owes the\n            # scenario loop its end and no run has replayed it \u2014 the close\n            # holds, whatever the loop's records before the person's word\n            # answered, so the person is never asked to approve scenarios\n            # no review read since the revise.\n            ctx.hold.append(\n                f\"the {loop} review has no pass on record since the \"\n                f\"person's revise: the next run runs the {loop} review\")\n            return",
+  "new": "        stamp = \"\"",
+  "tests": [
+   "tests/unit/test_co_final_product_374_round.py::test_a_scenarios_revise_makes_the_next_run_run_the_scenario_review",
+   "tests/unit/test_co_final_product_374_round.py::test_a_failed_scenario_review_since_the_revise_holds_the_close"
+  ],
+  "why": "The settlement-replay hold dropped: the scenario loop's verdict read over the records before the person's word would close the close, and the person would be asked to approve scenarios no review read since the revise \u2014 the run answering `needs_human` with the closure closed instead of holding with `the scenarios review has no pass on record since the person's revise` (co-final-product-374-r2-C1-2)."
+ },
+ {
+  "id": "r2-cap-road",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_stages.py",
+  "old": "            return True\n    return _own_loop_at_cap(ctx) and _scenario_record_stands(ctx, stamp)",
+  "new": "            return True\n    return False",
+  "tests": [
+   "tests/unit/test_co_final_product_374_round.py::test_the_cap_road_stays_open_past_a_default_revise"
+  ],
+  "why": "The cap's road closed: where the frame's own loop stands at its cap with the person's granted pass spent, the script plays no pass of it and a scenario-loop record of a later run is the standing the review rests on \u2014 without the exception the checkpoint answers `partial` for ever and the cycle never reaches the person (ORCH-1968's cap world)."
+ },
+ {
+  "id": "r2-review-follows-close",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_stages.py",
+  "old": "    if owed:",
+  "new": "    if False:",
+  "tests": [
+   "tests/unit/test_co_final_product_374_round.py::test_the_surveys_done_set_follows_the_close_past_a_scenarios_revise"
+  ],
+  "why": "The survey's half of the settlement rule dropped: the done set keeps the `review` the verdict, the closure's kept entry or a run's own record earned while the close is held with `the scenario review has no pass on record since the person's revise`, so the written workflow plays no review block and the hold's remedy never happens \u2014 the hold line names a step the next run does not take (co-final-product-374-r2-C1-2; the ruled third pass's (T1)(ii))."
+ },
+ {
+  "id": "r2-scenario-stamp-newest-naming",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_stages.py",
+  "old": "    for _qualified, record in records:\n        stage = str((record.get(\"values\") or {}).get(\"stage\", \"\") or \"review\")\n        if stage not in SCENARIOS_REDO:\n            continue  # a settlement naming another stage or none is not owed\n        settled = str(record.get(\"settled\", \"\") or \"\")\n        if settled > newest:\n            newest = settled\n    return newest",
+  "new": "    for _qualified, record in records:\n        settled = str(record.get(\"settled\", \"\") or \"\")\n        if settled > newest:\n            newest = settled\n    return newest if any(\n        str((record.get(\"values\") or {}).get(\"stage\", \"\") or \"review\")\n        in SCENARIOS_REDO\n        for _qualified, record in records\n        if str(record.get(\"settled\", \"\") or \"\") == newest) else \"\"",
+  "tests": [
+   "tests/unit/test_co_final_product_374_round.py::test_a_direct_behind_the_hold_keeps_the_scenario_loop_owed"
+  ],
+  "why": "The stamp read from the newest settlement alone: a later settlement that names another stage or none \u2014 the person's `direct` on the unit's blocked decision \u2014 lifts the owing, the run behind it ends before a scenario review, and `spec` opens over rewritten scenarios no review has read since the revise (ORCH-2104; the ruled third pass's (T1)(i), the row in the place of the withdrawn r2-scenario-stamp-newest-only)."
+ },
+ {
+  "id": "r2-cap-needs-scenario-record",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_stages.py",
+  "old": "    return _own_loop_at_cap(ctx) and _scenario_record_stands(ctx, stamp)",
+  "new": "    return _own_loop_at_cap(ctx)",
+  "tests": [
+   "tests/unit/test_co_final_product_374_round.py::test_the_capped_exception_needs_a_scenario_record"
+  ],
+  "why": "The cap exception granted without the scenario-loop record: the cap world's run that plays nothing gets `review` handed by the survey and is answered `needs_human` with `spec` open and the closure closed, where the product holds it partial (co-final-product-374-r2-C2-1 (1))."
+ },
+ {
+  "id": "r2-cap-grant-spent",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_stages.py",
+  "old": "    return not _person_pass_stands(ctx)",
+  "new": "    return True",
+  "tests": [
+   "tests/unit/test_co_final_product_374_round.py::test_the_capped_exception_waits_for_the_grant_to_be_spent"
+  ],
+  "why": "The spent-grant condition dropped: with the frame's own loop at its cap and the person's granted pass still standing, the grant's first run holding one scenario-loop record alone is answered `needs_human` with `spec` open and the closure closed, where the product holds it partial (co-final-product-374-r2-C2-1 (2))."
+ },
+ {
+  "id": "r2-cap-count",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_stages.py",
+  "old": "    if rounds < verdicts.cap_of(ctx.root, ctx.frame.workflow):\n        return False\n    return not _person_pass_stands(ctx)",
+  "new": "    return not _person_pass_stands(ctx)",
+  "tests": [
+   "tests/unit/test_co_final_product_374_round.py::test_the_capped_exception_counts_the_cap"
+  ],
+  "why": "The cap's count dropped: with the frame's own loop converged at one pass and the grant spent, a later run holding one scenario-loop record alone is answered `needs_human` with `spec` open and the closure closed, where the product holds it partial (co-final-product-374-r2-C2-1 (3))."
+ },
+ {
+  "id": "r3-close-owed-loop-owed",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_stages.py",
+  "old": "    mine: list = []\n    owed = False\n    for _name, read_at, other in others:\n        if _loop_owed(ctx, other, read_at, mine):\n            owed = True\n",
+  "new": "    owed = True\n    mine: list = []\n",
+  "tests": [
+   "tests/unit/test_co_final_product_374_round.py::test_the_survey_keeps_the_close_half_where_the_loop_is_not_owed"
+  ],
+  "why": "The `_loop_owed` condition of `_scenario_close_owed` dropped: the survey owes the review where `_other_loop_holds` holds the close for no loop \u2014 a scenario loop with no pass and no hidden scenario \u2014 so the survey's half no longer equals the close's half, and the `review` the close does not owe leaves the done set (co-final-product-374-r3-C1-2 (1); the ruled third pass's (T1)(ii))."
+ },
+ {
+  "id": "r3-stamp-newest",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_stages.py",
+  "old": "        if settled > newest:\n            newest = settled\n",
+  "new": "        if not newest or settled < newest:\n            newest = settled\n",
+  "tests": [
+   "tests/unit/test_co_final_product_374_round.py::test_the_stamp_among_naming_settlements_reads_the_newest"
+  ],
+  "why": "The newest choice among the naming settlements turned to the oldest: a scenario-loop record of a run between two naming settlements then stands for the newer word, which is the granting direction \u2014 the survey hands `scenarios` over a record the person's newer word retired (co-final-product-374-r3-C1-2 (2); the ruled third pass's (T1)(i))."
+ }
+]
