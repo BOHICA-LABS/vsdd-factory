@@ -947,7 +947,19 @@ def test_two_hundred_thousand_labels_answer_under_a_time_bound(tmp_path):
     with five labels. Measured on this tree at the writing of the pass
     (co-final-product-150-r2, 2026-12-07): about 7.95 s against 0.04 s; the
     read of the 200,000-line file is the core's own and is not this pass's,
-    and the bound leaves the machine its load."""
+    and the bound leaves the machine its load.
+
+    The bound (ORCH-1917, 2026-12-09, on base 7d96772bb) holds no seconds
+    against the machine's clock: the many-labels briefing is held to fifty
+    times the test's own best read of the 200,000-line events file — the
+    core's own cost — taken best of three at the same minute. Measured there
+    through the queue, the briefing ran 5.27 to 5.41 s against a read of
+    0.117 to 0.121 s, a ratio of 43.6 to 46.1 (load was heavy and the ratio
+    held); fifty reads holds a margin above that, and the briefing that
+    works on labels it does not print — _printed flattening every label
+    again, the break test_only_what_is_printed_is_flattened names — passes
+    the bound: flattening the 200,000 labels costs about 1.35 s (measured,
+    6.7 µs a label), and the broken briefing rides past fifty reads."""
     import time
 
     many_labels = ["spike many %06d " % i + "x" * 80 for i in range(200000)]
@@ -977,7 +989,14 @@ def test_two_hundred_thousand_labels_answer_under_a_time_bound(tmp_path):
                                   [LONG_Q % 1])
     many_seconds, _many_text = timed(many, "Problem: the spike-bounds rule cannot read 200000 spike labels",
                                     sorted(many_labels))
-    assert many_seconds <= few_seconds + 10.0, (few_seconds, many_seconds)
+    many_file = Path(many) / ".factory" / "local" / "events" / (NEWEST + ".jsonl")
+    read_best = None
+    for _ in range(3):
+        start = time.perf_counter()
+        many_file.read_text(encoding="utf-8")
+        spent = time.perf_counter() - start
+        read_best = spent if read_best is None else min(read_best, spent)
+    assert many_seconds <= read_best * 50.0, (read_best, few_seconds, many_seconds)
 
 
 def test_only_what_is_printed_is_flattened(monkeypatch):
