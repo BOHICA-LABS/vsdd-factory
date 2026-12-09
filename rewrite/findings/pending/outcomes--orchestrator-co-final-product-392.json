@@ -1,0 +1,74 @@
+[
+ {
+  "id": "ORCH-1918",
+  "outcome": "fixed",
+  "what_was_done": "The lint row's failure line under a baseline is two sentences in the place of one and never a truth value: `lint fails on what the baseline does not list: <count> new finding(s)` and, where the run is not excused, `lint fails and the baseline does not excuse it: <the baseline's own reason, or the command's exit line>`; both where both hold. Confirmed by both confirmers of the round; the row lint-words-back-to-the-truth-value stands again and is red by its two tests (the ruled pass, (T2)). The report of the ruled pass measured base against the last mark 0602b50e6969fbb5c19206535e617b027978844a: 141 kept worlds and 994 cells of a one-byte sweep: the answer's failures and error are the whole sentences in every cell. THE WHOLE SUITE OF THE JOINED TREE 5e8216dec00ebf9c32d0e20cffacf4fd0dbd7b0c (co-final-product-392-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30795, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py::_lint_baseline; next/tests/unit/test_co_final_product_392_round.py; the eleven pinned places of the three landed test files, each still an equality of the whole list"
+ },
+ {
+  "id": "co-final-product-314-C1-4",
+  "outcome": "fixed",
+  "what_was_done": "A failed wave record's lint row carries `new` (the findings that are new against the baseline, nineteen named entries and one count line at most), and the record's one write stands in a loop: while the store refuses the whole record with over_cap the named entries of the longest `new` list leave first, then every row's `new` list, then, and only then, the lint row's sentences in the record's failed list take their short forms; the checks map stands key for key; where nothing is left the refusal is the base's. The open part ((T3): the list step and `nothing else of the record moves`) has its two worlds and rows. Measured by the report of the ruled pass: in no cell of 994 and in no world of 141 does the base keep a record and the mark keep none. THE WHOLE SUITE OF THE JOINED TREE 5e8216dec00ebf9c32d0e20cffacf4fd0dbd7b0c (co-final-product-392-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30795, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py::_measured, ::_shed_new_lists, ::_shed_lint_words; next/tests/unit/test_co_final_product_392_round.py; next/tests/unit/co_final_product_392_breaks.json (ten rows, each held)"
+ },
+ {
+  "id": "co-final-product-392-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "A lint row whose failures say that the lint did not run names no finding: the row's `new` is written only where the run's status is not the did-not-run sentinel. Confirmed by the second confirmer of the round's first run; one row holds it. THE WHOLE SUITE OF THE JOINED TREE 5e8216dec00ebf9c32d0e20cffacf4fd0dbd7b0c (co-final-product-392-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30795, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py::_lint_baseline"
+ },
+ {
+  "id": "co-final-product-392-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "The unreachable lines behind the helper's return were taken out of the landed test; no assertion moved. Confirmed by the second confirmer of the round's first run. THE WHOLE SUITE OF THE JOINED TREE 5e8216dec00ebf9c32d0e20cffacf4fd0dbd7b0c (co-final-product-392-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30795, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/tests/unit/test_co_final_product_249_round.py"
+ },
+ {
+  "id": "co-final-product-392-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "The row lint-words-back-to-the-truth-value stands again in the round's table, word for word as the first pass's mark held it, anchored where its old stands once; held red by its two named tests (the ruled pass, (T2); the breaks tool on the worktree: ten of ten held). THE WHOLE SUITE OF THE JOINED TREE 5e8216dec00ebf9c32d0e20cffacf4fd0dbd7b0c (co-final-product-392-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30795, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/tests/unit/co_final_product_392_breaks.json"
+ },
+ {
+  "id": "co-final-product-392-C2-2",
+  "outcome": "fixed",
+  "what_was_done": "THE MARK NEVER REFUSES A RECORD THE BASE WOULD HAVE KEPT (the ruled pass, (T1), way (a)): the bound's last step puts the lint row's sentences in the stored record's failed list into their short forms (the excuse sentence without its tail; the count sentence alone where it stands beside it), only where the store still refuses the whole record; the answer at the call keeps the whole sentences in every world. Confirmed by both confirmers of the pass (the product by sweeps of their own); the round's sweep was rebuilt on the store's own measure by the second fixer. MEASURED BY THE REPORT, base against the last mark: 994 cells of a sweep of its own, one byte a cell, four kinds: wherever the base keeps a record (843 cells) the mark keeps one; the short form stands in the stored record from the first byte at which the whole record is refused (the whole sentences stand in a record of exactly 8,000 bytes one byte before) and nowhere else; the fifteen cells of the first report are kept again. PAST THE BASE'S OWN EDGE the mark keeps a record in 44 cells more, because the ruled words are shorter than the base's one line (ruled in by the orchestrating session's word on the report). THE WHOLE SUITE OF THE JOINED TREE 5e8216dec00ebf9c32d0e20cffacf4fd0dbd7b0c (co-final-product-392-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30795, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py::_shed_lint_words and its call; U/.check/co-final-product-392-r2-report/out/sweep-compare-*.txt"
+ },
+ {
+  "id": "co-final-product-392-r2-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "The stored record's failed list is a copy of the caller's (::_measured: list(failures)), so the bound's shortening no longer reaches the cycle closure's round entry: stages.gate-r<n>.failed holds the answer's whole sentences. THE FIRST CONFIRMER SAID IT AS A STOP OF THE RULING (a key of a record moved outside (T1)'s order) AND THE SECOND FIXER BUILT THIS CURE OVER THE STOP, against (N6): one product line, one test of two kinds, one row; RULED IN BY THE ORCHESTRATING SESSION'S WORD ON THE REPORT. Confirmed by the second confirmer; measured by the report: in every one of 887 cells in which the mark keeps a record the closure's round entry equals the answer's failures, and against the base no key of the closure or of any other record differs but the ruled words. THE WHOLE SUITE OF THE JOINED TREE 5e8216dec00ebf9c32d0e20cffacf4fd0dbd7b0c (co-final-product-392-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30795, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py::_measured; next/tests/unit/test_co_final_product_392_round.py::test_the_round_stage_keeps_the_whole_sentences; the row wave-record-failed-shares-the-callers-list"
+ },
+ {
+  "id": "co-final-product-392-r2-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "NOT FIXED (tests' strength alone; the product is right; off the path of ordinary use): no test pins the short form of the excuse sentence where it stands alone; with the product's line replaced by a deletion the round's file stays green (the second confirmer's own break). The report measured the short form in the stored record in every window cell it played (132 and 29 cells; the count sentence alone in 181). After 1.0 by the orchestrating session's word; the rider: after-1-0/ in the join folder. THE WHOLE SUITE OF THE JOINED TREE 5e8216dec00ebf9c32d0e20cffacf4fd0dbd7b0c (co-final-product-392-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30795, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/tests/unit/test_co_final_product_392_round.py::_assert_kept_as_ruled, ::test_the_round_stage_keeps_the_whole_sentences"
+ },
+ {
+  "id": "co-final-product-392-r2-C2-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "NOT FIXED (a test's range; the product is right): the sweep's range is read from a probe whose project path is ten bytes shorter than every cell's, so the walk starts fifty and not sixty bytes under the first refusal; the window and its duty cells are walked. It rides the rider of co-final-product-392-r2-C2-1. THE WHOLE SUITE OF THE JOINED TREE 5e8216dec00ebf9c32d0e20cffacf4fd0dbd7b0c (co-final-product-392-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30795, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/tests/unit/test_co_final_product_392_round.py::_sweep_model"
+ },
+ {
+  "id": "ORCH-2025",
+  "outcome": "left-for-builder",
+  "what_was_done": "NOT THIS UNIT'S, THE TRUNK'S OWN, equal on the base and on the mark: the fix story's finding of a lint row that fails under a baseline says `the check failed`. After 1.0 by (N4) of the ruling of the pass; no line of ::_observed_lines moved; its rider: after-1-0/ in the join folder. THE WHOLE SUITE OF THE JOINED TREE 5e8216dec00ebf9c32d0e20cffacf4fd0dbd7b0c (co-final-product-392-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30795, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py::_observed_lines"
+ },
+ {
+  "id": "ORCH-2026",
+  "outcome": "left-for-builder",
+  "what_was_done": "NOT FIXED BY THIS UNIT (no page of rewrite/spec was changed, by the ruling): the sentence owed on rewrite/spec/records/evidence.md (what a failed wave record's lint row carries, and the order in which a record near the cap gives way, worded for way (a)) rides a spec call behind the stacking of co-final-product-369 and of this unit; its rider: for-leftovers/ in the join folder. THE WHOLE SUITE OF THE JOINED TREE 5e8216dec00ebf9c32d0e20cffacf4fd0dbd7b0c (co-final-product-392-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30795, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "rewrite/spec/records/evidence.md; rewrite/spec/commands/gate-wave.md"
+ },
+ {
+  "id": "ORCH-2024",
+  "outcome": "left-for-builder",
+  "what_was_done": "NOT THIS UNIT'S, THE TRUNK'S OWN: a lone surrogate in a lint report's rule id or path ends the lint check with its crash line through the real reader, on the base and on the mark alike (the report's worlds P5 and L9: equal). (N5) of the ruling reads it against round co-final-product-402's report. In ONE stand-in world of the plays (S05: findings with a lone surrogate handed past the real reader) the base prints its line and the mark the crash line, as the first report said; the real reader never hands such a finding on. THE WHOLE SUITE OF THE JOINED TREE 5e8216dec00ebf9c32d0e20cffacf4fd0dbd7b0c (co-final-product-392-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30795, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py::_lint_findings; next/plugins/vsdd-factory/py/vsdd/gates/baseline.py (the reader)"
+ }
+]

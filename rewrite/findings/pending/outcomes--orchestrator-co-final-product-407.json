@@ -1,0 +1,68 @@
+[
+ {
+  "id": "co-final-product-229-r2-C2-2",
+  "outcome": "fixed",
+  "what_was_done": "FIXED in the unit's first run and confirmed: ::_lsof_holders bounds its wait for the tool's end by the read's one deadline (proc.wait with what is left of it; past it the tool is ended and nothing is admitted). Measured again by the last pass's report with the bound set to 1.0 s: a tool that says its answer, closes its output and lives three seconds is refused at 1.00 s on the unit, where the base waited the three seconds and admitted its holder; a tool that never answers, holds its output open or dribbles for ever is refused at 1.00 s on every tree. THE BOUND, MEASURED BY THE REPORT OF THE UNIT'S LAST PASS on exports of the base, of the first run's last mark and of the pass's last mark (4,187 shapes of the tool's answer a tree, handed to the reader in process through a stand-in tool; U/.check/co-final-product-407-r2-report/): in no shape does the unit admit a holder or a group that the base does not, and in none one that the first run's mark does not; it answers as the base in 3,873 shapes and admits less in 314. THE WHOLE SUITE OF THE JOINED TREE 7b6c43fbac79b7f469af243858b074046318a9c3 (co-final-product-407-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30795, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/jobs.py::_lsof_holders; next/tests/unit/test_co_final_product_229_round.py (the `closes` shape); next/tests/unit/co_final_product_229_breaks.json"
+ },
+ {
+  "id": "ORCH-1560",
+  "outcome": "fixed",
+  "what_was_done": "FIXED in the unit's first run: the tool's answer is parted at the line feed alone (a carriage return, a form feed or another parting character stands inside the line it separates and makes it no known line) and a p or g line is known only as one to ten ASCII digits (::_known_id; the base raised ValueError on a run of more than 4,300 digits: 8 of the report's shapes; the unit answers that nothing is admitted). What that cure admitted beyond the base (an f line with a parting character inside) is ORCH-2080, cured by the last pass. THE BOUND, MEASURED BY THE REPORT OF THE UNIT'S LAST PASS on exports of the base, of the first run's last mark and of the pass's last mark (4,187 shapes of the tool's answer a tree, handed to the reader in process through a stand-in tool; U/.check/co-final-product-407-r2-report/): in no shape does the unit admit a holder or a group that the base does not, and in none one that the first run's mark does not; it answers as the base in 3,873 shapes and admits less in 314. THE WHOLE SUITE OF THE JOINED TREE 7b6c43fbac79b7f469af243858b074046318a9c3 (co-final-product-407-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30795, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/jobs.py::_lsof_holders, ::_known_id, _LSOF_ID_DIGITS; next/tests/unit/test_co_final_product_229_round.py; next/tests/unit/co_final_product_229_breaks.json"
+ },
+ {
+  "id": "ORCH-2080",
+  "outcome": "fixed",
+  "what_was_done": "FIXED by the ruled last pass, way (a), one product line: an f line of the tool's answer is known only where it is printable (`line.isprintable()` in the f branch of ::_lsof_holders; one docstring clause beside it), confirmed by the pass's first confirmer. Measured by the report: on the first run's mark 29 of 4,187 shapes admitted a holder the base does not (23 of them another group), each an f line that holds a parting or other control character; on the unit none. Against the first run's mark the unit differs in 270 shapes, each holds an f line that is not printable, and in each the unit admits nothing. Shapes of its own in the round file for every character at which str.splitlines parts an ASCII line (read from the interpreter), each the sentence, exit 1, nothing signalled; rows orch-2080-the-f-line-known-printable and orch-2080-the-f-line-two-characters-listed, held. THE WHOLE SUITE OF THE JOINED TREE 7b6c43fbac79b7f469af243858b074046318a9c3 (co-final-product-407-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30795, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/jobs.py::_lsof_holders; next/tests/unit/test_co_final_product_229_round.py; next/tests/unit/co_final_product_229_breaks.json"
+ },
+ {
+  "id": "co-final-product-407-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "FIXED (tests) by the last pass's two fixers and confirmed by its second confirmer: the `closes` shape plays under a bound of 1.0 s with a delayed stand-in (the text said at once, the answer's end half a second in) and asserts beside the two assertions that stood that every wait ends inside the one deadline; rows co-final-product-229-r2-C2-2-wait-on-what-is-left and co-final-product-407-r2-wait-on-a-stale-remainder, held. THE WHOLE SUITE OF THE JOINED TREE 7b6c43fbac79b7f469af243858b074046318a9c3 (co-final-product-407-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30795, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/tests/unit/test_co_final_product_229_round.py; next/tests/unit/co_final_product_229_breaks.json"
+ },
+ {
+  "id": "co-final-product-407-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "FIXED (tests) by the last pass and confirmed by its first confirmer: the shape eleven-digits-g and the row orch-1560-the-g-line-cap-at-ten hold the cap of ten digits on a g line as the p line's shapes hold it; the docstring names the shape. THE WHOLE SUITE OF THE JOINED TREE 7b6c43fbac79b7f469af243858b074046318a9c3 (co-final-product-407-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30795, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/tests/unit/test_co_final_product_229_round.py; next/tests/unit/co_final_product_229_breaks.json; next/plugins/vsdd-factory/py/vsdd/gates/jobs.py (the docstring's clause)"
+ },
+ {
+  "id": "ORCH-2081",
+  "outcome": "fixed",
+  "what_was_done": "FIXED (the table and words; no product line): the landed rows orch-1626-J3-the-second-look-dropped and orch-1626-G1-the-walk-ends-true name the two landed zombie tests of tests/unit/test_co_late_tools_plugin.py that turn red under them (their old and new did not move; each why says the row holds since co-final-product-335); THE THIRD ROW, orch-1626-the-probe-swallowed-again, LEFT THE TABLE BY (N3) OF THE ORCHESTRATING SESSION'S RULING OF 09:27 ON 2026-12-09, the one removal that ruling permits (measured first: with its break applied the round file reads green, no case reaches the swallowed probe in a world its answer decides); no other landed row left (23 landed rows: 22 stand, 13 are new: 35). The stale sentences of ::test_the_next_start_refuses_with_the_sentence were levelled by the pass; THE ONE PARAGRAPH ITS SECOND CONFIRMER RETURNED NOT FIXED (none-as-without-proc still said that the case holds that the probe's answer alone decides) WAS LEVELLED IN WORDS ALONE BY THE REPORT'S FORK at 13:19 on 2026-12-09 under the mark co-final-product-407-r2-words (the syntax tree of the file without docstrings the same before and after; the table 35 of 35 held behind it). THE WHOLE SUITE OF THE JOINED TREE 7b6c43fbac79b7f469af243858b074046318a9c3 (co-final-product-407-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30795, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/tests/unit/test_co_final_product_229_round.py; next/tests/unit/co_final_product_229_breaks.json"
+ },
+ {
+  "id": "co-final-product-407-r2-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "FIXED (tests) by the last pass's second fixer and confirmed: the f-line shapes hold the cure's rule for every character at which str.splitlines parts an ASCII line, read from the interpreter itself (0x0b, 0x0c, 0x0d, 0x1c, 0x1d, 0x1e): four shapes added, each the sentence, exit 1, nothing signalled; a row held red by them. THE WHOLE SUITE OF THE JOINED TREE 7b6c43fbac79b7f469af243858b074046318a9c3 (co-final-product-407-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30795, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/tests/unit/test_co_final_product_229_round.py; next/tests/unit/co_final_product_229_breaks.json"
+ },
+ {
+  "id": "co-final-product-407-r2-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "FIXED (a test helper) by the last pass's second fixer and confirmed: the delayed answer's thread writes and closes only under the helper's lock and only while the write end is still its own, so a descriptor number the reader's exit freed is never written to; ::test_the_delayed_answer_never_touches_a_closed_write_end. What no test turns of it is co-final-product-407-r2-C2-1. THE WHOLE SUITE OF THE JOINED TREE 7b6c43fbac79b7f469af243858b074046318a9c3 (co-final-product-407-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30795, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/tests/unit/test_co_final_product_229_round.py"
+ },
+ {
+  "id": "co-final-product-407-r2-C2-2",
+  "outcome": "fixed",
+  "what_was_done": "FIXED IN WORDS ALONE BY THE REPORT'S FORK at 13:19 on 2026-12-09 (the entry reached no fixer: the second confirmer of the last pass wrote it): the three texts that still described the delayed answer's old order say what the helper does (the text is said at once; the answer's end comes the delay later): the docstring of ::_lsof_stand_in, the comment of the `closes` shape, and the why of the unit's own row co-final-product-229-r2-C2-2-wait-on-what-is-left (a row the unit added; its id, tests, old and new as they were). The syntax tree without docstrings is the same; mark co-final-product-407-r2-words. THE WHOLE SUITE OF THE JOINED TREE 7b6c43fbac79b7f469af243858b074046318a9c3 (co-final-product-407-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30795, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/tests/unit/test_co_final_product_229_round.py; next/tests/unit/co_final_product_229_breaks.json"
+ },
+ {
+  "id": "co-final-product-407-r2-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "NOT FIXED (tests' strength alone; the product is right and no person is misled; the entry reached no fixer: the second confirmer of the last pass wrote it): one condition of the test helper _LsofAnswer._answer_later (the at-once write runs only while the write end is its own) turns no test red when it is dropped. After 1.0 by the orchestrating session's standing rule, set by the report's fork and the orchestrating session's to turn; the rider: after-1-0/ in the unit's join folder, copied to U/.orch/leftovers/after-1-0/ at the stacking. THE WHOLE SUITE OF THE JOINED TREE 7b6c43fbac79b7f469af243858b074046318a9c3 (co-final-product-407-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30795, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/tests/unit/test_co_final_product_229_round.py::_LsofAnswer"
+ },
+ {
+  "id": "co-final-product-407-X1",
+  "outcome": "left-for-builder",
+  "what_was_done": "NOT FIXED AND NOT THIS UNIT'S FILE (words; an entry of the first confirmer of the unit's FIRST run that reached no fixer and had no row until the last pass's report read the unit's sources files whole): the comment over PRODUCT_KEYS in next/tests/unit/test_env_head_cli.py says the eighteen keys of _product_record, where the function builds seventeen and the start's launch write adds the eighteenth; the test's assertions are right. After 1.0 with co-final-product-407-r2-C2-1, in the same rider. THE WHOLE SUITE OF THE JOINED TREE 7b6c43fbac79b7f469af243858b074046318a9c3 (co-final-product-407-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30795, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/tests/unit/test_env_head_cli.py, lines 46 to 48"
+ }
+]
