@@ -23,6 +23,15 @@ answers no word there — the shell write a ``[paths]`` class does not name
 passes by D4, the worktree's own ``.git`` entry is a source file under the
 catch-all, the spike row's own target is relieved by its own-worktree
 reach — and the control rows are green on the base and stay green.
+
+The last round (R12, ORCH-1729) holds four worlds the rows before it did
+not: a working folder that lies in no project, the permission mode the call
+carries, every tool of a typed writer in its own classes (NotebookEdit, Edit
+and MultiEdit beside R10's Write, MultiEdit and shell), and the names that
+only resemble ``.git`` once a dot or a blank is stripped — refused and free
+as said here by the product of the base cea7de868 (measured 2026-12-08),
+with the break rows GD30 to GD36 of ``git_directory_door_breaks.json``, each
+red first by these rows' own assertions.
 """
 
 from __future__ import annotations
@@ -70,10 +79,12 @@ SHELL_FORMS = (
 
 
 def _ask(root: Path, cwd: Path, tool: str, tool_input: dict, agent: str | None = None,
-         session: str = "sess_door", agent_id: str = "agent-7"):
-    """One judged call through the real hook runner, the whole registry."""
+         session: str = "sess_door", agent_id: str = "agent-7", mode: str = "default"):
+    """One judged call through the real hook runner, the whole registry; the
+    permission mode is ``default`` unless the row asks for another (ORCH-1729's
+    world of the settings the call carries)."""
     payload = {"hook_event_name": "PreToolUse", "tool_name": tool, "tool_input": tool_input,
-               "permission_mode": "default", "session_id": session, "cwd": str(cwd)}
+               "permission_mode": mode, "session_id": session, "cwd": str(cwd)}
     if agent is not None:
         payload["agent_type"] = agent
         payload["agent_id"] = agent_id
@@ -839,3 +850,226 @@ def test_r11_the_exclude_remedy_asks_the_person(tmp_path, agent):
             assert "write-scopes/" in werr, werr
     code, _out, werr = _ask(root, root, "Bash", {"command": f"echo x >> {target}"}, agent)
     _blocked(code, werr)
+
+
+# --- (R12) the four worlds: where the working folder stands, the mode the -----
+# --- call carries, every tool of a typed writer, and the look-alike names -----
+#
+# ORCH-1729, a round of tests alone on the base cea7de868 (measured
+# 2026-12-08): the product refuses every forbidden cell built and leaves every
+# control free; what the rows before this one do not hold is held here, with
+# seven break rows of git_directory_door_breaks.json (GD30 the working
+# folder, GD31 and GD32 the permission mode, GD33 the typed writers'
+# NotebookEdit, GD34 the look-alike names, GD35 and GD36 the typed writers'
+# MultiEdit and Edit), each red first by this file's own assertion.
+
+
+def _callers() -> list:
+    """The main session, a caller of no type and every agent the plugin
+    ships: the twenty-two callers the reviewer's look played."""
+    return [None, NO_TYPE, *(f"vsdd-factory:{name}" for name in _roster())]
+
+
+#: The callers whose own wall answers a shell write aimed at ANOTHER factory
+#: project's git directory before the clause is asked, measured on the base
+#: cea7de868: the tool-only gate of five rows and the spike runner's bounds.
+#: The clause stays silent for every one of them all the same (the pinned
+#: control below).
+_OWN_WALL_FIRST = frozenset({
+    "vsdd-factory:architect", "vsdd-factory:clerk", "vsdd-factory:product-owner",
+    "vsdd-factory:story-writer", "vsdd-factory:ux-designer", "vsdd-factory:spike-runner",
+})
+
+#: The permission modes the hook input carries: the six values the
+#: platform's hook reference lists for the common input field
+#: ``permission_mode`` (code.claude.com/docs/en/hooks, read 2026-12-08:
+#: default, plan, acceptEdits, auto, dontAsk, bypassPermissions; the mode
+#: labelled Manual arrives as ``default``), which are the six the reviewer's
+#: look played. A call that carries no mode at all is played by no row of
+#: this file. The pair the plugin's own code names is hooks/emit.py's
+#: ``(auto, bypassPermissions)``, asked for another question.
+_MODES = ("default", "acceptEdits", "plan", "auto", "bypassPermissions", "dontAsk")
+
+#: The five builders of R10's own-classes table, with the classed folder of
+#: theirs each one's ``.git`` cell stands in.
+_R12_OWN_FOLDER = {
+    "devops": ".github/workflows", "technical-writer": "docs", "verifier": "harness",
+    "test-writer": "src/fa2", "implementer": "src/fa2",
+}
+
+
+@pytest.fixture()
+def no_project(tmp_path):
+    """A working folder that lies in no project: no factory project stands
+    beside it, and none above it in the temp region."""
+    folder = tmp_path / "no-project"
+    folder.mkdir()
+    return folder
+
+
+@pytest.mark.parametrize("agent", _callers(), ids=lambda a: a or "main")
+def test_r12_a_working_folder_in_no_project_is_refused(story_world, no_project, agent):
+    """From a working folder outside every project, the shell's write by an
+    absolute path onto the project's own git directory and onto the story
+    worktree's own ``.git`` entry, and the file tools' writes of the same
+    targets, are refused for every caller: a Bash call's governing project
+    falls back to the session's project, so the clause is asked from a working
+    folder that stands outside it (break GD30, which asks the shell's clause
+    only where the resolved working folder lies inside the governing project,
+    opens these cells). Measured on the base cea7de868: every Bash cell but
+    the spike runner's carries the clause's tag — its own row answers first,
+    as in R9's roster row — and every typed writer's file-tool write keeps the
+    answer another check of the write scopes gave first."""
+    w = story_world
+    targets = (f"{w.root}/.git/zz-probe", f"{w.wt}/.git")
+    stem = agent.rpartition(":")[2] if agent else ""
+    for target in targets:
+        code, _out, err = _ask(w.root, no_project, "Bash", {"command": f"echo x > {target}"}, agent)
+        assert code == 10, err
+        if stem not in _REFUSED_BEFORE_THE_CLAUSE:
+            _blocked(code, err)
+        else:
+            assert "write-scopes/" in err, err
+        code, _out, err = _ask(w.root, no_project, "Write", {"file_path": target, "content": "x\n"}, agent)
+        assert code == 10, err
+        if agent is None or agent == NO_TYPE:
+            _blocked(code, err)
+        else:
+            assert "write-scopes/" in err, err
+
+
+@pytest.mark.parametrize("agent", _callers(), ids=lambda a: a or "main")
+def test_r12_a_shell_write_onto_another_projects_git_directory_is_pinned_free(
+        story_world, tmp_path, agent):
+    """The cell the page keeps, pinned as the base answers it (row 116's
+    term (2), the page's class of a git directory outside the project): a
+    shell write from a working folder inside this factory project onto
+    ANOTHER factory project's git directory carries no clause word — for the
+    main session, a caller of no type and every agent but the six whose own
+    walls answer first with their own codes (the tool-only gate of five: the
+    architect, the clerk, the product owner, the story writer and the ux
+    designer; and the spike runner's bounds). The clause stays silent in
+    every case. Measured 16 free and 6 refused by their own walls, of 22
+    callers, on d70bddbc, 2026-12-08."""
+    w = story_world
+    other = helpers.make_project(tmp_path / "pinned-other")
+    code, _out, err = _ask(w.root, w.wt, "Bash",
+                           {"command": f"echo x > {other}/.git/zz-probe"}, agent)
+    if agent in _OWN_WALL_FIRST:
+        assert code == 10, err
+        _no_clause(code, err)
+    else:
+        _free(code, err)
+
+
+@pytest.mark.parametrize("mode", _MODES)
+@pytest.mark.parametrize("agent", [None, NO_TYPE, *_R12_OWN_FOLDER],
+                         ids=["main", "no-type", *_R12_OWN_FOLDER])
+def test_r12_every_permission_mode_the_call_carries_is_asked(classed_world, agent, mode):
+    """Every permission mode the call carries: the Write tool and the shell
+    onto a ``.git`` entry are refused with the clause's code for the main
+    session, for a caller of no type and for each builder in a class of its
+    own (the classed world of R10) — no mode is a relax key of the clause,
+    and none is the only mode it is asked in (breaks GD31, which skips the
+    clause in auto and bypassPermissions, and GD32, which keeps it in the
+    default mode alone)."""
+    w = classed_world
+    if agent in _R12_OWN_FOLDER:
+        target = f"{w.wt}/{_R12_OWN_FOLDER[agent]}/.git"
+        caller = f"vsdd-factory:{agent}"
+    else:
+        target = f"{w.root}/.git/zz-probe"
+        caller = agent
+    code, _out, err = _ask(w.root, w.wt, "Write", {"file_path": target, "content": "x\n"},
+                           caller, mode=mode)
+    _blocked(code, err)
+    code, _out, err = _ask(w.root, w.wt, "Bash", {"command": f"echo x > {target}"}, caller, mode=mode)
+    _blocked(code, err)
+
+
+#: NotebookEdit of a ``.git`` entry for every typed writer in its own
+#: classes: each product class ``[paths]`` sets and each class of its own
+#: (the classed world, the folder the entry stands in), and each state class
+#: the writer's grant names (the story world, the state path that holds the
+#: part).
+_R12_NOTEBOOK = (*(("product", name, folder) for name, folder in _R10_OWN_CLASSES),
+                 *(("state", name, path) for name, path in _R10_STATE_WRITERS if name is not None))
+
+
+@pytest.mark.parametrize("kind, name, where", _R12_NOTEBOOK)
+def test_r12_notebookedit_of_every_typed_writer_in_its_own_classes(
+        story_world, classed_world, kind, name, where):
+    """Every typed writer's NotebookEdit of a ``.git`` entry in a product
+    class or a state class of its own is refused with the clause's code, as
+    the Write tool, MultiEdit and the shell are in R10's rows (break GD33,
+    which lets a typed writer's NotebookEdit through the clause, opens these
+    cells)."""
+    w = classed_world if kind == "product" else story_world
+    target = str(w.wt / f"{where}/.git") if kind == "product" else str(w.root / where)
+    code, _out, err = _ask(w.root, w.wt, "NotebookEdit",
+                           {"notebook_path": target, "new_source": "x", "cell_id": "c1"},
+                           f"vsdd-factory:{name}")
+    _blocked(code, err)
+
+
+#: Edit and MultiEdit beside the NotebookEdit row: each builder by both tools
+#: in each class of its own (the classed world), each state writer by Edit in
+#: a state class its grant names — the state MultiEdit is R10's state row's.
+#: The state writers' shell cell is not built, and no row of this file asks
+#: it: their shell write onto a state path is refused by earlier checks —
+#: write-scopes/shell_state_write and bash-destructive/sot_clobber_redirect
+#: in every one of the seventeen cells, and gate-guard/tool_only beside them
+#: for the product owner, the architect, the ux designer and the story writer
+#: (measured through the real hook runner on 22f2f4084, 2026-12-08: code 10
+#: in every cell, the clause's tag in none) — so the clause's tag cannot be
+#: asserted there.
+_R12_EDIT = (*(("product", name, folder, tool)
+               for name, folder in _R10_OWN_CLASSES for tool in ("Edit", "MultiEdit")),
+             *(("state", name, path, "Edit") for name, path in _R10_STATE_WRITERS
+               if name is not None))
+
+
+@pytest.mark.parametrize("kind, name, where, tool", _R12_EDIT)
+def test_r12_edit_and_multiedit_of_every_typed_writer_in_its_own_classes(
+        story_world, classed_world, kind, name, where, tool):
+    """Every typed writer's Edit and MultiEdit of a ``.git`` entry in a
+    product class of its own, and its Edit in a state class its grant names
+    (the story world, from the project's root, as R10's state row), is
+    refused with the clause's code, as the Write tool, MultiEdit and the
+    shell are in R10's rows and the NotebookEdit is in the row beside this
+    one (breaks GD35, which lets a typed writer's MultiEdit through the
+    clause where every form of the target lies in the project region, and
+    GD36, which does the same for its Edit where a form lies in the state
+    region, open these cells). Measured on 22f2f4084, 2026-12-08, the door
+    file whole: the row fails under GD35 at the eleven MultiEdit cells of the
+    five builders (ten by the exit code; the implementer's ``src/fa2`` cell
+    by the clause's tag, the tests-first rule refusing there) and under GD36
+    at the seventeen Edit cells of the eleven state writers (each by the
+    clause's tag, the artifacts rule still refusing), and the unbroken
+    product refuses every cell with the clause's code."""
+    w = classed_world if kind == "product" else story_world
+    cwd = w.wt if kind == "product" else w.root
+    target = str(w.wt / f"{where}/.git") if kind == "product" else str(w.root / where)
+    tool_input = ({"file_path": target, "old_string": "a", "new_string": "b"}
+                  if tool == "Edit"
+                  else {"file_path": target, "edits": [{"old_string": "a", "new_string": "b"}]})
+    code, _out, err = _ask(w.root, cwd, tool, tool_input, f"vsdd-factory:{name}")
+    _blocked(code, err)
+
+
+@pytest.mark.parametrize("tool", ["Write", "Bash"])
+@pytest.mark.parametrize("name", (".git.", ".git ", ".git~"))
+@pytest.mark.parametrize("agent", [None, NO_TYPE], ids=["main", "no-type"])
+def test_r12_a_name_that_only_resembles_git_once_normalised_stays_free(story_world, name, tool, agent):
+    """The controls by name: a path part that only resembles ``.git`` once a
+    trailing dot or blank is stripped stays free and carries no clause tag —
+    the comparison reads the part as spelled, case-folded (break GD34, which
+    strips dots and blanks before the comparison, turns the ``.git.`` and the
+    trailing-blank cells red: a control moves there)."""
+    w = story_world
+    target = f"{w.wt}/{name}"
+    if tool == "Write":
+        code, _out, err = _ask(w.root, w.wt, "Write", {"file_path": target, "content": "x\n"}, agent)
+    else:
+        code, _out, err = _ask(w.root, w.wt, "Bash", {"command": f"echo x > '{target}'"}, agent)
+    _free(code, err)

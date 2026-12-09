@@ -1,0 +1,12 @@
+[
+  {
+    "id": "co-final-product-346-C1-1",
+    "origin": "co-final-product-346, confirmation",
+    "severity": "minor",
+    "where": "next/tests/hooks/test_git_directory_door.py",
+    "problem": "Caused by this round's fix: the pinned control's docstring miscounts the callers it holds. test_r12_a_shell_write_onto_another_projects_git_directory_is_pinned_free says 'every agent but the five whose own walls answer first'. It then names six: architect, clerk, product owner, story writer and ux designer, plus the spike runner. _OWN_WALL_FIRST also holds six. With the plugin's 20 agents, the row pins 16 callers free (main, no-type and 14 agents), which is the reviewer's sixteen. The round's outcome record co-final-product-346.json also says 'main, no-type and fifteen agents' and 'the five callers whose own walls answer first', then lists six. A reader of the pin is told a count the row does not hold. The assertions themselves are right and pass on the mark d70bddbc.",
+    "proposed_resolution": "Words only, in the same docstring. Write 'every agent but the six whose own walls answer first with their own codes (the tool-only gate of five: the architect, the clerk, the product owner, the story writer and the ux designer; and the spike runner's bounds)'. Add the measured count with its commit and date: 16 callers free, 6 refused by their own walls, of 22 on d70bddbc, 2026-12-08. In the round's next outcome record, write fourteen agents and six callers. No assertion moves and no break row is needed: no code is changed.",
+    "packages": ["tests"],
+    "on_slice_path": false
+  }
+]

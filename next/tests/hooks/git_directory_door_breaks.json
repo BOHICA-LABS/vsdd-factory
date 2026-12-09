@@ -295,5 +295,75 @@
       "tests/hooks/test_walls_read_rule.py::test_remedies_work"
     ],
     "why": "The read walls' ancestor_search remedy names the write again in the place of the person: the words `Ask the person` leave the answer, the remedy tells twelve of thirteen callers to make the write to .git/info/exclude that the door refuses of every one of them, and the remedy rows fail (co-final-product-296-C1-4)."
+  },
+  {
+    "id": "GD30",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py",
+    "old": "            pending = pending or _git_directory(ctx, forms)",
+    "new": "            pending = pending or (\n                _git_directory(ctx, forms)\n                if ctx.cwd and ctx.project is not None\n                and Path(os.path.realpath(ctx.cwd)).is_relative_to(\n                    Path(os.path.realpath(ctx.project.root))) else None)",
+    "tests": [
+      "tests/hooks/test_git_directory_door.py::test_r12_a_working_folder_in_no_project_is_refused"
+    ],
+    "why": "The shell asks the clause only where the resolved working folder lies inside the governing project (the reviewer's B1): from a working folder in no project the shell's write by absolute path onto the project's own git directory and onto the worktree's own .git entry passes with no word, and the working-folder row fails (ORCH-1729)."
+  },
+  {
+    "id": "GD31",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py",
+    "old": "    if ctx.project is None:\n        return None",
+    "new": "    if ctx.project is None or ctx.permission_mode in (\"auto\", \"bypassPermissions\"):\n        return None",
+    "tests": [
+      "tests/hooks/test_git_directory_door.py::test_r12_every_permission_mode_the_call_carries_is_asked"
+    ],
+    "why": "The clause is skipped in the permission modes auto and bypassPermissions (the reviewer's B2): the Write and shell cells the settings row carries in those two modes lose the clause's word and the row fails (ORCH-1729)."
+  },
+  {
+    "id": "GD32",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py",
+    "old": "    if ctx.project is None:\n        return None",
+    "new": "    if ctx.project is None or ctx.permission_mode != \"default\":\n        return None",
+    "tests": [
+      "tests/hooks/test_git_directory_door.py::test_r12_every_permission_mode_the_call_carries_is_asked"
+    ],
+    "why": "The clause is kept in the default mode alone (the reviewer's B2b): every cell the settings row carries in acceptEdits, plan, auto, bypassPermissions and dontAsk loses the clause's word and the row fails (ORCH-1729)."
+  },
+  {
+    "id": "GD33",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py",
+    "old": "        return _git_directory(ctx, forms)",
+    "new": "        return None if ctx.tool == \"NotebookEdit\" and ctx.row.name.startswith(\"vsdd-factory:\") else _git_directory(ctx, forms)",
+    "tests": [
+      "tests/hooks/test_git_directory_door.py::test_r12_notebookedit_of_every_typed_writer_in_its_own_classes"
+    ],
+    "why": "A typed writer's NotebookEdit is let through the clause (the reviewer's B5): every NotebookEdit cell of the typed writers' own-class row loses the clause's word and the row fails (ORCH-1729)."
+  },
+  {
+    "id": "GD34",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py",
+    "old": "        if any(part.casefold() == \".git\" for part in below):",
+    "new": "        if any(part.casefold().rstrip(\". \") == \".git\" for part in below):",
+    "tests": [
+      "tests/hooks/test_git_directory_door.py::test_r12_a_name_that_only_resembles_git_once_normalised_stays_free"
+    ],
+    "why": "Trailing dots and blanks are stripped from a path part before the comparison (the reviewer's B9): a control moves, the look-alike names .git. and the trailing blank are refused with the clause's code, and the controls row fails (ORCH-1729)."
+  },
+  {
+    "id": "GD35",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py",
+    "old": "        return _git_directory(ctx, forms)",
+    "new": "        return None if ctx.tool == \"MultiEdit\" and ctx.row.name not in (\"main\", \"other\") and all(f.region == \"project\" for f in forms) else _git_directory(ctx, forms)",
+    "tests": [
+      "tests/hooks/test_git_directory_door.py::test_r12_edit_and_multiedit_of_every_typed_writer_in_its_own_classes"
+    ],
+    "why": "A typed writer's MultiEdit in the project region is let through the clause (the M5 of the round's first confirmer, the rider's part (3), every tool of a typed writer): the builders' MultiEdit cells of the typed writers' Edit and MultiEdit row lose the clause's word and the row fails (ORCH-1729)."
+  },
+  {
+    "id": "GD36",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py",
+    "old": "        return _git_directory(ctx, forms)",
+    "new": "        return None if ctx.tool == \"Edit\" and ctx.row.name not in (\"main\", \"other\") and any(f.region == \"state\" for f in forms) else _git_directory(ctx, forms)",
+    "tests": [
+      "tests/hooks/test_git_directory_door.py::test_r12_edit_and_multiedit_of_every_typed_writer_in_its_own_classes"
+    ],
+    "why": "A typed writer's Edit in the state region is let through the clause (the M6 of the round's first confirmer, the rider's part (3), every tool of a typed writer): the state writers' Edit cells of the typed writers' Edit and MultiEdit row lose the clause's word and the row fails (ORCH-1729)."
   }
 ]
