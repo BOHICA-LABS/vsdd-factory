@@ -9639,3 +9639,7 @@ co-final-product-329  hunk next/tests/unit/test_importer_cmd.py
 # co-final-product-329: two more path lines, for the two landed tables whose rows the round anchored again on its changed sentences (old and new alone); added by the orchestrating session on 2026-12-08 after unit.sh scope named them
 co-final-product-329  hunk next/tests/unit/co_final_product_118_breaks.json
 co-final-product-329  hunk next/tests/unit/co_importer_breaks.json
+
+# One path line owed by co-final-product-373 (the fork that took its report, 2026-12-08), in add_paths.py's form: python3 -B U/.orch/add_paths.py 3 U/.orch/co-final-product-373-join/paths-owed-at-the-report.txt
+# THE PAGE rewrite/spec/topics/walled-findings.md STANDS OUTSIDE THE UNIT'S LINES (unit.sh scope names it OUTSIDE; slip is silent): the round appended one passage to the page's paragraph on the limit of 1.0 on the walls (what the specification loop's bare-path hand-overs mask; the second pass made it say that the mask reads wider than the tool's own under_holdout); nothing was removed. HOLDERS READ AT THE REPORT (holders_of.py): co-final-product-275 (stacked, level 19 of the list; hunk line in wave-3/paths.txt; its worktree changed the page in another paragraph: the lay over the top reads no stop, see README-report.txt) and this round; no round at work holds it. The product round of ORCH-1844 (not yet cut) is to take the page's last sentence back: it is cut behind this unit's stacking or beside it by a ruling.
+co-final-product-373  hunk rewrite/spec/topics/walled-findings.md
