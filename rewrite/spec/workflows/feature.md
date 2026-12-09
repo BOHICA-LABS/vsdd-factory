@@ -30,9 +30,9 @@ ingest whose `spec` decision is approved, or an import). With `amend`: a cycle i
   critical request that meets an open cycle is queued and told so.
 - Produces: survey — the change request in flight if any, the baseline, and the branch stories are
   delivered to (`hotfix/<version>` for a critical bug, [[topic:worktrees]]).
-- Gate: a baseline exists: a release, an ingest whose `spec` decision is approved, or an import. At a
+- Gate: the precondition above. At a
   hub the baseline stands in the members': every member's standing `ingest` closure (`ingest.<name>`)
-  closed with its record, or its `import` closure the same way, beside the standing `spec` decision
+  closed with its record, or its `import` closure likewise, beside the standing `spec` decision
   approved — the hub holds no hub-level record.
   Every request is recorded once, as `.factory/requests/CR-NNN.md` ([[artifact:change-request]]). If
   another cycle is active and the request is not critical, it stays queued and the run returns.
@@ -62,8 +62,8 @@ ingest whose `spec` decision is approved, or an import). With `amend`: a cycle i
   change request.
 - Every non-clerk task of the delta, drafting and evolve stages opens with the change request
   (`Change request <CR>.` whenever the survey's frame names one), and, after `delta`, with the
-  change analysis's path in the cycle's `feature` closure — on the fast routes too, together with
-  the specification directories and the review rules, so the architect and the story-writer read
+  change analysis's path in the cycle's `feature` closure — on the fast routes too, with
+  the specification directories and the review rules, so architect and story-writer read
   the same opening on either route. The tasks of the review loop open the same way, the change
   request at the path the task gives: a reviewer of an amended specification judges it against
   what was asked. In a run the survey marks as holding
@@ -104,7 +104,7 @@ ingest whose `spec` decision is approved, or an import). With `amend`: a cycle i
   with `each`: every story's `plan` entry passed, and the unit whose `id` is that entry's `subject`
   is in `data.units`. A story that fails is named in the retry note; if one still fails after the
   last attempt the step is blocked with kind `gate`, and no story is delivered while one is
-  missing. What the plan gate refuses and admits is [[command:gate-plan]]. Each sentence of a
+  missing. Each sentence of a
   passing `plan` entry's `metrics.route_warnings` in the story-draft step (what the gate could not
   check of a story's contracts) becomes a line of the run's `notes`, once, after the survey's, and
   the summary of a delivered change says that the notes hold it; a failing entry's sentences and a
@@ -142,7 +142,7 @@ ingest whose `spec` decision is approved, or an import). With `amend`: a cycle i
   step runs.
 - Produces: contract, architecture, verification-property and UX deltas; new hidden scenarios;
   assessments again if a new external service or reference implementation appears.
-- Gate: none — the evolve steps close with no gate (D5): in delta scope
+- Gate: none (D5): in delta scope
   `gate spec --only <part>` fails a part the change does not touch, and the check judges the set.
 
 ### checks, review (standard route)
@@ -160,12 +160,10 @@ ingest whose `spec` decision is approved, or an import). With `amend`: a cycle i
 - Step and agent: two clerk steps, `close` and, when the first printed nothing, `close-2`.
 - Produces: fast routes — `next` is `verify`. Standard route: decision `spec` with the delta packet.
 
-The standard route's packet names the tool's verdict of both review loops as [[workflow:spec]]'s does
-(a review stopped at its cap in the summary with its count, each open finding with key, severity and
-title, a walled one as its walled key and severity), and the feature closure stores the verdict
-(ORCH-755). The specification loop's fix rounds hand the fixers over as [[workflow:spec]]'s do, and
-no path inside the holdout wall is ever named among them. The scenario loop's last fix round hands
-the fixer no advisory finding either.
+The standard route's packet names the tool's verdict of both review loops as [[workflow:spec]]'s
+does, and the feature closure stores the verdict (ORCH-755). The specification loop's fix rounds
+hand the fixers over as [[workflow:spec]]'s do, and no path inside the holdout wall is named among
+them. The scenario loop's last fix round hands the fixer no advisory finding either.
 
 A deprecation is a standard-route feature whose delta removes contracts. A port from a reference
 implementation is a standard-route feature whose stories have kind `port`. A market assessment is not

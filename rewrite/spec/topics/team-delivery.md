@@ -96,8 +96,26 @@ replace commits on the remote, after its own rebase of a branch with no hand com
 expects there, because a lease without that value overwrites whatever arrived since the last fetch
 ([[topic:team-git-facts]], fact 12).
 
-What it cannot see is a hand commit made in the holder's own story worktree: that is a commit of the
-story, and the review loop covers it as it covers any new commit.
+A hand commit made in the holder's own story worktree is not beyond the records. The survey of the
+run that runs the story — its own, or the wave's, the fast-route feature's or the maintain run's that
+admitted it — writes into `delivery.hand_commits` the commits on the story's branch that no step of
+the story recorded, from the head the story's newest step record names to the worktree's head, each
+id once, through the same writer T-BRANCH records by; a run begun new or taken over writes the whole
+range, a re-entered one only the commits made before it began (T-ITEMS). Four limits stand with the
+writer:
+
+- a commit made between two steps of a live run is recorded as the next step's head and is not named,
+  and one made by hand after the run began while no step of it is recorded is beyond a re-entered
+  survey too, which cannot tell it from a stage's own;
+- a merge's own conflict resolution is not named, for no merge is — T-BRANCH's bring-in merge, the
+  delivery's merge-in, a merge of the target by hand — and nothing the target branch holds;
+- a story that runs as a wave's, the fast-route feature's or a maintain run's child has no survey of
+  its own writing on the story branch: the admitting run's survey writes at the admission, or its
+  build at the units step;
+- a first call of the survey that stops before its units step leaves the commits made before the run
+  began to the call that re-enters the run, and the stamps' whole seconds and a committer time set
+  back bound what a re-entered survey names.
+
 The survey and the delivery are the places a held story's branch is measured: one listing and one fetch of the pushed
 story branches inside one remote budget shared with, in `pr` mode, the survey's fetch of the target
 branch (D33-34). What arrived is brought in under its own ids and recorded; a story the budget could

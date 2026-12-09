@@ -88,7 +88,7 @@ anybody writes hide one"""
 [T-ITEMS]
 form = "Items of the verdict: the tool adds them to the items a review must account for ([[topic:verdicts]])"
 runs = "At the story perimeter, in the loop that reviews the story's hand commits; at the wave and release perimeters, in each round whose range holds the commit"
-reads = "`delivery.hand_commits` of the story; `hand_commits` of the wave or release gate result; the patch file of each"
+reads = "`delivery.hand_commits` of the story, and in it the entries the survey of the run that runs the story wrote for commits no step recorded (ORCH-626); `hand_commits` of the wave or release gate result; the patch file of each"
 refuses = """
 A converged verdict, and so a delivery, a closed wave or a release decision, while an item
 `hand:<12 hex>` is not marked `checked`. Each item reaches the reviewer with that
