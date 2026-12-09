@@ -10111,3 +10111,9 @@ co-final-product-250  hunk next/tests/unit/packet_sections_breaks.json
 # One path line owed by co-final-product-411 (the fork that took the round's report, written at 09:38 on 2026-12-09), in add_paths.py's form: python3 -B U/.orch/add_paths.py 3 U/.orch/co-final-product-411-join/path-line-owed-by-the-report.txt
 # THE TOPIC PAGE OF THE VERDICTS, IN WHICH THE ROUND'S FIRST PASS WROTE ONE SENTENCE (5 lines added, 1 taken out; 11,739 -> 12,091 bytes of the 16,384 allowed): where the coverage word of a settled waive-coverage is formed (finding co-final-product-161-C2-3). The rider asked for no page sentence and no path line names the page, so `unit.sh scope co-final-product-411` answers `OUTSIDE rewrite/spec/topics/verdicts.md`. The sentence is true of the product as the report measured it in the plan, spec and feature frames. Nobody at work holds the page (holders_of.py: co-final-product-326 and co-final-spec-26, both stacked); the stack's top of the report's minute (co-final-product-400) holds the base's bytes of it; the spec lint answers 0 problems on the lay.
 co-final-product-411  hunk rewrite/spec/topics/verdicts.md
+
+# fix-nesting-premise-py315, PATH LINES (the orchestrating session, 10:30 on 2026-12-09): a fork's small tests-only repair of ORCH-2106.
+fix-nesting-premise-py315  hunk next/tests/unit/test_co_final_product_403_round.py
+fix-nesting-premise-py315  own  next/tests/unit/fix_nesting_premise_py315_breaks.json
+fix-nesting-premise-py315  own  rewrite/findings/outcomes/fix-nesting-premise-py315*.json
+fix-nesting-premise-py315  own  rewrite/findings/sources/extra-fix-nesting-premise-py315*.json
