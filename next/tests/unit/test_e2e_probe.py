@@ -3799,7 +3799,7 @@ def _lay(run, what):
     """A sh fragment that chmods 000 every path ``what`` finds and records
     each laid path in ``laid.txt`` of the run directory, for the finally."""
     return (f'{what} 2>/dev/null | while IFS= read -r p; do '
-            f'/usr/bin/chmod 000 "$p" && echo "$p" >> "{run.dir}/laid.txt"; done\n')
+            f'/bin/chmod 000 "$p" && echo "$p" >> "{run.dir}/laid.txt"; done\n')
 
 
 def _give_back(run):
@@ -3912,7 +3912,7 @@ def test_run_attempt_answers_quietly_for_an_unlistable_projects_folder(tmp_path,
     projects = run.claude_home / "projects"
     _lay_after_session(
         run,
-        f'/usr/bin/chmod 000 "{projects}" && '
+        f'/bin/chmod 000 "{projects}" && '
         f'echo "{projects}" >> "{run.dir}/laid.txt"\n')
     try:
         attempt = run_attempt(PROBE, run.dir, run.options(_good_plan("sess-driver-1", "wf_cfp343")))

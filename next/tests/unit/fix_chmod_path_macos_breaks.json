@@ -1,0 +1,12 @@
+[
+  {
+    "id": "orch-2156-chmod-named-under-usr-again",
+    "file": "next/tests/unit/test_e2e_probe.py",
+    "old": "            f'/bin/chmod 000 \"$p\" && echo \"$p\" >> \"{run.dir}/laid.txt\"; done\\n')\n",
+    "new": "            f'/usr/bin/chmod 000 \"$p\" && echo \"$p\" >> \"{run.dir}/laid.txt\"; done\\n')\n",
+    "tests": [
+      "tests/unit/test_co_final_product_395_round.py::test_a_tool_named_by_its_path_stands_there_on_both_systems"
+    ],
+    "why": "The repair of ORCH-2156 taken out of the probe file's one layer of a fault: chmod is named under usr again, where Linux holds it and macOS does not. On Linux that path stands and every test that lays a fault stays green, which is why no leg here saw the fault; the test that reads both files' tool paths against the two sets of names that both systems hold turns red by its first list (chmod is not of the set under usr). On a macOS leg the fragment fails at that word and the fault is never laid."
+  }
+]

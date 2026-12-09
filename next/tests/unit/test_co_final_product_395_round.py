@@ -31,6 +31,7 @@ from __future__ import annotations
 import io
 import json
 import os
+import re
 import shutil
 import signal
 import sys
@@ -238,12 +239,12 @@ class _Play:
         }[fault]
         if fault == "home-other-project000":
             other = self.home / "projects" / "aa-other"
-            lay = (f'/usr/bin/mkdir -p "{other}"\n'
-                   f'/usr/bin/chmod 000 "{other}"\n'
+            lay = (f'/bin/mkdir -p "{other}"\n'
+                   f'/bin/chmod 000 "{other}"\n'
                    f'echo "{other}" >> "{self.done}"\n')
         elif lay:
             lay = (f'{lay} 2>/dev/null | while IFS= read -r p; do '
-                   f'/usr/bin/chmod 000 "$p" && echo "$p" >> "{self.done}"; done\n')
+                   f'/bin/chmod 000 "$p" && echo "$p" >> "{self.done}"; done\n')
         self.run.bin.write_text(
             "#!/bin/sh\n"
             f'"{sys.executable}" -B '
@@ -366,7 +367,7 @@ def _payload_lay(run_dir: Path, n: int) -> str:
     return (f'/usr/bin/find "{target}" -name "*.json" '
             f'! -name "_meta.json" | /usr/bin/sort | /usr/bin/head -n 1 '
             f'2>/dev/null | while IFS= read -r p; do '
-            f'/usr/bin/chmod 000 "$p" && echo "$p" >> "{run_dir}/laid.txt"; done\n')
+            f'/bin/chmod 000 "$p" && echo "$p" >> "{run_dir}/laid.txt"; done\n')
 
 
 def test_the_fault_report_lands_in_the_attempt_just_run(tmp_path, story_template):
@@ -451,3 +452,38 @@ def test_brown_judge_names_a_collection_fault(tmp_path):
     text = _row(report, "record")["text"]
     assert "cannot be read" in text, text
     assert "[Errno 13] Permission denied" in text, text
+
+
+#: Where a tool that an sh fragment names by its path stands on BOTH systems
+#: the suite runs on (ORCH-2156). The source: macOS keeps these under its
+#: bin folder at the root (its own listing of that folder), and Linux's
+#: folder of that name is a link to the one under usr, so it holds them too;
+#: both systems hold the second set under usr. chmod and mkdir are of the
+#: first set: named under usr they stand on Linux alone, and on a macOS leg
+#: the fragment failed at that word and the fault was never laid.
+TOOLS_ON_BOTH = {
+    "bin": frozenset("bash cat chmod cp date dd df echo expr hostname kill link ln ls mkdir mv "
+                     "ps pwd realpath rm rmdir sh sleep stty sync test unlink".split()),
+    "usr/bin": frozenset("awk basename cut dirname env find grep head id sed sort stat tail "
+                         "tee touch tr uniq wc xargs".split()),
+}
+_TOOL_PATH = re.compile(r"(?<![\w./$}-])/(usr/bin|bin)/([A-Za-z0-9_.-]+)")
+
+
+def test_a_tool_named_by_its_path_stands_there_on_both_systems():
+    """Every tool this file and test_e2e_probe.py name by a path under one
+    of the two tool folders is named where Linux and macOS both hold it, and
+    stands there on the machine that runs the test (ORCH-2156: a fault laid
+    by a tool macOS keeps elsewhere is never laid, and ten tests of this
+    file read red on a macOS leg while every Linux leg read green)."""
+    here = Path(__file__).resolve().parent
+    named = []
+    for name in ("test_co_final_product_395_round.py", "test_e2e_probe.py"):
+        lines = (here / name).read_text(encoding="utf-8").splitlines()
+        for number, line in enumerate(lines, 1):
+            named += [(name, number, folder, tool) for folder, tool in _TOOL_PATH.findall(line)]
+    assert {tool for _n, _l, _f, tool in named} >= {"chmod", "mkdir", "find", "sh"}, named
+    wrong = [one for one in named if one[3] not in TOOLS_ON_BOTH[one[2]]]
+    assert not wrong, wrong
+    gone = [one for one in named if not Path(f"/{one[2]}/{one[3]}").exists()]
+    assert not gone, gone
