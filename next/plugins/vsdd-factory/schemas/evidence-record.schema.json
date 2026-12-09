@@ -16,7 +16,7 @@
     },
     "passed": { "type": "boolean" },
     "refreeze": { "type": "boolean", "description": "True on a re-freeze: a red record written after a frozen test changed." },
-    "patch_id": { "type": "string", "description": "The git patch-id --stable of the subject's diff from its base to sha; empty when there is no diff." },
+    "patch_id": { "type": "string", "description": "The id of the bytes git would apply going from the base to sha: the diff read in fixed words no configuration and no attribute moves, hashed by the product's own hash with its whitespace kept, the rule the record's page says once; empty when there is no diff." },
     "frozen": {
       "type": "array",
       "description": "Red records only: one entry per frozen file with its SHA-256. A passing red record, and every re-freeze, carries the complete frozen set (finding P3SEAM-15).",

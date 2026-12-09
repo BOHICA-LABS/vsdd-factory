@@ -1024,19 +1024,20 @@ def _patch_id_of(tree, commit: str) -> str:
 
 
 def subprocess_patch_id(diff: str) -> str:
-    """``git patch-id --stable`` of one diff text, by a pipe. The child's
-    environment is :func:`state.gitrun._environment`'s, the one home, though
-    the command reads its input alone and no repository (ORCH-1415, ruling
-    (P4))."""
-    import subprocess
-
-    from ..state import gitrun
+    """The id of one diff text, asked of the one home,
+    :func:`state.gate_evidence.patch_id_of` — the second seat keeps no rule
+    of its own (ORCH-1868). The text is the runner's:
+    :func:`state.gitrun.git` folded every ``\\r\\n`` and lone ``\\r`` to a
+    ``\\n`` and cut one final newline before the seat saw it, so the id is
+    of the runner's folded text re-encoded, not of the bytes git wrote —
+    a carriage return is the only byte the fold moves, and both sides of
+    the rebase check are read through the same fold. The seat makes no
+    child of its own (co-final-product-369-C1-1)."""
+    from ..state.gate_evidence import patch_id_of
 
     if not diff:
         return ""
-    done = subprocess.run(["git", "patch-id", "--stable"], input=diff,
-                          capture_output=True, text=True, env=gitrun._environment())
-    return done.stdout.strip().split(" ")[0] if done.returncode == 0 else ""
+    return patch_id_of(diff.encode("utf-8", "surrogateescape"))
 
 
 def _reset_story_worktree(ctx, root, story, tree, head, h_prime, pushed, config) -> str:

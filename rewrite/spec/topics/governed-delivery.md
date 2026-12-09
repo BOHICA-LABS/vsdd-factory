@@ -33,9 +33,13 @@ opens a `merge` decision ([[record:decision]], [[table:decision-kinds]]). Its ch
 (`configured`); a changed file the `protected_paths` of the configuration match (`protected_path`); a
 dependency change beyond the approved list (`dependency`). A need that cannot be listed — a change
 of more than twenty entries, an entry text over 160 bytes — is bound: answered only by `merge.<story>`
-of the story's cycle, stored `approved`, whose `digest` is the story's patch id now, read as
-`git patch-id` of the change between the recorded base and the head. An approval is of a patch: a
-repair changes what was approved, a clean rebase does not, an empty patch id answers nothing. Listed
+of the story's cycle, stored `approved`, whose `digest` is the story's patch id now, read as the
+record's id of the change between the recorded base and the head ([[record:evidence]]). An approval is of a patch: a
+repair changes what was approved, a clean rebase does not (the next sentence narrows what clean means), an
+empty patch id answers nothing. A rebase onto a target that changed any byte of the lines a hunk stands on,
+whitespace among them, put a line among them or took one away, or changed how many earlier places of the
+file hold lines equal to a hunk's whole old side, is not clean in this sense: it moves the id
+([[record:evidence]]). Listed
 dependency entries are answered by the approved list, whichever decision approved them: the next
 story does not ask.
 
@@ -124,10 +128,20 @@ answer is the claim's own refusal ([[topic:team-claims]]).
 
 The merge itself is a library inside [[command:story-deliver]], not a subcommand: "It passes
 `--match-head-commit <sha>` to `gh pr merge` with the branch's current head, and only when that head's
-`git patch-id` equals the one the converged verdict covers. So a clean rebase, which changes the commit and
+patch id equals the one the converged verdict covers ([[record:evidence]]). So a clean rebase, which changes the commit and
 not the patch, still merges, and GitHub itself refuses if the branch moved after the tool looked. It takes
 the merge strategy from the project configuration. It is not a subcommand, because a public `vsdd pr-merge`
-would let any agent with a shell merge with only a head-commit check." A bare `gh pr merge` is blocked in an
+would let any agent with a shell merge with only a head-commit check." The patch of the quote is the
+record's id ([[record:evidence]]), and it is narrower than a clean rebase: a target that changed any byte
+of the lines a hunk stands on, whitespace among them, put a line among them or took one away, or changed
+how many earlier places of the file hold lines equal to a hunk's whole old side, moves the id, and at a
+head rebased so the gate and the review are asked again. The delivery's own rebase in pull-request mode is
+judged commit by commit by its second seat, which reads no such count. Where every commit is kept and the
+checks answer within the same call, the rebased head is merged in that call; where the checks are still
+pending, the next call judges the rebased head by the lookups, and a rebase that moved the id is then asked
+again as any other head is. Where a commit is not kept — a target that changed the whitespace of a context
+line is such a case — the target's head is merged into the story branch and the answer is `conflict`,
+which names the files ([[command:story-deliver]]). A bare `gh pr merge` is blocked in an
 initialised project by the hook rule `merge-guard` ([[rule:merge-guard]]).
 
 ## The hotfix branch

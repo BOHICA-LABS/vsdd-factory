@@ -13,10 +13,15 @@ from the base to such a commit: the same change committed again, as after an ame
 rebase; that record lists the frozen test identities and stays valid as the implementer commits. For
 `green` and `demo` it returns the record for the head commit, or one whose patch id equals the head's
 after a clean rebase. For `review` it returns the verdict the tool computes from the stored passes, or the
-one in the closure record.
+one in the closure record. Not every clean rebase keeps the id ([[record:evidence]]): a target that
+changed any byte of the lines a hunk stands on, whitespace among them, put a line among them or took one
+away, or changed how many earlier places of the file hold lines equal to a hunk's whole old side, moves it,
+and at a head rebased so the gate is asked again. The pull-request delivery's own rebase is judged first
+commit by commit by the delivery's second seat; these lookups judge the rebased head at a later call, where
+the checks did not answer within the call that rebased ([[topic:governed-delivery]]).
 
 The lookup rests on the facts the evidence record carries: one record per gate and commit, each with the
-`git patch-id` of the subject's diff (see [[record:evidence]]). A review verdict outlives the run that
+patch id of the subject's diff, what [[record:evidence]] says it is of. A review verdict outlives the run that
 produced it, because the tool computes it from the stored passes of any run for that unit; after the
 checkpoint it is read from the closure record ([[topic:verdicts]]).
 

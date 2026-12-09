@@ -1,0 +1,192 @@
+[
+ {
+  "id": "orch-1868-patch-id-hashes-with-its-whitespace-kept",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/gate_evidence.py",
+  "old": "    return hashlib.sha256(bytes(body)).hexdigest()",
+  "new": "    import subprocess\n    from . import gitrun\n\n    done = subprocess.run([\"git\", \"patch-id\", \"--stable\"], input=patch,\n                          capture_output=True, env=gitrun._environment())\n    if done.returncode != 0:\n        return \"\"\n    line = done.stdout.decode(\"ascii\", \"replace\").strip()\n    return line.split(\" \", 1)[0] if line else \"\"",
+  "tests": [
+   "tests/unit/test_co_final_product_369_round.py::test_patch_id_holds_the_whitespace_of_the_diff"
+  ],
+  "why": "with git's own --stable hash back the id is blind to every change of whitespace - a verdict, the green and demo evidence and a merge approval cover a later commit they never saw - ORCH-1868 (re-anchored from the git patch-id --verbatim child to the product's own hash by co-final-product-369-C1-1)"
+ },
+ {
+  "id": "co-final-product-369-c1-1-no-verbatim-no-empty-id",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/gate_evidence.py",
+  "old": "    return hashlib.sha256(bytes(body)).hexdigest()",
+  "new": "    import subprocess\n    from . import gitrun\n\n    done = subprocess.run([\"git\", \"patch-id\", \"--verbatim\"], input=patch,\n                          capture_output=True, env=gitrun._environment())\n    if done.returncode != 0:\n        return \"\"\n    return done.stdout.decode(\"ascii\", \"replace\").strip().split(\" \", 1)[0]",
+  "tests": [
+   "tests/unit/test_co_final_product_369_round.py::test_the_hash_stands_where_no_verbatim_exists"
+  ],
+  "why": "the former --verbatim child answers an empty id for every diff on a git whose patch-id refuses the option - the product's floor 2.34 to 2.38, ubuntu:22.04's 2.34.1 among them - so a message-only amend and a clean rebase lose every verdict and record the base kept; the id is the product's own hash, no version split - co-final-product-369-C1-1 (red under the stand-in the test itself installs)"
+ },
+ {
+  "id": "orch-1868-patch-id-reads-fixed-words-no-configuration-moves-it",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/gate_evidence.py",
+  "old": "    \"-c\", \"diff.suppressBlankEmpty=false\",",
+  "new": "    \"-c\", \"diff.pin=GONE\",",
+  "tests": [
+   "tests/unit/test_co_final_product_369_round.py::test_patch_id_defeats_configuration_and_attributes"
+  ],
+  "why": "with the pin out the person's own diff.suppressBlankEmpty moves the bytes of the id's diff: two equal trees over one base read different words on different machines - ORCH-1868"
+ },
+ {
+  "id": "orch-1868-patch-id-no-textconv-no-driver-hides-a-change",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/gate_evidence.py",
+  "old": "    \"--ignore-submodules=none\", \"--no-textconv\",\n)",
+  "new": "    \"--ignore-submodules=none\",\n)",
+  "tests": [
+   "tests/unit/test_co_final_product_369_round.py::test_patch_id_defeats_configuration_and_attributes"
+  ],
+  "why": "without --no-textconv a diff driver named by an attribute stands between git's bytes and the id's diff: a change the view hides folds into the file the evidence was given for - ORCH-1868 (the row's new now removes the line outright, and the test's order file stands outside the tree, so the row is red by the test's own inequality, not by git's error on an invented option)"
+ },
+ {
+  "id": "orch-1868-patch-id-sees-a-submodules-commit",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/gate_evidence.py",
+  "old": "    \"--ignore-submodules=none\", \"--no-textconv\",\n)",
+  "new": "    \"--no-textconv\",\n)",
+  "tests": [
+   "tests/unit/test_co_final_product_369_round.py::test_patch_id_tells_two_gitlink_commits_apart"
+  ],
+  "why": "under the repository's diff.ignoreSubmodules=all or a committed .gitmodules ignore = all the gitlink section is folded away and two different submodule commits over one base take one id - ORCH-1868, part 1 of the confirmation"
+ },
+ {
+  "id": "orch-1868-patch-id-is-the-reviewers-reader-bytes",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/gate_evidence.py",
+  "old": "    return _tree_patch_id(diff, tree)",
+  "new": "    from .store import git as _g; return patch_id_of(_g(tree, \"diff\", \"--no-color\", base, head).encode(\"utf-8\", \"surrogateescape\"))",
+  "tests": [
+   "tests/unit/test_co_final_product_369_round.py::test_patch_id_defeats_configuration_and_attributes"
+  ],
+  "why": "the id is of the bytes read_patch reads - the reviewers' one rule - and of no plain git diff the configuration and the tree's attributes shape - ORCH-1868 (re-anchored by co-final-product-369-C2-3: the tree seat is the home's _tree_patch_id now; it was `return patch_id_of(diff)`)"
+ },
+ {
+  "id": "co-final-product-369-c1-2-home-diffs-the-head-alone",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/gate_evidence.py",
+  "old": "            _PATCH_ID_BASE_ARGV + (base, head),\n            _PATCH_ID_TEXT_ARGV + (base, head),",
+  "new": "            _PATCH_ID_BASE_ARGV + (head + \"~1\", head),\n            _PATCH_ID_TEXT_ARGV + (head + \"~1\", head),",
+  "tests": [
+   "tests/unit/test_co_final_product_369_round.py::test_two_bases_under_one_head_take_two_ids"
+  ],
+  "why": "a home that ignores the base it is given diffs the head's last commit alone: two bases under one head take one id, and a verdict recorded against the shorter diff covers more than it measured - co-final-product-369-C1-2 (ORCH-1899's measure)"
+ },
+ {
+  "id": "co-final-product-369-c1-2-no-silent-empty-id",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/gate_evidence.py",
+  "old": "    return _tree_patch_id(diff, tree)",
+  "new": "    return \"\"",
+  "tests": [
+   "tests/unit/test_co_final_product_369_round.py::test_two_bases_under_one_head_take_two_ids"
+  ],
+  "why": "a home that answers an empty id for every diff covers nothing and every lookup misses: the id of a real diff is never empty - co-final-product-369-C1-2 (ORCH-1899's measure) (re-anchored by co-final-product-369-C2-3: the tree seat is the home's _tree_patch_id now; it was `return patch_id_of(diff)`)"
+ },
+ {
+  "id": "co-final-product-369-c1-2-refusal-raised",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/gate_evidence.py",
+  "old": "        raise StoreRefused(\"git_failed\", str(exc)) from exc",
+  "new": "        raise",
+  "tests": [
+   "tests/unit/test_co_final_product_369_round.py::test_an_unknown_commit_refuses_and_the_delivery_answers_empty"
+  ],
+  "why": "git trouble at the home's door is a refusal of the store's one shape, the shape the lookups and the delivery wrap: a bare raise hands the raw GitError past every catcher - co-final-product-369-C1-2"
+ },
+ {
+  "id": "co-final-product-369-c1-3-cwd-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/gate_evidence.py",
+  "old": "    return hashlib.sha256(bytes(body)).hexdigest()",
+  "new": "    import subprocess\n    from . import gitrun\n\n    done = subprocess.run([\"git\", \"patch-id\", \"--verbatim\"], input=patch,\n                          capture_output=True, env=gitrun._environment())\n    if done.returncode != 0:\n        return \"\"\n    return done.stdout.decode(\"ascii\", \"replace\").strip().split(\" \", 1)[0]",
+  "tests": [
+   "tests/unit/test_co_final_product_369_round.py::test_the_id_is_the_same_from_inside_and_outside_the_tree"
+  ],
+  "why": "a child started with no cwd consults the process's own repository: a SHA-256 tree's id was 64 hex from inside it and 40 hex from outside, and ids written from different cwds never met - co-final-product-369-C1-3 (the row restores that child; the product's hash has no child and no cwd)"
+ },
+ {
+  "id": "orch-1868-pr-subprocess-patch-id-asks-the-home",
+  "file": "next/plugins/vsdd-factory/py/vsdd/delivery/pr.py",
+  "old": "    return patch_id_of(diff.encode(\"utf-8\", \"surrogateescape\"))",
+  "new": "    return __import__(\"subprocess\").run([\"git\", \"patch-id\", \"--stable\"], input=diff, capture_output=True, text=True, check=True).stdout.strip().split(\" \")[0]",
+  "tests": [
+   "tests/unit/test_co_final_product_369_round.py::test_the_second_seat_asks_the_home"
+  ],
+  "why": "with the old rule back the second seat keeps a rule of its own: the tool's own rebase check hashes the same bytes by another id than the gates do - ORCH-1868"
+ },
+ {
+  "id": "co-final-product-369-C2-1-strips-a-carriage-return",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/gate_evidence.py",
+  "old": "        else:\n            body += line + end\n    if not body:",
+  "new": "        else:\n            body += line.rstrip(b\"\\r\") + end\n    if not body:",
+  "tests": [
+   "tests/unit/test_co_final_product_369_round.py::test_the_hasher_keeps_every_other_byte"
+  ],
+  "why": "the last branch of ::patch_id_of, the one `else` that keeps a text line's bytes: a carriage return at a line's end, the hasher keeps every other byte of the diff: the clause's break converges the two ids and the test's own assertion goes red (co-final-product-369-C2-1, ruling (T5))"
+ },
+ {
+  "id": "co-final-product-369-C2-1-strips-trailing-blanks",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/gate_evidence.py",
+  "old": "        else:\n            body += line + end\n    if not body:",
+  "new": "        else:\n            body += line.rstrip(b\" \\t\\r\") + end\n    if not body:",
+  "tests": [
+   "tests/unit/test_co_final_product_369_round.py::test_the_hasher_keeps_every_other_byte"
+  ],
+  "why": "the last branch of ::patch_id_of, the one `else` that keeps a text line's bytes: a trailing blank on a line, the hasher keeps every other byte of the diff: the clause's break converges the two ids and the test's own assertion goes red (co-final-product-369-C2-1, ruling (T5))"
+ },
+ {
+  "id": "co-final-product-369-C2-1-drops-the-no-newline-marker",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/gate_evidence.py",
+  "old": "        else:\n            body += line + end\n    if not body:",
+  "new": "        else:\n            if line.startswith(b\"\\\\\"):\n                continue\n            body += line + end\n    if not body:",
+  "tests": [
+   "tests/unit/test_co_final_product_369_round.py::test_the_hasher_keeps_every_other_byte"
+  ],
+  "why": "the last branch of ::patch_id_of, the one `else` that keeps a text line's bytes: the `\\ No newline at end of file` marker, the hasher keeps every other byte of the diff: the clause's break converges the two ids and the test's own assertion goes red (co-final-product-369-C2-1, ruling (T5))"
+ },
+ {
+  "id": "co-final-product-369-C2-1-turns-tabs-to-blanks",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/gate_evidence.py",
+  "old": "        else:\n            body += line + end\n    if not body:",
+  "new": "        else:\n            body += line.replace(b\"\\t\", b\"    \") + end\n    if not body:",
+  "tests": [
+   "tests/unit/test_co_final_product_369_round.py::test_the_hasher_keeps_every_other_byte"
+  ],
+  "why": "the last branch of ::patch_id_of, the one `else` that keeps a text line's bytes: a tab for blanks, the hasher keeps every other byte of the diff: the clause's break converges the two ids and the test's own assertion goes red (co-final-product-369-C2-1, ruling (T5))"
+ },
+ {
+  "id": "co-final-product-369-C2-1-drops-the-mode-lines",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/gate_evidence.py",
+  "old": "        else:\n            body += line + end\n    if not body:",
+  "new": "        else:\n            if line.startswith(b\"old mode \") or line.startswith(b\"new mode \"):\n                continue\n            body += line + end\n    if not body:",
+  "tests": [
+   "tests/unit/test_co_final_product_369_round.py::test_the_hasher_keeps_every_other_byte"
+  ],
+  "why": "the last branch of ::patch_id_of, the one `else` that keeps a text line's bytes: the `old mode` and `new mode` lines, so a content change plus a mode change takes the id of the content change alone, the hasher keeps every other byte of the diff: the clause's break converges the two ids and the test's own assertion goes red (co-final-product-369-C2-1, ruling (T5))"
+ },
+ {
+  "id": "co-final-product-369-C2-1-cuts-every-line-at-its-first-nul",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/gate_evidence.py",
+  "old": "        else:\n            body += line + end\n    if not body:",
+  "new": "        else:\n            body += line.split(b\"\\x00\")[0] + end\n    if not body:",
+  "tests": [
+   "tests/unit/test_co_final_product_369_round.py::test_patch_id_tells_two_nul_contents_apart"
+  ],
+  "why": "the last branch of ::patch_id_of, the one `else` that keeps a text line's bytes: each line cut at its first NUL, the world ::test_patch_id_tells_two_nul_contents_apart names, the hasher keeps every other byte of the diff: the clause's break converges the two ids and the test's own assertion goes red (co-final-product-369-C2-1, ruling (T5))"
+ },
+ {
+  "id": "orch-2145-the-home-answers-a-whole-output-line",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/gate_evidence.py",
+  "old": "    return _tree_patch_id(diff, tree)",
+  "new": "    return _tree_patch_id(diff, tree) + \" \" + \"0\" * 40",
+  "tests": [
+   "tests/unit/test_state_gate_evidence.py::test_green_matches_by_patch_id_after_amend"
+  ],
+  "why": "the stored id is the id alone, the sixty-four hex characters of the product's own hash: a home that answers a whole output line (the id, a blank and a commit id, the shape S3R-records-26 named for git's patch-id) fails the landed test's pinned shape (ORCH-2145, the tests-only repair ruled in by the orchestrating session's word (W9))"
+ },
+ {
+  "id": "orch-2145-the-deliverys-catch-of-the-stores-refusal-taken-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/delivery/deliver.py",
+  "old": "        return patch_id(tree, base, head)\n    except StoreRefused:\n",
+  "new": "        return patch_id(tree, base, head)\n    except ZeroDivisionError:\n",
+  "tests": [
+   "tests/unit/test_team_delivery_deliver.py::test_outside_gone_worktree"
+  ],
+  "why": "where the store cannot measure the patch the adoption answers `unreviewed` and lets no refusal escape: the landed test's stand-in is laid at the runner's byte reader as well, where the id's home reads its diff since ORCH-1868, so the refusal reaches the delivery's catch again; with the catch taken out the refusal escapes and the test fails (ORCH-2145)"
+ }
+]

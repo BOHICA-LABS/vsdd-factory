@@ -15,6 +15,7 @@ their measuring functions here at import (the survey imports no gate package).
 
 from __future__ import annotations
 
+import hashlib
 import importlib
 import re
 import shutil
@@ -198,16 +199,273 @@ def evidence_read(project, subject: str, gate: str, sha: str) -> dict | None:
     return read_record(path, "evidence-record")
 
 
-def patch_id(tree, base: str, head: str) -> str:
-    """``git diff base head | git patch-id --stable`` in ``tree``; the id
-    alone, not git's whole output line; empty when there is no diff."""
-    from .store import git
+#: The id's configuration pins (ORCH-1868): ``git diff``'s bytes would
+#: otherwise move with the person's own configuration and the caller's
+#: environment. ``core.quotePath`` quotes the non-ASCII names of a ``diff
+#: --git`` line, ``diff.suppressBlankEmpty`` takes the space behind ``---``
+#: and ``+++`` of an emptied line, ``diff.submodule`` words a submodule's
+#: section, ``diff.orderFile`` orders the sections: each is pinned, so two
+#: trees over one base read the same words on every machine.
+_PATCH_CONFIG = (
+    "-c", "core.quotePath=true",
+    "-c", "diff.suppressBlankEmpty=false",
+    "-c", "diff.submodule=short",
+    "-c", "diff.orderFile=/dev/null",
+)
+#: The id's fixed words: no rename detection, the index line's blob ids
+#: whole, a fixed context and hunk splitting, the default algorithm and
+#: indentation heuristic, fixed prefixes — ``--ignore-submodules=none``, so
+#: the repository's ``diff.ignoreSubmodules`` and a committed ``.gitmodules``
+#: ``ignore`` fold no submodule's commit away — and ``--no-textconv``, so no
+#: diff driver or attribute of the tree stands between git's bytes and the
+#: patch (the readers' rule of ``gates/diffpatch.py::read_patch``).
+_DIFF_WORDS = (
+    "diff", "--no-color", "--no-ext-diff", "--no-renames", "--full-index",
+    "--unified=3", "--diff-algorithm=myers", "--indent-heuristic",
+    "--inter-hunk-context=0", "--src-prefix=a/", "--dst-prefix=b/",
+    "--ignore-submodules=none", "--no-textconv",
+)
+_PATCH_ID_BASE_ARGV = _PATCH_CONFIG + _DIFF_WORDS
+_PATCH_ID_TEXT_ARGV = _PATCH_ID_BASE_ARGV + ("--text",)
 
-    diff = git(tree, "diff", base, head)
+
+def patch_id(tree, base: str, head: str) -> str:
+    """The id of the bytes git would apply going ``base`` to ``head``: the
+    configuration-proof diff read through
+    :func:`gates.diffpatch.read_patch` in fixed words that no
+    configuration and no attribute moves, hashed with its whitespace kept
+    by :func:`patch_id_of` (ORCH-1868 — git's ``patch-id`` alone is blind
+    to a change of whitespace and to what a textconv view hides, so a
+    verdict, the green and demo evidence and a merge approval covered a
+    later commit they never saw). The diff is of a tree, so each text
+    hunk's header carries besides the place's count of the base's file
+    (:func:`_tree_patch_id`): a change moved to another place between the
+    same neighbours takes its own id. Empty when there is no diff."""
+    from ..gates.diffpatch import read_patch
+    from .gitrun import GitError
+
+    try:
+        diff = read_patch(
+            tree,
+            _PATCH_ID_BASE_ARGV + (base, head),
+            _PATCH_ID_TEXT_ARGV + (base, head),
+        )
+    except GitError as exc:
+        # The store's one rule (store.git): git trouble at the home's door
+        # is a refusal, the shape the lookups and the delivery wrap.
+        raise StoreRefused("git_failed", str(exc)) from exc
     if not diff.strip():
         return ""
-    line = git(tree, "patch-id", "--stable", input=diff).strip()
-    return line.split(" ", 1)[0] if line else ""
+    return _tree_patch_id(diff, tree)
+
+
+def patch_id_of(patch: bytes) -> str:
+    """The id of one diff's bytes — the home's own primitive, the second
+    seat :func:`delivery.pr.subprocess_patch_id` asks it of the bytes it is
+    handed (ORCH-1868). The product's own hash
+    (co-final-product-369-C1-1): a SHA-256 of the bytes after a cut of what
+    a clean rebase alone moves — the preamble before the first ``diff
+    --git `` line (``git show``'s one-line report among it), the hunk
+    headers' line numbers and tails, the ``index`` line of a text section —
+    with every other byte kept: whitespace, CR, NUL, the ``\\ No newline``
+    marker, and a binary section's whole ``index <old>..<new>`` line, where
+    two of its contents differ at (its body is git's one ``Binary files
+    ... differ`` line). ``git patch-id`` is not asked: its ``--stable``
+    ignores every change of whitespace, and its ``--verbatim`` is missing
+    at the product's floor of git (2.34, ``preflight.GIT_FLOOR``; CI's
+    ubuntu:22.04 carries 2.34.1) — on such a git the former child answered
+    an empty id for every diff. Empty when there is no diff and no
+    section."""
+    if not patch.strip():
+        return ""
+    body = bytearray()
+    pending: bytes | None = None  # a section's index line, kept for a binary one
+    raw = patch.split(b"\n")
+    last = len(raw) - 1  # raw[last] is b'' when the patch ends with its newline
+    for position, line in enumerate(raw):
+        end = b"\n" if position < last else b""
+        if position == last and not line:
+            continue  # the final terminator stands by the last line's own end
+        if line.startswith(b"diff --git "):
+            body += line + end
+            continue
+        if not body:
+            continue  # the preamble before the first section
+        if pending is not None:
+            if line.startswith(b"Binary files "):
+                body += pending + b"\n"  # the binary section keeps its blob ids
+            pending = None
+        if line.startswith(b"Binary files "):
+            body += line + end
+        elif line.startswith(b"index "):
+            pending = line
+        elif line.startswith(b"@@"):
+            body += b"@@" + end  # the hunk header's numbers a rebase moves
+        else:
+            body += line + end
+    if not body:
+        return ""
+    return hashlib.sha256(bytes(body)).hexdigest()
+
+
+def _place_counts(patch: bytes, tree) -> dict[int, int]:
+    """The place's count of each text hunk header, keyed by the header's
+    line position in ``patch.split(b"\\n")`` (co-final-product-369-C2-3,
+    ruling (T1)): how many places of the base's file stand before the
+    hunk's own and hold lines equal to the hunk's old side, the lines
+    exactly as the fixed words print them. The base's file is read by the
+    blob id of the section's ``index`` line — the fixed words carry
+    ``--full-index`` — through the runner's ``git cat-file --batch``
+    child, one per call, asked only where a hunk of the section needs the
+    file; an all-zero id (a section whose old side is empty, a new file)
+    and a section with no hunk and no text — a submodule's, a binary
+    one — read nothing. A blob git answers missing, and a section whose
+    ``index`` line is no full pair, leave their hunks uncounted. A count
+    of nought is kept in the answer: the caller hashes such a header as
+    :func:`patch_id_of` does. Git trouble rises as
+    :class:`~.gitrun.GitError`; the home wraps it in its one refusal."""
+    from .gitrun import GitError, cat_file_batch
+
+    counts: dict[int, int] = {}
+    oid: bytes | None = None
+    lines_of: list[bytes] | None = None  # the section's base file, on the ask
+    answered: dict[bytes, list[bytes] | None] = {}
+    batch = None
+    try:
+        batch = cat_file_batch(tree)
+        stdin, stdout = batch.stdin, batch.stdout
+
+        def blob_lines(of: bytes) -> list[bytes] | None:
+            """The base file's lines by its blob id, ``None`` where git
+            answers missing."""
+            if of not in answered:
+                stdin.write(of + b"\n")
+                stdin.flush()
+                header = stdout.readline()
+                fields = header.strip().split() if header else []
+                if not fields or fields[-1] == b"missing":
+                    answered[of] = None
+                else:
+                    size = int(fields[-1])
+                    data = stdout.read(size)
+                    tail = stdout.read(1)  # the LF that ends the blob
+                    if len(data) != size or tail != b"\n":
+                        raise GitError(
+                            "git cat-file --batch answered short", 128, "")
+                    answered[of] = data.split(b"\n")
+            return answered[of]
+
+        raw = patch.split(b"\n")
+        for position, line in enumerate(raw):
+            if line.startswith(b"index "):
+                oid = lines_of = None
+                stamped = re.match(rb"index ([0-9a-f]{40}|[0-9a-f]{64})\.\.", line)
+                if stamped is not None and set(stamped.group(1)) != {ord("0")}:
+                    oid = stamped.group(1)
+            elif line.startswith(b"@@"):
+                opened = re.match(rb"@@ -(\d+)", line)
+                if opened is None:
+                    continue
+                if lines_of is None:
+                    if oid is None:
+                        continue  # no base blob id stands: the header stays bare
+                    lines_of = blob_lines(oid)
+                    if lines_of is None:
+                        continue  # git lacks the blob: the header stays bare
+                block: list[bytes] = []
+                walk = position + 1
+                while walk < len(raw) and not raw[walk].startswith(
+                        (b"@", b"diff --git ")):
+                    if raw[walk][:1] in (b" ", b"-"):
+                        block.append(raw[walk][1:])
+                    walk += 1
+                count = 0
+                if block:
+                    # the header's line number is 1-based; earlier places
+                    # only, the hunk's own place stands out of the count
+                    own = max(int(opened.group(1)) - 1, 0)
+                    count = sum(1 for p in range(own)
+                                if lines_of[p:p + len(block)] == block)
+                counts[position] = count
+    except (OSError, ValueError) as exc:
+        raise GitError(f"git cat-file --batch failed: {exc}", 128, str(exc)) from exc
+    finally:
+        proc = batch
+        if proc is not None:
+            try:
+                if proc.stdin and not proc.stdin.closed:
+                    proc.stdin.close()
+                if proc.stdout and not proc.stdout.closed:
+                    proc.stdout.close()
+                proc.wait()
+            except OSError:
+                pass
+    return counts
+
+
+def _tree_patch_id(patch: bytes, tree) -> str:
+    """The id of a diff read between its trees: :func:`patch_id_of`'s cut of
+    the bytes, where each text hunk's header carries the place's count
+    (:func:`_place_counts`) instead of standing bare — a change moved to
+    another place between the same neighbours above and below takes its
+    own id. The count is one part of the id's price and the hashed bytes
+    the other: a rebase onto a target that changed how many earlier
+    places of the file hold lines equal to a hunk's whole old side, or
+    any byte of the lines a hunk stands on (its old side and its context,
+    whitespace among them), or put a line among them or took one away,
+    moves the id, and at a head judged by this id the gate and the review
+    are asked again; lines added above that make no such place and touch
+    no such line keep the id. The pull-request delivery's own rebase is
+    judged first by its second seat, which compares commit by commit and
+    reads no count (delivery/pr.py::_rebase_kept); a later call judges
+    the rebased head by this id.
+    ONE RULE IN ONE HOME: the cut here is :func:`patch_id_of`'s own, and
+    the two answers are of one shape wherever no old side repeats above
+    the hunk — the second seat's pair check compares two answers read
+    without a tree and every lookup two answers read from one, so no seat
+    compares one kind with the other. A hunk counted nought keeps the
+    header exactly as :func:`patch_id_of` hashes it."""
+    from .gitrun import GitError
+
+    if not patch.strip():
+        return ""
+    try:
+        counts = _place_counts(patch, tree)
+    except GitError as exc:
+        # the home's one rule, as at the diff's own door above: worded beside
+        # :func:`patch_id`'s raise, whose line a break row anchors
+        refused = StoreRefused("git_failed", str(exc))
+        raise refused from exc
+    body = bytearray()
+    pending: bytes | None = None  # a section's index line, kept for a binary one
+    raw = patch.split(b"\n")
+    last = len(raw) - 1  # raw[last] is b'' when the patch ends with its newline
+    for position, line in enumerate(raw):
+        end = b"\n" if position < last else b""
+        if position == last and not line:
+            continue  # the final terminator stands by the last line's own end
+        if line.startswith(b"diff --git "):
+            body += line + end
+            continue
+        if not body:
+            continue  # the preamble before the first section
+        if pending is not None:
+            if line.startswith(b"Binary files "):
+                body += pending + b"\n"  # the binary section keeps its blob ids
+            pending = None
+        if line.startswith(b"Binary files "):
+            body += line + end
+        elif line.startswith(b"index "):
+            pending = line
+        elif line.startswith(b"@@"):
+            counted = counts.get(position, 0)
+            body += (b"@@ %d" % counted if counted else b"@@") + end
+        else:
+            body += line + end  # the tree form keeps the byte as the bytes rule does
+    if not body:
+        return ""
+    digest = hashlib.sha256(bytes(body)).hexdigest()
+    return digest
 
 
 def _worktree_of(project, subject: str) -> Path | None:

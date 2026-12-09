@@ -320,9 +320,11 @@ def test_green_matches_by_patch_id_after_amend(tmp_path):
          "commit", "--amend", "-q", "-m", "one, amended"],
         check=True, capture_output=True,
     )
-    # The stored patch_id is the id alone — forty hex characters — not git's
-    # whole output line with its zero commit id appended (S3R-records-26).
-    assert re.fullmatch("[0-9a-f]{40}", gate_evidence.patch_id(wt, base, head))
+    # The stored patch_id is the id alone — the sixty-four hex characters of
+    # the product's own hash of the bytes git would apply (ORCH-1868), no
+    # longer git's patch-id of forty — not a whole output line with a commit
+    # id appended (S3R-records-26).
+    assert re.fullmatch("[0-9a-f]{64}", gate_evidence.patch_id(wt, base, head))
     amended = (
         subprocess.run(["git", "-C", str(wt), "rev-parse", "HEAD"], capture_output=True, text=True)
         .stdout.strip()

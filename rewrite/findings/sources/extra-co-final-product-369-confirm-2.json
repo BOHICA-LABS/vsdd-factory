@@ -1,0 +1,72 @@
+[
+ {
+  "id": "co-final-product-369-C2-1",
+  "origin": "co-final-product-369, confirmation",
+  "severity": "major",
+  "where": "next/tests/unit/test_co_final_product_369_round.py",
+  "problem": "Caused by the fix. Pass 2 replaced git's hasher with the product's own line loop in state/gate_evidence.py::patch_id_of, and its 'every other byte kept' clauses have no test that fails without them. Measured on the mark f9bdaca9 in a git archive export, one break at a time in patch_id_of's last branch, run through the queue against the round's file and eight more id test files (test_co_final_product_307_round, test_co_final_product_344_round, test_verdicts, test_verdicts_rest_red, test_gate_green, test_baseline_demo, test_diffpatch, test_unit_outcome). Each time 135 passed. (a) `line.rstrip(b\"\\r\")`: a CR at a line's end. (b) `line.rstrip(b\" \\t\\r\")`: a trailing blank on a line. (c) the `\\ No newline at end of file` lines dropped: the final newline. (d) `line.replace(b\"\\t\", b\"    \")`: a tab for blanks. (e) the `old mode ` and `new mode ` lines dropped: a content change plus a mode change then takes the id of the same content change alone, because the cut text `index` line is the only other place that carries the mode. The behaviour is right today. A probe on the mark shows CR, tab, blank line, final newline, mode change, rename, symlink target, binary, and submodule.<name>.ignore=all in config each move the id. But the round's whitespace test plays only indentation, a blank inside a string and an added blank line (its 'trailing blank' case is a blank line). (f) No row of next/tests/unit/co_final_product_369_breaks.json names ::test_patch_id_tells_two_nul_contents_apart. It goes red (measured) both with the --verbatim child restored and with each line cut at its first NUL. The preamble cut is held only by tests/cross/test_verdicts_rest__delivery_pr.py::test_clean_rebase_merged_with_no_second_review ('conflict' != 'merged' when the preamble is kept), and no row names it.",
+  "proposed_resolution": "Add one test to next/tests/unit/test_co_final_product_369_round.py over the ruling's class. In each world a second head over the evidenced head's base must take another id: a trailing blank on a line; a tab for blanks; a CR at a line's end; the final newline taken away and given back; a content change plus a mode change, against the same content change alone; a symbolic link's target; a rename alone. Add rows to next/tests/unit/co_final_product_369_breaks.json, each measured red by that test's own assertion: (a) to (e) above, each with `old` = the branch `        else:\\n            body += line + end\\n    if not body:` (it stands once in the file). Add one row for the NUL test (each line cut at its first NUL) and one for the preamble cut (the preamble kept), naming the cross test.",
+  "packages": ["S3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-369-C2-2",
+  "origin": "co-final-product-369, confirmation",
+  "severity": "major",
+  "where": "next/tests/unit/test_co_final_product_277_round.py",
+  "problem": "Caused by the fix, and not reported in pass 2's account. Two landed assertions of round 277 were weakened beyond 'the expected id alone' (R3 puts the file on the lines for that alone). (1) In ::test_no_dropped_name_reaches_a_git_child_of_a_raw_reader, the landed `assert spy.envs, \"the reader started no git child\"` became `assert spy.envs or answered is True, (reader, answered)`. The test's last line `assert answered is True` already implies the new line, so the guard against a vacuous differential is gone for all ten readers. The cure makes the landed line wrong for `pr-patch-id` alone. Measured in a scratch export of the mark: with gates/planlib.py::_has_remote starting `sh -c \"exec git remote\"` and handing GIT_EXTERNAL_DIFF back beside the runner's environment, [planlib-has-remote] passes under the new line and fails under the landed one ('the reader started no git child'). With the landed line restored and no break, only [pr-patch-id] is red under the cure. (2) In ::test_subprocess_patch_id_takes_the_runners_environment, the landed `assert calls == [None]` (the runner's environment was consulted) became `for env_used in made: assert env_used == gitrun._environment()`. Under the cure the seat starts no child, so the loop is empty. The test now holds only the seat's equality with patch_id_of. Rule (3) of the notes makes a pin that the change turns red a stop, to be stated in the return, old and new. Pass 2's account names neither change.",
+  "proposed_resolution": "(1) Replace the line with `assert spy.envs or reader == \"pr-patch-id\", \"the reader started no git child\"`, or take pr-patch-id out of _READERS and add a test that the seat starts no git child at all. Add a break row for the shell-bypass reader above, red by that line. (2) Assert the seat starts no child: `assert made == []`. Row orch-1415-pr-patch-id-takes-the-runners-environment still turns it red (made == [None]). Name both old and new assertions, word for word, in the return.",
+  "packages": ["S3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-369-C2-3",
+  "origin": "co-final-product-369, confirmation",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/gate_evidence.py",
+  "problem": "Not caused by the fix: the base's `git patch-id --stable` and the first pass's `--verbatim` also drop line numbers. The problem is in the home's ruled cut. patch_id_of reduces every hunk header to `@@`, so two different trees over one base take one id when their one change differs only in where it stands between the same three lines above and below. Measured through the real `vsdd story deliver --story S-9.01 --run <run> --json` by the shipped launcher, on a git archive export of the mark (the suite's deliverable project of tests/unit/delivery_fixtures.py). The base holds a file of 30 equal lines `x`. The evidenced commit inserts `y` after line 5; a second commit moves it after line 20. The id is eced5fef9e18 at both heads and the trees differ. The delivery answers `merged` (exit 0) and the target holds the second commit's bytes. This is case 1 of the stop the orchestrating session reserved (evidence covers a commit whose bytes differ from the commit it was given for). For this world, ruling (2) (line numbers out) and ruling (3) (no two different trees over one base take one id) cannot both hold.",
+  "proposed_resolution": "The orchestrating session rules on this, and the return states it first. Option (a): add a limit's sentence to rewrite/spec/records/evidence.md: 'two changes that differ only in where they stand between the same three lines above and below take one id: a person who moves such a line after the review runs the green gate and the review once more'. Add a test in next/tests/unit/test_co_final_product_369_round.py that names and pins the measured limit. Option (b): keep in the hash a position that a clean rebase does not move. For each hunk, take the ordinal of its old-side window among the windows of the pre-image with the same bytes (the pre-image is read from the base blob). The two moves above then differ, while a target that grew lines elsewhere keeps the id. Test: the world above is refused through the real delivery. Break row: the ordinal dropped.",
+  "packages": ["S3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-369-C2-4",
+  "origin": "co-final-product-369, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/test_co_final_product_307_round.py",
+  "problem": "Caused by the fix. The file is outside the unit's lines (C1-4). ::test_the_deliverys_patch_id_pair_words_stand asserts `patch_id(world, base, head) != old`, where `old` is git's 40-hex `patch-id --stable` of the plain diff. Since pass 2 the home answers a 64-hex SHA-256, so the inequality cannot fail under any break. The test no longer holds 'a change the attribute's view hides is not folded into the covered id'.",
+  "proposed_resolution": "If the orchestrating session keeps the hunk (C1-4), compare with the home's hash of the plain, view-shaped bytes: `assert patch_id(world, base, head) != patch_id_of(plain)`, measured red with `--no-textconv` taken out of state/gate_evidence.py::_DIFF_WORDS. If it reverts the file, nothing is owed.",
+  "packages": ["S3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-369-C2-5",
+  "origin": "co-final-product-369, confirmation",
+  "severity": "minor",
+  "where": "rewrite/spec/commands/story-deliver.md",
+  "problem": "Caused by the fix. The id is no longer git's patch-id, but sentences outside the lines still say it is: rewrite/spec/commands/story-deliver.md:61 'bound to the head commit and to the `git patch-id` of the story's diff' and :110 'the commit counts match pair by pair in `git patch-id`'; rewrite/spec/topics/gates.md:56 'carrying the `git patch-id` of the subject's diff'; rewrite/spec/topics/verdicts.md:106 'a commit with the same `git patch-id`'; rewrite/spec/topics/risks-pipeline.md:63 'a clean rebase (same `git patch-id`)'; the shipped next/plugins/vsdd-factory/schemas/closure-record.schema.json:28 'The git patch-id of the diff from delivery.base to head' and :48 'The git patch-id of the subject's diff from delivery.base to head at that moment'; and the docstring of next/plugins/vsdd-factory/py/vsdd/state/verdicts.py::covering, 'by ``git patch-id`` of the diff'. Ruling R4 asks the return to name each such sentence word for word for a spec round, once the id is the product's own hash. Pass 2's account names none of them. Pass 1 named some of them under the --verbatim cure, where they stayed true in substance.",
+  "proposed_resolution": "Edit none of these files (they are not on the lines). The return names each sentence above word for word, with its file and line, for a spec round. In that round each sentence says 'the patch id' and follows rewrite/spec/records/evidence.md in a clause.",
+  "packages": ["S3", "G4a"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-369-C2-6",
+  "origin": "co-final-product-369, confirmation",
+  "severity": "minor",
+  "where": "rewrite/findings/outcomes/co-final-product-369.json",
+  "problem": "Caused by the fix. The owner's entry, which the orchestrating session tells word for word in a USER row, is the one in pass 1's outcome. It ends 'On a git older than 2.42 the home answers an empty id until git is upgraded; the empty id covers only its own commit.' Under C1-1's hash every git makes the id, and the 2.42 figure was wrong in any case (C1-1). Pass 2's outcome does not restate the entry, so the owner would be told something that is false.",
+  "proposed_resolution": "The return restates the owner's entry word for word without that sentence. If C2-3 is ruled a limit, the entry also carries the limit's sentence.",
+  "packages": ["S3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-369-C2-7",
+  "origin": "co-final-product-369, confirmation",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/gitrun.py",
+  "problem": "The class is not closed: an input outside the pins still moves the bytes of the id's diff. This is the second case of the class after diff.ignoreSubmodules (ORCH-1868 part 1). It is not this unit's file, and this unit's change did not cause it (the base read the same way). GIT_DIFF_OPTS in the caller's environment overrides `--unified=3`: git's builtin_diff reads it after the options. state/gitrun.py::_environment does not drop it (_CALLER_GIT_KEYS), and gates/diffpatch.py::read_patch takes no environment. The product already knows the name: flags/scanner.py::_added_of_patch and gates/gatelib.py tolerate it. Measured on the mark: under GIT_DIFF_OPTS=-u0 the id of one commit moves (2b4948e9870b unset, d203b2a16c8e set). Two different trees over one base, one added line at line 4 and the same line at line 31 of a file of distinct lines, take one id. Through the real `vsdd story deliver` by the shipped launcher, with the variable in the caller's environment, the second commit (the line moved) is merged, exit 0, and the target holds its bytes (id 5b3f443e465a at both heads).",
+  "proposed_resolution": "Change of approach: read the id's diff under an environment and a configuration that are fixed by construction. (1) Drop GIT_DIFF_OPTS with the other shaping names in state/gitrun.py::_CALLER_GIT_KEYS, or give gates/diffpatch.py::read_patch an `env` that the id's home fills. (2) Add one differential test in place of chosen cases. It sets, one at a time, every diff-shaping key git documents (`git help --config`: diff.*, core.quotePath, core.abbrev, submodule.*.ignore, color.*) and every diff-shaping environment variable (GIT_DIFF_OPTS, GIT_EXTERNAL_DIFF, GIT_ATTR_SOURCE, GIT_CONFIG_*), and holds the bytes of the id's diff unmoved. Test: the GIT_DIFF_OPTS world above is refused through the real delivery. Break row: the name taken back out of the dropped set.",
+  "packages": ["S3"],
+  "on_slice_path": false
+ }
+]

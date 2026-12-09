@@ -15,7 +15,8 @@ namespace of the caller's shell moves no answer of the tool's git children
 (ORCH-1104). Beside them the runner drops the caller's history- and
 configuration-shaping variables — a graft or shallow file, a
 ``GIT_CONFIG_COUNT``/``KEY``/``VALUE`` trio, ``GIT_CONFIG_PARAMETERS``,
-an external diff and ceiling directories (ORCH-1415, ruling (P3)) — and
+an external diff, the caller's own diff options and ceiling directories
+(ORCH-1415, ruling (P3)) — and
 sets ``GIT_NO_REPLACE_OBJECTS=1``: every git child of the runner, and
 the children outside it that the next paragraph names, reads commits,
 trees and blobs as the objects hold them, however a replacement
@@ -154,14 +155,19 @@ _REPO_LOCATING_KEYS = (
 #: ``GIT_CONFIG_COUNT``/``KEY``/``VALUE`` trio or ``GIT_CONFIG_PARAMETERS``
 #: injects configuration, an external diff runs the caller's program in the
 #: product's ``git diff``, and ceiling directories can make a child asked
-#: from a subfolder answer "not a git repository". A caller that names one
-#: on purpose in ``env`` still wins — ``extra`` is applied after the strip.
+#: from a subfolder answer "not a git repository". ``GIT_DIFF_OPTS`` is
+#: dropped beside them (co-final-product-369-C2-7): git reads it after the
+#: command's own options, so it would override the fixed words the id's
+#: ``git diff`` reads by (the hunk split a moved line is told apart by).
+#: A caller that names one on purpose in ``env`` still wins — ``extra`` is
+#: applied after the strip.
 _CALLER_GIT_KEYS = (
     "GIT_GRAFT_FILE",
     "GIT_SHALLOW_FILE",
     "GIT_CONFIG_COUNT",
     "GIT_CONFIG_PARAMETERS",
     "GIT_EXTERNAL_DIFF",
+    "GIT_DIFF_OPTS",
     "GIT_CEILING_DIRECTORIES",
 )
 

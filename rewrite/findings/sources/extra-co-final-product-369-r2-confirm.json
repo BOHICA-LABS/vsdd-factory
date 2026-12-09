@@ -1,0 +1,42 @@
+[
+ {
+  "id": "co-final-product-369-r2-C1-1",
+  "origin": "co-final-product-369-r2, confirmation",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/gate_evidence.py (::_place_counts, ::_tree_patch_id)",
+  "problem": "Caused by the fix. The place count allows when it cannot measure: when the `git cat-file --batch` child answers nothing, ::_place_counts reads the empty header as `missing`, never reads the child's exit status, and the home answers the place-less id with no refusal. Measured in an export of the mark with a `git` first on the PATH that exits 128 for `cat-file` and execs /usr/bin/git for everything else: the moved insertion among equal lines (30 x's, y after line 5 against y after line 20) takes ONE id at both heads (2bdfbde9ff16a9cc twice); with the real git, two ids. And no test reaches any git-trouble branch of the count: in an export of the mark, through the queue, each of these breaks leaves tests/unit/test_co_final_product_369_round.py green (18 passed): the `missing` test narrowed to `if not fields:`; the short-answer refusal replaced by `if False:`; the `except (OSError, ValueError)` wrap made to `return {}`; the refusal in ::_tree_patch_id replaced by `counts = {}`. The docstrings say `Git trouble rises as GitError; the home wraps it in its one refusal`; no test holds it.",
+  "proposed_resolution": "In ::_place_counts' blob reader: an empty header, or one not of the form `<oid> <type> <size>` or `<oid> missing`, raises GitError; a `missing` answer for a section whose index line carries no 160000 mode raises GitError (the base blob of a text section is one the diff just read; only a gitlink's commit may be absent); after the loop close stdin and raise GitError when proc.wait() is not 0. Tests in the round's file: a git stand-in on the PATH whose cat-file exits at once makes patch_id raise StoreRefused git_failed (never one id for the moved worlds); one whose cat-file answers short is refused. Rows in next/tests/unit/co_final_product_369_breaks.json for each of the four branches above, each red by its own assertion.",
+  "packages": ["S3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-369-r2-C1-2",
+  "origin": "co-final-product-369-r2, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/gate_evidence.py (::_place_counts)",
+  "problem": "Caused by the fix. The count compares a slice at every earlier line for every hunk, O(hunks x lines) per file: one home call on one file of many hunks costs 1.044 s against `since`'s 0.044 s for 30,000 lines and 500 hunks, and 6.851 s against 0.123 s for 100,000 lines and 1,000 hunks (best of two each, back to back, the same commits; a regenerated lock or data file is such a diff). The bound (d) of the ruling measured files, not hunks: 0.4586 s against 0.2484 s at 2,000 files, within it.",
+  "proposed_resolution": "In ::_place_counts, index the base file's lines once per section (a dict from a line's bytes to its sorted positions) and compare the block's slice only at the positions of its first line below `own` (bisect), so a file of distinct lines costs one lookup a hunk; keep the answer equal (the round's tests and ids369.py's worlds unmoved). A test in the round's file that times one call on 100,000 lines and 1,000 hunks against the bytes hasher on the same diff, bounded at a small multiple.",
+  "packages": ["S3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-369-r2-C1-3",
+  "origin": "co-final-product-369-r2, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/gate_evidence.py (::_tree_patch_id beside ::patch_id_of)",
+  "problem": "Caused by the fix. ::_tree_patch_id is a second copy of ::patch_id_of's cut loop that differs in the one `@@` line, while its docstring says `ONE RULE IN ONE HOME: the cut here is :func:patch_id_of's own`. The copies agree today, but the six rows of co-final-product-369-C2-1 anchor on patch_id_of's copy alone (`body += line + end\\n    if not body:`), so the tree seat, the id every gate, lookup and delivery compares, has no row on its kept bytes (its breaks are red by test_the_hasher_keeps_every_other_byte's tree-seat assertion, measured by hand: a carriage return stripped, the mode lines dropped).",
+  "proposed_resolution": "One loop in one function, e.g. ::_hash_cut(patch, header) with `header(position) -> bytes`, ::patch_id_of passing the bare `@@` and ::_tree_patch_id the counted one; the six C2-1 rows then anchor on the one loop and hold both seats; the docstring says what the code is.",
+  "packages": ["S3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-369-r2-C1-4",
+  "origin": "co-final-product-369-r2, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/test_co_final_product_369_round.py; next/tests/unit/test_co_final_product_277_round.py",
+  "problem": "Test texts that say what the tests do not do, in this run's lines: (1) test_patch_id_holds_the_place_of_a_change's pair (0, 29) is labelled `at the first and at the last line` and its docstring names the file's last line, but `_inserted(_EQUAL_LINES, 29)` puts y before the last x (after the last but one); the seat at the last line (index 30) of (T1)'s list is not played (ids369b.py's world for it differs on the mark); (2) test_the_hasher_keeps_every_other_byte's world `the final newline given back` adds a second newline to a file that has one (an added blank line), not a final newline restored; (3) test_subprocess_patch_id_takes_the_runners_environment's docstring still says a restored child is held `to the runner's environment alone`, while its last line now refuses any child (`assert made == []`).",
+  "proposed_resolution": "(1) play the pair (0, 30) as labelled, or relabel the pair and add (0, 30); (2) give the world its words: an evidenced head whose file lacks the final newline and a second head that gives it back, or name it `a trailing blank line added`; (3) reword the docstring to the refusal of any child (a docstring line, with the session's word on the file's lines).",
+  "packages": ["S3"],
+  "on_slice_path": false
+ }
+]

@@ -421,6 +421,16 @@ def test_outside_gone_worktree(world, monkeypatch):
         return real(cwd, *args, **kw)
 
     monkeypatch.setattr(gitrun, "git", refusing_git)
+    # the id's home reads its diff through the runner's byte reader since
+    # ORCH-1868 (gates/diffpatch.py::read_patch): the same refusal there
+    real_bytes = gitrun.git_bytes
+
+    def refusing_bytes(cwd, *args, **kw):
+        if "diff" in args:
+            raise gitrun.GitError("diff exploded", 1, "exploded")
+        return real_bytes(cwd, *args, **kw)
+
+    monkeypatch.setattr(gitrun, "git_bytes", refusing_bytes)
     moved = _remote_side_commit(world)
     answer = _adopt(world, _pull(head=moved, merged=merged))
     assert answer["state"] == "merged", answer

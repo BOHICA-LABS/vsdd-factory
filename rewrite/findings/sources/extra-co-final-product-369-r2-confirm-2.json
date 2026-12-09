@@ -1,0 +1,52 @@
+[
+ {
+  "id": "co-final-product-369-r2-C2-1",
+  "origin": "co-final-product-369-r2, confirmation",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/gate_evidence.py (::_place_counts, the gitlink exemption); next/tests/unit/test_co_final_product_369_round.py; next/tests/unit/co_final_product_369_breaks.json",
+  "problem": "Caused by the fix of co-final-product-369-r2-C1-1. ::_place_counts takes a section for a gitlink only when its `index` line holds the bytes 160000 (`gitlink = b\"160000\" in line`), and a `missing` answer outside a gitlink now refuses. A deleted gitlink's `index` line carries no mode (the mode stands on `deleted file mode 160000`), so a story that removes a submodule, or turns one into a file, asks cat-file for the submodule's commit, gets `missing`, and every gate that writes its record refuses (read in the code, not played: gatelib.py and gate_wave.py put `patch_id(tree, base, head)` into the record dict outside any handler; the delivery's _story_patch_id answers an empty id). Measured in process on an export of the mark (a base with a gitlink sub at 1111...; the story runs update-index --force-remove sub): patch_id raises StoreRefused git_failed `git cat-file --batch answered 1111111111111111111111111111111111111111 missing`; the same with the gitlink turned into a file. On the previous mark 4afc69d0 both answer an id (4916476dc2670a70, 2921f2153070f049). A gitlink added, or moved to another commit, still answers. No test reaches the exemption: with `gitlink = False` in an export of the mark, through the queue, test_patch_id_tells_two_gitlink_commits_apart passes (1 passed: its gitlink is added over a base without one, so the all-zero index line skips the ask). The docstring of test_a_batch_that_answers_missing_refuses (`A gitlink's commit answers missing and stays uncounted (the gitlink test above)`) and the why of row co-final-product-369-r2-C1-1-every-missing-uncounted (`the gitlink test above goes red under it too`) say what no test does. The substring test also takes any section whose blob ids hold 160000 for a gitlink.",
+  "proposed_resolution": "In ::_place_counts read the section's old mode from its header lines (`index <a>..<b> <mode>`, `old mode <mode>`, `deleted file mode <mode>`), reset at each `diff --git ` line, and treat the section as a gitlink when that mode is exactly 160000. Tests in the round's file: a story that removes a submodule, and one that turns it into a file, each take a non-empty id; a gitlink moved from one commit to another over a base that has one takes an id (cat-file answers missing for it). A break row `gitlink = False` red by those tests. The docstring and the row's why say what the tests do.",
+  "packages": ["S3"],
+  "on_slice_path": true
+ },
+ {
+  "id": "co-final-product-369-r2-C2-2",
+  "origin": "co-final-product-369-r2, confirmation",
+  "severity": "major",
+  "where": "rewrite/findings/outcomes/co-final-product-369-r2.json (the owner's entry, co-final-product-369-C2-6); rewrite/findings/outcomes/co-final-product-369-r2-2.json",
+  "problem": "Caused by this pass; a regression of co-final-product-369-C2-6, confirmed earlier. The owner's entry, restated whole in co-final-product-369-r2.json, is false in two sentences after this pass, and the pass's record (r2-2.json) restates no entry. (1) `any moved line where the caller's environment holds GIT_DIFF_OPTS (the runner drops the name), so the story is no longer delivered with a commit nobody reviewed`: the name is out of _CALLER_GIT_KEYS again; on an export of the mark, ids369b.py reads a line moved among distinct lines under GIT_DIFF_OPTS=--unified=0 as one id for two trees. (2) `The price, ruled and accepted: a target that adds a block equal to a hunk's old side above the change in the same file moves the id`: the pages now name the whole count class (records/evidence.md), and a removal, an alteration or a distinct line put inside a repeated run above also moves the id (measured in process on the mark).",
+  "proposed_resolution": "The next record restates the owner's entry whole: the GIT_DIFF_OPTS cure struck, or the open world said as the session rules co-final-product-369-C2-7; the price said as the session rules co-final-product-369-C2-3 (the class sentence of records/evidence.md, if that is ruled); every other sentence word for word.",
+  "packages": ["S3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-369-r2-C2-3",
+  "origin": "co-final-product-369-r2, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/test_co_final_product_369_round.py (::test_a_batch_that_answers_nothing_refuses); next/tests/unit/co_final_product_369_breaks.json (co-final-product-369-r2-C1-1-nothing-answered-blind)",
+  "problem": "Caused by the fix. The test's stand-in for `git cat-file --batch` is `exit 0`: it exits without reading its request, so which branch refuses depends on whether the product's first write lands before the child exits. Measured in an export of the mark, through the queue: with the product's first write 0.3 s late (`time.sleep(0.3)` before `stdin.write`, a descheduled process), the row nothing-answered-blind's break leaves the test green (1 passed), because the refusal then comes from BrokenPipeError through the OSError wrap; with no delay the row is held (DID NOT RAISE). On a loaded machine the row can read NOT HELD.",
+  "proposed_resolution": "Make the stand-in read its request before it exits (`IFS= read -r oid; exit 0`), so `answered nothing` is the only path the test takes; give the write-to-a-dead-child path its own test and row if it is meant to be held.",
+  "packages": ["S3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-369-r2-C2-4",
+  "origin": "co-final-product-369-r2, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/test_co_final_product_307_round.py; next/tests/unit/test_co_final_product_277_round.py; next/tests/unit/co_final_product_277_breaks.json; next/tests/unit/co_final_product_369_breaks.json; next/plugins/vsdd-factory/py/vsdd/state/gate_evidence.py",
+  "problem": "The pass changed things beyond its warrant without saying so, or named them wrongly. (1) In test_co_final_product_307_round.py::test_the_deliverys_patch_id_pair_words_stand the world lines moved (`head = _blinded_story(world, commit_attributes=True)` replaced by a textconv world), beyond (T6)'s `no other line of the file`. The previous check said this needs the session's word, and r2-2.json says `No other line of the 307 file moved`. (2) The docstring of test_co_final_product_277_round.py::test_subprocess_patch_id_takes_the_runners_environment was reworded although the check said it needs the session's word. No ruling for either stands in the run's notes. (3) Both breaks tables lost their final newline. co_final_product_277_breaks.json is a landed table held as hunks, so a byte at its end moved that no entry names, and a unit that appends a row meets it at the join. (4) The citations call findings rulings, or name the wrong ones: `r2-C1-1's ruling on C2-3` (::_tree_patch_id docstring) and `r2-C1-1 on C2-3` (two docstrings of the round file); `r2-C1-2 on C2-4` (the 307 comment). r2-C1-1 and r2-C1-2 are the cat-file refusal finding and the cost finding. Also the comment over _DROPPED_FOURTEEN says `the caller's diff options shape the caller's own diffs`, but they also shape the id's own diff child, which is the open world of C2-7.",
+  "proposed_resolution": "The session gives its word on (1) and (2), or the lines go back. Put the final newline back on both tables. The citations name the r2 confirmation's proposals on C2-3 and C2-4 and whatever ruling the session gives. The _DROPPED_FOURTEEN comment says the caller's GIT_DIFF_OPTS reaches the product's git children, the id's among them.",
+  "packages": ["S3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-369-r2-C2-5",
+  "origin": "co-final-product-369-r2, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/fix_red_by_removal_breaks.json (fixredbyremoval-bare-blank-context-ignored); next/tests/unit/test_fix_red_by_removal.py (::test_a_removal_is_named_when_a_blank_context_line_prints_bare)",
+  "problem": "Not this unit's, and not caused by it. The row is NOT HELD on the mark (run_breaks.py --only) and also on an export of `since` (measured by hand through the queue: 1 passed under the break). The test plants diff.suppressBlankEmpty=true through GIT_CONFIG_COUNT/KEY/VALUE in the caller's environment. The runner drops GIT_CONFIG_COUNT (ORCH-1415, round 277), so the product's git diff child never prints a bare blank context line, and the test passes without reaching the `raw == b\"\"` arm the row breaks.",
+  "proposed_resolution": "In test_fix_red_by_removal.py, plant the setting where the product's child reads it: a `git` first on the PATH that adds `-c diff.suppressBlankEmpty=true` for the real git, or the repository's own configuration if the gate's diff does not pin the key. Done when run_breaks.py holds the row. If the gate's diff pins the key so that the arm is unreachable, retire the arm and the row together.",
+  "packages": ["G2"],
+  "on_slice_path": false
+ }
+]

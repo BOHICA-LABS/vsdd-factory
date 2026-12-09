@@ -44,7 +44,7 @@
  {
   "id": "orch-1415-runner-drops-the-callers-git-shaping-variables",
   "file": "next/plugins/vsdd-factory/py/vsdd/state/gitrun.py",
-  "old": "_CALLER_GIT_KEYS = (\n    \"GIT_GRAFT_FILE\",\n    \"GIT_SHALLOW_FILE\",\n    \"GIT_CONFIG_COUNT\",\n    \"GIT_CONFIG_PARAMETERS\",\n    \"GIT_EXTERNAL_DIFF\",\n    \"GIT_CEILING_DIRECTORIES\",\n)",
+  "old": "_CALLER_GIT_KEYS = (\n    \"GIT_GRAFT_FILE\",\n    \"GIT_SHALLOW_FILE\",\n    \"GIT_CONFIG_COUNT\",\n    \"GIT_CONFIG_PARAMETERS\",\n    \"GIT_EXTERNAL_DIFF\",\n    \"GIT_DIFF_OPTS\",\n    \"GIT_CEILING_DIRECTORIES\",\n)",
   "new": "_CALLER_GIT_KEYS = ()",
   "tests": [
    "tests/unit/test_co_final_product_277_round.py::test_the_runner_drops_the_callers_git_shaping_variables",
@@ -55,7 +55,7 @@
    "tests/unit/test_co_final_product_277_round.py::test_an_inherited_external_diff_runs_no_caller_program",
    "tests/unit/test_co_final_product_277_round.py::test_an_inherited_ceiling_directory_moves_no_subfolder_read"
   ],
-  "why": "with the strip emptied the caller's shaping variables reach every child again - the graft file cuts the history a reader walks, the shallow file bounds it, an injected core.bare moves the worktree listing, the external diff runs the caller's program in the product's git diff, the ceiling directory refuses the subfolder read - ORCH-1415, ruling (P3)"
+  "why": "with the strip emptied the caller's shaping variables reach every child again - the graft file cuts the history a reader walks, the shallow file bounds it, an injected core.bare moves the worktree listing, the external diff runs the caller's program in the product's git diff, the ceiling directory refuses the subfolder read - ORCH-1415, ruling (P3) (re-anchored by co-final-product-369-C2-7 to the tuple as GIT_DIFF_OPTS joined it: old, the six names; new, the seven)"
  },
  {
   "id": "orch-1415-routes-source-exists-takes-the-runners-environment",
@@ -99,13 +99,13 @@
  },
  {
   "id": "orch-1415-pr-patch-id-takes-the-runners-environment",
-  "file": "next/plugins/vsdd-factory/py/vsdd/delivery/pr.py",
-  "old": "                          capture_output=True, text=True, env=gitrun._environment())",
-  "new": "                          capture_output=True, text=True)",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/gate_evidence.py",
+  "old": "    return hashlib.sha256(bytes(body)).hexdigest()",
+  "new": "    import subprocess\n\n    done = subprocess.run([\"git\", \"patch-id\", \"--verbatim\"], input=patch,\n                          capture_output=True)\n    if done.returncode != 0:\n        return \"\"\n    return done.stdout.decode(\"ascii\", \"replace\").strip().split(\" \", 1)[0]",
   "tests": [
    "tests/unit/test_co_final_product_277_round.py::test_subprocess_patch_id_takes_the_runners_environment"
   ],
-  "why": "with the environment out the patch-id child is the one child outside the runner's one home - the spy says the home was not consulted - ORCH-1415, ruling (P4), the environment for form's sake"
+  "why": "with the environment out the patch-id child of the id's one home is the one child outside the runner's one home - the spy says the home was not consulted - ORCH-1415, ruling (P4), the environment for form's sake (re-anchored by co-final-product-369 to the home's own hash: the seat makes no child of its own any more, co-final-product-369-C1-1; a restored child is judged by its difference from the home's id)"
  },
  {
   "id": "orch-1429-status-fix-prune-takes-the-runners-environment",
@@ -225,13 +225,13 @@
  },
  {
   "id": "orch-1415-pr-patch-id-hands-one-name-back",
-  "file": "next/plugins/vsdd-factory/py/vsdd/delivery/pr.py",
-  "old": "                          capture_output=True, text=True, env=gitrun._environment())",
-  "new": "                          capture_output=True, text=True, env={**gitrun._environment(), **{k: v for k, v in __import__(\"os\").environ.items() if k == \"GIT_EXTERNAL_DIFF\"}})",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/gate_evidence.py",
+  "old": "    return hashlib.sha256(bytes(body)).hexdigest()",
+  "new": "    import subprocess\n    from . import gitrun\n\n    done = subprocess.run([\"git\", \"patch-id\", \"--verbatim\"], input=patch,\n                          capture_output=True,\n                          env={**gitrun._environment(), **{k: v for k, v in __import__(\"os\").environ.items() if k == \"GIT_EXTERNAL_DIFF\"}})\n    if done.returncode != 0:\n        return \"\"\n    return done.stdout.decode(\"ascii\", \"replace\").strip().split(\" \", 1)[0]",
   "tests": [
    "tests/unit/test_co_final_product_277_round.py::test_no_dropped_name_reaches_a_git_child_of_a_raw_reader[pr-patch-id]"
   ],
-  "why": "with the caller's GIT_EXTERNAL_DIFF handed back to this one child beside the runner's environment the child reads under a name the runner drops: the class of the reviewer's gap (A), one name at one reader; the differential sets every dropped name and reads the environment each git child is handed"
+  "why": "with the caller's GIT_EXTERNAL_DIFF handed back to this one child beside the runner's environment the child reads under a name the runner drops: the class of the reviewer's gap (A), one name at one reader; the differential sets every dropped name and reads the environment each git child is handed (re-anchored by co-final-product-369 to the home's own hash: the seat makes no child of its own any more, co-final-product-369-C1-1; a restored child is judged by its difference from the home's id)"
  },
  {
   "id": "orch-1429-status-fix-prune-hands-one-name-back",
@@ -483,5 +483,26 @@
    "tests/unit/test_co_final_product_277_round.py::test_probe_no_empty_dropped_name_reaches_a_hook[merge]"
   ],
   "why": "the reviewer's mutant of the third look, word for word: with the strip held for values that are not empty a name the caller holds at the empty string is left through - under a caller's GIT_DIR=\"\" the delivery refuses (fatal: not a git repository: ''), a caller's GIT_NAMESPACE=\"\" reaches the merge, the commit and the fast-forward children, and the eight names git does not set for a commit hook reach the hooks of the repository's own configuration - co-final-product-361, ORCH-1794; the markers' cases stand as they are"
+ },
+ {
+  "id": "co-final-product-369-C2-7-git-diff-opts-stays-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/gitrun.py",
+  "old": "_CALLER_GIT_KEYS = (\n    \"GIT_GRAFT_FILE\",\n    \"GIT_SHALLOW_FILE\",\n    \"GIT_CONFIG_COUNT\",\n    \"GIT_CONFIG_PARAMETERS\",\n    \"GIT_EXTERNAL_DIFF\",\n    \"GIT_DIFF_OPTS\",\n    \"GIT_CEILING_DIRECTORIES\",\n)",
+  "new": "_CALLER_GIT_KEYS = (\n    \"GIT_GRAFT_FILE\",\n    \"GIT_SHALLOW_FILE\",\n    \"GIT_CONFIG_COUNT\",\n    \"GIT_CONFIG_PARAMETERS\",\n    \"GIT_EXTERNAL_DIFF\",\n    \"GIT_CEILING_DIRECTORIES\",\n)",
+  "tests": [
+   "tests/unit/test_co_final_product_277_round.py::test_the_one_home_drops_every_name_of_the_pin",
+   "tests/unit/test_co_final_product_277_round.py::test_no_dropped_name_reaches_a_git_child_of_a_raw_reader"
+  ],
+  "why": "with the name taken back out of the tuple the caller's GIT_DIFF_OPTS reaches every git child again and the id's own `git diff` child reads under it - the differential's markers hold the name and the one home does not answer it - co-final-product-369-C2-7, ruling (T2)"
+ },
+ {
+  "id": "co-final-product-369-C2-2-a-shell-started-reader-hands-a-name-back",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/planlib.py",
+  "old": "        raw = subprocess.run(\n            [\"git\", \"remote\"], cwd=str(root), check=True, capture_output=True,\n            text=True, env=_environment(),\n        ).stdout",
+  "new": "        raw = subprocess.run(\n            [\"sh\", \"-c\", \"exec git remote\"], cwd=str(root), check=True,\n            capture_output=True, text=True,\n            env={**_environment(), \"GIT_EXTERNAL_DIFF\": \"handed-back\"},\n        ).stdout",
+  "tests": [
+   "tests/unit/test_co_final_product_277_round.py::test_no_dropped_name_reaches_a_git_child_of_a_raw_reader[planlib-has-remote]"
+  ],
+  "why": "a reader that starts its git through a shell escapes the spy and hands a dropped name back beside the runner's environment: the vacuous differential the restored landed guard refuses (co-final-product-369-C2-2, ruling (T4))"
  }
 ]

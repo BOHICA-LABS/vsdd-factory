@@ -83,6 +83,7 @@ from tests.unit import delivery_fixtures as fx
 from tests.unit import gate_project, wave_project
 from vsdd.gates import gate_wave
 from vsdd.state import artifacts, gitrun
+from vsdd.state.gate_evidence import patch_id_of
 
 STORY = gate_project.STORY
 GOOD = gate_project.BLADE_FIXED
@@ -1121,20 +1122,28 @@ def test_has_remote_reads_the_cwd_repository_under_a_callers_git_dir(
 
 
 def test_subprocess_patch_id_takes_the_runners_environment(monkeypatch, tmp_path):
-    """``delivery/pr.py::subprocess_patch_id`` sends its one child through
-    the runner's environment (the command reads its input alone: the
-    environment for form's sake, ruling (P4)) — the spy says the one home
-    was consulted."""
+    """``delivery/pr.py::subprocess_patch_id`` answers the one home's own
+    id and builds no child of its own (the id is the home's hash,
+    co-final-product-369-C1-1); the spy below stays silent on the runner's
+    behalf and, should a break row restore a child of the id, holds it to
+    the runner's environment alone — no dropped name beside it
+    (ORCH-1415, ruling (P4)) — while the equality holds the child to git's
+    id, not the home's."""
     proj = _world_with_replacement(tmp_path)
     diff = gitrun.git(proj, "diff", "HEAD~1", "HEAD")
-    direct = subprocess.run(
-        ["git", "patch-id", "--stable"], input=diff, capture_output=True, text=True,
-        check=True, env=gitrun._environment(None)).stdout.strip().split(" ")[0]
-    calls = _spy_environment(monkeypatch)
+    direct = patch_id_of(diff.encode("utf-8", "surrogateescape"))
+    made = []
+    real_run = subprocess.run
+
+    def spy_run(*args, **kwargs):
+        made.append(kwargs.get("env"))
+        return real_run(*args, **kwargs)
+
+    monkeypatch.setattr(subprocess, "run", spy_run)
     from vsdd.delivery.pr import subprocess_patch_id
 
     assert subprocess_patch_id(diff) == direct
-    assert calls == [None], calls
+    assert made == []
 
 
 def test_prune_worktrees_takes_the_runners_environment(monkeypatch, tmp_path):
@@ -1231,16 +1240,17 @@ def test_the_head_refusal_lets_a_head_of_the_branch_through_under_a_callers_shal
 # -- drops against every git child outside the runner that the round guards
 
 
-#: The fourteen names the runner drops, typed here on purpose: this list is
+#: The fifteen names the runner drops, typed here on purpose: this list is
 #: the tests' own pin of the one home. A name taken out of the home's tuples
 #: turns the differentials below red; a round that gives the home a name
-#: adds it here.
+#: adds it here (co-final-product-369-C2-7 added GIT_DIFF_OPTS: old, the
+#: fourteen without it; new, the fifteen with it beside GIT_EXTERNAL_DIFF).
 _DROPPED_FOURTEEN = (
     "GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_OBJECT_DIRECTORY",
     "GIT_ALTERNATE_OBJECT_DIRECTORIES", "GIT_COMMON_DIR", "GIT_NAMESPACE",
     "GIT_REPLACE_REF_BASE", "GIT_GRAFT_FILE", "GIT_SHALLOW_FILE",
     "GIT_CONFIG_COUNT", "GIT_CONFIG_PARAMETERS", "GIT_EXTERNAL_DIFF",
-    "GIT_CEILING_DIRECTORIES",
+    "GIT_DIFF_OPTS", "GIT_CEILING_DIRECTORIES",
 )
 _DROPPED_PAIR = ("GIT_CONFIG_KEY_0", "GIT_CONFIG_VALUE_0")
 
@@ -1333,9 +1343,7 @@ def test_no_dropped_name_reaches_a_git_child_of_a_raw_reader(
     proj, _first, _alternate = _world(tmp_path)
     tip = _git(proj, "rev-parse", "HEAD")
     diff = gitrun.git(proj, "diff", "HEAD~1", "HEAD")
-    patch_id = subprocess.run(
-        ["git", "patch-id", "--stable"], input=diff, capture_output=True, text=True,
-        check=True, env=gitrun._environment(None)).stdout.strip().split(" ")[0]
+    patch_id = patch_id_of(diff.encode("utf-8", "surrogateescape"))
     _git(proj, "remote", "add", "origin", str(tmp_path / "origin.git"))
     stale = tmp_path / "wt-stale"
     _git(proj, "worktree", "add", "-q", "-b", "wtb", str(stale))
@@ -1351,7 +1359,12 @@ def test_no_dropped_name_reaches_a_git_child_of_a_raw_reader(
         answered = calls[reader]()
     except Exception as exc:  # noqa: BLE001 - judged below by what its child was handed
         answered = exc
-    assert spy.envs, "the reader started no git child"
+    # the id's home starts no child of its own under the product's hash
+    # (co-final-product-369-C1-1), so the landed guard is wrong for that one
+    # reader alone and it is exempt by name; every other reader shows the
+    # spy one git child or answers not at all (co-final-product-369-C2-2,
+    # ruling (T4): the landed line stands again word for word)
+    assert spy.envs or reader == "pr-patch-id", "the reader started no git child"
     for argv, env in spy.envs:
         assert env is not None, f"no environment handed to a git child: {argv}"
         reached = sorted(name for name in markers if name in env)

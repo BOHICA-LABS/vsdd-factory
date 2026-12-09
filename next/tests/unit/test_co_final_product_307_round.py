@@ -60,7 +60,7 @@ from vsdd.gates.diffpatch import (
     write_patch,
 )
 from vsdd.state import gitrun
-from vsdd.state.gate_evidence import patch_id
+from vsdd.state.gate_evidence import _PATCH_ID_TEXT_ARGV, patch_id, patch_id_of
 from vsdd.state.handcommits import _write_patch
 
 STORY = "S-9.01"
@@ -398,23 +398,31 @@ def test_a_world_without_an_attribute_moves_not_a_byte(tmp_path):
 
 def test_the_deliverys_patch_id_pair_words_stand(tmp_path):
     """The pair of patch ids the delivery compares is written by one
-    function on both sides — ``gate_evidence.patch_id``, the plain
-    ``git diff base head | git patch-id --stable``. This round leaves those
-    words standing: the id is the stable id of the plain form even where an
-    attribute speaks, and the patch file's own bytes are no input to it."""
+    function on both sides — ``gate_evidence.patch_id``, the diff read in
+    the fixed words no configuration and no attribute moves (the home's own
+    ``_PATCH_ID_TEXT_ARGV``, read here instead of a copy) and hashed with
+    its whitespace kept by the home's own hash (ORCH-1868;
+    co-final-product-369-C1-1). The words this round leaves standing: the
+    id is not git's ``--stable`` id of the plain form — that id folded away
+    every change of whitespace and every change a view hides — even where
+    an attribute speaks, and the patch file's own bytes are no input to it.
+    (The former assertion, that the id equals the ``--stable`` id of the
+    plain ``git diff`` bytes, is the old rule ORCH-1868 replaces.)"""
     world = tmp_path / "world-id"
     world.mkdir()
     subprocess.run(["git", "init", "-q", "-b", "main", str(world)], check=True)
     base = _seed(world)
     head = _blinded_story(world, commit_attributes=True)
 
-    diff = gitrun.git_bytes(world, "diff", base, head)  # the plain words
-    line = subprocess.run(
-        ["git", "-C", str(world), "patch-id", "--stable"],
-        input=diff, capture_output=True, check=True
-    ).stdout
-    expected = line.decode().strip().split(" ", 1)[0]
+    diff = gitrun.git_bytes(world, *_PATCH_ID_TEXT_ARGV, base, head)
+    expected = patch_id_of(diff)  # the home's own hash of the fixed words
     assert patch_id(world, base, head) == expected
+    plain = gitrun.git_bytes(world, "diff", base, head)  # the plain words
+    # co-final-product-369-C2-4, ruling (T6): the home's own hash of the
+    # plain, view-shaped bytes, not git's 40-hex `patch-id` id — an
+    # inequality against that could not fail under the home's 64-hex answer
+    assert patch_id(world, base, head) != patch_id_of(plain), \
+        "a change the attribute's view hides is not folded into the covered id"
 
 
 def test_hand_commit_patches_show_the_changed_lines(tmp_path):
