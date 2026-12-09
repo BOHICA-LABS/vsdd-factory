@@ -1,0 +1,44 @@
+[
+  {
+    "id": "co-final-product-292-C2-1",
+    "outcome": "fixed",
+    "what_was_done": "The standard-input reading now judges by who parses the text, the ruling (Z1): text the outer shell expands keeps the mark's reading (a substitution that runs a downloader blocks wherever it stands) and gains the text's own pipes; text the reader itself parses — a quoted delimiter's body for a shell reader, a single-quoted here-string, an escaped \\$( — is judged as the base judges the same text as the string of bash -c, by that reading and no judgment of its own (its -c twin, its top-level typing, and a command of the text whose program is a download-running substitution; an assignment's value, a test's operand, an argument and a single-quoted literal pass). The ten ordinary forms of (O1) pass again, each pinned beside its bash -c twin; the here-string's quoting is read from the command's own text (shell._lex's word mark), held in a _HERE_STRINGS table cleared on every way out of check. Break row co-final-product-292-C2-1-reader-text-outer-expands-again turns the ten red.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py (::_stdin_redirect_download, ::_stdin_text_download, ::_reader_text_download, ::_command_word_download, ::_outer_expands, ::_here_string_words, ::check's finally); next/tests/hooks/test_co_final_product_4_bash.py (the ten and their twins); next/tests/hooks/co_final_product_4_bash_breaks.json"
+  },
+  {
+    "id": "co-final-product-292-C1-2",
+    "outcome": "fixed",
+    "what_was_done": "By the ruling (Z1)'s first sentence and its part (b): a shell reader's here-document body is its program whatever the delimiter's quoting — at the feeder (::_stdin_redirect_download), at the compound's and the group's seats (::_group_stdin_download, its docstring corrected) and through cat (::_reader_stdin_download) — judged as bash -c's string is; a quoted body is still data to an interpreter. BLOCKED rows added for { sh; }, ( bash ), if true; then sh; fi and cat <<'EOF' | sh with $(curl …) in the body, and for sh <<< '$(curl …)'; the landed break row co-final-product-292-C1-2-quoting-read-for-a-shell-reader-again re-anchored level (id, why, tests stand) and a new seat-quoting break row added.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py; next/tests/hooks/test_co_final_product_4_bash.py; next/tests/hooks/co_final_product_4_bash_breaks.json"
+  },
+  {
+    "id": "ORCH-1736",
+    "outcome": "fixed",
+    "what_was_done": "By the ruling (Z1)(c): the text's own pipes are read in both kinds of text — curl … | sh as a line of the text a shell reader takes from a here-document or a here-string blocks as it does in bash -c's string, at the feeder, at a seat and through a pass-on reader. The report's seven forms are pinned BLOCKED beside their -c twins' answers, measured on the base first. Break row ORCH-1736-text-pipes-unread (the -c reading's pipe walk dropped) turns them red.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py; next/tests/hooks/test_co_final_product_4_bash.py; next/tests/hooks/co_final_product_4_bash_breaks.json"
+  },
+  {
+    "id": "ORCH-717",
+    "outcome": "fixed",
+    "what_was_done": "By the ruling (Z2): the walk's three places are ratified where they stand and no line of _level_blocks, _walk_pipe_levels or _pipe_level_blocks moved. By (Z3), cured inside the helpers: a quoted body at a seat and through cat, and a here-string through a reader that passes it on (cat, jq, tac; ::_reader_stdin_download reads a here-string now), each by the (Z1) split. Neighbour PASSING rows added (cat <<EOF | sh with echo hi, { sh; } <<< 'echo hi', if true; then sh; fi <<< \"$(cat x.sh)\", { jq .; } <<< \"$(curl -s …)\"), and two forced-True break rows (ORCH-717-reader-judgment-forced-true, ORCH-717-seat-judgment-forced-true) whose mutants turn them. { cat; } <<< \"$(curl …)\" | sh stays passed: its cure needs the group's seat read at a changed line of the walk — the line it would need is the seat's question asked of a member that passes the group's input on; named for the page's Limit.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py; next/tests/hooks/test_co_final_product_4_bash.py; next/tests/hooks/co_final_product_4_bash_breaks.json"
+  },
+  {
+    "id": "co-final-product-292-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "The asked break row exists: co-final-product-292-C1-1-pairing-consumed-away replaced (its id and stance stand) with the consuming pool put back — _held_bodies_start builds no map and _heredoc_body consumes _HELD_PENDING at ask time, the first pending body of the redirect's name else the first — and the four discriminating ordinary forms are pinned PASSING, both callers: python3 tools/report.py <<EOF beside sh <<'EOF' and the node twin; they fail under the row. Helpers' footing said (ruling (Z4)): the tables (and the here-string table) are emptied on every way out of check, a raised error among them (try/finally), and a second call in one process starts empty; a test holds it (::test_the_pairing_dies_with_the_call). Private names of the reader kept, said: shell._cut_heredocs, shell._take_body, shell._lex; public names used: shell.parse, shell.walk, shell.spans.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py (::check's finally); next/tests/hooks/test_co_final_product_4_bash.py; next/tests/hooks/co_final_product_4_bash_breaks.json"
+  },
+  {
+    "id": "co-final-product-292-C2-2",
+    "outcome": "fixed",
+    "what_was_done": "By the ruling (Z5): nothing of ::_glob_target_holds or ::_measure_judged moved; the (B2) rows gained the recursive permission change, the git rm -r and the find's delete by a glob, each pinned beside its plain twin (chmod -R 777 src/*, git rm -r src/*, find src/* -delete, and chmod -R 777 src, git rm -r src, find src -delete), with one break row for each tag's reach in glob_target_delete_breaks.json (the glob judgement answered False for the tag). No line of next/tests/hooks/test_fix_shell_interior_quoting.py moved and its landed pin stands as the label seal holds it; fix_shell_interior_quoting_breaks.json stands as anchored (its row needed no move: no text of it this pass changed).",
+    "where": "next/tests/hooks/test_rules_bash_destructive.py (::test_a_glob_reaches_the_other_recursive_tags); next/tests/hooks/glob_target_delete_breaks.json"
+  },
+  {
+    "id": "ORCH-1700",
+    "outcome": "fixed",
+    "what_was_done": "By the ruling (Z6), one clause: in ::_find_blocks and the find limb of ::_second_form the word behind -exec, -execdir and -ok is read as a remover where it is rm, unlink or shred — one word of each reading, no other line of the file. RED FIRST through the real hook: find .factory/holdout -exec unlink {} \\;, -execdir, -ok and -exec shred -u answer the rm twin's tag for the six callers of the finding's measure (main, implementer, adversary, devops, other, test-writer at the project's root), pinned in ::test_a_state_file_dies_behind_find_exec, with one break row (ORCH-1700-find-exec-removers-unread) in rules_bash_breaks.json — its tests are rows of the rule's table judged by tests/hooks/test_rules_bash_destructive.py, said here as the notes ask. The second file the ledger's entry names, hooks/writes.py, is not on the unit's lines: no line of it moves, and that half stays open under the same number.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py (::_find_blocks, ::_second_form); next/tests/hooks/test_rules_bash_destructive.py; next/tests/hooks/rules_bash_breaks.json"
+  }
+]

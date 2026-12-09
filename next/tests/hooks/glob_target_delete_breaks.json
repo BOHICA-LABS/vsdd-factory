@@ -1,0 +1,42 @@
+[
+ {
+  "id": "glob-target-judgment-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py",
+  "old": "                if not _glob_target_holds(full, target):\n                    continue",
+  "new": "                continue",
+  "tests": [
+   "tests/hooks/test_rules_bash_destructive.py::test_a_glob_target_is_judged_by_the_glob"
+  ],
+  "why": "the glob judgment is dropped, so a target that holds a glob character is matched by its realpath alone: no listed entry ever answers, and rm -rf src/* passes where src holds a source file, against the page's line 59 (the finding fix-shell-interior-quoting-r3-C1-1)"
+ },
+ {
+  "id": "co-final-product-292-C2-2-glob-reach-recursive_permission_change",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py",
+  "old": "                if not _glob_target_holds(full, target):\n                    continue",
+  "new": "                if not (code != \"recursive_permission_change\"\n                        and _glob_target_holds(full, target)):\n                    continue",
+  "tests": [
+   "tests/hooks/test_rules_bash_destructive.py::test_a_glob_reaches_the_other_recursive_tags"
+  ],
+  "why": "the glob judgment answers nothing for recursive_permission_change, so a recursive recursive_permission_change by a glob that reaches a source file passes where its plain twin is refused; the tag answers as its plain twin does on the base (the finding co-final-product-292-C2-2, the ruling (B2) as built)"
+ },
+ {
+  "id": "co-final-product-292-C2-2-glob-reach-git_rm_protected",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py",
+  "old": "                if not _glob_target_holds(full, target):\n                    continue",
+  "new": "                if not (code != \"git_rm_protected\"\n                        and _glob_target_holds(full, target)):\n                    continue",
+  "tests": [
+   "tests/hooks/test_rules_bash_destructive.py::test_a_glob_reaches_the_other_recursive_tags"
+  ],
+  "why": "the glob judgment answers nothing for git_rm_protected, so a recursive git_rm_protected by a glob that reaches a source file passes where its plain twin is refused; the tag answers as its plain twin does on the base (the finding co-final-product-292-C2-2, the ruling (B2) as built)"
+ },
+ {
+  "id": "co-final-product-292-C2-2-glob-reach-find_delete_protected",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py",
+  "old": "                if not _glob_target_holds(full, target):\n                    continue",
+  "new": "                if not (code != \"find_delete_protected\"\n                        and _glob_target_holds(full, target)):\n                    continue",
+  "tests": [
+   "tests/hooks/test_rules_bash_destructive.py::test_a_glob_reaches_the_other_recursive_tags"
+  ],
+  "why": "the glob judgment answers nothing for find_delete_protected, so a recursive find_delete_protected by a glob that reaches a source file passes where its plain twin is refused; the tag answers as its plain twin does on the base (the finding co-final-product-292-C2-2, the ruling (B2) as built)"
+ }
+]

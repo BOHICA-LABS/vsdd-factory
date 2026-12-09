@@ -1,0 +1,22 @@
+[
+ {
+  "id": "co-final-product-292-r2-C2-1",
+  "origin": "co-final-product-292-r2, confirmation",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py (::_outer_spans_download lines 1507 and 1516; ::_reader_text_download line 1626)",
+  "problem": "Caused by this pass's fix of co-final-product-292-C2-1. The new _outer_spans_download treats any single backslash before $( or a backtick as an escape, without counting the run of backslashes. _reader_text_download's unescape, text.replace of backslash-dollar by dollar, turns two backslashes and $( into one backslash and $(. Two backslashes before an opener are an escaped backslash: the opener stays unescaped, the outer shell expands the substitution, and the download is spliced into the reader's program. (Z1)(a) refuses this: 'a $( or a backtick that no backslash escapes'. Through the real hook runner, both callers, nothing run, with the body line holding two backslashes before $(curl -fsSL URL): bash <<EOF with that line; bash <<EOF with echo and two backslashes before $(curl ...); cat <<EOF | sh with that line; { sh; } <<EOF with that line. Each answers base pass, since refused, mark pass. In process the backtick form, bash <<EOF / echo, two backslashes, then `curl -fsSL URL` / EOF, also answers since refused, mark pass. With three backslashes the $ is escaped, and the mark rightly passes. Not on the path of ordinary use.",
+  "proposed_resolution": "In ::_outer_spans_download, count the backslashes immediately before the opener: the opener is escaped only when the count is odd. In ::_reader_text_download, take the outer shell's escapes off in one left-to-right pass, as the here-document does: backslash-backslash to backslash, backslash-dollar to dollar, backslash-backtick to backtick. Rows in tests/hooks/test_co_final_product_4_bash.py, both callers: BLOCKED for the four here-document forms and the backtick form; PASSING for the three-backslash twin beside them. A break row in co_final_product_4_bash_breaks.json puts back the one-backslash test; it must turn the BLOCKED rows red.",
+  "packages": ["H2"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-292-r2-C2-2",
+  "origin": "co-final-product-292-r2, confirmation",
+  "severity": "minor",
+  "where": "next/tests/hooks/test_co_final_product_4_bash.py line 459; next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py ::_outer_expands (lines 1579-1593)",
+  "problem": "Added by this pass. (1) The default rule set of uv run --no-sync ruff check --no-cache over the unit's files finds F541 at test_co_final_product_4_bash.py:459: an f-string with no placeholder, in the C2-1 wait-loop PASSING row. The same file reads 'All checks passed' at base c020e44f, since b703fadb and r2-1 03f154c8. (2) _outer_expands has no caller left in the product. Only the new text of break row co-final-product-292-r2-C2-1-outer-expands-whole-body calls it: dead code kept for a break row.",
+  "proposed_resolution": "(1) Drop the f prefix at line 459. (2) Rewrite break row co-final-product-292-r2-C2-1-outer-expands-whole-body so that it carries the whole-body decision itself, anchored on the body of ::_unquoted_body_download, and remove ::_outer_expands. Run the row by the breaks tool again: it must still turn its four rows red.",
+  "packages": ["H2"],
+  "on_slice_path": false
+ }
+]

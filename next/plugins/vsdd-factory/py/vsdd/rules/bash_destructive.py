@@ -134,6 +134,14 @@ _SHELL_FEEDERS = shell.HEREDOC_SHELL_READERS | _INTERPRETERS \
 
 _DOWNLOADERS = frozenset({"curl", "wget", "fetch"})
 
+#: The programs that read a here-document body as commands whatever the
+#: opener quoted — the shell readers and the shell builtins that take a
+#: script from the standard input (the finding co-final-product-292-C1-2).
+#: An interpreter with a quoted here-document holds data: no expansion runs
+#: on its body.
+_SHELL_PROGRAM_READERS = shell.HEREDOC_SHELL_READERS | frozenset({"source",
+                                                                  "."})
+
 _REDIRECT_CLOBBERS = frozenset({">", ">|", "&>"})
 
 #: The ``rm`` operand spellings of the catastrophic forms (step 1).
@@ -166,21 +174,28 @@ def check(ctx, cfg):
     command = ctx.command
     if command is None:
         return None
-    environment_git = _environment_sets_git_dir(command)
-    verdicts: list[Block] = []
-    seen = set()
-    for segment in shell.walk(command.segments):
-        for verdict in _segment(ctx, cfg, segment, environment_git):
+    _held_bodies_start(command)
+    try:
+        environment_git = _environment_sets_git_dir(command)
+        verdicts: list[Block] = []
+        seen = set()
+        for segment in shell.walk(command.segments):
+            for verdict in _segment(ctx, cfg, segment, environment_git):
+                key = (verdict.code, verdict.reason)
+                if key in seen:
+                    continue
+                seen.add(key)
+                verdicts.append(verdict)
+        for verdict in _pipe_blocks(command):
             key = (verdict.code, verdict.reason)
-            if key in seen:
-                continue
-            seen.add(key)
-            verdicts.append(verdict)
-    for verdict in _pipe_blocks(command):
-        key = (verdict.code, verdict.reason)
-        if key not in seen:
-            seen.add(key)
-            verdicts.append(verdict)
+            if key not in seen:
+                seen.add(key)
+                verdicts.append(verdict)
+    finally:
+        # no state outlives the call, a raised error among them (the ruling
+        # (Z4) of the pass co-final-product-292-r2): the tables die with
+        # :func:`check` whatever way it goes out
+        _held_bodies_end()
     return verdicts or None
 
 
@@ -756,6 +771,13 @@ def _level_blocks(segments, found, incoming=False,
             judged = None
             if program in _DOWNLOADERS:
                 carry = True
+            elif _reader_stdin_download(program, segment):
+                # a reader that is no shell feeder — a cat — passes an
+                # unquoted here-document of its own through, its
+                # substitution's own output the stage after it reads (the
+                # ruling (B1) of the close-out's round
+                # co-final-product-292)
+                carry = True
             elif carry and _runs_pipe_as_program(program, segment):
                 found.append(_block("rce_pipe_to_shell", _RCE_BLOCK_TEXT))
                 carry = False
@@ -835,12 +857,26 @@ def _level_blocks(segments, found, incoming=False,
                 # end carry — this call's own answer — is what the stage
                 # after its closer reads (the finding
                 # co-final-product-4-C2-1)
+                # the compound's own standard-input redirect — the closer
+                # its members end at — is the download a member runs (the
+                # ruling (B1) of the close-out's round
+                # co-final-product-292): the download stands before the
+                # head, so every run inside it is seeded from it, however
+                # the stage joins the level
+                held_incoming = None
+                if _group_stdin_download(segments, after) \
+                        and _group_runs_pipe(members, duplicated):
+                    held_incoming = incoming
+                    incoming = True
+                    carry = True
                 carry = _level_blocks(
                     members, found,
                     incoming=carry
                     if kept or (index > 0 and segment.joiner == "|")
                     else incoming,
                     inherited=duplicated, head=True)
+                if held_incoming is not None:
+                    incoming = held_incoming
                 previous_reader = False
                 index = after
                 continue
@@ -890,6 +926,14 @@ def _level_blocks(segments, found, incoming=False,
                         _level_blocks(deeper.segments, found, incoming=True,
                                       inherited=duplicated)
             else:
+                # the group's own standard-input redirect — the closing `}`,
+                # the subshell's carrier — is the download a member runs
+                # (the ruling (B1) of the close-out's round
+                # co-final-product-292): the runs whose first member reads
+                # the group's standard input are seeded from it
+                if _group_stdin_download(segments, after) \
+                        and _group_runs_pipe(members, duplicated):
+                    carry = True
                 carry = _level_blocks(members, found, incoming=carry,
                                       inherited=duplicated)
             last_group = members
@@ -1289,7 +1333,13 @@ def _inner_downloads(segment) -> bool:
 
 def _substitution_download(segment) -> bool:
     """Whether a word of the segment runs a downloader inside a process
-    substitution — ``bash <(curl -s x)`` (the finding WR-rules-bash-17)."""
+    substitution — ``bash <(curl -s x)`` (the finding WR-rules-bash-17) —
+    or the segment's own standard input is a here-string, or a
+    here-document with an unquoted delimiter, whose text holds a command
+    substitution that runs a downloader (the finding ORCH-717, the ruling
+    (B1) of the close-out's round co-final-product-292): the shell feeder
+    runs what its standard input brings, as ``bash -c "$(curl …)"`` runs
+    the substitution."""
     for word in segment.args:
         at = word.find("<(")
         while at != -1:
@@ -1298,7 +1348,530 @@ def _substitution_download(segment) -> bool:
             if os.path.basename(head) in _DOWNLOADERS:
                 return True
             at = word.find("<(", at + 2)
+    return _stdin_here_download(segment)
+
+
+#: The here-document bodies of the command this rule is judging, paired the
+#: way the parse itself pairs them: one body per ``<<``/``<<-`` redirect of
+#: every segment the command's walk holds, keyed ``(id(segment), the
+#: redirect's place among the segment's redirects)``, each ``(body,
+#: quoted)``. The parse drops the delimiter's quoting — a shell reader's
+#: body is parsed as the segment's interior whatever the opener quoted —
+#: so the quotedness is read here, once a call of :func:`check`, from the
+#: command's own text (the finding ORCH-717; the pairing the finding
+#: co-final-product-292-C1-1 ordered).
+_HELD_BODIES: dict[tuple[int, int], tuple[str, bool]] = {}
+
+#: The bodies the pairing has not dealt out yet, in the command's own
+#: order — the pool :func:`shell._take_body` deals from.
+_HELD_PENDING: list[tuple[str, str, bool]] = []
+
+#: Whether the outer shell expands a substitution in each here-string's
+#: word, keyed like :data:`_HELD_BODIES`: the word's own mark in the lexing
+#: of the command's own text (``shell._lex``), read once a call of
+#: :func:`check` (the ruling (Z1) of the pass co-final-product-292-r2: a
+#: here-string's target reaches the rule with its quotes taken off, so the
+#: quoting is read from the command's own text, as the here-document's
+#: delimiter's is).
+_HERE_STRINGS: dict[tuple[int, int], bool] = {}
+
+
+def _held_bodies_start(command) -> None:
+    """Pair the command's here-document bodies once for this call of
+    :func:`check`, as the parse pairs them: the segments are walked in the
+    order the command holds them, whatever their program, and every
+    ``<<``/``<<-`` redirect of every segment takes the body shell.py's own
+    consumption takes — the first pending body of the delimiter's name,
+    else the first at all (:func:`shell._take_body`). :func:`_heredoc_body`
+    then only looks the pairing up, so a reader the walk meets late cannot
+    steal an earlier opener's body and no body outlives the command.
+
+    A here-string's quoting is paired the same way, from the text the
+    parser itself reads — the command's text with the here-document bodies
+    cut out (:func:`shell._cut_heredocs`): the bodies are data whose words
+    the raw text lexed too, an apostrophe in a body swallowed every later
+    ``<<<``, and the walk's own here-strings went astray by them (the
+    finding co-final-product-292-r2-C1-1). The word a here-string pairs
+    with is read by its own typed text, which the reader's lexing keeps
+    and the parse's target repeats — an interior the lexing hid in a
+    substitution's word reads as the outer shell's, its output spliced
+    into the program.
+
+    The pairing over, the walk decides :data:`_PIPES_RUNNABLE` — once a
+    call, the table dying with it (:func:`_walk_runs_pipes`, the finding
+    ORCH-1936)."""
+    global _PIPES_RUNNABLE
+    _HELD_BODIES.clear()
+    _HELD_PENDING.clear()
+    _HERE_STRINGS.clear()
+    text = command.text or ""
+    if "<<" in text:
+        cut, pending = shell._cut_heredocs(text)
+        _HELD_PENDING.extend(pending)
+        here_strings = _here_string_words(cut)
+        for segment in shell.walk(command.segments):
+            for position, redirect in enumerate(segment.redirects):
+                if redirect.op in ("<<", "<<-"):
+                    _name, body, quoted = shell._take_body(_HELD_PENDING,
+                                                           redirect.target)
+                    _HELD_BODIES[(id(segment), position)] = body, quoted
+                elif redirect.op == "<<<":
+                    _HERE_STRINGS[(id(segment), position)] = (
+                        _take_here_string_mark(here_strings,
+                                               redirect.target))
+    _PIPES_RUNNABLE = _walk_runs_pipes(command)
+
+
+def _held_bodies_end() -> None:
+    """The command's bodies die with the command: :func:`check` calls this
+    at its end, so a reading made without it — :func:`_level_blocks` called
+    by another test or rule — holds no previous command's bodies."""
+    global _PIPES_RUNNABLE
+    _HELD_BODIES.clear()
+    _HELD_PENDING.clear()
+    _HERE_STRINGS.clear()
+    _PIPES_RUNNABLE = True
+
+
+#: Whether any segment of the command's walk can run a pipe as a program —
+#: the table of the pass co-final-product-292-r3 (the finding ORCH-1936),
+#: decided once a call in :func:`_held_bodies_start` by
+#: :func:`_walk_runs_pipes` and dying with the call: when no stage of the
+#: command takes what a pipe brings it as a program, a reader that is no
+#: shell feeder and no downloader passes its here-document or here-string
+#: on to nobody, and no reading of the body can move an answer of the
+#: clause. The resting value is True, so a walk made without
+#: :func:`check` — and a command the pairing has not seen — reads as it
+#: did.
+_PIPES_RUNNABLE = True
+
+#: The programs whose stage takes what a pipe brings it as a program,
+#: beside :data:`_SHELL_FEEDERS`: ``eval``'s own words are the command
+#: string the shell evaluates at that stage (the findings
+#: co-final-product-4-C1-3 and co-final-product-4-C2-2), and ``xargs``
+#: builds its command line of what the pipe brings — the reader's own two
+#: opaque programs. A wrapper needs no row of its own: the parse reads the
+#: wrapped program as the stage's program, and one whose options it could
+#: not take stands opaque, caught by the walk's unread-opaque clause.
+_PIPE_RUNNER_PROGRAMS = frozenset({"eval", "xargs"})
+
+
+def _walk_runs_pipes(command) -> bool:
+    """Whether any segment of the command's walk can run a pipe as a
+    program (the finding ORCH-1936): a stage whose program is a shell, an
+    interpreter or a script-taking builtin (:data:`_SHELL_FEEDERS`), or
+    eval or xargs (:data:`_PIPE_RUNNER_PROGRAMS`); a group's members are
+    the walk's own in their turn. A segment the walk cannot read — opaque,
+    no inner of its own, its opacity more than a here-document a
+    non-shell reader holds as data (:func:`shell.data_heredoc_only`) —
+    counts as a runner, and so does a substitution of an unquoted body,
+    whose text one more level reads later: an unquoted body that holds
+    one answers True. Answering False, the reader clause
+    (:func:`_reader_stdin_download`) is spared every reading of a body:
+    the carry it would set could reach no stage that runs it."""
+    for segment in shell.walk(command.segments):
+        program = os.path.basename(segment.program) \
+            if segment.program else ""
+        if program and (program in _SHELL_FEEDERS
+                        or program in _PIPE_RUNNER_PROGRAMS):
+            return True
+        if segment.opaque and segment.inner is None \
+                and not shell.data_heredoc_only(segment):
+            return True
+        for position, redirect in enumerate(segment.redirects):
+            if redirect.op in ("<<", "<<-"):
+                body, quoted = _heredoc_body(segment, position)
+                if not quoted and ("$" in body or "`" in body):
+                    return True
     return False
+
+
+def _heredoc_body(segment, position) -> tuple[str, bool]:
+    """The body of the here-document the segment's redirect at ``position``
+    opens, as ``(body, quoted)``: the body the pairing
+    (:func:`_held_bodies_start`) gave that redirect. A redirect the pairing
+    does not hold — a walk that runs without :func:`check` — reads as no
+    body."""
+    return _HELD_BODIES.get((id(segment), position), ("", True))
+
+
+def _stdin_here_download(segment) -> bool:
+    """Whether the segment's own standard input is a here-string, or a
+    here-document whose text holds a command substitution that runs a
+    downloader: the substitution's own level ends with the download in
+    play, the judgment :func:`_inner_downloads` makes of a process
+    substitution's interior. The feeder must run its standard input as
+    commands (:func:`_runs_pipe_as_program`): an interpreter with a program
+    of its own (``python3 -c …``) takes the here-string as data and passes.
+    The delimiter's quoting is read for an interpreter alone (the finding
+    co-final-product-292-C1-2): a shell reader runs its here-document body
+    as its program, quoted or not, while a quoted body is data to an
+    interpreter. Nothing here runs a command: the hook runner judges the
+    words."""
+    program = os.path.basename(segment.program or "")
+    if program not in _SHELL_FEEDERS:
+        return False
+    if not _runs_pipe_as_program(program, segment):
+        return False
+    for position, redirect in enumerate(segment.redirects):
+        if _stdin_redirect_download(program, segment, position, redirect):
+            return True
+    return False
+
+
+def _stdin_redirect_download(program, segment, position, redirect) -> bool:
+    """Whether the one standard-input redirect brings a download the
+    ``program`` runs, by the ruling (Z1) of the pass
+    co-final-product-292-r2, by who parses the text: text the outer shell
+    expands — an unquoted here-document's body, a here-string's word a
+    substitution is expanded in — keeps the reading it had (a substitution
+    that runs a downloader blocks wherever it stands: its output is spliced
+    into the program); text the reader itself parses — a quoted delimiter's
+    body for a shell reader, a single-quoted here-string, an escaped
+    ``\\$( `` — is judged as the base judges the same text as the string of
+    ``bash -c``, by that reading and no judgment of its own (the findings
+    co-final-product-292-C2-1 and co-final-product-292-C1-2). A quoted body
+    is still data to an interpreter."""
+    shell_reader = program in _SHELL_PROGRAM_READERS
+    if redirect.op == "<<<":
+        if not shell_reader:
+            return _spans_download(redirect.target, segment.where)
+        return _stdin_text_download(
+            redirect.target, segment.where,
+            _HERE_STRINGS.get((id(segment), position), True))
+    if redirect.op not in ("<<", "<<-"):
+        return False
+    body, quoted = _heredoc_body(segment, position)
+    if quoted:
+        if not shell_reader:
+            return False  # a quoted body is data to an interpreter
+        return _reader_text_download(body, segment.where)
+    if not shell_reader:
+        return _spans_download(body, segment.where)
+    return _unquoted_body_download(body, segment.where)
+
+
+#: The marks a reading of the clause can turn on: a substitution or a
+#: parameter expansion (``$``, and the backtick beside it), a pipe, a
+#: redirect or a process substitution (`<`, `>`), and the separators that
+#: tie two commands of one line together (`;`, `&`). A text holding none
+#: of them is words and newlines and no more — no substitution for a
+#: command word to run, no pipe to split, no redirect, no stage tied to a
+#: stage — so every reading the clause makes of a text that holds none of
+#: them and names no downloader word as the parse spells it
+#: (:data:`_RUNNABLE_WORDS`, the finding co-final-product-292-r3-C1-1)
+#: answers False itself, however the newlines sequence and compound its
+#: words, and the parse is spared (the finding ORCH-1936, the ruling (U2)
+#: of the pass co-final-product-292-r3: a body that feeds no shell reader
+#: and no pass-on reader is read no further than the base read it, and no
+#: reading of a text is made again where one answers). Enlarging the set
+#: sends a text to the full reading; it moves no answer.
+_RUNNABLE_MARKS = "$`|<>;&"
+
+#: The downloader words as the parse spells them: a text that names one
+#: runs it, as the full reading answers (``curl -s URL | jq .`` for the
+#: pipe, a ``curl`` stage alone for the carry at its level's end), so a
+#: body that names one never takes the no-marks early answer. The parse
+#: takes the quotes and the escape off a word before it reads it —
+#: ``c'u'rl``, ``"cu"rl``, ``cu''rl``, ``c\\url`` are ``curl`` to it — so
+#: the words are looked for in the text with the quotes and the escape
+#: taken off, not in the text as typed (the finding
+#: co-final-product-292-r3-C1-1).
+_RUNNABLE_WORDS = ("curl", "wget", "fetch")
+
+#: The characters the parse takes off a word before it reads it: the two
+#: quotes and the escape, and the escape-with-newline pair a line
+#: continuation spells. Taken off before the words of
+#: :data:`_RUNNABLE_WORDS` are looked for.
+_UNQUOTE_TABLE = str.maketrans("", "", "'\"\\")
+
+
+def _runs_nothing(text: str) -> bool:
+    """Whether the text holds no mark a download judgment can turn on —
+    no substitution, no pipe, no redirect, no separator — and names no
+    downloader word as the parse spells the text: first every
+    backslash-newline pair dropped, then every ``'``, ``"`` and ``\\``
+    character, so ``c'u'rl``, ``"cu"rl``, ``cu''rl``, ``c\\url`` and
+    ``cu\\<newline>rl`` all read as curl. By linear scans; the answer the
+    full reading would give, the words' spelling aside."""
+    if any(mark in text for mark in _RUNNABLE_MARKS):
+        return False
+    flat = text.replace("\\\n", "").translate(_UNQUOTE_TABLE)
+    return not any(word in flat for word in _RUNNABLE_WORDS)
+
+
+def _outer_spans_download(text: str, where: str) -> bool:
+    """Whether a substitution the OUTER shell expands — a ``$(`` or a
+    backtick no backslash escapes — leaves the download standing at its own
+    level's end. An escaped ``\\$(`` is text the reader itself parses and
+    no span of the outer shell's (the ruling (Z1) of the pass
+    co-final-product-292-r2; the finding co-final-product-292-C2-1, whose
+    mixed body this span-by-span reading judges). The scan mirrors
+    :func:`shell.spans`, the bodies cut out first, over the openers that
+    stand unescaped. A text with no ``$`` and no backtick holds no span —
+    the answer is no, and the scan is spared (the finding ORCH-1936)."""
+    if "$" not in text and "`" not in text:
+        return False
+    cleaned, _bodies = shell._cut_heredocs(text)
+    index = 0
+    size = len(cleaned)
+    while index < size:
+        if cleaned.startswith("$(", index):
+            escaped = index > 0 and cleaned[index - 1] == "\\"
+            end = shell._span_substitution(cleaned, index)
+            if not escaped and end > index + 2 \
+                    and _text_runs_download(cleaned[index + 2: end - 1],
+                                            where):
+                return True
+            index = end
+            continue
+        if cleaned[index] == "`":
+            escaped = index > 0 and cleaned[index - 1] == "\\"
+            close = cleaned.find("`", index + 1)
+            if close < 0:
+                if not escaped and _text_runs_download(cleaned[index + 1:],
+                                                       where):
+                    return True
+                break
+            if not escaped and close > index + 1 \
+                    and _text_runs_download(cleaned[index + 1: close], where):
+                return True
+            index = close + 1
+            continue
+        index += 1
+    return False
+
+
+def _unquoted_body_download(body: str, where: str) -> bool:
+    """The one reading of an unquoted body a shell reader takes on its
+    standard input, judged span by span: the spans the outer shell expands
+    keep the reading they had, and the text the reader itself parses — the
+    body with the outer shell's escapes taken off — is judged as ``bash
+    -c``'s string is. An unquoted body may hold both kinds at once (the
+    finding co-final-product-292-C2-1: a benign ``$(date)`` beside an
+    escaped ``\\$(curl …)``), so no whole-body decision stands."""
+    return _outer_spans_download(body, where) \
+        or _reader_text_download(body, where)
+
+
+def _take_here_string_mark(here_strings: list[tuple[bool, str]],
+                           target: str) -> bool:
+    """The mark of the here-string word typed as ``target``: the first
+    unconsumed word the reader lexed, whose text is the target — the parse
+    keeps both as typed, quotes off. A here-string the walk holds that the
+    lexing hid — a substitution's interior is one word of its own — reads
+    as the outer shell's, its output spliced into the program (the ruling
+    (Z1)(a) of the pass co-final-product-292-r2)."""
+    for at, (mark, word) in enumerate(here_strings):
+        if word == target:
+            return here_strings.pop(at)[0]
+    return True
+
+
+def _here_string_words(text) -> list[tuple[bool, str]]:
+    """Whether the outer shell expands a substitution in each here-string
+    word of the command's body-free text, with the word as typed: the word
+    after every ``<<<`` the lexer reads, with its own mark (`shell._lex`,
+    the reading the base's :func:`_text_feeds` already calls — a private
+    name of the reader this rule keeps). A word marked ``subst`` holds a
+    substitution the outer shell expands; a single-quoted word, and a word
+    whose ``\\$( `` a backslash saves, hold text the reader parses."""
+    found: list[tuple[bool, str]] = []
+    pending = False
+    for kind, value in shell._lex(text):
+        if kind == "op":
+            pending = value == "<<<"
+            continue
+        if pending:
+            found.append((bool(getattr(value, "subst", False)),
+                          getattr(value, "text", "")))
+            pending = False
+    return found
+
+
+def _outer_expands(text) -> bool:
+    """Whether the text holds a substitution the outer shell expands: a
+    ``$(`` or a backtick no backslash escapes — an escaped ``\\$( `` is
+    text the reader itself parses (the ruling (Z1)(b))."""
+    index = text.find("$(")
+    while index != -1:
+        if index == 0 or text[index - 1] != "\\":
+            return True
+        index = text.find("$(", index + 1)
+    backtick = text.find("`")
+    while backtick != -1:
+        if backtick == 0 or text[backtick - 1] != "\\":
+            return True
+        backtick = text.find("`", backtick + 1)
+    return False
+
+
+def _stdin_text_download(text, where, expanded) -> bool:
+    """The one reading of a text a shell reader takes on its standard
+    input (the ruling (Z1) of the pass co-final-product-292-r2). Text the
+    outer shell expands holds the download standing wherever a substitution
+    runs one — its output is spliced into the program — and the text's own
+    pipes are its reader's: ``curl … | sh`` as a line of it blocks as it
+    does in ``bash -c``'s string (the finding ORCH-1736). Text the reader
+    itself parses is judged as ``bash -c``'s string is
+    (:func:`_reader_text_download`). A text with no mark of
+    :data:`_RUNNABLE_MARKS` and no downloader word answers False by linear
+    scans, both branches alike (the finding ORCH-1936)."""
+    if _runs_nothing(text):
+        return False
+    if not expanded:
+        return _reader_text_download(text, where)
+    return _spans_download(text, where) or _string_feeds(text)
+
+
+def _reader_text_download(text, where) -> bool:
+    """The text a shell reader parses itself, judged as the base judges the
+    same text as the string of ``bash -c '…'``, by that reading and no
+    judgment of its own (the ruling (Z1)(b) of the pass
+    co-final-product-292-r2): refused where the ``-c`` string is refused on
+    the base, where the same text typed at the top level is refused on the
+    base (``eval "$(curl …)"`` is; its ``-c`` twin passes), and where a
+    command of the text, as the reader's own parse gives it and not the
+    first alone, has as its program a command substitution that runs a
+    downloader (``set -e`` and then ``$(curl …)`` on a line of its own;
+    ``x=1; $(curl …)``; ``if true; then $(curl …); fi``;
+    ``sudo $(curl …)``). An assignment's value, a test's operand, an
+    argument and a single-quoted literal pass. A text with no mark of
+    :data:`_RUNNABLE_MARKS` and no downloader word
+    (:data:`_RUNNABLE_WORDS`) — as an ordinary message's body reads —
+    answers False by linear scans, the
+    reading every branch of this clause would spare itself
+    (the finding ORCH-1936, the ruling (U2) of the pass
+    co-final-product-292-r3)."""
+    stripped = text.strip()
+    if not stripped:
+        return False
+    if _runs_nothing(stripped):
+        return False
+    unescaped = text.replace("\\$", "$").replace("\\`", "`")
+    if _string_feeds(unescaped):
+        return True
+    if _command_word_download(unescaped):
+        return True
+    command = shell.parse(unescaped, where or "")
+    if not command.segments:
+        return False
+    return bool(_pipe_blocks(command))
+
+
+def _command_word_download(text) -> bool:
+    """A command of the text whose program is a command substitution that
+    runs a downloader — the first command and every other the parse gives.
+    A wrapper's operand is the program it runs already: the parse unwraps
+    ``sudo $(curl …)`` to the substitution itself, so no wrapper table of
+    this rule's own stands here."""
+    command = shell.parse(text, "")
+    for segment in shell.walk(command.segments):
+        if _word_runs_download(segment.program):
+            return True
+    return False
+
+
+def _word_runs_download(word) -> bool:
+    """Whether the word is a ``$(…)`` or backtick span whose own level ends
+    with the download in play."""
+    if not word or not (word.startswith("$(") or word.startswith("`")):
+        return False
+    return _spans_download(word, "")
+
+
+def _spans_download(text: str, where: str) -> bool:
+    """Whether any command substitution a text holds leaves the download
+    standing at its own level's end (:func:`_text_runs_download`)."""
+    return any(_text_runs_download(span, where)
+               for span in shell.spans(text))
+
+
+def _group_stdin_download(segments, after) -> bool:
+    """Whether the group's own standard-input redirect brings a download:
+    the seat the parser parks a group's redirect on — the closing ``}`` a
+    brace group's members stand before, the empty carrier after a subshell,
+    or a compound's own closer — holds a here-string, or a here-document,
+    whose text leaves the download standing (the ruling (B1) of the
+    close-out's round co-final-product-292; the seats the finding
+    widen-rules-bash-r6-C1-1 names). The redirect rides no member — the walk
+    spends it with the group — so the members' run is seeded from the carry
+    this answer sets; a shell reader's body is its program whatever the
+    delimiter's quoting, and the text the reader parses is judged as
+    ``bash -c``'s string is, by who parses it (the ruling (Z1) of the pass
+    co-final-product-292-r2)."""
+    count = len(segments)
+    for seat in (after - 1, after):
+        if seat < 0 or seat >= count:
+            continue
+        segment = segments[seat]
+        if segment.program not in ("", "}"):
+            continue
+        for position, redirect in enumerate(segment.redirects):
+            if redirect.op == "<<<":
+                if _stdin_text_download(
+                        redirect.target, segment.where,
+                        _HERE_STRINGS.get((id(segment), position), True)):
+                    return True
+            elif redirect.op in ("<<", "<<-"):
+                body, quoted = _heredoc_body(segment, position)
+                if quoted:
+                    # the quoted body is the shell member's own program: it
+                    # is judged as `bash -c`'s string is (the ruling (Z1)(b)
+                    # of the pass co-final-product-292-r2)
+                    if _reader_text_download(body, segment.where):
+                        return True
+                elif _unquoted_body_download(body, segment.where):
+                    return True
+    return False
+
+
+def _reader_stdin_download(program, segment) -> bool:
+    """Whether a reader that is no shell feeder and no downloader — a cat,
+    a paste, a ``jq`` — takes a here-document or a here-string of its own
+    that leaves the download standing before the stage after it: the reader
+    passes the text through, as ``cat <(curl …) | sh`` passes the
+    substitution's stream (the ruling (B1) of the close-out's round
+    co-final-product-292; the here-string the ruling (Z3) of the pass
+    co-final-product-292-r2 adds, ``cat <<< … | sh``). Text the outer shell
+    expanded streams its substitution's own output; text the reader passes
+    as it stands, a shell after it parses itself — the pipes and the
+    command words the text holds are judged
+    (:func:`_stdin_text_download`). When no segment of the command's walk
+    can run a pipe as a program (:data:`_PIPES_RUNNABLE`, decided once a
+    call in :func:`_held_bodies_start`), the reader passes the body on to
+    nobody: the answer is False and the body is read no further than the
+    pairing read it (the finding ORCH-1936, the ruling (U2) of the pass
+    co-final-product-292-r3)."""
+    if not _PIPES_RUNNABLE:
+        return False
+    if program in _DOWNLOADERS or program in _SHELL_FEEDERS:
+        return False
+    for position, redirect in enumerate(segment.redirects):
+        if redirect.op == "<<<":
+            if _stdin_text_download(
+                    redirect.target, segment.where,
+                    _HERE_STRINGS.get((id(segment), position), True)):
+                return True
+        elif redirect.op in ("<<", "<<-"):
+            body, quoted = _heredoc_body(segment, position)
+            if quoted:
+                # a quoted body is data the reader passes as it stands: the
+                # shell after it parses it, as `bash -c`'s string is judged
+                if _reader_text_download(body, segment.where):
+                    return True
+            elif _unquoted_body_download(body, segment.where):
+                return True
+    return False
+
+
+def _text_runs_download(text: str, where: str) -> bool:
+    """Whether one substitution's text leaves the download standing at its
+    own level's end, as at ``bash -c``: a stage that runs nothing leaves
+    the walk's carry standing, so ``$(curl …)`` and ``$(curl … | jq .)``
+    hold alike, and ``$(cat f)`` and ``$(date)`` hold nothing."""
+    deeper = shell.parse(text, where or "")
+    return bool(_level_blocks(deeper.segments, []))
 
 
 # --- the state targets (F4) -----------------------------------------------------------
@@ -1455,14 +2028,17 @@ def _touches_no_worktree(rest) -> bool:
 
 def _find_blocks(ctx, seg):
     """A ``find`` with ``-delete``, or ``-exec``/``-execdir``/``-ok`` of
-    ``rm``; its targets are the words before the first option, ``(`` or
-    ``!``, else ``.`` (3.3)."""
+    ``rm``, ``unlink`` or ``shred``; its targets are the words before the
+    first option, ``(`` or ``!``, else ``.`` (3.3; the removers behind
+    ``-exec`` read as ``rm`` does, the ruling (Z6) of the pass
+    co-final-product-292-r2, the finding ORCH-1700)."""
     args = list(seg.args)
     deleting = "-delete" in args
     exec_rm = False
     for index, word in enumerate(args):
         if word in ("-exec", "-execdir", "-ok") and index + 1 < len(args) \
-                and os.path.basename(args[index + 1]) == "rm":
+                and os.path.basename(args[index + 1]) in ("rm", "unlink",
+                                                          "shred"):
             exec_rm = True
     if not deleting and not exec_rm:
         return []
@@ -1841,7 +2417,8 @@ def _second_form(sub):
         exec_rm = any(
             word in ("-exec", "-execdir", "-ok")
             and position + 1 < len(args)
-            and os.path.basename(args[position + 1]) == "rm"
+            and os.path.basename(args[position + 1]) in ("rm", "unlink",
+                                                         "shred")
             for position, word in enumerate(args))
         if deleting or exec_rm:
             targets: list[str] = []
@@ -1961,6 +2538,25 @@ def _literal_directory(target: str) -> str:
     return head or target
 
 
+def _glob_target_holds(full: str, target: str) -> bool:
+    """Whether an entry of the delete's own listing stays for a target that
+    holds a glob character: it lies under the target's literal directory
+    (:func:`_literal_directory`) and the path below that directory matches
+    the rest of the glob, as git's own pathspec reads it, ``*`` crossing
+    ``/`` (the ruling (B2) of the close-out's round co-final-product-292,
+    the finding fix-shell-interior-quoting-r3-C1-1). A plain target holds
+    nothing here: the resolved path decides as it always did."""
+    if not any(character in target for character in _GLOB_CHARACTERS):
+        return False
+    literal = _literal_directory(target)
+    literal_real = os.path.realpath(literal)
+    if not (full == literal_real or full.startswith(literal_real + os.sep)):
+        return False
+    below = os.path.relpath(full, literal_real)
+    rest = target[len(literal):].lstrip(os.sep)
+    return fnmatch(below, rest)
+
+
 def _nested_target_block(seg, code, measured):
     """The nested-repository check on the delete's own targets, one copy for
     both measure paths (the finding fix-shell-interior-quoting-r4-C1-1):
@@ -2010,7 +2606,8 @@ def _measure_judged(ctx, seg, code, measured, pattern, cwd, entries):
         for target, target_real in measured_real:
             if not (resolved == target_real
                     or resolved.startswith(target_real + os.sep)):
-                continue
+                if not _glob_target_holds(full, target):
+                    continue
             if pattern and not _pattern_hits(full, target, pattern):
                 continue
             if classify is not None:

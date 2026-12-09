@@ -1415,7 +1415,7 @@ CURE_CELL_ROWS = [
      {"story": ("pass",), "root": ("pass",), "impl": ("pass",)}),
     ("c-rm-blank-source-glob", '(rm -rf "src/sub dir"/*)',
      {"story": ("refuse", {"tests-first/no_red_evidence"}, False),
-      "root": ("pass",),
+      "root": ("refuse", {"bash-destructive/protected_path_delete"}, False),
       "impl": ("refuse", {"tests-first/no_red_evidence"}, False)}),
     ("c-git-rm-blank-dir", '(git rm -r "build dir")',
      {"story": ("pass",), "root": ("pass",), "impl": ("pass",)}),

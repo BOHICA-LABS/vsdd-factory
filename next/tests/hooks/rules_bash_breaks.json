@@ -339,7 +339,7 @@
  {
   "id": "r5b-optional-program-as-program-long",
   "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py",
-  "old": "            if kind == \"optional-program\":\n                # node's -p and --print: the next word is their program only\n                # when it does not begin with '-'. --eval=X is a program of\n                # its own, and --print=X is print mode whatever X holds —\n                # node ignores the value (the finding widen-rules-bash-r3-C2-6)\n                if eq and name != \"--print\":\n                    return False\n                if index < count and not args[index].startswith(\"-\"):\n                    return False  # its own program: the pipe is data\n                continue  # bare or --print=X: print mode, the pipe may be it",
+  "old": "            if kind == \"optional-program\":\n                # node's -p and --print: the next word is their program only\n                # when it does not begin with '-'. --eval=X is a program of\n                # its own, and --print=X is print mode whatever X holds \u2014\n                # node ignores the value (the finding widen-rules-bash-r3-C2-6)\n                if eq and name != \"--print\":\n                    return False\n                if index < count and not args[index].startswith(\"-\"):\n                    return False  # its own program: the pipe is data\n                continue  # bare or --print=X: print mode, the pipe may be it",
   "new": "            if kind == \"optional-program\":\n                if eq:\n                    return False\n                if index < count:\n                    return False\n                continue",
   "tests": [
    "tests/hooks/test_rules_bash_rows.py::test_row[bash-destructive.toml-r5b-node-print-no-warnings]",
@@ -767,5 +767,25 @@
    "tests/hooks/test_rules_bash_rows.py::test_row[bash-destructive.toml-r7-own-dup-reader-subshell-impl]"
   ],
   "why": "The nested call passes the inherited set instead of the joined one (widen-rules-bash-r7-C2-1 break (b)): the duplication the group's own level carries never reaches the member walk, and the reader's subshell spelling runs the download where the rule blocks."
+ },
+ {
+  "id": "ORCH-1700-find-exec-removers-unread",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py",
+  "old": "        if word in (\"-exec\", \"-execdir\", \"-ok\") and index + 1 < len(args) \\\n                and os.path.basename(args[index + 1]) in (\"rm\", \"unlink\",\n                                                          \"shred\"):",
+  "new": "        if word in (\"-exec\", \"-execdir\", \"-ok\") and index + 1 < len(args) \\\n                and os.path.basename(args[index + 1]) == \"rm\":",
+  "tests": [
+   "tests/hooks/test_rules_bash_destructive.py::test_a_state_file_dies_behind_find_exec"
+  ],
+  "why": "the word behind a find's -exec, -execdir or -ok is read as rm alone: find .factory/holdout -exec unlink {} and its shred twin pass where their rm twin draws the state delete, the finding ORCH-1700 (the ruling (Z6) of the pass co-final-product-292-r2)"
+ },
+ {
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py",
+  "id": "ORCH-1700-second-form-removers-unread",
+  "new": "        exec_rm = any(\n            word in (\"-exec\", \"-execdir\", \"-ok\")\n            and position + 1 < len(args)\n            and os.path.basename(args[position + 1]) == \"rm\"\n            for position, word in enumerate(args))",
+  "old": "        exec_rm = any(\n            word in (\"-exec\", \"-execdir\", \"-ok\")\n            and position + 1 < len(args)\n            and os.path.basename(args[position + 1]) in (\"rm\", \"unlink\",\n                                                         \"shred\")\n            for position, word in enumerate(args))",
+  "tests": [
+   "tests/hooks/test_rules_bash_destructive.py::test_a_second_reading_of_find_exec_answers_its_rm_twin"
+  ],
+  "why": "the second form's find reading reads rm alone: the union's second reading of find \u2026 -exec unlink and -exec shred -u is measured by no pathspec handed to the child and answers unmeasured, where its rm twin answers measured (the finding ORCH-1700, the ruling (Z6) of the pass co-final-product-292-r2)"
  }
 ]

@@ -68,6 +68,142 @@ def test_measure_examples(bash_project):
     assert "protected_path_delete" in err, err
 
 
+def test_a_glob_target_is_judged_by_the_glob(bash_project):
+    """A recursive delete whose target holds a glob character is judged by
+    the glob: an entry of the delete's own listing stays when it lies under
+    the target's literal directory and the rest of the glob matches the path
+    below it, and is then classed as every other entry is (the ruling (B2)
+    of the close-out's round co-final-product-292, the finding
+    fix-shell-interior-quoting-r3-C1-1). Nothing runs and nothing is
+    deleted: the hook runner judges the command's text."""
+    project = _planted(bash_project)
+    root = project["root"]
+    _plant(root, "src", "keeper.py")
+    _plant(root, "build", "o.bin")
+    subprocess.run(["git", "add", "-A"], cwd=str(root), check=True,
+                   capture_output=True)
+    subprocess.run(["git", "commit", "-qm", "a py source and a build file"],
+                   cwd=str(root), check=True, capture_output=True)
+    code, err = _run(root, "rm -rf src/*")
+    assert code == 10, err  # the glob's own listing names a source file
+    assert "protected_path_delete" in err, err
+    assert "src/keeper.py" in err, err  # the block names the file
+    code, err = _run(root, "rm -rf src/*.py")
+    assert code == 10, err  # the rest of the glob matches the file below src
+    assert "protected_path_delete" in err, err
+    assert "src/keeper.py" in err, err
+    code, err = _run(root, "(rm -rf src/*)")
+    assert code == 10, err  # a reading of one delete answers alike
+    assert "protected_path_delete" in err, err
+    code, err = _run(root, "rm -rf build/*")
+    assert code == 0, err  # no source or tests file below the glob
+    assert "protected_path_delete" not in err, err
+
+
+def test_a_glob_reaches_the_other_recursive_tags(bash_project):
+    """The glob's judgement reaches every recursive reading the shared tail
+    weighs (the ruling (B2) as built, the finding co-final-product-292-C2-2):
+    a recursive permission change, a ``git rm -r`` and a ``find``'s delete by
+    a glob that reaches a source file answer as their plain twins do — each
+    refused, each naming its own tag. Nothing runs and nothing is deleted:
+    the hook runner judges the command's text."""
+    project = _planted(bash_project)
+    root = project["root"]
+    _plant(root, "src", "keeper.py")
+    subprocess.run(["git", "add", "-A"], cwd=str(root), check=True,
+                   capture_output=True)
+    subprocess.run(["git", "commit", "-qm", "a py source under src"],
+                   cwd=str(root), check=True, capture_output=True)
+    globbed = (
+        ("chmod -R 777 src/*", "recursive_permission_change"),
+        ("git rm -r src/*", "git_rm_protected"),
+        ("find src/* -delete", "find_delete_protected"),
+    )
+    for command, tag in globbed:
+        code, err = _run(root, command)
+        assert code == 10, err  # the glob reaches the source file
+        assert "bash-destructive/%s" % tag in err, err
+    plain = (
+        ("chmod -R 777 src", "recursive_permission_change"),
+        ("git rm -r src", "git_rm_protected"),
+        ("find src -delete", "find_delete_protected"),
+    )
+    for command, tag in plain:
+        code, err = _run(root, command)
+        assert code == 10, err  # the plain twin is refused as it ever was
+        assert "bash-destructive/%s" % tag in err, err
+
+
+def _tag(err: str) -> str:
+    """The rule's own code in the runner's answer, the per-message hash
+    dropped (``find_delete_protected b-b366bf`` reads as the tag)."""
+    return (err.split("bash-destructive/", 1)[1]
+            .split(",", 1)[0].split(" b-", 1)[0].rstrip("]").strip())
+
+
+def test_a_state_file_dies_behind_find_exec(bash_project):
+    """``unlink`` and ``shred`` behind a ``find``'s ``-exec`` are read as
+    removers, as ``rm`` is (the ruling (Z6) of the pass
+    co-final-product-292-r2, the finding ORCH-1700): each form answers what
+    its ``rm`` twin answers, for the main session and the implementer. For
+    the six callers of the finding's measure at the project's root the
+    ``find-exec-unlink`` cell answered allowed where ``rm`` drew
+    ``sot_delete``. Nothing runs and nothing is deleted."""
+    project = _planted(bash_project)
+    root = project["root"]
+    callers = (None, "vsdd-factory:implementer", "vsdd-factory:adversary",
+               "vsdd-factory:devops", "vsdd-factory:other",
+               "vsdd-factory:test-writer")
+    for caller in callers:
+        _code, err = _run(root, "find .factory/holdout -exec rm {} \\;",
+                          caller)
+        assert "bash-destructive/" in err, err
+        wanted = _tag(err)
+        for form in ("find .factory/holdout -exec unlink {} \\;",
+                     "find .factory/holdout -execdir unlink {} \\;",
+                     "find .factory/holdout -ok unlink {} \\;",
+                     "find .factory/holdout -exec shred -u {} \\;"):
+            code, err = _run(root, form, caller)
+            assert code == 10, err
+            answer = _tag(err)
+            assert answer == wanted, err  # the rm twin's tag, as the ruling
+    # a remover that is none of the three reads as it always did
+    code, err = _run(root, "find .factory/holdout -exec basename {} \\;")
+    assert code == 0, err
+
+
+def test_a_second_reading_of_find_exec_answers_its_rm_twin(bash_project):
+    """``unlink`` and ``shred`` behind a find's ``-exec`` are read as
+    removers in the union's second reading too (the ruling (Z6) of the pass
+    co-final-product-292-r2, the finding ORCH-1700): the form whose second
+    reading (``shell.second_reading``) holds the find answers what its
+    ``rm`` twin answers — the state path's delete by its own plain answer,
+    and a source path's delete measured by the listing the call's one child
+    kept, its pathspecs handed to that child — not refused as unmeasured.
+    Nothing runs and nothing is deleted."""
+    project = _planted(bash_project)
+    root = project["root"]
+    state = "rm -rf target; (find .factory/holdout -exec %s {} \\;)"
+    code, err = _run(root, state % "rm")
+    assert code == 10, err
+    wanted = _tag(err)
+    for form in ("unlink", "shred", "shred -u"):
+        code, err = _run(root, state % form)
+        assert code == 10, err
+        assert _tag(err) == wanted, err  # the rm twin's tag, as the ruling
+    source = 'rm -rf target; (find "src" -exec %s {} \\;)'
+    code, err = _run(root, source % "rm")
+    assert code == 10, err
+    wanted = _tag(err)
+    for form in ("unlink", "shred"):
+        code, err = _run(root, source % form)
+        assert code == 10, err
+        assert _tag(err) == wanted, err  # the rm twin's tag, as the ruling
+        # the second reading's own measure read the kept listing: its
+        # pathspecs were handed to the call's one child
+        assert "the pathspecs were not handed" not in err, err
+
+
 def test_two_thousand_cap(bash_project):
     """Over 2,000 paths: the measure refuses and the refusal is loud
     (5.1; plan 7)."""

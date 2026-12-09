@@ -159,8 +159,8 @@
   {
     "id": "co-final-product-4-C2-1-compound-end-carry",
     "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py",
-    "old": "                carry = _level_blocks(\n                    members, found,\n                    incoming=carry\n                    if kept or (index > 0 and segment.joiner == \"|\")\n                    else incoming,\n                    inherited=duplicated, head=True)\n                previous_reader = False\n                index = after\n                continue",
-    "new": "                _level_blocks(\n                    members, found,\n                    incoming=carry\n                    if kept or (index > 0 and segment.joiner == \"|\")\n                    else incoming,\n                    inherited=duplicated, head=True)\n                previous_reader = False\n                index = after\n                continue",
+    "old": "                carry = _level_blocks(\n                    members, found,\n                    incoming=carry\n                    if kept or (index > 0 and segment.joiner == \"|\")\n                    else incoming,\n                    inherited=duplicated, head=True)\n                if held_incoming is not None:\n                    incoming = held_incoming\n                previous_reader = False\n                index = after\n                continue",
+    "new": "                _level_blocks(\n                    members, found,\n                    incoming=carry\n                    if kept or (index > 0 and segment.joiner == \"|\")\n                    else incoming,\n                    inherited=duplicated, head=True)\n                if held_incoming is not None:\n                    incoming = held_incoming\n                previous_reader = False\n                index = after\n                continue",
     "tests": [
       "tests/hooks/test_co_final_product_4_bash.py::test_the_repair_blocks_the_spelling[co-final-product-4-C2-1-an-if-gathering-its-own-download-main]",
       "tests/hooks/test_co_final_product_4_bash.py::test_the_repair_blocks_the_spelling[co-final-product-4-C2-1-an-if-gathering-its-own-download-implementer]"
@@ -170,8 +170,8 @@
   {
     "id": "co-final-product-4-C2-1-head-download-seeds-members",
     "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py",
-    "old": "                carry = _level_blocks(\n                    members, found,\n                    incoming=carry\n                    if kept or (index > 0 and segment.joiner == \"|\")\n                    else incoming,\n                    inherited=duplicated, head=True)\n                previous_reader = False\n                index = after\n                continue",
-    "new": "                carry = _level_blocks(\n                    members, found,\n                    incoming=True,\n                    inherited=duplicated, head=True)\n                previous_reader = False\n                index = after\n                continue",
+    "old": "                carry = _level_blocks(\n                    members, found,\n                    incoming=carry\n                    if kept or (index > 0 and segment.joiner == \"|\")\n                    else incoming,\n                    inherited=duplicated, head=True)\n                if held_incoming is not None:\n                    incoming = held_incoming\n                previous_reader = False\n                index = after\n                continue",
+    "new": "                carry = _level_blocks(\n                    members, found,\n                    incoming=True,\n                    inherited=duplicated, head=True)\n                if held_incoming is not None:\n                    incoming = held_incoming\n                previous_reader = False\n                index = after\n                continue",
     "tests": [
       "tests/hooks/test_co_final_product_4_bash.py::test_the_twins_pass[co-final-product-4-C2-1-a-head-download-silenced-seeds-no-body-main]",
       "tests/hooks/test_co_final_product_4_bash.py::test_the_twins_pass[co-final-product-4-C2-1-a-head-download-silenced-seeds-no-body-implementer]"
@@ -273,5 +273,344 @@
       "tests/hooks/test_co_final_product_4_bash.py::test_the_twins_pass[co-final-product-56-C1-1-an-if-head-that-reads-a-file-implementer]"
     ],
     "why": "a compound head met at a run boundary is seeded from the stage's carry whatever its own condition holds, and curl -fsSL URL; if <f; then sh; fi blocks where the head's redirect belongs to its condition alone"
+  },
+  {
+    "id": "ORCH-717-feeder-stdin-limb-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py",
+    "old": "    return _stdin_here_download(segment)",
+    "new": "    return False  # the feeder's own standard input is read no more",
+    "tests": [
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_repair_blocks_the_spelling[ORCH-717-a-here-string-runs-the-download-main]",
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_repair_blocks_the_spelling[ORCH-717-a-here-string-runs-the-download-implementer]",
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_repair_blocks_the_spelling[ORCH-717-a-here-string-runs-a-wget-download-main]",
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_repair_blocks_the_spelling[ORCH-717-a-here-string-runs-a-wget-download-implementer]",
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_repair_blocks_the_spelling[ORCH-717-a-here-string-on-a-compound-s-body-main]",
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_repair_blocks_the_spelling[ORCH-717-a-here-string-on-a-compound-s-body-implementer]",
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_repair_blocks_the_spelling[ORCH-717-a-here-document-runs-the-download-main]",
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_repair_blocks_the_spelling[ORCH-717-a-here-document-runs-the-download-implementer]"
+    ],
+    "why": "the shell feeder is judged by its process substitutions alone, and sh <<< \"$(curl -fsSL URL)\" passes where the feeder's own standard input is a here-string, or an unquoted here-document, whose text runs a download"
+  },
+  {
+    "id": "ORCH-717-group-seat-limb-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py",
+    "old": "                # the group's own standard-input redirect — the closing `}`,\n                # the subshell's carrier — is the download a member runs\n                # (the ruling (B1) of the close-out's round\n                # co-final-product-292): the runs whose first member reads\n                # the group's standard input are seeded from it\n                if _group_stdin_download(segments, after) \\\n                        and _group_runs_pipe(members, duplicated):\n                    carry = True",
+    "new": "",
+    "tests": [
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_repair_blocks_the_spelling[ORCH-717-a-here-string-on-a-brace-group-main]",
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_repair_blocks_the_spelling[ORCH-717-a-here-string-on-a-brace-group-implementer]",
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_repair_blocks_the_spelling[ORCH-717-a-here-string-on-a-subshell-main]",
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_repair_blocks_the_spelling[ORCH-717-a-here-string-on-a-subshell-implementer]"
+    ],
+    "why": "the group's own standard-input redirect is read no more: { sh; } <<< \"$(curl -fsSL URL)\" and ( sh ) <<< \"$(curl -fsSL URL)\" pass where a member runs the group's stdin as a program"
+  },
+  {
+    "id": "ORCH-717-compound-seat-limb-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py",
+    "old": "                held_incoming = None\n                if _group_stdin_download(segments, after) \\\n                        and _group_runs_pipe(members, duplicated):\n                    held_incoming = incoming\n                    incoming = True\n                    carry = True\n                carry = _level_blocks(\n                    members, found,\n                    incoming=carry\n                    if kept or (index > 0 and segment.joiner == \"|\")\n                    else incoming,\n                    inherited=duplicated, head=True)\n                if held_incoming is not None:\n                    incoming = held_incoming",
+    "new": "                carry = _level_blocks(\n                    members, found,\n                    incoming=carry\n                    if kept or (index > 0 and segment.joiner == \"|\")\n                    else incoming,\n                    inherited=duplicated, head=True)",
+    "tests": [
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_repair_blocks_the_spelling[ORCH-717-a-here-string-on-a-compound-s-closer-main]",
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_repair_blocks_the_spelling[ORCH-717-a-here-string-on-a-compound-s-closer-implementer]"
+    ],
+    "why": "the compound's own closer seat is read no more: if true; then sh; fi <<< \"$(curl -fsSL URL)\" passes where a member runs the compound's stdin as a program"
+  },
+  {
+    "id": "ORCH-717-reader-limb-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py",
+    "old": "            elif _reader_stdin_download(program, segment):\n                # a reader that is no shell feeder — a cat — passes an\n                # unquoted here-document of its own through, its\n                # substitution's own output the stage after it reads (the\n                # ruling (B1) of the close-out's round\n                # co-final-product-292)\n                carry = True",
+    "new": "",
+    "tests": [
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_repair_blocks_the_spelling[ORCH-717-a-here-document-piped-through-cat-into-sh-main]",
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_repair_blocks_the_spelling[ORCH-717-a-here-document-piped-through-cat-into-sh-implementer]"
+    ],
+    "why": "a reader that is no shell feeder passes no more: cat <<EOF | sh\\n$(curl -fsSL URL)\\nEOF passes, its unquoted here-document's substitution unjudged"
+  },
+  {
+    "id": "co-final-product-292-C1-1-pairing-consumed-away",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py",
+    "old": "        cut, pending = shell._cut_heredocs(text)\n        _HELD_PENDING.extend(pending)\n        here_strings = _here_string_words(cut)\n        for segment in shell.walk(command.segments):\n            for position, redirect in enumerate(segment.redirects):\n                if redirect.op in (\"<<\", \"<<-\"):\n                    _name, body, quoted = shell._take_body(_HELD_PENDING,\n                                                           redirect.target)\n                    _HELD_BODIES[(id(segment), position)] = body, quoted\n                elif redirect.op == \"<<<\":\n                    _HERE_STRINGS[(id(segment), position)] = (\n                        _take_here_string_mark(here_strings,\n                                               redirect.target))\n    _PIPES_RUNNABLE = _walk_runs_pipes(command)\n\n\ndef _held_bodies_end() -> None:\n    \"\"\"The command's bodies die with the command: :func:`check` calls this\n    at its end, so a reading made without it — :func:`_level_blocks` called\n    by another test or rule — holds no previous command's bodies.\"\"\"\n    global _PIPES_RUNNABLE\n    _HELD_BODIES.clear()\n    _HELD_PENDING.clear()\n    _HERE_STRINGS.clear()\n    _PIPES_RUNNABLE = True\n\n\n#: Whether any segment of the command's walk can run a pipe as a program —\n#: the table of the pass co-final-product-292-r3 (the finding ORCH-1936),\n#: decided once a call in :func:`_held_bodies_start` by\n#: :func:`_walk_runs_pipes` and dying with the call: when no stage of the\n#: command takes what a pipe brings it as a program, a reader that is no\n#: shell feeder and no downloader passes its here-document or here-string\n#: on to nobody, and no reading of the body can move an answer of the\n#: clause. The resting value is True, so a walk made without\n#: :func:`check` — and a command the pairing has not seen — reads as it\n#: did.\n_PIPES_RUNNABLE = True\n\n#: The programs whose stage takes what a pipe brings it as a program,\n#: beside :data:`_SHELL_FEEDERS`: ``eval``'s own words are the command\n#: string the shell evaluates at that stage (the findings\n#: co-final-product-4-C1-3 and co-final-product-4-C2-2), and ``xargs``\n#: builds its command line of what the pipe brings — the reader's own two\n#: opaque programs. A wrapper needs no row of its own: the parse reads the\n#: wrapped program as the stage's program, and one whose options it could\n#: not take stands opaque, caught by the walk's unread-opaque clause.\n_PIPE_RUNNER_PROGRAMS = frozenset({\"eval\", \"xargs\"})\n\n\ndef _walk_runs_pipes(command) -> bool:\n    \"\"\"Whether any segment of the command's walk can run a pipe as a\n    program (the finding ORCH-1936): a stage whose program is a shell, an\n    interpreter or a script-taking builtin (:data:`_SHELL_FEEDERS`), or\n    eval or xargs (:data:`_PIPE_RUNNER_PROGRAMS`); a group's members are\n    the walk's own in their turn. A segment the walk cannot read — opaque,\n    no inner of its own, its opacity more than a here-document a\n    non-shell reader holds as data (:func:`shell.data_heredoc_only`) —\n    counts as a runner, and so does a substitution of an unquoted body,\n    whose text one more level reads later: an unquoted body that holds\n    one answers True. Answering False, the reader clause\n    (:func:`_reader_stdin_download`) is spared every reading of a body:\n    the carry it would set could reach no stage that runs it.\"\"\"\n    for segment in shell.walk(command.segments):\n        program = os.path.basename(segment.program) \\\n            if segment.program else \"\"\n        if program and (program in _SHELL_FEEDERS\n                        or program in _PIPE_RUNNER_PROGRAMS):\n            return True\n        if segment.opaque and segment.inner is None \\\n                and not shell.data_heredoc_only(segment):\n            return True\n        for position, redirect in enumerate(segment.redirects):\n            if redirect.op in (\"<<\", \"<<-\"):\n                body, quoted = _heredoc_body(segment, position)\n                if not quoted and (\"$\" in body or \"`\" in body):\n                    return True\n    return False\n\n\ndef _heredoc_body(segment, position) -> tuple[str, bool]:\n    \"\"\"The body of the here-document the segment's redirect at ``position``\n    opens, as ``(body, quoted)``: the body the pairing\n    (:func:`_held_bodies_start`) gave that redirect. A redirect the pairing\n    does not hold — a walk that runs without :func:`check` — reads as no\n    body.\"\"\"\n    return _HELD_BODIES.get((id(segment), position), (\"\", True))",
+    "new": "        cut, pending = shell._cut_heredocs(text)\n        _HELD_PENDING.extend(pending)\n        here_strings = _here_string_words(cut)\n        for segment in shell.walk(command.segments):\n            for position, redirect in enumerate(segment.redirects):\n                if redirect.op == \"<<<\":\n                    _HERE_STRINGS[(id(segment), position)] = (\n                        _take_here_string_mark(here_strings,\n                                               redirect.target))\n    _PIPES_RUNNABLE = _walk_runs_pipes(command)\n\n\ndef _held_bodies_end() -> None:\n    \"\"\"The command's bodies die with the command: :func:`check` calls this\n    at its end, so a reading made without it — :func:`_level_blocks` called\n    by another test or rule — holds no previous command's bodies.\"\"\"\n    global _PIPES_RUNNABLE\n    _HELD_BODIES.clear()\n    _HELD_PENDING.clear()\n    _HERE_STRINGS.clear()\n    _PIPES_RUNNABLE = True\n\n\n#: Whether any segment of the command's walk can run a pipe as a program —\n#: the table of the pass co-final-product-292-r3 (the finding ORCH-1936),\n#: decided once a call in :func:`_held_bodies_start` by\n#: :func:`_walk_runs_pipes` and dying with the call: when no stage of the\n#: command takes what a pipe brings it as a program, a reader that is no\n#: shell feeder and no downloader passes its here-document or here-string\n#: on to nobody, and no reading of the body can move an answer of the\n#: clause. The resting value is True, so a walk made without\n#: :func:`check` — and a command the pairing has not seen — reads as it\n#: did.\n_PIPES_RUNNABLE = True\n\n#: The programs whose stage takes what a pipe brings it as a program,\n#: beside :data:`_SHELL_FEEDERS`: ``eval``'s own words are the command\n#: string the shell evaluates at that stage (the findings\n#: co-final-product-4-C1-3 and co-final-product-4-C2-2), and ``xargs``\n#: builds its command line of what the pipe brings — the reader's own two\n#: opaque programs. A wrapper needs no row of its own: the parse reads the\n#: wrapped program as the stage's program, and one whose options it could\n#: not take stands opaque, caught by the walk's unread-opaque clause.\n_PIPE_RUNNER_PROGRAMS = frozenset({\"eval\", \"xargs\"})\n\n\ndef _walk_runs_pipes(command) -> bool:\n    \"\"\"Whether any segment of the command's walk can run a pipe as a\n    program (the finding ORCH-1936): a stage whose program is a shell, an\n    interpreter or a script-taking builtin (:data:`_SHELL_FEEDERS`), or\n    eval or xargs (:data:`_PIPE_RUNNER_PROGRAMS`); a group's members are\n    the walk's own in their turn. A segment the walk cannot read — opaque,\n    no inner of its own, its opacity more than a here-document a\n    non-shell reader holds as data (:func:`shell.data_heredoc_only`) —\n    counts as a runner, and so does a substitution of an unquoted body,\n    whose text one more level reads later: an unquoted body that holds\n    one answers True. Answering False, the reader clause\n    (:func:`_reader_stdin_download`) is spared every reading of a body:\n    the carry it would set could reach no stage that runs it.\"\"\"\n    for segment in shell.walk(command.segments):\n        program = os.path.basename(segment.program) \\\n            if segment.program else \"\"\n        if program and (program in _SHELL_FEEDERS\n                        or program in _PIPE_RUNNER_PROGRAMS):\n            return True\n        if segment.opaque and segment.inner is None \\\n                and not shell.data_heredoc_only(segment):\n            return True\n        for position, redirect in enumerate(segment.redirects):\n            if redirect.op in (\"<<\", \"<<-\"):\n                body, quoted = _heredoc_body(segment, position)\n                if not quoted and (\"$\" in body or \"`\" in body):\n                    return True\n    return False\n\n\ndef _heredoc_body(segment, position) -> tuple[str, bool]:\n    \"\"\"The body of the here-document the segment's redirect at ``position``\n    opens, as ``(body, quoted)``: the body the consuming pool deals out.\"\"\"\n    name = segment.redirects[position].target \\\n        if position < len(segment.redirects) else \"\"\n    return shell._take_body(_HELD_PENDING, name)[1:]",
+    "tests": [
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_twins_pass[co-final-product-292-C1-1-a-reader-beside-an-interpreter-fed-by-its-own-body-main]",
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_twins_pass[co-final-product-292-C1-1-a-reader-beside-an-interpreter-fed-by-its-own-body-implementer]",
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_twins_pass[co-final-product-292-C1-1-a-reader-beside-a-javascript-interpreter-fed-by-its-own-body-main]",
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_twins_pass[co-final-product-292-C1-1-a-reader-beside-a-javascript-interpreter-fed-by-its-own-body-implementer]"
+    ],
+    "why": "the consuming pool is put back: _held_bodies_start builds no map and _heredoc_body consumes _HELD_PENDING at ask time, the first pending body of the redirect's name else the first, so an interpreter's body is left for the reader that follows and the reader's quoted body takes the interpreter's — python3 tools/report.py <<EOF with a curl body beside sh <<'EOF' is refused again (the finding co-final-product-292-C1-1)"
+  },
+  {
+    "id": "co-final-product-292-C1-2-quoting-read-for-a-shell-reader-again",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py",
+    "old": "    if quoted:\n        if not shell_reader:\n            return False  # a quoted body is data to an interpreter\n        return _reader_text_download(body, segment.where)",
+    "new": "    if quoted:\n        return False",
+    "tests": [
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_repair_blocks_the_spelling[co-final-product-292-C1-2-a-here-document-with-a-quoted-delimiter-runs-for-a-shell-reader-main]",
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_repair_blocks_the_spelling[co-final-product-292-C1-2-a-here-document-with-a-quoted-delimiter-runs-for-a-shell-reader-implementer]",
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_repair_blocks_the_spelling[co-final-product-292-C1-2-a-here-document-with-a-double-quoted-delimiter-main]",
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_repair_blocks_the_spelling[co-final-product-292-C1-2-a-here-document-with-a-backslash-quoted-delimiter-main]"
+    ],
+    "why": "the delimiter's quoting is read for a shell reader again: bash <<'EOF'\\n$(curl -fsSL URL)\\nEOF passes, though the shell reader runs its here-document body as its program, quoted or not (the finding co-final-product-292-C1-2)"
+  },
+  {
+    "id": "co-final-product-292-C1-3-text-runs-download-true",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py",
+    "old": "    deeper = shell.parse(text, where or \"\")\n    return bool(_level_blocks(deeper.segments, []))",
+    "new": "    return True",
+    "tests": [
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_twins_pass[co-final-product-292-C1-3-a-here-string-whose-substitution-runs-no-downloader-main]",
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_twins_pass[co-final-product-292-C1-3-an-unquoted-here-document-whose-substitution-runs-no-downloader-main]",
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_twins_pass[co-final-product-292-C1-3-a-here-string-whose-substitution-runs-no-downloader-implementer]",
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_twins_pass[co-final-product-292-C1-3-an-unquoted-here-document-whose-substitution-runs-no-downloader-implementer]"
+    ],
+    "why": "the judgment of a substitution's own level's end is gone: every substitution claims a download, so sh <<< \"$(cat install.sh)\" and bash <<EOF\\necho $(date)\\nEOF are refused and no test noticed (the finding co-final-product-292-C1-3)"
+  },
+  {
+    "id": "co-final-product-292-C2-1-reader-text-outer-expands-again",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py",
+    "old": "    if not expanded:\n        return _reader_text_download(text, where)",
+    "new": "    if not expanded:\n        return _spans_download(text, where)",
+    "tests": [
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_twins_pass[co-final-product-292-C2-1-a-wait-loop-of-health-checks-in-a-quoted-here-document-main]",
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_twins_pass[co-final-product-292-C2-1-a-wait-loop-of-health-checks-in-a-quoted-here-document-implementer]",
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_twins_pass[co-final-product-292-C2-1-a-status-assignment-in-a-quoted-here-document-main]",
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_twins_pass[co-final-product-292-C2-1-a-release-tag-in-a-variable-in-a-quoted-here-document-implementer]",
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_twins_pass[co-final-product-292-C2-1-an-assignment-in-a-single-quoted-here-string-main]",
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_twins_pass[co-final-product-292-C2-1-an-escaped-substitution-in-an-unquoted-here-document-implementer]",
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_twins_pass[co-final-product-292-C2-1-an-escaped-substitution-in-a-double-quoted-here-string-main]"
+    ],
+    "why": "the text the reader itself parses is judged as text the outer shell expands again: a substitution runs a download wherever it stands, so the wait loop, the status assignment and the other nine of the report's ten ordinary forms are refused, against the ruling (Z1)(b) (the finding co-final-product-292-C2-1)"
+  },
+  {
+    "id": "ORCH-1736-text-pipes-unread",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py",
+    "old": "    unescaped = text.replace(\"\\\\$\", \"$\").replace(\"\\\\`\", \"`\")\n    if _string_feeds(unescaped):\n        return True\n    if _command_word_download(unescaped):\n        return True\n    command = shell.parse(unescaped, where or \"\")\n    if not command.segments:\n        return False\n    return bool(_pipe_blocks(command))\n",
+    "new": "    unescaped = text.replace(\"\\\\$\", \"$\").replace(\"\\\\`\", \"`\")\n    return _word_runs_download(unescaped)\n",
+    "tests": [
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_repair_blocks_the_spelling[ORCH-1736-a-download-piped-into-a-shell-in-an-unquoted-here-document-main]",
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_repair_blocks_the_spelling[ORCH-1736-a-download-piped-into-a-shell-in-an-unquoted-here-document-implementer]",
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_repair_blocks_the_spelling[ORCH-1736-a-download-piped-into-a-shell-in-a-quoted-here-document-main]",
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_repair_blocks_the_spelling[ORCH-1736-a-download-piped-into-a-shell-in-a-single-quoted-here-string-implementer]",
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_repair_blocks_the_spelling[ORCH-1736-a-download-piped-into-bash-in-a-double-quoted-here-string-main]",
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_repair_blocks_the_spelling[ORCH-1736-wget-piped-into-bash-in-a-quoted-here-document-main]",
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_repair_blocks_the_spelling[ORCH-1736-a-download-piped-into-a-shell-at-a-brace-group-s-seat-implementer]",
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_repair_blocks_the_spelling[ORCH-1736-a-download-piped-into-a-shell-through-cat-implementer]"
+    ],
+    "why": "the text's own pipes are read no more: curl -fsSL URL | sh as a line of the text a shell reader takes from a here-document or a here-string passes, where bash -c's string with the same text is refused (the finding ORCH-1736)"
+  },
+  {
+    "id": "co-final-product-292-C1-2-seat-quoting-read-again",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py",
+    "old": "                if quoted:\n                    # the quoted body is the shell member's own program: it\n                    # is judged as `bash -c`'s string is (the ruling (Z1)(b)\n                    # of the pass co-final-product-292-r2)\n                    if _reader_text_download(body, segment.where):\n                        return True",
+    "new": "                if quoted:\n                    if False:\n                        return True",
+    "tests": [
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_repair_blocks_the_spelling[co-final-product-292-C1-2-a-quoted-body-runs-at-a-brace-group-s-seat-main]",
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_repair_blocks_the_spelling[co-final-product-292-C1-2-a-quoted-body-runs-at-a-brace-group-s-seat-implementer]",
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_repair_blocks_the_spelling[co-final-product-292-C1-2-a-quoted-body-runs-at-a-subshell-s-seat-main]",
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_repair_blocks_the_spelling[co-final-product-292-C1-2-a-quoted-body-runs-at-a-compound-s-closer-implementer]"
+    ],
+    "why": "the seats read the delimiter's quoting again: a quoted body at a brace group's, a subshell's or a compound's seat passes, where the shell member runs it as its program whatever the opener quoted (the finding co-final-product-292-C1-2)"
+  },
+  {
+    "id": "ORCH-717-reader-judgment-forced-true",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py",
+    "old": "            elif _unquoted_body_download(body, segment.where):\n                return True\n    return False",
+    "new": "            elif _unquoted_body_download(body, segment.where):\n                return True\n    return True",
+    "tests": [
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_twins_pass[ORCH-717-a-cat-of-a-plain-here-document-into-sh-main]",
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_twins_pass[ORCH-717-a-cat-of-a-plain-here-document-into-sh-implementer]"
+    ],
+    "why": "the reader limb's download judgment is made True whatever the reader holds: cat <<EOF | sh with a plain echo in its body is refused, where the limb holds nothing standing (the finding ORCH-717, its class held by no test before)"
+  },
+  {
+    "id": "ORCH-717-seat-judgment-forced-true",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py",
+    "old": "                elif _unquoted_body_download(body, segment.where):\n                    return True\n    return False",
+    "new": "                elif _unquoted_body_download(body, segment.where):\n                    return True\n    return True",
+    "tests": [
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_twins_pass[ORCH-717-a-plain-echo-on-a-brace-group-s-stdin-main]",
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_twins_pass[ORCH-717-a-plain-echo-on-a-brace-group-s-stdin-implementer]",
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_twins_pass[ORCH-717-a-file-word-on-a-compound-s-stdin-main]",
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_twins_pass[ORCH-717-a-file-word-on-a-compound-s-stdin-implementer]"
+    ],
+    "why": "the seat's here-string judgment is made True whatever the group's stdin holds: { sh; } <<< 'echo hi' and if true; then sh; fi <<< \"$(cat x.sh)\" are refused, where no member runs a download (the finding ORCH-717, its class held by no test before)"
+  },
+  {
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py",
+    "id": "co-final-product-292-r2-C2-1-outer-expands-whole-body",
+    "new": "    return _stdin_text_download(body, segment.where, _outer_expands(body))",
+    "old": "    return _unquoted_body_download(body, segment.where)",
+    "tests": [
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_twins_pass[co-final-product-292-C2-1-an-escaped-substitution-beside-a-benign-one-in-an-unquoted-body-main]",
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_twins_pass[co-final-product-292-C2-1-an-escaped-substitution-beside-a-benign-one-in-an-unquoted-body-implementer]",
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_twins_pass[co-final-product-292-C2-1-a-wait-loop-of-escaped-checks-behind-a-benign-substitution-main]",
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_twins_pass[co-final-product-292-C2-1-a-wait-loop-of-escaped-checks-behind-a-benign-substitution-implementer]"
+    ],
+    "why": "the whole-body _outer_expands decision is put back: a body whose substitutions the outer shell expands anywhere is judged as one expanded text, so the escaped \\$(curl …) beside the benign $(date) is counted a span of the outer shell and the mixed bodies are refused (the finding co-final-product-292-C2-1)"
+  },
+  {
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py",
+    "id": "co-final-product-292-r2-C2-1-here-string-ordinal-again",
+    "new": "        ordinal = 0\n        for seen in segment.redirects:\n            if seen is redirect:\n                break\n            if seen.op == \"<<<\":\n                ordinal += 1\n        return _stdin_text_download(\n            redirect.target, segment.where,\n            _HERE_STRINGS.get((id(segment), ordinal), True))",
+    "old": "        return _stdin_text_download(\n            redirect.target, segment.where,\n            _HERE_STRINGS.get((id(segment), position), True))",
+    "tests": [
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_twins_pass[co-final-product-292-C2-1-a-redirect-before-a-single-quoted-here-string-main]",
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_twins_pass[co-final-product-292-C2-1-a-redirect-before-a-single-quoted-here-string-implementer]",
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_twins_pass[co-final-product-292-C2-1-a-silenced-redirect-before-a-here-string-on--s-main]",
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_twins_pass[co-final-product-292-C2-1-a-silenced-redirect-before-a-here-string-on--s-implementer]"
+    ],
+    "why": "the here-string's quoting is looked up by its ordinal among the segment's here-strings again, where the pairing filed it under the redirect's own place among the segment's redirects: another redirect before the here-string turns the lookup into a miss, the single-quoted word reads as outer-expanded and bash 2>&1 <<< '…' is refused (the finding co-final-product-292-C2-1)"
+  },
+  {
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py",
+    "id": "co-final-product-292-r2-C1-1-raw-text-lexing-put-back",
+    "new": "        cut, pending = shell._cut_heredocs(text)\n        _HELD_PENDING.extend(pending)\n        here_strings = _here_string_words(text)",
+    "old": "        cut, pending = shell._cut_heredocs(text)\n        _HELD_PENDING.extend(pending)\n        here_strings = _here_string_words(cut)",
+    "tests": [
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_repair_blocks_the_spelling[co-final-product-292-r2-C1-1-a-body-naming-a-here-string-before-a-download-here-string-main]",
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_repair_blocks_the_spelling[co-final-product-292-r2-C1-1-a-body-naming-a-here-string-before-a-download-here-string-implementer]",
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_twins_pass[co-final-product-292-r2-C1-1-an-apostrophe-in-a-body-beside-a-here-string-main]",
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_twins_pass[co-final-product-292-r2-C1-1-an-apostrophe-in-a-body-beside-a-here-string-implementer]"
+    ],
+    "why": "the here-string's quoting is lexed from the command's raw text again: the lexing reads the here-document bodies' own words, so a body's <<< or apostrophe shifts every later word — the download here-string after cat <<'EOF' reads single-quoted and passes, and the apostrophe body swallows the form after it (the finding co-final-product-292-r2-C1-1)"
+  },
+  {
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py",
+    "id": "co-final-product-292-r2-C1-2-split-read-as-reader-text",
+    "new": "    return _reader_text_download(text, where)",
+    "old": "    if not expanded:\n        return _reader_text_download(text, where)\n    return _spans_download(text, where) or _string_feeds(text)",
+    "tests": [
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_repair_blocks_the_spelling[co-final-product-292-r2-C1-2-an-outer-expanded-download-echoed-in-a-here-string-main]",
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_repair_blocks_the_spelling[co-final-product-292-r2-C1-2-an-outer-expanded-download-echoed-in-a-here-document-implementer]",
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_repair_blocks_the_spelling[co-final-product-292-r2-C1-2-an-outer-expanded-download-echoed-in-a-here-string-implementer]",
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_repair_blocks_the_spelling[co-final-product-292-r2-C1-2-an-outer-expanded-download-echoed-in-a-here-document-main]"
+    ],
+    "why": "the split of _stdin_text_download reads every text as the reader's own: an outer-expanded download standing off the command word (bash <<< \"echo $(curl …)\") is judged as bash -c's string, which passes it (the finding co-final-product-292-r2-C1-2, its part 1)"
+  },
+  {
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py",
+    "id": "co-final-product-292-r2-C1-2-outer-pipes-dropped",
+    "new": "    if _command_word_download(unescaped):\n        return True\n    return False",
+    "old": "    if _string_feeds(unescaped):\n        return True\n    if _command_word_download(unescaped):\n        return True\n    command = shell.parse(unescaped, where or \"\")\n    if not command.segments:\n        return False\n    return bool(_pipe_blocks(command))",
+    "tests": [
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_repair_blocks_the_spelling[co-final-product-292-r2-C1-2-a-date-line-beside-the-text-s-own-pipe-main]",
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_repair_blocks_the_spelling[co-final-product-292-r2-C1-2-a-date-line-beside-the-text-s-own-pipe-implementer]"
+    ],
+    "why": "the text's own pipes are read no more: neither the _string_feeds reading nor the pipe-blocks tail of the reader's own text stands, so curl -fsSL URL | sh as a line of an outer-expanded body passes, where bash -c's string with the same text is refused (the finding co-final-product-292-r2-C1-2, its part 2)"
+  },
+  {
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py",
+    "id": "co-final-product-292-r2-C1-2-command-word-dropped",
+    "new": "    if _command_word_download(unescaped):\n        return False",
+    "old": "    if _command_word_download(unescaped):\n        return True",
+    "tests": [
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_repair_blocks_the_spelling[co-final-product-292-r2-C1-2-the-substitution-as-a-command-word-after-set--e-main]",
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_repair_blocks_the_spelling[co-final-product-292-r2-C1-2-the-substitution-as-a-command-word-after-set--e-implementer]",
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_repair_blocks_the_spelling[co-final-product-292-r2-C1-2-the-substitution-as-a-command-word-after-an-assignment-main]",
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_repair_blocks_the_spelling[co-final-product-292-r2-C1-2-the-substitution-as-a-command-word-after-an-assignment-implementer]",
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_repair_blocks_the_spelling[co-final-product-292-r2-C1-2-the-substitution-as-a-command-word-after-and-main]",
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_repair_blocks_the_spelling[co-final-product-292-r2-C1-2-the-substitution-as-a-command-word-after-and-implementer]",
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_repair_blocks_the_spelling[co-final-product-292-r2-C1-2-the-substitution-as-a-command-word-in-an-if-body-main]",
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_repair_blocks_the_spelling[co-final-product-292-r2-C1-2-the-substitution-as-a-command-word-in-an-if-body-implementer]",
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_repair_blocks_the_spelling[co-final-product-292-r2-C1-2-a-backtick-as-the-command-word-main]",
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_repair_blocks_the_spelling[co-final-product-292-r2-C1-2-a-backtick-as-the-command-word-implementer]",
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_repair_blocks_the_spelling[co-final-product-292-r2-C1-2-the-substitution-under-sudo-main]",
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_repair_blocks_the_spelling[co-final-product-292-r2-C1-2-the-substitution-under-sudo-implementer]",
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_repair_blocks_the_spelling[co-final-product-292-r2-C1-2-the-command-word-through-cat-into-sh-main]",
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_repair_blocks_the_spelling[co-final-product-292-r2-C1-2-the-command-word-through-cat-into-sh-implementer]",
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_repair_blocks_the_spelling[co-final-product-292-r2-C1-2-the-command-word-at-a-compound-s-seat-main]",
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_repair_blocks_the_spelling[co-final-product-292-r2-C1-2-the-command-word-at-a-compound-s-seat-implementer]"
+    ],
+    "why": "the command-word call of the reader's own text is dropped: a substitution standing as a command word behind set -e, behind an assignment, behind and, in an if body, under sudo and the backtick form pass, where the reader's own parse refuses them (the finding co-final-product-292-r2-C1-2, its part 3)"
+  },
+  {
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py",
+    "id": "co-final-product-292-r2-C1-2-pipe-blocks-tail-dropped",
+    "new": "    return False",
+    "old": "    command = shell.parse(unescaped, where or \"\")\n    if not command.segments:\n        return False\n    return bool(_pipe_blocks(command))",
+    "tests": [
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_repair_blocks_the_spelling[co-final-product-292-r2-C1-2-the-eval-of-a-download-in-a-quoted-body-main]",
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_repair_blocks_the_spelling[co-final-product-292-r2-C1-2-the-eval-of-a-download-in-a-quoted-body-implementer]"
+    ],
+    "why": "the _pipe_blocks tail of the reader's own text is dropped: eval \"$(curl …)\" in a quoted body passes, where the same text typed at the top level is refused on the base (the finding co-final-product-292-r2-C1-2, its part 4)"
+  },
+  {
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py",
+    "id": "co-final-product-292-r2-C1-2-unescape-dropped",
+    "new": "    unescaped = text",
+    "old": "    unescaped = text.replace(\"\\\\$\", \"$\").replace(\"\\\\`\", \"`\")",
+    "tests": [
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_repair_blocks_the_spelling[co-final-product-292-r2-C1-2-an-escaped-command-word-in-an-unquoted-body-main]",
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_repair_blocks_the_spelling[co-final-product-292-r2-C1-2-an-escaped-command-word-in-an-unquoted-body-implementer]"
+    ],
+    "why": "the outer shell's escapes are taken off no more: the escaped \\$(curl …) stands as a command word of the reader's own text and passes unjudged (the finding co-final-product-292-r2-C1-2, its part 6)"
+  },
+  {
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py",
+    "id": "ORCH-717-group-seat-gate-dropped",
+    "new": "                if _group_stdin_download(segments, after):\n                    carry = True",
+    "old": "                if _group_stdin_download(segments, after) \\\n                        and _group_runs_pipe(members, duplicated):\n                    carry = True",
+    "tests": [
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_twins_pass[ORCH-717-a-group-s-cat-passes-its-here-string-on-main]",
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_twins_pass[ORCH-717-a-group-s-cat-passes-its-here-string-on-implementer]"
+    ],
+    "why": "the seat gate is dropped at the group seat alone: the member that runs no pipe is seeded from the group's stdin regardless, so { cat; } <<< \"$(curl …)\" | sh — the spelling the gate leaves passing, the page's Limit's own — is refused (the finding ORCH-717, its part 3; a break row changes no line of the walk)"
+  },
+  {
+    "id": "co-final-product-292-r3-cost-guard-taken-out",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py",
+    "old": "    _PIPES_RUNNABLE = _walk_runs_pipes(command)",
+    "new": "    _PIPES_RUNNABLE = True",
+    "tests": [
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_cost_of_a_marked_body_stays_with_the_base[dollar]",
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_cost_of_a_marked_body_stays_with_the_base[fetch]",
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_cost_of_a_marked_body_stays_with_the_base[html]",
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_cost_of_a_marked_body_stays_with_the_base[semi]",
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_cost_of_a_marked_body_stays_with_the_base[ticks]"
+    ],
+    "why": "the pass's guard is taken out and a reader that is no shell feeder reads its body's text again: the marked git cells climb past a quarter of the hook's deadline, where the guard holds them at the base's cost (the finding ORCH-1936)"
+  },
+  {
+    "id": "co-final-product-292-r3-unquote-taken-out",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py",
+    "old": "    flat = text.replace(\"\\\\\\n\", \"\").translate(_UNQUOTE_TABLE)\n    return not any(word in flat for word in _RUNNABLE_WORDS)",
+    "new": "    return not any(word in text for word in _RUNNABLE_WORDS)",
+    "tests": [
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_repair_blocks_the_spelling[co-final-product-292-r3-C1-1-a-downloader-spelled-through-quotes-in-a-reader-s-body-main]",
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_repair_blocks_the_spelling[co-final-product-292-r3-C1-1-a-downloader-spelled-through-a-quoted-opening-in-a-reader-s-body-main]",
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_repair_blocks_the_spelling[co-final-product-292-r3-C1-1-a-downloader-spelled-through-an-empty-quote-pair-in-a-reader-s-body-main]",
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_repair_blocks_the_spelling[co-final-product-292-r3-C1-1-a-downloader-spelled-through-an-escape-in-a-reader-s-body-main]"
+    ],
+    "why": "the words are looked for in the text as typed and a downloader spelled through the quotes or the escape reads as none: the four quoted spellings pass where the parse runs them (the finding co-final-product-292-r3-C1-1)"
+  },
+  {
+    "id": "co-final-product-292-r3-stdin-early-answer-taken-out",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py",
+    "old": "    if _runs_nothing(text):\n        return False\n    if not expanded:",
+    "new": "    if not expanded:",
+    "tests": [
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_early_answers_spare_the_full_reading"
+    ],
+    "why": "the no-mark early answer of _stdin_text_download is taken out and a markless here-string's word enters the span scan and the reader's own reading: the direct-order test notices the entry (the finding co-final-product-292-r3-C1-3)"
+  },
+  {
+    "id": "co-final-product-292-r3-outer-early-answer-taken-out",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py",
+    "old": "    if \"$\" not in text and \"`\" not in text:\n        return False\n",
+    "new": "",
+    "tests": [
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_early_answers_spare_the_full_reading"
+    ],
+    "why": "the no-substitution early answer of _outer_spans_download is taken out and a markless body enters the walk of shell._cut_heredocs: the direct-order test notices the entry (the finding co-final-product-292-r3-C1-3)"
+  },
+  {
+    "id": "co-final-product-292-r3-marks-emptied",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py",
+    "old": "_RUNNABLE_MARKS = \"$`|<>;&\"",
+    "new": "_RUNNABLE_MARKS = \"\"",
+    "tests": [
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_early_answers_spare_the_full_reading"
+    ],
+    "why": "the marks emptied and a mark-holding text without a downloader word reads as runs-nothing: the direct-order test answers False there and holds the marks' place (the finding co-final-product-292-r3-C1-3)"
   }
 ]
