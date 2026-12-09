@@ -1,0 +1,32 @@
+[
+ {
+  "id": "ORCH-426",
+  "outcome": "left-for-builder",
+  "what_was_done": "NOT HAD IN 1.0: THE NAMED LIMIT H72 (U/.orch/leftovers/named-limits-of-1-0/LIST.txt): in a project whose source class is everything, an agent walled from the source cannot call the plugin's own tool with a word the wall reads as a walled path; a person names a narrower source class or runs the call. THE UNIT fix-vsdd-dir-wall WAS LEFT OUT OF 1.0 at 01:11 on 2026-12-09 by the director's answer on USER row 140, made for the owner on his word of 2026-12-05 (way (a), the orchestrating session's recommendation; the owner's to overturn): four passes each found the unit's leave wider than ruled (the base refuses, the unit passes), and the reviewer model's safeguards stopped the confirmation of the fourth pass's last mark. Nothing of the unit is sealed or stacked; the trunk refuses those calls as before; nothing further runs on the unit or its subject; its worktree, its two marks, its reports and the rulings stay, so that the owner's way (b) (a reviewer the safeguards let work on it) can go on from the second mark. No round carries the leave or a part of it to the trunk by another way.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py (the word judgement of a Bash call: `_class_block`, code `class_denied`, for the operand of `-C` in a call of the plugin's own tool; `_vsdd` judges what the subcommand reveals and is not reached); py/vsdd/hooks/reads.py (the class of a directory); policy/walls.toml, the rows `vsdd-factory:holdout-evaluator` and `vsdd-factory:scenario-reviewer` (the two that deny the class source); state/detection.py (`source = [\"**\"]` where no `src` directory stands); every method's `vsdd -C <project dir> ...`"
+ },
+ {
+  "id": "ORCH-1676",
+  "outcome": "rejected",
+  "what_was_done": "THE UNIT fix-vsdd-dir-wall WAS LEFT OUT OF 1.0 at 01:11 on 2026-12-09 by the director's answer on USER row 140, made for the owner on his word of 2026-12-05 (way (a), the orchestrating session's recommendation; the owner's to overturn): four passes each found the unit's leave wider than ruled (the base refuses, the unit passes), and the reviewer model's safeguards stopped the confirmation of the fourth pass's last mark. THIS ENTRY IS OF THE UNIT'S OWN LEAVE, WHICH STANDS NOWHERE ON THE TRUNK, AND FALLS WITH THE UNIT: the trunk refuses every cell it names. If the owner takes way (b), it is the unit's fourth pass's again.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py::_wordless_tool_segment, as the sealed unit fix-vsdd-dir-wall made it (not on the trunk: the unit was never stacked)"
+ },
+ {
+  "id": "ORCH-1846",
+  "outcome": "rejected",
+  "what_was_done": "THE UNIT fix-vsdd-dir-wall WAS LEFT OUT OF 1.0 at 01:11 on 2026-12-09 by the director's answer on USER row 140, made for the owner on his word of 2026-12-05 (way (a), the orchestrating session's recommendation; the owner's to overturn): four passes each found the unit's leave wider than ruled (the base refuses, the unit passes), and the reviewer model's safeguards stopped the confirmation of the fourth pass's last mark. THIS ENTRY IS OF THE UNIT'S OWN LEAVE, WHICH STANDS NOWHERE ON THE TRUNK, AND FALLS WITH THE UNIT: the trunk refuses every cell it names. If the owner takes way (b), it is the unit's fourth pass's again.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py::_ENVIRONMENT_WORD and ::_exemption_permitted, as the third pass of the unit fix-vsdd-dir-wall made them (its last mark ee73ee59351cfef491a89729f5b74472e221ae83; not on the trunk: the unit was never stacked)"
+ },
+ {
+  "id": "ORCH-1847",
+  "outcome": "rejected",
+  "what_was_done": "THE UNIT fix-vsdd-dir-wall WAS LEFT OUT OF 1.0 at 01:11 on 2026-12-09 by the director's answer on USER row 140, made for the owner on his word of 2026-12-05 (way (a), the orchestrating session's recommendation; the owner's to overturn): four passes each found the unit's leave wider than ruled (the base refuses, the unit passes), and the reviewer model's safeguards stopped the confirmation of the fourth pass's last mark. THIS ENTRY IS OF THE UNIT'S OWN LEAVE, WHICH STANDS NOWHERE ON THE TRUNK, AND FALLS WITH THE UNIT: the trunk refuses every cell it names. If the owner takes way (b), it is the unit's fourth pass's again.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py::_exemption_permitted (the call's own leading assignments are not asked by name beyond PATH, BASH_ENV and ENV) beside next/plugins/vsdd-factory/py/launch.sh (the names the launcher takes out of its environment: UV_PYTHON, PYTHONPATH, PYTHONHOME, PYTHONSTARTUP, UV_CONFIG_FILE, and no other)"
+ },
+ {
+  "id": "ORCH-1849",
+  "outcome": "rejected",
+  "what_was_done": "THE UNIT fix-vsdd-dir-wall WAS LEFT OUT OF 1.0 at 01:11 on 2026-12-09 by the director's answer on USER row 140, made for the owner on his word of 2026-12-05 (way (a), the orchestrating session's recommendation; the owner's to overturn): four passes each found the unit's leave wider than ruled (the base refuses, the unit passes), and the reviewer model's safeguards stopped the confirmation of the fourth pass's last mark. THIS ENTRY IS OF THE UNIT'S OWN LEAVE, WHICH STANDS NOWHERE ON THE TRUNK, AND FALLS WITH THE UNIT: the trunk refuses every cell it names. If the owner takes way (b), it is the unit's fourth pass's again.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py::_exemption_permitted (`if segment.program == \"vsdd\" and _name_pointed(segment, command)`: the conditions on the rest of the command are asked for the bare word alone), as the third pass of the unit fix-vsdd-dir-wall made it; next/plugins/vsdd-factory/bin/vsdd and py/launch.sh (what the tool itself looks up by PATH: dirname, sh, uv)"
+ }
+]
