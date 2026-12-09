@@ -9495,3 +9495,11 @@ co-final-product-378  hunk next/tests/unit/co_final_product_85_breaks.json
 # The one landed file is held by co-final-product-351 alone, stacked (U/.orch/sweeps/holders_of.py at 20:24 on 2026-12-08: changed in no worktree of a unit at work).
 fix-take-deadline-tests-351  own  rewrite/findings/outcomes/fix-take-deadline-tests-351*.json
 fix-take-deadline-tests-351  hunk next/tests/unit/test_co_final_product_351_round.py
+
+# The round co-final-product-250 (2026-12-08; a last round of the close-out, cut from the stack's top): what the record left to the close-out in product files and their tests: two method texts on the path of a real ingest and of a project with flags on, the copy reader of the launch record, the lint of the test plugins, and the entries their holders have freed.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+# BUT, RULED BESIDE A UNIT AT WORK (CLL_BESIDE): co-final-product-332: this round changes next/plugins/vsdd-factory/py/vsdd/state/packets.py in the lines its notes name and no other; whichever is joined second is replayed over the other.
+co-final-product-250  own  rewrite/findings/outcomes/co-final-product-250*.json
+co-final-product-250  own  next/tests/unit/test_co_final_product_250_round.py
+co-final-product-250  own  next/tests/unit/co_final_product_250_breaks.json
+co-final-product-250  hunk next/plugins/vsdd-factory/py/vsdd/state/packets.py
