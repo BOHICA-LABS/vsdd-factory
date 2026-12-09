@@ -10254,3 +10254,10 @@ co-final-product-428  hunk next/tests/unit/test_co_final_product_418_round.py
 co-final-product-428  hunk next/tests/unit/co_final_product_418_breaks.json
 co-final-product-428  hunk rewrite/spec/commands/gate-release.md
 co-final-product-428  hunk rewrite/spec/workflows/verify.md
+
+# co-final-product-424, ONE PATH LINE OWED IF THE CLAUSE STAYS IN ::check AS BUILT (the report of round co-final-product-424): the landed row GD6 of
+# next/tests/hooks/git_directory_door_breaks.json (co-final-product-296's own table; co-final-product-357 holds it by a hunk line) is anchored on the
+# last lines of rules/write_scopes.py::check, which the clause's one call changes; the last mark carries a one-field change of that row (its `old`
+# alone, in the file's own format; the breaks tool holds it: 1 of 1) and unit.sh scope names the file OUTSIDE. Both holders are landed or stacked.
+# The line leaves again if a ruling asks the clause where GD6's anchored lines stay as they stand.
+co-final-product-424  hunk next/tests/hooks/git_directory_door_breaks.json
