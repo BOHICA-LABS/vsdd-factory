@@ -65,8 +65,8 @@ over the new commits before the unit counts as reviewed.
 
 1. Run a pass with fresh reviewers. From the second pass they receive the list of claims to verify
    and nothing else from earlier passes. A claim is structured data only: the finding key, the path
-   and line range of its location (never the quote), the resolution (`fixed` or `disputed`) and the
-   commit. A claim about a finding of category `holdout` carries the key alone. The fixer's free text
+   and line range of its location (never the quote), the resolution (`fixed`, `open` or `disputed`)
+   and the commit. A claim about a finding of category `holdout` carries the key alone. The fixer's free text
    stays in the step record for the arbiter and is never shown to a reviewer.
 2. If the pass is clean, stop: converged.
 3. Otherwise hand the blocking findings to the fixer. For each one the fixer either fixes it or
@@ -110,7 +110,15 @@ At the wave and release perimeters a round also contains measured checks (suite,
 scans, proofs, scenario scores). A failing check produces findings in the same shape, so one loop
 handles both. A claim on a finding that a measured check or a scenario score raised is resolved by the
 measurement itself: the next passed round of the loop that does not raise the key again checks the
-claim resolved, while a reviewer's finding is resolved only by a reviewer. A claim on a scenario
+claim resolved, while a reviewer's finding is resolved only by a reviewer. A claim that carries no
+commit — the resolution `open` a fix round hands back for a key whose fix story ended without its
+delivery, and for a key no fix story was written for — is not taken as resolved by any claim check,
+whoever's word rides it: the key stays open and the pass that follows judges it as open, and the
+loop ends only with the story delivered, the finding withdrawn by a reviewer, or a person's stop at
+the cap. A claim is made only with a commit that moved the head; a whole-sample holdout claim
+(`holdout:<subject>:mean`, `:spread`) carries its fix story's commit where a story was written and
+delivered, and is the measurement's own — it resolves by its measurement alone, no commit riding
+it — only where no story was written for it. A claim on a scenario
 score asks a round that scored the holdout: its batch count is at least one and the key's scenario
 among what it scored, a scenario counted when its score record says it ran; a whole-sample claim
 (`holdout:<subject>:mean`, `:spread`) asks a round in which at least one scenario ran, and a passed

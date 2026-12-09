@@ -738,6 +738,7 @@ const S_CLAIM = {
       "type": "string",
       "enum": [
         "fixed",
+        "open",
         "disputed"
       ]
     },

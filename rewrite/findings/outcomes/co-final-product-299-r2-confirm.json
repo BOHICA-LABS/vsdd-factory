@@ -1,0 +1,14 @@
+[
+  {
+    "id": "co-final-product-299-C2-2",
+    "outcome": "not-fixed",
+    "what_was_done": "Parts (i) in its record's-list arm, (ii) and (iv) hold: _owned_by_live_run reads admitted_by alone (break 'the record's list read again' turns test_the_gate_measures_the_live_runs_own_baseline), the run_live arm is gone and _cycle_of's run_require refuses an ended run first, gate-release.md has the sentence. Two parts are not as ruled. (a) (iii) for the gate's real sentence: this pass's _measure_one joins the per-story parts with a bare space ('... or deliver it story S-9.93; run /vsdd-factory:verify: ...', measured through GR.measure with two open stories), and verify.js ownUndelivered's /(?:^|[:,;])\\s*story ([^;,]+);/g reads only the first 'story <id>;'. Shipped script on an export of the mark, refusal in the mark's own gate words naming S-9.62 (the run's own undelivered) then S-7.01: new-fix-r2, new-fix-r3, baseline-r4, summary 'Verify of c-1 did not converge (cap): 2 finding(s) open. Not delivered: S-9.62.', S-7.01 named nowhere (the base stops with the refusal). The break named.every -> named.some turns no test (NOT HELD), and the ruled test that holds the gate's real sentence against the script's reading does not exist (x11 and R4(b) feed hand-written sentences in the words of since). (b) (i)'s delivery arm: putting back `or closure.delivery.run == run` in _owned_by_live_run turns no test (NOT HELD): the test's last world asks with `other` while the closure's delivery names run_id, so 'one whose closure's delivery names the run' is never measured.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py"
+  },
+  {
+    "id": "ORCH-1694",
+    "outcome": "not-fixed",
+    "what_was_done": "The product's lines hold in every world I played on the mark (verify close asks again after retry; merge decision's two verbs with no blocked decision beside it; two open stories each with its own line; the gate asked by a release run with the decision open; the hub with --repo api refused and web measured): every command a refusal printed, typed as printed through the real dispatcher, exited 0, and every row of the helper's break table turns a test. What stays open is the ruled principle test (T3: 'in every world of the round's file in which a refusal names a vsdd decide command, the test types the command the line holds and reads exit 0'): it is not one test, and two worlds of the round's file print 'vsdd decide blocked.S-9.02 descope' without typing it: test_the_verify_close_refuses_while_a_story_is_open (asserts the command in the line) and test_the_close_hands_the_standing_blocked_decision (its close's refusal names it).",
+    "where": "next/tests/unit/test_co_final_product_299_round.py"
+  }
+]

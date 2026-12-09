@@ -1,0 +1,22 @@
+[
+ {
+  "id": "co-final-product-299-r3-C1-1",
+  "origin": "co-final-product-299-r3, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py::_admit_into_run",
+  "problem": "CAUSED BY THE FIX OF ORCH-1903. The kept Stop raised in ::_admit_into_run drops what the loop has already put into ctx.errors for stories it descoped earlier in the same survey: the dependents' sentence (ORCH-1904) and the refusal for a worktree that could not be removed (ORCH-1905 (b)). The stop's answer carries only the kept story's error. config.notes is copied after the units step, which never finishes. The next survey does not say them again, because the earlier story is already descoped. Before r3 no stop was raised and both reached config.notes. MEASURED through the real `vsdd survey verify` on an export of the last mark 777e9bd7, in the round's pull-request world. S-8.01 is run-admitted, its target stamped, blocked.S-8.01 settled descope, and S-8.03 names it in depends_on. FIX S-9.02 is the host's cell, the host refusing `pr close`. The first survey exits 1 with error `closing pull request 1: the host refused the close` and config.notes []. S-8.01's closure reads state closed, descoped blocked.S-8.01@c-1. The second survey, with the host answering, exits 0 with notes []. units.dependents_sentence(root, 'c-1', 'S-8.01', road='survey') = `S-8.03 names S-8.01 as a dependency and no longer waits on it.` reaches no answer. The clause r3 added to rewrite/spec/workflows/verify.md (`the taking-out's answer names, in the survey's notes, the stories of the cycle that name the taken-out one`) reads false on this path.",
+  "proposed_resolution": "verify.py::_admit_into_run: the stop raised for a kept answer carries what was gathered so far. Either raise Stop(<the kept answer's sentence>, fields={'errors': list(ctx.errors)}), the survey answer's `errors` key that feature.py::_descope_out's close path fills (co-final-product-8-C1-2), or take every story's descope first and raise once after the loop with those fields. Either way the person's answer and the no-run promise of ORCH-1903 are unchanged. Test in tests/unit/test_co_final_product_299_round.py, through the real survey in the world above: the stop's answer holds dependents_sentence's own answer for S-8.01, compared with the helper and never with a literal, and the cell repeated with S-8.01's worktree dirty holds `the worktree could not be removed`. One break row: the fields dropped from the stop.",
+  "packages": ["S3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-299-r3-X1",
+  "origin": "co-final-product-299-r3, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py::_descope_out",
+  "problem": "NOT CAUSED BY THIS UNIT, AND READ FROM THE CODE, NOT PLAYED. The landed feature survey's kept stop (`raise Stop(answer.get(\"error\") or f\"story {story} was kept\")`, line 916) carries no fields. Earlier in the loop, ctx.errors gets git's refusal for the worktree of a story it did descope (line 929). The stop skips the notes step, so that refusal is dropped where a later story's descope is kept, and the next survey does not repeat it. This is the same shape as co-final-product-299-r3-C1-1 in the landed caller. The r3 ruling keeps the landed callers' lines untouched, so it is a rider's.",
+  "proposed_resolution": "feature.py::_descope_out: the kept stop carries fields={'errors': list(ctx.errors)}, as the same function's close path does. Test in the landed descope file (tests/unit/test_fix_frame_descope_pr.py): two undelivered stories, the first with a dirty worktree and the second with its claim held by another clone. The stop's answer holds `the worktree could not be removed`. Break: the fields dropped.",
+  "packages": ["S3"],
+  "on_slice_path": false
+ }
+]

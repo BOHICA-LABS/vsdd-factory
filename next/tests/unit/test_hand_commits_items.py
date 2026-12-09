@@ -642,7 +642,9 @@ def test_unrecorded_switched_on_by_the_story_survey_alone():
     that pass ``build``'s keyword ``note_unrecorded`` are exactly the units
     steps of the runs whose admission and build stand with no measure
     between — ``surveys/story.py::units``, ``surveys/feature.py::units`` (a
-    fast route) and ``surveys/maintain.py::units`` — each passing the run's
+    fast route), ``surveys/maintain.py::units`` and
+    ``surveys/verify.py::units`` (ORCH-1395: the verify run's take-up of an
+    ended run's undelivered fix story) — each passing the run's
     own id, the maintain run's none when its survey is report-only; every
     other builder of the unit (``admission``'s two,
     ``surveys/units.py``'s two, ``gate_wave._delivered_units``,
@@ -698,6 +700,7 @@ def test_unrecorded_switched_on_by_the_story_survey_alone():
         ("state/surveys/maintain.py", "units", "build",
          "'' if ctx.texts.get('report_only') else ctx.run_id"),
         ("state/surveys/story.py", "units", "build", "ctx.run_id"),
+        ("state/surveys/verify.py", "units", "build", "ctx.run_id"),
     ], keyed
 
     at_begin = [(rel, where) for rel, where, name, _keyword, _line in calls

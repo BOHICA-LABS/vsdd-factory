@@ -1,0 +1,42 @@
+[
+  {
+    "id": "co-final-product-299-C2-1",
+    "origin": "co-final-product-299, confirmation",
+    "severity": "major",
+    "where": "next/tests/unit/test_co_final_product_299_round.py",
+    "problem": "The new test test_the_way_out_descopes_through_the_persons_command fails about one run in three. The fix round caused it: pass 2 added the test. Measured in a scratch export of the mark, through the queue, with the test called 16 times in one line: 5 failed at `assert data4['ok'] is True` with 'the review verdict is failed (no_result): the cycle is not verified'. Then, with the second survey started a second later, 5 of 16 failed at the packet read (FileNotFoundError .../decisions/release.md): the second checkpoint answered blocked with the decision blocked.verify, '2 runs without a stage entry and without a decision'. It also failed once inside a run of the round's file and passed alone. The cause is the test world, not the product. The ended verify run, the first survey's run and the second survey's run open within one second, and runs whose start is equal have no defined order (state/steps.py::steps_list, ORCH-993). So the verdict's last loop and the stuck count of outcome.assess read them in a random order. With the ended run opened at now='2026-01-01T00:00:01Z' and the second survey a second later, 16 of 16 passed. It passed in the round's pytest line, so the landing commit's full check is red about one time in three.",
+    "proposed_resolution": "In the test, give the three runs strictly increasing starts. Open _ended_verify_run's run with run_open(..., now='2026-01-01T00:00:01Z'), as tests/unit/test_fix_stuck_packet_wall.py does. Make the second survey's run start after the first's second by giving the store's clock through the call, or by stamping the first run's start earlier through the store; use a sleep only if no clock can be given. Check: the test repeated 16 times in one line through the queue is 16/16 green. No product line changes.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-299-C2-2",
+    "origin": "co-final-product-299, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py",
+    "problem": "The fix round caused this: pass 2's R4 changes reach past what R4 needs, and no page states the gate's new exemption. (i) gate_release.py::_owned_by_live_run spares every story the live run's record lists. state/surveys/verify.py::units admits every open run-admitted story into the survey's own run (admission.run_admit). So an `only=` run, which runs neither the stories phase nor a fix round, is measured over the open story. By the fixer's own test world (run_admit of S-9.92 into a live verify run, then GR.measure answers ok and passed), `vsdd-factory:verify only=baseline` answers 'Measured only: baseline: passed. No review ran.' where mark 1 named the story's refusal. (ii) The `not run_live(root, run)` arm of _owned_by_live_run is reached by no caller: _measure_one first calls _cycle_of, whose run_require refuses an ended run. Dropping the arm turns no test red (measured). (iii) The OPEN_STORY_REFUSAL branch in workflows/verify.js treats any open-story refusal as the round's fix order while the run owes any undelivered key, even when the refused story is not one of its own. Played: a baseline-r2 refusal naming S-7.01 while S-9.62 was undelivered ran new-fix-r2, new-fix-r3 and the arbiter up to the cap. It ended 'Verify of c-1 did not converge (cap): 2 finding(s) open. Not delivered: S-9.62.', and S-7.01 was named nowhere. (iv) The paragraph in rewrite/spec/commands/gate-release.md says the measurement refuses while any run-admitted story stands open. No page has the live-run exemption.",
+    "proposed_resolution": "(i) In gate_release.py::_owned_by_live_run, exempt only a story the run's own fix round admitted: the story closure's admitted_by == run (fix_units admits a fresh story with admitted_by=run). A story the survey re-admitted is delivered by the stories phase before any gate is asked. Test: GR.measure for a live run whose record lists a story admitted by another run is refused; the run's own new-fix story passes. Add a break row. (ii) Remove the run_live arm or reach it in a test. (iii) In verify.js, take the refusal as the fix order only when every story it names ('story <id>;') is in notDelivered; otherwise stop with the refusal. Add a node case with S-7.01 and a break row. (iv) Add a sentence on the live run's own fix stories to the paragraph of gate-release.md.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-299-C2-3",
+    "origin": "co-final-product-299, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/topics/agent-file.md",
+    "problem": "The fix made a spec sentence stale. agents/adversary.md line 11 now says a claim is \"fixed\", \"open\" or \"disputed\" (C1-2), but the spec page's complete example of the file, which the page calls the whole 1.0 file apart from the shared block, still says \"fixed\" or \"disputed\" at line 114 of rewrite/spec/topics/agent-file.md.",
+    "proposed_resolution": "In rewrite/spec/topics/agent-file.md line 114, write: a list of claims (a finding key, its location, \"fixed\", \"open\" or \"disputed\", a commit). Then run spec_lint again.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-299-C2-4",
+    "origin": "co-final-product-299, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/fixtures/schemas/claim/valid_open.json",
+    "problem": "Pass 2 changed files outside co-final-product-299's lines in rewrite/plans/widen/wave-3/paths.txt (read in the main checkout): next/plugins/vsdd-factory/agents/adversary.md (the account names it), next/tests/unit/fixtures/schemas/claim/valid_open.json (the account names it as a new fixture, not as off the lines) and next/plugins/vsdd-factory/schemas/claim.schema.json (the account names it; the spec's pointer schema makes it the owner of the fact). The two lines C1-5 asked for, next/tests/workflows/verify.test.mjs and next/tests/unit/wf_verify_breaks.json, are not in that file yet either. Nothing in the product is wrong.",
+    "proposed_resolution": "At the report, the orchestrating session adds these lines to rewrite/plans/widen/wave-3/paths.txt: `co-final-product-299  hunk next/plugins/vsdd-factory/agents/adversary.md`, `co-final-product-299  hunk next/plugins/vsdd-factory/schemas/claim.schema.json`, `co-final-product-299  own  next/tests/unit/fixtures/schemas/claim/valid_open.json`, `co-final-product-299  hunk next/tests/workflows/verify.test.mjs` and `co-final-product-299  hunk next/tests/unit/wf_verify_breaks.json`. No fixer change.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  }
+]

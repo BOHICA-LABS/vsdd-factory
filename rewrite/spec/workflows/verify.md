@@ -124,9 +124,39 @@ again. Evidence is tied to the commit, so after a fix round the tool reports whi
 date and only those run again; a round whose head did not move after the fix round ends the run
 `partial`.
 
-A fix story's dispute has no channel at this gate in 1.0: the script claims every open finding fixed
-with the delivered story's commit, so the arbiter rules on what the reviewers still uphold and can
-dismiss nothing as disputed; a finding upheld at the cap goes to a person.
+A fix story's dispute has no channel at this gate in 1.0: the script claims only the keys of a fix
+story that was delivered fixed, with the commit that moved the head — a claim is made only with a
+commit — and every other open key stays open for the round: the keys of a story that ended without
+its delivery and the keys no fix story was written for are handed on as open, so the pass that
+follows judges them as open; the run's end names each story the last fix round left undelivered
+(`Not delivered: <ids>.`) and each key no story was written for (`No fix story for: <keys>.`). A claim
+check that says `resolved` for a claim that carries no commit is not taken as resolved: the key
+stays open until its story delivers or a reviewer withdraws the finding; the whole-sample holdout
+claims (`holdout:<subject>:mean`, `:spread`) resolve by their measurement alone where no fix story
+was written for them: a whole-sample holdout claim carries its fix story's commit where a story
+was written and delivered. The gate's
+open-story refusal, met at a round's baseline while the run owes a fix round over the undelivered
+story, is that round's fix order and no stop — the refusal is that round's fix order only where
+every story it names stands in the run's own undelivered list, and a refusal that names another
+run's story stops the run, whole, as its end: the pass runs its fix round over the open findings
+again, and the cap's stop for a person ends the route. The arbiter rules on what the reviewers
+still uphold and can dismiss nothing as disputed; a finding upheld at the cap goes to a person.
+
+The survey's answer carries the cycle's story units a run admitted that are neither delivered nor
+descoped, in a standard product or feature cycle, each admitted into the run the survey opens (as
+`maintain`'s are), so a fix story an ended verify run admitted and did not deliver is delivered
+first by the next run: a new run with a
+clean verdict runs no fix round, and without the admission no command of the script would take the
+story up ([[topic:convergence]]). A story whose blocking decision is stored `rejected` is taken out
+instead of admitted, and the taking-out's answer names, in the survey's notes, the stories of the
+cycle that name the taken-out one as a dependency; where a taking-out is kept, the survey stops
+with the kept answer's own sentence and its answer carries, in its `errors`, what the same
+survey's earlier takings-out named. The verification's close refuses, with the story's id and the
+person's way out, while a story unit a run admitted to the cycle stands open and not descoped. On
+the other routes of 1.0 — a cycle whose route is bugfix, hotfix or trivial, or whose kind is
+maintenance — an undelivered fix story stops the verification at its first step, `verify_ready: a
+story admitted to the cycle is neither delivered nor descoped`: the line names no story and no
+step, and `/vsdd-factory:story <id>` runs the story whose own survey hands it.
 
 Required checks by the cycle's route ([[table:routes]]): standard and first release, all that apply; a
 maintenance cycle (no route), all that apply, in delta scope; `trivial`, the suite and traceability

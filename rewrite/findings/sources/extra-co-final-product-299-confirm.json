@@ -1,0 +1,52 @@
+[
+  {
+    "id": "co-final-product-299-C1-1",
+    "origin": "co-final-product-299, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/release.py",
+    "problem": "The release frame's close refuses over an open admitted story (ORCH-1545 R3), but nothing tests that refusal where it decides anything. Own break: remove the `return False` after the open-story errors in state/surveys/release.py::close_rule. test_co_final_product_299_round.py::test_the_release_close_refuses_while_a_story_is_open still passes (exit 0, NOT HELD). That test's world has no release closure, so M8's own hold returns False anyway. With a release closure that names a version and a tag, the broken close returns True, and steps.py then marks ctx.closed: the cycle closes over the open story. Caused by this round's fix.",
+    "proposed_resolution": "In next/tests/unit/test_co_final_product_299_round.py, add a case where the release closure carries a version and a tag, and a run-admitted story stands open and not descoped. close_rule must answer False with the story's line; with the story descoped it must answer True. Add a break row to co_final_product_299_breaks.json that removes that `return False`, and see it held.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-299-C1-2",
+    "origin": "co-final-product-299, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/workflows/verify.js",
+    "problem": "The fix round now hands a claim with resolution `open`, and rewrite/spec/topics/convergence.md (changed by this round) now lists `fixed`, `open` or `disputed`. Three things still allow only fixed and disputed: the shipped claim schema (next/plugins/vsdd-factory/schemas/claim.schema.json), the spec schema (rewrite/spec/schemas/claim.schema.json) and their stamped S_CLAIM in verify.js all have resolution enum [\"fixed\", \"disputed\"]. The adversary's text (agents/adversary.md line 11) also tells the reviewer a claim is \"fixed\" or \"disputed\". Every claim the script shows for an undelivered key is therefore outside the claim contract, and the page and the schema disagree.",
+    "proposed_resolution": "Pick one of two. (1) The claim schema's enum gains `open` (rewrite/spec/schemas and the shipped schema, rebuilt with tools/build.py) and the adversary's source text names it. (2) The script hands no claim for such a key: the key is left out of `claims` so the next pass judges it as raised again, and the page goes back to two values. Test: a conformance test that every claim verify.js shows in 'Claims to verify from the last pass' validates against S_CLAIM, played over verify_open_fix_story.test.mjs's R1 world.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-299-C1-3",
+    "origin": "co-final-product-299, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py",
+    "problem": "verify.py::_descoped_findings lists every descoped story closure that has any `admitted_by`, `plan` included. The release packet's new line therefore says of a wave story that a person descoped (no finding admitted it): 'descoped: S-1.09 (admitted for an unnamed finding)'. Measured: with a closure admitted_by plan and descoped blocked.S-1.09@c-1, _descoped_findings answers [('S-1.09', '')]. The three refusal readers of this round all use the run-admitted cut (`admitted_by` set and not `plan`); this reader does not.",
+    "proposed_resolution": "Cut _descoped_findings to run-admitted closures with `_run_admitted`. Test in test_co_final_product_299_round.py: a descoped plan story is not said in the packet and a descoped fix story still is. Add a break row that drops the cut.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-299-C1-4",
+    "origin": "co-final-product-299, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py",
+    "problem": "One home [K8]: the reader 'a run-admitted story unit of the cycle stands open and not descoped' is written out three times. The copies are verify.py::_open_admitted_units with _run_admitted, an inline loop in release.py::close_rule, and an inline loop in gate_release.py::_open_admitted. All three repeat the `admitted_by` and not `plan` cut over preconditions.py's _admitted_units_of and _done_or_descoped. They agree today, so this is a second definition only.",
+    "proposed_resolution": "Keep one reader, verify.py::_open_admitted_units or a public name in state/surveys/units.py. release.py::close_rule and gate_release.py::_open_admitted ask it, and the gate keeps its StoreCorrupt-to-refusal wrapper and its member filter around the call. The three tests that stand now keep holding. One break of the shared reader must turn all three red.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-299-C1-5",
+    "origin": "co-final-product-299, confirmation",
+    "severity": "minor",
+    "where": "next/tests/workflows/verify.test.mjs",
+    "problem": "Two files outside co-final-product-299's lines in wave-3/paths.txt were changed. The round's notes said verify.test.mjs is 'imported, never edited', and that a landed table row off the round's lines is a stop, to be named in the return. (1) next/tests/workflows/verify.test.mjs, v11 one-of-two: the assertion /Verify of c-1 converged at h2 after 2 round\\(s\\)\\./ was replaced. That assertion pinned the defect R1 removes; the replacement asserts more, so nothing was weakened in substance. (2) next/tests/unit/wf_verify_breaks.json: rows s4-read-source, wr6-measured-claims-off-s3 and wr6-measured-claims-off-v13 were re-anchored (old and new only; the breaks tool held 3/3). The file was also re-serialised, so the untouched `why` strings of wr1-full-sha-sliced and wr5-arbitrate-pass-dropped had their em dash re-encoded as \\u2014 (same parsed value, different bytes). The account reports both files.",
+    "proposed_resolution": "The orchestrating session adds `co-final-product-299 hunk next/tests/workflows/verify.test.mjs` and `co-final-product-299 hunk next/tests/unit/wf_verify_breaks.json` to wave-3/paths.txt at the report. Both changes are needed: the old v11 assertion pins the defect, and the three anchors moved. Next pass: write wf_verify_breaks.json back with ensure_ascii=False so the two untouched `why` strings keep their bytes.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  }
+]

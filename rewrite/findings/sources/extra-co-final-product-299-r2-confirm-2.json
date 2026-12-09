@@ -1,0 +1,12 @@
+[
+ {
+  "id": "co-final-product-299-r2-C2-1",
+  "origin": "co-final-product-299-r2, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/co_final_product_299_breaks.json",
+  "problem": "New, caused by the fix of ORCH-1694. The break row close-names-a-command-it-opens-nothing-for (`if open_units:` -> `if False:` before _open_stuck_decisions) says in its why, and the fixer's account says, that '_type_every_decide's exit-0 assert turns' in three tests. Measured on an export of the mark 1e710313: the three tests turn at earlier assertions and never reach the helper. test_the_verify_close_refuses_while_a_story_is_open fails at line 211 (`data['status'] == 'blocked'`: 'partial'), test_the_way_out_descopes_through_the_persons_command at line 290 and test_the_close_hands_the_standing_blocked_decision at line 372 (no blocked.S-9.02 in data['decisions']). So no row of the table holds the helper itself. The helper does guard: my own break, the open-blocked branch of state/surveys/verify.py::_story_way_out printing `vsdd decide blocked.{story} drop`, turns test_the_close_hands_the_standing_blocked_decision only at line 821 inside _type_every_decide (exit 1, bad_choice: 'drop' is not a choice of blocked). Separately, test_the_waiting_merges_own_way_out_is_named, a world whose refusal names two `vsdd decide` commands, still types them with its own loop and does not call the helper. The ruling holds the principle by one test.",
+  "proposed_resolution": "In next/tests/unit/co_final_product_299_breaks.json, correct the why of close-names-a-command-it-opens-nothing-for: the close's status and decisions assertions turn. Add the row open-blocked-line-names-a-verb-the-decision-lacks (file next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py; old: the two lines `if blocked is not None and blocked.get(\"status\") == \"open\":` / `return f\"descope it (vsdd decide blocked.{story} descope) or deliver it\"`; new: the same with `drop` for `descope` in the command; test tests/unit/test_co_final_product_299_round.py::test_the_close_hands_the_standing_blocked_decision). It is held by _type_every_decide alone. In test_the_waiting_merges_own_way_out_is_named, replace the for-verb loop with `_type_every_decide(root, line)`. Run run_breaks.py on the table whole: every row held.",
+  "packages": ["S3"],
+  "on_slice_path": false
+ }
+]

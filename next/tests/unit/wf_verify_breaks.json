@@ -299,8 +299,8 @@
   {
     "id": "s4-read-source",
     "file": "next/plugins/vsdd-factory/workflows/verify.js",
-    "old": "    return { ok: true, resolutions: open.map((f) => ({ key: f.key, resolution: 'fixed', commit: commitOf.get(f.key) || '' })) }",
-    "new": "    return { ok: true, resolutions: open.map((f) => ({ key: f.key, resolution: 'fixed', commit: '' })) }",
+    "old": "      resolutions: open.map((f) => commitOf.has(f.key)\n        ? { key: f.key, resolution: 'fixed', commit: commitOf.get(f.key) }\n        : { key: f.key, resolution: 'open', commit: '' }),\n",
+    "new": "      resolutions: open.map((f) => ({ key: f.key, resolution: 'fixed', commit: '' })),\n",
     "tests": [
       "tests/workflows/verify.test.mjs"
     ],
@@ -354,8 +354,8 @@
   {
     "id": "wr6-measured-claims-off-s3",
     "file": "next/plugins/vsdd-factory/workflows/verify.js",
-    "old": "    return { ok: true, head, findings, claim_checks: measuredChecks.concat(checks), coverage_missing: missing }",
-    "new": "    return { ok: true, head, findings, claim_checks: checks, coverage_missing: missing }",
+    "old": "    return { ok: true, head, findings, claim_checks: measuredChecks.concat(checks.map(dropResolved).filter(Boolean)), coverage_missing: missing }\n",
+    "new": "    return { ok: true, head, findings, claim_checks: checks, coverage_missing: missing }\n",
     "tests": [
       "tests/unit/test_wf_verify_seam.py::test_s3_verdict_is_the_tools"
     ],
@@ -365,8 +365,8 @@
   {
     "id": "wr6-measured-claims-off-v13",
     "file": "next/plugins/vsdd-factory/workflows/verify.js",
-    "old": "    return { ok: true, head, findings, claim_checks: measuredChecks.concat(checks), coverage_missing: missing }",
-    "new": "    return { ok: true, head, findings, claim_checks: checks, coverage_missing: missing }",
+    "old": "    return { ok: true, head, findings, claim_checks: measuredChecks.concat(checks.map(dropResolved).filter(Boolean)), coverage_missing: missing }\n",
+    "new": "    return { ok: true, head, findings, claim_checks: checks, coverage_missing: missing }\n",
     "tests": [
       "tests/workflows/verify.test.mjs"
     ],

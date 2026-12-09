@@ -890,9 +890,15 @@ def _descope_and_close_call_sites(package_root=None) -> dict:
 
 def test_the_callers_of_close_pull_and_descope_are_only_these(tmp_path):
     """(vii) ``close_pull`` is called from ``surveys/units.py::descope``
-    alone, and ``descope`` from exactly three places — the story units' own
+    alone, and ``descope`` from exactly four places — the story units' own
     rejected decision, the row's rejected ``merge.<story>``, the feature
-    survey's ``_descope_out``. The walk sees the attribute form too — the
+    survey's ``_descope_out``, and the verify survey's ``_admit_into_run``
+    (co-final-product-299: a fix story an ended verify run admitted, whose
+    blocking decision is stored rejected (a spec-gap, a blocked, a finding
+    or a merge decision; a merge's reject among them), is taken out by the
+    next verification's first step through the same ``descope``, which
+    alone closes the story's pull request). The walk sees the attribute
+    form too — the
     form the plugin calls this module with (``governed.measure``,
     ``governed.record``, ...) — and credits a load inside a nested def to
     the nested def, a load outside any def to ``<module>`` or the enclosing
@@ -906,6 +912,7 @@ def test_the_callers_of_close_pull_and_descope_are_only_these(tmp_path):
         ("state/surveys/units.py", "admit_units"),
         ("state/surveys/row_units.py", "child_stories"),
         ("state/surveys/feature.py", "_descope_out"),
+        ("state/surveys/verify.py", "_admit_into_run"),
     }, sites
 
     # the attribute form is seen (red while the walk counted plain names

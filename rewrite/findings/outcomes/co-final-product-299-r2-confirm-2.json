@@ -1,0 +1,8 @@
+[
+ {
+  "id": "co-final-product-299-r2-C1-2",
+  "outcome": "not-fixed",
+  "what_was_done": "Parts not as ruled after the fixer's pass (mark 1e710313). (3) rewrite/spec/commands/gate-release.md: the new sentence gives the third form (`run /vsdd-factory:verify: its close asks you about the story`) only 'where no decision of the story stands'. gates/gate_release.py and state/surveys/release.py ask _story_way_out(opens=False), which returns that line wherever neither decision reads open, a SETTLED blocked decision included: the round's own test_the_release_gate_refuses_while_a_story_is_open (lines 547-555: `vsdd decide blocked.S-9.92 retry`, then GR.measure's line names `run /vsdd-factory:verify` and no `vsdd decide`) pins that world, the v16 world ORCH-1694 is about, and the page names no form for it; the first form's parenthetical (the close opens a settled one again) leads a reader to expect the descope command at the gate there. The page also does not say that the merge form wins where both decisions read open (_story_way_out reads merge.<story> first). (2) the class of the docstring sentence is not closed: next/tests/unit/test_co_final_product_299_round.py lines 633-634 still say 'the `only=` form measures over the story as the round's first mark did', above an assertion that the gate refuses (`only.get('ok') is False`). (1) the close_rule comment is now true, but it names three cases and leaves out the commonest: no blocked record stands, and the close opens one (reason stuck). Spec lint reads 0 problems; the page is 10,121 bytes.",
+  "where": "rewrite/spec/commands/gate-release.md"
+ }
+]

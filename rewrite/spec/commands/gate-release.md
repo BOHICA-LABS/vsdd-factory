@@ -83,6 +83,23 @@ the gate raised it, the spec_ref and the repro kept to 512 characters, and groun
 carries one. The round's own entry carries
 `proven` as a list of ids, and freezes nothing — the closure's frozen `proven` key is survey-build's to write (plan 1.3).
 
+What the gate asks of the cycle's story units: the measurement refuses, before it measures and with
+the story's id, while a story unit a run admitted to the cycle stands open and not descoped — the
+reader the verification's start asks (`every admitted story of the cycle is delivered or
+descoped`), asked again where the gate would otherwise pass. The gate spares a story the asking
+live run's own fix round admitted — the story closure's `admitted_by` is the asking run; a story
+an earlier run admitted, which the survey handed into the run, is refused for until it is
+delivered, a run with `only=` among the forms. A person's descope
+(`vsdd decide blocked.<story> descope`) is the way out; the refusal's line takes one of three
+forms by the state of `blocked.<story>` and `merge.<story>`: the descope command where the
+blocked decision reads open (the verification's close having opened it, and opened it again
+when a person settled it while the story still stands open); the merge decision's own two
+verbs (`vsdd decide merge.<story> approve`, `vsdd decide merge.<story> reject`) where a merge
+decision of the story reads open; and, where no decision of the story stands, the step that
+works at the gate and at the release frame's close, which open nothing: `run
+/vsdd-factory:verify: its close asks you about the story`. The plan's own wave stories stay
+the wave gate's police. At a member, that member's stories alone are judged.
+
 Coverage is never measured: a floor in `coverage.min` fails the baseline with the remedy to remove it
 (decision D10, D40 answer 5). A scan result is severe when its SARIF level is `error`; the baseline's
 scan part decides which severe results are new, and a report that cannot be read leaves the exit code

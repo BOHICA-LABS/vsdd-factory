@@ -1,0 +1,565 @@
+[
+ {
+  "id": "survey-hands-no-units",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py",
+  "old": "    stories = _admit_into_run(ctx, admitted)\n    return [build(ctx.root, ctx.cycle, story, note_unrecorded=ctx.run_id)\n            for story in stories]\n",
+  "new": "    stories = []\n    return [build(ctx.root, ctx.cycle, story, note_unrecorded=ctx.run_id)\n            for story in stories]\n",
+  "tests": [
+   "tests/unit/test_co_final_product_299_round.py::test_the_real_survey_hands_an_undelivered_fix_story"
+  ],
+  "why": "the survey's units answer emptied, as on the base b33320a0d: the ended verify run's undelivered fix story is handed to no run and the admission into the new run never happens (ORCH-1395)"
+ },
+ {
+  "id": "close-spares-the-open-story",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py",
+  "old": "    open_units = _open_admitted_units(ctx.root, ctx.cycle)",
+  "new": "    open_units = []",
+  "tests": [
+   "tests/unit/test_co_final_product_299_round.py::test_the_verify_close_refuses_while_a_story_is_open"
+  ],
+  "why": "the close's admission hold gone, as on the base: the release decision opens over an undelivered fix story and the record calls the cycle verified (ORCH-1545 R3)"
+ },
+ {
+  "id": "close-packet-spares-the-descoped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py",
+  "old": "    for story, source in _descoped_findings(ctx.root, ctx.cycle):\n        review.append(f\"descoped: {story} (admitted for \"\n                      f\"{source or 'an unnamed finding'})\")\n",
+  "new": "    for story, source in ():\n        review.append(f\"descoped: {story} (admitted for {source})\")\n",
+  "tests": [
+   "tests/unit/test_co_final_product_299_round.py::test_the_packet_says_a_descoped_story_with_its_finding"
+  ],
+  "why": "the packet's sentence on a descoped fix story gone: the release decision's packet no longer says the story with the finding it was admitted for (ORCH-1545 R3)"
+ },
+ {
+  "id": "shared-reader-spares-the-open-story",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py",
+  "old": "    return [story for story in _admitted_units_of(root, cycle)\n            if not _done_or_descoped(root, cycle, story)\n            and _run_admitted(root, cycle, story)]\n",
+  "new": "    return []\n",
+  "tests": [
+   "tests/unit/test_co_final_product_299_round.py::test_the_verify_close_refuses_while_a_story_is_open",
+   "tests/unit/test_co_final_product_299_round.py::test_the_release_close_refuses_while_a_story_is_open",
+   "tests/unit/test_co_final_product_299_round.py::test_the_release_gate_refuses_while_a_story_is_open"
+  ],
+  "why": "the one reader of 'a run-admitted story unit of the cycle stands open and not descoped' answers none (co-final-product-299-C1-4): the verification's close, the release frame's close and the release gate all miss the open story, and all three tests go red by the one break"
+ },
+ {
+  "id": "descoped-cut-spares-the-plan-story",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py",
+  "old": "        if not _run_admitted(root, cycle, story):\n            continue\n",
+  "new": "",
+  "tests": [
+   "tests/unit/test_co_final_product_299_round.py::test_the_packet_says_a_descoped_story_with_its_finding"
+  ],
+  "why": "the packet's reader cut gone (co-final-product-299-C1-3): a plan story a person descoped is said in the release decision's packet as a finding's, which no finding admitted"
+ },
+ {
+  "id": "way-out-keeps-the-rejected-story",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py",
+  "old": "        if blocking is not None and blocking[\"status\"] == \"rejected\":\n",
+  "new": "        if False:  # the rejected-to-descope branch dropped (ORCH-1545 R3)\n",
+  "tests": [
+   "tests/unit/test_co_final_product_299_round.py::test_the_way_out_descopes_through_the_persons_command"
+  ],
+  "why": "the survey's admission never applies a rejected blocking decision (ORCH-1545 R3): the person's descope settles and the next survey hands the story all the same, so no way out of the open story works"
+ },
+ {
+  "id": "gate-spares-the-open-story",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py",
+  "old": "    open_units = _open_admitted(root, cycle, repo=repo, run=run)\n    if open_units:",
+  "new": "    open_units = []\n    if open_units:",
+  "tests": [
+   "tests/unit/test_co_final_product_299_round.py::test_the_release_gate_refuses_while_a_story_is_open"
+  ],
+  "why": "the gate's first refusal gone, as on the base: the release gate measures and passes while a story unit the cycle admitted stands open and not descoped (ORCH-1545 R3)"
+ },
+ {
+  "id": "gate-excuses-the-living-runs-story",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py",
+  "old": "            open_units = [story for story in open_units\n                          if not _owned_by_live_run(root, cycle, story, run)]\n",
+  "new": "            open_units = list(open_units)\n",
+  "tests": [
+   "tests/unit/test_co_final_product_299_round.py::test_the_gate_measures_the_live_runs_own_baseline"
+  ],
+  "why": "the live run's own admission refused for again (ORCH-1545 R4): the script's next-round baseline is stopped by the open story its own run admitted, and the cap's route is never reached"
+ },
+ {
+  "id": "release-close-spares-the-open-story",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/release.py",
+  "old": "                + _story_way_out(ctx.root, ctx.cycle, story, opens=False)\n                + \" before the cycle is closed\")\n        return False\n",
+  "new": "                + _story_way_out(ctx.root, ctx.cycle, story, opens=False)\n                + \" before the cycle is closed\")\n",
+  "tests": [
+   "tests/unit/test_co_final_product_299_round.py::test_the_release_close_refuses_while_a_story_is_open"
+  ],
+  "why": "the release frame's close falls through to the release closure's own answer (co-final-product-299-C1-1): with a version and a tag the cycle closes over the open story"
+ },
+ {
+  "id": "fix-round-claims-every-key",
+  "file": "next/plugins/vsdd-factory/workflows/verify.js",
+  "old": "      resolutions: open.map((f) => commitOf.has(f.key)\n        ? { key: f.key, resolution: 'fixed', commit: commitOf.get(f.key) }\n        : { key: f.key, resolution: 'open', commit: '' }),\n",
+  "new": "      resolutions: open.map((f) => ({ key: f.key, resolution: 'fixed', commit: commitOf.get(f.key) || '' })),\n",
+  "runner": "node",
+  "tests": [
+   "tests/workflows/verify_open_fix_story.test.mjs"
+  ],
+  "why": "every open key claimed fixed again, the undelivered story's with an empty commit, as on the base: the next pass sees a fixed claim where nothing was delivered (ORCH-1545 R1)"
+ },
+ {
+  "id": "fix-round-claims-every-stray-key",
+  "file": "next/plugins/vsdd-factory/workflows/verify.js",
+  "old": "        : { key: f.key, resolution: 'open', commit: '' }),",
+  "new": "        : { key: f.key, resolution: 'fixed', commit: '' }),",
+  "runner": "node",
+  "tests": [
+   "tests/workflows/verify_open_fix_story.test.mjs"
+  ],
+  "why": "the keys no fix story was written for claimed fixed with an empty commit again (ORCH-1545 R1's third branch): the pass that follows sees a fixed claim where nothing was delivered and nobody's name is on the record"
+ },
+ {
+  "id": "claim-check-takes-any-resolved",
+  "file": "next/plugins/vsdd-factory/workflows/verify.js",
+  "old": "    const denied = (c) => commitless.has(String(c.key))\n      && !(WHOLE_SAMPLE.test(String(c.key)) && !notDeliveredKeys.has(String(c.key)))\n      && c.outcome === 'resolved' ? { ...c, outcome: 'not_resolved' } : c\n",
+  "new": "    const denied = (c) => c\n",
+  "runner": "node",
+  "tests": [
+   "tests/workflows/verify_open_fix_story.test.mjs"
+  ],
+  "why": "the script takes a claim check `resolved` for a claim that carries no commit, as on the base: the key clears without a commit and the run converges over the undelivered story (ORCH-1545 R2)"
+ },
+ {
+  "id": "baseline-stops-at-the-open-story-refusal",
+  "file": "next/plugins/vsdd-factory/workflows/verify.js",
+  "old": "    if (bad && !(OPEN_STORY_REFUSAL.test(String(bad.why)) && ownUndelivered(String(bad.why)))) {\n      return stop(bad.word, bad.why)\n    }\n",
+  "new": "    if (bad) return stop(bad.word, bad.why)\n",
+  "runner": "node",
+  "tests": [
+   "tests/workflows/verify_open_fix_story.test.mjs"
+  ],
+  "why": "the gate's open-story refusal at a round's baseline stops the run again, as on the base: no further fix round within the cap runs and the cap's stop for a person is never reached (ORCH-1545 R4)"
+ },
+ {
+  "id": "end-spares-the-undelivered",
+  "file": "next/plugins/vsdd-factory/workflows/verify.js",
+  "old": "  const tail = undeliveredTail()",
+  "new": "  const tail = ''",
+  "runner": "node",
+  "tests": [
+   "tests/workflows/verify_open_fix_story.test.mjs"
+  ],
+  "why": "the run's end names no story the round left undelivered, as on the base: the leg's operator read a converged or capped run and no name (ORCH-1545 R1)"
+ },
+ {
+  "id": "whole-sample-spared-by-last-word",
+  "file": "next/plugins/vsdd-factory/workflows/verify.js",
+  "old": "  const WHOLE_SAMPLE = /^holdout:.*:(mean|spread)$/",
+  "new": "  const WHOLE_SAMPLE = /:(mean|spread)$/",
+  "runner": "node",
+  "tests": [
+   "tests/workflows/verify_open_fix_story.test.mjs"
+  ],
+  "why": "the spare keyed on the last word alone again (r2 T1's break row): a key that merely ends in `:mean` or `:spread` is spared the denial whatever its category, and the undelivered story's cell converges (x08, x09)"
+ },
+ {
+  "id": "whole-sample-spare-carried-key",
+  "file": "next/plugins/vsdd-factory/workflows/verify.js",
+  "old": "    const denied = (c) => commitless.has(String(c.key))\n      && !(WHOLE_SAMPLE.test(String(c.key)) && !notDeliveredKeys.has(String(c.key)))\n      && c.outcome === 'resolved' ? { ...c, outcome: 'not_resolved' } : c",
+  "new": "    const denied = (c) => commitless.has(String(c.key)) && !WHOLE_SAMPLE.test(String(c.key))\n      && c.outcome === 'resolved' ? { ...c, outcome: 'not_resolved' } : c",
+  "runner": "node",
+  "tests": [
+   "tests/workflows/verify_open_fix_story.test.mjs"
+  ],
+  "why": "the spare given to a key a story carries (r2 T1's break row): the undelivered story's whole-sample key rides no commit and its measured `resolved` is taken, the confirmer's cell converges over the undelivered story"
+ },
+ {
+  "id": "open-story-refusal-order-while-any-debt",
+  "file": "next/plugins/vsdd-factory/workflows/verify.js",
+  "old": "    if (bad && !(OPEN_STORY_REFUSAL.test(String(bad.why)) && ownUndelivered(String(bad.why)))) {\n      return stop(bad.word, bad.why)\n    }",
+  "new": "    if (bad && !(notDeliveredKeys.size && OPEN_STORY_REFUSAL.test(String(bad.why)))) {\n      return stop(bad.word, bad.why)\n    }",
+  "runner": "node",
+  "tests": [
+   "tests/workflows/verify_open_fix_story.test.mjs"
+  ],
+  "why": "the open-story refusal taken as this run's fix order while the run owes ANY undelivered key (r2 T2's x11): a refusal naming another run's story runs the fix rounds to the cap and names that story nowhere"
+ },
+ {
+  "id": "tail-joined-without-full-stop",
+  "file": "next/plugins/vsdd-factory/workflows/verify.js",
+  "old": "  if (stopped) {\n    const why = String(stopped.why || '')\n    return await end(stopped.word, tail ? (/[.!?:]$/.test(why) ? `${why}${tail}` : `${why}.${tail}`) : why)\n  }",
+  "new": "  if (stopped) return await end(stopped.word, `${stopped.why}${tail}`)",
+  "runner": "node",
+  "tests": [
+   "tests/workflows/verify_open_fix_story.test.mjs"
+  ],
+  "why": "the run's tail joined to a stop sentence that has no full stop, as on the mark (r2 T1's one case): '...then measure again No fix story for: ...'"
+ },
+ {
+  "id": "gate-spares-another-runs-admission",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py",
+  "old": "    from ..state.cycles import closure_read\n\n    closure = closure_read(root, cycle, \"story\", story) or {}\n    return str(closure.get(\"admitted_by\", \"\") or \"\") == run",
+  "new": "    from ..state.cycles import closure_read\n    from ..state.runs import run_read\n\n    record = run_read(root, run)\n    if record is None:\n        return False\n    if story in [str(one) for one in record.get(\"stories\", [])]:\n        return True\n    closure = closure_read(root, cycle, \"story\", story) or {}\n    return str(closure.get(\"admitted_by\", \"\") or \"\") == run",
+  "tests": [
+   "tests/unit/test_co_final_product_299_round.py::test_the_gate_measures_the_live_runs_own_baseline"
+  ],
+  "why": "the asking run's record's list read again as the exemption (r2 T2's break row, g03 and g13): a story the record lists while an earlier run admitted it is measured, though no fix round of the asking run admitted it"
+ },
+ {
+  "id": "gate-names-decide-command-where-none-stands",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py",
+  "old": "            + \", \".join(f\"story {story}; \"\n                        + _story_way_out(root, cycle, story, opens=False)\n                        for story in open_units)\n            + \", then measure again\"))",
+  "new": "            + \" \".join(\n                f\"story {story}; descope it (vsdd decide blocked.{story}\"\n                \" descope) or deliver it,\" for story in open_units)\n            + \" then measure again\"))",
+  "tests": [
+   "tests/unit/test_co_final_product_299_round.py::test_the_release_gate_refuses_while_a_story_is_open"
+  ],
+  "why": "the gate's refusal names the decide command where no decision of the story stands (ORCH-1694 v07): typed as printed the command answers unknown, so the line names a step that does not work on that tree"
+ },
+ {
+  "id": "close-names-decide-command-while-merge-open",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py",
+  "old": "            f\"story {story} is admitted to the cycle and neither delivered\"\n            f\" nor descoped: {_story_way_out(ctx.root, ctx.cycle, story, opens=True)}\"\n            \" before the release is decided\"",
+  "new": "            f\"story {story} is admitted to the cycle and neither delivered\"\n            f\" nor descoped: descope it (vsdd decide blocked.{story} descope)\"\n            \" or deliver it before the release is decided\"",
+  "tests": [
+   "tests/unit/test_co_final_product_299_round.py::test_the_waiting_merges_own_way_out_is_named"
+  ],
+  "why": "the verification's close names the blocked decision's command beside an open merge decision of the story (ORCH-1694 v11), where the merge decision's own two verbs are the step that works"
+ },
+ {
+  "id": "release-close-names-decide-command-where-none-stands",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/release.py",
+  "old": "                + _story_way_out(ctx.root, ctx.cycle, story, opens=False)\n                + \" before the cycle is closed\")",
+  "new": "                + f\"descope it (vsdd decide blocked.{story} descope) or deliver it\"\n                + \" before the cycle is closed\")",
+  "tests": [
+   "tests/unit/test_co_final_product_299_round.py::test_the_release_close_refuses_while_a_story_is_open"
+  ],
+  "why": "the release frame's close names the decide command where it opens no decision (ORCH-1694 v07 at the release close): typed as printed the command answers unknown"
+ },
+ {
+  "id": "close-leaves-a-settled-decision-settled",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py",
+  "old": "        if standing is not None and standing.get(\"status\") == \"open\":\n            ctx.opened.append(standing)\n            continue",
+  "new": "        if standing is not None:\n            continue",
+  "tests": [
+   "tests/unit/test_co_final_product_299_round.py::test_the_way_out_descopes_through_the_persons_command",
+   "tests/unit/test_co_final_product_299_round.py::test_the_close_hands_the_standing_blocked_decision"
+  ],
+  "why": "a settled decision left settled behind the refusal and handed to nobody (ORCH-1694 v16): the person who answered `retry` meets the same line and no decision to answer"
+ },
+ {
+  "id": "close-hands-no-standing-open-decision",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py",
+  "old": "        if standing is not None and standing.get(\"status\") == \"open\":\n            ctx.opened.append(standing)\n            continue",
+  "new": "        if standing is not None and standing.get(\"status\") == \"open\":\n            continue",
+  "tests": [
+   "tests/unit/test_co_final_product_299_round.py::test_the_close_hands_the_standing_blocked_decision"
+  ],
+  "why": "a blocked decision that stands open is handed by no close's answer, whoever opened it (ORCH-1694 v15): the person is shown the command and not the decision"
+ },
+ {
+  "id": "helper-spares-the-open-merge-line",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py",
+  "old": "    if merge is not None and merge.get(\"status\") == \"open\":\n        return (f\"merge it (vsdd decide merge.{story} approve) or \"\n                f\"descope it (vsdd decide merge.{story} reject)\")",
+  "new": "",
+  "tests": [
+   "tests/unit/test_co_final_product_299_round.py::test_the_waiting_merges_own_way_out_is_named",
+   "tests/unit/test_co_final_product_299_round.py::test_the_release_gate_refuses_while_a_story_is_open"
+  ],
+  "why": "the helper's open-merge branch gone (r2 T3's break row for the branch): the line names a blocked decision's command where the merge decision's own two verbs are the step that works, and a blocked decision opens beside the open merge"
+ },
+ {
+  "id": "close-opens-nothing-yet-names-the-command",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py",
+  "old": "    if opens:\n        return f\"descope it (vsdd decide blocked.{story} descope) or deliver it\"\n    return _WAY_OUT_VERIFY",
+  "new": "    if opens:\n        return _WAY_OUT_VERIFY\n    return _WAY_OUT_VERIFY",
+  "tests": [
+   "tests/unit/test_co_final_product_299_round.py::test_the_way_out_descopes_through_the_persons_command"
+  ],
+  "why": "the verify close's line names the step that works elsewhere while the close itself opens the story's decision (r2 T3's break row for the opens branch): the person is sent to a second close the close's own answer already made"
+ },
+ {
+  "id": "helper-spares-the-open-blocked-line",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py",
+  "old": "    if blocked is not None and blocked.get(\"status\") == \"open\":\n        return f\"descope it (vsdd decide blocked.{story} descope) or deliver it\"",
+  "new": "",
+  "tests": [
+   "tests/unit/test_co_final_product_299_round.py::test_the_release_gate_refuses_while_a_story_is_open"
+  ],
+  "why": "the helper's open-blocked branch gone (r2 T3's break row for the branch): where the blocked decision reads open the gate's line names the step that works, though the decision the descope command settles stands and reads open"
+ },
+ {
+  "id": "gate-joins-the-stories-without-a-separator",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py",
+  "old": "            + \", \".join(f\"story {story}; \"\n                        + _story_way_out(root, cycle, story, opens=False)\n                        for story in open_units)\n            + \", then measure again\"))",
+  "new": "            + \" \".join(f\"story {story}; \"\n                       + _story_way_out(root, cycle, story, opens=False)\n                       for story in open_units)\n            + \", then measure again\"))",
+  "tests": [
+   "tests/unit/test_co_final_product_299_round.py::test_the_gates_sentence_reaches_the_scripts_reading"
+  ],
+  "why": "the stories joined with a bare space again (r2-C2-2 a's break row): the second `story <id>;` stands behind no separator, and the script's reading of the gate's real sentence sees the first id alone"
+ },
+ {
+  "id": "open-story-order-from-one-own-story",
+  "file": "next/plugins/vsdd-factory/workflows/verify.js",
+  "old": "    return named.length > 0 && named.every((id) => notDelivered.includes(id))",
+  "new": "    return named.length > 0 && named.some((id) => notDelivered.includes(id))",
+  "runner": "node",
+  "tests": [
+   "tests/workflows/verify_open_fix_story.test.mjs"
+  ],
+  "why": "the refusal taken as this run's fix order while ANY one of the stories it names is this run's own (r2-C2-2 a's break row, named.every -> named.some): the two-story sentence with a foreign story second runs the fix round and the run never stops with the refusal"
+ },
+ {
+  "id": "gate-excuses-the-story-its-delivery-names",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py",
+  "old": "    closure = closure_read(root, cycle, \"story\", story) or {}\n    return str(closure.get(\"admitted_by\", \"\") or \"\") == run",
+  "new": "    closure = closure_read(root, cycle, \"story\", story) or {}\n    return str(closure.get(\"admitted_by\", \"\") or \"\") == run \\\n        or str((closure.get(\"delivery\") or {}).get(\"run\", \"\") or \"\") == run",
+  "tests": [
+   "tests/unit/test_co_final_product_299_round.py::test_the_gate_measures_the_live_runs_own_baseline"
+  ],
+  "why": "the closure's delivery's run read as the exemption again (r2-C2-2 b's break row): a story the asking run's closure delivery names while an earlier run admitted it is spared the refusal, though the rule spares the asking run's own admissions alone"
+ },
+ {
+  "id": "full-stop-added-for-an-empty-tail",
+  "file": "next/plugins/vsdd-factory/workflows/verify.js",
+  "old": "    return await end(stopped.word, tail ? (/[.!?:]$/.test(why) ? `${why}${tail}` : `${why}.${tail}`) : why)",
+  "new": "    return await end(stopped.word, /[.!?:]$/.test(why) ? `${why}${tail}` : `${why}.${tail}`)",
+  "runner": "node",
+  "tests": [
+   "tests/workflows/verify_open_fix_story.test.mjs"
+  ],
+  "why": "the full stop added to every stop sentence that has none, also where the tail is empty (r2-C1-1's break row): a refusal with nothing undelivered ends '...again.' instead of the refusal's sentence, byte for byte"
+ },
+ {
+  "id": "close-names-a-command-it-opens-nothing-for",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py",
+  "old": "    if open_units:\n        _open_stuck_decisions(ctx, open_units)",
+  "new": "    if False:  # the close opens no decision, yet its line still names the command\n        _open_stuck_decisions(ctx, open_units)",
+  "tests": [
+   "tests/unit/test_co_final_product_299_round.py::test_the_verify_close_refuses_while_a_story_is_open",
+   "tests/unit/test_co_final_product_299_round.py::test_the_way_out_descopes_through_the_persons_command",
+   "tests/unit/test_co_final_product_299_round.py::test_the_close_hands_the_standing_blocked_decision"
+  ],
+  "why": "the close opens no decision while its line still names the descope command (ORCH-1694): the close's own assertions turn: the verify close answers partial where blocked is asserted, and no blocked decision of the story is handed where one is asserted; the helper _type_every_decide is not reached in these three tests: the row open-blocked-line-names-a-verb-the-decision-lacks holds it (co-final-product-299-r2-C2-1)"
+ },
+ {
+  "id": "open-blocked-line-names-a-verb-the-decision-lacks",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py",
+  "old": "    if blocked is not None and blocked.get(\"status\") == \"open\":\n        return f\"descope it (vsdd decide blocked.{story} descope) or deliver it\"\n",
+  "new": "    if blocked is not None and blocked.get(\"status\") == \"open\":\n        return f\"descope it (vsdd decide blocked.{story} drop) or deliver it\"\n",
+  "tests": [
+   "tests/unit/test_co_final_product_299_round.py::test_the_close_hands_the_standing_blocked_decision"
+  ],
+  "why": "the line of an open blocked decision names a verb the decision does not have: typed as printed the command answers bad_choice, and the one test of the principle, _type_every_decide, turns at its exit-0 assertion (ORCH-1694; co-final-product-299-r2-C2-1: the helper itself is held by this row)"
+ },
+ {
+  "id": "release-close-spares-a-story-whose-decision-reads-open",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/release.py",
+  "old": "    open_units = _open_admitted_units(ctx.root, ctx.cycle)\n    if open_units:\n",
+  "new": "    open_units = [story for story in _open_admitted_units(ctx.root, ctx.cycle)\n                  if \"vsdd decide\" not in _story_way_out(ctx.root, ctx.cycle, story, opens=False)]\n    if open_units:\n",
+  "tests": [
+   "tests/unit/test_co_final_product_299_round.py::test_the_release_close_refuses_while_a_story_is_open"
+  ],
+  "why": "the release frame's close spares a story whenever a decision of the story reads open (the independent reviewer's R3, the forbidden kind): over a release closure with a version and a tag the cycle closes over the open story. The test's open-blocked cell turns: its refused() asserts the close answers False and it answers True"
+ },
+ {
+  "id": "release-close-spares-a-story-whose-merge-decision-reads-open",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/release.py",
+  "old": "    open_units = _open_admitted_units(ctx.root, ctx.cycle)\n    if open_units:\n",
+  "new": "    open_units = [story for story in _open_admitted_units(ctx.root, ctx.cycle)\n                  if \"vsdd decide merge.\" not in _story_way_out(ctx.root, ctx.cycle, story, opens=False)]\n    if open_units:\n",
+  "tests": [
+   "tests/unit/test_co_final_product_299_round.py::test_the_release_close_refuses_while_a_story_is_open"
+  ],
+  "why": "R3 at the merge cell alone: the release frame's close spares a story whose merge decision reads open. The open-blocked and the settled-retry cells stay green and the open-merge cell turns: its refused() asserts the close answers False and it answers True"
+ },
+ {
+  "id": "release-close-spares-a-story-settled-retry",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/release.py",
+  "old": "    open_units = _open_admitted_units(ctx.root, ctx.cycle)\n    if open_units:\n",
+  "new": "    from ..decisions import decision_read\n    from ..store import StoreRefused\n\n    def _answered(story):\n        try:\n            record = decision_read(ctx.root, f\"blocked.{story}@{ctx.cycle}\") or {}\n        except StoreRefused:\n            return False\n        return record.get(\"choice\") == \"retry\"\n\n    open_units = [story for story in _open_admitted_units(ctx.root, ctx.cycle)\n                  if not _answered(story)]\n    if open_units:\n",
+  "tests": [
+   "tests/unit/test_co_final_product_299_round.py::test_the_release_close_refuses_while_a_story_is_open"
+  ],
+  "why": "the release frame's close spares a story whose blocked decision a person settled `retry` (the independent reviewer's R4, the forbidden kind). The settled-retry cell turns: after the typed `retry` its refused() asserts the close answers False and it answers True"
+ },
+ {
+  "id": "release-close-spares-a-story-settled-descope",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/release.py",
+  "old": "    open_units = _open_admitted_units(ctx.root, ctx.cycle)\n    if open_units:\n",
+  "new": "    from ..decisions import decision_read\n    from ..store import StoreRefused\n\n    def _answered(story):\n        try:\n            record = decision_read(ctx.root, f\"blocked.{story}@{ctx.cycle}\") or {}\n        except StoreRefused:\n            return False\n        return record.get(\"choice\") == \"descope\"\n\n    open_units = [story for story in _open_admitted_units(ctx.root, ctx.cycle)\n                  if not _answered(story)]\n    if open_units:\n",
+  "tests": [
+   "tests/unit/test_co_final_product_299_round.py::test_the_release_close_refuses_while_a_story_is_open"
+  ],
+  "why": "the release frame's close spares a story whose blocked decision a person settled `descope` while the story's closure does not say descoped (a cell of the class: the command alone takes no story out, the verification's first step does). The cell turns after the descope typed as the line prints it: its refused() asserts the close answers False and it answers True"
+ },
+ {
+  "id": "merge-line-swaps-the-two-verbs",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py",
+  "old": "        return (f\"merge it (vsdd decide merge.{story} approve) or \"\n                f\"descope it (vsdd decide merge.{story} reject)\")\n",
+  "new": "        return (f\"merge it (vsdd decide merge.{story} reject) or \"\n                f\"descope it (vsdd decide merge.{story} approve)\")\n",
+  "tests": [
+   "tests/unit/test_co_final_product_299_round.py::test_the_waiting_merges_own_way_out_is_named",
+   "tests/unit/test_co_final_product_299_round.py::test_the_release_close_refuses_while_a_story_is_open",
+   "tests/unit/test_co_final_product_299_round.py::test_the_release_gate_refuses_while_a_story_is_open"
+  ],
+  "why": "the open merge decision's line with its two verbs swapped (the independent reviewer's swapped verbs): a person who types the `merge it` command answers `reject`. Each of the three tests turns at its assertion that `merge it` stands with `approve`: the verify close's line, the release close's merge cell and the gate's merge cell"
+ },
+ {
+  "id": "hub-gate-member-filter-inverted",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py",
+  "old": "    return [story for story in open_units if members.get(story, \"\") == repo]\n",
+  "new": "    return [story for story in open_units if members.get(story, \"\") != repo]\n",
+  "tests": [
+   "tests/unit/test_co_final_product_299_round.py::test_the_hub_gate_refuses_at_the_member_that_holds_the_open_story"
+  ],
+  "why": "the gate's member filter inverted (the independent reviewer's G7, the forbidden kind, at a hub): the answer for `--repo api` reads ok over api's own open story (what `--repo web` answers under the break was not measured). The hub cell turns at its first assertion: the answer for `--repo api` reads ok where the refusal is asserted"
+ },
+ {
+  "id": "release-close-spares-a-story-whose-merge-is-settled-reject",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/release.py",
+  "old": "    open_units = _open_admitted_units(ctx.root, ctx.cycle)\n    if open_units:\n",
+  "new": "    from ..decisions import decision_read as _read\n    from ..store import StoreRefused as _NoRecord\n\n    def _answered(story):\n        try:\n            record = _read(ctx.root, f\"merge.{story}@{ctx.cycle}\") or {}\n        except _NoRecord:\n            return False\n        return record.get(\"choice\") == \"reject\"\n\n    open_units = [story for story in _open_admitted_units(ctx.root, ctx.cycle)\n                  if not _answered(story)]\n    if open_units:\n",
+  "tests": [
+   "tests/unit/test_co_final_product_299_round.py::test_the_release_close_refuses_while_a_story_is_open"
+  ],
+  "why": "the release frame's close spares a story whose merge decision a person settled `reject` while the story's closure does not say descoped (the command alone takes no story out). The cell behind the helper's two typed verbs turns: its refused() asserts the close answers False and it answers True"
+ },
+ {
+  "id": "release-close-spares-a-story-whose-merge-is-settled-approve",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/release.py",
+  "old": "    open_units = _open_admitted_units(ctx.root, ctx.cycle)\n    if open_units:\n",
+  "new": "    from ..decisions import decision_read as _read\n    from ..store import StoreRefused as _NoRecord\n\n    def _answered(story):\n        try:\n            record = _read(ctx.root, f\"merge.{story}@{ctx.cycle}\") or {}\n        except _NoRecord:\n            return False\n        return record.get(\"choice\") == \"approve\"\n\n    open_units = [story for story in _open_admitted_units(ctx.root, ctx.cycle)\n                  if not _answered(story)]\n    if open_units:\n",
+  "tests": [
+   "tests/unit/test_co_final_product_299_round.py::test_the_release_close_refuses_while_a_story_is_open"
+  ],
+  "why": "the release frame's close spares a story whose merge decision a person settled `approve` while the story stands undelivered. The cell behind the typed `approve` turns: its refused() asserts the close answers False and it answers True"
+ },
+ {
+  "id": "gate-spares-a-story-settled-descope",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py",
+  "old": "        if run:\n            open_units = [story for story in open_units\n                          if not _owned_by_live_run(root, cycle, story, run)]\n",
+  "new": "        if run:\n            open_units = [story for story in open_units\n                          if not _owned_by_live_run(root, cycle, story, run)]\n\n        from ..state.decisions import decision_read as _read\n        from ..state.store import StoreRefused as _NoRecord\n\n        def _answered(story):\n            try:\n                record = _read(root, f\"blocked.{story}@{cycle}\") or {}\n            except _NoRecord:\n                return False\n            return record.get(\"choice\") == \"descope\"\n\n        open_units = [story for story in open_units\n                      if not _answered(story)]\n",
+  "tests": [
+   "tests/unit/test_co_final_product_299_round.py::test_the_release_gate_refuses_while_a_story_is_open"
+  ],
+  "why": "the gate spares a story whose blocked decision a person settled `descope` while the story's closure does not say descoped (the forbidden kind): the gate answers ok over the open story. The gate's test turns behind the descope typed as the line prints it: the answer reads ok where the refusal is asserted (on the first form's mark this break was red already, in the gate's merge cell: the independent reviewer's measure)"
+ },
+ {
+  "id": "gate-spares-a-story-whose-merge-is-settled-reject",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py",
+  "old": "        if run:\n            open_units = [story for story in open_units\n                          if not _owned_by_live_run(root, cycle, story, run)]\n",
+  "new": "        if run:\n            open_units = [story for story in open_units\n                          if not _owned_by_live_run(root, cycle, story, run)]\n\n        from ..state.decisions import decision_read as _read\n        from ..state.store import StoreRefused as _NoRecord\n\n        def _answered(story):\n            try:\n                record = _read(root, f\"merge.{story}@{cycle}\") or {}\n            except _NoRecord:\n                return False\n            return record.get(\"choice\") == \"reject\"\n\n        open_units = [story for story in open_units\n                      if not _answered(story)]\n",
+  "tests": [
+   "tests/unit/test_co_final_product_299_round.py::test_the_release_gate_refuses_while_a_story_is_open"
+  ],
+  "why": "the gate spares a story whose merge decision a person settled `reject` while the story's closure does not say descoped: it answers ok over the open story. The gate's test turns behind the helper's two typed verbs: the answer reads ok where the refusal is asserted"
+ },
+ {
+  "id": "gate-spares-a-story-whose-merge-is-settled-approve",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py",
+  "old": "        if run:\n            open_units = [story for story in open_units\n                          if not _owned_by_live_run(root, cycle, story, run)]\n",
+  "new": "        if run:\n            open_units = [story for story in open_units\n                          if not _owned_by_live_run(root, cycle, story, run)]\n\n        from ..state.decisions import decision_read as _read\n        from ..state.store import StoreRefused as _NoRecord\n\n        def _answered(story):\n            try:\n                record = _read(root, f\"merge.{story}@{cycle}\") or {}\n            except _NoRecord:\n                return False\n            return record.get(\"choice\") == \"approve\"\n\n        open_units = [story for story in open_units\n                      if not _answered(story)]\n",
+  "tests": [
+   "tests/unit/test_co_final_product_299_round.py::test_the_release_gate_refuses_while_a_story_is_open"
+  ],
+  "why": "the gate spares a story whose merge decision a person settled `approve` while the story stands undelivered: it answers ok over the open story. The gate's test turns behind the typed `approve`: the answer reads ok where the refusal is asserted"
+ },
+ {
+  "id": "close-spares-a-story-whose-merge-is-settled-approve",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py",
+  "old": "    open_units = _open_admitted_units(ctx.root, ctx.cycle)\n    for story in open_units:\n",
+  "new": "    from ..decisions import decision_read as _read\n    from ..store import StoreRefused as _NoRecord\n\n    def _answered(story):\n        try:\n            record = _read(ctx.root, f\"merge.{story}@{ctx.cycle}\") or {}\n        except _NoRecord:\n            return False\n        return record.get(\"choice\") == \"approve\"\n\n    open_units = [story for story in _open_admitted_units(ctx.root, ctx.cycle)\n                  if not _answered(story)]\n    for story in open_units:\n",
+  "tests": [
+   "tests/unit/test_co_final_product_299_round.py::test_the_waiting_merges_own_way_out_is_named"
+  ],
+  "why": "the verify close spares a story whose merge decision a person settled `approve` while the story stands undelivered (the forbidden kind): the next run's close passes and opens the release decision over the open story. The waiting merge's test turns at the second close: its answer reads ok, with the release decision, where the refusal is asserted"
+ },
+ {
+  "id": "descope-pin-loses-the-verify-surveys-caller",
+  "file": "next/tests/unit/test_fix_frame_descope_pr.py",
+  "old": "        (\"state/surveys/feature.py\", \"_descope_out\"),\n        (\"state/surveys/verify.py\", \"_admit_into_run\"),\n    }, sites\n",
+  "new": "        (\"state/surveys/feature.py\", \"_descope_out\"),\n    }, sites\n",
+  "tests": [
+   "tests/unit/test_fix_frame_descope_pr.py::test_the_callers_of_close_pull_and_descope_are_only_these"
+  ],
+  "why": "the join repair taken out: the landed pin of the callers of state/surveys/units.py::descope lists three places again. On the unit's tree the verify survey's _admit_into_run is the fourth caller (a fix story whose blocking decision is stored rejected (a spec-gap, a blocked, a finding or a merge decision; a merge's reject among them) is taken out by the next verification's first step), and the pin turns red at its descope assertion with that one extra item: the red the sync batch read"
+ },
+ {
+  "id": "verify-survey-closes-the-pull-request-by-a-second-road",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py",
+  "old": "            answer = descope(ctx.root, ctx.cycle, story, blocking,\n                             config=load(ctx.root / \".factory\" / \"factory.toml\"))\n",
+  "new": "            from ...delivery.governed import close_pull\n\n            close_pull(ctx.root, ctx.cycle, story)\n            answer = descope(ctx.root, ctx.cycle, story, blocking,\n                             config=load(ctx.root / \".factory\" / \"factory.toml\"))\n",
+  "tests": [
+   "tests/unit/test_fix_frame_descope_pr.py::test_the_callers_of_close_pull_and_descope_are_only_these"
+  ],
+  "why": "the verify survey closes the story's pull request itself, beside units.descope: a second road to close_pull, the thing the landed pin was written to stop. The pin turns red at its close_pull assertion with the extra item (state/surveys/verify.py, _admit_into_run): the fourth caller listed, the pin still stops a new road at it"
+ },
+ {
+  "id": "verify-kept-descope-stops-the-survey-no-more",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py",
+  "old": "            raise Stop(answer.get(\"error\") or f\"story {story} was kept\",\n                       fields={\"errors\": list(ctx.errors)})\n",
+  "new": "            ctx.errors.append(answer.get(\"error\") or f\"story {story} was kept\")\n            continue\n",
+  "tests": [
+   "tests/unit/test_co_final_product_299_round.py::test_a_descope_the_host_keeps_stops_the_survey",
+   "tests/unit/test_co_final_product_299_round.py::test_a_descope_the_claim_keeps_stops_the_survey"
+  ],
+  "why": "the stop taken out of ::_admit_into_run: where units.descope answers kept the survey answers ok and goes on, as on since, and its close undoes the person's settled decision again. The kept-cell surveys turn: the host's cell and the claim's cell read exit 0 where the stop is asserted"
+ },
+ {
+  "id": "verify-kept-descope-keeps-no-cause",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py",
+  "old": "            raise Stop(answer.get(\"error\") or f\"story {story} was kept\",\n                       fields={\"errors\": list(ctx.errors)})\n",
+  "new": "            raise Stop(f\"story {story} was kept\")\n",
+  "tests": [
+   "tests/unit/test_co_final_product_299_round.py::test_a_descope_the_host_keeps_stops_the_survey",
+   "tests/unit/test_co_final_product_299_round.py::test_a_descope_the_claim_keeps_stops_the_survey"
+  ],
+  "why": "the stop raised with words of its own in the place of the kept answer's error: the host's refusal and the claim's own refusal read from no answer, and the kept answer's error is dropped from the survey's error"
+ },
+ {
+  "id": "verify-close-reopens-a-rejected-decision",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py",
+  "old": "        blocking = unit_decisions(ctx.root, ctx.cycle, story)[\"blocking\"]\n        if blocking and blocking[\"status\"] == \"rejected\":\n            continue\n",
+  "new": "        blocking = unit_decisions(ctx.root, ctx.cycle, story)[\"blocking\"]\n        if blocking and blocking[\"status\"] == \"kept\":\n            continue\n",
+  "tests": [
+   "tests/unit/test_co_final_product_299_round.py::test_the_merge_reject_the_host_keeps_is_not_undone",
+   "tests/unit/test_co_final_product_299_round.py::test_the_finding_descope_the_close_leaves_settled"
+  ],
+  "why": "the reading narrowed back to blocked.<story>: the close's opener reads no blocking decision but the blocked one, so a story whose merge or finding decision reads rejected has a new blocked decision opened and handed, and the person's answer is asked again"
+ },
+ {
+  "id": "verify-rejected-decisions-way-out-names-the-decide-command",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py",
+  "old": "    blocking = unit_decisions(root, cycle, story)[\"blocking\"]\n    if blocking is not None and blocking[\"status\"] == \"rejected\":\n        return _WAY_OUT_VERIFY\n",
+  "new": "    blocking = unit_decisions(root, cycle, story)[\"blocking\"]\n    if blocking is not None and blocking[\"status\"] == \"kept\":\n        return _WAY_OUT_VERIFY\n",
+  "tests": [
+   "tests/unit/test_co_final_product_299_round.py::test_the_merge_reject_the_host_keeps_is_not_undone",
+   "tests/unit/test_co_final_product_299_round.py::test_the_finding_descope_the_close_leaves_settled"
+  ],
+  "why": "the reading narrowed back to blocked.<story>: the close's line reads the blocked decision alone, so a story whose merge or finding decision reads rejected has the descope command named a second time"
+ },
+ {
+  "id": "verify-descoped-answer-drops-the-worktree-refusal",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py",
+  "old": "                if answer.get(\"error\"):\n                    ctx.errors.append(answer[\"error\"])\n",
+  "new": "                if False:\n                    ctx.errors.append(answer[\"error\"])\n",
+  "tests": [
+   "tests/unit/test_co_final_product_299_round.py::test_a_worktree_the_removal_could_not_take_is_loud"
+  ],
+  "why": "the descoped answer's error dropped: the worktree that could not be removed is named by no note of the survey, in the pull-request world and in local mode alike"
+ },
+ {
+  "id": "verify-descoped-answer-drops-the-dependents-note",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py",
+  "old": "                if answer.get(\"note\"):\n                    ctx.errors.append(answer[\"note\"])\n",
+  "new": "                if False:\n                    ctx.errors.append(answer[\"note\"])\n",
+  "tests": [
+   "tests/unit/test_co_final_product_299_round.py::test_the_verify_surveys_descope_names_the_dependents"
+  ],
+  "why": "the note dropped: the sentence that names the stories of the cycle which named the descoped one as a dependency reaches no note of the survey, and the promise the settle roads make reads false on this road"
+ },
+ {
+  "id": "verify-stop-drops-the-gathered-errors",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py",
+  "old": "            raise Stop(answer.get(\"error\") or f\"story {story} was kept\",\n                       fields={\"errors\": list(ctx.errors)})\n",
+  "new": "            raise Stop(answer.get(\"error\") or f\"story {story} was kept\")\n",
+  "tests": [
+   "tests/unit/test_co_final_product_299_round.py::test_the_kept_stop_carries_what_the_survey_gathered"
+  ],
+  "why": "the fields dropped from the stop: the errors the survey gathered with the takings-out it made before the kept one \u2014 the dependents' sentence, a worktree the removal could not take \u2014 ride no key of the answer, and no later survey says them again"
+ }
+]

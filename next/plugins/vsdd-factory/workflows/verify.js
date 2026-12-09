@@ -739,6 +739,7 @@ const S_CLAIM = {
       "type": "string",
       "enum": [
         "fixed",
+        "open",
         "disputed"
       ]
     },
@@ -4888,9 +4889,27 @@ try {
   const finishRound = (head, findings, checks, claims, covs = [], hand = [], handMore = 0) => {
     for (const f of findings) shownFindings.set(String(f.key), f)
     const held = new Set(findings.map((f) => String(f.key)))
+    // (ORCH-1545 R2): a claim check `resolved` for a claim that carries no commit - the `open`
+    // resolution a fix round hands back for a key nothing was delivered for, a story's undelivered
+    // key as much as a key no fix story was written for - is not taken as resolved, whoever's
+    // word rides it. The measured check keeps its not_resolved, and a reviewer's own `resolved`
+    // is dropped, not flipped: the measured answer stands first, and no later entry overrides it.
+    // A key whose claim carries a commit resolves by measurement (D9) as before, and the
+    // whole-sample holdout claims (convergence.md's holdout:<subject>:mean and :spread) resolve
+    // by their measurement alone: no story carries them, their claims ride no commit, and the
+    // D9 check answers them as it measures.
+    const commitless = new Set(claims.filter((c) => !c.commit).map((c) => String(c.key)))
+    // (ORCH-1545 r2 T1): the whole-sample spare holds only where no fix story of the round
+    // carries the key; a key a story carries, whatever its name, follows R1 and R2 -- its
+    // measured `resolved` is not taken while the story stands undelivered.
+    const denied = (c) => commitless.has(String(c.key))
+      && !(WHOLE_SAMPLE.test(String(c.key)) && !notDeliveredKeys.has(String(c.key)))
+      && c.outcome === 'resolved' ? { ...c, outcome: 'not_resolved' } : c
+    const dropResolved = (c) => (commitless.has(String(c.key)) && c.outcome === 'resolved') ? null : c
     const measuredChecks = claims
       .filter((c) => raised.has(String(c.key)))
       .map((c) => ({ key: c.key, outcome: held.has(String(c.key)) ? 'not_resolved' : 'resolved' }))
+      .map(denied)
     // The hand commits in the release gate's range (RT P2, B6): the pass
     // keeps open every item no reviewer record of the pass marks checked,
     // and the overflow item when the range ran past the listing. The items
@@ -4900,7 +4919,7 @@ try {
     const missing = hand.map((h) => h.item)
       .filter((item) => !covs.some((c) => c && c.item === item && c.state === 'checked'))
       .concat(Number(handMore) > 0 ? ['hand:more'] : [])
-    return { ok: true, head, findings, claim_checks: measuredChecks.concat(checks), coverage_missing: missing }
+    return { ok: true, head, findings, claim_checks: measuredChecks.concat(checks.map(dropResolved).filter(Boolean)), coverage_missing: missing }
   }
 
   // ------------------------------------------------------------ the flow (3.4)
@@ -4939,6 +4958,38 @@ try {
   }
 
   // Rounds.
+  // (ORCH-1545 R1): the fix stories of the last fix round that ended without their delivery.
+  // The run's end names each (`not delivered: <id>`), as it does where no story is delivered;
+  // the round's own stops clear it, for their messages name the stories already.
+  const notDelivered = []
+  const undeliveredTail = () => {
+    const parts = []
+    if (notDelivered.length) parts.push(`Not delivered: ${notDelivered.join(', ')}.`)
+    if (storylessKeys.length) parts.push(`No fix story for: ${storylessKeys.join(', ')}.`)
+    return parts.length ? ` ${parts.join(' ')}` : ''
+  }
+  // (ORCH-1545 R2): the open keys of those stories - the claims whose `resolved` the script
+  // does not take, until the story delivers and the claim carries its commit.
+  const notDeliveredKeys = new Set()
+  // (ORCH-1545 R1): the open keys no fix story was written for (new-fix's "owner <x> builds no
+  // story kind", an uncarried key, a finding that names no member); the run's end names them.
+  const storylessKeys = []
+  // (ORCH-1545 R4): the gate's open-story refusal, recognized by its sentence - the words are
+  // the gate's own test's (test_co_final_product_299_round.py).
+  const OPEN_STORY_REFUSAL = /admitted and neither delivered nor descoped/
+  // (ORCH-1545 r2 T2): the refusal is this run's fix order only where every story it names
+  // (`story <id>;`) stands in this run's own undelivered list; a refusal that names another
+  // run's story stops the run, whole, as its end.
+  const ownUndelivered = (why) => {
+    const named = Array.from(String(why).matchAll(/(?:^|[:,;])\s*story ([^;,]+);/g))
+      .map((m) => m[1].trim())
+    return named.length > 0 && named.every((id) => notDelivered.includes(id))
+  }
+  // (ORCH-1545 R2, r2 T1): the whole-sample holdout claims (topics/convergence.md), which
+  // resolve by their measurement alone where no fix story was written for them. The key's
+  // category is read (`holdout:<subject>:mean`, `holdout:<subject>:spread`), not the last
+  // word alone.
+  const WHOLE_SAMPLE = /^holdout:.*:(mean|spread)$/
   const v = await converge({
     perimeter: 'release', subject: '', cap: RUN.limits.rounds, used: s.rounds_used || 0,
     waived: s.waived || [], holder: true, direct,
@@ -4951,7 +5002,19 @@ try {
     // stands (r2-C1-1).
     const b = await askGate(`baseline-r${k}`, 'baseline')
     let bad = usable(b)
-    if (bad) return stop(bad.word, bad.why)
+    // (ORCH-1545 R4): the gate's open-story refusal, met at a round's baseline while this run
+    // owes a fix round over the undelivered story, is no stop: the pass runs its fix round over
+    // the open findings again (the story taken up where its unit is open), and the cap's stop
+    // for a person stays the way out - the cap bounds the route, no endless round. The refusal
+    // is the fix order only where every story it names is this run's own undelivered one.
+    if (bad && !(OPEN_STORY_REFUSAL.test(String(bad.why)) && ownUndelivered(String(bad.why)))) {
+      return stop(bad.word, bad.why)
+    }
+    if (bad) {
+      const again = claims.map((c) => shownFindings.get(String(c.key))).filter(Boolean)
+      if (!again.length) return stop(bad.word, bad.why)
+      return { ok: true, head: lastSha, findings: again, claim_checks: [], coverage_missing: [] }
+    }
     if (k > 1 && b.sha === lastSha) {
       return stop('partial', `The head is still ${String(b.sha).slice(0, 12)} after the fix round of round ${k - 1}.`)
     }
@@ -5143,23 +5206,48 @@ try {
     CHILD += RUN.agents - own
     const badKids = kids.results.filter((r) => r.status !== 'done' || (r.blocked && r.blocked.open))
     if (kids.skipped.length) {
+      notDelivered.splice(0, notDelivered.length)
+      storylessKeys.splice(0, storylessKeys.length)
       return stop('partial', `A fix round did not fit in this run: ${kids.skipped.map((u) => u.id).join(', ')}.`)
     }
     if (badKids.length === kids.results.length) {
+      notDelivered.splice(0, notDelivered.length)
+      storylessKeys.splice(0, storylessKeys.length)
       // The round stops only when no fix story is delivered (the plan's 3.4: 'a round in which
-      // no fix story is delivered ends the run partial'); one delivered story moves the head,
-      // and its keys are claimed fixed with its commit, the rest with ''.
+      // no fix story is delivered ends the run partial'); the message names each such story.
       return stop('partial', `The head is still ${String(lastSha || '').slice(0, 12)} after the fix round of round ${k}: ` +
         `not delivered: ${badKids.map((r) => r.subject).join(', ')}.`)
     }
     const commitOf = new Map()
     const mergedOf = (r) => (r && r.status === 'done' && !(r.blocked && r.blocked.open)) ? (r.merged_sha || '') : ''
+    notDelivered.splice(0, notDelivered.length)
+    notDeliveredKeys.clear()
+    storylessKeys.splice(0, storylessKeys.length)
     units.forEach((u, i) => {
-      for (const key of u.fixes || []) if (!commitOf.has(key)) commitOf.set(key, mergedOf(kids.results[i]))
+      const sha = mergedOf(kids.results[i])
+      if (!sha) {
+        if (!notDelivered.includes(u.id)) notDelivered.push(u.id)
+        for (const key of u.fixes || []) notDeliveredKeys.add(String(key))
+        return
+      }
+      for (const key of u.fixes || []) if (!commitOf.has(key)) commitOf.set(key, sha)
     })
-    // Every open key is claimed fixed (WW-2's meanwhile form): the commit is the delivered story's,
-    // and empty when the story carries none.
-    return { ok: true, resolutions: open.map((f) => ({ key: f.key, resolution: 'fixed', commit: commitOf.get(f.key) || '' })) }
+    for (const f of open) {
+      if (!commitOf.has(f.key) && !notDeliveredKeys.has(String(f.key))
+        && !WHOLE_SAMPLE.test(String(f.key))
+        && !storylessKeys.includes(String(f.key))) storylessKeys.push(String(f.key))
+    }
+    // (ORCH-1545 R1): only the keys of a story that was delivered are claimed fixed, with the
+    // commit that moved the head; a claim is made only with a commit. Every other open key, the
+    // keys of a story that ended without its delivery and the keys no fix story was written for
+    // included, is handed on as `open`, so the next pass judges it as open; the run's end names
+    // the stories undelivered and the keys no story was written for.
+    return {
+      ok: true,
+      resolutions: open.map((f) => commitOf.has(f.key)
+        ? { key: f.key, resolution: 'fixed', commit: commitOf.get(f.key) }
+        : { key: f.key, resolution: 'open', commit: '' }),
+    }
     },
 
   // ------------------------------------------------------------ the arbiter (D6)
@@ -5183,14 +5271,21 @@ try {
     rounds_used: v.rounds_used, head: v.head, coverage_missing: v.coverage_missing,
     blocking: (v.blocking || []).map((f) => String(f.key)),
   }
-  if (stopped) return await end(stopped.word, stopped.why)
+  // (ORCH-1545 R1): the run's end names each story the last fix round left undelivered.
+  const tail = undeliveredTail()
+  // (ORCH-1545 r2 T1, r2-C1-1): the tail joins behind a full stop where the stop sentence has
+  // none, and where a tail is joined at all; an empty tail adds nothing.
+  if (stopped) {
+    const why = String(stopped.why || '')
+    return await end(stopped.word, tail ? (/[.!?:]$/.test(why) ? `${why}${tail}` : `${why}.${tail}`) : why)
+  }
   if (v.outcome === 'converged') {
-    return await end('done', `Verify of ${s.cycle} converged at ${String(v.head || '').slice(0, 12)} after ${v.passes} round(s).`)
+    return await end('done', `Verify of ${s.cycle} converged at ${String(v.head || '').slice(0, 12)} after ${v.passes} round(s).${tail}`)
   }
   if (v.reason === 'no_result') {
-    return await end('failed', `Verify of ${s.cycle} did not converge (${v.reason}): ${v.blocking.length} finding(s) open.`)
+    return await end('failed', `Verify of ${s.cycle} did not converge (${v.reason}): ${v.blocking.length} finding(s) open.${tail}`)
   }
-  return await end('needs_human', `Verify of ${s.cycle} did not converge (${v.reason}): ${v.blocking.length} finding(s) open.`)
+  return await end('needs_human', `Verify of ${s.cycle} did not converge (${v.reason}): ${v.blocking.length} finding(s) open.${tail}`)
 
 } catch (e) {
   return await end('failed', `The script stopped on an error: ${String(e && e.message || e).slice(0, 300)}`)

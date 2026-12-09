@@ -365,9 +365,303 @@ def close_rule(ctx) -> bool:
                     f"the verdict is at {str(verdict.get('head', ''))[:12]}, "
                     f"not at the commit of {branch}"
                 )
+    # (ORCH-1545 R3): the close refuses, with the story's id and the way
+    # out, while a story unit the cycle admitted is open and not descoped —
+    # the same reader the verification's start asks, asked again here,
+    # where the release decision opens. Each story's decision is handed in
+    # the close's answer: an open ``blocked`` decision whoever opened it, a
+    # settled one opened again through the store's own opener when the
+    # person's answer was no descope (a descope that was kept and one no
+    # survey has tried yet read alike, and neither is undone — the next
+    # survey's admission takes the story up), and an open ``merge``
+    # decision of the story in its place — so the person's
+    # ``vsdd decide blocked.<story> descope`` settles a decision that
+    # exists and reads open.
+    open_units = _open_admitted_units(ctx.root, ctx.cycle)
+    for story in open_units:
+        lines.append(
+            f"story {story} is admitted to the cycle and neither delivered"
+            f" nor descoped: {_story_way_out(ctx.root, ctx.cycle, story, opens=True)}"
+            " before the release is decided"
+        )
+    if open_units:
+        _open_stuck_decisions(ctx, open_units)
     ctx.hold.extend(lines)
     ctx.errors.extend(line for line in lines if line not in ctx.errors)
     return not lines
+
+
+#: The step that works where a refusal opens no decision (ORCH-1694): the
+#: gate's and the release frame's close's way out for a story whose
+#: ``blocked`` decision does not stand or is settled — the verify close's
+#: own, which opens the story's decision and asks.
+_WAY_OUT_VERIFY = "run /vsdd-factory:verify: its close asks you about the story"
+
+
+def _story_way_out(root, cycle: str, story: str, *, opens: bool) -> str:
+    """The way out a refusal names for the open story ``story`` (ORCH-1694),
+    from the state of the story's blocking decision and ``merge.<story>``:
+    the blocked decision reads open — the descope command the person can
+    settle; a merge decision of the story reads open — the merge decision's
+    own two verbs, and no command of a blocked decision, which does not
+    stand beside it; the story's blocking decision — the one predicate the
+    admission reads, :func:`state.story_unit.unit_decisions`, any kind of
+    the four (a spec-gap, a blocked, a finding or a merge decision; the
+    merge decision's reject among them) — reads ``rejected``: the person
+    has answered, and the line is the gate's and the release frame's
+    close's line for a settled decision, the verify step and no command
+    (r3); no decision stands, or it is settled while the story still
+    stands open — at the verify close, which opens the story's decision
+    (again), the line is the descope command; at the gate and at the
+    release frame's close, which open nothing, the line names the step that
+    works there and no command the same tree answers ``unknown`` or
+    ``not_open``."""
+    from ..decisions import decision_read
+    from ..store import StoreRefused
+    from ..story_unit import unit_decisions
+
+    try:
+        merge = decision_read(root, f"merge.{story}@{cycle}")
+    except StoreRefused:
+        merge = None
+    if merge is not None and merge.get("status") == "open":
+        return (f"merge it (vsdd decide merge.{story} approve) or "
+                f"descope it (vsdd decide merge.{story} reject)")
+    blocking = unit_decisions(root, cycle, story)["blocking"]
+    if blocking is not None and blocking["status"] == "rejected":
+        return _WAY_OUT_VERIFY
+    try:
+        blocked = decision_read(root, f"blocked.{story}@{cycle}")
+    except StoreRefused:
+        blocked = None
+    if blocked is not None and blocked.get("status") == "open":
+        return f"descope it (vsdd decide blocked.{story} descope) or deliver it"
+    # the person has answered: the line the gate and the release
+    # frame's close print for a settled decision, no command (r3)
+    if blocked is not None and blocked.get("status") == "rejected":
+        return _WAY_OUT_VERIFY
+    if opens:
+        return f"descope it (vsdd decide blocked.{story} descope) or deliver it"
+    return _WAY_OUT_VERIFY
+
+
+def _open_stuck_decisions(ctx, stories: list) -> None:
+    """The ``blocked.<story>`` decision of each open story the close refuses
+    on (ORCH-1545 R3), reason ``stuck``, the existing kind and its descope
+    choice — the decision the refusal names, without which the person's
+    ``vsdd decide`` answers ``unknown``. A record that stands open is
+    handed as it stands, whoever opened it (ORCH-1694 v15); a settled one
+    is opened again — through the store's own opener, which replaces the
+    record and adds no key (N2's measure) — while the story stands open and
+    not descoped, so the person who answered once is asked again (v16); an
+    open merge decision of the story is handed, and no blocked decision is
+    opened beside it (v11). A decision stored ``rejected`` is left settled
+    and handed to no answer — read through the one predicate the admission
+    reads (:func:`state.story_unit.unit_decisions`), so any kind of the
+    four keeps the person's answer: the person's descope of the blocked
+    decision, the merge decision's reject and the finding decision's
+    descope among them, where the first pass read ``blocked.<story>`` alone
+    (co-final-product-299 r3, ORCH-1903). A close cannot tell a descope
+    that was kept from one no survey has tried yet, and neither is undone;
+    a decision settled with another choice is opened again as today."""
+    from ..decisions import decision_read
+    from ..store import StoreRefused
+    from ..story_unit import unit_decisions
+    from .packet import open_unit_decision
+
+    for story in stories:
+        try:
+            merge = decision_read(ctx.root, f"merge.{story}@{ctx.cycle}")
+        except StoreRefused:
+            merge = None
+        if merge is not None and merge.get("status") == "open":
+            ctx.opened.append(merge)
+            continue
+        # the one predicate the admission reads (P11): where the story's
+        # blocking decision of any kind reads rejected, the person has
+        # answered — nothing is opened or handed (r3's second pass)
+        blocking = unit_decisions(ctx.root, ctx.cycle, story)["blocking"]
+        if blocking and blocking["status"] == "rejected":
+            continue
+        try:
+            standing = decision_read(ctx.root, f"blocked.{story}@{ctx.cycle}")
+        except StoreRefused:
+            standing = None
+        if standing is not None and standing.get("status") == "open":
+            ctx.opened.append(standing)
+            continue
+        if standing is not None and standing.get("status") == "rejected":
+            continue
+        try:
+            ctx.opened.append(open_unit_decision(
+                ctx.root, cycle=ctx.cycle, kind="blocked", unit=story,
+                detail={
+                    "id": f"blocked.{story}",
+                    "reason": "stuck",
+                    "summary": f"story {story} stands undelivered in the"
+                               " verification's close",
+                    "detail": f"story {story} is admitted to the cycle and"
+                              " neither delivered nor descoped: descope it"
+                              " or deliver it, then verify again",
+                },
+                run=str(getattr(ctx, "run_id", "") or ""),
+            ))
+        except StoreRefused as exc:
+            ctx.errors.append(
+                f"the decision for story {story} could not be opened: {exc}")
+
+
+def units(ctx) -> list:
+    """3.3's units of the verify frame (ORCH-1395): the story units a run
+    admitted to the cycle — not the plan's, the wave survey's own rows —
+    that are neither delivered nor descoped. A fix story an ended verify
+    run admitted and did not deliver stands out of a new run for ever
+    without this: ``new-fix`` re-admits by the finding's source alone
+    (gates/fixstories.py), and a new run with a clean verdict runs no fix
+    round, so the story is handed to no child and no command meets its
+    admission refusal. Each story handed is admitted into the run it hands
+    with — the maintain survey's admission (:func:`_admit_into_run`),
+    P3OPS-07 and P3REQ-07 — so the script's stories phase delivers it
+    first, its branch and worktree taken up where they stand."""
+    from ..story_unit import build
+    from .units import cycle_units
+
+    repo = str(getattr(getattr(ctx, "site", None), "name", "") or "")
+    admitted = [story for story
+                in cycle_units(ctx.root, ctx.cycle, "verify", "", repo=repo)
+                if _run_admitted(ctx.root, ctx.cycle, story)]
+    stories = _admit_into_run(ctx, admitted)
+    return [build(ctx.root, ctx.cycle, story, note_unrecorded=ctx.run_id)
+            for story in stories]
+
+
+def _run_admitted(root, cycle: str, story: str) -> bool:
+    """Whether a run — not the plan — admitted ``story``: the wave survey's
+    rule (3.3, row 3, WR-survey-build-3) lifted to the verify frame, so the
+    plan's wave stories stay the wave's and a fix story of an ended run is
+    taken up by the next verify run."""
+    from ..cycles import closure_read
+
+    by = str((closure_read(root, cycle, "story", story) or {}).get(
+        "admitted_by", "") or "")
+    return bool(by) and by != "plan"
+
+
+def _admit_into_run(ctx, stories: list) -> list:
+    """The units' admission into the run the survey opened (ORCH-1395), in
+    the shape of ``surveys/maintain.py``'s own (P3OPS-07, P3REQ-07): the
+    same :func:`state.admission.admit`, with the closure's own
+    ``admitted_by`` kept, so the story stands in the new run's stories. A
+    story whose blocking decision is stored ``rejected`` (a spec-gap, a
+    blocked, a finding or a merge decision; a merge's reject among them) is
+    descoped instead of admitted (P11's one predicate, as
+    :func:`units.admit_units` reads it) — the way out the verify close's
+    own refusal names; a worktree the removal could not take is loud in the
+    notes, and the answer's note names the stories that named the descoped
+    one as a dependency. Where the taking-out is kept — a claim another
+    clone holds, a pull request the host will not close — the survey stops
+    with the kept answer's own sentence, as the feature survey's
+    :func:`_descope_out` does (co-final-product-299 r3, ORCH-1903): no run
+    stands open behind the stop, the person's decision stays as settled,
+    and the next survey tries again. Nothing is admitted where the answer
+    names no run (ORCH-1392's condition: the verify frame takes its lock
+    unconditionally, so a run id absent is the one state that admits
+    nothing into nothing). A story the admission refuses is named in the
+    notes and handed to no run; the rest keep the cycle-units order."""
+    if not stories or not getattr(ctx, "run_id", ""):
+        return list(stories)
+    from ...config import load
+    from ..admission import AdmissionError, admit
+    from ..cycles import closure_read
+    from ..store import StoreError as _StoreError
+    from ..story_unit import unit_decisions
+    from ..worktrees import WorktreeError as _WorktreeError
+    from .units import descope
+
+    handed: list = []
+    for story in stories:
+        blocking = unit_decisions(ctx.root, ctx.cycle, story)["blocking"]
+        if blocking is not None and blocking["status"] == "rejected":
+            answer = descope(ctx.root, ctx.cycle, story, blocking,
+                             config=load(ctx.root / ".factory" / "factory.toml"))
+            if answer.get("state") == "descoped":
+                if answer.get("error"):
+                    ctx.errors.append(answer["error"])
+                # (D2) of ORCH-1467, handed on as units.admit_units
+                # hands it: the sentence naming the stories of the cycle
+                # that named the descoped one as a dependency reaches
+                # the survey's notes
+                if answer.get("note"):
+                    ctx.errors.append(answer["note"])
+                continue
+            # the taking-out is kept (the claim held elsewhere, a pull
+            # request the host will not close): the survey stops as the
+            # feature survey's _descope_out does — the kept answer's own
+            # sentence the error, no run behind the stop (the runner
+            # releases the one the survey began), the person's decision
+            # settled, and the next survey tries again. A close of the
+            # cycle cannot tell a descope that was kept from one no survey
+            # has tried yet, so neither is undone (co-final-product-299
+            # r3, ORCH-1903). What earlier takings-out of this same survey
+            # gathered — the dependents' sentence, a worktree the removal
+            # could not take — rides the answer's ``errors`` key, the key
+            # the feature survey's close path fills, for the notes step is
+            # never reached (r3-C1-1).
+            raise Stop(answer.get("error") or f"story {story} was kept",
+                       fields={"errors": list(ctx.errors)})
+        closure = closure_read(ctx.root, ctx.cycle, "story", story) or {}
+        by = str(closure.get("admitted_by", "") or "plan")
+        try:
+            admit(ctx.root, cycle=ctx.cycle, story=story, run=ctx.run_id,
+                  admitted_by=by)
+        except (AdmissionError, _WorktreeError, _StoreError) as exc:
+            ctx.errors.append(f"story {story} could not be admitted: {exc}")
+            continue
+        handed.append(story)
+    return handed
+
+
+def _open_admitted_units(root, cycle: str) -> list:
+    """The story units a run admitted to the cycle that are neither
+    delivered nor descoped (ORCH-1545 R3) — read from the one home the
+    verification's start asks (``state/preconditions.py``'s own reader,
+    asked unchanged: no second definition of closed or descoped), cut to
+    the wave survey's own row-3 rule (3.3: a fix story a run admitted joins
+    the frame that runs again): the plan's wave stories stay the wave
+    gate's police."""
+    from ..preconditions import _admitted_units_of, _done_or_descoped
+
+    return [story for story in _admitted_units_of(root, cycle)
+            if not _done_or_descoped(root, cycle, story)
+            and _run_admitted(root, cycle, story)]
+
+
+def _descoped_findings(root, cycle: str) -> list:
+    """The cycle's run-admitted, descoped story closures, each with the
+    finding it was admitted for — the story frontmatter's ``source``, which
+    ``gates/fixstories.py`` writes as the first finding's key (C2-1). The
+    release packet's own sentence on a descoped fix story (ORCH-1545 R3)
+    reads them here, where the decision's packet is built; the plan's wave
+    stories a person descoped are no finding's, and are said by the wave's
+    own records, not here."""
+    from ...state.artifacts import ArtifactError, load_artifact
+    from ..cycles import closures_list
+
+    out: list = []
+    for closure in closures_list(root, cycle):
+        if (str(closure.get("workflow", "")) != "story"
+                or not closure.get("admitted_by")
+                or not closure.get("descoped")):
+            continue
+        story = str(closure.get("subject", ""))
+        if not _run_admitted(root, cycle, story):
+            continue
+        try:
+            source = str(load_artifact(root, story).frontmatter.get("source", "") or "")
+        except ArtifactError:
+            source = ""
+        out.append((story, source))
+    return sorted(out)
 
 
 def decision_kind(ctx) -> str:
@@ -470,6 +764,11 @@ def close_detail(ctx) -> dict:
                    for finding in blocking]
         if gap:
             review.append("no builder can fix a finding of scope spec")
+    # (ORCH-1545 R3): a descoped fix story is said in the release decision's
+    # packet, with the finding it was admitted for.
+    for story, source in _descoped_findings(ctx.root, ctx.cycle):
+        review.append(f"descoped: {story} (admitted for "
+                      f"{source or 'an unnamed finding'})")
     if standing.get("ok"):
         ctx.measured["proven"] = proven
     # a standing that does not stand proves nothing: proven is unwritten

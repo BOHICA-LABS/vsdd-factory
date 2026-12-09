@@ -8,7 +8,7 @@
     "path": { "type": "string", "description": "The location's path, for a claim that is not about a holdout finding." },
     "line_start": { "type": "integer" },
     "line_end": { "type": "integer" },
-    "resolution": { "type": "string", "enum": ["fixed", "disputed"] },
+    "resolution": { "type": "string", "enum": ["fixed", "open", "disputed"] },
     "commit": { "type": "string" }
   },
   "required": ["key", "resolution", "commit"]

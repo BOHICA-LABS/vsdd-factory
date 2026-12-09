@@ -83,6 +83,25 @@ def close_rule(ctx) -> bool:
     hold_story_less_merges(ctx)
     if held(ctx):
         return False
+    # (ORCH-1545 R3): the release frame's close refuses, with the story's
+    # id and the way out, while a story unit the cycle admitted is open and
+    # not descoped — the one reader the verification's start asks
+    # (``state/surveys/verify.py``'s :func:`_open_admitted_units`, the
+    # single home of the reading), cut to the wave survey's row-3 rule: a
+    # fix story a run admitted. The close opens no decision (ORCH-1694):
+    # the way out is the story's line from the one helper, which names no
+    # command the same tree answers unknown or not_open.
+    from .verify import _open_admitted_units, _story_way_out
+
+    open_units = _open_admitted_units(ctx.root, ctx.cycle)
+    if open_units:
+        for story in open_units:
+            ctx.errors.append(
+                f"story {story} is admitted to the cycle and neither"
+                f" delivered nor descoped: "
+                + _story_way_out(ctx.root, ctx.cycle, story, opens=False)
+                + " before the cycle is closed")
+        return False
     closure = closure_read(ctx.root, ctx.cycle, "release", "") or {}
     if (str(closure.get("version", "") or "")
             and str(closure.get("tag", "") or "")):

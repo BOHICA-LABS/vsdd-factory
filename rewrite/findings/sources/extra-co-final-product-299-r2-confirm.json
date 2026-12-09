@@ -1,0 +1,22 @@
+[
+  {
+    "id": "co-final-product-299-r2-C1-1",
+    "origin": "co-final-product-299-r2, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/workflows/verify.js",
+    "problem": "Caused by the fix of ORCH-1545 (ii). The run's end now adds a full stop to every stop sentence that has none, also where no tail follows: `/[.!?:]$/.test(why) ? `${why}${tail}` : `${why}.${tail}`` with tail ''. The ruling (T1) asks the full stop only where the tail is joined, and (T6) says no other cell moves. Shipped script, one export of the base 33320a0d and one of the mark fd43845a, the open-story refusal at the first baseline (`baseline-r1` answers ok:false with the gate's sentence): base summary '... its close asks you about the story, then measure again', mark summary '... then measure again.'. Every stop whose sentence ends without a full stop and has no undelivered tail moves the same way.",
+    "proposed_resolution": "In the flow of workflows/verify.js, where the run's end is built for `stopped`: join the full stop only when the tail is not empty (`tail ? (/[.!?:]$/.test(why) ? why + tail : `${why}.${tail}`) : why`). Test: a node case in tests/workflows/verify_open_fix_story.test.mjs, a refusal at baseline-r1 with no undelivered story, asserting the summary equals the refusal's sentence byte for byte; break row: the full stop added for an empty tail again.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-299-r2-C1-2",
+    "origin": "co-final-product-299-r2, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py",
+    "problem": "Words beside the fix of ORCH-1694 and C2-2 that the fix made stale. (1) state/surveys/verify.py::close_rule, the comment above `open_units`: the blocked decision 'is opened (reason stuck) when no record of it stands yet ... a settled one is never reopened'; the code now opens a settled one again (measured: after `vsdd decide blocked.S-9.02 retry` the next close reads the decision open). (2) gates/gate_release.py::_owned_by_live_run's docstring: 'a run with ``only=`` measures over it as the round's first mark did'; the code refuses (measured: `only=baseline` refused with the story's id), as the ruling's taken sentence A reads it. (3) rewrite/spec/commands/gate-release.md says only 'A person's descope (`vsdd decide blocked.<story> descope`) is the way out'; the gate's line names that command only where the decision reads open, the merge decision's two verbs where a merge decision reads open, and `run /vsdd-factory:verify: its close asks you about the story` otherwise (measured through GR.measure in each state).",
+    "proposed_resolution": "Rewrite the comment in verify.py::close_rule to say that an open decision is handed, a settled one is opened again through the store's opener, and an open merge decision is handed in its place; rewrite the docstring sentence in gate_release.py::_owned_by_live_run to 'a run with only= is refused over it'; add one sentence to the gate-release.md paragraph naming the three forms of the line by the decision's state. Spec lint at 0 problems; no test needed for the comment and docstring.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  }
+]

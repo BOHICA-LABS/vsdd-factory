@@ -776,7 +776,10 @@ test('v11: the fix round\'s stops and recoveries', async () => {
   assert.equal(undelivered.result.status, 'needs_human', undelivered.result.summary)
   assert.match(undelivered.result.summary, /A fix round did not fit in this run: S-9\.90\./)
   // One of two stories delivered: the round goes on (the plan's 3.4 stops only when no fix
-  // story is delivered), the delivered key claims its commit, the failed one claims none.
+  // story is delivered), the delivered key claims its commit, the failed one's key stays open
+  // (ORCH-1545 R1: it was claimed fixed with an empty commit on the base, and the run converged
+  // over the undelivered story). The run ends partial when the head stops moving after the
+  // round that again left the story undelivered, and its summary names the story.
   const oneOfTwo = await runVerify({
     frame: { route: 'standard', first_release: false, required: ['baseline', 'adversarial'] },
     gates: [
@@ -787,13 +790,16 @@ test('v11: the fix round\'s stops and recoveries', async () => {
   })
   held('v11 one of two', oneOfTwo)
   assert.equal(oneOfTwo.result.status, 'needs_human', oneOfTwo.result.summary)
-  assert.match(oneOfTwo.result.summary, /Verify of c-1 converged at h2 after 2 round\(s\)\./)
   assert.equal(EXISTS(oneOfTwo, 'baseline-r2'), true, 'one delivered story moves the head; the round goes on')
   assert.doesNotMatch(oneOfTwo.result.summary, /The head is still h1/)
+  assert.match(oneOfTwo.result.summary, /The head is still h2 after the fix round of round 2\. Not delivered: S-9\.62\./,
+    oneOfTwo.result.summary)
   const laterReview = (oneOfTwo.calls || []).map((c) => c.prompt || '').find((p) => p.includes('review-adversary-l1-p2'))
   const shown = JSON.parse(/Claims to verify from the last pass: (\[[\s\S]*?\])\./.exec(laterReview)[1])
   const byKey = Object.fromEntries(shown.map((c) => [c.key, c]))
+  assert.equal(byKey['mut:a'].resolution, 'fixed', `the delivered story's key is claimed fixed: ${JSON.stringify(byKey)}`)
   assert.equal(byKey['mut:a'].commit, 'h1', `the delivered story's commit claims its key: ${JSON.stringify(byKey)}`)
+  assert.equal(byKey['mut:b'].resolution, 'open', `the failed story's key is handed on open: ${JSON.stringify(byKey)}`)
   assert.equal(byKey['mut:b'].commit, '', `the failed story's key claims no commit: ${JSON.stringify(byKey)}`)
 })
 

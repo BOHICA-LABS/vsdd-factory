@@ -347,6 +347,26 @@ def _measure_one(root, run: str, *, wait, retry, only, session_id, repo="") -> d
     record_cycles = _cycle_record(root, cycle)
     route = str(record_cycles.get("route", "") or "")
     require_commands(config)
+    # (ORCH-1545 R3): the gate first refuses, with the story's id and the
+    # way out, while a story unit the cycle admitted is open and not
+    # descoped — the one reader the verification's start asks, asked here
+    # where the gate's measurement would otherwise pass. The run's own
+    # baseline is not refused for a story that same live run admitted (R4):
+    # its fix round is the story's way back. The gate opens no decision: the
+    # way out is the story's line from the one helper (ORCH-1694), which
+    # names no command the same tree answers unknown or not_open.
+    open_units = _open_admitted(root, cycle, repo=repo, run=run)
+    if open_units:
+        from ..state.surveys.verify import _story_way_out
+
+        raise _Refused(_not_attempted(
+            cycle_for_subject,
+            "the cycle holds a story unit admitted and neither delivered "
+            "nor descoped: "
+            + ", ".join(f"story {story}; "
+                        + _story_way_out(root, cycle, story, opens=False)
+                        for story in open_units)
+            + ", then measure again"))
     branch, head = _target(root, config, record_cycles, site)
     base = _base_of(root, cycle, head, site, repo=repo)
     git_at = site.git if (site is not None and site.name) else None
@@ -580,6 +600,54 @@ def _delivered_units(root, cycle: str, repo: str = "") -> list:
         except Exception as exc:
             raise _Refused(_not_attempted(cycle, f"the story {story} does not load: {exc}"))
     return units
+
+
+def _open_admitted(root, cycle: str, repo: str = "", run: str = "") -> list:
+    """The story units a run admitted to the cycle that are neither
+    delivered nor descoped (ORCH-1545 R3), from the one reader the
+    verification's start asks — ``state/surveys/verify.py``'s
+    :func:`_open_admitted_units`, the single home of the reading, no second
+    definition of closed or descoped. With ``run`` given, a story that live
+    run admitted stands out of the answer while the run is live (R4): its
+    own fix round may yet deliver it, and the refusal at its baseline would
+    preempt the cap's route; the close, ``--only`` from another run and
+    every other caller still refuse. At a member, that member's stories
+    alone, by the story file's ``repo`` frontmatter."""
+    from ..state.surveys.verify import _open_admitted_units as _open_of
+    from ..state.store import StoreCorrupt
+
+    def _refused(exc: StoreCorrupt):
+        return _Refused(_not_attempted(
+            cycle, f"a closure record does not load: {exc}"))
+
+    try:
+        open_units = _open_of(root, cycle)
+        if run:
+            open_units = [story for story in open_units
+                          if not _owned_by_live_run(root, cycle, story, run)]
+    except StoreCorrupt as exc:
+        raise _refused(exc)
+    if not (repo and open_units):
+        return open_units
+    from .planlib import stories_of
+
+    members = {story["id"]: str((story.get("meta") or {}).get("repo", "") or "")
+               for story in stories_of(root, cycle)}
+    return [story for story in open_units if members.get(story, "") == repo]
+
+
+def _owned_by_live_run(root, cycle: str, story: str, run: str) -> bool:
+    """Whether the asking live run's own fix round admitted ``story`` (T2):
+    the story closure's ``admitted_by`` is the asking run. A story an
+    earlier run admitted, which the survey hands into this run, is refused
+    for until it is delivered: the script's stories phase delivers it
+    before any gate is asked, and a run with ``only=`` is refused over it
+    (g03, g13). The dead arms are gone — ``_cycle_of`` refuses an ended run
+    before this read is reached."""
+    from ..state.cycles import closure_read
+
+    closure = closure_read(root, cycle, "story", story) or {}
+    return str(closure.get("admitted_by", "") or "") == run
 
 
 def _scope(root, config, cycle: str, base: str, head: str, stories: list,
