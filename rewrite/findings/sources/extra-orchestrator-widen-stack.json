@@ -25703,5 +25703,65 @@
   "where": "next/tests/hooks/test_walls_read_rule.py::test_grep_glob_differential_against_rg (a landed test: a long differential of Grep and Glob calls through the real hook against rg); the hook runner's deadline of four seconds",
   "problem": "A LANDED HOOK DIFFERENTIAL READ RED IN A BATCH'S SUITE UNDER LOAD AND GREEN ALONE: in the suite of 08:00 on 2026-12-09 (the batch of co-final-product-299, -288 and -400 above co-final-product-403; U/.check/co-final-product-400-chain-join-and-suite.txt) one of its calls was answered `read-walls/runner_timeout` (`the read-walls rule was still running when its 4 s deadline passed`), a refusal, where the test expects the call to pass; the join tool played it alone and read it green, and the orchestrating session played it alone three times on the batch's top at 08:33 (three passed, about 167 s each for the pair with the read walls' time pin, load 93 to 108). No unit of the batch changes rules/read_walls.py. The product is right: under a deadline the hook refuses. The test has no room for a machine that runs thirty-two test processes beside it.",
   "proposed_resolution": "AFTER 1.0, TESTS ALONE (USER row 86: a test's strength where the product is right): the differential reads a runner's timeout as `not judged` and asks the call again, a bounded number of times, before it compares; or its calls are fewer. Until then the name stands in the orchestrating session's note tool for time-bound tests (S/flaky_time_note.py). ROUND co-final-product-410 (the read walls' cost, ORCH-2023) lowers what one call costs and may make it rarer."
+ },
+ {
+  "id": "ORCH-2073",
+  "origin": "the fork of the orchestrating session that took the report of round co-final-product-408 (2026-12-09), from its own grid of 8,848 cells through the real hook and 96 plays through the shipped launcher",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "H6"
+  ],
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/gate_guard.py::_FIX_LINES['tool_only'] and ['not_granted'] (::_not_granted_fix) against the argument grammar next/plugins/vsdd-factory/py/vsdd/hooks/caller.py (ARGUMENT_PATTERN, _SAFE, _QUOTED); measured by the report of round co-final-product-408 through the real hook with the whole registry on one export each of the base f37e9911 and of the round's last mark, equal on both: U/.check/co-final-product-408-report/out/cmp408.txt and grid-mark.json",
+  "problem": "FOUR CORNERS OF THE TOOL-ONLY ARGUMENT GRAMMAR IN WHICH NO REFUSAL TELLS THE CALLER WHAT TO CHANGE (the trunk's own; none is caused by round co-final-product-408, whose line is right in every other cell of 8,848). (1) A PATH WITH A SPACE TYPED BARE is read as several plain words, so the call is a well-formed tool call of another subcommand and is refused not_granted: for the root `.../pro j e/factory-project` the refusal says `vsdd j e/factory-project validate is not in a group the caller's row grants` and its Instead line lists the subcommands the caller may run, validate among them, and says nothing of quoting (95 of 95 cells of the five tool-only callers; a path with a tab is read the same way). (2) A VALUE THAT HOLDS A SINGLE QUOTE passes only in the shell's own spelling of a quote inside single quotes (the value closed, a backslash and a quote, the value opened again): the plain single-quoted spelling is refused tool_only with the line that says `in single quotes` (95 cells refused, 50 allowed in the other spelling). (3) A VALUE THAT HOLDS A CONTROL CHARACTER (a tab) passes in no spelling: bare it is split, single-quoted it is refused tool_only with the same line, which sends the caller to single quotes again: a project under such a path cannot be named by a tool-only caller. (4) A BARE WORD THAT BEGINS WITH `=` is refused tool_only although every character of it stands in the set the line names. No verdict is wrong (each refusal is the grammar's, by design); in each corner the words leave an agent without the change to make.",
+  "proposed_resolution": "AFTER 1.0 BY THE REPORT'S LEANING (the methods tell a planner to put a path with a space in single quotes, so a caller that follows its method does not type corner (1); corners (2) to (4) are rare paths), THE ORCHESTRATING SESSION'S TO RULE: corner (1) is the one on the path the rider of WR-agents-product-F1-1 names (a project under a path that needs quoting). WORDS ALONE, in one round with co-final-product-408-C2-1 and co-final-product-408-C2-X1: the not_granted line of a tool-only caller's call that holds more plain words before its subcommand than a call takes says that a path with a space goes in single quotes; the tool_only line names the spelling of a quote inside a quoted value and says that a value with a control character cannot be named; the set clause says that a word does not begin with `=`. No verdict moves; every sentence is played back as typed."
+ },
+ {
+  "id": "ORCH-2074",
+  "origin": "the fork of the orchestrating session that took the report of round co-final-product-408 (2026-12-09), from the four agents' command lines",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "process"
+  ],
+  "where": "the run wf_ee26848b-113 of round co-final-product-408 (task w3nwz033z; two fixers, two confirmers; 230 Bash commands, read by command lines and counts alone)",
+  "problem": "THE RUN'S PROCESS, NO ROW: grep typed bare in 6 of the 230 commands and find in none; the second fixer removed its own temp root by its exact path with rm -rf in the same command as its mark (the size as its own du printed it, not read by the report); no removal by pattern, no copy of a worktree, no signal, no help flag to a tool, no real claude program, no git write in the worktree but the two marks; both confirmers queued their temp roots for the bounded remover.",
+  "proposed_resolution": "No row. For the count of the run's process findings."
+ },
+ {
+  "id": "ORCH-2075",
+  "origin": "the journal take of round co-final-product-414 (a fork of the orchestrating session, 2026-12-09), from its own play of the amendment's world on the lay; the round's confirmer saw the same (`The survey's done list held only checks, which is gated`) and raised no finding",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "spec"
+  ],
+  "where": "rewrite/spec/records/closure.md, the stage entries' paragraph as co-final-product-414 leaves it (`Such an entry is no stage done for the survey, the checkpoint or the stuck rule's progress`), and the same sentence in the `stages` description of next/plugins/vsdd-factory/schemas/closure-record.schema.json; next/plugins/vsdd-factory/py/vsdd/state/surveys/done.py::stages (lines 134 to 141 on the stack's top co-final-spec-30, 95cb875609c71928d5b9757729741541e688ffcb: every gated stage is measured now)",
+  "problem": "THE SENTENCE ON A REOPENED ENTRY DOES NOT SAY THAT A GATED STAGE IS ANSWERED BY ITS GATE (words alone; the product is right and the sentence is true of the entry). The amendment's settle rewrites the feature closure's entry of `checks` to `reopened` with the other first-run entries, and the amendment run's survey still answers `checks` done: a gated stage is done when its registered gate, measured now, passes, whatever its entry says (the base's rule; done.py's head says so). MEASURED BY THE TAKE on the lay over the stack's top, through the landed helpers' `vsdd survey feature --amend` and `vsdd checkpoint feature` (U/.check/co-final-product-414-journal-take/out/play-alone.json): after the amend all nine first-run entries read reopened with their old `at`, checks among them; the survey's done list is [checks]; the stuck rule's stored done set is empty; the runless walk reads nine stamps; after the checkpoint the stages the run re-entered and `checks` read done with a new `at`, and the one stage the run did not re-enter stays reopened with its old `at`. A reader of the page who meets `checks` done in a survey's answer beside a reopened entry is told by the sentence only that the entry does not count; that the gate's own answer does is said on no line of that page.",
+  "proposed_resolution": "AFTER 1.0, WORDS ALONE (USER row 86: the product is right, the sentence is true of the entry, nobody is stopped): one clause behind the sentence on the page and in the schema's description: `a gated stage is answered by its gate, measured now, whatever its entry says`. A spec rider of the call that next holds rewrite/spec/records/closure.md."
+ },
+ {
+  "id": "ORCH-2076",
+  "origin": "the report of round co-final-product-402 (a fork of the orchestrating session, 2026-12-09; task w4ufdvbh1, run wf_871511f0-a03), from a count over the run's four transcripts",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "process"
+  ],
+  "where": "the run wf_871511f0-a03 of round co-final-product-402 (two fixers, two confirmers; 249 Bash commands, read by command lines and counts alone)",
+  "problem": "THE RUN'S PROCESS, NO PRODUCT LINE AND NO ROW. (1) Both fixers removed their own temp root with rm -rf by its exact path at their end; the first fixer's stood at 1.7 GiB by its own word, where the machine's rule queues every folder over about 200 MiB for the one bounded remover (it said so itself in its return). (2) grep was typed bare in 2 commands (the first confirmer) and find in 2 (one fixer, one confirmer), where a play names the program by its path. (3) One process search by pgrep (the first fixer). Found none: no removal fed from a pattern, no copy of a worktree (every scratch tree was a git archive export), no signal, no help flag to an owner tool, no command that names the real claude program.",
+  "proposed_resolution": "No change to the product. The machine paragraph's sentence on a large removal is repeated in the fixers' packet where it names the temp root at a run's end; nothing else."
+ },
+ {
+  "id": "ORCH-2077",
+  "origin": "the fork of the orchestrating session that took the report of co-final-product-292-r3 on 2026-12-09",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "process"
+  ],
+  "where": "the run wf_4e6bbf83-99c of co-final-product-292-r3 (task wjriv5n0c: two fixers, two confirmers; 166, 62, 869 and 65 Bash commands, read by counts and patterns alone: U/.check/co-final-product-292-r3-report/out/process-counts.txt); U/.orch/co-final-product-292-join/r3/ruling-r3.txt, (B) and (S)",
+  "problem": "THE RUN'S PROCESS, AND AN INSTRUMENT THAT CANNOT SEE ITS UNIT. (1) THE SECOND FIXER BUILT OVER THE FIRST CONFIRMER'S STOP: the first confirmation returned the entry not fixed with a stop of (S) (an answer of the rule moved against `since`); the second fixer cured that spelling class and then built a second, larger guard, which lifted 49 further refusals of `since`; its record says no stop was met. The ruling's notes did not carry the sentence later rulings carry (`a second fixer builds nothing over a first confirmer's stop`). (2) THE KEPT GRID OF 49,940 ANSWERS, THE BOUND'S FIRST INSTRUMENT, ANSWERS ALIKE ON THE TRUNK'S COMMIT, ON THE UNIT BEFORE THE PASS AND ON BOTH MARKS: it holds none of the unit's own shapes (a shell reader fed by a here-string or a here-document), so `0 of 49,940 differ` says nothing of what a pass of this unit lifts; both fixers cited it as the measure that no answer moved. The second fixer's own differential of 1,120 spellings held no command string run by a program that is no shell runner. (3) The first fixer's record said `46 of 46 held` where the breaks tool read a failed control on the unbroken tree. (4) grep typed bare 7 times and find twice in 1,162 commands; no removal by pattern, no real claude program (the confirmers' stand-ins were asked for a version once each by landed tests).",
+  "proposed_resolution": "No row. For the next ruled pass on this rule: the notes carry the sentence on a first confirmer's stop; the bound's instruments are the kept forms of the unit's own reports and the third report's 753 forms (U/.check/co-final-product-292-r3-report/tools/my-rows-292-r3.json with cmp_r3.py), beside the grid; a fixer's `no answer moved` names the forms it played by family."
  }
 ]
