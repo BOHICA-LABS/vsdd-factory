@@ -268,5 +268,68 @@
       "tests/unit/test_co_final_product_273_round.py::test_a_single_open_hotfix_cycle_without_a_baseline_answers_the_base"
     ],
     "why": "the kind conjunct of the cure's own_open widened to the hotfix (the check's break co-final-product-362-C1-1, part (2): no landed test held the conjunct): in the helper-made window whose one open cycle is a hotfix and whose baseline is empty the question is lifted and the close names the survey, whose typed answer there is `baseline_exists` — the forbidden direction, a step named that refuses — and the one-hotfix case through the command fails"
+  },
+  {
+    "id": "cofp273-baseline-condition-reads-the-last-release-cure-kept",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/cycles.py",
+    "old": "    if not own_open and not baseline_of(root_of(project)):\n        return \"\"\n",
+    "new": "    from .surveys.feature import _last_release\n\n    if not own_open and not _last_release(root_of(project))[0]:\n        return \"\"\n",
+    "tests": [
+      "tests/unit/test_co_final_product_273_round.py::test_a_second_cycle_open_beside_holds_the_window_on_a_standing_import",
+      "tests/unit/test_co_final_product_273_round.py::test_a_second_cycle_open_beside_holds_the_window_on_a_standing_ingest"
+    ],
+    "why": "the baseline condition narrowed to the last release alone, laid with the cure kept (ORCH-1880; the landed row of this narrowing is red by the cure reverted and the reading narrowed together): beside a second open cycle, on a standing import or ingest where no release was ever cut, the narrowed reading answers no baseline and the close falls back to the version sentence, whose typed command is refused (ORCH-1592's dead end), and the two second-cycle cases through the command fail"
+  },
+  {
+    "id": "cofp273-baseline-condition-leaves-the-import-out-cure-kept",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/cycles.py",
+    "old": "    if not own_open and not baseline_of(root_of(project)):\n        return \"\"\n",
+    "new": "    from .surveys.feature import _last_release, _standing_baseline\n\n    if not own_open and not (_last_release(root_of(project))[0]\n                             or _standing_baseline(root_of(project)) == \"ingest\"):\n        return \"\"\n",
+    "tests": [
+      "tests/unit/test_co_final_product_273_round.py::test_a_second_cycle_open_beside_holds_the_window_on_a_standing_import"
+    ],
+    "why": "the baseline condition counting a release and a standing ingest alone, laid with the cure kept (ORCH-1880): beside a second open cycle on a standing import the narrowed reading answers no baseline — the standing import is no ingest and no release was cut — and the close falls back to the version sentence, whose typed command is refused, and the standing-import case through the command fails"
+  },
+  {
+    "id": "cofp273-baseline-condition-leaves-the-ingest-out-cure-kept",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/cycles.py",
+    "old": "    if not own_open and not baseline_of(root_of(project)):\n        return \"\"\n",
+    "new": "    from .surveys.feature import _last_release, _standing_baseline\n\n    if not own_open and not (_last_release(root_of(project))[0]\n                             or _standing_baseline(root_of(project)) == \"import\"):\n        return \"\"\n",
+    "tests": [
+      "tests/unit/test_co_final_product_273_round.py::test_a_second_cycle_open_beside_holds_the_window_on_a_standing_ingest"
+    ],
+    "why": "the baseline condition counting a release and a standing import alone, laid with the cure kept (ORCH-1880): beside a second open cycle on a standing ingest the narrowed reading answers no baseline — the standing ingest is no import and no release was cut — and the close falls back to the version sentence, whose typed command is refused, and the standing-ingest case through the command fails"
+  },
+  {
+    "id": "cofp273-baseline-condition-asks-a-closed-cycle-first-cure-kept",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/cycles.py",
+    "old": "    if not own_open and not baseline_of(root_of(project)):\n        return \"\"\n",
+    "new": "    from .surveys.feature import _closed_newest\n\n    if not own_open and (not _closed_newest(root_of(project))\n                         or not baseline_of(root_of(project))):\n        return \"\"\n",
+    "tests": [
+      "tests/unit/test_co_final_product_273_round.py::test_a_second_cycle_open_beside_holds_the_window_on_a_standing_import",
+      "tests/unit/test_co_final_product_273_round.py::test_a_second_cycle_open_beside_holds_the_window_on_a_standing_ingest"
+    ],
+    "why": "the baseline asked only where a closed cycle stands, laid with the cure kept (ORCH-1880; the landed row of this narrowing is red by the cure reverted and the narrowing together): beside a second open cycle in the shape an import or an ingest leaves — no cycle closed at all — the narrowed reading answers no baseline and the close falls back to the version sentence, whose typed command is refused, and the two second-cycle cases through the command fail"
+  },
+  {
+    "id": "cofp273-open-cycles-store-error-raised",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/cycles.py",
+    "old": "    try:\n        open_cycles = cycles_open(root_of(project))\n    except StoreError:\n        open_cycles = []\n",
+    "new": "    try:\n        open_cycles = cycles_open(root_of(project))\n    except StoreError:\n        raise\n",
+    "tests": [
+      "tests/unit/test_co_final_product_273_round.py::test_a_corrupt_clone_keeps_the_survey_answer_on_a_standing_ingest",
+      "tests/unit/test_co_final_product_273_round.py::test_a_corrupt_clone_keeps_the_version_answer_without_a_baseline"
+    ],
+    "why": "the store fault of the cure's own read: a clone record (or another cycle's record) that does not parse raises through the predicate's read of the open cycles, and with the arm out the close answers the store's internal error in the sentence's place (ORCH-1711's kind) where the base answers the survey sentence in the standing-ingest window and the version sentence with no baseline, exit 2 each (ORCH-1880, measured e-corrupt-clone-ingest-window and e-corrupt-clone-no-baseline), and the two corrupt-clone cases through the command fail"
+  },
+  {
+    "id": "cofp273-baseline-condition-counts-a-release-only-after-a-closed-cycle-cure-kept",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/cycles.py",
+    "old": "    if not own_open and not baseline_of(root_of(project)):\n        return \"\"\n",
+    "new": "    from .surveys.feature import _closed_newest, _standing_baseline\n\n    if not own_open and not (any(str(r.get(\"version\", \"\") or \"\")\n                                for r in _closed_newest(root_of(project))[:-1])\n                            or _standing_baseline(root_of(project))):\n        return \"\"\n",
+    "tests": [
+      "tests/unit/test_co_final_product_273_round.py::test_the_window_holds_on_a_release_with_no_cycle_closed_before_it"
+    ],
+    "why": "the baseline reading narrowed to count a release only where a cycle was closed before it, laid with the cure kept (ORCH-1880's third world, co-final-product-382-C1-1): in the hotfix window on a release nothing was closed before — the released record product-0 at 1.0.0 stands alone among the closed cycles — the narrowed reading answers no baseline and the close falls back to the version sentence ('hotfix-1.2.1 is open; give the released version ...'), where the base names the survey with the hotfix's own request, exit 2"
   }
 ]

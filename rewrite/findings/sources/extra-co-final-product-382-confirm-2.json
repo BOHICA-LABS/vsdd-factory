@@ -1,0 +1,12 @@
+[
+  {
+    "id": "co-final-product-382-C2-1",
+    "origin": "co-final-product-382, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_co_final_product_273_round.py (the docstring of test_the_window_holds_on_a_release_with_no_cycle_closed_before_it, lines 1364-1365)",
+    "problem": "Caused by the fix of co-final-product-382-C1-1 (tests only). The fix added the row cofp273-baseline-condition-counts-a-release-only-after-a-closed-cycle-cure-kept to next/tests/unit/co_final_product_273_breaks.json, and that row names this test and turns it red, but the test's docstring was left as it stood and still ends: 'The complement of the standing worlds: the release counts as a baseline under every narrowing of the reading the table lays.' That sentence is now false: the table lays a narrowing (a release counted only where a cycle was closed before it) under which the release does not count and the close falls back to the version sentence. Measured by the confirmer on an export of refs/widen/co-final-product-382/last (b4d54281), through the queue: with the row laid, the test is red at line 1390 ('hotfix-1.2.1 is open; give the released version: vsdd cycle close --cycle <id> --version <version>' in the survey sentence's place), while test_a_hotfix_window_beside_an_open_cycle_names_the_survey_on_a_buried_release stays green. It is the mirror of C1-1: a sentence of the round's file that says what the table does or does not break, and does not match the table.",
+    "proposed_resolution": "Tests only, docstring only, no assertion and no row moves. In next/tests/unit/test_co_final_product_273_round.py, replace the last sentence of the docstring of test_the_window_holds_on_a_release_with_no_cycle_closed_before_it with one that matches the table, e.g.: 'Red with a release counted only where a cycle was closed before it (the row cofp273-baseline-condition-counts-a-release-only-after-a-closed-cycle-cure-kept): the narrowed reading answers no baseline here and the close falls back to the version sentence. The four narrowings that turn the standing worlds red leave it green: the release counts under each.' Check: ruff over the file, the round file whole through the queue, and the table whole by the breaks tool (32 held, unchanged).",
+    "packages": ["S3"],
+    "on_slice_path": false
+  }
+]

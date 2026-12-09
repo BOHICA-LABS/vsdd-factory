@@ -1270,3 +1270,220 @@ def test_a_blocked_decision_settled_otherwise_answers_the_base(tmp_path):
         _assert_version_remedy(answered)
         plain = _person_close(root, cid)
         _assert_version_remedy(plain)
+
+
+# --------------------------------- what the cure's own question still asks ---
+#
+# ORCH-1880, the tests round behind co-final-product-362: after ORCH-1753's
+# cure the baseline is asked only where the window's cycle is not the
+# frame's one open feature cycle (a second cycle open beside it, or a
+# hotfix) — and what is still asked there is held by its own worlds: the
+# window on a standing import, on a standing ingest, and on a release with
+# no cycle closed before it, and the store fault of the cure's own read of
+# the open cycles (the `except StoreError` arm). Each world measured on the
+# base through the real bin/vsdd (2026-12-08); each red by its rows of the
+# round's table, laid with the cure kept.
+
+
+def _window_beside_open_cycle(tmp_path: Path, kind: str):
+    """The window beside a second open cycle, on the standing baseline of
+    ``kind``, in the shape an import or an ingest leaves: no closed cycle,
+    no release, a feature cycle in the window and a hotfix cycle open
+    beside it. The world asserted of itself: two cycles open,
+    ``baseline_of`` answers the kind."""
+    from vsdd.state.cycles import cycles_open
+    from vsdd.state.surveys.feature import (
+        _closed_newest, _last_release, baseline_of)
+    from . import survey_plan_project
+    from .survey_build_project import open_hotfix
+
+    root = survey_plan_project.make(tmp_path / kind, brief=False,
+                                    with_cycle=False)
+    _standing_baseline(root, kind)
+    cid = _window_cycle(root, fde.STORY)
+    hot = open_hotfix(root)
+    open_pairs = sorted((str(one.get("id", "")), str(one.get("kind", "")))
+                        for one in cycles_open(root))
+    assert open_pairs == sorted([(cid, "feature"), (hot, "hotfix")]), open_pairs
+    assert _closed_newest(root) == [], _closed_newest(root)
+    assert _last_release(root) == ("", ""), _last_release(root)
+    assert baseline_of(root) == kind, baseline_of(root)
+    return root, cid
+
+
+def _assert_the_window_holds_beside_a_second_open_cycle(
+        tmp_path: Path, kind: str) -> None:
+    """The shared body of the two standing-baseline worlds (ORCH-1880): the
+    close with no version names the survey with the window's own request,
+    plain and --json, exit 2."""
+    root, cid = _window_beside_open_cycle(tmp_path, kind)
+
+    refused = _person_close(root, cid, "--json")
+    assert refused.returncode == 2, (refused.stdout, refused.stderr)
+    assert _survey_remedy(root, cid) in refused.stdout, (
+        refused.stdout, refused.stderr)
+    assert "give the released version" not in refused.stdout, refused.stdout
+    plain = _person_close(root, cid)
+    assert plain.returncode == 2, (plain.stdout, plain.stderr)
+    assert _survey_remedy(root, cid) in plain.stderr, (
+        plain.stdout, plain.stderr)
+
+
+def test_a_second_cycle_open_beside_holds_the_window_on_a_standing_import(
+        tmp_path):
+    """The window held where the cure still asks the baseline (ORCH-1880):
+    two cycles stand open — the window's feature cycle and a hotfix beside
+    it — on a standing ``import`` baseline, no closed cycle, no release.
+    The close with no version names the survey with the window's own
+    request, plain and --json, exit 2. Red with the last-release narrowing
+    laid with the cure kept, red with the import left out of the reading,
+    and red with a closed cycle asked first (the rows' breaks): the
+    narrowed reading answers no baseline here and the close falls back to
+    the version sentence, whose typed command is refused (ORCH-1592's dead
+    end)."""
+    _assert_the_window_holds_beside_a_second_open_cycle(tmp_path, "import")
+
+
+def test_a_second_cycle_open_beside_holds_the_window_on_a_standing_ingest(
+        tmp_path):
+    """The same world on the standing ``ingest`` baseline (ORCH-1880): red
+    with the last-release narrowing, red with the ingest left out of the
+    reading, and red with a closed cycle asked first (the rows' breaks),
+    each of which answers the version sentence here."""
+    _assert_the_window_holds_beside_a_second_open_cycle(tmp_path, "ingest")
+
+
+def test_the_window_holds_on_a_release_with_no_cycle_closed_before_it(
+        tmp_path):
+    """The third world the cure's question still asks (ORCH-1880): a
+    hotfix window on a release nothing was closed before — the landed
+    helper's released record ``product-0`` at 1.0.0 stands alone among the
+    closed cycles, the builder's own ``c-1`` open beside the hotfix. The
+    close with no version names the survey with the hotfix's own request,
+    plain and --json, exit 2, ``baseline_of`` answering the release. The
+    complement of the standing worlds: red with a release counted only
+    where a cycle was closed before it (the table's row
+    cofp273-baseline-condition-counts-a-release-only-after-a-closed-cycle-cure-kept:
+    the narrowed reading answers no baseline here and the close falls back
+    to the version sentence); green under the table's six other breaks of
+    the baseline condition and under the store fault's row, each laid
+    alone (2026-12-09): the window holds under each."""
+    from vsdd.state.cycles import cycles_open
+    from vsdd.state.surveys.feature import (
+        _closed_newest, _last_release, baseline_of)
+    from . import survey_plan_project
+    from .story_ready import make_project as make_story_project
+    from .survey_build_project import open_hotfix
+
+    root = make_story_project(tmp_path / "release-first")
+    survey_plan_project.release_baseline(root, "1.0.0")
+    hot = open_hotfix(root)
+    fde._second_story(root, hot, fde.SECOND_STORY)
+    fde._block(root, hot, choice="descope")
+
+    open_pairs = sorted((str(one.get("id", "")), str(one.get("kind", "")))
+                        for one in cycles_open(root))
+    assert open_pairs == [("c-1", "product"), (hot, "hotfix")], open_pairs
+    closed = [(str(one.get("id", "")), str(one.get("version", "") or ""))
+              for one in _closed_newest(root)]
+    assert closed == [("product-0", "1.0.0")], closed
+    assert baseline_of(root) == "1.0.0", baseline_of(root)
+    assert _last_release(root)[0] == "1.0.0", _last_release(root)
+
+    refused = _person_close(root, hot, "--json")
+    assert refused.returncode == 2, (refused.stdout, refused.stderr)
+    assert _survey_remedy(root, hot) in refused.stdout, (
+        refused.stdout, refused.stderr)
+    assert "give the released version" not in refused.stdout, refused.stdout
+    plain = _person_close(root, hot)
+    assert plain.returncode == 2, (plain.stdout, plain.stderr)
+    assert _survey_remedy(root, hot) in plain.stderr, (
+        plain.stdout, plain.stderr)
+
+
+def _corrupt_clone_record(root: Path) -> None:
+    """The clone record that does not parse: ``.factory/local/clone.json``
+    holding no JSON, so the store's read of it raises
+    :class:`~vsdd.state.store.StoreCorrupt` and
+    :func:`vsdd.state.cycles.cycles_open` raises through its caller — the
+    read the cure's own ``except StoreError`` arm answers."""
+    local = root / ".factory" / "local"
+    local.mkdir(parents=True, exist_ok=True)
+    (local / "clone.json").write_text("{ this is not json\n", encoding="utf-8")
+
+
+def _assert_the_store_read_stands_refused(root: Path) -> None:
+    """The world asserted of itself: the open cycles' read raises
+    ``StoreCorrupt`` — the raise the predicate's arm answers."""
+    from vsdd.state.cycles import cycles_open
+    from vsdd.state.store import StoreCorrupt
+
+    try:
+        cycles_open(root)
+    except StoreCorrupt:
+        return
+    raise AssertionError("the clone record parses; the arm is not exercised")
+
+
+def _window_with_corrupt_clone(tmp_path: Path, name: str, *,
+                               standing: bool) -> tuple:
+    """The window's world with the clone record corrupted: the closed
+    product cycle of the story-ready shape, the standing ingest when
+    ``standing`` is given, one feature cycle in the window, and
+    ``.factory/local/clone.json`` holding no JSON."""
+    from .story_ready import make_project as make_story_project
+    from .survey_build_project import close_cycle
+    from .test_fix_feature_baseline_resurvey import _standing_ingest
+
+    root = make_story_project(tmp_path / name)
+    close_cycle(root, "c-1")
+    if standing:
+        _standing_ingest(root)
+    cid = _window_cycle(root, fde.STORY)
+    _corrupt_clone_record(root)
+    return root, cid
+
+
+def test_a_corrupt_clone_keeps_the_survey_answer_on_a_standing_ingest(
+        tmp_path):
+    """The store fault of the cure's own read (ORCH-1880): a window on a
+    standing ingest whose clone record does not parse — ``cycles_open``
+    raises ``StoreCorrupt``, the arm answers ``[]``, and the close with no
+    version names the survey as on the base, plain and --json, exit 2.
+    Red with the arm turned into ``raise`` (the row's break): the close
+    answers the store's internal error in the sentence's place."""
+    root, cid = _window_with_corrupt_clone(tmp_path, "corrupt-ingest",
+                                           standing=True)
+    from vsdd.state.surveys.feature import baseline_of
+
+    assert baseline_of(root) == "ingest", baseline_of(root)
+    _assert_the_store_read_stands_refused(root)
+
+    refused = _person_close(root, cid, "--json")
+    assert refused.returncode == 2, (refused.stdout, refused.stderr)
+    assert _survey_remedy(root, cid) in refused.stdout, (
+        refused.stdout, refused.stderr)
+    assert "give the released version" not in refused.stdout, refused.stdout
+    plain = _person_close(root, cid)
+    assert plain.returncode == 2, (plain.stdout, plain.stderr)
+    assert _survey_remedy(root, cid) in plain.stderr, (
+        plain.stdout, plain.stderr)
+
+
+def test_a_corrupt_clone_keeps_the_version_answer_without_a_baseline(
+        tmp_path):
+    """The same fault where no baseline stands (ORCH-1880): the corrupt
+    clone record, the window, and ``baseline_of`` empty — the arm answers
+    ``[]`` and the close with no version keeps the base's version
+    sentence, plain and --json, exit 2, whose typed command the release
+    checkpoint refuses. Red with the arm turned into ``raise`` (the row's
+    break): the close answers the store's internal error instead."""
+    root, cid = _window_with_corrupt_clone(tmp_path, "corrupt-no-baseline",
+                                           standing=False)
+    from vsdd.state.surveys.feature import baseline_of
+
+    assert baseline_of(root) == "", baseline_of(root)
+    _assert_the_store_read_stands_refused(root)
+
+    _assert_version_remedy(_person_close(root, cid, "--json"))
+    _assert_version_remedy(_person_close(root, cid))
