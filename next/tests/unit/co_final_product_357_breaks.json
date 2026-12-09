@@ -1,0 +1,321 @@
+[
+ {
+  "id": "orch-1792-unread-link-maker-clause-unbound",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py",
+  "old": "    behind = any(\n        raw and (\"$\" in raw or \"`\" in raw\n                 or (not os.path.isabs(raw) and _placed(raw, places, norm)))\n        for raw in raws if isinstance(raw, str)\n    )",
+  "new": "    behind = False  # the clause of (F-3) reads no word (ORCH-1792 broken)",
+  "tests": [
+   "tests/unit/test_co_final_product_357_round.py::test_a_link_maker_holding_an_unread_word_and_a_write_behind_it[substitution]",
+   "tests/unit/test_co_final_product_357_round.py::test_a_link_maker_holding_an_unread_word_and_a_write_behind_it[backtick]",
+   "tests/unit/test_co_final_product_357_round.py::test_a_link_maker_holding_an_unread_word_and_a_write_behind_it[name_never_set]",
+   "tests/unit/test_co_final_product_357_round.py::test_a_link_maker_holding_an_unread_word_and_a_write_behind_it[option_from_a_substitution]",
+   "tests/unit/test_co_final_product_357_round.py::test_the_unread_makers_class_wall_twin",
+   "tests/unit/test_co_final_product_357_round.py::test_the_link_classes_the_resolver_answers[an_unread_source]",
+   "tests/unit/test_co_final_product_357_round.py::test_a_relative_write_behind_an_unread_move_resolved_at_its_place"
+  ],
+  "why": "the clause the ruling (F-3) widened reads no word of the link maker: a command that makes a link one of whose words the reader cannot read whole and writes behind it by a relative target passes, and the base's file is rewritten"
+ },
+ {
+  "id": "orch-1793-patch-output-word-unread",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "        for _name, value in _option_pairs(args, (\"-o\", \"--output\")):\n            if value:\n                _add(found, value, where)",
+  "new": "        for _name, value in _option_pairs(args, (\"-o\", \"--output\")):\n            if False:  # the output word is read no more (ORCH-1793 broken)\n                _add(found, value, where)",
+  "tests": [
+   "tests/unit/test_co_final_product_357_round.py::test_patchs_output_word_is_a_write_target[fused]",
+   "tests/unit/test_co_final_product_357_round.py::test_patchs_output_word_is_a_write_target[long_equals]",
+   "tests/hooks/test_writes.py::test_patchs_output_word_is_read_in_its_four_spellings"
+  ],
+  "why": "the file patch's output option names is read by no write wall in the attached spellings: the write the call makes beside the operands it keeps is judged by nothing"
+ },
+ {
+  "id": "orch-1770-passover-takes-the-redirects-too",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "        if not beneath and on_the_link_itself and not folder_question \\\n                and (plain is None or target in plain):\n            continue",
+  "new": "        if on_the_link_itself and not folder_question:\n            continue  # the redirects pass over as well (ORCH-1770 broken)",
+  "tests": [
+   "tests/unit/test_co_final_product_357_round.py::test_a_redirect_on_a_call_that_acts_on_the_link_itself[rm]",
+   "tests/unit/test_co_final_product_357_round.py::test_a_redirect_on_a_call_that_acts_on_the_link_itself[git]",
+   "tests/unit/test_co_final_product_357_round.py::test_a_redirect_on_a_call_that_acts_on_the_link_itself[shred]"
+  ],
+  "why": "the passing-over of an exact landing holds for the targets of the call's redirects as well: a redirect on a call that acts on the link itself, through a link the same command just made, truncates the base's file unwalled"
+ },
+ {
+  "id": "orch-1771-first-pair-alone",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "                elif len(landing) == reach:\n                    fits.append((landing, pointed))",
+  "new": "                elif False and len(landing) == reach:  # the second pair is not judged (ORCH-1771 broken)\n                    fits.append((landing, pointed))",
+  "tests": [
+   "tests/unit/test_co_final_product_357_round.py::test_a_write_is_judged_at_every_pair_of_the_landing"
+  ],
+  "why": "a write is judged at the first registered pair of the landing alone: the base file the second literal names is never judged"
+ },
+ {
+  "id": "orch-1697-made-places-unread",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "            for absolute in _made_places(text, base, links, folders):\n                _keep_move(moves, absolute)",
+  "new": "            for absolute in ():  # a place the command itself makes is no candidate (ORCH-1697 broken)\n                _keep_move(moves, absolute)",
+  "tests": [
+   "tests/unit/test_co_final_product_357_round.py::test_a_move_into_a_place_the_command_itself_makes[link_landing_main]",
+   "tests/unit/test_co_final_product_357_round.py::test_a_move_into_a_place_the_command_itself_makes[mkdir_landing_main]",
+   "tests/unit/test_co_final_product_357_round.py::test_a_move_into_a_landing_of_the_devops_links_tool"
+  ],
+  "why": "a move into a place the command itself makes is no candidate placement: a write refused in its placed form passes in an unplaced one"
+ },
+ {
+  "id": "orch-1698-resolver-landing-folder-unanswered",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "        for landing, pointed in links:\n            if norm == landing:\n                through = _resolve_through(pointed, links)\n                if os.path.isdir(through):\n                    return (\"landing\", through)",
+  "new": "        for landing, pointed in links:\n            if False and norm == landing:  # a landing answers no folder (ORCH-1698 broken)\n                through = _resolve_through(pointed, links)\n                if os.path.isdir(through):\n                    return (\"landing\", through)",
+  "tests": [
+   "tests/unit/test_co_final_product_357_round.py::test_the_link_classes_the_resolver_answers[cp_into_a_made_landing]",
+   "tests/unit/test_co_final_product_357_round.py::test_the_link_classes_the_resolver_answers[rsync_into_a_made_landing]"
+  ],
+  "why": "where the reader asks whether a destination is a folder, a landing of the overlay whose target is a folder answers no: the write the command lands beneath the link's target is judged by nothing"
+ },
+ {
+  "id": "orch-1698-resolver-several-sources-unpaired",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "        elif len(operands) > 2:\n            answer = _folder_answer(operands[-1], places, links, folders)",
+  "new": "        elif len(operands) > 2:\n            answer = None  # several sources make no pairs (ORCH-1698 broken)",
+  "tests": [
+   "tests/unit/test_co_final_product_357_round.py::test_the_link_classes_the_resolver_answers[several_sources_into_a_folder]"
+  ],
+  "why": "not every source of a several-sources link into a folder is a pair: the writes through the made landings pass"
+ },
+ {
+  "id": "orch-1698-resolver-carried-links-unregistered",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "                pointed = _carried_target(source, places, links)\n                if pointed is None:\n                    if program != \"cp\" or not link_shape:\n                        continue\n                    # a cp whose keeper letters carried no link still makes\n                    # its own: ``-l`` and ``-s`` keep the link shape the\n                    # pair makes beside them (co-final-product-357-C1-3)",
+  "new": "                pointed = None  # a carried link registers no name (ORCH-1698 broken)\n                if pointed is None:\n                    continue",
+  "tests": [
+   "tests/unit/test_co_final_product_357_round.py::test_the_link_classes_the_resolver_answers[a_moved_link_carries_its_target]",
+   "tests/unit/test_co_final_product_357_round.py::test_the_link_classes_the_resolver_answers[a_copied_standing_link_carries_its_target]",
+   "tests/unit/test_co_final_product_357_round.py::test_the_link_classes_the_resolver_answers[rsync_keeping_a_standing_link]"
+  ],
+  "why": "a mv whose source is a landing, and a link-keeping copy of a landing or a standing link, registers no new name: the writes through the new name pass"
+ },
+ {
+  "id": "orch-1698-busybox-call-unread",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "    if os.path.basename(program or \"\") == \"busybox\" and args:\n        return os.path.basename(args[0]), list(args[1:])",
+  "new": "    if False and os.path.basename(program or \"\") == \"busybox\" and args:\n        return os.path.basename(args[0]), list(args[1:])  # busybox unread (ORCH-1698 broken)",
+  "tests": [
+   "tests/unit/test_co_final_product_357_round.py::test_the_link_classes_the_resolver_answers[busybox_ln]",
+   "tests/hooks/test_writes.py::test_a_remover_behind_a_wrapper_is_read"
+  ],
+  "why": "busybox names the real program its first argument no more: a link maker or a remover behind busybox is read by nothing"
+ },
+ {
+  "id": "orch-1700-xargs-call-unread",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "    if program == \"xargs\" and args:",
+  "new": "    if False and program == \"xargs\" and args:  # a remover behind xargs is unread (ORCH-1700 broken)",
+  "tests": [
+   "tests/unit/test_co_final_product_357_round.py::test_a_remover_behind_a_wrapper_is_read_as_the_plain_one[xargs-unlink-main]",
+   "tests/unit/test_co_final_product_357_round.py::test_a_remover_behind_a_wrapper_is_read_as_the_plain_one[xargs-shred-vsdd-factory:devops]",
+   "tests/hooks/test_writes.py::test_a_remover_behind_a_wrapper_is_read",
+   "tests/unit/test_co_final_product_357_round.py::test_an_xargs_option_with_a_value_hides_no_remover[n_separate]"
+  ],
+  "why": "a remover behind xargs is read as the plain one no more: a state file is removed without a word where the plain remover is refused"
+ },
+ {
+  "id": "orch-1700-xargs-value-words-unread",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "        if \"=\" not in word and name in _XARGS_VALUE_LONGS and tail:\n            _walk_xargs(tail[1:], out, doubled)          # the word after it\n            return\n        if \"=\" not in word and name in _XARGS_PLAIN_FLAGS:\n            _walk_xargs(tail, out, doubled)              # a plain flag takes no word\n            return\n        if \"=\" in word:\n            _walk_xargs(tail, out, doubled)              # the fused spelling\n            return\n    elif len(word) == 2 and word[1] in _XARGS_VALUE_SHORTS:\n        if tail:\n            _walk_xargs(tail[1:], out, doubled)\n        else:\n            out.append([])\n        return",
+  "new": "        if \"=\" not in word and name in _XARGS_VALUE_LONGS and tail:\n            _walk_xargs(tail, out, doubled)  # the value word is read as a flag (ORCH-1700 broken)\n            return\n        if \"=\" not in word and name in _XARGS_PLAIN_FLAGS:\n            _walk_xargs(tail, out, doubled)              # a plain flag takes no word\n            return\n        if \"=\" in word:\n            _walk_xargs(tail, out, doubled)              # the fused spelling\n            return\n    elif len(word) == 2 and word[1] in _XARGS_VALUE_SHORTS:\n        _walk_xargs(tail, out, doubled)  # the value word is read as a flag (ORCH-1700 broken)\n        return",
+  "tests": [
+   "tests/unit/test_co_final_product_357_round.py::test_an_xargs_option_with_a_value_hides_no_remover[n_separate]",
+   "tests/unit/test_co_final_product_357_round.py::test_an_xargs_option_with_a_value_hides_no_remover[P_separate]",
+   "tests/unit/test_co_final_product_357_round.py::test_an_xargs_option_with_a_value_hides_no_remover[d_separate]",
+   "tests/unit/test_co_final_product_357_round.py::test_an_xargs_option_with_a_value_hides_no_remover[max_chars]",
+   "tests/hooks/test_writes.py::test_an_xargs_option_value_is_read_past"
+  ],
+  "why": "the xargs options that take their value in the word after them are read past the value no more, in the long word table's branch and in the short letters' branch alike: the remover behind them is unread"
+ },
+ {
+  "id": "c1-2-wrapper-redirects-lost",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "            wrapped_found.extend(_read(wrapped, names, where, plain))\n        return _clean(found[:mark] + wrapped_found)",
+  "new": "            return _read(wrapped, names, where, plain)  # the segment's own redirect targets are lost (C1-2 broken)",
+  "tests": [
+   "tests/unit/test_co_final_product_357_round.py::test_the_wrappers_redirect_targets_are_judged",
+   "tests/unit/test_co_final_product_357_round.py::test_the_reader_gives_both_targets_of_the_wrapper"
+  ],
+  "why": "the xargs branch returns the wrapped call's targets alone: a write through the wrapper's redirects passes where the base refuses it"
+ },
+ {
+  "id": "orch-1698-resolve-through-unread",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "    if not links:\n        return norm_target",
+  "new": "    if True:\n        return norm_target  # the overlay does not resolve through itself (ORCH-1698 broken)",
+  "tests": [
+   "tests/unit/test_co_final_product_357_round.py::test_the_chains_landings_are_resolved[a_source_through_the_first_link]",
+   "tests/unit/test_co_final_product_357_round.py::test_the_chains_landings_are_resolved[a_link_beneath_a_link]"
+  ],
+  "why": "the overlay is not resolved through itself: a chain of two links is judged at the first link's reading alone, and the base's file is rewritten"
+ },
+ {
+  "id": "orch-1698-unread-landing-no-gap",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "        for word in _operands(words):\n            if not word or (\"$\" not in word and \"`\" not in word\n                            and \"{\" not in word and not _unread_word(word)):\n                continue",
+  "new": "        for word in ():  # an unread landing is no gap (ORCH-1698 broken)\n            if not word or (\"$\" not in word and \"`\" not in word\n                            and not _unread_word(word)):\n                continue",
+  "tests": [
+   "tests/unit/test_co_final_product_357_round.py::test_the_unread_names_and_controls"
+  ],
+  "why": "a landing the reader cannot read whole enters no gap: the write behind the link maker by an unread name passes"
+ },
+ {
+  "id": "orch-1698-rsync-a-not-a-keeper",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "        if not letters & {\"l\", \"a\"} and not longs & {\"links\", \"archive\"}:\n            return ()",
+  "new": "        if \"l\" not in letters:\n            return ()  # -a implies no -l (ORCH-1698 broken)",
+  "tests": [
+   "tests/unit/test_co_final_product_357_round.py::test_rsync_dash_a_keeps_the_links"
+  ],
+  "why": "rsync's -a is not read as keeping the link: the copy registers no name and the write through the new link passes"
+ },
+ {
+  "id": "c1-3-carrier-skips-the-link-shape",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "                pointed = _carried_target(source, places, links)\n                if pointed is None:\n                    if program != \"cp\" or not link_shape:\n                        continue",
+  "new": "                pointed = _carried_target(source, places, links)\n                if pointed is None:\n                    continue  # the carrier skips cp's own link shape (C1-3 broken)",
+  "tests": [
+   "tests/unit/test_co_final_product_357_round.py::test_a_cp_with_a_link_shape_keeps_it[cp_al]",
+   "tests/unit/test_co_final_product_357_round.py::test_a_cp_with_a_link_shape_keeps_it[cp_Rs]",
+   "tests/unit/test_co_final_product_357_round.py::test_a_cp_with_a_link_shape_keeps_it[cp_as]"
+  ],
+  "why": "a cp whose keeper letters ride with a link shape loses the shape: cp -al makes no entry, and the write through the hard or symbolic link passes"
+ },
+ {
+  "id": "c1-4-clause-walls-every-row",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py",
+  "old": "            return _block(\n                \"unread_link\",\n                p=path,\n                row=ctx.row.name,\n            )\n        if form.classes and \"unclassified\" not in form.classes:",
+  "new": "            return None  # a full grant covers the landing: no wall (C1-4 broken)\n        if form.classes and \"unclassified\" not in form.classes:",
+  "tests": [
+   "tests/unit/test_co_final_product_357_round.py::test_the_clause_leaves_a_full_grant_alone"
+  ],
+  "why": "the clause refuses a caller a full grant covers: the main session's write behind an unread link maker is refused where its plain twin passes"
+ },
+ {
+  "id": "orch-1698-unread-word-write-unbound",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py",
+  "old": "        link_pending = link_pending or _unread_word_write(ctx, segment, grants)",
+  "new": "        pass  # the write by an unread word is read no more (ORCH-1698 broken)",
+  "tests": [
+   "tests/unit/test_co_final_product_357_round.py::test_the_unread_names_and_controls"
+  ],
+  "why": "the write by an unread word behind an unread link maker is read no more: the state of the base is rewritten through the link the command made"
+ },
+ {
+  "id": "orch-1698-rsync-long-spellings-unread",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "        if not letters & {\"l\", \"a\"} and not longs & {\"links\", \"archive\"}:\n            return ()",
+  "new": "        if not letters & {\"l\", \"a\"}:\n            return ()  # the long spellings are unread (ORCH-1698 broken)",
+  "tests": [
+   "tests/unit/test_co_final_product_357_round.py::test_rsyncs_long_spellings_keep_the_links"
+  ],
+  "why": "rsync's long spellings of the link-keeping options are read no more: --archive and --links register no name, and the write through the new link passes"
+ },
+ {
+  "id": "orch-1700-xargs-unknown-option-single-reading",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "    _walk_xargs(tail, out, doubled)                  # the plain flag reading\n    if tail:\n        _walk_xargs(tail[1:], out, doubled + 1)      # the separate-value reading",
+  "new": "    _walk_xargs(tail, out, doubled)  # an unknown option is a flag alone (ORCH-1700 broken)",
+  "tests": [
+   "tests/unit/test_co_final_product_357_round.py::test_an_unknown_xargs_option_hides_no_remover[slot_var-main]",
+   "tests/unit/test_co_final_product_357_round.py::test_an_unknown_xargs_option_hides_no_remover[slot_var-devops]",
+   "tests/unit/test_co_final_product_357_round.py::test_an_unknown_xargs_option_hides_no_remover[J-devops]",
+   "tests/unit/test_co_final_product_357_round.py::test_an_unknown_xargs_option_hides_no_remover[S-devops]",
+   "tests/unit/test_co_final_product_357_round.py::test_an_unknown_xargs_option_hides_no_remover[R-devops]",
+   "tests/hooks/test_writes.py::test_an_unknown_xargs_option_is_read_both_ways"
+  ],
+  "why": "an xargs option word the tables do not know is read as a plain flag alone: the remover behind the unknown option's value word is unread where the plain remover of the same file is refused"
+ },
+ {
+  "id": "orch-1981-max-lines-takes-a-separate-word",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "_XARGS_VALUE_LONGS = frozenset((\n    \"--max-args\", \"--max-procs\", \"--max-chars\",\n    \"--delimiter\", \"--arg-file\",\n))",
+  "new": "_XARGS_VALUE_LONGS = frozenset((\n    \"--max-args\", \"--max-lines\", \"--max-procs\", \"--max-chars\",\n    \"--delimiter\", \"--arg-file\",\n))  # the joined value takes a word (ORCH-1981 broken)",
+  "tests": [
+   "tests/unit/test_co_final_product_357_round.py::test_an_unknown_xargs_option_hides_no_remover[max_lines-main]",
+   "tests/unit/test_co_final_product_357_round.py::test_an_unknown_xargs_option_hides_no_remover[max_lines-devops]"
+  ],
+  "why": "the option whose value is optional and joined takes the word after it for its value no more: --max-lines swallows the program, and the remover behind it is unread"
+ },
+ {
+  "id": "c2-2-resolver-bounded-to-one-pass",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "    for _ in range(len(links) + 1):",
+  "new": "    for _ in range(1):  # the resolver's walk is one pass (C2-2 broken)",
+  "tests": [
+   "tests/unit/test_co_final_product_357_round.py::test_the_chains_landings_are_resolved[a_chain_of_three_links]",
+   "tests/unit/test_co_final_product_357_round.py::test_the_reversed_chains_are_resolved[a_reversed_chain_of_three_links]",
+   "tests/unit/test_co_final_product_357_round.py::test_the_reversed_chains_targets_are_resolved_to_the_end",
+   "tests/unit/test_co_final_product_357_round.py::test_the_chains_targets_are_resolved_to_the_end"
+  ],
+  "why": "the resolver's walk is bounded to one pass, so a pair whose target hops through two landings keeps an intermediate reading: the write through a chain of three links is judged at the first link's own reading, the chains made in the reverse order answer as their base does never, and the reader resolves the chains' targets short of the base's file"
+ },
+ {
+  "id": "c2-2-rsync-keeper-off",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "        keeper = True\n    symbolic = \"s\" in letters or bool(longs & {\"symbolic\", \"symbolic-link\"})",
+  "new": "        keeper = \"l\" in letters  # the keeper is off for -a (C2-2 broken)\n    symbolic = \"s\" in letters or bool(longs & {\"symbolic\", \"symbolic-link\"})",
+  "tests": [
+   "tests/unit/test_co_final_product_357_round.py::test_rsyncs_regular_file_control_holds"
+  ],
+  "why": "rsync's keeper stands for its link letters alone: a regular file's copy registers a name after all, and the write after the copy is refused where its plain twin passes"
+ },
+ {
+  "id": "c2-2-bundled-t-read-as-plain-letters",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "    if program not in _BUNDLE_T_PROGRAMS or to_dir is not None:\n        return to_dir, trimmed",
+  "new": "    if True:  # a bundle is read as plain letters (the bundled -t broken)\n        return to_dir, trimmed",
+  "tests": [
+   "tests/unit/test_co_final_product_357_round.py::test_the_bundled_t_answers_as_its_plain_twin[cp_ft]",
+   "tests/unit/test_co_final_product_357_round.py::test_the_bundled_t_answers_as_its_plain_twin[cp_at_tally]",
+   "tests/unit/test_co_final_product_357_round.py::test_the_bundled_t_answers_as_its_plain_twin[install_Dt_tally]",
+   "tests/unit/test_co_final_product_357_round.py::test_the_bundled_t_answers_as_its_plain_twin_in_the_story[cp_ft_tally]",
+   "tests/unit/test_co_final_product_357_round.py::test_the_bundled_t_answers_as_its_plain_twin_in_the_story[ln_st]"
+  ],
+  "why": "a bundled target-directory letter is read as plain letters again: the bundle's last word is read as the destination where its plain twin names the directory, and the two answers part"
+ },
+ {
+  "id": "c1-4-any-full-grant-unwalls-the-landing",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py",
+  "old": "        if form.classes and \"unclassified\" not in form.classes:\n            return _block(\n                \"unread_link\",\n                p=path,\n                row=ctx.row.name,\n            )\n    # no class, no covering grant: the walled row is answered unread_link,\n    # as (T2)'s otherwise reads (co-final-product-357-C1-4)\n    return _block(\"unread_link\", p=path, row=ctx.row.name)",
+  "new": "        if form.classes and \"unclassified\" not in form.classes:\n            return _block(\n                \"unread_link\",\n                p=path,\n                row=ctx.row.name,\n            )\n    if any(not grant.create for grant in grants):\n        return None  # a full grant stands behind no wall (C1-4 broken)\n    # no class, no covering grant: the walled row is answered unread_link,\n    # as (T2)'s otherwise reads (co-final-product-357-C1-4)\n    return _block(\"unread_link\", p=path, row=ctx.row.name)",
+  "tests": [
+   "tests/unit/test_co_final_product_357_round.py::test_an_unclassified_landing_is_refused_unread_link"
+  ],
+  "why": "any full grant of the caller's own row stands behind no wall again, so a walled caller whose own full grant covers the landing's place passes where the ruling (T2) walls it: the implementer's and the test-writer's landings of no class answer nothing, and the base's file is rewritten"
+ },
+ {
+  "id": "orch-1698-unread-word-write-any-full-grant-unwalls",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py",
+  "old": "            if form.classes and \"unclassified\" not in form.classes:\n                return _block(\"unread_link\", p=norm, row=ctx.row.name)\n        # no class, no covering grant: the walled row is answered\n        # unread_link, as (T2)'s otherwise reads (co-final-product-357-C1-4)\n        return _block(\"unread_link\", p=norm, row=ctx.row.name)",
+  "new": "            if form.classes and \"unclassified\" not in form.classes:\n                return _block(\"unread_link\", p=norm, row=ctx.row.name)\n        if any(not grant.create for grant in grants):\n            return None  # a full grant stands behind no wall (ORCH-1698 broken)\n        # no class, no covering grant: the walled row is answered\n        # unread_link, as (T2)'s otherwise reads (co-final-product-357-C1-4)\n        return _block(\"unread_link\", p=norm, row=ctx.row.name)",
+  "tests": [
+   "tests/unit/test_co_final_product_357_round.py::test_the_walled_half_of_the_unread_word_write[name_at_the_root]",
+   "tests/unit/test_co_final_product_357_round.py::test_the_walled_half_of_the_unread_word_write[source_name_at_the_root]",
+   "tests/unit/test_co_final_product_357_round.py::test_the_walled_half_of_the_unread_word_write[source_under_tools]"
+  ],
+  "why": "the unread-word write's walled half is unlocked by the caller's own full grant again: the implementer's write by an unread name behind the link maker passes where the ruling (T2) refuses it with the step that works"
+ },
+ {
+  "id": "r2-c1-1-plain-flags-read-both-ways",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "_XARGS_PLAIN_FLAGS = frozenset((\n    \"-0\", \"-r\", \"-t\", \"-x\", \"-p\", \"-o\",\n    \"--null\", \"--no-run-if-empty\", \"--verbose\", \"--exit\", \"--interactive\",\n    \"--open-tty\", \"--show-limits\",\n    \"-e\", \"-i\", \"-l\", \"--eof\", \"--replace\", \"--max-lines\",\n))",
+  "new": "_XARGS_PLAIN_FLAGS = frozenset(())  # every option word is read both ways (r2-C1-1 broken)",
+  "tests": [
+   "tests/unit/test_co_final_product_357_round.py::test_a_plain_flag_xargs_option_takes_no_separate_word[i]",
+   "tests/unit/test_co_final_product_357_round.py::test_a_plain_flag_xargs_option_takes_no_separate_word[e]",
+   "tests/unit/test_co_final_product_357_round.py::test_a_plain_flag_xargs_option_takes_no_separate_word[l]",
+   "tests/unit/test_co_final_product_357_round.py::test_a_plain_flag_xargs_option_takes_no_separate_word[eof]",
+   "tests/unit/test_co_final_product_357_round.py::test_a_plain_flag_xargs_option_takes_no_separate_word[replace]",
+   "tests/unit/test_co_final_product_357_round.py::test_a_plain_flag_xargs_option_takes_no_separate_word[zero]",
+   "tests/unit/test_co_final_product_357_round.py::test_a_plain_flag_xargs_option_takes_no_separate_word[r]",
+   "tests/hooks/test_writes.py::test_a_plain_flag_xargs_option_takes_no_separate_word"
+  ],
+  "why": "the plain-flag table is emptied, so the optional-and-joined value options are read both ways again: the phantom reading where the word after -i or --max-lines is a separate value judges a remover real xargs never runs, and the echo form is refused where the base answers 0"
+ }
+]

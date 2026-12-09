@@ -119,34 +119,29 @@ cannot read a stray copy.
 ## What the rule reads in a Bash call
 
 A shell write is blocked only when its target is read (the forms of
-[[rule:tests-first]] and `vsdd.hooks.writes`), also inside what a segment runs within itself, where
-the parser reads it, and a check reaches it: the state directory, a stray
+[[rule:tests-first]] and `vsdd.hooks.writes`), also inside what a segment runs within itself, where the parser reads it and a check reaches it: the state directory, a stray
 state path (check 5), a class no tool may write, or a product class the caller's row does not
-grant. A shell write to a path no class matches passes (D4), but not into a git directory (check 8), and so does every target outside the
-project of a caller other than the main session. The spike row's unclassified shell target is instead
-refused unless a form of it lies in the row's own worktrees or the tmp region (finding
-WR-spike-bounds-8). The main session's shell write outside the project
-is measured as check 2 measures a file tool's, with the platform's own allowance widened by probe
-round 8 (platform item 77; D39 answer 6). A `/dev` device is judged form by form: the
+grant. A shell write to a path no class matches passes (D4), but not into a git directory (check 8), and every target outside the
+project of a caller other than the main session does too. The spike row's unclassified shell target is instead
+refused unless a form of it lies in the row's own worktrees or the tmp region (WR-spike-bounds-8). The main session's shell write outside the project
+is measured as check 2 measures a file tool, the platform's allowance of probe round 8 (platform
+item 77; D39 answer 6). A `/dev` device is judged form by form: the
 process-relative names — `/dev/stdin`, `/dev/stdout`, `/dev/stderr`, `/dev/fd/<n>` — pass on
-their spelling before the forms exist, because the hook process cannot resolve them; every other
-form of a target spelled under `/dev` runs the checks like any other form, and a main-session form
-in the plugin or outside region passes when the target, normalised lexically, or that form's own
-path is `/dev` or under `/dev/` — the target's spelling because a `/dev` name can resolve outside
-`/dev`, as Linux's `/dev/log` does, and the form's because a project file can be a link to a
-device, `logs/debug.log` -> `/dev/null`. A memory folder passes when
-it is the directory of the payload's `transcript_path` — `<config>/projects/<slug>/`, the project
-folder the platform itself derives (platform-proven-3, item 55) — followed by `memory/`, in the
-spelling the payload gives and resolved; or `<config>/projects/<derived slug>/memory/`, the slug
-computed from the governing project root and the call's directory, each as the core spells it and
-resolved (the slug follows the directory Claude Code itself runs in, whose spelling does not
-follow the call's). Or under `<config>/plans/`. Any other shell
-target outside the project is refused with the `outside_project` block. Nothing else measures a
+their spelling before the forms exist (the hook process cannot resolve them); every other form of
+a target spelled under `/dev` runs the checks like any other, and a main-session form
+in the plugin or outside region passes when the target, normalised lexically, or that form's path
+is `/dev` or under `/dev/` — the target's spelling (a `/dev` name can resolve outside `/dev`, as Linux's `/dev/log` does), and
+the form's (a project file can be a link to a device, `logs/debug.log` -> `/dev/null`). A memory folder passes when it is the payload's `transcript_path` directory — `<config>/projects/<slug>/`, the project folder the platform derives (platform-proven-3, item 55) — followed by `memory/`, as the payload spells it and resolved; or
+`<config>/projects/<derived slug>/memory/`, the slug from the governing project root and the call's
+directory, each as the core spells it and resolved (the slug follows the directory Claude Code runs in). Or under `<config>/plans/`. Any other shell target outside the project answers `outside_project`. The reader resolves a
+write through a link the command itself makes; a write through a link whose maker has a word it
+cannot read whole is refused for a caller under a create-only grant or a class wall — make the link in a
+call of its own (ORCH-1792; the limits page names what it does not read). Nothing else measures a
 shell write: read a story's diff for files outside `[paths]`. The checks a shell write can still
 meet are `stray_state_path`, `shell_state_write`, `state_unmounted`, `class_read_only`,
 `class_code_only`, `create_only`, `outside_project`, `config_invalid`,
-`story_only`, `class_not_granted` (an `@<method>` grant that does not hold answers
-`class_not_granted` too) and `git_directory`.
+`story_only`, `class_not_granted` (an `@<method>` grant that does not hold answers it too),
+`unread_link` (ORCH-1792) and `git_directory`.
 
 ## Grant suffixes
 

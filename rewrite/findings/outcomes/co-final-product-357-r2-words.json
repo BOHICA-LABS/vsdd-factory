@@ -1,0 +1,14 @@
+[
+ {
+  "id": "co-final-product-357-r2-C2-1",
+  "outcome": "fixed",
+  "where": "next/tests/unit/co_final_product_303_breaks.json (the old of r7-c2-3-cut-comment-words and of r7-c2-4-conjunct-comment)",
+  "what_was_done": "LEVELLED IN WORDS ALONE by the fork of the orchestrating session that took the report of the second ruled pass, on its word of 10:25 on 2026-12-09 ((Q1) way (a): no further pass), at 10:27: the two escapes of an em-dash stand as the character again, so that both lines are the base's bytes; the table parses to the same rows before and after (shown: U/.check/co-final-product-357-r2-report/out/levelling-in-words-the-checks.txt). WITH IT, WORDS ALONE: the last clause of the docstring of hooks/writes.py::_xargs_calls says what the function does (a long option written with = is one word; a short word of more than two characters is no word of the tables and is read both ways): the syntax tree of the file without docstrings is the same before and after."
+ },
+ {
+  "id": "ORCH-2093",
+  "outcome": "fixed",
+  "where": "rewrite/spec/rules/write-scopes.md (the sentence of ORCH-1792 in its Bash paragraph); rewrite/spec/topics/information-walls.md (the bullet of ORCH-1792); the docstring of rules/write_scopes.py::_unread_link",
+  "what_was_done": "LEVELLED IN WORDS ALONE by the same fork, on (Q3) of the same word: the sentence now says what the product does: a write THROUGH THE LINK'S NAME is refused (the rule's page: `a write through a link whose maker has a word it cannot read whole`: 16,383 bytes before, 16,382 after, under the lint's 16,384; the limits page: `a write through that link's name as the command spells it (the name, a path beneath it, or the same unread word)`, and one sentence more that names the limit: a relative write to another name behind a maker whose name the reader cannot read is not refused, though the link may stand at that name: 10,445 bytes before, 10,698 after); the docstring of ::_unread_link says `writes through that link's name`; no code line moved (the syntax tree without docstrings the same before and after); spec_lint 0 problems."
+ }
+]

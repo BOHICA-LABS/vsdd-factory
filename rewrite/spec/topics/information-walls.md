@@ -129,3 +129,24 @@ Linux has no `/.vol`):
   descriptor was a plain file (fix-dev-fd-C1-1).
 - An archiver or a recursive copy over the state directory passes: `tar cf - .factory | tar tf -`
   and `cp -r .factory <outside>` answer 0 (WR-walls-read-13).
+- A link maker one of whose words the reader cannot read whole makes no entry of the overlay, and a
+  write through that link's name as the command spells it (the name, a path beneath it, or the
+  same unread word), by a relative or unread target, is refused for a caller under a create-only
+  grant or a class wall — `create_only` where the landing's covering grants are all create-only, naming
+  the landing's own class, and `unread_link` otherwise, a landing of no class among them — the
+  sentence naming the step that works: make the link in a call of its own. A caller a full grant of
+  the project class covers, the main session and a caller of no page, stands behind no wall. The
+  plain readable twin of the same command keeps its answer, and a link to a new name of the story's
+  own stays allowed (ORCH-1792, the ruling (F-3)). A relative write to another name behind a maker
+  whose name the reader cannot read is not refused, though the link may stand at that name
+  (ORCH-2093).
+- The output word of `patch` is a write target beside the operands the call keeps, in `-o <file>`,
+  `-o<file>`, `--output <file>` and `--output=<file>`; the `.rej` companion file patch writes on its
+  own is not read (ORCH-1793).
+- A remover behind `xargs` or `busybox` is read as the plain one. An `xargs` option word the tables
+  do not know as a plain flag is read both ways, as a flag and as an option with a separate value,
+  and the targets of both readings are judged; the options whose value is optional and joined
+  (`--max-lines`, `--eof`, `--replace`, `-e`, `-i`, `-l`) never take a separate word. An
+  interpreter's own delete (`perl`'s `unlink`, python's `os.remove`) and an operand the wrapper
+  takes from its standard input are not read, where the plain remover of the same file is refused
+  (ORCH-1700).

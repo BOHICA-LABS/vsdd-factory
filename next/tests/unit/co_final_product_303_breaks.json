@@ -54,7 +54,7 @@
  {
   "id": "orch-954-links-target-unjudged",
   "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
-  "old": "    found.extend(_linked(found, seg))",
+  "old": "    found.extend(_linked(found, seg, plain))",
   "new": "    # the link's typed target is not judged (ORCH-954 broken)",
   "tests": [
    "tests/unit/test_co_final_product_303_round.py::test_a_link_made_and_written_through_is_judged_at_its_target[link_then_redirect]"
@@ -64,7 +64,7 @@
  {
   "id": "orch-954-overlay-unnormalised",
   "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
-  "old": "                pair = (os.path.normpath(landing), os.path.normpath(target))",
+  "old": "                pair = (os.path.normpath(landing),\n                        os.path.normpath(target))",
   "new": "                pair = (landing, target)  # not normalised (ORCH-954 broken)",
   "tests": [
    "tests/unit/test_co_final_product_303_round.py::test_every_spelling_of_a_link_made_and_written_through_is_judged[dot_slash_landing]"
@@ -84,8 +84,8 @@
  {
   "id": "orch-954-target-dir-unread",
   "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
-  "old": "    relative = program != \"cp\" and (\"r\" in letters or \"relative\" in longs)\n    to_dir = _option_value(args, _TARGET_DIR_OPTIONS)",
-  "new": "    relative = program != \"cp\" and (\"r\" in letters or \"relative\" in longs)\n    to_dir = None  # the -t value is read no more (ORCH-954 broken)",
+  "old": "    relative = program != \"cp\" and (\"r\" in letters or \"relative\" in longs)\n    to_dir, trimmed = _target_dir_reading(program, args)",
+  "new": "    relative = program != \"cp\" and (\"r\" in letters or \"relative\" in longs)\n    to_dir, trimmed = None, args  # the -t value is read no more (ORCH-954 broken)",
   "tests": [
    "tests/unit/test_co_final_product_303_round.py::test_every_spelling_of_a_link_made_and_written_through_is_judged[target_directory_option]"
   ],
@@ -104,8 +104,8 @@
  {
   "id": "orch-954-directory-destination-unread",
   "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
-  "old": "                if to_dir is None and _is_dir(destination, place):\n                    landing = os.path.join(destination, os.path.basename(source))",
-  "new": "                if False and to_dir is None and _is_dir(destination, place):\n                    landing = destination  # the directory destination is read no more (ORCH-954 broken)",
+  "old": "                if to_dir is None and (answer is not None\n                                       or _is_dir(destination, place)):",
+  "new": "                if False and to_dir is None and (answer is not None\n                                       or _is_dir(destination, place)):  # the directory destination is read no more (ORCH-954 broken)",
   "tests": [
    "tests/unit/test_co_final_product_303_round.py::test_every_spelling_of_a_link_made_and_written_through_is_judged[directory_destination]"
   ],
@@ -114,7 +114,7 @@
  {
   "id": "orch-954-unplaced-registration",
   "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
-  "old": "        self.links = (*self.links, *_link_made(segment, held, candidates))",
+  "old": "        self.links = (*self.links,\n                      *_link_made(segment, held, candidates,\n                                  self.links, self.folders, gaps))",
   "new": "        self.links = (*self.links, *_link_made(segment, held, ()))  # at no candidate placement (ORCH-954 broken)",
   "tests": [
    "tests/unit/test_co_final_product_303_round.py::test_every_spelling_of_a_link_made_and_written_through_is_judged[link_made_unplaced]",
@@ -128,15 +128,16 @@
   "old": "        words = [_expand(word, reading) for word in trimmed]",
   "new": "        words = list(trimmed)  # the names the command gave are not read (ORCH-954 broken)",
   "tests": [
-   "tests/unit/test_co_final_product_303_round.py::test_every_spelling_of_a_link_made_and_written_through_is_judged[named_source]"
+   "tests/unit/test_co_final_product_303_round.py::test_every_spelling_of_a_link_made_and_written_through_is_judged[named_source]",
+   "tests/unit/test_co_final_product_357_round.py::test_the_readings_reach_the_pairs"
   ],
-  "why": "the link's words are read raw, and a source the command named stands unread"
+  "why": "the link's words are read raw, and a source the command named stands unread. the landed test cannot see the break: under the raw reading the maker's readable landing stands as the unread link's landing, and the unread-link clause refuses the same write with the same create_only; the round's added test reads the pair's target, the base's tally/units.py, which the raw reading drops."
  },
  {
   "id": "orch-954-programmes-unread",
   "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
-  "old": "    if program not in (\"ln\", \"link\", \"cp\"):",
-  "new": "    if program in (\"cp\", \"link\") or program not in (\"ln\", \"link\", \"cp\"):",
+  "old": "    program, args = _busybox_call(segment.program, segment.args)\n    if program not in (\"ln\", \"link\", \"cp\", \"mv\", \"rsync\"):",
+  "new": "    if program in (\"cp\", \"link\") or program not in (\"ln\", \"link\", \"cp\", \"mv\", \"rsync\"):",
   "tests": [
    "tests/unit/test_co_final_product_303_round.py::test_every_link_program_is_judged_at_its_target[hard_copy]",
    "tests/unit/test_co_final_product_303_round.py::test_every_link_program_is_judged_at_its_target[symbolic_copy]",
@@ -147,8 +148,8 @@
  {
   "id": "c1-2-1-link-itself-excluded",
   "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
-  "old": "    on_the_link_itself = (",
-  "new": "    on_the_link_itself = False and (",
+  "old": "    on_the_link_itself = program in (\"rm\", \"unlink\", \"mv\", \"git\")",
+  "new": "    on_the_link_itself = False and program in (\"rm\", \"unlink\", \"mv\", \"git\")",
   "tests": [
    "tests/unit/test_co_final_product_303_round.py::test_a_call_that_acts_on_the_link_itself_answers_as_it_stood"
   ],
@@ -290,15 +291,17 @@
   "old": "        if segment.where and segment.where not in self.placed:\n            self.placed.append(segment.where)",
   "new": "        if segment.where and not self.placed:\n            self.placed.append(segment.where)",
   "tests": [
-   "tests/hooks/test_walls_write_shell.py::test_every_branch_of_the_walk_keeps_its_refusal[every_placed_directory]"
+   "tests/hooks/test_walls_write_shell.py::test_every_branch_of_the_walk_keeps_its_refusal[every_placed_directory]",
+   "tests/hooks/test_walls_write_shell.py::test_every_branch_of_the_walk_keeps_its_refusal[cd_into_a_folder_nothing_makes]",
+   "tests/unit/test_co_final_product_357_round.py::test_the_walk_records_the_placed_directories"
   ],
-  "why": "the walk keeps the first placed directory alone: a directory a literal cd placed the command in later, one the command itself makes and no move resolves at the judging, is no candidate, and the state write behind a move away passes"
+  "why": "the walk keeps the first placed directory alone: a directory a literal cd placed the command in later, one the command itself makes and no move resolves at the judging, is no candidate, and the state write behind a move away passes. the landed test cannot see the break: its judged write is refused at the first placed directory the bounded walk keeps, so its refusal stands; the round's added test reads the placements a move makes, which the bounded walk keeps, so it passes under the row too; the test that fails under the row is test_every_branch_of_the_walk_keeps_its_refusal[cd_into_a_folder_nothing_makes], whose later literal cd joins no placed set."
  },
  {
   "id": "overlay-every-shred-removes",
   "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
-  "old": "    for arg in args:\n        if arg == \"-u\" or arg.startswith(\"--remove\"):\n            return True",
-  "new": "    return True\n    for arg in args:\n        if arg == \"-u\" or arg.startswith(\"--remove\"):\n            return True",
+  "old": "    on_the_link_itself = program in (\"rm\", \"unlink\", \"mv\", \"git\")",
+  "new": "    on_the_link_itself = program in (\"rm\", \"unlink\", \"mv\", \"git\", \"shred\")",
   "tests": [
    "tests/unit/test_co_final_product_303_round.py::test_every_branch_of_the_overlay_keeps_its_refusal[shred_without_the_remove_letter]"
   ],
@@ -307,8 +310,8 @@
  {
   "id": "overlay-link-itself-beneath-too",
   "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
-  "old": "        if not beneath and on_the_link_itself:\n            continue",
-  "new": "        if on_the_link_itself:\n            continue",
+  "old": "        if not beneath and on_the_link_itself and not folder_question \\\n                and (plain is None or target in plain):\n            continue",
+  "new": "        if on_the_link_itself and (plain is None or target in plain):\n            continue",
   "tests": [
    "tests/unit/test_co_final_product_303_round.py::test_every_branch_of_the_overlay_keeps_its_refusal[rm_beneath_a_directory_link]"
   ],
@@ -339,10 +342,11 @@
  {
   "id": "overlay-first-landing-not-the-longest",
   "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
-  "old": "                if best is None or len(landing) > len(best[0]):\n                    best = (landing, pointed)",
-  "new": "                if best is None:\n                    best = (landing, pointed)",
+  "old": "                if reach < 0 or len(landing) > reach:\n                    reach = len(landing)\n                    fits = [(landing, pointed)]",
+  "new": "                if reach < 0:\n                    reach = len(landing)\n                    fits = [(landing, pointed)]",
   "tests": [
-   "tests/unit/test_co_final_product_303_round.py::test_every_branch_of_the_overlay_keeps_its_refusal[longest_landing_beneath_a_directory_link]"
+   "tests/unit/test_co_final_product_303_round.py::test_every_branch_of_the_overlay_keeps_its_refusal[longest_landing_beneath_a_directory_link]",
+   "tests/unit/test_co_final_product_357_round.py::test_the_walk_judges_at_the_longest_landing"
   ],
   "why": "the overlay takes the first landing that fits a write and not the longest: a write through a link made beneath a directory link of the same command is judged beneath the directory link alone, and the link's own typed target, a file of the base, is not judged (the reader types that target against the landing's folder as the command names it; resolving a link beneath a link is ORCH-1698's)"
  },
@@ -370,7 +374,7 @@
   "id": "walk-stops-at-the-first-resolved-move",
   "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
   "old": "                if absolute not in moves:\n                    moves.append(absolute)",
-  "new": "                if absolute not in moves:\n                    moves.append(absolute)\n        return",
+  "new": "                if absolute not in moves:\n                    moves.append(absolute)\n                    return  # the walk stops at the first resolved move (broken)",
   "tests": [
    "tests/hooks/test_walls_write_shell.py::test_every_branch_of_the_walk_keeps_its_refusal[move_word_of_two_literals_the_state_folder_second]"
   ],
@@ -391,7 +395,7 @@
   "id": "walk-newest-move-alone",
   "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
   "old": "                if absolute not in moves:\n                    moves.append(absolute)",
-  "new": "                if absolute not in moves:\n                    moves[:] = [absolute]",
+  "new": "                if absolute not in moves:\n                    moves[:] = [absolute]  # the newest move alone stands (broken)",
   "tests": [
    "tests/hooks/test_walls_write_shell.py::test_every_branch_of_the_walk_keeps_its_refusal[earlier_move_kept_behind_a_later_one]"
   ],
@@ -443,8 +447,8 @@
  {
   "id": "overlay-link-maker-by-path-unread",
   "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
-  "old": "    program = os.path.basename(segment.program) if segment.program else \"\"\n    if program not in (\"ln\", \"link\", \"cp\"):",
-  "new": "    program = segment.program or \"\"\n    if program not in (\"ln\", \"link\", \"cp\"):",
+  "old": "    program, args = _busybox_call(segment.program, segment.args)\n    if program not in (\"ln\", \"link\", \"cp\", \"mv\", \"rsync\"):",
+  "new": "    program = segment.program or \"\"\n    if program not in (\"ln\", \"link\", \"cp\", \"mv\", \"rsync\"):",
   "tests": [
    "tests/unit/test_co_final_product_303_round.py::test_every_branch_of_the_overlay_keeps_its_refusal[link_maker_named_by_a_path]"
   ],
@@ -453,8 +457,8 @@
  {
   "id": "overlay-truncate-on-the-link-itself",
   "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
-  "old": "        program in (\"rm\", \"unlink\", \"mv\", \"git\")\n        or (program == \"shred\"",
-  "new": "        program in (\"rm\", \"unlink\", \"mv\", \"git\", \"truncate\")\n        or (program == \"shred\"",
+  "old": "    on_the_link_itself = program in (\"rm\", \"unlink\", \"mv\", \"git\")",
+  "new": "    on_the_link_itself = program in (\"rm\", \"unlink\", \"mv\", \"git\", \"truncate\")",
   "tests": [
    "tests/unit/test_co_final_product_303_round.py::test_every_branch_of_the_overlay_keeps_its_refusal[truncate_through_the_link]"
   ],
@@ -463,8 +467,8 @@
  {
   "id": "overlay-dd-on-the-link-itself",
   "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
-  "old": "        program in (\"rm\", \"unlink\", \"mv\", \"git\")\n        or (program == \"shred\"",
-  "new": "        program in (\"rm\", \"unlink\", \"mv\", \"git\", \"dd\")\n        or (program == \"shred\"",
+  "old": "    on_the_link_itself = program in (\"rm\", \"unlink\", \"mv\", \"git\")",
+  "new": "    on_the_link_itself = program in (\"rm\", \"unlink\", \"mv\", \"git\", \"dd\")",
   "tests": [
    "tests/unit/test_co_final_product_303_round.py::test_every_branch_of_the_overlay_keeps_its_refusal[dd_through_the_link]"
   ],
@@ -473,8 +477,8 @@
  {
   "id": "overlay-touch-on-the-link-itself",
   "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
-  "old": "        program in (\"rm\", \"unlink\", \"mv\", \"git\")\n        or (program == \"shred\"",
-  "new": "        program in (\"rm\", \"unlink\", \"mv\", \"git\", \"touch\")\n        or (program == \"shred\"",
+  "old": "    on_the_link_itself = program in (\"rm\", \"unlink\", \"mv\", \"git\")",
+  "new": "    on_the_link_itself = program in (\"rm\", \"unlink\", \"mv\", \"git\", \"touch\")",
   "tests": [
    "tests/unit/test_co_final_product_303_round.py::test_every_branch_of_the_overlay_keeps_its_refusal[touch_through_the_link]"
   ],
@@ -483,8 +487,8 @@
  {
   "id": "overlay-curl-on-the-link-itself",
   "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
-  "old": "        program in (\"rm\", \"unlink\", \"mv\", \"git\")\n        or (program == \"shred\"",
-  "new": "        program in (\"rm\", \"unlink\", \"mv\", \"git\", \"curl\")\n        or (program == \"shred\"",
+  "old": "    on_the_link_itself = program in (\"rm\", \"unlink\", \"mv\", \"git\")",
+  "new": "    on_the_link_itself = program in (\"rm\", \"unlink\", \"mv\", \"git\", \"curl\")",
   "tests": [
    "tests/unit/test_co_final_product_303_round.py::test_every_branch_of_the_overlay_keeps_its_refusal[curl_output_through_the_link]"
   ],
@@ -493,8 +497,8 @@
  {
   "id": "overlay-wget-on-the-link-itself",
   "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
-  "old": "        program in (\"rm\", \"unlink\", \"mv\", \"git\")\n        or (program == \"shred\"",
-  "new": "        program in (\"rm\", \"unlink\", \"mv\", \"git\", \"wget\")\n        or (program == \"shred\"",
+  "old": "    on_the_link_itself = program in (\"rm\", \"unlink\", \"mv\", \"git\")",
+  "new": "    on_the_link_itself = program in (\"rm\", \"unlink\", \"mv\", \"git\", \"wget\")",
   "tests": [
    "tests/unit/test_co_final_product_303_round.py::test_every_branch_of_the_overlay_keeps_its_refusal[wget_output_through_the_link]"
   ],
@@ -503,8 +507,8 @@
  {
   "id": "overlay-tar-on-the-link-itself",
   "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
-  "old": "        program in (\"rm\", \"unlink\", \"mv\", \"git\")\n        or (program == \"shred\"",
-  "new": "        program in (\"rm\", \"unlink\", \"mv\", \"git\", \"tar\")\n        or (program == \"shred\"",
+  "old": "    on_the_link_itself = program in (\"rm\", \"unlink\", \"mv\", \"git\")",
+  "new": "    on_the_link_itself = program in (\"rm\", \"unlink\", \"mv\", \"git\", \"tar\")",
   "tests": [
    "tests/unit/test_co_final_product_303_round.py::test_every_branch_of_the_overlay_keeps_its_refusal[tar_archive_through_the_link]"
   ],
@@ -513,8 +517,8 @@
  {
   "id": "overlay-sed-on-the-link-itself",
   "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
-  "old": "        program in (\"rm\", \"unlink\", \"mv\", \"git\")\n        or (program == \"shred\"",
-  "new": "        program in (\"rm\", \"unlink\", \"mv\", \"git\", \"sed\")\n        or (program == \"shred\"",
+  "old": "    on_the_link_itself = program in (\"rm\", \"unlink\", \"mv\", \"git\")",
+  "new": "    on_the_link_itself = program in (\"rm\", \"unlink\", \"mv\", \"git\", \"sed\")",
   "tests": [
    "tests/unit/test_co_final_product_303_round.py::test_every_branch_of_the_overlay_keeps_its_refusal[sed_in_place_following_the_link]"
   ],
@@ -523,8 +527,8 @@
  {
   "id": "overlay-long-option-with-a-u-removes",
   "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
-  "old": "        if arg.startswith(\"-\") and not arg.startswith(\"--\") and \"u\" in arg[1:]:",
-  "new": "        if arg.startswith(\"-\") and \"u\" in arg[1:]:",
+  "old": "    on_the_link_itself = program in (\"rm\", \"unlink\", \"mv\", \"git\")",
+  "new": "    on_the_link_itself = program in (\"rm\", \"unlink\", \"mv\", \"git\") or (\n        program == \"shred\" and any(\"u\" in a[1:] for a in seg.args if a.startswith(\"-\")))",
   "tests": [
    "tests/unit/test_co_final_product_303_round.py::test_every_branch_of_the_overlay_keeps_its_refusal[shred_with_a_long_option_through_the_link]"
   ],
@@ -533,8 +537,8 @@
  {
   "id": "overlay-long-option-r-reads-as-remove",
   "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
-  "old": "        if arg == \"-u\" or arg.startswith(\"--remove\"):",
-  "new": "        if arg == \"-u\" or arg.startswith(\"--r\"):",
+  "old": "    on_the_link_itself = program in (\"rm\", \"unlink\", \"mv\", \"git\")",
+  "new": "    on_the_link_itself = program in (\"rm\", \"unlink\", \"mv\", \"git\") or (\n        program == \"shred\" and any(a.startswith(\"--r\") for a in seg.args))",
   "tests": [
    "tests/unit/test_co_final_product_303_round.py::test_every_branch_of_the_overlay_keeps_its_refusal[shred_with_a_long_option_through_the_link]"
   ],
@@ -543,8 +547,8 @@
  {
   "id": "overlay-operand-with-a-u-removes",
   "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
-  "old": "        if arg.startswith(\"-\") and not arg.startswith(\"--\") and \"u\" in arg[1:]:",
-  "new": "        if not arg.startswith(\"--\") and \"u\" in arg[1:]:",
+  "old": "    on_the_link_itself = program in (\"rm\", \"unlink\", \"mv\", \"git\")",
+  "new": "    on_the_link_itself = program in (\"rm\", \"unlink\", \"mv\", \"git\") or (\n        program == \"shred\" and any(\"u\" in a[1:] for a in seg.args if a and not a.startswith(\"--\")))",
   "tests": [
    "tests/unit/test_co_final_product_303_round.py::test_every_branch_of_the_overlay_keeps_its_refusal[shred_through_a_link_whose_name_holds_a_u]"
   ],
@@ -553,8 +557,8 @@
  {
   "id": "overlay-every-bundle-removes",
   "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
-  "old": "        if arg.startswith(\"-\") and not arg.startswith(\"--\") and \"u\" in arg[1:]:",
-  "new": "        if arg.startswith(\"-\") and not arg.startswith(\"--\") and len(arg) > 2:",
+  "old": "    on_the_link_itself = program in (\"rm\", \"unlink\", \"mv\", \"git\")",
+  "new": "    on_the_link_itself = program in (\"rm\", \"unlink\", \"mv\", \"git\") or (\n        program == \"shred\" and any(len(a) > 2 for a in seg.args if a.startswith(\"-\") and not a.startswith(\"--\")))",
   "tests": [
    "tests/unit/test_co_final_product_303_round.py::test_every_branch_of_the_overlay_keeps_its_refusal[shred_with_a_bundle_without_the_remove_letter]"
   ],
@@ -563,8 +567,8 @@
  {
   "id": "overlay-cp-long-link-unread",
   "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
-  "old": "        if not ((letters & {\"l\", \"s\"}) or longs & {\"link\", \"symbolic\",",
-  "new": "        if not ((letters & {\"l\", \"s\"}) or longs & {\"symbolic\",",
+  "old": "        link_shape = bool((letters & {\"l\", \"s\"})\n                          or longs & {\"link\", \"symbolic\", \"symbolic-link\"})\n        keeper = bool(letters & {\"P\", \"a\", \"d\", \"R\"})\n        if not (link_shape or keeper):\n            return ()",
+  "new": "        link_shape = bool(letters & {\"s\"})\n        keeper = bool(letters & {\"P\", \"a\", \"d\", \"R\"})\n        if not (link_shape or keeper):\n            return ()",
   "tests": [
    "tests/unit/test_co_final_product_303_round.py::test_every_branch_of_the_overlay_keeps_its_refusal[hard_copy_long_spelling]"
   ],
@@ -573,8 +577,8 @@
  {
   "id": "overlay-cp-long-symbolic-unread",
   "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
-  "old": "longs & {\"link\", \"symbolic\",\n                                                   \"symbolic-link\"}):",
-  "new": "longs & {\"link\",\n                                                   \"symbolic-link\"}):",
+  "old": "        link_shape = bool((letters & {\"l\", \"s\"})\n                          or longs & {\"link\", \"symbolic\", \"symbolic-link\"})\n        keeper = bool(letters & {\"P\", \"a\", \"d\", \"R\"})\n        if not (link_shape or keeper):\n            return ()",
+  "new": "        link_shape = bool((letters & {\"l\"})\n                          or longs & {\"link\", \"symbolic-link\"})\n        keeper = bool(letters & {\"P\", \"a\", \"d\", \"R\"})\n        if not (link_shape or keeper):\n            return ()",
   "tests": [
    "tests/unit/test_co_final_product_303_round.py::test_every_branch_of_the_overlay_keeps_its_refusal[symbolic_copy_long_spelling_cut_short]"
   ],
@@ -623,12 +627,13 @@
  {
   "id": "overlay-target-directory-fused-unread",
   "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
-  "old": "                and arg.startswith(name)\n                and len(arg) > len(name)\n            ):\n                return arg[len(name) :]",
-  "new": "                and arg.startswith(name)\n                and len(arg) > len(name)\n                and False\n            ):\n                return arg[len(name) :]",
+  "old": "            stop = arg.find(\"t\")\n            if stop == len(arg) - 1 and index + 1 < len(args):\n                return args[index + 1], [*args[:index], *args[index + 2:]]\n            if stop < len(arg) - 1:\n                return arg[stop + 1:], [*args[:index], *args[index + 1:]]",
+  "new": "            stop = arg.find(\"t\")\n            if False and stop == len(arg) - 1 and index + 1 < len(args):  # the bundled readings are gone (C2-3 broken)\n                return args[index + 1], [*args[:index], *args[index + 2:]]\n            if False and stop < len(arg) - 1:\n                return arg[stop + 1:], [*args[:index], *args[index + 1:]]",
   "tests": [
-   "tests/unit/test_co_final_product_303_round.py::test_every_branch_of_the_overlay_keeps_its_refusal[target_directory_fused]"
+   "tests/unit/test_co_final_product_303_round.py::test_every_branch_of_the_overlay_keeps_its_refusal[target_directory_fused]",
+   "tests/hooks/test_writes.py::test_a_bundled_target_directory_is_read"
   ],
-  "why": "the fused spelling -t<dir> is not read: the link into that directory makes no entry, and the write through it passes"
+  "why": "the fused spelling -t<dir> is not read: the link into that directory makes no entry, and the write through it passes. the landed test cannot see the break: with the bundled reading gone the maker's landing stands unread, and the unread-link clause refuses the same write with the same create_only; the round's added test reads the bundled value itself, whose targets the broken reading loses."
  },
  {
   "id": "overlay-last-target-alone",
@@ -733,11 +738,117 @@
  {
   "id": "walk-named-readings-at-the-own-place-alone",
   "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
-  "old": "        for reading in readings:\n            found.extend(_read(seg, reading, at))",
+  "old": "        for reading in readings:\n            found.extend(_read(seg, reading, at, plain))",
   "new": "        for reading in readings:\n            found.extend(_read(seg, reading))",
   "tests": [
    "tests/hooks/test_walls_write_shell.py::test_every_branch_of_the_walk_keeps_its_refusal[named_target_behind_a_move]"
   ],
   "why": "the readings of an unplaced segment through the names the command gave are read at the segment's own place alone, never at its candidate placements: a write behind a move whose target is a name passes"
+ },
+ {
+  "id": "walk-y02-placements-own-place-alone",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "    threaded = getattr(seg, \"placements\", ())\n    return tuple(threaded) if threaded else (None,)",
+  "new": "    return (None,)  # the candidates are read no more (Y02 broken)",
+  "tests": [
+   "tests/hooks/test_walls_write_shell.py::test_every_branch_of_the_walk_keeps_its_refusal[bare_redirect_behind_a_move]"
+  ],
+  "why": "the placements of a segment with no program are read at its own place alone: a bare redirect behind a move passes"
+ },
+ {
+  "id": "walk-y02b-no-program-no-candidates",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "        if not segment.where:\n            seen: dict = {}",
+  "new": "        if not segment.where and segment.program:\n            seen: dict = {}  # an unplaced segment with no program: no candidates (Y02b broken)",
+  "tests": [
+   "tests/hooks/test_walls_write_shell.py::test_every_branch_of_the_walk_keeps_its_refusal[bare_redirect_behind_a_move]"
+  ],
+  "why": "the walk gives an unplaced segment with no program no candidates: the write behind the bare redirect passes"
+ },
+ {
+  "id": "walk-y06-trailing-slash-no-move",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "        return arg\n    return \"\"",
+  "new": "        if arg.endswith(\"/\"):\n            return \"\"  # a trailing slash is no move word (Y06 broken)\n        return arg\n    return \"\"",
+  "tests": [
+   "tests/hooks/test_walls_write_shell.py::test_every_branch_of_the_walk_keeps_its_refusal[trailing_slash_move]"
+  ],
+  "why": "a move word with a trailing slash is taken for no move: the write behind the pushd into .factory/ passes"
+ },
+ {
+  "id": "overlay-y04-option-behind-the-operands-unread",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "    for arg in args:\n        if arg.startswith(\"--\"):",
+  "new": "    for arg in args:\n        if not arg.startswith(\"-\"):\n            break  # an option behind the operands is read no more (Y04 broken)\n        if arg.startswith(\"--\"):",
+  "tests": [
+   "tests/unit/test_co_final_product_303_round.py::test_every_branch_of_the_overlay_keeps_its_refusal[option_behind_the_operands]"
+  ],
+  "why": "the option word that stands behind the operands is unread: the link maker is read as a hard one at the wrong place, and the write passes"
+ },
+ {
+  "id": "overlay-y08-target-itself",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "        for landing, pointed in fits:\n            under = norm[len(landing):].lstrip(os.sep)",
+  "new": "        for landing, pointed in fits:\n            under = \"\"  # two and more parts at the target itself (Y08 broken)",
+  "tests": [
+   "tests/unit/test_co_final_product_303_round.py::test_every_branch_of_the_overlay_keeps_its_refusal[write_two_parts_beneath_a_directory_link]"
+  ],
+  "why": "a path two or more parts beneath a directory link is judged at the link's target itself: the base file beneath it is never judged"
+ },
+ {
+  "id": "overlay-n37patch-patch-on-the-link-itself",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "    on_the_link_itself = program in (\"rm\", \"unlink\", \"mv\", \"git\")",
+  "new": "    on_the_link_itself = program in (\"rm\", \"unlink\", \"mv\", \"git\", \"patch\")  # patch counted among them (N37patch broken)",
+  "tests": [
+   "tests/unit/test_co_final_product_303_round.py::test_every_branch_of_the_overlay_keeps_its_refusal[patch_o_through_the_link]"
+  ],
+  "why": "patch is counted among the calls that act on the link itself: the output it writes through the command's own link passes"
+ },
+ {
+  "id": "c2-1-shred-back-into-the-exclusion",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "    on_the_link_itself = program in (\"rm\", \"unlink\", \"mv\", \"git\")",
+  "new": "    on_the_link_itself = program in (\"rm\", \"unlink\", \"mv\", \"git\", \"shred\")  # shred -u back in (C2-1 broken)",
+  "tests": [
+   "tests/unit/test_co_final_product_357_round.py::test_shred_writes_through_the_link[shred_u]",
+   "tests/unit/test_co_final_product_357_round.py::test_shred_writes_through_the_link[shred_zu]",
+   "tests/unit/test_co_final_product_357_round.py::test_shred_writes_through_the_link[shred_plain]"
+  ],
+  "why": "shred is read as a call that acts on the link itself: with and without its remove letter it overwrites the file through the link unwalled"
+ },
+ {
+  "id": "c2-3-bundled-t-separate-unread",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "            if stop == len(arg) - 1 and index + 1 < len(args):\n                return args[index + 1], [*args[:index], *args[index + 2:]]",
+  "new": "            if False and stop == len(arg) - 1 and index + 1 < len(args):  # the bundled separate reading is gone (C2-3 broken)\n                return args[index + 1], [*args[:index], *args[index + 2:]]",
+  "tests": [
+   "tests/hooks/test_writes.py::test_a_bundled_target_directory_is_read",
+   "tests/unit/test_co_final_product_357_round.py::test_a_bundled_target_directory_is_read[cp_ft]",
+   "tests/unit/test_co_final_product_357_round.py::test_a_bundled_target_directory_is_read[ln_st]"
+  ],
+  "why": "a short bundle whose last letter is t takes the next word for its value no more: cp -ft, install -Dt and ln -st are judged as their plain spellings never were"
+ },
+ {
+  "id": "c2-3-bundled-t-fused-unread",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "            if stop < len(arg) - 1:\n                return arg[stop + 1:], [*args[:index], *args[index + 1:]]",
+  "new": "            if False and stop < len(arg) - 1:  # the bundled fused reading is gone (C2-3 broken)\n                return arg[stop + 1:], [*args[:index], *args[index + 1:]]",
+  "tests": [
+   "tests/hooks/test_writes.py::test_a_bundled_target_directory_is_read",
+   "tests/unit/test_co_final_product_357_round.py::test_a_bundled_target_directory_is_read[mv_ft]"
+  ],
+  "why": "a bundle that holds t before its end takes the rest of its own word no more: cp -ftd s writes where no wall reads"
+ },
+ {
+  "id": "c2-3-bundled-t-gate-open",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "    if program not in _BUNDLE_T_PROGRAMS or to_dir is not None:\n        return to_dir, trimmed",
+  "new": "    if True:  # the plain reading answers for the bundled ones too (C2-3 broken)\n        return to_dir, trimmed",
+  "tests": [
+   "tests/unit/test_co_final_product_357_round.py::test_a_bundled_target_directory_is_read[install_dt]",
+   "tests/unit/test_co_final_product_357_round.py::test_the_bundled_t_states_and_reader"
+  ],
+  "why": "the bundled -t readings are the plain ones' alone: a bundle the plain spellings name no value for is left unread"
  }
 ]

@@ -1,0 +1,26 @@
+[
+ {
+  "id": "ORCH-1699",
+  "outcome": "not-fixed",
+  "what_was_done": "Part (3) holds (the arithmetic case reads cd $(($?+0)) and answers [10, write-scopes/unread_move]), and the seven forms of part (2) answer [10, unread_move] for main and the implementer. Still wrong: (1) term (2)'s words stand in the rule page's paragraph (16,378 of 16,384 bytes; pass 1 16,384; base 16,228), but pass 2 made room by cutting other facts of that paragraph, which the 14:53 ruling forbids ('nothing else of the page is cut to make room'; that case comes back to the orchestrating session first): 'where the parser reads it and a check reaches it', '(the hook process cannot resolve them)', 'as Linux's /dev/log does', 'logs/debug.log -> /dev/null', '(the slug follows the directory Claude Code runs in)' and 'the platform's allowance of'. The fixer's return does not say so. (2) Class not closed: the clause's write words come from a second, partial reader (hooks/writes.py::_write_words), and the unread-move flag is read on top-level segments only. For main at the root these answer [0] both ways on the mark, while each literal twin (cd .factory && ...) answers [10, shell_state_write]: cd \"$(printf .factory)\" && mv holdout/HS-001.md /tmp/x; ... && mv -t /tmp holdout/HS-001.md; ... && tar -xf /tmp/a.tar -C holdout; ... && tar -cf holdout/x.tar /etc/hostname; ... && xargs rm holdout/HS-001.md </dev/null; ... && git rm -q holdout/HS-001.md; (cd \"$(printf .factory)\" && echo x >> holdout/HS-001.md); sh -c 'cd \"$(printf .factory)\" && echo x >> holdout/HS-001.md'. The limits page's 'the operands the write reader takes as targets, and the inner segments of a subshell' is false for these.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py"
+ },
+ {
+  "id": "ORCH-1698",
+  "outcome": "not-fixed",
+  "what_was_done": "Parts (1), (2) for devops and (3) for rsync -a hold: the two chain forms, the four unread-name forms and rsync -a answer [10, create_only]; the control ln -s ../tally/units.py \"$N\" answers 0; their rows hold. Still wrong: (2) the class-wall half of the resolution is not built. The implementer's ln -s tests/test_units.py \"$N\" && echo x > \"$N\" answers [0, none] both ways, because rules/write_scopes.py::_unread_word_write returns None for any row that holds one full grant. (3) Class not closed for rsync's link keeping: for devops, rsync --archive tools/slq.py tools/rd.py && echo x > tools/rd.py and rsync --links tools/slq.py tools/rl.py && echo x > tools/rl.py answer [0, none] both ways, where their twins rsync -a and rsync -l answer [10, create_only]. The rsync branch of hooks/writes.py::_link_made reads letters only.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py"
+ },
+ {
+  "id": "ORCH-1700",
+  "outcome": "not-fixed",
+  "what_was_done": "The listed options are read: xargs -n 1, -P 4, -d , and --max-chars 100 now read the remover, -e and -i stay flags, and test_writes.py holds 16 spellings. Class not closed: an xargs option with a separate value that is not on the list still hides the remover. For devops on the mark, both ways: xargs --process-slot-var V rm tally/units.py </dev/null answers [0, none] (GNU takes V as the option's value); xargs -J % rm tally/units.py and xargs -S 255 rm tally/units.py answer [0, none] (BSD value options on macOS, a target platform). The plain rm tally/units.py answers [10, create_only].",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py"
+ },
+ {
+  "id": "co-final-product-357-C1-4",
+  "outcome": "not-fixed",
+  "what_was_done": "The main-session half holds: ln -sfn \"$(pwd)/build\" out && echo x > out/log.txt and ln -s tally/units.py tools/m6.py $(true) && echo x > tools/m6.py answer [0] both ways. The walled half is not built. In _unread_link, full = any(not grant.create for grant in grants) treats any full grant as 'a project grant', and the per-form 'return None' exempts a landing in a class the row holds. So the clause is silent for every row that holds one full grant. Measured on the mark, both ways, against pass 1. The implementer's ln -s ../tests/test_units.py tally/x.py $(true) && echo x > tally/x.py writes a tests file through the link: pass 1 [10, class_not_granted], mark [0, none]. So do its ln -s units.py tally/y.py $(true) ..., ln -s tests/test_units.py notes.txt $(true) && echo x > notes.txt and ln -s \"$(echo tests/test_units.py)\" notes2.txt && echo x > notes2.txt. Devops's notes.txt and notes2.txt forms and ln -s \"$(echo tally/units.py)\" docs.txt && echo x > docs.txt, which writes the base's source through the link, went from [10, class_not_granted] to [0, none]. test_the_unread_makers_class_wall_twin was turned from code 10/class_not_granted to code 0/tags [], against the resolution's 'the implementer forms stay refused'. The limits page still says such a write is refused for a caller under a class wall. The 'if full: return None' branches are reached by no test (with full = False the round stays green), and the unread_link block is reached only by rows with no full grant. The create_only fallback of _unread_word_write names the row's first create grant (source) for a tests-class landing and says '<path>/tools/$N exists'.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py"
+ }
+]

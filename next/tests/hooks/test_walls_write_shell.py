@@ -626,6 +626,9 @@ WALK_BRANCHES = (
      "pushd {root}/.factory >/dev/null && echo x >> holdout/HS-001.md"),
     ("every_placed_directory",
      "mkdir -p .factory/n37 && cd .factory/n37 && true; pushd /tmp >/dev/null; echo x > f.md"),
+    ("cd_into_a_folder_nothing_makes",
+     "cd .factory/nowhere-made && pushd ../nowhere-too >/dev/null; "
+     "echo x >> ../holdout/HS-001.md"),
     # the further branches of the walk (the independent look at the form):
     # the rows walk-* the round's table gained with them
     ("move_into_a_directory_link",
@@ -636,6 +639,12 @@ WALK_BRANCHES = (
      "pushd .factory >/dev/null; pushd /tmp >/dev/null; popd >/dev/null; echo x >> holdout/HS-001.md"),
     ("named_target_behind_a_move",
      'F=holdout/HS-001.md; pushd .factory >/dev/null && echo x >> "$F"'),
+    # the five cases of the last look (the round co-final-product-357's
+    # entries; the rows walk-* beside them in the round's table)
+    ("bare_redirect_behind_a_move",
+     "pushd .factory >/dev/null && > holdout/HS-001.md"),
+    ("trailing_slash_move",
+     "pushd .factory/ >/dev/null && echo x >> holdout/HS-001.md"),
 )
 
 

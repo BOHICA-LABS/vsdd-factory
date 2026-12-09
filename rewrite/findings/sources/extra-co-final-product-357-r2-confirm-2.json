@@ -1,0 +1,12 @@
+[
+ {
+  "id": "co-final-product-357-r2-C2-1",
+  "origin": "co-final-product-357-r2, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/co_final_product_303_breaks.json (rows r7-c2-3-cut-comment-words and r7-c2-4-conjunct-comment)",
+  "problem": "Caused by this pass's fix. The landed table was written back in another form than it has. On the base (63febf41) and on the pass's first mark (cc944da4), the `old` values of the landed rows r7-c2-3-cut-comment-words and r7-c2-4-conjunct-comment hold a literal em-dash. On the mark (b2830984) both are written as the escape \\u2014: two lines of the table that no fix meant to change. `git diff 63febf41 b2830984 -- next/tests/unit/co_final_product_303_breaks.json` shows them as removed lines beside the rows that were re-anchored. The launch notes' rule (ORCH-1982) is that a table is written back in the form it has. As JSON the values are equal, and the breaks tool holds both rows (83/83).",
+  "proposed_resolution": "Write the two `old` values back with the literal em-dash, as the base and cc944da4 hold them, keeping the file's indentation, key order and closing newline. Then `git diff 63febf41 -- next/tests/unit/co_final_product_303_breaks.json` shows only the re-anchored rows' old/new lines and the walk-one-placed-directory why. Check with `git diff --stat cc944da4 -- <file>`. No test changes.",
+  "packages": ["H2"],
+  "on_slice_path": false
+ }
+]

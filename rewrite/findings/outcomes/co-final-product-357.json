@@ -1,0 +1,68 @@
+[
+ {
+  "id": "ORCH-1697",
+  "outcome": "fixed",
+  "what_was_done": "hooks/writes.py::_grow_moves keeps a move's directory where it exists at the judging OR where an earlier segment of the same command makes it: a folder a mkdir of the command names (its operands read as _link_made reads a link's words, gathered by _folders_made and carried on ThreadedSegment.folders), and a landing of the links overlay (_made_places), the move then resolved through the link to its target, the target joining the candidates beside the landing; pushd -n and a pushd of a folder nothing makes stay as they were. Measured red first through the real hook for the four forms of (O2), each answering what its cd twin answers.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py::_grow_moves/_made_places/_folders_made; tests: next/tests/unit/test_co_final_product_357_round.py::test_a_move_into_a_place_the_command_itself_makes, ::test_a_move_into_a_landing_of_the_devops_links_tool, ::test_the_made_place_bound_holds; row orch-1697-made-places-unread in next/tests/unit/co_final_product_357_breaks.json"
+ },
+ {
+  "id": "ORCH-1698",
+  "outcome": "fixed",
+  "what_was_done": "The class of ORCH-954 answered by one resolver: (a) where the reader asks whether a destination is a folder, a landing of the overlay whose target is a folder answers yes and the write lands beneath the link's target (_folder_answer beside _is_dir in _copy_like and _link_made, cp, mv, install, ln and rsync); (b) the overlay resolves through itself at the registration (_resolve_through, bounded by the count of the links the command makes); (c) every source of a several-sources link into a folder is a pair; (d) a mv whose source is a landing and a link-keeping copy (cp -P, -a, -d, -R; rsync -l; a standing link beside a landing) registers the new name with the old link's target (_carried_target); (e) a landing folder the command makes by mkdir is read as a folder; (g) busybox names the real program its first argument (_busybox_call; xargs stays the reader's limit); (f) a source the reader cannot read whole is refused by the (F-3) clause the ORCH-1792 entry builds. Measured red first through the real hook for each branch and its controls.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py::_link_made/_folder_answer/_carried_target/_resolve_through/_busybox_call; tests: next/tests/unit/test_co_final_product_357_round.py::test_the_link_classes_the_resolver_answers, ::test_the_resolvers_controls_hold; rows orch-1698-resolver-*-unbound in next/tests/unit/co_final_product_357_breaks.json"
+ },
+ {
+  "id": "ORCH-1699",
+  "outcome": "fixed",
+  "what_was_done": "Way (b) as ruled under the six terms: rules/write_scopes.py::_unread_move refuses a relative write the call spells behind a move whose word the reader cannot read whole, for every caller, with the block sentence naming the two ways out (write by the file's path, or move by a literal directory); the walk records the move kinds (substitution, backtick, name without a literal, tilde, glob, brace, arithmetic, default expansion, CDPATH set by the command) on ThreadedSegment.unread_move. Each of the two ways out is shown judged as today (the literal cd twin and the file's path keep their answers), the page names what the clause does not cover as a limit (the walls' limits page), and the sweep of the shipped skills, agents, methods, commands, templates and workflows found 53 cd/pushd forms, every one literal: none of the kinds the clause doubts, and nothing to play.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py::_unread_move (+ the unread_move block row), next/plugins/vsdd-factory/py/vsdd/hooks/writes.py::_move_word_unread; tests: next/tests/unit/test_co_final_product_357_round.py::test_a_relative_write_behind_an_unread_move_is_refused (eight kinds through the real hook), ::test_the_brace_kind_is_refused_on_the_tree, ::test_the_walk_names_the_unread_moves, ::test_the_unread_move_clause_controls; rows orch-1699-unread-move-clause-<kind>-unbound in next/tests/unit/co_final_product_357_breaks.json; the limit sentence on rewrite/spec/topics/information-walls.md"
+ },
+ {
+  "id": "co-final-product-303-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "hooks/writes.py::_linked takes shred out of the calls that act on the link itself (a shred writes the file through the link whatever its remove letter); _shred_removes, read by nothing else, is removed, and the docstring says the new letter. Measured red first through the real hook for devops under the create-only grant: shred -u and shred -zu through the command's own link answer create_only; rm, unlink, git rm and mv's source of the link, and the two-call shred through a standing link, keep their answers.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py::_linked; tests: next/tests/unit/test_co_final_product_357_round.py::test_shred_writes_through_the_link, ::test_shreds_controls_hold; row c2-1-shred-back-into-the-exclusion in next/tests/unit/co_final_product_303_breaks.json"
+ },
+ {
+  "id": "co-final-product-303-C2-3",
+  "outcome": "fixed",
+  "what_was_done": "hooks/writes.py::_target_dir_reading reads a -t bundled behind other letters for cp, mv, ln and install: a short bundle whose last letter is t takes the next word for its value (-ft DIR, -st DIR, -Dt DIR, -at DIR, -vt DIR) and a bundle that holds t before its end takes the rest of its own word (-ftd); the plain spellings -t, -tdir and --target-dir[=] answer as they always did, and rsync's -t is --times and keeps the plain reading. Measured red first through the real hook: the state-directory form refused shell_state_write for the main session, the base-file form create_only for devops, ln -st's landing judged, beside the reader-level tests.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py::_target_dir_reading/_copy_like/_link_made; tests: next/tests/hooks/test_writes.py::test_a_bundled_target_directory_is_read, next/tests/unit/test_co_final_product_357_round.py::test_a_bundled_target_directory_is_read, ::test_the_bundled_t_states_and_reader; rows c2-3-bundled-t-{separate,fused,gate} in next/tests/unit/co_final_product_303_breaks.json"
+ },
+ {
+  "id": "ORCH-1700",
+  "outcome": "fixed",
+  "what_was_done": "The write reader's half: hooks/writes.py::_read reads a remover behind xargs as the plain one (the call xargs runs is the call typed beside it, its own flags read past) and, by the busybox shift, behind busybox; an interpreter's own delete and an operand the wrapper takes from its standard input are named in the limits' words. Measured red first through the whole registry for the six callers the rider names, each wrapper form answering what its plain twin answers.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py::_read (the xargs reading); tests: next/tests/unit/test_co_final_product_357_round.py::test_a_remover_behind_a_wrapper_is_read_as_the_plain_one, ::test_the_wrapper_limits_hold, next/tests/hooks/test_writes.py::test_a_remover_behind_a_wrapper_is_read; row orch-1700-xargs-call-unread in next/tests/unit/co_final_product_357_breaks.json; the limit sentence on rewrite/spec/topics/information-walls.md"
+ },
+ {
+  "id": "ORCH-1770",
+  "outcome": "fixed",
+  "what_was_done": "hooks/writes.py::_linked takes the call's own operands apart from the targets the segment's redirects give: _read records the operand targets (plain), and the pass-over of an exact landing for a call that acts on the link itself holds for them alone. Measured red first through the real hook: the five redirect forms (rm, git, mv, unlink, shred) answer create_only for devops and the class wall's twin class_not_granted for the implementer, while the rm, mv, unlink and git rm of the link itself and the two-call forms keep their answers.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py::_linked/_read/_targets; tests: next/tests/unit/test_co_final_product_357_round.py::test_a_redirect_on_a_call_that_acts_on_the_link_itself, ::test_the_redirects_class_wall_twin_and_controls; row orch-1770-passover-takes-the-redirects-too in next/tests/unit/co_final_product_357_breaks.json; the standing overlay-link-itself-beneath-too row of next/tests/unit/co_final_product_303_breaks.json re-anchored (old: the pass-over now bounded by plain, new: the bound-less pass-over)"
+ },
+ {
+  "id": "ORCH-1771",
+  "outcome": "fixed",
+  "what_was_done": "hooks/writes.py::_linked judges a write at the target of every pair whose landing is the longest that fits it, not at the first registered one alone. Measured red first through the real hook: the link whose source is a name the command gave two literals answers create_only for devops with the base file second, and keeps its answer with the base file first and with a new name of the story's own.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py::_linked; tests: next/tests/unit/test_co_final_product_357_round.py::test_a_write_is_judged_at_every_pair_of_the_landing; row orch-1771-first-pair-alone in next/tests/unit/co_final_product_357_breaks.json; the standing overlay-first-landing-not-the-longest row of next/tests/unit/co_final_product_303_breaks.json re-anchored (old: the fits collection, new: the first fit alone)"
+ },
+ {
+  "id": "ORCH-1791",
+  "outcome": "fixed",
+  "what_was_done": "The five cases of the last look, each with its row, each asserting what the walk's and the overlay's tests assert on the mark and red under its own break: the bare redirect behind a move (Y02 and Y02b, a row each, in WALK_BRANCHES), the trailing-slash move word (Y06, WALK_BRANCHES), the link maker's option behind its operands (Y04, OVERLAY_BRANCHES), the write two parts beneath a directory link (Y08, OVERLAY_BRANCHES) and patch's -o output through the command's own link in all four spellings its word takes (N37patch beside ORCH-1793's cure, OVERLAY_BRANCHES).",
+  "where": "next/tests/hooks/test_walls_write_shell.py (WALK_BRANCHES), next/tests/unit/test_co_final_product_303_round.py (OVERLAY_BRANCHES); rows walk-y02-placements-own-place-alone, walk-y02b-no-program-no-candidates, walk-y06-trailing-slash-no-move, overlay-y04-option-behind-the-operands-unread, overlay-y08-target-itself, overlay-n37patch-patch-on-the-link-itself in next/tests/unit/co_final_product_303_breaks.json"
+ },
+ {
+  "id": "ORCH-1792",
+  "outcome": "fixed",
+  "what_was_done": "The clause the ruling (F-3) widened, as the ORCH-1792 rider words it: rules/write_scopes.py::_unread_move refuses a command that makes a link one of whose words the reader cannot read whole and writes behind it by a relative or unread target, for a caller under a create-only grant (create_only) or a class wall (class_not_granted), the sentence naming the step that works: make the link in a call of its own. The reader records the readable landings of a dropped link-maker reading on ThreadedSegment.unread_links. Measured red first through the real hook entry, the rule alone and the whole registry: the four forms for devops and the class-wall twin, with the plain twin, the link maker with such a word and no write behind it, and a link to a new name of the story's own keeping their answers.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py::_unread_link (beside _shell_targets), next/plugins/vsdd-factory/py/vsdd/hooks/writes.py::_link_made/_link_gaps; tests: next/tests/unit/test_co_final_product_357_round.py::test_a_link_maker_holding_an_unread_word_and_a_write_behind_it, ::test_the_unread_makers_class_wall_twin, ::test_the_unread_maker_controls_hold; row orch-1792-unread-link-maker-clause-unbound in next/tests/unit/co_final_product_357_breaks.json; the sentence on rewrite/spec/rules/write-scopes.md and the limit on rewrite/spec/topics/information-walls.md"
+ },
+ {
+  "id": "ORCH-1793",
+  "outcome": "fixed",
+  "what_was_done": "hooks/writes.py::_read reads patch's output word in each of its four spellings (-o <file>, -o<file>, --output <file>, --output=<file>) as a write target of the call, as it reads curl's -o and wget's -O, the original staying a target beside it; the walls and the overlay of the command's own links judge it. Measured red first through the real hook entry, the rule alone and the whole registry: through the command's own link, through a link that already stands and a base file by its own name, each answering what its separate -o twin answers; a patch with no output option and an output no wall covers are allowed as today.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py::_read; tests: next/tests/unit/test_co_final_product_357_round.py::test_patchs_output_word_is_a_write_target, ::test_patchs_output_through_a_standing_link_and_its_controls, next/tests/hooks/test_writes.py::test_patchs_output_word_is_read_in_its_four_spellings; row orch-1793-patch-output-word-unread in next/tests/unit/co_final_product_357_breaks.json; the sentence on rewrite/spec/topics/information-walls.md"
+ }
+]

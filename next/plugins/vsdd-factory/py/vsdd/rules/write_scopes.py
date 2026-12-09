@@ -87,7 +87,8 @@ def check(ctx, cfg):
         return None
     main = ctx.row.name == "main"
     pending = None
-    for segment_paths in _shell_targets(ctx):
+    link_pending = None
+    for segment, segment_paths in _segment_targets(ctx):
         for path in segment_paths:
             abspath = os.path.abspath(path)
             if main and _process_device_path(abspath):
@@ -104,6 +105,12 @@ def check(ctx, cfg):
                 block = _one_form(ctx, form, grants, bash=True, target=abspath)
                 if block is not None:
                     return block
+            # The unread-link clause (ORCH-1792, the ruling (F-3) widened):
+            # a write behind a link maker one of whose words the reader
+            # cannot read whole, read beside the clause of the git
+            # directory and only when the ordered checks passed.
+            link_pending = link_pending or _unread_link(
+                ctx, segment, path, abspath, grants, forms)
             # The git-directory clause, consulted last and held for the whole
             # call: every check of the ordered tuple has passed every form of
             # this target, and a shell word that holds `..` brings its
@@ -121,7 +128,8 @@ def check(ctx, cfg):
                     plugin_root=_plugin_root(ctx),
                 )
             pending = pending or _git_directory(ctx, forms)
-    return pending
+        link_pending = link_pending or _unread_word_write(ctx, segment, grants)
+    return pending or link_pending
 
 
 def _raw_file_field(ctx):
@@ -157,13 +165,113 @@ def file_forms(ctx):
 def _shell_targets(ctx):
     """Every read target of every segment, one group per segment: the write
     targets and the readable command string of a ``sh -c``."""
+    for _segment, seg_paths in _segment_targets(ctx):
+        yield seg_paths
+
+
+def _segment_targets(ctx):
+    """Every segment with its read targets, one ``(segment, paths)`` pair: the
+    pairs the unread-link clause (ORCH-1792) reads beside the plain targets
+    of ``_shell_targets``."""
     command = ctx.command
     if command is None:
         return
     from ..hooks.writes import shell_command_targets, write_targets
 
     for segment in command.segments:
-        yield write_targets(segment) + shell_command_targets(segment)
+        yield segment, write_targets(segment) + shell_command_targets(segment)
+
+
+#: The step that works, as the clause names it: the link made in a call of
+#: its own, whose words the reader reads whole.
+_LINK_STEP = "Make the link in a call of its own."
+
+
+def _behind_no_wall(grants) -> bool:
+    """Whether the caller's row stands behind no wall of the unread link
+    maker: it holds a full grant of the project class — the main session
+    and a caller of no page (co-final-product-357-C1-4, the ruling (T2)).
+    Every other row is walled, whatever else its own grants cover."""
+    return any(grant.cls == "project" and not grant.create for grant in grants)
+
+
+def _unread_link(ctx, segment, path, abspath, grants, forms):
+    """The clause the ruling (F-3) widened (ORCH-1792, and ORCH-1698's
+    unresolved source): a command that makes a link one of whose words the
+    reader cannot read whole, and writes through that link's name by a
+    relative or unread target, is refused for a caller under a create-only grant or a class
+    wall, the sentence naming the step that works — the link made in a call
+    of its own. A write by a readable absolute path is no write behind the
+    link by this clause; the landings the segment carries are the link
+    makers of its earlier segments. A caller a full grant of the project
+    class covers — the main session, a caller of no page — stands behind
+    no wall, and the clause leaves it alone; every walled row is answered,
+    create_only where the landing's covering grants are all create-only
+    and unread_link otherwise, never left unblocked because one full grant
+    covers the landing (co-final-product-357-C1-4)."""
+    landings = getattr(segment, "unread_links", ())
+    if not landings:
+        return None
+    norm = os.path.normpath(abspath)
+    for landing in landings:
+        if norm == landing or norm.startswith(landing + os.sep):
+            break
+    else:
+        return None
+    # the write behind the link, as the segment spells it: a word the
+    # command itself expands, or a relative one — resolved, as the reader
+    # resolves a write target, at the segment's own place and at every
+    # candidate placement the walk gives it (ORCH-1792)
+    raws = [redirect.target for redirect in segment.redirects]
+    raws.extend(segment.args)
+    if segment.where:
+        places = (segment.where,)
+    else:
+        places = tuple(getattr(segment, "placements", ()) or ("",))
+    behind = any(
+        raw and ("$" in raw or "`" in raw
+                 or (not os.path.isabs(raw) and _placed(raw, places, norm)))
+        for raw in raws if isinstance(raw, str)
+    )
+    if not behind:
+        return None
+    if _behind_no_wall(grants):
+        return None
+    for form in forms:
+        covering = [grant for grant in grants if grant.cls in form.classes]
+        if covering:
+            if all(grant.create for grant in covering):
+                return _block(
+                    "create_only",
+                    p=path,
+                    row=ctx.row.name,
+                    cls=covering[0].cls,
+                    base_held=False,
+                    fix=_LINK_STEP,
+                )
+            return _block(
+                "unread_link",
+                p=path,
+                row=ctx.row.name,
+            )
+        if form.classes and "unclassified" not in form.classes:
+            return _block(
+                "unread_link",
+                p=path,
+                row=ctx.row.name,
+            )
+    # no class, no covering grant: the walled row is answered unread_link,
+    # as (T2)'s otherwise reads (co-final-product-357-C1-4)
+    return _block("unread_link", p=path, row=ctx.row.name)
+
+
+def _placed(raw, places, norm):
+    """Whether a raw relative word, resolved at one of the segment's places
+    as the reader resolves a write target, is the judged write."""
+    for at in places:
+        if os.path.normpath(os.path.abspath(os.path.join(at, raw))) == norm:
+            return True
+    return False
 
 
 def _one_form(ctx, form: paths.Form, grants, bash: bool, target=None):
@@ -176,6 +284,63 @@ def _one_form(ctx, form: paths.Form, grants, bash: bool, target=None):
         if outcome is None:
             continue
         return None if outcome is PASS else outcome
+    return None
+
+
+def _unread_word_write(ctx, segment, grants):
+    """A write by an unread word behind an unread link maker (ORCH-1698's
+    (f), beside _unread_link): a redirect or an operand holding ``$`` or a
+    backtick names no file the reader resolves — the reader leaves it out —
+    so the raw word is read here against the landings the segment stands
+    behind, for a caller under a create-only grant or a class wall, with the
+    step that works named."""
+    from ..hooks.writes import write_words
+
+    words = [raw for raw in write_words(segment)
+             if isinstance(raw, str) and raw and ("$" in raw or "`" in raw)]
+    if not words:
+        return None
+    landings = getattr(segment, "unread_links", ())
+    if not landings:
+        return None
+    if segment.where:
+        places = (segment.where,)
+    else:
+        places = tuple(getattr(segment, "placements", ()) or ("",))
+    for raw in words:
+        for at in places:
+            norm = os.path.normpath(os.path.abspath(os.path.join(at, raw)))
+            if any(norm == landing or norm.startswith(landing + os.sep)
+                   for landing in landings):
+                break
+        else:
+            continue
+        if _behind_no_wall(grants):
+            return None
+        # the landing's own class the sentence names: the forms of the
+        # landing resolved as the reader resolves a write target
+        # (co-final-product-357-C1-4)
+        forms = paths.forms_of(
+            norm, ctx.project, where=ctx.cwd, plugin_root=_plugin_root(ctx)
+        )
+        for form in forms:
+            covering = [grant for grant in grants if grant.cls in form.classes]
+            if covering:
+                if all(grant.create for grant in covering):
+                    return _block(
+                        "create_only",
+                        p=norm,
+                        row=ctx.row.name,
+                        cls=covering[0].cls,
+                        base_held=False,
+                        fix=_LINK_STEP,
+                    )
+                return _block("unread_link", p=norm, row=ctx.row.name)
+            if form.classes and "unclassified" not in form.classes:
+                return _block("unread_link", p=norm, row=ctx.row.name)
+        # no class, no covering grant: the walled row is answered
+        # unread_link, as (T2)'s otherwise reads (co-final-product-357-C1-4)
+        return _block("unread_link", p=norm, row=ctx.row.name)
     return None
 
 
@@ -1386,14 +1551,19 @@ _BLOCK_TEXT = {
         f"{p} matches no [paths] class.",
         fix,
     ),
-    "create_only": lambda p, row, cls, base_held=False: (
+    "unread_link": lambda p, row: (
+        f"the target of the link this command makes cannot be read whole: "
+        f"{p} is written behind it, and {row} writes under a wall.",
+        "Make the link in a call of its own.",
+    ),
+    "create_only": lambda p, row, cls, base_held=False, fix=None: (
         (
             f"{p} is a file the story's base holds; {row} may only create "
             f"files in the {cls} class and write again the files this story made."
             if base_held
             else f"{p} exists; {row} may only create files in the {cls} class."
         ),
-        "Write a new file.",
+        fix or "Write a new file.",
     ),
     # `method_grant_unread` is gone: the stage method is read from the story
     # (state/story_unit.stage_method), and an unmet grant answers

@@ -79,8 +79,8 @@
  {
   "id": "fsvt-typed-reading-dropped",
   "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
-  "old": "        found.extend(_read(seg, {}, at))\n        for reading in readings:\n            found.extend(_read(seg, reading, at))\n",
-  "new": "        if not readings:\n            found.extend(_read(seg, {}, at))\n        for reading in readings:\n            found.extend(_read(seg, reading, at))\n",
+  "old": "        found.extend(_read(seg, {}, at, plain))\n        for reading in readings:\n            found.extend(_read(seg, reading, at, plain))\n",
+  "new": "        if not readings:\n            found.extend(_read(seg, {}, at, plain))\n        for reading in readings:\n            found.extend(_read(seg, reading, at, plain))\n",
   "tests": [
    "tests/hooks/test_fix_shell_variable_targets.py::test_row[m-option-name]",
    "tests/hooks/test_fix_shell_variable_targets.py::test_monotone_bound_targets_only_grow"

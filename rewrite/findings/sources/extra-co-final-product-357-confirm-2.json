@@ -1,0 +1,22 @@
+[
+ {
+  "id": "co-final-product-357-C2-1",
+  "origin": "co-final-product-357, confirmation",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "problem": "Caused by the co-final-product-357-C1-1 fix (_Walk.annotate's elif self.unread_move and _literal_absolute_move(segment): self.unread_move = False): the record of an unread move ends at any later move by a literal absolute directory, even one that may fail or be undone. The clause then allows a write it cannot place. For main at the root these answer [0] both ways on the mark, while pass 1 answered [10, write-scopes/unread_move] and each literal twin answers [10, shell_state_write]: cd \"$(printf .factory)\" && cd /tmp && cd - >/dev/null && echo x >> holdout/HS-001.md (cd - returns to the unread directory); pushd \"$(printf .factory)\" >/dev/null && pushd /tmp >/dev/null && popd >/dev/null && echo x >> holdout/HS-001.md (popd returns); cd \"$(printf .factory)\"; cd /nonexistent-cfp357; echo x >> holdout/HS-001.md (the literal move fails and ; runs on). The limits page's sentence 'popd, cd - and pushd -n change nothing' (rewrite/spec/topics/information-walls.md, the ORCH-1699 bullet) is false after the reset.",
+  "proposed_resolution": "In hooks/writes.py::_Walk.annotate, end the unread-move record at a literal absolute move only when that move surely ran: it is joined by && to the segment that is judged, with nothing between that returns. Set the record again on cd -, popd and a bare cd when an unread move stands earlier in the command, since the directory stack holds it. Test through the real hook that the three forms answer write-scopes/unread_move for main, while cd \"$(printf nowhere)\" ; cd /tmp && echo x > f.txt stays 0. Add a row that ends the record at every literal absolute move again. Correct the limits page's sentence.",
+  "packages": ["H2"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-357-C2-2",
+  "origin": "co-final-product-357, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/test_co_final_product_357_round.py",
+  "problem": "Branches of the changed functions are reached by no test (breaks made in a scratch export of the last mark, run through the queue). (a) hooks/writes.py::_resolve_through's repeat: with for _ in range(len(links) + 1) made range(1), test_the_chains_landings_are_resolved stays green. A chain of three links, ln -s ../tally tools/c1 && ln -s c1 tools/c2 && ln -s c2 tools/c3 && echo x > tools/c3/units.py, answers [10, create_only] for devops on the mark, but no case measures it. (b) hooks/writes.py::_link_made's rsync keeper: with keeper = True made keeper = \"l\" in letters, test_rsync_dash_a_keeps_the_links stays green. The control rsync -a tally/units.py tools/rx.py && echo x > tools/rx.py, which answers 0 on the mark as its cp -a twin does, is not a test. (c) The row orch-1792-unread-link-maker-clause-unbound of co_final_product_357_breaks.json still lists test_the_unread_makers_class_wall_twin, which no longer fails under that break (6 of its 7 tests fail).",
+  "proposed_resolution": "In tests/unit/test_co_final_product_357_round.py, add the three-link chain as a case of test_the_chains_landings_are_resolved. Add a row of co_final_product_357_breaks.json that bounds _resolve_through to one pass, measured red, or drop the repeat if no case needs it. Add the rsync -a regular-file control (answers 0) with a row that turns the rsync keeper off. Let the orch-1792 row's tests name only tests that fail under it, once co-final-product-357-C1-4 restores the class-wall twin's refusal.",
+  "packages": ["H2"],
+  "on_slice_path": false
+ }
+]

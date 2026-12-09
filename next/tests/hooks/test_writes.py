@@ -184,3 +184,142 @@ def test_shreds_value_options_are_no_paths(tmp_path):
         "shred --random-source /dev/urandom gone.txt",
     ):
         assert run(tmp_path, command) == [join(base, "gone.txt")], command
+
+
+# --- a bundled -t (the residual co-final-product-303-C2-3) ---------------------
+
+
+def test_a_bundled_target_directory_is_read(tmp_path):
+    """A ``-t`` bundled behind other letters is read as the directory
+    option with the next word for its value, and a bundle that holds ``t``
+    before its end takes the rest of its own word — for cp, mv, ln and
+    install; ``rsync``'s ``-t`` is ``--times`` and reads as it always did
+    (the residual co-final-product-303-C2-3)."""
+    base = _project(tmp_path)
+    join = os.path.join
+    for command in (
+        "cp -ft dir.d a.txt",
+        "cp -Dt dir.d a.txt",
+        "cp -ftdir.d a.txt",
+        "ln -st dir.d a.txt",
+        "install -Dt dir.d a.txt",
+    ):
+        assert run(tmp_path, command) == [join(base, "dir.d", "a.txt")], command
+    # a move's sources go too: they stop being what they were
+    assert run(tmp_path, "mv -ft dir.d a.txt") == [join(base, "a.txt"),
+                                                    join(base, "dir.d", "a.txt")]
+    # rsync's -t is --times: the plain reading stands
+    assert run(tmp_path, "rsync -t a.txt b.txt") == [join(base, "a.txt", "b.txt")]
+
+
+# --- patch's output word (ORCH-1793) -------------------------------------------
+
+
+def test_patchs_output_word_is_read_in_its_four_spellings(tmp_path):
+    """``patch``'s output option names a write target of the call in each of
+    its four spellings — ``-o <file>``, ``-o<file>``, ``--output <file>``,
+    ``--output=<file>`` — beside the operands the call keeps (ORCH-1793)."""
+    base = _project(tmp_path)
+    join = os.path.join
+    for command in (
+        "patch -o out.rej src/one.o src/two.o",
+        "patch -oout.rej src/one.o src/two.o",
+        "patch --output out.rej src/one.o src/two.o",
+        "patch --output=out.rej src/one.o src/two.o",
+    ):
+        got = run(tmp_path, command)
+        assert got == [join(base, "out.rej"), join(base, "src", "one.o"),
+                       join(base, "src", "two.o")], (command, got)
+
+
+# --- a remover behind a wrapper (ORCH-1700's write-reader half) -----------------
+
+
+def test_a_remover_behind_a_wrapper_is_read(tmp_path):
+    """The call ``xargs`` runs is read as the plain call, its own flags read
+    past, and ``busybox`` names the real program its first argument; an
+    operand the wrapper takes from its standard input is not read, which is
+    the limit the page names and is not pinned here as passing (ORCH-1700's
+    write-reader half; co-final-product-357-C1-6)."""
+    base = _project(tmp_path)
+    join = os.path.join
+    for command in (
+        "xargs unlink gone.txt",
+        "xargs -r unlink gone.txt",
+        "busybox unlink gone.txt",
+        "xargs shred gone.txt",
+        "busybox shred gone.txt",
+    ):
+        assert run(tmp_path, command) == [join(base, "gone.txt")], command
+
+
+def test_an_xargs_option_value_is_read_past(tmp_path):
+    """The ``xargs`` options that take their value in the word after them —
+    ``-n 1``, ``-P 4``, ``-d ,``, ``-a file``, ``-E S``, ``-I X``,
+    ``--max-args 1`` and their long kin — hide the remover no more; the
+    optional value binds in the fused spelling alone, so ``-e``, ``-i`` and
+    ``--replace`` as separate words are flags (ORCH-1700)."""
+    base = _project(tmp_path)
+    join = os.path.join
+    for command in (
+        "xargs -n 1 unlink gone.txt",
+        "xargs -P 4 unlink gone.txt",
+        "xargs -d , unlink gone.txt",
+        "xargs -a list.txt unlink gone.txt",
+        "xargs -E STR unlink gone.txt",
+        "xargs -e unlink gone.txt",
+        "xargs -I X unlink gone.txt",
+        "xargs -i unlink gone.txt",
+        "xargs --max-args 1 unlink gone.txt",
+        "xargs --max-lines=2 unlink gone.txt",
+        "xargs --max-procs 4 unlink gone.txt",
+        "xargs --max-chars 100 unlink gone.txt",
+        "xargs --delimiter , unlink gone.txt",
+        "xargs --arg-file list.txt unlink gone.txt",
+        "xargs --replace unlink gone.txt",
+        "xargs --max-args=1 unlink gone.txt",
+    ):
+        assert run(tmp_path, command) == [join(base, "gone.txt")], command
+
+
+def test_an_unknown_xargs_option_is_read_both_ways(tmp_path):
+    """An ``xargs`` option word no table knows is read both ways — as a
+    plain flag and with the word after it for its value — and the targets
+    of both readings are judged; the options whose value is optional and
+    joined (``--max-lines``, ``--eof``, ``--replace``, ``-e``, ``-i``,
+    ``-l``) never take a separate word, and the word after them is the
+    program (ORCH-1700's closed rule, ORCH-1981)."""
+    base = _project(tmp_path)
+    join = os.path.join
+    for command in (
+        "xargs --process-slot-var V unlink gone.txt",
+        "xargs -J % unlink gone.txt",
+        "xargs -S 255 unlink gone.txt",
+        "xargs -R 2 unlink gone.txt",
+        "xargs --max-lines unlink gone.txt",
+        "xargs --eof unlink gone.txt",
+        "xargs --replace unlink gone.txt",
+    ):
+        assert run(tmp_path, command) == [join(base, "gone.txt")], command
+
+
+def test_a_plain_flag_xargs_option_takes_no_separate_word(tmp_path):
+    """A word of the plain-flag table — the plain flags and the
+    optional-and-joined value options — is read as a flag alone: the word
+    after it is the program, whose writes the reader reads, and the wrapped
+    remover stands beside it (co-final-product-357-r2-C1-1, the ruling
+    (T4))."""
+    base = _project(tmp_path)
+    for command in (
+        "xargs -i echo unlink gone.txt",
+        "xargs -e echo unlink gone.txt",
+        "xargs -l echo unlink gone.txt",
+        "xargs --eof echo unlink gone.txt",
+        "xargs --replace echo unlink gone.txt",
+        "xargs -0 echo unlink gone.txt",
+        "xargs -r echo unlink gone.txt",
+    ):
+        assert run(tmp_path, command) == [], command
+    for command in ("xargs -i unlink gone.txt",
+                    "xargs --max-lines unlink gone.txt"):
+        assert run(tmp_path, command) == [os.path.join(base, "gone.txt")], command

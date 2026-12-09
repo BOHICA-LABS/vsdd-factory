@@ -1,0 +1,26 @@
+[
+  {
+    "id": "ORCH-1699",
+    "outcome": "not-fixed",
+    "what_was_done": "(1) Term (2) as the orchestrating session's note of 14:53 reads it is not met: rewrite/spec/rules/write-scopes.md says nothing of the clause (no word of a move, of user row 126 or of ORCH-1699; its paragraph 'What the rule reads in a Bash call' gained only the ORCH-1792 sentence), and its list 'The checks a shell write can still meet are ...' does not name the new code unread_move. The page stands at 16,384 bytes (16,228 on the base). (2) The clause reads only the raw redirect words of the top-level segment, so a relative write by an operand behind an unread move passes, equal to the base: for the main session at the project's root, cd \"$(printf .factory)\" && touch holdout/HS-001.md, ... && rm holdout/HS-001.md, ... && cp /etc/hostname holdout/HS-001.md, ... && tee -a holdout/HS-001.md </dev/null, ... && sed -i s/a/b/ holdout/HS-001.md, ... && printf x | tee holdout/HS-001.md and ... && (echo x >> holdout/HS-001.md) each answer [0, none] through the rule alone and the whole registry, while the literal twin cd .factory && touch holdout/HS-001.md answers [10, write-scopes/shell_state_write]; the limits page names only 'an operand of a copy or a move' as not read. (3) The arithmetic case of the round's test (test_co_final_product_357_round.py line 574, \"cd \\$(($?+0)) && ...\") is an invalid escape (a SyntaxWarning in the pytest run) whose value is a syntax error under bash and dash: the arithmetic kind is not measured. The refusal of ordinary commands this clause brings is co-final-product-357-C1-1.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py"
+  },
+  {
+    "id": "ORCH-1698",
+    "outcome": "not-fixed",
+    "what_was_done": "(1) Part (b), the overlay resolved through itself, has no test that fails without it: with hooks/writes.py::_resolve_through switched off (its 'if not links:' made 'if True:'), all 14 cases of test_the_link_classes_the_resolver_answers stay green (the chain case resolves lexically: its second link's typed source already names tally/units.py). On the mark, ln -s ../tally tools/ct && ln -s ct/units.py tools/cu.py && echo x > tools/cu.py and ln -s ../tally tools/cv && ln -s cv tools/cw && echo x > tools/cw/units.py answer [10, write-scopes/create_only] for devops; under that break they answer [0, none] through the rule alone and the whole registry. (2) Part (f) is built for an unread source only. The (F-3) letter, 'a link whose name or source the reader cannot read whole and writes behind it by a relative or unread target', is not built for a name: ln -s ../tally/units.py \"$N\" && echo x > \"$N\", ln -s ../tally/units.py \"tools/$N\" && echo x > \"tools/$N\", for n in fa; do ln -s ../tally/units.py tools/$n.py; done; echo x > tools/fa.py, and ln -s ../tally/units.py tools/{fb,fc}.py && echo x > tools/fb.py each answer [0, none] for devops on the mark and on the base, both ways (the clause is asked only for a read path, and a write by an unread word gives none). (3) Part (d): rsync -a, which implies -l, keeps the link and is not read: rsync -a tools/slq.py tools/ra.py && echo x > tools/ra.py answers [0, none] where cp -a tools/slq.py tools/ca.py && echo x > tools/ca.py answers [10, create_only]. The regression the (d) cure brings to cp -al and its kin is co-final-product-357-C1-3.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py"
+  },
+  {
+    "id": "ORCH-1700",
+    "outcome": "not-fixed",
+    "what_was_done": "A remover behind xargs is read only when no option of xargs takes a separate value: hooks/writes.py::_read's xargs branch skips each word that begins with '-' and takes the next word for the program. Read with the reader directly on the mark: xargs -n 1 unlink gone.txt, xargs -P 4 rm gone.txt and xargs -d , unlink gone.txt give no target, while xargs -n1 unlink gone.txt and xargs unlink gone.txt give gone.txt. The plain and busybox forms of the rider are read (xargs unlink .factory/factory.toml and busybox unlink .factory/factory.toml answer [10, write-scopes/shell_state_write] for the main session; base [0]). The redirect targets the same branch drops are co-final-product-357-C1-2.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py"
+  },
+  {
+    "id": "ORCH-1792",
+    "outcome": "not-fixed",
+    "what_was_done": "The four forms of the entry, its class-wall twin and its controls answer as asked. But a relative write behind a move after the unread link maker passes: ln -s ../tally/units.py tools/e1.py $(true) && cd tools && echo x > e1.py answers [0, none] for devops through the rule alone and the whole registry, where the same command without the cd answers [10, write-scopes/create_only]. rules/write_scopes.py::_unread_link decides 'a relative word behind the link maker' by joining the raw word to ctx.cwd. It does not resolve the word at the segment's own place and placements, so the write the reader resolves under tools/ meets no relative word. The clause's refusal of callers under no class wall is co-final-product-357-C1-4.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py"
+  }
+]

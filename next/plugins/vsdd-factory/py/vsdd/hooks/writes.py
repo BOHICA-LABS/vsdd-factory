@@ -176,12 +176,18 @@ class ThreadedSegment(Segment):
     segment with a place of its own; in ``links``, the ``(landing, target)``
     pairs of the links an earlier segment of the same command makes — the
     landing where the link will stand, the target where a write through it
-    lands, both normalised (ORCH-954). Every rule that walks
+    lands, both normalised (ORCH-954); in ``folders``, the folders an
+    earlier segment of the same command makes by ``mkdir`` (ORCH-1697); in
+    ``unread_links``, the readable landings of the link makers an earlier
+    segment leaves unread — the one word of whose words stayed unexpanded
+    (ORCH-1792). Every rule that walks
     ``ctx.command`` reads the same objects as today with the fields more."""
 
     names: tuple[tuple[str, str], ...] = ()
     placements: tuple[str, ...] = ()
     links: tuple[tuple[str, str], ...] = ()
+    folders: tuple[str, ...] = ()
+    unread_links: tuple[str, ...] = ()
 
 
 def thread_names(command):
@@ -305,7 +311,8 @@ def _built(level, walk):
     built = []
     for index, segment in enumerate(level.segments):
         held = level.seen[index] or {}
-        placements, links = walk.annotate(segment, _literals(held))
+        (placements, links, folders, unread) = walk.annotate(
+            segment, _literals(held))
         inner = segment.inner
         if index in level.inner:
             inner = _built(level.inner[index], walk)
@@ -324,6 +331,8 @@ def _built(level, walk):
                         for text in dict.fromkeys(head for head, _made in values)),
             placements=placements,
             links=links,
+            folders=folders,
+            unread_links=unread,
         ))
     return tuple(built)
 
@@ -350,18 +359,22 @@ class _Walk:
     the candidates are every directory the command has been placed in or
     moved to; ``popd`` and ``cd -`` add nothing and take nothing away."""
 
-    __slots__ = ("placed", "moves", "links")
+    __slots__ = ("placed", "moves", "links", "folders", "unread")
 
     def __init__(self):
         self.placed = []
         self.moves = []
         self.links = ()
+        self.folders = ()
+        self.unread = ()
 
     def annotate(self, segment, held):
-        """The ``(placements, links)`` one segment's targets are read
-        against, the state advanced past it: its own place joins the placed
-        directories, its move the candidates, its link the overlay — each
-        behind the answer, so a segment sees only what stands before it."""
+        """The ``(placements, links, folders, unread_links)`` one segment's
+        targets are read against, the state advanced past it: its own place
+        joins the placed directories, its move the candidates, its link the
+        overlay, its ``mkdir`` the made folders, its unread link maker the
+        gaps — each behind the answer, so a segment sees only what stands
+        before it."""
         candidates: tuple = ()
         if not segment.where:
             seen: dict = {}
@@ -370,23 +383,33 @@ class _Walk:
                     seen.setdefault(one, None)
             candidates = tuple(seen)
         annotated = self.links
+        folders = self.folders
+        unread = self.unread
         if segment.where and segment.where not in self.placed:
             self.placed.append(segment.where)
         if segment.program in _MOVE_BUILTINS:
-            _grow_moves(segment, held, self.placed, self.moves)
-        self.links = (*self.links, *_link_made(segment, held, candidates))
-        return (candidates, annotated)
+            _grow_moves(segment, held, self.placed, self.moves,
+                        self.links, self.folders)
+        gaps: list[str] = []
+        self.links = (*self.links,
+                      *_link_made(segment, held, candidates,
+                                  self.links, self.folders, gaps))
+        self.folders = (*self.folders, *_folders_made(segment, held))
+        self.unread = (*self.unread, *gaps)
+        return (candidates, annotated, folders, unread)
 
 
-def _grow_moves(segment, held, placed, moves):
+def _grow_moves(segment, held, placed, moves, links=(), folders=()):
     """The candidate placements one move adds: the directory the move's
     first operand names — ``--`` and the option words of ``cd`` and
     ``pushd`` read past (ORCH-879) — expanded through the names the command
     gave, as the reader expands a write target, resolved at every candidate,
-    each one that exists joining the set. ``cd -`` and a word the reader
-    cannot read whole — a substitution, a tilde spelling, a stack rotation —
-    names none, and ``pushd -n`` changes no directory (the read wall's
-    R2 reading)."""
+    each one that exists joining the set — or that an earlier segment of the
+    same command makes: a folder a ``mkdir`` of the command names, a landing
+    of the links overlay, the move then resolved through the link to its
+    target (ORCH-1697). ``cd -`` and a word the reader cannot read whole — a
+    substitution, a tilde spelling, a stack rotation — names none, and
+    ``pushd -n`` changes no directory (the read wall's R2 reading)."""
     word = _move_word(segment)
     if not word:
         return
@@ -402,6 +425,62 @@ def _grow_moves(segment, held, placed, moves):
                 absolute = os.path.abspath(text)
                 if absolute not in moves:
                     moves.append(absolute)
+                continue
+            for absolute in _made_places(text, base, links, folders):
+                _keep_move(moves, absolute)
+
+
+def _keep_move(moves, absolute):
+    """One candidate placement joined, the set kept as it grows."""
+    if absolute not in moves:
+        moves.append(absolute)
+
+
+def _made_places(text, base, links, folders):
+    """The candidates a directory the command itself makes adds (ORCH-1697):
+    the directory stands at a landing of the links an earlier segment makes —
+    the move then resolved through the link to its target, and the target
+    joins the candidates beside the landing — or is a folder an earlier
+    segment makes by ``mkdir``. Nothing when nothing of the command makes
+    the directory."""
+    norm = os.path.normpath(text)
+    found: list[str] = []
+    for landing, pointed in links:
+        if norm == landing or norm.startswith(landing + os.sep):
+            beneath = norm[len(landing):].lstrip(os.sep)
+            through = (os.path.normpath(os.path.join(pointed, beneath))
+                       if beneath else pointed)
+            for one in (norm, through):
+                absolute = os.path.abspath(one)
+                if absolute not in found:
+                    found.append(absolute)
+    for made in folders:
+        if norm == os.path.normpath(made) or (
+                base and norm == os.path.normpath(os.path.join(base, made))):
+            absolute = os.path.abspath(norm)
+            if absolute not in found:
+                found.append(absolute)
+    return found
+
+
+def _folders_made(segment, held):
+    """The folders one segment's ``mkdir`` makes, its operands read as the
+    link maker reads its words (ORCH-1697): every reading, every readable
+    operand."""
+    program = os.path.basename(segment.program) if segment.program else ""
+    if program != "mkdir":
+        return ()
+    args = _without_option_value(list(segment.args), ("-m", "--mode"))
+    made: list[str] = []
+    for reading in _readings(segment, held):
+        for word in (_expand(word, reading) for word in _operands(args)):
+            if not word or "$" in word or "`" in word or _unread_word(word):
+                continue
+            if word.startswith(("~", "-", "+")):
+                continue
+            if word not in made:
+                made.append(word)
+    return tuple(made)
 
 
 def _move_word(segment):
@@ -426,62 +505,115 @@ def _move_word(segment):
     return ""
 
 
-def _link_made(segment, held, candidates):
+def _link_made(segment, held, candidates, links=(), folders=(), gaps=None):
     """The ``(landing, target)`` pairs one segment makes links at
     (ORCH-954): ``ln`` — with ``-s`` a symbolic link, without it a hard one
     — ``link``, and ``cp`` with ``-l`` or ``-s``, in the one-link shapes:
     ``-t``'s directory with one source, or two operands, a destination that
-    exists as a directory taking the source's base name beside it. The
-    landing is read at the segment's place, or at every candidate placement
-    of an unplaced segment; the target is where a write through the link
-    lands: the source read at the segment's place for a hard link and for
-    ``-r``, at the landing's directory otherwise. Every word is expanded
-    through the names the command gave, as ``_read`` expands a target, and
-    every pair is normalised with ``os.path.normpath``; a word in which one
-    reference stays unknown — a glob among them — makes no entry, the
-    doubtful case the write-scope page names beside its standing-link
-    sentence."""
-    program = os.path.basename(segment.program) if segment.program else ""
-    if program not in ("ln", "link", "cp"):
+    exists as a directory taking the source's base name beside it. A
+    destination is asked by one resolver (ORCH-1698, the class of ORCH-954):
+    a landing of the command's own links whose target is a folder, and a
+    folder an earlier segment makes by ``mkdir``, answer as a folder answers,
+    the write landing beneath the link's target; several sources linked into
+    a folder make a pair each; a link carried by ``mv`` or by a
+    link-keeping copy registers the new name with the old link's target; the
+    overlay is resolved through itself when the write is judged
+    (co-final-product-357-r2-C1-3); ``busybox`` names
+    the real program its first argument. The landing is read at the segment's
+    place, or at every candidate placement of an unplaced segment; the target
+    is where a write through the link lands: the source read at the segment's
+    place for a hard link and for ``-r``, at the landing's directory
+    otherwise. Every word is expanded through the names the command gave, as
+    ``_read`` expands a target, and every pair is normalised with
+    ``os.path.normpath``; a word in which one reference stays unknown — a glob
+    among them — makes no entry, and its readable landing enters ``gaps``
+    when one is asked for: the doubtful case the write-scope page names
+    beside its standing-link sentence."""
+    program, args = _busybox_call(segment.program, segment.args)
+    if program not in ("ln", "link", "cp", "mv", "rsync"):
         return ()
-    args = list(segment.args)
     letters, longs = _option_letters(args)
+    keeper = False
+    link_shape = False
     if program == "cp":
-        if not ((letters & {"l", "s"}) or longs & {"link", "symbolic",
-                                                   "symbolic-link"}):
+        link_shape = bool((letters & {"l", "s"})
+                          or longs & {"link", "symbolic", "symbolic-link"})
+        keeper = bool(letters & {"P", "a", "d", "R"})
+        if not (link_shape or keeper):
             return ()
+    elif program == "rsync":
+        # ``-a`` implies ``-l``: a copy that keeps the links it reads
+        # (ORCH-1698's (d)); the long spellings of the same options are
+        # read from the one table (ORCH-1698's (3), the ruling (T3))
+        if not letters & {"l", "a"} and not longs & {"links", "archive"}:
+            return ()
+        keeper = True
     symbolic = "s" in letters or bool(longs & {"symbolic", "symbolic-link"})
     relative = program != "cp" and ("r" in letters or "relative" in longs)
-    to_dir = _option_value(args, _TARGET_DIR_OPTIONS)
-    trimmed = _without_option_value(args, _TARGET_DIR_OPTIONS)
+    to_dir, trimmed = _target_dir_reading(program, args)
     places = tuple(candidates) or ((segment.where,) if segment.where else ())
+    carrier = program == "mv" or keeper
     pairs: list[tuple[str, str]] = []
     for reading in _readings(segment, held):
         words = [_expand(word, reading) for word in trimmed]
-        if any(not word or "$" in word or "`" in word for word in words):
-            continue
+        dropped = any(not word or "$" in word or "`" in word for word in words)
         head = None
         if to_dir is not None:
             head = _expand(to_dir, reading)
             if not head or "$" in head or "`" in head:
-                continue
+                dropped = True
+        if dropped:
+            _link_gaps(gaps, words, head, places)
+            continue
         operands = _operands(words)
+        shapes: list[tuple[str, str]] = []
         if head is not None:
-            if len(operands) != 1:
-                continue  # a directory of several links: no one name is made
-            shapes = [(operands[0],
-                       os.path.join(head, os.path.basename(operands[0])))]
+            if operands:
+                shapes = [(source,
+                           os.path.join(head, os.path.basename(source)))
+                          for source in operands]
         elif len(operands) == 2:
             shapes = [(operands[0], operands[1])]
-        else:
+        elif len(operands) > 2:
+            answer = _folder_answer(operands[-1], places, links, folders)
+            if answer is not None:
+                base = answer[1] if answer[0] == "landing" else operands[-1]
+                shapes = [(source, os.path.join(base, os.path.basename(source)))
+                          for source in operands[:-1]]
+        if not shapes:
             continue
         for source, destination in shapes:
-            if _unread_word(source) or _unread_word(destination):
+            if carrier:
+                pointed = _carried_target(source, places, links)
+                if pointed is None:
+                    if program != "cp" or not link_shape:
+                        continue
+                    # a cp whose keeper letters carried no link still makes
+                    # its own: ``-l`` and ``-s`` keep the link shape the
+                    # pair makes beside them (co-final-product-357-C1-3)
+                else:
+                    for place in places:
+                        landing = destination if os.path.isabs(destination) else (
+                            os.path.join(place, destination) if place else "")
+                        if not landing:
+                            continue
+                        pair = (os.path.normpath(landing),
+                                os.path.normpath(pointed))
+                        if pair not in pairs:
+                            pairs.append(pair)
+                    continue
+            if (_unread_word(source) or _unread_word(destination)
+                    or "{" in destination):
+                _link_gaps(gaps, [source, destination], head, places)
                 continue
             for place in places:
                 landing = destination
-                if to_dir is None and _is_dir(destination, place):
-                    landing = os.path.join(destination, os.path.basename(source))
+                answer = _folder_answer(destination, (place,) if place else (), links, folders)
+                if to_dir is None and (answer is not None
+                                       or _is_dir(destination, place)):
+                    folder = (answer[1] if answer is not None
+                              and answer[0] == "landing" else destination)
+                    landing = os.path.join(folder, os.path.basename(source))
                 landing = landing if os.path.isabs(landing) else (
                     os.path.join(place, landing) if place else "")
                 if not landing:
@@ -491,10 +623,148 @@ def _link_made(segment, held, candidates):
                     os.path.join(base, source) if base else "")
                 if not target:
                     continue
-                pair = (os.path.normpath(landing), os.path.normpath(target))
+                pair = (os.path.normpath(landing),
+                        os.path.normpath(target))
                 if pair not in pairs:
                     pairs.append(pair)
     return tuple(pairs)
+
+
+def _busybox_call(program, args):
+    """The real program and arguments of a call made through ``busybox``:
+    the program is the call's first argument (ORCH-1698's (g)). ``xargs``
+    stays the reader's limit — no wrapper beyond ``busybox`` is read."""
+    if os.path.basename(program or "") == "busybox" and args:
+        return os.path.basename(args[0]), list(args[1:])
+    return os.path.basename(program or ""), list(args)
+
+
+def _resolve_through(norm_target, links):
+    """A target resolved through the overlay itself (ORCH-1698's (b)): each
+    landing the target passes through replaces its prefix with the link's
+    target, the resolution bounded by the count of the links the command
+    makes. A resolution only ever rewrites the target the pair carries."""
+    if not links:
+        return norm_target
+    for _ in range(len(links) + 1):
+        best: tuple[str, str] | None = None
+        for landing, pointed in links:
+            if norm_target == landing or norm_target.startswith(landing + os.sep):
+                if best is None or len(landing) > len(best[0]):
+                    best = (landing, pointed)
+        if best is None:
+            break
+        beneath = norm_target[len(best[0]):].lstrip(os.sep)
+        norm_target = (os.path.normpath(os.path.join(best[1], beneath))
+                       if beneath else best[1])
+    return norm_target
+
+
+def _folder_answer(destination, places, links, folders):
+    """The destination-folder question one resolver answers (ORCH-1698, the
+    class of ORCH-954): a folder at the judging answers as it always has
+    (``("disk", destination)``); a landing of the command's own links whose
+    target is a folder answers ``("landing", target)``, the write landing
+    beneath the link's target; a folder an earlier segment makes by
+    ``mkdir`` answers ``("made", destination)``. ``None`` when nothing of
+    the command's own doing makes the destination a folder."""
+    for place in places or ("",):
+        if _is_dir(destination, place):
+            return ("disk", destination)
+        norm = (destination if os.path.isabs(destination)
+                else os.path.join(place, destination) if place else "")
+        if not norm:
+            continue
+        norm = os.path.normpath(norm)
+        for landing, pointed in links:
+            if norm == landing:
+                through = _resolve_through(pointed, links)
+                if os.path.isdir(through):
+                    return ("landing", through)
+        for made in folders:
+            if norm == os.path.normpath(made) or norm == os.path.normpath(
+                    os.path.join(place, made)):
+                return ("made", destination)
+    return None
+
+
+def _carried_target(source, places, links):
+    """The target a link-keeping move or copy carries (ORCH-1698's (d)): a
+    source that is a landing of the command's own links resolves to its
+    target, a standing link to the reading of its own name. ``None`` when
+    the source names no link."""
+    for place in places or ("",):
+        norm = (source if os.path.isabs(source)
+                else os.path.join(place, source) if place else "")
+        if not norm:
+            continue
+        norm = os.path.normpath(norm)
+        for landing, pointed in links:
+            if norm == landing:
+                return _resolve_through(pointed, links)
+        try:
+            if os.path.islink(norm):
+                pointed = os.readlink(norm)
+                pointed = pointed if os.path.isabs(pointed) else os.path.join(
+                    os.path.dirname(norm), pointed)
+                return os.path.normpath(pointed)
+        except OSError:
+            continue
+    return None
+
+
+def _link_gaps(gaps, words, head, places):
+    """The readable landings of a link maker whose reading is dropped
+    (ORCH-1792; ORCH-1698's (f)): the destination word itself readable — the
+    place a later write passes through — enters the record of the gaps; a
+    word left unread elsewhere does not blind the landing. A destination the
+    reader cannot read whole — a name the command never set, a loop
+    variable's or a brace's landing — stands for its own spelling, which the
+    write behind it repeats, and for the readable directory it is written
+    in."""
+    if gaps is None:
+        return
+    operands = [word for word in _operands(words)
+                if word and "$" not in word and "`" not in word
+                and not _unread_word(word)]
+    for place in places or ("",):
+        if head is not None:
+            for word in operands:
+                _keep_gap(gaps, os.path.join(head, os.path.basename(word)),
+                          place)
+        elif len(operands) == 2:
+            _keep_gap(gaps, operands[1], place)
+        elif len(operands) == 1:
+            # the source the reader cannot read, the destination it can
+            _keep_gap(gaps, operands[0], place)
+        elif len(operands) > 2:
+            for word in operands[:-1]:
+                _keep_gap(gaps,
+                          os.path.join(operands[-1], os.path.basename(word)),
+                          place)
+        for word in _operands(words):
+            if not word or ("$" not in word and "`" not in word
+                            and "{" not in word and not _unread_word(word)):
+                continue
+            landed = (os.path.join(head, os.path.basename(word))
+                      if head is not None else word)
+            _keep_gap(gaps, landed, place)
+            folder = os.path.dirname(word)
+            if folder and "$" not in folder and "`" not in folder \
+                    and not _unread_word(folder):
+                _keep_gap(gaps, folder, place)
+
+
+def _keep_gap(gaps, guess, place):
+    """One guessed landing joined at its place and kept, normalised, the
+    record free of duplicates."""
+    guess = guess if os.path.isabs(guess) else (
+        os.path.join(place, guess) if place else "")
+    if not guess:
+        return
+    norm = os.path.normpath(guess)
+    if norm not in gaps:
+        gaps.append(norm)
 
 
 def _option_letters(args):
@@ -1584,11 +1854,12 @@ def _targets(seg: Segment) -> list[str]:
     held = _held(seg)
     readings = _readings(seg, held) if held else ()
     found: list[str] = []
+    plain: list[str] = []
     for at in _placements(seg):
-        found.extend(_read(seg, {}, at))
+        found.extend(_read(seg, {}, at, plain))
         for reading in readings:
-            found.extend(_read(seg, reading, at))
-    found.extend(_linked(found, seg))
+            found.extend(_read(seg, reading, at, plain))
+    found.extend(_linked(found, seg, plain))
     return _clean(found)
 
 
@@ -1602,73 +1873,110 @@ def _placements(seg: Segment) -> tuple:
     return tuple(threaded) if threaded else (None,)
 
 
-def _linked(found: list[str], seg: Segment) -> list[str]:
+def _linked(found: list[str], seg: Segment, plain=None) -> list[str]:
     """The targets a write through a link the command itself makes reaches
     beside the name (ORCH-954): each later write target is resolved through
     the overlay by its longest landing prefix — a path at or beneath a
     landing, so every spelling of one place meets one entry — and the write
     is judged at the link's target as well, the path beneath the landing
-    carried beneath the target. A call that acts on the link itself —
-    ``rm``, ``unlink``, ``shred`` with ``-u``, ``git rm``, ``mv``'s source —
-    meets an exact landing without the link's target; a path beneath a
-    landing, a directory link, resolves for every call. A resolution only
-    adds targets, so the wall only narrows."""
+    carried beneath the target. Every pair's target is resolved through the
+    whole overlay when the write is judged, to a fixpoint bounded by the
+    links' count, so a chain made in any order resolves to the base's file
+    (co-final-product-357-r2-C1-3). Every pair of the longest landing that
+    fits is judged (ORCH-1771): a resolution only adds targets. A call that
+    acts on the link itself — ``rm``, ``unlink``, ``git rm``, ``mv``'s
+    source — meets an exact landing without the link's target, a pass-over
+    that holds for the call's own operands alone, never for a target the
+    segment's redirects give (ORCH-1770); ``shred`` writes the file through
+    the link whatever its remove letter (the residual C2-1), so it is no
+    such call. A word that names a folder by its closing separator —
+    ``rm -r link/`` — is read beneath the link's target as a folder is. A
+    path beneath a landing, a directory link, resolves for every call. A
+    resolution only adds targets, so the wall only narrows."""
     links = getattr(seg, "links", ())
     if not links or not found:
         return []
-    program = os.path.basename(seg.program) if seg.program else ""
-    on_the_link_itself = (
-        program in ("rm", "unlink", "mv", "git")
-        or (program == "shred" and _shred_removes(seg.args))
-    )
+    program, args = _busybox_call(seg.program, seg.args)
+    on_the_link_itself = program in ("rm", "unlink", "mv", "git")
     out: list[str] = []
     for target in found:
         norm = os.path.normpath(target)
-        best: tuple[str, str] | None = None
+        fits: list[tuple[str, str]] = []
+        reach = -1
         for landing, pointed in links:
             if norm == landing or norm.startswith(landing + os.sep):
-                if best is None or len(landing) > len(best[0]):
-                    best = (landing, pointed)
-        if best is None:
+                if reach < 0 or len(landing) > reach:
+                    reach = len(landing)
+                    fits = [(landing, pointed)]
+                elif len(landing) == reach:
+                    fits.append((landing, pointed))
+        if not fits:
             continue
-        beneath = norm[len(best[0]):].lstrip(os.sep)
-        if not beneath and on_the_link_itself:
+        beneath = norm[len(fits[0][0]):].lstrip(os.sep)
+        folder_question = target.endswith(os.sep) or target.endswith("/")
+        if not beneath and on_the_link_itself and not folder_question \
+                and (plain is None or target in plain):
             continue
-        out.append(os.path.normpath(os.path.join(best[1], beneath)) if beneath
-                   else best[1])
+        if not beneath and not folder_question:
+            for landing, pointed in fits:
+                out.append(_resolve_through(pointed, links))
+            continue
+        for landing, pointed in fits:
+            under = norm[len(landing):].lstrip(os.sep)
+            through = _resolve_through(pointed, links)
+            out.append(os.path.normpath(os.path.join(through, under)) if under
+                       else through)
     return out
 
 
-def _shred_removes(args):
-    """Whether a shred call carries the remove letter: ``-u``,
-    ``--remove``, or a bundle that holds ``u`` (``-uzn3``)."""
-    for arg in args:
-        if arg == "-u" or arg.startswith("--remove"):
-            return True
-        if arg.startswith("-") and not arg.startswith("--") and "u" in arg[1:]:
-            return True
-    return False
-
-
-def _read(seg: Segment, names, where=None) -> list[str]:
+def _read(seg: Segment, names, where=None, plain=None) -> list[str]:
     """The write targets of ``seg``, its words read against ``names`` at
-    ``where`` — the segment's own when no place is given."""
+    ``where`` — the segment's own when no place is given. The targets the
+    call's own operands name enter ``plain`` beside the answer when it is
+    asked for: the targets its redirects give never do (ORCH-1770, the
+    pass-over of a call that acts on the link itself)."""
     found: list[str] = []
     where = where if where is not None else (seg.where or "")
     for redirect in seg.redirects:
         target = _redirect_target(redirect.op, _expand(redirect.target, names))
         if target:
             _add(found, target, where)
+    mark = len(found)  # the redirects' targets: everything after is the call's own
+
+    def _finish():
+        if plain is not None:
+            plain.extend(found[mark:])
+        return _clean(found)
+
     args = [_expand(arg, names) for arg in seg.args]
     seg = replace(seg, args=tuple(args))
     # The program by its own name, wherever it is mounted: /usr/bin/git is
-    # git for every rule that reads this (S4R-rules-7).
-    program = os.path.basename(seg.program) if seg.program else ""
+    # git for every rule that reads this (S4R-rules-7); busybox names the
+    # real program its first argument (ORCH-1698's (g)).
+    program, args = _busybox_call(seg.program, args)
+    if program == "xargs" and args:
+        # A remover behind ``xargs`` is read as the plain one (ORCH-1700's
+        # write-reader half): the call xargs runs is the call typed beside
+        # it, the options that take a value read past the word that holds
+        # it; an option word the tables do not know is read both ways, as a
+        # flag and with the word after it for its value, and the targets of
+        # both readings are judged (the ruling (T4)); an operand the
+        # wrapper takes from its standard input is not read (the limit the
+        # page names). The segment's own redirect targets are judged beside
+        # the wrapped call's targets (co-final-product-357-C1-2).
+        wrapped_found: list[str] = []
+        for rest in _xargs_calls(list(args)):
+            if not rest:
+                continue
+            wrapped = replace(seg, program=rest[0], args=tuple(rest[1:]),
+                              redirects=())
+            wrapped_found.extend(_read(wrapped, names, where, plain))
+        return _clean(found[:mark] + wrapped_found)
     if program == "dd":
         for arg in args:
             if arg.startswith("of="):
                 _add(found, arg[3:], where)
-        return _clean(found)
+        return _finish()
     if program == "curl":
         # ``-O``/``--remote-name`` are flags, not value-taking options: the
         # file they write is named after the URL and is no path the parse
@@ -1676,12 +1984,20 @@ def _read(seg: Segment, names, where=None) -> list[str]:
         for name, value in _option_pairs(args, ("-o", "--output")):
             if value:
                 _add(found, value, where)
-        return _clean(found)
+        return _finish()
     if program == "wget":
         for name, value in _option_pairs(args, ("-O", "--output-document")):
             if value:
                 _add(found, value, where)
-        return _clean(found)
+        return _finish()
+    if program == "patch":
+        # The output the call names is a write target beside the operands
+        # the call keeps (ORCH-1793): ``-o <file>``, ``-o<file>``,
+        # ``--output <file>`` and ``--output=<file>`` alike, as curl's
+        # ``-o`` and wget's ``-O`` are read.
+        for _name, value in _option_pairs(args, ("-o", "--output")):
+            if value:
+                _add(found, value, where)
     if program == "tar":
         # Extraction writes into the ``-C`` directories; creation writes the
         # archive ``-f`` names; a listing writes nothing (the finding
@@ -1706,10 +2022,10 @@ def _read(seg: Segment, names, where=None) -> list[str]:
         if letters & {"c", "r", "u", "A"} or longs & {"create", "append",
                                                       "update", "concatenate"}:
             _tar_archive(found, args, where)
-        return _clean(found)
+        return _finish()
     if program == "git":
         _git_targets(found, gitcmd.read(seg), where)
-        return _clean(found)
+        return _finish()
     if program in ("cp", "mv", "ln", "rsync", "install"):
         # rsync and install read like cp: the destination is ``-t``'s
         # directory or the last operand, the sources are read, not written
@@ -1718,9 +2034,10 @@ def _read(seg: Segment, names, where=None) -> list[str]:
         if program == "install" and "-d" in args:
             for operand in _operands(args):
                 _add(found, operand, where)
-            return _clean(found)
-        _copy_like(found, program, args, where)
-        return _clean(found)
+            return _finish()
+        _copy_like(found, program, args, where,
+                   getattr(seg, "links", ()), getattr(seg, "folders", ()))
+        return _finish()
     # The script test reads the original arguments: the ``-e <script>`` pairs
     # are removed below, and it must still see them, or sed's files are lost
     # to the script rule that never fires (S4R-rules-1).
@@ -1749,7 +2066,145 @@ def _read(seg: Segment, names, where=None) -> list[str]:
             operands = operands[1:]
         for operand in operands:
             _add(found, operand, where)
-    return _clean(found)
+    return _finish()
+
+
+#: The ``xargs`` options whose value is the word after them (ORCH-1700).
+_XARGS_VALUE_SHORTS = frozenset("nLPsdEaI")
+_XARGS_VALUE_LONGS = frozenset((
+    "--max-args", "--max-procs", "--max-chars",
+    "--delimiter", "--arg-file",
+))
+
+#: The ``xargs`` option words known as plain flags, which never take a
+#: separate word: the true flags, and the options whose value is optional
+#: and bound when joined (``-e``, ``-i``, ``-l``, ``--eof``, ``--replace``,
+#: ``--max-lines``: GNU's ``-l[max-lines]``,
+#: ``--max-lines[=max-lines]``) — the word after them is the program, so
+#: ``xargs -i echo rm f`` runs ``echo`` and writes nothing (ORCH-1981, the
+#: ruling (T4)).
+_XARGS_PLAIN_FLAGS = frozenset((
+    "-0", "-r", "-t", "-x", "-p", "-o",
+    "--null", "--no-run-if-empty", "--verbose", "--exit", "--interactive",
+    "--open-tty", "--show-limits",
+    "-e", "-i", "-l", "--eof", "--replace", "--max-lines",
+))
+
+#: The readings' cap of the both-ways rule: an unknown option doubles the
+#: readings, and no command of the cells holds more than four.
+_XARGS_READINGS_CAP = 16
+
+
+def _xargs_calls(args: list[str]) -> list[list[str]]:
+    """The calls ``xargs`` may run, the closed rule of the wrapper's option
+    words (ORCH-1700's ruling, (T4)): an option word the tables do not know
+    as a plain flag is read both ways, as a flag and as an option with a
+    separate value, and the targets of both readings are judged — a word of
+    the plain-flag table (``-0``, ``-r``, ``-e``, ``-i``, ``--eof``,
+    ``--replace``, ``--max-lines`` and their kin) is read as a flag alone,
+    for the word after it is the program (ORCH-1981). An option the tables
+    know as value-taking takes the word after it (``-n 1``,
+    ``--max-args 1``); a long option written with ``=`` (``--max-args=1``)
+    is one word; a short word of more than two characters (``-n1``,
+    ``-0r``) is no word of the tables and is read both ways."""
+    out: list[list[str]] = []
+    _walk_xargs(args, out, 0)
+    return out or [list(args)]
+
+
+def _walk_xargs(rest: list[str], out: list[list[str]], doubled: int) -> None:
+    """One reading of the option words walked, its completions gathered: a
+    value-taking option reads the word after it, a plain flag takes none,
+    and an unknown option is read both ways — the plain-flag reading always,
+    the separate-value reading beside it, until the readings' cap."""
+    if not rest or not rest[0].startswith("-") or len(rest[0]) <= 1 \
+            or doubled > 4 or len(out) >= _XARGS_READINGS_CAP:
+        out.append(list(rest))
+        return
+    word = rest[0]
+    tail = rest[1:]
+    if word.startswith("--"):
+        name = word.split("=", 1)[0]
+        if "=" not in word and name in _XARGS_VALUE_LONGS and tail:
+            _walk_xargs(tail[1:], out, doubled)          # the word after it
+            return
+        if "=" not in word and name in _XARGS_PLAIN_FLAGS:
+            _walk_xargs(tail, out, doubled)              # a plain flag takes no word
+            return
+        if "=" in word:
+            _walk_xargs(tail, out, doubled)              # the fused spelling
+            return
+    elif len(word) == 2 and word[1] in _XARGS_VALUE_SHORTS:
+        if tail:
+            _walk_xargs(tail[1:], out, doubled)
+        else:
+            out.append([])
+        return
+    elif word in _XARGS_PLAIN_FLAGS:
+        _walk_xargs(tail, out, doubled)                  # a plain flag takes no word
+        return
+    _walk_xargs(tail, out, doubled)                  # the plain flag reading
+    if tail:
+        _walk_xargs(tail[1:], out, doubled + 1)      # the separate-value reading
+
+
+def write_words(seg: Segment) -> tuple[str, ...]:
+    """The words ``seg`` writes by, as the call spells them: the target of
+    every file-writing redirect (:func:`_redirect_target`'s answer) and the
+    operands the write reader takes as targets, the segment's interior
+    included — the unread-word write of the unread-link clause reads them
+    (ORCH-1698's (f), the cure the ruling (T2) keeps; they are left in
+    place although the clause of user row 126 that shared them is out).
+    Never raises."""
+    try:
+        return tuple(_write_words(seg))
+    except Exception:  # a reading fault keeps the unread word silent
+        return ()
+
+
+def _write_words(seg: Segment) -> list[str]:
+    """One segment's write words, the interior's walked depth first."""
+    words = [redirect.target for redirect in seg.redirects
+             if _redirect_target(redirect.op, redirect.target)]
+    program, args = _busybox_call(seg.program, list(seg.args))
+    in_place = (
+        program == "sed" and any(_sed_in_place(arg) for arg in args)
+    ) or (
+        program == "perl" and any(_perl_in_place(arg) for arg in args)
+    )
+    if program in ("cp", "mv", "ln", "rsync", "install"):
+        if program == "install" and "-d" in args:
+            words.extend(_operands(args))
+        else:
+            to_dir, _rest = _target_dir_reading(program, args)
+            if to_dir is not None:
+                words.append(to_dir)
+            else:
+                operands = _operands(args)
+                if operands:
+                    words.append(operands[-1])
+    elif program == "dd":
+        words.extend(arg[3:] for arg in args if arg.startswith("of="))
+    elif program in ("curl", "wget", "patch"):
+        marks = {"curl": ("-o", "--output"),
+                 "wget": ("-O", "--output-document"),
+                 "patch": ("-o", "--output")}[program]
+        for _name, value in _option_pairs(args, marks):
+            if value:
+                words.append(value)
+    elif in_place or program in _WHOLE_ARG_WRITERS:
+        trimmed = _without_option_value(list(args),
+                                        _VALUE_OPTIONS.get(program, ()))
+        operands = _operands(trimmed)
+        if program == "sed" and not _has_script_option(args) and operands:
+            operands = operands[1:]
+        if program == "perl" and not _perl_scripted(list(seg.args)) \
+                and operands:
+            operands = operands[1:]
+        words.extend(operands)
+    for inner in seg.inner or ():
+        words.extend(_write_words(inner))
+    return words
 
 
 def _git_targets(found: list[str], call, where: str) -> None:
@@ -1973,13 +2428,52 @@ def _option_value(args: list[str], names: tuple[str, ...]) -> str | None:
     return None
 
 
-def _copy_like(found: list[str], program: str, args: list[str], where: str) -> None:
-    """``cp``, ``mv`` and ``ln``: the destination is ``-t``'s directory (the
-    source's base name there) or the last operand — inside an existing
-    directory, the base name of each source beside it. ``mv``'s sources go
-    too: they stop being what they were."""
+#: The programs whose ``-t`` takes a directory: a short bundle whose last
+#: letter is ``t`` reads as the directory option with the next word for its
+#: value (co-final-product-303-C2-3). ``rsync``'s ``-t`` is ``--times`` and
+#: takes no value, so its reading stays the plain one.
+_BUNDLE_T_PROGRAMS = ("cp", "mv", "ln", "install")
+
+
+def _target_dir_reading(program, args):
+    """``(value, args_without_it)`` for the destination-directory option of
+    the copy-like readers: ``-t <dir>``, ``-tdir``, ``--target-dir=d`` and
+    ``--target-directory`` as they always read, and — for the programs whose
+    ``-t`` takes a directory, when those plain spellings name no value — a
+    short bundle whose last letter is ``t`` with the next word for its value
+    (``cp -ft d s``, ``install -Dt d s``, ``ln -st d s``), a bundle that
+    holds ``t`` before its end taking the rest of its own word (``-ftd``).
+    For a program whose ``-t`` is no directory option the plain reading
+    stands."""
     to_dir = _option_value(args, _TARGET_DIR_OPTIONS)
     trimmed = _without_option_value(args, _TARGET_DIR_OPTIONS)
+    if program not in _BUNDLE_T_PROGRAMS or to_dir is not None:
+        return to_dir, trimmed
+    index = 0
+    while index < len(args):
+        arg = args[index]
+        if (arg.startswith("-") and not arg.startswith("--") and len(arg) > 2
+                and "t" in arg[1:] and arg[1:arg.find("t") + 1].isalpha()):
+            stop = arg.find("t")
+            if stop == len(arg) - 1 and index + 1 < len(args):
+                return args[index + 1], [*args[:index], *args[index + 2:]]
+            if stop < len(arg) - 1:
+                return arg[stop + 1:], [*args[:index], *args[index + 1:]]
+        index += 1
+    return to_dir, trimmed
+
+
+def _copy_like(found: list[str], program: str, args: list[str], where: str,
+               links=(), folders=()) -> None:
+    """``cp``, ``mv`` and ``ln``: the destination is ``-t``'s directory (the
+    source's base name there) or the last operand — inside an existing
+    directory, the base name of each source beside it, the destination
+    question answered by one resolver: a landing of the command's own links
+    whose target is a folder, and a folder an earlier segment makes by
+    ``mkdir``, answer as a folder answers, the write landing beneath the
+    link's target (ORCH-1698). ``mv``'s sources go too: they stop being what
+    they were."""
+    to_dir, trimmed = _target_dir_reading(program, args)
     operands = _operands(trimmed)
     if to_dir is not None:
         for source in operands:
@@ -1994,9 +2488,15 @@ def _copy_like(found: list[str], program: str, args: list[str], where: str) -> N
     if program == "mv":
         for source in sources:
             _add(found, source, where)
-    if sources and _is_dir(destination, where):
+    answer = None
+    if sources:
+        answer = _folder_answer(destination, (where,) if where else (),
+                                links, folders)
+    if sources and (answer is not None or _is_dir(destination, where)):
+        folder = (answer[1] if answer is not None and answer[0] == "landing"
+                  else destination)
         for source in sources:
-            _add(found, os.path.join(destination, os.path.basename(source)), where)
+            _add(found, os.path.join(folder, os.path.basename(source)), where)
     else:
         _add(found, destination, where)
 

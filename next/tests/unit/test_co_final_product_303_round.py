@@ -426,6 +426,21 @@ OVERLAY_BRANCHES = (
      "ln -s -- ../tally/units.py tools/sep33.py && echo x > tools/sep33.py"),
     ("link_the_middle_target_of_a_call",
      "ln -s ../tally/units.py tools/mid45.py && tee tools/n1.py tools/mid45.py tools/n2.py"),
+    # the five cases of the last look (the round co-final-product-357's
+    # entries; the rows overlay-* beside them in the round's table);
+    # patch's -o stands in all four spellings its output word takes
+    ("option_behind_the_operands",
+     "ln ../tally/units.py tools/po.py -s && echo x > tools/po.py"),
+    ("write_two_parts_beneath_a_directory_link",
+     "ln -s .. tools/up && echo x > tools/up/tally/units.py"),
+    ("patch_o_through_the_link",
+     "ln -s ../tally/units.py tools/po2.py && patch -o tools/po2.py tools/u0.py tools/p.diff"),
+    ("patch_output_equals_through_the_link",
+     "ln -s ../tally/units.py tools/pod.py && patch --output=tools/pod.py tools/u0.py tools/p.diff"),
+    ("patch_o_fused_through_the_link",
+     "ln -s ../tally/units.py tools/pof.py && patch -otools/pof.py tools/u0.py tools/p.diff"),
+    ("patch_output_separate_through_the_link",
+     "ln -s ../tally/units.py tools/pol.py && patch --output tools/pol.py tools/u0.py tools/p.diff"),
 )
 
 
