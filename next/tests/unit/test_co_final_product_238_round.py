@@ -265,26 +265,24 @@ def test_names_that_hold_white_space_are_listed_whole_by_the_scan(tmp_path):
     one, one that ends with a blank and one in quotes that holds a
     backslash are listed as the commit's scan lists them, and
     ``Gate.static`` names an unmarked bypass in the file whose name holds
-    the tab. A carriage return is white space too and is not among these
-    names: the reader of git's output (``state/gitrun.py::git``) hands its
-    text with a carriage return turned into a line feed before the listing
-    sees it, so a name that holds one is listed under a name that is no
-    file's and the gate answers that it cannot measure, on this unit's
-    base as here (ORCH-1732, a finding of its own)."""
+    the tab. A name that holds a carriage return is listed whole as the
+    rest are, the reader of git's output handing such a name through
+    untouched since co-final-product-344 (ORCH-1732)."""
     from tests.unit._repo import set_keys
 
     root, _run = world.make_project(tmp_path)
     set_keys(root, "paths", source=["src/**", "?lead/**"])
     world._flush(root)
     tree = world.worktree_of(root)
-    names = [" lead/ta\tb.py", "src/new\nline\n", "src/end.py ", 'src/"q\\n"']
+    names = [" lead/ta\tb.py", "src/new\nline\n", "src/end.py ", 'src/"q\\n"',
+             "src/Icon\r"]
     for name in names:
         (tree / name).parent.mkdir(parents=True, exist_ok=True)
         (tree / name).write_text(
             "from flagwire import OVERRIDES\n\ndirect = OVERRIDES[checkout_v2]\n",
             encoding="utf-8")
     _git(tree, "add", "--", *names)
-    _git(tree, "commit", "-qm", "four source files with odd names")
+    _git(tree, "commit", "-qm", "five source files with odd names")
     head, config = _head(tree), _config_of(root)
     listed = SCK._files_of_class(tree, config, "source", "")
     assert listed == SCK._files_of_class(tree, config, "source", head)

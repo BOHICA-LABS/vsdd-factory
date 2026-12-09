@@ -1,0 +1,8 @@
+[
+ {
+  "id": "co-final-product-372-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "Text only, all three numbered parts; no assertion and no product line moved. (1) rewrite/findings/outcomes/co-final-product-372.json, entry co-final-product-344-C2-1, field `where` now says '(5 rows on the base 5e7c3563, 12 at the return)': recounted on the tree, git show 5e7c3563:next/tests/unit/co_final_product_344_breaks.json holds 5 rows (orch1732-cr-whole-names to orch1732-cr-text-input-surrogateescape) and the return holds 12. (2) Same file, entry ORCH-1823, field `what_was_done` now calls the harmless green mutant '(m12: a NUL-separated call's error stream folded as on the base)' instead of 'case 6's move on a NUL-separated call' (m12 is the report's 'a -z stream keeps its names and folds its error stream'). (3) next/tests/unit/test_co_final_product_238_round.py::test_names_that_hold_white_space_are_listed_whole_by_the_scan commits its five names with the message 'five source files with odd names' (the round had added 'src/Icon\\r' to the names list and left the count at four; nothing reads the message). There is no break to make: no rule moves.",
+  "where": "rewrite/findings/outcomes/co-final-product-372.json (entries co-final-product-344-C2-1 `where` and ORCH-1823 `what_was_done`); next/tests/unit/test_co_final_product_238_round.py::test_names_that_hold_white_space_are_listed_whole_by_the_scan (commit message line only)"
+ }
+]

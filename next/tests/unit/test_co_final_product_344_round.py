@@ -14,6 +14,7 @@ reason.
 """
 from __future__ import annotations
 
+import os
 import subprocess
 from pathlib import Path
 
@@ -212,16 +213,19 @@ def test_a_text_input_still_reaches_git(tmp_path_factory):
 def test_a_refusing_hook_stderr_keeps_the_text_rule(tmp_path_factory):
     """Git's own message on a refused commit keeps the text rule it always
     had: a pre-commit hook whose stderr is ``'hook refuses\\r\\nsecond
-    line\\r\\n'`` is carried by ``GitError.stderr`` folded, every ``\\r``
-    a ``\\n`` — the fold's own cell, a stream without ``-z`` (finding
-    co-final-product-344-C1-1; measured on the cure, 2026-12-08)."""
+    line\\r\\nprogress 50%\\rdone\\n'`` is carried by ``GitError.stderr``
+    folded, every ``\\r\\n`` and every lone ``\\r`` a ``\\n`` — the fold's
+    own cell, a stream without ``-z`` (finding co-final-product-344-C1-1;
+    the lone carriage return inside ``progress 50%\\rdone`` is finding
+    co-final-product-344-C2-1; measured on the cure, 2026-12-08)."""
     tree = _empty_repo(tmp_path_factory.mktemp("hook-world"))
     (tree / "a.txt").write_text("x\n", encoding="utf-8")
     _git(tree, "add", "a.txt")
     _commit(tree, "base")
     hook = tree / ".git" / "hooks" / "pre-commit"
     hook.write_text(
-        "#!/bin/sh\nprintf 'hook refuses\\r\\nsecond line\\r\\n' >&2\nexit 1\n",
+        "#!/bin/sh\nprintf 'hook refuses\\r\\nsecond line\\r\\nprogress"
+        " 50%%\\rdone\\n' >&2\nexit 1\n",
         encoding="utf-8")
     hook.chmod(0o755)
     (tree / "b.txt").write_text("y\n", encoding="utf-8")
@@ -230,7 +234,7 @@ def test_a_refusing_hook_stderr_keeps_the_text_rule(tmp_path_factory):
         gitrun.git(tree, "-c", "user.name=Round 344", "-c",
                    "user.email=round344@example.invalid", "commit", "-qm",
                    "second")
-    assert raised.value.stderr == "hook refuses\nsecond line\n"
+    assert raised.value.stderr == "hook refuses\nsecond line\nprogress 50%\ndone\n"
     assert "\r" not in str(raised.value)
 
 
@@ -269,3 +273,98 @@ def test_log_range_lists_a_subject_holding_an_inner_carriage_return(tmp_path_fac
     start = _git(tree, "rev-parse", "HEAD~1").strip()
     rows = handcommits._log_range(tree, start, head)
     assert [row["subject"] for row in rows] == ["inner\rcr subject"]
+
+
+@pytest.fixture(scope="module")
+def reader_cells(tmp_path_factory):
+    """A small repository whose streams hold the cells ORCH-1823 names, one
+    apiece: CRLF content readable under a branch whose name merely holds
+    ``-z``, a blob with a lone carriage return inside a line, a blob that
+    begins with a byte order mark, and a CRLF commit message."""
+    tree = _empty_repo(tmp_path_factory.mktemp("reader-cells"))
+    (tree / "crlf.txt").write_text(
+        "line one\r\nline two\r\nline three\r\n", encoding="utf-8")
+    (tree / "inner.txt").write_bytes(b"alpha\rbeta\n")
+    (tree / "bom.txt").write_bytes(b"\xef\xbb\xbfbom body\n")
+    _git(tree, "add", "--", "crlf.txt", "inner.txt", "bom.txt")
+    _git(tree, "-c", "user.name=Round 344", "-c",
+         "user.email=round344@example.invalid", "commit", "-qm",
+         "crlf body\r\n\r\nsecond line\r\n", "--cleanup=verbatim")
+    _git(tree, "branch", "fix-z")
+    return tree, _git(tree, "rev-parse", "HEAD").strip()
+
+
+def test_a_word_that_only_holds_z_leaves_the_fold_on(reader_cells):
+    """A word that merely holds ``-z`` (the branch ``fix-z``) is no option:
+    the stream of lines answers folded as every stream without ``-z`` does
+    (finding ORCH-1823, case 1; measured on 5e7c3563, 2026-12-08)."""
+    tree, _ = reader_cells
+    assert gitrun.git(tree, "show", "fix-z:crlf.txt") == \
+        "line one\nline two\nline three"
+
+
+def test_bytes_that_are_no_utf8_come_back_by_surrogateescape(tmp_path_factory):
+    """Bytes that are no UTF-8 — in a blob, in a tracked name (carried
+    into the index by ``update-index --cacheinfo``, in bytes) and in a
+    refused hook's message — come back by surrogateescape: each answer
+    encodes back to the bytes git wrote (finding ORCH-1823, case 2;
+    measured on 5e7c3563, 2026-12-08)."""
+    tree = _empty_repo(tmp_path_factory.mktemp("non-utf8"))
+    raw = "caf\xe9 cr\xe9me".encode("latin-1")
+    oid = gitrun.git_bytes(tree, "hash-object", "-w", "--stdin",
+                           input=raw).decode("ascii").strip()
+    content = gitrun.git(tree, "cat-file", "-p", oid)
+    assert content.encode("utf-8", "surrogateescape") == raw
+    name_b = b"na\xefve.txt"
+    _git(tree, "update-index", "--add", "--cacheinfo",
+         f"100644,{oid},{os.fsdecode(name_b)}")
+    listing = gitrun.git(tree, "-c", "core.quotePath=false", "ls-files",
+                         "--", os.fsdecode(name_b))
+    assert listing.encode("utf-8", "surrogateescape") == name_b
+    hook = tree / ".git" / "hooks" / "pre-commit"
+    hook.write_bytes(b"#!/bin/sh\nprintf 'refuses caf\xe9\\n' >&2\nexit 1\n")
+    hook.chmod(0o755)
+    (tree / "z.txt").write_text("z\n", encoding="utf-8")
+    _git(tree, "add", "z.txt")
+    with pytest.raises(gitrun.GitError) as raised:
+        gitrun.git(tree, "commit", "-qm", "hook case")
+    assert raised.value.stderr.encode("utf-8", "surrogateescape") == b"refuses caf\xe9\n"
+
+
+def test_a_byte_order_mark_at_a_streams_start_is_kept(reader_cells):
+    """The decoder keeps the byte order mark git wrote at the stream's
+    start (finding ORCH-1823, case 3; measured on 5e7c3563, 2026-12-08)."""
+    tree, _ = reader_cells
+    assert gitrun.git(tree, "cat-file", "-p", "HEAD:bom.txt") == "\ufeffbom body"
+
+
+def test_a_lone_carriage_return_inside_a_line_answers_a_line_feed(reader_cells):
+    """A lone carriage return inside a content line answers a line feed in
+    its place — inside the line, not at the stream's end, where the
+    reader's trim would hide it (finding ORCH-1823, case 4; measured on
+    5e7c3563, 2026-12-08)."""
+    tree, _ = reader_cells
+    assert gitrun.git(tree, "cat-file", "-p", "HEAD:inner.txt") == "alpha\nbeta"
+
+
+def test_a_stream_with_a_nul_from_its_format_is_still_folded(reader_cells):
+    """A NUL a format writes (``%x00``) makes no NUL-separated stream: a
+    stream that holds one, with no ``-z`` among the words, is folded all
+    the same (finding ORCH-1823, case 5; measured on 5e7c3563,
+    2026-12-08). The commit is verbatim, so the stored message really
+    holds the carriage returns git's cleanup would strip."""
+    tree, _ = reader_cells
+    assert gitrun.git(tree, "log", "--format=%x00%B", "-n", "1", "HEAD") == \
+        "\x00crlf body\n\nsecond line\n"
+
+
+def test_a_z_behind_the_path_marker_turns_the_fold_off(reader_cells):
+    """A path word ``-z`` behind the path marker ``--`` turns the fold off:
+    the answer of the day, pinned by the ruling on the report of
+    co-final-product-344 (Q3, way (a), left as built) — ``git grep -n
+    <pattern> <head> -- crlf.txt -z`` answers the line with its carriage
+    return (finding ORCH-1823, case 6; measured on 5e7c3563, 2026-12-08)."""
+    tree, head = reader_cells
+    answer = gitrun.git(tree, "grep", "-n", "line one", head, "--",
+                        "crlf.txt", "-z")
+    assert answer.endswith(":line one\r")

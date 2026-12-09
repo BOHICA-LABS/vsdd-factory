@@ -6,7 +6,8 @@
   "new": "    whole_names = False",
   "tests": [
    "tests/unit/test_co_final_product_344_round.py::test_the_checkouts_listing_names_the_tracked_whole",
-   "tests/unit/test_co_final_product_344_round.py::test_log_range_lists_a_subject_holding_an_inner_carriage_return"
+   "tests/unit/test_co_final_product_344_round.py::test_log_range_lists_a_subject_holding_an_inner_carriage_return",
+   "tests/unit/test_co_final_product_238_round.py::test_names_that_hold_white_space_are_listed_whole_by_the_scan"
   ],
   "why": "The whole-name rule conditioned off: every text stream is folded again, so a tracked name that holds a carriage return is listed with a line feed in its place and the checkout's listing is not the commit's."
  },
@@ -49,5 +50,75 @@
    "tests/unit/test_co_final_product_344_round.py::test_a_text_input_of_lone_bytes_still_reaches_git"
   ],
   "why": "The text input encoded without surrogateescape: a caller whose text holds a lone byte (gate_evidence's patch-id diff) meets UnicodeEncodeError instead of the answer."
+ },
+ {
+  "id": "orch1823-hook-stderr-fold-pair-alone",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/gitrun.py",
+  "old": "            proc.stderr = _fold(proc.stderr)",
+  "new": "            proc.stderr = proc.stderr.replace(\"\\r\\n\", \"\\n\")",
+  "tests": [
+   "tests/unit/test_co_final_product_344_round.py::test_a_refusing_hook_stderr_keeps_the_text_rule"
+  ],
+  "why": "The error stream folded for the pair alone: the lone carriage return inside the refused hook's message stays a carriage return and the message moves (finding co-final-product-344-C2-1)."
+ },
+ {
+  "id": "orch1823-z-word-holding-leaves-fold-on",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/gitrun.py",
+  "old": "    whole_names = text and \"-z\" in (str(a) for a in args)",
+  "new": "    whole_names = text and any(\"-z\" in str(a) for a in args)",
+  "tests": [
+   "tests/unit/test_co_final_product_344_round.py::test_a_word_that_only_holds_z_leaves_the_fold_on"
+  ],
+  "why": "A word that merely holds -z is taken for the option: the stream of lines under a branch named fix-z loses its fold (finding ORCH-1823, case 1)."
+ },
+ {
+  "id": "orch1823-non-utf8-replaced",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/gitrun.py",
+  "old": "    return raw.decode(\"utf-8\", \"surrogateescape\")",
+  "new": "    return raw.decode(\"utf-8\", \"replace\")",
+  "tests": [
+   "tests/unit/test_co_final_product_344_round.py::test_bytes_that_are_no_utf8_come_back_by_surrogateescape"
+  ],
+  "why": "The decoding replaces the bytes that are no UTF-8: a blob, a name and a refused hook's message come back with the replacement character instead of the bytes git wrote (finding ORCH-1823, case 2)."
+ },
+ {
+  "id": "orch1823-bom-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/gitrun.py",
+  "old": "    return raw.decode(\"utf-8\", \"surrogateescape\")",
+  "new": "    return raw.decode(\"utf-8-sig\", \"surrogateescape\")",
+  "tests": [
+   "tests/unit/test_co_final_product_344_round.py::test_a_byte_order_mark_at_a_streams_start_is_kept"
+  ],
+  "why": "The decoding drops a byte order mark at the stream's start: a blob that begins with one answers without it (finding ORCH-1823, case 3)."
+ },
+ {
+  "id": "orch1823-fold-strips-returns",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/gitrun.py",
+  "old": "    return text.replace(\"\\r\\n\", \"\\n\").replace(\"\\r\", \"\\n\")",
+  "new": "    return text.replace(\"\\r\\n\", \"\\n\").replace(\"\\r\", \"\")",
+  "tests": [
+   "tests/unit/test_co_final_product_344_round.py::test_a_lone_carriage_return_inside_a_line_answers_a_line_feed"
+  ],
+  "why": "The fold strips a lone carriage return instead of answering a line feed in its place: a content line that holds one inside is closed up (finding ORCH-1823, case 4)."
+ },
+ {
+  "id": "orch1823-nul-from-format-spared",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/gitrun.py",
+  "old": "        if not whole_names:",
+  "new": "        if not whole_names and \"\\x00\" not in proc.stdout and \"\\x00\" not in proc.stderr:",
+  "tests": [
+   "tests/unit/test_co_final_product_344_round.py::test_a_stream_with_a_nul_from_its_format_is_still_folded"
+  ],
+  "why": "A stream that holds a NUL is spared the fold whatever the arguments say: the answer of a format that writes %x00 keeps its carriage returns (finding ORCH-1823, case 5)."
+ },
+ {
+  "id": "orch1823-z-behind-marker-read",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/gitrun.py",
+  "old": "    whole_names = text and \"-z\" in (str(a) for a in args)",
+  "new": "    words = [str(a) for a in args]\n    marker = words.index(\"--\") if \"--\" in words else len(words)\n    whole_names = text and \"-z\" in words[:marker]",
+  "tests": [
+   "tests/unit/test_co_final_product_344_round.py::test_a_z_behind_the_path_marker_turns_the_fold_off"
+  ],
+  "why": "The words behind the path marker are read no more: a -z there turns no fold off and the grep's line loses the carriage return the product answers today (finding ORCH-1823, case 6, the ruling's way (a))."
  }
 ]
