@@ -1,0 +1,104 @@
+[
+ {
+  "id": "co-final-product-227-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "One rule for every error of the member's .git stat: the could-not-be-read refusal names the first folder on the way to the .git whose lookup errs, the link's own way included. THE REPORT'S MEASURE, base against the round's last mark, 38 worlds through the unit's harness: no refusal changes in kind (exit code, ok, nothing made, factory.toml and the hub's .git equal in every world); the path named moves in nine worlds, each a .git link whose way lies through a folder that cannot be searched (inside the hub, two folders deep, by a relative link, by a chain of two links, under a path with a blank, and to a git directory outside the hub), from the member folder to the member's .git; on the base the remedy carried out on the folder named left the same sentence standing in those nine; on the mark every one of the 24 refused worlds ends, the remedy carried out or the link repaired, in a split (19) or in another, true refusal (5). THE WHOLE SUITE OF THE JOINED TREE 2223f37deea696b7f89d38fc5b2509fa7dd78c7a (co-final-product-401-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30855, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/repos.py::_validate_free, the .git stat's catch; ::_nearest_unsearchable"
+ },
+ {
+  "id": "widen-hub-run-r2-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "Fixed by what stands: the row is re-pointed on the round's base already; the table reads 70 of 70 held (the fixer's and both confirmers' runs of the breaks tool). Nothing changed. THE WHOLE SUITE OF THE JOINED TREE 2223f37deea696b7f89d38fc5b2509fa7dd78c7a (co-final-product-401-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30855, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/tests/unit/hub_gates_breaks.json, the row hg-10"
+ },
+ {
+  "id": "widen-hub-run-r2-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "The no-reopen remedy's step is the route's whole answer: every argument as <key>=<value>, a done answer as `nothing is due at the hub`. Measured by the report: a hub that kept topology=single after its cycle closed answered an empty step on the base and the fixed line on the mark; a wave answer names its repo. WHAT THE REPORT FOUND BESIDE IT: ORCH-2052 (the amendment answer is rendered `amend=True`, which the feature workflow refuses when typed back). A TESTS-ONLY REPAIR BY THE REPORT'S FORK ON THE ORCHESTRATING SESSION'S ORDER OF 13:26 ON 2026-12-09 (the meeting with co-final-product-298, (N5) and (T6) of the pass's ruling; the mark co-final-product-401-repair = 385b285131f773f1f4e947b2ce9b7b8cfb25922b): the cell `approved-single, the cycle closed` of tests/unit/test_hub_run_repos.py::test_remedies keeps its pinned sentence `nothing is due at the hub`; its world now gives both members their ingest baseline record beside the closed closure, so that the one reader of a member's baseline reads them baselined; red on the joined tree before (1 failed, 230 passed), green there behind (56 passed over that file, 298's round file, the route's file and the rows lint) and green on the unit alone (the worktree's line 1,840 passed, 13 skipped); one row in the unit's own table, held. ONE INDEPENDENT LOOK (one reviewer on the reviewer model; U/.check/co-final-product-401-look/): CONFIRMED for the mark 385b285131f773f1f4e947b2ce9b7b8cfb25922b: tests and records alone; the cell red on the joined tree without the repair and green with it, green on the unit alone both ways; its own breaks caught; 118 worlds on four trees: no split made on the mark where the base refuses; no world reaches the guard's fall-through; 114 of 120 commands typed back are taken (two are a new brief where a draft stands, four are the checkpoint's internal error where the decisions folder cannot be read: the base names the same step there). SEALED AS 2b387896ec68843762aeb6d59d9008a3c1bc2b91. THE WHOLE SUITE OF THE JOINED TREE 2223f37deea696b7f89d38fc5b2509fa7dd78c7a (co-final-product-401-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30855, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "gates/repos.py::_route_step; rewrite/spec/commands/repos-split.md; tests/unit/test_hub_run_repos.py::test_remedies and ::test_the_route_step_names_every_arg_and_a_done_step"
+ },
+ {
+  "id": "widen-hub-run-r2-C2-2",
+  "outcome": "fixed",
+  "what_was_done": "As far as the entry's text asks: /vsdd-factory:brief is named for the states the brief flow settles, an unreadable decision record is answered as the survey's own refusal with the file named and no flow, a dropped brief with the checkpoint's own sentence. Measured by the report in 29 worlds: the base named the flow over a refusing checkpoint in seven, the mark in two (co-final-product-401-C2-1, open). THE WHOLE SUITE OF THE JOINED TREE 2223f37deea696b7f89d38fc5b2509fa7dd78c7a (co-final-product-401-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30855, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "gates/repos.py::_decision_stands; state/surveys/brief.py::brief_settles (a file off the round's lines: co-final-product-401-C2-2); tests/unit/test_hub_run_repos.py::test_a_corrupt_brief_record_is_named_no_flow and ::test_the_brief_answers_agree_with_the_checkpoint"
+ },
+ {
+  "id": "ORCH-607",
+  "outcome": "fixed",
+  "what_was_done": "The clause says what the integrate stage does (it brings the members up together and runs the integration gate over their trees; when it passes, the run names /vsdd-factory:verify): read by the report against workflows/multi.js on the stack's top (the stage runs `vsdd gate integration`; its passing line names /vsdd-factory:verify) and against rewrite/spec/workflows/multi.md. THE WHOLE SUITE OF THE JOINED TREE 2223f37deea696b7f89d38fc5b2509fa7dd78c7a (co-final-product-401-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30855, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/docs/running-the-pipeline.md, the hub subsection's last clause"
+ },
+ {
+  "id": "co-final-product-401-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "The hand list that drifted from the flow (a stale brief not named, a dropped brief named) gave way to one predicate beside the checkpoint; confirmed by the second confirmer and by the report's play (stale: the flow named and its checkpoint accepts; dropped: the checkpoint's own sentence, and `vsdd cycle close --cycle c-1` typed by a person exits 0 and the split behind it names the flow, whose checkpoint then accepts). THE WHOLE SUITE OF THE JOINED TREE 2223f37deea696b7f89d38fc5b2509fa7dd78c7a (co-final-product-401-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30855, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "state/surveys/brief.py::brief_settles; gates/repos.py::_decision_stands"
+ },
+ {
+  "id": "co-final-product-401-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "One home of what the brief's checkpoint refuses (state/surveys/brief.py::brief_refusal, read-only, asked by ::open_brief before its first write and by the gate through ::brief_settles): the split names /vsdd-factory:brief exactly where `vsdd checkpoint brief` goes on, and answers the checkpoint's own sentence, no flow named, where it refuses (the brief approved beside a hotfix cycle; a cycle of another kind open). MEASURED BY THE REPORT OF THE UNIT'S LAST PASS on exports of the base, of the second pass's mark and of the last mark 0a1a4f545be0e5876f97d995e934a4caf26bc08c (82 kept worlds and 39 of its own on each tree, U/.check/co-final-product-401-r2-report/): in every world where the split names the flow the checkpoint exits 0 behind the flow's own draft (10 of 10 on the last mark; the second pass's mark named it over a refusing checkpoint in 3), and where the home refuses the split's sentence is the checkpoint's own. The row c401r2-checkpoint-sentence-one-home holds; the table reads 63 of 63. THE WHOLE SUITE OF THE JOINED TREE 2223f37deea696b7f89d38fc5b2509fa7dd78c7a (co-final-product-401-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30855, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/repos.py; next/plugins/vsdd-factory/py/vsdd/state/surveys/brief.py; next/tests/unit/test_hub_run_repos.py; next/tests/unit/hub_run_breaks.json; rewrite/spec/commands/repos-split.md"
+ },
+ {
+  "id": "ORCH-2056",
+  "outcome": "fixed",
+  "what_was_done": "The broad handler of ::brief_settles is gone: the one home catches the store's own error class alone; the landed lint tests/unit/test_survey_plan_lint.py::test_broad_handlers_are_only_in_the_reasoned_places is green on the last mark and on the lay over the stack's top, its table of reasoned places untouched. THE WHOLE SUITE OF THE JOINED TREE 2223f37deea696b7f89d38fc5b2509fa7dd78c7a (co-final-product-401-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30855, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/brief.py; next/tests/unit/test_survey_plan_lint.py (landed, untouched)"
+ },
+ {
+  "id": "ORCH-2053",
+  "outcome": "left-for-builder",
+  "what_was_done": "THE CODE IS FIXED AND CONFIRMED BY BOTH CONFIRMERS: `vsdd checkpoint brief` on a brief decision record the store cannot read answers exit 1 with `the decisions cannot be read: <the record's path>: <the store's words>` where it ended with exit 2 and an internal error (the report: nine such worlds: a record that does not parse, one of bytes that are no text, an empty one, a list, a folder in its place, mode zero, a status the schema refuses; exit 1 in each on the last mark, exit 2 in each on the base and on the second pass's mark). WHAT IS LEFT IS ONE CLAUSE OF THE CHECKPOINT'S OWN PAGE, which names its refusals at exit 1 and not this one; the page is off the unit's lines: a spec entry (the rider: for-leftovers/, with the clause the fixer worded). THE WHOLE SUITE OF THE JOINED TREE 2223f37deea696b7f89d38fc5b2509fa7dd78c7a (co-final-product-401-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30855, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "rewrite/spec/commands/checkpoint-brief.md (off the unit's lines; 2,417 bytes)"
+ },
+ {
+  "id": "co-final-product-401-C2-2",
+  "outcome": "fixed",
+  "what_was_done": "The path line for next/plugins/vsdd-factory/py/vsdd/state/surveys/brief.py stands (granted and added by the orchestrating session before the pass's cut); slip and scope are silent on the last mark. THE WHOLE SUITE OF THE JOINED TREE 2223f37deea696b7f89d38fc5b2509fa7dd78c7a (co-final-product-401-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30855, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "rewrite/plans/widen/wave-3/paths.txt (the line granted by the orchestrating session)"
+ },
+ {
+  "id": "ORCH-2052",
+  "outcome": "fixed",
+  "what_was_done": "The route's step renders an argument as the workflow reads it typed: a truth value as `true` or `false`, every other scalar by its text; a list or a mapping is not rendered. The amendment answer reads `run /vsdd-factory:feature amend=true` (the second pass's mark: `amend=True`, which the feature workflow's own parser refuses: played by the report under node on both spellings). Of the eleven kept route answers two move against the second pass's mark, both this one; rows c401r2-route-python-text-back, c401r2-as-typed-false-python-text and c401r2-route-list-skip-out hold. THE WHOLE SUITE OF THE JOINED TREE 2223f37deea696b7f89d38fc5b2509fa7dd78c7a (co-final-product-401-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30855, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/repos.py::_route_step, ::_as_typed; rewrite/spec/commands/repos-split.md"
+ },
+ {
+  "id": "co-final-product-401-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "Words alone: the docstring says `then the same command again, a split made or another, true refusal, never the same sentence again` and names the two tests that hold the claim; three rows of the 140 table anchored again by their old alone; the table reads 30 of 30. THE WHOLE SUITE OF THE JOINED TREE 2223f37deea696b7f89d38fc5b2509fa7dd78c7a (co-final-product-401-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30855, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/repos.py (::_nearest_unsearchable's docstring, the .git stat catch's comment); next/tests/unit/co_final_product_140_breaks.json"
+ },
+ {
+  "id": "co-final-product-401-r2-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "The landed row c227r2-survey-refuses-default-back, which the pass's first mark left not held, is anchored again by its old and new alone on the two live lines of the guard's tail and is held again (the table 63 of 63); the page's sentence that named an answer no world gives is written again as the one-home rule. SAID PLAINLY: THE CURE ALSO TOOK OUT THE TAIL'S LAST, UNCONDITIONAL REFUSAL (the survey-refuses line that the ruling's first entry lists among what the pass takes nothing back, and that the pass's first fixer had left for the orchestrating session): what that leaves is co-final-product-401-r2-C2-1's first part, carried by the round behind the unit. THE WHOLE SUITE OF THE JOINED TREE 2223f37deea696b7f89d38fc5b2509fa7dd78c7a (co-final-product-401-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30855, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/tests/unit/hub_run_breaks.json (row c227r2-survey-refuses-default-back); next/plugins/vsdd-factory/py/vsdd/gates/repos.py::_decision_stands; rewrite/spec/commands/repos-split.md"
+ },
+ {
+  "id": "co-final-product-401-r2-C1-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "HELD IN TWO OF THREE PARTS (the False answer and a list are played by the step test and by a row each); NOT HELD: the mapping half of the skip (with the mapping taken out of the check the test file stays green: the second confirmer's break). Tests' strength; no route answer of kind workflow carries a mapping today. It rides the round behind the unit (the rider: for-leftovers/). THE WHOLE SUITE OF THE JOINED TREE 2223f37deea696b7f89d38fc5b2509fa7dd78c7a (co-final-product-401-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30855, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/repos.py::_route_step; next/tests/unit/test_hub_run_repos.py"
+ },
+ {
+  "id": "co-final-product-401-r2-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "NOT FIXED (it reached no fixer: the second confirmer's, on the pass's last mark). (1) THE GUARD'S TAIL ENDS IN TWO CONDITIONS AND NO UNCONDITIONAL REFUSAL: on the last mark every world answers as on the second pass's mark (the report: 121 worlds, the split's exit equal in each), because the predicate's two-line body can answer only what one of the two conditions takes; by the report's own break (the predicate made to answer what its contract excludes) the split is MADE on the last mark with no approved spec decision and stays refused on the pass's first mark. (2) The docstring names the brief for `no cycle open at all` where a hotfix cycle alone is named it too. (3) The why of one row quotes a sentence no code prints any more. The round behind the unit puts the unconditional refusal back at the tail's end with a test that plants the excluded answer (the rider: for-leftovers/). RULED BY THE ORCHESTRATING SESSION AT 14:27 ON 2026-12-09 (the owner's to overturn): the unit is joined as it stands; the close-out entry behind its stacking puts the refusal back; the seal's record (rewrite/findings/outcomes/co-final-product-401-seal.json) says what was taken out against the ruling. THE WHOLE SUITE OF THE JOINED TREE 2223f37deea696b7f89d38fc5b2509fa7dd78c7a (co-final-product-401-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30855, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/repos.py::_decision_stands (its tail and its docstring); next/tests/unit/hub_run_breaks.json (the why of row c401-stale-left-out-of-the-accepted-set)"
+ },
+ {
+  "id": "co-final-product-401-r2-X-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "NOT THIS UNIT'S AND NOT CAUSED BY IT (the first confirmer of the last pass, met on the way; it reached no fixer): a landed row of another unit's table does not hold on the second pass's mark either (65 rows, 64 held). Tests' strength of a landed table; after 1.0 (the rider: after-1-0/). THE WHOLE SUITE OF THE JOINED TREE 2223f37deea696b7f89d38fc5b2509fa7dd78c7a (co-final-product-401-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30855, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/tests/unit/co_final_product_44_breaks.json (row cfp101-r2-line-cut-taken-out, anchored in state/preconditions.py); not this unit's file"
+ },
+ {
+  "id": "ORCH-2054",
+  "outcome": "left-for-builder",
+  "what_was_done": "NOT THIS UNIT'S TO CURE, by the orchestrating session's ruling of 07:08 on 2026-12-09 ((N4) of the pass's ruling): after 1.0; its rider stands in after-1-0/ and is copied at the unit's stacking. On the last mark the split no longer shows that detail (every state that reaches the guard's tail is answered at the brief's own home); `vsdd survey spec` itself answers as on the base. THE WHOLE SUITE OF THE JOINED TREE 2223f37deea696b7f89d38fc5b2509fa7dd78c7a (co-final-product-401-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30855, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys (the spec survey's detail where no single cycle is open); the trunk's own"
+ }
+]
