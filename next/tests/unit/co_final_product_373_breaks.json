@@ -1,0 +1,79 @@
+[
+ {
+  "id": "cfp373-wall-start",
+  "file": "next/plugins/vsdd-factory/workflows/spec.js",
+  "old": "  if (wallFold(segs[0] || '') === 'HOLDOUT') return true // a holdout segment at the path's start",
+  "new": "  if (false) return true // a holdout segment at the path's start",
+  "tests": [
+   "tests/workflows/spec_shown_path_wall.test.mjs"
+  ],
+  "runner": "node",
+  "why": "the break of the mask's start clause: a holdout segment at the path's own start is no longer read, so `holdout/.factory/specs/...`, `holdout/sub/.factory/specs/...` and `./holdout/.factory/specs/...` are named to a later fixer and among a claim's files again (ORCH-1864)"
+ },
+ {
+  "id": "cfp373-wall-pair",
+  "file": "next/plugins/vsdd-factory/workflows/spec.js",
+  "old": "  return segs.some((seg, i) => wallFold(seg) === '.FACTORY' && wallFold(segs[i + 1] || '') === 'HOLDOUT')",
+  "new": "  return false",
+  "tests": [
+   "tests/workflows/spec_shown_path_wall.test.mjs"
+  ],
+  "runner": "node",
+  "why": "the break of the mask's pair clause: a `.factory/holdout` pair anywhere in the path is no longer read, so the nested-tree spellings led by `.factory/holdout/...` are named to a later fixer and among a claim's files again (ORCH-1864)"
+ },
+ {
+  "id": "cfp373-wall-fold",
+  "file": "next/plugins/vsdd-factory/workflows/spec.js",
+  "old": "const wallFold = (seg) => seg.replace(/[A-Za-z]/g, (c) => c.toUpperCase())",
+  "new": "const wallFold = (seg) => seg",
+  "tests": [
+   "tests/workflows/spec_shown_path_wall.test.mjs"
+  ],
+  "runner": "node",
+  "why": "the break of the mask's ASCII fold: the two segments are compared in their own case, so a file system that folds case (`.Factory/holdout/...`, `Holdout/.factory/...`) opens the spelled path inside the wall and the loop names it again (ORCH-1864)"
+ },
+ {
+  "id": "cfp373-wall-backslash",
+  "file": "next/plugins/vsdd-factory/workflows/spec.js",
+  "old": "  for (const seg of String(p).split('\\\\').join('/').split('/')) {",
+  "new": "  for (const seg of String(p).split('/')) {",
+  "tests": [
+   "tests/workflows/spec_shown_path_wall.test.mjs"
+  ],
+  "runner": "node",
+  "why": "the break of the mask's backslash reading: a path spelled with backslashes stays one segment, so `.factory\\Holdout\\sub\\.factory\\specs\\product\\BC-bs.md` is named again where the tool reads it inside the wall (ORCH-1864)"
+ },
+ {
+  "id": "cfp373-wall-dot",
+  "file": "next/plugins/vsdd-factory/workflows/spec.js",
+  "old": "    } else if (seg && seg !== '.') segs.push(seg) // dot and empty segments drop",
+  "new": "    } else if (seg) segs.push(seg) // dot and empty segments drop",
+  "tests": [
+   "tests/workflows/spec_shown_path_wall.test.mjs"
+  ],
+  "runner": "node",
+  "why": "the break of the mask's dot resolution: a leading `./` segment survives, so `./holdout/.factory/specs/architecture/A-start.md` starts no holdout segment and is named again (ORCH-1864)"
+ },
+ {
+  "id": "cfp373-wall-dotdot",
+  "file": "next/plugins/vsdd-factory/workflows/spec.js",
+  "old": "      if (segs.length && segs[segs.length - 1] !== '..') segs.pop()",
+  "new": "      if (false) segs.pop()",
+  "tests": [
+   "tests/workflows/spec_shown_path_wall.test.mjs"
+  ],
+  "runner": "node",
+  "why": "the break of the mask's `..` resolution: the pop of the segment a `..` climbs over never runs, so `a/../holdout/.factory/specs/product/DD-1.md` and `.factory/x/../holdout/.factory/specs/product/DD-2.md` hold no `.factory/holdout` pair in the mask's reading and are named again where the tool reads them inside the wall (ORCH-1864)"
+ },
+ {
+  "id": "cfp373-wall-empty",
+  "file": "next/plugins/vsdd-factory/workflows/spec.js",
+  "old": "    } else if (seg && seg !== '.') segs.push(seg) // dot and empty segments drop",
+  "new": "    } else if (seg !== '.') segs.push(seg) // dot and empty segments drop",
+  "tests": [
+   "tests/workflows/spec_shown_path_wall.test.mjs"
+  ],
+  "runner": "node",
+  "why": "the break of the mask's empty-segment drop: a doubled slash leaves an empty segment behind it, so `.factory//holdout/.factory/specs/product/E-1.md` and `sub/.factory//holdout/x/.factory/specs/product/E-2.md` hold no `.factory/holdout` pair in the mask's reading and are named again where the tool reads them inside the wall (ORCH-1864)"
+ }
+]

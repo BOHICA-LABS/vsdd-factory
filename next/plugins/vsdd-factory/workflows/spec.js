@@ -4752,8 +4752,32 @@ const changedBeforeSentence = (paths) => `Changed in this round before you: ${JS
   + 'and say so in the note; where a file of your role restates a rule one of them changed, bring it level and list it in `artifacts`.'
 const CLAIM_FILES_SENTENCE = 'A claim\'s `files` are the paths its fix wrote: read them with the claim\'s place before you answer it.'
 // shown over a bare path: the place the wall reads, so a holdout path is never named to a later
-// fixer nor to a reviewer among a claim's files.
-const shownPath = (p) => shown({ location: { path: String(p) } })
+// fixer nor to a reviewer among a claim's files. The mask reads the path itself beside the
+// place (ORCH-1864), as the tool's under_holdout does: a holdout segment at the path's start,
+// or directly behind a .factory segment anywhere in it, is never named — backslashes read as
+// slashes, dot segments resolved first, the two segments' ASCII letters folded.
+const wallFold = (seg) => seg.replace(/[A-Za-z]/g, (c) => c.toUpperCase())
+const wallSegs = (p) => {
+  const segs = []
+  for (const seg of String(p).split('\\').join('/').split('/')) {
+    if (seg === '..') {
+      if (segs.length && segs[segs.length - 1] !== '..') segs.pop()
+      // Mirrors posixpath.normpath: a `..` kept where it cannot rise cannot change an
+      // answer, because ::placeOf answers '' (never shown) for a path that climbs above
+      // its root — this limb only keeps the oracle's shape.
+      else segs.push('..')
+    } else if (seg && seg !== '.') segs.push(seg) // dot and empty segments drop
+  }
+  return segs
+}
+const underWall = (segs) => {
+  if (wallFold(segs[0] || '') === 'HOLDOUT') return true // a holdout segment at the path's start
+  return segs.some((seg, i) => wallFold(seg) === '.FACTORY' && wallFold(segs[i + 1] || '') === 'HOLDOUT')
+}
+const shownPath = (p) => {
+  const s = String(p)
+  return shown({ location: { path: s } }) && !underWall(wallSegs(s))
+}
 // The second ask of the two whole-set check relays whose readers read `metrics.items` (the check
 // before the review and the check after a fix round): it is held to this schema, whose first
 // anyOf branch - the one the prelude's lostKey reads - requires `metrics` and, inside it,

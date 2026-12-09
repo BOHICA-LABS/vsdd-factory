@@ -40,7 +40,13 @@ A limit of 1.0 on the walls: a finding whose location lies in the holdout wall a
 own wall predicate: `walled()` and the spec workflow's `placeOf` cut such a path at its last
 `.factory/` segment and the feature workflow's `placeOf` at its first, so the feature workflow holds
 the first form and shows the second, while the tool's predicate holds both; every ordinary holdout
-path is held.
+path is held. What the specification loop's hand-overs of a bare path name — a later fixer's
+"changed in this round" list and a claim's `files` — is masked beside the place by a reading wider
+than the tool's own: the tool's `under_holdout` reads the pair only at the path's start, while the
+mask reads it anywhere — a path with a `.factory/holdout` pair anywhere in it, or a holdout segment
+at its start (backslashes as slashes, dot segments resolved, the two segments' ASCII letters
+folded), is named to neither, whatever a nested `.factory/` maps its place to; the place reading and
+the routing do not move (ORCH-1864).
 
 The state's two readers of artifacts fold the same way ([[command:validate]], [[command:status]]):
 a caller who may not read `holdout` has `vsdd validate` answer one `holdout_walled` error — the

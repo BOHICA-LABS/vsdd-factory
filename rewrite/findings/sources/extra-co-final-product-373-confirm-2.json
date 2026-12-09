@@ -1,0 +1,12 @@
+[
+ {
+  "id": "co-final-product-373-C2-1",
+  "origin": "co-final-product-373, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/test_co_final_product_373_round.py",
+  "problem": "In the differential's second grid, the generated atoms for the `..` climb do not catch a break; only chosen spellings do. The heads 'a/..', '.factory/x/..' and 'specs/..' and the tail 'x/../.factory/specs/product/P-4.md' produce no generated path whose answer changes when the `..` pop of spec.js::wallSegs breaks. The only path that follows a `..` head with holdout is the tail 'holdout/HS-1.md', and ::shown never shows that one. Measured in a scratch export of refs/widen/co-final-product-373/last, through the queue. Under the row cfp373-wall-dotdot the differential's named-not-expected list holds exactly the two chosen DOTSEG spellings, a/../holdout/.factory/specs/product/DD-1.md and .factory/x/../holdout/.factory/specs/product/DD-2.md. With DOTSEG taken out of the grid's other entries the file passes 2 of 2 under that break. So the `..` clause rests on chosen spellings, the pattern the rider's differential was meant to end. The docstring of _grid ('so that the resolution of dot segments ... have discriminating paths of their own') says more than the generated half does. The empty-segment and `./` clauses are caught by generated paths ('.factory//holdout/...', '.factory/./holdout/...'). A test does fail on the break, so ORCH-1864's part (1) holds. This entry is about how strong the generated grid is. Off the path of ordinary use.",
+  "proposed_resolution": "In test_co_final_product_373_round.py::_grid, add the tail 'holdout/.factory/specs/product/P-5.md' to dot_tails. That gives 6 x 9 + 4 = 58 paths, chunks of 20/19/19, under the cap of 50. Measured in the scratch export: unbroken, the file stays green 2 of 2. Under cfp373-wall-dotdot it is red 2 of 2 with DOTSEG left out of the other entries, and the named-not-expected list holds the generated a/../holdout/.factory/specs/product/P-5.md, .factory/x/../holdout/.factory/specs/product/P-5.md and specs/../holdout/.factory/specs/product/P-5.md. Keep DOTSEG beside the grid. Either make the _grid docstring say that the `..` clause is held by that tail, or leave the docstring as it is once the tail stands. The break of record is cfp373-wall-dotdot, played with DOTSEG left out of the other entries: the differential must be red.",
+  "packages": ["W4"],
+  "on_slice_path": false
+ }
+]
