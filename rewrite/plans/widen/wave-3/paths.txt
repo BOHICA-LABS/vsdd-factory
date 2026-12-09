@@ -10181,3 +10181,13 @@ co-final-product-375  hunk next/tests/hooks/test_fix_shell_interior_quoting.py
 co-final-product-375  hunk next/tests/hooks/test_fix_session_link_attribution.py
 co-final-product-375  hunk next/tests/hooks/test_paths_unlistable.py
 co-final-product-375  hunk next/tests/unit/test_co_final_product_334_round.py
+
+# fix-chmod-path-macos, PATH LINES (the orchestrating session, 13:48 on 2026-12-09): a fork's small tests-only repair of ORCH-2156.
+fix-chmod-path-macos  hunk next/tests/unit/test_co_final_product_395_round.py
+fix-chmod-path-macos  hunk next/tests/unit/test_e2e_probe.py
+fix-chmod-path-macos  own  next/tests/unit/fix_chmod_path_macos_breaks.json
+fix-chmod-path-macos  own  rewrite/findings/outcomes/fix-chmod-path-macos*.json
+fix-chmod-path-macos  own  rewrite/findings/sources/extra-fix-chmod-path-macos*.json
+
+# co-final-product-298, ONE PATH LINE (the orchestrating session, 13:51 on 2026-12-09): the landed test that pins the contracts row's inventory sentence of ingest.js is levelled, tests alone, after the batch's suite read it red on the joined tree.
+co-final-product-298  hunk next/tests/unit/test_ingest_tasks_products.py

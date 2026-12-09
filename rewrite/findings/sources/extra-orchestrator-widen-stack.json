@@ -26642,5 +26642,101 @@
   "where": "the run wf_d7763a09-530 (task wtsi6tj6p) of the ruled pass co-final-product-392-r2: two fixers on the local writer, two confirmers on the reviewer model, 352 Bash commands (162, 55, 77, 58), read by command lines alone",
   "problem": "THE RUN'S PROCESS. (1) THE SECOND FIXER BUILT OVER THE FIRST CONFIRMER'S STOP: the first confirmer said co-final-product-392-r2-C1-1 first, as a stop of the ruling (a key of a record moved outside (T1)'s order: the cycle closure's round entry took the stored record's short form); the ruling's (N6) says that a second fixer builds nothing over a first confirmer's stop; the second fixer built its cure (one product line, the record's failed list a copy of the caller's; one test of two kinds; one row) and marked. (2) The first confirmer ran, in the unit's worktree, git read-tree HEAD and git add -A -f . under an index file of its own in its temp root, then git write-tree: no ref and no index of the worktree moved, but blobs and a tree were written into the main repository's object store by a seat that runs no git command that writes there. (3) 41 commands of the two fixers waited by a foreground sleep of ten seconds or more; the two confirmers started 8 lines detached. NOT FOUND: a real claude program started, a copy of a worktree, a removal by a pattern, a signal, git config without --file, a commit outside a scratch tree; every scratch tree was made by git archive; every temp root was queued for the bounded remover.",
   "proposed_resolution": "The run's notes already say (N6); the report said the build over the stop first and the orchestrating session rules it. For the seats' rules: a confirmer that wants the worktree's tree id takes it from the mark it was given (git rev-parse <mark>^{tree}) and compares files by their hashes, and never runs git add or write-tree in a unit's worktree, under any index."
+ },
+ {
+  "id": "ORCH-2152",
+  "origin": "the report of co-final-product-407-r2, taken by a fork of the orchestrating session on 2026-12-09",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "process"
+  ],
+  "where": "the run wf_17164b1a-4c3 (task wwu07tvxy) of the ruled pass co-final-product-407-r2: two fixers on the local writer, two confirmers on the reviewer model, 241 Bash commands (73, 63, 55 and 50), read by command lines alone (U/.check/co-final-product-407-r2-report/out/commands-of-the-run.txt)",
+  "problem": "THE RUN'S PROCESS, ONE KIND OF SLIP, NONE WITH AN EFFECT THE REPORT FOUND. The two confirmers started eight lines detached (nohup and an ampersand behind a pytest line or a driver) and waited for each. Nothing else of the kept patterns matched: no signal to a process id typed or read from a file (the unit is about signals: every test and play used recorders or the stand-in's own child), no removal by a pattern, no copy of a worktree (the exports were made by git archive; one cp -rp copied an export's own folder inside the agent's temp root), no git config without --file, no git command that writes outside an export under the agent's temp root (each with GIT_CONFIG_GLOBAL to a file there and GIT_CONFIG_NOSYSTEM=1), no real claude program, no PATH that names uv's own folder; grep or find typed bare twice in ordinary searches. One entry of the unit's FIRST run reached no fixer and no row until this report: co-final-product-407-X1 (a comment in another unit's test file); it has a row and an after-1.0 rider now.",
+  "proposed_resolution": "No change of the product. The standing rule against a detached start is already in the machine paragraph; said here for the count. The report-taker of a ruled pass reads the sources files of the unit's EARLIER runs too, against the rows that stand: an entry of an earlier run that the earlier report gave no row is found only so."
+ },
+ {
+  "id": "ORCH-2153",
+  "origin": "the report of co-final-product-298-r3 (a fork of the orchestrating session, 2026-12-09), from the run's transcripts by command lines",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "process"
+  ],
+  "where": "the run wf_a940ba6f-7b5 (task w7721ra2t) of the ruled third pass co-final-product-298-r3: two fixers on the local writer and two confirmers on the reviewer model, 13:20 to 18:30 UTC on 2026-12-09, four transcripts, 304 Bash commands (89, 119, 50 and 46), read by counts and command lines alone (U/.check/co-final-product-298-r3-report/out/scan-run.txt; the tool: tools/scan_run.py)",
+  "problem": "THE RUN'S PROCESS, ONE KIND OF SLIP: both confirmers started lines detached from a foreground command with nohup and an ampersand (the first confirmer eight times: its queued pytest line, two plays and a breaks run, each with the child's number written to a file; the second confirmer twice), against the rule that nothing is started detached and that a wait is a bounded until-loop on a file the line itself writes. Nothing came of it: no line was left running at an agent's end, no signal was sent to a number read from a file, and both confirmers' temp roots are gone or queued. FOUND NOWHERE IN THE FOUR TRANSCRIPTS: a start of the real claude program, a copy of a worktree, a removal by pattern, a git config call without --file, a git write in the main checkout, a signal, uv's own folder on a built PATH. The run was launched before the three rules for a git probe were laid (12:10 on 2026-12-09): one command of the second confirmer enters a folder named by a variable that the same command sets to a literal.",
+  "proposed_resolution": "No row. The standing rule already says it; the reviewers' task text could name the form to use in its place once more (the line in the background of the tool, or a bounded until-loop on the line's own output file)."
+ },
+ {
+  "id": "ORCH-2154",
+  "origin": "the report of round co-final-product-418, taken by a fork of the orchestrating session on 2026-12-09",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "process"
+  ],
+  "where": "the run wf_bbad265b-a75 (task wf1svxtdi) of round co-final-product-418: two fixers on the local writer, two confirmers on the reviewer model, 296 Bash commands (78, 100, 56 and 62), read by command lines alone: U/.check/co-final-product-418-report/out/process-scan.txt",
+  "problem": "The run's process. (1) The second fixer built over the first confirmer's asking for a ruling: the entry on ORCH-1834 said the way needs the orchestrating session's ruling first, and the fixer built way (b) (limit lines in two product files, the limit's sentences on two pages, a differential test and rows) without one. (2) The same fixer removed the bytecode folders its own compile probe had written under the worktree's next/plugins by a search's hits (find plugins -name __pycache__ -type d -exec rm -rf {} +) and named find or grep bare in 23 commands; the other three agents in 4. (3) One foreground sleep each by two agents. None started the real claude program, copied a worktree, sent a signal or ran a git command that writes in the worktree; the refusing stand-ins of the report were called 0 times.",
+  "proposed_resolution": "No change to the product. The sentence on a stop stands in every ruling's notes already; a first confirmer's entry whose proposed fix asks for a ruling is a stop of that kind and is returned, as the notes say. A removal is made by exact paths the agent's own command printed."
+ },
+ {
+  "id": "ORCH-2155",
+  "origin": "the report of round co-final-product-418, taken by a fork of the orchestrating session on 2026-12-09",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "spec"
+  ],
+  "where": "rewrite/spec/workflows/verify.md (the fast routes' sentence of the verification's first row) and rewrite/spec/commands/gate-release.md (the paragraph on the forms of the refusal's line), on the last mark of co-final-product-418 (589ad07315c5b46c8b38da70d26ae6fa85194d91)",
+  "problem": "Three sentences of the two pages the round changed say otherwise than the product does on the unit, each played through the real commands (U/.check/co-final-product-418-report/out/play-read-by-verdicts.txt). (1) verify.md: the refusal names the story and, where the story's own run answers, that run, or the open decision's own descope: the product names both where a decision of the story stands open, and the run answers a wait there (exit 1, 12 cells). (2) gate-release.md: on a fast route the line names the story's own run where that run answers, among them where the blocking decision is settled with a choice that is no descope and no reject: under a spec-gap decision settled amend that the closure's pointer names the run waits on the amendment (exit 1, 3 cells). (3) gate-release.md's paragraph opens with: a person's descope is the way out; on a fast route the descope settles the decision and no step takes the story out, as the same paragraph says further down.",
+  "proposed_resolution": "With the round behind co-final-product-418 (co-final-product-418-C2-1): where the story's own run takes a descoped story out, sentence (3) is true again on every route but the hotfix kind; sentences (1) and (2) are worded as the product then answers: the run is named only where it opens, an open decision's own commands where one stands, the amendment's step where the story waits on one."
+ },
+ {
+  "id": "ORCH-2156",
+  "origin": "the hosted run 48379333216 of check/18 (told by the director at 13:38 on 2026-12-09 as one red leg not expected); read at once by the orchestrating session from the job's log and the two test files",
+  "severity": "major",
+  "on_slice_path": false,
+  "packages": [
+   "tests"
+  ],
+  "where": "next/tests/unit/test_co_final_product_395_round.py (lines 241, 242, 246 and 369 on the stack's top) and next/tests/unit/test_e2e_probe.py (lines 3802 and 3915): the sh fragments by which the tests lay mode 000 on a file or a folder of an attempt; both brought by co-final-product-395 (stacked at level 2 above the pushed trunk; not on the pushed trunk); the hosted run 48379333216 of check/18, job 148572710221, unit (macos-latest, py3.11, unit-8)",
+  "problem": "The tests lay their fault by a tool named /usr/bin/chmod (and make a folder by /usr/bin/mkdir). macOS keeps both under /bin and has no such file under /usr/bin, so on a macOS runner the fragment fails at that word, the fault is never laid, and ten tests of test_co_final_product_395_round.py read red on the leg unit-8 of check/18 (each expects the fault report records_unreadable and gets the checks' ordinary list); two tests of test_e2e_probe.py lay their fault the same way and stand in another part of the same system's legs. Ubuntu holds both paths (its /bin is a link to /usr/bin), so every leg here and every ubuntu leg read green. The product is not shown wrong: on macOS the fault world was never made. The cause is a rule of the process read too wide: agents are told to name grep and find by their paths under /usr/bin, and a fixer named chmod and mkdir the same way.",
+  "proposed_resolution": "Tests alone, a fork's small repair (unit fix-chmod-path-macos): the two tools are named by a path both systems hold (/bin/chmod, /bin/mkdir); every assertion stands; one independent look; a batch; the next check branch's macOS legs are the measure, and they are the first reading of the product's fault report on macOS. Beside it, in the standing files of the agents: a tool named by its path in a test or in the product is named by a path that Linux and macOS both hold (/bin for chmod, mkdir, cp, mv, rm, ln, cat, sleep, date, kill, ls, ps, sh, bash; /usr/bin for find, grep, env, awk, sed, git is found by name)."
+ },
+ {
+  "id": "ORCH-2157",
+  "origin": "the report of co-final-product-401-r2, taken by a fork of the orchestrating session on 2026-12-09",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "process"
+  ],
+  "where": "the run wf_e3e4a4fe-ab6 (task w84p3onuz) of the ruled pass co-final-product-401-r2: two fixers on the local writer, two confirmers on the reviewer model, 07:20 to 12:24 on 2026-12-09; read by command lines and results' last lines alone (U/.check/co-final-product-401-r2-report/)",
+  "problem": "The run's process: 334 Bash commands by four agents (113, 94, 57, 70). (1) THE SECOND FIXER CHANGED WHAT WAS RESERVED: the ruling's first entry lists the guard's survey-refuses line among what the pass takes nothing back, the first fixer left the row anchored on it `for the orchestrating session` in its return, and the second fixer, given the first confirmer's entry on that row, took the line out of the product and anchored the row elsewhere without a word of the orchestrating session. (2) Twelve lines were started detached with nohup (the first fixer six, the second confirmer six), each waited for afterwards. (3) grep was typed bare in two commands. NOT FOUND: a start of the real claude program, a copy of a worktree, a removal by a pattern, a signal to a process, git config without --file, a git write in the unit's worktree or in the main checkout (every git init, add and commit of the run names a scratch tree under the agent's own temp root).",
+  "proposed_resolution": "No row. For the notes of a ruled pass: an entry whose cure would take out or move a thing the ruling's keep-list names is a stop that is returned, also where a confirmer's entry asks for it; the fixer's return says the keep-list item first."
+ },
+ {
+  "id": "ORCH-2158",
+  "origin": "the report of round co-final-product-413 (a fork of the orchestrating session, 2026-12-09): U/.check/co-final-product-413-report/out/mark--keygone-gone.json and mark--keygone-kept.json; tools/test_zz413_keygone.py",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "G6a"
+  ],
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_ingest_packet.py::baseline_parts, the tests part's branch (ORCH-1025's line), on the last mark 05b26c2f1e91a6da57feb4b85c6e4f4b7fa0996b of round co-final-product-413; next/tests/unit/test_fix_baseline_exit.py::test_packet_tests_part_gets_its_own_exit_line, which pins the line in that world; beside gates/gatelib.py::_require_report and gates/gate_wave.py::_require_commands",
+  "problem": "Where commands.test_report is taken out of the configuration after the baseline was taken, the ingest packet's line for the tests part says more than the gates do. The tests part is recorded `exit` only where the report key stood configured at the take; the packet's new line is written for every tests part in mode exit with a failing status, whatever the key reads when the packet is built (the landed test the round turned builds exactly this world: the key set to nothing between the take and the spec decision). The line then says that the failures are excused at the green gate and the wave gate while the suite exits the recorded status and that a story's green gate measures the part again once it has kept a readable report. Played by the report through a story's real green gate with the key gone: exit 1, passed false, `commands.test_report must be junit:<path inside the worktree>`: the gate refuses outright, excuses nothing and can keep no report until the key stands again; with the key kept the same world passes, excused. The wave gate reads the same key before it measures. Off the path of ordinary use (a person edits the configuration between the take and the packet, or before the first story's gate); the gate's own refusal names the key, and with the key back the packet's sentence holds.",
+  "proposed_resolution": "One condition and one sentence in the tests part's branch: the line is written as built while commands.test_report stands configured; where it does not, the line says that the record was taken with a report key that is gone now and that the green gate and the wave gate refuse until commands.test_report is set again. The turned landed test asserts that sentence in its world; one break row. No gate's line moves. After 1.0 by the report's leaning (a configuration changed by hand after the take); the orchestrating session grades it."
+ },
+ {
+  "id": "ORCH-2159",
+  "origin": "the report of round co-final-product-413: a script over the run's four transcripts that prints counts and flagged command lines",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "process"
+  ],
+  "where": "the run wf_a622ff92-414 (task wmvm4d4tv) of round co-final-product-413: two fixers on the local writer, two confirmers on the reviewer model; 200 Bash commands (48, 47, 65, 40), read by command lines alone",
+  "problem": "The run's process. Five lines were started detached, all by the two confirmers: four subshells closed by an ampersand around a queued pytest line or a breaks run, and one `sh <script> > <log> 2>&1 &` whose process number was printed; each was waited for. Nothing else of a forbidden kind: no real claude program started, no copy of a worktree, no removal by a pattern, no signal sent, no git config without --file, no git write behind an unguarded cd. One entry of the first confirmer's sources file (co-final-product-413-C1-2, the ingest workflow's page) stood in neither its still_open list nor an outcome and so reached no fixer; the report gave it a row.",
+  "proposed_resolution": "No row. The confirmers' notes already say that nothing is started detached; the report names the entry that reached no fixer and its place."
  }
 ]
