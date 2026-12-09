@@ -394,6 +394,47 @@ def test_the_close_hands_the_standing_blocked_decision(tmp_path, monkeypatch):
     ids = [d.get("id") for d in data3["decisions"] or []]
     assert ids == ["blocked.S-9.02"], data3
     assert "story S-9.02 is admitted to the cycle" in data3["error"], data3
+    # a person answers `direct` on the standing decision (ORCH-1870): the
+    # story stands open, so the next verify run hands it again, the close
+    # opens the settled decision again, and the line is the descope command
+    # — a settled `direct` takes no story out
+    from tests.unit.story_ready import run_vsdd
+    from vsdd.state.decisions import decision_read
+
+    directed, out, err = run_vsdd(root, "decide", f"blocked.{FIX}", "direct",
+                                  "--json", "--", "answer the story by hand",
+                                  environ={"HOME": str(root.parent)})
+    assert directed == 0, (out, err)
+    settled_direct = decision_read(root, f"blocked.{FIX}@{CYCLE}") or {}
+    assert (settled_direct.get("status"),
+            settled_direct.get("choice")) == ("revise", "direct"), settled_direct
+    time.sleep(1.05)  # C2-1: the third run's start behind the second's
+    code4, survey4, err4 = _survey(root)
+    assert code4 == 0, (err4, survey4)
+    assert [u.get("id") for u in survey4.get("units") or []] == [FIX], survey4
+    support.store_pass(root, survey4["run_id"], head, "", workflow="verify",
+                       method="review-system",
+                       agent_type="vsdd-factory:adversary", pass_=1,
+                       name="review-adversary-l1-p1", findings=[])
+    support.use_rounds(monkeypatch, [_round(survey4["run_id"], head)],
+                       workflow="release")
+    # the frame's own stage entry of the run that asked again stands: the
+    # stuck count is the stuck rule's (co-final-product-286's), and this
+    # world's three closes read as progress there, not as stuck
+    from vsdd.state.cycles import closure_update
+    from vsdd.state.store import now as now_stamp
+
+    closure_update(root, CYCLE, "verify", "",
+                   lambda record: record.setdefault("stages", {}).update(
+                       {"verify": {"state": "done", "at": now_stamp()}}))
+    code5, data5, err5 = _checkpoint(root, survey4["run_id"])
+    assert data5["ok"] is False, data5
+    ids = [d.get("id") for d in data5["decisions"] or []]
+    assert ids == ["blocked.S-9.02"], data5
+    assert "story S-9.02 is admitted to the cycle" in data5["error"], data5
+    assert f"vsdd decide blocked.{FIX} descope" in data5["error"], data5
+    reopened = decision_read(root, f"blocked.{FIX}@{CYCLE}") or {}
+    assert reopened.get("status") == "open", reopened
     _type_every_decide(root, data3["error"])
 
 
@@ -484,13 +525,15 @@ def test_the_release_close_refuses_while_a_story_is_open(tmp_path, monkeypatch):
     answer would otherwise close the cycle over the open story. Descoped,
     the closure's own answer stands; without a closure, M8's own hold
     answers. The close is played in these states of the story's decisions —
-    none; an open blocked decision; one a person settled ``retry``; an open
-    merge decision; a merge decision settled ``reject`` and one settled
-    ``approve``; a blocked decision settled ``descope`` — each with what the
+    none; an open blocked decision; one a person settled ``retry`` and one
+    settled ``direct``; an open merge decision; a merge decision settled
+    ``reject`` and one settled ``approve``; a blocked decision settled
+    ``descope`` — each with what the
     close answers and the way out its line names: it refuses in every one
     of them, until the story's closure says descoped. A blocked decision
-    settled ``direct`` is NOT played here, nor one settled ``skip`` or
-    ``open-spike`` (the choices of a blocked decision of another reason)."""
+    settled ``skip`` or ``open-spike`` is NOT played here (the choices of a
+    blocked decision of another reason; by their approved status they are
+    held as one settled ``retry`` is)."""
     root = _prepare(tmp_path, monkeypatch)
     _ended_verify_run(root)
     _write_fix_story(root)
@@ -543,6 +586,21 @@ def test_the_release_close_refuses_while_a_story_is_open(tmp_path, monkeypatch):
     settled, out, err = run_vsdd(root, "decide", f"blocked.{FIX}", "retry",
                                  "--json", environ={"HOME": str(root.parent)})
     assert settled == 0, (out, err)
+    line = refused()
+    assert "run /vsdd-factory:verify" in line, line
+    assert "vsdd decide" not in line, line
+
+    # a person settled it `direct` (ORCH-1870): the story stands open, the
+    # close still refuses, and the line names the verify step and no
+    # command — the answer runs the unit once more, it takes no story out
+    open_blocked()
+    directed, out, err = run_vsdd(root, "decide", f"blocked.{FIX}", "direct",
+                                  "--json", "--", "answer the story by hand",
+                                  environ={"HOME": str(root.parent)})
+    assert directed == 0, (out, err)
+    settled_direct = decision_read(root, f"blocked.{FIX}@{CYCLE}") or {}
+    assert (settled_direct.get("status"),
+            settled_direct.get("choice")) == ("revise", "direct"), settled_direct
     line = refused()
     assert "run /vsdd-factory:verify" in line, line
     assert "vsdd decide" not in line, line
@@ -684,6 +742,29 @@ def test_the_release_gate_refuses_while_a_story_is_open(tmp_path):
     assert "run /vsdd-factory:verify" in line, again
     _type_every_decide(ns.root, line)
 
+    # a person settled it `direct` (ORCH-1870): the story stands open, the
+    # gate still refuses with the step that works and no command — the
+    # answer runs the unit once more, it takes no story out
+    open_unit_decision(
+        ns.root, cycle=_cycle_of(ns.root), kind="blocked", unit="S-9.92",
+        detail={"id": "blocked.S-9.92", "reason": "stuck",
+                "summary": "story S-9.92 stands undelivered",
+                "detail": "story S-9.92 is admitted to the cycle and"
+                          " neither delivered nor descoped"},
+        run="",
+    )
+    directed, out, err = run_vsdd(ns.root, "decide", "blocked.S-9.92", "direct",
+                                  "--json", "--", "answer the story by hand",
+                                  environ={"HOME": str(ns.root.parent)})
+    assert directed == 0, (out, err)
+    direct_answer = _gate_answer(ns.root, run_id)
+    assert direct_answer.get("ok") is False, direct_answer
+    line = " ".join(direct_answer.get("failures")
+                    or [direct_answer.get("error", "")])
+    assert "story S-9.92" in line, direct_answer
+    assert "vsdd decide" not in line, direct_answer
+    assert "run /vsdd-factory:verify" in line, direct_answer
+
     # the story's blocked decision reads open: the line is the descope
     # command it can settle — typed as printed, it exits 0
     open_unit_decision(
@@ -711,12 +792,7 @@ def test_the_release_gate_refuses_while_a_story_is_open(tmp_path):
     assert "vsdd decide" not in line, descoped
     # the descope typed above settled the decision and wrote nothing in the
     # story's closure (the ask just above shows the gate still refusing):
-    # the pop below removes nothing, and the story stands open for the merge
-    # cell as it stood
-    from vsdd.state.cycles import closure_update
-
-    closure_update(ns.root, _cycle_of(ns.root), "story", "S-9.92",
-                   lambda record: record.pop("descoped", None))
+    # the story stands open for the merge cell as it stood
 
     # the story's merge decision reads open: the line names the merge
     # decision's own two verbs, typed as printed they exit 0, and no

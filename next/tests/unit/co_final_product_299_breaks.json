@@ -561,5 +561,35 @@
    "tests/unit/test_co_final_product_299_round.py::test_the_kept_stop_carries_what_the_survey_gathered"
   ],
   "why": "the fields dropped from the stop: the errors the survey gathered with the takings-out it made before the kept one \u2014 the dependents' sentence, a worktree the removal could not take \u2014 ride no key of the answer, and no later survey says them again"
+ },
+ {
+  "id": "release-close-spares-a-story-settled-direct",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/release.py",
+  "old": "    open_units = _open_admitted_units(ctx.root, ctx.cycle)\n    if open_units:\n",
+  "new": "    from ..decisions import decision_read\n    from ..store import StoreRefused\n\n    def _answered(story):\n        try:\n            record = decision_read(ctx.root, f\"blocked.{story}@{ctx.cycle}\") or {}\n        except StoreRefused:\n            return False\n        return record.get(\"choice\") == \"direct\"\n\n    open_units = [story for story in _open_admitted_units(ctx.root, ctx.cycle)\n                  if not _answered(story)]\n    if open_units:\n",
+  "tests": [
+   "tests/unit/test_co_final_product_299_round.py::test_the_release_close_refuses_while_a_story_is_open"
+  ],
+  "why": "the release frame's close spares a story whose blocked decision a person settled `direct` (ORCH-1870, the reviewer's RV, the forbidden kind): over a release closure with a version and a tag the cycle closes over the open story. The direct cell turns: after the typed `direct` its refused() asserts the close answers False and it answers True"
+ },
+ {
+  "id": "gate-spares-a-story-settled-direct",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py",
+  "old": "        if run:\n            open_units = [story for story in open_units\n                          if not _owned_by_live_run(root, cycle, story, run)]\n",
+  "new": "        if run:\n            open_units = [story for story in open_units\n                          if not _owned_by_live_run(root, cycle, story, run)]\n\n        from ..state.decisions import decision_read as _read\n        from ..state.store import StoreRefused as _NoRecord\n\n        def _answered(story):\n            try:\n                record = _read(root, f\"blocked.{story}@{cycle}\") or {}\n            except _NoRecord:\n                return False\n            return record.get(\"choice\") == \"direct\"\n\n        open_units = [story for story in open_units\n                      if not _answered(story)]\n",
+  "tests": [
+   "tests/unit/test_co_final_product_299_round.py::test_the_release_gate_refuses_while_a_story_is_open"
+  ],
+  "why": "the gate spares a story whose blocked decision a person settled `direct` (ORCH-1870, the reviewer's GV, the forbidden kind): it answers ok over the open story. The gate's direct cell turns behind the typed `direct`: the answer reads ok where the refusal is asserted"
+ },
+ {
+  "id": "close-spares-a-story-settled-direct",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py",
+  "old": "    open_units = _open_admitted_units(ctx.root, ctx.cycle)\n    for story in open_units:\n",
+  "new": "    from ..decisions import decision_read as _read\n    from ..store import StoreRefused as _NoRecord\n\n    def _answered(story):\n        try:\n            record = _read(ctx.root, f\"blocked.{story}@{ctx.cycle}\") or {}\n        except _NoRecord:\n            return False\n        return record.get(\"choice\") == \"direct\"\n\n    open_units = [story for story in _open_admitted_units(ctx.root, ctx.cycle)\n                  if not _answered(story)]\n    for story in open_units:\n",
+  "tests": [
+   "tests/unit/test_co_final_product_299_round.py::test_the_close_hands_the_standing_blocked_decision"
+  ],
+  "why": "the verify close spares a story whose blocked decision a person settled `direct` (ORCH-1870, the reviewer's CV, the forbidden kind): the next run's close passes and opens the release decision over the open story. The third close turns behind the typed `direct`: its answer reads ok where the refusal is asserted"
  }
 ]
