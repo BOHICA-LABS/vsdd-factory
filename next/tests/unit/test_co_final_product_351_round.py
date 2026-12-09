@@ -27,6 +27,8 @@ from __future__ import annotations
 import json
 import subprocess
 
+import pytest
+
 from tests.unit import story_ready
 from tests.unit._fresh_repo import F
 from tests.unit._repo import set_keys
@@ -38,6 +40,16 @@ STORY = "S-9.01"
 CYCLE = "c-1"
 HOLDER = ("A Holder", "holder@example.test")
 MATE = ("C Teammate", "teammate@example.test")
+
+
+@pytest.fixture(autouse=True)
+def _fresh_take_budget(monkeypatch):
+    """The take's budget is one per process (D6) and ``_run`` runs the
+    dispatcher in this process, where the product's process is one command:
+    every test takes from a fresh budget, as the landed claim tests do, so
+    no take of an earlier test in the same pytest process reaches this
+    one's survey (ORCH-1886)."""
+    monkeypatch.setattr(claims, "_budget_until", 0.0)
 
 
 def _git(root, *args):
