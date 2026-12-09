@@ -1,0 +1,170 @@
+[
+ {
+  "id": "ORCH-684",
+  "outcome": "fixed",
+  "what_was_done": "BUILT AS RULED BY USER ROW 68, WAY (b), IN BOTH MODES FOR A BRANCH WITH NO COMMIT ABOVE ITS BASE (three passes). The delivery refuses with `<story> changed nothing: its criteria are met at <commit>, or its work was never committed`, marks the record nothing_changed, and the story's checkpoint opens the one decision blocked.<story> at once (descope, direct, retry); the clean-worktree refusal on such a branch keeps its words and is marked the same; in the pull-request mode nothing is pushed and no pull request is opened. Measured by the third pass's report through the real commands on one export of the label seal 04aeed0f and one of the last mark: of the forty-one kept worlds 30 equal whole and 11 moved, exactly the ruled ones (pr1, pr2, pr4, pr5; w08, w09, d09, d14, d15; p01, p02), and the last mark equals the second pass's mark in 41 of 41. WAY (a) OF ROW 68, THE DELIVERY WITHOUT A MERGE, IS NOT BUILT: a named limit entered by the orchestrating session at the stacking, (W5) (r3-report/named-limit-words-way-a-of-row-68-is-not-built.LEVEL.txt). THE WHOLE SUITE OF THE JOINED TREE 97d1d72be091fca082bb29e81c7eb70944044999 (co-final-product-332-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30755, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "U/.check/co-final-product-332-r3-report/out/ (41-my-since-against-my-last-mark.txt, 84-my-since-against-my-last-mark.txt, 84-kept-p2-mark-against-my-last-mark.txt, 84-and-41-read-against-the-ruling.txt); the kept plays of U/.check/co-final-product-332-r2-report/; the unit's sealed commit 59221b71f990f1c96046a27e6e7404e9ffd86563 (the plays were made on the mark 50a06fc62fd20073cf0f9390f7e0dad4017311d0, from which the sealed tree differs by one sentence of rewrite/spec/commands/story-deliver.md and one record file)"
+ },
+ {
+  "id": "ORCH-1798",
+  "outcome": "fixed",
+  "what_was_done": "BUILT FOR THE LOCAL SQUASH AS (N2) RULES: a branch whose commits merge to nothing keeps the delivery's landed words `<story> has no changes against <target>`, the record is marked nothing_to_merge with the head and the checkpoint opens blocked.<story> at once with `<story> has nothing to merge: <target> already holds its change, or its commits undo each other` (w08, w09, d09, d14, d15; c10, c16 and g34 under the squash; the 24 n_nm worlds); judged behind the merge by the count's gate, never before it: the measure before the merge and before the push that the second pass built left again by (V1) of the third pass's ruling. WHAT IS LEFT OF THE CLASS (the pull-request mode and the `merge` strategy: merged with no change, closed, counted) IS A NAMED LIMIT BY (N2) OF THAT RULING and the row of co-final-product-332-r2-C1-3. THE WHOLE SUITE OF THE JOINED TREE 97d1d72be091fca082bb29e81c7eb70944044999 (co-final-product-332-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30755, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "U/.check/co-final-product-332-r3-report/out/ (41-my-since-against-my-last-mark.txt, 84-my-since-against-my-last-mark.txt, 84-kept-p2-mark-against-my-last-mark.txt, 84-and-41-read-against-the-ruling.txt); the kept plays of U/.check/co-final-product-332-r2-report/; the unit's sealed commit 59221b71f990f1c96046a27e6e7404e9ffd86563 (the plays were made on the mark 50a06fc62fd20073cf0f9390f7e0dad4017311d0, from which the sealed tree differs by one sentence of rewrite/spec/commands/story-deliver.md and one record file)"
+ },
+ {
+  "id": "co-final-product-332-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "The second pass: the pages say what the code does and the literal token the first pass left eleven times is gone (the round's row cfp332-B14-page-holds-a-wrap-token held, 14 of 14 rows held by the breaks tool run by the report; story-deliver.md 16,360 bytes, checkpoint.md 16,371, under the cap). What the page still does not say is co-final-product-332-C2-2 and ORCH-1801. THE WHOLE SUITE OF THE JOINED TREE 97d1d72be091fca082bb29e81c7eb70944044999 (co-final-product-332-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30755, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "rewrite/spec/commands/story-deliver.md; rewrite/spec/commands/checkpoint.md"
+ },
+ {
+  "id": "co-final-product-332-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "The second pass: the guards of the row have tests and the marker is cleared at every other outcome. The report's own mutants, each laid alone in an export of the mark: the run guard out (M03), the open guard out (M05), the marker not cleared at a later refusal (M08) and at a merge (M09) are each red by a test of the round's file. THE WHOLE SUITE OF THE JOINED TREE 97d1d72be091fca082bb29e81c7eb70944044999 (co-final-product-332-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30755, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/delivery/deliver.py::_remembered, ::_remember_merged; next/tests/unit/test_co_final_product_332_round.py and its table"
+ },
+ {
+  "id": "co-final-product-332-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "The second pass: a second checkpoint of the same run keeps the closure's decision pointer on the open blocked.<story> (played by the report, world d01 on the mark: the second checkpoint answers blocked, opens nothing and the closure still names blocked.S-9.01; the pointer's clause taken out, M10, is red). THE WHOLE SUITE OF THE JOINED TREE 97d1d72be091fca082bb29e81c7eb70944044999 (co-final-product-332-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30755, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/unit_outcome.py::_pointer"
+ },
+ {
+  "id": "co-final-product-332-C1-5",
+  "outcome": "fixed",
+  "what_was_done": "The second pass took the first pass's change of a landed table off the round's lines back by moving its own row: on the mark the landed table is the base's byte for byte, its row B8-row-moved-after-the-stuck-rule stands once in state/unit_outcome.py and is held (the breaks tool over the table, run by the report on the worktree: 59 of 59 held). THE WHOLE SUITE OF THE JOINED TREE 97d1d72be091fca082bb29e81c7eb70944044999 (co-final-product-332-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30755, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/tests/unit/fix_blocked_step_opens_breaks.json"
+ },
+ {
+  "id": "co-final-product-332-C1-4",
+  "outcome": "left-for-builder",
+  "what_was_done": "Rightly left by the second fixer (the files are off the round's lines; held by co-final-product-152, which is left out of 1.0): the marker is described by no schema and no record page; nothing fails. Its rider: for-leftovers/rider-co-final-product-332-c1-4-the-marker-nothing-changed-is-described-by-no-schema-and-no-record-page.txt. SINCE THE SECOND PASS THE SAME HOLDS FOR THE SECOND MARKER nothing_to_merge (the head, on a branch whose commits merge to nothing under the local squash): the rider's cure takes both keys. THE WHOLE SUITE OF THE JOINED TREE 97d1d72be091fca082bb29e81c7eb70944044999 (co-final-product-332-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30755, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/schemas/closure-record.schema.json, delivery-data.schema.json, their spec copies; rewrite/spec/records/closure.md"
+ },
+ {
+  "id": "co-final-product-332-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "The marked decision's packet: the head line of its own, the choices in the order descope, direct, retry with the ruled words. Measured: p01 moves in one key of 127 packets (the marked one), p02 in the opened decision's text alone; rows B22, B23 and B34 held. THE WHOLE SUITE OF THE JOINED TREE 97d1d72be091fca082bb29e81c7eb70944044999 (co-final-product-332-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30755, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "U/.check/co-final-product-332-r2-report/out/ (since-against-mark.txt, play-c-summary.txt, none-beside-another-grid.txt); the unit's worktree at its last mark ed697fbebea4750c33d15888a2977a375b16f1b9"
+ },
+ {
+  "id": "co-final-product-332-C2-2",
+  "outcome": "fixed",
+  "what_was_done": "rewrite/spec/commands/story-deliver.md says that the clean-worktree refusal on a branch with no commit above its base keeps its row's words and is marked the same (`the clean-worktree refusal on such a branch keeps its row's words, marked the same`): true as played on the last mark (w02, w03: the clean-worktree words with the marker; w04, a commit and a dirty worktree: unmarked). The qualifier `on such a branch` fell in the third pass's first form and came back in its second (co-final-product-332-r3-C1-1); a page assertion and the row cfp332-r3-B38 hold it. THE WHOLE SUITE OF THE JOINED TREE 97d1d72be091fca082bb29e81c7eb70944044999 (co-final-product-332-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30755, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "U/.check/co-final-product-332-r3-report/out/ (page-base-against-last.txt, page-which-pass-dropped-what.txt, page-what-each-restoration-weighs.txt); rewrite/spec/commands/story-deliver.md in the sealed commit 59221b71f990f1c96046a27e6e7404e9ffd86563"
+ },
+ {
+  "id": "ORCH-1801",
+  "outcome": "fixed",
+  "what_was_done": "The glosses of the first round's shortened sentences, with co-final-product-332-C2-2 (the ruling's END line: both hold (U4)). The second pass shortened further sentences: ORCH-2009. The third pass's cuts: co-final-product-332-r3-C2-1; the first and second pass's cuts that no finding named: ORCH-2141. THE WHOLE SUITE OF THE JOINED TREE 97d1d72be091fca082bb29e81c7eb70944044999 (co-final-product-332-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30755, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "U/.check/co-final-product-332-r2-report/out/ (since-against-mark.txt, play-c-summary.txt, none-beside-another-grid.txt); the unit's worktree at its last mark ed697fbebea4750c33d15888a2977a375b16f1b9"
+ },
+ {
+  "id": "co-final-product-332-C2-3",
+  "outcome": "fixed",
+  "what_was_done": "Both guards are reached by a test with a break row; the table whole reads 37 of 37 held by the tool at the third pass's report (U/.check/co-final-product-332-co-final-product-332-r3-breaks.txt). THE WHOLE SUITE OF THE JOINED TREE 97d1d72be091fca082bb29e81c7eb70944044999 (co-final-product-332-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30755, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/tests/unit/co_final_product_332_breaks.json; U/.check/co-final-product-332-co-final-product-332-r3-breaks.txt"
+ },
+ {
+  "id": "co-final-product-332-C2-4",
+  "outcome": "left-for-builder",
+  "what_was_done": "OPEN, minor, words: the stops page does not name the delivery's refusal that opens blocked.<story> at once; the page is held by co-final-product-286. Its rider: for-leftovers/rider-co-final-product-332-c2-4-the-stops-page-does-not-name-the-deliverys-nothing-changed-refusal.txt (the words are written after the further pass is sealed). THE UNIT THAT HELD THE PAGE, co-final-product-286, IS LEFT OUT OF 1.0 (USER row 149): the rider goes to a spec round; its words can be written now that the unit's last pass says what is built (both modes for a branch with no commit; the local squash for commits that merge to nothing). BY (W3) IT IS CARRIED BY THE ONE SPEC ENTRY OF SPEC CALL 33 (the rider of co-final-product-332-r3-C2-1, part (H)). THE WHOLE SUITE OF THE JOINED TREE 97d1d72be091fca082bb29e81c7eb70944044999 (co-final-product-332-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30755, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "rewrite/spec/topics/human-stops.md"
+ },
+ {
+  "id": "ORCH-1799",
+  "outcome": "left-for-builder",
+  "what_was_done": "OPEN, minor, tests: the gh double opens and merges a pull request with no commit above its base; what the host answers was not measured. Its rider: for-leftovers/rider-orch-nnn2-the-gh-double-opens-and-merges-a-pull-request-with-no-commit-above-its-base.txt. UNDER THE THIRD PASS'S WAY (a) the delivery asks the host for no pull request of a branch at its base (the (U1) check refuses before the push: pr1, pr4, pr5), so the double's answer is met by tests alone: tests' strength alone where the product is right and nobody is misled: AFTER 1.0 BY THE ORCHESTRATING SESSION'S WORD OF 12:12 ON 2026-12-09, (W4); its rider stands in the join folder's after-1-0/ for the orchestrating session's hand. THE WHOLE SUITE OF THE JOINED TREE 97d1d72be091fca082bb29e81c7eb70944044999 (co-final-product-332-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30755, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/tests/doubles/gh/gh_double.py"
+ },
+ {
+  "id": "ORCH-1800",
+  "outcome": "fixed",
+  "what_was_done": "The six cases are played through the real commands, and by (V4) of the third pass's ruling a row names each of the d07, d12 and d03 tests (cfp332-B10 gained the d07 name, cfp332-B4 the d12 and d03 names); the first confirmer applied both rows by hand and each named test fails; the table whole: 37 of 37 held. THE WHOLE SUITE OF THE JOINED TREE 97d1d72be091fca082bb29e81c7eb70944044999 (co-final-product-332-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30755, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/tests/unit/co_final_product_332_breaks.json (rows cfp332-B4, cfp332-B10); U/.check/co-final-product-332-co-final-product-332-r3-breaks.txt"
+ },
+ {
+  "id": "co-final-product-332-r2-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "NONE BESIDE ANOTHER: both rows of ::_decision stand down beside any open decision of the story (the guard reads the status alone). Measured through the real commands, 51 worlds a tree: on the last mark no checkpoint opens blocked.<story> beside an open spec-gap, finding, merge or blocked decision of the story, in both rows, in the local and the pull-request mode (19 worlds); on the first mark the new row did (6 local worlds, 2 of the pull-request mode). Six worlds of the row `since` held move against `since` by it ((Q3)). Held on the third pass's last mark: the six n_nc worlds beside the story's own open decision and np1, np3 open no blocked.<story> (the 84 worlds of the third play, equal to the second pass's mark in all but the ruled sixteen). THE WHOLE SUITE OF THE JOINED TREE 97d1d72be091fca082bb29e81c7eb70944044999 (co-final-product-332-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30755, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "U/.check/co-final-product-332-r3-report/out/ (41-my-since-against-my-last-mark.txt, 84-my-since-against-my-last-mark.txt, 84-kept-p2-mark-against-my-last-mark.txt, 84-and-41-read-against-the-ruling.txt); the kept plays of U/.check/co-final-product-332-r2-report/; the unit's sealed commit 59221b71f990f1c96046a27e6e7404e9ffd86563 (the plays were made on the mark 50a06fc62fd20073cf0f9390f7e0dad4017311d0, from which the sealed tree differs by one sentence of rewrite/spec/commands/story-deliver.md and one record file)"
+ },
+ {
+  "id": "co-final-product-332-r2-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "The marker is written on a measured count alone, on both roads: the pull-request road's refusal with nothing_to_merge and no count left with the measure ((V1)(3): pf1 answers as on the label seal again); the count's gate behind the merge is reached by a test with a break row ((V2): the world c05, a branch whose squash comes out empty with git failing at `rev-list --count`: `has no changes against <target>`, no marker, no decision; row cfp332-r2-B31, its break widened to the count that could not be measured). w15, c04, c05 answer as on the label seal. THE WHOLE SUITE OF THE JOINED TREE 97d1d72be091fca082bb29e81c7eb70944044999 (co-final-product-332-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30755, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "U/.check/co-final-product-332-r3-report/out/ (41-my-since-against-my-last-mark.txt, 84-my-since-against-my-last-mark.txt, 84-kept-p2-mark-against-my-last-mark.txt, 84-and-41-read-against-the-ruling.txt); the kept plays of U/.check/co-final-product-332-r2-report/; the unit's sealed commit 59221b71f990f1c96046a27e6e7404e9ffd86563 (the plays were made on the mark 50a06fc62fd20073cf0f9390f7e0dad4017311d0, from which the sealed tree differs by one sentence of rewrite/spec/commands/story-deliver.md and one record file)"
+ },
+ {
+  "id": "co-final-product-332-r2-C1-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "THE MEASURE BEFORE THE MERGE AND BEFORE THE PUSH LEFT AGAIN BY (N1) AND (V1) OF THE THIRD PASS'S RULING (delivery/checks.py::merge_is_empty, the block before local.merge_story in delivery/deliver.py::_under_lock, the block behind the (U1) check in delivery/pr.py::_built_rows): the sixteen worlds it refused answer as on the label seal again, key for key, and no answer depends on git's version (the five g34 worlds answer as their twins at git 2.43). THE CLASS ITSELF IS LEFT, BY (N2) A NAMED LIMIT OF 1.0: an empty merge in the pull-request mode and under the `merge` strategy is merged with no change, closed and counted, equal on the base (c07, c08, c10, c16 under `merge`; p10, p16, p19, p20, p21). Its rider waits behind 1.0 with the host asked first (after-1-0/rider-co-final-product-332-r2-c1-3-an-empty-merge-outside-the-local-squash-is-merged-with-no-change.txt in the join folder, copied by the orchestrating session's hand at the stacking; the named limit is entered by the same hand, (W5)). THE WHOLE SUITE OF THE JOINED TREE 97d1d72be091fca082bb29e81c7eb70944044999 (co-final-product-332-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30755, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "U/.check/co-final-product-332-r3-report/out/ (41-my-since-against-my-last-mark.txt, 84-my-since-against-my-last-mark.txt, 84-kept-p2-mark-against-my-last-mark.txt, 84-and-41-read-against-the-ruling.txt); the kept plays of U/.check/co-final-product-332-r2-report/; the unit's sealed commit 59221b71f990f1c96046a27e6e7404e9ffd86563 (the plays were made on the mark 50a06fc62fd20073cf0f9390f7e0dad4017311d0, from which the sealed tree differs by one sentence of rewrite/spec/commands/story-deliver.md and one record file)"
+ },
+ {
+  "id": "co-final-product-332-r2-C1-4",
+  "outcome": "fixed",
+  "what_was_done": "All eight conditions are guarded. Part (2) by (V3) of the third pass's ruling, tests only: the hotfix-target test plays a story of a hotfix cycle (kind hotfix, baseline v1, the tag and the local hotfix branch at the base, the remote lacking it) and the row cfp332-r3-B35 (the target pushed before the (U1) check) turns it; cfp332-r2-B24 stands again as its own row and turns the story-at-its-base test; cfp332-r2-B19 names only the test its break turns. The table whole: 37 of 37 held. THE WHOLE SUITE OF THE JOINED TREE 97d1d72be091fca082bb29e81c7eb70944044999 (co-final-product-332-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30755, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/tests/unit/test_co_final_product_332_round.py; next/tests/unit/co_final_product_332_breaks.json; U/.check/co-final-product-332-co-final-product-332-r3-breaks.txt"
+ },
+ {
+  "id": "co-final-product-332-r2-C1-5",
+  "outcome": "fixed",
+  "what_was_done": "The unused import left the round's test file. THE WHOLE SUITE OF THE JOINED TREE 97d1d72be091fca082bb29e81c7eb70944044999 (co-final-product-332-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30755, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "U/.check/co-final-product-332-r2-report/out/ (since-against-mark.txt, play-c-summary.txt, none-beside-another-grid.txt); the unit's worktree at its last mark ed697fbebea4750c33d15888a2977a375b16f1b9"
+ },
+ {
+  "id": "co-final-product-332-r2-C1-6",
+  "outcome": "fixed",
+  "what_was_done": "The page's pull-request list follows the code's order (`the demo gate, the branch's emptiness (answered before any push), needs-person`). The mechanics paragraph's clause `judged before the merge and before any push` leaves again by (prop V5). THE WHOLE SUITE OF THE JOINED TREE 97d1d72be091fca082bb29e81c7eb70944044999 (co-final-product-332-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30755, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "U/.check/co-final-product-332-r2-report/out/ (since-against-mark.txt, play-c-summary.txt, none-beside-another-grid.txt); the unit's worktree at its last mark ed697fbebea4750c33d15888a2977a375b16f1b9"
+ },
+ {
+  "id": "co-final-product-332-r2-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "EVERY DELIVERY THE LABEL SEAL TOOK IS TAKEN AGAIN: p10, p16, p19, p20 (with and without the story's trailer on the target), p21 in the pull-request mode and c07, c08, c10, c16 under the local `merge` strategy answer as on the label seal 04aeed0f, key for key, on the last mark (the report's plays through the real commands). The local half has its test: test_an_empty_merge_under_the_merge_strategy_is_taken (c08 and c07) with the row cfp332-r3-B37; the report put the second pass's measure back on an export of the last mark (checks.py and deliver.py as on ed697fbe) and the round's file with test_delivery_local.py read 1 failed, 88 passed, that test. THE WHOLE SUITE OF THE JOINED TREE 97d1d72be091fca082bb29e81c7eb70944044999 (co-final-product-332-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30755, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "U/.check/co-final-product-332-r3-report/out/ (41-my-since-against-my-last-mark.txt, 84-my-since-against-my-last-mark.txt, 84-kept-p2-mark-against-my-last-mark.txt, 84-and-41-read-against-the-ruling.txt); the kept plays of U/.check/co-final-product-332-r2-report/; the unit's sealed commit 59221b71f990f1c96046a27e6e7404e9ffd86563 (the plays were made on the mark 50a06fc62fd20073cf0f9390f7e0dad4017311d0, from which the sealed tree differs by one sentence of rewrite/spec/commands/story-deliver.md and one record file); out/break-local-pre-merge-measure-put-back.txt"
+ },
+ {
+  "id": "co-final-product-332-r2-C2-2",
+  "outcome": "fixed",
+  "what_was_done": "A story whose pull request a person merged on the host after a kill is recorded delivered again: k1 (killed at `open_pull`, with the trailer and without), k2 (killed at `host_merged`, the link lost), k4 (killed at `pushed`, a sibling lands the same change) and np2, pf1 answer as on the label seal, key for key, on the last mark. THE WHOLE SUITE OF THE JOINED TREE 97d1d72be091fca082bb29e81c7eb70944044999 (co-final-product-332-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30755, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "U/.check/co-final-product-332-r3-report/out/ (41-my-since-against-my-last-mark.txt, 84-my-since-against-my-last-mark.txt, 84-kept-p2-mark-against-my-last-mark.txt, 84-and-41-read-against-the-ruling.txt); the kept plays of U/.check/co-final-product-332-r2-report/; the unit's sealed commit 59221b71f990f1c96046a27e6e7404e9ffd86563 (the plays were made on the mark 50a06fc62fd20073cf0f9390f7e0dad4017311d0, from which the sealed tree differs by one sentence of rewrite/spec/commands/story-deliver.md and one record file)"
+ },
+ {
+  "id": "co-final-product-332-r2-C2-3",
+  "outcome": "fixed",
+  "what_was_done": "The trailer look before every local merge left with the block of (V1): delivery/deliver.py::_under_lock goes from the integration worktree straight to local.merge_story, as on the label seal (read in the diff ed697fbe..50a06fc6: 43 lines of the file, the block and one comment). THE WHOLE SUITE OF THE JOINED TREE 97d1d72be091fca082bb29e81c7eb70944044999 (co-final-product-332-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30755, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "U/.check/co-final-product-332-r3-report/out/diff-p2-last-product.txt"
+ },
+ {
+  "id": "co-final-product-332-r3-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "The qualifier is back: `the clean-worktree refusal on such a branch keeps its row's words, marked the same`; test_the_pages_say_the_row asserts the qualified clause and the row cfp332-r3-B38 takes it out and turns the test (held). The seventeen bytes were paid by sentences said shorter, some of them landed sentences outside the unit's clauses: co-final-product-332-r3-C2-1. THE WHOLE SUITE OF THE JOINED TREE 97d1d72be091fca082bb29e81c7eb70944044999 (co-final-product-332-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30755, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "U/.check/co-final-product-332-r3-report/out/ (page-base-against-last.txt, page-which-pass-dropped-what.txt, page-what-each-restoration-weighs.txt); rewrite/spec/commands/story-deliver.md in the sealed commit 59221b71f990f1c96046a27e6e7404e9ffd86563"
+ },
+ {
+  "id": "co-final-product-332-r3-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "The table after the third pass: cfp332-r2-B24's break stands again as its own row; the hotfix break is cfp332-r3-B35; cfp332-r2-B31's break reads `if count or count is None:`; the new rows cfp332-r3-B36 (a refusal before the push put back: the p19 test) and cfp332-r3-B37 (a refusal before the local merge put back). The tool over the table whole at the report: 37 breaks, 37 held, 0 not held, 0 control failed, 0 that cannot apply, 0 that do not parse. THE WHOLE SUITE OF THE JOINED TREE 97d1d72be091fca082bb29e81c7eb70944044999 (co-final-product-332-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30755, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "U/.check/co-final-product-332-co-final-product-332-r3-breaks.txt"
+ },
+ {
+  "id": "co-final-product-332-r3-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "A CELL OF THE STOPS OF (N5), CONFIRMED BY THE REPORT AND RULED BY THE ORCHESTRATING SESSION AT 12:12 ON 2026-12-09 ((W1) of r3-report/word-on-the-r3-report.txt: way (a), the last mark is the unit; the stop is met and is no ground to leave the unit out; (V5)'s sentence on shortening is waived for the cuts this entry names and for the seven of ORCH-2141; no fourth pass): the third pass's second fixer paid for three restorations (the qualifier, the reader's name, the doctor section's name: 102 bytes) by saying landed sentences outside the unit's clauses shorter. Two of the cuts drop words that state a fact: step 2 of the local mode lost `, changing nothing,` (a refused fast-forward changes no file; the page still says two sentences on `Nothing has moved`), and the message sentence lost `, nothing else` (D6: the page still says what the message is). The others tighten words (`restarts at step 1`, the lock sentence in the passive, `to the record's event`, `sits`, `is \"the main checkout\"`, `the red and green records`). NOTHING THAT STANDS IS UNTRUE OF THE PRODUCT ON THE LAST MARK. With both facts back the page would weigh 16,414 bytes of 16,384 (it stands at 16,381 in the sealed commit). THE CAUSE: the base page stood two bytes under the cap and the unit's two clauses weigh 490. ONE SPEC ENTRY BEHIND THE UNIT'S STACKING (spec call 33) gives the page room and puts the facts back (for-leftovers/rider-co-final-product-332-r3-c2-1-the-facts-that-left-story-deliver-md-and-what-two-pages-owe.txt, placed by the stacking tool). THE WHOLE SUITE OF THE JOINED TREE 97d1d72be091fca082bb29e81c7eb70944044999 (co-final-product-332-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30755, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "U/.check/co-final-product-332-r3-report/out/ (page-base-against-last.txt, page-which-pass-dropped-what.txt, page-what-each-restoration-weighs.txt); rewrite/spec/commands/story-deliver.md in the sealed commit 59221b71f990f1c96046a27e6e7404e9ffd86563"
+ },
+ {
+  "id": "ORCH-2009",
+  "outcome": "left-for-builder",
+  "what_was_done": "THREE OF THE FOUR CUTS ARE BACK ON rewrite/spec/commands/story-deliver.md, each held by a page assertion: `.worktrees/_integration`, `reads the same fact through `vsdd.delivery.checks.ci_required``, `([[command:doctor]], \"The integration and release branches\")`. THE FOURTH STANDS, AS RULED, on rewrite/spec/commands/checkpoint.md, which the third pass did not touch: the source `[[record:decision]]` of the quoted digest sentence and the sentence of decision D7's bullet that states the one-reading rule's effect: it rides the spec entry of co-final-product-332-r3-C2-1, part (C). THE WHOLE SUITE OF THE JOINED TREE 97d1d72be091fca082bb29e81c7eb70944044999 (co-final-product-332-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30755, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "U/.check/co-final-product-332-r3-report/out/ (page-base-against-last.txt, page-which-pass-dropped-what.txt, page-what-each-restoration-weighs.txt); rewrite/spec/commands/story-deliver.md in the sealed commit 59221b71f990f1c96046a27e6e7404e9ffd86563"
+ },
+ {
+  "id": "ORCH-2141",
+  "outcome": "left-for-builder",
+  "what_was_done": "Seven shortenings of the first and second pass that no finding named, two of them saying less than the product does, found by the report's pairing of the page's sentences, base against last mark. ONE WAS LEVELLED BEFORE THE SEAL, IN WORDS ALONE, BY THE ORCHESTRATING SESSION'S WORD (W2): `the machine has a remote `vsdd init` set.` reads ``vsdd init` sets it where a remote stands.` (the mark co-final-product-332-r3-words, 7977ec1133c760204530791bc2e4039e33731998: one byte more, the page at 16,381 of 16,384; no Python file changed; spec lint 0 problems; the page's test 1 passed; no test or tool reads the sentence). THE OTHERS (the `-u` of a plain push without its condition, 33 bytes; three pointers; the tests' sentence) ride the spec entry of co-final-product-332-r3-C2-1; (V5)'s sentence is waived for them by (W1). THE WHOLE SUITE OF THE JOINED TREE 97d1d72be091fca082bb29e81c7eb70944044999 (co-final-product-332-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30755, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "U/.check/co-final-product-332-r3-report/out/ (page-base-against-last.txt, page-which-pass-dropped-what.txt, page-what-each-restoration-weighs.txt); rewrite/spec/commands/story-deliver.md in the sealed commit 59221b71f990f1c96046a27e6e7404e9ffd86563"
+ }
+]

@@ -10166,3 +10166,10 @@ co-final-product-425  hunk next/tests/hooks/test_walls_write_shell.py
 co-final-product-425  hunk next/tests/unit/test_co_final_product_357_round.py
 co-final-product-425  hunk next/tests/unit/co_final_product_357_breaks.json
 co-final-product-425  hunk next/tests/unit/co_final_product_303_breaks.json
+
+# co-final-product-369, PATH LINES OWED IF THE TESTS-ONLY REPAIR OF TWO LANDED TESTS IS RULED IN (proposed by the fork that carried out the word on the unit, 12:36 on 2026-12-09; for the orchestrating session's add_paths.py call; nothing is added by the fork).
+co-final-product-369  hunk next/tests/unit/test_state_gate_evidence.py
+co-final-product-369  hunk next/tests/unit/test_team_delivery_deliver.py
+
+# co-final-product-409, ONE PATH LINE OWED (the fork that took the round's report, 12:44 on 2026-12-09): the landed wave test that calls the rule's grounding itself is brought level in the unit (co-final-product-409-X1, a small tests-only repair).
+co-final-product-409  hunk next/tests/unit/test_survey_build_frames.py
