@@ -9897,3 +9897,11 @@ co-final-product-409  own  next/tests/unit/co_final_product_409_breaks.json
 co-final-product-409  hunk next/plugins/vsdd-factory/py/vsdd/rules/step_results.py
 co-final-product-409  hunk next/tests/hooks/test_step_results.py
 co-final-product-409  hunk rewrite/spec/rules/step-results.md
+
+# The round co-final-spec-30 (2026-12-09; a last round of the close-out, cut from the stack's top): sentences of rewrite/spec that say what 1.0 is: the read walls' named limits, the latency bound said once, and what the riders of this hour give; no product line and no test.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+co-final-spec-30  own  rewrite/findings/outcomes/co-final-spec-30*.json
+co-final-spec-30  hunk rewrite/spec/commands/decide.md
+co-final-spec-30  hunk rewrite/spec/rules/decisions.md
+co-final-spec-30  hunk rewrite/spec/topics/workflow-arguments.md
+co-final-spec-30  hunk rewrite/spec/tables/team-branch-checks.toml

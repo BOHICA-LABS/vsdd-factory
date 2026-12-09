@@ -1,0 +1,92 @@
+[
+ {
+  "id": "ORCH-1579",
+  "outcome": "fixed",
+  "what_was_done": "The approval rule's rows log and diff take a bare HEAD-form operand before `--` (HEAD~<n>, the ^2 hops to HEAD~<a>^2~<b>^2~<c>, a range of two); the row log takes --decorate, --first-parent and the count --skip=<n> in ASCII digits; the 32 forms of the release-notes method read allow for the technical writer, the implementer and the main session at core and extended; measured on 30,164 texts base against mark: no approval beyond the named shapes but one text of the wall's own fault (ORCH-1843), which the wall refuses now that round co-final-product-368 lies below the unit (measured on a lay of both: no approval where the wall refuses). THE WHOLE SUITE OF THE JOINED TREE 156ad8241e0645acce3867271f681076d6e44670 (co-final-product-342-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 29761, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py; next/tests/hooks/test_release_notes_method_reads.py; next/tests/unit/test_co_final_product_342_round.py; next/tests/unit/co_final_product_342_breaks.json"
+ },
+ {
+  "id": "co-final-product-342-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "The rule's page names the HEAD-form shapes and the range; the limit is narrowed to a tilde in a bare word other than those forms. THE WHOLE SUITE OF THE JOINED TREE 156ad8241e0645acce3867271f681076d6e44670 (co-final-product-342-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 29761, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "rewrite/spec/rules/auto-allow.md; rewrite/spec/topics/tool-call-approval.md"
+ },
+ {
+  "id": "co-final-product-342-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "The landed row fwtr-clean-added is anchored again on the log row's flags line as the widening leaves it (old and new alone); held by the breaks tool. THE WHOLE SUITE OF THE JOINED TREE 156ad8241e0645acce3867271f681076d6e44670 (co-final-product-342-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 29761, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/tests/hooks/fix_git_write_rows_breaks.json"
+ },
+ {
+  "id": "co-final-product-342-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "The count is ASCII digits (`--skip=[0-9]+`): a count typed in quotes in a digit of another script asks again (every decimal digit of Unicode beyond ASCII played: 750 characters, two quoted forms, three callers); the break row `the \\d put back` is built and held. THE WHOLE SUITE OF THE JOINED TREE 156ad8241e0645acce3867271f681076d6e44670 (co-final-product-342-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 29761, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py; next/tests/unit/co_final_product_342_breaks.json"
+ },
+ {
+  "id": "co-final-product-342-C2-2",
+  "outcome": "fixed",
+  "what_was_done": "The constant assertion on the bare alphabet is replaced by what the alphabet does; ::_read_raw's two bounds are asserted alone; the class walk of 445 firings through the real hook entry; ten break rows, one a green mutant of the first report. THE WHOLE SUITE OF THE JOINED TREE 156ad8241e0645acce3867271f681076d6e44670 (co-final-product-342-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 29761, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/tests/unit/test_co_final_product_342_round.py; next/tests/hooks/test_release_notes_method_reads.py; next/tests/unit/co_final_product_342_breaks.json"
+ },
+ {
+  "id": "co-final-product-342-C2-3",
+  "outcome": "fixed",
+  "what_was_done": "The rule's page says where a HEAD form stands (an operand of the subcommand before its `--`, never the -C folder, the value of -n or a path after `--`) and that the count's digits are ASCII; 16,308 bytes. THE WHOLE SUITE OF THE JOINED TREE 156ad8241e0645acce3867271f681076d6e44670 (co-final-product-342-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 29761, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "rewrite/spec/rules/auto-allow.md"
+ },
+ {
+  "id": "co-final-product-342-C2-4",
+  "outcome": "fixed",
+  "what_was_done": "The relocated limits paragraph begins with its label `Limit:` again and keeps every sentence. THE WHOLE SUITE OF THE JOINED TREE 156ad8241e0645acce3867271f681076d6e44670 (co-final-product-342-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 29761, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "rewrite/spec/topics/tool-call-approval.md"
+ },
+ {
+  "id": "ORCH-1841",
+  "outcome": "fixed",
+  "what_was_done": "As co-final-product-342-C2-2: the round's tests hold the permit's bound as a class (the near-miss words as operands of log and diff, the near-miss flags, the new flags under the other subcommands, HEAD forms under every other subcommand and program). THE WHOLE SUITE OF THE JOINED TREE 156ad8241e0645acce3867271f681076d6e44670 (co-final-product-342-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 29761, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/tests/unit/test_co_final_product_342_round.py; next/tests/hooks/test_release_notes_method_reads.py; next/tests/unit/co_final_product_342_breaks.json"
+ },
+ {
+  "id": "co-final-product-342-r2-O8",
+  "outcome": "fixed",
+  "what_was_done": "The eleven rows of R2_BOUND for calls the holdout's git wall refuses want `refused`, and the bound test asserts exit 10 and read-walls/class_denied for them; no row deleted; played on five trees: refused on each. THE WHOLE SUITE OF THE JOINED TREE 156ad8241e0645acce3867271f681076d6e44670 (co-final-product-342-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 29761, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/tests/hooks/test_release_notes_method_reads.py"
+ },
+ {
+  "id": "co-final-product-342-r2-O9",
+  "outcome": "fixed",
+  "what_was_done": "The twelve cells of the wall's table for the forms k11, k12, h54 and b11 (a HEAD-form operand under log or diff, the implementer and the main session, core and extended) answer allow; `base` was turned beside `after` because the wall's test asserts a cell ruled base by its key base: taken as built by the orchestrating session's word of 01:55 on 2026-12-09 (ORCH-1979 says what that costs). THE WHOLE SUITE OF THE JOINED TREE 156ad8241e0645acce3867271f681076d6e44670 (co-final-product-342-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 29761, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/tests/hooks/fix_holdout_git_wall_cases.json"
+ },
+ {
+  "id": "co-final-product-342-r2-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "The two bounds of ::_read_raw are walked as a class over the near-miss words (itself, followed by a bare x and by a quoted one); two break rows (a single quote past the wide run; an end bound that takes a prefix), each held. THE WHOLE SUITE OF THE JOINED TREE 156ad8241e0645acce3867271f681076d6e44670 (co-final-product-342-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 29761, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/tests/unit/test_co_final_product_342_round.py; next/tests/unit/co_final_product_342_breaks.json"
+ },
+ {
+  "id": "co-final-product-342-r2-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "The class walk gained its accepting half: the ten ruled HEAD forms that hold a wide character are each read whole and their followed forms refused, both halves counted; one break row (the end bound refuses a ruled range), red first by the test's own assertion. A tests-only repair by the report's fork (mark 88eba6f0); confirmed by the independent look of about 04:25 on 2026-12-09 (task a8e7a3e3d4b57c018), read together with the levelling. THE WHOLE SUITE OF THE JOINED TREE 156ad8241e0645acce3867271f681076d6e44670 (co-final-product-342-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 29761, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/tests/unit/test_co_final_product_342_round.py; next/tests/unit/co_final_product_342_breaks.json"
+ },
+ {
+  "id": "co-final-product-342-r2-levelling",
+  "outcome": "fixed",
+  "what_was_done": "THE LEVELLING AGAINST ROUND co-final-product-368 (the orchestrating session's word on the second pass's report, point (b); the unit replayed above that round), tests alone, no product byte: the thirty cells of round 368's forms q6d09 (`git -C {wt} log --oneline --decorate -n 3`), q6d10 (`... --decorate --first-parent -50`) and q6d11 (`git -C {wt} log --decorate HEAD -p`), for imp, tw, tech, ver and main at core and extended, take allow in `base` and `after` where they pinned none (the permit approves these lawful calls above the wall; measured for each cell: 33 red before, none after); in ::test_the_flag_leaves_a_lawful_call_unanswered the three log cases assert what the wall owes, that the call is not refused (unanswered or approved, nothing else), and the show case keeps none. None of round 368's 120 refusal cells moved; round 368's breaks table is untouched and whole (6 of 6 held). Confirmed by the independent look (task a8e7a3e3d4b57c018). The id is the report's own name for this entry: no finding of the ledger. THE WHOLE SUITE OF THE JOINED TREE 156ad8241e0645acce3867271f681076d6e44670 (co-final-product-342-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 29761, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/tests/hooks/fix_holdout_git_wall_cases.json; next/tests/hooks/test_git_wall_options_and_cost.py"
+ },
+ {
+  "id": "ORCH-1840",
+  "outcome": "left-for-builder",
+  "what_was_done": "NOT FIXED HERE; THE CLOSE-OUT'S (the pass's ruling (N2); the orchestrating session's word of 01:55 on 2026-12-09). The trunk's own: eight number patterns of the approval rule's tables GIT, READ and GIT_READ take every decimal digit of Unicode (`\\d`), so a count typed in quotes in a digit of another script is approved; this unit spelled its own count --skip in ASCII digits and nothing else. Its rider stands in for-leftovers/ of the join folder and is placed by the stacking tool. THE WHOLE SUITE OF THE JOINED TREE 156ad8241e0645acce3867271f681076d6e44670 (co-final-product-342-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 29761, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py"
+ },
+ {
+  "id": "ORCH-1979",
+  "outcome": "left-for-builder",
+  "what_was_done": "NOT FIXED HERE; ITS RIDER WAITS BEHIND 1.0 (after-1-0/ of the join folder; the orchestrating session's word of 01:55 on 2026-12-09). The wall's test asserts a cell ruled `base` by its key `base`, so a permit's widening above the wall is brought level by rewriting what the table says the base gave: in this unit's twelve cells (k11, k12, h54, b11) and in the thirty cells of round co-final-product-368's forms q6d09, q6d10 and q6d11 that key now reads allow where the base gave no decision; a walled caller's cell ruled `refuse` is held by the key `ruled` alone. Tests alone, on the wall's test file and table. THE WHOLE SUITE OF THE JOINED TREE 156ad8241e0645acce3867271f681076d6e44670 (co-final-product-342-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 29761, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/tests/hooks/test_fix_holdout_git_wall.py; next/tests/hooks/fix_holdout_git_wall_cases.json"
+ }
+]
