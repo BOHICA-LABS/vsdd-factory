@@ -526,17 +526,41 @@ def test_a_fault_on_the_helper_never_fails_the_hook_closed(tmp_path,
 
 def test_no_other_key_of_the_closure_is_the_descope_mark(tmp_path):
     """(D4), the forbidden direction, by the reader's own key: a stopped
-    dependency whose closure carries these other things a story's closure
-    can hold (the pointer to the open decision its stop opened, which
-    ``state/checkpoint.py`` writes as ``decision``; a position; a finished
-    and a failed stage; a verdict; flaky tests; a stuck streak; who admitted
-    it; a delivery that waits for its merge, by its ``state`` and its
-    ``pushed`` alone) carries no descope mark and no merged delivery: the
-    dependent waits, as on the base. NOT EVERY KEY A CLOSURE CAN CARRY: this
-    closure carries no ``adoption``, no ``closed`` stamp, and none of the
-    delivery keys ``pr``, ``head``, ``patch_id``, ``needs_person``,
-    ``detail``, ``rebased``, ``built`` and ``hand_commits``; a reader that
-    took one of those for the mark is not held by this test."""
+    dependency whose closure carries every other thing a story's closure can
+    carry, each key in the shape its writer gives it — the pointer to the
+    open decision its stop opened (``state/checkpoint.py`` writes it as
+    ``decision``); a position; a finished and a failed stage; a verdict;
+    flaky tests; a stuck streak; who admitted it; the adoption conflict the
+    team survey writes (``adoption``, the kind, its detail and its stamp);
+    a delivery that waits for its merge, by its ``state`` and ``pushed``,
+    with the pull request open (``pr``), the ``head`` and ``patch_id`` the
+    delivery measured (the patch-id ``git patch-id`` gives, forty hex
+    digits), a wait for a person (``needs_person``) and the ``detail`` of
+    it, the unapproved dependency entries the wait lists (``dependencies``,
+    one entry text ``<ecosystem>:<name> <spec>`` each, as
+    ``dependencies.entry_text`` gives it), the hand commits brought in from
+    outside (``hand_commits``, a commit and its author each) and the rebase
+    record (``rebased``, from, to, base, onto and its built flag) — carries
+    no descope mark and no merged delivery: the dependent waits, as on the
+    base. A reader that took any one of those keys, in the shape its writer
+    gives it, for the mark is held by this test's row assertions
+    (ORCH-1775: the reviewer's n01 on ``adoption``, n03 on ``pr``, n04 on
+    ``needs_person``, and every other key beside). THE KEYS NO TEST HOLDS,
+    AND WHY: the story keys ``proven``, ``release``, ``baseline`` and
+    ``waves`` no writer of a story's closure writes (the verify, release,
+    plan and import closures carry them; the one reader reads story
+    closures only, by ``closure_read(root, cycle, "story", ...)``), so a
+    reader that took one of those for the mark fires on no product state;
+    the delivery keys ``merged_by`` and ``landed`` are written only beside
+    ``merged_sha`` (``deliver.py::_remember_merged`` takes them as the
+    adoption's ``extra``, from ``adopt.by_tool`` and ``adopt.landed``, when
+    the delivery merges) and the reader holds a merged delivery apart by
+    its ``merged_sha``, so a reader that took either for the mark answers
+    the same row on every product state; and the closed stamp
+    rides this test's hand-closed step in the shape ``checkpoint.py`` gives
+    it, ``state`` closed and ``closed`` stamped together — a closure stamped
+    closed without its ``state`` closed is no product state."""
+    stamp = "2026-12-08T13:13:00Z"
     ns = _world(tmp_path, "every-key")
     closure_update(ns.root, ns.cycle, "story", STORY, lambda record: (
         record.update({
@@ -545,19 +569,45 @@ def test_no_other_key_of_the_closure_is_the_descope_mark(tmp_path):
             "stuck": {"count": 2, "run": ns.run, "stages": "s",
                       "settled": "d"},
             "admitted_by": record.get("admitted_by") or "plan",
-            "delivery": {"state": "awaiting_merge", "pushed": "c" * 40}}),
+            "adoption": {"kind": "conflict",
+                         "detail": "the arrival conflicts", "at": stamp},
+            "delivery": {"state": "awaiting_merge", "pushed": "c" * 40,
+                         "pr": "https://hosts.example.invalid/w/pulls/9",
+                         "head": "c" * 40,
+                         "patch_id": "8ba58ba58f0e7d1c2b9ac7d4e5f60718293a4b5c",
+                         "needs_person": "protected_path",
+                         "detail": "stopped for the protected path",
+                         "dependencies": ["npm:left-pad ^1.3.0"],
+                         "hand_commits": [{"commit": "d" * 40,
+                                           "author": "Ada Lovelace "
+                                                     "<ada@example.invalid>"}],
+                         "rebased": {"from": "e" * 40, "to": "f" * 40,
+                                     "base": "9" * 40, "onto": "7" * 40,
+                                     "built": True}}}),
         record.setdefault("stages", {}).update({
             "red": {"state": "done", "sha": "a" * 40},
             "green": {"state": "failed", "sha": "b" * 40}})))
     record = _closure_of(ns, STORY)
     assert record.get("decision") == f"blocked.{STORY}", record
+    assert record.get("adoption", {}).get("kind") == "conflict", record
+    delivery = record.get("delivery") or {}
+    assert delivery.get("pr") and delivery.get("needs_person"), record
+    assert delivery.get("patch_id") == \
+        "8ba58ba58f0e7d1c2b9ac7d4e5f60718293a4b5c", record
+    assert delivery.get("dependencies") == ["npm:left-pad ^1.3.0"], record
+    assert delivery.get("hand_commits")[0]["commit"] == "d" * 40, record
+    assert (delivery.get("rebased") or {}).get("onto") == "7" * 40, record
+    assert (delivery.get("rebased") or {}).get("built") is True, record
     assert not record.get("descoped"), record
-    assert not (record.get("delivery") or {}).get("merged_sha"), record
+    assert not delivery.get("merged_sha"), record
     assert _row(ns, SECOND) == (False, f"waiting on {STORY}")
     # Closed by hand with no mark and no merged delivery (a state no road
-    # of the product writes): no descoped story either.
+    # of the product writes), stamped closed as ``checkpoint.py`` stamps
+    # its own closings: no descoped story either, and a reader that took
+    # the closed stamp for the mark fails on this row assertion too.
     closure_update(ns.root, ns.cycle, "story", STORY,
-                   lambda record: record.update({"state": "closed"}))
+                   lambda record: record.update({"state": "closed",
+                                                 "closed": stamp}))
     assert _closure_of(ns, STORY).get("state") == "closed"
     assert _row(ns, SECOND) == (False, f"waiting on {STORY}")
 
@@ -654,3 +704,60 @@ def test_no_count_of_descoped_dependencies_outweighs_one_still_owed(tmp_path):
              for story, (place, deps) in waiting.items()
              if _row(ns, story) != (False, f"waiting on {THIRD}")]
     assert not wrong, wrong
+
+
+HUNDRED = [*(f"S-5.{number:02d}" for number in range(1, 51)),
+           *(f"S-6.{number:02d}" for number in range(1, 51))]
+MARK_STAMP = "2026-12-08T14:56:00Z"
+
+
+@pytest.mark.parametrize("at", [0, 50, 100], ids=["first", "middle", "last"])
+def test_a_hundred_descoped_dependencies_beside_one_still_owed_wait_on_it(
+        tmp_path, at):
+    """(D4), the forbidden direction at a far count (ORCH-1775): one case of
+    a hundred descoped stories of the cycle beside the open third, with the
+    owed one FIRST, IN THE MIDDLE and LAST of the fourth story's
+    ``depends_on``; the marks are written exactly as the survey writes them
+    (``state`` closed, the closed stamp, ``descoped`` naming the story's own
+    blocked decision), over ids S-5.01 to S-6.50, the grammar's two digits
+    after the dot. The row waits on the third in every place. The case turns
+    the maker's thirteenth red in all three places, and with it the
+    reviewer's n06 (only the first sixteen unmet dependencies judged: the
+    owed third stands past the cap in the middle and last), n07 (only the
+    first sixty-four judged: red with the owed third LAST alone), n08 (admit
+    when more than sixteen are unmet) and n09 (the same admission at the
+    larger cap of sixty-four). WHAT NO TEST OF THE ROUND HOLDS: a threshold
+    above the case's size — the reviewer's n10, admitting when more than a
+    hundred are unmet, stays green here too: no finite case closes the
+    family, and one case at a hundred closes thirteen and every round-number
+    cap below a hundred."""
+    deps = [*HUNDRED[:at], THIRD, *HUNDRED[at:]]
+    ns = _world(tmp_path, f"hundred-{at}", stories=(*HUNDRED, THIRD, FOURTH),
+                deps={FOURTH: deps})
+    for one in HUNDRED:
+        closure_update(ns.root, ns.cycle, "story", one,
+                       lambda record, mark=one: record.update(
+                           {"state": "closed", "closed": MARK_STAMP,
+                            "descoped": f"blocked.{mark}@{ns.cycle}"}))
+    assert _row(ns, FOURTH) == (False, f"waiting on {THIRD}")
+
+
+def test_a_marked_closure_of_the_same_id_in_another_cycle_is_not_the_mark(
+        tmp_path):
+    """(D4), the reviewer's n05 (ORCH-1775): the hotfix cycle's closure of
+    the same story id carries the survey's descope mark while this cycle's
+    closure of the id carries none: the dependent waits, as on the base. The
+    one reader reads the closure in the cycle the story file's frontmatter
+    names, this cycle's; a reader that took the mark from another cycle's
+    closure of the id fails on the row assertion."""
+    from tests.unit import survey_build_project as sbp
+
+    ns = _world(tmp_path, "other-cycle", stories=(STORY, SECOND, THIRD))
+    hot = sbp.open_hotfix(ns.root)
+    closure_update(ns.root, hot, "story", STORY, lambda record: record.update(
+        {"state": "closed", "closed": MARK_STAMP,
+         "descoped": f"blocked.{STORY}@{hot}"}))
+    hot_record = closure_read(ns.root, hot, "story", STORY) or {}
+    assert hot_record.get("descoped") == f"blocked.{STORY}@{hot}", hot_record
+    assert not _closure_of(ns, STORY).get("descoped")
+    assert _row(ns, SECOND) == (False, f"waiting on {STORY}")

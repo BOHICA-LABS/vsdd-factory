@@ -181,5 +181,55 @@
    "tests/unit/test_co_final_product_290_round.py::test_no_other_key_of_the_closure_is_the_descope_mark"
   ],
   "why": "The one reader made to take a closed closure for the descope mark (co-final-product-290-X1, the class behind the reviewer's r04): a dependency whose closure was closed with no mark and no merged delivery then reads as descoped, its dependent's row answers met, and the test fails on its last row assertion."
+ },
+ {
+  "id": "ORCH-1775-n01-adoption-read-as-the-mark",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/catalogue.py",
+  "old": "    return bool(record.get(\"descoped\")\n                and not (record.get(\"delivery\") or {}).get(\"merged_sha\"))",
+  "new": "    return bool((record.get(\"descoped\") or record.get(\"adoption\"))\n                and not (record.get(\"delivery\") or {}).get(\"merged_sha\"))",
+  "tests": [
+   "tests/unit/test_co_final_product_290_round.py::test_no_other_key_of_the_closure_is_the_descope_mark"
+  ],
+  "why": "The one reader made to take the adoption conflict for the descope mark (the reviewer's n01): an owed dependency whose story sits in an adoption conflict — the key the team survey and row_team_blocks.py write as {kind, detail, at} while the story stays out of the run — then reads as descoped, its dependent's row answers met, and the every-key test, whose closure carries the adoption key in the writers' shape, fails on its first row assertion."
+ },
+ {
+  "id": "ORCH-1775-n03-delivery-pr-read-as-the-mark",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/catalogue.py",
+  "old": "    return bool(record.get(\"descoped\")\n                and not (record.get(\"delivery\") or {}).get(\"merged_sha\"))",
+  "new": "    return bool((record.get(\"descoped\")\n                 or (record.get(\"delivery\") or {}).get(\"pr\"))\n                and not (record.get(\"delivery\") or {}).get(\"merged_sha\"))",
+  "tests": [
+   "tests/unit/test_co_final_product_290_round.py::test_no_other_key_of_the_closure_is_the_descope_mark"
+  ],
+  "why": "The one reader made to take an open pull request for the descope mark (the reviewer's n03): an owed dependency whose delivery names its pull request — pr.py and deliver.py write delivery.pr before any merge — then reads as descoped, its dependent's row answers met, and the every-key test, whose delivery carries the pr link in the writers' shape, fails on its first row assertion."
+ },
+ {
+  "id": "ORCH-1775-n07-only-the-first-64-unmet-judged",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/preconditions.py",
+  "old": "    for dep in waiting:\n        try:\n            entry = load_artifact(root, dep)",
+  "new": "    for dep in waiting[:64]:\n        try:\n            entry = load_artifact(root, dep)",
+  "tests": [
+   "tests/unit/test_co_final_product_290_round.py::test_a_hundred_descoped_dependencies_beside_one_still_owed_wait_on_it"
+  ],
+  "why": "The row made to judge only the first sixty-four unmet dependencies (the reviewer's n07): a story naming a hundred descoped stories of the cycle and the open third LAST is then judged past the third and admitted, and the case of a hundred fails on its row assertion with the owed story last alone (first and middle stay green, inside the cap's window)."
+ },
+ {
+  "id": "ORCH-1775-n09-admit-when-more-than-64-unmet",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/preconditions.py",
+  "old": "    if still:\n        return False, \"waiting on \" + \", \".join(still)\n    return True, \"\"\n",
+  "new": "    if still and len(waiting) <= 64:\n        return False, \"waiting on \" + \", \".join(still)\n    return True, \"\"\n",
+  "tests": [
+   "tests/unit/test_co_final_product_290_round.py::test_a_hundred_descoped_dependencies_beside_one_still_owed_wait_on_it"
+  ],
+  "why": "The row made to hold a story back only while at most sixty-four of its dependencies are unmet (the reviewer's n09, the mate of n08 at the larger cap): a story naming a hundred descoped dependencies of the cycle beside the one still owed is then admitted in every place of the list, and the case of a hundred fails on its row assertion in all three."
+ },
+ {
+  "id": "ORCH-1775-dependencies-read-as-the-mark",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/catalogue.py",
+  "old": "    return bool(record.get(\"descoped\")\n                and not (record.get(\"delivery\") or {}).get(\"merged_sha\"))",
+  "new": "    return bool((record.get(\"descoped\") or (record.get(\"delivery\") or {}).get(\"dependencies\"))\n                and not (record.get(\"delivery\") or {}).get(\"merged_sha\"))",
+  "tests": [
+   "tests/unit/test_co_final_product_290_round.py::test_no_other_key_of_the_closure_is_the_descope_mark"
+  ],
+  "why": "The one reader made to take the delivery's unapproved dependency entries for the descope mark: governed.record() hands those entry texts to deliver._remembered as extra (deliver.py, pr.py) while a story's delivery waits for a person over a new dependency, so the owed story's closure carries delivery.dependencies on the ordinary path, and a reader that took the key for the mark reads it descoped, its dependent's row answers met, and the every-key test, whose delivery carries one entry text as dependencies.entry_text gives it, fails on its first row assertion."
  }
 ]
