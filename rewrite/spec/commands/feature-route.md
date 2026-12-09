@@ -54,7 +54,9 @@ flag, the record. Each write repeats to the same bytes. A run that holds the ame
 `standard` and leaves `cycle.json` untouched, and in a single project the analysis given with
 `--delta-file` replaces the first request's stored analysis in a standard-route cycle, the only
 one a feature run holds the amendment in (at a hub the call answers as before and stores
-nothing): the cycle's `feature` closure holds it when the call answers, and the run's later
+nothing; and the call replaces a stored analysis only while none of it names a repository — a
+stored `cross_repo` is never replaced by the call, whatever the layout reads at the call): the
+cycle's `feature` closure holds it when the call answers, and the run's later
 stages, each handed the closure's file, and the spec packet's analysis lines read it (without
 `--delta-file` the stored analysis is derived again, to the same bytes); the run whose request
 opened the cycle derives the route and writes it, and on `standard` marks the run as holding
@@ -62,7 +64,7 @@ the amendment (CL-R1):
 
 | At the call | Result |
 |---|---|
-| The run holds the amendment | `standard`, `amendment: true`; in a single project the analysis given with `--delta-file` replaces the stored one as the closure's `delta` in a standard-route cycle, the only one a feature run holds the amendment in — at a hub the call stores nothing; `cycle.json` untouched |
+| The run holds the amendment | `standard`, `amendment: true`; in a single project the analysis given with `--delta-file` replaces the stored one as the closure's `delta` in a standard-route cycle, the only one a feature run holds the amendment in — at a hub the call stores nothing, and a stored analysis that names a repository is never replaced; `cycle.json` untouched |
 | It does not; the cycle's `request` is the run's and its kind `feature` or `hotfix` | derived; `route` written; on `standard`, the run marked as holding the amendment |
 | Neither | `ok: false`, "run \<id\> did not open cycle \<c\> and holds no amendment" |
 

@@ -2,18 +2,18 @@
  {
   "id": "cfp325-the-amendments-analysis-not-stored",
   "file": "next/plugins/vsdd-factory/py/vsdd/gates/feature_route.py",
-  "old": "        if (delta_file and not is_hub(config)\n                and str(cycle_record.get(\"route\", \"\")) == \"standard\"):\n            _store_delta(root, cycle, delta, route, readiness, story_items, run)",
+  "old": "        if (delta_file and not is_hub(config)\n                and not PL.stored_delta(root, cycle).get(\"cross_repo\")\n                and str(cycle_record.get(\"route\", \"\")) == \"standard\"):\n            _store_delta(root, cycle, delta, route, readiness, story_items, run)",
   "new": "        if False:\n            _store_delta(root, cycle, delta, route, readiness, story_items, run)",
   "tests": [
    "tests/unit/test_co_final_product_325_round.py::test_the_amendments_analysis_replaces_the_stored_one"
   ],
-  "why": "the store skipped in the amendment branch: the amendment run's analysis is validated and stored nowhere, so the plan in delta scope, the story-writer and the spec packet read the first request's analysis (finding co-final-product-285-C1-4)"
+  "why": "the store skipped in the amendment branch: the amendment run's analysis is validated and stored nowhere, so the run's later stages, each handed the closure's file, and the spec packet's analysis lines read the first request's analysis (finding co-final-product-285-C1-4)"
  },
  {
   "id": "cfp325-the-amendment-store-ignores-the-cycles-route",
   "file": "next/plugins/vsdd-factory/py/vsdd/gates/feature_route.py",
-  "old": "        if (delta_file and not is_hub(config)\n                and str(cycle_record.get(\"route\", \"\")) == \"standard\"):\n            _store_delta(root, cycle, delta, route, readiness, story_items, run)",
-  "new": "        if delta_file and not is_hub(config):\n            _store_delta(root, cycle, delta, route, readiness, story_items, run)",
+  "old": "        if (delta_file and not is_hub(config)\n                and not PL.stored_delta(root, cycle).get(\"cross_repo\")\n                and str(cycle_record.get(\"route\", \"\")) == \"standard\"):\n            _store_delta(root, cycle, delta, route, readiness, story_items, run)",
+  "new": "        if (delta_file and not is_hub(config)\n                and not PL.stored_delta(root, cycle).get(\"cross_repo\")):\n            _store_delta(root, cycle, delta, route, readiness, story_items, run)",
   "tests": [
    "tests/unit/test_co_final_product_325_round.py::test_a_fast_route_cycles_closure_stands_under_the_amendments_file"
   ],
@@ -22,8 +22,8 @@
  {
   "id": "cfp325-the-amendments-analysis-joined-not-replaced",
   "file": "next/plugins/vsdd-factory/py/vsdd/gates/feature_route.py",
-  "old": "        if (delta_file and not is_hub(config)\n                and str(cycle_record.get(\"route\", \"\")) == \"standard\"):\n            _store_delta(root, cycle, delta, route, readiness, story_items, run)",
-  "new": "        if (delta_file and not is_hub(config)\n                and str(cycle_record.get(\"route\", \"\")) == \"standard\"):\n            _given = dict(delta)\n            _kept = PL.stored_delta(root, cycle)\n            for _key in (\"contracts_changed\", \"contracts_added\", \"modules\"):\n                _given[_key] = sorted(set(_given.get(_key, [])) | set(_kept.get(_key, [])))\n            _store_delta(root, cycle, _given, route, readiness, story_items, run)",
+  "old": "        if (delta_file and not is_hub(config)\n                and not PL.stored_delta(root, cycle).get(\"cross_repo\")\n                and str(cycle_record.get(\"route\", \"\")) == \"standard\"):\n            _store_delta(root, cycle, delta, route, readiness, story_items, run)",
+  "new": "        if (delta_file and not is_hub(config)\n                and not PL.stored_delta(root, cycle).get(\"cross_repo\")\n                and str(cycle_record.get(\"route\", \"\")) == \"standard\"):\n            _given = dict(delta)\n            _kept = PL.stored_delta(root, cycle)\n            for _key in (\"contracts_changed\", \"contracts_added\", \"modules\"):\n                _given[_key] = sorted(set(_given.get(_key, [])) | set(_kept.get(_key, [])))\n            _store_delta(root, cycle, _given, route, readiness, story_items, run)",
   "tests": [
    "tests/unit/test_co_final_product_325_round.py::test_the_amendments_analysis_replaces_the_stored_one"
   ],
@@ -32,7 +32,7 @@
  {
   "id": "cfp325-at-a-hub-the-amendments-store-is-not-asked",
   "file": "next/plugins/vsdd-factory/py/vsdd/gates/feature_route.py",
-  "old": "        if (delta_file and not is_hub(config)\n                and str(cycle_record.get(\"route\", \"\")) == \"standard\"):\n            _store_delta(root, cycle, delta, route, readiness, story_items, run)",
+  "old": "        if (delta_file and not is_hub(config)\n                and not PL.stored_delta(root, cycle).get(\"cross_repo\")\n                and str(cycle_record.get(\"route\", \"\")) == \"standard\"):\n            _store_delta(root, cycle, delta, route, readiness, story_items, run)",
   "new": "        if (delta_file\n                and str(cycle_record.get(\"route\", \"\")) == \"standard\"):\n            _store_delta(root, cycle, delta, route, readiness, story_items, run)",
   "tests": [
    "tests/unit/test_co_final_product_325_round.py::test_at_a_hub_the_amendments_call_leaves_the_holds_analysis_alone",
@@ -43,8 +43,8 @@
  {
   "id": "cfp325-the-store-narrowed-to-a-feature-kind-cycle",
   "file": "next/plugins/vsdd-factory/py/vsdd/gates/feature_route.py",
-  "old": "        if (delta_file and not is_hub(config)\n                and str(cycle_record.get(\"route\", \"\")) == \"standard\"):\n            _store_delta(root, cycle, delta, route, readiness, story_items, run)",
-  "new": "        if (delta_file and not is_hub(config)\n                and str(cycle_record.get(\"kind\", \"\")) == \"feature\"\n                and str(cycle_record.get(\"route\", \"\")) == \"standard\"):\n            _store_delta(root, cycle, delta, route, readiness, story_items, run)",
+  "old": "        if (delta_file and not is_hub(config)\n                and not PL.stored_delta(root, cycle).get(\"cross_repo\")\n                and str(cycle_record.get(\"route\", \"\")) == \"standard\"):\n            _store_delta(root, cycle, delta, route, readiness, story_items, run)",
+  "new": "        if (delta_file and not is_hub(config)\n                and str(cycle_record.get(\"kind\", \"\")) == \"feature\"\n                and not PL.stored_delta(root, cycle).get(\"cross_repo\")\n                and str(cycle_record.get(\"route\", \"\")) == \"standard\"):\n            _store_delta(root, cycle, delta, route, readiness, story_items, run)",
   "tests": [
    "tests/unit/test_co_final_product_325_round.py::test_the_amendment_of_the_cycle_a_brief_opened_stores_its_analysis"
   ],
@@ -53,8 +53,8 @@
  {
   "id": "cfp325-the-store-narrowed-to-a-file-that-adds-a-contract",
   "file": "next/plugins/vsdd-factory/py/vsdd/gates/feature_route.py",
-  "old": "        if (delta_file and not is_hub(config)\n                and str(cycle_record.get(\"route\", \"\")) == \"standard\"):\n            _store_delta(root, cycle, delta, route, readiness, story_items, run)",
-  "new": "        if (delta_file and not is_hub(config) and delta.get(\"contracts_added\")\n                and str(cycle_record.get(\"route\", \"\")) == \"standard\"):\n            _store_delta(root, cycle, delta, route, readiness, story_items, run)",
+  "old": "        if (delta_file and not is_hub(config)\n                and not PL.stored_delta(root, cycle).get(\"cross_repo\")\n                and str(cycle_record.get(\"route\", \"\")) == \"standard\"):\n            _store_delta(root, cycle, delta, route, readiness, story_items, run)",
+  "new": "        if (delta_file and not is_hub(config) and delta.get(\"contracts_added\")\n                and not PL.stored_delta(root, cycle).get(\"cross_repo\")\n                and str(cycle_record.get(\"route\", \"\")) == \"standard\"):\n            _store_delta(root, cycle, delta, route, readiness, story_items, run)",
   "tests": [
    "tests/unit/test_co_final_product_325_round.py::test_the_amendment_that_changes_a_contract_and_adds_none_is_stored"
   ],
@@ -63,8 +63,8 @@
  {
   "id": "cfp325-the-store-widened-to-an-unrouted-cycle",
   "file": "next/plugins/vsdd-factory/py/vsdd/gates/feature_route.py",
-  "old": "        if (delta_file and not is_hub(config)\n                and str(cycle_record.get(\"route\", \"\")) == \"standard\"):\n            _store_delta(root, cycle, delta, route, readiness, story_items, run)",
-  "new": "        if (delta_file and not is_hub(config)\n                and str(cycle_record.get(\"route\", \"\")) in (\"standard\", \"\")):\n            _store_delta(root, cycle, delta, route, readiness, story_items, run)",
+  "old": "        if (delta_file and not is_hub(config)\n                and not PL.stored_delta(root, cycle).get(\"cross_repo\")\n                and str(cycle_record.get(\"route\", \"\")) == \"standard\"):\n            _store_delta(root, cycle, delta, route, readiness, story_items, run)",
+  "new": "        if (delta_file and not is_hub(config)\n                and not PL.stored_delta(root, cycle).get(\"cross_repo\")\n                and str(cycle_record.get(\"route\", \"\")) in (\"standard\", \"\")):\n            _store_delta(root, cycle, delta, route, readiness, story_items, run)",
   "tests": [
    "tests/unit/test_co_final_product_325_round.py::test_the_amendment_call_in_an_unrouted_and_a_maintenance_cycle_moves_nothing"
   ],
@@ -73,8 +73,8 @@
  {
   "id": "cfp325-the-openers-scalars-kept-in-the-store",
   "file": "next/plugins/vsdd-factory/py/vsdd/gates/feature_route.py",
-  "old": "        if (delta_file and not is_hub(config)\n                and str(cycle_record.get(\"route\", \"\")) == \"standard\"):\n            _store_delta(root, cycle, delta, route, readiness, story_items, run)",
-  "new": "        if (delta_file and not is_hub(config)\n                and str(cycle_record.get(\"route\", \"\")) == \"standard\"):\n            _kept = PL.stored_delta(root, cycle) or {}\n            _given = dict(delta)\n            for _key in (\"intent\", \"severity\", \"ui\", \"files_estimate\",\n                         \"critical_modules\", \"cross_repo\"):\n                _given[_key] = _kept.get(_key)\n            _store_delta(root, cycle, _given, route, readiness, story_items, run)",
+  "old": "        if (delta_file and not is_hub(config)\n                and not PL.stored_delta(root, cycle).get(\"cross_repo\")\n                and str(cycle_record.get(\"route\", \"\")) == \"standard\"):\n            _store_delta(root, cycle, delta, route, readiness, story_items, run)",
+  "new": "        if (delta_file and not is_hub(config)\n                and not PL.stored_delta(root, cycle).get(\"cross_repo\")\n                and str(cycle_record.get(\"route\", \"\")) == \"standard\"):\n            _kept = PL.stored_delta(root, cycle) or {}\n            _given = dict(delta)\n            for _key in (\"intent\", \"severity\", \"ui\", \"files_estimate\",\n                         \"critical_modules\", \"cross_repo\"):\n                _given[_key] = _kept.get(_key)\n            _store_delta(root, cycle, _given, route, readiness, story_items, run)",
   "tests": [
    "tests/unit/test_co_final_product_325_round.py::test_the_stored_analysis_is_the_amendments_own_key_for_key"
   ],
@@ -83,8 +83,8 @@
  {
   "id": "cfp325-contracts-added-joined-with-the-stored",
   "file": "next/plugins/vsdd-factory/py/vsdd/gates/feature_route.py",
-  "old": "        if (delta_file and not is_hub(config)\n                and str(cycle_record.get(\"route\", \"\")) == \"standard\"):\n            _store_delta(root, cycle, delta, route, readiness, story_items, run)",
-  "new": "        if (delta_file and not is_hub(config)\n                and str(cycle_record.get(\"route\", \"\")) == \"standard\"):\n            _given = dict(delta)\n            _given[\"contracts_added\"] = sorted(\n                set(delta.get(\"contracts_added\", []))\n                | set((PL.stored_delta(root, cycle) or {}).get(\"contracts_added\", [])))\n            _store_delta(root, cycle, _given, route, readiness, story_items, run)",
+  "old": "        if (delta_file and not is_hub(config)\n                and not PL.stored_delta(root, cycle).get(\"cross_repo\")\n                and str(cycle_record.get(\"route\", \"\")) == \"standard\"):\n            _store_delta(root, cycle, delta, route, readiness, story_items, run)",
+  "new": "        if (delta_file and not is_hub(config)\n                and not PL.stored_delta(root, cycle).get(\"cross_repo\")\n                and str(cycle_record.get(\"route\", \"\")) == \"standard\"):\n            _given = dict(delta)\n            _given[\"contracts_added\"] = sorted(\n                set(delta.get(\"contracts_added\", []))\n                | set((PL.stored_delta(root, cycle) or {}).get(\"contracts_added\", [])))\n            _store_delta(root, cycle, _given, route, readiness, story_items, run)",
   "tests": [
    "tests/unit/test_co_final_product_325_round.py::test_the_stored_analysis_is_the_amendments_own_key_for_key"
   ],
@@ -93,8 +93,8 @@
  {
   "id": "cfp325-critical-modules-joined-with-the-stored",
   "file": "next/plugins/vsdd-factory/py/vsdd/gates/feature_route.py",
-  "old": "        if (delta_file and not is_hub(config)\n                and str(cycle_record.get(\"route\", \"\")) == \"standard\"):\n            _store_delta(root, cycle, delta, route, readiness, story_items, run)",
-  "new": "        if (delta_file and not is_hub(config)\n                and str(cycle_record.get(\"route\", \"\")) == \"standard\"):\n            _given = dict(delta)\n            _given[\"critical_modules\"] = sorted(\n                set(delta.get(\"critical_modules\", []))\n                | set((PL.stored_delta(root, cycle) or {}).get(\"critical_modules\", [])))\n            _store_delta(root, cycle, _given, route, readiness, story_items, run)",
+  "old": "        if (delta_file and not is_hub(config)\n                and not PL.stored_delta(root, cycle).get(\"cross_repo\")\n                and str(cycle_record.get(\"route\", \"\")) == \"standard\"):\n            _store_delta(root, cycle, delta, route, readiness, story_items, run)",
+  "new": "        if (delta_file and not is_hub(config)\n                and not PL.stored_delta(root, cycle).get(\"cross_repo\")\n                and str(cycle_record.get(\"route\", \"\")) == \"standard\"):\n            _given = dict(delta)\n            _given[\"critical_modules\"] = sorted(\n                set(delta.get(\"critical_modules\", []))\n                | set((PL.stored_delta(root, cycle) or {}).get(\"critical_modules\", [])))\n            _store_delta(root, cycle, _given, route, readiness, story_items, run)",
   "tests": [
    "tests/unit/test_co_final_product_325_round.py::test_the_stored_analysis_is_the_amendments_own_key_for_key"
   ],
@@ -103,11 +103,61 @@
  {
   "id": "cfp325-the-store-kept-from-the-openers-own-second-call",
   "file": "next/plugins/vsdd-factory/py/vsdd/gates/feature_route.py",
-  "old": "        if (delta_file and not is_hub(config)\n                and str(cycle_record.get(\"route\", \"\")) == \"standard\"):\n            _store_delta(root, cycle, delta, route, readiness, story_items, run)",
-  "new": "        if (delta_file and not is_hub(config)\n                and request != str(cycle_record.get(\"request\", \"\"))\n                and str(cycle_record.get(\"route\", \"\")) == \"standard\"):\n            _store_delta(root, cycle, delta, route, readiness, story_items, run)",
+  "old": "        if (delta_file and not is_hub(config)\n                and not PL.stored_delta(root, cycle).get(\"cross_repo\")\n                and str(cycle_record.get(\"route\", \"\")) == \"standard\"):\n            _store_delta(root, cycle, delta, route, readiness, story_items, run)",
+  "new": "        if (delta_file and not is_hub(config)\n                and request != str(cycle_record.get(\"request\", \"\"))\n                and not PL.stored_delta(root, cycle).get(\"cross_repo\")\n                and str(cycle_record.get(\"route\", \"\")) == \"standard\"):\n            _store_delta(root, cycle, delta, route, readiness, story_items, run)",
   "tests": [
    "tests/unit/test_co_final_product_325_round.py::test_the_openers_own_second_call_stores_the_latest_file"
   ],
   "why": "the store kept from the run whose request opened the cycle: the opener holds the amendment after its first standard answer, and its own second call with another file replaces the stored analysis as the page's row says — withheld, the closure keeps the first file's (the ruling's (N2), ORCH-1721)"
+ },
+ {
+  "id": "cfp370-the-store-asked-while-the-stored-analysis-names-no-repository",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/feature_route.py",
+  "old": "        if (delta_file and not is_hub(config)\n                and not PL.stored_delta(root, cycle).get(\"cross_repo\")\n                and str(cycle_record.get(\"route\", \"\")) == \"standard\"):\n            _store_delta(root, cycle, delta, route, readiness, story_items, run)",
+  "new": "        if (delta_file and not is_hub(config)\n                and str(cycle_record.get(\"route\", \"\")) == \"standard\"):\n            _store_delta(root, cycle, delta, route, readiness, story_items, run)",
+  "tests": [
+   "tests/unit/test_co_final_product_325_round.py::test_a_hub_rewritten_as_a_single_project_keeps_its_cross_repo_hold"
+  ],
+  "why": "the stored-analysis condition out of the store's guard: a hub rewritten by hand as a single project in the middle of a feature cycle has its stored analysis — its cross_repo [web] among it — replaced by a file that names no member, and the feature checkpoint's cross-repo hold is gone, where the base keeps it (ORCH-1827)"
+ },
+ {
+  "id": "cfp370-the-hub-told-by-the-count-of-entries",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/feature_route.py",
+  "old": "        if (delta_file and not is_hub(config)\n                and not PL.stored_delta(root, cycle).get(\"cross_repo\")\n                and str(cycle_record.get(\"route\", \"\")) == \"standard\"):\n            _store_delta(root, cycle, delta, route, readiness, story_items, run)",
+  "new": "        from ..hub import entries as _hub_entries\n        if (delta_file and len(_hub_entries(config)) < 2\n                and not PL.stored_delta(root, cycle).get(\"cross_repo\")\n                and str(cycle_record.get(\"route\", \"\")) == \"standard\"):\n            _store_delta(root, cycle, delta, route, readiness, story_items, run)",
+  "tests": [
+   "tests/unit/test_co_final_product_325_round.py::test_at_a_hub_of_one_member_the_amendments_call_stores_nothing"
+  ],
+  "why": "the hub told by the count of [[repo]] entries in the place of the layout: a hub of one member is read as a single project and its amendment call stores the file it is given — the stored cross_repo and the hold follow the file, where the base keeps the closure byte for byte (ORCH-1825, the forbidden kind)"
+ },
+ {
+  "id": "cfp370-at-a-hub-the-file-stored-with-the-cross-repo-kept",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/feature_route.py",
+  "old": "        if (delta_file and not is_hub(config)\n                and not PL.stored_delta(root, cycle).get(\"cross_repo\")\n                and str(cycle_record.get(\"route\", \"\")) == \"standard\"):\n            _store_delta(root, cycle, delta, route, readiness, story_items, run)",
+  "new": "        if delta_file and str(cycle_record.get(\"route\", \"\")) == \"standard\":\n            _kept = PL.stored_delta(root, cycle)\n            _file_delta = dict(delta)\n            _file_delta[\"cross_repo\"] = list(_kept.get(\"cross_repo\") or [])\n            _store_delta(root, cycle, _file_delta, route, readiness,\n                         story_items, run)",
+  "tests": [
+   "tests/unit/test_co_final_product_325_round.py::test_at_a_hub_the_amendments_call_leaves_the_holds_analysis_alone"
+  ],
+  "why": "at a hub the file stored with the stored cross_repo kept and the eight other keys replaced: the hold stands and the cross_repo comparisons pass, but the closure is no longer the base's byte for byte — at and digest among it (ORCH-1825)"
+ },
+ {
+  "id": "cfp370-at-a-hub-the-store-asked-with-the-stored-cross-repo-kept",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/feature_route.py",
+  "old": "        if (delta_file and not is_hub(config)\n                and not PL.stored_delta(root, cycle).get(\"cross_repo\")\n                and str(cycle_record.get(\"route\", \"\")) == \"standard\"):\n            _store_delta(root, cycle, delta, route, readiness, story_items, run)",
+  "new": "        if (delta_file\n                and not PL.stored_delta(root, cycle).get(\"cross_repo\")\n                and str(cycle_record.get(\"route\", \"\")) == \"standard\"):\n            _kept = PL.stored_delta(root, cycle)\n            _file_delta = dict(delta)\n            _file_delta[\"cross_repo\"] = list(_kept.get(\"cross_repo\") or [])\n            _store_delta(root, cycle, _file_delta, route, readiness,\n                         story_items, run)",
+  "tests": [
+   "tests/unit/test_co_final_product_325_round.py::test_at_a_hub_the_amendments_call_names_no_member_over_the_openers"
+  ],
+  "why": "at a hub the store asked only where the stored list is empty, with the stored cross_repo kept and the other keys replaced: the cross_repo comparison passes and the closure is no longer the base's byte for byte, seen only by the whole closure compared against a second file that differs beside cross_repo (co-final-product-370-C1-1)"
+ },
+ {
+  "id": "cfp370-the-store-asked-while-the-stored-analysis-names-a-repository",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/feature_route.py",
+  "old": "        if (delta_file and not is_hub(config)\n                and not PL.stored_delta(root, cycle).get(\"cross_repo\")\n                and str(cycle_record.get(\"route\", \"\")) == \"standard\"):\n            _store_delta(root, cycle, delta, route, readiness, story_items, run)",
+  "new": "        if (delta_file and not is_hub(config)\n                and str(cycle_record.get(\"route\", \"\")) == \"standard\"):\n            _kept = PL.stored_delta(root, cycle)\n            _file_delta = dict(delta)\n            _file_delta[\"cross_repo\"] = list(_kept.get(\"cross_repo\") or [])\n            _store_delta(root, cycle, _file_delta, route, readiness,\n                         story_items, run)",
+  "tests": [
+   "tests/unit/test_co_final_product_325_round.py::test_a_hub_rewritten_as_a_single_project_keeps_its_cross_repo_hold"
+  ],
+  "why": "the store asked while the stored analysis names a repository, with the stored cross_repo kept: the hold stands and the cross_repo comparison passes, and the closure is no longer the base's byte for byte, seen only by the whole closure compared against a second file that differs beside cross_repo (co-final-product-370-C1-1)"
  }
 ]

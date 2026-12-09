@@ -374,13 +374,19 @@ def test_the_openers_own_second_call_stores_the_latest_file(tmp_path):
 _HOLD = "the cross-repo story of web is not admitted"
 
 
-def _hub_world(tmp_path):
+def _hub_world(tmp_path, *, members=None, admit=True):
     """The hub world: the members api (its story admitted) and web (with no
     story), the cycle a feature cycle, the contract ``BC-1.00.001`` a real
-    artifact. The builders are called, none changed."""
+    artifact. The builders are called, none changed. With ``members`` a
+    different hub shape is built (one member for ORCH-1825's world), and
+    with ``admit`` false the api story is left unadmitted, so the
+    checkpoint prints the member's hold."""
     from vsdd.state.cycles import cycle_read, cycle_write
 
-    hub = hb.make_hub(tmp_path)
+    if members is None:
+        hub = hb.make_hub(tmp_path)
+    else:
+        hub = hb.make_hub(tmp_path, members=members)
     thg._config_set(hub, "commands.test", "echo '<testsuite/>' > report.xml")
     thg._config_set(hub, "commands.test_report", "junit:report.xml")
     subsystem = hub / ".factory" / "specs" / "architecture"
@@ -405,6 +411,11 @@ def _hub_world(tmp_path):
         "\n## Edge cases\nThe empty case.\n"
         "\n## Test vectors\nOne vector.\n")
     hb.admitted_story(hub, tmp_path, story="S-1.01", repo="api")
+    if not admit:
+        from vsdd.state.cycles import closure_update
+
+        closure_update(hub, "c-1", "story", "S-1.01",
+                       lambda record: record.__setitem__("admitted_by", ""))
     record = cycle_read(hub, "c-1")
     record["kind"] = "feature"
     cycle_write(hub, record)
@@ -480,8 +491,20 @@ def test_at_a_hub_the_amendments_call_leaves_the_holds_analysis_alone(tmp_path):
     feature checkpoint's cross-repo hold stands, as on the base; a second,
     amendment run of the cycle moves the closure no more. Red on the mark,
     whose second call stores the empty list and the hold's line is gone
-    (ORCH-1720). The round's break row takes the hub's condition out."""
+    (ORCH-1720). The round's break row takes the hub's condition out. The
+    whole closure is read before the second call and compared equal after
+    it, and after the amendment run's call — read again from the
+    checkpoint's own ``checks`` stage mark, the one write the checkpoint
+    itself makes — ``at`` and ``digest`` among it: at a hub the call stores
+    nothing, so the closure is the base's byte for byte (ORCH-1825) — red
+    too when the file is stored with the stored ``cross_repo`` kept, whose
+    rewrite moves ``at`` and ``run`` (the round's second break row). The
+    second call's file differs from the stored analysis beside
+    ``cross_repo`` as well (``files_estimate`` 7), so the store with the
+    stored ``cross_repo`` kept is seen at this call already, not only at
+    the amendment run's (co-final-product-370-C1-1)."""
     from vsdd.state import locks
+    from vsdd.state.cycles import closure_read
     from vsdd.state.runs import run_end
 
     hub, record = _hub_world(tmp_path)
@@ -491,16 +514,24 @@ def test_at_a_hub_the_amendments_call_leaves_the_holds_analysis_alone(tmp_path):
     assert one["answer"].get("route") == "standard", one
     assert one["answer"].get("amendment") is True, one
     assert _hub_cross(hub) == ["web"], one
-    two = _hub_route(hub, run, _hub_file(tmp_path, "two", **_WITHOUT))
+    closure_before = closure_read(hub, "c-1", "feature", "")
+    two = _hub_route(hub, run, _hub_file(
+        tmp_path, "two", **dict(_WITHOUT, files_estimate=7)))
     assert two["answer"].get("ok") is True, two
     assert two["answer"].get("route") == "standard", two
     assert two["answer"].get("amendment") is True, two
     # the hold's analysis stands: at a hub the store is not asked
     assert _hub_cross(hub) == ["web"], two
+    # the whole closure stands byte for byte, `at` and `digest` among it
+    assert closure_read(hub, "c-1", "feature", "") == closure_before, two
     code, out, err = hb.vsdd(hub, "checkpoint", "feature", "--run", run,
                              "--json", key=hb.caller(hub), tmp=thg._home())
     assert _HOLD in out, (code, out, err)
     # a second run of the cycle that holds the amendment: the closure stands
+    # (the checkpoint marks its own `checks` stage in the feature closure,
+    # so the closure is read again here; the amendment run's call moves
+    # nothing beside that mark)
+    closure_before_three = closure_read(hub, "c-1", "feature", "")
     run_end(hub, run)
     locks.lock_release(hub, session=hb.SESSION, force=True)
     amend = _hub_begin(hub, record, amendment=True, request="req-2")
@@ -508,6 +539,7 @@ def test_at_a_hub_the_amendments_call_leaves_the_holds_analysis_alone(tmp_path):
     assert three["answer"].get("ok") is True, three
     assert three["answer"].get("route") == "standard", three
     assert _hub_cross(hub) == ["web"], three
+    assert closure_read(hub, "c-1", "feature", "") == closure_before_three, three
 
 
 def test_at_a_hub_the_amendments_call_names_no_member_over_the_openers(tmp_path):
@@ -515,7 +547,15 @@ def test_at_a_hub_the_amendments_call_names_no_member_over_the_openers(tmp_path)
     amendment call's names web — the closure keeps the opener's empty
     ``cross_repo`` and the checkpoint prints no hold, as on the base. Red
     on the mark, which stores ``[web]`` and holds (ORCH-1720). The round's
-    break row takes the hub's condition out."""
+    break row takes the hub's condition out. The whole closure is read
+    before the second call and compared equal after it, ``at`` and
+    ``digest`` among it (ORCH-1825). The second call's file differs from
+    the stored analysis beside ``cross_repo`` as well (``files_estimate``
+    7), so the store asked with the stored ``cross_repo`` kept — only
+    where nothing is stored, the stored list staying empty — is seen here
+    (co-final-product-370-C1-1)."""
+    from vsdd.state.cycles import closure_read
+
     hub, record = _hub_world(tmp_path)
     run = _hub_begin(hub, record, request=str(record.get("request", "")))
     one = _hub_route(hub, run, _hub_file(tmp_path, "one", **_WITHOUT))
@@ -523,11 +563,129 @@ def test_at_a_hub_the_amendments_call_names_no_member_over_the_openers(tmp_path)
     assert one["answer"].get("route") == "standard", one
     assert one["answer"].get("amendment") is True, one
     assert _hub_cross(hub) == [], one
-    two = _hub_route(hub, run, _hub_file(tmp_path, "two", **_WITH_WEB))
+    closure_before = closure_read(hub, "c-1", "feature", "")
+    two = _hub_route(hub, run, _hub_file(
+        tmp_path, "two", **dict(_WITH_WEB, files_estimate=7)))
     assert two["answer"].get("ok") is True, two
     assert two["answer"].get("route") == "standard", two
     # the opener's empty list stands: at a hub the store is not asked
     assert _hub_cross(hub) == [], two
+    # the whole closure stands byte for byte, `at` and `digest` among it
+    assert closure_read(hub, "c-1", "feature", "") == closure_before, two
     code, out, err = hb.vsdd(hub, "checkpoint", "feature", "--run", run,
                              "--json", key=hb.caller(hub), tmp=thg._home())
     assert _HOLD not in out, (code, out, err)
+
+
+# --------------------------------------------------------------------------
+# ORCH-1825 and ORCH-1827, the close-out's last round: the hub's condition
+# is held for a hub of one member too (the hub is told by the layout, never
+# by the count of ``[[repo]]`` entries), and the amendment call replaces a
+# stored analysis only while none of it names a repository — a stored
+# ``cross_repo`` is never replaced, whatever the layout reads at the call.
+
+_HOLD_API = "the cross-repo story of api is not admitted"
+
+
+def test_at_a_hub_of_one_member_the_amendments_call_stores_nothing(tmp_path):
+    """At a hub of ONE member (api, its story not admitted) the run that
+    opened the cycle calls the route with a file that names no member —
+    route standard, the contract changed — then again with a file that
+    names api: the stored ``cross_repo`` stays ``[]``, the closure stands
+    byte for byte, and the checkpoint prints no hold, as on the base. The
+    hub is told by the layout: told by the count of ``[[repo]]`` entries
+    (the forbidden spelling), the one-member hub is read as a single
+    project, the second call stores the file that names api, and the
+    member's hold is printed where the base shows none (ORCH-1720's own
+    fault, in a hub of one member). The opener's first call stores an
+    analysis that names no repository, so the guard's stored-analysis
+    condition answers and the hub's condition alone decides the second
+    call (ORCH-1825). Red under the round's break row, which tells the hub
+    by the count of entries in the place of the layout, the stored-analysis
+    and route conditions kept."""
+    from vsdd.state.cycles import closure_read
+
+    hub, record = _hub_world(tmp_path, members=(("api", "repos/api"),),
+                             admit=False)
+    run = _hub_begin(hub, record, request=str(record.get("request", "")))
+    one = _hub_route(hub, run, _hub_file(tmp_path, "one", **_WITHOUT))
+    assert one["answer"].get("ok") is True, one
+    assert one["answer"].get("route") == "standard", one
+    assert one["answer"].get("amendment") is True, one
+    assert _hub_cross(hub) == [], one
+    closure_before = closure_read(hub, "c-1", "feature", "")
+    two = _hub_route(hub, run, _hub_file(
+        tmp_path, "two", **dict(_WITHOUT, cross_repo=["api"],
+                                files_estimate=7)))
+    assert two["answer"].get("ok") is True, two
+    assert two["answer"].get("route") == "standard", two
+    # nothing is stored at a hub, a hub of one member included: the stored
+    # cross_repo stays empty and the closure stands byte for byte
+    assert _hub_cross(hub) == [], two
+    assert closure_read(hub, "c-1", "feature", "") == closure_before, two
+    code, out, err = hb.vsdd(hub, "checkpoint", "feature", "--run", run,
+                             "--json", key=hb.caller(hub), tmp=thg._home())
+    assert _HOLD_API not in out, (code, out, err)
+
+
+def test_a_hub_rewritten_as_a_single_project_keeps_its_cross_repo_hold(tmp_path):
+    """At a hub whose configuration a person rewrites by hand as a single
+    project's in the middle of the feature cycle (``layout = "single"``,
+    every ``[[repo]]`` entry taken out), the run that opened the cycle calls
+    the route with a file that names web — stored ``cross_repo [web]``,
+    route standard, the run holding the amendment — then again with a file
+    that names no member: the store is asked only where the stored analysis
+    names no repository, so the stored analysis is never replaced, whatever
+    the layout now reads (ORCH-1827). ``cross_repo`` stays ``[web]`` and
+    the feature checkpoint prints the hold, as on the base; the call's own
+    answer does not move. Red when the guard drops the stored-analysis
+    condition (the round's break row). The whole closure is read before the
+    second call and compared equal after it, and the second call's file
+    differs from the stored analysis beside ``cross_repo`` as well
+    (``files_estimate`` 7): the store asked while the stored analysis names
+    a repository — with the stored ``cross_repo`` kept, so the hold and the
+    ``cross_repo`` comparisons pass — is seen here
+    (co-final-product-370-C1-1)."""
+    from vsdd.state.cycles import closure_read
+
+    hub, record = _hub_world(tmp_path)
+    run = _hub_begin(hub, record, request=str(record.get("request", "")))
+    one = _hub_route(hub, run, _hub_file(tmp_path, "one", **_WITH_WEB))
+    assert one["answer"].get("ok") is True, one
+    assert one["answer"].get("route") == "standard", one
+    assert one["answer"].get("amendment") is True, one
+    assert _hub_cross(hub) == ["web"], one
+    # the hub's configuration rewritten by hand as a single project's:
+    # `layout = "single"`, every [[repo]] entry out
+    config_path = hub / ".factory" / "factory.toml"
+    kept: list[str] = []
+    in_repo = False
+    for line in config_path.read_text(encoding="utf-8").splitlines(keepends=True):
+        head = line.strip()
+        if head.startswith("[[repo]]"):
+            in_repo = True
+            continue
+        if in_repo:
+            if head.startswith("["):
+                in_repo = False
+            else:
+                continue
+        if head.startswith("layout"):
+            kept.append('layout = "single"\n')
+            continue
+        kept.append(line)
+    config_path.write_text("".join(kept), encoding="utf-8")
+    closure_before = closure_read(hub, "c-1", "feature", "")
+    two = _hub_route(hub, run, _hub_file(
+        tmp_path, "two", **dict(_WITHOUT, files_estimate=7)))
+    assert two["answer"].get("ok") is True, two
+    assert two["answer"].get("route") == "standard", two
+    assert two["answer"].get("amendment") is True, two
+    # the stored analysis names web: never replaced by this call
+    assert _hub_cross(hub) == ["web"], two
+    # the whole closure stands byte for byte, `at` and `digest` among it,
+    # though the second file differs beside `cross_repo`
+    assert closure_read(hub, "c-1", "feature", "") == closure_before, two
+    code, out, err = hb.vsdd(hub, "checkpoint", "feature", "--run", run,
+                             "--json", key=hb.caller(hub), tmp=thg._home())
+    assert _HOLD in out, (code, out, err)

@@ -341,8 +341,15 @@ def _measure(project, subject: str, run: str, *, wait=None, retry="",
         # (finding co-final-product-325-C1-1). And it is a single project's
         # alone: at a hub the store is not asked — the call answers as
         # before and the closure stands byte for byte, the feature
-        # checkpoint's cross-repo hold among it (ORCH-1720).
+        # checkpoint's cross-repo hold among it (ORCH-1720). And it is
+        # asked only where the stored analysis names no repository: a
+        # stored ``cross_repo`` is never replaced by this call, whatever
+        # the layout reads at the call — a hub rewritten by hand as a
+        # single project in the middle of a cycle keeps its hold
+        # (ORCH-1827); in a true single project the stored list is always
+        # empty (a file that names repositories is refused there).
         if (delta_file and not is_hub(config)
+                and not PL.stored_delta(root, cycle).get("cross_repo")
                 and str(cycle_record.get("route", "")) == "standard"):
             _store_delta(root, cycle, delta, route, readiness, story_items, run)
     else:

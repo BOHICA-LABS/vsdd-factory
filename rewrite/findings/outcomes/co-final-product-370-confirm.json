@@ -1,0 +1,8 @@
+[
+ {
+  "id": "ORCH-1825",
+  "outcome": "not-fixed",
+  "what_was_done": "Part (1), M3, the hub told by the count of [[repo]] entries, is still held by no test under the guard as ORCH-1827 leaves it. The new test test_at_a_hub_of_one_member_the_amendments_call_stores_nothing stores cross_repo [api] at the opener's first call, so ORCH-1827's new condition (not PL.stored_delta(root, cycle).get(\"cross_repo\")) stops the second call's store whatever the hub's condition reads. Break row cfp370-the-hub-told-by-the-count-of-entries turns that test red only because its `new` also deletes ORCH-1827's condition, which the fixer's account does not report. Measured in a git-archive export of the last mark 5ba04785, through the queue: M3 alone (`not is_hub(config)` replaced by `len(entries(config)) < 2`, the other three conditions kept) left test_co_final_product_325_round.py, test_fix_fast_route_story_contracts.py, test_hub_gates.py and test_gate_plan_route.py green: 81 passed, exit 0. Part (2) is built as the rider asks: the whole closure is compared in both hub tests, and row cfp370-at-a-hub-the-file-stored-with-the-cross-repo-kept is held. The rest of its class is entry co-final-product-370-C1-1.",
+  "where": "next/tests/unit/test_co_final_product_325_round.py::test_at_a_hub_of_one_member_the_amendments_call_stores_nothing; next/tests/unit/co_final_product_325_breaks.json row cfp370-the-hub-told-by-the-count-of-entries"
+ }
+]
