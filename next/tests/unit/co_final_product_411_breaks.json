@@ -1,0 +1,12 @@
+[
+ {
+  "id": "c2-3-the-read-subject-replaced-by-the-decision-unit",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/verdicts.py",
+  "old": "        waived=(\n            waivers_in_cycle(project, waivers_from or subject, cycle, key=subject)\n            if cycle else waivers(project, waivers_from or subject, key=subject)\n        ),\n",
+  "new": "        waived=(\n            waivers_in_cycle(project, waivers_from or subject, cycle,\n                             key=waivers_from or subject)\n            if cycle else waivers(project, waivers_from or subject,\n                                  key=waivers_from or subject)\n        ),\n",
+  "tests": [
+   "tests/unit/test_co_final_product_411_round.py::test_a_plan_frames_waive_coverage_waives_the_frames_verdict"
+  ],
+  "why": "The coverage word of a settled waive-coverage is formed at the decision unit again instead of the subject the verdict is read at: a judged frame's project run is read at the empty subject its records carry while the person's waivers sit on finding.<workflow>, so the settled word coverage:plan:S-9.01 never matches the verdict's own coverage::S-9.01 and the person's waive-coverage waives nothing (finding co-final-product-161-C2-3, measured on the base through the real launcher: the settle answers ok and approved, the plan verdict keeps the key blocking and the item uncovered)."
+ }
+]

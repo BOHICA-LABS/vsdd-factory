@@ -1105,22 +1105,36 @@ def _patch_id(tree, base: str, head: str) -> str:
         return ""
 
 
-def waivers(project, subject: str) -> list[str]:
+def waivers(project, subject: str, key: str | None = None) -> list[str]:
     """The settled waivers for the story: from every approved ``finding``
     decision with the id ``finding.<subject>``, ``waive`` gives each word of
-    ``values['key']`` and ``waive-coverage`` gives ``coverage:<subject>:<item>``
-    for each word of ``values['item']`` (PL4-5: this one builder of
-    ``waived``)."""
-    return _waivers_named(project, subject)
+    ``values['key']`` and ``waive-coverage`` gives ``coverage:<at>:<item>``
+    for each word of ``values['item']`` — ``<at>`` is ``key`` whenever the
+    caller gives one, ``''`` included, and ``subject`` only where the caller
+    gives none, as :func:`_waivers_named`'s docstring says (PL4-5: this one
+    builder of ``waived``). ``key`` is the subject the verdict that counts
+    the waivers is read at, where that is not ``subject`` — a judged frame's
+    project run is read at the subject its records carry (``''``) while the
+    person's waivers sit on ``finding.<waivers_from>`` — so the settled
+    coverage word matches the verdict's own coverage keys (finding
+    co-final-product-161-C2-3)."""
+    return _waivers_named(project, subject, key=key)
 
 
-def _waivers_named(project, subject: str, names=None) -> list[str]:
+def _waivers_named(project, subject: str, names=None,
+                   key: str | None = None) -> list[str]:
     """The read :func:`waivers` makes — the approved ``finding.<subject>``
     decisions of every cycle's, or of the ``names`` of cycles only, in the
-    same order either way (one body for both, PL4-5)."""
+    same order either way (one body for both, PL4-5). ``key`` is the subject
+    a ``waive-coverage`` word is formed at, the read subject the caller
+    gives; it is ``subject`` where the caller gives none — the one home of
+    the coverage key's form. The read subject may be ``''`` (a judged
+    frame's project run), so a given ``key=None`` and a given ``key=''``
+    read differently."""
     from .decisions import decisions_list
 
     wanted = f"finding.{subject}"
+    at = subject if key is None else key
     out: list[str] = []
     if names is None:
         pairs = decisions_list(project, kind="finding")
@@ -1135,26 +1149,28 @@ def _waivers_named(project, subject: str, names=None) -> list[str]:
         values = record.get("values") or {}
         field = "key" if choice == "waive" else "item"
         for word in str(values.get(field, "")).split():
-            item = word if choice == "waive" else f"coverage:{subject}:{word}"
+            item = word if choice == "waive" else f"coverage:{at}:{word}"
             if item and item not in out:
                 out.append(item)
     return out
 
 
-def waivers_in_cycle(project, subject: str, cycle: str) -> list[str]:
+def waivers_in_cycle(project, subject: str, cycle: str,
+                     key: str | None = None) -> list[str]:
     """The settled waivers the cycle the verdict judges may count (finding
     co-final-product-326-r3-C1-1: the read of another cycle's records ruled
     under (N1)'s rule): the approved ``finding.<subject>`` decisions of the
     judged cycle and of the closed cycles. A waiver settled in another cycle
     stands with that cycle while it is open — the judged cycle does not
-    close over it — and speaks for the defect once that cycle has closed."""
+    close over it — and speaks for the defect once that cycle has closed.
+    ``key`` is the subject the coverage word is formed at (:func:`waivers`)."""
     from .cycles import cycles_open
     from .decisions import _cycle_names
 
     open_names = {str(record.get("id", "") or "") for record in cycles_open(project)}
     names = [name for name in _cycle_names(project)
              if name == cycle or name not in open_names]
-    return _waivers_named(project, subject, names)
+    return _waivers_named(project, subject, names, key=key)
 
 
 def walled_key(key) -> str:
@@ -1563,7 +1579,10 @@ def _compute(project, subject: str, workflow: str = "story",
     carries the waivers when it is not the subject read — a judged frame's
     project run is read at the subject its records carry (``''``), while
     the person's waivers sit on ``finding.<workflow>`` (plan widen/wave-3
-    survey-build.md 3.8; WR-wf-ingest-C2-3). ``cycle`` names the cycle the
+    survey-build.md 3.8; WR-wf-ingest-C2-3); the coverage word of a settled
+    ``waive-coverage`` is formed at the subject read, so it matches the
+    verdict's own coverage keys (finding co-final-product-161-C2-3). ``cycle``
+    names the cycle the
     verdict judges: its items read that cycle
     (fix-feature-close-packet-C2-1), and its reviewer records are the
     records of that cycle's runs — another cycle's run is unread, and a
@@ -1634,8 +1653,10 @@ def _compute(project, subject: str, workflow: str = "story",
         classified,
         subject=subject,
         cap=cap_of(project, workflow),
-        waived=waivers_in_cycle(project, waivers_from or subject, cycle)
-        if cycle else waivers(project, waivers_from or subject),
+        waived=(
+            waivers_in_cycle(project, waivers_from or subject, cycle, key=subject)
+            if cycle else waivers(project, waivers_from or subject, key=subject)
+        ),
         acs=acs,
         changed=lambda since, head: changed_files(project, since, head),
         row=row,

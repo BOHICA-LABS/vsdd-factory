@@ -1,0 +1,22 @@
+[
+ {
+  "id": "co-final-product-411-C1-1",
+  "origin": "co-final-product-411, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_stages.py (::_counters_row, the judged-frame branch: output['waived'] = verdicts.waivers(ctx.root, waivers_at))",
+  "problem": "The class of co-final-product-161-C2-3 is not closed in a second reader. After the fix the verdict counts a judged frame's settled waive-coverage in the form of its own coverage key, coverage::<item>, because state/verdicts.py::_compute forms the word at the read subject (key=subject). The survey's counters row still prints `waived` from verdicts.waivers(ctx.root, waivers_at) with no key, which forms the word at the decision unit, coverage:<workflow>:<item>. So the survey's `waived` is no longer the list the verdict counts. Measured on a scratch export of the mark f4938d0d, in the fixer's plan world (tests/unit/test_co_final_product_411_round.py::_plan_run), after `vsdd decide finding.plan waive-coverage item=S-9.01 -- covered by hand` through the real bin/vsdd on a pty (exit 0): verdicts.verdict(root, '', workflow='plan', waivers_from='plan') has coverage_missing [] and blocking []; `vsdd survey plan --json` exits 0 with done ['review', 'review-adversary-l1-p1', 'review-adversary-l1-p2', 'schedule'] and waived ['coverage:plan:S-9.01'], while the verdict's coverage key is 'coverage::S-9.01'. Each of the four judged frames' scripts converges at subject '' with `waived: s.waived`: plan.js:5072, spec.js:5275-5276, feature.js:5388-5389, and ingest.js:5245, whose SUBJ is '' at a project run. The prelude's gaps filter tests `coverage:${c.subject}:${item}`, which is coverage::S-9.01 here, and the printed list never holds that word. So the workflow's own review loop treats the waived item as uncovered: it raises 'Not accounted for', calls the fixer, runs to its cap and ends 'did not converge (cap)', while the tool's verdict counts the item as waived. On the path the finding plays, the review is done after the settle and the script skips its loop, so the run closes. The divergence shows only where a frame's loop runs passes while a frame waive-coverage stands: a later cycle that counts a closed cycle's waiver, or a spec or feature cycle with a person's extra pass. It heals at the next run. The script's failure to honour the waiver was there before the fix; the fix made it a divergence between the survey and the verdict.",
+  "proposed_resolution": "In surveys/row_stages.py::_counters_row, in the else-branch for the judged frames, call verdicts.waivers(ctx.root, waivers_at, key=read_at), so that the survey prints `waived` in the form the verdict counts. A member's own run (read_at == waivers_at) and the story and wave branches stay as they are. Test: in the plan world of test_co_final_product_411_round.py::_plan_run, after the settle, `vsdd survey plan --json` prints waived == ['coverage::S-9.01']; with a waive key=<k> the word stays verbatim. Break row: drop key=read_at; the test goes red with ['coverage:plan:S-9.01'].",
+  "packages": ["S3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-411-C1-2",
+  "origin": "co-final-product-411, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/verdicts.py (::waivers docstring)",
+  "problem": "The new docstring of verdicts.waivers says waive-coverage gives ``coverage:<key or subject>:<item>``. Read as Python, that is `key or subject`, which falls back to the decision unit when key is ''. That is exactly the case the fix exists for: a judged frame's project run is read at ''. The code is `at = subject if key is None else key` (_waivers_named). Measured: the break `at = key or subject` turns tests/unit/test_co_final_product_411_round.py::test_a_plan_frames_waive_coverage_waives_the_frames_verdict red (coverage_missing ['S-9.01']). So the docstring describes the broken form, and only the _waivers_named docstring and the test say otherwise.",
+  "proposed_resolution": "In verdicts.waivers's docstring, write the word as ``coverage:<at>:<item>``, where <at> is ``key`` whenever it is given ('' included) and ``subject`` only when key is None, as the _waivers_named docstring says. The test already holds it: test_a_plan_frames_waive_coverage_waives_the_frames_verdict, whose break is `at = key or subject`.",
+  "packages": ["G3"],
+  "on_slice_path": false
+ }
+]

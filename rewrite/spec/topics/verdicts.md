@@ -102,7 +102,11 @@ cycle or in `_standing`, never in another open one, with these inputs:
   widen/wave-3/survey-build.md 3.8) — is a project run under subject `''`: the tool reads its verdict and
   its counter at the subject the run's own records carry, and the waivers that count are the ones the
   person settles on `finding.<workflow>` (WR-wf-ingest-C2-3); the stages row, the review verdict and the
-  counters row take both from the one subject rule. At a hub a member's own ingest is a project run
+  counters row take both from the one subject rule. The coverage word of a settled `waive-coverage` is
+  formed at the subject the verdict is read at — the one home of the key's form,
+  `py/vsdd/state/verdicts.py` — so an item the person waives on `finding.<workflow>` waives the project
+  run's own uncovered item, whose coverage key carries the empty subject (finding
+  co-final-product-161-C2-3). At a hub a member's own ingest is a project run
   under the member's name (ORCH-903): the tool reads its verdict and its counter there, and its waivers
   are the ones settled on `finding.<member>` (`row_stages._judge_subject`); the hub-level run keeps the
   subject `''` and `finding.<workflow>`.

@@ -216,8 +216,8 @@
  {
   "id": "r3-c1-1-the-open-cycles-waivers-read-again",
   "file": "next/plugins/vsdd-factory/py/vsdd/state/verdicts.py",
-  "old": "        waived=waivers_in_cycle(project, waivers_from or subject, cycle)\n        if cycle else waivers(project, waivers_from or subject),\n",
-  "new": "        waived=waivers(project, waivers_from or subject),\n",
+  "old": "        waived=(\n            waivers_in_cycle(project, waivers_from or subject, cycle, key=subject)\n            if cycle else waivers(project, waivers_from or subject, key=subject)\n        ),\n",
+  "new": "        waived=waivers(project, waivers_from or subject, key=subject),\n",
   "tests": [
    "tests/unit/test_co_final_product_326_round.py::test_an_open_hotfixs_waiver_does_not_close_the_judged_cycle"
   ],
