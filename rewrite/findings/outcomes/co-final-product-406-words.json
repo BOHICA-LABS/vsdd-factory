@@ -1,0 +1,14 @@
+[
+ {
+  "id": "co-final-product-406-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "WORDS ALONE, by the fork that took the round's report from its journal (written at 09:13 on 2026-12-09): part (2), which the second confirmer left open, is levelled. The docstring of claude_stand_ins_on_path no longer says that every environment a child is handed is read by the judge: it says that every environment handed to subprocess.Popen is read, names the executable as judged beside a PATH that is not empty where it names what runs under shell=False, and points to the judge's own docstring for what no layer reads. That docstring's closing sentence, which the rider of ORCH-1297 asked for, gains what the fork measured as unread on exports of the base and of the last mark alike (every claude a refusing script of the fork's own): an executable= under shell=True or beside an environment that names no PATH or an empty one, a first word that names its program with a folder part, a PATH under a bytes key, and a subprocess.Popen a module took hold of before the fixture installed the wrapper. No line of code moved: the file's syntax tree without docstrings is equal before and after, and each of the table's 130 rows stands exactly once.",
+  "where": "next/tests/unit/proof_drivers_world.py (the docstring of claude_stand_ins_on_path; the last sentence of the docstring of ChildEnvironmentJudge)"
+ },
+ {
+  "id": "co-final-product-406-C2-1",
+  "outcome": "not-fixed",
+  "what_was_done": "THE WORDS ARE LEVELLED by the same fork: the docstring of ChildEnvironmentJudge and the comment above the executable rule no longer say that with shell=True the executable names the shell, not the child; they say that it is the shell that runs the line and is not judged, and that the rule is reached only where the environment read names a PATH that is not empty. THE CODE IS NOT MADE AND IS LEFT FOR A BUILDER WITH A RIDER: `if executable is None or shell: return` stands, so subprocess.run('exit 0', shell=True, executable=<a claude outside the stand-ins>) runs that program and nothing is recorded, with an env= and without one. Measured by the fork on exports: the base cbde78a2 and the last mark record neither form; the first mark a1a33d28 recorded the form with an env=, and recorded /bin/sh in the same place, which is why the second pass took the rule off the shell. It is a change of the guard's code, not of words, so it is not the fork's to level.",
+  "where": "next/tests/unit/proof_drivers_world.py (the docstring of ChildEnvironmentJudge; the comment above the executable rule in ::judge; the rule's first line, left)"
+ }
+]

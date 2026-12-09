@@ -1,0 +1,12 @@
+[
+ {
+  "id": "co-final-product-406-C2-1",
+  "origin": "co-final-product-406, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/proof_drivers_world.py",
+  "problem": "Caused by this pass's fix. ChildEnvironmentJudge.judge returns at `if executable is None or shell: return`, so an executable= under shell=True is never judged. With shell=True, subprocess builds args = [executable, '-c', cmd] and executes `executable` in place of /bin/sh, so the program the child runs is the named file. Measured on the mark a5a56316 through the queue: subprocess.run('exit 0', shell=True, executable=<beside>/claude, env={'PATH': '/usr/bin:/bin'}) runs the beside claude (one call in its log), passes and records nothing; the same with no env= does too. Pass 1's mark a1a33d28 recorded the first shape (it fails at teardown there), so this pass's fix lost it. The base cbde78a2 records neither, so the rider's rule (no shape that fails at teardown on the base passes) still holds. The class docstring's 'with shell=True it names the shell, not the child' and the comment above the rule are untrue: the shell named is what the child runs. This is the same class as ORCH-1297 (an executable= naming a claude that runs unjudged).",
+  "proposed_resolution": "In ChildEnvironmentJudge.judge, judge the executable under shell=True by the same name rule. A shell whose name as given, or whose resolved file's name, is claude or claude-code and that stands outside the limit is recorded; executable='/bin/sh' stays spared by the name rule. The change of approach proposed for ORCH-1297 settles both: resolve the program exactly as subprocess's _execute_child does. Correct the class docstring and the comment. Add to tests/unit/test_proof_drivers_cmd.py::test_the_wrapper_hands_the_judge_what_the_child_runs, through a real subprocess.run under the fixture: shell=True with executable=<beside>/claude is recorded; shell=True with executable='/bin/sh' is spared with rc 0. Add a row to next/tests/unit/proof_drivers_breaks.json that restores `if executable is None or shell:`; it must turn the first case red. Run the table whole by the breaks tool.",
+  "packages": ["E3", "E4"],
+  "on_slice_path": false
+ }
+]

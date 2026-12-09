@@ -1219,5 +1219,95 @@
    "tests/unit/test_proof_drivers_cmd.py::test_the_teardown_judgement_names_the_program_and_the_call"
   ],
   "why": "(R5)(b) of the ruling: the limit is taken from the boundary for every environment -- an environment without PYTEST_CURRENT_TEST whose claude stands inside the test's temp folder and outside the stand-in folder goes unrecorded, and the teardown test's limited-judge assertion turns red."
+ },
+ {
+  "id": "cmd-judge-none-env-unread",
+  "file": "next/tests/unit/proof_drivers_world.py",
+  "old": "            if env is None:\n                # ORCH-1297: a child handed no env= takes the process's\n                # own environment as it stands at the call\n                env = os.environ\n",
+  "new": "            if env is None:\n                return\n",
+  "tests": [
+   "tests/unit/test_proof_drivers_cmd.py::test_the_judge_reads_what_the_child_will_be_handed"
+  ],
+  "why": "ORCH-1297: the judge reads no environment at all when the call hands none -- the child takes the process's own, and a PATH the test monkeypatched to a stranger's folder goes unrecorded where the new reading test asserts the record."
+ },
+ {
+  "id": "cmd-judge-mapping-narrowed",
+  "file": "next/tests/unit/proof_drivers_world.py",
+  "old": "            if not isinstance(env, Mapping):\n",
+  "new": "            if not isinstance(env, dict):\n",
+  "tests": [
+   "tests/unit/test_proof_drivers_cmd.py::test_the_judge_reads_what_the_child_will_be_handed"
+  ],
+  "why": "ORCH-1297: the judge reads dicts alone again -- os.environ and a mapping proxy are handed over unrecorded, and the mapping cases of the new reading test turn red."
+ },
+ {
+  "id": "cmd-judge-forwarding-dropped",
+  "file": "next/tests/unit/proof_drivers_world.py",
+  "old": "                    judge.judge(env, args, executable=executable, cwd=cwd,\n                                shell=shell)\n",
+  "new": "                    judge.judge(kwargs.get(\"env\"), args)\n",
+  "tests": [
+   "tests/unit/test_proof_drivers_cmd.py::test_the_judge_reads_what_the_child_will_be_handed"
+  ],
+  "why": "ORCH-1297: the wrapper reads the keyword environment alone again -- the positional eleventh argument goes unjudged and the process's own environment answers in its place, and a through-wrapper cwd= or executable= is dropped: the positional case of the new reading test turns red."
+ },
+ {
+  "id": "cmd-guard-new-names-omitted",
+  "file": "next/tests/unit/test_proof_drivers_cmd.py",
+  "old": "        \"spawnl\", \"spawnle\", \"spawnlp\", \"spawnlpe\",\n        \"system\", \"popen\",\n    }\n    own_environment_child = {\"spawnv\", \"spawnvp\", \"spawnl\", \"spawnlp\",\n                             \"system\", \"popen\"}\n",
+  "new": "        \"spawnl\", \"spawnle\", \"spawnlp\", \"spawnlpe\",\n    }\n    own_environment_child = {\"spawnv\", \"spawnvp\", \"spawnl\", \"spawnlp\"}\n",
+  "tests": [
+   "tests/unit/test_proof_drivers_cmd.py::test_the_reading_guard_flags_the_calls_no_wrapper_starts"
+  ],
+  "why": "ORCH-1297: the reading guard's widened set loses os.system and os.popen, and pty.spawn stands alone in its own-environment message -- the two spellings the scan passes over, and the guard test's count of five falls to three."
+ },
+ {
+  "id": "cmd-judge-cwd-not-handed-to-the-judge",
+  "file": "next/tests/unit/proof_drivers_world.py",
+  "old": "                    judge.judge(env, args, executable=executable, cwd=cwd,\n                                shell=shell)\n",
+  "new": "                    judge.judge(env, args, executable=executable,\n                                shell=shell)\n",
+  "tests": [
+   "tests/unit/test_proof_drivers_cmd.py::test_the_wrapper_hands_the_judge_what_the_child_runs"
+  ],
+  "why": "ORCH-1297: the wrapper hands no cwd= to the judge -- the child's working folder goes unread, the relative and empty PATH entry cases of the wrapper test answer unrecorded."
+ },
+ {
+  "id": "cmd-judge-executable-not-handed-to-the-judge",
+  "file": "next/tests/unit/proof_drivers_world.py",
+  "old": "                    judge.judge(env, args, executable=executable, cwd=cwd,\n                                shell=shell)\n",
+  "new": "                    judge.judge(env, args, cwd=cwd, shell=shell)\n",
+  "tests": [
+   "tests/unit/test_proof_drivers_cmd.py::test_the_wrapper_hands_the_judge_what_the_child_runs"
+  ],
+  "why": "ORCH-1297: the wrapper hands no executable= to the judge -- the child runs the beside stand-in unrecorded, and the executable case of the wrapper test turns red."
+ },
+ {
+  "id": "cmd-judge-executable-read-only-when-nothing-resolves",
+  "file": "next/tests/unit/proof_drivers_world.py",
+  "old": "            if executable is None or shell:\n                return\n",
+  "new": "            if executable is None or shell or any(\n                    (folder / \"claude\").is_file()\n                    or (folder / \"claude-code\").is_file()\n                    for folder in folders):\n                return\n",
+  "tests": [
+   "tests/unit/test_proof_drivers_cmd.py::test_the_wrapper_hands_the_judge_what_the_child_runs"
+  ],
+  "why": "ORCH-1297: the executable read falls back behind the PATH resolution again -- under the fixture's own PATH the stand-ins resolve first and the executable case goes unrecorded."
+ },
+ {
+  "id": "cmd-judge-executable-named-unchecked",
+  "file": "next/tests/unit/proof_drivers_world.py",
+  "old": "            if Path(named).name not in (\"claude\", \"claude-code\") \\\n                    and resolved.name not in (\"claude\", \"claude-code\"):\n                return\n",
+  "new": "            if False:\n                return\n",
+  "tests": [
+   "tests/unit/test_proof_drivers_cmd.py::test_the_wrapper_hands_the_judge_what_the_child_runs"
+  ],
+  "why": "co-final-product-406-C1-1: the executable is recorded whatever its name again -- the /bin/sh child, no claude at all, is recorded and the spared-call assertion turns red."
+ },
+ {
+  "id": "cmd-judge-working-folder-read-bytes-blind",
+  "file": "next/tests/unit/proof_drivers_world.py",
+  "old": "                        asked.append(Path(os.fsdecode(cwd))\n                                     if cwd is not None else Path.cwd())\n",
+  "new": "                        asked.append(Path(cwd) if cwd is not None\n                                     else Path.cwd())\n",
+  "tests": [
+   "tests/unit/test_proof_drivers_cmd.py::test_the_wrapper_hands_the_judge_what_the_child_runs"
+  ],
+  "why": "co-final-product-406-C1-1: the working folder is built from the undecoded cwd again -- a bytes cwd raises TypeError in the judge's place and the kept-running case turns red."
  }
 ]

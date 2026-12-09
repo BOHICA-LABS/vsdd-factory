@@ -411,8 +411,8 @@ def write_logging_stand_ins(folder: Path, log_dir: Path) -> list[Path]:
 # and the autouse fixture stand behind this gate.
 if __name__ != "__main__":
     import pytest
-    import shutil
     import subprocess
+    from collections.abc import Mapping
 
     #: ORCH-1123: the judge of the environments a test hands to its
     #: children, keyed by the test's own temp folder, so the test that
@@ -423,21 +423,41 @@ if __name__ != "__main__":
         """ORCH-1123, the measure at run time: a wrapper around
         ``subprocess.Popen`` the fixture installs for the length of each
         test and takes off at its teardown, a failing test's too. Every
-        environment that is a ``dict`` handed as ``env=`` to
-        ``subprocess.Popen`` is read, whatever ``PYTEST_CURRENT_TEST``
-        holds in it: where it names a ``PATH`` on
-        which ``claude`` or ``claude-code`` resolves (``shutil.which``) to
-        a program outside the limit, the program and the call are
-        recorded, and the test fails at teardown naming both. The limit is
-        the test's own temp folder for an environment that keeps a live
-        ``PYTEST_CURRENT_TEST``, and the fixture's stand-in folder for one
-        that does not. A PATH on which neither name resolves, or whose
-        first resolution stands under the limit, is held. What no wrapper
-        around ``subprocess.Popen`` reads is promised by no layer here:
-        ``os.system``, ``os.popen``, ``pty.spawn`` and the
-        ``os.exec*``/``os.spawn*`` calls start no ``subprocess.Popen``, so
-        the environment such a call hands a child is read by no layer of
-        this fixture."""
+        environment handed to ``subprocess.Popen`` is read, whatever
+        ``PYTEST_CURRENT_TEST`` holds in it -- a ``dict``, any other
+        mapping, the positional eleventh argument, and the process's own
+        environment when the call hands no ``env=`` at all: where it
+        names a ``PATH`` on which ``claude`` or ``claude-code`` resolves
+        to a program outside the limit, the program and the call are
+        recorded, and the test fails at teardown naming both. A relative
+        or empty ``PATH`` entry is resolved against the child's working
+        folder -- the ``cwd=`` the call hands over, the process's own
+        when it hands none -- asked for only when such an entry needs
+        it, the entries left unresolved where the working folder cannot
+        be read. An ``executable=`` is judged on its own, never as the
+        PATH resolution's fallback, where the environment read names a
+        ``PATH`` that is not empty: with ``shell=False`` it is what
+        runs -- a name with a folder part against the child's working
+        folder, a bare name over the same ``PATH`` folders -- recorded
+        once when its name, as given or of the file it resolves to, is
+        ``claude`` or ``claude-code`` and it stands outside the limit;
+        with ``shell=True`` it is the shell that runs the line, and it
+        is not judged. The
+        limit is the test's own temp folder for an environment that keeps
+        a live ``PYTEST_CURRENT_TEST``, and the fixture's stand-in folder
+        for one that does not. A PATH on which neither name resolves, or
+        whose first resolution stands under the limit, is held. What no
+        layer reads is the ``PATH`` a child resolves inside a shell line
+        or through the ``env`` program, and the environment of a child of
+        a child: ``os.system`` and ``pty.spawn`` start no
+        ``subprocess.Popen``, ``os.popen`` starts one with no ``env=``
+        (read here as the process's own at the call), and an
+        ``os.exec*``/``os.spawn*`` call hands its environment over beside
+        the wrapper. Nor is read: an ``executable=`` under ``shell=True``
+        or beside an environment that names no ``PATH`` or an empty one;
+        a first word that names its program with a folder part; a
+        ``PATH`` under a bytes key; and a ``subprocess.Popen`` a module
+        took hold of before the fixture installed the wrapper."""
 
         def __init__(self, home: Path, boundary: Path):
             self.home = Path(home)
@@ -450,9 +470,21 @@ if __name__ != "__main__":
             self._original = original
 
             class _Watched(original):
-                def __init__(self, args, *rest, **kwargs):
-                    judge.judge(kwargs.get("env"), args)
-                    super().__init__(args, *rest, **kwargs)
+                def __init__(self, args, bufsize=-1, executable=None,
+                             stdin=None, stdout=None, stderr=None,
+                             preexec_fn=None, close_fds=True, shell=False,
+                             cwd=None, env=None, universal_newlines=None,
+                             startupinfo=None, creationflags=0,
+                             restore_signals=True, start_new_session=False,
+                             pass_fds=(), **kwargs):
+                    judge.judge(env, args, executable=executable, cwd=cwd,
+                                shell=shell)
+                    super().__init__(args, bufsize, executable, stdin, stdout,
+                                     stderr, preexec_fn, close_fds, shell,
+                                     cwd, env, universal_newlines,
+                                     startupinfo, creationflags,
+                                     restore_signals, start_new_session,
+                                     pass_fds, **kwargs)
 
             subprocess.Popen = _Watched
 
@@ -461,8 +493,13 @@ if __name__ != "__main__":
                 subprocess.Popen = self._original
                 self._original = None
 
-        def judge(self, env, args) -> None:
-            if not isinstance(env, dict):
+        def judge(self, env, args, executable=None, cwd=None,
+                  shell=False) -> None:
+            if env is None:
+                # ORCH-1297: a child handed no env= takes the process's
+                # own environment as it stands at the call
+                env = os.environ
+            if not isinstance(env, Mapping):
                 return
             path = env.get("PATH")
             if not path:
@@ -474,8 +511,42 @@ if __name__ != "__main__":
             limit = self.boundary if env.get("PYTEST_CURRENT_TEST") \
                 else self.home
             limit = limit.resolve()
+            # ORCH-1297: a relative or empty PATH entry resolves against
+            # the child's working folder -- the cwd= the call hands over,
+            # the process's own when it hands none. The folder is asked
+            # for only when such an entry needs it, and where it cannot
+            # be read -- the working folder removed under the call --
+            # those entries stand unresolved instead of raising.
+            asked: list = []
+
+            def working():
+                if not asked:
+                    try:
+                        asked.append(Path(os.fsdecode(cwd))
+                                     if cwd is not None else Path.cwd())
+                    except OSError:
+                        asked.append(None)
+                return asked[0]
+
+            folders = []
+            for entry in str(path).split(os.pathsep):
+                if not entry:
+                    base = working()
+                    if base is not None:
+                        folders.append(base)
+                elif os.path.isabs(entry):
+                    folders.append(Path(entry))
+                else:
+                    base = working()
+                    if base is not None:
+                        folders.append(base / entry)
             for name in ("claude", "claude-code"):
-                found = shutil.which(name, path=path)
+                found = None
+                for folder in folders:
+                    probe = folder / name
+                    if probe.is_file() and os.access(probe, os.X_OK):
+                        found = str(probe)
+                        break
                 if found and limit not in Path(found).resolve().parents:
                     # co-final-product-214-C1-2: a shell=True child's args
                     # are one string -- named as the string it is, its
@@ -485,6 +556,49 @@ if __name__ != "__main__":
                     else:
                         named = " ".join(str(word) for word in args)
                     self.spoken.append((found, named))
+            # ORCH-1297: executable= is judged on its own, never as the
+            # PATH loop's fallback: with shell=False it is what runs,
+            # wherever the PATH resolves. A name with a folder part is
+            # resolved against the child's working folder, a bare name
+            # over the same PATH folders the loop read; it is recorded
+            # once when its name -- as given, or of the file it resolves
+            # to -- is claude or claude-code and it stands outside the
+            # limit. With shell=True it is the shell that runs the line:
+            # not judged here. Nor is it reached where the environment
+            # names no PATH or an empty one (the return above).
+            if executable is None or shell:
+                return
+            named = os.fsdecode(executable)
+            picked = None
+            if os.path.dirname(named):
+                base = named if os.path.isabs(named) else None
+                if base is None:
+                    hold = working()
+                    if hold is not None:
+                        base = str(Path(hold) / named)
+                if base is not None:
+                    probe = Path(base)
+                    if probe.is_file() and os.access(probe, os.X_OK):
+                        picked = probe
+            else:
+                for folder in folders:
+                    probe = folder / named
+                    if probe.is_file() and os.access(probe, os.X_OK):
+                        picked = probe
+                        break
+            if picked is None:
+                return
+            resolved = picked.resolve()
+            if Path(named).name not in ("claude", "claude-code") \
+                    and resolved.name not in ("claude", "claude-code"):
+                return
+            if limit in resolved.parents:
+                return
+            if isinstance(args, (str, bytes, os.PathLike)):
+                self.spoken.append((str(picked), str(args)))
+            else:
+                self.spoken.append((str(picked),
+                                    " ".join(str(word) for word in args)))
 
     def _teardown_problems(logs, judge) -> list[str]:
         """The fixture's teardown judgment (ORCH-1123, part 1): the calls
@@ -512,13 +626,18 @@ if __name__ != "__main__":
         asked for anything, whatever the spelling of the call that reached for
         it: a test that names its ``--claude`` never consults the folder, and
         a test that hands the PATH to its own refusing folder holds it first.
-        ORCH-1123 adds the measure at run time: the dict environments the
-        test hands to ``subprocess.Popen`` as ``env=`` are read by the
-        judge below, and a handed PATH
+        ORCH-1123 adds the measure at run time: every environment handed
+        to ``subprocess.Popen`` is read by the judge below -- a dict, any
+        other mapping, the positional eleventh argument, the process's own
+        when the call hands no ``env=`` at all, a relative or empty
+        ``PATH`` entry against the child's working folder, and, beside a
+        ``PATH`` that is not empty, an ``executable=`` that names what
+        runs under ``shell=False`` -- and a handed PATH
         whose ``claude`` answers from outside -- the test's own temp folder
         when the child keeps the test variable, the stand-in folder when it
         does not -- fails the test at teardown naming the program and the
-        call, through ``_teardown_problems`` above. The reading guard
+        call, through ``_teardown_problems`` above. What no layer reads
+        stands in the judge's own docstring. The reading guard
         of ``test_proof_drivers_cmd.py`` stays the second layer. The files
         pull this fixture in by import, one line each -- a conftest is not
         theirs to hold."""

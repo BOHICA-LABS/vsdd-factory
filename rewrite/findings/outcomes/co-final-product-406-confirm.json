@@ -1,0 +1,8 @@
+[
+ {
+  "id": "ORCH-1297",
+  "outcome": "not-fixed",
+  "what_was_done": "Confirmed on the mark a1a33d28 (git-archive export, through the queue): the rider's check holds (m08 to m14 fail at teardown; none of the base's six teardown failures m03, m04, m05, m15, m16, m21 passes; m02 newly fails), the four new rows are red by their test and the table holds 125 of 125 by the breaks tool, the reading-guard part and both word repairs are made. Two parts are not: (1) executable= is read only as a fallback when the PATH resolves no claude, so the fix covers the example m14 (env PATH=/usr/bin:/bin) and not the shape: subprocess.run(['x', '--version'], executable=<a folder beside tmp_path>/claude) with no env=, and the same with env=dict(os.environ), reach the beside claude (its log holds one call), pass on the mark and record nothing, because the fixture's own stand-ins stand first on that PATH and are found first (class not closed: the same mechanism, a second and third case). (2) No test holds the wrapper's forwarding of cwd= and executable= to the judge: with `cwd=cwd` dropped from _Watched.__init__'s judge call, tests/unit/test_proof_drivers_cmd.py::test_the_judge_reads_what_the_child_will_be_handed stays green and the kept shapes m09 and m10 pass again unrecorded; with `executable=executable` dropped it stays green and m14 passes again unrecorded (the new test calls judge.judge directly for those cases; only the positional case goes through a real Popen).",
+  "where": "next/tests/unit/proof_drivers_world.py (ChildEnvironmentJudge.judge, the executable= block; ChildEnvironmentJudge.install, _Watched.__init__); next/tests/unit/test_proof_drivers_cmd.py (test_the_judge_reads_what_the_child_will_be_handed); next/tests/unit/proof_drivers_breaks.json"
+ }
+]

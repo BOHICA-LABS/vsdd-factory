@@ -1,0 +1,20 @@
+[
+ {
+  "id": "ORCH-1297",
+  "outcome": "fixed",
+  "what_was_done": "ChildEnvironmentJudge.judge now reads executable= on its own, never as the PATH loop's fallback: with shell=False it is what runs -- a name with a folder part resolved against the child's working folder, a bare name over the same PATH folders the loop read -- recorded once when its name, as given or of the file it resolves to, is claude or claude-code and it stands outside the limit; with shell=True it names the shell and is read by no line. Added test_the_wrapper_hands_the_judge_what_the_child_runs, whose cases go through a real subprocess.run under the fixture's own judge: executable=<beside>/claude with no env= is recorded (the child is the beside stand-in, asked once), a relative PATH entry with cwd= is recorded, an empty PATH entry with cwd= is recorded. Added four rows to next/tests/unit/proof_drivers_breaks.json (cmd-judge-cwd-not-handed-to-the-judge, cmd-judge-executable-not-handed-to-the-judge, cmd-judge-executable-read-only-when-nothing-resolves, cmd-judge-executable-named-unchecked): the whole table 130 rows, every row held.",
+  "where": "next/tests/unit/proof_drivers_world.py::ChildEnvironmentJudge.judge; next/tests/unit/test_proof_drivers_cmd.py::test_the_wrapper_hands_the_judge_what_the_child_runs; next/tests/unit/proof_drivers_breaks.json"
+ },
+ {
+  "id": "co-final-product-406-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "judge os.fsdecodes cwd and executable before any Path is built; the child's working folder is computed only when a relative or empty PATH entry (or a relative folder-part executable) needs it, and where Path.cwd()/os.getcwd() raises (the working folder removed under the call) those entries stand unresolved instead of raising. The executable read follows ORCH-1297's rule: by its name, never with shell=True as a claude resolution, a bare name over the PATH. New cases in test_the_wrapper_hands_the_judge_what_the_child_runs: executable='/bin/sh' with env={'PATH':'/usr/bin:/bin'} is not recorded, a bytes cwd still runs the child (rc 0), a removed working folder still runs the child (rc 0, with an absolute PATH and again with a relative entry standing unresolved). Two rows added to next/tests/unit/proof_drivers_breaks.json: cmd-judge-working-folder-read-bytes-blind (Path(cwd) restored in place of the fsdecode) and cmd-judge-executable-named-unchecked (the name check dropped) -- both held.",
+  "where": "next/tests/unit/proof_drivers_world.py::ChildEnvironmentJudge.judge; next/tests/unit/test_proof_drivers_cmd.py::test_the_wrapper_hands_the_judge_what_the_child_runs; next/tests/unit/proof_drivers_breaks.json"
+ },
+ {
+  "id": "co-final-product-406-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "os.popen now carries its own message in _call_problems -- it starts a subprocess.Popen with no env=, which the judge reads as the process's own environment, and the PATH its shell line sets is read by no layer -- and the docstring names the same exception; test_the_reading_guard_flags_the_calls_no_wrapper_starts asserts the popen message by its words. The docstring of proof_drivers_world.py::claude_stand_ins_on_path is brought level with the class docstring: every environment a child is handed is read (a dict, any other mapping, the positional eleventh argument, the process's own when no env= is handed, a relative or empty PATH entry against the child's working folder, and an executable= naming what runs). The shell= parameter is now read in judge: with shell=True the executable names the shell, not the child, and is not read as a claude resolution.",
+  "where": "next/tests/unit/test_proof_drivers_cmd.py::_call_problems and ::test_the_reading_guard_flags_the_calls_no_wrapper_starts; next/tests/unit/proof_drivers_world.py::claude_stand_ins_on_path and ::ChildEnvironmentJudge.judge"
+ }
+]

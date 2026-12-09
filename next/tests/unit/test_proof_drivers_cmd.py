@@ -158,24 +158,37 @@ def _call_problems(source: str, filename: str) -> list[str]:
     ``--claude``/``--claude-home`` pair: the reading guard's scan, a
     module-level function of the source text so a synthetic source is
     scored too (widen-proof-drivers-r2-C2-2). The shapes are read equally:
-    the calls that hand a child an environment without ``subprocess``
-    (``os.execve``, ``os.execvpe``, ``os.execle``, ``os.execlpe``, an
-    ``os.spawn*e`` spelling, ``os.posix_spawn``, ``os.posix_spawnp``)
-    beside them, each flagged wherever it stands: no layer of the
-    fixture reads the environment such a call hands over (ORCH-1123),
+    the calls that start a child beside the wrapper -- the spellings
+    that hand an environment over (``os.execve``, ``os.execvpe``,
+    ``os.execle``, ``os.execlpe``, an ``os.spawn*e`` spelling,
+    ``os.posix_spawn``, ``os.posix_spawnp``) and the spellings whose
+    child takes the process's own (the bare ``os.spawn*`` spellings,
+    ``os.system``, ``os.popen``, ``pty.spawn``) -- each flagged wherever
+    it stands. No layer of the fixture reads the environment such a call
+    hands over, ``os.popen`` excepted: it starts a ``subprocess.Popen``
+    with no ``env=``, which the judge reads as the process's own
+    environment, and the ``PATH`` its shell line sets is read by no layer
+    (ORCH-1123),
     the calls by name (``_run``, ``_parse``, ``run_module.main``), a
     ``CMD + [...]`` join, a ``sh -c`` resume line, and -- carried by
     shape, not by the name it is typed through -- any use of the ``CMD``
     name or of the runner script's own path, outside the ``_run`` helper
     whose callers are read as ``_run`` calls."""
     import ast
-    # the one rule beside the base's scan (ORCH-1123's ruling): the
-    # calls that hand a child an environment without subprocess
+    # the one rule beside the base's scan (ORCH-1123's ruling; its words
+    # brought level and its names widened in the close-out, ORCH-1297):
+    # the calls that start a child the Popen wrapper does not read -- the
+    # spellings that hand an environment over, and the spellings whose
+    # child takes the process's own at exec time. Measured: no file of
+    # the eight spells one of the new names.
     handed_without_subprocess = {"execve", "execvpe", "execle", "execlpe",
                                  "posix_spawn", "posix_spawnp"} | {
         "spawnv", "spawnve", "spawnvp", "spawnvpe",
         "spawnl", "spawnle", "spawnlp", "spawnlpe",
+        "system", "popen",
     }
+    own_environment_child = {"spawnv", "spawnvp", "spawnl", "spawnlp",
+                             "system", "popen"}
 
 
     tree = ast.parse(source)
@@ -268,14 +281,33 @@ def _call_problems(source: str, filename: str) -> list[str]:
     for node in ast.walk(tree):
         if not isinstance(node, ast.Call):
             continue
-        # the os rule is judged for every call that hands an environment,
-        # wherever the call stands (ORCH-1123, part 3)
+        # the os rule is judged for every call that starts a child the
+        # wrapper does not read, wherever the call stands (ORCH-1123,
+        # part 3; the names widened and the words leveled in the
+        # close-out, ORCH-1297)
         if (isinstance(node.func, ast.Attribute)
                 and isinstance(node.func.value, ast.Name)
-                and node.func.value.id == "os"
-                and node.func.attr in handed_without_subprocess):
-            _note(node, f"os.{node.func.attr}() hands a child an "
-                        "environment the fixture does not read")
+                and ((node.func.value.id == "os"
+                      and node.func.attr in handed_without_subprocess)
+                     or (node.func.value.id == "pty"
+                         and node.func.attr == "spawn"))):
+            if node.func.value.id == "os" and node.func.attr == "popen":
+                # co-final-product-406-C1-2: os.popen starts a real
+                # subprocess.Popen with no env=, and the judge reads it
+                # as the process's own environment -- its message says so
+                _note(node, "os.popen() starts a subprocess.Popen with "
+                            "no env=, which the judge reads as the "
+                            "process's own environment; the PATH its "
+                            "shell line sets is read by no layer")
+            elif (node.func.attr in own_environment_child
+                    or node.func.value.id == "pty"):
+                _note(node, f"{node.func.value.id}.{node.func.attr}() "
+                            "hands a child the process's own environment, "
+                            "read by no layer at the call")
+            else:
+                _note(node, f"{node.func.value.id}.{node.func.attr}() "
+                            "hands a child an environment the fixture "
+                            "does not read")
         name = node.func.attr if isinstance(node.func, ast.Attribute) \
             else getattr(node.func, "id", "")
         words: set[str] = set()
@@ -2506,6 +2538,207 @@ def test_the_fixture_teardown_raises_on_what_was_played(tmp_path):
     third = drive(tmp_path / "third")
     next(third)
     assert next(third, None) is None
+
+
+def test_the_judge_reads_what_the_child_will_be_handed(tmp_path, monkeypatch):
+    """ORCH-1297: the judge reads what the child will be handed, whatever
+    the shape of the handing -- the process's own environment when no
+    ``env=`` is handed at all, any mapping (``os.environ``, a mapping
+    proxy), the positional eleventh argument, a relative or empty
+    ``PATH`` entry against the child's working folder, and an
+    ``executable=`` naming the program by its path. The stand-ins are
+    the world's own refusing pair in a folder beside ``tmp_path``,
+    removed again; nothing outside the temp folder is asked for."""
+    import shutil
+    import tempfile
+    import types
+
+    from tests.unit import proof_drivers_world as world
+
+    outside = tempfile.mkdtemp(prefix="beside-", dir=tmp_path.parent)
+    try:
+        logs = world.write_logging_stand_ins(Path(outside), Path(outside))
+        judge = world.CHILD_ENVIRONMENT_JUDGES[str(tmp_path)]
+
+        def recorded():
+            found = sorted(program for program, _call in judge.spoken)
+            judge.spoken.clear()
+            return found
+
+        besides = [str(Path(outside) / name)
+                   for name in ("claude", "claude-code")]
+
+        # a mapping proxy hands the PATH over like a dict does
+        judge.judge(types.MappingProxyType(
+            {"PATH": f"{outside}{os.pathsep}/usr/bin:/bin"}),
+            ["claude", "--version"])
+        assert recorded() == besides, judge.spoken
+
+        # the environment handed by position: Popen's eleventh parameter
+        child = subprocess.Popen(["sh", "-c", "exit 0"], -1, None, None,
+                                 subprocess.DEVNULL, subprocess.DEVNULL,
+                                 None, True, False, None,
+                                 {"PATH":
+                                  f"{outside}{os.pathsep}/usr/bin:/bin",
+                                  "PYTEST_CURRENT_TEST":
+                                      "tests/unit/x.py::test_y"})
+        child.wait(60)
+        assert recorded() == besides, judge.spoken
+
+        # a relative and an empty PATH entry: the child's working folder
+        judge.judge({"PATH": f"{Path(outside).name}"
+                             f"{os.pathsep}/usr/bin:/bin"},
+                    ["claude", "--version"], cwd=Path(outside).parent)
+        assert recorded() == besides, judge.spoken
+        judge.judge({"PATH": f"{os.pathsep}/usr/bin:/bin"},
+                    ["claude", "--version"], cwd=outside)
+        assert recorded() == besides, judge.spoken
+
+        # executable= names the program by its path: judged on its own,
+        # recorded once, whatever the PATH resolves beside it
+        judge.judge({"PATH": "/usr/bin:/bin"}, ["x", "--version"],
+                    executable=Path(outside) / "claude")
+        assert recorded() == [str(Path(outside) / "claude")], judge.spoken
+
+        # no env=: the process's own environment at the call, and the
+        # os.environ mapping read like any other
+        monkeypatch.setenv("PATH", f"{outside}{os.pathsep}/usr/bin:/bin")
+        judge.judge(os.environ, ["claude", "--version"])
+        assert recorded() == besides, judge.spoken
+        judge.judge(None, ["claude", "--version"])
+        assert recorded() == besides, judge.spoken
+
+        for log in logs:
+            assert _log_lines(log) == [], _log_lines(log)
+    finally:
+        shutil.rmtree(outside)
+
+
+def test_the_wrapper_hands_the_judge_what_the_child_runs(tmp_path):
+    """ORCH-1297, part 2: the shapes go through a real ``subprocess.run``
+    under the fixture's own judge, so what is measured is the wrapper's
+    forwarding of ``cwd=`` and ``executable=`` -- dropping either from
+    the judge call leaves the case unrecorded (the table's
+    cmd-judge-cwd-not-handed-to-the-judge and
+    cmd-judge-executable-not-handed-to-the-judge), and reading the
+    executable as the PATH loop's fallback or without its name rule
+    turns the record and the spared call red. Each child is
+    ``sh -c 'exit 0'``; the refusing stand-ins stand in a folder beside
+    ``tmp_path`` and log the moment a child reaches one."""
+    import shutil
+    import tempfile
+
+    from tests.unit import proof_drivers_world as world
+
+    outside = tempfile.mkdtemp(prefix="beside-", dir=tmp_path.parent)
+    try:
+        logs = world.write_logging_stand_ins(Path(outside), Path(outside))
+        judge = world.CHILD_ENVIRONMENT_JUDGES[str(tmp_path)]
+        beside = str(Path(outside) / "claude")
+        besides = sorted([beside,
+                          str(Path(outside) / "claude-code")])
+
+        def recorded():
+            found = sorted(program for program, _call in judge.spoken)
+            judge.spoken.clear()
+            return found
+
+        # executable= names the program by its path and no env= is
+        # handed: the child is the beside stand-in, asked once, recorded
+        done = subprocess.run(["sh", "-c", "exit 0"], executable=beside,
+                              capture_output=True)
+        assert done.returncode == 1, done
+        assert recorded() == [beside], judge.spoken
+        assert len(_log_lines(logs[0])) == 1, _log_lines(logs[0])
+
+        # a relative PATH entry against the cwd= of the call
+        done = subprocess.run(
+            ["sh", "-c", "exit 0"],
+            env={"PATH": f"{Path(outside).name}{os.pathsep}/usr/bin:/bin"},
+            cwd=Path(outside).parent, capture_output=True)
+        assert done.returncode == 0, done
+        assert recorded() == besides, judge.spoken
+
+        # an empty PATH entry: the working folder holds the stand-ins
+        done = subprocess.run(["sh", "-c", "exit 0"],
+                              env={"PATH": f"{os.pathsep}/usr/bin:/bin"},
+                              cwd=outside, capture_output=True)
+        assert done.returncode == 0, done
+        assert recorded() == besides, judge.spoken
+
+        # an executable= that names no claude is not recorded (C1-1: the
+        # name rule), and the child runs
+        done = subprocess.run(["sh", "-c", "exit 0"], executable="/bin/sh",
+                              env={"PATH": "/usr/bin:/bin"},
+                              capture_output=True)
+        assert done.returncode == 0, done
+        assert recorded() == [], judge.spoken
+
+        # a bytes cwd is decoded, the child still runs (rc 0, C1-1)
+        held = tmp_path / "held"
+        held.mkdir()
+        done = subprocess.run(
+            ["sh", "-c", "exit 0"],
+            env={"PATH": f"noclausehere{os.pathsep}/usr/bin:/bin"},
+            cwd=os.fsencode(held), capture_output=True)
+        assert done.returncode == 0, done
+        assert recorded() == [], judge.spoken
+
+        # the process's working folder removed under the call: no entry
+        # needs it, nothing raises, the child runs; a relative entry
+        # under the same call stands unresolved instead of raising
+        gone = tmp_path / "gone"
+        gone.mkdir()
+        keeper = os.getcwd()
+        os.chdir(gone)
+        try:
+            gone.rmdir()
+            done = subprocess.run(["sh", "-c", "exit 0"],
+                                  env={"PATH": "/usr/bin:/bin"},
+                                  capture_output=True)
+            assert done.returncode == 0, done
+            done = subprocess.run(
+                ["sh", "-c", "exit 0"],
+                env={"PATH": f"noclausehere{os.pathsep}/usr/bin:/bin"},
+                capture_output=True)
+            assert done.returncode == 0, done
+        finally:
+            os.chdir(keeper)
+        assert recorded() == [], judge.spoken
+        assert len(_log_lines(logs[0])) == 1, _log_lines(logs[0])
+        assert _log_lines(logs[1]) == [], _log_lines(logs[1])
+    finally:
+        shutil.rmtree(outside)
+
+
+def test_the_reading_guard_flags_the_calls_no_wrapper_starts():
+    """ORCH-1297: the guard's scan names the spellings whose child the
+    ``Popen`` wrapper does not start -- ``os.system``, ``os.popen`` and
+    ``pty.spawn`` beside the exec, spawn and posix_spawn spellings --
+    and its words hold for the bare ``os.spawn*`` spellings too, whose
+    child takes the process's own environment. ``os.popen`` carries its
+    own message: the child it starts is a real ``subprocess.Popen`` the
+    judge reads as the process's own environment (C1-2)."""
+    source = '''
+def test_one():
+    os.system("claude --version")
+    os.popen("claude --version")
+    pty.spawn(["claude", "--version"])
+    os.spawnv(os.P_NOWAIT, "/bin/sh", ["sh"])
+    os.spawnve(os.P_WAIT, "/bin/sh", ["sh"], {"PATH": "/bin"})
+'''
+    found = _call_problems(source, "beside.py")
+    assert len(found) == 5, found
+    assert sum("hands a child" in one for one in found) == 4, found
+    assert sum("the process's own" in one for one in found) == 4, found
+    assert sum("does not read" in one for one in found) == 1, found
+    popen = [one for one in found
+             if "os.popen() starts a subprocess.Popen" in one]
+    assert len(popen) == 1, found
+    assert "which the judge reads as the process's own environment" \
+        in popen[0], popen
+    assert "the PATH its shell line sets is read by no layer" \
+        in popen[0], popen
 
 
 
