@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import json
 import math
+import os
 import subprocess
 from pathlib import Path
 
@@ -2468,10 +2469,12 @@ def test_catch_all_follows_the_product(tmp_path):
     catch-all plans the replacement exactly when the judge reads the
     first-commit value as unset; and over a configuration whose first
     commit carries the detected `src/**`, the product plans no `source`
-    line exactly when the judge reads the value as set. The skip is keyed
-    on the product's planning itself -- a tree whose product plans no
-    `source` line over the catch-all world predates ORCH-440, and the test
-    skips with that reason instead of passing silently. The judge states
+    line exactly when the judge reads the value as set. The world lays one
+    file the toolchain's class classes (`tally/a.py`) before the plan is
+    read, so the planner plans the replacement instead of waiting for one
+    (ORCH-1550): the missing line is no skip but a failure that prints the
+    plan -- its waited sentences among it -- since a skip here hid the
+    test on every tree behind a reason that was false. The judge states
     the rule itself (`CATCH_ALL_SOURCE`): it runs from trees with and
     without it. The toolchain is laid before the world's approval and left
     unapplied, so the plan still measures the held values."""
@@ -2479,14 +2482,19 @@ def test_catch_all_follows_the_product(tmp_path):
 
     root = _project(Path(tmp_path) / "run",
                     {"toolchain_source": True, "no_apply": True})
+    # ORCH-1550: one file the toolchain's glob classes, laid before the
+    # plan is read (untracked suffices: the class reads the tree)
+    (root / "tally").mkdir()
+    (root / "tally" / "a.py").write_text("value = 1\n", encoding="utf-8")
     plan = TC.toolchain_plan(root)
-    # the skip is keyed on the plan, not on the note's wording: a product
-    # that rewords the note still plans the line, and the note is asserted
     planned = [line for line in plan.get("lines", [])
                if line.get("key") == "source"]
-    if not planned:
-        pytest.skip("the tree's product plans no source line over the "
-                    "catch-all world: it predates ORCH-440")
+    # no skip stands here (ORCH-1550): a tree whose product plans no
+    # `source` line over this world fails with the plan printed, its
+    # waited sentences among it, instead of passing silently
+    assert planned, ("the tree's product plans no source line over the "
+                     "catch-all world; the plan: "
+                     + json.dumps(plan, sort_keys=True, default=str))
     assert planned[0].get("note") == "replaces the catch-all init wrote"
     # the two sides of the biconditional, where the tree has both
     assert planned and GC._unset_in_first_commit(
@@ -2979,6 +2987,547 @@ def test_worktree_list_past_its_bound_is_not_measurable(tmp_path, monkeypatch):
     assert "worktree list" in row["text"], row["text"]
 
 
+def test_worktree_paths_answer_none_where_git_answers_none(tmp_path, monkeypatch):
+    """co-final-product-255-C2-1: the two exits of `_worktree_paths` that
+    answer the empty set are held by a test -- a project that is no
+    repository (the child exits otherwise than answered) and a machine
+    with no git on it (the child does not run). The docstring and the
+    ruling (V2)(1) keep both at the empty set, as before."""
+    plain = tmp_path / "plain"
+    plain.mkdir()
+    GC._worktree_paths.cache_clear()
+    assert GC._worktree_paths(str(plain)) == frozenset()
+    run = world(tmp_path / "nogit")
+    empty = tmp_path / "no-bin"
+    empty.mkdir()
+    monkeypatch.setenv("PATH", str(empty))
+    GC._worktree_paths.cache_clear()
+    assert GC._worktree_paths(str(run / "project")) == frozenset()
+
+
+def test_worktree_paths_hold_the_callers_git_common_dir(tmp_path, monkeypatch):
+    """The GIT_DIR test's world with GIT_COMMON_DIR in its place
+    (co-final-product-255's report, ruling (J-b)): the child of
+    `_git_child` drops that variable of the caller's too, so a command
+    whose `cd` names a worktree of the project is still a command a method
+    names with a stranger's common directory set."""
+    run = world(tmp_path / "commondir")
+    project = run / "project"
+    elsewhere = tmp_path / "elsewhere"
+    subprocess.run(
+        ["git", "-C", str(project), "worktree", "add", str(elsewhere)],
+        check=True, capture_output=True, text=True)
+    stranger = tmp_path / "stranger"
+    subprocess.run(["git", "init", "-q", "-b", "main", str(stranger)],
+                   check=True, capture_output=True, text=True)
+    monkeypatch.setenv("GIT_COMMON_DIR", str(stranger / ".git"))
+    _write_refusal(run, "tu-common",
+                   {"agent": "a-else", "command": f"cd {elsewhere} && make"})
+    report = GC.judge(run, max_prompts=99)
+    row = by_name(report)["prompts_wave"]
+    assert not row["ok"] and "a method names" in row["text"], row["text"]
+
+
+def test_worktree_list_reads_a_path_that_is_no_utf8(tmp_path):
+    """ORCH-1549, ratified as built by (J-b): the worktree list is read as
+    bytes and decoded with replacement, so a worktree whose path holds a
+    byte that is no UTF-8 is known beside the clean ones and the listing
+    never empties -- the command sentence in the clean worktree stays a
+    command a method names, where the sealed judge's reader caught the
+    decode and answered no worktree of the project at all."""
+    import os
+
+    run = world(tmp_path / "nonutf8")
+    project = run / "project"
+    clean = tmp_path / "elsewhere"
+    subprocess.run(["git", "-C", str(project), "worktree", "add", str(clean)],
+                   check=True, capture_output=True)
+    odd = os.fsencode(str(tmp_path / "odd")) + b"\xff"
+    # git's child is the folder's only maker: the in-process wrappers of
+    # the suite refuse a name that is no UTF-8 (tests/conftest.py), a
+    # subprocess does not
+    subprocess.run(["git", "-C", str(project), "worktree", "add",
+                    os.fsdecode(odd)], check=True, capture_output=True)
+    marked_odd = odd.decode("utf-8", "replace")
+    listed = GC._worktree_paths(str(project))
+    assert os.path.normpath(str(clean)) in listed
+    assert os.path.normpath(marked_odd) in listed
+    _write_refusal(run, "tu-nonutf8",
+                   {"agent": "a-else", "command": f"cd {clean} && make"})
+    report = GC.judge(run, max_prompts=99)
+    row = by_name(report)["prompts_wave"]
+    assert not row["ok"] and "a method names" in row["text"], row["text"]
+    assert "make" in row["text"], row["text"]
+
+
+def test_judging_lays_no_platform_into_the_run(tmp_path, monkeypatch):
+    """ORCH-1548: the greenfield judge collects read-only
+    (`PB.collect(run_dir, copy=False)`, as the brownfield judge does), so
+    the run folder's entries -- files and folders alike -- are equal
+    before and after a judging but for proof-green.json and the
+    docstring's one-write sentence holds. Every attempt of the world
+    lacks its platform folder here; the session's own folder stands under
+    a stand-in home, read where it lies."""
+    import shutil
+
+    run = world(tmp_path / "readonly")
+    home_projects = tmp_path / "home" / "projects" / "legs"
+    for attempt_dir in sorted(run.glob("attempt-*")):
+        # the world's platform folders hold only empty directories: one
+        # record apiece, so a copy the judging makes is visible in the run
+        # folder's entries at all
+        (attempt_dir / "platform" / "workflows" / "kept.jsonl").write_text(
+            json.dumps({"kept": attempt_dir.name}) + "\n", encoding="utf-8")
+        laid = json.loads(
+            (attempt_dir / "result.json").read_text(encoding="utf-8"))
+        folder = home_projects / str(laid.get("session_id", "s-x"))
+        folder.parent.mkdir(parents=True, exist_ok=True)
+        # an id the run resumed lays in two attempts: the session folder
+        # one, its platform contents merged, as the copy would have merged
+        shutil.copytree(attempt_dir / "platform", folder, dirs_exist_ok=True)
+        shutil.rmtree(attempt_dir / "platform")
+    monkeypatch.setenv("CLAUDE_CONFIG_DIR", str(tmp_path / "home"))
+    before = sorted(one.relative_to(run).as_posix() for one in run.rglob("*"))
+    GC.judge(run)
+    after = sorted(one.relative_to(run).as_posix() for one in run.rglob("*"))
+    assert [one for one in after if one != "proof-green.json"] == before
+
+
+def _move_platforms_to_home(run: Path, home: Path) -> None:
+    """Every attempt's platform folder moved into the session's own folder
+    under a stand-in home, the laying test's move (ORCH-1548): the
+    session's own folder then holds the attempts' merged records, and no
+    attempt's platform folder stands, so the collection reads where it
+    lies and the walk of ORCH-1715 has something to walk."""
+    import shutil
+
+    home_projects = home / "projects" / "legs"
+    for attempt_dir in sorted(run.glob("attempt-*")):
+        (attempt_dir / "platform" / "workflows" / "kept.jsonl").write_text(
+            json.dumps({"kept": attempt_dir.name}) + "\n", encoding="utf-8")
+        laid = json.loads(
+            (attempt_dir / "result.json").read_text(encoding="utf-8"))
+        folder = home_projects / str(laid.get("session_id", "s-x"))
+        folder.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copytree(attempt_dir / "platform", folder, dirs_exist_ok=True)
+        shutil.rmtree(attempt_dir / "platform")
+
+
+def _session_id_of(run: Path, n: int) -> str:
+    """The session id the world recorded for attempt `n`."""
+    return json.loads(
+        (run / f"attempt-{n}" / "result.json").read_text(encoding="utf-8")
+    )["session_id"]
+
+
+def _lowest_attempt_of_session(run: Path, session_id: str) -> int:
+    """The least number of the run's attempts whose recorded session id is
+    the one named: the walk refuses at the first attempt that holds a
+    refusal, and the bare sentence says that attempt's number."""
+    numbers = []
+    for one in run.glob("attempt-*"):
+        if _session_id_of(run, int(one.name[len("attempt-"):])) == session_id:
+            numbers.append(int(one.name[len("attempt-"):]))
+    return min(numbers)
+
+
+def _lay_session_fault(folder: Path, fault: str) -> Path | None:
+    """One fault of the report's grid, laid on a session folder the
+    collection reads where it lies: a transcript of mode 000, a subagents
+    or workflows folder of mode 000, the session folder itself of mode
+    000, and a subagents or workflows folder that is a link to a folder
+    beside it. The path whose mode the laying changed is returned, so
+    that the caller puts the mode back in a `finally`."""
+    import os
+    import shutil
+
+    if fault == "unreadable-transcript":
+        victim = folder / "subagents" / "agent-a-story.jsonl"
+        os.chmod(victim, 0o000)
+        return victim
+    if fault == "unlistable-subagents":
+        os.chmod(folder / "subagents", 0o000)
+        return folder / "subagents"
+    if fault == "unlistable-session-folder":
+        os.chmod(folder, 0o000)
+        return folder
+    if fault == "subagents-a-linked-folder":
+        shutil.move(str(folder / "subagents"), str(folder / "subagents-real"))
+        (folder / "subagents").symlink_to("subagents-real")
+        return None
+    if fault == "workflows-a-linked-folder":
+        shutil.move(str(folder / "workflows"), str(folder / "workflows-real"))
+        (folder / "workflows").symlink_to("workflows-real")
+        return None
+    raise AssertionError(f"no such fault: {fault}")
+
+
+#: The report's six plays where the sealed judge's `ok` moved from false
+#: to true while the run's own records say not ok (ORCH-1715): the world's
+#: faults, the fault laid on a session folder of attempt 7's id, and the
+#: entry the bare sentence names, word for word.
+REFUSAL_WORLDS = [
+    pytest.param(
+        {"refused": {"attempts": [7]}}, "unreadable-transcript",
+        "unreadable 'subagents/agent-a-story.jsonl'",
+        marks=pytest.mark.skipif(
+            os.geteuid() == 0,
+            reason="the judging process reads every file: "
+                   "a file of mode 000 is no fault")),
+    pytest.param(
+        {"refused": {"attempts": [7]}}, "unlistable-subagents",
+        "unlistable 'subagents'",
+        marks=pytest.mark.skipif(
+            os.geteuid() == 0,
+            reason="the judging process reads every file: "
+                   "a folder of mode 000 is no fault")),
+    pytest.param(
+        {"refused": {"attempts": [7]}}, "unlistable-session-folder",
+        "unlistable '.'",
+        marks=pytest.mark.skipif(
+            os.geteuid() == 0,
+            reason="the judging process reads every file: "
+                   "a folder of mode 000 is no fault")),
+    pytest.param(
+        {"refused": {"attempts": [7]}}, "subagents-a-linked-folder",
+        "linked-folder 'subagents'"),
+    pytest.param(
+        {"no_transcript": [7]}, "unlistable-session-folder",
+        "unlistable '.'",
+        marks=pytest.mark.skipif(
+            os.geteuid() == 0,
+            reason="the judging process reads every file: "
+                   "a folder of mode 000 is no fault")),
+    pytest.param(
+        {"no_transcript": [7]}, "workflows-a-linked-folder",
+        "linked-folder 'workflows'"),
+]
+
+
+@pytest.mark.parametrize("world_fault, fault, expected", REFUSAL_WORLDS)
+def test_judge_refuses_what_the_copy_refused_in_session_folders(
+        tmp_path, monkeypatch, world_fault, fault, expected):
+    """ORCH-1715: where the read-only collection read a session folder
+    where it lies, the judge walks it as the sealed judge's copy was
+    walked and refuses the run at the first entry the copy would have
+    refused -- the bare report that names the attempt, the fault and the
+    entry. These are the report's six plays whose `ok` moved from false
+    to true while the run's own records say not ok; every world is judged
+    twice and both judgings answer the bare sentence. Where the
+    collection itself refuses the world -- under the 3.11 floor its own
+    glob refuses an unlistable folder, and a probe that refuses a record
+    it cannot read (ORCH-1716) refuses the transcript and the folders of
+    mode 000 -- the guard says that refusal before the walk is reached:
+    the bare report all the same, and the guard's sentence for the
+    collection's own error is held word for word; where the collection is
+    quiet the walk's own sentence is held word for word."""
+    run = world(tmp_path / fault.replace("-", "_"), **world_fault)
+    home = tmp_path / "home"
+    session_id = _session_id_of(run, 7)
+    _move_platforms_to_home(run, home)
+    laid = _lay_session_fault(home / "projects" / "legs" / session_id, fault)
+    monkeypatch.setenv("CLAUDE_CONFIG_DIR", str(home))
+    attempt_n = _lowest_attempt_of_session(run, session_id)
+    sentence = (f"the run's attempts do not read: attempt {attempt_n} "
+                f"session folder {expected}")
+    try:
+        # the collection's own answer for this world on this tree: the
+        # judge's guard says its refusal before the walk is reached
+        try:
+            GC.PB.collect(run, copy=False)
+        except OSError as exc:
+            sentence = f"the run's attempts do not read: {exc!r}"
+        for _play in range(2):
+            report = GC.judge(run)
+            assert not report["ok"], report["checks"][0]["text"]
+            assert report["failed"] == ["record"], report["failed"]
+            assert report["checks"][0]["text"] == sentence, \
+                report["checks"][0]["text"]
+    finally:
+        if laid is not None:
+            os.chmod(laid, 0o700 if laid.is_dir() else 0o600)
+
+
+@pytest.mark.skipif(
+    os.geteuid() == 0,
+    reason="the judging process reads every file: "
+           "a file or a folder of mode 000 is no fault")
+def test_the_walk_refuses_by_itself_what_a_louder_collection_hides(tmp_path):
+    """ORCH-1715, the walk asked directly: on a tree whose collection
+    itself refuses a record it cannot read (ORCH-1716) the judge's guard
+    answers before the walk is reached, so the walk's own refusals of a
+    file that cannot be opened and of a folder that cannot be listed are
+    held here on the helper, whatever the collection of the tree does:
+    the sentence names the attempt, the fault and the entry relative to
+    the folder walked, and a folder of plain readable entries is refused
+    nothing."""
+    folder = tmp_path / "session"
+    (folder / "subagents").mkdir(parents=True)
+    (folder / "subagents" / "agent-a.jsonl").write_text(
+        "{}\n", encoding="utf-8")
+    (folder / "notes.dat").write_bytes(b"x")
+    assert GC._session_entry_refusal(folder, ".", 7) is None
+    head = "the run's attempts do not read: attempt 7 session folder "
+    os.chmod(folder / "notes.dat", 0o000)
+    try:
+        assert GC._session_entry_refusal(folder, ".", 7) == \
+            head + "unreadable 'notes.dat'"
+    finally:
+        os.chmod(folder / "notes.dat", 0o600)
+    os.chmod(folder / "subagents", 0o000)
+    try:
+        assert GC._session_entry_refusal(folder, ".", 7) == \
+            head + "unlistable 'subagents'"
+    finally:
+        os.chmod(folder / "subagents", 0o700)
+    os.chmod(folder, 0o000)
+    try:
+        assert GC._session_entry_refusal(folder, ".", 7) == \
+            head + "unlistable '.'"
+    finally:
+        os.chmod(folder, 0o700)
+
+
+#: The copy's other refusals, one case its own param (ORCH-1715): the
+#: fault, the entry's name and the shape of the laid world. The case of
+#: mode 000 carries its skip and its reason, so that under a judging
+#: process that reads every file the case skips by that reason and never
+#: passes silently.
+OTHER_REFUSALS = [
+    pytest.param("special", "extra.fifo", "fifo"),
+    pytest.param("absent", "dan\ngling", "dangling"),
+    pytest.param("unreadable", "notes.dat", "mode-000",
+                 marks=pytest.mark.skipif(
+                     os.geteuid() == 0,
+                     reason="the judging process reads every file: "
+                            "a file of mode 000 is no fault")),
+]
+
+
+@pytest.mark.parametrize("fault, name, shape", OTHER_REFUSALS)
+def test_judge_refuses_the_copy_s_other_refusals(
+        tmp_path, monkeypatch, fault, name, shape):
+    """ORCH-1715: the walk refuses what the sealed judge's copy refused
+    where no record is hidden: an entry that is neither a plain file nor
+    a folder (a named pipe, judged by its kind and never opened), a link
+    that leads nowhere -- named with a line feed, the marked form one
+    line holds -- and a file of mode 000 that is no record. Every world
+    is judged twice and both judgings answer the bare sentence; the mode
+    the case changed is put back in a finally."""
+    import os
+
+    run = world(tmp_path / shape)
+    home = tmp_path / "home" / shape
+    _move_platforms_to_home(run, home)
+    folder = (home / "projects" / "legs"
+              / _session_id_of(run, 1))
+    if shape == "fifo":
+        os.mkfifo(str(folder / name))
+    elif shape == "dangling":
+        (folder / name).symlink_to(tmp_path / "no-such-target")
+    else:
+        (folder / name).write_text("no record of the run\n",
+                                   encoding="utf-8")
+        os.chmod(folder / name, 0o000)
+    monkeypatch.setenv("CLAUDE_CONFIG_DIR", str(home))
+    marked = "dan\\ngling" if shape == "dangling" else name
+    sentence = (f"the run's attempts do not read: attempt 1 "
+                f"session folder {fault} '{marked}'")
+    try:
+        for _play in range(2):
+            report = GC.judge(run)
+            assert not report["ok"], report["checks"][0]["text"]
+            assert report["failed"] == ["record"], report["failed"]
+            assert report["checks"][0]["text"] == sentence, \
+                report["checks"][0]["text"]
+            assert "\n" not in report["checks"][0]["text"], \
+                report["checks"][0]["text"]
+    finally:
+        if shape == "mode-000":
+            os.chmod(folder / name, 0o600)
+
+
+def test_judge_passes_a_readable_link_as_the_copy_did(tmp_path, monkeypatch):
+    """ORCH-1715: a link to a plain file the judge can open is read as the
+    copy read it, and where every entry of every session folder is a plain
+    file the judge can open or a folder it can list the judging answers
+    the report the plain world answers, byte for byte."""
+    plain = world(tmp_path / "plain")
+    linked = world(tmp_path / "linked")
+    plain_home = tmp_path / "home-plain"
+    linked_home = tmp_path / "home-linked"
+    _move_platforms_to_home(plain, plain_home)
+    _move_platforms_to_home(linked, linked_home)
+    folder = linked_home / "projects" / "legs" / _session_id_of(linked, 1)
+    (folder / "note.lnk").symlink_to(folder / "workflows" / "kept.jsonl")
+    monkeypatch.setenv("CLAUDE_CONFIG_DIR", str(plain_home))
+    judged_plain = GC.judge(plain)
+    monkeypatch.setenv("CLAUDE_CONFIG_DIR", str(linked_home))
+    judged_linked = GC.judge(linked)
+    assert judged_plain["ok"], judged_plain["checks"]
+    assert judged_plain == judged_linked
+
+
+def test_judge_reads_a_run_folder_it_cannot_write(tmp_path, monkeypatch):
+    """(Y2, ratified as built): a kept leg's folder is read-only, and the
+    judge reads the records where they lie: where the attempts' folders
+    cannot be written, the judging answers the records' own answer and no
+    entry of the run folder moves -- what the sealed judge's copy, which
+    wrote into the attempt, could not. The world's platform folders stand
+    in the session folders alone when the read-only phase is judged (the
+    copy the first judging may have laid is taken out again), and the
+    modes are put back in a `finally`."""
+    import os
+    import shutil
+
+    run = world(tmp_path / "run-read-only")
+    home = tmp_path / "home"
+    _move_platforms_to_home(run, home)
+    monkeypatch.setenv("CLAUDE_CONFIG_DIR", str(home))
+    writable = GC.judge(run)
+    assert writable["ok"], writable["checks"]
+    attempts = sorted(run.glob("attempt-*"))
+    for attempt in attempts:
+        if (attempt / "platform").is_dir():
+            shutil.rmtree(attempt / "platform")
+    before = sorted(one.relative_to(run).as_posix() for one in run.rglob("*"))
+    if os.geteuid() == 0:
+        pytest.skip("the judging process reads every file: "
+                    "a read-only run folder is no fault")
+    for attempt in attempts:
+        os.chmod(attempt, 0o500)
+    try:
+        for _play in range(2):
+            report = GC.judge(run)
+            assert report == writable, report
+        after = sorted(one.relative_to(run).as_posix()
+                       for one in run.rglob("*"))
+        assert [one for one in after if one != "proof-green.json"] == before
+    finally:
+        for attempt in attempts:
+            os.chmod(attempt, 0o700)
+
+
+def test_judge_walks_every_session_folder_of_the_id(tmp_path, monkeypatch):
+    """ORCH-1715: every session folder the id names is walked, not the
+    first alone -- an entry the copy would have refused in a second
+    project's folder of the same id refuses the run. A named pipe lies in
+    the id's folder under a second project; the world is judged twice and
+    both judgings answer the bare sentence."""
+    run = world(tmp_path / "second-project")
+    home = tmp_path / "home"
+    session_id = _session_id_of(run, 1)
+    _move_platforms_to_home(run, home)
+    other = home / "projects" / "other" / session_id
+    other.mkdir(parents=True, exist_ok=True)
+    os.mkfifo(str(other / "x.fifo"))
+    monkeypatch.setenv("CLAUDE_CONFIG_DIR", str(home))
+    attempt_n = _lowest_attempt_of_session(run, session_id)
+    sentence = (f"the run's attempts do not read: attempt {attempt_n} "
+                f"session folder special 'x.fifo'")
+    for _play in range(2):
+        report = GC.judge(run)
+        assert not report["ok"], report["checks"][0]["text"]
+        assert report["failed"] == ["record"], report["failed"]
+        assert report["checks"][0]["text"] == sentence, \
+            report["checks"][0]["text"]
+
+
+def test_judge_walks_no_session_folder_of_an_in_place_attempt(
+        tmp_path, monkeypatch):
+    """ORCH-1715, the in-place twin: an attempt whose platform folder
+    stands in the run is read where it lies, and no session folder under
+    the home is walked for it -- a fault in a session folder of the id
+    under the home moves no answer while the platform stands. The report
+    of the world with the fault under its home equals the report of the
+    same world judged with an empty home, byte for byte, and both
+    judgings answer ok."""
+    run = world(tmp_path / "in-place")
+    session_id = _session_id_of(run, 1)
+    home = tmp_path / "home"
+    holder = home / "projects" / "legs" / session_id
+    holder.mkdir(parents=True)
+    (holder / "d").symlink_to(tmp_path / "no-such-target")
+    empty = tmp_path / "home-plain"
+    empty.mkdir()
+    monkeypatch.setenv("CLAUDE_CONFIG_DIR", str(home))
+    faulted = GC.judge(run)
+    monkeypatch.setenv("CLAUDE_CONFIG_DIR", str(empty))
+    without = GC.judge(run)
+    assert faulted["ok"], faulted["checks"]
+    assert faulted == without
+
+
+def test_judge_names_the_first_refused_entry_in_sorted_order(
+        tmp_path, monkeypatch):
+    """ORCH-1715: the walk enters each folder in sorted order and stops at
+    the first entry it refuses, so the bare sentence names the
+    alphabetically first of the entries the session folder holds, not the
+    last laid nor any other. Four dangling links lie in attempt 1's
+    session folder; every world is judged twice and both judgings answer
+    the bare sentence."""
+    run = world(tmp_path / "sorted-order")
+    home = tmp_path / "home"
+    session_id = _session_id_of(run, 1)
+    _move_platforms_to_home(run, home)
+    folder = home / "projects" / "legs" / session_id
+    for name in ("m-link", "z-link", "a-link", "q-link"):
+        (folder / name).symlink_to(tmp_path / "no-such-target")
+    monkeypatch.setenv("CLAUDE_CONFIG_DIR", str(home))
+    attempt_n = _lowest_attempt_of_session(run, session_id)
+    sentence = (f"the run's attempts do not read: attempt {attempt_n} "
+                f"session folder absent 'a-link'")
+    for _play in range(2):
+        report = GC.judge(run)
+        assert not report["ok"], report["checks"][0]["text"]
+        assert report["failed"] == ["record"], report["failed"]
+        assert report["checks"][0]["text"] == sentence, \
+            report["checks"][0]["text"]
+
+
+@pytest.mark.skipif(
+    os.geteuid() == 0,
+    reason="the judging process reads every file: "
+           "a folder without the search bit is no fault")
+def test_judge_names_an_unsearchable_folder_by_its_name(
+        tmp_path, monkeypatch):
+    """ORCH-1715: a folder of a session folder that can be listed but not
+    searched is refused by its own name, relative to its session folder --
+    the walk's one sentence, and never the guard's repr of the error the
+    search's refusal raises. The mode is put back in a finally; the world
+    is judged twice and both judgings answer the bare sentence. Under the
+    3.11 floor the collection's own glob can be loud as the unlistable
+    worlds' is, so the walk's own word is held where the collection is
+    quiet."""
+    import sys
+
+    run = world(tmp_path / "unsearchable")
+    home = tmp_path / "home"
+    session_id = _session_id_of(run, 1)
+    _move_platforms_to_home(run, home)
+    folder = home / "projects" / "legs" / session_id
+    os.chmod(folder / "workflows", 0o444)
+    monkeypatch.setenv("CLAUDE_CONFIG_DIR", str(home))
+    attempt_n = _lowest_attempt_of_session(run, session_id)
+    sentence = (f"the run's attempts do not read: attempt {attempt_n} "
+                f"session folder unlistable 'workflows'")
+    strict = sys.version_info >= (3, 12)
+    try:
+        for _play in range(2):
+            report = GC.judge(run)
+            assert not report["ok"], report["checks"][0]["text"]
+            assert report["failed"] == ["record"], report["failed"]
+            if strict:
+                assert report["checks"][0]["text"] == sentence, \
+                    report["checks"][0]["text"]
+            else:
+                text = report["checks"][0]["text"]
+                assert text.startswith(
+                    "the run's attempts do not read: "), text
+    finally:
+        os.chmod(folder / "workflows", 0o700)
+
+
 def test_git_fallback(monkeypatch):
     """r2-C1-2: where the tree offers no `vsdd.rules.auto_allow` table, the
     git sentence reads the fallback verbs, through the handler narrowed to
@@ -3319,7 +3868,9 @@ def test_refusal_without_the_probe(tmp_path, monkeypatch):
     check is taken out."""
     clean = world(tmp_path / "plain")
     evidence = PB.collect(clean)
-    monkeypatch.setattr(GC.PB, "collect", lambda _run_dir: evidence)
+    # the judge's collection is read-only since ORCH-1548: the stub takes
+    # the call's `copy` keyword and answers the one evidence
+    monkeypatch.setattr(GC.PB, "collect", lambda _run_dir, copy=True: evidence)
     for index, (mutate, why) in enumerate((
             (lambda r: r.update({"agent_budget": "x"}),
              "agent_budget is no integer"),

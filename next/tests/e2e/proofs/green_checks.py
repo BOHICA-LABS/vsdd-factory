@@ -27,6 +27,7 @@ import json
 import math
 import os
 import re
+import stat
 import sys
 import threading
 import tomllib
@@ -1200,6 +1201,25 @@ def _check_route_done(evidence):
                      "the route is done and the driver off")
 
 
+#: ORCH-1307, ORCH-1424: a version or a tag's name is cut at 96
+_SPOKEN_CHARS = 96
+_SPOKEN_MARK = " [... {} characters]"
+
+
+def _spoken(word: str) -> str:
+    """A word a project's own run wrote -- a cycle's version, a tag's name
+    or a baseline -- as a sentence carries it (ORCH-1307, ORCH-1424), as
+    the brownfield judge's ::_spoken does since co-final-product-231:
+    every character that cannot be printed stands in repr's marked form,
+    and a word past the bound is cut with its length said. The word
+    decides the ref git is asked for; only the sentence that names it is
+    marked, so two plays of one tree still answer one line."""
+    word = str(word)
+    if len(word) > _SPOKEN_CHARS:
+        return repr(word[:_SPOKEN_CHARS])[1:-1] + _SPOKEN_MARK.format(len(word))
+    return repr(word)[1:-1]
+
+
 def _check_feature_delta(evidence):
     """One feature cycle opened after the product cycle closed, trivial,
     baselined on the release, launched in its own phase's session; a turn of
@@ -1271,10 +1291,11 @@ def _check_feature_delta(evidence):
         return PB.Result("feature_delta", "lean", False, blocker)
     if unresolved:
         return PB.Result("feature_delta", "lean", False,
-                         f"the release tag {tag} does not resolve")
+                         f"the release tag {_spoken(tag)} does not resolve")
     if baseline not in (version, tag):
         return PB.Result("feature_delta", "lean", False,
-                         f"the baseline {baseline!r} is neither {version!r} nor {tag!r}")
+                         f"the baseline {_spoken(baseline)} is neither "
+                         f"{_spoken(version)} nor {_spoken(tag)}")
     launches = _events(project)
     spared = _retyped_api_errors(record, _attempts_by_n(evidence))
     firsts = [turn for turn in _turns(record)
@@ -1290,7 +1311,7 @@ def _check_feature_delta(evidence):
         return PB.Result("feature_delta", "lean", False,
                          "no launch of feature in the feature phase's session")
     return PB.Result("feature_delta", "lean", True,
-                     f"the feature runs in delta scope on {baseline!r}")
+                     f"the feature runs in delta scope on '{_spoken(baseline)}'")
 
 
 #: The seconds a git child of the effect reader may run: the bound the
@@ -1357,8 +1378,10 @@ def _script_named() -> str:
 
 def _at_tag(tag: str) -> str:
     """The words every failing sentence of the effect check names the read
-    in: the tag it read (the director's term (1) on row 80)."""
-    return f"at the tag {tag}"
+    in: the tag it read (the director's term (1) on row 80). ORCH-1424: the
+    tag is said through ::_spoken, as in every sentence of the judge that
+    names it."""
+    return f"at the tag {_spoken(tag)}"
 
 
 def _git_child(project, what: str, argv: list, table=None, value=None) -> tuple:
@@ -1420,7 +1443,7 @@ def _tag_commit(project, tag: str, table=None, value=None) -> tuple:
     unread = ("" if table is None
               else f", the value {value!r} under {table} unread")
     standing, blocker = _git_child(
-        project, f"git show-ref for the tag {tag}",
+        project, f"git show-ref for the tag {_spoken(tag)}",
         ["git", "--no-replace-objects", "-C", str(project),
          "show-ref", "--verify", "--quiet", "--", f"refs/tags/{tag}"],
         table, value)
@@ -1430,10 +1453,10 @@ def _tag_commit(project, tag: str, table=None, value=None) -> tuple:
         return "", "", True
     if standing.returncode != 0:
         err = " ".join(standing.stderr.decode("utf-8", errors="replace").split())
-        return "", (f"git show-ref for the tag {tag} failed "
+        return "", (f"git show-ref for the tag {_spoken(tag)} failed "
                     f"(exit {standing.returncode}){unread}: {err}"), False
     hashed, blocker = _git_child(
-        project, f"git show-ref for the tag {tag}",
+        project, f"git show-ref for the tag {_spoken(tag)}",
         ["git", "--no-replace-objects", "-C", str(project),
          "show-ref", "--verify", "--hash", "--", f"refs/tags/{tag}"],
         table, value)
@@ -1444,10 +1467,10 @@ def _tag_commit(project, tag: str, table=None, value=None) -> tuple:
         return "", "", True
     if hashed.returncode != 0 or not COMMIT_RE.fullmatch(one):
         err = " ".join(hashed.stderr.decode("utf-8", errors="replace").split())
-        return "", (f"git show-ref for the tag {tag} failed "
+        return "", (f"git show-ref for the tag {_spoken(tag)} failed "
                     f"(exit {hashed.returncode}){unread}: {err}"), False
     peeled, blocker = _git_child(
-        project, f"git rev-parse for the tag {tag}",
+        project, f"git rev-parse for the tag {_spoken(tag)}",
         ["git", "--no-replace-objects", "-C", str(project),
          "rev-parse", "--verify", "--quiet", f"{one}^{{commit}}"],
         table, value)
@@ -1458,7 +1481,7 @@ def _tag_commit(project, tag: str, table=None, value=None) -> tuple:
     commit = peeled.stdout.decode("utf-8", errors="replace").strip()
     if peeled.returncode != 0 or not COMMIT_RE.fullmatch(commit):
         err = " ".join(peeled.stderr.decode("utf-8", errors="replace").split())
-        return "", (f"git rev-parse for the tag {tag} failed "
+        return "", (f"git rev-parse for the tag {_spoken(tag)} failed "
                     f"(exit {peeled.returncode}){unread}: {err}"), False
     return commit, "", False
 
@@ -1559,8 +1582,8 @@ def _check_feature_effect(evidence):
     if unresolved:
         return PB.Result(
             "feature_effect", "lean", False,
-            f"the release tag {tag} does not resolve, so the value {value!r} "
-            f"under {table} reads nothing from {file}; {named}")
+            f"the release tag {_spoken(tag)} does not resolve, so the value "
+            f"{value!r} under {table} reads nothing from {file}; {named}")
     # the path's tree entry, read in the commit the tag names with replace
     # refs set aside, and judged by its mode -- never by an object's kind at
     # a name git could resolve otherwise (ORCH-1006,
@@ -1582,7 +1605,7 @@ def _check_feature_effect(evidence):
             f"no such file {_at_tag(tag)}: the value {value!r} under {table} "
             f"read nothing from {file}; {named}")
     listed, blocker = _git_child(
-        evidence.project, f"git ls-tree {tag} -- {file}",
+        evidence.project, f"git ls-tree {_spoken(tag)} -- {file}",
         ["git", "--no-replace-objects", "--literal-pathspecs", "-C",
          str(evidence.project), "ls-tree", "-z", released, "--", asked],
         table, value)
@@ -1592,7 +1615,7 @@ def _check_feature_effect(evidence):
         err = " ".join(listed.stderr.decode("utf-8", errors="replace").split())
         return PB.Result(
             "feature_effect", "lean", False,
-            f"git ls-tree {tag} -- {file} failed (exit {listed.returncode}), "
+            f"git ls-tree {_spoken(tag)} -- {file} failed (exit {listed.returncode}), "
             f"the value {value!r} under {table} unread: {err}; {named}")
     entries = [one for one in listed.stdout.split(b"\0") if one]
     if not entries:
@@ -1603,7 +1626,7 @@ def _check_feature_effect(evidence):
     if len(entries) != 1:
         return PB.Result(
             "feature_effect", "lean", False,
-            f"git ls-tree {tag} -- {file} lists {len(entries)} entries, not "
+            f"git ls-tree {_spoken(tag)} -- {file} lists {len(entries)} entries, not "
             f"one, the value {value!r} under {table} unread; {named}")
     # the entry is taken only when the path it carries is the effect's file
     # as the tree spells it (fix-green-judge-request-effect-r2-C1-2): any
@@ -1613,7 +1636,7 @@ def _check_feature_effect(evidence):
         actual = carried[-1].decode("utf-8", errors="replace")
         return PB.Result(
             "feature_effect", "lean", False,
-            f"git ls-tree {tag} -- {asked} answers the path {actual!r}, not "
+            f"git ls-tree {_spoken(tag)} -- {asked} answers the path {actual!r}, not "
             f"the effect's file, the value {value!r} under {table} unread; "
             f"{named}")
     head = entries[0].split(b"\t", 1)[0].decode("ascii", errors="replace").split()
@@ -1644,13 +1667,13 @@ def _check_feature_effect(evidence):
     if mode not in ("100644", "100755") or kind != "blob":
         return PB.Result(
             "feature_effect", "lean", False,
-            f"git ls-tree {tag} -- {file} answers mode {mode!r} and kind "
+            f"git ls-tree {_spoken(tag)} -- {file} answers mode {mode!r} and kind "
             f"{kind!r} for the path, not a file's, the value {value!r} under "
             f"{table} unread; {named}")
     # the file by its own object id, replace refs set aside: no name git
     # could resolve otherwise is used after the first rev-parse
     blob, blocker = _git_child(
-        evidence.project, f"git cat-file blob {tag}:{file}",
+        evidence.project, f"git cat-file blob {_spoken(tag)}:{file}",
         ["git", "--no-replace-objects", "-C", str(evidence.project),
          "cat-file", "blob", oid], table, value)
     if blocker:
@@ -1659,7 +1682,7 @@ def _check_feature_effect(evidence):
         err = " ".join(blob.stderr.decode("utf-8", errors="replace").split())
         return PB.Result(
             "feature_effect", "lean", False,
-            f"git cat-file blob {tag}:{file} failed, the value {value!r} under "
+            f"git cat-file blob {_spoken(tag)}:{file} failed, the value {value!r} under "
             f"{table} unread: {err}; {named}")
     try:
         text = blob.stdout.decode("utf-8")
@@ -1923,7 +1946,9 @@ def _worktree_paths(project: str) -> frozenset:
     base's `TimeoutExpired`, which run_checks reads as the check's not
     measurable with the child named, for a child past its bound never
     passes (ORCH-838). A child that does not run, or exits otherwise than
-    answered, keeps answering the empty set, as before."""
+    answered, keeps answering the empty set, as before. A path of the
+    listing that is no UTF-8 is read with a replacement character and
+    never empties the listing (ORCH-1549, ratified by (J-b))."""
     done, blocker = _git_child(
         project, "git worktree list for the command sentence's cd targets",
         ["git", "-C", project, "worktree", "list", "--porcelain"])
@@ -2575,8 +2600,89 @@ def _unusable(run_dir: Path) -> str:
     return None
 
 
+def _session_refusal(attempt_n: int, rel: str, kind: str) -> str:
+    """The bare report's reason where a session folder the read-only
+    collection read where it lies holds an entry the sealed judge's copy
+    refused to make (ORCH-1715): the entry once, by its name relative to
+    its session folder, said through ::_spoken (a word the run wrote), the
+    attempt's number, and one word for the fault of (a) to (e): `special`
+    an entry that is neither a plain file nor a folder, `absent` a link
+    that leads nowhere, `unreadable` a file that cannot be opened for
+    reading, `unlistable` a folder that cannot be listed, and
+    `linked-folder` a link to a folder -- the copy read through it, the
+    read-only collection does not enter it."""
+    return (f"the run's attempts do not read: attempt {attempt_n} "
+            f"session folder {kind} '{_spoken(rel)}'")
+
+
+def _session_entry_refusal(folder: Path, rel: str,
+                           attempt_n: int) -> str | None:
+    """One walk of one folder of a session folder (ORCH-1715), in sorted
+    order, each folder entered once, no link followed beyond one step,
+    nothing opened for writing and no record read a second time: an entry
+    is judged by lstat, one stat of a link's target, `os.access` and the
+    listing itself, and the walk stops at the first entry it refuses. A
+    folder that can be listed but not searched refuses the run by its own
+    name, relative to its session folder -- the walk's one sentence, never
+    the guard's repr of the error the search's refusal raises. The fault
+    of a link is the fault of what it leads to, one step: to a plain
+    file the judge can open it passes, as the copy read it; to a folder it
+    is `linked-folder`; to anything else `special`; nowhere, or round in
+    a ring of links, `absent`."""
+    try:
+        names = sorted(os.listdir(folder))
+    except OSError:
+        return _session_refusal(attempt_n, rel, "unlistable")
+    for name in names:
+        path = folder / name
+        rel_entry = name if rel == "." else f"{rel}/{name}"
+        try:
+            info = os.lstat(path)
+        except OSError:
+            return _session_refusal(attempt_n, rel, "unlistable")
+        kind_info = info
+        if stat.S_ISLNK(info.st_mode):
+            try:
+                kind_info = os.stat(path)
+            except OSError:
+                return _session_refusal(attempt_n, rel_entry, "absent")
+            if stat.S_ISDIR(kind_info.st_mode):
+                return _session_refusal(attempt_n, rel_entry, "linked-folder")
+        if stat.S_ISDIR(kind_info.st_mode):
+            fault = _session_entry_refusal(path, rel_entry, attempt_n)
+            if fault is not None:
+                return fault
+        elif not stat.S_ISREG(kind_info.st_mode):
+            return _session_refusal(attempt_n, rel_entry, "special")
+        elif not os.access(path, os.R_OK):
+            return _session_refusal(attempt_n, rel_entry, "unreadable")
+    return None
+
+
+def _unreadable_session(evidence) -> str | None:
+    """Why the judging refuses a run whose own records the read-only
+    collection cannot fully read (ORCH-1715): for every attempt the
+    collection read where it lies (its `platform_dir` is a session folder),
+    every session folder its id names -- the probe's own readers over the
+    home the attempt recorded -- is walked once, and the first refusal is
+    answered as the copy's failure was: the bare report. A session folder
+    that is itself a link reads as the collection read it."""
+    for attempt in evidence.attempts:
+        if getattr(attempt, "platform_dir", None) is None:
+            continue
+        home = PB._claude_home(evidence.run_dir, attempt.directory)
+        for folder in PB._session_folders(home, attempt.session_id):
+            fault = _session_entry_refusal(folder, ".", attempt.n)
+            if fault is not None:
+                return fault
+    return None
+
+
 def judge(run_dir, *, max_prompts: int = 0, max_escape=None) -> dict:
-    """The report of 3.1 over the run directory; never raises."""
+    """The report of 3.1 over the run directory; never raises. The
+    collection is read-only (ORCH-1548): the judging writes nothing into
+    the run directory but this module's report, and the docstring's
+    one-write sentence holds."""
     run_dir = Path(run_dir)
     limits = {"max_prompts": max_prompts, "max_escape": max_escape}
     try:
@@ -2584,7 +2690,17 @@ def judge(run_dir, *, max_prompts: int = 0, max_escape=None) -> dict:
         if reason is not None:
             return _bare_report(run_dir, reason, limits)
         record = RC.read(run_dir)
-        evidence = PB.collect(run_dir)
+        # read-only (ORCH-1548, widen-proof-green-r2-C1-3): the judging
+        # writes nothing into the run directory but the report below, as
+        # the brownfield judge's collection does not
+        evidence = PB.collect(run_dir, copy=False)
+        # ORCH-1715: behind the read-only call and inside this one guard,
+        # the session folders the collection read where they lie are walked
+        # as the sealed judge's copy walked them, and the first entry it
+        # would have refused is refused to the same bare report
+        fault = _unreadable_session(evidence)
+        if fault is not None:
+            return _bare_report(run_dir, fault, limits)
     except Exception as exc:  # one guard over the whole read (WR-proof-green-2)
         return _bare_report(run_dir, f"the run's attempts do not read: {exc!r}",
                             limits)

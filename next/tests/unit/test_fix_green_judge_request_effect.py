@@ -1294,6 +1294,169 @@ def test_feature_delta_tag_name_is_no_revision(tmp_path, monkeypatch):
     assert "the release tag v0.1.0~1 does not resolve" in delta["text"]
 
 
+def test_version_words_are_said_through_one_helper(tmp_path):
+    """ORCH-1424: a tag, a version and a baseline are said through one
+    helper of the greenfield judge's own (as the brownfield judge's
+    ::_spoken since co-final-product-231): every character that cannot be
+    printed stands in repr's marked form, a word past the bound is cut
+    with its length said, and the check's sentence stays one line. A
+    cycle whose version holds a line feed, an escape sequence and three
+    hundred characters is red first through the judge -- the product's
+    version in feature_delta's sentence, the feature's in feature_effect's
+    -- and a baseline of the same word in feature_delta's baseline
+    sentence; each world is played twice and both plays answer the same
+    lines. The marked forms are held LITERALLY, never through GC._spoken
+    (the round's confirm: a test that computes its expectation through the
+    helper stays green under a helper with no cut at all), the raw escape
+    and the whole word stand nowhere in a sentence, and every sentence
+    that names the tag goes through the helper: the tag's reader's child
+    names and failures (a NUL in the version walks out of the argv as a
+    ValueError whose sentence would hold the raw word), ::_at_tag's words,
+    and a resolvable tag past the cut."""
+    from vsdd.state import cycles as CY
+
+    word = "0.1.0\n\x1b" + "w" * 300
+    # the marked forms, held literally: repr marks the line feed and the
+    # escape, the cut is 96 characters and the mark says the word's whole
+    # length -- 308 for the tag ('v' before the version), 307 for the
+    # version and the baseline themselves
+    tag_marked = "v0.1.0\\n\\x1b" + "w" * 88 + " [... 308 characters]"
+    version_marked = "0.1.0\\n\\x1b" + "w" * 89 + " [... 307 characters]"
+
+    run = world(tmp_path / "versions")
+    root = run / "project"
+    product = dict(GC._product_cycle(root))
+    product["version"] = word
+    CY.cycle_write(root, product)
+    feature = dict(GC._one_feature_cycle(root))
+    feature["version"] = word
+    CY.cycle_write(root, feature)
+    for _play in range(2):
+        rows = by_name(GC.judge(run))
+        delta, effect = rows["feature_delta"], rows["feature_effect"]
+        assert not delta["ok"], delta["text"]
+        assert f"the release tag {tag_marked} does not resolve" \
+            in delta["text"], delta["text"]
+        assert "\n" not in delta["text"], delta["text"]
+        assert "\x1b" not in delta["text"], delta["text"]
+        assert word not in delta["text"], delta["text"]
+        assert not effect["ok"], effect["text"]
+        assert f"the release tag {tag_marked} does not resolve, so the value" \
+            in effect["text"], effect["text"]
+        assert "\n" not in effect["text"], effect["text"]
+        assert "\x1b" not in effect["text"], effect["text"]
+        assert word not in effect["text"], effect["text"]
+
+    run = world(tmp_path / "baseline")
+    root = run / "project"
+    feature = dict(GC._one_feature_cycle(root))
+    feature["baseline"] = word
+    CY.cycle_write(root, feature)
+    for _play in range(2):
+        rows = by_name(GC.judge(run))
+        delta = rows["feature_delta"]
+        assert not delta["ok"], delta["text"]
+        assert f"the baseline {version_marked} is neither 0.1.0 nor v0.1.0" \
+            in delta["text"], delta["text"]
+        assert "\n" not in delta["text"], delta["text"]
+        assert "\x1b" not in delta["text"], delta["text"]
+        assert word not in delta["text"], delta["text"]
+
+    # a product version that holds a NUL byte: the show-ref child does not
+    # run, and the child's own sentence names the tag through the helper --
+    # a raw NUL or a raw line feed there would break the check's one line
+    run = world(tmp_path / "nul-version")
+    root = run / "project"
+    product = dict(GC._product_cycle(root))
+    product["version"] = "0.1.0\x00\nx"
+    CY.cycle_write(root, product)
+    for _play in range(2):
+        delta = by_name(GC.judge(run))["feature_delta"]
+        assert not delta["ok"], delta["text"]
+        assert "git show-ref for the tag v0.1.0\\x00\\nx does not run" \
+            in delta["text"], delta["text"]
+        assert "\n" not in delta["text"], delta["text"]
+        assert "\x00" not in delta["text"], delta["text"]
+
+    # a resolvable feature tag of 247 characters: the effect check's
+    # sentence says it cut, with its length said, never whole
+    import subprocess as sp
+
+    from tests.unit._repo import set_keys
+
+    run = world(tmp_path / "long-tag")
+    root = run / "project"
+    _drop_homepage_from_tag(root)
+    set_keys(root, "release", tag_format="v{version}-" + "x" * 240)
+    longtag = "v0.1.1-" + "x" * 240
+    sp.run(["git", "-C", str(root), "tag", longtag, "refs/tags/v0.1.1"],
+           capture_output=True, text=True, check=True)
+    for _play in range(2):
+        effect = by_name(GC.judge(run))["feature_effect"]
+        assert not effect["ok"], effect["text"]
+        assert "at the tag v0.1.1-" + "x" * 89 + " [... 247 characters]" \
+            in effect["text"], effect["text"]
+        assert longtag not in effect["text"], effect["text"]
+
+    # a long product tag that resolves, with a baseline that differs from
+    # the version and the tag: the baseline sentence's words are cut
+    run = world(tmp_path / "long-baseline")
+    root = run / "project"
+    longword = "0.1.0" + "y" * 240
+    product = dict(GC._product_cycle(root))
+    product["version"] = longword
+    CY.cycle_write(root, product)
+    feature = dict(GC._one_feature_cycle(root))
+    feature["baseline"] = "0.1.0-rel"
+    CY.cycle_write(root, feature)
+    sp.run(["git", "-C", str(root), "tag", "v" + longword, "HEAD"],
+           capture_output=True, text=True, check=True)
+    for _play in range(2):
+        delta = by_name(GC.judge(run))["feature_delta"]
+        assert not delta["ok"], delta["text"]
+        assert ("the baseline 0.1.0-rel is neither 0.1.0" + "y" * 91
+                + " [... 245 characters] nor v0.1.0" + "y" * 90
+                + " [... 246 characters]") in delta["text"], delta["text"]
+        assert longword not in delta["text"], delta["text"]
+        assert ("v" + longword) not in delta["text"], delta["text"]
+
+    # a product version whose release tag resolves under its long name,
+    # the feature baselined on the version and, again, on the tag itself:
+    # feature_delta is ok and its passing sentence says the baseline cut
+    # with its length said, the stored sentence's own form kept byte for
+    # byte (ORCH-1424, the second confirmer's (1)); the marked forms are
+    # held literally
+    def baseline_world(name, baseline):
+        run_delta = world(tmp_path / name)
+        root_delta = run_delta / "project"
+        product = dict(GC._product_cycle(root_delta))
+        product["version"] = longword
+        CY.cycle_write(root_delta, product)
+        feature = dict(GC._one_feature_cycle(root_delta))
+        feature["baseline"] = baseline
+        CY.cycle_write(root_delta, feature)
+        sp.run(["git", "-C", str(root_delta), "tag", "v" + longword,
+                "refs/tags/v0.1.0"], capture_output=True, text=True,
+               check=True)
+        return run_delta
+
+    for name, baseline, expected in (
+        ("delta-baseline-longword", longword,
+         "the feature runs in delta scope on '0.1.0" + "y" * 91
+         + " [... 245 characters]'"),
+        ("delta-baseline-longword-tag", "v" + longword,
+         "the feature runs in delta scope on 'v0.1.0" + "y" * 90
+         + " [... 246 characters]'"),
+    ):
+        run_delta = baseline_world(name, baseline)
+        for _play in range(2):
+            delta = by_name(GC.judge(run_delta))["feature_delta"]
+            assert delta["ok"], delta["text"]
+            assert delta["text"] == expected, delta["text"]
+            assert longword not in delta["text"], delta["text"]
+            assert ("v" + longword) not in delta["text"], delta["text"]
+
+
 def test_feature_effect_tag_reader_controls(tmp_path, monkeypatch):
     """The tag reader's answers where the tag's name is a ref's exact name:
     an annotated tag and a tag of a tag read where the tree holds the
@@ -1471,13 +1634,13 @@ def test_feature_delta_reads_the_product_cycles_tag(tmp_path, monkeypatch):
     run = world(tmp_path / "delta-feature-baseline", baseline="v0.1.1")
     row = by_name(GC.judge(run))["feature_delta"]
     assert not row["ok"], row["text"]
-    assert "the baseline 'v0.1.1' is neither '0.1.0' nor 'v0.1.0'" in row["text"]
+    assert "the baseline v0.1.1 is neither 0.1.0 nor v0.1.0" in row["text"]
 
     run = world(tmp_path / "delta-format-baseline", tag_format=True,
                 baseline="v0.1.0")
     row = by_name(GC.judge(run))["feature_delta"]
     assert not row["ok"], row["text"]
-    assert "the baseline 'v0.1.0' is neither '0.1.0' nor 'rel-0.1.0'" in row["text"]
+    assert "the baseline v0.1.0 is neither 0.1.0 nor rel-0.1.0" in row["text"]
 
 
 def test_feature_delta_reads_the_tag_as_an_exact_ref(tmp_path, monkeypatch):
@@ -1714,3 +1877,68 @@ def test_feature_delta_follows_no_replacement_ref(tmp_path):
     row = by_name(GC.judge(run))["feature_delta"]
     assert not row["ok"], row["text"]
     assert "the release tag v0.1.0 does not resolve" in row["text"]
+
+
+def test_formatted_version_words_stand_said_or_in_argv():
+    """ORCH-1424 (r2, the second confirmer's guarantee in place of chosen
+    cases): every formatted `tag`, `version` or `baseline` of the
+    greenfield judge's own text -- as the name itself or wrapped in any
+    expression of a formatted value, {str(tag)} and {tag.strip()} alike --
+    has a ::_spoken call on the path between the name and the formatted
+    value, directly or through the one composing helper ::_at_tag, whose
+    own sentence says the word through ::_spoken, or its formatted string
+    stands in a list literal whose first element is the constant 'git'
+    (an argv). The walk is held by name: it is not empty, it finds the
+    argv f'refs/tags/{tag}', and it finds at least one ::_spoken
+    argument."""
+    import ast
+
+    tree = ast.parse(Path(GC.__file__).read_text(encoding="utf-8"))
+    parents = {child: node for node in ast.walk(tree)
+               for child in ast.iter_child_nodes(node)}
+    words = {"tag", "version", "baseline"}
+    helpers = {"_spoken", "_at_tag"}
+    spoken_arguments = 0
+    argv_members = 0
+    strangers = []
+    for node in ast.walk(tree):
+        if not (isinstance(node, ast.Name) and node.id in words):
+            continue
+        # the path between the name and the formatted value that holds it,
+        # empty when the name stands in no formatted value at all: a name
+        # of the judge's own code
+        path = []
+        walker = parents.get(node)
+        while walker is not None and not isinstance(walker, ast.FormattedValue):
+            path.append(walker)
+            walker = parents.get(walker)
+        if walker is None:
+            continue
+        if any(isinstance(one, ast.Call)
+               and isinstance(one.func, ast.Name)
+               and one.func.id in helpers for one in path):
+            spoken_arguments += 1
+            continue
+        joined = parents.get(walker)
+        site = parents.get(joined) if isinstance(joined, ast.JoinedStr) else None
+        if (isinstance(site, ast.List) and site.elts
+                and isinstance(site.elts[0], ast.Constant)
+                and site.elts[0].value == "git"):
+            argv_members += 1
+            continue
+        strangers.append(f"{node.id} at line {node.lineno}")
+    assert not strangers, strangers
+    assert spoken_arguments >= 1, "the walk found no ::_spoken argument"
+    assert argv_members >= 1, "the walk found no git argv member"
+    found = any(
+        isinstance(one, ast.List) and one.elts
+        and isinstance(one.elts[0], ast.Constant)
+        and one.elts[0].value == "git"
+        and any(
+            isinstance(elt, ast.JoinedStr) and any(
+                isinstance(part, ast.Constant)
+                and "refs/tags/" in str(part.value)
+                for part in elt.values)
+            for elt in one.elts)
+        for one in ast.walk(tree))
+    assert found, "the argv f'refs/tags/{tag}' was not found"

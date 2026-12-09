@@ -332,8 +332,8 @@
  {
   "id": "B54",
   "file": "next/tests/e2e/proofs/green_checks.py",
-  "old": "    try:\n        reason = _unusable(run_dir)\n        if reason is not None:\n            return _bare_report(run_dir, reason, limits)\n        record = RC.read(run_dir)\n        evidence = PB.collect(run_dir)\n    except Exception as exc:  # one guard over the whole read (WR-proof-green-2)\n        return _bare_report(run_dir, f\"the run's attempts do not read: {exc!r}\",\n                            limits)",
-  "new": "    reason = _unusable(run_dir)\n    if reason is not None:\n        return _bare_report(run_dir, reason, limits)\n    record = RC.read(run_dir)\n    evidence = PB.collect(run_dir)",
+  "old": "    try:\n        reason = _unusable(run_dir)\n        if reason is not None:\n            return _bare_report(run_dir, reason, limits)\n        record = RC.read(run_dir)\n        # read-only (ORCH-1548, widen-proof-green-r2-C1-3): the judging\n        # writes nothing into the run directory but the report below, as\n        # the brownfield judge's collection does not\n        evidence = PB.collect(run_dir, copy=False)\n        # ORCH-1715: behind the read-only call and inside this one guard,\n        # the session folders the collection read where they lie are walked\n        # as the sealed judge's copy walked them, and the first entry it\n        # would have refused is refused to the same bare report\n        fault = _unreadable_session(evidence)\n        if fault is not None:\n            return _bare_report(run_dir, fault, limits)\n    except Exception as exc:  # one guard over the whole read (WR-proof-green-2)\n        return _bare_report(run_dir, f\"the run's attempts do not read: {exc!r}\",\n                            limits)",
+  "new": "    reason = _unusable(run_dir)\n    if reason is not None:\n        return _bare_report(run_dir, reason, limits)\n    record = RC.read(run_dir)\n    evidence = PB.collect(run_dir, copy=False)\n    fault = _unreadable_session(evidence)\n    if fault is not None:\n        return _bare_report(run_dir, fault, limits)",
   "tests": [
    "tests/unit/test_proof_green_checks.py::test_corrupt"
   ],
@@ -1505,5 +1505,167 @@
    "tests/unit/test_proof_green_checks.py::test_worktree_list_past_its_bound_is_not_measurable"
   ],
   "why": "co-final-product-255-C1-1: the worktree-list child that ran past its bound answers the empty set again, prompts_wave passes with '1 prompt(s)' at a ceiling of 99 in a wave the judge cannot measure, and the past-its-bound case must fail in the whole file's run."
+ },
+ {
+  "id": "B152",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "            raise TimeoutError(blocker)\n        return frozenset()",
+  "new": "            raise TimeoutError(blocker)\n        raise TimeoutError(blocker)",
+  "tests": [
+   "tests/unit/test_proof_green_checks.py::test_worktree_paths_answer_none_where_git_answers_none"
+  ],
+  "why": "co-final-product-255-C2-1: the child that does not run (no git on the PATH) answers a raise again, the no-git case of the answers-none test fails, and the branch is held."
+ },
+ {
+  "id": "B153",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "    if done.returncode != 0:\n        return frozenset()\n    stdout",
+  "new": "    if done.returncode != 0:\n        raise TimeoutError(\"exit\")\n    stdout",
+  "tests": [
+   "tests/unit/test_proof_green_checks.py::test_worktree_paths_answer_none_where_git_answers_none"
+  ],
+  "why": "co-final-product-255-C2-1: the child that exits otherwise than answered (a project that is no repository) answers a raise again, the no-repository case of the answers-none test fails, and the branch is held."
+ },
+ {
+  "id": "B154",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "    \"GIT_DIR\", \"GIT_WORK_TREE\", \"GIT_COMMON_DIR\", \"GIT_INDEX_FILE\",",
+  "new": "    \"GIT_DIR\", \"GIT_WORK_TREE\", \"GIT_INDEX_FILE\",",
+  "tests": [
+   "tests/unit/test_proof_green_checks.py::test_worktree_paths_hold_the_callers_git_common_dir"
+  ],
+  "why": "co-final-product-255's report, ruling (J-b): the child runs with the caller's GIT_COMMON_DIR again, the worktree list reads the stranger's common directory and the common-dir case fails the command sentence it holds."
+ },
+ {
+  "id": "B155",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "    stdout = done.stdout.decode(\"utf-8\", errors=\"replace\")",
+  "new": "    try:\n        stdout = done.stdout.decode(\"utf-8\")\n    except UnicodeDecodeError:\n        return frozenset()",
+  "tests": [
+   "tests/unit/test_proof_green_checks.py::test_worktree_list_reads_a_path_that_is_no_utf8"
+  ],
+  "why": "ORCH-1549: the decode is strict inside a handler that answers the empty set, as the sealed judge's reader answered -- the listing empties where one path is no UTF-8, the clean worktree goes unknown and the no-utf8 case must fail."
+ },
+ {
+  "id": "B156",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "        evidence = PB.collect(run_dir, copy=False)",
+  "new": "        evidence = PB.collect(run_dir, copy=True)",
+  "tests": [
+   "tests/unit/test_proof_green_checks.py::test_judging_lays_no_platform_into_the_run"
+  ],
+  "why": "ORCH-1548: the judge collects with copying on again, the attempt that lacks a platform folder gains one from the session's folder under the stand-in home, the run folder's file list moves and the read-only case must fail."
+ },
+ {
+  "id": "B157",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "    return key == \"paths.source\" and was == CATCH_ALL_SOURCE",
+  "new": "    return key == \"paths.source\" and was != CATCH_ALL_SOURCE",
+  "tests": [
+   "tests/unit/test_proof_green_checks.py::test_catch_all_follows_the_product"
+  ],
+  "why": "ORCH-1550: the judge's reader answers set where it read [\"**\"] as unset, the two sides of `exactly when` part and the catch-all test's assertion that the judge reads the first-commit catch-all as unset must fail."
+ },
+ {
+  "id": "B158",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "            return _session_refusal(attempt_n, rel_entry, \"special\")",
+  "new": "            pass",
+  "tests": [
+   "tests/unit/test_proof_green_checks.py::test_judge_refuses_the_copy_s_other_refusals"
+  ],
+  "why": "ORCH-1715: an entry that is neither a plain file nor a folder (a named pipe) is passed by kind where the copy refused to copy it, and the plain world's judging must answer the bare report."
+ },
+ {
+  "id": "B159",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "                return _session_refusal(attempt_n, rel_entry, \"absent\")",
+  "new": "                continue",
+  "tests": [
+   "tests/unit/test_proof_green_checks.py::test_judge_refuses_the_copy_s_other_refusals"
+  ],
+  "why": "ORCH-1715: a link that leads nowhere is skipped where the copy could not copy it, and the dangling link's judging must answer the bare report that names the entry."
+ },
+ {
+  "id": "B160",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "                return _session_refusal(attempt_n, rel_entry, \"linked-folder\")",
+  "new": "                continue",
+  "tests": [
+   "tests/unit/test_proof_green_checks.py::test_judge_refuses_what_the_copy_refused_in_session_folders"
+  ],
+  "why": "ORCH-1715: a link to a folder inside the session folder is skipped where the copy read through it, and the linked-folder world's judging must answer the bare report that names the entry."
+ },
+ {
+  "id": "B161",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "            return _session_refusal(attempt_n, rel_entry, \"unreadable\")",
+  "new": "            pass",
+  "tests": [
+   "tests/unit/test_proof_green_checks.py::test_judge_refuses_what_the_copy_refused_in_session_folders",
+   "tests/unit/test_proof_green_checks.py::test_the_walk_refuses_by_itself_what_a_louder_collection_hides"
+  ],
+  "why": "ORCH-1715: a file the judging process cannot open for reading is passed where the copy could not copy it, and the unreadable transcript's judging must answer the bare report."
+ },
+ {
+  "id": "B162",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "    try:\n        names = sorted(os.listdir(folder))\n    except OSError:\n        return _session_refusal(attempt_n, rel, \"unlistable\")\n",
+  "new": "    try:\n        names = sorted(os.listdir(folder))\n    except OSError:\n        names = []\n",
+  "tests": [
+   "tests/unit/test_proof_green_checks.py::test_judge_refuses_what_the_copy_refused_in_session_folders",
+   "tests/unit/test_proof_green_checks.py::test_the_walk_refuses_by_itself_what_a_louder_collection_hides"
+  ],
+  "why": "ORCH-1715: a folder that cannot be listed reads as empty, the quiet reader's own answer the walk must refuse -- the unlistable world's judging must answer the bare report that names the entry."
+ },
+ {
+  "id": "B163",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "        evidence = PB.collect(run_dir, copy=False)",
+  "new": "        evidence = PB.collect(run_dir, copy=True)",
+  "tests": [
+   "tests/unit/test_proof_green_checks.py::test_judge_reads_a_run_folder_it_cannot_write"
+  ],
+  "why": "Y2: the judge collects with copying on again, the copy writes into the attempts' read-only folders and fails as the sealed judge's write did, and the read-only test, which holds the records' own answer and that no entry of the run folder moved, must fail."
+ },
+ {
+  "id": "B164",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "        for folder in PB._session_folders(home, attempt.session_id):",
+  "new": "        for folder in PB._session_folders(home, attempt.session_id)[:1]:",
+  "tests": [
+   "tests/unit/test_proof_green_checks.py::test_judge_walks_every_session_folder_of_the_id"
+  ],
+  "why": "ORCH-1715: only the first session folder the id names is walked, and an entry the copy would have refused in the id's folder under a second project is missed -- the walk-every-folder test, which holds the bare sentence that names the pipe in the second project's folder, must fail."
+ },
+ {
+  "id": "B165",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "        if getattr(attempt, \"platform_dir\", None) is None:\n            continue\n",
+  "new": "",
+  "tests": [
+   "tests/unit/test_proof_green_checks.py::test_judge_walks_no_session_folder_of_an_in_place_attempt"
+  ],
+  "why": "ORCH-1715: an attempt whose platform folder stands in the run is walked for session folders the collection never read, so the in-place twin answers the fault laid under the home and the test that holds the plain world's report must fail."
+ },
+ {
+  "id": "B166",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "        names = sorted(os.listdir(folder))",
+  "new": "        names = sorted(os.listdir(folder), reverse=True)",
+  "tests": [
+   "tests/unit/test_proof_green_checks.py::test_judge_names_the_first_refused_entry_in_sorted_order"
+  ],
+  "why": "ORCH-1715: the walk takes the entries in reverse sorted order, so the bare sentence names the last entry first and the sorted-order test, which holds the sentence that names the alphabetically first link, must fail."
+ },
+ {
+  "id": "B167",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "        try:\n            info = os.lstat(path)\n        except OSError:\n            return _session_refusal(attempt_n, rel, \"unlistable\")",
+  "new": "        info = os.lstat(path)",
+  "tests": [
+   "tests/unit/test_proof_green_checks.py::test_judge_names_an_unsearchable_folder_by_its_name"
+  ],
+  "why": "ORCH-1715: the walk's bare lstat raises the search's PermissionError out of the walk and the guard answers the repr of the error where the walk's own sentence names the folder -- the unsearchable-folder test must fail."
  }
 ]

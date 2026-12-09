@@ -83,7 +83,7 @@
  {
   "id": "FER9",
   "file": "next/tests/e2e/proofs/green_checks.py",
-  "old": "    return f\"at the tag {tag}\"",
+  "old": "    return f\"at the tag {_spoken(tag)}\"",
   "new": "    return \"at the tag\"",
   "tests": [
    "tests/unit/test_fix_green_judge_request_effect.py::test_feature_effect_red_trees"
@@ -226,8 +226,8 @@
  {
   "id": "FER23",
   "file": "next/tests/e2e/proofs/green_checks.py",
-  "old": "        return PB.Result(\n            \"feature_effect\", \"lean\", False,\n            f\"git ls-tree {tag} -- {file} answers mode {mode!r} and kind \"",
-  "new": "        return PB.Result(\n            \"feature_effect\", \"lean\", True,\n            f\"git ls-tree {tag} -- {file} answers mode {mode!r} and kind \"",
+  "old": "        return PB.Result(\n            \"feature_effect\", \"lean\", False,\n            f\"git ls-tree {_spoken(tag)} -- {file} answers mode {mode!r} and kind \"",
+  "new": "        return PB.Result(\n            \"feature_effect\", \"lean\", True,\n            f\"git ls-tree {_spoken(tag)} -- {file} answers mode {mode!r} and kind \"",
   "tests": [
    "tests/unit/test_fix_green_judge_request_effect.py::test_feature_effect_unknown_mode_and_kind"
   ],
@@ -493,8 +493,8 @@
  {
   "id": "FER49",
   "file": "next/tests/e2e/proofs/green_checks.py",
-  "old": "    peeled, blocker = _git_child(\n        project, f\"git rev-parse for the tag {tag}\",",
-  "new": "    return one, \"\", False\n    peeled, blocker = _git_child(\n        project, f\"git rev-parse for the tag {tag}\",",
+  "old": "    peeled, blocker = _git_child(\n        project, f\"git rev-parse for the tag {_spoken(tag)}\",",
+  "new": "    return one, \"\", False\n    peeled, blocker = _git_child(\n        project, f\"git rev-parse for the tag {_spoken(tag)}\",",
   "tests": [
    "tests/unit/test_fix_green_judge_request_effect.py::test_feature_delta_reads_the_product_cycles_tag"
   ],
@@ -503,8 +503,8 @@
  {
   "id": "FER50",
   "file": "next/tests/e2e/proofs/green_checks.py",
-  "old": "        [\"git\", \"--no-replace-objects\", \"-C\", str(project),\n         \"show-ref\", \"--verify\", \"--quiet\", \"--\", f\"refs/tags/{tag}\"],\n        table, value)\n    if blocker:\n        return \"\", blocker, False\n    if standing.returncode in (1, 128):\n        return \"\", \"\", True\n    if standing.returncode != 0:\n        err = \" \".join(standing.stderr.decode(\"utf-8\", errors=\"replace\").split())\n        return \"\", (f\"git show-ref for the tag {tag} failed \"\n                    f\"(exit {standing.returncode}){unread}: {err}\"), False\n    hashed, blocker = _git_child(\n        project, f\"git show-ref for the tag {tag}\",\n        [\"git\", \"--no-replace-objects\", \"-C\", str(project),\n         \"show-ref\", \"--verify\", \"--hash\", \"--\", f\"refs/tags/{tag}\"],",
-  "new": "        [\"git\", \"--no-replace-objects\", \"-C\", str(project),\n         \"show-ref\", \"--quiet\", \"--\", f\"refs/tags/{tag}\"],\n        table, value)\n    if blocker:\n        return \"\", blocker, False\n    if standing.returncode in (1, 128):\n        return \"\", \"\", True\n    if standing.returncode != 0:\n        err = \" \".join(standing.stderr.decode(\"utf-8\", errors=\"replace\").split())\n        return \"\", (f\"git show-ref for the tag {tag} failed \"\n                    f\"(exit {standing.returncode}){unread}: {err}\"), False\n    hashed, blocker = _git_child(\n        project, f\"git show-ref for the tag {tag}\",\n        [\"git\", \"--no-replace-objects\", \"-C\", str(project),\n         \"show-ref\", \"--hash\", \"--\", f\"refs/tags/{tag}\"],",
+  "old": "        [\"git\", \"--no-replace-objects\", \"-C\", str(project),\n         \"show-ref\", \"--verify\", \"--quiet\", \"--\", f\"refs/tags/{tag}\"],\n        table, value)\n    if blocker:\n        return \"\", blocker, False\n    if standing.returncode in (1, 128):\n        return \"\", \"\", True\n    if standing.returncode != 0:\n        err = \" \".join(standing.stderr.decode(\"utf-8\", errors=\"replace\").split())\n        return \"\", (f\"git show-ref for the tag {_spoken(tag)} failed \"\n                    f\"(exit {standing.returncode}){unread}: {err}\"), False\n    hashed, blocker = _git_child(\n        project, f\"git show-ref for the tag {_spoken(tag)}\",\n        [\"git\", \"--no-replace-objects\", \"-C\", str(project),\n         \"show-ref\", \"--verify\", \"--hash\", \"--\", f\"refs/tags/{tag}\"],",
+  "new": "        [\"git\", \"--no-replace-objects\", \"-C\", str(project),\n         \"show-ref\", \"--quiet\", \"--\", f\"refs/tags/{tag}\"],\n        table, value)\n    if blocker:\n        return \"\", blocker, False\n    if standing.returncode in (1, 128):\n        return \"\", \"\", True\n    if standing.returncode != 0:\n        err = \" \".join(standing.stderr.decode(\"utf-8\", errors=\"replace\").split())\n        return \"\", (f\"git show-ref for the tag {_spoken(tag)} failed \"\n                    f\"(exit {standing.returncode}){unread}: {err}\"), False\n    hashed, blocker = _git_child(\n        project, f\"git show-ref for the tag {_spoken(tag)}\",\n        [\"git\", \"--no-replace-objects\", \"-C\", str(project),\n         \"show-ref\", \"--hash\", \"--\", f\"refs/tags/{tag}\"],",
   "tests": [
    "tests/unit/test_fix_green_judge_request_effect.py::test_feature_delta_reads_the_tag_as_an_exact_ref"
   ],
@@ -590,5 +590,115 @@
    "tests/unit/test_fix_green_judge_request_effect.py::test_feature_effect_replaced_tag_object_still_stands"
   ],
   "why": "fix-green-judge-request-effect-r3-C2-1 and the ruling of 14:53 on 2026-12-07: replacement followed on the tag reader's peel -- feature_delta fails where the tag's own commit is shown as its tree, and passes where a tag object that names a tree is shown as one that names the commit: both directions of the delta's read turn. Feature_effect's narrowing direction rides the same break (the tag's own tree holds the effect, a replacement shows one that does not: the check passes), the test the report's (3) asked for (fix-green-judge-request-effect-r3-C2-2)."
+ },
+ {
+  "id": "FER59",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "                         f\"the release tag {_spoken(tag)} does not resolve\")",
+  "new": "                         f\"the release tag {tag} does not resolve\")",
+  "tests": [
+   "tests/unit/test_fix_green_judge_request_effect.py::test_version_words_are_said_through_one_helper"
+  ],
+  "why": "ORCH-1424: feature_delta's tag sentence says the tag as written again, the line-feed version stands raw in the sentence and the versions case of the spoken-words test must fail."
+ },
+ {
+  "id": "FER60",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "            f\"the release tag {_spoken(tag)} does not resolve, so the value \"",
+  "new": "            f\"the release tag {tag} does not resolve, so the value \"",
+  "tests": [
+   "tests/unit/test_fix_green_judge_request_effect.py::test_version_words_are_said_through_one_helper"
+  ],
+  "why": "ORCH-1424: feature_effect's tag sentence says the tag as written again, the line-feed version stands raw in the sentence and the versions case of the spoken-words test must fail."
+ },
+ {
+  "id": "FER61",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "                         f\"the baseline {_spoken(baseline)} is neither \"\n                         f\"{_spoken(version)} nor {_spoken(tag)}\")",
+  "new": "                         f\"the baseline {baseline!r} is neither \"\n                         f\"{version!r} nor {tag!r}\")",
+  "tests": [
+   "tests/unit/test_fix_green_judge_request_effect.py::test_version_words_are_said_through_one_helper"
+  ],
+  "why": "ORCH-1424: the baseline sentence marks its words by repr again, the line-feed baseline stands raw in the sentence and the baseline case of the spoken-words test must fail."
+ },
+ {
+  "id": "FER62",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "    if len(word) > _SPOKEN_CHARS:\n        return repr(word[:_SPOKEN_CHARS])[1:-1] + _SPOKEN_MARK.format(len(word))\n    return repr(word)[1:-1]",
+  "new": "    return repr(word)[1:-1]",
+  "tests": [
+   "tests/unit/test_fix_green_judge_request_effect.py::test_version_words_are_said_through_one_helper"
+  ],
+  "why": "ORCH-1424, the confirm's first break: the helper's cut out -- a word past 96 characters stands whole in the sentence, the mark is never said, and the versions case of the spoken-words test, which holds the marked forms literally and not through the helper itself, cannot."
+ },
+ {
+  "id": "FER63",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "        return repr(word[:_SPOKEN_CHARS])[1:-1] + _SPOKEN_MARK.format(len(word))",
+  "new": "        return word[:_SPOKEN_CHARS].replace(\"\\n\", \"\\\\n\") + _SPOKEN_MARK.format(len(word))",
+  "tests": [
+   "tests/unit/test_fix_green_judge_request_effect.py::test_version_words_are_said_through_one_helper"
+  ],
+  "why": "ORCH-1424, the confirm's second break: the cut arm replaces the line feed alone and leaves the escape raw -- a raw escape character stands in the sentence, and the spoken-words test holds that none does."
+ },
+ {
+  "id": "FER64",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "                         f\"the baseline {_spoken(baseline)} is neither \"\n                         f\"{_spoken(version)} nor {_spoken(tag)}\")",
+  "new": "                         f\"the baseline {_spoken(baseline)} is neither \"\n                         f\"{version} nor {tag}\")",
+  "tests": [
+   "tests/unit/test_fix_green_judge_request_effect.py::test_version_words_are_said_through_one_helper"
+  ],
+  "why": "ORCH-1424, the confirm's third break: the baseline sentence says its version and tag raw again -- the words stand unmarked and uncut in the sentence and the baseline case of the spoken-words test cannot."
+ },
+ {
+  "id": "FER65",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "    standing, blocker = _git_child(\n        project, f\"git show-ref for the tag {_spoken(tag)}\",",
+  "new": "    standing, blocker = _git_child(\n        project, f\"git show-ref for the tag \" + tag,",
+  "tests": [
+   "tests/unit/test_fix_green_judge_request_effect.py::test_version_words_are_said_through_one_helper"
+  ],
+  "why": "ORCH-1424: the tag's reader names the tag raw in the child's sentence again -- a version that holds a NUL byte walks out of the argv into the sentence raw and the NUL case of the spoken-words test cannot."
+ },
+ {
+  "id": "FER66",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "    return f\"at the tag {_spoken(tag)}\"",
+  "new": "    return f\"at the tag {tag}\"",
+  "tests": [
+   "tests/unit/test_fix_green_judge_request_effect.py::test_version_words_are_said_through_one_helper"
+  ],
+  "why": "ORCH-1424: ::_at_tag says the tag raw again -- a resolvable tag of 247 characters stands whole in the effect check's sentence and the long-tag case of the spoken-words test cannot."
+ },
+ {
+  "id": "FER67",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "                     f\"the feature runs in delta scope on '{_spoken(baseline)}'\")",
+  "new": "                     f\"the feature runs in delta scope on {baseline!r}\")",
+  "tests": [
+   "tests/unit/test_fix_green_judge_request_effect.py::test_version_words_are_said_through_one_helper"
+  ],
+  "why": "ORCH-1424 (r2): feature_delta's passing sentence says the baseline by repr with no bound again -- a baseline of 245 characters stands whole in the ok check's text and the two long-baseline cases of the spoken-words test cannot."
+ },
+ {
+  "id": "FER68",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "        project, f\"git rev-parse for the tag {_spoken(tag)}\",",
+  "new": "        project, f\"git rev-parse for the tag {tag}\",",
+  "tests": [
+   "tests/unit/test_fix_green_judge_request_effect.py::test_formatted_version_words_stand_said_or_in_argv"
+  ],
+  "why": "ORCH-1424 (r2): the rev-parse child's name says the tag raw again, so a formatted tag, version or baseline of the judge stands neither in a ::_spoken call nor in an argv and the structural test cannot."
+ },
+ {
+  "id": "FER69",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "        project, f\"git rev-parse for the tag {_spoken(tag)}\",",
+  "new": "        project, f\"git rev-parse for the tag {str(tag)}\",",
+  "tests": [
+   "tests/unit/test_fix_green_judge_request_effect.py::test_formatted_version_words_stand_said_or_in_argv"
+  ],
+  "why": "ORCH-1424 (r2): the rev-parse child's name says the tag raw inside another expression of the formatted value, which the structural test's walk over the value's subtree must catch -- a tag wrapped in {str(tag)} stands neither in a ::_spoken call nor in an argv and the structural test cannot."
  }
 ]
