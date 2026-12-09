@@ -9837,3 +9837,29 @@ co-final-product-404  hunk next/tests/e2e/proofs/driver.py
 co-final-product-404  hunk next/tests/unit/test_co_final_product_315_round.py
 co-final-product-404  hunk next/tests/unit/co_final_product_315_breaks.json
 co-final-product-404  hunk next/tests/unit/test_co_final_product_269_round.py
+
+# The round co-final-product-405 (2026-12-09; a last round of the close-out, cut from the stack's top): what the record left to the close-out in product files and their tests: two method texts on the path of a real ingest and of a project with flags on, the copy reader of the launch record, the lint of the test plugins, and the entries their holders have freed.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+co-final-product-405  own  rewrite/findings/outcomes/co-final-product-405*.json
+co-final-product-405  own  next/tests/unit/test_co_final_product_405_round.py
+co-final-product-405  own  next/tests/unit/co_final_product_405_breaks.json
+co-final-product-405  hunk next/plugins/vsdd-factory/py/vsdd/state/preconditions.py
+co-final-product-405  hunk next/plugins/vsdd-factory/py/vsdd/state/cmd_list.py
+co-final-product-405  hunk next/tests/unit/co_final_product_123_breaks.json
+co-final-product-405  hunk next/tests/unit/test_fix_descoped_contract_readers.py
+co-final-product-405  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/__init__.py
+co-final-product-405  hunk next/tests/unit/test_co_final_product_169_round.py
+
+# The round co-final-product-406 (2026-12-09; a last round of the close-out, cut from the stack's top): what the record left to the close-out in product files and their tests: two method texts on the path of a real ingest and of a project with flags on, the copy reader of the launch record, the lint of the test plugins, and the entries their holders have freed.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+co-final-product-406  own  rewrite/findings/outcomes/co-final-product-406*.json
+co-final-product-406  own  next/tests/unit/test_co_final_product_406_round.py
+co-final-product-406  own  next/tests/unit/co_final_product_406_breaks.json
+co-final-product-406  hunk next/tests/unit/proof_drivers_world.py
+co-final-product-406  hunk next/tests/unit/test_proof_drivers_cmd.py
+co-final-product-406  hunk next/tests/unit/proof_drivers_breaks.json
+
+# co-final-product-375, THE THREE PATH LINES OF (N3) OF r2/ruling-r2.txt, OWED BEFORE THE CUT OF co-final-product-375-r2 (the one new code of the merge guard, its line in the rule's page and the grammar's section in the topic page; written by the fork that made the pass's generator; add them with add_paths.py 3; the generator refuses a real run while one is owed). BESIDE: co-final-product-329 holds rules/merge_guard.py at work (r2/ruling-beside-co-final-product-329.txt); fix-walls-paths (parked) holds rules/merge_guard.py and rules/merge-guard.md by its own lines; nobody holds topics/merge-guard-limit.md.
+co-final-product-375  hunk next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py
+co-final-product-375  hunk rewrite/spec/rules/merge-guard.md
+co-final-product-375  hunk rewrite/spec/topics/merge-guard-limit.md
