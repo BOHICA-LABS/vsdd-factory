@@ -531,6 +531,118 @@ def test_the_members_that_lack_one_are_named_in_the_files_order(tmp_path):
     assert members_without_baseline(hub) == ("web", "api", "docs")
 
 
+def _lay_remote_url(hub: Path, member: str, url: str) -> None:
+    """The member's url laid as another remote spelling: the ssh form
+    ``git@github.com:example/<name>.git`` a real member's remote gives
+    ``vsdd init --hub``, or the https form of the same remote. The laid
+    manifest is a valid configuration — :func:`vsdd.config.load` is asked
+    to say so."""
+    from vsdd.config import load
+
+    path = hub / ".factory" / "factory.toml"
+    lines = path.read_text(encoding="utf-8").splitlines()
+    starts = [i for i, line in enumerate(lines) if line.strip() == "[[repo]]"]
+    assert starts, lines
+    bounds = starts[1:] + [len(lines)]
+    for k, start in enumerate(starts):
+        end = bounds[k]
+        block = lines[start:end]
+        if not any(line.strip() == f'name = "{member}"' for line in block):
+            continue
+        for j in range(start, end):
+            if lines[j].strip().startswith("url = "):
+                lines[j] = f'url = "{url}"'
+                path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+                load(path)
+                return
+    raise AssertionError(f"no [[repo]] block names {member}")
+
+
+def _reduce_entry(hub: Path, member: str) -> None:
+    """The member's ``[[repo]]`` entry reduced to name, path and url: the
+    override tables taken off its block. The reduction is real (the entry
+    held a table) and the reduced manifest is a valid configuration —
+    :func:`vsdd.config.load` is asked to say so."""
+    from vsdd.config import load
+
+    tables = ("branches", "commands", "paths", "release", "delivery")
+    path = hub / ".factory" / "factory.toml"
+    lines = path.read_text(encoding="utf-8").splitlines()
+    starts = [i for i, line in enumerate(lines) if line.strip() == "[[repo]]"]
+    assert starts, lines
+    bounds = starts[1:] + [len(lines)]
+    for k, start in enumerate(starts):
+        end = bounds[k]
+        block = lines[start:end]
+        if not any(line.strip() == f'name = "{member}"' for line in block):
+            continue
+        kept = [line for i, line in enumerate(lines)
+                if not (start <= i < end
+                        and line.strip().partition(" =")[0] in tables)]
+        assert len(kept) < len(lines), member
+        path.write_text("\n".join(kept) + "\n", encoding="utf-8")
+        load(path)
+        return
+    raise AssertionError(f"no [[repo]] block names {member}")
+
+
+@pytest.mark.parametrize("world", ("the ssh url", "the reduced entry",
+                                   "the https url"))
+@pytest.mark.parametrize("count,place", [(2, 0), (2, 1), (5, 0), (5, 1),
+                                         (5, 2), (5, 3), (5, 4)])
+def test_the_two_worlds_past_the_pin_still_refuse(tmp_path, pinned, world,
+                                                  count, place):
+    """(co-final-product-284-C2-1, the three worlds past the pin) The
+    member without a baseline stands at each place of a hub of two and of
+    five, once with its url in the ssh spelling a real member's remote
+    gives ``vsdd init --hub``, once with its entry reduced to name, path
+    and url, and once with its url in the https form of the same remote
+    (``https://github.com/example/<name>.git``), each world a valid
+    configuration — and the real ``vsdd survey feature`` exits 1 with
+    ``baseline_exists`` unmet, the hub holding no baseline (the FORBIDDEN
+    direction: the product refuses, a later change of the lister that read
+    the manifest past the manifest pin would not). The pinned ask records
+    the manifest's names as the test reads them, the member without a
+    baseline alone named, and every recorded read a read at ``name``: a
+    lister that reads the manifest's text itself, or keys an entry past its
+    name, is red here or by the pin's named refusal."""
+    from vsdd.config import load as config_load
+    from vsdd.state.surveys.feature import baseline_of
+
+    members = _POOL[:count]
+    lacking = members[place][0]
+    hub = _hub_of(tmp_path, members,
+                  baselined=tuple(name for name, _f in members if name != lacking))
+    if world == "the ssh url":
+        _lay_remote_url(hub, lacking,
+                        f"git@github.com:example/{lacking}.git")
+    elif world == "the https url":
+        _lay_remote_url(hub, lacking,
+                        f"https://github.com/example/{lacking}.git")
+    else:
+        tables = _tables_init_leaves_off(hub)
+        text = (hub / ".factory" / "factory.toml").read_text(encoding="utf-8")
+        for table in tables:        # every member's entry carries every table
+            for name, _folder in members:
+                _lay_override(hub, name, table, text)
+                text = (hub / ".factory" / "factory.toml").read_text(
+                    encoding="utf-8")
+        _reduce_entry(hub, lacking)
+    config_load(hub / ".factory" / "factory.toml")
+    assert baseline_of(hub) == "", (world, count, place)
+    code, data = _survey_feature(hub, tmp_path)
+    assert code == 1, (world, count, place, data)
+    assert _baseline_row(data)["met"] is False, (world, count, place, data)
+    named = _manifest_members(hub)
+    without, asked = pinned("members_without_baseline", hub)
+    assert [name for name, _held in asked] == list(named), (
+        world, count, place, asked)
+    assert without == (lacking,), (world, count, place, without)
+    assert _Pin.refused == [], (world, count, place, _Pin.refused)
+    assert _Pin.entry_reads and set(_Pin.entry_reads) == {"get 'name'"}, (
+        world, count, place, _Pin.entry_reads)
+
+
 _RESPECTS = ("subsystem", "story", "open-cycle-story", "record", "earlier-closure",
              "commits", "manifest", "head", "present", "started")
 _STORY = """\
@@ -690,12 +802,30 @@ def test_the_member_without_its_baseline_is_the_odd_one_out(tmp_path, monkeypatc
 # read is said and pinned — a judgement keyed to anything of a member but
 # its records must read what the pin refuses. The product's lines stand:
 # every line of this file's additions is read against the mark a2536a36.
-# WHAT IS NOT HELD (co-final-product-284-C2-1, left open at the pass's end
-# for a round of its own): a lister that itself drops a member by what the
-# manifest holds, where it reads the manifest past the manifest pin (through
-# another loader than the wrapped ``vsdd.config.load``, or by a read of an
-# entry that is none of the seven recorded ones: ``len``, ``repr``, a
-# comparison, an unbound ``dict`` method), leaves this file green.
+# WHAT THE THIRD LOOK HOLDS (the round of co-final-product-284-C2-1,
+# 2026-12-08: the class of the second look's leftover, closed by the doors
+# of the pin and not by a list of chosen cases): the fixture wraps
+# ``vsdd.config.loads`` — the one ``load`` calls by its module name — so
+# EVERY route through the loader hands recording entries; the disk pin
+# refuses an open of the manifest under the lister that does not pass
+# through ``vsdd.config.load`` (a lister that reads the manifest's text
+# itself, by ``tomllib`` or by ``loads`` of its own read, is red whatever
+# it keys to), and one audit hook stands at this module's import, judging
+# the ``open`` audit event every spelling of an open raises — ``io.FileIO``
+# and ``_io.open`` among them — so the opener's spelling carries no read
+# past the pin; the entries record the further reads (``len``, ``repr``,
+# ``str``, a comparison, ``__ne__``, ``__reversed__``, ``copy``, the two
+# unions, ``setdefault``, ``pop``, ``popitem``, ``__sizeof__``, a key
+# deleted) and every recorded kind is probed by a case that names its
+# method, the walk of ``vars(dict)`` holding every bound read of the real
+# ``dict`` recorded or accounted; and the three worlds past the pin are
+# laid — the member without a baseline whose url is the ssh spelling,
+# whose entry is reduced to name, path and url, and whose url is the https
+# form of the same remote — the real survey refusing in all. The one limit
+# of the means stands said, bounded, and not chased: an unbound
+# ``dict.<method>(row, ...)``, which no method of a subclass can record.
+# (R2)'s recording ask asserts ``entry_reads``: a lawful ask of the reader
+# records the manifest's names alone, every read a ``get 'name'``.
 # ---------------------------------------------------------------------------
 
 #: The five functions of the reader that read while one ask stands
@@ -706,8 +836,10 @@ _READERS_OF_THE_ASK = frozenset((
     "_member_holds", "_baseline_record",
 ))
 
-import os  # noqa: E402 - the pin's stand-ins and probes read them
+import io  # noqa: E402 - the pin's stand-ins, probes and audit hook read them
+import os  # noqa: E402
 import subprocess  # noqa: E402
+import sys  # noqa: E402
 
 class _OffThePin(AssertionError):
     """A read the pin refuses, by its name."""
@@ -718,9 +850,10 @@ class _Pin:
     ``member`` the member whose judgement spans (empty outside one),
     ``refused`` the reads refused by name so far, ``entries_on`` whether the
     manifest pin refuses during the ask, ``entry_reads`` the reads of the
-    manifest's entries the recording entries have seen (a record for the
-    reader of a failure: no assertion of this file reads it; that a lawful
-    ask reads an entry at ``name`` alone is held through the refusal)."""
+    manifest's entries the recording entries have seen (a record the tests
+    of this file read: after a lawful ask every recorded read is a
+    ``get 'name'`` — an ask of the reader reads the manifest's names
+    alone)."""
 
     on = False
     busy = False
@@ -737,19 +870,29 @@ class _Entry(dict):
     reader's lister is handed the configuration already loaded, so a lister
     or filter keyed to the manifest's own content reads no disk the disk pin
     would see). A get or an item at ``name`` is the lister's lawful read;
-    any other read of the entry through one of the seven methods recorded
-    here (an item, a get, a containment, ``keys``, ``items``, ``values``,
-    an iteration) is refused by name while an ask of the reader stands, so
-    a filter that reads an entry's other content through one of them is red
-    without that content standing in any world. NOT SEEN, AND SO NOT HELD
-    (co-final-product-284-C2-1): ``len``, ``repr``, ``str``, a comparison
-    and an unbound ``dict`` method on an entry, and the entries of a
-    manifest read through any loader but the wrapped ``vsdd.config.load``."""
+    any other read of the entry through the methods recorded here (an item,
+    a get, a containment, ``keys``, ``items``, ``values``, an iteration,
+    ``len``, ``repr``, ``str``, a comparison, ``__ne__``,
+    ``__reversed__``, ``copy``, the two unions, ``setdefault``, ``pop``,
+    ``popitem``, ``__sizeof__``, a key deleted) is
+    refused by name while an ask of the reader stands, so a filter that
+    reads an entry's other content through one of them is red without that
+    content standing in any world. NOT SEEN, AND SO NOT HELD — the one
+    limit of the means, said and not chased (co-final-product-284-C2-1):
+    an unbound ``dict.<method>(row, ...)``, a C-level read of the real
+    ``dict`` that no method of a subclass can record. The limit is bounded:
+    :func:`test_every_bound_read_of_dict_is_recorded_or_accounted` walks
+    ``vars(dict)`` and holds that every method of the real ``dict`` is
+    overridden here — every bound read an ask can see — or named by the
+    walk's account of the methods that read nothing of the entry, or read
+    it only through a recorded method."""
 
     def _seen(self, how, key=None) -> None:
         text = how if key is None else f"{how} {key!r}"
         _Pin.entry_reads.append(text)
-        if _Pin.entries_on and not (how in ("get", "__getitem__") and key == "name"):
+        if _Pin.entries_on and not (
+                how in ("get", "__getitem__", "setdefault", "pop")
+                and key == "name"):
             fault = f"a read of a manifest entry that is not its name ({text})"
             _Pin.refused.append(fault)
             raise _OffThePin(f"the judgement read off its list: {fault}")
@@ -782,6 +925,62 @@ class _Entry(dict):
         self._seen("__iter__")
         return super().__iter__()
 
+    def __len__(self):
+        self._seen("__len__")
+        return super().__len__()
+
+    def __repr__(self):
+        self._seen("__repr__")
+        return super().__repr__()
+
+    def __str__(self):
+        self._seen("__str__")
+        return super().__str__()
+
+    def __eq__(self, other):
+        self._seen("__eq__")
+        return super().__eq__(other)
+
+    def __ne__(self, other):
+        self._seen("__ne__")
+        return super().__ne__(other)
+
+    def __reversed__(self):
+        self._seen("__reversed__")
+        return super().__reversed__()
+
+    def copy(self):
+        self._seen("copy")
+        return super().copy()
+
+    def __or__(self, other):
+        self._seen("__or__")
+        return super().__or__(other)
+
+    def __ror__(self, other):
+        self._seen("__ror__")
+        return super().__ror__(other)
+
+    def setdefault(self, key, default=None):
+        self._seen("setdefault", key)
+        return super().setdefault(key, default)
+
+    def pop(self, key, *given):
+        self._seen("pop", key)
+        return super().pop(key, *given)
+
+    def popitem(self):
+        self._seen("popitem")
+        return super().popitem()
+
+    def __sizeof__(self):
+        self._seen("__sizeof__")
+        return super().__sizeof__()
+
+    def __delitem__(self, key):
+        self._seen("__delitem__", key)
+        super().__delitem__(key)
+
 
 def _the_innermost_reader() -> str:
     """The innermost function of the reader on the stand-in's stack, by
@@ -797,6 +996,24 @@ def _the_innermost_reader() -> str:
     return ""
 
 
+def _open_through_config_load() -> bool:
+    """Whether the manifest's open passed through :func:`vsdd.config.load`:
+    the stack from the open outward carries the loader's ``load`` frame. A
+    lister that reads the manifest's text itself (by ``tomllib``, or by
+    ``loads`` of its own read) opens it by its own hand and is not through
+    the loader."""
+    import sys
+
+    frame = sys._getframe(1)
+    while frame is not None:
+        code = frame.f_code
+        if (code.co_filename.endswith("/py/vsdd/config.py")
+                and code.co_name == "load"):
+            return True
+        frame = frame.f_back
+    return False
+
+
 def _judge(kind, what) -> None:
     """The pin's rule, by kind and place around the whole ask (not by a
     list of paths): a child process, the process's working folder and the
@@ -804,7 +1021,8 @@ def _judge(kind, what) -> None:
     path opened, stat-ed or listed lies under the hub's state folder or is
     the plugin's policy table; inside the judgement of one member only that
     member's own records are read; every read is made under one of the
-    five functions of the reader; under the lister the manifest alone."""
+    five functions of the reader; under the lister the manifest alone, its
+    open through the loader's ``load``."""
     import os
 
     if not _Pin.on or _Pin.busy:
@@ -840,7 +1058,8 @@ def _judge(kind, what) -> None:
             elif reader not in _READERS_OF_THE_ASK:
                 fault = f"a read between the lister and the ask (in ::{reader or 'none'})"
             elif reader == "_hub_member_names" and not (
-                    kind == "open" and path == state + "/factory.toml"):
+                    kind == "open" and path == state + "/factory.toml"
+                    and _open_through_config_load()):
                 fault = "a read of the lister that is not the manifest"
         else:
             return
@@ -860,6 +1079,22 @@ def _stand_in(kind, real):
     return made
 
 
+def _the_open_audit(event, arguments) -> None:
+    """The disk pin's audit hook, installed once at this module's import
+    and a no-op unless the pin stands (and not while :func:`_judge` itself
+    walks a read). Every spelling of an open raises the same ``open`` audit
+    event — ``builtins.open``, ``io.open``, ``_io.open``, ``io.FileIO``,
+    ``os.open``, the open ``tokenize.open`` holds — each judged through
+    :func:`_judge` like the stand-ins' own: the opener's spelling can no
+    longer carry a read past the pin (an fd, ``os.fdopen``'s, is no path
+    and :func:`_judge` lets it pass)."""
+    if event == "open" and _Pin.on and not _Pin.busy:
+        _judge("open", arguments[0])
+
+
+sys.addaudithook(_the_open_audit)
+
+
 def _manifest_members(hub: Path) -> tuple:
     """The hub's members as THE TEST reads them from the hub's manifest —
     the ``[[repo]]`` entries' names in the file's order, never through the
@@ -876,13 +1111,15 @@ def pinned(monkeypatch):
     """The pin around one ask, and the recording wrapper around the one
     function that judges a member: the real ``_member_holds`` is still
     called and its answer handed on, the ask's members recorded. Around
-    every ask the manifest pin stands too: the reader's lister imports
-    ``vsdd.config.load`` at call time, so the fixture wraps it — the real
-    configuration comes back with each ``[[repo]]`` entry a recording
-    :class:`_Entry`. The yielded ask takes the reader's name and the hub,
-    answers it, and returns the answer with ``(member, held)`` pairs in the
-    ask's order; ``refuse=False`` lays the pin and the stand-ins without
-    letting them refuse (the recording alone)."""
+    every ask the manifest pin stands too: the fixture wraps the loader's
+    ``loads`` — the one ``vsdd.config.load`` calls by its module name, so
+    every route through the loader is wrapped — and the real configuration
+    comes back with each ``[[repo]]`` entry a recording
+    :class:`_Entry`, whatever way the loader was reached. The yielded ask
+    takes the reader's name and the hub, answers it, and returns the answer
+    with ``(member, held)`` pairs in the ask's order; ``refuse=False`` lays
+    the pin and the stand-ins without letting them refuse (the recording
+    alone)."""
     import builtins
     import io
     import subprocess as sp
@@ -899,17 +1136,17 @@ def pinned(monkeypatch):
     opened = _stand_in("open", builtins.open)
     monkeypatch.setattr(builtins, "open", opened)
     monkeypatch.setattr(io, "open", opened)
-    real_load = vsdd_config.load
+    real_loads = vsdd_config.loads
 
-    def recording_load(path):
-        config = real_load(path)
+    def recording_loads(text, path=None):
+        config = real_loads(text, path)
         rows = config.data.get("repo")
         if isinstance(rows, list):
             config.data["repo"] = [_Entry(row) if isinstance(row, dict) else row
                                    for row in rows]
         return config
 
-    monkeypatch.setattr(vsdd_config, "load", recording_load)
+    monkeypatch.setattr(vsdd_config, "loads", recording_loads)
     real_popen = sp.Popen
 
     class _Child(real_popen):
@@ -1014,6 +1251,10 @@ def test_every_member_of_the_manifest_is_asked_once_and_no_other(tmp_path, monke
             assert without == tuple(name for name in named if name in lacking), (
                 count, place)
             assert _Pin.refused == [], (count, place, _Pin.refused)
+            if not refusing:
+                assert _Pin.entry_reads, (count, place)
+                assert set(_Pin.entry_reads) == {"get 'name'"}, (
+                    count, place, _Pin.entry_reads)
 
 
 def _raw_rows(hub: Path) -> list:
@@ -1087,16 +1328,20 @@ def test_the_member_carrying_an_override_table_alone_is_still_asked(tmp_path, pi
     configuration. At a hub of two and of the five members of ``_POOL``,
     with that member at each place of the file's order, the real ``vsdd
     survey feature`` still exits 1 with ``baseline_exists`` unmet in the
-    world of each table laid alone, and one ask under the pin, made in the
-    world of the LAST of these tables laid alone (each laying starts from
-    the manifest as built, so no world of this test holds two tables),
-    records the manifest's names as the test reads them: a lister that
-    drops the entries carrying such a table (the row
-    ``orch-1472-lister-keyed-to-an-entrys-content``) is red here by the
+    world of each table laid alone, and an ask under the pin in the world
+    of each step — the world the table-alone loop leaves (its last table
+    laid alone from the manifest as built), then EVERY table laid on top
+    of the last (each laying starts from the world before it, so the ask
+    stands where the member carries ``commands`` alone and where it carries
+    every one of the loader's left-off tables at once) — records the
+    manifest's names as the test reads them, every recorded read a read at
+    ``name``: a lister that drops the entries carrying such a table (the
+    row ``orch-1472-lister-keyed-to-an-entrys-content``) is red here by the
     test's own assertion, and in the recording test by the manifest pin's
-    refusal of the read it makes of an entry. A lister keyed to other
-    content of the manifest, or one that reads it past the manifest pin,
-    is not held here (co-final-product-284-C2-1, left open)."""
+    refusal of the read it makes of an entry. A lister that reads the
+    manifest past the manifest pin is red by the pin's refusal of the open
+    (``test_the_two_worlds_past_the_pin_still_refuse`` lays the worlds; the
+    rows of the breaks table carry the mutants)."""
     from vsdd.state.surveys.feature import baseline_of
 
     members = _POOL[:count]
@@ -1113,12 +1358,22 @@ def test_the_member_carrying_an_override_table_alone_is_still_asked(tmp_path, pi
         code, data = _survey_feature(hub, tmp_path)
         assert code == 1, (count, place, table, data)
         assert _baseline_row(data)["met"] is False, (count, place, table, data)
-    for table in tables:            # the last table laid alone again: the ask under the pin
-        _lay_override(hub, lacking, table, keep)
     without, asked = pinned("members_without_baseline", hub)
-    assert [name for name, _held in asked] == list(named), (count, place, asked)
+    assert [name for name, _held in asked] == list(named), (count, place, tables[-1])
     assert without == (lacking,), (count, place, without)
     assert _Pin.refused == [], (count, place, _Pin.refused)
+    assert set(_Pin.entry_reads) == {"get 'name'"}, (count, place, _Pin.entry_reads)
+    text = keep                     # every table laid, the ask under the pin
+    for table in tables:
+        _lay_override(hub, lacking, table, text)
+        text = (hub / ".factory" / "factory.toml").read_text(encoding="utf-8")
+        without, asked = pinned("members_without_baseline", hub)
+        assert [name for name, _held in asked] == list(named), (
+            count, place, table, asked)
+        assert without == (lacking,), (count, place, table, without)
+        assert _Pin.refused == [], (count, place, table, _Pin.refused)
+        assert set(_Pin.entry_reads) == {"get 'name'"}, (
+            count, place, table, _Pin.entry_reads)
 
 
 @pytest.mark.parametrize("respect", _RESPECTS)
@@ -1172,6 +1427,9 @@ _PROBES = (
      "a path that is not the record of the member judged",
      lambda hub, folder: (hub / ".factory" / "specs" / "architecture" / "SS-01.md"
                           ).read_text(encoding="utf-8")),
+    ("an open of the manifest by io.FileIO in the member's judgement",
+     "a path that is not the record of the member judged",
+     lambda hub, folder: io.FileIO(str(hub / ".factory" / "factory.toml")).close()),
 )
 
 
@@ -1205,16 +1463,52 @@ def test_the_pin_refuses_each_kind_of_read_by_its_name(tmp_path, monkeypatch, pi
     assert _Pin.refused and wanted in _Pin.refused[-1], _Pin.refused
 
 
+_ENTRY_PROBES = (
+    # (the kind of the read beyond the name, the recorded read the refusal
+    # must name, the read made inside api's judgement)
+    ("an-item", "__getitem__", lambda held: held["path"]),
+    ("a-get", "get", lambda held: held.get("path")),
+    ("a-containment", "__contains__", lambda held: "release" in held),
+    ("the-keys", "keys", lambda held: held.keys()),
+    ("the-items", "items", lambda held: held.items()),
+    ("the-values", "values", lambda held: held.values()),
+    ("an-iteration", "__iter__", lambda held: next(iter(held))),
+    ("the-length", "__len__", lambda held: len(held)),
+    ("the-spelling", "__repr__", lambda held: repr(held)),
+    ("the-text", "__str__", lambda held: str(held)),
+    ("a-comparison", "__eq__", lambda held: held == {}),
+    ("an-inequality", "__ne__", lambda held: held != {}),
+    ("a-reversed-walk", "__reversed__", lambda held: list(reversed(held))),
+    ("a-copy", "copy", lambda held: held.copy()),
+    ("a-union", "__or__", lambda held: held | {}),
+    ("a-union-into", "__ror__", lambda held: [] | held),
+    ("a-defaulted-read", "setdefault", lambda held: held.setdefault("release")),
+    ("a-popped-key", "pop", lambda held: held.pop("release", None)),
+    ("a-popped-item", "popitem", lambda held: held.popitem()),
+    ("the-size", "__sizeof__", lambda held: sys.getsizeof(held)),
+    ("a-key-deleted", "__delitem__", lambda held: held.__delitem__("path")),
+)
+
+
+@pytest.mark.parametrize("kind,method,probe", _ENTRY_PROBES,
+                         ids=[row[0] for row in _ENTRY_PROBES])
 def test_the_manifest_pin_refuses_an_entry_read_beyond_the_name(tmp_path, monkeypatch,
-                                                                pinned):
+                                                                pinned, kind, method,
+                                                                probe):
     """(the manifest pin's own sight) A read of a loaded manifest entry
     beyond its name, made from inside the judgement of the member ``api``
     while an ask stands, is refused by its name: the judgement of a member
     may read the manifest's names and nothing else of the manifest. The
     entry the probe reads was loaded outside any ask — the judgement's own
-    span opens no manifest. ONE of the seven recorded kinds is probed (an
-    item at ``path``); that each of the other six is recorded is held by
-    no test (co-final-product-284-C2-1's third part, left open)."""
+    span opens no manifest. EVERY kind the manifest pin refuses is probed,
+    one read beyond the name per recorded method of an entry: the seven of
+    the second pass and the further ones recorded in this round, and each
+    case holds the METHOD the refusal names, so a recorded read that stops
+    being recorded — or one whose natural spelling another recorded read
+    fires first, as ``list(held)`` meets ``__len__`` — turns its own case
+    red. The one read no probe can make the pin see is an unbound
+    ``dict.<method>(row, ...)`` — said in the entry's docstring, not
+    chased."""
     from vsdd.state.surveys import feature as F
 
     members = _POOL[:3]
@@ -1228,7 +1522,7 @@ def test_the_manifest_pin_refuses_an_entry_read_beyond_the_name(tmp_path, monkey
         try:
             answer = real(root, member)
             if member == "api":
-                held["path"]            # the read beyond the name, under the ask
+                probe(held)     # the read beyond the name, under the ask
             return answer
         finally:
             _Pin.member = before
@@ -1238,6 +1532,44 @@ def test_the_manifest_pin_refuses_an_entry_read_beyond_the_name(tmp_path, monkey
                        match="a read of a manifest entry that is not its name"):
         pinned("baseline_of", hub)
     assert _Pin.refused and "not its name" in _Pin.refused[-1], _Pin.refused
+    assert f"({method}" in _Pin.refused[-1], (method, _Pin.refused)
+
+
+_ACCOUNTED_DICT_METHODS = frozenset((
+    # laid, seeded or emptied by an ask's own hand: they write or discard,
+    # and read nothing of the entry's content
+    "__init__", "__new__", "__setitem__", "__ior__", "update", "clear",
+    "fromkeys",
+    # named by the entry's ruling: they read the entry as the language
+    # reads any object, or of the class and not of the content
+    "__class_getitem__", "__getattribute__", "__hash__", "__reduce__",
+    "__reduce_ex__", "__format__", "__doc__",
+    # comparisons the real dict answers by raising TypeError — they read
+    # nothing a lister could key to
+    "__ge__", "__gt__", "__le__", "__lt__",
+))
+
+
+def test_every_bound_read_of_dict_is_recorded_or_accounted():
+    """(the class closed at the class's own level) Every method the real
+    ``dict`` carries is either overridden by :class:`_Entry` — a bound read
+    an ask can see and refuse — or named by :data:`_ACCOUNTED_DICT_METHODS`
+    as one that reads nothing of the entry, or reads it only through a
+    recorded method. A method of a new ``dict`` (a version's, or the next
+    one's) that reads an entry's content through no recorded method turns
+    this test red, and a reader that drops a member by it stays unred
+    nowhere. Measured on Python 3.14.10 (2026-12-08): ``vars(dict)`` held
+    34 names; the readers a lister could key to stand overridden."""
+    overridden = vars(_Entry)
+    for reader in ("__getitem__", "get", "__contains__", "keys", "items",
+                   "values", "__iter__", "__len__", "__repr__", "__str__",
+                   "__eq__", "__ne__", "__reversed__", "copy", "__or__",
+                   "__ror__", "setdefault", "pop", "popitem", "__sizeof__",
+                   "__delitem__"):
+        assert reader in overridden, reader
+    missed = [name for name in vars(dict)
+              if name not in overridden and name not in _ACCOUNTED_DICT_METHODS]
+    assert missed == [], missed
 
 
 @pytest.mark.parametrize("place", range(5))

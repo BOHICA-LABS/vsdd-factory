@@ -1,0 +1,12 @@
+[
+ {
+  "id": "co-final-product-380-C1-1",
+  "origin": "co-final-product-380, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/test_co_final_product_284_round.py",
+  "problem": "Caused by this round's fix. test_the_member_carrying_an_override_table_alone_is_still_asked no longer makes its pinned ask in the world where the last left-off table (release) is laid alone. On the base 33354c05 the three assertions (asked == the manifest's names, without == (lacking,), _Pin.refused == []) stood after `for table in tables: _lay_override(hub, lacking, table, keep)`, that is, in the world {release} alone. The fix moved them into the cumulative loop, where they stand in {commands} and {commands, release} only (tables = ('commands', 'release'), read from _tables_init_leaves_off). The world {release} alone is now asked only by baseline_of and the real survey in the first loop, never under the pin. The entry asked for the commands world and the world of both tables. It did not say the base's ask was wrong, and the notes' rule (3) keeps a landed assertion.",
+  "proposed_resolution": "Tests only, in next/tests/unit/test_co_final_product_284_round.py::test_the_member_carrying_an_override_table_alone_is_still_asked. Between the first loop and the cumulative loop, make the pinned ask in the world the first loop leaves (the last table laid alone from `keep`) with four assertions: asked == list(named), without == (lacking,), _Pin.refused == [], set(_Pin.entry_reads) == {\"get 'name'\"}. Then run the cumulative loop as it stands. Measure that the row orch-1472-lister-keyed-to-an-entrys-content still holds.",
+  "packages": ["S3"],
+  "on_slice_path": false
+ }
+]

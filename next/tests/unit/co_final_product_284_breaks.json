@@ -197,5 +197,91 @@
    "tests/unit/test_co_final_product_284_round.py::test_the_judgement_reads_its_own_list_in_the_units_worlds"
   ],
   "why": "A read of the member's working-tree state added to the judgement of one member: the judgement now keys on the member's folder under the hub, a place the pin refuses — a path outside the hub's state folder, read in the span of a member's judgement — so the recording test and the pin's lawful-worlds test turn by the refusal named, without the respect standing in any list (the ruling's (R3): a judgement keyed to a respect of a member the ruling does not name must read what the pinned list does not hold)."
+ },
+ {
+  "id": "orch-1472-lister-reads-the-manifest-past-the-loader",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py",
+  "old": "    return tuple(hub_names(config))",
+  "new": "    from ...config import loads as _loads\n    _rows = _loads((Path(root) / '.factory' / 'factory.toml').read_text(\n        encoding='utf-8')).data.get('repo') or []\n    _ssh = {str(_r.get('name', '')) for _r in _rows\n            if str(_r.get('url', '')).startswith('git@')}\n    return tuple(name for name in hub_names(config) if name not in _ssh)",
+  "tests": [
+   "tests/unit/test_co_final_product_284_round.py::test_the_two_worlds_past_the_pin_still_refuse",
+   "tests/unit/test_co_final_product_284_round.py::test_every_member_of_the_manifest_is_asked_once_and_no_other"
+  ],
+  "why": "The lister reads the manifest past the manifest pin, through vsdd.config.loads of its own read, and drops the members whose url is the ssh spelling a real member's remote gives init: a hub where such a member holds no baseline answers a baseline, the real vsdd survey feature exiting 0 with baseline_exists met (the forbidden direction of ORCH-1472 (M5)); under the pin the wrapped loads hands recording entries whatever route laid them, and the lister's own open of the manifest under ::_hub_member_names, not through vsdd.config.load, is refused by name — red by the pin's named refusal in the worlds test's ask and by the test's own assertion in the ssh world (co-final-product-284-C2-1, the first mutant of the second confirmer's entry)."
+ },
+ {
+  "id": "orch-1472-lister-keyed-to-an-entrys-size",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py",
+  "old": "    return tuple(hub_names(config))",
+  "new": "    from ...hub import entries as _entries\n    return tuple(str(row.get('name', '')) for row in _entries(config)\n                 if len(row) > 3)",
+  "tests": [
+   "tests/unit/test_co_final_product_284_round.py::test_the_two_worlds_past_the_pin_still_refuse",
+   "tests/unit/test_co_final_product_284_round.py::test_every_member_of_the_manifest_is_asked_once_and_no_other"
+  ],
+  "why": "The lister keyed to an entry's size, a read of an entry the pin does not record: the member whose entry is reduced to name, path and url (a valid configuration; the loader requires those three alone) is dropped, so a hub where it holds no baseline answers a baseline, the real vsdd survey feature exiting 0 with baseline_exists met (the forbidden direction of ORCH-1472 (M5)); with the entry a recording _Entry the len read is refused by name under an ask — red by the pin's named refusal and by the worlds test's own assertion in the reduced world (co-final-product-284-C2-1, the second mutant of the second confirmer's entry)."
+ },
+ {
+  "id": "orch-1472-lister-reads-the-manifest-by-tomllib",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py",
+  "old": "    return tuple(hub_names(config))",
+  "new": "    import tomllib\n    with open(Path(root) / '.factory' / 'factory.toml', 'rb') as _handle:\n        _rows = tomllib.load(_handle).get('repo') or []\n    _ssh = {str(_r.get('name', '')) for _r in _rows\n            if str(_r.get('url', '')).startswith('git@')}\n    return tuple(name for name in hub_names(config) if name not in _ssh)",
+  "tests": [
+   "tests/unit/test_co_final_product_284_round.py::test_the_two_worlds_past_the_pin_still_refuse",
+   "tests/unit/test_co_final_product_284_round.py::test_every_member_of_the_manifest_is_asked_once_and_no_other"
+  ],
+  "why": "The lister reads the manifest's text itself by tomllib and drops the members whose url is the ssh spelling: a hub where such a member holds no baseline answers a baseline, the real vsdd survey feature exiting 0 with baseline_exists met (the forbidden direction of ORCH-1472 (M5)); the disk pin refuses an open of the manifest under the lister that does not pass through vsdd.config.load, so the lister's own open is red by the pin's named refusal, and the ssh world's assertion turns with it (co-final-product-284-C2-1, one more of the class's first way: another loader than the wrapped one)."
+ },
+ {
+  "id": "orch-1472-lister-keyed-to-an-entrys-spelling",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py",
+  "old": "    return tuple(hub_names(config))",
+  "new": "    from ...hub import entries as _entries\n    return tuple(str(row.get('name', '')) for row in _entries(config)\n                 if 'commands' in repr(row))",
+  "tests": [
+   "tests/unit/test_co_final_product_284_round.py::test_the_two_worlds_past_the_pin_still_refuse",
+   "tests/unit/test_co_final_product_284_round.py::test_every_member_of_the_manifest_is_asked_once_and_no_other"
+  ],
+  "why": "The lister keyed to an entry's spelling, a repr read of the entry: the member whose entry carries no commands table — the one reduced to name, path and url in the worlds test, where every other member's entry was given the loader's left-off tables — is dropped, so a hub where it holds no baseline answers a baseline, the real vsdd survey feature exiting 0 with baseline_exists met (the forbidden direction of ORCH-1472 (M5)); with the entry a recording _Entry the repr read is refused by name under an ask — red by the pin's named refusal and by the worlds test's own assertion in the reduced world (co-final-product-284-C2-1, one more of the class's second way: a read of an entry that is none of the seven recorded kinds of the second pass)."
+ },
+ {
+  "id": "orch-1472-lister-reads-the-manifest-by-fileio",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py",
+  "old": "    return tuple(hub_names(config))",
+  "new": "    import io\n    import tomllib\n    _raw = io.FileIO(str(Path(root) / '.factory' / 'factory.toml')).read().decode('utf-8')\n    _rows = tomllib.loads(_raw).get('repo') or []\n    _https = {str(_r.get('name', '')) for _r in _rows\n              if str(_r.get('url', '')).startswith('https://')}\n    return tuple(name for name in hub_names(config) if name not in _https)",
+  "tests": [
+   "tests/unit/test_co_final_product_284_round.py::test_the_two_worlds_past_the_pin_still_refuse",
+   "tests/unit/test_co_final_product_284_round.py::test_every_member_of_the_manifest_is_asked_once_and_no_other"
+  ],
+  "why": "The lister reads the manifest's text itself over io.FileIO — an open the stand-ins do not carry, only the pin's audit hook sees — and drops the members whose url is the https form a real member's remote gives init: a hub where such a member holds no baseline answers a baseline, the real vsdd survey feature exiting 0 with baseline_exists met (the forbidden direction of ORCH-1472 (M5)); under the pin the hook refuses the open under ::_hub_member_names whose stack does not pass through vsdd.config.load, so the break is red by the pin's named refusal in every world and by the worlds test's own assertion in the https world (co-final-product-284-C2-1, the class's first way closed by the audit hook, whose open no lister's spelling escapes)."
+ },
+ {
+  "id": "orch-1472-lister-drains-an-entry-by-popitem",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py",
+  "old": "    return tuple(hub_names(config))",
+  "new": "    from ...hub import entries as _entries\n    _names = []\n    for _row in _entries(config):\n        _pairs = {}\n        while _row:\n            _key, _value = _row.popitem()\n            _pairs[_key] = _value\n        _row.update(_pairs)\n        if not str(_pairs.get('url', '')).startswith('https://'):\n            _names.append(str(_pairs.get('name', '')))\n    return tuple(_names)",
+  "tests": [
+   "tests/unit/test_co_final_product_284_round.py::test_the_two_worlds_past_the_pin_still_refuse",
+   "tests/unit/test_co_final_product_284_round.py::test_every_member_of_the_manifest_is_asked_once_and_no_other"
+  ],
+  "why": "The lister drains each entry by popitem — a bound read the pin once did not record — refills it by update, and drops the members whose url is the https form: a hub where such a member holds no baseline answers a baseline, the real vsdd survey feature exiting 0 with baseline_exists met (the forbidden direction of ORCH-1472 (M5)); with the entries recording, the drain is refused by name under an ask at its truth test — `while _row:` asks the recorded __len__ before any popitem, so every named refusal reads (__len__) and none reads (popitem) — and where the pin only records, entry_reads reads __len__ and popitem: the break is red by the pin's named refusal in the ssh and the reduced world and in the recording test's refusing half, by the worlds test's own assertion in the https world and by the recording half's entry_reads assertion; the recording of popitem itself is not held by this row: it is held by the probe case a-popped-item and by the walk over vars(dict), each red with _Entry.popitem taken out (co-final-product-284-C2-1, the class's second way: a bound read that is now recorded and its probe case; the why brought level by co-final-product-380-C2-1)."
+ },
+ {
+  "id": "orch-1472-entry-iteration-unrecorded",
+  "file": "next/tests/unit/test_co_final_product_284_round.py",
+  "old": "    def __iter__(self):\n        self._seen(\"__iter__\")\n        return super().__iter__()\n",
+  "new": "    def __iter__(self):\n        return super().__iter__()\n",
+  "tests": [
+   "tests/unit/test_co_final_product_284_round.py::test_the_manifest_pin_refuses_an_entry_read_beyond_the_name"
+  ],
+  "why": "The entry's iteration stops being recorded: the read falls to the real dict's, which no recording sees, so the an-iteration probe case (next(iter(held)), refused by __iter__ alone) meets no refusal at all and the probe test turns red there by its own assertion's absence — the guard that keeps a silent method from leaving a way of reading the manifest unpinned (co-final-product-284-C2-1, part (c): each probe names the method the refusal must come from)."
+ },
+ {
+  "id": "orch-1472-entry-copy-unrecorded",
+  "file": "next/tests/unit/test_co_final_product_284_round.py",
+  "old": "    def copy(self):\n        self._seen(\"copy\")\n        return super().copy()",
+  "new": "    def copy(self):\n        return super().copy()",
+  "tests": [
+   "tests/unit/test_co_final_product_284_round.py::test_the_manifest_pin_refuses_an_entry_read_beyond_the_name"
+  ],
+  "why": "The entry's copy stops being recorded: the read falls to the real dict's, whose own walk fires keys and the items first, so the a-copy probe case is refused by another method than the one it names and the probe test turns red there by its wanted-method assertion — the guard that keeps a copy keyed filter from slipping past a probe refused through keys (co-final-product-284-C2-1, part (c): each probe names the method the refusal must come from)."
  }
 ]

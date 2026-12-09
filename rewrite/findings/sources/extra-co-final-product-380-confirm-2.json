@@ -1,0 +1,12 @@
+[
+ {
+  "id": "co-final-product-380-C2-1",
+  "origin": "co-final-product-380, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/co_final_product_284_breaks.json",
+  "problem": "Caused by this round's fix. The row orch-1472-lister-drains-an-entry-by-popitem does not measure what its why says. Its drain loops `while _row:`, and that truth test calls _Entry.__len__ before the first popitem. __len__ has been recorded since the round's first pass. I laid the row's `new` by hand in a git-archive export of f011b492 and ran the two files whole through the queue: 94 failed. All 44 named refusals read 'a read of a manifest entry that is not its name (__len__)'; none reads (popitem). So the row holds whether or not _Entry records popitem, and the why's sentence 'the drain's first popitem is refused by name under an ask and the recording test's entry_reads reads popitem' is false. Only the probe case a-popped-item and the vars(dict) walk guard the popitem recording. With _Entry.popitem deleted, those two turn red (measured). The row does not lay the checker's M4 as written. The fixer's outcome repeats the claim.",
+  "proposed_resolution": "In next/tests/unit/co_final_product_284_breaks.json, row orch-1472-lister-drains-an-entry-by-popitem, change only its `new`. Drain without a truth test: replace `while _row:\\n            _key, _value = _row.popitem()\\n            _pairs[_key] = _value` with `try:\\n            while True:\\n                _key, _value = _row.popitem()\\n                _pairs[_key] = _value\\n        except KeyError:\\n            pass`. The first recorded read is then popitem. Measure that the refusal names (popitem) and that the https world's own assertion is red. Or keep the `new` and correct the why to say the drain is refused by (__len__). Run the table whole with the breaks tool.",
+  "packages": ["S3"],
+  "on_slice_path": false
+ }
+]
