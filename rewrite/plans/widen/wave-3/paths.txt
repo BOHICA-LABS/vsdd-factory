@@ -10127,3 +10127,11 @@ co-final-product-413  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/row_i
 co-final-product-413  hunk next/tests/unit/test_fix_baseline_exit.py
 co-final-product-413  hunk next/tests/unit/fix_baseline_exit_breaks.json
 co-final-product-413  hunk rewrite/spec/records/baseline.md
+
+# co-final-product-419, ONE PATH LINE OWED (the report's fork, 11:39 on 2026-12-09): the round's second fixer changed the landed differential in
+# next/tests/unit/test_events.py (ten lines of ::TestHeaderValueKeepsTheBaseFloor::test_base_floor_differential) and no line of the round names the file.
+# Owed for the last mark as it stands and for a last pass that keeps that change; not owed if the file goes back to the base's bytes.
+co-final-product-419  hunk next/tests/unit/test_events.py
+
+# co-final-product-422-r2, ONE PATH LINE IF (Q2) IS TAKEN (the report's fork; a fact for the git-floor job, the round's own file).
+co-final-product-422  own  next/tests/gitfloor/test_co_final_product_422_trailers_fact.py

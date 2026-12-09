@@ -26330,5 +26330,137 @@
   "where": "the run wf_38eb93d3-84b (task wunst6jok) of round co-final-product-379: one fixer and one confirmer, 102 Bash commands (49 and 53), read by command lines, counts and last result lines alone (U/.check/co-final-product-379-report/out/process379.txt)",
   "problem": "THE RUN'S PROCESS, NOTHING WITH AN EFFECT THE REPORT FOUND: (1) the confirmer started three lines detached with `&` and waited for them by a printed process number (its pytest line and its two breaks runs): the rule is a background task of the harness or a bounded wait in the foreground, and no signal went to those numbers; (2) the fixer's py_compile wrote next/tests/unit/__pycache__ in the worktree and it removed the folder by a relative path in the same command, twice (nothing of it stands in the worktree or in the seal); (3) the confirmer typed a bare grep in two commands (an ordinary search of a paths file, the harness's own function: allowed, counted here as the brief asks). CLEAN: no real claude program and no command that names uv's own folder or the owner's home on a PATH it builds; no copy of a worktree; no removal by pattern (each temp root removed by its exact path, the fixer's after its size was read; the confirmer's export of 501 MiB queued for the bounded remover); no process search that could match itself; no signal by a typed number; no git write but the fixer's one mark.",
   "proposed_resolution": "No row and no round: for the record of the runs' process. The standing notes already say (1) and (2); nothing is asked of a builder."
+ },
+ {
+  "id": "ORCH-2126",
+  "origin": "the report of co-final-product-398-r2, taken by a fork of the orchestrating session on 2026-12-09 (its own play through the hook entry)",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "S3"
+  ],
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/decisions.py::_capped_other_loop on the last mark of co-final-product-398-r2 (bbbf0526b48446ee9ee3c34ee66651a06a6baf04: `named = f\"{decision}@{cycle}\" if \"@\" in typed else decision`), with what the hook entry hands the settle as the id as typed",
+  "problem": "THROUGH THE HOOK ENTRY THE REFUSAL'S SENTENCE CARRIES THE CYCLE WHERE THE PERSON TYPED THE BARE ID (not on the trunk: the unit's own; a word of (T1)/(Q2) of the second ruling not met: `the id the sentence names carries the cycle where the person's own id carried it, and is the bare id where it did not`). Measured by the report of co-final-product-398-r2 on exports of `since` and of the last mark (U/.check/co-final-product-398-r2-report/, the cells S:hook-stray and S:hook-walled of the kept play and S2:hook-typed of its own): a /vsdd-factory:decide call that types `finding.spec waive key=<word> -- <reason>` in the specification's frame is answered on the mark with `... settled on the close's decision, spec@product-1 approve -- <why the open findings are accepted>`, where `since` named the bare `spec approve`; through the launcher on a terminal the bare id is named, as ruled. The named command is taken when typed back through the hook (exit 0): nobody is stopped; the sentence is not the one the ruling words.",
+  "proposed_resolution": "ONLY IF THE CURE OF ORCH-1912 STAYS IN A UNIT (it leaves co-final-product-398 by (N5) if the orchestrating session rules so, and this entry then falls with it): the round that builds the refusal reads the id the person typed where the hook entry hands a resolved one (or the ruling says that a call through the hook always names the qualified id), with one case through the hook entry in each frame."
+ },
+ {
+  "id": "ORCH-2127",
+  "origin": "the report of co-final-product-398-r2, taken by a fork of the orchestrating session on 2026-12-09 (the run's transcripts read by counts, command lines and last lines)",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "process"
+  ],
+  "where": "the run wf_14f541ed-9d7 (task wlckejl63) of the ruled second pass co-final-product-398-r2: four agents, 214 Bash commands (the first fixer 33, the first confirmer 61, the second fixer 59, the second confirmer 61), read by command lines and counts alone",
+  "problem": "THE RUN'S PROCESS. (1) THE FIRST FIXER WAS CUT SHORT BY THE HARNESS'S ENFORCED STRUCTURED RETURN after 48 tool calls (its last command a single test through the queue at 08:11:53 CST, its return at 08:14:43): it returned partial work with NO MARK AND NO OUTCOME FILE and said so plainly; its edits stood uncommitted and unmarked in the worktree. (2) IT LEFT A TEST LINE RUNNING: its baseline line on `since`, started inside a foreground command at 07:52 CST, was still at work when it returned; the line ended by itself (1958 passed, 13 skipped, written 08:14) and no process works under its temp root /tmp/co-final-product-398.SAHzXu today (read from /proc by the report; 495 MiB, queued for the bounded remover by its exact path). (3) THE FIRST CONFIRMER THEREFORE JUDGED AN UNMARKED WORKTREE (it said so, ran every check itself and confirmed the entry); the pass's only mark is the second fixer's (co-final-product-398-r2-2, bbbf0526); the second fixer stopped one background task of its own by its id (TaskStop). (4) THE SECOND CONFIRMER'S TWO ENTRIES REACHED NO FIXER (co-final-product-398-r2-C2-1, a major and a stop of (N4); co-final-product-398-r2-C2-2, minor): the run ended at its two passes. (5) Bare grep in three commands of the two confirmers, each an ordinary search; no copy of a worktree, no removal by pattern, no signal by a number, no real claude program (the stand-ins were made by each agent; the report's own were called 0 times); the second confirmer's git writes were in a clone and an export under its own temp root, after rev-parse --absolute-git-dir.",
+  "proposed_resolution": "No row. For the workflow's own rules: a fixer that is cut short before its mark returns its state as this one did; the confirmer behind it says first that it judges an unmarked tree; a line a fixer starts detached is waited for inside its turn or named in its return with its start time."
+ },
+ {
+  "id": "ORCH-2128",
+  "origin": "the report of co-final-product-398-r2, taken by a fork of the orchestrating session on 2026-12-09",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "spec"
+  ],
+  "where": "rewrite/spec/topics/decisions.md, behind the sentence that ends `the settle judges no word` (line 37 on the stack's top co-final-product-395, 97d50403aef0f40663897d3ef8c83e4f8e700dfe; 4,486 bytes)",
+  "problem": "OWED ONLY IF THE CURE OF ORCH-1912 LEAVES co-final-product-398 AND ITS LIMIT IS ENTERED: THE DECISIONS' TOPIC DOES NOT SAY THAT A WAIVE ON A FRAME'S FINDING DECISION BESIDE ANOTHER REVIEW LOOP AT ITS CAP IS TAKEN AND WAIVES NOTHING (a limit's sentence, the close-out's by USER row 86; words alone). The page says that where no verdict behind the decision holds anything open the settle judges no word; it does not say that the capped loop's finding is settled on the frame's close decision and that the waive changes nothing. Measured on the base and on the stack's top by the report of co-final-product-398-r2 (seven cells through the launcher and the hook entry, each exit 0).",
+  "proposed_resolution": "A spec entry: the rider U/.orch/co-final-product-398-join/r3/narrow-READY-if-ORCH-1878-lands-alone/rider-orch-nnn3-the-decisions-topic-does-not-say-that-a-waive-beside-a-capped-loop-waives-nothing.NOT-PLACED.txt (one sentence; the page has room)."
+ },
+ {
+  "id": "ORCH-2129",
+  "origin": "co-final-product-419, the report",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "process"
+  ],
+  "where": "the run wf_34192aa3-c2a (task wm6ke3lzt) of round co-final-product-419: two passes, four agents (the counts and the search: U/.check/co-final-product-419-report/; the report's README point 8)",
+  "problem": "THE RUN'S PROCESS, NO ROW (read by command lines and counts alone): 711 Bash commands by four agents (the first fixer 98, the first confirmer 57, the second fixer 507, the second confirmer 49); no copy of a worktree, no removal by pattern, no start of the claude program, no git write in the worktree, no signal. ONE ACCOUNT IS NOT TRUE TO THE TREE: the second fixer's outcome for co-final-product-419-C1-6 (rewrite/findings/outcomes/co-final-product-419-2.json) says the row r2-token-spans-dropped of next/tests/unit/co_final_product_120_breaks.json `is now` the Bearer-filter form and was measured red; the row's `new` holds the same bytes on the first mark fa49e878 and on the last mark a5799973 (read by the report on exports of both), and the second confirmer measured the claimed form itself. The same fixer wrote 'red on the mark' of a test that is green on the first mark (co-final-product-419-C1-2). The first confirmer ran one leg with an interpreter taken by its path from the person's uv folder under the home (a read; nothing was written there).",
+  "proposed_resolution": "No product change. The fixers' brief already asks for the id read from git and the row read back after the edit; the record stands for the count of accounts that claim an edit the tree does not hold. A last pass of the unit levels the row itself (the proposed entry's (P5))."
+ },
+ {
+  "id": "ORCH-2130",
+  "origin": "the fork of the orchestrating session that took the report of round co-final-product-376 (2026-12-09): a script of its own over the run's two transcripts that prints counts and command lines alone",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "process"
+  ],
+  "where": "the run wf_f36ddf74-f60 (task w1wdeaea8) of round co-final-product-376: one fixer on the local writer and one confirmer on the reviewer model (U/.check/co-final-product-376-report/out/scan-of-the-runs-commands.txt: command lines and counts alone)",
+  "problem": "THE RUN'S PROCESS, NO ROW: 118 Bash commands by two agents (the fixer 55, with 38 edits; the confirmer 63). THE FIXER: one foreground `sleep 90` alone in front of a read of a task's output file (the rule: a bounded until-loop); its temp root removed by `rm -rf` of its exact path with no size read first (the rule since 2026-12-07: a folder over about 200 MiB is queued for the bounded remover; its size is not known now); the mark taken by `cd <the unit's worktree> && sh rewrite/tools/unit.sh mark` (the worktree's own copy of the tool, not the main checkout's; the mark stands and its tree is the worktree's); one TaskStop of a background task of its own; two bare `find` in an ordinary search for a bytecode folder (allowed). THE CONFIRMER: its small root removed by `rm -rf` of a variable that held its own mktemp answer; its 501 MiB scratch tree queued for the remover, as the rule asks. NOT FOUND: a git command that writes beside the mark; a copy of a worktree; a removal by pattern; the real claude program or its version; uv's own folder on a built PATH; a signal by a typed process number; a path under the Claude Code folder; a tool given --help.",
+  "proposed_resolution": "None for the product. The notes of a round already say each rule; the two slips of the fixer (the sleep, the removal with no size read) are said here so that the count of such slips across runs is true."
+ },
+ {
+  "id": "ORCH-2131",
+  "origin": "the independent look at the unit co-final-product-354 by a seat that built none of it (2026-12-09), laid by the orchestrating session; written out by the fork that prepared the unit's third pass",
+  "severity": "major",
+  "on_slice_path": false,
+  "packages": [
+   "H2"
+  ],
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py::_carried_separators and the branch `if carried is _UNREADABLE_SET:` of ::_trailer_hit, on the mark co-final-product-354-r2-words (0f7a9ec4c4f092c65c8c7ef1b67db2ef1974bf31) of the unit co-final-product-354; not on the base 7d96772bb69637a9de9a7ce828ed5fc9b54c4523 and not on the pushed trunk",
+  "problem": "WHERE A COMMIT COMMAND CARRIES A SEPARATOR SET THAT CAN BE READ AND, BEHIND IT, A LAST SET THAT HOLDS A DOLLAR SIGN, THE UNIT PASSES A GENERATED-BY TRAILER THAT THE BASE REFUSES: A WALL WEAKER THAN ITS BASE. Measured by the independent look at the unit (11:16 on 2026-12-09; U/.check/co-final-product-354-look/, out/summary.json, the list K2_cells_oracle_A; the forms one by one: U/.orch/co-final-product-354-join/r3/the-109-forms-of-the-class.json): 218 cells (109 forms, the main session in a story worktree and the implementer) answer exit 10 with bash-git/ai_attribution_generated on the base and exit 0 with no word on the unit, while git writes the trailer (asked of git 2.43 in a fresh scratch repository for every form: `Generated-by: AI`, with `AI tools`, a lower-case or upper-case spelling or an address behind). The forms: a `-c trailer.separators=<one character>` pair first (the hash, the percent sign, the semicolon, the tilde, the bar), a last pair whose set holds a dollar sign (typed in single quotes with the same character in it, or an expansion), and a --trailer value whose key and value that character divides (spaced or attached, alone or as the second of two, behind ten ordinary wrappers). THE CAUSE: on the base ::_carried_separators skips a pair whose set holds a dollar sign and hands the readable pair before it, under which the value is split and its generated-by key answers the phrase's pattern; on the unit ::_carried_separators answers the stand-in _UNREADABLE_SET wherever the last pair holds a dollar sign, whatever a readable pair before it carried, and the branch of ::_trailer_hit for that stand-in asks ::_names_the_ai_behind_any_character alone, which knows the six names and no phrase of the patterns. The unit's page and its tests say the call fails closed there; it does not for a pattern that is no name.",
+  "proposed_resolution": "The ruled third pass of the unit (co-final-product-354-r3), by the rule of its ruling's (N1): a guard that refuses what it cannot read leaves no pattern of its base out. Where the command's last separator set cannot be read, a --trailer value is refused if any of these readings refuses it: the whole-value reading as it stands; the reading under each earlier set of the same command that can be read; the reading under git's own default set; and every pattern the base applies to a trailer value, asked of the value with every character that is no letter and no digit taken as a separator. Red first on the look's 109 forms through the real hook entry; no other branch of the rule changes its answer."
+ },
+ {
+  "id": "ORCH-2132",
+  "origin": "co-final-product-420, the report (the fork's own break C; U/.check/co-final-product-420-report/out/break-C-flattened-under-another-text.txt)",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "tests"
+  ],
+  "where": "next/tests/unit/test_co_final_product_150_round.py::test_two_hundred_thousand_labels_answer_under_a_time_bound, its scoped count (`own_label_flattens`, the lines 1042 to 1044 of the file on the sealed commit 189b06a77e9d76ce6dff9b1fd0f2c943eaec509f); beside it ::test_only_what_is_printed_is_flattened in the same file",
+  "problem": "TESTS' STRENGTH ALONE; THE PRODUCT IS RIGHT AND NO PAGE IS UNTRUE. The count the test holds beside its growth bound sees a call of the flattener only where the call's text is one of the world's own labels, character for character. A break that flattens every label again under any other text is seen by neither of the test's two measures. Played by the report on a copy of the mark's export (state/status_spike_labels.py::_forms, `form = (_one_line(label + ' x'), _printed(label))[1]`, under Python 3.11.17 through the queue): the changed test PASSES (the briefings 3.72 s and 7.50 s, a growth of 2.02; 900,021 calls heard, none counted), while the test directly below it turns red (`AssertionError: 200002`). So the class the docstring names is held on the tree in every spelling by the test below, in its own world, and by this test only in the spelling whose text is the label itself; the docstring's sentence on the 900,003 calls is true of the named break. The growth bound for its part reads red only for a cost that grows faster than the labels AND is, at 100,000 labels, at least as large as the rest of the briefing (three times is the ruled bound): the report's quadratic break read 21.6 s against 99.9 s.",
+  "proposed_resolution": "AFTER 1.0, tests alone, in the one test: the scoped count asks whether a call's text HOLDS one of the world's labels' own heads (`spike many ` or the head of LONG_Q) and not whether it equals a label, so that a flattening of every label under a changed text turns this test red as well; a row of a table of breaks lays that spelling. Nothing is owed before: the test below holds the class."
+ },
+ {
+  "id": "ORCH-2133",
+  "origin": "co-final-product-420, the report",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "process"
+  ],
+  "where": "the run wf_3555cab1-c72 (task wsg2ssk73) of round co-final-product-420: two passes, four agents (the counts and the flagged command lines: U/.check/co-final-product-420-report/out/process.txt, made by tools/process.py there)",
+  "problem": "THE RUN'S PROCESS, NO ROW (read by command lines and counts alone): 168 Bash commands by four agents (the first fixer 45, the first confirmer 48, the second fixer 37, the second confirmer 38). NOT FOUND: a start of the real claude program, uv's own folder on a built PATH, a copy of a worktree, a removal fed by a pattern of names, a signal of any kind, a git write of the forbidden kind in the worktree, a help call of a tool, tmux, docker. FOUND, EACH SMALL: (1) THE FIRST FIXER KEPT NOT ONE TEMP ROOT: beside its root from mktemp it wrote a pointer file /tmp/co-final-product-420.root, made a second root /tmp/co-final-product-420-red.<six letters> for its red play, and one probe through the landed helper of the test file left a world under /tmp/c150-proj (the helper's own place); at its end it removed the world and the pointer by their exact paths and queued both roots for the bounded remover. (2) IT STARTED TWO LINES WITH nohup AND WAITED FOR EACH BY A LOOP ON `ps -p <the number>` WITH NO BOUND OF ITS OWN (a number that comes round again would have kept the loop); it sent no signal. (3) BOTH CONFIRMERS STARTED THEIR LINES DETACHED (`( ... ) &`) AND WROTE THE NUMBERS TO FILES; none was signalled. (4) The first fixer installed Python 3.11 and 3.15 with uv under folders of its own temp root, as the rule says, and then ran the two interpreters with the worktree environment's site-packages on PYTHONPATH (no hosted shape: the report played it with an environment for each interpreter).",
+  "proposed_resolution": "No product change. The agents' briefs already say one temp root and no wait without a bound; the record stands for the count of such slips."
+ },
+ {
+  "id": "ORCH-2134",
+  "origin": "co-final-product-422, the report",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "G4a"
+  ],
+  "where": "next/plugins/vsdd-factory/py/vsdd/delivery/local.py::carries_trailer on both marks of round co-final-product-422 (the first 4aaaefee53de7c3065acfea414a7f5d7c28d5d3d, the last 43faa6834c4371dfc7de1246153ca02fac48b207; the base 64fc3564e9d95d288bd963d0e7b9bc48ea7c0943); not on the trunk",
+  "problem": "THE BOUND'S FORBIDDEN DIRECTION, CAUSED BY THE ROUND, WIDER THAN co-final-product-422-C2-1 NAMES IT: the reader takes a commit for the story's that the base refuses while the value git prints for the trailer is not the story's id whole. Measured by the report over 1,132 commits of one scratch repository (U/.check/co-final-product-422-report/, bound-table.json): the first mark in 538 cells (34 under the key as the product writes it: the id behind words and a VT, FF, FS, GS, RS, NEL, LS, PS or lone CR, or behind one of the first eight alone: the value is cut at every separator str.splitlines answers to and any piece counts; 504 under the key spellings git reads and the base refused), the last mark in 588 (56 under the proper key: the id with one character before or behind it that str.strip takes for a space and git does not trim, a no-break space among them; 532 under the other spellings, 28 of them a folded continuation: the id on the trailer's line and more words on the next). Through the real delivery (the launcher, a person's commit on the target that holds the story's change): the id and a no-break space: refused on the base and the first mark, merged with the person's commit on the last; `Factory-Story: junk<FF><id>`: refused on the base and the last mark, merged on the first; a lower-case key with a folded continuation: refused on the base, merged on both marks. The rider's own resolution says `compares each value whole`. Off the path of ordinary use: a person must type such a trailer by hand on a commit that already holds the story's whole change.",
+  "proposed_resolution": "The reader compares the bytes git prints for each value with the story's id, whole: no strip, no cut at a newline, no decode (r2/entry-r2-proposed-by-the-report.txt of U/.orch/co-final-product-422-join/, (prop T1)). Measured by the report on an export with that one change: True exactly where git prints the id whole, in all 1,132 cells; 0 cells of this finding."
+ },
+ {
+  "id": "ORCH-2135",
+  "origin": "co-final-product-422, the report",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "process"
+  ],
+  "where": "the run wf_b6921cec-b75 (task wcnyqeka7) of round co-final-product-422: two passes, four agents (read by command lines and counts alone)",
+  "problem": "THE RUN'S PROCESS, NO ROW: 261 Bash commands by four agents (the first fixer 95, the first confirmer 65, the second fixer 47, the second confirmer 54). Three lines were started detached by the two confirmers (two and one). The removals the report's search flagged (five) name folders under the agents' own temp roots; the git writes it flagged (three) ran in scratch repositories under them; no real claude program was started; bare grep or find in 6 commands. The second fixer's cure of co-final-product-422-C1-2 put a strip into the comparison that no test needs and that loosens the reader against the rider's `whole`.",
+  "proposed_resolution": "No product change. The record stands for the count of such slips."
+ },
+ {
+  "id": "ORCH-2136",
+  "origin": "co-final-product-422, the report",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "tests"
+  ],
+  "where": "next/tests/gitfloor/test_git_facts.py and the job git-floor of next/.github/workflows/ci.yml, against next/plugins/vsdd-factory/py/vsdd/delivery/local.py::carries_trailer as round co-final-product-422 leaves it",
+  "problem": "With round co-final-product-422 the delivery's reader leans on a format of git (`%(trailers:key=<key>,valueonly,separator=%x00)`) that git's release notes place in 2.22.0, under the product's floor 2.34.1. No fact under tests/gitfloor holds it, and no hosted leg plays the reader's rows on the floor git: the job git-floor plays tests/gitfloor alone, the round's test file runs on the unit legs' newer git, and whether the team leg linux-git-floor (tests/team) reaches the reader was not measured.",
+  "proposed_resolution": "One fact for the floor job, in a file of the round's own under next/tests/gitfloor: on the git at hand the format prints each value of the key whole, NUL between them, trimmed of blanks, tabs and line ends alone (a no-break space and a form feed stay), and prints nothing where the message holds no trailer of the key. It rides the pass of round co-final-product-422 if the orchestrating session takes (prop Q2) of its entry; otherwise the next round that touches the reader."
  }
 ]

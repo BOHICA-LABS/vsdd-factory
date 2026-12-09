@@ -1,0 +1,74 @@
+[
+ {
+  "id": "fix-feature-dead-end-C2-5",
+  "outcome": "fixed",
+  "what_was_done": "The unit's first round: ::_classified appends git's stderr only where the fault's message does not already end with it, in the plain branch and in the sandbox branch; two tests and two rows of the round's table hold it (C170-stderr-twice, C170-sandbox-stderr-twice; the table reads ten of ten held at the report of the pass). THE WHOLE SUITE OF THE JOINED TREE 87d35e2caec358c64bb20cef75d57aef61f8009b (co-final-product-170-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30705, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/worktrees.py::_classified; next/tests/unit/test_co_final_product_170_round.py"
+ },
+ {
+  "id": "co-final-product-170-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "The unit's first round: ::target_of answers the local head for the remote's only where the remote lacks the branch (git ls-remote --exit-code exits 2); every other fault of the remote read raises as target_head's does. The pass keeps it (the kept grid A: 54 of 54 cells equal against the label seal). THE WHOLE SUITE OF THE JOINED TREE 87d35e2caec358c64bb20cef75d57aef61f8009b (co-final-product-170-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30705, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/worktrees.py::target_of, ::_remote_lacks"
+ },
+ {
+  "id": "ORCH-672",
+  "outcome": "fixed",
+  "what_was_done": "Under pull-request delivery a hotfix cycle is measured at the remote's head of hotfix/<version> (the first round's reader) and its verify close binds the release decision on the ref that head was read at: the remote-tracking ref, or the branch's own ref while the remote has no such branch (the pass, (Z2), with the second fixer's reader). MEASURED BY THE REPORT through the real survey and checkpoint: pr-ahead opens release@hotfix-<v> at refs/remotes/origin/hotfix/<v> on the remote's commit where the level bound the local branch at the local commit and the label seal opened none; pr-equal moves in its ref's name alone; the remote unreachable, no remote and two remotes without an upstream are refused with git's fault and the remedy, no decision ((Z2), (Z3) and the bound's named refusals). The landed assertion of the pr half was turned by the ruling's letter (refs/heads/<branch> to refs/remotes/origin/<branch>), its local half word for word. THE WHOLE SUITE OF THE JOINED TREE 87d35e2caec358c64bb20cef75d57aef61f8009b (co-final-product-170-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30705, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/worktrees.py::target_of, ::hotfix_target_with_ref; next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py::_target, ::_bound_ref; next/tests/unit/test_fix_release_decision_ref.py::test_a_hotfix_cycle_binds_its_own_branch; rewrite/spec/records/decision.md; rewrite/spec/topics/hotfix-cycle.md; rewrite/spec/topics/worktrees.md"
+ },
+ {
+  "id": "co-final-product-170-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "The opening calls worktrees.hotfix_branch_made in the place of target_of with no configuration ((Z1)): the six cells of grid B1 that the label seal refused open again as on the level (nine of nine equal to the level); under a spy on the git runner the opening makes no remote call that names the hotfix branch in ten worlds, on the level, the first mark and the last mark alike. THE WHOLE SUITE OF THE JOINED TREE 87d35e2caec358c64bb20cef75d57aef61f8009b (co-final-product-170-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30705, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py::survey_begin (write 4)"
+ },
+ {
+  "id": "co-final-product-170-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "The blocker of the first round's second confirmer: a hotfix could not be opened with no remote or with two remotes and no upstream. Cured by (Z1); held by the opening's test in ten worlds and by two rows (C170-opening-target-read; C170-opening-refuses-where-no-remote-is-chosen, the report fork's). THE WHOLE SUITE OF THE JOINED TREE 87d35e2caec358c64bb20cef75d57aef61f8009b (co-final-product-170-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30705, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py::survey_begin (write 4); next/tests/unit/test_co_final_product_170_round.py::test_the_opening_makes_the_branch_and_reads_no_remote; next/tests/unit/co_final_product_170_breaks.json"
+ },
+ {
+  "id": "co-final-product-170-r2-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "The first mark of the pass refused two closes that the level passes (pull-request delivery, the remote lacks the branch: with no tracking ref and with one left at another commit: the report's own plays pr-absent and pr-absentold): the first confirmer's stop. The second fixer's reader state/worktrees.py::hotfix_target_with_ref and the ref ::_target keeps for ::_bound_ref cure both: on the unit each opens the decision at refs/heads/hotfix/<v> on the local commit, as the level. BUILT OVER THAT STOP, against the ruling's last sentence, and RULED IN by the orchestrating session's word of 10:25 on 2026-12-09 (co-final-product-170-r2-C2-1's row). THE WHOLE SUITE OF THE JOINED TREE 87d35e2caec358c64bb20cef75d57aef61f8009b (co-final-product-170-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30705, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/worktrees.py::hotfix_target_with_ref; next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py::_target, ::_bound_ref, the module-level slot"
+ },
+ {
+  "id": "co-final-product-170-r2-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "The report fork's tests-only repair: the survey and the assertions of the opening's test stand in the loop's body again (twenty-five lines, leading blanks alone): the test surveys ten worlds where it surveyed one; one row added (C170-opening-refuses-where-no-remote-is-chosen); ten of ten rows held. CONFIRMED by one independent look for the mark 6dd34dfacd79a0d3a870ab0da67fd6aba2f70b9a (U/.check/co-final-product-170-look/): only tests changed; 1 world before, 10 after; the row's break red at (local, 0); two breaks of the reviewer's own caught; one not caught, outside the test's stated reach (a remote call made past the spy on gitrun.git: the rider's point (3)); nothing weaker than on the pass's first mark. THE WHOLE SUITE OF THE JOINED TREE 87d35e2caec358c64bb20cef75d57aef61f8009b (co-final-product-170-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30705, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/tests/unit/test_co_final_product_170_round.py::test_the_opening_makes_the_branch_and_reads_no_remote; next/tests/unit/co_final_product_170_breaks.json::C170-opening-refuses-where-no-remote-is-chosen"
+ },
+ {
+  "id": "co-final-product-170-r2-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "The owner's entry in plain words rides the pass's record and stands, brought level with the report's measures, in the join folder. THE WHOLE SUITE OF THE JOINED TREE 87d35e2caec358c64bb20cef75d57aef61f8009b (co-final-product-170-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30705, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "rewrite/findings/outcomes/co-final-product-170-r2.json (ORCH-672's entry); U/.orch/co-final-product-170-join/owner-entry-words.txt"
+ },
+ {
+  "id": "co-final-product-170-r2-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "THE SECOND FIXER BUILT OVER THE FIRST CONFIRMER'S STOP and in three regions of state/surveys/verify.py outside the pass's lines (the module's docstring; the module-level slot _READ_AT behind ::_gate_required; five lines of ::_target), and did not say the stop first. RULED IN FOR 1.0 by the orchestrating session's word of 10:25 on 2026-12-09 (way (a), the owner's to overturn), on two conditions, both met: the independent look held the slot by its own plays (one writer, one reader, one caller that reads and binds with nothing between; in every order a caller of the product makes each decision bound its own read's ref, naming the verified commit; the cells that bind another read's ref are made only by calling the two private functions in orders no caller makes), and the seal's record says the stop and the build over it (rewrite/findings/outcomes/co-final-product-170-seal.json). LEFT FOR A BUILDER AFTER 1.0: the slot leaves: the reader answers from the arm that read the head, no module-level name (the rider in after-1-0/). The run's process is ORCH-2095. THE WHOLE SUITE OF THE JOINED TREE 87d35e2caec358c64bb20cef75d57aef61f8009b (co-final-product-170-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30705, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py (the module's docstring; the slot behind ::_gate_required; ::_target's body)"
+ },
+ {
+  "id": "co-final-product-170-C2-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "Parts (1) and (2) are fixed and held (test_remote_lacks_where_ls_remote_says_present with its row; test_a_timed_out_fetch_raises_without_a_second_probe). Parts (3) (one predicate for two readers) and (4) (a sandbox arm no test reaches) are AFTER 1.0 BY THE ORCHESTRATING SESSION'S WORD of 10:25 on 2026-12-09, which takes back the close-out of its ruling (Z4) for them: structure and a test's strength where the product is right; the rider in after-1-0/, points (4) and (5). THE WHOLE SUITE OF THE JOINED TREE 87d35e2caec358c64bb20cef75d57aef61f8009b (co-final-product-170-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30705, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/worktrees.py::_remote_lacks, ::_classified; next/plugins/vsdd-factory/py/vsdd/delivery/governed.py::_remote_has"
+ },
+ {
+  "id": "co-final-product-170-r2-C2-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "The reader compares the tracking ref with the head and so answers the tracking ref where the remote lacks the branch and an earlier fetch left that ref at the local head; the close then binds it (measured: the decision's ref names the verified commit). LEVELLED IN WORDS BEFORE THE SEAL, by the orchestrating session's word: the sentences of rewrite/spec/records/decision.md and rewrite/spec/topics/worktrees.md now say so (the mark c2baf8690a03d9fe89b5ddc66784fcf4df5f6e19; no Python file changed). AFTER 1.0, the rider's point (1): the reader answers from the arm that read the head; the three docstrings ride it. THE WHOLE SUITE OF THE JOINED TREE 87d35e2caec358c64bb20cef75d57aef61f8009b (co-final-product-170-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30705, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/worktrees.py::hotfix_target_with_ref; rewrite/spec/records/decision.md; rewrite/spec/topics/worktrees.md"
+ },
+ {
+  "id": "co-final-product-170-r2-C2-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "Three guards that no test reaches (the kept ref's clearing; the arm of ::_bound_ref for a hotfix cycle with no kept ref, not reachable from ::close_rule; the reader's ValueError), and with them the independent look's one uncaught break (a remote call made past the spy on gitrun.git leaves the opening's test green). Tests' strength where the product is right: after 1.0, the rider's points (2) and (3). THE WHOLE SUITE OF THE JOINED TREE 87d35e2caec358c64bb20cef75d57aef61f8009b (co-final-product-170-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30705, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py::_target, ::_bound_ref; next/plugins/vsdd-factory/py/vsdd/state/worktrees.py::hotfix_target_with_ref"
+ }
+]
