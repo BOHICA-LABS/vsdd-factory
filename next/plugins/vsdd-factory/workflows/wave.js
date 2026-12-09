@@ -4320,19 +4320,17 @@ async function step(type, name, subject, task, o = {}) {
     RUN.agents++
     // ORCH-1552: the step's next attempt starts with the last refusal's sentence in its task, its full stop repaired.
     // The identity's attempt is brief's own stamp (the base's Return-step line carried it first).
-    const said = refused && !refused.endsWith('.') ? `${refused}.` : refused
+    const said = refused ? `${refused}.` : refused
     const retryTask = said ? `${task}\nThe step's last attempt was refused: ${said} Start the step again; the store holds every result to its limits.` : task
     const r = await agent(brief(id, n, retryTask, spikes, o), {
       agentType: 'vsdd-factory:' + type, model: tier.model, effort: tier.effort, schema: stepSchema(o.data),
       phase: o.phase, label: `${subject} · ${name} #${n}`,
     })
     if (!r || !r.step || r.step.name !== name || r.step.subject !== subject || r.step.method !== o.method || (o.pass && (r.step.loop !== (o.loop || 1) || r.step.pass !== o.pass))) { // ORCH-33: a review, fix or arbitrate result names the loop and pass its brief gave it
-      // The platform never sends a result carrying an error key: the store's refusal is a hook block
-      // the agent itself reads, and an agent the platform ended arrives as null (workflow-shape.md). The
-      // error-key arm is the seam where a store-recorded sentence could ride when one is built.
+      // A result that names another step is never taken and its error key is never read: the
+      // refusal is one of two fixed sentences (prelude.test.mjs p15; ORCH-1851).
       refused = !r ? 'the agent ended without a recorded result'
-        : typeof r.error === 'string' && r.error.trim() ? r.error.trim()
-          : 'the result the agent returned does not name this step'
+        : 'the result the agent returned does not name this step'
       if (++bad >= RUN.limits.attempts)
         return { ...made(id, 'failed', 'other', 'The step returned no usable result.'), step: { ...id, attempt: n }, refused }
       continue
@@ -4494,7 +4492,7 @@ function withStoppedWords(status, summary, next) {
   if (whole.length <= 599 - say.length) return `${whole} ${say}`.trim()
   let head = whole.slice(0, 599 - say.length - mark.length)
   head = head.lastIndexOf(' ') > 0 ? head.slice(0, head.lastIndexOf(' ')) : head
-  return head.length < whole.length ? `${head.trimEnd()}${mark} ${say}` : `${whole} ${say}`.trim()
+  return `${head.trimEnd()}${mark} ${say}`
 }
 const notOnPath = (r) => !!r && /\bvsdd_not_on_path\b/.test(String(r.error || ''))
 const NOT_ON_PATH_SUMMARY =

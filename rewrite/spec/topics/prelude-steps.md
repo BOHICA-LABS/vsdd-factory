@@ -19,8 +19,9 @@ a usable result clears it; and the loss record carries the attempt and that sent
 end names the step and the cause. It is not the store's own refusal sentence: a store refusal is a
 hook block the agent itself reads, and an agent the platform ended arrives as `null`, so the script
 says that the agent ended without a recorded result (or that the result it returned does not name
-this step), in the task and on the record. A result that carries an `error` key is a form the
-platform does not send; where one arrives, the step is started again and that text is the sentence.
+this step), in the task and on the record. Those two sentences are the only refusals: an `error`
+key on a result is never read, and the step is started again with a fixed sentence either way
+(ORCH-1851).
 
 ```js
 // What every step is told. o.closing is a vsdd command without "vsdd"; with o.each the command
@@ -58,19 +59,17 @@ async function step(type, name, subject, task, o = {}) {
     RUN.agents++
     // ORCH-1552: the step's next attempt starts with the last refusal's sentence in its task, its full stop repaired.
     // The identity's attempt is brief's own stamp (the base's Return-step line carried it first).
-    const said = refused && !refused.endsWith('.') ? `${refused}.` : refused
+    const said = refused ? `${refused}.` : refused
     const retryTask = said ? `${task}\nThe step's last attempt was refused: ${said} Start the step again; the store holds every result to its limits.` : task
     const r = await agent(brief(id, n, retryTask, spikes, o), {
       agentType: 'vsdd-factory:' + type, model: tier.model, effort: tier.effort, schema: stepSchema(o.data),
       phase: o.phase, label: `${subject} · ${name} #${n}`,
     })
     if (!r || !r.step || r.step.name !== name || r.step.subject !== subject || r.step.method !== o.method || (o.pass && (r.step.loop !== (o.loop || 1) || r.step.pass !== o.pass))) { // ORCH-33: a review, fix or arbitrate result names the loop and pass its brief gave it
-      // The platform never sends a result carrying an error key: the store's refusal is a hook block
-      // the agent itself reads, and an agent the platform ended arrives as null (workflow-shape.md). The
-      // error-key arm is the seam where a store-recorded sentence could ride when one is built.
+      // A result that names another step is never taken and its error key is never read: the
+      // refusal is one of two fixed sentences (prelude.test.mjs p15; ORCH-1851).
       refused = !r ? 'the agent ended without a recorded result'
-        : typeof r.error === 'string' && r.error.trim() ? r.error.trim()
-          : 'the result the agent returned does not name this step'
+        : 'the result the agent returned does not name this step'
       if (++bad >= RUN.limits.attempts)
         return { ...made(id, 'failed', 'other', 'The step returned no usable result.'), step: { ...id, attempt: n }, refused }
       continue

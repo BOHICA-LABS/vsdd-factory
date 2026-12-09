@@ -286,8 +286,8 @@
  {
   "id": "cfp270-r3-cut-carries-no-mark",
   "file": "next/workflow-lib/prelude.js",
-  "old": "  return head.length < whole.length ? `${head.trimEnd()}${mark} ${say}` : `${whole} ${say}`.trim()",
-  "new": "  return head.length < whole.length ? `${head.trimEnd()} ${say}` : `${whole} ${say}`.trim()",
+  "old": "  return `${head.trimEnd()}${mark} ${say}`",
+  "new": "  return `${head.trimEnd()} ${say}`",
   "tests": [
    "tests/workflows/prelude.test.mjs"
   ],
@@ -335,7 +335,7 @@
   "id": "cfp270-r3-kept-sentence-unbounded",
   "file": "next/workflow-lib/prelude.js",
   "old": "  let say = own ? `${own[2].trim()}${again}` : words, whole = own ? s.slice(0, own.index + own[1].length).trimEnd() : s",
-  "new": "  const say = own ? `${s}${tail}` : words, whole = own ? '' : s",
+  "new": "  let say = own ? `${s}${tail}` : words, whole = own ? '' : s",
   "tests": [
    "tests/workflows/prelude.test.mjs"
   ],
@@ -347,13 +347,37 @@
   "id": "cfp270-r3-leftmost-match-back",
   "file": "next/workflow-lib/prelude.js",
   "old": "  const ownSpan = `(?![\\\\s\\\\S]*Run /vsdd-factory:${cmd})(?:(?![.!?]\\\\s)[\\\\s\\\\S])*?again\\\\.\\\\s*`\n  const ownPattern = `(^|[.!?]\\\\s+)(Run /vsdd-factory:${cmd}${ownSpan})$`\n  const own = cmd ? new RegExp(ownPattern).exec(s) : null",
-  "new": "  const own = cmd ? new RegExp(`(^|[.!?]\\\\s+)(Run /vsdd-factory:${cmd}[\\\\s\\\\S]*?again\\\\.\\\\s*)$`).exec(s) : null",
+  "new": "  const ownSpan = `(?:(?![.!?]\\\\s)[\\\\s\\\\S])*?again\\\\.\\\\s*`\n  const ownPattern = `(^|[.!?]\\\\s+)(Run /vsdd-factory:${cmd}${ownSpan})$`\n  const own = cmd ? new RegExp(ownPattern).exec(s) : null",
   "tests": [
    "tests/workflows/prelude.test.mjs"
   ],
   "runner": "node",
   "build": true,
   "why": "co-final-product-270-r3-C1-2: the kept branch takes the summary's LAST own run-again sentence and nothing before it; the break puts the leftmost match back, whose kept span runs from the first own sentence, so p17's last-sentence case reads the span behind the mark"
+ },
+ {
+  "id": "cfp376-cut-else-arm-back",
+  "file": "next/workflow-lib/prelude.js",
+  "old": "  return `${head.trimEnd()}${mark} ${say}`",
+  "new": "  return head.length < whole.length ? `${whole} ${say}`.trim() : `${head.trimEnd()}${mark} ${say}`",
+  "tests": [
+   "tests/workflows/prelude.test.mjs"
+  ],
+  "runner": "node",
+  "build": true,
+  "why": "co-final-product-336-C2-2 (a): after the one-exit fallback the kept sentence is at most 592 characters, so head is always the shorter and the else arm cannot be taken; the break puts a conditional back whose unbounded join answers, so p17's sweep reads results over 600"
+ },
+ {
+  "id": "cfp376-fallback-bound-unmarked",
+  "file": "next/workflow-lib/prelude.js",
+  "old": "  if (say.length + 1 > 599 - mark.length) { say = words; whole = s }",
+  "new": "  if (say.length + 1 > 599) { say = words; whole = s }",
+  "tests": [
+   "tests/workflows/prelude.test.mjs"
+  ],
+  "runner": "node",
+  "build": true,
+  "why": "co-final-product-336-C2-2 (b): the one-exit fallback's bound is 599 minus the mark, so a kept sentence of 593 to 598 characters falls back to the plain words; the break moves the bound by the mark's length, so p17's sweep reads results over 600 or led by the mark"
  },
  {
   "id": "cfp270-r3c2-done-kind-let-into-the-human-branch",

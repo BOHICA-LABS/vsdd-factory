@@ -697,6 +697,25 @@ test('p15. step: the lost step starts again with the refusal\'s sentence, the at
   assert.equal(said.result.status, 'done')
   assert.equal(said.calls.length, 2, 'the refused result counts against the attempts')
   assert.ok(said.calls[1].prompt.includes('The step\'s last attempt was refused: the result the agent returned does not name this step. Start the step again'), said.calls[1].prompt)
+  // (e) a result that names another step and carries an error key (ORCH-1851): the step is started
+  // again, the result is not taken, and the key's words stand in no task and on no record.
+  const KEY = 'THE AGENTS OWN ERROR WORDS ' + 'z'.repeat(240)
+  const keyedEcho = (prompt, opts) => {
+    const v = minimal(opts.schema)
+    v.step = JSON.parse(/Return step = ({.*?}) unchanged\./.exec(prompt)[1])
+    v.error = KEY
+    v.status = 'done'
+    v.summary = ''
+    v.step.name = 'someone-else'
+    return v
+  }
+  const keyed = await run(t, 'p15i', body, { agents: { '*': keyedEcho } })
+  assert.equal(keyed.error, null, String(keyed.error))
+  assert.equal(keyed.result.status, 'failed', JSON.stringify(keyed.result))
+  assert.equal(keyed.calls.length, 2, 'the step is started again although the result carries an error key')
+  assert.equal(keyed.result.refused, 'the result the agent returned does not name this step', String(keyed.result.refused))
+  for (const c of keyed.calls) assert.ok(!c.prompt.includes(KEY), c.prompt)
+  assert.ok(keyed.calls[1].prompt.includes('was refused: the result the agent returned does not name this step. Start'), keyed.calls[1].prompt)
   // (c) the retry's identity carries the attempt: the brief asks for it back, unchanged.
   assert.ok(dead.calls[1].prompt.includes('"attempt":2'), dead.calls[1].prompt.slice(0, 400))
   // (d) an unusable answer, then a usable needs_spike answer: the attempt after the spike is not
@@ -1036,6 +1055,45 @@ test('p17. withStoppedWords: the kept span is one sentence and the plain sentenc
   assert.ok(res.result.two.endsWith('The run stopped before its end: run /vsdd-factory:wave again; read no record of the run.'), res.result.two)
   // the third: the kept words are the plain words, not the summary's last two sentences
   assert.equal(res.result.three, 'Run /vsdd-factory:wave prep. Then more work again. The run stopped before its end: run /vsdd-factory:wave again; read no record of the run.', res.result.three)
+})
+
+// p17 (co-final-product-336-C2-2, red first): the one-exit fallback's bound is 599 minus the
+// mark's six characters, so a kept sentence of 593 to 598 characters falls back to the plain
+// words. Own run-again sentences whose kept form is 560 to 620 characters are swept behind a
+// short summary and behind none: every result stays within 600 and none is led by the mark, and
+// a sentence of 592 characters still comes back kept, whole with its remark.
+test('p17. withStoppedWords: own run-again sentences of 560 to 620 characters stay within 600, none led by the mark', async (t) => {
+  const res = await run(t, 'p17sweep',
+    `RUN.wf = 'wave'\n` +
+    `const sweep = [], led = []\n` +
+    `for (let want = 560; want <= 620; want++) {\n` +
+    `  const span = 'Run /vsdd-factory:wave ' + 'y'.repeat(want - 57) + ' again.'\n` +
+    `  const bare = withStoppedWords('partial', span, { kind: 'workflow', command: 'wave' })\n` +
+    `  const short = withStoppedWords('partial', 'Halfway there. ' + span, { kind: 'workflow', command: 'wave' })\n` +
+    `  sweep.push([bare.length, short.length])\n` +
+    `  led.push([bare.startsWith(' [...]'), short.startsWith(' [...]')])\n` +
+    `}\n` +
+    `const kept = withStoppedWords('partial', 'Run /vsdd-factory:wave ' + 'y'.repeat(535) + ' again.', { kind: 'workflow', command: 'wave' })\n` +
+    `return { sweep, led, kept, span592: 'Run /vsdd-factory:wave ' + 'y'.repeat(535) + ' again.' }\n`)
+  assert.equal(res.error, null, String(res.error))
+  const sweep = res.result.sweep, led = res.result.led
+  assert.equal(sweep.length, 61, 'the sweep covers a kept form of 560 through 620 characters')
+  assert.ok(sweep.every(([b, s]) => b <= 600 && s <= 600), JSON.stringify(sweep.filter(([b, s]) => b > 600 || s > 600)))
+  assert.ok(led.every(([b, s]) => !b && !s), JSON.stringify(led.filter(([b, s]) => b || s)))
+  assert.equal(res.result.kept, res.result.span592 + ' Read no record of the run.', res.result.kept)
+})
+
+// p17 (co-final-product-336-C2-2, red first): the lookahead refuses a last sentence that holds a
+// second own command, so the plain words are said where one sentence carries two of them.
+test('p17. withStoppedWords: two own commands in one sentence take the plain words', async (t) => {
+  const res = await run(t, 'p17twin',
+    `RUN.wf = 'wave'\n` +
+    `const twin = withStoppedWords('partial', 'Done. Run /vsdd-factory:wave A or Run /vsdd-factory:wave B again.', { kind: 'workflow', command: 'wave' })\n` +
+    `return { twin }\n`)
+  assert.equal(res.error, null, String(res.error))
+  const twinWant = 'Done. Run /vsdd-factory:wave A or Run /vsdd-factory:wave B again.'
+    + ' The run stopped before its end: run /vsdd-factory:wave again; read no record of the run.'
+  assert.equal(res.result.twin, twinWant, res.result.twin)
 })
 
 // p17 (co-final-product-270-r3-C2-1): three conditions of the stopped words no case held: a

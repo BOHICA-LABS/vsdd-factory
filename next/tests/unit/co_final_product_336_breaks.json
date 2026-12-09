@@ -13,7 +13,7 @@
  {
   "id": "cfp336-orch1552-second-attempt-task-bare",
   "file": "next/workflow-lib/prelude.js",
-  "old": "    const said = refused && !refused.endsWith('.') ? `${refused}.` : refused\n    const retryTask = said ? `${task}\\nThe step's last attempt was refused: ${said} Start the step again; the store holds every result to its limits.` : task",
+  "old": "    const said = refused ? `${refused}.` : refused\n    const retryTask = said ? `${task}\\nThe step's last attempt was refused: ${said} Start the step again; the store holds every result to its limits.` : task",
   "new": "    const retryTask = task",
   "tests": [
    "tests/workflows/prelude.test.mjs"
@@ -48,7 +48,7 @@
  {
   "id": "cfp336-c11-refusal-stop-dropped",
   "file": "next/workflow-lib/prelude.js",
-  "old": "    const said = refused && !refused.endsWith('.') ? `${refused}.` : refused",
+  "old": "    const said = refused ? `${refused}.` : refused",
   "new": "    const said = refused",
   "tests": [
    "tests/workflows/prelude.test.mjs"
@@ -134,5 +134,17 @@
   ],
   "runner": "node",
   "why": "ORCH-1552 (S3): the evidence recording after the repair ends with the step, the attempt and the cause named; the break ends the story with the bare summary, and the deadSecondEvidence world's summary names no step"
+ },
+ {
+  "id": "cfp376-error-key-arm-back",
+  "file": "next/workflow-lib/prelude.js",
+  "old": "      refused = !r ? 'the agent ended without a recorded result'\n        : 'the result the agent returned does not name this step'",
+  "new": "      refused = !r ? 'the agent ended without a recorded result'\n        : typeof r.error === 'string' && r.error.trim() ? r.error.trim()\n          : 'the result the agent returned does not name this step'",
+  "tests": [
+   "tests/workflows/prelude.test.mjs"
+  ],
+  "runner": "node",
+  "build": true,
+  "why": "ORCH-1851: a result that names another step is never taken and its error key is never read; the break reads the key again, so p15's error-key case reads the agent's own words in the second attempt's task and on the record"
  }
 ]
