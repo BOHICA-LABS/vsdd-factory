@@ -9717,3 +9717,12 @@ co-final-product-396  hunk rewrite/spec/commands/release.md
 # The one landed file: co-final-product-306 holds it (stacked) and round co-final-product-388 (at work) changes it at lines 3221 to 3290, about 160 lines below this unit's lines 3031 to 3060 (U/.orch/sweeps/holders_of.py at 00:54 on 2026-12-09).
 fix-nonutf8-worktree-test-macos  own  rewrite/findings/outcomes/fix-nonutf8-worktree-test-macos*.json
 fix-nonutf8-worktree-test-macos  hunk next/tests/unit/test_proof_green_checks.py
+
+# The round co-final-spec-29 (2026-12-09; a last round of the close-out, cut from the stack's top): sentences of rewrite/spec that say what 1.0 is: the read walls' named limits, the latency bound said once, and what the riders of this hour give; no product line and no test.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+co-final-spec-29  own  rewrite/findings/outcomes/co-final-spec-29*.json
+co-final-spec-29  hunk rewrite/spec/rules/gate-guard.md
+co-final-spec-29  hunk rewrite/spec/workflows/feature.md
+co-final-spec-29  hunk rewrite/spec/tables/team-delivery-checks.toml
+co-final-spec-29  hunk rewrite/spec/schemas/closure-record.schema.json
+co-final-spec-29  hunk rewrite/spec/topics/team-delivery.md
