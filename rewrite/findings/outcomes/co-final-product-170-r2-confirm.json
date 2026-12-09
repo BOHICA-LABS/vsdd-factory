@@ -1,0 +1,14 @@
+[
+ {
+  "id": "ORCH-672",
+  "outcome": "not-fixed",
+  "what_was_done": "The product half is confirmed: verify.py::_bound_ref binds refs/remotes/<remote>/hotfix/<v> under pr delivery outside a hub; grid B2 on the mark moves only pr-ahead (exit 0, release@hotfix-1.2.1 open at refs/remotes/origin/hotfix/1.2.1 on the remote's digest) and pr-equal (the ref's name alone) against since; pr-unreachable stays refused with no decision; the turned landed assertion and the round's close test fail on a faithful break of the exception (test_fix_release_decision_ref.py:421 and test_co_final_product_170_round.py:465). STILL WRONG: the break row the ruling asks for, frdr-hotfix-exception-dropped (turned, (T5)(iii)), cannot measure its condition. Its `new` names `record`, which (Z2) removed from _bound_ref, so the broken file raises NameError for every cycle. The named test fails at line 384, the local half's `assert code == 0` (\"the verify checkpoint could not finish: name 'record' is not defined\"). So does every test that reaches _bound_ref (test_the_local_delivery_close_is_unchanged, test_the_pr_close_binds_the_remote_tracking_ref). It never fails at the turned assertion, as (T5)(iii) rules, and the row's why (\"the pr half of the named test ... fails while the exception stands\") is false. The breaks tool counts the row as held because the text parses. The row would stay held even if the turned assertion went back to refs/heads.",
+  "where": "next/tests/unit/fix_release_decision_ref_breaks.json::frdr-hotfix-exception-dropped"
+ },
+ {
+  "id": "co-final-product-170-C2-2",
+  "outcome": "not-fixed",
+  "what_was_done": "Parts (1) and (2) are confirmed. test_remote_lacks_where_ls_remote_says_present fails on row C170-ls-remote-present-after-refused-fetch (DID NOT RAISE). test_a_timed_out_fetch_raises_without_a_second_probe fails on my own break that takes out the in-flight timeout check (`'ls-remote' not in seen`). STILL OPEN, as the ruling (Z4) leaves them for the close-out and not for this pass: (3) worktrees.py::_remote_lacks is a second definition of delivery/governed.py::_remote_has's ls-remote exit-code predicate; (4) no test reaches the else arm of worktrees.py::_classified's sandbox branch (`said = f\" git said: {tail}\"`). No row for either stands anywhere but in the fixer's prose.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/worktrees.py::_remote_lacks, ::_classified; next/plugins/vsdd-factory/py/vsdd/delivery/governed.py::_remote_has"
+ }
+]

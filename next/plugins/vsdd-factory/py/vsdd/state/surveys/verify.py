@@ -9,7 +9,9 @@ ORDER.md 9.4) the close reads ``GR.standing`` alone: ``ok`` and ``complete``
 true and ``out_of_date`` empty, then decision ``release`` opens. The
 decision's ``ref`` is the ref its digest was measured on — the integration
 branch in local delivery, the remote-tracking ref in pr delivery
-(records/decision.md) — and its digest the commit.
+(records/decision.md) — and its digest the commit; a hotfix cycle's is the
+ref its target was read at, the branch's own while the remote has no such
+branch (co-final-product-170-r2-C1-1).
 """
 
 from __future__ import annotations
@@ -87,9 +89,21 @@ def _gate_required(route: str) -> tuple:
         return ()
 
 
+# The ref the target's head was read at, kept by ``_target`` for the
+# binding of the close it serves (records/decision.md): a hotfix cycle
+# binds the ref its digest was measured on, which for the hotfix target is
+# the one ``worktrees.hotfix_target_with_ref`` answers beside the head
+# (co-final-product-170-r2-C1-1). Cleared at every ``_target`` call: a
+# close binds only a ref its own target read.
+_READ_AT: dict[str, str] = {}
+
+
 def _target(root, cycle: str) -> tuple:
     """The target branch and its head — a hotfix cycle's branch at the
-    release tag, the integration head otherwise (3.5). At a hub the commit
+    release tag (its remote head in pr delivery, where the delivery moves
+    it: ORCH-672), the integration head otherwise (3.5); the ref the head
+    was read at is kept for the close's binding (:func:`_bound_ref`,
+    co-final-product-170-r2-C1-1). At a hub the commit
     is the hub head over the members' integration branches
     (RESOLUTIONS-hub.md P1), the branch named unchanged: the one string the
     hub-level survey answers and the gates at a hub record, so the verdict
@@ -101,12 +115,16 @@ def _target(root, cycle: str) -> tuple:
     from ...config import load
     from .row_hub import hub_head
 
+    _READ_AT.clear()
     config = load(root / ".factory" / "factory.toml")
     from ..cycles import cycle_read
 
     record = cycle_read(root, cycle) or {}
     if record.get("kind", "") == "hotfix":
-        return worktrees.target_of(root, config, record)
+        branch, head, read_at = worktrees.hotfix_target_with_ref(root, config,
+                                                                 record)
+        _READ_AT[branch] = read_at
+        return branch, head
     if vh.is_hub(config):
         from .. import hub as sh
 
@@ -116,24 +134,31 @@ def _target(root, cycle: str) -> tuple:
 
 def _bound_ref(root, cycle: str, branch: str) -> str:
     """The ref the release decision binds: the one its digest was measured
-    on (records/decision.md). For a hotfix cycle the commit is read from the
-    local hotfix branch by ``worktrees.target_of`` and at a hub the branch
-    is named unchanged with the hub head as the commit, so both keep
-    ``refs/heads/<branch>``; a plain cycle binds the integration branch in
-    local delivery and, in pr delivery, the remote-tracking ref the fetch
-    made — the remote chosen by ``remotes.branch_remote`` exactly as
-    ``worktrees._remote_head`` reads it (the person's own branch is not
-    moved). The mode is read as ``target_head`` reads it: the key absent
-    means ``pr``."""
+    on (records/decision.md). At a hub the branch is named unchanged with
+    the hub head as the commit, so a hub keeps ``refs/heads/<branch>``;
+    every other cycle binds ``refs/heads/<branch>`` in local delivery and,
+    in pr delivery, the remote-tracking ref the fetch made — the remote
+    chosen by ``remotes.branch_remote`` exactly as ``worktrees._remote_head``
+    reads it (the person's own branch is not moved). A hotfix cycle binds
+    the ref its target was read at, which the close's ``_target`` kept
+    (co-final-product-170-r2-C1-1): the remote-tracking ref where the fetch
+    laid it, the branch's own ``refs/heads/<branch>`` while the remote has
+    no such branch. The mode is read as ``target_head`` reads it: the key
+    absent means ``pr``."""
     from ... import hub as vh
     from ...config import load
     from .. import worktrees
-    from ..cycles import cycle_read
 
     config = load(root / ".factory" / "factory.toml")
-    record = cycle_read(root, cycle) or {}
-    if record.get("kind", "") == "hotfix" or vh.is_hub(config):
+    if vh.is_hub(config):
         return f"refs/heads/{branch}"
+    from ..cycles import cycle_read
+
+    record = cycle_read(root, cycle) or {}
+    if record.get("kind", "") == "hotfix":
+        read_at = _READ_AT.get(branch, "")
+        if read_at:
+            return read_at
     data = getattr(config, "data", config)
     if not isinstance(data, dict):
         data = {}

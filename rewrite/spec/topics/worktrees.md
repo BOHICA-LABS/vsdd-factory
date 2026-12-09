@@ -106,8 +106,19 @@ one push that may replace commits on the remote names the head it expects
 
 `worktrees.target_of(root, config, cycle)` is the one target read a cycle's stories are cut from: a
 hotfix cycle's `hotfix/<version>` — the branch made at the commit of the cycle's `baseline` tag when
-absent, its own head when there — and `target_head`'s answer otherwise; the tag gone is
-`WorktreeError` of code `git` (plan widen/wave-3/survey-build.md 3.5, D3). `worktrees.unit_tree`
+absent — and `target_head`'s answer otherwise; the tag gone is `WorktreeError` of code `git` (plan
+widen/wave-3/survey-build.md 3.5, D3). The hotfix head is read where the delivery moves the branch: in
+local delivery the branch's own head, in pull-request delivery the remote head after a fetch, read by
+the full ref name `refs/heads/<branch>`, and the local head only where the remote lacks the branch
+(`git ls-remote --exit-code` reads so, exit 2); every other fault of the remote read is refused as
+`target_head`'s — a remote that cannot be read is never answered by the local head standing in.
+Beside the head, `worktrees.hotfix_target_with_ref(root, config, cycle)` answers the full ref name the
+head was read at — the remote-tracking ref where the fetch laid it, the branch's own
+`refs/heads/<branch>` where the remote lacks the branch or in local delivery — which is the ref the
+verify close binds its release decision on (records/decision.md). Where the remote lacks the branch
+and a remote-tracking ref left by an earlier fetch names the very commit the local head names, it
+answers that remote-tracking ref: the name differs, the commit does not.
+`worktrees.unit_tree`
 answers, for `story`, the story's worktree; for `wave`, `verify` and `release`, the integration
 worktree; for any other frame the project root; a workflow of no frame is `missing`.
 `worktrees.remove_story` forces by default — the delivery's cleanup of a merged story's

@@ -1,0 +1,32 @@
+[
+ {
+  "id": "co-final-product-170-C1-1",
+  "origin": "co-final-product-170, confirmation",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/worktrees.py::target_of",
+  "problem": "CAUSED BY THE FIX (ORCH-672's). target_of's pr branch swallows every WorktreeError of _remote_head (`except WorktreeError: pass`), not only the remote that lacks the branch, which is all the rider allows ('where the remote lacks the branch, the local head, as today'). An unreachable remote, a refused login, the fetch's timeout and every refusal of branch_remote (ambiguous, no_remote, other_ref) all silently answer the local head at the tag's commit. target_head raises for the same fault, and topics/worktrees.md says such a choice is refused with its remedy. Measured in a scratch clone of the mark 7543de9e: pr delivery, the remote's hotfix/1.2.1 one merge ahead (cbfdf87b), the bare remote moved away. target_of answers ('hotfix/1.2.1', '085c7cbb...'), the local head; target_head raises 'git fetch origin ... does not appear to be a git repository'. The real `vsdd checkpoint verify` then exits 0 and opens release@hotfix-1.2.1 with ref refs/heads/hotfix/1.2.1 and digest 085c7cbb, the tag's commit, which holds none of the merged story. That is ORCH-672's defect whenever the remote cannot be read, and admission likewise cuts a story from the tag's commit. No test reaches the distinction: the round's tests hold only the remote-lacks-the-branch boundary. The sentence the fix wrote in topics/hotfix-cycle.md ('which no local read may stand in for') is not true under this fallback.",
+  "proposed_resolution": "In worktrees.py::target_of, fall back to the local head only when the remote lacks the branch. Read that as delivery/governed.py::_remote_has does (`git ls-remote --exit-code --heads <remote> refs/heads/<branch>` exits 2, the remote taken from remotes.branch_remote). Every other fault raises as target_head's does. Tests in test_co_final_product_170_round.py: (1) the pr world with the remote moved away: target_of raises WorktreeError of code git naming the fetch, not the local head; (2) two remotes and no upstream on hotfix/<v>: it raises with branch_remote's remedy; (3) the remote-lacks-the-branch boundary still answers the local head. Break row: `except WorktreeError: pass` back; case (1) fails.",
+  "packages": ["close-out"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-170-C1-2",
+  "origin": "co-final-product-170, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/worktrees.py::target_of and ::_delivery_mode, as called by state/surveys/feature.py's hotfix opening",
+  "problem": "CAUSED BY THE FIX. The feature survey's hotfix opening (state/surveys/feature.py, write 4) calls `target_of(ctx.root, None, opened)`. Its comment says 'No push is made and no line about the remote is written (D41, answer 3)'. That call now runs a fetch: _delivery_mode reads a None configuration as pr, so in every project with a remote, local delivery included, the opening calls branch_remote and `git fetch <remote> +refs/heads/hotfix/<v>:refs/remotes/<remote>/hotfix/<v>`. The fetch has the default 60 s limit, runs outside the survey's one remote budget (P4), and its answer is thrown away. Measured in a scratch clone of the mark, local delivery, one bare remote: the call's git sequence is rev-parse refs/tags/v1.2.0^{commit}, rev-parse --verify, branch hotfix/1.2.1, config --get, remote, fetch origin, rev-parse refs/heads/hotfix/1.2.1. On the base the config, remote and fetch calls are absent. The answer stays right: the fetch fails for the missing branch and the local head is read. The cost is a network call, up to 60 s on a remote that does not answer, at an opening that promises none.",
+  "proposed_resolution": "In worktrees.py, split the making of the branch out of target_of: a helper (for example hotfix_branch_made(root, cycle) -> (branch, tag commit)) takes the tag's commit and makes the branch when absent, with no remote read; target_of calls it first. state/surveys/feature.py's opening calls that helper in place of target_of; feature.py is survey-plan's file, so its hunk goes to the round that takes this. Test: the opening's call in a local-mode project and in a pr-mode project, each with one remote, makes no fetch (a spy on gitrun.git) and leaves hotfix/<v> at the tag's commit. Break: the opening calls target_of(root, None, ...) again; the case fails.",
+  "packages": ["close-out", "survey-plan"],
+  "on_slice_path": true
+ },
+ {
+  "id": "co-final-product-170-C1-3",
+  "origin": "co-final-product-170, confirmation",
+  "severity": "major",
+  "where": "next/tests/unit/test_worktrees.py::test_git_failure_with_sandbox_in_path_is_code_git",
+  "problem": "PRE-EXISTING, NOT CAUSED BY THIS ROUND; the test file is not this unit's. The test meant to guard ORDER.md rule 11 does not guard it. The rule is that only git's own 'Operation not permitted' is the sandbox, since the word may sit in a path of an ordinary failure. But the test's path holds the word 'sandbox', not 'operation not permitted'. Measured in a scratch clone of the mark 7543de9e: with _classified reading the word from the whole message (`if \"operation not permitted\" in f\"{message} {tail}\".lower():`), tests/unit/test_worktrees.py, tests/unit/test_delivery_local.py and the round's test file stay at 68 passed. The code is right today; this is a test gap, off the path of ordinary use.",
+  "proposed_resolution": "In test_git_failure_with_sandbox_in_path_is_code_git, put 'Operation not permitted' in the path inside the failing GitError's message (for example a project root under a folder named 'Operation not permitted'), with the stderr still 'fatal: not a working tree'; the code must stay git. Break row: read the word from the message as above; the case fails.",
+  "packages": ["close-out"],
+  "on_slice_path": false
+ }
+]

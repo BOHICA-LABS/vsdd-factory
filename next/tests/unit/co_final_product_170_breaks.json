@@ -1,0 +1,103 @@
+[
+ {
+  "id": "C170-stderr-twice",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/worktrees.py",
+  "old": "    if tail and message.endswith(tail):\n        return WorktreeError(\"git\", message)\n    return WorktreeError(\"git\", f\"{message} {tail}\".strip())",
+  "new": "    return WorktreeError(\"git\", f\"{message} {stderr.strip()}\".strip())",
+  "tests": [
+   "tests/unit/test_co_final_product_170_round.py::test_a_refused_removal_says_gits_sentence_once"
+  ],
+  "why": "The old join back: the GitError message already ends with the stderr, so a refused worktree removal carries git's 'contains modified or untracked files' twice (fix-feature-dead-end-C2-5)"
+ },
+ {
+  "id": "C170-sandbox-stderr-twice",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/worktrees.py",
+  "old": "    if \"operation not permitted\" in tail.lower():\n        # A GitError message already ends with its stderr (gitrun builds it\n        # so): appending it again repeated git's sentence, as the plain join\n        # below repeated it before (fix-feature-dead-end-C2-5).\n        said = \"\" if message.endswith(tail) else f\" git said: {tail}\"\n        return WorktreeError(\n            \"not_permitted\",\n            f\"sandbox: {message} (the Bash sandbox refuses writes under .git/worktrees; \"\n            f\"run the command outside the sandbox){said}\",\n        )",
+  "new": "    if \"operation not permitted\" in tail.lower():\n        return WorktreeError(\n            \"not_permitted\",\n            f\"sandbox: {message} (the Bash sandbox refuses writes under .git/worktrees; \"\n            f\"run the command outside the sandbox) git said: {tail}\",\n        )",
+  "tests": [
+   "tests/unit/test_co_final_product_170_round.py::test_the_sandbox_error_carries_gits_sentence_once"
+  ],
+  "why": "The old composed sentence back: the sandbox branch appends 'git said: <stderr>' to a GitError message that already ends with the stderr, so 'Operation not permitted' stands twice (fix-feature-dead-end-C2-5)"
+ },
+ {
+  "id": "C170-pr-target-local-head",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/worktrees.py",
+  "old": "    if _delivery_mode(config) == \"pr\":\n        try:\n            return branch, _remote_head(root, branch)",
+  "new": "    if False:\n        try:\n            return branch, _remote_head(root, branch)",
+  "tests": [
+   "tests/unit/test_co_final_product_170_round.py::test_the_hotfix_target_under_pr_delivery_reads_the_remote_head"
+  ],
+  "why": "The local head again: under pr delivery the hotfix target is read at the local branch hotfix/<version>, which no delivery moves, so the gate, the verify loop and the release would stand on the tag's commit (ORCH-672)"
+ },
+ {
+  "id": "C170-remote-error-swallowed",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/worktrees.py",
+  "old": "        except WorktreeError:\n            if not _remote_lacks(root, branch):\n                raise",
+  "new": "        except WorktreeError:\n            pass  # every fault of the remote read: the local head stands in",
+  "tests": [
+   "tests/unit/test_co_final_product_170_round.py::test_the_hotfix_target_when_the_remote_cannot_be_read",
+   "tests/unit/test_co_final_product_170_round.py::test_the_hotfix_target_with_two_remotes_and_no_upstream"
+  ],
+  "why": "The swallow of every WorktreeError back: an unreachable remote, a refused login, the fetch's timeout and every refusal of branch_remote quietly answer the local head at the tag's commit instead of raising as target_head's does (co-final-product-170-C1-1)"
+ },
+ {
+  "id": "C170-short-name-target",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/worktrees.py",
+  "old": "    return branch, _git(root, \"rev-parse\", f\"refs/heads/{branch}\")",
+  "new": "    return branch, _git(root, \"rev-parse\", branch)",
+  "tests": [
+   "tests/unit/test_co_final_product_170_round.py::test_the_hotfix_target_reads_the_branch_not_a_same_named_tag"
+  ],
+  "why": "The branch's short name again: a tag named hotfix/<version> standing in the branch's place is read for the branch head (ORCH-673's ride)"
+ },
+ {
+  "id": "C170-branch-unmade",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/worktrees.py",
+  "old": "    if not _ref_exists(root, branch):\n        _git(root, \"branch\", branch, commit)  # a commit id: no upstream\n    return branch, commit",
+  "new": "    return branch, commit",
+  "tests": [
+   "tests/unit/test_co_final_product_170_round.py::test_the_hotfix_branch_maker_makes_no_remote_read"
+  ],
+  "why": "The branch-maker makes no branch: hotfix_branch_made returns without standing hotfix/<version> at the tag's commit when absent (co-final-product-170-C1-2)"
+ },
+ {
+  "id": "C170-opening-target-read",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py",
+  "old": "        worktrees.hotfix_branch_made(ctx.root, opened)",
+  "new": "        worktrees.target_of(ctx.root, None, opened)",
+  "tests": [
+   "tests/unit/test_co_final_product_170_round.py::test_the_opening_makes_the_branch_and_reads_no_remote"
+  ],
+  "why": "The remote-reading target read back in the opening: target_of with no configuration reads as pr delivery, so a project with no remote, or with two remotes and no upstream on hotfix/<version>, cannot open its hotfix (co-final-product-170-C2-1, co-final-product-170-C1-2's call-site half)"
+ },
+ {
+  "id": "C170-ls-remote-present-after-refused-fetch",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/worktrees.py",
+  "old": "        return exc.returncode == 2\n    return False",
+  "new": "        return exc.returncode == 2\n    return True",
+  "tests": [
+   "tests/unit/test_co_final_product_170_round.py::test_remote_lacks_where_ls_remote_says_present"
+  ],
+  "why": "The probe's honest answer turned: where the fetch was refused and ls-remote exits 0 (the remote holds the branch), the probe answers lacking, and target_of answers the local head at the tag's commit for a remote it could not read — C1-1's defect on the probe's own path (co-final-product-170-C2-2)"
+ },
+ {
+  "id": "C170-reader-tracking-ref-while-the-remote-lacks-it",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/worktrees.py",
+  "old": "    ref = f\"refs/remotes/{choice.remote}/{branch}\"",
+  "new": "    ref = f\"refs/remotes/{choice.remote}/{branch}\"\n    return branch, head, ref",
+  "tests": [
+   "tests/unit/test_co_final_product_170_round.py::test_the_pr_close_binds_the_local_branch_while_the_remote_lacks_it"
+  ],
+  "why": "The reader answers the tracking ref whatever the remote holds: where the remote lacks hotfix/<version> the close binds refs/remotes/<remote>/<branch>, which names no commit, the close holds (digest_missing_ref) and no decision opens (co-final-product-170-r2-C1-1)"
+ },
+ {
+  "id": "C170-opening-refuses-where-no-remote-is-chosen",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py",
+  "old": "        worktrees.hotfix_branch_made(ctx.root, opened)",
+  "new": "        _made, _at = worktrees.hotfix_branch_made(ctx.root, opened)\n        from ..remotes import branch_remote as _chosen\n\n        if not _chosen(ctx.root, _made).ok:\n            raise worktrees.WorktreeError(\"git\", _chosen(ctx.root, _made).message)",
+  "tests": [
+   "tests/unit/test_co_final_product_170_round.py::test_the_opening_makes_the_branch_and_reads_no_remote"
+  ],
+  "why": "The opening refuses where the hotfix branch's remote cannot be chosen: a project with no remote, or with two remotes and no upstream on hotfix/<version>, cannot open its hotfix, in every delivery mode, while a project with one remote opens it (the six cells of co-final-product-170-C2-1's defect by another road). Only a cell with no remote or with two remotes turns red: the opening's test surveys and asserts all ten cells, never the moved-away one alone (co-final-product-170-r2-C1-2)"
+ }
+]

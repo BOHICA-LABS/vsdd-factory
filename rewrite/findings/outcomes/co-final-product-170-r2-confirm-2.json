@@ -1,0 +1,14 @@
+[
+ {
+  "id": "co-final-product-170-r2-C1-2",
+  "outcome": "not-fixed",
+  "what_was_done": "Caused by the r2-2 fix, and worse than before it. The fixer rewrote the loop header of test_the_opening_makes_the_branch_and_reads_no_remote at 8 spaces, but left the survey call and every assertion at 12 spaces (from `key = sup.spp.caller_key(root)` through `assert not net`, lines 375-399). Those lines now sit inside `if moved:`. The test surveys ONE cell of ten, the moved-away pr world, and none of grid B1's nine. Measured in a scratch export of the mark, with a counter added per survey: played == [('pr', 1, True)]. On 9681ed58 the same test played nine cells. The outcome's claims are false: 'plays ten cells', 'the same facts asserted in every cell', and 'C170-opening-target-read is red in the readable pr cell by the network assertion'. The readable pr cell is never surveyed, and the row is held only by the moved cell's exit status. What the test now misses, measured: (a) a break that makes the opening refuse where the remote cannot be chosen (branch_remote, then WorktreeError('git', message), the C2-1 refusal's own text) passes the round's test, and only the landed test_survey_upkeep_hotfix.py::test_open (no remote) catches it. The r2-1 version of the test fails it at ('local', 0). (b) With the refusal limited to two remotes, 257 tests pass and none fail: the round's file, the four landed files of the thirteen reds, test_survey_build_frames.py, test_hand_commits_list.py, test_init_detect_trials.py and the two cross files. Nothing holds the two-remote opening. The product is right: the report's play on the mark gives grid B1 nine of nine equal to the top.",
+  "where": "next/tests/unit/test_co_final_product_170_round.py::test_the_opening_makes_the_branch_and_reads_no_remote"
+ },
+ {
+  "id": "co-final-product-170-C2-2",
+  "outcome": "not-fixed",
+  "what_was_done": "Parts (1) and (2) hold on the mark. Row C170-ls-remote-present-after-refused-fetch is held (the round's table is 9 of 9). test_remote_lacks_where_ls_remote_says_present and test_a_timed_out_fetch_raises_without_a_second_probe pass in the round's line. Parts (3) and (4) are unchanged and left for the close-out by ruling (Z4). (3) worktrees.py::_remote_lacks is still a second definition of delivery/governed.py::_remote_has's ls-remote --exit-code predicate. (4) No test reaches the else arm of worktrees.py::_classified's sandbox branch. The fixer's outcome names the close-out's work concretely.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/worktrees.py::_remote_lacks, ::_classified; next/plugins/vsdd-factory/py/vsdd/delivery/governed.py::_remote_has"
+ }
+]

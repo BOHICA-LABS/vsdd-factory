@@ -2,8 +2,8 @@
   {
     "id": "su-hf-cut-from-the-integration-head",
     "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py",
-    "old": "        target_of(ctx.root, None, opened)",
-    "new": "        target_of(ctx.root, None, {\"kind\": \"feature\", \"id\": opened.get(\"id\", \"\"), \"baseline\": \"\"})",
+    "old": "        worktrees.hotfix_branch_made(ctx.root, opened)",
+    "new": "        worktrees.target_of(ctx.root, None, {\"kind\": \"feature\", \"id\": opened.get(\"id\", \"\"), \"baseline\": \"\"})",
     "tests": [
       "tests/unit/test_survey_upkeep_hotfix.py::test_open"
     ],

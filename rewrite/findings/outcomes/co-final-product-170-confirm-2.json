@@ -1,0 +1,14 @@
+[
+ {
+  "id": "ORCH-672",
+  "outcome": "not-fixed",
+  "what_was_done": "Unchanged since the first confirmation, and replayed on the mark 93c53c83 through the real `vsdd survey verify` and `vsdd checkpoint verify` (the pr half of test_fix_release_decision_ref.py::test_a_hotfix_cycle_binds_its_own_branch, the remote's hotfix/1.2.1 one merge ahead, pushed by a second clone): target_of answers ('hotfix/1.2.1', c98a850f225b), the remote head, but the checkpoint exits 1 with status partial and 'the release decision is not opened: refs/heads/hotfix/1.2.1 names 0f83c814fa1b, the cycle was verified at c98a850f225b'; no release@hotfix-1.2.1 is stored. The same play on 7543de9e answers the same. verify.py::_bound_ref (state/surveys/verify.py:135-136) keeps its hotfix exception and binds refs/heads/hotfix/<v>, which pull-request delivery never moves; its docstring and verify.py::_target's still say the commit is read 'from the local hotfix branch', and records/decision.md still says 'a hotfix cycle binds its own branch'. No test plays a hotfix through the real survey and checkpoint under pr delivery, and part (3) (a second hotfix story admitted after the first one's merge is cut from that merge) has no test through admission. verify.py is survey-build's file and is not on this unit's lines, so the fixer rightly left it; the half that stands blocks a hotfix under pr delivery from reaching its release decision.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py"
+ },
+ {
+  "id": "co-final-product-170-C1-2",
+  "outcome": "not-fixed",
+  "what_was_done": "Half made. worktrees.hotfix_branch_made exists, makes hotfix/<v> at the tag's commit with no remote read (its test passes; my break that adds a fetch to it fails the test; the row C170-branch-unmade fails 6 tests). But the call site the finding names is unchanged: state/surveys/feature.py:420-422 still calls target_of(ctx.root, None, opened), and the finding's test (the OPENING's call makes no fetch) is not made: the round's test calls the helper directly. Measured on the mark with a spy on gitrun.git, target_of(root, None, record) in a local-mode project with one bare remote now makes config --get, remote, fetch origin +refs/heads/hotfix/1.2.1:..., config --get, remote and ls-remote --exit-code --heads: two network calls where 7543de9e made one and the base none. Worse, with C1-1's fix this call now raises wherever branch_remote refuses, so the opening is refused in a project with no remote or with two remotes (new entry co-final-product-170-C2-1). feature.py is survey-plan's file, off this unit's lines.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py"
+ }
+]

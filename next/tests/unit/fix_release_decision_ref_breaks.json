@@ -33,8 +33,8 @@
  {
   "id": "frdr-hub-exception-dropped",
   "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py",
-  "old": "    if record.get(\"kind\", \"\") == \"hotfix\" or vh.is_hub(config):\n        return f\"refs/heads/{branch}\"",
-  "new": "    if record.get(\"kind\", \"\") == \"hotfix\":\n        return f\"refs/heads/{branch}\"",
+  "old": "    if vh.is_hub(config):\n        return f\"refs/heads/{branch}\"",
+  "new": "    if False:\n        return f\"refs/heads/{branch}\"",
   "tests": [
    "tests/unit/test_fix_release_decision_ref.py::test_a_hub_binds_the_named_branch_and_makes_no_check"
   ],
@@ -43,12 +43,23 @@
  {
   "id": "frdr-hotfix-exception-dropped",
   "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py",
-  "old": "    if record.get(\"kind\", \"\") == \"hotfix\" or vh.is_hub(config):\n        return f\"refs/heads/{branch}\"",
-  "new": "    if vh.is_hub(config):\n        return f\"refs/heads/{branch}\"",
+  "old": "    if vh.is_hub(config):\n        return f\"refs/heads/{branch}\"",
+  "new": "    from ..cycles import cycle_read\n    if (cycle_read(root, cycle) or {}).get(\"kind\", \"\") == \"hotfix\" or vh.is_hub(config):\n        return f\"refs/heads/{branch}\"",
   "tests": [
    "tests/unit/test_fix_release_decision_ref.py::test_a_hotfix_cycle_binds_its_own_branch"
   ],
-  "why": "The hotfix's exception dropped: a hotfix cycle's commit is read from the local hotfix branch by worktrees.target_of, so pr delivery's tracking ref is not the ref the digest was measured on (ORCH-659 e5)."
+  "why": "The exception back — the row is turned, for the pass's (Z2) took the hotfix's exception out of the line (its old break said the reverse: that the commit read from the local hotfix branch by worktrees.target_of kept pr delivery's tracking ref from being the ref the digest was measured on, ORCH-659 e5). Restored, the close binds refs/heads/<branch> for a hotfix cycle under pr delivery, where it must bind the remote-tracking ref its target was read at (ORCH-672): the named test fails at its turned pr assertion, the decision opened at refs/heads/<branch> in place of refs/remotes/<remote>/<branch>."
+ },
+ {
+  "id": "frdr-tracking-ref-made-local",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py",
+  "old": "    return f\"refs/remotes/{choice.remote}/{branch}\"",
+  "new": "    return f\"refs/heads/{branch}\"",
+  "tests": [
+   "tests/unit/test_fix_release_decision_ref.py::test_the_pr_close_binds_the_remote_tracking_ref",
+   "tests/unit/test_fix_release_decision_ref.py::test_a_hotfix_cycle_binds_its_own_branch"
+  ],
+  "why": "The remote-tracking ref made the local one: every pr close binds refs/heads/<branch>, which no delivery moves, so the decision reads stale at the first move of the remote branch, and the hotfix's pr close loses the ref its target was read at (ORCH-672)."
  },
  {
   "id": "frdr-no-opening-check",

@@ -1,0 +1,32 @@
+[
+ {
+  "id": "co-final-product-170-r2-C2-1",
+  "origin": "co-final-product-170-r2, confirmation",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py",
+  "problem": "Caused by the r2-2 fix. This is a stop of the ruling ((S) stop (4)) that the fixer did not say first. The ruling beside co-final-product-299 (r2/ruling-beside-co-final-product-299.txt, (2)) gives this pass ::_bound_ref and the docstring of ::_target in verify.py, 'AND NO OTHER LINE OF THE FILE'. The notes' stop (4) also names 'a line of verify.py outside ::_bound_ref and the two docstrings'. The r2-2 diff (9681ed58..bf3f28a5) changes three other regions: (a) the module docstring, lines 12-14; (b) a new module-level comment and the slot `_READ_AT: dict[str, str] = {}`, lines 92-98; (c) the body of ::_target, line 118 (`_READ_AT.clear()`) and lines 123-127 (the hotfix branch now calls worktrees.hotfix_target_with_ref and stores the ref). The first confirmer's proposed fix for r2-C1-1 asked for this ('verify.py::_target keeps the ref'). The account reports the change but not that it lies outside the granted hunk. No landed row moved: fix_hub_head_breaks.json::fh-close-root-head still stands once, at line 128. co-final-product-299's lines are behind lines 367, 372 and 472, so a replay is expected to be plain. Not on the path of ordinary use; the product behaves as ruled.",
+  "proposed_resolution": "The orchestrating session rules on it. Either way the binding and its tests stay as measured. Way (a): rule the three regions in, and amend the ruling beside co-final-product-299 to name them; that unit changes none of them. Way (b): keep verify.py to ::_bound_ref and the docstrings. Restore ::_target's hotfix branch to since's `return worktrees.target_of(root, config, record)`, and remove the module-level slot and the module-docstring clause. Inside worktrees.py (the unit's own file), let target_of record which arm answered: the fetch's tracking ref, or refs/heads/<branch> where _remote_lacks said absent or in local delivery. Expose that as worktrees.hotfix_read_at(root, branch). ::_bound_ref then binds hotfix_read_at for a hotfix cycle outside a hub. The new test test_the_pr_close_binds_the_local_branch_while_the_remote_lacks_it, the pr-ahead, pr-equal and moved-away worlds, and the row C170-reader-tracking-ref-while-the-remote-lacks-it (re-anchored on the new line) must stay red on their breaks. Way (b) also settles r2-C2-2 and r2-C2-3.",
+  "packages": ["survey-build"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-170-r2-C2-2",
+  "origin": "co-final-product-170-r2, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/worktrees.py",
+  "problem": "Caused by the r2-2 fix. worktrees.py::hotfix_target_with_ref does not know where target_of read the head. It guesses by comparing the tracking ref with the head (`named != head`). So where the remote lacks hotfix/<v> but an earlier fetch left refs/remotes/<remote>/hotfix/<v> naming the local head, it answers the tracking ref. Measured in a scratch export of the mark (pr delivery, a bare remote with no heads, `git update-ref refs/remotes/origin/hotfix/1.2.1 <local head>`): ('hotfix/1.2.1', <local head>, 'refs/remotes/origin/hotfix/1.2.1'). With no leftover ref it answers refs/heads/hotfix/1.2.1. Three texts say otherwise: its own docstring ('the branch's own refs/heads/<branch> where the remote honestly lacks the branch'), rewrite/spec/topics/worktrees.md ('the branch's own refs/heads/<branch> where the remote lacks the branch'), and the module docstring of verify.py. In that world the close binds a ref that no later fetch moves while the remote lacks the branch. Not on the path of ordinary use: it needs a remote branch removed after a fetch.",
+  "proposed_resolution": "The reader must answer from the arm that read the head, not from an equality. Either way (b) of co-final-product-170-r2-C2-1 (target_of records its arm), or the reader takes the arms itself: _remote_head gives the tracking ref, and a WorktreeError with _remote_lacks true gives refs/heads/<branch>. In the second form target_of returns the reader's first two values, so the arms have one home, and the round's rows on the moved lines are re-anchored. Test in test_co_final_product_170_round.py: the world above (pr delivery, the remote without hotfix/<v>, a leftover tracking ref at the local head) answers refs/heads/hotfix/<v>. Break row: the equality test back, red by that test.",
+  "packages": ["close-out"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-170-r2-C2-3",
+  "origin": "co-final-product-170-r2, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py; next/plugins/vsdd-factory/py/vsdd/state/worktrees.py",
+  "problem": "Caused by the r2-2 fix: three new guards or branches that no test reaches. (1) verify.py::_target's `_READ_AT.clear()`. My break that removes it left the round's file, test_fix_release_decision_ref.py and test_fix_hub_head.py at 52 passed. It is redundant by construction: _bound_ref is called once, at verify.py:340, right after _target at :330, and _target writes _READ_AT[branch] for every hotfix cycle it answers. The comment beside it claims a guarantee ('Cleared at every _target call: a close binds only a ref its own target read') that no test holds. (2) The false arm of _bound_ref's `if read_at:` for a hotfix cycle cannot be reached from close_rule, and no test calls _bound_ref directly. If it were reached it would fall through to the delivery-mode logic and bind the tracking ref, which is the r2-C1-1 defect. (3) hotfix_target_with_ref's ValueError for a cycle that is not a hotfix: its only caller passes hotfix records, and no test reaches it.",
+  "proposed_resolution": "If way (b) of co-final-product-170-r2-C2-1 is taken, the slot and its clear go away with it. Otherwise: remove `_READ_AT.clear()` and the comment's claim, or hold both with a test that calls verify._bound_ref for a hotfix cycle with no kept ref. Make that arm raise WorktreeError('git', 'the close read no target for <branch>') instead of falling through to the tracking ref, with a break row (the fall-through back) red by that test. Either add a test that hotfix_target_with_ref(root, config, <a feature-kind record>) raises ValueError, with a break row (the arm emptied), or remove the arm.",
+  "packages": ["close-out"],
+  "on_slice_path": false
+ }
+]

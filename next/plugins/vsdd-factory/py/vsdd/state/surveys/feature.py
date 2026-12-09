@@ -517,9 +517,9 @@ def survey_begin(ctx) -> None:
         # ``hotfix/<v>`` is made at the tag's commit. No push is made and no
         # line about the remote is written (D41, answer 3): delivery-governed
         # D7 puts the branch on the remote at the hotfix's first delivery.
-        from ..worktrees import target_of
+        from .. import worktrees
 
-        target_of(ctx.root, None, opened)
+        worktrees.hotfix_branch_made(ctx.root, opened)
     _mark_amendment(ctx)
 
 

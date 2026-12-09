@@ -16,7 +16,12 @@ qualified form whose rule is [[doc:conventions]], Identifiers; the
 briefing prints that form, and a bare identifier that is ambiguous is refused with the list of
 choices ([[topic:decisions]]).
 
-Its stories are cut from the release tag and delivered to the branch `hotfix/<version>`. When it is
+Its stories are cut from the release tag and delivered to the branch `hotfix/<version>`: the first
+story from the tag's commit, any story cut after that delivery from the branch's moved head — the
+remote's under pull-request delivery, which no local read may stand in for (ORCH-672); under
+pull-request delivery a commit made on the local `hotfix/<version>` beside the remote is no
+delivery, so the remote's head is the target even where the local branch holds commits the remote
+lacks. When it is
 released, the merge back into the integration branch waits for the integration lock; a conflict opens
 a `merge` decision.
 

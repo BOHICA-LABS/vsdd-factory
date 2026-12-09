@@ -348,7 +348,8 @@ def test_the_local_delivery_close_is_unchanged(tmp_path, monkeypatch):
 def test_a_hotfix_cycle_binds_its_own_branch(tmp_path, monkeypatch):
     """ORCH-659 (e)(5): a hotfix cycle's commit is read from the local
     hotfix branch by ``worktrees.target_of``, so that is the ref the close
-    binds — in local delivery and in pr delivery both, as on the base."""
+    binds in local delivery; in pr delivery the close binds the
+    remote-tracking ref its target was read at (ORCH-672)."""
     from tests.unit._repo import set_keys
     from vsdd.config import load
     from vsdd.state import worktrees
@@ -417,7 +418,7 @@ def test_a_hotfix_cycle_binds_its_own_branch(tmp_path, monkeypatch):
     code, data, err = _checkpoint(root2, run)
     assert code == 0, (err, data)
     record = decision_read(root2, f"release@{hotfix2}")
-    assert record["ref"] == f"refs/heads/{branch2}", record
+    assert record["ref"] == f"refs/remotes/origin/{branch2}", record
     assert record["digest"] == head2, record
     assert decision_status(root2, f"release@{hotfix2}") == "open"
 

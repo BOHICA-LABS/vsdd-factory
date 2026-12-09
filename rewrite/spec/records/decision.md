@@ -42,8 +42,11 @@ hold `files`; nothing reads it. A `merge` decision
 holds `dependencies` (the names and versions it approved). A `release` decision holds `ref`, the ref
 (`refs/...`) the digest was measured on. In local delivery the ref is the target branch,
 `refs/heads/<branch>`; in pull-request delivery it is the remote-tracking ref the verify close fetched the
-target to, `refs/remotes/<remote>/<branch>` — the person's own branch is not read and not moved; a hotfix
-cycle binds its own branch, and at a hub the branch named, the staleness measured by the hub head. Outside
+target to, `refs/remotes/<remote>/<branch>` — the person's own branch is not read and not moved; under
+pull-request delivery a hotfix cycle binds the ref its target was read at: the remote-tracking ref, or
+its own branch while the remote has no such branch (the remote-tracking ref all the same where an
+earlier fetch left one at that very commit); at a hub the branch named, the staleness measured
+by the hub head. Outside
 a hub, the verify close opens no `release` decision whose `ref` does not name the digest at that moment:
 it holds with one line instead. Under pull-request delivery a move of the remote branch after the close
 is read at the next fetch, which the release's own survey makes: the decision then reads stale and

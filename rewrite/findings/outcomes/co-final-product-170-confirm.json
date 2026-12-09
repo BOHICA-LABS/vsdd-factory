@@ -1,0 +1,14 @@
+[
+ {
+  "id": "ORCH-672",
+  "outcome": "not-fixed",
+  "what_was_done": "Half made, and the half left stops the person. worktrees.target_of now answers the remote head of hotfix/<v> in pr delivery (row C170-pr-target-local-head held), but state/surveys/verify.py::_bound_ref keeps its hotfix exception and binds refs/heads/hotfix/<v>, the local branch that pr delivery never moves. Played in a scratch clone of the mark 7543de9e through the real `vsdd survey verify` and `vsdd checkpoint verify` (the pr half of test_fix_release_decision_ref.py::test_a_hotfix_cycle_binds_its_own_branch, plus one merge pushed to the remote's hotfix/1.2.1 by a second clone): the checkpoint exits 1, status partial, error 'the release decision is not opened: refs/heads/hotfix/1.2.1 names 2892fefe852a, the cycle was verified at 44f6b2785cc9', no release decision, no remedy named; every later close holds the same. With the base's worktrees.py the same play exits 0 and opens release@hotfix-1.2.1 at refs/heads/hotfix/1.2.1 with the tag's commit as digest (the defect as found). The finding asks for the verify binding too ('its helper in state/surveys/verify.py then drops its hotfix exception') and for tests through the real survey and checkpoint; neither is made, and the outcome reads fixed. Stale beside it: verify.py's _target and _bound_ref docstrings, topics/worktrees.md ('its own head when there'), records/decision.md ('a hotfix cycle binds its own branch').",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py::_bound_ref (with worktrees.py::target_of)"
+ },
+ {
+  "id": "fix-feature-dead-end-C2-5",
+  "outcome": "not-fixed",
+  "what_was_done": "Class not closed in the same function. The plain join is fixed (a refused gentle removal now carries 'contains modified or untracked files' once; row C170-stderr-twice held, measured by hand and by run_breaks). The sandbox branch of _classified still appends git's stderr to a GitError message that already ends with it: f'sandbox: {message} (...) git said: {tail}'. Measured on the worktree with python -B: GitError('git worktree add /p exited 128: fatal: could not create leading directories of ...: Operation not permitted', 128, <that stderr>) gives code not_permitted and a message in which 'Operation not permitted' stands twice. The fixer kept it on purpose; the finding's rule is the WorktreeError repeating git's message.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/worktrees.py::_classified (the not_permitted branch)"
+ }
+]

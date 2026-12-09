@@ -1,0 +1,32 @@
+[
+ {
+  "id": "co-final-product-170-r2-C1-1",
+  "origin": "co-final-product-170-r2, confirmation",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py::_bound_ref (with ::_target and worktrees.py::target_of); rewrite/spec/records/decision.md",
+  "problem": "Caused by the fix ((Z2)). Under pull-request delivery, where the remote holds no hotfix/<v> at the verify close, target_of answers the LOCAL head (the remote-lacks rule: ls-remote exit 2). _bound_ref still binds refs/remotes/origin/hotfix/<v>, a ref that names no commit. So the close binds a ref other than the one its target was read at, the opposite of (Z2)'s own title. Measured through the real survey and checkpoint (my play, world pr-absent: a bare remote with no hotfix branch, delivery pr). On the mark the checkpoint exits 1, status partial, 'the release decision is not opened: refs/remotes/origin/hotfix/1.2.1 names no commit (digest_missing_ref), the cycle was verified at <local>', and no decision is stored. On since 92bb600f it exits 0, needs_human, with release@hotfix-1.2.1 open at refs/heads/hotfix/1.2.1 on the local digest. No ruling names this refusal: (B) counts a close the base passes and the mark refuses as the forbidden direction, and stops (1)/(7) apply. It is off the path of ordinary use: under pr delivery the first delivery puts hotfix/<v> on the remote before any close, so the world needs a mode switch mid-cycle or a remote branch that was removed. It also makes false the owner's sentence of at-the-stacking.txt point 3 ('Where the remote has no such branch yet ... the local branch at the tag's commit is read, as before') for the close. The new sentence of records/decision.md ('under pull-request delivery a hotfix cycle binds the remote-tracking ref its target is read at, in local delivery and at a hub the branch named, the staleness measured by the hub head') also reads as if local delivery's staleness were measured by the hub head.",
+  "proposed_resolution": "Let the close bind exactly the ref the target was read at. Put one reader in state/worktrees.py that answers (branch, head, ref): ref is refs/remotes/<branch_remote's remote>/<branch> when the head came from the fetch, and refs/heads/<branch> in local delivery and where _remote_lacks answered true. target_of returns its first two fields unchanged. verify.py::_target keeps the ref for a hotfix cycle, and ::_bound_ref binds that ref for a hotfix cycle outside a hub; the hub and the integration branch stay as they are. Add a test through the real survey and checkpoint in the pr-absent world: exit 0, release@hotfix-<v> open at refs/heads/hotfix/<v> on the local digest. Keep the round's pr-ahead, pr-equal and moved-away worlds as they stand. Break row: the reader answers the tracking ref even when the remote lacked the branch, red by the new test. records/decision.md: 'under pull-request delivery a hotfix cycle binds the ref its target was read at: the remote-tracking ref, or its own branch while the remote has no such branch; at a hub the branch named, the staleness measured by the hub head'.",
+  "packages": ["close-out", "survey-build"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-170-r2-C1-2",
+  "origin": "co-final-product-170-r2, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/test_co_final_product_170_round.py::test_the_opening_makes_the_branch_and_reads_no_remote",
+  "problem": "(Z1) asks for grid B1's nine cells AND a pr project whose one remote was moved away, ten worlds. The test plays nine: its cell (pr, one remote) is the moved-away world, so the pr project with one readable remote is never opened. The fixer's outcome says 'nine cells ... and in a pr project whose one remote was moved away'. The product is right in that cell: my play on the mark opens it with exit 0, hotfix-1.2.1, the branch at the tag's commit, and no fetch, ls-remote or push naming hotfix/<v>. Row C170-opening-target-read is still red, through the (local, 1) and (as-made, 1) cells. So the gap is a missing ruled world and an account that overstates it.",
+  "proposed_resolution": "In the test's loop, play (pr, one remote) with the remote readable, and add the moved-away pr world as a tenth cell beside it. Hold the same four facts in both: exit 0, the cycle named, refs/heads/hotfix/<v> at the tag's commit, no fetch, ls-remote or push naming hotfix/<v>. The break row C170-opening-target-read must then be red in the readable pr cell as well (the fetch of hotfix/<v> is seen).",
+  "packages": ["close-out"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-170-r2-C1-3",
+  "origin": "co-final-product-170-r2, confirmation",
+  "severity": "minor",
+  "where": "rewrite/findings/outcomes/co-final-product-170-r2.json (ORCH-672's entry)",
+  "problem": "The notes ask that the owner's entry ride the outcome in plain words, made true of what was built (the text is at-the-stacking.txt, point 3). The ORCH-672 outcome gives only the technical (Z3) clause and 'THE OWNER IS TOLD HERE by this entry'. The plain-words entry is not there, and point 3's sentence on a remote with no such branch is false for the close on the mark (see co-final-product-170-r2-C1-1).",
+  "proposed_resolution": "Write the owner's entry into ORCH-672's outcome in plain words: point 3's text, with the close's behaviour where the remote has no such branch said as built (or as built after co-final-product-170-r2-C1-1 is settled) and the (Z3) sentence on local commits kept.",
+  "packages": ["close-out"],
+  "on_slice_path": false
+ }
+]

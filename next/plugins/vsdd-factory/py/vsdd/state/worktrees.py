@@ -63,13 +63,24 @@ def _git(cwd, *args: str, check: bool = True, timeout: int = 60) -> str:
 def _classified(message: str, stderr: str) -> WorktreeError:
     # Only git's own refusal is the sandbox: the word may also sit in a path
     # argument of an ordinary failure (ORDER.md rule 11).
-    if "operation not permitted" in (stderr or "").lower():
+    tail = (stderr or "").strip()
+    if "operation not permitted" in tail.lower():
+        # A GitError message already ends with its stderr (gitrun builds it
+        # so): appending it again repeated git's sentence, as the plain join
+        # below repeated it before (fix-feature-dead-end-C2-5).
+        said = "" if message.endswith(tail) else f" git said: {tail}"
         return WorktreeError(
             "not_permitted",
             f"sandbox: {message} (the Bash sandbox refuses writes under .git/worktrees; "
-            f"run the command outside the sandbox) git said: {stderr.strip()}",
+            f"run the command outside the sandbox){said}",
         )
-    return WorktreeError("git", f"{message} {stderr.strip()}".strip())
+    # A GitError message already ends with its stderr (gitrun builds it so):
+    # appending it again made every relayed answer carry git's sentence twice
+    # (fix-feature-dead-end-C2-5). Append it only when the message is short
+    # of it.
+    if tail and message.endswith(tail):
+        return WorktreeError("git", message)
+    return WorktreeError("git", f"{message} {tail}".strip())
 
 
 def _worktree_add(root, *args: str) -> str:
@@ -259,6 +270,17 @@ def _config(root: Path):
 # ---------------------------------------------------------------- the target ---
 
 
+def _delivery_mode(config) -> str:
+    """The project's delivery mode, read the one way ``target_head`` reads
+    it: the key absent means ``pr`` (D33-13). A configuration handed as
+    ``None`` reads as a project with no delivery record."""
+    data = getattr(config, "data", config)
+    if not isinstance(data, dict):
+        data = {}
+    delivery = data.get("delivery", {}) if isinstance(data.get("delivery", {}), dict) else {}
+    return delivery.get("mode", "pr")
+
+
 def target_head(root, config, *, timeout: int = 60) -> tuple[str, str]:
     """The branch a story is delivered to, and its commit now.
 
@@ -274,8 +296,7 @@ def target_head(root, config, *, timeout: int = 60) -> tuple[str, str]:
         data = {}
     branches = data.get("branches", {}) if isinstance(data.get("branches", {}), dict) else {}
     integration = branches.get("integration", "develop")
-    delivery = data.get("delivery", {}) if isinstance(data.get("delivery", {}), dict) else {}
-    mode = delivery.get("mode", "pr")
+    mode = _delivery_mode(config)
     if mode != "pr":
         return integration, _git(root, "rev-parse", integration)
     return integration, _remote_head(root, integration, timeout=timeout)
@@ -611,17 +632,115 @@ def target_of(root, config, cycle: dict) -> tuple[str, str]:
     and ``target_head``'s answer otherwise. Raises ``WorktreeError`` of code
     ``git`` when the tag is gone, and of code ``hotfix_id`` for a hotfix
     cycle whose id spells no version (WR-survey-build-33; WR-survey-build-C1-1:
-    no branch fallback, a guessed branch may be another hotfix's)."""
+    no branch fallback, a guessed branch may be another hotfix's).
+
+    The hotfix head is read where the delivery moves the branch (ORCH-672):
+    in ``pr`` mode the remote head after a fetch, exactly as ``target_head``
+    reads the integration branch's, and where the remote lacks the branch --
+    before the hotfix's first delivery, every world -- the local head, which
+    stands at the tag's commit. Every other fault of the remote read raises
+    as ``target_head``'s does (co-final-product-170-C1-1): a remote that
+    cannot be read is never answered by the local head standing in. In
+    ``local`` mode the local head. Either way the head is read by the full
+    ref name ``refs/heads/<branch>`` (ORCH-673): the branch's short name
+    would answer a tag of the same name standing in its place."""
     root = root_of(root)
     cycle = cycle or {}
     if str(cycle.get("kind", "")) != "hotfix":
         return target_head(root, config)
+    branch, _tag_commit = hotfix_branch_made(root, cycle)
+    if _delivery_mode(config) == "pr":
+        try:
+            return branch, _remote_head(root, branch)
+        except WorktreeError:
+            if not _remote_lacks(root, branch):
+                raise
+            # the remote lacks the branch: the local head, which stands at
+            # the tag's commit before the hotfix's first delivery
+    return branch, _git(root, "rev-parse", f"refs/heads/{branch}")
+
+
+def hotfix_target_with_ref(root, config, cycle: dict) -> tuple[str, str, str]:
+    """The hotfix target as :func:`target_of` reads it, with the full ref
+    name the head was read at — the ref the verify close binds its release
+    decision on (records/decision.md;
+    co-final-product-170-r2-C1-1): in ``pr`` mode the remote-tracking
+    ``refs/remotes/<remote>/<branch>`` when the fetch laid it, the head
+    being the remote's, and the branch's own ``refs/heads/<branch>`` where
+    the remote honestly lacks the branch — the local head standing at the
+    tag's commit before the hotfix's first delivery — or where a
+    remote-tracking ref of another commit is all the last fetch left; in
+    ``local`` mode ``refs/heads/<branch>``. Raises as ``target_of`` does,
+    and ``ValueError`` for a cycle that is no hotfix."""
+    root = root_of(root)
+    cycle = cycle or {}
+    if str(cycle.get("kind", "")) != "hotfix":
+        raise ValueError("hotfix_target_with_ref: not a hotfix cycle")
+    branch, head = target_of(root, config, cycle)
+    if _delivery_mode(config) != "pr":
+        return branch, head, f"refs/heads/{branch}"
+    from .remotes import branch_remote
+
+    choice = branch_remote(root, branch)
+    if not choice.ok:
+        raise WorktreeError("git", choice.message)
+    ref = f"refs/remotes/{choice.remote}/{branch}"
+    named = _git(root, "rev-parse", "--verify", "--quiet", ref,
+                 check=False).strip()
+    if named != head:
+        return branch, head, f"refs/heads/{branch}"
+    return branch, head, ref
+
+
+def hotfix_branch_made(root, cycle: dict) -> tuple[str, str]:
+    """The hotfix branch ``hotfix/<version>`` of the cycle record ``cycle``,
+    made at the commit of the cycle's ``baseline`` tag when absent, and the
+    tag's commit. No remote is read and no push is made: an opening that
+    only makes the branch pays no network call (co-final-product-170-C1-2;
+    D41 answer 3). Raises ``WorktreeError`` of code ``hotfix_id`` for a
+    hotfix cycle whose id spells no version (WR-survey-build-33;
+    WR-survey-build-C1-1) and of code ``git`` when the tag is gone."""
+    root = root_of(root)
     branch = _hotfix_branch_of(root, cycle)
-    tag = str(cycle.get("baseline", "") or "")
+    tag = str((cycle or {}).get("baseline", "") or "")
     commit = _git(root, "rev-parse", f"refs/tags/{tag}^{{commit}}")
     if not _ref_exists(root, branch):
         _git(root, "branch", branch, commit)  # a commit id: no upstream
-    return branch, _git(root, "rev-parse", branch)
+    return branch, commit
+
+
+def _remote_lacks(root: Path, branch: str) -> bool:
+    """Whether the remote that fetches and pushes ``branch`` lacks the
+    branch, read as ``delivery/governed.py::_remote_has`` reads it:
+    ``git ls-remote --exit-code --heads <remote> refs/heads/<branch>``
+    exits 2 when it does. Every other answer is ``False`` — the remote has
+    the branch, and every fault of the read among them — and the caller
+    raises its own fault then (co-final-product-170-C1-1), whose message
+    carries ``branch_remote``'s remedy when the choice itself refused: only
+    a remote that honestly lacks the branch has the local head stand in.
+
+    The probe is asked from ``target_of``'s handler of the fetch's fault, so
+    a fetch that spent its whole budget is answered at once, with no second
+    remote call — the probe's ``ls-remote`` would wait on the same hung
+    remote for a budget of its own (co-final-product-170-C2-2;
+    test_a_timed_out_fetch_raises_without_a_second_probe)."""
+    import sys
+
+    from . import gitrun
+    from .remotes import branch_remote
+
+    inflight = sys.exc_info()[1]
+    if isinstance(inflight, WorktreeError) and "timed out after" in inflight.message:
+        return False
+    choice = branch_remote(root, branch)
+    if not choice.ok:
+        return False
+    try:
+        gitrun.git(root, "ls-remote", "--exit-code", "--heads", choice.remote,
+                   f"refs/heads/{branch}")
+    except gitrun.GitError as exc:
+        return exc.returncode == 2
+    return False
 
 
 def _hotfix_branch_of(root, cycle: dict) -> str:
