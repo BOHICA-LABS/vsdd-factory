@@ -9823,3 +9823,17 @@ co-final-product-403  hunk next/plugins/vsdd-factory/py/vsdd/state/cycles.py
 
 # ADDED AT THE REPLAY OF co-final-product-342 ONTO THE STACK'S TOP (2026-12-09, by the orchestrating session's word on the report of its second pass, point (b)): the second of the two units carries the levelling with co-final-product-368, tests alone, on the test file that unit landed: the three cases of test_the_flag_leaves_a_lawful_call_unanswered assert what the wall itself owes there; the thirty cells of the forms q6d09 to q6d11 stand in the cases file already on its lines.
 co-final-product-342  hunk next/tests/hooks/test_git_wall_options_and_cost.py
+
+co-final-product-369  hunk next/tests/unit/test_co_final_product_307_round.py
+
+co-final-product-369  hunk next/plugins/vsdd-factory/py/vsdd/state/gitrun.py
+
+# The round co-final-product-404 (2026-12-09; a last round of the close-out, cut from the stack's top): what the record left to the close-out in product files and their tests: two method texts on the path of a real ingest and of a project with flags on, the copy reader of the launch record, the lint of the test plugins, and the entries their holders have freed.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+co-final-product-404  own  rewrite/findings/outcomes/co-final-product-404*.json
+co-final-product-404  own  next/tests/unit/test_co_final_product_404_round.py
+co-final-product-404  own  next/tests/unit/co_final_product_404_breaks.json
+co-final-product-404  hunk next/tests/e2e/proofs/driver.py
+co-final-product-404  hunk next/tests/unit/test_co_final_product_315_round.py
+co-final-product-404  hunk next/tests/unit/co_final_product_315_breaks.json
+co-final-product-404  hunk next/tests/unit/test_co_final_product_269_round.py
