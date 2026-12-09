@@ -1,0 +1,32 @@
+[
+ {
+  "id": "co-final-product-397-C1-1",
+  "origin": "co-final-product-397, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py::_revise_stages_owed (`return sorted(AMENDMENT_STAGES - done)`)",
+  "problem": "Caused by the fix of ORCH-1960. The REVISE_STAGES_OWED answer names `AMENDMENT_STAGES - done`, the union of every amendment stage the run's measurement lacks. That is wider than the stages the revise owes. It also names a stage a skip rule leaves out (evolve-ux where the delta's ui is false; evolve-properties and evolve-scenarios where no contract changes; evolve-clones and evolve-port where the lists are empty), and stages no revise cleared. The script never plays such a stage, so the message misleads while the remedy works. Measured: (a) world y1 answers 'the revise's stages are owed: no run begun at or after the newest settled revise entered delta, evolve, evolve-architecture, evolve-clones, evolve-port, evolve-properties, evolve-scenarios, evolve-ux, so no spec decision is opened'. (b) With the shortcut `if named and named <= done: return []` made `if False:`, test_the_revise_of_the_amended_set_owes_the_review turns red (1 failed, 52 passed over the round's file and test_survey_plan_frame.py). So after a `revise stage=review` whose review was replayed, `AMENDMENT_STAGES - done` is still not empty, though that revise owes nothing more.",
+  "proposed_resolution": "In feature.py::_revise_stages_owed, name only the stages the revise owes, as resolved for ORCH-1960: the named stage and each later stage, in stored order, that a run of the frame begun before the revise's settlement entered, less the run's done measurement. Never name the union AMENDMENT_STAGES. Test in next/tests/unit/test_co_final_product_285_round.py: the y1 world with run B not playing evolve-ux and evolve-port, as if their skip rules held. After `revise stage=delta`, a run replays the review loop alone, and its answer names neither evolve-ux nor evolve-port. Row in next/tests/unit/co_final_product_285_breaks.json: the owed set made `AMENDMENT_STAGES - done` again, red by that test.",
+  "packages": ["S3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-397-C1-2",
+  "origin": "co-final-product-397, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py::close_rule (`if _amendments_active(ctx.root, ctx.cycle):` in front of `owed = _revise_stages_owed(ctx)`)",
+  "problem": "Caused by the fix of ORCH-1960. The new row's guard, which asks it only in a cycle with an active amendment request, is held by no test. Made `if True:` in the scratch export, it leaves tests/unit/test_co_final_product_285_round.py and tests/unit/test_survey_plan_frame.py green (53 passed). The finding's cure speaks of 'a run in a cycle with a settled revise', and the rider of an amended set; the fixer confined the row to amendment cycles, and no test says which is meant. A probe of a feature cycle with no amendment (the first run's checkpoint opens spec; `revise stage=delta`; a run replays the review loop alone) answers exit 0, needs_human, spec open, with the verdict stood in converged as the round's tests do it. So whether a plain cycle shows ORCH-1960's defect turns on the real verdict and was not measured.",
+  "proposed_resolution": "The orchestrating session rules whether the cure covers a feature cycle with no amendment. If it does: remove the guard, and add a test in next/tests/unit/test_co_final_product_285_round.py of the plain world above whose checkpoint answers REVISE_STAGES_OWED, with a row that puts the guard back, red by it. If it does not: add a test of the plain world through the real survey and checkpoint that holds the bound the ruling names (the answer as the base gives it), with a row `if _amendments_active(ctx.root, ctx.cycle):\\n        owed = _revise_stages_owed(ctx)` -> `if True:\\n        owed = _revise_stages_owed(ctx)` red by it, and write the limit into rewrite/spec/topics/amendments.md.",
+  "packages": ["S3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-397-C1-3",
+  "origin": "co-final-product-397, confirmation",
+  "severity": "minor",
+  "where": "rewrite/spec/topics/amendments.md (the paragraph that gives the amendment checkpoint's answers)",
+  "problem": "Caused by the fix of ORCH-1960. The checkpoint of an amendment run now has a new answer: partial, with 'the revise's stages are owed: no run begun at or after the newest settled revise entered <stages>, so no spec decision is opened', and no spec decision opens. No spec page says so. /usr/bin/grep finds no 'stages are owed' or 'revise's stages' under rewrite/spec. The page that gives the amendment checkpoint's other answers, NOTHING_OWED word for word and the review's point, says nothing of this rule. So the unit's spec files do not say what the code does.",
+  "proposed_resolution": "Add one sentence to rewrite/spec/topics/amendments.md beside the review sentence. It says that where a settled `revise` names a stage before the review, the checkpoint opens no `spec` decision until runs begun since the revise have entered the stages it owes again, and it gives the answer's head word for word. The page stays under the lint's 16,384 bytes (3,424 now). Pin it in next/tests/unit/test_co_final_product_285_round.py through design_path('topics/amendments.md'), as test_the_page_says_the_review_counts_from_the_later_point does.",
+  "packages": ["S3"],
+  "on_slice_path": false
+ }
+]

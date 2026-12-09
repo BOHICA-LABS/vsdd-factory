@@ -1390,26 +1390,368 @@ def test_the_closure_without_a_reopened_entry_keeps_the_runs_own_order(tmp_path)
     assert stored == ["evolve-ux", "delta", "checks"], stored
 
 
+def _review_loop_one_pass(root, run_id: str) -> None:
+    """The run's review loop, recorded as the script records it and
+    converging at its first pass: a single
+    ``review-architecture-l1-p1`` (method ``review-specs``, the same record
+    shape :func:`_review_loop_records` stores)."""
+
+    from vsdd.hooks.gitfs import head_sha
+    from vsdd.state import steps as steps_mod
+
+    head = head_sha(root)
+    result = {
+        "step": {"run": run_id, "workflow": "feature",
+                 "name": "review-architecture-l1-p1", "subject": "",
+                 "method": "review-specs", "attempt": 1, "loop": 1,
+                 "pass": 1},
+        "agent_type": "vsdd-factory:adversary",
+        "status": "done", "summary": "", "head": head, "artifacts": [],
+        "gates": [],
+        "data": {"reviewed_sha": head, "findings": [], "claim_checks": [],
+                 "coverage": []},
+    }
+    steps_mod.store_step(root, result, "vsdd-factory:adversary", head)
+
+
+def _scenarios_check_record(root, run_id: str) -> None:
+    """The scenarios check recorded behind the review loop, as the script
+    writes it where no scenario file stands: method
+    ``holdout-scenarios``, the run's last record."""
+
+    from vsdd.hooks.gitfs import head_sha
+    from vsdd.state import steps as steps_mod
+
+    head = head_sha(root)
+    result = {
+        "step": {"run": run_id, "workflow": "feature",
+                 "name": "scenarios-check", "subject": "scenarios",
+                 "method": "holdout-scenarios", "attempt": 1},
+        "status": "done", "summary": "no scenario file", "head": head,
+        "artifacts": [], "gates": [], "data": {},
+    }
+    steps_mod.store_step(root, result, "clerk", head)
+
+
+def _amend_run_opens_spec(root, tmp_path, cyc, tag, *, scen=False,
+                          skip=()):
+    """The amendment run B of the granted worlds: every stage the
+    amendment survey reopens less the review and the skipped ones, the
+    review loop, and — where the world holds one — the scenarios check;
+    its checkpoint opens ``spec``. The caller key is returned for the
+    run's own."""
+    import time
+
+    from vsdd.state.decisions import decision_status
+
+    time.sleep(1.1)  # the amendment run begins after the receipt
+    key_b = spp.caller_key(root, session=f"sess-{tag}-b")
+    code, data = _survey_amend(root, tmp_path, key_b)
+    assert code == 0, data
+    run_b = data["run_id"]
+    _played(root, run_b, [name for name in REOPENED
+                          if name != "review" and name not in skip])
+    _review_loop_records(root, run_b)
+    if scen:
+        _scenarios_check_record(root, run_b)
+    code, out, _err = spp.vsdd(root, "checkpoint", "feature", "--run",
+                               run_b, "--json", key=key_b, tmp=tmp_path)
+    assert code == 0, out
+    assert decision_status(root, f"spec@{cyc}") == "open", out
+    return key_b
+
+
+def _granted_next(root, tmp_path, cyc, tag, run_tag, *, passes=2,
+                  scen=False, skip=()):
+    """The next run after the amendment run's: its survey, the run plays
+    what its survey hands — the stages the answer holds not done in their
+    order, then the review loop where the review is not done, and the
+    scenarios check behind it where the world has one — and its
+    checkpoint, which the base grants: it answers with no error and opens
+    the ``spec`` decision. The survey the world holds next waits on that
+    decision, the person's to settle, as the report's worlds end."""
+    import time
+
+    key = spp.caller_key(root, session=f"sess-{tag}-{run_tag}")
+    code, out, _err = spp.vsdd(root, "survey", "feature", "--json",
+                               key=key, tmp=tmp_path)
+    assert code == 0, out
+    answer = json.loads(out)
+    run_id = answer["run_id"]
+    done = set(answer.get("done") or [])
+    _played(root, run_id, [name for name in REOPENED
+                           if name != "review" and name not in done
+                           and name not in skip])
+    if "review" not in done:
+        if passes == 1:
+            _review_loop_one_pass(root, run_id)
+        else:
+            _review_loop_records(root, run_id)
+        if scen:
+            _scenarios_check_record(root, run_id)
+    from vsdd.state.decisions import decision_status
+
+    code, out, _err = spp.vsdd(root, "checkpoint", "feature", "--run",
+                               run_id, "--json", key=key, tmp=tmp_path)
+    answer = json.loads(out)
+    assert code == 0, answer
+    assert answer.get("error", "") == "", answer
+    assert decision_status(root, f"spec@{cyc}") == "open", answer
+    time.sleep(1.1)  # the next survey begins after the run it follows
+    code, out, _err = spp.vsdd(root, "survey", "feature", "--json",
+                               key=key, tmp=tmp_path)
+    assert code == 1, out
+    assert "waits on decision spec" in out, out
+
+
+def test_r4_delta_handed_one_pass(tmp_path):
+    """After a person's ``spec`` ``revise`` of the amended set names
+    ``delta``, a run that plays what its survey hands is granted ``spec``
+    where the replayed review loop converges at its first pass (the ruled
+    second pass of co-final-product-397, the report's world r4): the
+    checkpoint opens the ``spec`` decision over a one-pass loop."""
+
+    import time
+
+    from vsdd.state.decisions import settle_decision
+
+    root, cyc, _key_a = _world(tmp_path)
+    _amend_run_opens_spec(root, tmp_path, cyc, "r4")
+    time.sleep(1.1)  # the revise is settled a whole second after the run
+    settle_decision(root, f"spec@{cyc}", "revise", [("stage", "delta")],
+                    "redo delta", "sess-r4-reviser")
+    time.sleep(1.1)  # the run begins after the revise it answers
+    _granted_next(root, tmp_path, cyc, "r4", "c", passes=1)
+
+
+def test_r5_delta_handed_with_scenarios_check(tmp_path):
+    """After a person's ``spec`` ``revise`` of the amended set names
+    ``delta``, a run that plays what its survey hands is granted ``spec``
+    where the run's last record is the scenarios check (the ruled second
+    pass of co-final-product-397, the report's world r5): the checkpoint
+    opens the ``spec`` decision with the check standing after the review
+    loop's re-entry."""
+
+    import time
+
+    from vsdd.state.decisions import settle_decision
+
+    root, cyc, _key_a = _world(tmp_path)
+    _amend_run_opens_spec(root, tmp_path, cyc, "r5", scen=True)
+    time.sleep(1.1)  # the revise is settled a whole second after the run
+    settle_decision(root, f"spec@{cyc}", "revise", [("stage", "delta")],
+                    "redo delta", "sess-r5-reviser")
+    time.sleep(1.1)  # the run begins after the revise it answers
+    _granted_next(root, tmp_path, cyc, "r5", "c", scen=True)
+
+
+def test_r13_revise_names_a_skipped_stage(tmp_path):
+    """A person's ``spec`` ``revise`` that names a stage the amendment's
+    road skipped — ``evolve-ux`` of a specification with no ux part —
+    grants ``spec`` to a run that plays what its survey hands (the ruled
+    second pass of co-final-product-397, the report's world r13): the
+    skipped stage is played by no run, and the checkpoint opens the
+    ``spec`` decision."""
+    skip = ("evolve-ux", "evolve-port")
+
+    import time
+
+    from vsdd.state.decisions import settle_decision
+
+    root, cyc, _key_a = _world(tmp_path)
+    _amend_run_opens_spec(root, tmp_path, cyc, "r13", skip=skip)
+    time.sleep(1.1)  # the revise is settled a whole second after the run
+    settle_decision(root, f"spec@{cyc}", "revise",
+                    [("stage", "evolve-ux")], "redo ux", "sess-r13-reviser")
+    time.sleep(1.1)  # the run begins after the revise it answers
+    _granted_next(root, tmp_path, cyc, "r13", "c", skip=skip)
+
+
+def test_p3_plain_evolve_handed(tmp_path):
+    """A cycle with no amendment: after the ``spec`` decision of the
+    frame's first run is opened and a person's ``revise`` names
+    ``evolve``, a run that plays what its survey hands is granted ``spec``
+    (the ruled second pass of co-final-product-397, the report's world
+    p3): the plain road's checkpoint opens the ``spec`` decision."""
+
+    import time
+
+    from vsdd.state import runs as runs_store
+    from vsdd.state.cycles import cycle_read, cycle_write
+    from vsdd.state.decisions import decision_status, settle_decision
+    from vsdd.state.store import write_record
+
+    root = _project(tmp_path)
+    key_a = spp.caller_key(root)
+    code, out, _err = spp.vsdd(root, "survey", "feature", "--json",
+                               "--request-uri", spp.encode(REQUEST_TEXT),
+                               key=key_a, tmp=tmp_path)
+    assert code == 0, out
+    first = json.loads(out)
+    cyc, run_a = first["cycle"], first["run_id"]
+    _store_evolve_steps(root, run_a)
+    _review_loop_records(root, run_a)
+    _evolve_specification(root)
+    record = cycle_read(root, cyc) or {}
+    record["route"] = "standard"
+    cycle_write(root, record)
+    code, out, _err = spp.vsdd(root, "checkpoint", "feature", "--run",
+                               run_a, "--json", key=key_a, tmp=tmp_path)
+    assert code == 0, out
+    started = runs_store.run_read(root, run_a)
+    started["start"] = "2026-11-01T00:00:00Z"
+    write_record(runs_store.run_path(root, run_a), started,
+                 cap=runs_store.RUN_CAP, schema="run-record")
+    assert decision_status(root, f"spec@{cyc}") == "open", out
+    time.sleep(1.1)  # the revise is settled a whole second after the run
+    settle_decision(root, f"spec@{cyc}", "revise", [("stage", "evolve")],
+                    "redo the evolve stages", "sess-p3-reviser")
+    time.sleep(1.1)  # the run begins after the revise it answers
+    _granted_next(root, tmp_path, cyc, "p3", "c")
+
+
 def test_the_owed_sentence_speaks_of_the_later_point():
     """The checkpoint's owed sentence is level with the predicate (ruled r4
-    (W1)): the review counts from the later of the request's receipt and
-    the newest settled revise or hold."""
+    (W1), the words ruled with C2-2): the review counts from the later of
+    the request's receipt and the newest settled revise, hold or direct of
+    a decision of the cycle's feature frame."""
     from vsdd.state.surveys.feature import AMEND_REVIEW_OWED
 
     assert AMEND_REVIEW_OWED == ("the amendment's review is owed: no run "
                                  "begun at or after the later of the "
                                  "request's receipt and the newest settled "
-                                 "revise or hold entered it")
+                                 "revise, hold or direct of a decision of "
+                                 "the cycle's feature frame entered it")
 
 
 def test_the_page_says_the_review_counts_from_the_later_point():
-    """topics/amendments.md says the review's point (ruled r4 (W1)): the
-    later of the request's receipt and the newest settled revise or hold
-    of the cycle's `spec` decision."""
+    """topics/amendments.md says the review's point (ruled r4 (W1), the
+    words ruled with C2-2): the later of the request's receipt and the
+    newest settled revise, hold or direct of a decision of the cycle's
+    feature frame."""
     from tests.design import design_path
 
     page = design_path("topics/amendments.md").read_text(encoding="utf-8")
     flat = " ".join(page.split())
     assert "The review the amendment owes is one a run entered since the " \
-        "later of the request's receipt and the newest settled `revise` " \
-        "or `hold` of the cycle's `spec` decision" in flat
+        "later of the request's receipt and the newest settled `revise`, " \
+        "`hold` or `direct` of a decision of the cycle's feature frame" \
+        in flat
+
+
+def test_the_blocked_direct_after_the_review_owes_the_review(tmp_path):
+    """A person's ``direct`` on a ``blocked.feature`` decision of the cycle
+    stands in the revise family (D3; ORCH-40), and the review of the
+    amendment counts from its settled stamp (ruled r4 (W1), the unit of
+    the revise point as ``done.stages`` reads it): after the amendment run
+    played its stages and its review loop and a stuck run opened
+    ``blocked.feature``, the direct settled on it re-owes the review — the
+    next survey's answer holds no ``review``, and a run that plays the
+    stages its answer owes but no review is answered AMEND_REVIEW_OWED at
+    the checkpoint, the ``spec`` decision staying approved."""
+    import time
+
+    from vsdd.state.decisions import decision_status, settle_decision
+    from vsdd.state.surveys.feature import AMEND_REVIEW_OWED
+
+    root, cyc, _key_a = _world(tmp_path)
+    time.sleep(1.1)  # the amendment run begins after the receipt
+    key_b = spp.caller_key(root, session="sess-direct-looper")
+    code, data = _survey_amend(root, tmp_path, key_b)
+    assert code == 0, data
+    run_b = data["run_id"]
+    _played(root, run_b, [name for name in REOPENED if name != "review"])
+    _review_loop_records(root, run_b)
+    _age_lock(root)
+    time.sleep(1.1)  # the stuck run begins after the play it follows
+    key_b2 = spp.caller_key(root, session="sess-direct-stuck")
+    code, out, _err = spp.vsdd(root, "survey", "feature", "--json",
+                               key=key_b2, tmp=tmp_path)
+    assert code == 0, out
+    run_b2 = json.loads(out)["run_id"]
+    code, out, _err = spp.vsdd(root, "checkpoint", "feature", "--run", run_b2,
+                               "--json", key=key_b2, tmp=tmp_path)
+    assert code == 0, out
+    assert decision_status(root, f"blocked.feature@{cyc}") == "open", out
+    time.sleep(1.1)  # the direct is settled a whole second after the stamps
+    settle_decision(root, f"blocked.feature@{cyc}", "direct", [],
+                    "carry on", "sess-directer")
+    time.sleep(1.1)  # the run begins after the direct it answers
+    key_c = spp.caller_key(root, session="sess-direct-after")
+    code, out, _err = spp.vsdd(root, "survey", "feature", "--json",
+                               key=key_c, tmp=tmp_path)
+    assert code == 0, out
+    run_c = json.loads(out)["run_id"]
+    answer = json.loads(out)
+    assert "review" not in answer["done"], answer["done"]
+    # The run plays the stages its answer owes — delta and the evolve
+    # stages — and no review.
+    _played(root, run_c, [name for name in REOPENED if name != "review"])
+    code, out, _err = spp.vsdd(root, "checkpoint", "feature", "--run", run_c,
+                               "--json", key=key_c, tmp=tmp_path)
+    answer = json.loads(out)
+    assert AMEND_REVIEW_OWED in str(answer.get("error", "")), answer
+    assert decision_status(root, f"spec@{cyc}") == "approved", answer
+
+
+def test_the_second_receipt_after_a_revise_owes_the_review(tmp_path):
+    """The receipt side of the later point (ruled r4 (W1)): a second
+    ``spec-gap`` settled ``amend`` after a settled revise re-owes the
+    review of its own receipt — a run begun after the revise but before
+    the second receipt played the review over the older set alone, and its
+    checkpoint answers AMEND_REVIEW_OWED, the ``spec`` decision staying at
+    its revise; with the later point made the earlier, the second receipt
+    would open the ``spec`` decision over CR-003, which no run since its
+    receipt reviewed."""
+    import time
+
+    from vsdd.state.decisions import decision_open, decision_status
+    from vsdd.state.decisions import settle_decision
+    from vsdd.state.requests import amendments_active
+    from vsdd.state.surveys.feature import AMEND_REVIEW_OWED
+
+    root, cyc, _key_a = _world(tmp_path)
+    time.sleep(1.1)  # the amendment run begins after the receipt
+    key_b = spp.caller_key(root, session="sess-second-receipt-b")
+    code, data = _survey_amend(root, tmp_path, key_b)
+    assert code == 0, data
+    run_b = data["run_id"]
+    _played(root, run_b, [name for name in REOPENED if name != "review"])
+    _review_loop_records(root, run_b)
+    code, out, _err = spp.vsdd(root, "checkpoint", "feature", "--run", run_b,
+                               "--json", key=key_b, tmp=tmp_path)
+    assert code == 0, out
+    assert decision_status(root, f"spec@{cyc}") == "open", out
+    time.sleep(1.1)  # the revise is settled a whole second after the run
+    settle_decision(root, f"spec@{cyc}", "revise", [("stage", "review")],
+                    "redo review", "sess-second-reviser")
+    time.sleep(1.1)  # the run begins after the revise it answers
+    key_c = spp.caller_key(root, session="sess-second-runner")
+    code, out, _err = spp.vsdd(root, "survey", "feature", "--json",
+                               key=key_c, tmp=tmp_path)
+    assert code == 0, out
+    run_c = json.loads(out)["run_id"]
+    _review_loop_records(root, run_c)
+    # The second spec-gap is settled amend a whole second after run C
+    # began: its receipt is the newest one, and no run since it reviews.
+    time.sleep(1.1)
+    decision_open(
+        root, cycle=cyc, kind="spec-gap", subject="W-02",
+        packet="# spec-gap\n\nthe second wave's review found another gap",
+    )
+    settle_decision(
+        root, f"spec-gap.W-02@{cyc}", "amend", {},
+        "a second commit by hand adds tally.audit.kind, no contract covers",
+        "sess-second-gapper",
+    )
+    active = amendments_active(root, cyc)
+    assert [record["id"] for record in active] == ["CR-002", "CR-003"], active
+    _played(root, run_c, ("delta",))
+    code, out, _err = spp.vsdd(root, "checkpoint", "feature", "--run", run_c,
+                               "--json", key=key_c, tmp=tmp_path)
+    answer = json.loads(out)
+    assert AMEND_REVIEW_OWED in str(answer.get("error", "")), answer
+    assert decision_status(root, f"spec@{cyc}") == "revise", answer
+
+
+

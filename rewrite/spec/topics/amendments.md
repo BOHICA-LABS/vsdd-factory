@@ -23,8 +23,10 @@ and marks no request done: its checkpoint answers `partial` with the one sentenc
 owed nothing: no stage was entered in this run, so no spec decision is opened". A stage entry the
 amendment reopens reads `reopened` until the amendment's run finishes it: it keeps its first stamp
 and counts for nothing. The review the amendment owes is one a run entered since the later of the
-request's receipt and the newest settled `revise` or `hold` of the cycle's `spec` decision: a
-person's `revise` of the amended set owes the review again. When the amended specification is
+request's receipt and the newest settled `revise`, `hold` or `direct` of a decision of the cycle's
+feature frame — the cycle's `spec` decision, its `blocked.feature`: a person's `revise` of the
+amended set owes the review again, and a person's `direct` on its `blocked.feature` does too. When
+the amended specification is
 approved, `plan` runs in delta scope: the
 story-writer re-traces the stories the change analysis names, the plan gate runs again, and the
 waiting stories are released into the open or a trailing wave.

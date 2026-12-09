@@ -48,8 +48,10 @@ def _amend_review(ctx) -> None:
     stage from the copy, so the script the answer is handed plays the
     review loop over the amended set. The one predicate — the amendment's
     review was entered (:func:`feature._review_entered`, the review loop's
-    records of a run begun at or after the receipt, whose step method is
-    one the verdict counts) — decides: where such a run entered the review
+    records of a run begun at or after the later of the receipt and the
+    newest settled revise, hold or direct of a decision of the cycle's
+    feature frame, whose step method is one the verdict counts) — decides:
+    where such a run entered the review
     loop — a resume after a kill plays no review twice — the measured
     review stands and nothing is taken out. The checkpoint's own
     measurement keeps the overlay untouched: there the verdict is the
@@ -72,8 +74,10 @@ def _amend_review(ctx) -> None:
 
 def _amend_review_checkpoint(ctx) -> None:
     """ORCH-1637, ruled r3 (R2): at the checkpoint the review of an
-    amendment counts only where a run begun at or after the newest active
-    request's receipt entered it. The row runs behind the verdict's overlay
+    amendment counts only where a run begun at or after the later of the
+    newest active request's receipt and the newest settled revise, hold or
+    direct of a decision of the cycle's feature frame entered it. The row
+    runs behind the verdict's overlay
     (:func:`row_stages._stages_row`, which adds the review the
     pre-amendment verdict lends) and before the close: it takes ``review``
     out of the checkpoint's measurement, so the close rule answers by its

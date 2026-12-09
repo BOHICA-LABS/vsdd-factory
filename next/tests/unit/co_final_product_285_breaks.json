@@ -293,5 +293,25 @@
    "tests/unit/test_co_final_product_285_round.py::test_the_closure_without_a_reopened_entry_keeps_the_runs_own_order"
   ],
   "why": "with the reopened condition dropped, a closure with no reopened entry is stamped in the finishing order, not the run's own final done records first - ruled r4 (W2)"
+ },
+ {
+  "id": "co-final-product-285-r4-2-unit-of-the-revise-point",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py",
+  "old": "                         ctx.subject or ctx.frame.workflow,",
+  "new": "                         \"no-such-unit\",",
+  "tests": [
+   "tests/unit/test_co_final_product_285_round.py::test_the_blocked_direct_after_the_review_owes_the_review"
+  ],
+  "why": "with the revise point read for another unit, a person's direct on the cycle's own blocked.feature decision drops out of the revise family, so the review of the amendment reads done from the run before the direct and the spec decision is opened over a set no run since the direct reviewed - ruled r4 (W1), the unit as done.stages reads it"
+ },
+ {
+  "id": "co-final-product-285-r4-2-receipt-side-of-the-max",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py",
+  "old": "    if stamp > point:\n        point = stamp",
+  "new": "    if stamp:\n        point = stamp",
+  "tests": [
+   "tests/unit/test_co_final_product_285_round.py::test_the_second_receipt_after_a_revise_owes_the_review"
+  ],
+  "why": "with the later point made the earlier, a second amendment request received after a settled revise opens the spec decision over its own set through the revise's earlier stamp, though no run since the second receipt reviewed - ruled r4 (W1)"
  }
 ]

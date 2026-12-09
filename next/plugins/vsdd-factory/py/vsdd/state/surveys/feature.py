@@ -819,10 +819,12 @@ NOTHING_OWED = ("the amendment owed nothing: no stage was entered in this "
 #: stage but the review answers with (ORCH-1637, ruled r3 (R2); the point
 #: brought level, ruled r4 (W1)): the review of an amendment is one that a
 #: run since the later of the request's receipt and the newest settled
-#: revise or hold entered.
+#: revise, hold or direct of a decision of the cycle's feature frame
+#: entered.
 AMEND_REVIEW_OWED = ("the amendment's review is owed: no run begun at or "
                      "after the later of the request's receipt and the "
-                     "newest settled revise or hold entered it")
+                     "newest settled revise, hold or direct of a decision "
+                     "of the cycle's feature frame entered it")
 
 
 def close_rule(ctx) -> bool:
@@ -831,9 +833,10 @@ def close_rule(ctx) -> bool:
     An amendment run — an active amendment request stands in the cycle —
     that entered no stage closes nothing: the answer carries
     :data:`NOTHING_OWED` (ORCH-1492's (U1-4)). The review such a run closes
-    by is one a run since the request's receipt entered (ORCH-1637, ruled
-    r3 (R2)): where none stands, the answer carries
-    :data:`AMEND_REVIEW_OWED` and nothing closes."""
+    by is one a run since the later of the request's receipt and the
+    newest settled revise, hold or direct of a decision of the cycle's
+    feature frame entered (ORCH-1637, ruled r3 (R2)): where none stands,
+    the answer carries :data:`AMEND_REVIEW_OWED` and nothing closes."""
     cycle = _cycle(ctx)
     route = str(cycle.get("route", "standard") or "standard")
     if route in ("trivial", "bugfix", "hotfix"):
@@ -886,13 +889,13 @@ def _review_entered(ctx) -> bool:
     """Whether the review of the amendment was entered: a final done record
     of the review loop stands in a run of the cycle's feature frame begun
     at or after the later of the newest active request's receipt and the
-    newest settled revise or hold of the cycle's own ``spec`` decision
-    (ORCH-1637, ruled r3 (R2); r4 (W1)) — the walk :func:`_entered_stages`
-    makes, asked for the one stage, this run walked with the rest, its own
-    start under the same filter. The record is the review loop's own
-    (:func:`_review_loop_entered`): the script's review loop records
-    ``review-<part>-l<loop>-p<pass>`` and never the bare stage, which only
-    the verdict overlay counts."""
+    newest settled revise, hold or direct of a decision of the cycle's
+    feature frame (ORCH-1637, ruled r3 (R2); r4 (W1)) — the walk
+    :func:`_entered_stages` makes, asked for the one stage, this run walked
+    with the rest, its own start under the same filter. The record is the
+    review loop's own (:func:`_review_loop_entered`): the script's review
+    loop records ``review-<part>-l<loop>-p<pass>`` and never the bare
+    stage, which only the verdict overlay counts."""
     from ..runs import run_read, runs_list
     from ..steps import steps_list
     from .done import amendment_point, revise_point
@@ -901,10 +904,11 @@ def _review_entered(ctx) -> bool:
     if not point:
         return False
     # Ruled r4 (W1): the review counts from the later of the request's
-    # receipt and the newest settled revise or hold, read through the
-    # readers done.stages itself uses — a person's ``spec`` revise of the
-    # amended set re-owes the review in the one predicate the close rule,
-    # the answer row and the checkpoint row ask.
+    # receipt and the newest settled revise, hold or direct of a decision
+    # of the cycle's feature frame, read through the readers done.stages
+    # itself uses — a person's ``spec`` revise of the amended set re-owes
+    # the review in the one predicate the close rule, the answer row and
+    # the checkpoint row ask.
     stamp = revise_point(ctx.root, ctx.cycle,
                          ctx.subject or ctx.frame.workflow,
                          ctx.frame.workflow, ctx.frame.decision)
