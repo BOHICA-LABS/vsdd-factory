@@ -9787,3 +9787,20 @@ co-final-product-401  hunk next/tests/unit/hub_gates_breaks.json
 co-final-product-401  hunk next/tests/unit/test_hub_run_repos.py
 co-final-product-401  hunk next/tests/unit/hub_run_breaks.json
 co-final-product-401  hunk next/docs/running-the-pipeline.md
+
+# The round co-final-product-395 (2026-12-09; a last round of the close-out, cut from the stack's top): what the record left to the close-out in product files and their tests: two method texts on the path of a real ingest and of a project with flags on, the copy reader of the launch record, the lint of the test plugins, and the entries their holders have freed.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+# BUT, RULED BESIDE A UNIT AT WORK (CLL_BESIDE): co-final-product-400: this round changes next/tests/unit/origin_proof_breaks.json in the lines its notes name and no other; whichever is joined second is replayed over the other.
+co-final-product-395  own  rewrite/findings/outcomes/co-final-product-395*.json
+co-final-product-395  own  next/tests/unit/test_co_final_product_395_round.py
+co-final-product-395  own  next/tests/unit/co_final_product_395_breaks.json
+co-final-product-395  hunk next/tests/e2e/probe.py
+co-final-product-395  hunk next/tests/unit/test_e2e_probe.py
+co-final-product-395  hunk next/tests/e2e/run.py
+co-final-product-395  hunk next/tests/unit/co_final_product_11_breaks.json
+co-final-product-395  hunk next/tests/unit/co_final_product_269_breaks.json
+co-final-product-395  hunk next/tests/unit/co_final_product_343_breaks.json
+co-final-product-395  hunk next/tests/unit/co_final_product_377_breaks.json
+co-final-product-395  hunk next/tests/unit/e2e_story_breaks.json
+co-final-product-395  hunk next/tests/unit/fix_job_log_tail_breaks.json
+co-final-product-395  hunk next/tests/unit/origin_proof_breaks.json
