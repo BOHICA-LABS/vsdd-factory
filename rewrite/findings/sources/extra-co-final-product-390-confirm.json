@@ -1,0 +1,12 @@
+[
+  {
+    "id": "co-final-product-390-C1-1",
+    "origin": "co-final-product-390, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/commits.py",
+    "problem": "Caused by this round's fix (co-final-product-276-r2-C1-2). The docstring of state/commits.py::refused_paths (mark lines 414-415) still says it is \"one home for the flush's whole per-file refusal, co-final-product-43-r2-C1-1\". Since the fix, the flush has a second per-path refusal outside it: _flush_locked (mark lines 248-253) adds the nested_repository problem for a changed path git lists with a trailing slash, and by ruling R3 that refusal deliberately stays out of refused_paths. A reader of refused_paths is told it covers every refusal of the flush, which is no longer true. The new block's own comment at the seat states the exception correctly; only the docstring of refused_paths went stale. No behaviour is affected: measured through commits.flush and the real close (bin/vsdd checkpoint spec --run <run> --outcome failed --json), the refusal works in four worlds (analysis/ and specs/, with and without a commit in the nested repository). Off the path of ordinary use: no command of the product makes a repository inside .factory.",
+    "proposed_resolution": "In next/plugins/vsdd-factory/py/vsdd/state/commits.py::refused_paths, give the docstring's parenthesis its one exception, e.g. \"(one home for the flush's whole per-file refusal, co-final-product-43-r2-C1-1, but a nested repository -- a changed path git lists with a trailing slash -- which _flush_locked refuses beside it under nested_repository, so that the status's validate_failed answer keeps the base's: co-final-product-276-r2-C1-2)\". It is a docstring only: no test and no break row (no row of any next/tests/**/*_breaks.json spans that sentence, measured on the mark d0df8812; the orch_1382 row anchored in ::refused_paths is on its code line, not the docstring).",
+    "packages": ["S3"],
+    "on_slice_path": false
+  }
+]

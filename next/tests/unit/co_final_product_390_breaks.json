@@ -1,0 +1,13 @@
+[
+  {
+    "id": "cfp390-nested-repository-handed-to-git-add",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/commits.py",
+    "old": "    for rel in changed:\n        if rel.endswith(\"/\"):\n            problems_by_path.setdefault(rel, []).append(\n                f\"nested_repository: {rel} is a nested git repository; the \"\n                \"flush leaves it uncommitted\"\n            )",
+    "new": "    for rel in []:\n        if rel.endswith(\"/\"):\n            problems_by_path.setdefault(rel, []).append(\n                f\"nested_repository: {rel} is a nested git repository; the \"\n                \"flush leaves it uncommitted\"\n            )",
+    "tests": [
+      "tests/unit/test_co_final_product_390_round.py::test_a_nested_repository_without_a_commit_is_refused_and_named",
+      "tests/unit/test_co_final_product_390_round.py::test_a_nested_repository_with_a_commit_leaves_no_gitlink_behind"
+    ],
+    "why": "The staging's refusal of a nested repository taken out, so a changed path git lists with a trailing slash is handed to ``git add`` again as on the base: with no commit in the nested repository ``git add`` exits 128 and the whole flush answers ``failed`` having committed nothing, the checkpoint's own record included, and with a commit in it the folder is staged as a gitlink (mode 160000) a later commit of the index would take -- where the round's tests pin the flush answering ``partial``, the cycle's record committed, the folder named, and no entry of the folder left in the index (co-final-product-276-r2-C1-2)."
+  }
+]

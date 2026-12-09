@@ -233,6 +233,24 @@ def _flush_locked(root: Path, reason: str, *, run: str, paths=None) -> dict:
             "error": stamp_text,
         })
     problems_by_path = refused_paths(root, changed, cfg)
+    # A changed path git lists with a trailing slash is a nested repository:
+    # an embedded git repository under the state tree, which no command of
+    # the product makes (co-final-product-276-r2-C1-2). Handed to staging it
+    # ends `git add` in its exit 128 -- a repository with no commit checked
+    # out, which failed the whole flush and left even the checkpoint's own
+    # record uncommitted -- or, with a commit in it, is staged as a gitlink
+    # (mode 160000) a later commit of the index would take. The flush refuses
+    # such a path and names it, the way the artifact-kind check names a file
+    # it refuses: left uncommitted, never handed to git add, the rest
+    # committed. The ask sits here, not in refused_paths: the status's
+    # validate_failed check asks that function over the changed files too,
+    # and its answer is held to the base.
+    for rel in changed:
+        if rel.endswith("/"):
+            problems_by_path.setdefault(rel, []).append(
+                f"nested_repository: {rel} is a nested git repository; the "
+                "flush leaves it uncommitted"
+            )
 
     rejected = [
         {"path": rel, "problems": problems_by_path[rel]}
@@ -394,7 +412,11 @@ def _stands(path: Path) -> bool:
 
 def refused_paths(root: Path, rels, cfg) -> dict[str, list[str]]:
     """The changed files the flush refuses, each with its reasons (one home
-    for the flush's whole per-file refusal, co-final-product-43-r2-C1-1):
+    for the flush's whole per-file refusal, co-final-product-43-r2-C1-1,
+    with one exception: a nested repository — a changed path git lists
+    with a trailing slash — which ``_flush_locked`` refuses beside it
+    under ``nested_repository``, so that the status's ``validate_failed``
+    answer keeps the base's: co-final-product-276-r2-C1-2):
     a tracked path under ``.factory/local/`` while team use is on
     (T-LOCAL), an error of ``check_paths`` with the references off, a
     record file its validator refuses (``_record_problem``) and a tracked
