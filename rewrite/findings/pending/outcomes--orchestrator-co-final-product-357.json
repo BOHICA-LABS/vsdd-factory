@@ -1,0 +1,158 @@
+[
+ {
+  "id": "ORCH-1697",
+  "outcome": "fixed",
+  "what_was_done": "A move into a place the command itself makes is a candidate placement: `ln -s .factory st && pushd st >/dev/null && echo x >> holdout/HS-001.md` and `mkdir -p .factory/new && pushd .factory/new >/dev/null && echo x > f.md` are refused for the main session as their cd twins are (write-scopes/shell_state_write); held by the round's tests and rows; measured by the report of the second pass on exports of the base and of the last mark, through the real hook entry, the rule alone and the whole registry (U/.check/co-final-product-357-r2-report/). THE WHOLE SUITE OF THE JOINED TREE be6ad08b98649d4e7cfe961318ac9fee62ef7753 (co-final-product-357-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30684, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py (the walk's placements; ::annotate)"
+ },
+ {
+  "id": "ORCH-1770",
+  "outcome": "fixed",
+  "what_was_done": "A redirect on a call that acts on the link itself, through a link the same command made, is judged at the link's landing: `ln -s ../tally/units.py tools/rr.py && rm -f nothing > tools/rr.py` and its git, mv, unlink and shred twins are refused create_only for devops; held by the round's cases and rows. THE WHOLE SUITE OF THE JOINED TREE be6ad08b98649d4e7cfe961318ac9fee62ef7753 (co-final-product-357-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30684, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py (the redirect targets of a call that acts on the link itself)"
+ },
+ {
+  "id": "ORCH-1771",
+  "outcome": "fixed",
+  "what_was_done": "A link whose source is a name the command gave two literals is judged at every literal: `T=../nothere.py; true && T=../tally/units.py; ln -s \"$T\" tools/nr.py && echo x > tools/nr.py` is refused create_only for devops; held by ::test_the_readings_reach_the_pairs and its row. THE WHOLE SUITE OF THE JOINED TREE be6ad08b98649d4e7cfe961318ac9fee62ef7753 (co-final-product-357-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30684, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py (the link maker's pairs, one for each reading of its words)"
+ },
+ {
+  "id": "ORCH-1791",
+  "outcome": "fixed",
+  "what_was_done": "Tests alone: the six breaks of the write side that the last look at co-final-product-303's tests-only form found green are each held by a test and a row of this round (the breaks tool: 83 of 83 rows of the 303 table held on the last mark). THE WHOLE SUITE OF THE JOINED TREE be6ad08b98649d4e7cfe961318ac9fee62ef7753 (co-final-product-357-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30684, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/tests/unit/test_co_final_product_357_round.py; next/tests/unit/co_final_product_303_breaks.json"
+ },
+ {
+  "id": "ORCH-1792",
+  "outcome": "fixed",
+  "what_was_done": "A link maker one of whose words the reader cannot read whole no longer hides the write through its link: for a caller under a create-only grant or a class wall the write through the link's name (the name the command spells, a path beneath it, or the same unread word) is refused, create_only where the landing's covering grants are all create-only and unread_link otherwise, with the step that works (make the link in a call of its own); the main session and a caller of no page stand behind no wall. THE SENTENCE OF THE TWO PAGES READS WIDER THAN THE PRODUCT IN ONE CLASS OF CELL: ORCH-2093. THE WHOLE SUITE OF THE JOINED TREE be6ad08b98649d4e7cfe961318ac9fee62ef7753 (co-final-product-357-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30684, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py::_unread_link, ::_unread_word_write; next/plugins/vsdd-factory/py/vsdd/hooks/writes.py (the segment's unread links)"
+ },
+ {
+  "id": "ORCH-1793",
+  "outcome": "fixed",
+  "what_was_done": "The file patch's output option names is a write target in all four spellings (-o <file>, -o<file>, --output <file>, --output=<file>); the .rej companion patch writes on its own is not read and the limits page says so. THE WHOLE SUITE OF THE JOINED TREE be6ad08b98649d4e7cfe961318ac9fee62ef7753 (co-final-product-357-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30684, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py (patch's output word)"
+ },
+ {
+  "id": "co-final-product-303-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "`shred -u` through a link the command made is judged at the link's target (it overwrites the file the link names): refused create_only for devops; rows c2-1-shred-back-into-the-exclusion and overlay-every-shred-removes hold it. THE WHOLE SUITE OF THE JOINED TREE be6ad08b98649d4e7cfe961318ac9fee62ef7753 (co-final-product-357-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30684, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py::_linked (shred with -u)"
+ },
+ {
+  "id": "co-final-product-303-C2-3",
+  "outcome": "fixed",
+  "what_was_done": "A target directory bundled behind other letters (-ft, -at, -st, -vt, -Dt of cp, mv, ln and install) is read as the plain -t is: `cp -ft .factory/demo /tmp/a.txt` is refused shell_state_write for the main session. THE SEVEN KINDS (N5) OF THE SECOND PASS'S RULING NAMES ANSWER AS THEIR PLAIN TWINS ANSWER ON THE BASE (the implementer's `cp -ft|-at tally tools/u0.py`, `ln -st|-vt`, `install -Dt`; devops' `cp -ft tools|tests tally/units.py`): the only cells the base refuses and the mark allows, in 43,593 cells. THE WHOLE SUITE OF THE JOINED TREE be6ad08b98649d4e7cfe961318ac9fee62ef7753 (co-final-product-357-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30684, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py::_option_value, ::_without_option_value (a -t bundled behind other letters)"
+ },
+ {
+  "id": "co-final-product-357-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "The first round's second pass: the read forms behind a move the reader cannot read are allowed again as on the base; with the clause out of the unit (the ruling (N1) of the second ruled pass) nothing of it stands. THE WHOLE SUITE OF THE JOINED TREE be6ad08b98649d4e7cfe961318ac9fee62ef7753 (co-final-product-357-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30684, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py"
+ },
+ {
+  "id": "co-final-product-357-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "A call behind xargs keeps its own redirect targets: the 38 cells the first mark had lost answer as the base (the main session's append to a holdout scenario among them). THE WHOLE SUITE OF THE JOINED TREE be6ad08b98649d4e7cfe961318ac9fee62ef7753 (co-final-product-357-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30684, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py (the wrapper's own redirect targets)"
+ },
+ {
+  "id": "co-final-product-357-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "cp's link shapes (-s, -l and their kin) are judged at the copy's own name: the 12 cells answer as the base. THE WHOLE SUITE OF THE JOINED TREE be6ad08b98649d4e7cfe961318ac9fee62ef7753 (co-final-product-357-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30684, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py (cp's link shapes)"
+ },
+ {
+  "id": "co-final-product-357-C1-5",
+  "outcome": "fixed",
+  "what_was_done": "The rows of the landed 303 table that the round anchored again each stand once and are held: the table whole, 83 of 83, by the breaks tool on the last mark. THE WHOLE SUITE OF THE JOINED TREE be6ad08b98649d4e7cfe961318ac9fee62ef7753 (co-final-product-357-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30684, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/tests/unit/co_final_product_303_breaks.json"
+ },
+ {
+  "id": "co-final-product-357-C1-6",
+  "outcome": "fixed",
+  "what_was_done": "The door's table has its own form again (one row's old anchored again; 29 of 29 held). THE WHOLE SUITE OF THE JOINED TREE be6ad08b98649d4e7cfe961318ac9fee62ef7753 (co-final-product-357-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30684, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/tests/hooks/git_directory_door_breaks.json"
+ },
+ {
+  "id": "co-final-product-357-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "A regression of the clause of USER row 126 inside the round (a later literal absolute move ended the record of an unread move): gone with the clause, which the ruling (N1) took out of the unit whole. THE WHOLE SUITE OF THE JOINED TREE be6ad08b98649d4e7cfe961318ac9fee62ef7753 (co-final-product-357-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30684, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py"
+ },
+ {
+  "id": "co-final-product-357-C2-2",
+  "outcome": "fixed",
+  "what_was_done": "The chain of three links, forward and reversed, is a hook-level case and a reader-level test with a row that bounds the resolver to one pass; the rsync -a control of a regular file is a test with its row; the bundled differential runs the seven kinds against their plain twins for six callers. THE WHOLE SUITE OF THE JOINED TREE be6ad08b98649d4e7cfe961318ac9fee62ef7753 (co-final-product-357-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30684, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/tests/unit/test_co_final_product_357_round.py; next/tests/unit/co_final_product_357_breaks.json"
+ },
+ {
+  "id": "ORCH-1981",
+  "outcome": "fixed",
+  "what_was_done": "`xargs --max-lines rm <file>` answers as the plain remover again, and the options whose value is optional and joined (-e, -i, -l, --eof, --replace, --max-lines) never take a separate word: `xargs --max-lines echo rm <file>` answers as the base. THE WHOLE SUITE OF THE JOINED TREE be6ad08b98649d4e7cfe961318ac9fee62ef7753 (co-final-product-357-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30684, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py::_walk_xargs, the table of plain flags"
+ },
+ {
+  "id": "co-final-product-357-r2-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "Pairs register their raw target and are resolved through the whole overlay to a fixed point bounded by the links' count: a chain made in reverse order is refused as the forward one is (create_only for devops). THE WHOLE SUITE OF THE JOINED TREE be6ad08b98649d4e7cfe961318ac9fee62ef7753 (co-final-product-357-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30684, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py::_link_made, ::_resolve_through"
+ },
+ {
+  "id": "co-final-product-357-r2-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "LEVELLED IN WORDS BY THE SEALING FORK (mark 1a48ab8dbbcc5e42a1bb38327fb9c9d9705b1389): the two lines stand byte for byte as on the base again (an em-dash, not its escape); the table parses to the same rows before and after. THE WHOLE SUITE OF THE JOINED TREE be6ad08b98649d4e7cfe961318ac9fee62ef7753 (co-final-product-357-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30684, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/tests/unit/co_final_product_303_breaks.json (the old of r7-c2-3-cut-comment-words and r7-c2-4-conjunct-comment)"
+ },
+ {
+  "id": "ORCH-1698",
+  "outcome": "left-for-builder",
+  "what_was_done": "ALL OF IT BUT ONE KIND IS CURED HERE: a copy, a move or an install into a folder link the command made, with and without a slash; chains of two and three links in either order; several sources linked into a folder; a link named by a loop; the unread name and the unread source for every walled caller (the walled halves of the ruling (T2)); rsync's keeping of links in its letters and its long names. WHAT STILL PASSES, equal on the base: the recursive removal through a made folder link that the finding names (`rm -r link/`), with two kinds beside it: CARRIED BY ORCH-2092. THE WHOLE SUITE OF THE JOINED TREE be6ad08b98649d4e7cfe961318ac9fee62ef7753 (co-final-product-357-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30684, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py; next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py"
+ },
+ {
+  "id": "ORCH-1699",
+  "outcome": "left-for-builder",
+  "what_was_done": "THE CLAUSE OF USER ROW 126 IS NOT IN THIS UNIT: by the ruling (N1) of the second ruled pass it left the unit whole and is one round of its own behind the unit's stacking, under the director's six terms and its reading of term (2): CARRIED BY ORCH-2030. On the trunk with this unit a relative write behind a move the reader cannot read answers as on the base. THE WHOLE SUITE OF THE JOINED TREE be6ad08b98649d4e7cfe961318ac9fee62ef7753 (co-final-product-357-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30684, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py; next/plugins/vsdd-factory/py/vsdd/hooks/writes.py"
+ },
+ {
+  "id": "ORCH-1700",
+  "outcome": "left-for-builder",
+  "what_was_done": "ITS xargs HALF IS CURED HERE: a remover behind an xargs option word is read (an option word the tables do not know as a plain flag is read both ways; the value options take the word behind them): `xargs -n 1 rm <file>`, `xargs -P 4 rm`, `xargs --max-chars 100 rm`, `xargs -J % rm` answer as the plain remover. ITS OTHER HALF (find -exec unlink and -exec shred of a file pass where -exec rm is refused: rules/bash_destructive.py) is not this unit's file. THE WHOLE SUITE OF THE JOINED TREE be6ad08b98649d4e7cfe961318ac9fee62ef7753 (co-final-product-357-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30684, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py::_walk_xargs; rules/bash_destructive.py (the other half)"
+ },
+ {
+  "id": "co-final-product-357-C1-4",
+  "outcome": "left-for-builder",
+  "what_was_done": "THE PRODUCT IS BUILT AND HELD: the walled halves answer (a landing of no class reads unread_link; the old first-create-class fallback is gone; the sentence is pinned). WHAT IS LEFT IS TESTS' STRENGTH: the class-wall branch is reached by no test with its break, and four tests play the rule alone where the ruling asks both ways (measured: the whole registry answers those cells as the rule alone). THE WHOLE SUITE OF THE JOINED TREE be6ad08b98649d4e7cfe961318ac9fee62ef7753 (co-final-product-357-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30684, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py::_unread_link; next/tests/unit/test_co_final_product_357_round.py"
+ },
+ {
+  "id": "co-final-product-357-r2-C1-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "THE FINDING'S SEVEN FORMS ARE CURED (the plain flags are read as flags alone). ITS CLASS IS NOT CLOSED: a fused short spelling, a cluster of flag letters and a word no table knows are read both ways, as the ruling (T4) words it and the limits page says: for a walled caller `xargs -n1 echo rm <a file it may not remove>` is refused though echo runs (19 of 62 option words; 133 cells; no ordinary pipe and no recorded command moves). BY THE ORCHESTRATING SESSION'S WORD ((Q4)) its cure rides the round of ORCH-2092 behind the unit, and the owner's entry says what a person types in its place. THE WHOLE SUITE OF THE JOINED TREE be6ad08b98649d4e7cfe961318ac9fee62ef7753 (co-final-product-357-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30684, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py::_walk_xargs; rewrite/spec/topics/information-walls.md"
+ },
+ {
+  "id": "co-final-product-357-r2-C1-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "Parts (1) and (2) hold (the short-value block stands once; both xargs rows fail every test they name). Part (3) is tests' strength: three rows name a test that passes under their break; each row is held by another of its tests (27 of 27 and 83 of 83). THE WHOLE SUITE OF THE JOINED TREE be6ad08b98649d4e7cfe961318ac9fee62ef7753 (co-final-product-357-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30684, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/tests/unit/co_final_product_357_breaks.json; next/tests/unit/co_final_product_303_breaks.json"
+ },
+ {
+  "id": "ORCH-2092",
+  "outcome": "left-for-builder",
+  "what_was_done": "FOUND BY THE REPORT, THE TRUNK'S OWN, EQUAL ON THE BASE: three kinds of a write through a link still pass for devops under the create-only grant (a recursive removal through a made folder link with a trailing slash, a glob or find -delete; cp's link-keeping in four spellings; an unread-source link made outside the folder and moved or copied in). Named in H70's part (1), narrowed; its rider is placed at the stacking. THE WHOLE SUITE OF THE JOINED TREE be6ad08b98649d4e7cfe961318ac9fee62ef7753 (co-final-product-357-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30684, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py; next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py"
+ },
+ {
+  "id": "ORCH-2093",
+  "outcome": "fixed",
+  "what_was_done": "LEVELLED IN WORDS BY THE SEALING FORK, ON (Q3) OF THE ORCHESTRATING SESSION'S WORD OF 10:25 ON 2026-12-09, (mark 1a48ab8dbbcc5e42a1bb38327fb9c9d9705b1389): the sentence says that the write refused is one through the link's name as the command spells it, and the limits page names the relative write to another name behind a maker whose name is unread as a limit. THE WHOLE SUITE OF THE JOINED TREE be6ad08b98649d4e7cfe961318ac9fee62ef7753 (co-final-product-357-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30684, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "rewrite/spec/topics/information-walls.md; rewrite/spec/rules/write-scopes.md"
+ }
+]

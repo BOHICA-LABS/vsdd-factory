@@ -1,0 +1,212 @@
+[
+ {
+  "id": "fix-shell-interior-quoting-r3-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "A recursive delete by a glob is judged by the glob through one shared tail (::_glob_target_holds, ::_measure_judged): by the report, 17 of 17 forms that reach a source file refused protected_path_delete naming the file, 14 of 14 with no source below passing; the two files off the lines carry path lines since 11:38. (Z5), (N4): as built; the second pass adds rows for the permission change, the git rm -r and the find's delete by a glob and moves no line of the cure. (The first report's condition, `the second pass closes and the unit is sealed for a join`, is struck: the unit is sealed for a join by the orchestrating session's word of 22:42 on 2026-12-08; the entry was confirmed in the round and not moved by the second pass.) THE WHOLE SUITE OF THE JOINED TREE 0bfb95ee774bd0f85b4df13738b688ef60b33f2d (co-final-product-292-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30684, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py; next/tests/hooks/glob_target_delete_breaks.json"
+ },
+ {
+  "id": "co-final-product-292-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "The standard-input reading judges by who parses the text ((Z1) of the second pass's ruling): the ten ordinary forms of (O1) and the first confirmer's seven pass again on the pass's last mark, each as on the base (the report's play, both callers); the second confirmer confirmed it. WHAT IS STILL REFUSED AGAINST THE BASE is ORCH-1926's (a here-string held in parts) and the reader's (a delimiter quoted in part). THE WHOLE SUITE OF THE JOINED TREE 0bfb95ee774bd0f85b4df13738b688ef60b33f2d (co-final-product-292-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30684, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py; next/tests/hooks/test_co_final_product_4_bash.py; next/tests/hooks/test_rules_bash_destructive.py"
+ },
+ {
+  "id": "co-final-product-292-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "A shell reader's text is its program whatever the delimiter's quoting: a quoted body that runs the download refuses at the feeder, at a seat and through cat, and an assignment in it passes (the second pass's first fixer; confirmed by both confirmers; played by the report). THE WHOLE SUITE OF THE JOINED TREE 0bfb95ee774bd0f85b4df13738b688ef60b33f2d (co-final-product-292-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30684, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py; next/tests/hooks/test_co_final_product_4_bash.py; next/tests/hooks/test_rules_bash_destructive.py"
+ },
+ {
+  "id": "ORCH-1736",
+  "outcome": "fixed",
+  "what_was_done": "(Z1)(c): `curl ... | sh` as a line of the text a shell reader takes refuses in both kinds of text, at the feeder, at a seat and through a pass-on reader (seven pinned forms; the report's own forms beside them). THE WHOLE SUITE OF THE JOINED TREE 0bfb95ee774bd0f85b4df13738b688ef60b33f2d (co-final-product-292-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30684, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py; next/tests/hooks/test_co_final_product_4_bash.py; next/tests/hooks/test_rules_bash_destructive.py"
+ },
+ {
+  "id": "co-final-product-292-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "The pairing of a reader with its own body stands and its break row is made (the consuming pool put back turns its row red; the table whole: 45 of 45 held). THE WHOLE SUITE OF THE JOINED TREE 0bfb95ee774bd0f85b4df13738b688ef60b33f2d (co-final-product-292-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30684, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py; next/tests/hooks/co_final_product_4_bash_breaks.json"
+ },
+ {
+  "id": "co-final-product-292-C2-2",
+  "outcome": "fixed",
+  "what_was_done": "(Z5): nothing of ::_glob_target_holds or ::_measure_judged moved in the pass (by a script); the rows hold the recursive permission change, the git rm -r and the find's delete by a glob beside their plain twins (the table whole: 4 of 4 held). THE WHOLE SUITE OF THE JOINED TREE 0bfb95ee774bd0f85b4df13738b688ef60b33f2d (co-final-product-292-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30684, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py; next/tests/hooks/test_rules_bash_destructive.py; next/tests/hooks/glob_target_delete_breaks.json"
+ },
+ {
+  "id": "ORCH-1700",
+  "outcome": "fixed",
+  "what_was_done": "THE DESTRUCTIVE RULE'S HALF ALONE ((Z6)): unlink and shred behind a find's -exec, -execdir and -ok answer the rm twin's tag (played: twelve forms; the state path's forms gain the find tag for the main session). THE WRITE READERS' HALF (hooks/writes.py) STAYS OPEN UNDER THE SAME NUMBER: its rider is placed. THE WHOLE SUITE OF THE JOINED TREE 0bfb95ee774bd0f85b4df13738b688ef60b33f2d (co-final-product-292-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30684, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py; next/tests/hooks/test_rules_bash_destructive.py"
+ },
+ {
+  "id": "co-final-product-292-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "Two passing rows pin the runs-a-downloader half of the clause (the second fixer's record); not re-checked by the report beyond its own forms. (The first report's condition, `the second pass closes and the unit is sealed for a join`, is struck: the unit is sealed for a join by the orchestrating session's word of 22:42 on 2026-12-08; the entry was confirmed in the round and not moved by the second pass.) THE WHOLE SUITE OF THE JOINED TREE 0bfb95ee774bd0f85b4df13738b688ef60b33f2d (co-final-product-292-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30684, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/tests/hooks/test_co_final_product_4_bash.py"
+ },
+ {
+  "id": "co-final-product-292-C1-4",
+  "outcome": "fixed",
+  "what_was_done": "The docstring of ::_text_runs_download corrected, no product line moved (the second fixer's record). (The first report's condition, `the second pass closes and the unit is sealed for a join`, is struck: the unit is sealed for a join by the orchestrating session's word of 22:42 on 2026-12-08; the entry was confirmed in the round and not moved by the second pass.) THE WHOLE SUITE OF THE JOINED TREE 0bfb95ee774bd0f85b4df13738b688ef60b33f2d (co-final-product-292-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30684, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py"
+ },
+ {
+  "id": "ORCH-717",
+  "outcome": "left-for-builder",
+  "what_was_done": "BUILT IN BEHAVIOUR, ITS TESTS AND ITS CLASS NOT CLOSED (the second confirmer left it open, a major off the path of ordinary use): the rider's eight spellings refuse for both callers and the walk's three places stand as ratified; OPEN: the compound seat's gate is held by no test (cut alone it turns none red), the pass's record says of the compound twin that it passes where it is refused on every tree, and the class stands open in the spellings the rider names. Its rider: U/.orch/co-final-product-292-join/for-leftovers/rider-co-final-product-292-r2-c2-1-and-eight-more-orch-1926-orch-1927-orch-1929-what-the-second-pass-left-open-in-the-here-document-clause.txt BY THE ORCHESTRATING SESSION'S WORD OF 22:42 ON 2026-12-08 (r2/word-on-the-r2-report.txt) IT IS OWED BEFORE THE CUT OF 1.0 BY THE ONE CLOSE-OUT ROUND BEHIND THIS UNIT, co-final-product-324 AND ROUND co-final-product-375, OR STANDS AS A NAMED LIMIT THEN. THE WHOLE SUITE OF THE JOINED TREE 0bfb95ee774bd0f85b4df13738b688ef60b33f2d (co-final-product-292-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30684, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py; next/tests/hooks/test_co_final_product_4_bash.py; next/tests/hooks/test_rules_bash_destructive.py"
+ },
+ {
+  "id": "co-final-product-292-r2-C1-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "OPEN (major, off the path of ordinary use; the report played it): a here-string inside a substitution takes the mark of a later top-level here-string of the same text: two forms pass where `since` refused, as on the base. The rider's (T2). BY THE ORCHESTRATING SESSION'S WORD OF 22:42 ON 2026-12-08 (r2/word-on-the-r2-report.txt) IT IS OWED BEFORE THE CUT OF 1.0 BY THE ONE CLOSE-OUT ROUND BEHIND THIS UNIT, co-final-product-324 AND ROUND co-final-product-375, OR STANDS AS A NAMED LIMIT THEN. THE WHOLE SUITE OF THE JOINED TREE 0bfb95ee774bd0f85b4df13738b688ef60b33f2d (co-final-product-292-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30684, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py"
+ },
+ {
+  "id": "co-final-product-292-r2-C1-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "OPEN (major, tests alone): four conditions of the (Z1) reading turn no test. The rider's (T3). BY THE ORCHESTRATING SESSION'S WORD OF 22:42 ON 2026-12-08 (r2/word-on-the-r2-report.txt) IT IS OWED BEFORE THE CUT OF 1.0 BY THE ONE CLOSE-OUT ROUND BEHIND THIS UNIT, co-final-product-324 AND ROUND co-final-product-375, OR STANDS AS A NAMED LIMIT THEN. THE WHOLE SUITE OF THE JOINED TREE 0bfb95ee774bd0f85b4df13738b688ef60b33f2d (co-final-product-292-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30684, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/tests/hooks/test_co_final_product_4_bash.py; next/tests/hooks/test_rules_bash_destructive.py"
+ },
+ {
+  "id": "co-final-product-292-r2-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "OPEN (major, off the path of ordinary use; the report played it: six forms): two backslashes before an opener in an unquoted body pass where `since` refused, as on the base. The rider's (T1). BY THE ORCHESTRATING SESSION'S WORD OF 22:42 ON 2026-12-08 (r2/word-on-the-r2-report.txt) IT IS OWED BEFORE THE CUT OF 1.0 BY THE ONE CLOSE-OUT ROUND BEHIND THIS UNIT, co-final-product-324 AND ROUND co-final-product-375, OR STANDS AS A NAMED LIMIT THEN. THE WHOLE SUITE OF THE JOINED TREE 0bfb95ee774bd0f85b4df13738b688ef60b33f2d (co-final-product-292-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30684, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py"
+ },
+ {
+  "id": "co-final-product-292-r2-C2-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "OPEN (minor): one f-string with no placeholder; ::_outer_expands has no caller left. The rider's (T4). THE WHOLE SUITE OF THE JOINED TREE 0bfb95ee774bd0f85b4df13738b688ef60b33f2d (co-final-product-292-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30684, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py; next/tests/hooks/test_co_final_product_4_bash.py"
+ },
+ {
+  "id": "co-final-product-292-r2-C1-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "OPEN (minor): the open list of the here-document and here-string surface, measured again by the report; the Limit's sentences are in the spec rider. The rider's (T5). THE WHOLE SUITE OF THE JOINED TREE 0bfb95ee774bd0f85b4df13738b688ef60b33f2d (co-final-product-292-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30684, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py"
+ },
+ {
+  "id": "ORCH-1926",
+  "outcome": "left-for-builder",
+  "what_was_done": "OPEN (found by the report): five ordinary here-strings held in parts are refused where the base passes them; said in the owner's entry and in the page's Limit until the round. The rider's (T1)(ii). THE PRICE OF THE JOIN, NAMED BY THE ORCHESTRATING SESSION'S WORD OF 22:42 ON 2026-12-08 AS (N8)(ii) ASKS OF A RULING: the five forms stay refused where the base passes them until that close-out round lands; their here-document twins pass; the two forms with a delimiter quoted in part stay refused until round co-final-product-375's reader is stacked. THE WHOLE SUITE OF THE JOINED TREE 0bfb95ee774bd0f85b4df13738b688ef60b33f2d (co-final-product-292-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30684, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py"
+ },
+ {
+  "id": "ORCH-1927",
+  "outcome": "left-for-builder",
+  "what_was_done": "OPEN (found by the report; the base's own): a shell fed by a here-document inside a command substitution is read by no place (four forms). The rider's (T2). BY THE ORCHESTRATING SESSION'S WORD OF 22:42 ON 2026-12-08 (r2/word-on-the-r2-report.txt) IT IS OWED BEFORE THE CUT OF 1.0 BY THE ONE CLOSE-OUT ROUND BEHIND THIS UNIT, co-final-product-324 AND ROUND co-final-product-375, OR STANDS AS A NAMED LIMIT THEN. THE WHOLE SUITE OF THE JOINED TREE 0bfb95ee774bd0f85b4df13738b688ef60b33f2d (co-final-product-292-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30684, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py"
+ },
+ {
+  "id": "ORCH-1929",
+  "outcome": "left-for-builder",
+  "what_was_done": "OPEN (found by the report): an escaped opener in a quoted body or a single-quoted here-string is refused where the `bash -c` twin passes (three forms). The rider's (T1)(iii). THE WHOLE SUITE OF THE JOINED TREE 0bfb95ee774bd0f85b4df13738b688ef60b33f2d (co-final-product-292-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30684, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py"
+ },
+ {
+  "id": "ORCH-1928",
+  "outcome": "left-for-builder",
+  "what_was_done": "NOT THIS UNIT'S (the trunk's own, found by the report): a download piped into a shell the rule does not know as one passes (busybox, doas, chronic, a shell named by a variable, xargs, an interpreter that runs its standard input by its own program). By the report's leaning one sentence of the page's Limit: the spec rider's point (6). RULED SO at 22:42 on 2026-12-08: one sentence of the page's Limit by a spec round, no product round in 1.0; the owner's entry says it. THE WHOLE SUITE OF THE JOINED TREE 0bfb95ee774bd0f85b4df13738b688ef60b33f2d (co-final-product-292-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30684, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py; rewrite/spec/rules/bash-destructive.md"
+ },
+ {
+  "id": "co-final-product-292-C1-5",
+  "outcome": "left-for-builder",
+  "what_was_done": "OPEN, NOT THE UNIT'S FILE: hooks/shell.py::_heredoc_delimiter reads a delimiter quoted past its first character as unquoted; the function is the base's byte for byte on the stack's top of 10:51 on 2026-12-08. Its rider: for-leftovers/rider-co-final-product-292-c1-5-*.txt (behind the holders of hooks/shell.py). THE WHOLE SUITE OF THE JOINED TREE 0bfb95ee774bd0f85b4df13738b688ef60b33f2d (co-final-product-292-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30684, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py"
+ },
+ {
+  "id": "co-final-product-292-C2-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "OPEN, THE BASE'S OWN, NOT THIS PASS ((Z5)): a glob that matches a directory never blocks; with the report's brace-word and substitution spellings it is the rider for-leftovers/rider-co-final-product-292-c2-3-*.txt: a word that widens (B2), or the Limit's sentence. THE WHOLE SUITE OF THE JOINED TREE 0bfb95ee774bd0f85b4df13738b688ef60b33f2d (co-final-product-292-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30684, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py"
+ },
+ {
+  "id": "ORCH-1737",
+  "outcome": "left-for-builder",
+  "what_was_done": "OPEN, THE TRUNK'S OWN, NOT THIS PASS ((Z9)): a here-string's text fed to a shell is no interior for the destructive rule (`sh <<< 'rm -rf src'` passes). Its rider: for-leftovers/rider-orch-1737-*.txt: one more answer for the round that carries ORCH-1701's cure in hooks/shell.py, or the Limit's sentence. THE WHOLE SUITE OF THE JOINED TREE 0bfb95ee774bd0f85b4df13738b688ef60b33f2d (co-final-product-292-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30684, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py; next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py"
+ },
+ {
+  "id": "ORCH-1936",
+  "outcome": "left-for-builder",
+  "what_was_done": "CURED IN PART BY THE THIRD PASS, THE REMAINDER A NAMED LIMIT OF 1.0 BY THE ANSWER ON USER ROW 150 (way (b)). CURED: a commit typed alone with a long message is spared the reading of its body (the landed test tests/hooks/test_fix_session_link_attribution.py::test_a_message_of_one_long_line_passes_the_hook: 3 passed, five times of five alone; a message of up to a million characters under a second). NOT CURED: the same commit behind a stage of the same command that runs a shell or an interpreter (python3 -m pytest -q && git commit ... -F - <<'EOF'; bash scripts/check.sh && ...): a message that holds shell marks is refused by the hook's deadline at 400,000 characters, three times of three, in one line and in lines of eighty (3.1 to 3.4 s at 300,000; the trunk 0.1 s); typed alone, or with the message in a file, it passes. The cure is (T6) of the close-out round's rider: the guard decided for each reader segment. THE SEAL'S RECORD (term (7)): the first confirmer stopped the pass on a refusal lifted (co-final-product-292-r3-C1-1); the second fixer cured that spelling and built its per-command guard over the stop; none of the second confirmer's six entries reached a fixer; five are carried by the rider, the sixth was levelled in words. THE WHOLE SUITE OF THE JOINED TREE 0bfb95ee774bd0f85b4df13738b688ef60b33f2d (co-final-product-292-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30684, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py::_walk_runs_pipes, ::_reader_stdin_download; U/.orch/co-final-product-292-join/r3/limits-READY-for-way-b.txt (H80 when entered); U/.orch/co-final-product-292-join/for-leftovers/rider-co-final-product-292-r2-c2-1-and-thirteen-more-*.txt, (T6); the record in the unit: rewrite/findings/outcomes/co-final-product-292-r3-report.json"
+ },
+ {
+  "id": "co-final-product-292-r3-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "OPEN, A NAMED LIMIT OF 1.0 BY THE ANSWER ON USER ROW 150 (major, off the path of ordinary use; the report played it wider than it was found): the third pass's per-command guard silences the reader inside a command string that a program other than a shell runs (su -c, watch, flock -c, script -c, ssh host sh -c, find -exec sh -c, docker exec sh -c, strace sh -c) and inside a substitution nested in a here-string's word: 42 distinct commands (49 rows of the report's table) that the unit refused before the pass pass on the sealed tree, each as on the trunk; nothing the trunk refuses passes. The cure is (T6) of the close-out round's rider, with the 42 commands as its red rows. THE WHOLE SUITE OF THE JOINED TREE 0bfb95ee774bd0f85b4df13738b688ef60b33f2d (co-final-product-292-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30684, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py::_walk_runs_pipes; U/.orch/co-final-product-292-join/r3/limits-READY-for-way-b.txt (H79 when entered); U/.orch/co-final-product-292-join/for-leftovers/rider-co-final-product-292-r2-c2-1-and-thirteen-more-*.txt, (T6); U/.check/co-final-product-292-r3-report/out/since-against-the-marks-by-group.txt"
+ },
+ {
+  "id": "co-final-product-292-r3-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "The early answer reads the downloader's word as the parse spells it (backslash-newline pairs dropped, then the quote characters and the backslash taken off): c'u'rl, \"cu\"rl, cu''rl, c\\url and a word broken by a line continuation read as curl. Confirmed by the pass's second confirmer (four refused rows, the break held, a differential of 224 spellings: 0 differ). By the report's own play: the 14 distinct commands that passed on the pass's first mark are refused on the sealed tree, as before the pass. THE WHOLE SUITE OF THE JOINED TREE 0bfb95ee774bd0f85b4df13738b688ef60b33f2d (co-final-product-292-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30684, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py::_runs_nothing; next/tests/hooks/test_co_final_product_4_bash.py (the rows co-final-product-292-r3-C1-1); next/tests/hooks/co_final_product_4_bash_breaks.json::co-final-product-292-r3-unquote-taken-out"
+ },
+ {
+  "id": "co-final-product-292-r3-C1-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "FIXED IN PART, THE REST OPEN (major, tests alone). Done: the ratio bound is gone, five marked git bodies are held by the cost-guard break, the cost tests are green alone (the second confirmer three of three; the report twice: 11 passed). Open: the time test writes ceilings of 2 s and 12 s for the shell-reader and unquoted-heredoc cells where the pass's ruling asked for the figure and a stop; the cells of the commit behind a test stage are not in it. The rider's (T7) and (T6). THE WHOLE SUITE OF THE JOINED TREE 0bfb95ee774bd0f85b4df13738b688ef60b33f2d (co-final-product-292-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30684, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/tests/hooks/test_co_final_product_4_bash.py::test_the_cost_of_a_long_body_stays_with_the_base; U/.orch/co-final-product-292-join/for-leftovers/rider-co-final-product-292-r2-c2-1-and-thirteen-more-*.txt, (T7)"
+ },
+ {
+  "id": "co-final-product-292-r3-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "The three early answers are held by direct observation (test_the_early_answers_spare_the_full_reading: red under each of the three breaks, green unbroken), with three refused rows and three break rows; confirmed by the pass's second confirmer under each break by hand. THE WHOLE SUITE OF THE JOINED TREE 0bfb95ee774bd0f85b4df13738b688ef60b33f2d (co-final-product-292-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30684, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/tests/hooks/test_co_final_product_4_bash.py::test_the_early_answers_spare_the_full_reading; next/tests/hooks/co_final_product_4_bash_breaks.json (the rows -stdin-early-answer-taken-out, -outer-early-answer-taken-out, -marks-emptied)"
+ },
+ {
+  "id": "co-final-product-292-r3-C1-4",
+  "outcome": "fixed",
+  "what_was_done": "The unused import of time is gone from the test module; ruff reads clean on both changed files (the second confirmer's run). THE WHOLE SUITE OF THE JOINED TREE 0bfb95ee774bd0f85b4df13738b688ef60b33f2d (co-final-product-292-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30684, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/tests/hooks/test_co_final_product_4_bash.py"
+ },
+ {
+  "id": "co-final-product-292-r3-C1-5",
+  "outcome": "fixed",
+  "what_was_done": "The f prefixes of two literals without placeholders are dropped (the rows co-final-product-292-C2-1); the texts are unchanged. THE WHOLE SUITE OF THE JOINED TREE 0bfb95ee774bd0f85b4df13738b688ef60b33f2d (co-final-product-292-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30684, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/tests/hooks/test_co_final_product_4_bash.py"
+ },
+ {
+  "id": "co-final-product-292-r3-C2-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "OPEN (major, tests alone; reached no fixer): the opaque clause of the third pass's guard is held by no test: taken out by hand, 12 refusals of the unit pass while 776 tests pass. The rider's (T7): the 12 forms as refused rows and a break row, kept whatever shape (T6) gives the guard. THE WHOLE SUITE OF THE JOINED TREE 0bfb95ee774bd0f85b4df13738b688ef60b33f2d (co-final-product-292-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30684, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py::_walk_runs_pipes; U/.orch/co-final-product-292-join/for-leftovers/rider-co-final-product-292-r2-c2-1-and-thirteen-more-*.txt, (T7)"
+ },
+ {
+  "id": "co-final-product-292-r3-C2-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "OPEN (minor; reached no fixer): the constant _PIPE_RUNNER_PROGRAMS and the unquoted-body loop of the guard decide no answer (each taken out: 0 of 89 forms move). The rider's (T7): removed, or each held by a row in which it alone decides. THE WHOLE SUITE OF THE JOINED TREE 0bfb95ee774bd0f85b4df13738b688ef60b33f2d (co-final-product-292-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30684, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py::_walk_runs_pipes; U/.orch/co-final-product-292-join/for-leftovers/rider-co-final-product-292-r2-c2-1-and-thirteen-more-*.txt, (T7)"
+ },
+ {
+  "id": "co-final-product-292-r3-C2-4",
+  "outcome": "fixed",
+  "what_was_done": "Two sentences levelled IN WORDS ALONE by the report's fork on the orchestrating session's order (a comment above the co-final-product-292-r3-C1-3 rows; the docstring of ::_reader_text_download): the syntax tree without docstrings is the same before and after for both files; 173 rows of the four tables still stand once each; the unit's new mark holds it. THE WHOLE SUITE OF THE JOINED TREE 0bfb95ee774bd0f85b4df13738b688ef60b33f2d (co-final-product-292-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30684, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/tests/hooks/test_co_final_product_4_bash.py; next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py::_reader_text_download; U/.check/co-final-product-292-r3-report/out/words-alone-the-syntax-trees.txt"
+ },
+ {
+  "id": "ORCH-2112",
+  "outcome": "left-for-builder",
+  "what_was_done": "OPEN, THE PAGE'S: rewrite/spec/rules/bash-destructive.md owes two sentences in its Limit for the two named limits of this unit's join (term (2) of the answer on USER row 150); the page is not on the unit's lines. Its rider gives them word for word (667 bytes); with the unit's other spec rider the page would pass the lint's 16,384 bytes by about 1,900: one spec round takes both and shortens the page. THE WHOLE SUITE OF THE JOINED TREE 0bfb95ee774bd0f85b4df13738b688ef60b33f2d (co-final-product-292-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30684, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "rewrite/spec/rules/bash-destructive.md; U/.orch/co-final-product-292-join/for-leftovers/rider-orch-2112-the-pages-two-sentences-for-the-named-limits-of-co-final-product-292s-join.txt"
+ },
+ {
+  "id": "ORCH-2113",
+  "outcome": "left-for-builder",
+  "what_was_done": "OPEN, THE TRUNK'S OWN, NOT THIS UNIT'S (found while the limits were put into words): a recursive delete inside a command string handed to su -c or watch passes on the trunk and with the unit alike, where its bash -c twin is refused. The orchestrating session's to rule: a sentence of the page's Limit, or a product round after the close-out round of the here-document clause. No rider is written. THE WHOLE SUITE OF THE JOINED TREE 0bfb95ee774bd0f85b4df13738b688ef60b33f2d (co-final-product-292-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30684, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py; U/.orch/co-final-product-292-join/r3/waits-for-number-three-findings-of-the-seals-preparation.json"
+ },
+ {
+  "id": "ORCH-2114",
+  "outcome": "left-for-builder",
+  "what_was_done": "OPEN, THE TRUNK'S OWN, NOT THIS UNIT'S (found while the second limit's cells were timed): a shell fed a here-document of 200,000 characters or more in lines of eighty is refused read-walls/runner_timeout on the trunk and with the unit alike; in one line it passes in a second. For the round that holds the reader, behind co-final-product-324 and round co-final-product-375. No rider is written. THE WHOLE SUITE OF THE JOINED TREE 0bfb95ee774bd0f85b4df13738b688ef60b33f2d (co-final-product-292-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30684, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py and the read-walls rule; U/.orch/co-final-product-292-join/r3/waits-for-number-three-findings-of-the-seals-preparation.json"
+ }
+]
